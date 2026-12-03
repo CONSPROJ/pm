@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261203084023">
+<meta name="pm-build" content="20261203085419">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -44488,7 +44488,10 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function ctrIsHidden(n){
     if(!ctrHidden.size || !n) return false;
     const k = normName(n); if(!k) return false; if(ctrHidden.has(k)) return true;
-    try{ return ctrHidden.has(normName(ctrCanon(n))); }catch(e){ return false; }
+    /* ۷۱۳: از راه نام اصلی فقط وقتی پنهان است که همهٔ املاهای همان گروه حذف شده باشند (حذف کل پرونده).
+       پیش‌تر ادغام «ارسلانبیک» در «ارسلان بیک» املای قدیمی را پنهان می‌کرد و چون نام اصلی گروه هنوز همان بود، کل پیمانکار ناپدید می‌شد. */
+    try{ const cn = ctrCanon(n); if(!ctrHidden.has(normName(cn))) return false;
+      const all = (typeof ctrNamesOf === 'function' ? ctrNamesOf(cn) : []).concat([cn]); return all.every(x => ctrHidden.has(normName(x))); }catch(e){ return false; }
   }
   let ctrPrimary = new Set(), ctrMulti = new Set();     // کلید: normName
   const ctrPrimaryName = new Map();                       // normName → نامِ دقیقِ انتخاب‌شده
