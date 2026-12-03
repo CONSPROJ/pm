@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261128073154">
+<meta name="pm-build" content="20261203082028">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -34806,6 +34806,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .pye-del svg{width:16px;height:16px;} :is(html,#z0) :is(body,#z1) .pye-del:hover{background:color-mix(in srgb, #c0453a 8%, transparent);}
 :is(html,#z0) :is(body,#z1) .pye-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;} :is(html,#z0) :is(body,#z1) .pye-ft small{font-size:11px;color:var(--muted);}
 @media (max-width:560px){ :is(html,#z0) :is(body,#z1) .pye-r{grid-template-columns:24px minmax(0,1fr) 36px;} :is(html,#z0) :is(body,#z1) .pye-r > .pye-f1:nth-of-type(2){grid-column:2;} :is(html,#z0) :is(body,#z1) .pye-fin{grid-column:2;} }
+/* ۷۱۰: دکمهٔ «ثبت تازه» ستون کناری در حالت انتخاب (پنجرهٔ ثبت باز) سفید و نانوشته می‌شد */
+@media (min-width:1180px){
+  :is(html,#z0) :is(body,#z1) #tabBar#tabBar#tabBar > .tab-add.tab-add[aria-selected="true"]{background:var(--ui2b, var(--send-bg, #2f6f8f)) !important;background-image:none !important;color:var(--ui2bf, #fff) !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--ui2b, #2f6f8f) 28%, transparent) !important;}
+  :is(html,#z0) :is(body,#z1) #tabBar#tabBar#tabBar > .tab-add.tab-add[aria-selected="true"] *{color:inherit !important;opacity:1 !important;visibility:visible !important;}
+}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -38513,6 +38518,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(d == null){ try{ d = reviewStageDays(r); }catch(e){} }
     return (d == null || d < 0) ? null : d;
   }
+  /* ۷۱۰: کل مدت بررسی داخلی از اولین دور (نه فقط دور جاری)؛ دور تازه شمارش را صفر می‌کرد و سندی که دورهای «سر موعد» پشت‌سرهم داشت هرگز بحرانی نمی‌شد */
+  function rvInternalTotalDays(r){
+    let d = null;
+    try{ const lg = stageLogOf(r); for(let q = 0; q < lg.length; q++){ if(lg[q] && lg[q].type === 'rv-start' && lg[q].date){ d = daysSince(lg[q].date); break; } } }catch(e){}
+    if(d == null) try{ d = daysSince(rvStartOf(r, 'rvIS')); }catch(e){}
+    return (d == null || d < 0) ? null : d;
+  }
+  const RV_TOTAL_HOT_DAYS = pmRule('rvTotalHotDays', 10);
   const RV_HOT_DAYS = pmRule('rvHotDays', 4);    // بعد از این، ماندن در بررسی داخلی بحرانی است (پیش‌تر ۷)
   /* سقف روزهای هر مرحلهٔ گردش: [هشدار، بحرانی]. بررسی داخلی و کارفرما
      قاعدهٔ خودشان را دارند (RV_HOT_DAYS و EMP_HOT_DAYS). */
@@ -38583,8 +38596,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       return dl != null && dl > EMP_HOT_DAYS;
     }
     if(rvSt0 === 'بررسی داخلی' || rvSt0 === 'رد داخلی'){
-      const dl = rvInternalDays(r);
-      return dl != null && dl > RV_HOT_DAYS;
+      const dl = rvInternalDays(r), tl = rvInternalTotalDays(r);
+      return (dl != null && dl > RV_HOT_DAYS) || (tl != null && tl > RV_TOTAL_HOT_DAYS);
     }
     if(ADM_STAGE_LIM[rvSt0]){ const dl = admStageDays(r); return dl != null && dl > ADM_STAGE_LIM[rvSt0][1]; }
     if(!admInDraft(r)) return false;
@@ -38651,9 +38664,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         const dn = reviewersDoneOf(r);
         const pend = rev.filter(n => !dn.has(nameKey(n)));
         if(!pend.length) return '';         // همه سهم خودشان را تأیید کرده‌اند
-        const dl = rvInternalDays(r);
+        const dl = rvInternalDays(r), tl = rvInternalTotalDays(r);
         return (rvSt === 'رد داخلی' ? 'رد داخلی؛ منتظر بررسی دوبارهٔ ' : 'در بررسی داخلی نزد ')
-          + pend.join('، ') + (dl != null && dl > 0 ? ' — ' + toFa(dl) + ' روز' : '');
+          + pend.join('، ') + (dl != null && dl > 0 ? ' — ' + toFa(dl) + ' روز' : '') + (tl != null && dl != null && tl > dl ? ' (کل بررسی داخلی ' + toFa(tl) + ' روز)' : '');
       }
     }
     if(ADM_STAGE_LIM[rvSt]){
@@ -39686,12 +39699,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   async function loadAllNudges(force){
     if(!force && nudgeCache.t && (Date.now() - nudgeCache.t) < NUDGE_TTL) return nudgeCache.rows;
     let rows = nudgeCache.rows, mx = nudgeCache.mx || '', full = nudgeCache.full || 0;
-    const me = activeUserName();
+    /* ۷۱۰: کلید حافظه = کاربر + پروژه؛ پیش‌تر بعد از عوض‌کردن پروژه فهرست پروژهٔ قبلی می‌ماند و فقط موارد تازه اضافه می‌شد (درز اعلان‌ها بین پروژه‌ها) */
+    const me = activeUserName(), ck = me + '|' + (function(){ try{ return pjHdrId() || ''; }catch(e){ return ''; } })();
+    if(nudgeCache.who && nudgeCache.who !== ck){ rows = []; mx = ''; full = 0; }
     try{
       if(BACKEND === 'supabase'){
         const notData = '&kind=not.in.(' + encodeURIComponent(NUDGE_DATA_KINDS.map(k => '"' + k + '"').join(',')) + ')';
         const cols = NUDGE_COLS + (NUDGE_UPD ? ',updated_at' : '');
-        const fullDue = !mx || !rows || !rows.length || nudgeCache.who !== me || Date.now() - full > (NUDGE_UPD ? 10 : 3) * 60000;
+        const fullDue = !mx || !rows || !rows.length || nudgeCache.who !== ck || Date.now() - full > (NUDGE_UPD ? 10 : 3) * 60000;
         if(!fullDue){
           /* فقط آنچه بعد از آخرین دریافت آمده یا عوض شده */
           const since = encodeURIComponent(mx);
@@ -39730,7 +39745,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         rows = b.nudges || [];
       }
     }catch(e){}
-    nudgeCache = {t: Date.now(), rows: rows, mx, full, who: me};
+    nudgeCache = {t: Date.now(), rows: rows, mx, full, who: ck};
     return rows;
   }
 
@@ -46091,8 +46106,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         const r1 = await post({type: 'admin', date: todayShamsi(), project: (document.getElementById('projectName') || {}).value || '', engineer: activeUserName(),
           contracts: [{title: pick(main, AD.cTitle) || '', number: pick(main, AD.cNo) || '', party: pick(main, AD.cParty) || '', amount: amt ? String(amt) : '', startDate: dt, endDate: end || '', addendum: String(no), owner: pick(main, AD_OWNER.contract) || activeUserName()}]});
         ok = r1 && r1.state !== 'failed';
-      }catch(err){ ok = false; }
-      if(!ok){ sv.disabled = false; sv.textContent = 'ثبت الحاقیه'; showDialog('err', 'ثبت نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError = ''; return; }
+        if(!ok && r1 && r1.error) window.__lastSrvRaw = String(r1.error);
+      }catch(err){ ok = false; window.__lastSrvRaw = String(err && err.message || err || ''); }
+      /* ۷۱۰: پیام واقعی سرور؛ ستون «شمارهٔ الحاقیه» در پایگاه‌داده نیست = فایل contracts_addendum.sql */
+      if(!ok){ sv.disabled = false; sv.textContent = 'ثبت الحاقیه'; const raw = String(window.__lastSrvRaw || '');
+        const colMiss = /addendum_no|end_date|42703|PGRST204|schema cache/i.test(raw);
+        showDialog('err', 'ثبت نشد', colMiss ? 'ستون «شمارهٔ الحاقیه» هنوز در پایگاه‌داده ساخته نشده؛ فایل contracts_addendum.sql را یک بار در Supabase اجرا کنید.' : (lastServerError || 'اتصال را بررسی کنید.') + (raw ? '\n\nپیام سرور: ' + raw.slice(0, 300) : ''));
+        lastServerError = ''; window.__lastSrvRaw = ''; return; }
       const key = cendKey(main) + '#A' + no;
       try{ await amdSave(key, Object.assign({t: Array.from(sel), sign: sel.has('m') ? sign : 1, d: dt, note: g('note')}, isFinite(adj) && adj ? {adj} : {})); }catch(e2){}
       if(rows.length){ try{ await cbhSave(key, rows); }catch(e2){ showDialog('warn', 'جدول بها ذخیره نشد', friendlyErr(e2)); } }
@@ -46413,7 +46433,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const multi = cctRows().filter(r => ctrPartySplit(ctrRawParty(r)).length > 1).length;
     return '<div class="cct">'
       + '<div class="cdx-note">همهٔ قراردادهای دفتر فنی. روی هر قرارداد بزنید تا شماره، عنوان، طرف‌ها، مبلغ و تاریخش را اصلاح کنید؛ قراردادی که برای دو نفر است، هر دو را به‌عنوان طرف قرارداد بگیرد.' + (multi ? ' <b>' + toFa(multi) + ' قرارداد چندطرفه</b>' : '') + '</div>'
-      + '<div class="cdx-tb"><label class="mx-q">' + DC_I.search + '<input type="search" id="cctQ" placeholder="شماره، عنوان یا طرف قرارداد…" value="' + esc(q) + '" autocomplete="off"></label>'
+      + '<div class="cdx-tb"><label class="mx-q">' + DC_I.search + '<input type="search" id="cctQ" placeholder="شماره، عنوان یا طرف قرارداد…" value="' + esc(String(cct.q || '')) + '" autocomplete="off"></label>'
       +   (can('write.adm') && (!window.docNewOk || window.docNewOk('contract')) ? '<button type="button" class="cdx-new" data-cctnew="1">' + CDX_I.plus + '<span>قرارداد تازه</span></button>' : '') + '</div>'
       + (cct.neu ? '<div class="cct-r op new"><div class="cct-h"><b>قرارداد تازه</b></div>' + cctEditHtml({}) + '</div>' : '')
       + '<div class="cct-l">' + (rows.length ? cctGroups(rows).map(G => {
@@ -46665,7 +46685,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
             + '<button type="button" class="skx-k" data-skkeep="b"><b>' + esc(x.b.n) + '</b><small>' + (cnt(x.b).join(' · ') || 'فقط در فهرست') + '</small><em>این بماند</em></button>'
             + '<button type="button" class="ctm-n" data-skno="1">جدا هستند</button></div>').join('') + '</div>' : '')
       + '<div class="dsc2-add"><input type="text" class="dsc2-in skx-in" placeholder="تخصص تازه، مثلاً جوشکار" autocomplete="off"><button type="button" class="dz-b pri" data-skadd="1">+ افزودن</button></div>'
-      + '<label class="mx-q">' + DC_I.search + '<input type="search" id="skQ" placeholder="جست‌وجوی تخصص…" value="' + esc(q) + '" autocomplete="off"></label>'
+      + '<label class="mx-q">' + DC_I.search + '<input type="search" id="skQ" placeholder="جست‌وجوی تخصص…" value="' + esc(String(skQ || '')) + '" autocomplete="off"></label>'
       + (function(){
           /* حذف گروهی: تخصص‌های انتخاب‌شده حذف و همه‌جا (گزارش‌ها، پرونده‌ها) با یک تخصص دیگر جایگزین می‌شوند */
           Array.from(skSel).forEach(n => { if(!U.some(o => o.n === n)) skSel.delete(n); });
@@ -47131,7 +47151,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       +   (FQ.length ? '<div class="gm-sub">طبقه شناخته نشد <em>' + toFa(FQ.length) + '</em></div><div class="gm-ps">' + FQ.map(fqrow).join('') + '</div>' : '')
       +   (Q.length ? '<div class="gm-sub">وصل به فضاهای تعریف‌شده <em>' + toFa(Q.length) + '</em></div><div class="gm-ps">' + Q.map(qrow).join('') + '</div>' : '') + '</section>'
       + '<section class="gm-s"><div class="gm-sh"><b>همهٔ ' + esc(A.ts) + '</b><em>' + toFa(I.length) + '</em><small>«جایگزینی / حذف» روی هر مورد: جایگزینی کامل با مورد دیگر، یا حذف کامل.</small>' + (A.tool ? '<button type="button" class="mini" ' + A.tool[1] + '>' + esc(A.tool[0]) + '</button>' : '') + '</div>'
-      +   '<label class="gm-qx">' + DC_I.search + '<input type="search" class="gm-qi" data-gmq="' + k + '" value="' + esc(q) + '" placeholder="جست‌وجوی ' + esc(A.t) + '…" autocomplete="off"></label>'
+      +   '<label class="gm-qx">' + DC_I.search + '<input type="search" class="gm-qi" data-gmq="' + k + '" value="' + esc(String(gm.q[k] || '')) + '" placeholder="جست‌وجوی ' + esc(A.t) + '…" autocomplete="off"></label>'
       +   (sel.length ? '<div class="gm-bulk"><b>' + toFa(sel.length) + ' مورد انتخاب‌شده</b><input type="text" class="gm-in gm-bi" list="gmL-' + k + '" placeholder="یکی کردن همه در… (' + esc(A.t) + ' درست)" autocomplete="off"><button type="button" class="mini go" data-gmbulk="merge">یکی کن</button><button type="button" class="mini danger" data-gmbulk="del">حذف</button><button type="button" class="mini" data-gmbulk="clr">لغو انتخاب</button></div>' : '')
       +   '<div class="gm-list">' + (L.length ? L.slice(0, lim).map(row).join('') + (L.length > lim ? '<button type="button" class="gm-more" data-gmmore="1">نمایش ' + toFa(Math.min(60, L.length - lim)) + ' مورد دیگر · از ' + toFa(L.length) + '</button>' : '') : '<div class="phb-empty">موردی پیدا نشد.</div>') + '</div></section>'
       + '<datalist id="gmL-' + k + '">' + Array.from(new Set(I.map(o => o.n).concat(k === 'loc' ? (function(){ try{ const F = spFloors().map(f => f.label), dl = document.getElementById(slL1List(['ALL'])); return F.concat(dl ? Array.from(dl.options).map(o => o.value) : []); }catch(e){ return []; } })() : []))).map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>'
@@ -47519,7 +47539,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         .sort((a, b) => (b.T.billed || 0) - (a.T.billed || 0));
       const sum = k => L.reduce((t, o) => t + (+o.T[k] || 0), 0);
       body = finSub + '<div class="phb-fsum">' + [['مبلغ قراردادها', sum('amt')], ['جمع صورت وضعیت‌ها', sum('billed')], ['پرداخت‌شده', sum('paid')], ['مانده', sum('rest')]].map(([t, v], i) => '<div class="phb-fs s' + i + '"><small>' + t + '</small><b>' + money(v) + '</b></div>').join('') + '</div>'
-        + '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="جست‌وجوی طرف…" value="' + esc(q) + '" autocomplete="off"></label></div>'
+        + '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="جست‌وجوی طرف…" value="' + esc(String(ctdState.q || '')) + '" autocomplete="off"></label></div>'
         + '<div class="phb-tbl fin"><div class="phb-th"><span>طرف</span><span>قرارداد</span><span>مبلغ قراردادها</span><span>صورت وضعیت</span><span>جمع صورت وضعیت</span><span>پرداخت‌شده</span><span>مانده</span><span>پیشرفت پرداخت</span></div>'
         + (L.length ? L.slice(0, ctdState.lim || 60).map(({e, T}) => { const pc = T.billed ? Math.min(100, Math.round((T.paid || 0) * 100 / T.billed)) : 0;
             return '<div class="phb-tr" data-cdxprof="' + esc(e.canon) + '" role="button" tabindex="0"><span class="phb-nm">' + ava(e.canon) + '<b>' + esc(e.canon) + '</b></span><span data-l="قرارداد">' + toFa(T.nc || e.inf.nc || 0) + '</span><span data-l="مبلغ قراردادها">' + money(T.amt) + '</span><span data-l="صورت وضعیت">' + toFa(T.ns || e.inf.ns || 0) + '</span><span data-l="جمع صورت وضعیت">' + money(T.billed) + '</span><span data-l="پرداخت‌شده">' + money(T.paid) + '</span><span data-l="مانده" class="' + (T.rest ? 'r' : '') + '">' + money(T.rest) + '</span><span data-l="پرداخت"><i class="phb-pb"><i style="width:' + pc + '%"></i></i><small>' + toFa(pc) + '٪</small></span></div>'; }).join('')
@@ -47579,7 +47599,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
           + '<span data-l="قرارداد / ص.و">' + (I.nc || I.ns ? toFa(I.nc) + ' / ' + toFa(I.ns) : '—') + '</span>'
           + '<span data-l="پرونده">' + ring(I.score) + (I.miss.length && ed ? '<small class="phb-miss" title="' + esc('کم دارد: ' + I.miss.join('، ')) + '">' + esc(I.miss[0]) + (I.miss.length > 1 ? ' +' + toFa(I.miss.length - 1) : '') + '</small>' : '') + '</span>'
           + '<span class="phb-act">' + (e.hid ? '<button type="button" class="phb-b" data-cdxrestore="' + esc(e.canon) + '">بازگرداندن</button>' : '<button type="button" class="phb-ib" data-cdxprof="' + esc(e.canon) + '" title="کارت و گزارش‌ها">' + IC.prof + '</button>') + (ed ? '<i class="phb-go">' + IC.chev + '</i>' : '') + '</span></div>'; };
-      body = '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="نام، املای دیگر، نماینده، قرارداد، تلفن یا تخصص…" value="' + esc(q) + '" autocomplete="off"></label>'
+      body = '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="نام، املای دیگر، نماینده، قرارداد، تلفن یا تخصص…" value="' + esc(String(ctdState.q || '')) + '" autocomplete="off"></label>'
         + '<button type="button" class="phb-b" data-cdxsort="1" title="ترتیب">' + (ctdState.sort === 'az' ? 'الفبایی' : 'پرکارتر اول') + '</button>'
         + (ed && (function(){ try{ return localStorage.getItem('siteLogM.project.v1') && localStorage.getItem('siteLogM.project.v1') !== 'p1'; }catch(e){ return false; } })() ? '<button type="button" class="phb-b" data-ctdimp="1" title="فقط افرادی که انتخاب کنید به این پروژه می‌آیند">آوردن از پروژهٔ دیگر</button>' : '')
         + (ed ? '<button type="button" class="phb-b' + (ctdState.selOn ? ' on' : '') + '" data-ctdsel="1">' + (ctdState.selOn ? 'پایان انتخاب' : 'انتخاب گروهی') + '</button>' : '')
@@ -48301,7 +48321,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       .sort((a,b) => String(a.a).localeCompare(String(b.a),'fa'));
     const arr = q ? all.filter(x => (x.a + ' ' + x.b).indexOf(q) !== -1) : all;
     const tools = all.length > 6 ? '<label class="mx-q">' + DC_I.search
-      + '<input type="search" id="mxDQ" placeholder="جست‌وجو در تصمیم‌ها…" value="' + esc(q) + '" autocomplete="off"></label>' : '';
+      + '<input type="search" id="mxDQ" placeholder="جست‌وجو در تصمیم‌ها…" value="' + esc(String(mxState.dq || '')) + '" autocomplete="off"></label>' : '';
     if(!arr.length)
       return tools + '<div class="mx-empty">' + (all.length ? 'تصمیمی با این جست‌وجو نیست.' : 'هنوز تصمیمی ثبت نشده است.') + '</div>';
     return tools + '<div class="mx-dec">' + arr.map(x =>
@@ -50647,7 +50667,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     });
     const chip = (k, t, n) => '<button type="button" class="dc-f' + (mxState.f === k ? ' on' : '') + '" data-mxf="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>';
     const ed = can('db.edit');
-    return '<label class="mx-q">' + DC_I.search + '<input type="search" id="mxQ" placeholder="جست‌وجوی پیمانکار یا طرف قرارداد…" value="' + esc(q) + '" autocomplete="off"></label>'
+    return '<label class="mx-q">' + DC_I.search + '<input type="search" id="mxQ" placeholder="جست‌وجوی پیمانکار یا طرف قرارداد…" value="' + esc(String(mxState.q || '')) + '" autocomplete="off"></label>'
       + '<div class="dc-fs">' + chip('all', 'همه', all.length) + chip('none', 'بدون طرف قرارداد', n0) + chip('multi', 'چند تخصص', nS) + '</div>'
       + '<div class="mx-dir">' + (shown.length ? shown.slice(0, 250).map(x => {
           const op = mxState.open === x.name;
@@ -70223,7 +70243,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       await supaLearn(pairs);
       return {state:'confirmed'};
     }catch(err){
-      return {state:'failed', detail: friendlyErr(err)};
+      return {state:'failed', detail: friendlyErr(err), error: String(err && err.message || err || '')};
     }
   }
 
@@ -70405,13 +70425,18 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       try{ if(obj.action === 'update' && /^(statement|contract|minute|letter|design)$/.test(obj.target) && obj.values && typeof rowMap !== 'undefined'){
           const r0 = rowMap.get(obj.id); if(r0) Object.keys(obj.values).forEach(k => { if(k.indexOf('__') !== 0) try{ setCell(r0, k, obj.values[k]); }catch(e){} });
           clearTimeout(window.__liveT); window.__liveT = setTimeout(() => { try{ if(typeof applyAdminFilters === 'function') applyAdminFilters(); }catch(e){} try{ window.deckRefill && window.deckRefill(); }catch(e){} try{ window.dispatchEvent(new CustomEvent('pm:docs', {detail: {kind: obj.target, id: obj.id}})); }catch(e){} }, 60); } }catch(e){}
+      /* ۷۱۰: بعد از ویرایش سند، نمایه‌ها (نام طرف، پیمانکاران، فهرست‌ها، کارت‌ها) از نو ساخته و داده تازه خوانده می‌شود —
+         پیش‌تر فقط خانه‌های همان ردیف عوض می‌شد و نام پیمانکار تازه در کارت‌ها و فهرست‌ها نمی‌آمد */
+      try{ if(obj.action === 'update' && /^(statement|contract|minute|letter|design)$/.test(obj.target)){ clearTimeout(window.__admReT);
+        window.__admReT = setTimeout(async () => { try{ clearNetCache(); }catch(e){} try{ ctrInvalidate(); }catch(e){} try{ await loadAdmin(); }catch(e){}
+          try{ applyAdminFilters(); }catch(e){} try{ window.ctcRepaint && window.ctcRepaint(); }catch(e){} try{ window.deckRefill && window.deckRefill(); }catch(e){} }, 700); } }catch(e){}
       /* ۶۲۵: هر مسیری که نفر تازه برای بررسی داخلی ابلاغ کند، همان لحظه اعلان مستقیم */
       if(rvAddN && rvAddN.add.length) try{ setTimeout(() => { try{ notifyNewReviewers(rvAddN.kind, rvAddN.id, rvAddN.add, rvAddN.all); }catch(e){} }, 0); }catch(e){}
       /* ۶۲۶: نفری که از مسیر برداشته شد: اعلان ابلاغ همین سند برایش «خوانده» می‌شود (در همهٔ دستگاه‌ها و شمارها) */
       if(rvDropN.length) try{ setTimeout(async () => { for(const w of rvDropN){ try{ await supaFetch('nudges?item_id=eq.' + encodeURIComponent(obj.id) + '&to_name=eq.' + encodeURIComponent(w) + '&kind=eq.' + encodeURIComponent(obj.target) + '&message=like.' + encodeURIComponent('*بررسی داخلی این مورد را به شما سپرد*'), {method: 'PATCH', body: {seen: true}}); }catch(e){} } try{ invalidateNudges && invalidateNudges(); }catch(e){} }, 0); }catch(e){}
       return true;
     }catch(err){
-      lastServerError = friendlyErr(err);
+      lastServerError = friendlyErr(err); window.__lastSrvRaw = String(err && err.message || err || '');
       return false;
     }
   }
@@ -80823,7 +80848,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
             + (A.length ? '<span class="ctg-fs">' + A.slice(0, 4).map((x, i) => '<button type="button" class="ctg-f" data-fv="' + i + '" title="' + esc(x.name) + '">' + esc(String(x.ext || 'فایل').toUpperCase()) + '</button>').join('') + (A.length > 4 ? '<i>+' + toFa(A.length - 4) + '</i>' : '') + '</span>' : '<span class="ctg-nf">بی‌فایل</span>')
             + '</div>'; }).join('') + '</div>' + (L.length > 12 ? '<small class="ctg-more">' + toFa(L.length - 12) + ' سند دیگر در آرشیو</small>' : '') + '</section>';
   }catch(e){ return ''; } };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ctgnew]'); if(!b) return; e.preventDefault(); const n = b.dataset.ctgnew;
+  /* ۷۱۰: فقط دکمهٔ «ثبت سند عمومی»؛ کادر تخصص (.ctg-in) هم data-ctgnew دارد و کلیک رویش به آرشیو می‌برد */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-ctgnew]'); if(!b) return; e.preventDefault(); const n = b.dataset.ctgnew;
     try{ const m = document.getElementById('ctcModal'); if(m){ m.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctc-open'); } }catch(er){}
     try{ switchTab('admin'); window.lndOff && window.lndOff(); admSetCat('archive'); }catch(er){} arc.tab = 'gen'; arc.gadd = true; arc.q = ''; arcRender();
     setTimeout(() => { const i = document.querySelector('#arcBody [data-arcg="p"]'); if(i){ i.value = n; const t = document.querySelector('#arcBody [data-arcg="t"]'); if(t){ t.focus(); t.scrollIntoView({block: 'center'}); } } }, 120); });
@@ -102673,7 +102699,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return hero + pend
       + '<div class="wrk-bar wm2-bar">'
       +   '<label class="wm2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
-      +   '<input type="text" class="wrk-search" id="wmSearch" value="' + esc(q) + '" '
+      +   '<input type="text" class="wrk-search" id="wmSearch" value="' + esc(String(wrkManQ || '')) + '" '
       +     'placeholder="جست‌وجوی نام، سمت یا کد پرسنلی"></label>'
       +   '<details class="wm3-xl"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M9 12l6 6M15 12l-6 6"/></svg><span>اکسل</span></summary>'
       +     '<div class="wm3-xm"><u>فهرست کارگران</u><button type="button" data-wdl="man">دانلود اکسل فهرست</button><button type="button" data-wup="man">آپلود اکسل فهرست</button>'
@@ -105073,6 +105099,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     (tasksAll || []).forEach(row => {
       const id = String(pick(row,T.id) || row.__admId || '');
       if(!id || skip.has(id)) return;
+      /* ۷۱۰: ردیف‌های ساخته از اسناد (صورت وضعیت، قرارداد، نامه…) فقط از فهرست اسناد می‌آیند؛ سندی که از آن فهرست بیرون رفته
+         (مثلاً بعد از پرداخت جزئی) پیش‌تر این‌جا با برچسب «فعالیت اجرایی» و اطلاعات نادرست پیدا می‌شد */
+      if(row.__adm && row.__admKind && row.__admKind !== 'minute') return;
       let st = {cls:''};
       try{ st = taskStatus(row); }catch(e){}
       if(st.cls === 'done' && !(typeof needsApproval === 'function' && needsApproval(row))) return;
@@ -105952,7 +105981,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         out.push({date:'', ago: -0.5, kind: kind, id: id, title: docTitle(kind, r), cat: 'rv',
           what: rvNow + (pend.length ? ' — نزد ' + pend.join('، ') : '')
             + (dI != null ? ' — ' + toFa(dI) + ' روز' : ''),
-          tone: (dI != null && dI > RV_HOT_DAYS) ? 'bad' : 'info', by: '', live: true, sortKey: -(dI || 0)});
+          tone: ((dI != null && dI > RV_HOT_DAYS) || (rvInternalTotalDays(r) || 0) > RV_TOTAL_HOT_DAYS) ? 'bad' : 'info', by: '', live: true, sortKey: -(dI || 0)});
       }
       /* بن‌بست: وضعیتِ فعلی است، نه یک رویداد؛ همیشه در خبرها می‌ماند */
       const nt = String(admNotify(kind, r) || '');
@@ -111089,7 +111118,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return PJ.col;
   }
   /* داده‌های محلیِ مخصوص یک پروژه که با عوض شدن پروژه باید از نو خوانده شوند */
-  const PJ_DROP = /^siteLogM\.(contractors|engineers|zones|skills|machines|ctrContacts|partyLinks|ctrSplits|ctrReg|contractSubjects|contractParties|contractNos|allTbl|mx|kx|cend|cbh|subs|admPlace|digest\.|skReg|feedSeen|deckSeen|notifSeen|people)/;
+  const PJ_DROP = /^siteLogM\.(contractors|engineers|zones|skills|machines|ctrContacts|partyLinks|ctrSplits|ctrReg|contractSubjects|contractParties|contractNos|allTbl|mx|kx|cend|cbh|subs|admPlace|digest\.|skReg|feedSeen|deckSeen|notifSeen|people|amd$|rvc$|ptyCol$)/;
   async function pjSwitch(id, silent){
     if(id === PJ.cur && !silent) return;
     /* جابه‌جایی دستی پروژه در حالت «مشاهده به‌جای کاربر»: مشاهده تمام می‌شود و مدیر با حساب خودش وارد پروژهٔ تازه می‌شود */
@@ -111322,7 +111351,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   /* ۶۵۲: همهٔ پروژه‌های یک طرف: از عوامل اطلاعات هر پروژه (کارفرما، مالک، مشاور، پیمانکار، …) و عضویت کاربران */
   window.pjOfParty = function(name){
     const nk = nameKey(name || ''); let alias = new Set([nk]); try{ (window.ctrNamesOf ? window.ctrNamesOf(name) : []).forEach(n => alias.add(nameKey(n))); }catch(e){}
-    const same = v => { const k = nameKey(v); if(alias.has(k)) return true; try{ return nameSim(v, name) >= 0.92; }catch(e){ return false; } };
+    /* ۷۱۰: فقط نام یکسان یا املای ثبت‌شدهٔ همان طرف — شباهت تقریبی («محمودی» زیرمجموعهٔ «حسین محمودی») «محسن محمودی» را هم یکی می‌کرد */
+    const same = v => alias.has(nameKey(v));
     const lab = {}; PJ_F.forEach(g => g.f.forEach(f => { if(f.multi) lab[f.k] = f.t; }));
     const out = [];
     PJ.all.forEach((p, id) => { const R = [];
