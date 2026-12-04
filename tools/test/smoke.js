@@ -18,6 +18,11 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       ['rc', () => { document.documentElement.classList.remove('nf-dr'); rcOpen(); }], ['la', () => { document.getElementById('rcModal').hidden = true; laOpen(); }]];
     for(const [n, f] of S){ try{ await p.evaluate(f); }catch(e){ errs.push(n + ': ' + e.message); } await p.waitForTimeout(1200);
       const skl = await p.evaluate(() => [...document.querySelectorAll('.skl')].filter(x => x.offsetParent).length); if(skl) errs.push(n + ': loading skeleton still visible'); }
+    /* ۷۳۰: هسته‌های تشخیص نام نباید خطا بدهند، و کارت پیمانکار باید گزارش‌های همان پیمانکار را نشان دهد (نه «گزارشی ثبت نشده») */
+    { const cf = await p.evaluate(() => { const o = []; for(const fn of ['isContractorName', 'ctrTypeOf', 'canonicalName', 'avaOrg']){ try{ if(typeof window[fn] === 'function') window[fn]('پیمانکار حسینی'); }catch(e){ o.push(fn + ': ' + e.message); } } return o; }); cf.forEach(x => errs.push('core ' + x));
+      await p.evaluate(() => { const x = document.createElement('button'); x.dataset.hrprof = 'پیمانکار حسینی'; document.body.appendChild(x); x.click(); x.remove(); }); await p.waitForTimeout(4500);
+      const ct = await p.evaluate(() => { const b = document.querySelector('#ctProfModal .ct-body'); if(!b) return 'کارت پیمانکار باز نشد'; if(/گزارش کارگاهی ثبت نشده/.test(b.textContent)) return 'کارت پیمانکار گزارش‌هایش را نشان نمی‌دهد'; if(!b.querySelector('.hr-split, .ct-stats')) return 'کارت پیمانکار بی‌خلاصه'; return ''; });
+      if(ct) errs.push('ctr-card: ' + ct); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
     console.log(dev + ':', errs.length ? 'FAIL\n  ' + errs.slice(0, 8).join('\n  ') : 'ok'); bad += errs.length;
     await ctx.close();
   }
