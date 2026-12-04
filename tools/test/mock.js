@@ -117,7 +117,7 @@ async function install(page){
       const NS = install.__nudges || (install.__nudges = []);
       if(req.method() === 'POST' && Array.isArray(body)){ const out = body.map(x => { const t = new Date().toISOString(); const r = Object.assign({}, x, {id: 'm' + (NS.length + 1), created_at: t, updated_at: t}); NS.push(r); return r; }); return json(route, out); }
       if(req.method() === 'PATCH'){ const m = url.match(/id=eq\.([^&]+)/); const r = m && NS.find(x => String(x.id) === m[1]); if(r) Object.assign(r, body, {updated_at: new Date().toISOString()}); return json(route, r ? [r] : []); }
-      if(req.method() === 'GET'){ const k = url.match(/[?&]kind=eq\.([^&]+)/); const kd = k ? decodeURIComponent(k[1]) : ''; return json(route, NS.slice().reverse().filter(x => !kd || x.kind === kd)); }
+      if(req.method() === 'GET'){ const k = url.match(/[?&]kind=eq\.([^&]+)/); const kd = k ? decodeURIComponent(k[1]) : ''; const ki = url.match(/[?&]kind=in\.\(([^)]*)\)/), kin = ki ? decodeURIComponent(ki[1]).split(',').map(x => x.replace(/"/g, '')) : null; return json(route, NS.slice().reverse().filter(x => (!kd || x.kind === kd) && (!kin || kin.indexOf(x.kind) !== -1))); }
     }
     /* ثبت تازه: مثل سرور واقعی ردیف‌ها را با شناسه برمی‌گرداند (return=representation) */
     /* ۶۴۴: ثبت فرد (سمت، تیم، …) در آزمون هم ماندگار است */

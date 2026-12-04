@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261204101400">
+<meta name="pm-build" content="20261204102527">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -58599,6 +58599,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return null;
   }
   /* بار اول دادهٔ بخش‌ها بی‌صدا خوانده می‌شود تا عددها بیایند */
+  window.wsSee = k => { try{ const x = wsMod(k); return !!(x && wsOk(x)); }catch(e){ return false; } };
   function wsPrime(){
     if(ws.primed) return; ws.primed = true;
     const J = [];
@@ -99467,12 +99468,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
      («عکس پیشرفت»: طبقه، فعالیت، شرح) + عکس‌های پیوست اسناد و بازرسی‌ها؛
      به ترتیب ماه، با فیلتر طبقه و منبع، و نمایشگر تمام‌صفحه. */
   const GL_KIND = 'عکس پیشرفت';
+  /* منبع هر عکس — همین ترتیب در ردیف فیلتر (۷۳۵: HSE و صورتجلسه جدا) */
+  const GL_SRC = {pg:'عکس پیشرفت', rep:'گزارش روزانه', hse:'HSE', qc:'بازرسی و NCR', mom:'صورتجلسه', doc:'پیوست اسناد', pj:'تصاویر پروژه'};
   const gl = {t: 0, list: [], fl: '', src: '', add: false, n: 48, q: '', view: (function(){ try{ return localStorage.getItem(pjLs('siteLogM.glView')) || 'grid'; }catch(e){ return 'grid'; } })()};
   const glCanAdd = () => { try{ return isAdminUser() || can('write.daily') || can('write.adm') || can('qc.request'); }catch(e){ return false; } };
   async function glLoad(force){
     if(!force && gl.t && Date.now() - gl.t < 30000) return gl;
     try{ gl.list = await ndLoadKinds([GL_KIND]); gl.t = Date.now(); }catch(e){}
     try{ await qcLoad(); qcLists(); }catch(e){}
+    /* ۷۳۵: عکس‌های گزارش HSE (فقط برای کسی که بخش HSE را می‌بیند) */
+    try{ if(window.wsSee && window.wsSee('hse')) await hseLoad(); }catch(e){}
     /* عکس‌های گزارش روزانه: طبقه (محل کارکرد)، محل جزء و تاریخ از همان ردیف گزارش */
     try{ if(await photoColOk()) gl.rep = await supaFetch('activities?select=id,date_fa,zone,subzone,activity,contractor,photos&photos=not.is.null&order=id.desc&limit=1500', {prefer:'return=representation'}) || []; }catch(e){ gl.rep = gl.rep || []; }
     return gl;
@@ -99484,7 +99489,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* تصاویر اطلاعات پروژه (نما، رندر، طبقات) هم در گالری */
     try{ const pj = pjCur() || {}; (pj.images || []).forEach((u, i) => { let a = null; try{ a = attachList(u)[0]; }catch(e){} if(!img(a)) return; const tg = (pj.imgTags || [])[i] || {};
       if(tg.ty === 'نقشه') return; out.push({a, d: '', fl: tg.fl || '', z: tg.z || '', t: 'تصویر پروژه', src: 'pj', ty: tg.ty || ''}); }); }catch(e){}
-    try{ arcFiles().filter(f => img(f.a)).forEach(f => out.push({a: f.a, d: f.date, fl: '', t: (KIND_LABEL[f.kind] || '') + (f.no ? ' ' + f.no : '') + (f.ttl ? ' — ' + f.ttl : ''), src: 'doc'})); }catch(e){}
+    try{ arcFiles().filter(f => img(f.a)).forEach(f => out.push({a: f.a, d: f.date, fl: '', t: (KIND_LABEL[f.kind] || '') + (f.no ? ' ' + f.no : '') + (f.ttl ? ' — ' + f.ttl : ''), src: f.kind === 'minute' ? 'mom' : 'doc'})); }catch(e){}
+    try{ if(window.wsSee && window.wsSee('hse')) (hseState.list || []).forEach(r => { let L = []; try{ L = attachList(r.files || ''); }catch(e){} L.filter(img).forEach(a => out.push({a, d: normDate(r.date) || r.date || '', fl: '', z: String(r.zone || '').trim(), t: (r.code || 'HSE') + ' — ' + hseTypeT(r.type), src: 'hse'})); }); }catch(e){}
     try{ qc.irs.forEach(r => { [r.files, r.insp && r.insp.files].forEach(v => { let L = []; try{ L = attachList(v || ''); }catch(e){} L.filter(img).forEach(a => out.push({a, d: (r.insp && r.insp.d) || r.date, fl: r.fl || '', t: 'بازرسی ' + r.no + (r.act ? ' — ' + r.act : ''), src: 'qc'})); }); });
          qc.ncrs.forEach(n => { let L = []; try{ L = attachList(n.files || ''); }catch(e){} L.filter(img).forEach(a => out.push({a, d: n.date, fl: n.fl || '', t: 'NCR ' + n.no, src: 'qc'})); }); }catch(e){}
     const seen = new Set();
@@ -99499,7 +99505,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const cover = P[0];
     const tile = (p, cls) => '<button type="button" class="gx-t' + (cls ? ' ' + cls : '') + '" data-fv="' + idx(p) + '" title="' + esc(p.t || '') + '">' + attThumb(p.a)
       + (p.fl ? '<em class="gx-fl">' + esc(p.fl) + '</em>' : '') + (p.ty === 'رندر' ? '<em class="gx-ty">رندر</em>' : '')
-      + '<span class="gx-cap"><b>' + esc(p.z || p.t || (p.src === 'doc' ? 'پیوست سند' : p.src === 'qc' ? 'بازرسی' : 'عکس پیشرفت')) + '</b><small>' + esc(p.d ? toFa(p.d) : '') + (p.z && p.t ? ' · ' + esc(p.t) : '') + '</small></span></button>';
+      + '<span class="gx-cap"><b>' + esc(p.z || p.t || (GL_SRC[p.src] || 'عکس پیشرفت')) + '</b><small>' + esc(p.d ? toFa(p.d) : '') + (p.z && p.t ? ' · ' + esc(p.t) : '') + '</small></span></button>';
     let body = '';
     if(!shown.length) body = '<div class="gx-none"><span>' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>' + '</span><b>' + (q || gl.fl || gl.src ? 'عکسی با این فیلتر نیست' : 'هنوز عکسی نیست') + '</b><small>' + (glCanAdd() ? 'با «افزودن عکس» عکس‌های کارگاه را با تاریخ، طبقه، فضا و شرح بارگذاری کنید.' : '') + '</small></div>';
     else if(view === 'floor'){
@@ -99522,7 +99528,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
           + '<div class="arc-nacts"><button type="button" class="dz-b pri" data-glsave="1">ذخیره در گالری</button><button type="button" class="dz-b" data-gladd="0">انصراف</button></div></div></div>' : '')
       + '<div class="gx-chips">' + chip('data-glsrc', '', gl.src, 'همه', P.length)
       +   (P.some(p => p.ty === 'رندر') ? '<span class="gx-sep"></span>' + chip('data-glty', 'واقعی', gl.ty, 'عکس واقعی', P.filter(p => p.ty !== 'رندر').length) + chip('data-glty', 'رندر', gl.ty, 'رندر', P.filter(p => p.ty === 'رندر').length) + '<span class="gx-sep"></span>' : '')
-      +   [['pg','عکس پیشرفت'],['rep','گزارش روزانه'],['pj','تصاویر پروژه'],['qc','بازرسی و NCR'],['doc','پیوست اسناد']].filter(([k]) => P.some(p => p.src === k)).map(([k, t]) => chip('data-glsrc', k, gl.src, t, P.filter(p => p.src === k).length)).join('')
+      +   Object.entries(GL_SRC).filter(([k]) => P.some(p => p.src === k)).map(([k, t]) => chip('data-glsrc', k, gl.src, t, P.filter(p => p.src === k).length)).join('')
       +   (fls.length ? '<span class="gx-sep"></span>' + chip('data-glfl', '', gl.fl, 'همهٔ طبقات') + fls.map(f => chip('data-glfl', f, gl.fl, esc(f))).join('') : '') + '</div>'
       + '<div class="arc-sub"><span class="arc-sum">' + esc([toFa(P.length) + ' عکس', fls.length ? toFa(fls.length) + ' طبقه' : '', thisM ? toFa(thisM) + ' عکس این ماه' : ''].filter(Boolean).join(' · ')) + '</span>'
       +   '<div class="gx-seg">' + [['grid', 'شبکه'], ['floor', 'طبقه‌ها'], ['time', 'زمان']].map(([k, t]) => '<button type="button" data-glview="' + k + '" class="' + (view === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div>'
