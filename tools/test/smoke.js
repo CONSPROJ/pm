@@ -23,6 +23,32 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       await p.evaluate(() => { const x = document.createElement('button'); x.dataset.hrprof = 'پیمانکار حسینی'; document.body.appendChild(x); x.click(); x.remove(); }); await p.waitForTimeout(4500);
       const ct = await p.evaluate(() => { const b = document.querySelector('#ctProfModal .ct-body'); if(!b) return 'کارت پیمانکار باز نشد'; if(/گزارش کارگاهی ثبت نشده/.test(b.textContent)) return 'کارت پیمانکار گزارش‌هایش را نشان نمی‌دهد'; if(!b.querySelector('.hr-split, .ct-stats')) return 'کارت پیمانکار بی‌خلاصه'; return ''; });
       if(ct) errs.push('ctr-card: ' + ct); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
+    /* ۷۳۶: ویرایش پرداخت‌های صورت وضعیت — ذخیرهٔ واقعی (بدنهٔ PATCH) و بازتاب در کارت؛ پرداخت قدیمی بی‌تاریخ نباید گم شود */
+    if(dev === 'desktop'){ const PB = []; const onR = r => { if(r.method() === 'PATCH' && /statements\?id=eq\.s1/.test(r.url())) try{ PB.push(JSON.parse(r.postData() || '{}')); }catch(e){} }; p.on('request', onR);
+      const H = '[data-scope="admin"][data-id="s1"]';
+      const setv = (sel, v) => p.evaluate(([sel, v]) => { const i = document.querySelector(sel); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); }, [sel, v]);
+      for(let k = 0; k < 3; k++){ try{ await p.goto(URL); break; }catch(e){ await p.waitForTimeout(1500); } } await p.waitForTimeout(7000); /* حالت تمیز، مثل کاربری که تازه وارد شده */
+      const until = async (fn, arg) => { for(let k = 0; k < 24; k++){ if(await p.evaluate(fn, arg)) return true; await p.waitForTimeout(400); } return false; };
+      const openEd = async () => { await p.evaluate(() => { switchTab('admin'); admSetCat('statement'); });
+        await until(H => { if(document.querySelector(H + ' [data-edit]')) return true; const r = document.querySelector('.afr[data-id="s1"]'); if(r && !r.classList.contains('open')) r.click(); return false; }, H);
+        await p.evaluate(H => { const e = document.querySelector(H + ' [data-edit]'); e && e.click(); }, H); await until(H => !!document.querySelector(H + ' .pye'), H); };
+      const card = async () => { for(let i = 0; i < 20; i++){ await p.waitForTimeout(500); if(!await p.$(H + ' .adm-edit')) break; } await p.waitForTimeout(1500);
+        await until(H => { if(document.querySelector(H + ' .pyb')) return true; const r = document.querySelector('.afr[data-id="s1"]'); if(r && !document.querySelector(H)) r.click(); return false; }, H);
+        return p.evaluate(H => { const h = document.querySelector(H); return h ? ((h.querySelector('.pyb') || {}).textContent || '') : ''; }, H); };
+      try{
+        await openEd(); if(!await p.$(H + ' .pye-r')) throw new Error('فهرست پرداخت‌ها در فرم ویرایش نیامد');
+        await setv(H + ' .pye-r:nth-child(1) .pye-a', '1000000000'); await p.evaluate(H => document.querySelector(H + ' [data-pyeadd]').click(), H);
+        await setv(H + ' .pye-r:nth-child(2) .pye-a', '700000000'); await setv(H + ' .pye-r:nth-child(2) .pye-d', '1405/09/01');
+        await p.evaluate(H => document.querySelector(H + ' [data-save]').click(), H);
+        const c1 = await card(), b1 = PB[PB.length - 1] || {};
+        if(+b1.paid !== 1700000000 || (b1.stage_log || []).filter(e => e.type === 'pay').length !== 2 || b1.pay_status !== 'پرداخت جزئی') errs.push('pay-edit: ذخیره نادرست ' + JSON.stringify({paid: b1.paid, n: (b1.stage_log || []).length, st: b1.pay_status}));
+        if(!/پرداخت جزئی/.test(c1) || !/۲ پرداخت/.test(c1)) errs.push('pay-edit: کارت پس از ذخیره «پرداخت جزئی / ۲ پرداخت» را نشان نمی‌دهد: ' + c1.slice(0, 80));
+        await openEd(); await p.evaluate(H => { const f = document.querySelector(H + ' .pye-r:nth-child(2) .pye-f'); f.checked = true; f.dispatchEvent(new Event('change', {bubbles: true})); document.querySelector(H + ' [data-save]').click(); }, H);
+        const c2 = await card(), b2 = PB[PB.length - 1] || {};
+        if(b2.pay_status !== 'پرداخت شده' || +b2.paid !== 1700000000) errs.push('pay-edit: تسویه ذخیره نشد ' + JSON.stringify({n: PB.length, paid: b2.paid, st: b2.pay_status, rows: (b2.stage_log || []).map(e => e.final)}));
+        if(!/تسویه شد/.test(c2)) errs.push('pay-edit: کارت «تسویه شد» نشان نمی‌دهد: ' + c2.slice(0, 80));
+      }catch(e){ errs.push('pay-edit: ' + e.message.split('\n')[0]); }
+      p.off('request', onR); }
     console.log(dev + ':', errs.length ? 'FAIL\n  ' + errs.slice(0, 8).join('\n  ') : 'ok'); bad += errs.length;
     await ctx.close();
   }

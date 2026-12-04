@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261204102527">
+<meta name="pm-build" content="20261204110514">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -71459,7 +71459,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const v = obj.values;
       const toPaid = v['وضعیت رسیدگی'] === RV_PAID || v['وضعیت پرداخت'] === RV_PAID;
       const wasPaid = exact(admBefore,'وضعیت پرداخت') === RV_PAID || String(pick(admBefore,AD.review) || '') === RV_PAID;
-      if(toPaid && !wasPaid){
+      /* ۷۳۶: تسویه از ویرایشگر پرداخت‌ها — فهرست، جمع و تاریخ همان‌جا تعیین شده؛ پنجرهٔ «ثبت پرداخت» دوباره نمی‌پرسد (وگرنه قسط تکراری) */
+      const fromEditor = v['وضعیت پرداخت'] === RV_PAID && Array.isArray(v['rvStageLog']) && v['مبلغ پرداختی'] != null && v['تاریخ پرداخت'] != null;
+      if(toPaid && !wasPaid && !fromEditor){
         const ans = await pyAsk(obj.id, admBefore, v['تاریخ پرداخت'] || '');
         if(!ans){ lastServerError = PY_CANCEL; return false; }
         pay = ans;
@@ -87299,13 +87301,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const pe = host && host.querySelector('.pye'); if(!pe) return null;
     let base = []; try{ base = JSON.parse(pe.dataset.log || '[]') || []; }catch(e){}
     const rows = Array.from(pe.querySelectorAll('.pye-r')).map(x => ({type: 'pay', amount: moneyNum((x.querySelector('.pye-a') || {}).value || ''), date: normDate(toEn((x.querySelector('.pye-d') || {}).value || '')) || '',
-      by: x.dataset.by || activeUserName(), final: !!(x.querySelector('.pye-f') || {}).checked})).filter(x => x.amount > 0 && x.date);
+      by: x.dataset.by || activeUserName(), final: !!(x.querySelector('.pye-f') || {}).checked})).filter(x => x.amount > 0); /* ۷۳۶: پرداخت قدیمی بی‌تاریخ هم می‌ماند (پیش‌تر با ویرایش حذف می‌شد) */
     const sig = L => JSON.stringify(L.map(e => [amtNum(e.amount), toEn(normDate(e.date) || String(e.date || '')), !!e.final]));
     const old = base.filter(e => e && e.type === 'pay');
     const edited = pe.dataset.touched === '1';
     if(!edited && sig(old) === sig(rows)) return null;
     const tot = rows.reduce((t, e) => t + e.amount, 0), amt = moneyNum(pe.dataset.amt || '');
-    return {log: base.filter(e => !(e && e.type === 'pay')).concat(rows), paid: tot, date: rows.length ? rows[rows.length - 1].date : '',
+    const dated = rows.filter(e => e.date);
+    return {log: base.filter(e => !(e && e.type === 'pay')).concat(rows), paid: tot, date: dated.length ? dated[dated.length - 1].date : '',
       status: rows.some(e => e.final) || (amt > 0 && tot >= amt) ? RV_PAID : (tot > 0 ? PAY_PART : '')};
   };
   document.addEventListener('click', e => {
