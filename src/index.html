@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261204042554">
+<meta name="pm-build" content="20261204044727">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35184,6 +35184,20 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr.hse .nr-hic{color:var(--hs) !important;background:color-mix(in srgb, var(--hs) 13%, transparent) !important;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr.hse .nr-h{box-shadow:inset -3px 0 0 var(--hs);}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-l1 > em.nr-hsv:not(#z9){font-style:normal;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;color:var(--hs);background:color-mix(in srgb, var(--hs) 12%, transparent);margin-inline-start:4px;white-space:nowrap;vertical-align:1px;}
+/* ۷۲۰: اقدام اصلاحی HSE */
+:is(html,#z0) :is(body,#z1) #hseArea .hsf-act{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb, var(--ink) 2.5%, var(--surface));}
+:is(html,#z0) :is(body,#z1) #hseArea .hsc-act{--hc:#2a6fa0;margin-top:8px;padding:9px 11px;border-radius:12px;border:1px solid color-mix(in srgb, var(--hc) 22%, var(--line));background:color-mix(in srgb, var(--hc) 5%, var(--surface));display:grid;gap:6px;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsc-act.late{--hc:#c0392b;} :is(html,#z0) :is(body,#z1) #hseArea .hsc-act.done{--hc:#2e8b57;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-h > u{text-decoration:none;font-size:11.5px;font-weight:800;color:var(--muted);}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-st{font-style:normal;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;color:var(--hc);background:color-mix(in srgb, var(--hc) 13%, transparent);white-space:nowrap;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsc-act > p{margin:0;font-size:13px;line-height:1.8;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-f{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-own{display:inline-flex;align-items:center;gap:6px;font-size:12px;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-own .ava{width:22px !important;height:22px !important;font-size:9px !important;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsa-done{color:#2e8b57 !important;border-color:color-mix(in srgb, #2e8b57 35%, var(--line)) !important;}
+:is(html,#z0) :is(body,#z1) #hseArea .hsl-sum:not(#z9){grid-template-columns:repeat(auto-fit,minmax(140px,1fr));}
+@media (max-width:520px){ :is(html,#z0) :is(body,#z1) #hseArea .hsl-sum:not(#z9){grid-template-columns:repeat(2,1fr);} }
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -86095,7 +86109,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
      جریمهٔ پیمانکار یا کارگر با مبلغ و علت. مثل تدارکات در جدول nudges
      نگه داشته می‌شود؛ جدول تازه‌ای لازم نیست. */
   const HSE_KIND = 'گزارش HSE', HSE_NOTE_KIND = 'ایمنی';
-  const HSE_TYPES = [['inc','حادثه'],['near','شبه‌حادثه'],['act','رفتار ناایمن'],['cond','شرایط ناایمن']];
+  const HSE_TYPES = [['inc','حادثه'],['near','شبه‌حادثه'],['act','رفتار ناایمن'],['cond','شرایط ناایمن'],['fine','جریمه']];
+  /* ۷۲۰: اقدام اصلاحی با مسئول، موعد و وضعیت (باز/بسته) */
+  const hseActOpen = r => !!(r && String(r.action || '').trim() && r.aSt !== 'done');
+  const hseActLate = r => { if(!hseActOpen(r) || !r.aDue) return 0; const d = daysSince(r.aDue); return d != null && d > 0 ? d : 0; };
+  window.hseActOpen = hseActOpen; window.hseActLate = hseActLate;
   const HSE_SEV = [['low','جزئی'],['mid','متوسط'],['high','شدید']];
   const hseState = {tab:'list', list:[], t:0, draft:null, busy:false, f:'all', q:''};
   window.hseSetTab = t => { hseState.tab = t === 'list' ? 'list' : 'new'; if(t === 'list') hseState.q = ''; };
@@ -86115,7 +86133,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return hseState.list;
   }
   const hsePack = d => JSON.stringify({date:d.date, time:d.time || '', type:d.type, sev:d.sev, zone:d.zone || '', ctr:d.ctr || '', people:d.people || '',
-    desc:d.desc || '', cause:d.cause || '', action:d.action || '', files:d.files || '', fine: d.fine && d.fine.on ? d.fine : {}});
+    desc:d.desc || '', cause:d.cause || '', action:d.action || '', aOwn:d.aOwn || '', aDue:d.aDue || '', aSt: String(d.action || '').trim() ? (d.aSt === 'done' ? 'done' : 'open') : '', aDoneAt:d.aDoneAt || '', aDoneBy:d.aDoneBy || '',
+    files:d.files || '', fine: d.fine && d.fine.on ? d.fine : {}});
   function hseNextCode(){
     let mx = 0;
     hseState.list.forEach(r => { const n = parseInt(toEn(String(r.code)).replace(/\D/g, ''), 10); if(!isNaN(n) && n > mx) mx = n; });
@@ -86134,6 +86153,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const msg = hseTypeT(d.type) + ' · ' + (hseSevT(d.sev) || '—') + ' · ' + (d.zone || '—') + ' · ' + (d.ctr || '—')
       + '\n' + (d.desc || '') + (d.cause ? '\nعامل: ' + d.cause : '') + fineTxt;
     const to = new Set(hseRecipients());
+    if(d.aOwn && String(d.action || '').trim()) to.add(d.aOwn);
     if(d.fine && d.fine.on && d.fine.target === 'کارگر'){ try{ (listNames() || []).filter(n => !isAdminName(n) && (window.canUser ? window.canUser(n, 'crew.boss') : false)).forEach(n => to.add(n)); }catch(e){} }
     for(const w of to){
       if(nameKey(w) === nameKey(me)) continue;
@@ -86166,7 +86186,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + '</div></details>'
       + '<label class="te-f"><u>شرح رخداد <i class="req">*</i></u><textarea class="hs-desc" rows="3" aria-required="true" placeholder="چه اتفاقی افتاد؟">' + esc(D.desc) + '</textarea></label>'
       + '<label class="te-f"><u>عامل رخداد <i class="req">*</i></u><textarea class="hs-cause" rows="2" aria-required="true" placeholder="علت یا عامل اصلی — مثلاً نبود حفاظ لبهٔ سقف، نداشتن کمربند ایمنی">' + esc(D.cause) + '</textarea></label>'
-      + '<label class="te-f"><u>اقدام اصلاحی <em>اختیاری</em></u><textarea class="hs-action" rows="2" placeholder="برای جلوگیری از تکرار چه شد یا چه باید بشود">' + esc(D.action) + '</textarea></label>'
+      + '<div class="hsf-act">'
+      +   '<label class="te-f"><u>اقدام اصلاحی <em>اختیاری</em></u><textarea class="hs-action" rows="2" placeholder="برای جلوگیری از تکرار چه باید بشود">' + esc(D.action) + '</textarea></label>'
+      +   '<div class="prf-g">'
+      +     '<label class="te-f"><u>مسئول اقدام</u><input type="text" class="hs-aown" data-list="engineerList" autocomplete="off" placeholder="چه کسی پیگیری می‌کند" value="' + esc(D.aOwn || '') + '"></label>'
+      +     '<label class="te-f"><u>موعد اقدام</u><input type="text" class="hs-adue date-in" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۰" value="' + esc(toFa(D.aDue || '')) + '"></label>'
+      +   '</div>'
+      +   (ed && String(D.action || '').trim() ? '<div class="te-f"><u>وضعیت اقدام</u>' + seg('hs-ast', [['open','باز'],['done','انجام شد']], D.aSt === 'done' ? 'done' : 'open') + '</div>' : '')
+      + '</div>'
       + '<div class="te-f hsf-ph"><u>تصویر <em>عکس محل، تجهیزات یا آسیب</em></u>' + attachFieldHtml(D.files || '', 'hse') + '</div>'
       + '<div class="hsf-fine' + (F.on ? ' on' : '') + '">'
       +   '<button type="button" class="hsf-ft" data-hsfine="1"><span class="st2-tog' + (F.on ? ' on' : '') + '"><i></i></span><b>جریمه</b><small>' + (F.on ? 'جریمهٔ پیمانکار یا کارگر' : 'اگر این رخداد جریمه دارد روشن کنید') + '</small></button>'
@@ -86189,6 +86216,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(host.querySelector('.hs-date')){
       D.date = normDate(v('hs-date')) || D.date; D.time = toEn(v('hs-time')); D.zone = v('hs-zone'); D.ctr = v('hs-ctr'); D.people = v('hs-people');
       D.desc = v('hs-desc'); D.cause = v('hs-cause'); D.action = v('hs-action');
+      if(host.querySelector('.hs-aown')){ D.aOwn = v('hs-aown'); D.aDue = normDate(v('hs-adue')) || ''; }
       const fl = host.querySelector('.hsf-ph .a-link'); if(fl) D.files = fl.value.trim();
       if(D.fine && D.fine.on && host.querySelector('.hs-fname')){ D.fine.name = v('hs-fname'); D.fine.amount = v('hs-famt'); D.fine.reason = v('hs-freason'); }
     }
@@ -86204,7 +86232,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       +   '<span class="hsc-dt">' + esc(toFa(r.date)) + (r.time ? ' · ' + esc(toFa(r.time)) : '') + '</span></div>'
       + '<p class="hsc-d">' + esc(r.desc || '') + '</p>'
       + (r.cause ? '<div class="hsc-k"><u>عامل</u><span>' + esc(r.cause) + '</span></div>' : '')
-      + (r.action ? '<div class="hsc-k"><u>اقدام</u><span>' + esc(r.action) + '</span></div>' : '')
+      + (r.action ? (function(){ const op = hseActOpen(r), late = hseActLate(r);
+          const st = !op ? '<em class="hsa-st ok">انجام شد' + (r.aDoneAt ? ' · ' + esc(toFa(r.aDoneAt)) : '') + '</em>'
+            : late ? '<em class="hsa-st bad">' + toFa(late) + ' روز از موعد گذشته</em>' : '<em class="hsa-st open">باز' + (r.aDue ? ' · تا ' + esc(toFa(r.aDue)) : '') + '</em>';
+          const canDone = op && (canEd || (r.aOwn && nameKey(r.aOwn) === nameKey(activeUserName())));
+          return '<div class="hsc-act' + (op ? (late ? ' late' : ' open') : ' done') + '"><div class="hsa-h"><u>اقدام اصلاحی</u>' + st + '</div><p>' + esc(r.action) + '</p>'
+            + (r.aOwn || canDone ? '<div class="hsa-f">' + (r.aOwn ? '<span class="hsa-own">' + avatarHtml(r.aOwn, 'xs', true) + '<b>' + esc(r.aOwn.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</b></span>' : '<span></span>')
+              + (canDone ? '<button type="button" class="mini hsa-done" data-hsdone="' + esc(r.id) + '">انجام شد</button>' : '') + '</div>' : '')
+            + '</div>'; })() : '')
       + '<div class="hsc-m">' + [r.zone ? '<span>' + esc(r.zone) + '</span>' : '', r.ctr ? '<button type="button" class="hsc-lk" data-hrprof="' + esc(r.ctr) + '">' + esc(r.ctr) + '</button>' : '',
           r.people ? '<span>' + esc(r.people) + '</span>' : '', '<span class="hsc-by">ثبت: ' + esc(r.by || '') + '</span>'].filter(Boolean).join('<i></i>') + '</div>'
       + files
@@ -86220,15 +86255,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const fines = L.filter(r => r.fine && r.fine.on);
     const fineSum = fines.reduce((t, r) => t + (parseInt(toEn(String(r.fine.amount || '')).replace(/\D/g, ''), 10) || 0), 0);
     const f = hseState.f, q = String(hseState.q || '').trim();
-    const shown = L.filter(r => (f === 'all' || (f === 'fine' ? (r.fine && r.fine.on) : r.type === f))
+    const shown = L.filter(r => (f === 'all' || (f === 'open' ? hseActOpen(r) : f === 'fine' ? (r.fine && r.fine.on) : r.type === f))
       && (!q || [r.desc, r.cause, r.zone, r.ctr, r.people, r.code, r.fine && r.fine.name].join(' ').indexOf(q) !== -1));
     const chip = (k, t, n) => '<button type="button" class="' + (f === k ? 'on' : '') + '" data-hsf="' + k + '">' + t + (n ? ' <i>' + toFa(n) + '</i>' : '') + '</button>';
     return '<div class="hsl">'
       + '<div class="hsl-sum"><span><b>' + toFa(mon.length) + '</b><small>گزارش این ماه</small></span>'
       +   '<span class="bad"><b>' + toFa(mon.filter(r => r.type === 'inc').length) + '</b><small>حادثهٔ این ماه</small></span>'
+      +   (function(){ const o = L.filter(hseActOpen), lt = o.filter(r => hseActLate(r)).length; return '<span class="' + (lt ? 'bad' : '') + '"><b>' + toFa(o.length) + '</b><small>اقدام باز' + (lt ? ' · ' + toFa(lt) + ' دیرکرد' : '') + '</small></span>'; })()
       +   '<span><b>' + toFa(fines.length) + '</b><small>جریمه · ' + (fineSum ? toFa(fineSum.toLocaleString('en-US')) + ' ت' : '—') + '</small></span></div>'
       + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار…" value="' + esc(q) + '">'
-      + '<div class="hsl-f">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('') + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
+      + '<div class="hsl-f">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('') + chip('fine', 'جریمه‌دار', fines.length) + chip('open', 'اقدام باز', L.filter(hseActOpen).length) + '</div>'
       + (shown.length ? '<div class="hsl-l">' + shown.map(hseCardHtml).join('') + '</div>' : '<div class="empty">گزارشی نیست.</div>')
       + '</div>';
   }
@@ -86263,7 +86299,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const sv = t.closest('[data-hsv]');
     if(sv){
       hseReadDraft(); const [c, k] = sv.dataset.hsv.split('|'); const D = hseState.draft;
-      if(c === 'hs-type') D.type = k; else if(c === 'hs-sev') D.sev = k;
+      if(c === 'hs-type'){ D.type = k; if(k === 'fine') D.fine = Object.assign({target:'پیمانکار'}, D.fine || {}, {on: true}); }
+      else if(c === 'hs-sev') D.sev = k;
+      else if(c === 'hs-ast'){ D.aSt = k; if(k === 'done' && !D.aDoneAt){ D.aDoneAt = todayShamsi(); D.aDoneBy = activeUserName(); } }
       else if(c === 'hs-ftg'){ D.fine.target = k; if(k === 'کارگر' && D.fine.name === D.ctr) D.fine.name = ''; }
       hseRender(); return;
     }
@@ -86275,6 +86313,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const r = hseState.list.find(x => x.id === edb.dataset.hsedit); if(!r) return;
       hseState.draft = Object.assign({}, r, {editId: r.id, fine: Object.assign({on:false, target:'پیمانکار'}, r.fine || {})});
       hseState.tab = 'new'; hseRender(); try{ host.scrollIntoView({behavior:'smooth', block:'start'}); }catch(err){} return;
+    }
+    const dn = t.closest('[data-hsdone]');
+    if(dn){
+      const r = hseState.list.find(x => x.id === dn.dataset.hsdone); if(!r) return;
+      const ok = await askConfirm('بستن اقدام اصلاحی', 'اقدام اصلاحی گزارش ' + toFa(r.code) + ' انجام‌شده ثبت شود؟');
+      if(!ok) return;
+      const nx = Object.assign({}, r, {aSt:'done', aDoneAt: todayShamsi(), aDoneBy: activeUserName(), fine: r.fine && r.fine.on ? r.fine : {}});
+      try{ await supaFetch('nudges?id=eq.' + encodeURIComponent(r.id), {method:'PATCH', body:{message: hsePack(nx)}}); Object.assign(r, {aSt:'done', aDoneAt: nx.aDoneAt, aDoneBy: nx.aDoneBy}); hseRender(); }
+      catch(err){ showDialog('err','ثبت نشد', 'دوباره تلاش کنید.'); }
+      return;
     }
     const del = t.closest('[data-hsdel]');
     if(del){
@@ -86293,6 +86341,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       if(!D.date){ needField(q('hs-date'), 'تاریخ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
       if(!D.desc){ needField(q('hs-desc'), 'شرح رخداد را بنویسید'); return; }
       if(!D.cause){ needField(q('hs-cause'), 'عامل یا علت رخداد را بنویسید'); return; }
+      if(D.type === 'fine' && !(D.fine && D.fine.on)) D.fine = Object.assign({target:'پیمانکار'}, D.fine || {}, {on: true});
+      if(q('hs-adue') && q('hs-adue').value.trim() && !D.aDue){ needField(q('hs-adue'), 'موعد را به شکل ۱۴۰۵/۰۹/۲۰ بنویسید'); return; }
       if(D.fine && D.fine.on){
         if(!D.fine.name){ needField(q('hs-fname'), 'نام ' + (D.fine.target || 'پیمانکار') + ' را بنویسید'); return; }
         if(!D.fine.reason){ needField(q('hs-freason'), 'علت جریمه را بنویسید'); return; }

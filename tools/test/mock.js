@@ -117,7 +117,7 @@ async function install(page){
       const NS = install.__nudges || (install.__nudges = []);
       if(req.method() === 'POST' && Array.isArray(body)){ const out = body.map(x => { const t = new Date().toISOString(); const r = Object.assign({}, x, {id: 'm' + (NS.length + 1), created_at: t, updated_at: t}); NS.push(r); return r; }); return json(route, out); }
       if(req.method() === 'PATCH'){ const m = url.match(/id=eq\.([^&]+)/); const r = m && NS.find(x => String(x.id) === m[1]); if(r) Object.assign(r, body, {updated_at: new Date().toISOString()}); return json(route, r ? [r] : []); }
-      if(req.method() === 'GET') return json(route, NS.slice().reverse());
+      if(req.method() === 'GET'){ const k = url.match(/[?&]kind=eq\.([^&]+)/); const kd = k ? decodeURIComponent(k[1]) : ''; return json(route, NS.slice().reverse().filter(x => !kd || x.kind === kd)); }
     }
     /* ثبت تازه: مثل سرور واقعی ردیف‌ها را با شناسه برمی‌گرداند (return=representation) */
     /* ۶۴۴: ثبت فرد (سمت، تیم، …) در آزمون هم ماندگار است */
