@@ -60,6 +60,10 @@ function detect(rootSel){
     const pl = Math.min(it.rl, it.l) - bx.b.left, pr = bx.b.right - Math.max(it.rr, it.r);
     if((pl < 2 || pr < 2) && bx.c.textOverflow !== 'ellipsis'){ seenBox.add(bx.e);
       out.push('لبه: «' + it.t + '» ' + (Math.min(pl, pr) < 0 ? 'بریده شده' : 'به لبهٔ قاب چسبیده') + ' (' + Math.round(Math.min(pl, pr)) + 'px) [' + bx.e.tagName.toLowerCase() + '.' + String(bx.e.className || '').trim().split(/\s+/).slice(0, 2).join('.') + ']'); } });
+  /* ۷۲۷: عکس اشخاص همیشه دایره — هر .ava یا عکسی که پهنا و بلندی‌اش برابر نیست، خطاست */
+  document.querySelectorAll('.ava').forEach(av => { const r = av.getBoundingClientRect(); if(r.width < 6 || r.height < 6) return;
+    const cs = getComputedStyle(av); if(cs.visibility === 'hidden' || cs.display === 'none') return;
+    if(Math.abs(r.width - r.height) > 1.5) out.push('بیضی: عکس ' + Math.round(r.width) + '×' + Math.round(r.height) + ' [' + (av.parentElement ? av.parentElement.tagName.toLowerCase() + '.' + String(av.parentElement.className || '').trim().split(/\s+/).slice(0, 2).join('.') : '') + '>' + String(av.className).trim().split(/\s+/).slice(0, 3).join('.') + ']'); });
   return {n: items.length, hits: Array.from(new Set(out)).slice(0, 30)};
 }
 
