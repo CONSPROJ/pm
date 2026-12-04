@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261204091839">
+<meta name="pm-build" content="20261204093038">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35373,6 +35373,20 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) :is(#profileModal,#z2)#profileModal#profileModal#profileModal#profileModal #profileBody > .pc2,
 :is(html,#z0) :is(body,#z1) :is(#profileModal,#z2)#profileModal#profileModal#profileModal#profileModal #profileBody > .pc2 *,
 :is(html,#z0) :is(body,#z1) :is(#profileModal,#z2)#profileModal#profileModal#profileModal#profileModal .pf2-hero{--pc:var(--vz1, var(--sky, #2a6fa0)) !important;}
+/* ۷۳۲: فرم گرهٔ تازه — نوع و جای قرارگیری */
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-seg:not(#z9){display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--field);border:1px solid var(--line);}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-seg > label:not(#z9){flex:1;display:block;margin:0;cursor:pointer;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-seg input:not(#z9){position:absolute;opacity:0;pointer-events:none;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-seg span:not(#z9){display:block;text-align:center;font-size:12px;font-weight:600;padding:6px 6px;border-radius:8px;color:var(--muted);white-space:nowrap;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-seg input:checked + span:not(#z9){background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:800;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-kind:not(#z9){margin-bottom:8px;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-pl:not(#z9){display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-pl > u:not(#z9){text-decoration:none;font-size:12px;font-weight:700;}
+:is(html,#z0) :is(body,#z1) .ogc-pop .ogx-pl select:not(#z9){height:36px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:inherit;font-size:13px;padding:0 8px;color:var(--ink);}
+:is(html,#z0) :is(body,#z1) .ogc-pop [data-ogxnew]:has(input[name="ogxkind"][value="t"]:checked) .ogx-role:not(#z9),
+:is(html,#z0) :is(body,#z1) .ogc-pop [data-ogxnew]:has(input[name="ogxkind"][value="t"]:checked) .og-subt:not(#z9){display:none !important;}
+@keyframes ogNewPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--vz1,#2a6fa0) 55%,transparent);}100%{box-shadow:0 0 0 14px transparent;}}
+:is(html,#z0) :is(body,#z1) .og2 .og-new:not(#z9){animation:ogNewPulse 1.1s ease-out 2;}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -50768,9 +50782,18 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         + '<div class="ogp-fa"><button type="button" class="mini go" data-ogxsave="1">ذخیره</button><button type="button" class="mini" data-ogxadd="' + esc(o.id) + '">+ زیرمجموعه</button><button type="button" class="mini bad" data-ogxdel="' + esc(o.id) + '">حذف سرفصل</button><button type="button" class="mini" data-ogxclose="1">انصراف</button></div></div>';
     }else{
       const x = o.id ? (og.nodes.get(o.id) || {}) : {};
-      pop.innerHTML = '<div class="ogc-poph"><b>' + (o.id ? 'ویرایش کارت' : 'زیرمجموعهٔ تازه') + '</b><small>نام از فهرست افراد یا هر نام دیگر</small></div><div class="ogp-f" data-ogxf="' + esc(o.id || '') + '" data-ogxup="' + esc(o.id ? (x.up || '') : o.up) + '">' + dl
+      /* ۷۳۲: گرهٔ تازه — نوع (کارت شخص/سمت یا سرفصل)، جای قرارگیری (زیر / هم‌سطح / بالای) نسبت به گرهٔ مرجع (پیش‌فرض: همان گره‌ای که «+» رویش زده شد) */
+      const refHtml = o.id ? '' : (function(){ const seen = new Set(), L = []; const tx = (el, q) => String(((el.querySelector(q) || {}).textContent) || '').trim();
+          document.querySelectorAll('.og-edit .ogc [data-ogk]').forEach(el => { const k = el.dataset.ogk; if(seen.has(k) || /^a:/.test(k)) return; seen.add(k);
+            const nm = k === 'g:root' ? 'کل پروژه (سطح اول)' : /^g:/.test(k) ? (tx(el, '.ogc-frl b') || tx(el, 'b')) : tx(el, 'b'); if(nm) L.push([k, nm + (/^g:/.test(k) && k !== 'g:root' ? ' (گروه)' : '')]); });
+          if(o.up && !seen.has(o.up)) L.unshift([o.up, 'همین گره']);
+          return '<div class="ogx-pl"><u>جای قرارگیری</u><span class="ogx-seg" role="radiogroup">' + [['sub', 'زیرمجموعهٔ'], ['peer', 'هم‌سطحِ'], ['sup', 'بالادستِ']].map(([v, t], i) => '<label><input type="radio" name="ogxpl" value="' + v + '"' + (i ? '' : ' checked') + '><span>' + t + '</span></label>').join('') + '</span>'
+            + '<select data-ogxv="ref" data-nons="1">' + L.map(([k, t]) => '<option value="' + esc(k) + '"' + (k === o.up ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>'; })();
+      pop.innerHTML = '<div class="ogc-poph"><b>' + (o.id ? 'ویرایش کارت' : 'گرهٔ تازه در چارت') + '</b><small>' + (o.id ? 'نام از فهرست افراد یا هر نام دیگر' : 'شخص، سمت یا سرفصل (واحد/رشته)') + '</small></div><div class="ogp-f" data-ogxf="' + esc(o.id || '') + '" data-ogxup="' + esc(o.id ? (x.up || '') : o.up) + '"' + (o.id ? '' : ' data-ogxnew="1"') + '>' + dl
+        + (o.id ? '' : '<span class="ogx-seg ogx-kind" role="radiogroup"><label><input type="radio" name="ogxkind" value="p" checked><span>شخص / سمت</span></label><label><input type="radio" name="ogxkind" value="t"><span>سرفصل (واحد، رشته)</span></label></span>')
         + '<label><u>نام</u><input type="text" data-ogxv="n" list="ogxPpl" value="' + esc(x.n || '') + '" placeholder="نام شخص یا واحد" autocomplete="off"></label>'
-        + '<label><u>سمت</u><input type="text" data-ogxv="r" list="ogxPos" value="' + esc(x.r || '') + '" placeholder="مثلاً ناظر مقیم" autocomplete="off"></label>'
+        + '<label class="ogx-role"><u>سمت</u><input type="text" data-ogxv="r" list="ogxPos" value="' + esc(x.r || '') + '" placeholder="مثلاً ناظر مقیم" autocomplete="off"></label>'
+        + refHtml
         + '<label><u>طرف (رنگ)</u><select data-ogxv="sd" data-nons="1"><option value="">مثل بالادست</option>' + OG_SIDES.map(([k, t]) => '<option value="' + k + '"' + (x.sd === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
         + '<div class="ogp-fa"><button type="button" class="mini go" data-ogxsave="1">' + (o.id ? 'ذخیره' : 'افزودن') + '</button>'
         + (o.id ? '<button type="button" class="mini" data-ogxadd="' + esc(o.id) + '">+ زیرمجموعه</button><button type="button" class="mini" data-ogsup="x:' + esc(o.id) + '">+ بالادست</button><button type="button" class="mini bad" data-ogxdel="' + esc(o.id) + '">حذف</button>' : '')
@@ -50806,6 +50829,27 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(f.dataset.ogxext){ obj = {d: v('d')}; if(v('hide')) obj.hide = 1; if(!obj.d && !obj.hide) obj = null; }
     else if(f.dataset.ogxteam){ if(!v('n')){ showDialog('warn', 'عنوان', 'عنوان سرفصل را بنویسید.'); return; } const cur = og.nodes.get(id) || {};
       obj = Object.assign({}, cur, {n: v('n'), disc: v('n'), up: v('up') || cur.up, sd: v('sd'), team: 1}); if(!obj.sd) delete obj.sd; }
+    else if(f.dataset.ogxnew){ if(!v('n')){ showDialog('warn', 'نام', 'نام را بنویسید.'); return; }
+      const kind = (f.querySelector('input[name="ogxkind"]:checked') || {}).value || 'p', pl = (f.querySelector('input[name="ogxpl"]:checked') || {}).value || 'sub';
+      const ref = v('ref') || f.dataset.ogxup || 'g:root';
+      /* بالادستِ گرهٔ مرجع؛ شخصِ بی‌سرپرست = گروه خودش (نه سطح اول) */
+      const parentOf = k => { let u = ''; try{ u = ogUpKey(k) || ''; }catch(e){} if(!u && /^p:/.test(k)){ const pn = ogPeople().find(z => 'p:' + nameKey(z) === k); try{ u = 'g:' + ((ogPersonInfo(pn) || {}).side || 'pm'); }catch(e){ u = 'g:pm'; } } return u || 'g:root'; };
+      const up = pl === 'sub' ? ref : parentOf(ref);
+      id = 'n' + Date.now().toString(36);
+      obj = kind === 't' ? {n: v('n'), disc: v('n'), r: '', up, team: 1} : {n: v('n'), r: v('r'), sd: v('sd'), up}; if(!obj.sd) delete obj.sd;
+      const b0 = f.querySelector('[data-ogxsave]'); if(b0) b0.disabled = true;
+      try{ await ogSaveRow(OG_NODE_KIND, id, obj); og.nodes.set(id, obj);
+        /* «بالادستِ»: گرهٔ مرجع زیر گرهٔ تازه می‌رود */
+        if(pl === 'sup' && ref !== 'g:root'){ const nu = 'x:' + id;
+          if(/^x:/.test(ref)){ const y = Object.assign({}, og.nodes.get(ref.slice(2)) || {}, {up: nu}); await ogSaveRow(OG_NODE_KIND, ref.slice(2), y); og.nodes.set(ref.slice(2), y); }
+          else if(/^p:/.test(ref)){ const n = ogPeople().find(z => 'p:' + nameKey(z) === ref); if(n){ const cur = og.per.get(nameKey(n)) || {}, o2 = {side: cur.side || '', up: nu, fl: cur.fl || []}; await ogSaveRow(OG_PER_KIND, n, o2); og.per.set(nameKey(n), Object.assign({n}, o2)); } }
+          else if(/^e:/.test(ref)){ const k2 = 'o:' + ref.slice(2), o3 = Object.assign({}, og.nodes.get(k2) || {}, {up: nu}); await ogSaveRow(OG_NODE_KIND, k2, o3); og.nodes.set(k2, o3); }
+          else if(/^g:/.test(ref)){ const k2 = 'gp:' + ref.slice(2); await ogSaveRow(OG_NODE_KIND, k2, {up: nu}); og.nodes.set(k2, {up: nu}); } }
+        const pp = document.querySelector('.ogc-pop'); if(pp) pp.remove(); ogRepaintChart();
+        try{ shrToast('«' + obj.n + '» ' + ({sub: 'زیر', peer: 'هم‌سطحِ', sup: 'بالای'})[pl] + ' گرهٔ انتخابی ساخته شد'); }catch(e){}
+        setTimeout(() => { const c = document.querySelector('.og2 [data-ogx="' + CSS.escape(id) + '"]'); if(c){ c.classList.add('og-new'); try{ c.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'}); }catch(e){} setTimeout(() => c.classList.remove('og-new'), 1800); } }, 60); }
+      catch(err){ if(b0) b0.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
+      return; }
     else{ if(!v('n')){ showDialog('warn', 'نام', 'نام را بنویسید.'); return; }
       const cur = id ? (og.nodes.get(id) || {}) : {};
       if(!id) id = 'n' + Date.now().toString(36);
