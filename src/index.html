@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261204050042">
+<meta name="pm-build" content="20261204051223">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35240,6 +35240,15 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) #hseRep .hr-ty{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb, var(--tc,#888) 13%, transparent);color:var(--tc,#888);}
 :is(html,#z0) :is(body,#z1) #hseRep .hr-ty.t-inc{--tc:#c0392b;} :is(html,#z0) :is(body,#z1) #hseRep .hr-ty.t-near{--tc:#d0662a;} :is(html,#z0) :is(body,#z1) #hseRep .hr-ty.t-act{--tc:#c98a1c;} :is(html,#z0) :is(body,#z1) #hseRep .hr-ty.t-cond{--tc:#8a6d1c;} :is(html,#z0) :is(body,#z1) #hseRep .hr-ty.t-fine{--tc:#6d5bb5;}
 :is(html,#z0) :is(body,#z1) #hseRep .hr-emp{padding:30px;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--muted);} :is(html,#z0) :is(body,#z1) #hseRep .hr-emp b{color:var(--ink);}
+/* ۷۲۲: ایمنی در کارت پیمانکار */
+:is(html,#z0) :is(body,#z1) .hse-cv .pf-vh small{display:inline-flex;align-items:center;gap:6px;}
+:is(html,#z0) :is(body,#z1) .hse-cvl{all:unset;cursor:pointer;color:var(--sky, #2a6fa0);font-weight:800;font-size:11px;}
+:is(html,#z0) :is(body,#z1) .hse-cr{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);}
+:is(html,#z0) :is(body,#z1) .hse-crd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;} :is(html,#z0) :is(body,#z1) .hse-crd b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} :is(html,#z0) :is(body,#z1) .hse-crd small{font-size:10.5px;color:var(--muted);}
+:is(html,#z0) :is(body,#z1) .hse-cv .hr-ty{font-style:normal;flex:none;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb, var(--tc,#888) 13%, transparent);color:var(--tc,#888);white-space:nowrap;}
+:is(html,#z0) :is(body,#z1) .hse-cv .hr-ty.t-inc{--tc:#c0392b;} :is(html,#z0) :is(body,#z1) .hse-cv .hr-ty.t-near{--tc:#d0662a;} :is(html,#z0) :is(body,#z1) .hse-cv .hr-ty.t-act{--tc:#c98a1c;} :is(html,#z0) :is(body,#z1) .hse-cv .hr-ty.t-cond{--tc:#8a6d1c;} :is(html,#z0) :is(body,#z1) .hse-cv .hr-ty.t-fine{--tc:#6d5bb5;}
+:is(html,#z0) :is(body,#z1) .hse-cst{font-style:normal;flex:none;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap;--sc:#2a6fa0;color:var(--sc);background:color-mix(in srgb, var(--sc) 12%, transparent);}
+:is(html,#z0) :is(body,#z1) .hse-cst.ok{--sc:#2e8b57;} :is(html,#z0) :is(body,#z1) .hse-cst.bad{--sc:#c0392b;}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -65077,8 +65086,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
             const t = ctrTypeOf(name);
             return (t === 'cons' || t === 'emp' || t === 'own') ? ctPartyHtml(name)
               : rangeBar() + '<div class="empty">برای «' + esc(name) + '» در این بازه گزارش کارگاهی ثبت نشده است. بازهٔ بلندتری را انتخاب کنید.</div>' + ctPartyHtml(name);
-          })()) + (window.pgCtrHtml ? window.pgCtrHtml(name) : '') + (window.spwCtrHtml ? window.spwCtrHtml(name) : '') + (window.spOwnerHtml ? window.spOwnerHtml(name) : '') + ctPfViewHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '') + coCtrSlot(name) + qcCtrSlot(name) + whCtrSlot(name);
+          })()) + (window.pgCtrHtml ? window.pgCtrHtml(name) : '') + (window.spwCtrHtml ? window.spwCtrHtml(name) : '') + (window.spOwnerHtml ? window.spOwnerHtml(name) : '') + ctPfViewHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '') + coCtrSlot(name) + qcCtrSlot(name) + (window.hseCtrSlot ? window.hseCtrSlot(name) : '') + whCtrSlot(name);
       try{ whCtrFill(); qcCtrFill(); coCtrFill(); }catch(e){}
+      try{ window.hseCtrFill && window.hseCtrFill(); }catch(e){}
       ct4Ov();
       /* ۷۰۲: بازهٔ دلخواه روشن بماند (نوار از روی طول بازه نزدیک‌ترین بازهٔ آماده را روشن می‌کرد) */
       if(/^c:/.test(ctMode)){ const pr = ctMode.slice(2).split('|');
@@ -86452,6 +86462,39 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         hrp[t.classList.contains('hr-from') ? 'from' : 'to'] = d || ''; window.hseRepRender(); }
     });
   })();
+
+  /* ====== ۷۲۲: ایمنی در کارت پیمانکار ====== */
+  window.hseCtrSlot = name => '<div class="hse-ctr" data-hsectr="' + esc(name) + '"></div>';
+  window.hseCtrFill = async function(){
+    const slots = Array.from(document.querySelectorAll('[data-hsectr]:not([data-done])')); if(!slots.length) return;
+    try{ await hseLoad(); }catch(e){ return; }
+    const money = hseRepCan();
+    slots.forEach(el => {
+      el.dataset.done = '1'; const nm = el.dataset.hsectr, k = nameKey(nm);
+      const L = hseState.list.filter(r => nameKey(r.ctr || '') === k || (r.fine && r.fine.on && r.fine.target === 'پیمانکار' && nameKey(r.fine.name || '') === k))
+        .sort((a, b) => hseD(b.date).localeCompare(hseD(a.date)));
+      if(!L.length) return;
+      const inc = L.filter(r => r.type === 'inc'), fines = L.filter(r => r.fine && r.fine.on), open = L.filter(hseActOpen), late = open.filter(r => hseActLate(r));
+      const amt = fines.reduce((t, r) => t + hseAmt(r), 0);
+      let free = null; if(inc.length){ try{ free = daysSince(inc[0].date); }catch(e){} }
+      const show = open.concat(L.filter(r => !hseActOpen(r))).slice(0, 4);
+      el.innerHTML = '<div class="pf-view hse-cv"><div class="pf-vh"><b>ایمنی (HSE)</b><small>' + toFa(L.length) + ' گزارش' + (money ? ' · <button type="button" class="hse-cvl" data-hsecrep="' + esc(nm) + '">گزارش کامل ›</button>' : '') + '</small></div>'
+        + '<div class="qc-cs hse-cs"><span><b class="' + (inc.length ? 'bad' : '') + '">' + toFa(inc.length) + '</b><u>حادثه' + (free != null ? ' · ' + toFa(free) + ' روز بی‌حادثه' : '') + '</u></span>'
+        +   '<span><b>' + toFa(fines.length) + '</b><u>جریمه' + (money && amt ? ' · ' + toFa(amt.toLocaleString('en-US')) + ' ت' : '') + '</u></span>'
+        +   '<span><b class="' + (late.length ? 'bad' : '') + '">' + toFa(open.length) + '</b><u>اقدام باز' + (late.length ? ' · ' + toFa(late.length) + ' دیرکرد' : '') + '</u></span></div>'
+        + show.map(r => '<div class="hse-cr t-' + esc(r.type) + '"><em class="hr-ty t-' + esc(r.type) + '">' + esc(hseTypeT(r.type)) + '</em><span class="hse-crd"><b>' + esc(String(r.desc || '').split('\n')[0].slice(0, 80) || '—') + '</b><small>' + esc(toFa(r.date)) + (r.zone ? ' · <bdi>' + esc(r.zone) + '</bdi>' : '') + ' · <bdi dir="ltr">' + esc(toFa(r.code)) + '</bdi></small></span>'
+          + (String(r.action || '').trim() ? '<i class="hse-cst ' + (!hseActOpen(r) ? 'ok' : hseActLate(r) ? 'bad' : 'open') + '">' + esc(hseActTxt(r)) + '</i>' : '') + '</div>').join('')
+        + '</div>';
+    });
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-hsecrep]'); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    hrp.ctr = b.dataset.hsecrep; hrp.type = 'all'; hrp.init = 1; hrp.from = ''; hrp.to = '';
+    try{ const m = document.getElementById('ctProfModal'); if(m){ const x = m.querySelector('[data-ctx]'); if(x) x.click(); else m.remove(); } }catch(er){}
+    try{ switchTab('view'); }catch(er){}
+    setTimeout(() => { const k = document.querySelector('#viewKindCaps [data-kind="hse"]'); if(k){ k.hidden = false; k.click(); } }, 250);
+  }, true);
   function hseWrkList(){
     let dl = document.getElementById('hseWrkList');
     if(!dl){ dl = document.createElement('datalist'); dl.id = 'hseWrkList'; document.body.appendChild(dl); }
