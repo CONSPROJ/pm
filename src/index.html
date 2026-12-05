@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205144458">
+<meta name="pm-build" content="20261205162141">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -111873,7 +111873,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   /* ۷۲۹: نقطهٔ فعال = کارتی که وسطش به وسط ردیف نزدیک‌تر است (مستقل از پهنای کارت و فاصله؛ در RTL هم درست)؛ تعداد نقطه‌ها = تعداد کارت‌های دیده‌شده */
   window.hd4DotsSync = function(g, rebuild){ const dw = g && g.parentElement && g.parentElement.querySelector(':scope > .hd4-dots'); if(!dw) return;
     const C = Array.from(g.children).filter(c => c.offsetWidth > 0);
-    if(rebuild || dw.children.length !== C.length) dw.innerHTML = C.map(() => '<i></i>').join('');
+    if(dw.children.length !== C.length) dw.innerHTML = C.map(() => '<i></i>').join('');
     const gr = g.getBoundingClientRect(), mid = gr.left + gr.width / 2; let bi = 0, bd = 1e9;
     /* لبه‌ها: ابتدای ردیف = اولی، انتهای ردیف = آخری */
     const max = g.scrollWidth - g.clientWidth, sl = Math.abs(g.scrollLeft);
@@ -112408,7 +112408,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const SZ = dashSz();
     /* ۷۱۰: گوشی — یک اسلاید: نمودارها (hdb) ته همان ردیف کارت‌های نمای مدیریتی (hd4)، نه دو ردیف اسلاید جدا */
     if(!dszOn()){ const g4 = H.querySelector('.hd4.open > .hd4-g'), gb = H.querySelector('.hdb-g');
-      if(g4 && gb && gb !== g4){ Array.from(gb.children).forEach(c => g4.appendChild(c)); const hb = gb.closest('.hdb') || gb; hb.classList.add('dsz-gone');
+      /* ۷۵۴: فقط وقتی چیزی برای جابه‌جایی هست؛ پیش‌تر هر بار نقطه‌ها از نو ساخته می‌شد، همین ناظر DOM را دوباره بیدار می‌کرد
+         و روی گوشی حلقهٔ بی‌پایان (۱۶ بار در ثانیه) ساخت = چشمک‌زدن اسلاید و نقطه‌ها */
+      if(g4 && gb && gb !== g4 && gb.children.length){ Array.from(gb.children).forEach(c => g4.appendChild(c)); const hb = gb.closest('.hdb') || gb; if(!hb.classList.contains('dsz-gone')) hb.classList.add('dsz-gone');
         window.hd4DotsSync(g4, true); } }
     /* ۷۰۹: کاشی‌های بالای «نمای پروژه» به همان شبکهٔ نمودارها می‌روند تا همه نسبت به هم جابه‌جا شوند */
     H.querySelectorAll('.hzk').forEach(hz => { const sec = hz.closest('.hz') || hz.parentElement; const g = sec && sec.querySelector('.hdb-g'); if(!g) return;
