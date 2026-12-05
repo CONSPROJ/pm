@@ -129,6 +129,11 @@ async function install(page){
     if(path.startsWith('statements') && req.method() === 'PATCH'){ const m = url.match(/id=eq\.([^&]+)/); const r = m && st.find(x => String(x.id) === decodeURIComponent(m[1])); if(r) Object.assign(r, body); return json(route, r ? [r] : []); }
     if(req.method() === 'POST' && Array.isArray(body)) return json(route, body.map((x, i) => Object.assign({}, x, {id: 'n' + Date.now() + '_' + i})));
     if(req.method() !== 'GET') return json(route, []);
+    /* ۷۴۶: کارگران و اضافه‌کاری نمونه برای آزمون بخش کارگری */
+    if(path.startsWith('workers?') || path === 'workers') return json(route, [
+      {id: 1, code: 'W1', sort: 1, name: 'رضا کریمی', role: 'بنا', active: true, join_date: '1404/01/01', shift: 'day'},
+      {id: 2, code: 'W2', sort: 2, name: 'علی موسوی', role: 'کارگر ساده', active: true, join_date: '1404/01/01', shift: 'day'}]);
+    if(path.startsWith('worker_ot')) return json(route, [{id: 11, date_fa: T0, worker_code: 'W1', worker_name: 'رضا کریمی', engineer: 'آقای کاوه رستمی', activity: 'بتن‌ریزی شبانه', zone: '', t_start: '17:00', t_end: '19:00', hours: 2, created_by: 'آقای کاوه رستمی'}]);
     if(path.startsWith('people')) return json(route, people);
     if(path.startsWith('designs')) return json(route, ds);
     if(path.startsWith('activities')){ const g = url.match(/date_fa=gte\.([\d/]+)/), l = url.match(/date_fa=lte\.([\d/]+)/), e = url.match(/date_fa=eq\.([\d/]+)/);
