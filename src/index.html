@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205122740">
+<meta name="pm-build" content="20261205124219">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35779,6 +35779,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
    و با هر انتخاب (و grid-auto-flow:dense) جای بقیهٔ کارگران عوض می‌شد */
 :is(html,#z0) :is(body,#z1) :is(#panelWrite, #wsHost) #wrkArea #wrkListBox .wrk-list:not(#z9), :is(html,#z0) :is(body,#z1) .wrk-list:not(#z9){grid-template-columns:minmax(0,1fr) !important;grid-auto-flow:row !important;gap:8px !important;}
 :is(html,#z0) :is(body,#z1) .wrk-list > .wrow:not(#z9), :is(html,#z0) :is(body,#z1) .wrk-list > .wrow.open:not(#z9){grid-column:1 / -1 !important;}
+/* ۷۴۹: فهرست پیشنهاد محل (ورودی‌های «محل در هر طبقه» داخل پنجرهٔ طبقات) پشت همان پنجره می‌افتاد؛ فهرست‌های پیشنهاد همیشه رو */
+:is(html,#z0) :is(body,#z1) :is(.dl-pop, .ac-pop, .combo-pop, .sug-pop):not(#z9){z-index:5200 !important;}
+/* ۷۴۹: گوشی — وقتی صفحه‌کلید باز است نوار پایین پنهان؛ پیش‌تر روی صفحه‌کلید بالا می‌آمد یا بعد از بستنش وسط صفحه گیر می‌کرد */
+@media (max-width:1179px){
+  html.kb-open :is(body,#z1) #tabBar.nav5:not(#z9){transform:translateY(130%) !important;opacity:0 !important;pointer-events:none !important;transition:transform .16s ease, opacity .12s ease !important;}
+  html:not(.kb-open) :is(body,#z1) #tabBar.nav5:not(#z9){transition:transform .2s ease, opacity .2s ease;}
+}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -44614,7 +44621,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* ---------- نمایهٔ جست‌وجو ---------- */
     /* نمایهٔ تازه جدا ساخته و آخر کار جایگزین می‌شود؛ تا آماده شود، نمایهٔ قبلی جست‌وجو می‌شود */
     let idx = [], idxAt = 0, idxBusy = null, idxW = null, idxSrc = null;
-    const add = (o) => { o.k = norm([o.title, o.sub, o.extra].filter(Boolean).join(' ')); o.kt = norm(o.title); (idxW || idx).push(o); };
+    const add = (o) => { o.k = norm([o.title, o.sub, o.extra].filter(Boolean).join(' ')); o.kt = norm(o.title); o.kc = o.k.replace(/ /g, ''); (idxW || idx).push(o); };
     const short = n => String(n || '').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '');
     const KIND_IC = {statement:'st', contract:'ct', letter:'lt', minute:'mn', design:'dz'};
     const KIND_FA = {statement:'صورت وضعیت', contract:'قرارداد', letter:'نامه', minute:'صورتجلسه', design:'سند طراحی'};
@@ -44728,15 +44735,19 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         if(!memA) try{ b = (heavyCache && heavyCache.data) || await fetchBundle(normDate(dateInput.value) || todayShamsi()); }catch(e){ b = null; }
         const A = memA || (b && b.admin) || {};
         const ctr = new Map();
-        const addCtr = (name, note) => {
-          let n = String(name || '').trim();
+        /* ۷۴۹: پیمانکاری که سند یا گزارش زنده دارد همیشه پیدا می‌شود (حذفِ پرونده فقط پرونده‌های بی‌داده را از جست‌وجو برمی‌دارد)؛
+           املای خام (پیش از یکی‌سازی) هم در متن جست‌وجوی همان پرونده می‌ماند تا با هر املا پیدا شود */
+        const addCtr = (name, note, ent) => {
+          const raw = String(name || '').trim();
+          let n = raw;
           if(!n || n.length < 2) return;
           try{ n = canonicalName(n) || n; }catch(e){}
           /* نام روی کارت پرونده (حتی وقتی فقط نام شرکت است) */
-          try{ n = ctrCanon(n) || n; const sp = splitParts(n); if(sp) n = sp.n; if(ctrIsHidden(n)) return; }catch(e){}
+          try{ n = ctrCanon(n) || n; const sp = splitParts(n); if(sp) n = sp.n; if(ent && ctrIsHidden(n)) return; }catch(e){}
           const k = norm(n);
-          if(!ctr.has(k)) ctr.set(k, {name:n, docs:0});
-          if(note) ctr.get(k).docs++;
+          if(!ctr.has(k)) ctr.set(k, {name:n, docs:0, al: new Set()});
+          const c = ctr.get(k); if(raw && norm(raw) !== k) c.al.add(raw);
+          if(note) c.docs++;
         };
         const docs = [
           ['statements','statement', r => pick(r,AD.sName), r => pick(r,AD.sNo), r => pick(r,AD.sParty)],
@@ -44808,12 +44819,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         // پیمانکاران از گزارش‌های کارگاه هم
         try{ (allRows || []).forEach(r => addCtr(pick(r,F.contractor))); }catch(e){}
         /* همهٔ پرونده‌های پیمانکاران، مشاوران و کارفرما — حتی بدون گزارش و سند */
-        try{ ctdEntities().forEach(e => addCtr(e.canon)); }catch(e){}
+        try{ ctdEntities().forEach(e => addCtr(e.canon, 0, 1)); }catch(e){}
+        /* پرونده‌ای که فقط از راه گزارش/سند آمده ولی کاربر کل پرونده را حذف کرده (همهٔ املاها) و دیگر هیچ دادهٔ زنده‌ای ندارد، این‌جا نمی‌ماند */
         /* هر پرونده با نوع خودش: کارفرما، مشاور، مالک، تأمین‌کننده یا پیمانکار */
         Array.from(ctr.values()).forEach(c => { let t = 'ctr'; try{ t = ctrTypeOf(c.name) || 'ctr'; }catch(e){}
           const tl = ctrTypeLabel(t);
           add({type:'ctr', id:c.name, title:c.name, tyl: tl,
-            sub: (c.docs ? toFa(c.docs) + ' سند در دفتر فنی · ' : '') + tl + ' پروژه', ava:c.name, extra: tl,
+            sub: (c.docs ? toFa(c.docs) + ' سند در دفتر فنی · ' : '') + tl + ' پروژه', ava:c.name, extra: [tl, 'پیمانکار'].concat(Array.from(c.al || [])).concat((function(){ try{ return ctrNamesOf(c.name) || []; }catch(e){ return []; } })()).join(' '),
             run: () => openContractorProfile(c.name)}); });
         // فعالیت‌ها
         (b && b.tasks || []).forEach(r => {
@@ -44847,7 +44859,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const out = [];
       idx.forEach(o => {
         if(scope && o.type !== scope && !(scope === 'nav' && o.type === 'act')) return;
-        if(!toks.every(t => o.k.indexOf(t) !== -1)) return;
+        /* ۷۴۹: «ارسلانبیک» و «ارسلان بیک» (فاصله/بی‌فاصله) هم‌دیگر را پیدا می‌کنند */
+        if(!toks.every(t => o.k.indexOf(t) !== -1) && !(nq.length > 2 && o.kc && o.kc.indexOf(nq.replace(/ /g, '')) !== -1)) return;
         let s = TYPES[o.type].w;
         if(o.kt === nq) s += 60;
         else if(o.kt.indexOf(nq) === 0) s += 40;
@@ -87241,6 +87254,25 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     hsePrint(html, 'گزارش ' + toFa(r.code || 'HSE') + ' - ' + toFa(r.date || '').replace(/\//g, '-'));
   }
   window.hseOnePdf = id => { const r = hseState.list.find(x => String(x.id) === String(id)); if(r) hsePrintOne(r).catch(e => { hsePrBusy = false; try{ shrToast('چاپ آماده نشد: ' + (e && e.message || e)); }catch(er){} }); };
+  /* ۷۴۹: صفحه‌کلید گوشی — html.kb-open تا نوار پایین پنهان شود؛ بعد از بستن، جای عناصر fixed دوباره حساب می‌شود (iOS) */
+  (function(){
+    const mob = () => { try{ return !window.matchMedia('(min-width:1180px)').matches; }catch(e){ return false; } };
+    const editable = el => !!(el && el.matches && (el.matches('textarea, select, [contenteditable="true"]') || (el.matches('input') && !/^(checkbox|radio|button|submit|reset|file|range|color|hidden|image)$/i.test(el.type || ''))));
+    const H = document.documentElement; let base = window.innerHeight, t = 0;
+    const calc = () => { t = 0; if(!mob()){ H.classList.remove('kb-open'); return; }
+      const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight;
+      if(!editable(document.activeElement)) base = Math.max(base, window.innerHeight);
+      const shrunk = vh < base * 0.8;
+      const on = editable(document.activeElement) && (shrunk || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+      if(H.classList.contains('kb-open') !== on){ H.classList.toggle('kb-open', on);
+        if(!on) requestAnimationFrame(() => { try{ window.scrollTo(window.scrollX, window.scrollY); }catch(e){} }); } };
+    const soon = d => { clearTimeout(t); t = setTimeout(calc, d || 60); };
+    document.addEventListener('focusin', () => soon(30), true);
+    document.addEventListener('focusout', () => soon(120), true);
+    try{ if(window.visualViewport) visualViewport.addEventListener('resize', () => soon(40)); }catch(e){}
+    window.addEventListener('orientationchange', () => { base = 0; soon(400); });
+    window.addEventListener('resize', () => { if(!editable(document.activeElement)) base = window.innerHeight; soon(80); });
+  })();
   window.hseOpenCode = async function(code){
     try{ switchTab('tasks'); }catch(e){}
     try{ window.wsSet && window.wsSet('hse'); }catch(e){}
@@ -99630,6 +99662,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function slPopClose(){ const p = document.getElementById('slPop'); if(p) p.remove(); }
   function slPopOpen(row, btn){
     slPopClose(); if(typeof flpClose === 'function') try{ flpClose(); }catch(e){}
+    /* ۷۴۹: فهرست پیشنهادِ باز (محلِ ردیف) زیر/روی پنجرهٔ طبقات می‌ماند */
+    try{ const ae = document.activeElement; if(ae && ae.blur && ae.matches && ae.matches('input')) ae.blur(); document.querySelectorAll('.combo-pop').forEach(p => { p.hidden = true; }); }catch(e){}
     const sel = new Set(slFsOf(row));
     /* همیشه چندانتخابی؛ با بیش از یک طبقه، برای هر طبقه می‌شود محل جدا گذاشت */
     const multi = true; const per = slPerOf(row);
