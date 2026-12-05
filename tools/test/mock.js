@@ -90,6 +90,9 @@ const prevDay = addDays(T0, -1);
 const dayOf = d => ({rows: activities.filter(r => r.date_fa === d), prev_rows: activities.filter(r => r.date_fa === addDays(d, -1)), issues: issues.filter(r => r.date_fa === d), machines: []});
 function json(route, body, status){ return route.fulfill({status: status || 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(body)}); }
 async function install(page){
+  /* ۷۳۸: دو پیمانکار هم عکس دارند (عکس غیرمربع) تا عکس پیمانکاران در نمودارها و فهرست‌ها هم سنجیده شود */
+  await page.addInitScript(() => { try{ const u = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="130"><rect width="90" height="130" fill="#a75"/><circle cx="45" cy="50" r="22" fill="#fdb"/></svg>');
+    localStorage.setItem('siteLogM.ptyAva.v1.p1', JSON.stringify([['گروهبرقپارس', u], ['نمایسنگالبرز', u]])); }catch(e){} });
   await page.route(/supabase\.co\/(rest|storage|functions)\//, async route => {
     const req = route.request(), url = decodeURIComponent(req.url()), path = url.replace(/^.*\/rest\/v1\//, '');
     let body = {}; try{ body = JSON.parse(req.postData() || '{}'); }catch(e){}
