@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205080113">
+<meta name="pm-build" content="20261205082932">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35693,6 +35693,34 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   :is(html,#z0) :is(body,#z1) .tm2 .tm-r3:not(#z9){grid-template-columns:32px minmax(0,1fr) 40px 38px 38px;column-gap:8px;min-height:44px;}
   :is(html,#z0) :is(body,#z1) .tm2 .tm-a3:not(#z9), :is(html,#z0) :is(body,#z1) .tm2 .tm-a3 > .ava:not(#z9){width:32px !important;height:32px !important;}
   :is(html,#z0) :is(body,#z1) .tm2 .tm-hh3 u:not(#z9){width:38px;} }
+/* ۷۴۵: کادر پیوست هیچ‌وقت در یک ستون باریک شبکه نمی‌نشیند (متن کلمه‌به‌کلمه می‌شکست و دکمه‌ها بیرون کادر می‌رفتند)؛
+   همیشه تمام‌عرض، و اگر جا کم بود دکمه‌ها زیر متن می‌روند — با container query، مستقل از اندازهٔ پنجره */
+:is(html,#z0) :is(body,#z1) :is(.af-grid, .grid, .fx-grid, form, .prf) > .up-field:not(#z9){grid-column:1 / -1 !important;}
+:is(html,#z0) :is(body,#z1) .up-field:not(#z9){container-type:inline-size;width:100%;min-width:0;box-sizing:border-box;}
+:is(html,#z0) :is(body,#z1) .up-field > .up-box:not(#z9){width:100%;box-sizing:border-box;}
+:is(html,#z0) :is(body,#z1) .up-field .up-tx:not(#z9){min-width:120px;}
+:is(html,#z0) :is(body,#z1) .up-field .up-tx b:not(#z9){white-space:nowrap;}
+@container (max-width:560px){
+  :is(html,#z0) :is(body,#z1) .up-field > .up-box:not(#z9){flex-wrap:wrap !important;row-gap:10px;}
+  :is(html,#z0) :is(body,#z1) .up-field > .up-box .up-tx:not(#z9){flex:1 1 0 !important;}
+  :is(html,#z0) :is(body,#z1) .up-field > .up-box .up-hint2:not(#z9){display:none !important;}
+  :is(html,#z0) :is(body,#z1) .up-field > .up-box .up-acts:not(#z9){flex:1 0 100% !important;display:flex !important;flex-wrap:wrap;gap:6px !important;justify-content:flex-start !important;}
+}
+:is(html,#z0) :is(body,#z1) .up-field .up-dest:not(#z9){overflow-wrap:anywhere;}
+/* ۷۴۵: حلقهٔ عکس باریک و عکس کامل داخل آن — پیش‌تر حلقهٔ ۱.۷۵px + نوار سفید ۳.۲۵px روی لبهٔ عکس می‌افتاد؛ عکس بریده و «زوم» دیده می‌شد.
+   حالا عکس با فاصلهٔ کوچک درون حلقه کوچک می‌شود (چیزی از آن پوشیده نمی‌شود) و حلقه فقط یک خط نازک است */
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9):has(> img):has(> .pty-ring):not(#z8){--rg-g:2.5px;background:var(--surface, #fff) !important;}
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9):is(.tiny,.xs,.sm,.chat):has(> img):has(> .pty-ring):not(#z8){--rg-g:2px;}
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9):has(> .pty-ring):not(#z8) > img{width:calc(100% - 2 * var(--rg-g, 2.5px)) !important;height:calc(100% - 2 * var(--rg-g, 2.5px)) !important;min-width:0 !important;justify-self:center !important;align-self:center !important;border-radius:50% !important;image-rendering:auto;}
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9).org:has(> .pty-ring):not(#z8) > img{border-radius:inherit !important;}
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9):not(#z8) > .pty-ring,:is(html,#z0) :is(body,#z1) :is(.ava,#z9):not(#z8) > .pty-ring[style*="--prc"]{box-shadow:inset 0 0 0 1.5px var(--rgc) !important;}
+:is(html,#z0) :is(body,#z1) :is(.ava,#z9):is(.tiny,.xs,.sm,.chat):not(#z8) > .pty-ring,:is(html,#z0) :is(body,#z1) :is(.ava,#z9):is(.tiny,.xs,.sm,.chat):not(#z8) > .pty-ring[style*="--prc"]{box-shadow:inset 0 0 0 1.25px var(--rgc) !important;}
+/* ۷۴۵: شمارهٔ قرارداد، محل و نشان‌های زیر عنوان سند همیشه از ابتدای سطر (راست) — پیش‌تر کد قرارداد به چپ می‌رفت و بقیه راست */
+@media (min-width:1180px){
+  html body :is(#adminView, .adm-host, #deckModal) .adm-fast .afr .afr-ttl:has(> .afr-l1 > u.cd) .afr-l1 > u.cd{justify-self:start !important;}
+  html body :is(#adminView, .adm-host, #deckModal) .adm-fast .afr .afr-l2{justify-content:flex-start !important;justify-self:start !important;}
+  html body :is(#adminView, .adm-host, #deckModal) .adm-fast .afr .afr-ttl, html body :is(#adminView, .adm-host, #deckModal) .adm-fast .afr .afr-tt{text-align:start !important;justify-items:start;}
+}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -87246,7 +87274,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(!hseState.t){ if(!window.hseHomeStat.__ld){ window.hseHomeStat.__ld = 1; hseLoad().then(() => { try{ window.homeSoon && window.homeSoon(); }catch(e){} }).catch(() => {}); } return {ld: false}; }
     const ym = toEn(todayShamsi()).slice(0, 7), M = hseState.list.filter(r => hseD(r.date).slice(0, 7) === ym);
     const fines = M.filter(r => r.fine && r.fine.on), open = hseState.list.filter(hseActOpen);
-    return {ld: true, inc: M.filter(r => r.type === 'inc').length, all: M.length, fineN: fines.length, amt: fines.reduce((t, r) => t + hseAmt(r), 0), open: open.length, late: open.filter(r => hseActLate(r)).length};
+    return {ld: true, inc: M.filter(r => r.type === 'inc').length, uns: M.filter(r => r.type === 'act' || r.type === 'cond').length, near: M.filter(r => r.type === 'near').length, ev: M.filter(r => r.type !== 'fine').length, all: M.length, fineN: fines.length, amt: fines.reduce((t, r) => t + hseAmt(r), 0), open: open.length, late: open.filter(r => hseActLate(r)).length};
   };
   window.hseGoRep = () => { hrp.init = 0; hrp.ctr = ''; hrp.type = 'all'; try{ switchTab('view'); }catch(e){} setTimeout(() => { const k = document.querySelector('#viewKindCaps [data-kind="hse"]'); if(k){ k.hidden = false; k.click(); } }, 250); };
   window.hseCtrSlot = name => '<div class="hse-ctr" data-hsectr="' + esc(name) + '"></div>';
@@ -110763,7 +110791,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       return {v: ld ? n : dots, l: 'سند در جریان', sub: ld ? (hot ? '<i class="dn">' + toFa(hot) + ' بحرانی</i>' : 'بدون مورد بحرانی') : '', attr: 'data-hm="admin"', hot, ic: 'doc'}; }
     if(k === 'prc') return {v: prc ? prc.open : dots, l: 'خرید باز', sub: prc && prc.hot ? '<i class="dn">' + toFa(prc.hot) + ' بحرانی</i>' : 'درخواست‌های جاری', attr: 'data-hm="prcList"', hot: prc && prc.hot, ic: 'prc'};
     if(k === 'hse' || k === 'fine'){ const H = window.hseHomeStat ? window.hseHomeStat() : null, ok = H && H.ld;
-      if(k === 'hse') return {v: ok ? H.inc : dots, l: 'حادثهٔ این ماه', sub: ok ? (H.open ? (H.late ? '<i class="dn">' + toFa(H.open) + ' اقدام باز · ' + toFa(H.late) + ' دیرکرد</i>' : toFa(H.open) + ' اقدام باز') : toFa(H.all) + ' گزارش ایمنی') : '', attr: 'data-hsego="1"', hot: ok && (H.inc || H.late), ic: 'shield'};
+      /* ۷۴۵: همهٔ رخدادهای ایمنی این ماه (حادثه، شبه‌حادثه، رفتار و شرایط ناایمن)، نه فقط حادثه — پیش‌تر رفتار ناایمن صفر نشان داده می‌شد */
+      if(k === 'hse') return {v: ok ? (H.ev || 0) : dots, l: 'رخداد ایمنی این ماه', sub: ok ? ([H.inc ? toFa(H.inc) + ' حادثه' : '', H.uns ? toFa(H.uns) + ' ناایمن' : '', H.near ? toFa(H.near) + ' شبه‌حادثه' : ''].filter(Boolean).join(' · ') || (H.open ? '' : 'بدون رخداد')) + (H.open ? ((H.inc || H.uns || H.near) ? ' · ' : '') + (H.late ? '<i class="dn">' + toFa(H.open) + ' اقدام باز · ' + toFa(H.late) + ' دیرکرد</i>' : toFa(H.open) + ' اقدام باز') : '') : '', attr: 'data-hsego="1"', hot: ok && (H.inc || H.late), ic: 'shield'};
       return {v: ok ? H.fineN : dots, l: 'جریمهٔ این ماه', sub: ok ? (H.amt ? toFa(H.amt.toLocaleString('en-US')) + ' تومان' : 'بدون مبلغ') : '', attr: 'data-hsego="1"', ic: 'shield'}; }
     return null;
   }
