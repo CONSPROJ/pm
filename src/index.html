@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205092737">
+<meta name="pm-build" content="20261205122740">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -43673,6 +43673,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     try{ window.admLzAll && window.admLzAll(document.getElementById('adminView')); }catch(e){}
     // اعلان جریمه: پنل خودِ شخص، بخش «جریمه‌ها»
     // اعلان مرخصی: کارتابل خودِ شخص، بخش «مرخصی»
+    /* ۷۴۸: اعلان ایمنی (HSE) ← میز کار، زبانهٔ HSE و همان گزارش (پیش‌تر به اسناد می‌رفت) */
+    if(kind === 'ایمنی' || kind === 'hse' || kind === 'HSE'){ try{ window.hseOpenCode && window.hseOpenCode(String(id || '')); }catch(e){} return null; }
     if(kind === 'صندوق ورودی'){ try{ window.ibOpenAny ? window.ibOpenAny(String(id || '')) : window.umOpenIb('in', ''); }catch(e){} return null; }
     /* گزارش روزانه (اعلان نقص گزارش و تلنگرش): پیش‌تر هیچ‌جا باز نمی‌شد */
     if(kind === 'daily' || kind === 'missing' || kind === 'گزارش روزانه'){
@@ -87239,6 +87241,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     hsePrint(html, 'گزارش ' + toFa(r.code || 'HSE') + ' - ' + toFa(r.date || '').replace(/\//g, '-'));
   }
   window.hseOnePdf = id => { const r = hseState.list.find(x => String(x.id) === String(id)); if(r) hsePrintOne(r).catch(e => { hsePrBusy = false; try{ shrToast('چاپ آماده نشد: ' + (e && e.message || e)); }catch(er){} }); };
+  window.hseOpenCode = async function(code){
+    try{ switchTab('tasks'); }catch(e){}
+    try{ window.wsSet && window.wsSet('hse'); }catch(e){}
+    try{ await hseLoad(true); }catch(e){}
+    hseState.tab = 'list'; hseState.f = 'all'; hseState.q = '';
+    const c = toEn(String(code || '')).trim(), r = c ? hseState.list.find(x => toEn(String(x.code || '')).trim() === c || String(x.id) === c) : null;
+    hseState.sel = r ? r.id : '';
+    try{ await hseRender(); }catch(e){}
+    if(r) setTimeout(() => { try{ const n = document.querySelector('#hseArea [data-hssel="' + CSS.escape(r.id) + '"]'); if(n) n.scrollIntoView({behavior: 'smooth', block: 'center'}); }catch(e){} }, 250);
+  };
   async function hseRender(){
     const host = document.getElementById('hseArea'), body = document.getElementById('hseBody'); if(!host || !body) return;
     host.querySelectorAll('#hseTabs [data-hstab]').forEach(b => b.classList.toggle('on', b.dataset.hstab === hseState.tab));
