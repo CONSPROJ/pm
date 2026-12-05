@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205074627">
+<meta name="pm-build" content="20261205080113">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -37333,6 +37333,19 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return L.filter(p => p && p.name && !p.pending && p.active !== false && !(typeof staffGone === 'function' && staffGone(p.name))).map(p => p.name).sort((a, b) => a.localeCompare(b, 'fa'));
   }
   window.listNamesAll = listNamesAll;
+  /* ۷۴۴: فهرست کشویی «پرسنل» (engineerList) از جدول افراد پر می‌شود؛ پیش‌تر هیچ‌جا پر نمی‌شد و همهٔ انتخاب‌گرهای
+     مسئول/فرد خالی می‌ماندند («موردی پیدا نشد»). کسی که دوره‌اش تمام شده یا غیرفعال است نمی‌آید. */
+  function engListSync(){
+    const dl = document.getElementById('engineerList'); if(!dl) return;
+    let L = []; try{ L = listNames(); }catch(e){} if(!L.length) return;
+    const want = new Set(L.map(n => nameKey(n)));
+    const sig = L.join('|'); if(dl.__sig === sig && dl.options.length) return; dl.__sig = sig;
+    const have = new Set();
+    Array.from(dl.options).forEach(o => { const k = nameKey(o.value); if(!k || have.has(k) || ((peopleRows || []).some(p => nameKey(p.name) === k) && !want.has(k))) o.remove(); else have.add(k); });
+    L.forEach(n => { const k = nameKey(n); if(have.has(k)) return; have.add(k); const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    try{ window.popCacheClear && window.popCacheClear(); }catch(e){}
+  }
+  window.engListSync = engListSync;
   function listNames(){
     // فهرست ورود فقط از کاربران تأییدشدهٔ پایگاه‌داده ساخته می‌شود
     if(peopleRows && peopleRows.length){
@@ -37553,6 +37566,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
           peopleRows = pjPeopleFilter(got);
           peopleAt = Date.now();
           try{ await staffLoad(); }catch(e){}
+          try{ engListSync(); }catch(e){}
           try{
             localStorage.setItem(PEOPLE_CACHE_KEY, JSON.stringify(got.map(p => ({
               name: p.name, role: p.role || '', level: p.level, avatar_url: p.avatar_url || '',
@@ -37566,6 +37580,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   }
   // بلافاصله بعد از باز شدن برنامه، فهرست تازه از پایگاه‌داده
   setTimeout(() => { loadPeople().then(() => { try{ if(typeof refreshWhoChip === 'function') refreshWhoChip(); }catch(e){} }); }, 300);
+  setTimeout(() => { try{ engListSync(); }catch(e){} }, 0);
   const personRow = n => peopleRows.find(p => nameKey(p.name) === nameKey(n));
 
   /* ====== دورهٔ همکاری پرسنل ======
@@ -68742,6 +68757,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   /* ====== انتخاب فرد با عکس ====== */
   let APN_C = null;
   function allPeopleNames(){
+    try{ window.engListSync && window.engListSync(); }catch(e){}
     const dl = document.getElementById('engineerList');
     const n0 = dl ? dl.options.length : 0, f0 = n0 && dl.options[0].value, l0 = n0 && dl.options[n0 - 1].value;
     /* پروژهٔ غیر اصلی: فقط اعضای همان پروژه (فهرست نام‌ها از گزارش‌ها و کش دستگاه هم می‌آید و نباید افراد پروژهٔ دیگر را نشان دهد) */
@@ -68993,6 +69009,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* رقم فارسی و لاتین یکی حساب می‌شوند: صفحه‌کلید عددی گوشی «7»
        می‌نویسد و فهرست ساعت‌ها «۰۷:۰۰» است؛ پیش‌تر چیزی پیدا نمی‌شد. */
     /* فهرست‌هایی که گزینه‌هایشان گروه دارند (data-g)، با سرتیتر هر گروه */
+    if(/^(engineerList|ownerList)$/.test(popInput.getAttribute('data-list') || '')){ try{ window.engListSync && window.engListSync(); if(popInput.getAttribute('data-list') === 'ownerList') buildOwnerList(); }catch(e){} }
     const dl = document.getElementById(popInput.getAttribute('data-list'));
     /* فهرست پیمانکاران و طرف‌ها از همهٔ گزارش‌ها ساخته می‌شود و سنگین است؛ با هر حرف
        و هر فوکوس از نو ساخته می‌شد و روی گوشی زدن روی خانه‌ها دیر جواب می‌داد */
