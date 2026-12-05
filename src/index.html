@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205133431">
+<meta name="pm-build" content="20261205141018">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35795,6 +35795,19 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 }
 /* دکمهٔ بستن هم هم‌تراز همان ردیف (مرکزش ۱۵px بالاتر بود) */
 @media (min-width:760px){ :is(html,#z0) :is(body,#z1) :is(#ctProfModal,#z2)#ctProfModal#ctProfModal .ct-card.ct4 .ico-btn[aria-label="بستن"]:not(#z9){translate:0 15px;} }
+/* ۷۵۱: فرم قرارداد در «مرکز پرونده‌ها ← قراردادها» و در کارت پیمانکار هم همان پنجرهٔ ثبت/ویرایش اسناد؛ پیش‌تر وسط فهرست باز می‌شد */
+:is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open:not(#z9){position:fixed !important;inset:0 !important;margin:auto !important;width:min(940px, 94vw) !important;max-width:none !important;height:min(880px, 90vh) !important;z-index:3000 !important;display:flex !important;flex-direction:column !important;padding:0 !important;border:1px solid var(--line) !important;border-radius:20px !important;background:var(--surface) !important;box-shadow:0 0 0 100vmax rgba(15,23,42,.48), 0 24px 60px rgba(0,0,0,.28) !important;overflow:hidden !important;isolation:isolate;}
+:is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open > .ctdk-fh:not(#z9){flex:none;margin:0 !important;padding:14px 18px !important;border-bottom:1px solid var(--line);min-height:60px;box-sizing:border-box;}
+:is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open > .ctdk-fh b:not(#z9){font-size:15px;display:flex;align-items:center;gap:8px;min-width:0;}
+:is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open > .ctdk-fh .nf-eno:not(#z9){padding:1px 8px;border-radius:99px;background:var(--field);color:var(--muted);font-size:12px;font-weight:700;}
+:is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open > .nf-body:not(#z9){flex:1 1 auto;min-height:0;overflow:auto !important;overscroll-behavior:contain;padding:16px 18px !important;}
+:is(html,#z0) :is(body,#z1) .cct-full.nf.open > .ctdk-fh > .cct-a:not(#z9){display:flex;gap:6px;margin:0 !important;padding:0 !important;flex:none;}
+:is(html,#z0) :is(body,#z1) .cct-full.nf.open > .ctdk-fh > .cct-a .mx-btn:not(#z9){height:34px;min-height:0;padding:0 12px;font-size:12.5px;}
+@media(max-width:759px){
+  :is(html,#z0) :is(body,#z1) :is(.cct-full, .ctdk-form).nf.open:not(#z9){inset:5vh 0 0 0 !important;width:100vw !important;height:auto !important;margin:0 !important;border-radius:20px 20px 0 0 !important;}
+}
+/* نیاکانی که transform/contain دارند جای fixed را به هم می‌زنند */
+:is(html,#z0) :is(body,#z1) :is(.modal, .ct-card, .ct-body, .ctc-ed, .ctx-sec, .cct, .cdx-body, #ctDir, .ctd-host, .afr, .rv, .adm-sec, .adm-sec-body):has(:is(.cct-full, .ctdk-form).nf.open):not(#z9){content-visibility:visible !important;contain:none !important;transform:none !important;filter:none !important;backdrop-filter:none !important;will-change:auto !important;}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -46211,6 +46224,15 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + '<div class="ctdk-fh"><b>' + (isNew ? 'قرارداد تازه برای ' + esc(ctrCanon(name)) : 'ویرایش قرارداد') + '</b><button type="button" class="ctc-x" data-ctdkfx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
       + '<div class="nf-body">' + admEditHtml('contract', r, isNew ? 'new' : id) + '</div></div>';
   }
+  /* ۷۵۱: Esc پنجرهٔ فرم قرارداد را می‌بندد (نه پنجرهٔ زیرینش را) */
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    const f = Array.from(document.querySelectorAll('.cct-full.nf.open, .ctdk-form.nf.open')).find(x => x.offsetParent || getComputedStyle(x).position === 'fixed');
+    if(!f) return;
+    if(document.querySelector('.combo-pop:not([hidden]), .dl-pop:not([hidden])') && e.target.closest && e.target.closest('input')) return;
+    const x = f.querySelector('[data-cctx], [data-ctdkfx]'); if(!x) return;
+    e.preventDefault(); e.stopImmediatePropagation(); x.click();
+  }, true);
   async function ctdkAfterChange(box){
     try{ clearNetCache(); }catch(e){}
     try{ await loadAdmin(); }catch(e){}
@@ -47522,10 +47544,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function cctEditHtml(r){
     const id = String(pick(r, AD.id) || '');
     return '<div class="cct-ed cct-full adm-k adm-contract nf open" data-new-kind="contract" data-persist="0" data-cctid="' + esc(id) + '">'
-      + '<div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div>'
-      + (id ? '<div class="cct-a"><button type="button" class="mx-btn" data-cctgo="' + esc(id) + '">در دفتر فنی</button>'
-        + (can('write.adm') ? '<button type="button" class="mx-btn dng" data-cctdel="' + esc(id) + '">حذف</button>' : '')
-        + '<button type="button" class="mx-btn" data-cctx="1">بستن</button></div>' : '') + '</div>';
+      + '<div class="ctdk-fh"><b>' + (id ? 'ویرایش قرارداد' + (pick(r, AD.cNo) ? ' <small class="nf-eno">' + esc(toFa(String(pick(r, AD.cNo)))) + '</small>' : '') : 'قرارداد تازه') + '</b>'
+      + (id ? '<span class="cct-a"><button type="button" class="mx-btn" data-cctgo="' + esc(id) + '">در دفتر فنی</button>'
+        + (can('write.adm') ? '<button type="button" class="mx-btn dng" data-cctdel="' + esc(id) + '">حذف</button>' : '') + '</span>' : '')
+      + '<button type="button" class="ctc-x" data-cctx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+      + '<div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div></div>';
   }
   function cctHtml(){
     const q = String(cct.q || '').trim(), qq = toEn(q).toLowerCase();
