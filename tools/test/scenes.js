@@ -33,7 +33,7 @@ const SCENES = [
   ['client-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'شرکت توسعهٔ آریا'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); }, 600); }, '#ctProfModal'],
   ['cons-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'مهندسین مشاور پارس طرح'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); }, 600); }, '#ctProfModal'],
   /* ۶۰۸: کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
-  ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', 's5'); }, 500); }, '#deckModal'],
+  ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', '5'); }, 500); }, '#deckModal'],
   ['person-card', () => { switchTab('home'); setTimeout(() => { window.openProfile ? openProfile('آقای بهرام نیک‌پور') : 0; }, 300); }, '#profileModal'],
   ['admin-console', () => { window.acOpen && acOpen(); }, '#acM'],
   ['hse', () => { switchTab('tasks'); wsSet('hse'); }],

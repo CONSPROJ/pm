@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205061257">
+<meta name="pm-build" content="20261205063217">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -45965,7 +45965,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         const ok = await sendAction({action:'update', target:'contract', id, values: vals});
         f.classList.remove('busy'); sv.disabled = false;
         if(!ok){ showDialog('err', 'ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError = ''; return; }
-        const rNow = (typeof rowMap !== 'undefined' && rowMap.get(id)) || ((adminAll || []).find(a => a.kind === 'contract' && String(pick(a.row, AD.id)) === String(id)) || {}).row;
+        const rNow = (typeof rowMap !== 'undefined' && rowMap.get(id, 'contract')) || ((adminAll || []).find(a => a.kind === 'contract' && String(pick(a.row, AD.id)) === String(id)) || {}).row;
         if(rNow) Object.keys(vals).forEach(k => { try{ setCell(rNow, k, vals[k]); }catch(err){} });
         f.remove();
         showDialog('ok', 'ذخیره شد', 'تغییرات قرارداد ذخیره شد.');
@@ -46827,7 +46827,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   }
   /* فرم الحاقیهٔ تازه */
   function ctAmdOpen(id){
-    const r0 = (typeof admRowById === 'function' ? admRowById(id) : null) || cctRows().find(x => String(pick(x, AD.id)) === String(id)); if(!r0) return;
+    const r0 = (typeof admRowById === 'function' ? admRowById(id, 'contract') : null) || cctRows().find(x => String(pick(x, AD.id)) === String(id)); if(!r0) return;
     const grp = cctRows().filter(x => cctNoK(x) === cctNoK(r0)), main = grp.find(x => !cctAddV(x)) || r0;
     const T = ctTotalAmt(main), E = cctEndOf(main), eff = cbhEff(cendKey(main)), nx = ctNextAdd(main);
     const m = amdShell('الحاقیهٔ تازه', toFa(pick(main, AD.cNo) || '') + ' — ' + (pick(main, AD.cTitle) || 'قرارداد') + (pick(main, AD.cParty) ? ' · ' + pick(main, AD.cParty) : ''));
@@ -47202,7 +47202,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-ctendack]'); if(!b) return;
     e.preventDefault(); e.stopPropagation();
-    const r = (typeof admRowById === 'function') ? admRowById(b.dataset.ctendack) : null; if(!r) return;
+    const r = (typeof admRowById === 'function') ? admRowById(b.dataset.ctendack, 'contract') : null; if(!r) return;
     const S = ctrEndState(r);
     if(!(await askConfirm('اعلام تکمیل قرارداد', 'کار این قرارداد تمام شده یا گذشتن از تاریخ اتمامش مهم نیست؟\n\nهشدار «بحرانی» و محاسبهٔ جریمهٔ تأخیر برای آن بسته می‌شود. (از «پروندهٔ پیمانکاران» دوباره باز می‌شود.)' + (S && S.pen ? '\n\nجریمهٔ محاسبه‌شده تا امروز: ' + arToman(S.pen) + ' تومان' : ''), 'اعلام تکمیل'))) return;
     b.disabled = true;
@@ -53372,7 +53372,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         /* ردیف بررسی داخلی: فقط سهم همین شخص؛ آخرین تأیید پنجرهٔ سپردن را باز می‌کند */
         const rvName = as.dataset.rvperson || '';
         if(rvName){
-          let row0 = rowMap.get(id);
+          let row0 = rowMap.get(id, k);
           if(!row0){ try{ const tr = (profileState.calList || []).concat(Array.from(tfrCards.values())).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
           if(!row0){ showDialog('warn','دوباره امتحان کنید','اطلاعات این سند هنوز بار نشده است.'); return; }
           const cur = String(pick(row0,AD.rvDone) || '').split('|').map(x => x.trim()).filter(Boolean);
@@ -56429,7 +56429,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const mineIss  = day.issues.filter(r => pick(r,F.engineer) === name);
       const mineMac  = day.machines.filter(r => pick(r,F.engineer) === name);
       day.rows.concat(day.issues, day.machines).forEach(r => {
-        const id = pick(r,F.id); if(id) rowMap.set(id, r);
+        const id = pick(r,F.id); if(id) rowMap.setK('day', id, r);
       });
 
       const pfMen = mineRows.reduce((n, r) => n + num(pick(r,F.ostad)) + num(pick(r,F.shagerd)), 0);
@@ -61488,7 +61488,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return '<div class="dsh" data-dshk="' + esc(kind + ':' + id) + '"><div class="dsh-h"><b>قابل مشاهده برای</b>' + (adm ? '<button type="button" class="dsh-b" data-dshare="' + esc(kind + ':' + id) + '">اشتراک با…</button>' : '') + '</div>'
       + '<div class="dsh-l"><span class="dsh-c main"><i></i>تیم مدیریت پروژه</span>' + vis.map(chip).join('') + (T.length && !vis.length ? '<small>هیچ تیم بیرونی این سند را نمی‌بیند</small>' : '') + '</div></div>'; };
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dshare]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    const key = b.dataset.dshare, [kind, id] = key.split(':'), r = (typeof rowMap !== 'undefined' && rowMap.get(id)) || {}; const T = coTeams();
+    const key = b.dataset.dshare, [kind, id] = key.split(':'), r = (typeof rowMap !== 'undefined' && rowMap.get(id, kind)) || {}; const T = coTeams();
     if(!T.length){ try{ showDialog('info', 'تیم بیرونی تعریف نشده', 'برای اشتراک، اول تیم‌های بیرونی (طراح، مشاور، کارفرما، پیمانکار) را در «مدیریت سامانه ← کاربران و تیم‌ها» تعریف کنید.'); }catch(er){} return; }
     const cur = new Set(((SHR.get(key) || {}).to || []).map(coNk));
     const rows = T.map(co => { const byRule = (() => { try{ const sv = SHR.get(key); SHR.delete(key); const ok = coRowOk(kind, r, co); if(sv) SHR.set(key, sv); return ok; }catch(er){ return false; } })();
@@ -61710,7 +61710,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const dqActs = x => { let ok = false; try{ ok = can('tab.admin') && !coScopeMe(); }catch(e){} if(!ok) return ''; const id = pick(x.row, AD.id);
     return '<span class="dq-act">' + DQ_ACTS.map(([st, t, c]) => '<button type="button" class="dq-b ' + c + '" data-dqdo="' + esc(id) + '" data-st="' + esc(st) + '">' + t + '</button>').join('') + '</span>'; };
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dqdo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    const id = b.dataset.dqdo, st = b.dataset.st, r = (typeof rowMap !== 'undefined' && rowMap.get(id)) || ((adminAll || []).find(a => a.kind === 'design' && String(pick(a.row, AD.id)) === String(id)) || {}).row; if(!r) return;
+    const id = b.dataset.dqdo, st = b.dataset.st, r = (typeof rowMap !== 'undefined' && rowMap.get(id, 'design')) || ((adminAll || []).find(a => a.kind === 'design' && String(pick(a.row, AD.id)) === String(id)) || {}).row; if(!r) return;
     let note = ''; if(st !== 'تأیید شده'){ note = window.prompt('یادداشت برای ' + (pick(r, AD.dParty) || 'طراح') + ' (چه چیزی باید اصلاح شود؟):', ''); if(note === null) return; }
     const box = b.closest('.dq-it'); if(box) box.classList.add('busy');
     const ok = await sendAction({action: 'update', target: 'design', id, values: {'وضعیت مدرک': st, __dsDate: todayShamsi(), __dsNote: note}});
@@ -61722,7 +61722,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(box){ box.classList.remove('busy'); box.classList.add('done'); const a = box.querySelector('.dq-act'); if(a) a.innerHTML = '<i class="dq-dn">' + esc(st) + ' ✓</i>'; }
     try{ shrToast(st === 'تأیید شده' ? 'تأیید شد و برای همه منتشر شد' : 'ثبت شد و به طراح خبر داده شد'); }catch(er){} try{ clearNetCache(); setTimeout(loadAdmin, 400); }catch(er){} }, true);
   /* اسناد طراحی ارسالیِ تیم‌های بیرونی در فهرست اسناد با رنگ و برچسب جدا */
-  setInterval(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .afr[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id)) || null; if(!r || !dqExt(r)) return;
+  setInterval(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .afr[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id, 'design')) || null; if(!r || !dqExt(r)) return;
       el.classList.add('dq-ext'); const h = el.querySelector('.afr-ttl, .rv-h, .adm-h, b, .t'); const tag = document.createElement('i'); tag.className = 'dq-xtag'; tag.textContent = 'ارسالی ' + (pick(r, AD.dParty) || 'مشاور'); (h || el).appendChild(tag); }); }catch(e){} }, 1500);
   /* نوار صف بررسی روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد) */
   window.dqStripHtml = function(){ let co = ''; try{ co = coScopeMe(); }catch(e){}
@@ -66059,7 +66059,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const z = pick(r,F.zone), a = pick(r,F.activity), k = pick(r,F.skill);
       const z2 = pick(r,F.sub);
       const rowId = pick(r,F.id);
-      if(rowId) rowMap.set(rowId, r);
+      if(rowId) rowMap.setK('day', rowId, r);
       if(!groups.has(eng)) groups.set(eng, {rows:[], o:0, s:0, project:'', time:''});
       const g = groups.get(eng);
       g.project = g.project || pick(r,F.project);
@@ -66078,8 +66078,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     groups.forEach(g => g.rows.sort(byZone));
     const dIssues = dayIssues || [];
     const dMachines = dayMachines || [];
-    dIssues.forEach(r => { const id = pick(r,I.id); if(id) rowMap.set(id, r); });
-    dMachines.forEach(r => { const id = pick(r,M.id); if(id) rowMap.set(id, r); });
+    dIssues.forEach(r => { const id = pick(r,I.id); if(id) rowMap.setK('day', id, r); });
+    dMachines.forEach(r => { const id = pick(r,M.id); if(id) rowMap.setK('day', id, r); });
     const engs = Array.from(groups.keys()).sort((a,b) => a.localeCompare(b,'fa'));
     const cItems = Array.from(byC, ([label,value]) => ({label,value})).sort((a,b) => b.value - a.value);
     const zItems = Array.from(byZ, ([label,value]) => ({label,value})).sort((a,b) => b.value - a.value);
@@ -69193,7 +69193,24 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   });
 
   /* ====== ثبت‌شده‌های من + ویرایش و حذف روی گوگل‌شیت ====== */
-  const rowMap = new Map();
+  /* ۷۳۹: شناسهٔ هر جدول در پایگاه جداست (صورت وضعیت ۱۲ و نامهٔ ۱۲ و فعالیت ۱۲ هم‌زمان هستند).
+     پیش‌تر همه در یک نقشه با شناسهٔ خالی می‌نشستند و آخری جای قبلی را می‌گرفت؛ کارتابل و کارت‌ها
+     سند دیگری را نشان می‌دادند و ثبت‌ها روی ردیف اشتباه در حافظه می‌نشست. حالا با «نوع + شناسه». */
+  const ROWK = new WeakMap();
+  const rowKN = k => { k = String(k || ''); return /^(activity|issue|machine|report|day)$/.test(k) ? 'day' : (/^(task|tasks|فعالیت)$/.test(k) ? 'task' : k); };
+  class RowMapK extends Map{
+    constructor(){ super(); this.kk = new Map(); }
+    setK(kind, id, row){ if(id == null || id === '' || !row) return; kind = rowKN(kind); this.kk.set(kind + ':' + String(id), row); try{ ROWK.set(row, kind); }catch(e){} super.set(id, row); }
+    get(id, kind){
+      if(!kind) return super.get(id);
+      kind = rowKN(kind);
+      const r = this.kk.get(kind + ':' + String(id)); if(r) return r;
+      const r2 = super.get(id) || super.get(String(id));
+      return (r2 && (!ROWK.has(r2) || ROWK.get(r2) === kind)) ? r2 : undefined;
+    }
+  }
+  const rowMap = new RowMapK();
+  window.__rowKind = r => { try{ return ROWK.get(r) || ''; }catch(e){ return ''; } };
 
   // برگه‌های موانع و ماشین‌آلات جدا شده‌اند
   const I = {
@@ -69546,9 +69563,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const mine = day.rows.filter(r => nameKey(pick(r,F.engineer)) === nameKey(eng));
       const mineIss = day.issues.filter(r => nameKey(pick(r,F.engineer)) === nameKey(eng));
       const mineMac = day.machines.filter(r => nameKey(pick(r,F.engineer)) === nameKey(eng));
-      mine.forEach(r => { const id = pick(r,F.id); if(id) rowMap.set(id, r); });
-      mineIss.forEach(r => { const id = pick(r,I.id); if(id) rowMap.set(id, r); });
-      mineMac.forEach(r => { const id = pick(r,M.id); if(id) rowMap.set(id, r); });
+      mine.forEach(r => { const id = pick(r,F.id); if(id) rowMap.setK('day', id, r); });
+      mineIss.forEach(r => { const id = pick(r,I.id); if(id) rowMap.setK('day', id, r); });
+      mineMac.forEach(r => { const id = pick(r,M.id); if(id) rowMap.setK('day', id, r); });
       lastMine = mine.length ? mine : null;
       lastMineIssues = mineIss;
       lastMineMachines = mineMac;
@@ -71302,7 +71319,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(!table || !id || /^(lists|nudges|feed_reads)$/.test(table)) return;
     const R = await supaFetch(table + '?id=eq.' + encodeURIComponent(id) + '&limit=1');
     const row = Array.isArray(R) ? R[0] : null; if(!row) return;
-    let title = ''; try{ const r0 = (typeof admRowById === 'function') ? admRowById(id) : null; title = r0 ? (arTitleOf(target, r0) || '') : ''; }catch(e){}
+    let title = ''; try{ const r0 = (typeof admRowById === 'function') ? admRowById(id, target) : null; title = r0 ? (arTitleOf(target, r0) || '') : ''; }catch(e){}
     if(!title) title = String(row.title || row.subject || row.name || row.activity || row.number || id).slice(0, 80);
     const meta = {t: table, g: target || '', id: String(id), ti: title, by: activeUserName(), at: new Date().toISOString()};
     let body = JSON.stringify(Object.assign({}, meta, {row}));
@@ -71374,7 +71391,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       try{
         if(obj.action === 'update' && (obj.target === 'statement' || obj.target === 'contract')
            && obj.values && obj.values['rvWho'] != null){
-          const cur = (typeof rowMap !== 'undefined' && rowMap.get) ? rowMap.get(obj.id) : null;
+          const cur = (typeof rowMap !== 'undefined' && rowMap.get) ? rowMap.get(obj.id, obj.target) : null;
           const before = cur ? String(pick(cur,['rvWho']) || '') : '';
           const after = String(obj.values['rvWho'] || '');
           const norm = v => v.split('|').map(x => nameKey(x)).filter(Boolean).sort().join('|');
@@ -71458,7 +71475,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       }
       /* ۶۳۵: تغییرِ ذخیره‌شده همان لحظه در حافظه و صفحه دیده می‌شود (مسئول، بررسی‌کننده، وضعیت…)؛ پیش‌تر تا بارگذاری دوباره دیده نمی‌شد */
       try{ if(obj.action === 'update' && /^(statement|contract|minute|letter|design)$/.test(obj.target) && obj.values && typeof rowMap !== 'undefined'){
-          const r0 = rowMap.get(obj.id); if(r0) Object.keys(obj.values).forEach(k => { if(k.indexOf('__') !== 0) try{ setCell(r0, k, obj.values[k]); }catch(e){} });
+          const r0 = rowMap.get(obj.id, obj.target); if(r0) Object.keys(obj.values).forEach(k => { if(k.indexOf('__') !== 0) try{ setCell(r0, k, obj.values[k]); }catch(e){} });
           clearTimeout(window.__liveT); window.__liveT = setTimeout(() => { try{ if(typeof applyAdminFilters === 'function') applyAdminFilters(); }catch(e){} try{ window.deckRefill && window.deckRefill(); }catch(e){} try{ window.dispatchEvent(new CustomEvent('pm:docs', {detail: {kind: obj.target, id: obj.id}})); }catch(e){} }, 60); } }catch(e){}
       /* ۷۱۰: بعد از ویرایش سند، نمایه‌ها (نام طرف، پیمانکاران، فهرست‌ها، کارت‌ها) از نو ساخته و داده تازه خوانده می‌شود —
          پیش‌تر فقط خانه‌های همان ردیف عوض می‌شد و نام پیمانکار تازه در کارت‌ها و فهرست‌ها نمی‌آمد */
@@ -71481,7 +71498,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const PY_CANCEL = 'ثبت پرداخت لغو شد؛ چیزی تغییر نکرد.';
   const ADM_LIVE_KINDS = ['statement', 'contract', 'letter', 'minute', 'design'];
   function admApplyLocal(kind, id, values){
-    const row = admRowById(id); if(!row) return;
+    const row = admRowById(id, kind); if(!row) return;
     Object.keys(values).forEach(h => {
       if(/^__/.test(h)) return;
       const nk = normKey(h);
@@ -71535,15 +71552,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   window.admLzAll = root => { (root || document).querySelectorAll('.afr-lzmore').forEach(b => admLzMore(b, true)); };
   window.admLzReveal = () => {};
   function admLiveOne(kind, id){
-    const row = admRowById(id); if(!row) return;
+    const row = admRowById(id, kind); if(!row) return;
     const sel = CSS.escape(id);
     const frag = html => { const t = document.createElement('div'); t.innerHTML = html; return t; };
     document.querySelectorAll('.afr[data-afr="' + sel + '"]').forEach(b => {
+      if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* ۷۳۹: نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
       const nb = frag(admFastRow(kind, row)).querySelector('.afr'); if(!nb) return;
       if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });
-    if(kind !== 'minute') document.querySelectorAll('#adminView .rv.adm-k[data-id="' + sel + '"]').forEach(c => {
+    if(kind !== 'minute') document.querySelectorAll('#adminView .rv.adm-k.adm-' + kind + '[data-id="' + sel + '"]').forEach(c => {
       if(c.closest('.dk-adm')) return;
       const nc = frag(admCard(kind, row, true)).querySelector('.rv.adm-k'); if(!nc) return;
       if(c.classList.contains('open')){ nc.classList.add('open'); const ax = nc.querySelector('.adm-exp .ax'); if(ax) ax.textContent = '▴'; }
@@ -71560,7 +71578,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     let admBefore = null;
     try{
       if(obj && obj.action === 'update' && (obj.target === 'statement' || obj.target === 'contract') && obj.values)
-        admBefore = Object.assign({}, admRowById(obj.id) || {});
+        admBefore = Object.assign({}, admRowById(obj.id, obj.target) || {});
     }catch(e){}
     /* رفتن به «پرداخت شده» از هر مسیری: اول مبلغ و تاریخ این پرداخت
        پرسیده می‌شود؛ اگر کامل نباشد «پرداخت جزئی» ثبت می‌شود */
@@ -71582,7 +71600,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     let mnFol = null;
     if(obj && obj.action === 'update' && obj.target === 'minute' && obj.values && obj.values['مسئول پیگیری'] != null){
       try{
-        const b0 = admRowById(obj.id);
+        const b0 = admRowById(obj.id, obj.target);
         const nf = String(obj.values['مسئول پیگیری'] || '').trim();
         if(nf && (!b0 || nameKey(pick(b0,AD.mFollow) || '') !== nameKey(nf)))
           mnFol = {f: nf, subject: obj.values['موضوع صورتجلسه'] || (b0 && pick(b0,AD.mSubject)), text: obj.values['شرح بند'] || (b0 && pick(b0,AD.mText)),
@@ -71592,7 +71610,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* سند طراحی: تغییر وضعیت یا ویرایش از هر مسیری در تاریخچهٔ ویرایش‌ها ثبت می‌شود */
     if(obj && obj.action === 'update' && obj.target === 'design' && obj.values){
       try{
-        const b0 = admRowById(obj.id);
+        const b0 = admRowById(obj.id, obj.target);
         if(b0 && (obj.values['وضعیت مدرک'] != null || obj.values['ویرایش'] != null)){
           const v2 = Object.assign({}, obj.values);
           v2['ویرایش‌ها'] = dsApply(b0, v2);
@@ -71720,7 +71738,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 
     // بخش اداری: ادمین، تهیه‌کنندهٔ گزارش و مسئول همان مورد
     if(scope === 'admin' && (b.dataset.edit != null || b.dataset.del != null || b.dataset.save != null)){
-      const row = rowMap.get(id);
+      const row = rowMap.get(id, target);
       if(row && !canEditAdm(target, row)){
         const writer = pick(row, AD.eng) || '';
         const owner2 = pick(row, AD_OWNER[target] || ['مسئول']) || '';
@@ -71739,7 +71757,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
           'دسترسی شما «فقط مشاهده» است. برای ثبت و ویرایش با مدیر سامانه هماهنگ کنید.');
         return;
       }
-      const owner = pick(rowMap.get(id) || {}, F.engineer);
+      const owner = pick(rowMap.get(id, target) || {}, F.engineer);
       const me = meNow();
       if(lv === 1){ /* ادمین محدودیتی ندارد */ }
       else if(owner && me && owner !== me){
@@ -71753,7 +71771,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     }
 
     if(b.dataset.edit != null){
-      const r = rowMap.get(id); if(!r) return;
+      const r = rowMap.get(id, target); if(!r) return;
       // تهیه‌کننده از فیلد یا از کاربر واردشده گرفته می‌شود
       if(scope === 'admin' && !isAdminUser()
          && !elVal('admOwner') && !activeUserName()){
@@ -71816,7 +71834,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         // ذخیرهٔ مستقیم، بدون صف و بدون تأیید دوم
         const vals = admValues(target, host);
         /* حاضران صورتجلسه در فهرست جدا ذخیره می‌شوند، نه در ستون سطر */
-        if(vals.__att){ try{ const sj = vals['موضوع صورتجلسه'] || pick(rowMap.get(id) || {}, AD.mSubject), mt = vals['تاریخ صورتجلسه'] || pick(rowMap.get(id) || {}, AD.mMeet); mnAttSave(sj, mt, vals.__att); }catch(e){} }
+        if(vals.__att){ try{ const sj = vals['موضوع صورتجلسه'] || pick(rowMap.get(id, 'minute') || {}, AD.mSubject), mt = vals['تاریخ صورتجلسه'] || pick(rowMap.get(id, 'minute') || {}, AD.mMeet); mnAttSave(sj, mt, vals.__att); }catch(e){} }
         delete vals.__att;
         const lmeta = vals.__lmeta; delete vals.__lmeta;
         const dloc = vals.__dloc; delete vals.__dloc;
@@ -71824,17 +71842,17 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         const cbhv = vals.__cbh; delete vals.__cbh;
         host.classList.add('busy');
         const okA = await sendAction({action:'update', target: target, id: id, values: vals});
-        if(okA && lmeta && target === 'letter') try{ await window.ltrMetaSave(id, lmeta, rowMap.get(id)); }catch(e){}
+        if(okA && lmeta && target === 'letter') try{ await window.ltrMetaSave(id, lmeta, rowMap.get(id, 'letter')); }catch(e){}
         if(okA && dloc != null) try{ await window.docLocSave(target, id, dloc); }catch(e){}
         if(okA && cbhv && !cbhv.isNew && target === 'contract' && cbhv.k && cbhv.k !== '__new') try{ await window.cbhSaveKey(cbhv.k, cbhv.rows); }catch(e){}
-        if(okA && cend && target === 'contract') try{ const r1 = rowMap.get(id) || {}; await window.cendSaveFrom(window.cendKeyOfNo(vals['شماره قرارداد'] || pick(r1, AD.cNo)) || ('#' + id), cend); }catch(e){}
+        if(okA && cend && target === 'contract') try{ const r1 = rowMap.get(id, 'contract') || {}; await window.cendSaveFrom(window.cendKeyOfNo(vals['شماره قرارداد'] || pick(r1, AD.cNo)) || ('#' + id), cend); }catch(e){}
         host.classList.remove('busy');
         if(!okA){
           showDialog('err','ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.');
           lastServerError = '';
           return;
         }
-        const rNow = rowMap.get(id);
+        const rNow = rowMap.get(id, target);
         if(rNow) Object.keys(vals).forEach(kk => setCell(rNow, kk, vals[kk]));
         pendingAdmin.delete(id);
         if(typeof clearNetCache === 'function') clearNetCache();
@@ -74128,7 +74146,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   async function notifyNewReviewers(kind, id, added, allNames){
     if(!added || !added.length) return;
     const me = activeUserName(), day = todayShamsi();
-    const r = rowMap.get(id) || {};
+    const r = rowMap.get(id, kind) || {};
     const title = (kind === 'statement')
       ? ('صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''))
       : ('قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''));
@@ -74262,7 +74280,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return m;
   }
   function rfOpen(kind, id, focus){
-    const row = rowMap.get(id);
+    const row = rowMap.get(id, kind);
     if(!row) return;
     if(!canEditAdm(kind, row)){
       showDialog('warn','اجازهٔ ویرایش ندارید','فقط ادمین، تهیه‌کنندهٔ گزارش و مسئول این مورد می‌توانند گردش رسیدگی را عوض کنند.');
@@ -74513,7 +74531,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       e.stopPropagation();
       const id = rvTick.dataset.rvtid, kind = rvTick.dataset.rvtkind;
       const nm = rvTick.dataset.rvtick;
-      const row = rowMap.get(id);
+      const row = rowMap.get(id, kind);
       if(!row) return true;
       let boss = false;
       try{ boss = isAdminUser() || can('review.tickAny'); }catch(e2){}
@@ -74535,7 +74553,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(rvDid){
       e.stopPropagation();
       const id = rvDid.dataset.rvdid, kind = rvDid.dataset.rvkind;
-      const row = rowMap.get(id);
+      const row = rowMap.get(id, kind);
       if(!row) return true;
       const me = activeUserName();
       const cur = String(pick(row,AD.rvDone) || '').split('|')
@@ -74554,7 +74572,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(rvS){
       e.stopPropagation();
       const id = rvS.dataset.rvsave, kind = rvS.dataset.rvkind;
-      const rowNow = rowMap.get(id);
+      const rowNow = rowMap.get(id, kind);
       if(rowNow && !canEditAdm(kind, rowNow)){
         showDialog('warn','اجازهٔ ویرایش ندارید',
           'فقط ادمین، تهیه‌کنندهٔ گزارش و مسئول این مورد می‌توانند مسئولین بررسی را عوض کنند.');
@@ -74652,7 +74670,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(set){
       e.stopPropagation();
       const what = set.dataset.fast, kind = set.dataset.fkind, id = set.dataset.fid;
-      const rowNow = rowMap.get(id);
+      const rowNow = rowMap.get(id, kind);
       if(rowNow && !canEditAdm(kind, rowNow)){
         showDialog('warn','اجازهٔ ویرایش ندارید',
           'فقط ادمین، تهیه‌کنندهٔ گزارش و مسئول این مورد می‌توانند وضعیتش را عوض کنند.');
@@ -75652,7 +75670,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + '</div>';
   }
   function openPathEditor(kind, id){
-    const row = rowMap.get(id);
+    const row = rowMap.get(id, kind);
     if(!row){ showDialog('warn','پیدا نشد','این مورد پیدا نشد؛ صفحه را تازه کنید.'); return; }
     let steps = stageLogOf(row).filter(e => e && !e.type && e.t !== 'notify' && e.to)
       .map(e => ({to: String(e.to), date: e.date || '', by: e.by || ''}));
@@ -80028,7 +80046,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const kind = sec.dataset.fskind, id = sec.dataset.fsid;
     if(!kind || !id || !files || !files.length) return;
     if(sec.classList.contains('busy')) return;
-    const row = (typeof rowMap !== 'undefined' && rowMap.get(id)) || null;
+    const row = (typeof rowMap !== 'undefined' && rowMap.get(id, kind)) || null;
     sec.classList.add('busy');
     { const h = sec.querySelector('.fs-h'); if(h && !h.querySelector('.fs-run')) h.insertAdjacentHTML('beforeend', '<em class="fs-run">در حال آپلود ' + toFa(files.length) + ' فایل…</em>'); }
     const grid = sec.querySelector('.fs-grid');
@@ -80102,7 +80120,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const fr = el.closest('.afr[data-afrkind="design"]'), cd = !fr && el.closest('.rv.adm-k.adm-design');
     const id = fr ? fr.dataset.afr : cd ? (cd.dataset.id || '') : '';
     if(!id) return null;
-    try{ const r = admRowById(id); if(!r || !canUploadAdm('design', r)) return null; }catch(e){ return null; }
+    try{ const r = admRowById(id, 'design'); if(!r || !canUploadAdm('design', r)) return null; }catch(e){ return null; }
     return {el: fr || cd, id};
   };
   /* فرمی که کادر پیوست دارد: رها کردن روی هر جای همان پنجره به کادر پیوستش می‌رود */
@@ -80115,7 +80133,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const fsRowTarget = el => {
     const fr = el && el.closest && el.closest('.afr[data-afr]');
     if(!fr || fr.dataset.afrkind === 'design') return null;
-    try{ const r = admRowById(fr.dataset.afr); if(!r || !canUploadAdm(fr.dataset.afrkind, r)) return null; }catch(e){ return null; }
+    try{ const r = admRowById(fr.dataset.afr, fr.dataset.afrkind); if(!r || !canUploadAdm(fr.dataset.afrkind, r)) return null; }catch(e){ return null; }
     return fr;
   };
   let fsOver = null;
@@ -80901,7 +80919,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   /* خلاصهٔ یک ویرایش یا حذف */
   function pendingEditSummary(id, cur){
     const label = KIND_LABEL[cur.target] || cur.target;
-    const row = rowMap.get(id) || {};
+    const row = rowMap.get(id, cur.target) || {};
     const title = pick(row,AD.sName) || pick(row,AD.cTitle)
                 || pick(row,AD.mSubject) || pick(row,AD.lSubject) || pick(row,AD.dTitle) || '—';
     if(cur.del)
@@ -81147,7 +81165,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 
   // ثبت پرداخت صورت وضعیت
   async function markPaid(id, host){
-    const r = rowMap.get(id);
+    const r = rowMap.get(id, 'statement');
     if(!r) return;
     const box = document.createElement('div');
     box.className = 'blk-edit';
@@ -84577,7 +84595,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         .concat(a.minutes.map(r => ({kind:'minute', row:r})))
         .concat(a.letters.map(r => ({kind:'letter', row:r})))
         .concat((a.designs || []).map(r => ({kind:'design', row:r}))).filter(docRowOk);
-      adminAll.forEach(x => { const id = pick(x.row,AD.id); if(id) rowMap.set(id, x.row); });
+      adminAll.forEach(x => { const id = pick(x.row,AD.id); if(id) rowMap.setK(x.kind, id, x.row); });
       /* ۶۲۸: رشتهٔ قدیمی «تأسیسات برقی» در حافظه «تأسیسات الکتریکال» خوانده می‌شود */
       try{ adminAll.forEach(x => { if(x.kind !== 'design') return; const v = String(pick(x.row,AD.dDisc) || ''); if(/برق/.test(v)) setCell(x.row, AD.dDisc[0], window.elecNorm(v)); }); }catch(e){}
       // حالت پنجره‌ها و محل اسکرول بعد از رندر برمی‌گردد
@@ -85010,8 +85028,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(td.dataset.alc){ const c0 = ALL_COLS.find(c => c[0] === td.dataset.alc); spec = c0 && (ALL_EDIT[c0[0]] || {})[k]; col = c0 ? [c0[1], r => c0[2](k, r)] : null; }
     else{ col = (ATB_COLS[k] || [])[+td.dataset.atc]; spec = col && (ATB_EDIT[k] || {})[col[0]]; }
     if(!spec || !col) return;
-    const hit = (adminAll || []).find(x => String(pick(x.row,AD.id)) === id);
-    const row = hit ? hit.row : (rowMap.get(id) || null); if(!row) return;
+    const hit = (adminAll || []).find(x => x.kind === k && String(pick(x.row,AD.id)) === id);
+    const row = hit ? hit.row : (rowMap.get(id, k) || null); if(!row) return;
     if(!canEditAdm(k, row)){ showDialog('warn', 'اجازهٔ ویرایش ندارید', 'فقط ادمین، تهیه‌کننده و مسئول این سند می‌توانند آن را ویرایش کنند.'); return; }
     const [key, type, extra] = spec, old = String(exact(row, key) || '');
     const shown = type === 'money' ? (old ? toFa(amtNum(old).toLocaleString('en')) : '') : (type === 'date' ? toFa(faDateOf(old) || old) : old);
@@ -85060,8 +85078,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function atbExpand(tr){
     const nx = tr.nextElementSibling;
     if(nx && nx.classList.contains('atb-x')){ nx.remove(); tr.classList.remove('open'); return; }
-    const hit = (adminAll || []).find(x => String(pick(x.row,AD.id)) === tr.dataset.atr);
-    const row = hit ? hit.row : (rowMap.get(tr.dataset.atr) || null); if(!row) return;
+    const hit = (adminAll || []).find(x => (!tr.dataset.atrk || x.kind === tr.dataset.atrk) && String(pick(x.row,AD.id)) === tr.dataset.atr);
+    const row = hit ? hit.row : (rowMap.get(tr.dataset.atr, tr.dataset.atrk) || null); if(!row) return;
     tr.classList.add('open');
     tr.insertAdjacentHTML('afterend', '<tr class="atb-x"><td colspan="' + tr.children.length + '"><div class="atb-card"><div class="adm-list-grid">' + admCard(tr.dataset.atrk, row, true) + '</div></div></td></tr>');
     try{ markAlertCards('#adminView'); }catch(err){}
@@ -85177,8 +85195,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const wasOpen = body.classList.contains('open');
     const want = (forceOpen === true) ? true : !wasOpen;
     if(want && !body.innerHTML){
-      const hit = (adminAll || []).find(x => String(pick(x.row,AD.id)) === String(id));
-      const row = hit ? hit.row : (rowMap.get(id) || null);
+      const hit = (adminAll || []).find(x => (!kind || x.kind === kind) && String(pick(x.row,AD.id)) === String(id));
+      const row = hit ? hit.row : (rowMap.get(id, kind) || null);
       body.innerHTML = row
         ? '<div class="adm-list-grid">' + admCard(kind, row, true) + '</div>'
         : '<div class="empty">این مورد یافت نشد.</div>';
@@ -85339,8 +85357,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     for(let q = lg.length - 1; q >= 0; q--){ if(lg[q] && !lg[q].type && lg[q].to === RV_PAID && lg[q].date) return lg[q].date; }
     return '';
   }
-  function admRowById(id){
+  function admRowById(id, kind){
     id = String(id || '');
+    if(kind && kind !== 'task'){
+      try{ const h = (adminAll || []).find(x => x.kind === kind && String(pick(x.row,AD.id)) === id); if(h) return h.row; }catch(e){}
+      try{ const r = rowMap.get(id, kind); if(r) return r; }catch(e){}
+      try{ const d = deckIndex.get(kind + ':' + id); if(d && d.row) return d.row; }catch(e){}
+      return null;
+    }
     try{ const r = rowMap.get(id); if(r) return r; }catch(e){}
     try{ const h = (adminAll || []).find(x => String(pick(x.row,AD.id)) === id); if(h) return h.row; }catch(e){}
     try{ const d = deckIndex.get(id); if(d && d.row) return d.row; }catch(e){}
@@ -85395,7 +85419,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     return v;
   }
   async function dsRevSend(id, del, order){
-    const r = admRowById(id); if(!r) return false;
+    const r = admRowById(id, 'design'); if(!r) return false;
     const ok = await sendAction({action:'update', target:'design', id, values: dsRevOpValues(r, del, order)});
     if(!ok){ showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return false; }
     try{ window.__admMarkEdited && window.__admMarkEdited('design', id); }catch(e){}
@@ -86136,7 +86160,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   document.addEventListener('click', async e => {
     const mv = e.target.closest && e.target.closest('[data-dsmv], [data-dsdel]'); if(!mv || !dsS || dsS.mode !== 'files') return;
     e.preventDefault(); e.stopPropagation();
-    const S = dsS, r = admRowById(S.id); if(!r) return;
+    const S = dsS, r = admRowById(S.id, 'design'); if(!r) return;
     const n = dsRevsOf(r).length, ri = S.ri;
     if(mv.dataset.dsdel){
       const rv = dsRevsOf(r)[ri] || {};
@@ -86159,7 +86183,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     e.preventDefault();
     const D = dsDrag; dsDrag = null; D.el.classList.remove('dragging');
     const above = w.classList.contains('drop-a'); document.querySelectorAll('.dzl-w.drop-a, .dzl-w.drop-b').forEach(x => x.classList.remove('drop-a', 'drop-b'));
-    const r = admRowById(D.id); if(!r) return; const n = dsRevsOf(r).length;
+    const r = admRowById(D.id, 'design'); if(!r) return; const n = dsRevsOf(r).length;
     /* ترتیب نمایش بالا به پایین = تازه به قدیمی؛ به ترتیب زمانی برگردانده می‌شود */
     const shown = Array.from({length: n}, (_, i) => n - 1 - i).filter(i => i !== D.ri);
     let pos = shown.indexOf(+w.dataset.dsri); if(+w.dataset.dsri === D.ri) return;
@@ -86284,7 +86308,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(m.querySelector('.up-it.busy')){ showDialog('warn', 'آپلود تمام نشده', 'صبر کنید تا آپلود فایل‌ها تمام شود.'); return; }
     const files = String((m.querySelector('.up-field .a-link') || {}).value || '').trim();
     if(S.mode === 'files'){
-      const r0 = admRowById(S.id); if(!r0) return;
+      const r0 = admRowById(S.id, 'design'); if(!r0) return;
       const revs0 = dsRevsOf(r0), isCur = S.ri === revs0.length - 1;
       const erev = String((m.querySelector('.ds-erev') || {}).value || '').trim(), edRaw = String((m.querySelector('.ds-edate') || {}).value || '').trim(), ed0 = edRaw ? normDate(edRaw) : '';
       const erdRaw = String((m.querySelector('.ds-erdate') || {}).value || '').trim(), erd = erdRaw ? normDate(erdRaw) : '';
@@ -86312,7 +86336,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       if(!rv){ showDialog('warn','شماره لازم است','شمارهٔ ویرایش را بنویسید.'); return; }
       if(!d){ showDialog('warn','تاریخ نادرست','تاریخ دریافت را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
       if(rdRaw && !rd){ showDialog('warn','تاریخ نادرست','تاریخ نتیجه را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
-      const r1 = admRowById(S.id); if(!r1) return;
+      const r1 = admRowById(S.id, 'design'); if(!r1) return;
       if(dsRevsOf(r1).some(x => toEn(String(x.rev)) === toEn(rv))){ showDialog('warn','شماره تکراری','ویرایش ' + rv + ' از قبل در این سند هست.'); return; }
       const note1 = String((m.querySelector('.ds-note') || {}).value || '').trim();
       const v1 = {'وضعیت مدرک': S.cur || pick(r1,AD.dStatus) || '', __dsPast: JSON.stringify({rev: rv, d, res: S.st || '', rd, note: note1, link: files})};
@@ -86330,7 +86354,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const note = String((m.querySelector('.ds-note') || {}).value || '').trim();
     const at = String((m.querySelector('.ds-at') || {}).value || '').trim();
     const values = {__dsDate: date, __dsNote: note};
-    const r = admRowById(S.id);
+    const r = admRowById(S.id, 'design');
     if(undo){
       const L = dsRevsOf(r).slice(-1)[0].log.filter(x => x && x.st);
       if(L.length < 2) return;
@@ -100350,7 +100374,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const rvName = as.dataset.rvperson || '';
       if(rvName){
         /* سطر خام سند: از دفتر فنی، یا اگر هنوز بار نشده، از همان ردیف لیست فعالیت */
-        let row0 = rowMap.get(id);
+        let row0 = rowMap.get(id, k);
         if(!row0){ try{ const tr = Array.from(tfrCards.values()).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
         row0 = row0 || {};
         const cur = String(pick(row0,AD.rvDone) || '').split('|')
@@ -100382,7 +100406,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       }else if(k === 'contract'){
         /* قرارداد: «در حال تنظیم» مرحلهٔ رسیدگی است نه ابلاغ؛ «انجام شده»
            یعنی تأیید نهایی. مرحلهٔ جاری فقط وقتی رسیدگی خالی است عوض می‌شود. */
-        const cur = rowMap.get(id);
+        const cur = rowMap.get(id, 'contract');
         const hasRv = !!(cur && String(pick(cur,AD.review) || '').trim());
         values = (want === 'done') ? {'وضعیت رسیدگی':'تایید شده', 'وضعیت ابلاغ':'برون‌سازمانی'}
           : (want === 'todo') ? {'وضعیت ابلاغ':'Hold'}
@@ -101424,7 +101448,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       // wireFastEdit سطر را از rowMap می‌گیرد؛ بدون این، چیپ‌ها بی‌اثرند
       ['statements','contracts','minutes','letters'].forEach(k => {
         (bundle.admin && bundle.admin[k] || []).forEach(r => {
-          const id = pick(r,AD.id); if(id) rowMap.set(id, r);
+          const id = pick(r,AD.id); if(id) rowMap.setK(k.replace(/s$/, ''), id, r);
         });
       });
       let all = Array.isArray(bundle.tasks) ? bundle.tasks.slice() : [];
@@ -106714,7 +106738,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
          جای خودشان را در «موارد اجرایی» دارند. */
       if(kind === 'minute') return;
       const id = String(pick(row,AD.id) || '');
-      if(!id || skip.has(id)) return;
+      if(!id || skip.has(kind + ':' + id) || skip.has('?:' + id)) return;
       {
         let dc = ''; try{ dc = admDoneState(kind, row).cls; }catch(e){}
         if(dc === 'ok') return;                    // پروندهٔ بسته
@@ -106766,11 +106790,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         who: (empDays != null ? 'کارفرما' : (owner || '')),
         whos: (empDays != null ? ['کارفرما'] : [owner].concat(revs2).filter(Boolean)),
         title: title.trim(), text: String(note || '').slice(0, 140),
-        goto:{kind: kind, id: id}, fid:'dk-adm:' + id, seen:true});
+        goto:{kind: kind, id: id}, fid:'dk-adm:' + kind + ':' + id, seen:true});
       /* همین مورد نباید دوباره از مسیر «فعالیت‌ها» کارت بگیرد: نامه و
          صورت وضعیت و قرارداد به‌شکل فعالیت هم در tasksAll هستند و
          بدون این، یک‌بار اینجا و یک‌بار زیر «اجرایی» دیده می‌شدند. */
-      skip.add(id);
+      skip.add(kind + ':' + id);
     });
     return out;
   }
@@ -106785,7 +106809,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const out = [];
     (tasksAll || []).forEach(row => {
       const id = String(pick(row,T.id) || row.__admId || '');
-      if(!id || skip.has(id)) return;
+      if(!id || skip.has((row.__adm && row.__admKind ? row.__admKind : 'task') + ':' + id) || skip.has('?:' + id)) return;
       /* ۷۱۰: ردیف‌های ساخته از اسناد (صورت وضعیت، قرارداد، نامه…) فقط از فهرست اسناد می‌آیند؛ سندی که از آن فهرست بیرون رفته
          (مثلاً بعد از پرداخت جزئی) پیش‌تر این‌جا با برچسب «فعالیت اجرایی» و اطلاعات نادرست پیدا می‌شد */
       if(row.__adm && row.__admKind && row.__admKind !== 'minute') return;
@@ -106821,7 +106845,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const merged = [], byKey = new Map();
     (list || []).forEach(x => {
       const id = String((x.goto && x.goto.id) || '');
-      const row = id ? deckIndex.get(id) : null;
+      const row = id ? deckGet(id, 'task') : null;
       const r = row ? row.row : null;
       if(!r || String(pick(r,T.side) || '').trim() !== 'فعالیت عمومی'){ merged.push(x); return; }
       const key = String(pick(r,T.title) || '') + '¦' + String(pick(r,T.start) || '');
@@ -106839,7 +106863,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     // همهٔ گیرندگان (حتی آن‌ها که انجام داده‌اند) برای نمایش وضعیت
     merged.forEach(g => {
       if(!g.genRows || !g.genRows.length) return;
-      const r0 = (deckIndex.get(g.genRows[0]) || {}).row;
+      const r0 = (deckGet(g.genRows[0], 'task') || {}).row;
       if(!r0) return;
       const key = String(pick(r0,T.title) || '') + '¦' + String(pick(r0,T.start) || '');
       g.genAll = (tasksAll || []).filter(r => String(pick(r,T.side) || '').trim() === 'فعالیت عمومی'
@@ -106909,7 +106933,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* الف) فعالیت‌ها — اجرایی، عمومی و اداری */
     (tasksAll || []).forEach(row => {
       const id = String(pick(row,T.id) || row.__admId || '');
-      if(!id || skip.has(id)) return;
+      if(!id || skip.has((row.__adm && row.__admKind ? row.__admKind : 'task') + ':' + id) || skip.has('?:' + id)) return;
       let st = {cls:''};
       try{ st = taskStatus(row); }catch(e){}
       if(st.cls !== 'done') return;
@@ -106941,7 +106965,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       /* نامه گردش «تمام‌شدن» ندارد (هر نامهٔ بایگانی‌شده اینجا می‌آمد و فهرست را پر می‌کرد) */
       if(!row || kind === 'minute' || kind === 'letter') return;
       const id = String(pick(row,AD.id) || '');
-      if(!id || skip.has(id)) return;
+      if(!id || skip.has(kind + ':' + id) || skip.has('?:' + id)) return;
       let dc = ''; try{ dc = admDoneState(kind, row).cls; }catch(e){}
       if(dc !== 'ok') return;
       const owner = pick(row, AD_OWNER[kind] || AD_OWNER.statement);
@@ -106960,7 +106984,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         who: owner || '', title: String(ttl || KIND_LABEL[kind] || 'مورد اداری').trim(),
         text: [(KIND_LABEL[kind] || ''), 'تمام شده',
                when ? 'تکمیل ' + toFa(when) : ''].filter(Boolean).join(' — '),
-        goto:{kind: kind, id: id}, fid:'dk-done:' + id, seen:true, __when: when});
+        goto:{kind: kind, id: id}, fid:'dk-done:' + kind + ':' + id, seen:true, __when: when});
     });
 
     /* تازه‌ترین‌ها اول، و از هر شاخه فقط چند تا */
@@ -107111,13 +107135,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const skip = new Set();
     feed.forEach(x => {
       const id0 = String((x.goto && x.goto.id) || '');
-      if(id0) skip.add(id0);
+      /* ۷۳۹: کلید «نوع:شناسه»؛ پیش‌تر خبرِ صورت وضعیت ۱۲ کارت فعالیت ۱۲ را هم پنهان می‌کرد */
+      if(id0){ let k0 = ''; try{ k0 = deckKindOf(x); }catch(e){} skip.add((k0 || String(x.goto.kind || '') || '?') + ':' + id0); }
     });
     follow.forEach(g => {
-      (g.genRows || []).forEach(id0 => skip.add(String(id0)));
+      (g.genRows || []).forEach(id0 => skip.add('task:' + String(id0)));
       /* کارت ادغام‌شده وضعیت همهٔ گیرندگان را نشان می‌دهد؛ پس ردیف بقیهٔ
          گیرندگان هم نباید دوباره کارت جدا بگیرد. */
-      (g.genAll || []).forEach(a => { if(a && a.id) skip.add(String(a.id)); });
+      (g.genAll || []).forEach(a => { if(a && a.id) skip.add('task:' + String(a.id)); });
     });
     let adm = [], ex = [];
     try{
@@ -107170,13 +107195,24 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const m = new Map();
     (adminAll || []).forEach(a => {
       const id = String(pick(a.row,AD.id) || '');
-      if(id) m.set(id, {kind: a.kind, row: a.row});
+      if(!id) return;
+      const v = {kind: a.kind, row: a.row};
+      m.set(a.kind + ':' + id, v); if(!m.has(id)) m.set(id, v);
     });
+    /* ۷۳۹: کلید «نوع:شناسه» — فعالیت ۱۲ و صورت وضعیت ۱۲ دو مورد جدا هستند */
     (tasksAll || []).forEach(r => {
-      const id = String(pick(r,T.id) || r.__admId || '');
-      if(id && !m.has(id)) m.set(id, {kind:'task', row: r});
+      if(r && r.__adm){ const k = r.__admKind, id = String(r.__admId || ''); if(k && id && !m.has(k + ':' + id) && r.__admRow) m.set(k + ':' + id, {kind: k, row: r.__admRow}); return; }
+      const id = String(pick(r,T.id) || '');
+      if(!id) return;
+      const v = {kind:'task', row: r};
+      m.set('task:' + id, v); if(!m.has(id)) m.set(id, v);
     });
     deckIndex = m;
+  }
+  function deckGet(id, kind){
+    id = String(id || ''); if(!id) return null;
+    if(kind){ const k = /^(task|tasks|activity|فعالیت)$/.test(String(kind)) ? 'task' : String(kind); return deckIndex.get(k + ':' + id) || null; }
+    return deckIndex.get(id) || null;
   }
   function deckKindOf(x){
     const g = x.goto || {};
@@ -107192,7 +107228,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function deckRowOf(x, kind){
     const id = x.goto && x.goto.id;
     if(!id) return null;
-    const hit = deckIndex.get(String(id));
+    const hit = deckGet(id, kind || deckKindOf(x));
     if(hit) return hit.row;
     if(kind === 'task'){ try{ return taskById(id); }catch(e){ return null; } }
     return null;
@@ -108686,7 +108722,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         (b.admin[k] || []).forEach(row => {
           const x = {kind: kind, row: row}; if(!docRowOk(x)) return;
           out.push(x);
-          try{ const id = pick(row,AD.id); if(id) rowMap.set(id, row); }catch(e){}
+          try{ const id = pick(row,AD.id); if(id) rowMap.setK(kind, id, row); }catch(e){}
         });
       });
       if(out.length) adminAll = out.filter(docRowOk);
@@ -108762,15 +108798,17 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function deckOpenAt(kind, id){
     id = String(id || '');
     if(!id || id === 'general') return false;
-    try{ if(KIND_LABEL[kind] && window.sbRecent){ const r = admRowById(id); if(r){ const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k2 => exact(r, k2)).find(Boolean) || '';
+    try{ if(KIND_LABEL[kind] && window.sbRecent){ const r = admRowById(id, kind); if(r){ const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k2 => exact(r, k2)).find(Boolean) || '';
       const no = exact(r, 'شماره صورت وضعیت') || exact(r, 'شماره قرارداد') || exact(r, 'شماره نامه') || exact(r, 'شماره مدرک') || '';
       window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + window.noFa(no) + ' — ' : '') + (t || window.noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
     let items = [];
     try{ deckReindex(); items = deckBuild() || []; }catch(e){ return false; }
     const meta = new Map(DECK_GROUPS.map(z => [z.g, z]));
-    const hasId = x => String((x.goto && x.goto.id) || '') === id
-      || (x.genRows || []).some(r => String(r) === id)
-      || (x.genAll || []).some(r => r && String(r.id) === id);
+    /* ۷۳۹: نوع هم باید بخواند؛ وگرنه صورت وضعیت ۱۲ کارت نامه یا فعالیت ۱۲ را باز می‌کرد */
+    const kOk = x => { if(!kind) return true; let k = ''; try{ k = deckKindOf(x); }catch(e){} return !k || k === kind; };
+    const hasId = x => (String((x.goto && x.goto.id) || '') === id && kOk(x))
+      || (kind === 'task' && ((x.genRows || []).some(r => String(r) === id)
+      || (x.genAll || []).some(r => r && String(r.id) === id)));
     /* کارِ باز اول، بعد خبرها، بعد تمام‌شده‌ها */
     const rk = x => { const m = meta.get(x.grp) || {}; return m.doneGrp ? 2 : (m.news ? 1 : 0); };
     const hit = items.filter(hasId).sort((a, b) => rk(a) - rk(b))[0];
@@ -109146,7 +109184,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const tk = e.target.closest('[data-dk-rvtick]');
       if(tk){
         const who = tk.dataset.dkRvtick, kind = tk.dataset.kind, id = tk.dataset.id;
-        const hit = deckIndex.get(String(id));
+        const hit = deckGet(id, kind);
         const row = hit ? hit.row : null;
         if(!row) return;
         const cur = reviewersOf(row).filter(n => reviewersDoneOf(row).has(nameKey(n)));
@@ -109169,7 +109207,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       if(rfd){
         e.stopPropagation();
         const id = rfd.dataset.rvdid, kind = rfd.dataset.rvkind;
-        const hit = deckIndex.get(String(id)); let row = hit ? hit.row : null;
+        const hit = deckGet(id, kind); let row = hit ? hit.row : null;
         if(!row){ try{ const a0 = (adminAll || []).find(a => a && a.kind === kind && String(a.id) === String(id)); row = a0 ? a0.row : null; }catch(er){} }
         if(!row || !window.rvSaveDone) return;
         const me2 = activeUserName();
