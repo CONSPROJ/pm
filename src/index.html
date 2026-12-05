@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205073304">
+<meta name="pm-build" content="20261205074627">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -87040,7 +87040,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     area.innerHTML = html; const old = document.title; document.title = title;
     const back = () => { document.title = old; }; window.addEventListener('afterprint', back, {once: true}); setTimeout(back, 60000);
     const im = Array.from(area.querySelectorAll('img')).filter(x => !x.complete);
-    Promise.race([Promise.all(im.map(x => new Promise(r => { x.onload = x.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => window.print());
+    Promise.race([Promise.all(im.map(x => new Promise(r => { x.onload = x.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => { area.querySelectorAll('.hse-pr .ph img').forEach(x => { if(!x.naturalWidth) x.outerHTML = '<span class="nx">عکس در دسترس نیست</span>'; }); window.print(); });
   }
   const HSE_PR_CSS = '.hse-pr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
     + '.hse-pr h1{font-size:17px;margin:0 0 2px;} .hse-pr .sub{color:#666;margin-bottom:12px;font-size:11px;}'
@@ -87048,13 +87048,29 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     + '.hse-pr .k{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px;} .hse-pr .k div{border:1px solid #ddd;border-radius:8px;padding:6px 8px;} .hse-pr .k b{display:block;font-size:16px;} .hse-pr .k small{color:#666;} .hse-pr .k .bad b{color:#c0392b;}'
     + '.hse-pr h2{font-size:12.5px;margin:12px 0 6px;} .hse-pr table{width:100%;border-collapse:collapse;} .hse-pr th,.hse-pr td{border:1px solid #d8dbe0;padding:5px 6px;text-align:right;vertical-align:top;} .hse-pr th{background:#f1f3f6;font-weight:700;}'
     + '.hse-pr .kvg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #d8dbe0;border-radius:8px;overflow:hidden;margin-bottom:10px;} .hse-pr .kvg div{padding:6px 10px;border-left:1px solid #e3e5e9;border-bottom:1px solid #e3e5e9;} .hse-pr .kvg u{display:block;text-decoration:none;color:#666;font-size:9.5px;} .hse-pr .kvg b{font-size:11.5px;} .hse-pr .bx{border:1px solid #d8dbe0;border-radius:8px;padding:8px 10px;margin-bottom:8px;break-inside:avoid;} .hse-pr .bx u{display:block;text-decoration:none;font-weight:800;margin-bottom:4px;} .hse-pr .bx p{margin:0;line-height:1.9;white-space:pre-wrap;}'
-    + '.hse-pr .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;} .hse-pr .ph img{width:100%;height:150px;object-fit:cover;border-radius:6px;border:1px solid #ddd;}'
+    + '.hse-pr .ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;} .hse-pr .ph figure{margin:0;break-inside:avoid;page-break-inside:avoid;} .hse-pr .ph img{display:block;width:100%;height:210px;object-fit:contain;background:#f4f5f7;border-radius:6px;border:1px solid #ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .hse-pr .ph figcaption{font-size:9.5px;color:#555;margin-top:3px;line-height:1.6;} .hse-pr .ph .nx{display:grid;place-items:center;height:210px;border:1px dashed #bbb;border-radius:6px;color:#888;}'
     + '.hse-pr .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;} .hse-pr .sg div{border-top:1px solid #999;padding-top:6px;text-align:center;color:#555;min-height:46px;}'
     + '.hse-pr tr{break-inside:avoid;page-break-inside:avoid;} .hse-pr small{display:block;color:#666;} .hse-pr .bad{color:#c0392b;font-weight:700;} .hse-pr .foot{margin-top:14px;color:#888;font-size:9.5px;}';
   const hseProj = () => { let p = ''; try{ const pj = (typeof pjCur === 'function' && pjCur()) || {}; p = pj.name || pj.title || ''; }catch(e){} if(p) return String(p).trim(); try{ p = (window.projectName && window.projectName()) || (document.querySelector('.brand-sub, .sb-proj b, .pj-name') || {}).textContent || ''; }catch(e){} return String(p || '').trim(); };
-  function hsePrintOne(r){
+  /* ۷۴۳: عکس‌های HSE خصوصی‌اند (s3:…)؛ چاپ نشانی خام را می‌گذاشت و عکس شکسته چاپ می‌شد. حالا هر عکس پیش از چاپ گرفته،
+     کوچک (حداکثر ۱۴۰۰px) و درون‌خطی می‌شود — در چاپ مستقیم و PDF آیفون هر دو درست است */
+  const hsePrBlobUrl = b => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); });
+  async function hsePrImg(a){
+    let b = null;
+    try{ if(a.src === 's3') b = await s3Blob(a); else { const r = await fetch(String(a.url || '').split('#')[0], {referrerPolicy: 'no-referrer'}); if(r.ok) b = await r.blob(); } }catch(e){}
+    if(b){ try{ const bm = await createImageBitmap(b); const k = Math.min(1, 1400 / Math.max(bm.width, bm.height)); const cv = document.createElement('canvas'); cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0, cv.width, cv.height); try{ bm.close(); }catch(e){} return cv.toDataURL('image/jpeg', .86); }
+      catch(e){ try{ return await hsePrBlobUrl(b); }catch(er){} } }
+    try{ return a.src === 's3' ? await s3Url(a.key, a.name, false, a.slot) : String(a.url || '').split('#')[0]; }catch(e){ return ''; }
+  }
+  let hsePrBusy = false;
+  async function hsePrintOne(r){
+    if(hsePrBusy) return; hsePrBusy = true;
     const F = r.fine && r.fine.on ? r.fine : null; let imgs = []; let others = [];
     try{ attachList(r.files || '').forEach(a => { (ATT_KIND(a.ext) === 'img' ? imgs : others).push(a); }); }catch(e){}
+    if(imgs.length){ try{ shrToast('آماده‌سازی ' + toFa(imgs.length) + ' عکس برای چاپ…'); }catch(e){}
+      const U = await Promise.all(imgs.map(a => hsePrImg(a).catch(() => ''))); imgs = imgs.map((a, i) => Object.assign({}, a, {pr: U[i]})); }
+    hsePrBusy = false;
     const kv = (a, b) => '<div><u>' + a + '</u><b>' + (b || '—') + '</b></div>';
     const html = '<section class="hse-pr"><style>' + HSE_PR_CSS + '</style>'
       + '<div class="hd"><div><h1>گزارش رخداد ایمنی (HSE)</h1><small>' + esc(hseProj()) + '</small></div><div style="text-align:left"><div class="no">' + esc(toFa(r.code || '')) + '</div><small>' + esc(toFa(r.date || '')) + (r.time ? ' · ساعت ' + esc(toFa(r.time)) : '') + '</small></div></div>'
@@ -87063,13 +87079,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + '<div class="bx"><u>عامل / علت</u><p>' + esc(r.cause || '—') + '</p></div>'
       + (String(r.action || '').trim() ? '<div class="bx"><u>اقدام اصلاحی</u><p>' + esc(r.action) + '</p><small>' + [r.aOwn ? 'مسئول: ' + esc(r.aOwn) : '', r.aDue ? 'موعد: ' + esc(toFa(r.aDue)) : '', 'وضعیت: ' + esc(hseActTxt(r)) + (r.aDoneAt ? ' (' + esc(toFa(r.aDoneAt)) + ')' : '')].filter(Boolean).join(' · ') + '</small></div>' : '')
       + (F ? '<div class="bx"><u>جریمه</u><p>' + esc([F.target, F.name].filter(Boolean).join(' — ')) + '</p><small>' + [hseAmt(r) ? 'مبلغ: ' + esc(hseMoney(hseAmt(r))) : '', F.reason ? 'علت: ' + esc(F.reason) : ''].filter(Boolean).join(' · ') + '</small></div>' : '')
-      + (imgs.length ? '<h2>تصاویر</h2><div class="ph">' + imgs.map(a => '<img src="' + esc(a.full || a.url) + '" alt="">').join('') + '</div>' : '')
+      + (imgs.length ? '<h2>تصاویر (' + toFa(imgs.length) + ')</h2><div class="ph">' + imgs.map(a => '<figure>' + (a.pr ? '<img src="' + esc(a.pr) + '" alt="">' : '<span class="nx">عکس در دسترس نیست</span>') + (a.note ? '<figcaption>' + esc(a.note) + '</figcaption>' : '') + '</figure>').join('') + '</div>' : '')
       + (others.length ? '<h2>پیوست‌ها</h2><div>' + others.map(a => esc(a.name || a.url)).join('، ') + '</div>' : '')
       + '<div class="sg"><div>تهیه‌کننده<br>' + esc(r.by || '') + '</div><div>مسئول ایمنی (HSE)</div><div>نمایندهٔ پیمانکار' + (r.ctr ? '<br>' + esc(r.ctr) : '') + '</div></div>'
       + '<div class="foot">چاپ: ' + esc(activeUserName() || '') + ' · ' + esc(toFa(todayShamsi())) + '</div></section>';
     hsePrint(html, 'گزارش ' + toFa(r.code || 'HSE') + ' - ' + toFa(r.date || '').replace(/\//g, '-'));
   }
-  window.hseOnePdf = id => { const r = hseState.list.find(x => x.id === id); if(r) hsePrintOne(r); };
+  window.hseOnePdf = id => { const r = hseState.list.find(x => String(x.id) === String(id)); if(r) hsePrintOne(r).catch(e => { hsePrBusy = false; try{ shrToast('چاپ آماده نشد: ' + (e && e.message || e)); }catch(er){} }); };
   async function hseRender(){
     const host = document.getElementById('hseArea'), body = document.getElementById('hseBody'); if(!host || !body) return;
     host.querySelectorAll('#hseTabs [data-hstab]').forEach(b => b.classList.toggle('on', b.dataset.hstab === hseState.tab));
