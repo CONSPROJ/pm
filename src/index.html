@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206171913">
+<meta name="pm-build" content="20261206173043">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -38526,7 +38526,8 @@ body.axq-open{overflow:hidden;}
     if(/401|403|jwt|permission|not authorized|unauthorized/.test(t))
       return 'اجازهٔ این کار را ندارید یا نشست شما منقضی شده است. یک بار از حساب خارج و دوباره وارد شوید.';
     if(/429|too many/.test(t)) return 'درخواست‌ها زیاد شد. کمی صبر کنید و دوباره تلاش کنید.';
-    if(/5\d\d|internal server/.test(t)) return 'سرور موقتاً مشکل دارد. کمی بعد دوباره تلاش کنید.';
+    if(/5\d\d|internal server/.test(t)){ const dt = String((err && (err.detail || '')) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+      return 'سرور موقتاً مشکل دارد (' + (/پایگاه‌داده/.test(raw) ? 'پایگاه‌داده' : /فضای ابری/.test(raw) ? 'فضای ابری' : 'سرور') + (/(\d{3})/.test(raw) ? '، کد ' + raw.match(/(\d{3})/)[1].replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) : '') + '). کمی بعد دوباره تلاش کنید.' + (dt ? '\nجزئیات: ' + dt : ''); }
     return raw || 'خطای نامشخص';
   }
 
@@ -80873,9 +80874,12 @@ body.axq-open{overflow:hidden;}
     nocfg:'فضای ابری هنوز تنظیم نشده است (مدیریت کاربران ← محل آپلود).', bad:'نشانی فایل معتبر نیست.'};
   const S3_SLOT = {1:'فضای اصلی', 2:'فضای جایگزین'};
   function s3Err(r){ const e = new Error(S3_ERR[r && r.reason] || 'فضای ابری پاسخ نداد'); e.status = (r && r.reason) ? 403 : 0; e.reason = r && r.reason; return e; }
+  /* ۷۸۰: خطای گذرای سرور (۵xx، قطع لحظه‌ای) در گرفتن لینک فایل دو بار دیگر با فاصله امتحان می‌شود */
+  const s3Transient = er => { const st = +(er && er.status) || 0; return st >= 500 || st === 429 || (!st && /failed to fetch|networkerror|load failed|timeout|\b5\d\d\b/i.test(String(er && er.message || ''))); };
+  const s3Wait = ms => new Promise(z => setTimeout(z, ms));
   async function s3Rpc(fn, args){
     let r;
-    try{ r = await supaRpc(fn, args); }
+    try{ for(let k = 0; ; k++){ try{ r = await supaRpc(fn, args); break; }catch(e0){ if(k >= 2 || !s3Transient(e0)) throw e0; await s3Wait(700 * (k + 1) * (k + 1)); } } }
     catch(er){ const m = String(er && er.message || ''); if(/404|PGRST202|Could not find/i.test(m)){ const e = new Error('فایل storage_s3.sql (نسخهٔ تازه) هنوز در Supabase اجرا نشده است.'); e.status = 404; throw e; } throw er; }
     if(Array.isArray(r)) r = r[0];
     if(r && r[fn]) r = r[fn];
@@ -81093,9 +81097,16 @@ body.axq-open{overflow:hidden;}
   /* بعضی فضاها (مثل لیارا) نشانی‌ای به شکل bucket.host/key می‌خواهند؛ اگر
      شکل فعلی 404 داد، شکل دیگر امتحان می‌شود */
   async function s3Fetch(a){
-    const u = await s3Url(a.key, a.name, false, a.slot);
+    let u = await s3Url(a.key, a.name, false, a.slot);
     let r = null;
-    try{ r = await fetch(u, {referrerPolicy:'no-referrer'}); }catch(e){}
+    /* فضای ابری گاهی لحظه‌ای ۵۰۲/۵۰۳ می‌دهد: تا دو بار دیگر با لینک تازه */
+    for(let k = 0; k < 3; k++){
+      r = null; try{ r = await fetch(u, {referrerPolicy:'no-referrer'}); }catch(e){}
+      if(r && r.ok) return r;
+      if(r && r.status < 500 && r.status !== 429) break;
+      if(!r && navigator.onLine === false) break;
+      if(k < 2){ await s3Wait(700 * (k + 1) * (k + 1)); s3Cache.delete(a.key + '|'); try{ u = await s3Url(a.key, a.name, false, a.slot); }catch(e){ break; } }
+    }
     if(r && r.ok) return r;
     /* خواندن از داخل سایت ممکن نشد (اجازهٔ CORS برای GET نیست یا 404): لینک
        مستقیم داده می‌شود تا فایل در مرورگر باز شود */
@@ -81113,7 +81124,7 @@ body.axq-open{overflow:hidden;}
     const u = r.url;
     if(!r.ok){
       const t = String(await r.text().catch(() => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
-      throw new Error('فضای ابری فایل را نداد (کد ' + toFa(r.status) + ')' + (t ? ' — ' + t : ''));
+      const e3 = new Error('فضای ابری فایل را نداد (کد ' + toFa(r.status) + ')' + (t ? ' — ' + t : '')); e3.status = r.status; if(r.status >= 500) e3.message = 'فضای ابری موقتاً پاسخ نداد (کد ' + r.status + ')' + (t ? ' — ' + t : ''); throw e3;
     }
     const len = +r.headers.get('content-length') || 0;
     if(len > S3_BLOB_MAX){ const e = new Error('big'); e.big = u; throw e; }
