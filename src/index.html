@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206051548">
+<meta name="pm-build" content="20261206052712">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -81577,6 +81577,40 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 
 
   // ثبت مورد اداری تازه (چه از جعبهٔ افزودن، چه از فرم خالی داخل فهرست)
+  /* ====== ۷۵۶: هشدار ثبت تکراری قرارداد و نامه ======
+     قرارداد: همان شماره (و همان شمارهٔ الحاقیه)؛ اگر شماره ندارد، همان عنوان با همان طرف.
+     نامه: همان شماره (و اگر هر دو جهت دارند، همان جهت)؛ اگر شماره ندارد، همان موضوع، همان طرف و همان تاریخ.
+     هم ردیف‌های ثبت‌شده و هم موارد در صف ثبت سنجیده می‌شوند. فقط هشدار است؛ کاربر می‌تواند باز هم ثبت کند. */
+  const dupK = v => toEn(String(v == null ? '' : v)).toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\-_\/\\.,،:ـ()«»"'#]+/g, '');
+  const dupAdd = v => +(toEn(String(v || '')).match(/\d+/) || [0])[0] || (String(v || '').trim() ? 1 : 0);
+  function admDupFind(kind, it){
+    if(kind !== 'contract' && kind !== 'letter') return [];
+    const rows = [];
+    try{ (adminAll || []).forEach(a => { if(a.kind === kind && a.row) rows.push({r: a.row}); }); }catch(e){}
+    try{ (pendingNewAdmin || []).forEach(x => { if(x.kind === kind && x.item && x.item !== it) rows.push({q: x.item}); }); }catch(e){}
+    const same = (a, b) => { const x = String(a || '').trim(), y = String(b || '').trim(); if(!x || !y) return false; try{ return sameEntity(x, y); }catch(e){ return dupK(x) === dupK(y); } };
+    const out = [];
+    if(kind === 'contract'){
+      const no = dupK(it.number), ad = dupAdd(it.addendum), ti = dupK(it.title);
+      rows.forEach(o => { const g = o.r ? {no: pick(o.r, AD.cNo), ad: pick(o.r, AD.cAdd), ti: pick(o.r, AD.cTitle), pa: pick(o.r, AD.cParty), d: pick(o.r, AD.cStart) || pick(o.r, AD.cDate)} : {no: o.q.number, ad: o.q.addendum, ti: o.q.title, pa: o.q.party, d: o.q.startDate || o.q.sentDate, q: 1};
+        if(no ? (dupK(g.no) === no && dupAdd(g.ad) === ad) : (ti && dupK(g.ti) === ti && same(g.pa, it.party) && !dupAdd(g.ad) === !ad)) out.push(g); });
+    }else{
+      const no = dupK(it.number), su = dupK(it.subject), dt = dupK(normDate(it.sentDate) || it.sentDate), dir = String(it.direction || '').trim();
+      rows.forEach(o => { const g = o.r ? {no: pick(o.r, AD.lNo), ti: pick(o.r, AD.lSubject), pa: pick(o.r, AD.lParty), d: pick(o.r, AD.lDate), dir: pick(o.r, ['جهت نامه'])} : {no: o.q.number, ti: o.q.subject, pa: o.q.party, d: o.q.sentDate, dir: o.q.direction, q: 1};
+        const gd = String(g.dir || '').trim();
+        if(no ? (dupK(g.no) === no && (!dir || !gd || gd === dir)) : (su && dupK(g.ti) === su && same(g.pa, it.party) && dt && dupK(normDate(g.d) || g.d) === dt)) out.push(g); });
+    }
+    return out;
+  }
+  async function admDupAsk(kind, it){
+    const L = admDupFind(kind, it); if(!L.length) return true;
+    const one = KIND_ONE(kind), g = L[0];
+    const desc = [g.no ? 'شمارهٔ ' + toFa(g.no) + (kind === 'contract' && dupAdd(g.ad) ? ' · الحاقیهٔ ' + toFa(dupAdd(g.ad)) : '') : '', g.ti ? '«' + g.ti + '»' : '', g.pa ? 'طرف: ' + g.pa : '', g.d ? 'تاریخ ' + toFa(g.d) : ''].filter(Boolean).join(' · ');
+    return await askConfirm(one + ' تکراری؟',
+      (L.length > 1 ? toFa(L.length) + ' ' + one + ' مشابه' : 'یک ' + one + ' با همین ' + (String(it.number || '').trim() ? 'شماره' : kind === 'contract' ? 'عنوان و طرف' : 'موضوع، طرف و تاریخ')) + (g.q ? ' در صف ثبت' : '') + ' از قبل هست:\n' + desc + '\n\nباز هم ثبت شود؟',
+      'باز هم ثبت کن');
+  }
+  window.admDupAsk = admDupAsk;
   async function saveNewAdmin(host, saveBtn){
     const kind = host.dataset.newKind;
     const v = admValues(kind, host);
@@ -81624,6 +81658,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const filled = Object.keys(item).some(k => k !== 'items' && String(item[k] || '').trim() !== '')
       || (item.items && item.items.length);
     if(!filled){ showDialog('warn','فرم خالی است','اول فیلدهای این مورد را پر کنید.'); return; }
+    /* ۷۵۶: قرارداد یا نامهٔ تکراری */
+    if(!(await admDupAsk(kind, item))) return;
 
     // مقادیر تازه برای فراخوانی بعدی ذخیره می‌شوند
     const learn = [];
@@ -99595,6 +99631,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     else if(o.t === 'design') p.designs = [{title: o.ti || '', number: o.no || '', discipline: o.disc || '', revision: o.rev || '0', party: o.party || o.by, sentDate: o.d || todayShamsi(), status: 'دریافت', notify: '', dueDate: o.due || '', owner: activeUserName(), link: o.files || '', note: [o.poi ? 'هدف ارسال (Purpose of Issue): ' + window.poiFull(o.poi) : '', note].filter(Boolean).join('\n'), docType: o.dtype || ''}];
     else if(o.t === 'letter') p.letters = [{subject: o.ti || '', number: o.no || '', party: o.party || o.by, sentDate: o.d || todayShamsi(), notify: '', owner: activeUserName(), link: o.files || '', direction: 'دریافتی', note}];
     else return {};
+    /* ۷۵۶: هشدار قرارداد یا نامهٔ تکراری پیش از ثبت در اسناد */
+    if(window.admDupAsk && (p.contracts || p.letters)){ const k0 = p.contracts ? 'contract' : 'letter'; if(!(await window.admDupAsk(k0, (p.contracts || p.letters)[0]))) throw new Error('ثبت لغو شد: ' + (k0 === 'contract' ? 'قرارداد' : 'نامه') + ' تکراری'); }
     const r = await post(p);
     if(!r || r.state === 'failed') throw new Error(lastServerError || 'ثبت نشد');
     const c = (r.created || [])[0];
