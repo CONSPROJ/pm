@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206065923">
+<meta name="pm-build" content="20261206071614">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -48649,7 +48649,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
      هر ردیف = یک متن ثبت‌شده در گزارش‌ها. طبقه از فهرست ثابت طبقات + نام درست محل ← «طبقه · نام».
      «ثبت» همان ردیف‌ها را در دیتابیس با متن درست بازنویسی می‌کند (zmRewrite)؛ املای شبیهِ همان طبقه کنار هر ردیف
      پیشنهاد می‌شود (یک کلیک = همان املا). محل‌های جزء در زبانهٔ خودشان، جدا از طبقه‌ها. حذف نداریم: فقط املای درست. */
-  const lf = {q: '', f: '', lv: 'z', sel: new Set(), ed: new Map(), lim: 80};
+  const lf = {q: '', f: '', lv: 'z', fl: '', so: 'u', sel: new Set(), ed: new Map(), lim: 80};
   const lfClean = v => String(v == null ? '' : v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
   const lfFlb = k => { try{ const f = spFloors().find(x => x.key === k); return f ? f.label : 'طبقهٔ ' + toFa(k); }catch(e){ return String(k); } };
   const LF_FLW = /^(?:طبقه[ٔ]?\s*[\d۰-۹]+|ط\s*[\d۰-۹]+|همکف|زیرزمین(?:\s*[\d۰-۹]+)?|[bB]\s*[\d۰-۹]+|پنت\s*هاوس|بام)$/;
@@ -48712,7 +48712,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(!lf.f || (lf.f === 'nofl' && !nNo) || (lf.f === 'sim' && !nSim)) lf.f = nNo ? 'nofl' : nSim ? 'sim' : 'all';
     const qq = toEn(lfClean(lf.q)).toLowerCase();
     const V = L.filter(o => lf.f === 'nofl' ? (sub ? o.bad : !o.f0) : lf.f === 'sim' ? simOf(o).length : true)
-      .filter(o => !qq || toEn(sub ? o.s : o.z).toLowerCase().indexOf(qq) !== -1).sort((a, b) => b.n - a.n);
+      .filter(o => !qq || toEn(sub ? o.s : o.z).toLowerCase().indexOf(qq) !== -1)
+      /* ۷۶۲: فیلتر طبقه و مرتب‌سازی */
+      .filter(o => !lf.fl || (sub ? (lf.fl === '-' ? !o.fl.size : o.fl.has(lf.fl)) : (lf.fl === '-' ? !o.f0 : o.f0 === lf.fl)))
+      .sort(lf.so === 'a' ? (a, b) => (sub ? a.s : a.z).localeCompare(sub ? b.s : b.z, 'fa') : lf.so === 'l' ? (a, b) => a.n - b.n : (a, b) => b.n - a.n);
+    const flSel = '<select class="gx-sel" data-lffl="1" data-nons="1" aria-label="طبقه"><option value="">همهٔ طبقات</option>' + F.map(f => '<option value="' + esc(f.key) + '"' + (lf.fl === f.key ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('')
+      + '<option value="-"' + (lf.fl === '-' ? ' selected' : '') + '>بی‌طبقه</option>' + (sub ? '' : '<option value="*"' + (lf.fl === '*' ? ' selected' : '') + '>محل‌های همهٔ طبقات</option><option value="none"' + (lf.fl === 'none' ? ' selected' : '') + '>بیرون ساختمان</option><option value="multi"' + (lf.fl === 'multi' ? ' selected' : '') + '>چند طبقه</option>') + '</select>';
+    const soSel = '<select class="gx-sel" data-lfso="1" data-nons="1" aria-label="مرتب‌سازی"><option value="u"' + (lf.so === 'u' ? ' selected' : '') + '>بیشترین کاربرد</option><option value="l"' + (lf.so === 'l' ? ' selected' : '') + '>کمترین کاربرد</option><option value="a"' + (lf.so === 'a' ? ' selected' : '') + '>الفبایی</option></select>';
     const fOpts = (cur, multi) => '<option value="">طبقه…</option>' + F.map(f => '<option value="' + esc(f.key) + '"' + (f.key === cur ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('')
       + '<option value="*"' + (cur === '*' ? ' selected' : '') + '>همهٔ طبقات</option><option value="none"' + (cur === 'none' ? ' selected' : '') + '>بیرون ساختمان / بدون طبقه</option>'
       + (multi ? '<option value="multi"' + (cur === 'multi' ? ' selected' : '') + '>چند طبقه (همان)</option>' : '');
@@ -48737,7 +48743,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + '<div class="lf-hd"><div class="lf-tabs" role="tablist"><button type="button" class="' + (sub ? '' : 'on') + '" data-lflv="z">محل‌ها</button><button type="button" class="' + (sub ? 'on' : '') + '" data-lflv="s">محل‌های جزء</button></div>'
       +   '<p>' + (sub ? 'املای محل‌های جزء را یکی کنید. نام طبقه جای محل جزء نمی‌نشیند.' : 'برای هر متن ثبت‌شده طبقه و نام درست را بگذارید و «ثبت» بزنید؛ همهٔ ردیف‌های گزارش در دیتابیس با «طبقه · نام» درست بازنویسی می‌شوند.') + '</p></div>'
       + '<div class="lf-bar"><div class="lf-flt">' + chip('nofl', sub ? 'نام طبقه به‌جای جزء' : 'بی‌طبقه', nNo) + chip('sim', 'املای شبیه', nSim) + chip('all', 'همه', L.length) + '</div>'
-      +   '<label class="lf-q">' + (typeof DC_I !== 'undefined' ? DC_I.search : '') + '<input type="search" data-lfq="1" value="' + esc(lf.q) + '" placeholder="جست‌وجو…" autocomplete="off"></label></div>'
+      +   '<div class="gx-tools">' + flSel + soSel + '<label class="lf-q">' + (typeof DC_I !== 'undefined' ? DC_I.search : '') + '<input type="search" data-lfq="1" value="' + esc(lf.q) + '" placeholder="جست‌وجو…" autocomplete="off"></label></div></div>'
       + (selN ? '<div class="lf-bulk"><b>' + toFa(selN) + ' مورد</b>' + (sub ? '' : '<select class="lf-bf" data-nons="1">' + fOpts('', false).replace('طبقه…', 'طبقهٔ همه…') + '</select>') + '<input type="text" class="lf-bn" placeholder="' + (sub ? 'املای درست برای همه' : 'نام یکسان برای همه (اختیاری)') + '" autocomplete="off"><button type="button" class="lf-sv" data-lfbulk="1">ثبت همه</button><button type="button" class="lf-lnk" data-lfclr="1">لغو انتخاب</button></div>' : '')
       + '<div class="lf-th"><button type="button" class="lf-ck" data-lfall="1" aria-label="انتخاب همه">' + (V.length && V.slice(0, lf.lim).every(o => lf.sel.has((sub ? 's:' + o.s : 'z:' + o.z))) ? '✓' : '') + '</button><span>متن ثبت‌شده</span>' + (sub ? '' : '<span>طبقه</span>') + '<span>نام درست</span><span>نتیجه</span><span></span></div>'
       + '<div class="lf-list' + (sub ? ' sub' : '') + '">' + (V.length ? V.slice(0, lf.lim).map(row).join('') : '<div class="phb-empty">' + (lf.f === 'all' ? 'موردی نیست.' : 'موردی در این فهرست نمانده ✓') + '</div>')
@@ -48770,7 +48776,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(t.matches('[data-lfq]')){ lf.q = t.value; lf.lim = 80; clearTimeout(lfRepaint.__t); lfRepaint.__t = setTimeout(lfRepaint, 220); return; }
     if(t.matches('.lf-n')) lfLive(t.closest('.lf-r'));
   });
-  document.addEventListener('change', e => { const t = e.target; if(t.matches && t.matches('.lf .lf-f')){ const r = t.closest('.lf-r'), n = r.querySelector('.lf-n'), f = t.value; if(n) n.setAttribute('data-list', slL1List(f && f !== 'none' && f !== '*' && f !== 'multi' ? [f] : ['ALL'])); lfLive(r); } });
+  document.addEventListener('change', e => { const t = e.target; if(t.matches && t.matches('.lf:not(.gx) [data-lffl]')){ lf.fl = t.value; lf.lim = 80; if(lf.fl && lf.fl !== '-' && lf.f === 'nofl') lf.f = 'all'; lfRepaint(); return; }
+    if(t.matches && t.matches('.lf:not(.gx) [data-lfso]')){ lf.so = t.value; lfRepaint(); return; }
+    if(t.matches && t.matches('.lf .lf-f')){ const r = t.closest('.lf-r'), n = r.querySelector('.lf-n'), f = t.value; if(n) n.setAttribute('data-list', slL1List(f && f !== 'none' && f !== '*' && f !== 'multi' ? [f] : ['ALL'])); lfLive(r); } });
   function lfLive(r){
     if(!r || !r.dataset.lfk) return; const key = r.dataset.lfk, sub = key.indexOf('s:') === 0, o = lfFind(key); if(!o) return;
     const fs = r.querySelector('.lf-f'), n = r.querySelector('.lf-n'), d = {n: n.value}; if(fs) d.f = fs.value; lf.ed.set(key, d);
@@ -48783,7 +48791,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const b = t.closest('[data-lflv], [data-lfflt], [data-lfck], [data-lfall], [data-lfsave], [data-lfuse], [data-lfdist], [data-lfbulk], [data-lfclr], [data-lfmore]'); if(!b) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const sub = lf.lv === 's';
-    if(b.dataset.lflv){ lf.lv = b.dataset.lflv; lf.f = ''; lf.lim = 80; lfRepaint(); return; }
+    if(b.dataset.lflv){ lf.lv = b.dataset.lflv; lf.f = ''; lf.fl = ''; lf.lim = 80; lfRepaint(); return; }
     if(b.dataset.lfflt){ lf.f = b.dataset.lfflt; lf.lim = 80; lfRepaint(); return; }
     if(b.dataset.lfmore){ lf.lim += 80; lfRepaint(); return; }
     if(b.dataset.lfclr){ Array.from(lf.sel).forEach(k => { if(k.indexOf(sub ? 's:' : 'z:') === 0) lf.sel.delete(k); }); lfRepaint(); return; }
