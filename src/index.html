@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261205162141">
+<meta name="pm-build" content="20261206051548">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35872,6 +35872,14 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .amd-fi > em:not(#z9){font-style:normal;font-size:11.5px;color:var(--muted);flex:none;} :is(html,#z0) :is(body,#z1) .amd-fi.ok > em:not(#z9){color:var(--vz3, #2e8b57);} :is(html,#z0) :is(body,#z1) .amd-fi.bad > em:not(#z9){color:var(--alert, #c0392b);}
 :is(html,#z0) :is(body,#z1) .amd-fi > button:not(#z9){all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:var(--muted);flex:none;} :is(html,#z0) :is(body,#z1) .amd-fi > button:hover:not(#z9){background:var(--field);color:var(--ink);}
 :is(html,#z0) :is(body,#z1) .amd-card .amd-fs:not(#z9){display:block;margin-top:8px;}
+/* ۷۵۵: پنجرهٔ هوا — منبع و موقعیت داده */
+:is(html,#z0) :is(body,#z1) .wx-src:not(#z9){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);}
+:is(html,#z0) :is(body,#z1) .wx-src.warn:not(#z9){border-color:color-mix(in srgb, var(--warn, #d08a1e) 55%, var(--line));background:color-mix(in srgb, var(--warn, #d08a1e) 8%, var(--surface));}
+:is(html,#z0) :is(body,#z1) .wx-src > span:first-child:not(#z9){display:flex;flex-direction:column;gap:2px;min-width:0;}
+:is(html,#z0) :is(body,#z1) .wx-src b:not(#z9){font-size:13px;} :is(html,#z0) :is(body,#z1) .wx-src small:not(#z9){font-size:11.5px;color:var(--muted);}
+:is(html,#z0) :is(body,#z1) .wx-src small[dir="ltr"]:not(#z9){text-align:start;unicode-bidi:plaintext;}
+:is(html,#z0) :is(body,#z1) .wx-sa:not(#z9){display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+:is(html,#z0) :is(body,#z1) .wx-sa a.mini:not(#z9){text-decoration:none;}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -97920,7 +97928,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   window.pfOpen = pfOpen;
   /* ====== وضع هوای محل پروژه (Open-Meteo، بی‌کلید) ======
      موقعیت: عرض و طول جغرافیایی پروژه، وگرنه شهر (و استان) پروژه با جست‌وجوی جغرافیایی؛ نتیجه ۳۰ دقیقه نگه داشته می‌شود. */
-  const WX_K = 'siteLogM.wx.v2';
+  const WX_K = 'siteLogM.wx.v3';
   const WX_CODE = c => c === 0 ? ['صاف', 'sun'] : c <= 2 ? ['کمی ابری', 'pc'] : c === 3 ? ['ابری', 'cl'] : (c === 45 || c === 48) ? ['مه', 'fog']
     : (c >= 51 && c <= 57) ? ['نم‌نم باران', 'rain'] : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? ['باران', 'rain'] : (c >= 71 && c <= 77) || c === 85 || c === 86 ? ['برف', 'snow'] : c >= 95 ? ['رعد و برق', 'storm'] : ['—', 'cl'];
   const WX_I = {
@@ -97949,8 +97957,20 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng + '&timezone=auto&forecast_days=16'
           + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation'
           + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max';
-        const j = await (await fetch(u)).json(); if(!j || !j.current) throw new Error('پاسخ نامعتبر');
-        const o = {key: JSON.stringify([L.pid, L.lat, L.lng, L.city]), at: Date.now(), place: place || '', lat, lng, cur: j.current, daily: j.daily};
+        /* ۷۵۵: میانگین سه مدل معتبر جهانی (ECMWF اروپا، ICON آلمان، GFS آمریکا) برای دما، رطوبت و باد؛ یک مدل تنها روی ایران گاهی چند درجه خطا دارد.
+           اگر پاسخ چندمدلی نیامد همان «بهترین مدل» Open-Meteo می‌ماند. */
+        const MD = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless'];
+        const um = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng + '&timezone=auto&forecast_days=16&models=' + MD.join(',')
+          + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_sum';
+        const [j, jm] = await Promise.all([fetch(u).then(r => r.json()), fetch(um).then(r => r.ok ? r.json() : null).catch(() => null)]);
+        if(!j || !j.current) throw new Error('پاسخ نامعتبر');
+        let nM = 0;
+        try{ if(jm && jm.current){ const avg = arr => { const v = arr.filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+            ['temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'wind_speed_10m'].forEach(f => { const a = avg(MD.map(m => jm.current[f + '_' + m])); if(a != null) j.current[f] = a; });
+            nM = MD.filter(m => jm.current['temperature_2m_' + m] != null).length;
+            if(jm.daily && j.daily) ['temperature_2m_max', 'temperature_2m_min', 'wind_speed_10m_max', 'precipitation_sum'].forEach(f => { if(!j.daily[f]) return;
+              j.daily[f] = j.daily[f].map((v0, i) => { const a = avg(MD.map(m => (jm.daily[f + '_' + m] || [])[i])); return a != null ? a : v0; }); }); } }catch(e){ nM = 0; }
+        const o = {key: JSON.stringify([L.pid, L.lat, L.lng, L.city]), at: Date.now(), place: place || '', lat, lng, cur: j.current, daily: j.daily, nM, exact: L.lat != null && L.lng != null, elev: j.elevation};
         try{ localStorage.setItem(WX_K, JSON.stringify(o)); }catch(e){}
         return o;
       }catch(e){ return c || null; } finally { setTimeout(() => { wxBusy = null; }, 0); } })();
@@ -98073,9 +98093,23 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         + '<small>بیشینه ' + wxT(Math.round(d.temperature_2m_max[0])) + ' · کمینه ' + wxT(Math.round(d.temperature_2m_min[0])) + ' · احساس ' + wxT(Math.round(c.cur.apparent_temperature)) + ' · رطوبت ' + toFa(Math.round(c.cur.relative_humidity_2m)) + '٪ · باد ' + toFa(Math.round(c.cur.wind_speed_10m)) + ' km/h</small></div></div>'
       + '<div class="wx-tabs"><button type="button" data-wxt="pw">۷ روز گذشته</button><button type="button" data-wxt="hist">ماه‌های گذشته</button><button type="button" data-wxt="wk">۷ روز آینده</button><button type="button" data-wxt="d16">۱۶ روز آینده</button><button type="button" data-wxt="mo">ماه آینده</button></div>'
       + '<div class="wx-tb"></div>'
-      + '<div class="wx-f"><small>' + (L.lat != null ? 'بر اساس مختصات پروژه' : 'بر اساس شهر «' + esc(L.city || 'تهران') + '»؛ برای دقت بیشتر مختصات پروژه را وارد کنید') + ' · Open-Meteo</small>'
+      + '<div class="wx-src' + (L.lat != null ? '' : ' warn') + '">'
+      +   '<span><b>' + (L.lat != null ? 'موقعیت دقیق کارگاه' : 'مرکز شهر «' + esc(L.city || 'تهران') + '»، نه خود کارگاه') + '</b>'
+      +   '<small dir="ltr">' + esc(toFa((+c.lat).toFixed(4) + ', ' + (+c.lng).toFixed(4))) + (c.elev != null ? ' · ' + toFa(Math.round(c.elev)) + ' m' : '') + '</small>'
+      +   '<small>' + (c.nM > 1 ? 'میانگین ' + toFa(c.nM) + ' مدل (ECMWF، ICON، GFS)' : 'مدل Open-Meteo') + ' · به‌روز ' + esc(toFa(new Date(c.at).toLocaleTimeString('fa-IR-u-nu-latn', {hour: '2-digit', minute: '2-digit'}))) + '</small></span>'
+      +   '<span class="wx-sa">' + ((function(){ try{ return window.pjCanEditLoc && window.pjCanEditLoc(); }catch(e){ return false; } })() && navigator.geolocation ? '<button type="button" class="mini' + (L.lat != null ? '' : ' go') + '" data-wxgeo="1">' + (L.lat != null ? 'به‌روزرسانی با موقعیت من' : 'موقعیت فعلی من = محل کارگاه') + '</button>' : '')
+      +   '<a class="mini" href="https://www.windy.com/' + (+c.lat).toFixed(4) + '/' + (+c.lng).toFixed(4) + '?' + (+c.lat).toFixed(4) + ',' + (+c.lng).toFixed(4) + ',13" target="_blank" rel="noopener">Windy</a>'
+      +   '<a class="mini" href="https://www.accuweather.com/en/search-locations?query=' + (+c.lat).toFixed(4) + ',' + (+c.lng).toFixed(4) + '" target="_blank" rel="noopener">AccuWeather</a></span></div>'
+      + '<div class="wx-f"><small>' + (L.lat != null ? '' : 'برای دقت بیشتر، در کارگاه دکمهٔ «موقعیت فعلی من» را بزنید یا مختصات را در «معرفی پروژه ← موقعیت» وارد کنید.') + '</small>'
       + '<button type="button" class="mini go" data-wxlog="1">ثبت تأخیر امروز</button></div>';
     B.querySelectorAll('[data-wxt]').forEach(b => b.onclick = () => { cur = b.dataset.wxt; paint(); });
+    { const gb = B.querySelector('[data-wxgeo]'); if(gb) gb.onclick = () => { gb.disabled = true; gb.textContent = 'در حال یافتن موقعیت…';
+        navigator.geolocation.getCurrentPosition(async pos => { const a = pos.coords;
+            if(a.accuracy > 2000 && !(await askConfirm('دقت موقعیت کم است', 'دقت موقعیت گوشی حدود ' + toFa(Math.round(a.accuracy)) + ' متر است (احتمالاً GPS خاموش است). همین را ثبت کنم؟', 'ثبت'))){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; return; }
+            try{ await window.pjSetLoc(a.latitude, a.longitude); try{ localStorage.removeItem(WX_K); }catch(e){} try{ shrToast('مختصات کارگاه ثبت شد'); }catch(e){} wxOpen(tab, host); setTimeout(wxFill, 300); }
+            catch(er){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('err', 'ثبت نشد', String(er && er.message || er)); } },
+          er => { gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('warn', 'موقعیت در دسترس نیست', er && er.code === 1 ? 'اجازهٔ دسترسی به موقعیت داده نشد؛ از تنظیمات مرورگر اجازه دهید.' : 'موقعیت گوشی پیدا نشد؛ GPS را روشن کنید و دوباره امتحان کنید.'); },
+          {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); }; }
     m.querySelector('[data-wxlog]').onclick = () => { if(host && host.classList.contains('rg-wx')){ RG.draft = Object.assign({date: todayShamsi(), from: todayShamsi()}, wxDraft(c)); regPaint(); const f = document.querySelector('#regM .rg-form'); if(f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); return; } if(!host) m.hidden = true; regOpen('dly').then(() => { RG.draft = Object.assign({date: todayShamsi()}, wxDraft(c)); regPaint(); }); };
     paint();
   }
@@ -113629,6 +113663,10 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const pjCur = () => PJ.all.get(PJ.cur) || PJ.all.get('p1') || pjDefault();
   window.pjReapply = () => { try{ const b = Array.from(PJ_OFF || []).join(); pjOffCalc(pjCur()); if(b !== Array.from(PJ_OFF).join()){ try{ window.syncKindCaps && window.syncKindCaps(); }catch(e){} try{ window.homeRefresh && window.homeRefresh(); }catch(e){} } }catch(e){} };
   window.pjCur = pjCur; window.pjAllList = () => Array.from(PJ.all.values());
+  /* ۷۵۵: ثبت مختصات کارگاه از پنجرهٔ هوا (موقعیت فعلی گوشی) */
+  window.pjCanEditLoc = () => pjCanEdit();
+  window.pjSetLoc = async (lat, lng) => { if(!pjCanEdit()) throw new Error('اجازهٔ ویرایش اطلاعات پروژه را ندارید'); const p = Object.assign({}, pjCur()); if(!p.id) throw new Error('پروژه پیدا نشد');
+    p.lat = String(Math.round(lat * 1e5) / 1e5); p.lng = String(Math.round(lng * 1e5) / 1e5); await pjSaveReg(p); };
   const pjMeK = () => nameKey(activeUserName() || '');
   function pjMemOf(pid, name){ const k = nameKey(name || ''); return PJ.mem.find(m => m.pid === pid && nameKey(m.name) === k) || null; }
   function pjMine(){
