@@ -3,6 +3,16 @@
 <head>
 <script src="lib/hlp.js" data-inline></script>
 <script>
+/* ۷۷۴: حالت سبک برای اندروید و دستگاه‌های ضعیف — بلور پشت نوارها (backdrop-filter) روی پردازندهٔ گرافیکی گوشی
+   هنگام پیمایش و هر تغییر صفحه سنگین است و کندی/یخ‌زدگی می‌سازد؛ این‌جا خاموش می‌شود. */
+(function(){ try{ var n = navigator, ua = n.userAgent || '';
+  if(/Android/i.test(ua) || (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4)) document.documentElement.classList.add('lowfx');
+}catch(e){} })();
+</script>
+<style>
+html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+</style>
+<script>
 /* ۵۵۶: سافاری (WebKit) با گذاشتن outerHTML یا insertAdjacentHTML بیرونی روی عنصری که دیگر در صفحه نیست خطای
    «NoModificationAllowedError» می‌دهد؛ استاندارد و کروم بی‌صدا رد می‌شوند. همین رفتار استاندارد این‌جا برای همه یکسان می‌شود. */
 (function(){ try{
@@ -228,7 +238,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206143541">
+<meta name="pm-build" content="20261206150852">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -36313,7 +36323,13 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .cff .cff-an:not(#z9):not(#z8){font-style:normal;display:grid;place-items:center;width:100%;height:100%;font-size:13px;font-weight:800;color:#6d5bb5;}
 :is(html,#z0) :is(body,#z1) .cff.cff-sub .cff-ic:not(#z9):not(#z8){background:color-mix(in srgb, #6d5bb5 12%, var(--surface)) !important;}
 :is(html,#z0) :is(body,#z1) .dlc.dlc-amd:not(#z9):not(#z8){position:relative;overflow:visible !important;}
-:is(html,#z0) :is(body,#z1) .dlc .dlc-an:not(#z9):not(#z8){position:static;margin-inline-start:2px;flex:none;min-width:17px;height:17px;box-sizing:border-box;padding:0 4px;display:grid;place-items:center;border-radius:9px;font-style:normal;font-size:10px;font-weight:800;line-height:1;color:#fff;background:#6d5bb5;pointer-events:none;}
+:is(html,#z0) :is(body,#z1) .dlc .dlc-an:not(#z9):not(#z8){position:static;flex:none;margin:0;margin-inline-start:4px;height:20px;box-sizing:border-box;padding:0 7px;display:inline-flex;align-items:center;border-radius:6px;font-style:normal;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;color:#fff;background:#7a5bc4;letter-spacing:0;}
+:is(html,#z0) :is(body,#z1) .afr .afr-dls:has(.dlc-amd):not(#z9):not(#z8){max-width:none;overflow:visible;flex:none;}
+:is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd svg.dlf:not(#z9):not(#z8){display:none !important;}
+:is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd:not(#z9):not(#z8){padding:0 3px !important;min-width:0 !important;margin-inline-end:6px !important;}
+:is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd svg.dla:not(#z9):not(#z8){display:none !important;}
+@media (min-width:700px){ :is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd svg.dlf:not(#z9):not(#z8){display:none !important;} :is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd:not(#z9):not(#z8){padding:0 3px !important;min-width:0 !important;margin-inline-end:6px !important;} :is(html,#z0) :is(body,#z1) .afr .dlc.dlc-amd .dlc-an:not(#z9):not(#z8){margin:0;} }
+:is(html,#z0) :is(body,#z1) .dlc.dlc-amd:not(#z9):not(#z8){border-color:color-mix(in srgb, #7a5bc4 40%, var(--line)) !important;padding-inline-end:3px !important;}
 /* ۷۷۰: گروه قرارداد + الحاقیه‌ها در فهرست آخرین اسناد */
 :is(html,#z0) :is(body,#z1) .cf-feed .cff-grp:not(#z9):not(#z8):not(#z7){grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:color-mix(in srgb, #6d5bb5 5%, transparent);border:1px solid color-mix(in srgb, #6d5bb5 18%, var(--line));position:relative;min-width:0;}
 :is(html,#z0) :is(body,#z1) .cf-feed .cff-grp > .cff:not(#z9):not(#z8):not(#z7){margin:0 !important;display:flex !important;}
@@ -36606,6 +36622,33 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 .qcp .qcp-sg{display:grid;grid-template-columns:1fr 1fr;gap:14px;page-break-inside:avoid;} .qcp .qcp-sg > div{border:1px solid #bbb;border-radius:6px;padding:8px;text-align:center;min-height:90px;}
 .qcp .qcp-sg img{height:60px;max-width:100%;object-fit:contain;display:block;margin:4px auto;} .qcp .qcp-sg u{text-decoration:none;color:#666;display:block;} .qcp .qcp-sg small{color:#666;}
 
+/* ۷۷۴: پلان از اسناد طراحی */
+:is(html,#z0) :is(body,#z1) .fxq-eb:not(#z9):not(#z8){display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+:is(html,#z0) :is(body,#z1) .fxq-src:not(#z9):not(#z8){font-size:11.5px;color:var(--muted);margin-top:-4px;}
+:is(html,#z0) :is(body,#z1) #fxqDsM .fx-m:not(#z9):not(#z8){width:min(680px, calc(100vw - 20px)) !important;max-width:none !important;}
+:is(html,#z0) :is(body,#z1) #fxqDsM:not(#z9):not(#z8){z-index:190 !important;}
+:is(html,#z0) :is(body,#z1) .fxqd:not(#z9):not(#z8){display:flex;flex-direction:column;gap:10px;}
+:is(html,#z0) :is(body,#z1) .fxqd.busy:not(#z9):not(#z8){opacity:.55;pointer-events:none;}
+:is(html,#z0) :is(body,#z1) .fxqd .fxq-q:not(#z9):not(#z8){margin:0;min-width:0;flex:none;height:38px;}
+:is(html,#z0) :is(body,#z1) .fxqd-l:not(#z9):not(#z8){display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;}
+:is(html,#z0) :is(body,#z1) .fxqd-r:not(#z9):not(#z8){display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+:is(html,#z0) :is(body,#z1) .fxqd-r.hot:not(#z9):not(#z8){border-color:color-mix(in srgb, var(--sky) 45%, var(--line));background:color-mix(in srgb, var(--sky) 5%, var(--surface));}
+:is(html,#z0) :is(body,#z1) .fxqd-h:not(#z9):not(#z8){display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+:is(html,#z0) :is(body,#z1) .fxqd-h u:not(#z9):not(#z8){text-decoration:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--field);color:var(--ink);font-family:var(--m, inherit);}
+:is(html,#z0) :is(body,#z1) .fxqd-h b:not(#z9):not(#z8){font-size:13px;}
+:is(html,#z0) :is(body,#z1) .fxqd-h em:not(#z9):not(#z8){font-style:normal;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--sky);color:#fff;}
+:is(html,#z0) :is(body,#z1) .fxqd-r > small:not(#z9):not(#z8){font-size:11px;color:var(--muted);}
+:is(html,#z0) :is(body,#z1) .fxqd-fs:not(#z9):not(#z8){display:flex;gap:6px;flex-wrap:wrap;}
+:is(html,#z0) :is(body,#z1) .fxqd-fs button:not(#z9):not(#z8){display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 6px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;max-width:100%;}
+:is(html,#z0) :is(body,#z1) .fxqd-fs button:hover:not(#z9):not(#z8){border-color:var(--sky);}
+:is(html,#z0) :is(body,#z1) .fxqd-fs button span:not(#z9):not(#z8){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px;}
+:is(html,#z0) :is(body,#z1) .fxqd-fs button i:not(#z9):not(#z8){font-style:normal;font-size:9px;font-weight:800;padding:2px 5px;border-radius:5px;color:#fff;background:#4f7fa3;}
+:is(html,#z0) :is(body,#z1) .fxqd-fs button i.pdf:not(#z9):not(#z8){background:#d1493f;}
+:is(html,#z0) :is(body,#z1) .fxqd-pg:not(#z9):not(#z8){display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-top:4px;border-top:1px dashed var(--line);}
+:is(html,#z0) :is(body,#z1) .fxqd-pg small:not(#z9):not(#z8){font-size:11px;color:var(--muted);margin-inline-end:4px;}
+:is(html,#z0) :is(body,#z1) .fxqd-pg button:not(#z9):not(#z8){min-width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);}
+:is(html,#z0) :is(body,#z1) .fxqd-pg button:hover:not(#z9):not(#z8){background:var(--sky);color:#fff;border-color:var(--sky);}
+:is(html,#z0) :is(body,#z1) .fxqd-n:not(#z9):not(#z8){font-size:11px;color:var(--muted);}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -74520,7 +74563,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const DS_CODE = {'تأیید شده':'A','تأیید مشروط':'B','نیاز به اصلاح':'C','رد شده':'D','برای اجرا':'IFC'};
   /* پیشرفت هر مدرک بر اساس وضعیتش، به روش کنترل مدارک (DCC): از تهیه تا «برای اجرا» */
   const DS_PCT = {'کنسل شده':100, '':10, 'در حال بررسی':30, 'نزد مشاور/کارفرما':50, 'رد شده':35, 'نیاز به اصلاح':60, 'تأیید مشروط':80, 'تأیید شده':90, 'برای اجرا':100};
-  function dsStOf(r){ try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); return L.length ? L[L.length - 1].st : String(pick(r,AD.dStatus) || ''); }catch(e){ return String(pick(r,AD.dStatus) || ''); } }
+  /* ۷۷۴ سرعت: وضعیت سند از روی همان متن ویرایش‌ها حفظ می‌شود (پیش‌تر هر بار JSON.parse) */
+  const DSST = new WeakMap();
+  function dsStOf(r){ if(!r || typeof r !== 'object') return dsStOf0(r); const raw = String(r['ویرایش‌ها'] == null ? '' : typeof r['ویرایش‌ها'] === 'object' ? '\u0000o' : r['ویرایش‌ها']) + '\u0001' + String(r.revs == null ? '' : typeof r.revs === 'object' ? '\u0000o' : r.revs), st0 = pick(r, AD.dStatus);
+    const c = DSST.get(r); if(raw.indexOf('\u0000o') >= 0) return dsStOf0(r); if(c && c.raw === raw && c.st0 === st0) return c.v; const v = dsStOf0(r); DSST.set(r, {raw, st0, v}); return v; }
+  function dsStOf0(r){ try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); return L.length ? L[L.length - 1].st : String(pick(r,AD.dStatus) || ''); }catch(e){ return String(pick(r,AD.dStatus) || ''); } }
   /* ۴۲۲: درصدهای پیشرفت (WBS) از «مدیریت سامانه ← درصدهای پیشرفت» (قانون pct.نوع)؛ پیش‌فرض همین جدول‌ها */
   window.pctOv = (base, kind) => { let o = null; try{ const v = window.pmRule ? window.pmRule('pct.' + kind, '') : ''; o = v ? (typeof v === 'string' ? JSON.parse(v) : v) : null; }catch(e){} return o && typeof o === 'object' ? Object.assign({}, base, o) : base; };
   window.pctSkip = kind => { try{ const v = window.pmRule ? window.pmRule('pct.skip.' + kind, '') : ''; return new Set(String(v || '').split('|').filter(Boolean)); }catch(e){ return new Set(); } };
@@ -75071,7 +75118,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const tip = (an ? 'فایل الحاقیهٔ ' + toFa(an) + ' (آخرین) — ' : '') + (L.length === 1 ? 'نمایش و دانلود ' + L[0].name : 'نمایش و دانلود ' + toFa(L.length) + ' فایل');
     let ttl = ''; try{ ttl = (KIND_LABEL[kind] || '') + ' ' + (pick(r, AD[ADM_NO_KEYS[kind]] || []) || '') + (an ? ' — الحاقیهٔ ' + toFa(an) : ''); }catch(e){}
     return '<span class="dlc ' + cls + (an ? ' dlc-amd' : '') + '" role="button" tabindex="0" data-admdl="' + esc(L.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl.trim()) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
-      + dlcInner(L) + (an ? '<em class="dlc-an" title="فایل الحاقیهٔ ' + toFa(an) + ' (آخرین)">' + toFa(an) + '</em>' : '') + '</span>';
+      + dlcInner(L) + (an ? '<em class="dlc-an" title="فایل الحاقیهٔ ' + toFa(an) + ' (آخرین)">الحاقیه ' + toFa(an) + '</em>' : '') + '</span>';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-admdl]'); if(!b) return;
@@ -99079,14 +99126,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       +   '<div class="fxq-add" data-fxqaddw="1"></div>'
       +   '<span class="fxq-sp"></span>'
       +   (plan.im ? '<button type="button" class="fxq-tb" data-fxqprint="1" title="چاپ پلان با سنجاق‌ها و فهرست">' + FXQ_I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>') + '<span>چاپ</span></button>' : '')
+      +   (planEd ? '<button type="button" class="fxq-tb" data-fxqds="1" title="پلان از فایل‌های اسناد طراحی">' + FXQ_I('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>') + '<span>از اسناد طراحی</span></button>' : '')
       +   (planEd ? '<button type="button" class="fxq-tb" data-fxplan="1">' + FXQ_I('<path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/><path d="M12 4v12M7 9l5-5 5 5"/>') + '<span>' + (plan.im ? 'عوض کردن پلان' : 'بارگذاری پلان') + '</span></button>' : '')
       + '</div>'
       + '<div class="fxq-flt" data-fxqflt="1"></div>'
+      + (plan.src && (plan.src.no || plan.src.t) ? '<small class="fxq-src">پلان از سند طراحی <b dir="ltr">' + esc(plan.src.no || '') + '</b> ' + esc(plan.src.t || '') + (plan.src.rev !== '' && plan.src.rev != null ? ' · ویرایش ' + esc(toFa(plan.src.rev)) : '') + (plan.src.pg ? ' · صفحهٔ ' + toFa(plan.src.pg) : '') + '</small>' : '')
       + '<div class="fxq-w">'
       +   (plan.im ? '<div class="fxq-stage" data-fxqstage="1"><div class="fxq-cv" data-fxqcv="1"><img data-fximg="' + esc(plan.im) + '" data-full="1" alt="پلان طبقه" draggable="false"><div class="fxq-pl" data-fxqpl="1"></div></div>'
       +     '<div class="fxq-zm"><button type="button" data-fxqz="in" aria-label="بزرگ‌نمایی">' + FXQ_I('<path d="M12 5v14M5 12h14"/>') + '</button><button type="button" data-fxqz="out" aria-label="کوچک‌نمایی">' + FXQ_I('<path d="M5 12h14"/>') + '</button><button type="button" data-fxqz="fit" aria-label="اندازهٔ کامل">' + FXQ_I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + '</button></div>'
       +     '<div class="fxq-hint" data-fxqhint="1" hidden></div></div>'
-          : '<div class="fxq-stage empty"><div class="fx-empty"><b>هنوز پلانی برای این طبقه نیست</b><small>یک تصویر از پلان طبقه (عکس، اسکرین‌شات نقشه یا PNG خروجی نقشه‌خوان) بارگذاری کنید تا بتوانید ایراد، ایمنی و پیشرفت را روی آن سنجاق کنید.</small>' + (planEd ? '<button type="button" class="xlh-b pri" data-fxplan="1">بارگذاری پلان طبقه</button>' : '') + '</div></div>')
+          : '<div class="fxq-stage empty"><div class="fx-empty"><b>هنوز پلانی برای این طبقه نیست</b><small>یک تصویر از پلان طبقه (عکس، اسکرین‌شات نقشه یا PNG خروجی نقشه‌خوان) بارگذاری کنید تا بتوانید ایراد، ایمنی و پیشرفت را روی آن سنجاق کنید.</small>' + (planEd ? '<div class="fxq-eb"><button type="button" class="xlh-b pri" data-fxqds="1">انتخاب از اسناد طراحی</button><button type="button" class="xlh-b" data-fxplan="1">بارگذاری فایل تصویر</button></div>' : '') + '</div></div>')
       +   '<aside class="fxq-side" data-fxqside="1"></aside>'
       + '</div></div>';
     fxImgFill(B); fxqStageBind(B.querySelector('[data-fxqstage]')); fxqView(); fxqRefresh();
@@ -99103,7 +99152,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   function fxqFilters(){
     const w = document.querySelector('#fxPinM [data-fxqflt]'); if(!w) return; const P = fxqPins();
     const n = t => P.filter(x => fxqT(x) === t).length, ns = s => P.filter(x => fxqSt(x) === s).length, nl = P.filter(fxqLate).length;
-    w.innerHTML = '<div class="fxq-lay">' + FXQ_TK.map(t => '<button type="button" class="fxq-lc' + (fxPin.lay[t] ? ' on' : '') + '" data-fxqlay="' + t + '" style="--c:' + FXQ_T[t].c + '" aria-pressed="' + (fxPin.lay[t] ? 'true' : 'false') + '"><i></i>' + FXQ_T[t].t + '<b>' + toFa(n(t)) + '</b></button>').join('') + '</div>'
+    w.innerHTML = '<div class="fxq-lay">' + FXQ_TK.map(t => '<button type="button" class="fxq-lc' + (fxPin.lay[t] ? ' on' : '') + '" data-fxqlay="' + t + '" style="--c:' + FXQ_T[t].c + '" aria-pressed="' + (fxPin.lay[t] ? 'true' : 'false') + '"><i></i>' + FXQ_T[t].t + (n(t) ? '<b>' + toFa(n(t)) + '</b>' : '') + '</button>').join('') + '</div>'
       + '<div class="fxq-seg">' + [['all', 'همه', P.length]].concat(FXQ_ST.map(s => [s[0], s[1], ns(s[0])])).concat([['late', 'دیرکرد', nl]]).map(s => '<button type="button" class="' + (fxPin.st === s[0] ? 'on' : '') + (s[0] === 'late' && s[2] ? ' hot' : '') + '" data-fxqst="' + s[0] + '">' + s[1] + (s[2] ? ' <b>' + toFa(s[2]) + '</b>' : '') + '</button>').join('') + '</div>'
       + '<label class="fxq-q">' + FXQ_I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>') + '<input type="search" data-fxqq="1" placeholder="جست‌وجو در عنوان، شرح، مسئول…" value="' + esc(fxPin.q) + '"></label>';
   }
@@ -99197,6 +99246,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       if(k === 'fit'){ fxPin.z = 1; fxPin.tx = 0; fxPin.ty = 0; fxqClamp(st); fxqView(); } else fxqZoomAt(st, fxPin.z * (k === 'in' ? 1.4 : 1 / 1.4), r.left + r.width / 2, r.top + r.height / 2); return; }
     if(t.closest('[data-fxqback]')){ fxPin.open = ''; fxqPinsPaint(); fxqSide(); return; }
     if(t.closest('[data-fxqprint]')){ fxqPrint(); return; }
+    if(t.closest('[data-fxqds]')){ fxqDsOpen(); return; }
     if(t.closest('[data-fxplan]')){ const f = await fxPick('image/*'); if(!f) return; try{ shrToast('در حال بارگذاری پلان…'); }catch(er){}
       try{ const ln = await uploadS3Any(f, null, 'space'); await fxPut(FX_PLAN, fxPin.f, {im: ln, by: fxMe(), d: todayShamsi()}); fxPin.z = 1; fxPin.tx = 0; fxPin.ty = 0; fxqShell(); }catch(er){ showDialog('err', 'بارگذاری نشد', friendlyErr(er)); } return; }
     const stg = t.closest('[data-fxqstage]');
@@ -99231,6 +99281,51 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(String(p.o[k] || '') === v) return; const o = Object.assign({}, p.o, {[k]: v});
     if(k === 'who' && v && fxqT(p) !== 'prog') o.log = fxqLog(p.o, 'مسئول: ' + v, fxqSt(p));
     if(await fxqSave(p, o)){ if(k !== 'ds' && k !== 'n'){ fxqPinsPaint(); fxqFilters(); } else fxqPinsPaint(); }
+  }
+  /* ۷۷۴: پلان از «اسناد طراحی» — تصویر همان فایل، PDF صفحهٔ انتخابی به تصویر (pdf.js) و ذخیره در فضای ابری */
+  const FXQ_IMG = /^(png|jpe?g|webp|gif)$/i;
+  async function fxqDsOpen(){
+    let A = []; try{ A = (typeof adminAll !== 'undefined' && adminAll) || []; if(!A.some(a => a.kind === 'design') && typeof loadAdmin === 'function'){ await loadAdmin(); A = adminAll || []; } }catch(e){}
+    const fl = ((fxqFl().find(f => f.key === fxPin.f) || {}).label || '').replace(/\s+/g, '');
+    const D = A.filter(a => a.kind === 'design').map(a => { let L = []; try{ L = attachList(pick(a.row, AD.link) || '').filter(f => FXQ_IMG.test(f.ext || '') || /^pdf$/i.test(f.ext || '')); }catch(e){}
+      const r = a.row; return {r, L, no: String(pick(r, AD.dNo) || ''), t: String(pick(r, AD.dTitle) || ''), disc: String(pick(r, AD.dDisc) || ''), rev: String(pick(r, AD.dRev) || ''), fl: String(pick(r, AD.dFloor) || ''),
+        hot: fl && String(pick(r, AD.dFloor) || '').replace(/\s+/g, '').indexOf(fl) >= 0 ? 1 : 0, pl: /پلان|plan/i.test(String(pick(r, AD.dTitle) || '')) ? 1 : 0}; }).filter(x => x.L.length)
+      .sort((a, b) => (b.hot - a.hot) || (b.pl - a.pl) || a.no.localeCompare(b.no));
+    const m = fxModal('fxqDsM', 'پلان از اسناد طراحی', 'نقشهٔ PDF یا تصویر را انتخاب کنید؛ PDF به تصویر با کیفیت بالا تبدیل می‌شود. اسناد مربوط به همین طبقه بالاتر آمده‌اند.', '<div class="fxqd"><label class="fxq-q">' + FXQ_I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>') + '<input type="search" data-fxqdq="1" placeholder="کد، عنوان، رشته یا طبقه…"></label><div class="fxqd-l" data-fxqdl="1"></div><small class="fxqd-n">فایل‌های DWG را از نقشه‌خوان به PDF خروجی بگیرید و بارگذاری کنید.</small></div>');
+    const paint = q => { const L = m.querySelector('[data-fxqdl]'); const Q = String(q || '').trim(); const V = D.filter(x => !Q || [x.no, x.t, x.disc, x.fl].join(' ').indexOf(Q) >= 0).slice(0, 120);
+      L.innerHTML = V.length ? V.map((x, i) => '<div class="fxqd-r' + (x.hot ? ' hot' : '') + '"><div class="fxqd-h">' + (x.no ? '<u dir="ltr">' + esc(x.no) + '</u>' : '') + '<b>' + esc(x.t || 'بدون عنوان') + '</b>' + (x.hot ? '<em>همین طبقه</em>' : '') + '</div><small>' + esc([x.disc, x.fl, x.rev !== '' ? 'ویرایش ' + toFa(x.rev) : ''].filter(Boolean).join(' · ')) + '</small>'
+        + '<div class="fxqd-fs">' + x.L.map((f, j) => '<button type="button" data-fxqdf="' + D.indexOf(x) + ':' + j + '"><i class="' + (/pdf/i.test(f.ext) ? 'pdf' : 'img') + '">' + esc(String(f.ext || '').toUpperCase()) + '</i><span>' + esc(f.name || 'فایل') + '</span></button>').join('') + '</div></div>').join('')
+        : '<div class="fx-empty sm"><small>' + (D.length ? 'موردی پیدا نشد.' : 'سند طراحی با فایل PDF یا تصویر پیدا نشد.') + '</small></div>'; };
+    paint(''); m.addEventListener('input', e => { if(e.target.matches('[data-fxqdq]')) paint(e.target.value); });
+    m.addEventListener('click', async e => { const b = e.target.closest('[data-fxqdf], [data-fxqpg]'); if(!b) return;
+      if(b.dataset.fxqpg){ const [i, j, pg] = b.dataset.fxqpg.split(':').map(Number); await fxqDsUse(m, D[i], D[i].L[j], pg); return; }
+      const [i, j] = b.dataset.fxqdf.split(':').map(Number), x = D[i], f = x && x.L[j]; if(!f) return;
+      if(FXQ_IMG.test(f.ext || '')){ await fxqDsUse(m, x, f, 0); return; }
+      /* PDF چندصفحه‌ای: انتخاب صفحه */
+      b.disabled = true; const sp = b.querySelector('span'), t0 = sp.textContent; sp.textContent = 'در حال خواندن…';
+      try{ const pdf = await fxqPdf(f); const n = pdf.numPages; if(n <= 1){ await fxqDsUse(m, x, f, 1, pdf); return; }
+        const row = b.closest('.fxqd-r'); let pw = row.querySelector('.fxqd-pg'); if(!pw){ pw = document.createElement('div'); pw.className = 'fxqd-pg'; row.appendChild(pw); }
+        pw.innerHTML = '<small>کدام صفحه؟</small>' + Array.from({length: Math.min(n, 40)}, (_, k) => '<button type="button" data-fxqpg="' + i + ':' + j + ':' + (k + 1) + '">' + toFa(k + 1) + '</button>').join('');
+      }catch(er){ showDialog('err', 'PDF خوانده نشد', friendlyErr(er)); } finally{ b.disabled = false; sp.textContent = t0; } });
+  }
+  const fxqPdfC = new Map();
+  async function fxqPdf(f){ if(fxqPdfC.has(f.full)) return fxqPdfC.get(f.full);
+    const lib = await pdfjsLoad(); fxImg.full = true; const pu = fxImg(f.full); fxImg.full = false; const url = await pu; if(!url) throw new Error('نشانی فایل پیدا نشد');
+    const buf = await (await fetch(url)).arrayBuffer(); const pdf = await lib.getDocument({data: buf}).promise; fxqPdfC.set(f.full, pdf); return pdf; }
+  async function fxqDsUse(m, x, f, pg, pdf){
+    const busy = m.querySelector('.fxqd'); if(busy) busy.classList.add('busy');
+    try{ shrToast(pg ? 'در حال تبدیل صفحهٔ ' + toFa(pg) + ' به تصویر…' : 'در حال ثبت پلان…'); }catch(e){}
+    try{
+      let link = f.full;
+      if(pg){ pdf = pdf || await fxqPdf(f); const page = await pdf.getPage(pg); const v0 = page.getViewport({scale: 1});
+        const mob = window.innerWidth < 800 || (navigator.deviceMemory && navigator.deviceMemory <= 4); const W = mob ? 2000 : 3000, sc = Math.min(4, W / v0.width), vp = page.getViewport({scale: sc});
+        const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        await page.render({canvasContext: ctx, viewport: vp}).promise;
+        const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9)); cv.width = cv.height = 0;
+        link = await uploadS3Any(new File([blob], 'plan-' + (x.no || 'doc').replace(/[^\w-]+/g, '') + '-p' + pg + '.jpg', {type: 'image/jpeg'}), null, 'space'); }
+      await fxPut(FX_PLAN, fxPin.f, {im: link, by: fxMe(), d: todayShamsi(), src: {no: x.no, t: x.t, rev: x.rev, pg: pg || 0}});
+      m.remove(); fxPin.z = 1; fxPin.tx = 0; fxPin.ty = 0; fxqShell(); try{ shrToast('پلان از «' + (x.no || x.t) + '» ثبت شد'); }catch(e){}
+    }catch(er){ if(busy) busy.classList.remove('busy'); showDialog('err', 'پلان ثبت نشد', friendlyErr(er)); }
   }
   /* چاپ: پلان با سنجاق‌های فیلترشده و جدول مشخصات */
   function fxqPrint(){
@@ -102622,10 +102717,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   }
 
   // دکمه‌های تغییر وضعیت و ثبت مانع
+  /* ۷۷۴ سرعت: نمایهٔ شناسه برای هر فهرست (پیش‌تر هر بار جست‌وجوی خطی با pick — روی گوشی کارت‌های خانه را کند می‌کرد) */
+  const TBI = new WeakMap();
   function taskById(id){
-    const pools = [lastTasks && lastTasks.all, typeof profileState !== 'undefined' && profileState.calList, tasksAll];
+    const pools = [lastTasks && lastTasks.all, typeof profileState !== 'undefined' && profileState.calList, tasksAll], k = String(id);
     for(const p of pools){
-      const f = (p || []).find(r => String(pick(r,T.id)) === String(id));
+      if(!p || !p.length) continue;
+      let ix = TBI.get(p);
+      if(!ix || ix.n !== p.length){ const m = new Map(); for(const r of p){ const v = String(pick(r,T.id)); if(!m.has(v)) m.set(v, r); } ix = {n: p.length, m}; TBI.set(p, ix); }
+      let f = ix.m.get(k);
+      if(f && String(pick(f,T.id)) !== k){ TBI.delete(p); f = p.find(r => String(pick(r,T.id)) === k); }
       if(f) return f;
     }
     return null;
@@ -114335,7 +114436,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       /* ۷۵۴: فقط وقتی چیزی برای جابه‌جایی هست؛ پیش‌تر هر بار نقطه‌ها از نو ساخته می‌شد، همین ناظر DOM را دوباره بیدار می‌کرد
          و روی گوشی حلقهٔ بی‌پایان (۱۶ بار در ثانیه) ساخت = چشمک‌زدن اسلاید و نقطه‌ها */
       if(g4 && gb && gb !== g4 && gb.children.length){ Array.from(gb.children).forEach(c => g4.appendChild(c)); const hb = gb.closest('.hdb') || gb; if(!hb.classList.contains('dsz-gone')) hb.classList.add('dsz-gone');
-        window.hd4DotsSync(g4, true); } }
+        requestAnimationFrame(() => window.hd4DotsSync(g4, true)); } }
     /* ۷۰۹: کاشی‌های بالای «نمای پروژه» به همان شبکهٔ نمودارها می‌روند تا همه نسبت به هم جابه‌جا شوند */
     H.querySelectorAll('.hzk').forEach(hz => { const sec = hz.closest('.hz') || hz.parentElement; const g = sec && sec.querySelector('.hdb-g'); if(!g) return;
       const tiles = Array.from(hz.querySelectorAll(':scope > .hzk-t')); if(!tiles.length) return;
