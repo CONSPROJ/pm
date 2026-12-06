@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206170455">
+<meta name="pm-build" content="20261206171913">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -25689,6 +25689,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   #netPill{position:fixed;z-index:90;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:99px;
     font:700 11.5px var(--f);color:#fff;background:#3b3f47;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer;animation:netIn .4s ease both;}
   @keyframes netIn{from{opacity:0;transform:translate(-50%, -10px);}to{opacity:1;transform:translateX(-50%);}}
+  :is(html,#z0) :is(body,#z1) #netPill{white-space:nowrap;max-width:calc(100vw - 32px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;}
+  :is(html,#z0) :is(body,#z1) #netPill i{flex:0 0 8px;}
   #netPill i{width:8px;height:8px;border-radius:50%;background:#f0b13a;}
   #netPill.q i{background:#5cc4be;animation:h3Pulse 1.6s ease-out infinite;}
   .sec-seg{flex-wrap:wrap;margin-top:8px;}
@@ -38584,6 +38586,7 @@ body.axq-open{overflow:hidden;}
     if(v === undefined){ try{ const ls = localStorage.getItem(TOK_KEY); if(ls != null || window.__pmTok == null) window.__pmTok = ls || ''; }catch(e){ if(window.__pmTok == null) window.__pmTok = ''; } return window.__pmTok; }
     window.__pmTok = v || '';
     try{ v ? localStorage.setItem(TOK_KEY, v) : localStorage.removeItem(TOK_KEY); }catch(e){}
+    if(!v){ try{ window.ofcClear && window.ofcClear(); }catch(e){} }
     return window.__pmTok;
   };
   let currentUser = '';
@@ -72143,7 +72146,8 @@ body.axq-open{overflow:hidden;}
       }, (window.pmTok && window.pmTok()) ? {'x-pm-token': window.pmTok()} : {}, o.headers || {}),
       body: o.body ? JSON.stringify(o.body) : undefined
     }); }
-    catch(e){ if(e && e.name === 'AbortError'){ const er = new Error('پاسخ پایگاه‌داده بیش از ۳۰ ثانیه طول کشید؛ اتصال را بررسی کنید و دوباره امتحان کنید.'); er.status = 0; er.raw = true; throw er; } throw e; }
+    catch(e){ if(isGet && ofcNetErr(e)){ const c = await ofcGet(dk); if(c && c.v != null){ ofcUsed(c.t || Date.now()); return o.__text ? c.v : (c.v ? JSON.parse(c.v) : null); } }
+      if(e && e.name === 'AbortError'){ const er = new Error('پاسخ پایگاه‌داده بیش از ۳۰ ثانیه طول کشید؛ اتصال را بررسی کنید و دوباره امتحان کنید.'); er.status = 0; er.raw = true; throw er; } throw e; }
     finally{ clearTimeout(tmo); }
     if(!res.ok){
       /* متن پاسخ را هم نگه می‌داریم: PostgREST نام ستونِ نبوده را همان‌جا
@@ -72167,10 +72171,45 @@ body.axq-open{overflow:hidden;}
       throw er;
     }
     const txt = await res.text();
+    if(isGet){ ofcPut(dk, txt); if(OFC.used && navigator.onLine){ OFC.used = false; OFC.at = 0; setTimeout(ofcBack, 0); } }
     if(o.__text) return txt;
     return txt ? JSON.parse(txt) : null;
   }
   var SUPA_INFL = new Map(), SUPA_RC = new Map();   // درخواست‌های در جریان، و حافظهٔ ۳ ثانیه‌ای خواندن‌های یکسان (با هر نوشتن پاک می‌شود)
+  /* ====== ۷۷۹: حالت آفلاین — نسخهٔ ذخیرهٔ خواندن‌ها ======
+     هر خواندن موفق از سرور (GET و تابع‌های فقط‌خواندنی) در IndexedDB همین دستگاه نگه داشته می‌شود (برای هر کاربر جدا).
+     اگر اینترنت قطع باشد، همان خواندن از نسخهٔ ذخیره برمی‌گردد و نوار «آفلاین · داده‌های ساعت …» نشان داده می‌شود؛
+     با وصل شدن، صفحه خودش تازه می‌شود. نوشتن‌ها همان صف ارسال (oq) را دارند. با خروج از حساب همه پاک می‌شود.
+     هر کلید حداکثر هر ۲ دقیقه یک بار نوشته می‌شود و در زمان بیکاری (فشار کم روی گوشی)؛ پاسخ‌های بیش از ۶ مگابایت نگه داشته نمی‌شوند. */
+  var OFC = {db: null, last: new Map(), at: 0, used: false};
+  function ofcDb(){
+    if(OFC.db) return OFC.db;
+    OFC.db = new Promise(res => { try{ if(!window.indexedDB) return res(null); const r = indexedDB.open('pm-offline', 1);
+      r.onupgradeneeded = () => { try{ r.result.createObjectStore('r'); }catch(e){} }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null); }catch(e){ res(null); } });
+    return OFC.db;
+  }
+  const ofcKey = dk => { let u = ''; try{ u = nameKey(activeUserName() || ''); }catch(e){} return u ? u + '¦' + dk : ''; };
+  const ofcIdle = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout: 5000}) : setTimeout(f, 1200);
+  function ofcPut(dk, txt){
+    if(!txt || txt.length > 6e6) return; const k = ofcKey(dk); if(!k) return;
+    const now = Date.now(), l = OFC.last.get(k); if(l && now - l < 120000) return; OFC.last.set(k, now);
+    if(OFC.last.size > 600) OFC.last.delete(OFC.last.keys().next().value);
+    ofcIdle(async () => { const db = await ofcDb(); if(!db) return; try{ db.transaction('r', 'readwrite').objectStore('r').put({t: now, v: txt}, k); }catch(e){} });
+  }
+  async function ofcGet(dk){
+    const k = ofcKey(dk); if(!k) return null; const db = await ofcDb(); if(!db) return null;
+    return new Promise(res => { try{ const q = db.transaction('r').objectStore('r').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }catch(e){ res(null); } });
+  }
+  /* پاک‌سازی: نسخه‌های بیش از ۲۱ روز، و اگر بیش از ۵۰۰ کلید بود قدیمی‌ترها */
+  setTimeout(() => ofcIdle(async () => { const db = await ofcDb(); if(!db) return; try{
+    const st = db.transaction('r', 'readwrite').objectStore('r'), all = []; const old = Date.now() - 21 * 864e5;
+    st.openCursor().onsuccess = ev => { const c = ev.target.result; if(c){ const v = c.value || {}; if(!v.t || v.t < old) c.delete(); else all.push([c.key, v.t]); c.continue(); return; }
+      if(all.length > 500){ all.sort((a, b) => a[1] - b[1]); const d = db.transaction('r', 'readwrite').objectStore('r'); all.slice(0, all.length - 500).forEach(x => { try{ d.delete(x[0]); }catch(e){} }); } };
+  }catch(e){} }), 30000);
+  window.ofcClear = async () => { OFC.last.clear(); try{ const db = await ofcDb(); if(db) db.transaction('r', 'readwrite').objectStore('r').clear(); }catch(e){} };
+  const ofcNetErr = e => !navigator.onLine || (e && (e.name === 'TypeError' || e.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed|network/i.test(String(e.message || e))));
+  function ofcUsed(t){ const first = !OFC.used; OFC.used = true; OFC.at = OFC.at ? Math.min(OFC.at, t) : t; if(first) setTimeout(() => { try{ oqBadge(); }catch(e){} }, 50); }
+  window.ofcInfo = () => ({used: OFC.used, at: OFC.at});
 
   /* ====== ویرایشگر پایگاه داده (فقط ادمین) ======
      جدول‌ها را مستقیم از Supabase می‌خواند و ویرایش می‌کند:
@@ -96480,13 +96519,22 @@ body.axq-open{overflow:hidden;}
   }
   function oqBadge(){
     let el = document.getElementById('netPill');
-    const n = oqGet().length, off = !navigator.onLine;
+    const n = oqGet().length, of = window.ofcInfo ? window.ofcInfo() : {}, off = !navigator.onLine || !!of.used;
     if(!off && !n){ if(el) el.remove(); return; }
     if(!el){ el = document.createElement('div'); el.id = 'netPill'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.className = off ? 'off' : 'q';
-    el.innerHTML = '<i></i>' + (off ? 'آفلاین هستید' + (n ? ' · ' + toFa(n) + ' ثبت در صف' : '') : toFa(n) + ' ثبت در صف ارسال');
+    const ago = of.used && of.at ? ' · نسخهٔ ' + ofcAgo(of.at) : '';
+    el.innerHTML = '<i></i>' + (off ? (ago ? 'آفلاین' : 'آفلاین هستید') + ago + (n ? ' · ' + toFa(n) + ' ثبت در صف' : '') : toFa(n) + ' ثبت در صف ارسال');
+    el.title = off ? 'بی‌اینترنت، آخرین نسخهٔ ذخیره‌شده روی همین دستگاه نشان داده می‌شود؛ ثبت‌ها در صف می‌مانند و با وصل شدن فرستاده می‌شوند.' : '';
   }
-  window.addEventListener('online', () => { oqBadge(); setTimeout(oqFlush, 800); });
+  /* زمان نسخهٔ ذخیره: «ساعت ۱۰:۳۰» برای امروز، وگرنه «N روز پیش» */
+  function ofcAgo(t){ const d = new Date(t), now = new Date(), dd = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    const hm = toFa(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+    return dd <= 0 ? 'ساعت ' + hm : dd === 1 ? 'دیروز ' + hm : toFa(dd) + ' روز پیش'; }
+  /* اتصال برگشت و نسخهٔ ذخیره در کار بود: داده‌ها از نو خوانده می‌شوند */
+  let ofcBackAt = 0;
+  function ofcBack(){ try{ oqBadge(); }catch(e){} if(Date.now() - ofcBackAt < 60000) return; ofcBackAt = Date.now(); try{ clearNetCache(); }catch(e){} try{ fxC.clear(); }catch(e){} try{ window.liveRefresh && window.liveRefresh(); }catch(e){} try{ shrToast('اتصال برگشت؛ داده‌ها تازه شد'); }catch(e){} }
+  window.addEventListener('online', () => { oqBadge(); setTimeout(oqFlush, 800); setTimeout(() => { if(window.ofcInfo && window.ofcInfo().used){ OFC.used = false; OFC.at = 0; ofcBack(); } }, 1500); });
   window.addEventListener('offline', oqBadge);
   setTimeout(() => { oqBadge(); oqFlush(); }, 4000);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#netPill')) oqFlush(); });
