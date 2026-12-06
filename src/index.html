@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206173043">
+<meta name="pm-build" content="20261206174749">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -36981,6 +36981,16 @@ body.axq-open{overflow:hidden;}
     #printArea.ptl-pr .ptl-ks{grid-template-columns:repeat(3, 1fr);}
     #printArea.ptl-pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   }
+  /* ۷۸۱: کد QR چاپی دم در */
+  .axq-pc .axq-ga{flex-wrap:wrap;}
+  .axq-wn{display:block;font-style:normal;color:var(--warn);font-weight:700;margin-top:3px;}
+  #printArea.axq-prm .axq-pr{display:flex;flex-direction:column;align-items:center;gap:10mm;padding:14mm 10mm;text-align:center;font-family:'Vazirmatn',sans-serif;color:#000;}
+  #printArea.axq-prm .axq-prt{font-size:34pt;font-weight:900;}
+  #printArea.axq-prm .axq-prp{font-size:16pt;font-weight:700;margin-top:-6mm;}
+  #printArea.axq-prm .axq-prq{width:120mm;height:120mm;padding:6mm;border:2px solid #000;border-radius:6mm;box-sizing:border-box;}
+  #printArea.axq-prm .axq-prq svg{width:100%;height:100%;display:block;}
+  #printArea.axq-prm ol{margin:0;padding-inline-start:8mm;text-align:right;font-size:13pt;line-height:2;max-width:150mm;}
+  #printArea.axq-prm small{font-size:9pt;color:#444;}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -62107,7 +62117,7 @@ body.axq-open{overflow:hidden;}
   /* ====== کمک‌های فرم پیمانکاران ======
      پیشنهاد شرح فعالیت: آخرین شرح‌هایی که برای همین پیمانکار (و همین تخصص) نوشته شده،
      تا با یک لمس اضافه شود. و «از گزارش قبلی»: ردیف‌های آخرین گزارش خود شخص،
-     بدون شرح فعالیت، برای روزی که همان پیمانکاران سر کارند. */
+     همراه شرح فعالیت همان روز (۷۸۱، درخواست کاربر) تا فقط بازبینی شود. */
   const rwSugCache = new Map();
   async function rwSugFor(name){
     const k = normName(name); if(!k) return [];
@@ -62149,7 +62159,7 @@ body.axq-open{overflow:hidden;}
       if(BACKEND === 'supabase'){
         const last = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(me) + '&date_fa=lt.' + encodeURIComponent(d0) + '&order=date_fa.desc&limit=1') || [];
         const ld = last[0] && last[0].date_fa;
-        if(ld) rows = await supaFetch('activities?select=contractor,skill,ostad,shagerd,zone,subzone&engineer=eq.' + encodeURIComponent(me) + '&date_fa=eq.' + encodeURIComponent(ld) + '&order=id.asc&limit=200') || [];
+        if(ld) rows = await supaFetch('activities?select=contractor,skill,ostad,shagerd,zone,subzone,activity&engineer=eq.' + encodeURIComponent(me) + '&date_fa=eq.' + encodeURIComponent(ld) + '&order=id.asc&limit=200') || [];
         rows.ld = ld;
       }
       rows = (rows || []).filter(x => x.contractor && !isAmani(x.contractor));
@@ -62159,9 +62169,9 @@ body.axq-open{overflow:hidden;}
       const have = new Set(Array.from(crewRows.querySelectorAll('.crew')).map(c => normName((c.querySelector('.c-name') || {}).value || '') + '|' + ((c.querySelector('.c-zone') || {}).value || '')));
       let n = 0;
       rows.forEach(x => { const k = normName(x.contractor) + '|' + (x.zone || ''); if(have.has(k)) return; have.add(k); n++;
-        rwFocusNext = false; addCrew({name: x.contractor, skill: x.skill || '', ostad: x.ostad || '', shagerd: x.shagerd || '', zone: x.zone || '', sub: x.subzone || '', activity: ''}); });
+        rwFocusNext = false; addCrew({name: x.contractor, skill: x.skill || '', ostad: x.ostad || '', shagerd: x.shagerd || '', zone: x.zone || '', sub: x.subzone || '', activity: x.activity || ''}); });
       renumber(); totals(); saveDraft();
-      try{ shrToast(toFa(n) + ' ردیف از گزارش ' + toFa(rows.ld || '') + ' آمد؛ نفرات و شرح امروز را کامل کنید'); }catch(err){}
+      try{ shrToast(toFa(n) + ' ردیف با شرح از گزارش ' + toFa(rows.ld || '') + ' آمد؛ نفرات و شرح امروز را بازبینی کنید'); }catch(err){}
       const f = crewRows.querySelector('.crew .c-act'); if(f) try{ f.closest('.crew').scrollIntoView({behavior:'smooth', block:'center'}); }catch(err){}
     }catch(err){ showDialog('err', 'خوانده نشد', friendlyErr(err)); }
     finally{ btn.disabled = false; }
@@ -97494,10 +97504,10 @@ body.axq-open{overflow:hidden;}
   }
   async function attLoadCfg(){
     if(atn.cfgLd || BACKEND !== 'supabase') return; atn.cfgLd = true;
-    try{ const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('cfg¦*') + '&select=value&limit=1');
-      const v = String((r && r[0] && r[0].value) || ''); if(v) atn.cfg = Object.assign(atn.cfg, JSON.parse(v.slice(v.indexOf('¦') + 1))); }catch(e){}
-    try{ const r2 = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('ppl¦*') + '&select=value&limit=1');
-      const v2 = String((r2 && r2[0] && r2[0].value) || ''); if(v2) atn.ppl = JSON.parse(v2.slice(v2.indexOf('¦') + 1)) || []; }catch(e){}
+    try{ const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('cfg¦*') + '&select=value&limit=5');
+      const v = String(((r || []).find(x => String(x && x.value || '').indexOf('cfg¦') === 0) || {}).value || ''); if(v) atn.cfg = Object.assign(atn.cfg, JSON.parse(v.slice(v.indexOf('¦') + 1))); }catch(e){}
+    try{ const r2 = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('ppl¦*') + '&select=value&limit=5');
+      const v2 = String(((r2 || []).find(x => String(x && x.value || '').indexOf('ppl¦') === 0) || {}).value || ''); if(v2) atn.ppl = JSON.parse(v2.slice(v2.indexOf('¦') + 1)) || []; }catch(e){}
   }
   async function attSave(k, o){
     /* ۷۷۷: تنظیمات همیشه کامل نوشته می‌شود (پیش‌تر فقط بخش تغییرکرده نوشته می‌شد و مثلاً ذخیرهٔ روزهای تعطیل، شیفت‌ها را روی سرور پاک می‌کرد) */
@@ -97796,6 +97806,21 @@ body.axq-open{overflow:hidden;}
   const axqPj = () => { try{ return (pjCur() || {}).id || PJ.cur || ''; }catch(e){ return ''; } };
   const axqTok = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); };
   const axqLink = t => location.origin + location.pathname + '?axqr=' + t + '&pj=' + encodeURIComponent(axqPj());
+  /* شناسهٔ ثابت این دستگاه (برای «هر گوشی یک نفر در روز») */
+  const axqDev = () => { let v = ''; try{ v = localStorage.getItem('siteLogM.dev') || ''; if(!v){ v = axqTok() + axqTok(); localStorage.setItem('siteLogM.dev', v); } }catch(e){ v = v || 'x'; } return v; };
+  const axqDevDay = o => { try{ if(o){ localStorage.setItem('siteLogM.devDay', JSON.stringify(o)); return o; } return JSON.parse(localStorage.getItem('siteLogM.devDay') || 'null'); }catch(e){ return null; } };
+  /* چاپ کد ثابت دم در */
+  function axqPrint(){
+    const QS = atn.cfg.qrs; if(!QS || !QS.t) return; const pa = document.getElementById('printArea'); if(!pa) return;
+    let pjn = ''; try{ pjn = (pjCur() || {}).name || ''; }catch(e){}
+    const G = atn.cfg.geo;
+    pa.innerHTML = '<div class="axq-pr"><b class="axq-prt">ورود و خروج</b><span class="axq-prp">' + esc(pjn) + '</span><div class="axq-prq">' + qrSvg(axqLink(QS.t)) + '</div>'
+      + '<ol><li>دوربین گوشی خودتان را روی کد بگیرید و پیوند را باز کنید.</li><li>با حساب خودتان وارد باشید؛ بار اول ورود، بار دوم خروج ثبت می‌شود.</li><li>هر گوشی در هر روز فقط برای یک نفر ثبت می‌کند.' + (G && G.la ? ' اسکن فقط داخل کارگاه پذیرفته می‌شود.' : '') + '</li></ol>'
+      + '<small>کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + ' · ساخته‌شده ' + esc(toFa(QS.d || '')) + '</small></div>';
+    pa.classList.add('axq-prm');
+    window.addEventListener('afterprint', () => { pa.classList.remove('axq-prm'); pa.innerHTML = ''; }, {once: true});
+    setTimeout(() => window.print(), 60);
+  }
   async function axqPutNet(o){
     await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('qr¦*'), {method: 'DELETE'});
     await kxListAdd(ATN_KIND, 'qr¦' + JSON.stringify(o));
@@ -97884,10 +97909,17 @@ body.axq-open{overflow:hidden;}
     try{
       if(!me) throw new Error('اول وارد سامانه شوید');
       if(!axqCanUse()) throw new Error('اجازهٔ ثبت ورود و خروج با QR برای شما فعال نیست؛ با مدیر سامانه هماهنگ کنید.');
-      await attLoadCfg(); await attLoadMonth(attYm(axToday()));
+      atn.cfgLd = false; await attLoadCfg(); await attLoadMonth(attYm(axToday()));
       if(!(atn.ppl || []).some(x => x && !x.off && nameKey(x.n) === nameKey(me))) throw new Error('نام شما در فهرست پرسنل حضور و غیاب این پروژه نیست.');
-      const q = await axqGetNet();
-      if(!q || !Array.isArray(q.t) || q.t.indexOf(tok) === -1 || Date.now() - (+q.at || 0) > AXQ_TTL) throw new Error('این کد QR منقضی شده است. کد روی صفحهٔ ایستگاه را دوباره اسکن کنید.');
+      /* ۷۸۱: کد چاپی ثابت دم در (cfg.qrs) — بی‌انقضا تا وقتی مدیر باطلش کند؛ وگرنه کد چرخان ایستگاه */
+      const QS = atn.cfg.qrs, printed = !!(QS && QS.t && QS.t === tok);
+      if(!printed){ const q = await axqGetNet();
+        if(!q || !Array.isArray(q.t) || q.t.indexOf(tok) === -1 || Date.now() - (+q.at || 0) > AXQ_TTL) throw new Error(QS && QS.old && QS.old.indexOf(tok) !== -1 ? 'این کد چاپی باطل شده است؛ کد تازهٔ دم در را اسکن کنید.' : 'این کد QR منقضی شده است. کد روی صفحهٔ ایستگاه را دوباره اسکن کنید.'); }
+      /* هر گوشی در هر روز فقط برای یک نفر: کسی نمی‌تواند با گوشی خودش برای دیگری ثبت کند */
+      const dv = axqDev(), d0 = axToday();
+      const other = axStaff().find(x => nameKey(x.n) !== nameKey(me) && (atn.m.get(attKey(d0, x.n)) || {}).dv === dv);
+      const lo = axqDevDay(); if(other || (lo && lo.d === d0 && lo.u && nameKey(lo.u) !== nameKey(me)))
+        throw new Error('این گوشی امروز برای «' + (other ? other.n : lo.u) + '» ثبت کرده است. هر کس باید با گوشی و حساب خودش اسکن کند.');
       let g = null;
       const G = atn.cfg.geo;
       if(G && G.la && G.r){ g = await axqGeo(); const dd = axqDist(G, g);
@@ -97897,9 +97929,9 @@ body.axq-open{overflow:hidden;}
       if(r.i && r.o){ axqResult('warn', 'ورود و خروج امروز شما قبلاً ثبت شده است', 'ورود ' + esc(toFa(r.i)) + ' · خروج ' + esc(toFa(r.o)) + '<br>برای اصلاح با مسئول حضور و غیاب هماهنگ کنید.'); return; }
       if(r.i && !r.o){ const el = (attMin(now) || 0) - (attMin(r.i) || 0);
         if(el >= 0 && el < 3){ axqResult('warn', 'ورود شما همین الان ثبت شده بود', 'ساعت ورود ' + esc(toFa(r.i)) + '. برای ثبت خروج، هنگام رفتن دوباره اسکن کنید.'); return; } }
-      const f = r.i ? 'o' : 'i', patch = {[f]: now, ['q' + f]: 'qr'};
+      const f = r.i ? 'o' : 'i', patch = {[f]: now, ['q' + f]: printed ? 'qrp' : 'qr', dv};
       if(g) patch['g' + f] = [Math.round(g.la * 1e5) / 1e5, Math.round(g.lo * 1e5) / 1e5, g.ac];
-      await axPut(k, patch, (f === 'i' ? 'ورود' : 'خروج') + ' با QR');
+      await axPut(k, patch, (f === 'i' ? 'ورود' : 'خروج') + ' با QR'); axqDevDay({d: d, u: me});
       try{ if(navigator.vibrate) navigator.vibrate(f === 'i' ? 60 : [40, 60, 40]); }catch(e){}
       const c = axCalc(me, d);
       axqResult(f === 'i' ? 'ok' : 'out', (f === 'i' ? 'ورود' : 'خروج') + ' شما ثبت شد · ' + toFa(now), esc(me) + ' · ' + esc(axLong(d))
@@ -97913,7 +97945,7 @@ body.axq-open{overflow:hidden;}
     let tok = qs.get('axqr'), pj = qs.get('pj') || '';
     if(tok){ try{ sessionStorage.setItem('siteLogM.axqr', JSON.stringify({t: tok, pj, at: Date.now()})); history.replaceState(null, '', location.pathname); }catch(e){} }
     let P = null; try{ P = JSON.parse(sessionStorage.getItem('siteLogM.axqr') || 'null'); }catch(e){}
-    if(!P || !P.t || Date.now() - (+P.at || 0) > AXQ_TTL) { try{ sessionStorage.removeItem('siteLogM.axqr'); }catch(e){} return; }
+    if(!P || !P.t || Date.now() - (+P.at || 0) > 600000) { try{ sessionStorage.removeItem('siteLogM.axqr'); }catch(e){} return; }
     let n = 0; const go = () => { n++;
       let me = ''; try{ me = activeUserName(); }catch(e){}
       if(!me || typeof pjCur !== 'function'){ if(n < 120) setTimeout(go, 500); return; }
@@ -97950,6 +97982,27 @@ body.axq-open{overflow:hidden;}
   }
 
   /* ---------- تنظیمات QR (زبانهٔ «شیفت و تنظیمات») ---------- */
+  function axqPrintedHtml(){
+    const QS = atn.cfg.qrs, G = atn.cfg.geo;
+    return '<div class="axq-cr axq-pc"><div class="axq-geo">' + AXQ_I.qr + '<span><b>کد QR چاپی دم در</b><small>' + (QS && QS.t
+        ? 'فعال · ساخته‌شده ' + esc(toFa(QS.d || '')) + ' · کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + '. هر کس با گوشی و حساب خودش اسکن می‌کند؛ هر گوشی روزی برای یک نفر.' + (G && G.la ? '' : ' <em class="axq-wn">محدودهٔ مکانی تعیین نشده: عکس این کد از هر جا کار می‌کند؛ محدوده را تعیین کنید.</em>')
+        : 'یک کد ثابت بسازید، چاپ کنید و دم در بزنید؛ دیگر به گوشی یا تبلت ایستگاه نیاز نیست.') + '</small></span></div>'
+      + '<div class="axq-ga">' + (QS && QS.t ? '<button type="button" class="ax-sec" data-axqp="print">چاپ کد</button><button type="button" class="ax-sec dg" data-axqp="new">باطل کردن و کد تازه</button><button type="button" class="ax-sec dg" data-axqp="off">خاموش</button>'
+        : '<button type="button" class="ax-sec" data-axqp="new">ساختن کد چاپی</button>') + '</div></div>';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-axqp]'); if(!b) return; e.preventDefault(); if(!attCanE()) return;
+    const k = b.dataset.axqp, QS = atn.cfg.qrs;
+    if(k === 'print'){ try{ await qrLoad(); }catch(err){ axErr(err); return; } axqPrint(); return; }
+    if((k === 'new' && QS && QS.t) || k === 'off'){ if(!(await askConfirm(k === 'off' ? 'کد چاپی خاموش شود؟' : 'کد چاپی فعلی باطل شود؟', 'برگه‌های چاپ‌شدهٔ فعلی دیگر کار نمی‌کنند' + (k === 'new' ? ' و باید کد تازه را چاپ کنید.' : '.'), k === 'off' ? 'خاموش' : 'باطل و کد تازه'))) return; }
+    const old = ((QS && QS.old) || []).concat(QS && QS.t ? [QS.t] : []).slice(-10);
+    b.disabled = true;
+    try{ await attSave('cfg', {qrs: k === 'off' ? (old.length ? {old} : null) : {t: axqTok() + axqTok().slice(0, 3), d: todayShamsi(), by: activeUserName() || '', old}});
+      axToast(k === 'off' ? 'کد چاپی خاموش شد' : 'کد چاپی تازه ساخته شد؛ چاپش کنید');
+      if(k === 'new'){ try{ await qrLoad(); axqPrint(); }catch(err){} } }
+    catch(err){ axErr(err); }
+    b.disabled = false; attRe();
+  });
   function axqCfgHtml(){
     const G = atn.cfg.geo || null, only = !!atn.cfg.qrOnly;
     return '<section class="ax-form axq-cfg"><div class="ax-fh"><b>ورود و خروج با QR</b><small>ایستگاه QR را روی گوشی یا تبلت دم در کارگاه باز کنید؛ پرسنل با دوربین گوشی خودشان اسکن می‌کنند. کد هر ' + toFa(AXQ_ROT / 1000) + ' ثانیه عوض می‌شود.</small></div>'
@@ -97957,6 +98010,7 @@ body.axq-open{overflow:hidden;}
       + '<div class="axq-cr"><div class="axq-geo">' + AXQ_I.pin + '<span><b>محدودهٔ مکانی کارگاه</b><small>' + (G && G.la ? 'تعیین شده · شعاع ' + toFa(G.r) + ' متر · اسکن بیرون از این محدوده پذیرفته نمی‌شود' : 'تعیین نشده · اسکن از هر جا پذیرفته می‌شود (فقط کد تازه لازم است)') + '</small></span></div>'
       + '<div class="axq-ga"><button type="button" class="ax-sec" data-axqgeo="set">' + AXQ_I.pin + (G && G.la ? 'جای فعلی همین دستگاه' : 'تعیین با جای فعلی همین دستگاه') + '</button>'
       + (G && G.la ? '<label class="axq-r2">شعاع <input type="number" min="30" max="3000" step="10" class="ax-ed" data-axqgr value="' + esc(String(G.r || 150)) + '"> متر</label><button type="button" class="ax-sec dg" data-axqgeo="del">برداشتن محدوده</button>' : '') + '</div></div>'
+      + axqPrintedHtml()
       + '<div class="ax-fa"><button type="button" class="ax-pri" data-axqrst="1">' + AXQ_I.qr + 'باز کردن ایستگاه QR</button></div></section>';
   }
   document.addEventListener('click', async e => {
