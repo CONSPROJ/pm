@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206192816">
+<meta name="pm-build" content="20261206193827">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -97958,7 +97958,7 @@ body.axq-open{overflow:hidden;}
     const d = atn.rd, isT = axN(d) === axToday();
     let main = '';
     if(atn.tab === 'day') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>ثبت ورود و خروج</b><small>' + esc(axLong(d)) + (isT ? ' · <span class="ax-clk">' + esc(toFa(attNow())) + '</span>' : '') + '</small></div>' + axDateNav(d, 'data-atnrd') + '</div>'
-      + (isT && axqCanSt() ? '<div class="axq-cta"><span class="axq-ctt">' + AXQ_I.qr + '<span><b>ورود و خروج با QR</b><small>این دستگاه را دم در کارگاه بگذارید؛ پرسنل با دوربین گوشی اسکن می‌کنند.</small></span></span><button type="button" class="ax-pri" data-axqrst="1">' + AXQ_I.qr + 'ایستگاه QR</button></div>' : '')
+      + (isT && axqCanSt() ? '<div class="axq-cta"><span class="axq-ctt">' + AXQ_I.qr + '<span><b>ورود و خروج با QR</b><small>این دستگاه را در ورودی کارگاه بگذارید؛ پرسنل با دوربین گوشی اسکن می‌کنند.</small></span></span><button type="button" class="ax-pri" data-axqrst="1">' + AXQ_I.qr + 'ایستگاه QR</button></div>' : '')
       + axTools('rec', 'جست‌وجوی نام، سمت، کد…') + axDayHtml(d, 'rec') + '</section>';
     else if(atn.tab === 'ppl') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>پرسنل حضور و غیاب</b><small>' + toFa(axStaff().length) + ' نفر فعال' + (axUnits().length ? ' · ' + toFa(axUnits().length) + ' واحد' : '') + '</small></div></div>' + axTools('rec', 'جست‌وجوی نام، سمت، واحد…') + axPplHtml() + '</section>';
     else if(atn.tab === 'cfg') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>شیفت و تنظیمات</b><small>این تنظیمات برای همهٔ پرسنل همین پروژه است</small></div></div>' + axCfgHtml() + axqCfgHtml() + '</section>';
@@ -98228,9 +98228,9 @@ body.axq-open{overflow:hidden;}
   /* ---------- تنظیمات QR (زبانهٔ «شیفت و تنظیمات») ---------- */
   function axqPrintedHtml(){
     const QS = atn.cfg.qrs, G = atn.cfg.geo;
-    return '<div class="axq-cr axq-pc"><div class="axq-geo">' + AXQ_I.qr + '<span><b>کد QR چاپی دم در</b><small>' + (QS && QS.t
+    return '<div class="axq-cr axq-pc"><div class="axq-geo">' + AXQ_I.qr + '<span><b>کد QR چاپی حضور</b><small>' + (QS && QS.t
         ? 'فعال · ساخته‌شده ' + esc(toFa(QS.d || '')) + ' · کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + '. هر کس با گوشی و حساب خودش اسکن می‌کند؛ هر گوشی روزی برای یک نفر.' + (G && G.la ? '' : ' <em class="axq-wn">محدودهٔ مکانی تعیین نشده: عکس این کد از هر جا کار می‌کند؛ محدوده را تعیین کنید.</em>')
-        : 'یک کد ثابت بسازید، چاپ کنید و دم در بزنید؛ دیگر به گوشی یا تبلت ایستگاه نیاز نیست.') + '</small></span></div>'
+        : 'یک کد ثابت بسازید، چاپ کنید و در ورودی کارگاه نصب کنید؛ دیگر به گوشی یا تبلت ایستگاه نیاز نیست.') + '</small></span></div>'
       + '<div class="axq-ga">' + (QS && QS.t ? '<button type="button" class="ax-sec" data-axqp="print">چاپ کد</button><button type="button" class="ax-sec dg" data-axqp="new">باطل کردن و کد تازه</button><button type="button" class="ax-sec dg" data-axqp="off">خاموش</button>'
         : '<button type="button" class="ax-sec" data-axqp="new">ساختن کد چاپی</button>') + '</div></div>';
   }
@@ -98259,7 +98259,7 @@ body.axq-open{overflow:hidden;}
     if(!window.axqDoorOk()) return;
     try{ await qrLoad(); }catch(e){}
     atn.cfgLd = false; try{ await attLoadCfg(); }catch(e){} try{ await attLoadMonth(attYm(axToday())); }catch(e){}
-    const m = fxModal('axqDoorM', 'QR دم در', 'ورود و خروج پرسنل با اسکن کد چاپی', '<div class="axd"></div>', true);
+    const m = fxModal('axqDoorM', 'حضور با QR', 'ورود و خروج پرسنل با اسکن کد چاپی', '<div class="axd"></div>', true);
     m.classList.add('axd-bg'); window.axqDoorPaint();
   };
   window.axqDoorPaint = () => {
@@ -98276,14 +98276,14 @@ body.axq-open{overflow:hidden;}
   /* ورودی ستون کناری (دسکتاپ)، بعد از «گزارش‌ها» و پیش از «مدیریت سامانه» */
   const axqTabSync = () => { try{ const v = document.getElementById('tabView'); if(!v) return; const ok = window.axqDoorOk(); let b = document.getElementById('tabQr');
     if(!ok){ if(b) b.remove(); return; }
-    if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-desk tab-qr'; b.id = 'tabQr'; b.title = 'QR دم در — ورود و خروج پرسنل';
-      b.innerHTML = '<span class="ic">' + AXQ_I.qr + '</span><span class="lb">QR دم در</span>'; b.addEventListener('click', () => window.axqDoorOpen()); }
+    if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-desk tab-qr'; b.id = 'tabQr'; b.title = 'حضور با QR — ورود و خروج پرسنل';
+      b.innerHTML = '<span class="ic">' + AXQ_I.qr + '</span><span class="lb">حضور با QR</span>'; b.addEventListener('click', () => window.axqDoorOpen()); }
     const sb = v.parentElement.querySelector('.sb-sub[data-for="tabView"]'), want = sb || v; if(want.nextElementSibling !== b) want.after(b);
     const ac = document.getElementById('tabAc'); if(ac && b.nextElementSibling !== ac) b.after(ac); }catch(e){} };
   setTimeout(axqTabSync, 800); setInterval(axqTabSync, 2000);
   function axqCfgHtml(){
     const G = atn.cfg.geo || null, only = !!atn.cfg.qrOnly;
-    return '<section class="ax-form axq-cfg"><div class="ax-fh"><b>ورود و خروج با QR</b><small>ایستگاه QR را روی گوشی یا تبلت دم در کارگاه باز کنید؛ پرسنل با دوربین گوشی خودشان اسکن می‌کنند. کد هر ' + toFa(AXQ_ROT / 1000) + ' ثانیه عوض می‌شود.</small></div>'
+    return '<section class="ax-form axq-cfg"><div class="ax-fh"><b>ورود و خروج با QR</b><small>ایستگاه QR را روی گوشی یا تبلت در ورودی کارگاه باز کنید؛ پرسنل با دوربین گوشی خودشان اسکن می‌کنند. کد هر ' + toFa(AXQ_ROT / 1000) + ' ثانیه عوض می‌شود.</small></div>'
       + '<div class="axq-cr"><label class="axq-sw"><input type="checkbox" data-axqonly' + (only ? ' checked' : '') + '><span><b>ثبت «حضور من» فقط با QR</b><small>دکمهٔ ثبت مستقیم برداشته می‌شود و هر کس باید کد ایستگاه را اسکن کند.</small></span></label></div>'
       + axqGeoHtml()
       + axqPrintedHtml()
