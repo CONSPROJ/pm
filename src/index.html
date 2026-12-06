@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206052712">
+<meta name="pm-build" content="20261206054640">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35880,6 +35880,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .wx-src small[dir="ltr"]:not(#z9){text-align:start;unicode-bidi:plaintext;}
 :is(html,#z0) :is(body,#z1) .wx-sa:not(#z9){display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
 :is(html,#z0) :is(body,#z1) .wx-sa a.mini:not(#z9){text-decoration:none;}
+/* ۷۵۷: خانهٔ دسکتاپ — «هشدار زودهنگام» و «پرکاربردهای من» حذف؛ کارتابل تمام‌عرض (گوشی و تبلت مثل قبل) */
+@media (min-width:1180px){
+  :is(html,#z0) :is(body,#z1) #homeView#homeView .hew:not(#z9), :is(html,#z0) :is(body,#z1) #homeView#homeView .h3-kb > .h3-recw:not(#z9){display:none !important;}
+  :is(html,#z0) :is(body,#z1) #homeView#homeView .h3-kb.h3-kb:not(#z9){grid-template-columns:minmax(0,1fr) !important;}
+}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -48313,6 +48318,10 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
      distinct (جدا هستند)، remove (حذف؛ اگر کاربرد دارد با جایگزین). فرم و رفتار برای همه یکی است. */
   const gm = {q: {}, open: '', sel: new Set(), lim: 60};
   const gmUsed = o => (o && o.u) || 0;
+  const GM_LK = '\u2063';
+  const gmLocId = n => { n = String(n || ''); if(n.charAt(0) !== GM_LK) return null; const a = n.slice(1).split('|'); return {lv: a[0], f: a[1] || '', v: a.slice(2).join('|')}; };
+  gmLocId.make = (lv, f, v) => GM_LK + lv + '|' + (f || '') + '|' + v;
+  const gmFlb = k => { try{ const f = spFloors().find(x => x.key === k); return f ? f.label : 'طبقهٔ ' + toFa(k); }catch(e){ return String(k); } };
   const GM = {
     names: {t: 'نام', ts: 'نام‌ها', ph: 'نام درست، مثلاً شرکت آرمان سازه',
       items: () => { let E = []; try{ E = ctdEntities().filter(e => !ctrIsHidden(e.canon)); }catch(e){} return E.map(e => { const al = (function(){ try{ return ctrNamesOf(e.canon).length; }catch(er){ return 1; } })(); return {n: e.canon, u: (e.n || 0) + (e.docs || 0), d: [ctrTypeLabel((ctrContactOf(e.canon) || {}).t || e.pty || 'ctr'), e.n ? toFa(e.n) + ' ردیف گزارش' : '', e.docs ? toFa(e.docs) + ' سند' : '', al > 1 ? toFa(al) + ' املا' : ''].filter(Boolean).join(' · ')}; }); },
@@ -48346,31 +48355,64 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
         if(x.r || x.c) return skClear(n, x);
         try{ await kxListDel('تخصص', n); }catch(e){} skHidden.add(n); skPersist(); try{ await kxListAdd(SK_HIDE_KIND, n); }catch(e){} clearNetCache(); return true; },
       rmNote: o => gmUsed(o) ? 'از پرونده‌ها و فهرست حذف و در ' + toFa(o.u) + ' ردیف گزارش خالی می‌شود' : 'کاربردی ندارد؛ کامل حذف می‌شود'},
-    loc: {t: 'محل', ts: 'محل‌ها', ph: 'محل درست یا فضای تعریف‌شده',
+    loc: {t: 'محل', ts: 'محل‌ها', ph: 'محل درست همراه طبقه؛ مثلاً «طبقهٔ ۳ · لابی»',
       items: () => { if(typeof mt === 'undefined' || !mt.rows){ try{ mtLoad(); }catch(e){} return null; }
         return mt.rows.filter(x => x.n > 0).map(x => { const m = mtMatchOf(x.z); return {n: x.z, u: x.n, d: toFa(x.n) + ' ردیف گزارش', st: m.ok ? (zmKey(m.to) !== zmKey(x.z) ? '← ' + m.to : 'فضای تعریف‌شده') : '', bad: !m.ok}; }); },
-      dupes: () => { try{ const D = mrData(); const L = D.l1.concat(D.l2), m = new Map(); L.forEach(x => { const k = zmKey(x.v); const o = m.get(k) || {v: x.v, n: 0}; o.n += x.n; m.set(k, o); });
-          return mrPairs(Array.from(m.values())).map(p => ({a: {n: p.a.v, u: p.a.n}, b: {n: p.b.v, u: p.b.n}, sim: p.sim || 0})); }catch(e){ return []; } },
-      merge: async (from, to, quiet) => { if(!quiet && !(await askConfirm('جایگزینی کامل محل', '«' + from + '» در همهٔ ردیف‌های گزارش به «' + to + '» تغییر کند؟', 'جایگزین کن'))) return false;
-        await supaFetch('activities?zone=eq.' + encodeURIComponent(from), {method: 'PATCH', body: {zone: to}});
-        try{ (allRows || []).forEach(r => { if(String(pick(r,F.zone) || '').trim() === from) setCell(r, 'محل کارکرد', to); }); }catch(e){}
-        await mrAlias(from, to); await zmSaveAlias(); try{ const x = mt.rows.find(r => r.z === from), y = mt.rows.find(r => r.z === to); if(x){ if(y){ y.n += x.n; x.n = 0; } else x.z = to; } }catch(e){} return true; },
-      distinct: async (a, b) => { await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: ZM_DIST_KIND, value: zmKey(a) + ZM_SEP + zmKey(b)}]}); zmLocAdd(ZM_DIST_KIND, [zmKey(a) + ZM_SEP + zmKey(b)]); ZM_DIST.add(zmPairKey(a, b)); clearNetCache(); },
-      remove: async (n, rep, o) => { if(rep) return GM.loc.merge(n, rep);
-        if(!(await askConfirm('حذف کامل محل', '«' + n + '» از ' + toFa(gmUsed(o)) + ' ردیف گزارش پاک شود؟ محل این ردیف‌ها خالی می‌ماند.', 'حذف'))) return false;
-        await supaFetch('activities?zone=eq.' + encodeURIComponent(n), {method: 'PATCH', body: {zone: ''}});
-        try{ (allRows || []).forEach(r => { if(String(pick(r,F.zone) || '').trim() === n) setCell(r, 'محل کارکرد', ''); }); }catch(e){}
-        zmAliasPairs = zmAliasPairs.filter(x => zmKey(x.a) !== zmKey(n)); await zmSaveAlias(); try{ const x = mt.rows.find(r => r.z === n); if(x) x.n = 0; }catch(e){} return true; },
-      rmNote: o => 'محل در ' + toFa(o.u) + ' ردیف گزارش خالی می‌شود',
-      /* اتصال به فضای تعریف‌شده (طبقه + واحد/فضا): همان «یکی کردن» با نام استاندارد فضا */
-      queue: () => { if(typeof mt === 'undefined' || !mt.rows) return []; return mt.rows.filter(x => x.n > 0 && !mtMatchOf(x.z).ok).sort((a, b) => b.n - a.n).slice(0, 40).map(x => { const sg = mtSuggest(x.z); return {n: x.z, u: x.n, to: sg && (sg.f || sg.l1) ? slCompose(sg.f ? [sg.f] : [], sg.l1 ? (/^[\d۰-۹]+$/.test(sg.l1) ? toEn(sg.l1) : sg.l1) : '') : '', sc: sg ? sg.sc : 0, why: sg ? sg.t || sg.why || '' : ''}; }); },
-      link: async (from, to) => { zmAliasPairs = zmAliasPairs.filter(x => zmKey(x.a) !== zmKey(from)).concat([{a: from, b: to}]); await zmSaveAlias(); return true; },
-      /* ۶۵۰: محل‌هایی که طبقه‌شان شناخته نشد (همان منطق «طبقات» قبلی): یک یا چند طبقه، همهٔ طبقات، یا بیرون/بی‌طبقه */
-      floorQueue: () => { try{ return mrData().unk.sort((a, b) => b.n - a.n).slice(0, 60).map(x => { let g = null; try{ g = lmMatch(x.v, 1)[0]; }catch(e){} return {n: x.v, u: x.n, sg: g && g.sc >= 0.6 ? g : null}; }); }catch(e){ return []; } },
-      setFloor: async (raw, v) => {
-        if(v === 'none'){ await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: ZM_NOFL_KIND, value: zmKey(raw)}]}); zmLocAdd(ZM_NOFL_KIND, [zmKey(raw)]); ZM_NOFL.add(zmKey(raw)); await zmSaveAlias(); }
-        else if(v === '*'){ zmFloorPairs = zmFloorPairs.filter(x => zmKey(x.z) !== zmKey(raw)).concat([{z: raw, f: spFloors().map(x => x.key).join(',')}]); await zmSaveFloor(); }
-        else{ const to = slCompose([v], raw); if(!to) return false; await mrAlias(raw, to); await zmSaveAlias(); }
+      /* ۷۵۷: جفت‌های مشابه فقط داخل همان طبقه و همان سطح (محل با محل، محل جزء با محل جزء) — طبقه و فضای جزء هرگز قاطی نمی‌شوند.
+         شناسهٔ هر طرف «سطح|طبقه|نام» است تا ادغام، همهٔ ردیف‌های همان طبقه را با املای درست بازنویسی کند. */
+      dupes: () => { try{ const D = mrData(), out = [];
+          [['l1', D.l1], ['l2', D.l2]].forEach(([lv, L]) => { const G = new Map();
+            L.forEach(x => { const g = G.get(x.f) || new Map(); const o = g.get(x.v) || {v: x.v, n: 0}; o.n += x.n; g.set(x.v, o); G.set(x.f, g); });
+            G.forEach((g, f) => { const A = Array.from(g.values()), mk = o => ({n: gmLocId.make(lv, f, o.v), lb: o.v, sub: (lv === 'l2' ? 'محل جزء · ' : '') + (f ? gmFlb(f) : 'بی‌طبقه'), u: o.n});
+              /* املاهای یکسان با نوشتار متفاوت (ي/ی، فاصله، ارقام) */
+              const K = new Map(); A.forEach(o => { const k = zmKey(o.v); (K.get(k) || K.set(k, []).get(k)).push(o); });
+              K.forEach(V => { if(V.length < 2) return; V.sort((x, y) => y.n - x.n); V.slice(1).forEach(o => out.push({a: mk(V[0]), b: mk(o), sim: 1})); });
+              mrPairs(A).forEach(pr => out.push({a: mk(pr.a), b: mk(pr.b), sim: pr.sim || 0})); }); });
+          return out; }catch(e){ return []; } },
+      merge: async (from, to, quiet) => {
+        const P = gmLocId(from), Q = gmLocId(to), toN = String(Q ? Q.v : to).replace(/\s+/g, ' ').trim(); if(!toN) return false;
+        if(P){ /* ادغام نام داخل یک طبقه */
+          const flb = P.f ? gmFlb(P.f) : 'بی‌طبقه';
+          if(!quiet && !(await askConfirm('جایگزینی با املای درست', '«' + P.v + '» (' + (P.lv === 'l2' ? 'محل جزء · ' : '') + flb + ') در همهٔ ردیف‌های گزارش با «' + toN + '» جایگزین شود؟', 'جایگزین کن'))) return false;
+          const fkOf = z => { const S = mrSplit(z); return S.ks.length === 1 ? S.ks[0] : ''; };
+          if(P.lv === 'l1'){
+            const R = (mt.rows || []).filter(x => x.n > 0).filter(x => { const S = mrSplit(x.z); return !S.unit && fkOf(x.z) === P.f && zmKey(S.name || (S.ks.length ? '' : x.z)) === zmKey(P.v); });
+            for(const x of R){ if(!x.n) continue; const S = mrSplit(x.z); const nz = S.ks.length === 1 ? slCompose(S.ks, toN) : S.fp ? S.fp + ' ' + toN : S.ks.length ? slCompose(S.ks, toN) : toN; if(nz !== x.z) await zmRewrite(x.z, nz); }
+          }else{
+            const R = (mt.sub || []).filter(x => fkOf(x.z) === P.f && zmKey(x.s) === zmKey(P.v) && x.s !== toN);
+            for(const x of R){ await supaFetch('activities?subzone=eq.' + encodeURIComponent(x.s) + '&zone=eq.' + encodeURIComponent(x.z), {method: 'PATCH', body: {subzone: toN}});
+              try{ (allRows || []).forEach(r => { if(String(pick(r,F.zone) || '').trim() === x.z && String(pick(r,F.sub) || '').trim() === x.s) setCell(r, 'محل جزء', toN); }); }catch(e){}
+              const y = mt.sub.find(o => o !== x && o.z === x.z && o.s === toN); if(y){ y.n += x.n; x.n = 0; } x.s = toN; }
+            mt.sub = mt.sub.filter(x => x.n > 0);
+          }
+          await zmSaveAlias(); return true; }
+        /* جایگزینی کامل یک محل: طبقه حذف نشود */
+        const fFrom = mrSplit(from).ks.length, fTo = mrSplit(toN).ks.length || ZM_NOFL.has(zmKey(toN));
+        if(fFrom && !fTo){ showDialog('warn', 'طبقه لازم است', '«' + toN + '» طبقه ندارد و «' + from + '» روی طبقه است. محل درست را همراه طبقه بنویسید؛ مثلاً «' + slCompose(mrSplit(from).ks.slice(0, 1), zmStripFloor(toN) || toN) + '».'); return false; }
+        if(!quiet && !(await askConfirm('جایگزینی کامل محل', '«' + from + '» در همهٔ ردیف‌های گزارش با «' + toN + '» جایگزین شود؟', 'جایگزین کن'))) return false;
+        await zmRewrite(from, toN); await zmSaveAlias(); return true; },
+      distinct: async (a, b) => { const A = gmLocId(a), B = gmLocId(b); a = A ? A.v : a; b = B ? B.v : b;
+        await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: ZM_DIST_KIND, value: zmKey(a) + ZM_SEP + zmKey(b)}]}); zmLocAdd(ZM_DIST_KIND, [zmKey(a) + ZM_SEP + zmKey(b)]); ZM_DIST.add(zmPairKey(a, b)); clearNetCache(); },
+      /* ۷۵۷: محل «حذف» (خالی) نمی‌شود؛ همیشه با املا/محل درست جایگزین می‌شود */
+      remove: async (n, rep) => { if(rep) return GM.loc.merge(n, rep);
+        showDialog('warn', 'محل درست را بنویسید', 'محل گزارش‌ها خالی نمی‌شود؛ در «جایگزینی کامل» محل یا املای درست را بنویسید تا همهٔ ردیف‌ها با آن جایگزین شوند.'); return false; },
+      noDel: true,
+      rmNote: o => '',
+      queue: () => { if(typeof mt === 'undefined' || !mt.rows) return []; return mt.rows.filter(x => x.n > 0 && !mtMatchOf(x.z).ok).sort((a, b) => b.n - a.n).slice(0, 40).map(x => { const sg = mtSuggest(x.z);
+        const l1 = sg && sg.l1 ? (/^[\d۰-۹]+$/.test(sg.l1) ? toEn(sg.l1) : sg.l1) : zmStripFloor(x.z);
+        return {n: x.z, u: x.n, to: sg && sg.f ? slCompose([sg.f], l1) : '', sc: sg ? sg.sc : 0, why: sg ? sg.t || sg.why || '' : '', nm: zmStripFloor(x.z)}; }); },
+      /* وصل کردن = بازنویسی ردیف‌ها با محل درستِ طبقه‌دار */
+      link: async (from, to) => { if(!mrSplit(to).ks.length && !ZM_NOFL.has(zmKey(to))){ showDialog('warn', 'طبقه لازم است', 'طبقه را هم انتخاب کنید.'); return false; }
+        await zmRewrite(from, to); await zmSaveAlias(); return true; },
+      floorQueue: () => { try{ return mrData().unk.sort((a, b) => b.n - a.n).slice(0, 60).map(x => { let g = null; try{ g = lmMatch(x.v, 1)[0]; }catch(e){} return {n: x.v, u: x.n, sg: g && g.sc >= 0.6 ? g : null, nm: zmStripFloor(x.v)}; }); }catch(e){ return []; } },
+      /* ۷۵۷: طبقهٔ مشخص ← ردیف‌ها در دیتابیس با «طبقه · نام درست» بازنویسی می‌شوند؛ بیرون ساختمان/همهٔ طبقات فقط نام درست */
+      setFloor: async (raw, v, nm) => {
+        nm = String(nm || '').replace(/\s+/g, ' ').trim() || zmStripFloor(raw) || raw;
+        if(v === 'none'){ if(zmKey(nm) !== zmKey(raw) || nm !== raw) await zmRewrite(raw, nm);
+          const ks = Array.from(new Set([zmKey(raw), zmKey(nm)]));
+          await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: ks.map(k => ({kind: ZM_NOFL_KIND, value: k}))}); zmLocAdd(ZM_NOFL_KIND, ks); ks.forEach(k => ZM_NOFL.add(k)); await zmSaveAlias(); }
+        else if(v === '*'){ if(nm !== raw) await zmRewrite(raw, nm); zmFloorPairs = zmFloorPairs.filter(x => zmKey(x.z) !== zmKey(raw) && zmKey(x.z) !== zmKey(nm)).concat([{z: nm, f: spFloors().map(x => x.key).join(',')}]); await zmSaveFloor(); await zmSaveAlias(); }
+        else{ const to = slCompose([v], nm); if(!to) return false; await zmRewrite(raw, to); await zmSaveAlias(); }
         clearNetCache(); return true; }}
   };
   window.GM_TYPES = GM;
@@ -48384,25 +48426,25 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const fOpts = () => { let F = []; try{ F = spFloors(); }catch(e){} return '<option value="">طبقه را انتخاب کنید…</option>' + F.map(f => '<option value="' + esc(f.key) + '">' + esc(f.label) + '</option>').join('') + '<option value="*">همهٔ طبقات</option><option value="none">بیرون ساختمان / بدون طبقه</option>'; };
     const fqrow = x => '<div class="gm-p gm-q gm-fq" data-gmfq="' + esc(x.n) + '"><span class="gm-qn"><b>' + esc(x.n) + '</b><small>' + toFa(x.u) + ' ردیف گزارش · طبقه‌اش معلوم نیست</small></span>'
       + (x.sg ? '<button type="button" class="gm-k ok" data-gmfloor="' + esc(x.n) + '" data-v="' + esc(x.sg.f || '') + '"' + (x.sg.f ? '' : ' disabled') + '><b>' + esc(x.sg.t) + '</b><small>پیشنهاد سامانه · ' + toFa(Math.round(x.sg.sc * 100)) + '٪</small><u>همین است</u></button>' : '<span class="gm-ns">پیشنهادی نیست</span>')
-      + '<span class="gm-pa gm-fs"><select class="gm-fsel" data-nons="1">' + fOpts() + '</select><button type="button" class="gm-no" data-gmfloor="' + esc(x.n) + '" data-v="">ثبت طبقه</button></span></div>';
+      + '<span class="gm-pa gm-fs"><select class="gm-fsel" data-nons="1">' + fOpts() + '</select>' + (x.nm != null ? '<input type="text" class="gm-in gm-fn" value="' + esc(x.nm) + '" placeholder="نام درست محل" title="نام درست محل (بدون طبقه)" autocomplete="off">' : '') + '<button type="button" class="gm-no" data-gmfloor="' + esc(x.n) + '" data-v="">ثبت طبقه</button></span></div>';
     const nWait = D.length + Q.length + FQ.length, sel = Array.from(gm.sel).filter(v => v.indexOf(k + ':') === 0).map(v => v.slice(k.length + 1));
-    const side = (o, other) => '<span class="gm-kw"><button type="button" class="gm-k" data-gmkeep="' + esc(o.n) + '" data-gmdrop="' + esc(other.n) + '"><b>' + esc(o.n) + '</b><small>' + (o.u ? toFa(o.u) + ' کاربرد' : 'بی‌کاربرد') + '</small><u>این بماند</u></button><button type="button" class="gm-kd" data-gmdel="' + esc(o.n) + '" title="حذف کامل «' + esc(o.n) + '»">حذف</button></span>';
+    const side = (o, other) => '<span class="gm-kw"><button type="button" class="gm-k" data-gmkeep="' + esc(o.n) + '" data-gmdrop="' + esc(other.n) + '"><b>' + esc(o.lb || o.n) + '</b><small>' + (o.sub ? esc(o.sub) + ' · ' : '') + (o.u ? toFa(o.u) + ' کاربرد' : 'بی‌کاربرد') + '</small><u>' + (A.noDel ? 'املای درست این است' : 'این بماند') + '</u></button>' + (A.noDel ? '' : '<button type="button" class="gm-kd" data-gmdel="' + esc(o.n) + '" title="حذف کامل «' + esc(o.n) + '»">حذف</button>') + '</span>';
     const pair = x => '<div class="gm-p"><span class="gm-sim" title="شباهت"><i><s style="width:' + Math.round(Math.min(1, x.sim || 0) * 100) + '%"></s></i><em>' + toFa(Math.round(Math.min(1, x.sim || 0) * 100)) + '٪</em></span>'
       + side(x.a, x.b) + side(x.b, x.a)
       + '<span class="gm-pa"><button type="button" class="gm-no" data-gmno="' + esc(x.a.n) + '" data-b="' + esc(x.b.n) + '">جدا هستند</button>'
       + (A.link && k === 'names' ? '<button type="button" class="gm-no" data-gmlink="' + esc(x.a.n) + '" data-b="' + esc(x.b.n) + '" title="هر دو املا می‌مانند و یک طرف شمرده می‌شوند">هر دو بماند</button>' : '') + '</span></div>';
     const qrow = x => '<div class="gm-p gm-q"><span class="gm-qn"><b>' + esc(x.n) + '</b><small>' + toFa(x.u) + ' ردیف گزارش · به فضای تعریف‌شده وصل نیست</small></span>'
       + (x.to ? '<button type="button" class="gm-k ok" data-gmlinkto="' + esc(x.n) + '" data-to="' + esc(x.to) + '"><b>' + esc(x.to) + '</b><small>پیشنهاد سامانه' + (x.sc ? ' · ' + toFa(Math.round(x.sc * 100)) + '٪' : '') + '</small><u>وصل کن</u></button>' : '<span class="gm-ns">پیشنهادی نیست</span>')
-      + '<span class="gm-pa gm-oth"><button type="button" class="gm-no gm-otg" data-gmoth="1">جای دیگر…</button><span class="gm-otb" hidden><input type="text" class="gm-in gm-oi" list="gmL-' + k + '" placeholder="محل یا فضای درست" autocomplete="off"><button type="button" class="gm-no" data-gmlinkto="' + esc(x.n) + '" data-to="">وصل کن</button></span></span></div>';
+      + '<span class="gm-pa gm-oth"><button type="button" class="gm-no gm-otg" data-gmoth="1">جای دیگر…</button><span class="gm-otb" hidden>' + (k === 'loc' ? '<select class="gm-fsel gm-of" data-nons="1">' + fOpts() + '</select>' : '') + '<input type="text" class="gm-in gm-oi" list="gmL-' + k + '" value="' + esc(x.nm || '') + '" placeholder="' + (k === 'loc' ? 'نام درست محل (بدون طبقه)' : 'محل یا فضای درست') + '" autocomplete="off"><button type="button" class="gm-no" data-gmlinkto="' + esc(x.n) + '" data-to="">وصل کن</button></span></span></div>';
     const edit = o => '<div class="gm-ed">'
       + '<div class="gm-eb"><b>جایگزینی کامل</b><small>' + esc(o.n) + ' در همهٔ ' + (k === 'loc' ? 'ردیف‌های گزارش' : 'گزارش‌ها، پرونده‌ها و فهرست‌ها') + ' با مورد زیر جایگزین و خودش حذف می‌شود' + (o.u ? ' (' + toFa(o.u) + ' کاربرد منتقل می‌شود)' : '') + '. اگر نام یکی از موارد موجود را بنویسید، این دو یکی می‌شوند.</small>'
       +   '<div class="gm-er"><input type="text" class="gm-in" list="gmL-' + k + '" value="" placeholder="' + esc(A.ph) + '" autocomplete="off"><button type="button" class="mini go" data-gmren="' + esc(o.n) + '">جایگزین کن</button></div></div>'
-      + '<div class="gm-eb dng"><b>حذف کامل</b><small>' + esc(A.rmNote ? A.rmNote(o) : '') + '</small><div class="gm-er"><button type="button" class="mini danger" data-gmdel="' + esc(o.n) + '">حذف «' + esc(o.n) + '»</button>'
-      + (A.open ? '<button type="button" class="mini" data-gmfile="' + esc(o.n) + '">' + esc(A.openT) + '</button>' : '') + '<button type="button" class="mini" data-gmopen="">بستن</button></div></div></div>';
+      + (A.noDel ? '<div class="gm-er"><button type="button" class="mini" data-gmopen="">بستن</button></div></div>' : '') + (A.noDel ? '' : '<div class="gm-eb dng"><b>حذف کامل</b><small>' + esc(A.rmNote ? A.rmNote(o) : '') + '</small><div class="gm-er"><button type="button" class="mini danger" data-gmdel="' + esc(o.n) + '">حذف «' + esc(o.n) + '»</button>'
+      + (A.open ? '<button type="button" class="mini" data-gmfile="' + esc(o.n) + '">' + esc(A.openT) + '</button>' : '') + '<button type="button" class="mini" data-gmopen="">بستن</button></div></div></div>');
     const row = o => { const op = gm.open === k + ':' + o.n, ck = gm.sel.has(k + ':' + o.n);
       return '<div class="gm-r' + (op ? ' op' : '') + (ck ? ' ck' : '') + (o.bad ? ' bad' : '') + '"><div class="gm-rh"><button type="button" class="gm-ck" data-gmck="' + esc(o.n) + '" aria-pressed="' + ck + '" aria-label="انتخاب">' + (ck ? '✓' : '') + '</button>'
         + '<button type="button" class="gm-rn" data-gmopen="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><small>' + esc(o.d || (o.u ? toFa(o.u) + ' کاربرد' : 'بی‌کاربرد')) + '</small></button>'
-        + (o.st ? '<i class="gm-st">' + esc(o.st) + '</i>' : o.bad ? '<i class="gm-st bad">وصل نیست</i>' : '') + '<button type="button" class="gm-go" data-gmopen="' + esc(o.n) + '">جایگزینی / حذف ›</button></div>' + (op ? edit(o) : '') + '</div>'; };
+        + (o.st ? '<i class="gm-st">' + esc(o.st) + '</i>' : o.bad ? '<i class="gm-st bad">وصل نیست</i>' : '') + '<button type="button" class="gm-go" data-gmopen="' + esc(o.n) + '">' + (A.noDel ? 'جایگزینی ›' : 'جایگزینی / حذف ›') + '</button></div>' + (op ? edit(o) : '') + '</div>'; };
     const lim = gm.lim || 60;
     return '<div class="gm" data-gm="' + k + '">'
       + '<section class="gm-s"><div class="gm-sh"><b>منتظر تصمیم</b><em class="' + (nWait ? 'due' : 'ok') + '">' + (nWait ? toFa(nWait) : '✓') + '</em><small>' + (nWait ? 'برای هر جفت، موردی را که درست است بزنید؛ دیگری در آن ادغام و حذف می‌شود.' : 'موردی منتظر تصمیم نیست.') + '</small></div>'
@@ -48411,7 +48453,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       +   (Q.length ? '<div class="gm-sub">وصل به فضاهای تعریف‌شده <em>' + toFa(Q.length) + '</em></div><div class="gm-ps">' + Q.map(qrow).join('') + '</div>' : '') + '</section>'
       + '<section class="gm-s"><div class="gm-sh"><b>همهٔ ' + esc(A.ts) + '</b><em>' + toFa(I.length) + '</em><small>«جایگزینی / حذف» روی هر مورد: جایگزینی کامل با مورد دیگر، یا حذف کامل.</small>' + (A.tool ? '<button type="button" class="mini" ' + A.tool[1] + '>' + esc(A.tool[0]) + '</button>' : '') + '</div>'
       +   '<label class="gm-qx">' + DC_I.search + '<input type="search" class="gm-qi" data-gmq="' + k + '" value="' + esc(String(gm.q[k] || '')) + '" placeholder="جست‌وجوی ' + esc(A.t) + '…" autocomplete="off"></label>'
-      +   (sel.length ? '<div class="gm-bulk"><b>' + toFa(sel.length) + ' مورد انتخاب‌شده</b><input type="text" class="gm-in gm-bi" list="gmL-' + k + '" placeholder="یکی کردن همه در… (' + esc(A.t) + ' درست)" autocomplete="off"><button type="button" class="mini go" data-gmbulk="merge">یکی کن</button><button type="button" class="mini danger" data-gmbulk="del">حذف</button><button type="button" class="mini" data-gmbulk="clr">لغو انتخاب</button></div>' : '')
+      +   (sel.length ? '<div class="gm-bulk"><b>' + toFa(sel.length) + ' مورد انتخاب‌شده</b><input type="text" class="gm-in gm-bi" list="gmL-' + k + '" placeholder="یکی کردن همه در… (' + esc(A.t) + ' درست)" autocomplete="off"><button type="button" class="mini go" data-gmbulk="merge">یکی کن</button>' + (A.noDel ? '' : '<button type="button" class="mini danger" data-gmbulk="del">حذف</button>') + '<button type="button" class="mini" data-gmbulk="clr">لغو انتخاب</button></div>' : '')
       +   '<div class="gm-list">' + (L.length ? L.slice(0, lim).map(row).join('') + (L.length > lim ? '<button type="button" class="gm-more" data-gmmore="1">نمایش ' + toFa(Math.min(60, L.length - lim)) + ' مورد دیگر · از ' + toFa(L.length) + '</button>' : '') : '<div class="phb-empty">موردی پیدا نشد.</div>') + '</div></section>'
       + '<datalist id="gmL-' + k + '">' + Array.from(new Set(I.map(o => o.n).concat(k === 'loc' ? (function(){ try{ const F = spFloors().map(f => f.label), dl = document.getElementById(slL1List(['ALL'])); return F.concat(dl ? Array.from(dl.options).map(o => o.value) : []); }catch(e){ return []; } })() : []))).map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>'
       + '</div>';
@@ -48427,16 +48469,20 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const run = async (fn, msg) => { b.disabled = true; try{ const r = await fn(); if(r !== false){ clearNetCache(); try{ ctrInvalidate(); }catch(er){} if(msg) try{ shrToast(msg); }catch(er){} } }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); } b.disabled = false; gmRepaint(); };
     if(b.dataset.gmfloor){ let v = b.dataset.v; if(!v){ const se = b.closest('.gm-fq').querySelector('.gm-fsel'); v = se ? se.value : ''; }
       if(!v){ showDialog('warn', 'طبقه', 'طبقه را از فهرست انتخاب کنید.'); return; }
-      return run(() => A.setFloor(b.dataset.gmfloor, v), 'طبقهٔ «' + b.dataset.gmfloor + '» ثبت شد'); }
+      const fnI = b.closest('.gm-fq') && b.closest('.gm-fq').querySelector('.gm-fn'); const nm = fnI ? fnI.value : '';
+      return run(() => A.setFloor(b.dataset.gmfloor, v, nm), 'طبقهٔ «' + b.dataset.gmfloor + '» ثبت شد و ردیف‌ها اصلاح شدند'); }
     if(b.dataset.gmoth){ const w = b.closest('.gm-oth'), bx = w.querySelector('.gm-otb'); bx.hidden = false; b.hidden = true; const i = bx.querySelector('input'); if(i) i.focus(); return; }
     if(b.dataset.gmmore){ gm.lim = (gm.lim || 60) + 60; gmRepaint(); return; }
     if(b.dataset.gmck != null){ const v = k + ':' + b.dataset.gmck; gm.sel.has(v) ? gm.sel.delete(v) : gm.sel.add(v); gmRepaint(); return; }
     if(b.dataset.gmopen != null){ const v = b.dataset.gmopen ? k + ':' + b.dataset.gmopen : ''; gm.open = gm.open === v ? '' : v; gmRepaint(); return; }
     if(b.dataset.gmfile){ A.open && A.open(b.dataset.gmfile); return; }
-    if(b.dataset.gmkeep){ return run(() => A.merge(b.dataset.gmdrop, b.dataset.gmkeep), '«' + b.dataset.gmdrop + '» در «' + b.dataset.gmkeep + '» ادغام شد'); }
+    if(b.dataset.gmkeep){ const lbOf = n => { const P = gmLocId(n); return P ? P.v : n; }; return run(() => A.merge(b.dataset.gmdrop, b.dataset.gmkeep), '«' + lbOf(b.dataset.gmdrop) + '» با «' + lbOf(b.dataset.gmkeep) + '» جایگزین شد'); }
     if(b.dataset.gmno){ return run(() => A.distinct(b.dataset.gmno, b.dataset.b), 'جدا ماندند؛ دیگر پیشنهاد نمی‌شوند'); }
     if(b.dataset.gmlink){ return run(() => A.link(b.dataset.gmlink, b.dataset.b, b.dataset.gmlink), 'هر دو املا ماندند و یک طرف شمرده می‌شوند'); }
-    if(b.dataset.gmlinkto){ let to = b.dataset.to; if(!to){ const i = b.closest('.gm-oth') && b.closest('.gm-oth').querySelector('.gm-oi'); to = String((i || {}).value || '').replace(/\s+/g, ' ').trim(); }
+    if(b.dataset.gmlinkto){ let to = b.dataset.to; if(!to){ const w = b.closest('.gm-oth'), i = w && w.querySelector('.gm-oi'), fsl = w && w.querySelector('.gm-of'); to = String((i || {}).value || '').replace(/\s+/g, ' ').trim();
+        if(fsl){ const fv = fsl.value; if(!fv){ showDialog('warn', 'طبقه', 'اول طبقه را انتخاب کنید؛ محل بدون طبقه ثبت نمی‌شود.'); return; }
+          if(fv === 'none' || fv === '*') return run(() => A.setFloor(b.dataset.gmlinkto, fv, to), '«' + b.dataset.gmlinkto + '» ثبت شد');
+          to = slCompose([fv], to); } }
       if(!to){ showDialog('warn', 'جای درست', 'محل یا فضای درست را بنویسید یا از فهرست انتخاب کنید.'); return; }
       return run(() => A.link(b.dataset.gmlinkto, to), '«' + b.dataset.gmlinkto + '» به «' + to + '» وصل شد'); }
     if(b.dataset.gmren){ const n = b.dataset.gmren, v = String((b.closest('.gm-ed').querySelector('.gm-in') || {}).value || '').replace(/\s+/g, ' ').trim();
@@ -54943,8 +54989,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       const m = new Map();
       const add = (v, src, n) => {
         const z = String(v || '').trim(); if(!z) return;
-        const x = m.get(z) || {z, n:0, src:new Set()};
-        x.n += n || 1; x.src.add(src); m.set(z, x);
+        const x = m.get(z) || {z, n:0, src:new Set(), raw:new Set()};
+        x.n += n || 1; x.src.add(src); if(String(v) !== z && src !== 'list') x.raw.add(String(v)); m.set(z, x);
       };
       try{ (await supaFetch('activities?select=zone&zone=not.is.null&limit=50000', {prefer:'return=representation'}) || []).forEach(r => add(r.zone, 'rep')); }catch(e){}
       try{ (await supaFetch('issues?select=zone&zone=not.is.null&limit=20000', {prefer:'return=representation'}) || []).forEach(r => add(r.zone, 'iss')); }catch(e){}
@@ -98633,12 +98679,39 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     /* زنجیره نسازد: هرچه قبلاً به «from» می‌رفت حالا به «to» برود */
     zmAliasPairs.forEach(x => { if(zmKey(x.b) === zmKey(from)) x.b = to; });
   }
+  /* ۷۵۷: جایگزینی واقعی در دیتابیس — هر املای هم‌ارز «from» (فاصلهٔ اضافه، ي/ی، ارقام فارسی/لاتین) در گزارش‌ها و موارد باز
+     با «to» نوشته می‌شود؛ نام مستعار هم می‌ماند تا فعالیت‌ها و داده‌های قدیمی دیگر هم درست خوانده شوند */
+  async function zmRewrite(from, to){
+    from = String(from || '').trim(); to = String(to || '').replace(/\s+/g, ' ').trim(); if(!from || !to) return 0;
+    const kf = zmKey(from), R = (typeof mt !== 'undefined' && mt.rows) || zmState.rows || [];
+    const hits = R.filter(x => x.z === from || zmKey(x.z) === kf), raws = new Set([from]);
+    hits.forEach(x => { raws.add(x.z); if(x.raw) x.raw.forEach(v => raws.add(v)); });
+    raws.delete(to);
+    for(const v of raws){
+      await supaFetch('activities?zone=eq.' + encodeURIComponent(v), {method: 'PATCH', body: {zone: to}});
+      try{ await supaFetch('issues?zone=eq.' + encodeURIComponent(v), {method: 'PATCH', body: {zone: to}}); }catch(e){}
+    }
+    try{ (allRows || []).forEach(r => { const z = String(pick(r,F.zone) || '').trim(); if(z && z !== to && (z === from || zmKey(z) === kf)) setCell(r, 'محل کارکرد', to); }); }catch(e){}
+    let n = 0; hits.forEach(x => { if(x.z === to) return; n += x.n; x.n = 0; });
+    if(n){ const y = R.find(x => x.z === to); if(y) y.n += n; else R.push({z: to, n, src: new Set(['rep']), raw: new Set()}); }
+    try{ (mt.sub || []).forEach(x => { if(x.z !== to && (x.z === from || zmKey(x.z) === kf)) x.z = to; }); }catch(e){}
+    for(const x of hits) if(zmKey(x.z) !== zmKey(to)) await mrAlias(x.z, to);
+    if(kf !== zmKey(to)) await mrAlias(from, to);
+    return n;
+  }
+  window.zmRewrite = zmRewrite;
+  /* نام محل بدون عبارت طبقه («لابي طبقه 3» ← «لابی») */
+  function zmStripFloor(v){
+    return String(v || '').replace(/(?:طبقه[ٔ]?|ط)\s*[\d۰-۹]+(?:\s*(?:تا|الی|-|–)\s*[\d۰-۹]+)?|(?:زیرزمین|منفی)\s*(?:[\d۰-۹]+|اول|دوم|سوم|چهارم|پنجم|یک|دو|سه)?|همکف|(?:^|\s)[bB]\s*[\d۰-۹]+(?=\s|$)/g, ' ')
+      .replace(/[·،,\-–]+/g, ' ').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+  }
+  window.zmStripFloor = zmStripFloor;
   function mtHtml(){
     if(!mt.rows){ mtLoad(); return '<div class="empty">در حال خواندن محل‌ها و تخصص‌های گزارش‌ها…</div>'; }
     const F = spFloors();
     const L = mt.rows.filter(x => x.n > 0).map(x => Object.assign({}, x, mtMatchOf(x.z)));
     const bad = L.filter(x => !x.ok).sort((a, b) => b.n - a.n), good = L.filter(x => x.ok && zmKey(x.to) !== zmKey(x.z));
-    const fOpts = cur => '<option value="">همهٔ طبقات / عمومی</option>' + F.map(f => '<option value="' + esc(f.key) + '"' + (f.key === cur ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('');
+    const fOpts = cur => '<option value="">طبقه…</option><option value="ALL"' + (cur === 'ALL' ? ' selected' : '') + '>همهٔ طبقات / عمومی</option>' + F.map(f => '<option value="' + esc(f.key) + '"' + (f.key === cur ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('');
     const row = x => { const sg = mtSuggest(x.z) || {f: '', l1: ''};
       return '<div class="mt-r" data-mtz="' + esc(x.z) + '"><span class="mt-z"><b>' + esc(x.z) + '</b><small>' + toFa(x.n) + ' ردیف</small></span>'
         + '<span class="mt-to"><select class="mt-f" data-nons="1">' + fOpts(sg.f) + '</select>'
@@ -98745,8 +98818,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     if(t.closest('[data-mtsklink]')){ try{ window.openSkillsDir && window.openSkillsDir(); }catch(err){} return; }
     const sv = t.closest('[data-mtsave]'); if(sv){
       const r = sv.closest('.mt-r'), z = r.dataset.mtz, fk = r.querySelector('.mt-f').value, l1 = r.querySelector('.mt-l').value.trim();
-      if(!fk && !l1){ showDialog('warn', 'جای درست را بگویید', 'طبقه یا واحد/فضا را انتخاب کنید.'); return; }
-      const to = slCompose(fk ? [fk] : [], /^[\d۰-۹]+$/.test(l1) ? toEn(l1) : l1);
+      if(!fk){ showDialog('warn', 'طبقه', 'اول طبقه را انتخاب کنید؛ محل بدون طبقه ثبت نمی‌شود.'); return; }
+      const to = slCompose([fk], /^[\d۰-۹]+$/.test(l1) ? toEn(l1) : l1);
       if(!to){ return; }
       sv.disabled = true; sv.textContent = '…';
       try{ zmAliasPairs = zmAliasPairs.filter(x => zmKey(x.a) !== zmKey(z)).concat([{a: z, b: to}]); await zmSaveAlias();
@@ -99811,7 +99884,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     const P = slParse(zone), multi = !!(opt && opt.multi), M = multi ? slSubSplit(P.l1) : [], unit = !!subCls && (multi ? M.length === 1 && slIsUnit(P.fs, M[0]) : slIsUnit(P.fs, P.l1));
     const l1v = multi ? '' : P.l1 ? (unit ? toFa(P.l1) : P.l1) : '';
     const ph = P.fs.length ? (multi ? (M.length ? '+ محل دیگر' : 'یک یا چند محل (واحد یا فضا)') : 'همهٔ فضاها، واحد یا فضای عمومی') : 'اول طبقه را انتخاب کنید';
-    const inp = '<input type="text" id="' + idz + '" class="sl-1" value="' + esc(l1v) + '" data-list="' + slL1List(P.fs) + '" placeholder="' + ph + '" autocomplete="off">';
+    const inp = '<input type="text" id="' + idz + '" class="sl-1" value="' + esc(l1v) + '" data-list="' + slL1List(P.fs) + '" placeholder="' + ph + '" autocomplete="off"' + (P.fs.length ? '' : ' readonly') + '>';
     return '<div class="sl-row' + (subCls ? '' : ' sl-two') + (multi ? ' sl-multi' : '') + '" data-slzc="' + zoneCls + '" data-fls="' + esc(P.fs.join(',')) + '"' + (multi ? ' data-l1m="' + esc(JSON.stringify(M)) + '"' : '') + (P.per ? ' data-flz="' + esc(JSON.stringify(P.per)) + '"' : '') + '>'
       + '<div class="field sl-fw"><label>طبقه <small>یک یا چند</small></label><button type="button" class="flp-btn sl-fb">' + SL_FI + '<span>' + slFloorBtnText(P.fs) + '</span><i>▾</i></button></div>'
       + '<div class="field sl-1w"><label for="' + idz + '">محل' + (multi ? ' <small>یک یا چند</small>' : '') + '</label>' + (multi ? '<div class="sl-2box sl-1box">' + sl1Chips(M) + inp + '</div>' : inp) + '</div>'
@@ -99906,6 +99979,11 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     }
     const perOn = fs.length > 1 && fs[0] !== 'ALL' && Object.keys(slPerOf(row)).some(k => fs.indexOf(k) !== -1 && String(slPerOf(row)[k] || '').trim());
     l1.readOnly = perOn; l1.classList.toggle('sl-per', perOn); if(perOn){ l1.placeholder = 'محل هر طبقه جدا تعیین شده'; if(l1.value) l1.value = ''; }
+    /* ۷۵۷: بی‌طبقه، محل (یا محل جزء) جای طبقه نمی‌نشیند: اول طبقه */
+    const noFl = !fs.length; row.classList.toggle('sl-nofl', noFl);
+    if(noFl){ l10.readOnly = true; if(!multi) l10.placeholder = 'اول طبقه را انتخاب کنید'; if(s2) s2.readOnly = true;
+      if(fromFloor && hz && hz.value){ hz.value = ''; hz.dispatchEvent(new Event('input', {bubbles: true})); hz.dispatchEvent(new Event('change', {bubbles: true})); } return; }
+    l10.readOnly = perOn; if(s2) s2.readOnly = false;
     const nz = slComposeRow(row, l1.value);
     if(hz && hz.value !== nz){ hz.value = nz; hz.dispatchEvent(new Event('input', {bubbles: true})); hz.dispatchEvent(new Event('change', {bubbles: true})); }
   }
@@ -99981,7 +100059,10 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     });
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.sl-fb');
+    let b = e.target.closest && e.target.closest('.sl-fb');
+    /* ۷۵۷: کلیک روی «محل» یا «محل جزء» پیش از انتخاب طبقه، فهرست طبقه‌ها را باز می‌کند */
+    if(!b && e.target.closest){ const li = e.target.closest('.sl-row .sl-1, .sl-row .sl-2in, .sl-row .sl-1box, .sl-row .sl-2box'); const rw = li && li.closest('.sl-row');
+      if(rw && !slFsOf(rw).length && !document.getElementById('slPop')){ b = rw.querySelector('.sl-fb'); if(b){ try{ shrToast('اول طبقه را انتخاب کنید'); }catch(er){} } } }
     if(b){ e.preventDefault(); e.stopPropagation(); const row = b.closest('.sl-row'); if(document.getElementById('slPop')) slPopClose(); else slPopOpen(row, b); return; }
     /* کلیک روی فهرست پیشنهادِ همان کادرها (combo-pop) پنجره را نمی‌بندد */
     if(!(e.target.closest && e.target.closest('#slPop, .combo-pop'))) slPopClose();
