@@ -228,7 +228,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261206064322">
+<meta name="pm-build" content="20261206065923">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -35962,6 +35962,17 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .amd-now.pre small:not(#z9){color:#b45309}
 :is(html,#z0) :is(body,#z1) .amd-redir:not(#z9){display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px dashed var(--line2,#cbd5e1);border-radius:12px;background:var(--soft,#f8fafc)}
 :is(html,#z0) :is(body,#z1) .amd-redir small:not(#z9){color:var(--muted,#64748b);line-height:1.7}
+/* ۷۶۱: نام‌ها/رشته‌ها/تخصص‌ها هم‌الگوی اصلاح محل‌ها */
+:is(html,#z0) :is(body,#z1) .lf.gx .lf-th:not(#z9){grid-template-columns:28px minmax(150px,1.3fr) minmax(150px,1.2fr) minmax(140px,1.2fr) 64px}
+:is(html,#z0) :is(body,#z1) .lf .gx-tools:not(#z9){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+:is(html,#z0) :is(body,#z1) .lf .gx-sel:not(#z9){width:auto;min-width:130px;max-width:200px;height:38px;border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;background:var(--card,#fff);color:inherit}
+:is(html,#z0) :is(body,#z1) .lf .gx-ta:not(#z9){display:flex;gap:10px;margin-top:2px}
+:is(html,#z0) :is(body,#z1) .lf .gx-ta button:not(#z9){border:0;background:none;padding:0;font:inherit;font-size:11.5px;color:var(--accent,#2563eb);cursor:pointer}
+:is(html,#z0) :is(body,#z1) .lf .gx-ta button.dng:not(#z9){color:#b91c1c}
+:is(html,#z0) :is(body,#z1) .lf .lf-r:not(:hover):not(.ck) .gx-ta:not(#z9){opacity:.55}
+:is(html,#z0) :is(body,#z1) .lf .lf-sv.dng:not(#z9){background:#b91c1c}
+:is(html,#z0) :is(body,#z1) .lf.gx .lf-hd:not(#z9){justify-content:space-between}
+:is(html,#z0) :is(body,#z1) .lf .gx-tools:not(#z9){flex-wrap:nowrap}:is(html,#z0) :is(body,#z1) .lf .gx-tools .lf-q:not(#z9){height:38px;box-sizing:border-box}@media(max-width:820px){:is(html,#z0) :is(body,#z1) .lf .gx-tools:not(#z9){width:100%;display:grid;grid-template-columns:1fr 1fr}:is(html,#z0) :is(body,#z1) .lf .gx-sel:not(#z9){max-width:none;width:100%;min-width:0}:is(html,#z0) :is(body,#z1) .lf .gx-tools .lf-q:not(#z9){grid-column:1/-1;min-width:0}}
 /* ۶۳۷: «ثبت تازه» — طراحی تازه */
 :is(html,#z0) :is(body,#z1) .hm-add.hx3{--hx3-bd:color-mix(in srgb, var(--line) 85%, transparent);display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:1000px;width:100%;height:min(760px, 90vh);max-height:90vh;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:0 30px 80px -20px rgba(10,20,35,.45), 0 0 0 1px var(--hx3-bd);}
 :is(html,#z0) :is(body,#z1) .hm-add.hx3 .hma-grab{margin:8px auto 0;flex:none;}
@@ -48498,7 +48509,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   const gmFlb = k => { try{ const f = spFloors().find(x => x.key === k); return f ? f.label : 'طبقهٔ ' + toFa(k); }catch(e){ return String(k); } };
   const GM = {
     names: {t: 'نام', ts: 'نام‌ها', ph: 'نام درست، مثلاً شرکت آرمان سازه',
-      items: () => { let E = []; try{ E = ctdEntities().filter(e => !ctrIsHidden(e.canon)); }catch(e){} return E.map(e => { const al = (function(){ try{ return ctrNamesOf(e.canon).length; }catch(er){ return 1; } })(); return {n: e.canon, u: (e.n || 0) + (e.docs || 0), d: [ctrTypeLabel((ctrContactOf(e.canon) || {}).t || e.pty || 'ctr'), e.n ? toFa(e.n) + ' ردیف گزارش' : '', e.docs ? toFa(e.docs) + ' سند' : '', al > 1 ? toFa(al) + ' املا' : ''].filter(Boolean).join(' · ')}; }); },
+      items: () => { let E = []; try{ E = ctdEntities().filter(e => !ctrIsHidden(e.canon)); }catch(e){} return E.map(e => { const al = (function(){ try{ return ctrNamesOf(e.canon).length; }catch(er){ return 1; } })(); return {n: e.canon, u: (e.n || 0) + (e.docs || 0), ty: ctrTypeLabel((ctrContactOf(e.canon) || {}).t || e.pty || 'ctr'), d: [ctrTypeLabel((ctrContactOf(e.canon) || {}).t || e.pty || 'ctr'), e.n ? toFa(e.n) + ' ردیف گزارش' : '', e.docs ? toFa(e.docs) + ' سند' : '', al > 1 ? toFa(al) + ' املا' : ''].filter(Boolean).join(' · ')}; }); },
       dupes: () => { let P = []; try{ P = kxSuggest(kxStats()).pairs; }catch(e){} return P.map(p => ({a: {n: p.a.name, u: (p.a.n || 0) + (p.a.docs || 0)}, b: {n: p.b.name, u: (p.b.n || 0) + (p.b.docs || 0)}, sim: p.sim})); },
       merge: async (from, to) => { const ok = await kxMerge(from, to); if(ok){ try{ await ctrDropName(from); }catch(e){} } return ok; },
       distinct: async (a, b) => { await kxLink(a, b, false); },
@@ -48592,6 +48603,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   window.GM_TYPES = GM;
   function gmHtml(k){
     if(k === 'loc') return lfHtml();
+    if(k === 'names' || k === 'disc' || k === 'skill') return gxHtml(k);
     const A = GM[k]; if(!A) return '';
     const I = A.items(); if(!I) return '<div class="phb-empty">در حال خواندن…</div>';
     const D = A.dupes(), Q0 = A.queue ? A.queue() : [], q = String(gm.q[k] || '').trim(), qq = toEn(q).toLowerCase();
@@ -48732,7 +48744,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       + (V.length > lf.lim ? '<button type="button" class="lf-more" data-lfmore="1">نمایش بیشتر · ' + toFa(V.length - lf.lim) + ' مورد دیگر</button>' : '') + '</div></div>';
   }
   window.lfHtml = lfHtml;
-  const lfRepaint = () => { document.querySelectorAll('.lf').forEach(el => { const ae = document.activeElement, q = ae && ae.matches && ae.matches('[data-lfq]'); el.outerHTML = lfHtml();
+  const lfRepaint = () => { document.querySelectorAll('.lf:not(.gx)').forEach(el => { const ae = document.activeElement, q = ae && ae.matches && ae.matches('[data-lfq]'); el.outerHTML = lfHtml();
     if(q){ const n = document.querySelector('[data-lfq]'); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } }); };
   window.lfRepaint = lfRepaint;
   const lfFind = key => { const sub = key.indexOf('s:') === 0, v = key.slice(2); return sub ? lfSubRows().find(o => o.s === v) : lfRows().find(o => o.z === v); };
@@ -48760,12 +48772,12 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   });
   document.addEventListener('change', e => { const t = e.target; if(t.matches && t.matches('.lf .lf-f')){ const r = t.closest('.lf-r'), n = r.querySelector('.lf-n'), f = t.value; if(n) n.setAttribute('data-list', slL1List(f && f !== 'none' && f !== '*' && f !== 'multi' ? [f] : ['ALL'])); lfLive(r); } });
   function lfLive(r){
-    if(!r) return; const key = r.dataset.lfk, sub = key.indexOf('s:') === 0, o = lfFind(key); if(!o) return;
+    if(!r || !r.dataset.lfk) return; const key = r.dataset.lfk, sub = key.indexOf('s:') === 0, o = lfFind(key); if(!o) return;
     const fs = r.querySelector('.lf-f'), n = r.querySelector('.lf-n'), d = {n: n.value}; if(fs) d.f = fs.value; lf.ed.set(key, d);
     const P = sub ? lfSubPrev(o, n.value) : lfPrev(o, d.f, n.value);
     r.querySelector('.lf-to').innerHTML = P.h; r.querySelector('[data-lfsave]').disabled = !P.ok; r.classList.toggle('dirty', P.ok); r.classList.toggle('same', !!P.same);
   }
-  document.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const t = e.target; if(!t.matches || !t.matches('.lf .lf-n')) return; e.preventDefault(); const b = t.closest('.lf-r').querySelector('[data-lfsave]'); if(b && !b.disabled) b.click(); });
+  document.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const t = e.target; if(!t.matches || !t.matches('.lf:not(.gx) .lf-n')) return; e.preventDefault(); const b = t.closest('.lf-r').querySelector('[data-lfsave]'); if(b && !b.disabled) b.click(); });
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest) return; const box = t.closest('.lf'); if(!box) return;
     const b = t.closest('[data-lflv], [data-lfflt], [data-lfck], [data-lfall], [data-lfsave], [data-lfuse], [data-lfdist], [data-lfbulk], [data-lfclr], [data-lfmore]'); if(!b) return;
@@ -48796,6 +48808,107 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
       for(const k of K){ const o = lfFind(k); if(!o){ lf.sel.delete(k); continue; } const c = lfCur(o, sub);
         try{ const r2 = await lfSaveOne(k, bf || c.f, bn || c.nm); if(r2 !== false) ok++; lf.sel.delete(k); }catch(er){ bad++; } }
       lfAfter(toFa(ok) + ' مورد اصلاح شد' + (bad ? ' · ' + toFa(bad) + ' مورد طبقه یا نام درست نداشت' : '')); return; }
+  }, true);
+  /* ====== ۷۶۱: نام‌ها، رشته‌ها و تخصص‌ها — همان الگوی یکجای «اصلاح محل‌ها» ======
+     هر ردیف = یک نوشته؛ «املای درست» را بنویسید ← پیش‌نمایش (تغییر نام / یکی شدن با موجود) ← «ثبت».
+     املاهای شبیه زیر همان ردیف (یک کلیک = همان املا)، «جدا هستند»، فیلتر و مرتب‌سازی، انتخاب گروهی. */
+  const gx = {q: {}, f: {}, ty: {}, so: {}, sel: new Set(), ed: new Map(), lim: {}};
+  const gxClean = v => String(v == null ? '' : v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+  const gxNorm = v => gxClean(v).replace(/[‌\s]+/g, '').toLowerCase();
+  function gxData(k){
+    const A = GM[k], I = A.items(); if(!I) return null;
+    const D = A.dupes() || [], S = new Map();
+    const add = (a, b, sim) => { const L = S.get(a.n) || []; if(!L.some(x => x.n === b.n)) L.push({n: b.n, u: b.u || 0, sim: sim || 0}); S.set(a.n, L); };
+    D.forEach(p => { add(p.a, p.b, p.sim); add(p.b, p.a, p.sim); });
+    S.forEach(L => L.sort((x, y) => y.u - x.u));
+    return {A, I, S};
+  }
+  function gxPrev(k, o, v, I){
+    v = gxClean(v);
+    if(!v) return {h: '<i class="lf-er">املای درست را بنویسید</i>', ok: false};
+    if(v === o.n) return {h: '<i class="lf-ok">✓ درست است</i>', ok: false, same: true};
+    const ex = I.find(x => x.n !== o.n && (x.n === v || gxNorm(x.n) === gxNorm(v)));
+    if(ex) return {h: '<span class="lf-arw">←</span><b>' + esc(ex.n) + '</b><small>یکی می‌شود با موجود' + (ex.u ? ' · ' + toFa(ex.u) + ' کاربرد' : '') + '</small>', ok: true, to: ex.n};
+    return {h: '<span class="lf-arw">←</span><b>' + esc(v) + '</b><small>املای تازه</small>', ok: true, to: v};
+  }
+  function gxHtml(k){
+    const X = gxData(k); if(!X) return '<div class="lf gx"><div class="phb-empty">در حال خواندن…</div></div>';
+    const {A, I, S} = X, f0 = gx.f[k], qq = toEn(gxClean(gx.q[k] || '')).toLowerCase(), ty = gx.ty[k] || '', so = gx.so[k] || 'u', lim = gx.lim[k] || 80;
+    const nSim = I.filter(o => S.has(o.n)).length, nNo = I.filter(o => !o.u).length;
+    const f = f0 && (f0 !== 'sim' || nSim) && (f0 !== 'nouse' || nNo) ? f0 : (nSim ? 'sim' : 'all');
+    const TY = k === 'names' ? Array.from(new Set(I.map(o => o.ty).filter(Boolean))) : [];
+    let V = I.filter(o => f === 'sim' ? S.has(o.n) : f === 'nouse' ? !o.u : true)
+      .filter(o => !ty || o.ty === ty).filter(o => !qq || toEn(o.n).toLowerCase().indexOf(qq) !== -1);
+    V = V.sort(so === 'a' ? (a, b) => a.n.localeCompare(b.n, 'fa') : so === 'l' ? (a, b) => a.u - b.u || a.n.localeCompare(b.n, 'fa') : (a, b) => b.u - a.u || a.n.localeCompare(b.n, 'fa'));
+    const selN = Array.from(gx.sel).filter(v => v.indexOf(k + ':') === 0).length;
+    const row = o => {
+      const key = k + ':' + o.n, ck = gx.sel.has(key), d = gx.ed.get(key), v = d != null ? d : o.n, P = gxPrev(k, o, v, I), Sm = (S.get(o.n) || []).slice(0, 4);
+      return '<div class="lf-r' + (ck ? ' ck' : '') + (P.ok ? ' dirty' : '') + '" data-gxk="' + esc(o.n) + '">'
+        + '<button type="button" class="lf-ck" data-gxck="1" aria-pressed="' + ck + '" aria-label="انتخاب">' + (ck ? '✓' : '') + '</button>'
+        + '<div class="lf-src"><b>' + esc(o.n) + '</b><small>' + esc(o.d || (o.u ? toFa(o.u) + ' کاربرد' : 'بی‌کاربرد')) + '</small>'
+        +   '<span class="gx-ta">' + (A.open ? '<button type="button" data-gxfile="1">' + esc(A.openT || 'پرونده') + '</button>' : '') + (A.noDel ? '' : '<button type="button" class="dng" data-gxdel="1">حذف</button>') + '</span></div>'
+        + '<input type="text" class="lf-n" value="' + esc(v) + '" placeholder="' + esc(A.ph) + '" list="gxL-' + k + '" autocomplete="off" aria-label="املای درست">'
+        + '<div class="lf-to">' + P.h + '</div>'
+        + '<button type="button" class="lf-sv" data-gxsave="1"' + (P.ok ? '' : ' disabled') + '>ثبت</button>'
+        + (Sm.length ? '<div class="lf-sm"><span>املای شبیه:</span>' + Sm.map(s => '<button type="button" data-gxuse="' + esc(s.n) + '" title="یکی کردن با همین">' + esc(s.n) + ' <i>' + toFa(s.u) + '</i></button>').join('')
+          + '<button type="button" class="lf-dist" data-gxdist="' + esc(JSON.stringify(Sm.map(s => s.n))) + '" title="این‌ها متفاوت‌اند؛ دیگر پیشنهاد نشوند">جدا هستند</button>'
+          + (k === 'names' && A.link ? '<button type="button" class="lf-dist" data-gxlink="' + esc(Sm[0].n) + '" title="هر دو املا می‌مانند و یک طرف شمرده می‌شوند">هر دو بماند</button>' : '') + '</div>' : '')
+        + '</div>';
+    };
+    const chip = (c, t, n) => '<button type="button" class="' + (f === c ? 'on' : '') + '" data-gxflt="' + c + '">' + t + ' <i>' + toFa(n) + '</i></button>';
+    return '<div class="lf gx" data-gx="' + k + '">'
+      + '<div class="lf-hd"><p>' + 'املای درست هر ' + esc(A.t) + ' را بنویسید و «ثبت» بزنید؛ اگر با ' + esc(A.t) + ' دیگری یکی شود، همهٔ گزارش‌ها، پرونده‌ها و فهرست‌ها به همان منتقل می‌شوند.' + '</p>'
+      +   (A.tool ? '<button type="button" class="mini" ' + A.tool[1] + '>' + esc(A.tool[0]) + '</button>' : '') + '</div>'
+      + '<div class="lf-bar"><div class="lf-flt">' + chip('sim', 'املای شبیه', nSim) + chip('nouse', 'بی‌کاربرد', nNo) + chip('all', 'همه', I.length) + '</div>'
+      +   '<div class="gx-tools">' + (TY.length > 1 ? '<select class="gx-sel" data-gxty="1" data-nons="1" aria-label="نوع"><option value="">همهٔ انواع</option>' + TY.map(t => '<option' + (t === ty ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select>' : '')
+      +   '<select class="gx-sel" data-gxso="1" data-nons="1" aria-label="مرتب‌سازی"><option value="u"' + (so === 'u' ? ' selected' : '') + '>بیشترین کاربرد</option><option value="l"' + (so === 'l' ? ' selected' : '') + '>کمترین کاربرد</option><option value="a"' + (so === 'a' ? ' selected' : '') + '>الفبایی</option></select>'
+      +   '<label class="lf-q">' + (typeof DC_I !== 'undefined' ? DC_I.search : '') + '<input type="search" data-gxq="1" value="' + esc(gx.q[k] || '') + '" placeholder="جست‌وجوی ' + esc(A.t) + '…" autocomplete="off"></label></div></div>'
+      + (selN ? '<div class="lf-bulk"><b>' + toFa(selN) + ' مورد</b><input type="text" class="lf-bn" list="gxL-' + k + '" placeholder="یکی کردن همه در… (' + esc(A.t) + ' درست)" autocomplete="off"><button type="button" class="lf-sv" data-gxbulk="merge">یکی کن</button>' + (A.noDel ? '' : '<button type="button" class="lf-sv dng" data-gxbulk="del">حذف</button>') + '<button type="button" class="lf-lnk" data-gxbulk="clr">لغو انتخاب</button></div>' : '')
+      + '<div class="lf-th gx-th"><button type="button" class="lf-ck" data-gxall="1" aria-label="انتخاب همه">' + (V.length && V.slice(0, lim).every(o => gx.sel.has(k + ':' + o.n)) ? '✓' : '') + '</button><span>' + esc(A.t) + ' ثبت‌شده</span><span>املای درست</span><span>نتیجه</span><span></span></div>'
+      + '<div class="lf-list sub">' + (V.length ? V.slice(0, lim).map(row).join('') : '<div class="phb-empty">' + (f === 'all' && !qq ? 'موردی نیست.' : 'موردی در این فهرست نمانده ✓') + '</div>')
+      + (V.length > lim ? '<button type="button" class="lf-more" data-gxmore="1">نمایش بیشتر · ' + toFa(V.length - lim) + ' مورد دیگر</button>' : '') + '</div>'
+      + '<datalist id="gxL-' + k + '">' + I.map(o => '<option value="' + esc(o.n) + '">').join('') + '</datalist></div>';
+  }
+  window.gxHtml = gxHtml;
+  const gxRepaint = () => { const ae = document.activeElement, q = ae && ae.matches && ae.matches('[data-gxq]');
+    document.querySelectorAll('.lf.gx').forEach(el => { try{ el.outerHTML = gxHtml(el.dataset.gx); }catch(e){} });
+    if(q){ const n = document.querySelector('[data-gxq]'); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+  const gxLive = r => { const box = r.closest('.gx'), k = box.dataset.gx, X = gxData(k); if(!X) return; const o = X.I.find(x => x.n === r.dataset.gxk) || {n: r.dataset.gxk, u: 0};
+    const v = r.querySelector('.lf-n').value; gx.ed.set(k + ':' + o.n, v); const P = gxPrev(k, o, v, X.I);
+    r.querySelector('.lf-to').innerHTML = P.h; r.querySelector('[data-gxsave]').disabled = !P.ok; r.classList.toggle('dirty', P.ok); };
+  document.addEventListener('input', e => { const t = e.target; if(!t.closest || !t.closest('.gx')) return;
+    if(t.matches('[data-gxq]')){ const k = t.closest('.gx').dataset.gx; gx.q[k] = t.value; gx.lim[k] = 80; clearTimeout(gxRepaint.__t); gxRepaint.__t = setTimeout(gxRepaint, 220); return; }
+    if(t.matches('.lf-n')) gxLive(t.closest('.lf-r')); });
+  document.addEventListener('change', e => { const t = e.target; if(!t.closest || !t.closest('.gx')) return; const k = t.closest('.gx').dataset.gx;
+    if(t.matches('[data-gxty]')){ gx.ty[k] = t.value; gx.lim[k] = 80; gxRepaint(); }
+    if(t.matches('[data-gxso]')){ gx.so[k] = t.value; gxRepaint(); } });
+  document.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const t = e.target; if(!t.matches || !t.matches('.gx .lf-n')) return; e.preventDefault(); const b = t.closest('.lf-r').querySelector('[data-gxsave]'); if(b && !b.disabled) b.click(); });
+  document.addEventListener('click', async e => {
+    const t = e.target; if(!t.closest) return; const box = t.closest('.gx'); if(!box) return; const k = box.dataset.gx, A = GM[k]; if(!A) return;
+    const b = t.closest('[data-gxflt], [data-gxck], [data-gxall], [data-gxsave], [data-gxuse], [data-gxdist], [data-gxlink], [data-gxdel], [data-gxfile], [data-gxbulk], [data-gxmore]'); if(!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const after = msg => { clearNetCache(); try{ ctrInvalidate(); }catch(er){} if(msg) try{ shrToast(msg); }catch(er){} try{ ctcRepaint(); }catch(er){ gxRepaint(); } };
+    const run = async (fn, msg) => { b.disabled = true; try{ const r = await fn(); if(r !== false) return after(msg); }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); } b.disabled = false; };
+    if(b.dataset.gxflt){ gx.f[k] = b.dataset.gxflt; gx.lim[k] = 80; gxRepaint(); return; }
+    if(b.dataset.gxmore){ gx.lim[k] = (gx.lim[k] || 80) + 80; gxRepaint(); return; }
+    if(b.dataset.gxall){ const R = Array.from(box.querySelectorAll('.lf-r')).map(r => k + ':' + r.dataset.gxk), all = R.every(v => gx.sel.has(v)); R.forEach(v => all ? gx.sel.delete(v) : gx.sel.add(v)); gxRepaint(); return; }
+    if(b.dataset.gxbulk){ const sel = Array.from(gx.sel).filter(v => v.indexOf(k + ':') === 0).map(v => v.slice(k.length + 1));
+      if(b.dataset.gxbulk === 'clr'){ sel.forEach(n => gx.sel.delete(k + ':' + n)); gxRepaint(); return; }
+      const v = gxClean((box.querySelector('.lf-bn') || {}).value || '');
+      if(b.dataset.gxbulk === 'merge' && !v){ showDialog('warn', 'یکی کردن', 'نام درستی را که همه در آن یکی شوند بنویسید.'); return; }
+      if(!(await askConfirm(b.dataset.gxbulk === 'merge' ? 'یکی کردن گروهی' : 'حذف گروهی', toFa(sel.length) + ' ' + A.t + ' (' + sel.slice(0, 8).join('، ') + (sel.length > 8 ? '، …' : '') + ')' + (b.dataset.gxbulk === 'merge' ? ' در «' + v + '» یکی' : ' حذف') + ' شوند؟', 'ادامه'))) return;
+      b.disabled = true; let ok = 0; const items = A.items() || [];
+      for(const n of sel){ if(n === v) continue; try{ const r = b.dataset.gxbulk === 'merge' ? await A.merge(n, v, true) : await A.remove(n, '', items.find(o => o.n === n) || {n, u: 0}); if(r !== false){ ok++; gx.sel.delete(k + ':' + n); gx.ed.delete(k + ':' + n); } }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); break; } }
+      return after(toFa(ok) + ' مورد انجام شد'); }
+    const r = b.closest('.lf-r'); if(!r) return; const n = r.dataset.gxk;
+    if(b.dataset.gxck){ const v = k + ':' + n; gx.sel.has(v) ? gx.sel.delete(v) : gx.sel.add(v); gxRepaint(); return; }
+    if(b.dataset.gxuse != null){ const i = r.querySelector('.lf-n'); i.value = b.dataset.gxuse; gxLive(r); i.focus(); return; }
+    if(b.dataset.gxfile){ try{ A.open && A.open(n); }catch(er){} return; }
+    if(b.dataset.gxdist){ let L = []; try{ L = JSON.parse(b.dataset.gxdist); }catch(er){} return run(async () => { for(const x of L) await A.distinct(n, x); }, 'جدا ماندند؛ دیگر پیشنهاد نمی‌شوند'); }
+    if(b.dataset.gxlink){ return run(() => A.link(n, b.dataset.gxlink, n), 'هر دو املا ماندند و یک طرف شمرده می‌شوند'); }
+    if(b.dataset.gxdel){ const items = A.items() || []; return run(async () => { const x = await A.remove(n, '', items.find(o => o.n === n) || {n, u: 0}); if(x !== false) gx.ed.delete(k + ':' + n); return x; }, '«' + n + '» حذف شد'); }
+    if(b.dataset.gxsave){ const X = gxData(k), o = X.I.find(x => x.n === n) || {n, u: 0}, P = gxPrev(k, o, r.querySelector('.lf-n').value, X.I); if(!P.ok) return;
+      return run(async () => { const x = await A.merge(n, P.to, true); if(x !== false) gx.ed.delete(k + ':' + n); return x; }, '«' + n + '» ← «' + P.to + '»'); }
   }, true);
   window.gmHtml = gmHtml;
   const gmRepaint = () => { try{ ctcRepaint(); }catch(e){} };
@@ -49190,7 +49303,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
           : '<div class="phb-empty">طرفی با قرارداد یا صورت وضعیت پیدا نشد.</div>') + '</div>';
     }
     else if(tab === 'match'){
-      body = matchSub + gmHelp + gmHtml('names');
+      body = matchSub + gmHtml('names');
     }
     else if(tab === 'loc'){ body = matchSub + '<div class="dc-loc" data-phloc="1">' + gmHtml('loc') + '</div>'; }
     else if(tab === 'db'){ body = matchSub + (function(){ try{ return dbxLaunchHtml(); }catch(e){ return ''; } })(); }
@@ -49210,8 +49323,8 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
     }
     else if(tab === 'org'){ body = window.tmHtml ? window.tmHtml() : ''; }
     else if(tab === 'xl'){ body = ctdXlHtml(ed, live.length); }
-    else if(tab === 'disc'){ body = matchSub + gmHelp + gmHtml('disc'); }
-    else if(tab === 'skill'){ body = matchSub + gmHelp + gmHtml('skill'); }
+    else if(tab === 'disc'){ body = matchSub + gmHtml('disc'); }
+    else if(tab === 'skill'){ body = matchSub + gmHtml('skill'); }
     else if(tab === 'ct'){ body = finSub + cctHtml(); }
     else{
       const q = String(ctdState.q || '').trim(), f = ctdState.f || 'all', ty = ctdState.ty || '';
