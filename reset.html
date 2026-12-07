@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازنشانی وب‌اپ</title>
+<style>
+  body{font-family:Tahoma,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5f7;color:#1d2733;text-align:center}
+  .c{max-width:340px;padding:24px}
+  h3{margin:0 0 10px}
+  p{line-height:1.9;font-size:14px;color:#555}
+</style>
+</head>
+<body>
+<div class="c">
+  <h3>در حال پاک کردن حافظهٔ وب‌اپ…</h3>
+  <p id="m">چند ثانیه صبر کنید؛ بعد سامانه خودکار باز می‌شود. اطلاعات حساب و داده‌های سرور دست نمی‌خورد.</p>
+</div>
+<script>
+(async function(){
+  /* فقط حافظهٔ صفحه و سرویس‌ورکر پاک می‌شود؛ ورود کاربر (localStorage) می‌ماند */
+  try{ if('serviceWorker' in navigator){ var R = await navigator.serviceWorker.getRegistrations(); for(var i = 0; i < R.length; i++){ try{ await R[i].unregister(); }catch(e){} } } }catch(e){}
+  try{ if(window.caches){ var K = await caches.keys(); for(var j = 0; j < K.length; j++){ try{ await caches.delete(K[j]); }catch(e){} } } }catch(e){}
+  document.getElementById('m').textContent = 'انجام شد؛ در حال باز کردن سامانه…';
+  setTimeout(function(){ location.replace('./?v=reset.' + Date.now().toString(36)); }, 800);
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
    و هم‌زمان نسخهٔ تازه از شبکه گرفته و جایگزین می‌شود (برای بار بعد). وقتی نسخهٔ تازه‌ای
    منتشر شده، خود صفحه با «?v=…» دوباره باز می‌شود و آن درخواست همیشه از شبکه می‌آید.
    هیچ داده‌ای (درخواست‌های سرور، فایل‌ها) ذخیره نمی‌شود. */
-const PAGE_CACHE = 'pm-page-v2';
+const PAGE_CACHE = 'pm-page-v2';   /* ۷۸۸ */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const ks = await caches.keys();
@@ -48,21 +48,31 @@ self.addEventListener('fetch', e => {
   const buildNow = async ms => { try{ const r = await Promise.race([fetch(scope.href + 'build.txt?t=' + Date.now(), {cache: 'no-store'}), new Promise(z => setTimeout(() => z(null), ms))]); return r && r.ok ? String(await r.text()).trim() : null; }catch(err){ return null; } };
   const fromNet = async () => {
     const res = await fetch(req, {cache: 'no-cache'});
-    if(res && res.ok && res.type === 'basic'){ const c = await caches.open(PAGE_CACHE); await c.put(key, res.clone());
-      try{ const txt = await res.clone().text(); const m = /<meta name="pm-build" content="(\d+)"/.exec(txt.slice(0, 120000)); if(m) await c.put(bkey, new Response(m[1])); }catch(err){} }
+    /* ۷۸۸: پاسخ همان لحظه (جریانی) برمی‌گردد؛ ذخیره در حافظه در پس‌زمینه */
+    if(res && res.ok && res.type === 'basic'){ const c1 = res.clone(), c2 = res.clone();
+      e.waitUntil((async () => { try{ const c = await caches.open(PAGE_CACHE); await c.put(key, c1);
+        const txt = await c2.text(); const m = /<meta name="pm-build" content="(\d+)"/.exec(txt.slice(0, 120000)); if(m) await c.put(bkey, new Response(m[1])); }catch(err){} })()); }
     return res;
   };
+  /* ۷۸۸: صفحهٔ چند مگابایتی تازه حداکثر ms منتظر می‌ماند؛ بعد نسخهٔ نگه‌داشته باز می‌شود و دانلود در پس‌زمینه برای بار بعد ادامه دارد
+     (پیش‌تر وب‌اپ نصب‌شده بعد از هر انتشار تا پایان دانلود کامل سفید می‌ماند) */
+  const netOr = (ms) => { const net = fromNet(); e.waitUntil(net.then(() => {}, () => {}));
+    return Promise.race([net.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]); };
+  const offline = () => new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سامانه پروژه</title>'
+    + '<body style="font-family:Tahoma,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f5f7;color:#222;text-align:center">'
+    + '<div><h3>سامانه باز نشد</h3><p>اتصال اینترنت را بررسی کنید.</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:10px;border:0;background:#1d4a61;color:#fff">تلاش دوباره</button></p>'
+    + '<p><a href="reset.html" style="color:#1d4a61">پاک کردن حافظهٔ وب‌اپ و باز کردن دوباره</a></p></div></body></html>', {status: 503, headers: {'Content-Type': 'text/html; charset=utf-8'}});
   e.respondWith((async () => {
-    /* نسخهٔ مشخص خواسته شده (به‌روزرسانی): از شبکه */
-    if(url.searchParams.has('v')){ try{ return await fromNet(); }catch(err){ const hit = await caches.match(key); if(hit) return hit; throw err; } }
     const hit = await caches.match(key);
-    if(!hit) return fromNet();
+    /* نسخهٔ مشخص خواسته شده (به‌روزرسانی): از شبکه */
+    if(url.searchParams.has('v')){ if(!hit){ try{ return await fromNet(); }catch(err){ return offline(); } } const res = await netOr(20000); return res && res.ok ? res : hit; }
+    if(!hit){ try{ return await fromNet(); }catch(err){ return offline(); } }
     /* نسخهٔ نگه‌داشته همان آخرین نسخه است؟ فوری باز می‌شود (بی دانلود ۷ مگابایت). نسخهٔ تازه منتشر شده؟ همان نسخهٔ تازه یک بار از شبکه
        (پیش‌تر اگر شبکه بیش از ۳ ثانیه طول می‌کشید نسخهٔ قدیم نشان داده می‌شد و بعد صفحه خودش دوباره بار می‌شد). */
     const have = await (async () => { try{ const r = await caches.match(bkey); return r ? String(await r.text()).trim() : null; }catch(err){ return null; } })();
     const latest = await buildNow(2500);
     if(latest && have && latest === have){ e.waitUntil(Promise.resolve()); return hit; }
-    if(latest){ try{ const res = await fromNet(); if(res && res.ok) return res; }catch(err){} return hit; }
+    if(latest){ const res = await netOr(8000); if(res && res.ok) return res; return hit; }
     /* بی‌شبکه یا خیلی کند: مثل قبل — شبکه تا ۳ ثانیه، وگرنه نسخهٔ نگه‌داشته */
     const net = fromNet();
     e.waitUntil(net.then(() => {}, () => {}));
