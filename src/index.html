@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261207082830">
+<meta name="pm-build" content="20261207085937">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -36883,6 +36883,8 @@ body.mk-open{overflow:hidden;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ll input{flex:1;min-width:0;height:36px;box-sizing:border-box;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-hint{display:block;margin-top:6px;padding-inline-start:30px;font-size:11px;color:var(--muted);line-height:1.7;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-an{font-style:normal;color:var(--warn);font-weight:700;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-me-s{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:8px;height:42px;box-sizing:border-box;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-me-s svg{width:18px;height:18px;}
 :is(html,#z0) :is(body,#z1) .axq-r .axq-rb.sec{background:var(--field);color:var(--ink);}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-r2{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-r2 input{width:84px;}
@@ -45981,6 +45983,8 @@ body.axq-open{overflow:hidden;}
       try{ if(isAdminUser() || can('fine.approve')) L.push(['act', 'جریمه‌ها', 'جریمه‌های منتظر تأیید', 'جریمه fine', h3('fine')]); }catch(e){}
       if(window.ogSetupOn && ogSetupOn()) L.push(['act', 'جایگاه من در چارت', 'طرف، سمت و سرپرست خود را انتخاب کنید (با تأیید مدیر)', 'جایگاه چارت سرپرست سمت', () => { try{ window.ogPlaceOpen && ogPlaceOpen(); }catch(e){} }]);
       L.push(['act', 'کارهای باز من', 'بورد کارهای من به ترتیب موعد', 'کارهای من mine', h3('mine')]);
+      /* ۷۸۹: اسکن QR حضور داخل خود برنامه (آیفون: دوربین گوشی لینک را در Safari باز می‌کند نه در وب‌اپ) */
+      try{ if(window.axqSelfOk && window.axqSelfOk()) L.push(['act', 'اسکن QR حضور', 'ثبت ورود و خروج با کد QR ورودی کارگاه', 'qr کیوآر حضور ورود خروج اسکن scan', () => window.axqScanGo()]); }catch(e){}
       L.push(['act', 'مرخصی', 'درخواست یا تأیید مرخصی', 'مرخصی leave', h3('leave')]);
       L.push(['act', 'تقویم من', 'موعدها و ابلاغ‌های من در تقویم', 'تقویم من calendar', h3('cal')]);
       /* همهٔ بخش‌ها و ابزارهای میز کار (مجوز کار، ورود مصالح، تحویل واحد، مرکز گزارش، KPI، برنامهٔ سه‌هفته‌ای…) */
@@ -46011,6 +46015,7 @@ body.axq-open{overflow:hidden;}
         'یادآور': P('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/>'),
         'جریمه‌ها': P('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>'),
         'کارهای باز من': SP_I.task,
+        'اسکن QR حضور': P('<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/>'),
         'جایگاه من در چارت': P('<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/>'),
         'مرخصی': P('<path d="M2.5 16.5l19-7-3.5-2-6 2-6-3.5-2 1 4.5 4-3.5 1.3-2.5-1.5-1.5.7z"/>'),
         'تقویم من': P('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="2"/>'),
@@ -97849,9 +97854,9 @@ body.axq-open{overflow:hidden;}
     if(['lv', 'ms'].indexOf(c.st.c) !== -1 && c.i == null) btn = '<div class="ax-mdone">امروز ' + esc(c.st.t) + ' ثبت شده است.</div>';
     /* ۷۷۷: «فقط با QR» — دکمهٔ ثبت مستقیم نیست؛ اسکن کد ایستگاه */
     else if(atn.cfg.qrOnly && (c.i == null || c.o == null)) btn = '<button type="button" class="ax-big ' + (c.i == null ? 'in' : 'out') + '" data-axqrscan="1">' + AXQ_I.scan + 'اسکن QR برای ثبت ' + (c.i == null ? 'ورود' : 'خروج') + '</button>'
-      + '<small class="axq-me-h">' + (axqScanOk() ? 'یا ' : '') + 'با دوربین گوشی کد QR ایستگاه کارگاه را اسکن کنید.</small>';
-    else if(c.i == null) btn = '<button type="button" class="ax-big in" data-axself="i">' + AXI.in + 'ثبت ورود من</button>';
-    else if(c.o == null) btn = '<button type="button" class="ax-big out" data-axself="o">' + AXI.out + 'ثبت خروج من</button>';
+      + '<small class="axq-me-h">' + (axqScanOk() ? 'دکمه را بزنید و کد QR ورودی کارگاه را جلوی دوربین بگیرید؛ ثبت همین‌جا داخل برنامه انجام می‌شود.' : 'با دوربین گوشی کد QR ورودی کارگاه را اسکن کنید.') + '</small>';
+    else if(c.i == null) btn = '<button type="button" class="ax-big in" data-axself="i">' + AXI.in + 'ثبت ورود من</button>' + (axqScanOk() ? '<button type="button" class="ax-sec axq-me-s" data-axqrscan="1">' + AXQ_I.scan + 'یا اسکن QR</button>' : '');
+    else if(c.o == null) btn = '<button type="button" class="ax-big out" data-axself="o">' + AXI.out + 'ثبت خروج من</button>' + (axqScanOk() ? '<button type="button" class="ax-sec axq-me-s" data-axqrscan="1">' + AXQ_I.scan + 'یا اسکن QR</button>' : '');
     else btn = '<div class="ax-mdone">ورود و خروج امروز شما ثبت شد · کارکرد ' + attHm(c.dur) + '</div>';
     return '<section class="ax-me ' + (c.i != null && c.o == null ? 'on' : '') + '"><div class="ax-meh">' + avatarHtml(me, 'sm') + '<div><small>حضور من · ' + esc(axLong(d)) + '</small><b>' + esc(me) + '</b></div><i class="ax-st ' + c.st.c + '">' + esc(c.st.t) + '</i></div>'
       + '<div class="ax-mt"><div><small>ورود</small><b>' + (c.i != null ? esc(toFa(c.r.i)) : '—') + '</b>' + (c.late ? '<em class="late">' + axLateTxt(c.late, 'تأخیر') + '</em>' : '') + '</div>'
@@ -98182,17 +98187,18 @@ body.axq-open{overflow:hidden;}
     const b = m.querySelector('[data-axqrx]'); if(b){ b.textContent = noT; b.classList.add('sec'); }
     let done = false; m.addEventListener('click', e => { if(done) return; if(e.target.closest('[data-axqyes]')){ done = true; m.remove(); res(true); } else if(e.target === m || e.target.closest('[data-axqrx]')){ done = true; res(false); } }, true);
   }); }
-  async function axqUse(tok){
-    const me = activeUserName();
-    axqResult('run', 'در حال ثبت با QR…', 'بررسی کد و حضور شما');
+  async function axqUse(tok, opt){
+    const me = activeUserName(), self = !!(opt && opt.self);
+    axqResult('run', self ? 'در حال ثبت حضور…' : 'در حال ثبت با QR…', self ? 'بررسی موقعیت و حضور شما' : 'بررسی کد و حضور شما');
     try{
       if(!me) throw new Error('اول وارد سامانه شوید');
-      if(!axqCanUse()) throw new Error('اجازهٔ ثبت ورود و خروج با QR برای شما فعال نیست؛ با مدیر سامانه هماهنگ کنید.');
+      if(self ? !attCanS() : !axqCanUse()) throw new Error('اجازهٔ ثبت ورود و خروج با QR برای شما فعال نیست؛ با مدیر سامانه هماهنگ کنید.');
       atn.cfgLd = false; await attLoadCfg(); await attLoadMonth(attYm(axToday()));
       if(!(atn.ppl || []).some(x => x && !x.off && nameKey(x.n) === nameKey(me))) throw new Error('نام شما در فهرست پرسنل حضور و غیاب این پروژه نیست.');
       /* ۷۸۱: کد چاپی ثابت دم در (cfg.qrs) — بی‌انقضا تا وقتی مدیر باطلش کند؛ وگرنه کد چرخان ایستگاه */
-      const QS = atn.cfg.qrs, printed = !!(QS && QS.t && QS.t === tok);
-      if(!printed){ const q = await axqGetNet();
+      const QS = atn.cfg.qrs, printed = !self && !!(QS && QS.t && QS.t === tok);
+      if(self && atn.cfg.qrOnly) throw new Error('در این پروژه ورود و خروج فقط با اسکن QR ثبت می‌شود.');
+      if(!printed && !self){ const q = await axqGetNet();
         if(!q || !Array.isArray(q.t) || q.t.indexOf(tok) === -1 || Date.now() - (+q.at || 0) > AXQ_TTL) throw new Error(QS && QS.old && QS.old.indexOf(tok) !== -1 ? 'این کد چاپی باطل شده است؛ کد تازهٔ نصب‌شده در ورودی کارگاه را اسکن کنید.' : 'این کد QR منقضی شده است. کد روی صفحهٔ ایستگاه را دوباره اسکن کنید.'); }
       /* هر گوشی در هر روز فقط برای یک نفر: کسی نمی‌تواند با گوشی خودش برای دیگری ثبت کند */
       const dv = axqDev(), d0 = axToday();
@@ -98218,7 +98224,7 @@ body.axq-open{overflow:hidden;}
         axqResult('ok', (dupOf === 'i' ? 'ورود' : 'خروج') + ' شما ثبت است · ' + toFa(r[dupOf]), esc(me) + ' · اسکن دوباره در ' + toFa(now) + ' تکراری بود و همان ثبت قبلی معتبر ماند.' + (dupOf === 'i' ? '<br>برای خروج، هنگام رفتن اسکن کنید.' : ''));
         try{ attRe(); }catch(e){} return; }
       if(r.i && r.o){ axqResult('warn', 'ورود و خروج امروز شما قبلاً ثبت شده است', 'ورود ' + esc(toFa(r.i)) + ' · خروج ' + esc(toFa(r.o)) + '<br>برای اصلاح با مسئول حضور و غیاب هماهنگ کنید.'); return; }
-      const f = r.i ? 'o' : 'i', patch = {[f]: now, ['q' + f]: printed ? 'qrp' : 'qr', dv};
+      const f = r.i ? 'o' : 'i', patch = {[f]: now, ['q' + f]: self ? 'gps' : printed ? 'qrp' : 'qr', dv};
       /* ۷۸۶: ورود بعد از پایان شیفت (یا روز تعطیل) فقط با تأیید «اضافه‌کاری» */
       if(f === 'i'){ const sh = axShiftOf(me), ss = attMin(sh && sh.s), se = attMin(sh && sh.e), off = axOff(d);
         const after = ss != null && se != null && se > ss && nm >= se;
@@ -98254,7 +98260,12 @@ body.axq-open{overflow:hidden;}
   })();
 
   /* ---------- اسکن داخل برنامه (BarcodeDetector) ---------- */
-  const axqScanOk = () => 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  /* ۷۸۹: اسکن داخل برنامه روی همهٔ گوشی‌ها (آیفون BarcodeDetector ندارد → jsQR از lib) */
+  const axqScanOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  let axqJsqrP = null;
+  const axqJsqr = () => window.jsQR ? Promise.resolve() : (axqJsqrP = axqJsqrP || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'lib/jsQR-1.4.0.js'; sc.onload = ok; sc.onerror = () => { axqJsqrP = null; no(new Error('خوانندهٔ QR بارگذاری نشد')); }; document.head.appendChild(sc); }));
+  window.axqScanGo = () => axqScan();
+  window.axqSelfOk = () => { try{ return attCanS() || axqCanUse(); }catch(e){ return false; } };
   async function axqScan(){
     if(!axqScanOk()){ axqResult('warn', 'دوربین گوشی را باز کنید', 'این مرورگر اسکن داخل برنامه ندارد؛ با برنامهٔ دوربین گوشی کد QR ایستگاه را اسکن کنید تا همین‌جا ثبت شود.'); return; }
     let m = document.getElementById('axqS'); if(m) m.remove();
@@ -98267,12 +98278,18 @@ body.axq-open{overflow:hidden;}
     try{
       stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
       const v = m.querySelector('video'); v.srcObject = stream; await v.play();
-      const det = new window.BarcodeDetector({formats: ['qr_code']});
-      let last = 0; const loop = async ts => { if(done) return; raf = requestAnimationFrame(loop); if(ts - last < 250) return; last = ts;
-        try{ const R = await det.detect(v); const hit = (R || []).map(x => String(x.rawValue || '')).find(x => /[?&]axqr=/.test(x));
+      let det = null; try{ if('BarcodeDetector' in window){ const F = await window.BarcodeDetector.getSupportedFormats(); if(F.indexOf('qr_code') !== -1) det = new window.BarcodeDetector({formats: ['qr_code']}); } }catch(e){ det = null; }
+      if(!det) await axqJsqr();
+      const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+      const read = async () => { if(det){ const R = await det.detect(v); return (R || []).map(x => String(x.rawValue || '')); }
+        const w = v.videoWidth, h = v.videoHeight; if(!w || !h) return []; const sc = Math.min(1, 720 / Math.max(w, h));
+        cv.width = Math.round(w * sc); cv.height = Math.round(h * sc); cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const q = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, {inversionAttempts: 'dontInvert'}); return q && q.data ? [q.data] : []; };
+      let last = 0, busy = false; const loop = async ts => { if(done) return; raf = requestAnimationFrame(loop); if(busy || ts - last < 250) return; last = ts; busy = true;
+        try{ const R = await read(); busy = false; const hit = (R || []).find(x => /[?&]axqr=/.test(x));
           if(hit && !done){ const u = new URL(hit); const t = u.searchParams.get('axqr'), pj = u.searchParams.get('pj') || ''; stop();
             if(pj && pj !== axqPj()){ try{ sessionStorage.setItem('siteLogM.axqr', JSON.stringify({t, pj, at: Date.now()})); }catch(e){} window.pjSwitchTo && window.pjSwitchTo(pj); return; }
-            axqUse(t); } }catch(e){} };
+            axqUse(t); } }catch(e){ busy = false; } };
       raf = requestAnimationFrame(loop);
     }catch(err){ stop(); axqResult('bad', 'دوربین باز نشد', esc(err && err.name === 'NotAllowedError' ? 'اجازهٔ دوربین داده نشد.' : String(err && err.message || err)) + '<br>می‌توانید با برنامهٔ دوربین گوشی کد را اسکن کنید.'); }
   }
@@ -98417,9 +98434,10 @@ body.axq-open{overflow:hidden;}
     const t = e.target;
     /* حضور من */
     const sf = t.closest('[data-axself]');
-    if(sf){ if(atn.busy || !attCanS() || atn.cfg.qrOnly) return; const me = activeUserName(), f = sf.dataset.axself; atn.busy = true; sf.disabled = true;
-      try{ await axPut(attKey(axToday(), me), {[f]: attNow()}, (f === 'i' ? 'ورود' : 'خروج') + ' خودم'); axToast((f === 'i' ? 'ورود' : 'خروج') + ' شما ثبت شد · ' + toFa(attNow())); }catch(err){ axErr(err); }
-      atn.busy = false; attRe(); return; }
+    /* ۷۸۹: «ثبت ورود/خروج من» هم فقط با موقعیت روشن و داخل محدودهٔ پروژه (همان مسیر QR) */
+    if(sf){ if(atn.busy || !attCanS() || atn.cfg.qrOnly) return; atn.busy = true; sf.disabled = true;
+      try{ await axqUse(null, {self: true}); }catch(err){ axErr(err); }
+      atn.busy = false; sf.disabled = false; return; }
     const go = t.closest('[data-attq]');
     if(go){ if(atn.busy || !axCanEditIn(A)) return; atn.busy = true; go.disabled = true; const k = go.dataset.attq, f = go.dataset.attf;
       try{ await axPut(k, {[f]: attNow()}, (f === 'i' ? 'ورود' : 'خروج') + ' (الان)'); axToast((f === 'i' ? 'ورود ' : 'خروج ') + k.slice(k.indexOf('|') + 1) + ' ثبت شد'); }catch(err){ axErr(err); }
