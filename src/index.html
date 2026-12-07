@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261207052410">
+<meta name="pm-build" content="20261207060156">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -36868,6 +36868,14 @@ body.mk-open{overflow:hidden;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ga{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-inline-start:30px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ga .ax-sec{display:inline-flex;align-items:center;gap:6px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ga .ax-sec.dg{color:#d14343;}
+/* ۷۸۶ */
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-map{margin:10px 0 0;margin-inline-start:30px;height:170px;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-map iframe{width:100%;height:100%;border:0;display:block;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ll{display:flex;gap:8px;margin-top:8px;padding-inline-start:30px;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-ll input{flex:1;min-width:0;height:36px;box-sizing:border-box;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-hint{display:block;margin-top:6px;padding-inline-start:30px;font-size:11px;color:var(--muted);line-height:1.7;}
+:is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-an{font-style:normal;color:var(--warn);font-weight:700;}
+:is(html,#z0) :is(body,#z1) .axq-r .axq-rb.sec{background:var(--field);color:var(--ink);}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-r2{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep,#axqDoorM) .axq-r2 input{width:84px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .axq-cfg .ax-fa .ax-pri{display:inline-flex;align-items:center;gap:7px;}
@@ -97797,6 +97805,8 @@ body.axq-open{overflow:hidden;}
     else if(i == null) st = s === 'lh' ? {c: 'lv', t: 'مرخصی ساعتی'} : off ? {c: 'off', t: 'تعطیل'} : past ? (function(){ const st0 = axStart(n); return !st0 || dn < st0 ? {c: 'none', t: '—'} : {c: 'ab', t: 'غایب'}; })() : td ? {c: 'none', t: 'هنوز نیامده'} : {c: 'none', t: '—'};
     else if(o == null) st = td ? {c: 'in', t: 'در محل کار'} : {c: 'warn', t: 'خروج ثبت نشده'};
     else st = late ? {c: 'late', t: 'تأخیر'} : {c: 'ok', t: 'حاضر'};
+    /* ۷۸۶: ورود اضافه‌کاری (بعد از شیفت یا تعطیل، تأییدشده هنگام اسکن): تأخیر ندارد، همهٔ کارکرد اضافه‌کاری است */
+    if(r.ox && i != null){ return {r, sh, i, o, dur, late: 0, early: 0, ot: dur || 0, st: o == null ? st : {c: 'ok', t: 'اضافه‌کاری'}, off, lh: s === 'lh', ox: 1}; }
     return {r, sh, i, o, dur, late, early: early > g ? early : 0, ot: ot >= 15 ? ot : 0, st, off, lh: s === 'lh'};
   }
   /* شروع حضور هر نفر: تاریخ افزوده‌شدن به فهرست (d0) یا نخستین ثبت؛ روزهای پیش از آن «غایب» شمرده نمی‌شوند */
@@ -98075,9 +98085,18 @@ body.axq-open{overflow:hidden;}
   }
   const axqDist = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b.la - a.la), dLo = r(b.lo - a.lo);
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.la)) * Math.cos(r(b.la)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))); };
-  const axqGeo = () => new Promise((ok, no) => { if(!navigator.geolocation){ no(new Error('این دستگاه موقعیت‌یاب ندارد')); return; }
-    navigator.geolocation.getCurrentPosition(p => ok({la: p.coords.latitude, lo: p.coords.longitude, ac: Math.round(p.coords.accuracy || 0)}),
-      e => no(new Error(e && e.code === 1 ? 'اجازهٔ موقعیت مکانی داده نشد؛ در تنظیمات مرورگر اجازه دهید' : 'موقعیت مکانی پیدا نشد؛ بیرون از ساختمان دوباره امتحان کنید')), {enableHighAccuracy: true, timeout: 15000, maximumAge: 20000}); });
+  /* ۷۸۶: اول GPS دقیق (۱۰ ثانیه)، اگر نشد موقعیت شبکه/وای‌فای؛ پیام دقیق برای اجازه نداده/خاموش */
+  const axqGeo1 = (hi, to, age) => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok({la: p.coords.latitude, lo: p.coords.longitude, ac: Math.round(p.coords.accuracy || 0)}), no, {enableHighAccuracy: hi, timeout: to, maximumAge: age}));
+  const axqGeo = async () => {
+    if(!window.isSecureContext) throw new Error('موقعیت مکانی فقط روی نشانی امن (https) کار می‌کند');
+    if(!navigator.geolocation) throw new Error('این مرورگر موقعیت‌یاب ندارد؛ با Chrome یا Safari باز کنید');
+    try{ const P = navigator.permissions && await navigator.permissions.query({name: 'geolocation'}); if(P && P.state === 'denied') throw {code: 1}; }catch(e){ if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
+    let e1 = null;
+    try{ return await axqGeo1(true, 10000, 15000); }catch(e){ e1 = e; if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
+    try{ return await axqGeo1(false, 15000, 60000); }catch(e){ if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
+    throw new Error('موقعیت مکانی پیدا نشد؛ «Location / موقعیت مکانی» گوشی را روشن کنید (در اندروید حالت «دقت بالا»)، چند ثانیه نزدیک پنجره یا فضای باز بمانید و دوباره امتحان کنید');
+  };
+  const AXQ_GEO_DENY = 'اجازهٔ موقعیت مکانی به سایت داده نشده است. روی قفل کنار نشانی سایت بزنید ← «مجوزها / Permissions» ← «موقعیت / Location» را «اجازه» کنید (آیفون: تنظیمات ← Privacy ← Location Services ← Safari ← While Using). اگر از داخل تلگرام/اینستاگرام باز شده، صفحه را در Chrome یا Safari باز کنید.';
 
   /* ---------- ایستگاه ---------- */
   let AXQ = null;
@@ -98147,6 +98166,12 @@ body.axq-open{overflow:hidden;}
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-axqrx]')){ m.remove(); return; } const g = e.target.closest('[data-axqgo]'); if(g){ m.remove(); try{ window.wsOpen ? window.wsOpen('att') : null; }catch(er){} } });
     return m;
   }
+  const AXQ_GAP = 15;   /* دقیقه: اسکن دوباره در این فاصله «تکراری» است */
+  function axqAsk(title, sub, yesT, noT){ return new Promise(res => {
+    const m = axqResult('warn', title, sub, '<button type="button" class="axq-rb pri" data-axqyes="1">' + esc(yesT) + '</button>');
+    const b = m.querySelector('[data-axqrx]'); if(b){ b.textContent = noT; b.classList.add('sec'); }
+    let done = false; m.addEventListener('click', e => { if(done) return; if(e.target.closest('[data-axqyes]')){ done = true; m.remove(); res(true); } else if(e.target === m || e.target.closest('[data-axqrx]')){ done = true; res(false); } }, true);
+  }); }
   async function axqUse(tok){
     const me = activeUserName();
     axqResult('run', 'در حال ثبت با QR…', 'بررسی کد و حضور شما');
@@ -98164,22 +98189,39 @@ body.axq-open{overflow:hidden;}
       const other = axStaff().find(x => nameKey(x.n) !== nameKey(me) && (atn.m.get(attKey(d0, x.n)) || {}).dv === dv);
       const lo = axqDevDay(); if(other || (lo && lo.d === d0 && lo.u && nameKey(lo.u) !== nameKey(me)))
         throw new Error('این گوشی امروز برای «' + (other ? other.n : lo.u) + '» ثبت کرده است. هر کس باید با گوشی و حساب خودش اسکن کند.');
-      let g = null;
-      const G = atn.cfg.geo;
-      if(G && G.la && G.r){ g = await axqGeo(); const dd = axqDist(G, g);
-        if(dd - Math.min(g.ac || 0, 150) > G.r) throw new Error('شما ' + toFa(Math.round(dd)) + ' متر از کارگاه فاصله دارید (حداکثر ' + toFa(G.r) + ' متر). نزدیک‌تر شوید و دوباره اسکن کنید.'); }
+      /* ۷۸۶: بدون موقعیت مکانی روشن و داخل محدودهٔ پروژه، هیچ ثبتی پذیرفته نمی‌شود */
+      const G = axqGeoEff();
+      if(!G) throw new Error('محدودهٔ مکانی کارگاه هنوز تعیین نشده است؛ تا مدیر آن را تعیین نکند، ورود و خروج با QR ثبت نمی‌شود.');
+      axqResult('run', 'در حال بررسی موقعیت مکانی…', 'موقعیت مکانی (GPS) گوشی باید روشن باشد');
+      let g;
+      try{ g = await axqGeo(); }catch(e){ throw new Error((e && e.message ? e.message + '. ' : '') + 'بدون موقعیت مکانی، ورود و خروج ثبت نمی‌شود: GPS گوشی را روشن کنید و به مرورگر اجازهٔ «موقعیت» بدهید، بعد دوباره اسکن کنید.'); }
+      { const dd = axqDist(G, g), ac = g.ac || 0;
+        if(dd - Math.min(ac, 100) > G.r) throw new Error('شما ' + toFa(Math.round(dd)) + ' متر از کارگاه فاصله دارید (حداکثر ' + toFa(G.r) + ' متر). ورود و خروج فقط داخل محدودهٔ پروژه ثبت می‌شود.');
+        if(ac > Math.max(300, G.r * 2)) throw new Error('موقعیت گوشی دقیق نیست (خطای حدود ' + toFa(ac) + ' متر). GPS / «دقت بالا» را روشن کنید، چند ثانیه نزدیک پنجره بمانید و دوباره اسکن کنید.'); }
       const d = axToday(), k = attKey(d, me), r = atn.m.get(k) || {}, now = attNow();
       if(r.s === 'l' || r.s === 'm') throw new Error('امروز برای شما ' + (r.s === 'l' ? 'مرخصی' : 'مأموریت') + ' ثبت شده است.');
+      /* ۷۸۶: اسکن‌های پشت‌سرهم (کمتر از AXQ_GAP دقیقه) ناهنجاری‌اند: همان ثبت قبلی معتبر می‌ماند، بی‌پیام خطا */
+      const nm = attMin(now) || 0, gap = (t0) => { const x = attMin(t0); return x == null ? 999 : nm - x; };
+      const dupOf = r.o ? 'o' : r.i ? 'i' : '';
+      if(dupOf && gap(r[dupOf]) >= 0 && gap(r[dupOf]) < AXQ_GAP){
+        try{ await axPut(k, {an: (+r.an || 0) + 1, ant: now}, 'اسکن تکراری (نادیده)'); }catch(e){}
+        axqResult('ok', (dupOf === 'i' ? 'ورود' : 'خروج') + ' شما ثبت است · ' + toFa(r[dupOf]), esc(me) + ' · اسکن دوباره در ' + toFa(now) + ' تکراری بود و همان ثبت قبلی معتبر ماند.' + (dupOf === 'i' ? '<br>برای خروج، هنگام رفتن اسکن کنید.' : ''));
+        try{ attRe(); }catch(e){} return; }
       if(r.i && r.o){ axqResult('warn', 'ورود و خروج امروز شما قبلاً ثبت شده است', 'ورود ' + esc(toFa(r.i)) + ' · خروج ' + esc(toFa(r.o)) + '<br>برای اصلاح با مسئول حضور و غیاب هماهنگ کنید.'); return; }
-      if(r.i && !r.o){ const el = (attMin(now) || 0) - (attMin(r.i) || 0);
-        if(el >= 0 && el < 3){ axqResult('warn', 'ورود شما همین الان ثبت شده بود', 'ساعت ورود ' + esc(toFa(r.i)) + '. برای ثبت خروج، هنگام رفتن دوباره اسکن کنید.'); return; } }
       const f = r.i ? 'o' : 'i', patch = {[f]: now, ['q' + f]: printed ? 'qrp' : 'qr', dv};
+      /* ۷۸۶: ورود بعد از پایان شیفت (یا روز تعطیل) فقط با تأیید «اضافه‌کاری» */
+      if(f === 'i'){ const sh = axShiftOf(me), ss = attMin(sh && sh.s), se = attMin(sh && sh.e), off = axOff(d);
+        const after = ss != null && se != null && se > ss && nm >= se;
+        if(after || off){
+          const yes = await axqAsk('ورود ' + (off ? 'در روز تعطیل' : 'بعد از پایان شیفت'), esc(me) + ' · ساعت ' + toFa(now) + (off ? '' : ' (شیفت «' + esc(sh.n || '') + '» ' + toFa(sh.s) + ' تا ' + toFa(sh.e) + ')') + '<br><b>برای اضافه‌کاری آمده‌اید؟</b>', 'بله، اضافه‌کاری', 'خیر');
+          if(!yes){ axqResult('warn', 'ورود ثبت نشد', 'ورود خارج از ساعت شیفت فقط به‌عنوان اضافه‌کاری ثبت می‌شود. اگر اشتباه است با مسئول حضور و غیاب هماهنگ کنید.'); return; }
+          patch.ox = 1; axqResult('run', 'در حال ثبت اضافه‌کاری…', ''); } }
       if(g) patch['g' + f] = [Math.round(g.la * 1e5) / 1e5, Math.round(g.lo * 1e5) / 1e5, g.ac];
       await axPut(k, patch, (f === 'i' ? 'ورود' : 'خروج') + ' با QR'); axqDevDay({d: d, u: me});
       try{ if(navigator.vibrate) navigator.vibrate(f === 'i' ? 60 : [40, 60, 40]); }catch(e){}
       const c = axCalc(me, d);
-      axqResult(f === 'i' ? 'ok' : 'out', (f === 'i' ? 'ورود' : 'خروج') + ' شما ثبت شد · ' + toFa(now), esc(me) + ' · ' + esc(axLong(d))
-        + (f === 'i' && c.late ? '<br><em class="late">' + axLateTxt(c.late, 'تأخیر') + '</em>' : '') + (f === 'o' && c.dur ? '<br>کارکرد امروز ' + attHm(c.dur) : ''));
+      axqResult(f === 'i' ? 'ok' : 'out', (f === 'i' ? (patch.ox ? 'ورود اضافه‌کاری' : 'ورود') : 'خروج') + ' شما ثبت شد · ' + toFa(now), esc(me) + ' · ' + esc(axLong(d))
+        + (f === 'i' && c.late && !patch.ox ? '<br><em class="late">' + axLateTxt(c.late, 'تأخیر') + '</em>' : '') + (f === 'o' && c.dur ? '<br>کارکرد امروز ' + attHm(c.dur) : ''));
       try{ attRe(); }catch(e){}
     }catch(err){ axqResult('bad', 'ثبت نشد', esc(String(err && err.message || err))); }
   }
@@ -98229,7 +98271,7 @@ body.axq-open{overflow:hidden;}
   function axqPrintedHtml(){
     const QS = atn.cfg.qrs, G = atn.cfg.geo;
     return '<div class="axq-cr axq-pc"><div class="axq-geo">' + AXQ_I.qr + '<span><b>کد QR چاپی حضور</b><small>' + (QS && QS.t
-        ? 'فعال · ساخته‌شده ' + esc(toFa(QS.d || '')) + ' · کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + '. هر کس با گوشی و حساب خودش اسکن می‌کند؛ هر گوشی روزی برای یک نفر.' + (G && G.la ? '' : ' <em class="axq-wn">محدودهٔ مکانی تعیین نشده: عکس این کد از هر جا کار می‌کند؛ محدوده را تعیین کنید.</em>')
+        ? 'فعال · ساخته‌شده ' + esc(toFa(QS.d || '')) + ' · کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + '. هر کس با گوشی و حساب خودش اسکن می‌کند؛ هر گوشی روزی برای یک نفر.' + (axqGeoEff() ? '' : ' <em class="axq-wn">محدودهٔ مکانی تعیین نشده: تا تعیین نشود اسکن‌ها ثبت نمی‌شوند.</em>')
         : 'یک کد ثابت بسازید، چاپ کنید و در ورودی کارگاه نصب کنید؛ دیگر به گوشی یا تبلت ایستگاه نیاز نیست.') + '</small></span></div>'
       + '<div class="axq-ga">' + (QS && QS.t ? '<button type="button" class="ax-sec" data-axqp="print">چاپ کد</button><button type="button" class="ax-sec dg" data-axqp="new">باطل کردن و کد تازه</button><button type="button" class="ax-sec dg" data-axqp="off">خاموش</button>'
         : '<button type="button" class="ax-sec" data-axqp="new">ساختن کد چاپی</button>') + '</div></div>';
@@ -98247,11 +98289,35 @@ body.axq-open{overflow:hidden;}
     catch(err){ axErr(err); }
     b.disabled = false; attRe(); window.axqDoorPaint();
   });
-  function axqGeoHtml(){ const G = atn.cfg.geo || null;
+  /* ۷۸۶: مختصات ثبت‌شده در «اطلاعات پروژه» */
+  const axqPjLL = () => { try{ const p = (window.pjCur && window.pjCur()) || {}; const la = parseFloat(toEn(p.lat || '')), lo = parseFloat(toEn(p.lng || '')); return isFinite(la) && isFinite(lo) && (la || lo) ? {la, lo} : null; }catch(e){ return null; } };
+  /* محدودهٔ مؤثر: آن‌چه مدیر تعیین کرده، وگرنه مختصات پروژه با شعاع ۲۰۰ متر */
+  const axqGeoEff = () => { const G = atn.cfg.geo; if(G && G.la && G.r) return G; const P = axqPjLL(); return P ? {la: P.la, lo: P.lo, r: 200, src: 'pjauto'} : null; };
+  /* مختصات از متن: «35.7, 51.4» یا لینک گوگل‌مپ / OSM / نشان */
+  function axqParseLL(t){
+    t = toEn(String(t || '')).replace(/%2C/gi, ',').trim(); if(!t) return null;
+    const m = t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/)
+      || t.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/i) || t.match(/mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/i)
+      || t.match(/(-?\d{1,2}\.\d{3,})\s*[,،\s]\s*(-?\d{1,3}\.\d{3,})/);
+    if(!m) return null; const la = +m[1], lo = +m[2];
+    return Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la || lo) ? {la, lo} : null;
+  }
+  function axqGeoHtml(){ const G0 = atn.cfg.geo && atn.cfg.geo.la ? atn.cfg.geo : null, G = axqGeoEff(), P = axqPjLL();
+    const SRC = {pj: 'مختصات اطلاعات پروژه', txt: 'مختصات واردشده', dev: 'جای دستگاه مدیر', pjauto: 'خودکار از اطلاعات پروژه'};
+    let map = '';
+    if(G){ const d = Math.max(0.0015, G.r / 90000); map = '<div class="axq-map"><iframe title="محدودهٔ کارگاه" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=' + (G.lo - d) + '%2C' + (G.la - d) + '%2C' + (G.lo + d) + '%2C' + (G.la + d) + '&layer=mapnik&marker=' + G.la + '%2C' + G.lo + '"></iframe></div>'; }
     return ''
-      + '<div class="axq-cr"><div class="axq-geo">' + AXQ_I.pin + '<span><b>محدودهٔ مکانی کارگاه</b><small>' + (G && G.la ? 'تعیین شده · شعاع ' + toFa(G.r) + ' متر · اسکن بیرون از این محدوده پذیرفته نمی‌شود' : 'تعیین نشده · اسکن از هر جا پذیرفته می‌شود (فقط کد تازه لازم است)') + '</small></span></div>'
-      + '<div class="axq-ga"><button type="button" class="ax-sec" data-axqgeo="set">' + AXQ_I.pin + (G && G.la ? 'جای فعلی همین دستگاه' : 'تعیین با جای فعلی همین دستگاه') + '</button>'
-      + (G && G.la ? '<label class="axq-r2">شعاع <input type="number" min="30" max="3000" step="10" class="ax-ed" data-axqgr value="' + esc(String(G.r || 150)) + '"> متر</label><button type="button" class="ax-sec dg" data-axqgeo="del">برداشتن محدوده</button>' : '') + '</div></div>';
+      + '<div class="axq-cr"><div class="axq-geo">' + AXQ_I.pin + '<span><b>محدودهٔ مکانی کارگاه</b><small>'
+      + (G ? 'شعاع ' + toFa(G.r) + ' متر · ' + (SRC[G.src] || 'تعیین‌شده') + ' · <bdi dir="ltr">' + toFa(G.la.toFixed(5)) + ', ' + toFa(G.lo.toFixed(5)) + '</bdi></small><small>ورود و خروج فقط با موقعیت مکانی روشن و داخل همین محدوده ثبت می‌شود.'
+           : '<em class="axq-wn">تعیین نشده — تا تعیین نشود هیچ ورود و خروجی با QR ثبت نمی‌شود.</em>')
+      + '</small></span></div>' + map
+      + '<div class="axq-ga">'
+      + (P ? '<button type="button" class="ax-sec" data-axqgeo="pj">' + AXQ_I.pin + 'مختصات پروژه</button>' : '')
+      + '<button type="button" class="ax-sec" data-axqgeo="set">' + AXQ_I.pin + 'جای فعلی همین دستگاه</button>'
+      + (G0 ? '<label class="axq-r2">شعاع <input type="number" min="30" max="3000" step="10" class="ax-ed" data-axqgr value="' + esc(String(G0.r || 150)) + '"> متر</label><button type="button" class="ax-sec dg" data-axqgeo="del">برداشتن</button>' : '') + '</div>'
+      + '<div class="axq-ll"><input type="text" class="ax-ed" dir="ltr" data-axqll placeholder="35.7123, 51.4012 یا لینک گوگل‌مپ / نشان"><button type="button" class="ax-sec" data-axqgeo="txt">ثبت مختصات</button></div>'
+      + (P ? '' : '<small class="axq-hint">برای دقیق‌ترین حالت، عرض و طول جغرافیایی را در «اطلاعات پروژه» ثبت کنید یا این‌جا وارد کنید.</small>')
+      + '</div>';
   }
   /* ۷۸۲: صفحهٔ «QR دم در» از ستون کناری: پیش‌نمایش کد، چاپ، باطل کردن، محدودهٔ مکانی و اسکن‌های امروز */
   window.axqDoorOk = () => { try{ return attCanE(); }catch(e){ return false; } };
@@ -98265,13 +98331,13 @@ body.axq-open{overflow:hidden;}
   window.axqDoorPaint = () => {
     const box = document.querySelector('#axqDoorM .axd'); if(!box) return;
     const QS = atn.cfg.qrs, d = axToday(), L = [];
-    axStaff().forEach(x => { const r = atn.m.get(attKey(d, x.n)); if(!r) return; if(r.i && /^qr/.test(r.qi || '')) L.push({n: x.n, f: 'i', t: r.i}); if(r.o && /^qr/.test(r.qo || '')) L.push({n: x.n, f: 'o', t: r.o}); });
+    axStaff().forEach(x => { const r = atn.m.get(attKey(d, x.n)); if(!r) return; if(r.i && /^qr/.test(r.qi || '')) L.push({n: x.n, f: 'i', t: r.i, ox: r.ox, an: r.an}); if(r.o && /^qr/.test(r.qo || '')) L.push({n: x.n, f: 'o', t: r.o}); });
     L.sort((a, b) => (attMin(b.t) || 0) - (attMin(a.t) || 0));
     let svg = ''; try{ svg = QS && QS.t ? qrSvg(axqLink(QS.t)) : ''; }catch(e){}
     box.innerHTML = '<div class="axd-l"><div class="axd-q' + (svg ? '' : ' none') + '">' + (svg || AXQ_I.qr + '<small>هنوز کد چاپی ساخته نشده</small>') + '</div>'
       + (QS && QS.t ? '<small class="axd-c">کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + ' · ساخته‌شده ' + esc(toFa(QS.d || '')) + (QS.by ? ' · ' + esc(QS.by) : '') + '</small>' : '') + '</div>'
       + '<div class="axd-r">' + axqPrintedHtml() + axqGeoHtml()
-      + '<div class="axd-f"><b>اسکن‌های امروز</b>' + (L.length ? L.slice(0, 12).map(x => '<div class="axq-f ' + x.f + '">' + avatarHtml(x.n, 'sm', true) + '<span><b>' + esc(x.n) + '</b><small>' + (x.f === 'i' ? 'ورود' : 'خروج') + '</small></span><time>' + esc(toFa(x.t)) + '</time></div>').join('') : '<div class="axq-emp">امروز هنوز کسی با QR ثبت نکرده است</div>') + '</div></div>';
+      + '<div class="axd-f"><b>اسکن‌های امروز</b>' + (L.length ? L.slice(0, 12).map(x => '<div class="axq-f ' + x.f + '">' + avatarHtml(x.n, 'sm', true) + '<span><b>' + esc(x.n) + '</b><small>' + (x.f === 'i' ? (x.ox ? 'ورود اضافه‌کاری' : 'ورود') : 'خروج') + (x.an ? ' · <em class="axq-an">' + toFa(x.an) + ' اسکن تکراری</em>' : '') + '</small></span><time>' + esc(toFa(x.t)) + '</time></div>').join('') : '<div class="axq-emp">امروز هنوز کسی با QR ثبت نکرده است</div>') + '</div></div>';
   };
   /* ورودی ستون کناری (دسکتاپ)، بعد از «گزارش‌ها» و پیش از «مدیریت سامانه» */
   const axqTabSync = () => { try{ const v = document.getElementById('tabView'); if(!v) return; const ok = window.axqDoorOk(); let b = document.getElementById('tabQr');
@@ -98294,8 +98360,13 @@ body.axq-open{overflow:hidden;}
     if(t.dataset.axqrst != null){ e.preventDefault(); axqStation(); return; }
     if(t.dataset.axqrscan != null){ e.preventDefault(); axqScan(); return; }
     if(t.dataset.axqgeo){ e.preventDefault(); if(!attCanE()) return;
+      if(t.dataset.axqgeo === 'pj' || t.dataset.axqgeo === 'txt'){
+        const L = t.dataset.axqgeo === 'pj' ? axqPjLL() : axqParseLL((t.closest('.axq-cr') || document).querySelector('[data-axqll]') ? (t.closest('.axq-cr') || document).querySelector('[data-axqll]').value : '');
+        if(!L){ axErr(new Error(t.dataset.axqgeo === 'pj' ? 'در «اطلاعات پروژه» مختصات ثبت نشده است' : 'مختصات خوانده نشد؛ مثل 35.7123, 51.4012 یا لینک نقشه وارد کنید')); return; }
+        try{ await attSave('cfg', {geo: {la: Math.round(L.la * 1e6) / 1e6, lo: Math.round(L.lo * 1e6) / 1e6, r: (atn.cfg.geo && atn.cfg.geo.r) || 200, src: t.dataset.axqgeo}}); axToast('محدودهٔ کارگاه روی مختصات ' + (t.dataset.axqgeo === 'pj' ? 'پروژه' : 'واردشده') + ' ذخیره شد'); }catch(err){ axErr(err); }
+        attRe(); window.axqDoorPaint(); return; }
       if(t.dataset.axqgeo === 'del'){ try{ await attSave('cfg', {geo: null}); axToast('محدودهٔ مکانی برداشته شد'); }catch(err){ axErr(err); } attRe(); window.axqDoorPaint(); return; }
-      t.disabled = true; try{ const g = await axqGeo(); await attSave('cfg', {geo: {la: Math.round(g.la * 1e6) / 1e6, lo: Math.round(g.lo * 1e6) / 1e6, r: (atn.cfg.geo && atn.cfg.geo.r) || Math.max(150, Math.min(500, (g.ac || 0) * 2))}});
+      t.disabled = true; try{ const g = await axqGeo(); await attSave('cfg', {geo: {la: Math.round(g.la * 1e6) / 1e6, lo: Math.round(g.lo * 1e6) / 1e6, r: (atn.cfg.geo && atn.cfg.geo.r) || Math.max(150, Math.min(500, (g.ac || 0) * 2)), src: 'dev'}});
         axToast('محدودهٔ کارگاه ذخیره شد (دقت ' + toFa(g.ac || 0) + ' متر)'); }catch(err){ axErr(err); } t.disabled = false; attRe(); window.axqDoorPaint(); }
   });
   document.addEventListener('change', async e => {
