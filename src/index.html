@@ -238,7 +238,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261207060156">
+<meta name="pm-build" content="20261207063139">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -96797,8 +96797,10 @@ body.axq-open{overflow:hidden;}
     if(!el){ el = document.createElement('div'); el.id = 'netPill'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.className = off ? 'off' : 'q';
     const ago = of.used && of.at ? ' · نسخهٔ ' + ofcAgo(of.at) : '';
-    el.innerHTML = '<i></i>' + (off ? (ago ? 'آفلاین' : 'آفلاین هستید') + ago + (n ? ' · ' + toFa(n) + ' ثبت در صف' : '') : toFa(n) + ' ثبت در صف ارسال');
-    el.title = off ? 'بی‌اینترنت، آخرین نسخهٔ ذخیره‌شده روی همین دستگاه نشان داده می‌شود؛ ثبت‌ها در صف می‌مانند و با وصل شدن فرستاده می‌شوند.' : '';
+    /* ۷۸۷: اینترنت وصل ولی سرور پاسخ نمی‌دهد ≠ آفلاین */
+    const srv = navigator.onLine && !!of.used;
+    el.innerHTML = '<i></i>' + (off ? (srv ? 'سرور پاسخ نمی‌دهد' : ago ? 'آفلاین' : 'آفلاین هستید') + ago + (n ? ' · ' + toFa(n) + ' ثبت در صف' : '') : toFa(n) + ' ثبت در صف ارسال');
+    el.title = off ? (srv ? 'اینترنت شما وصل است ولی پایگاه‌دادهٔ سامانه جواب نمی‌دهد؛ آخرین نسخهٔ ذخیره‌شده روی همین دستگاه نشان داده می‌شود و با برگشتن سرور خودکار به‌روز می‌شود.' : 'بی‌اینترنت، آخرین نسخهٔ ذخیره‌شده روی همین دستگاه نشان داده می‌شود؛ ثبت‌ها در صف می‌مانند و با وصل شدن فرستاده می‌شوند.') : '';
   }
   /* زمان نسخهٔ ذخیره: «ساعت ۱۰:۳۰» برای امروز، وگرنه «N روز پیش» */
   function ofcAgo(t){ const d = new Date(t), now = new Date(), dd = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
