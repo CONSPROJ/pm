@@ -236,7 +236,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261209141510">
+<meta name="pm-build" content="20261209150451">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -38300,8 +38300,7 @@ body.axq-open{overflow:hidden;}
         await staffSave(name, s.from || '', to, rep ? 'کارها به ' + rep : '');
         const off = bg.querySelector('.stf-off').checked;
         if(off && staffDk(to) < staffDk(todayShamsi())) await savePerson(name, {active: false});
-        if(rep && r.n) try{ await sendAction({action:'nudge', from: activeUserName(), to: rep, kind: MSG_KIND, itemId:'', title:'',
-          message: toFa(r.n) + ' کار باز ' + name + ' (پایان همکاری: ' + toFa(to) + ') به شما سپرده شد. در کارتابل و دفتر فنی می‌بینید.', date: todayShamsi()}); }catch(e){}
+        if(rep && r.n) try{ await nudgeTo(rep, MSG_KIND, '', toFa(r.n) + ' کار باز ' + name + ' (پایان همکاری: ' + toFa(to) + ') به شما سپرده شد. در کارتابل و دفتر فنی می‌بینید.'); }catch(e){}
         close();
         showDialog(r.errs.length ? 'warn' : 'ok', 'ثبت شد',
           'دورهٔ همکاری ' + name + ' تا ' + toFa(to) + ' ثبت شد.' + (r.n ? '\n' + toFa(r.n) + ' کار به ' + rep + ' سپرده شد.' : '')
@@ -39011,20 +39010,35 @@ body.axq-open{overflow:hidden;}
     return (u && Object.prototype.hasOwnProperty.call(u, k)) ? u[k] : null;
   }
   const canPerm = (k, l) => can(k, l);   // برای جاهایی که «can» متغیر محلی است
-  /* اجازهٔ هر شخص دلخواه: استثنای فردی ← سمت ← سطح */
-  function canUser(name, k){
-    if(!name) return false;
-    try{ if(isAdminName(name)) return true; }catch(e){}
-    const ov = permUserOf(name, k);
-    if(ov != null) return ov;
-    let rl = ''; try{ rl = String(roleOf(name) || ''); }catch(e){}
-    if(rl && permRolesOf(k).some(r => r && rl.indexOf(r) !== -1)) return true;
-    if(rl){ try{ if(permInhFrom(rl, k)) return true; }catch(e){} }
-    let L = 3; try{ L = levelOf(name); }catch(e){}
-    if(L === 1) return true;
-    if(permLvBlocked(name, k)) return false;
-    return permLevelsOf(k).indexOf(L) !== -1;
+  /* ۷۹۲: «ادمین یا یکی از این اجازه‌ها» — به‌جای الگوی تکراری isAdminUser() || can(…) */
+  const canAny = (...ks) => isAdminUser() || ks.some(k => can(k));
+  /* ۷۹۲: موتور واحد تصمیم — «can» (کاربر فعلی) و «canUser» (هر شخص) هر دو از همین می‌گذرند تا قاعده‌ها یک جا باشند.
+     ترتیب: سطح ۱ ← استثنای فردی ← سمت ← سمت‌های زیرمجموعه ← (حالت سمت‌محور) ← سطح */
+  function permTrace(name, L, k){
+    if(L === 1) return {on: true, by: 'lv1'};
+    if(name){
+      const ov = permUserOf(name, k); if(ov != null) return {on: ov, by: 'ov'};
+      let rl = ''; try{ rl = String(roleOf(name) || ''); }catch(e){}
+      const hit = rl && permRolesOf(k).find(r => r && rl.indexOf(r) !== -1); if(hit) return {on: true, by: 'role', v: hit};
+      if(rl){ let ih = null; try{ ih = permInhFrom(rl, k); }catch(e){} if(ih) return {on: true, by: 'inh', v: ih}; }
+      if(permLvBlocked(name, k)) return {on: false, by: 'pos'};
+    }
+    return {on: permLevelsOf(k).indexOf(L) !== -1, by: 'lv', v: L};
   }
+  function permDecide(name, L, k){ return permTrace(name, L, k).on; }
+  /* عضو تیم بیرونی: الگوی دسترسی نوع تیمش ملاک است (استثنای فردی مقدم) — برای «من» و برای هر شخص یکسان */
+  function permCo(name, co, k){ const ov = name ? permUserOf(name, k) : null; if(ov != null) return ov; return window.coCapOk ? window.coCapOk(k, co) : CO_OK.test(k); }
+  /* اجازهٔ هر شخص دلخواه (گیرندگان اعلان، فهرست تأییدکننده‌ها، …) */
+  /* مسیر کامل برای هر شخص؛ «canUser» و توضیح «permWhy» هر دو از همین می‌خوانند */
+  function permTraceUser(name, k){
+    try{ if(isAdminName(name)) return {on: true, by: 'adm'}; }catch(e){}
+    if(PJ_OFF && PJ_OFF.has(k)) return {on: false, by: 'off'};
+    let co = ''; try{ co = window.extPartyOf ? window.extPartyOf(name) : ''; }catch(e){}
+    if(co){ const ov = permUserOf(name, k); return ov != null ? {on: ov, by: 'ov'} : {on: permCo('', co, k), by: 'co', v: co}; }
+    let L = 3; try{ L = levelOf(name); }catch(e){}
+    return permTrace(name, L, k);
+  }
+  function canUser(name, k){ return !!name && permTraceUser(name, k).on; }
   const PERM_LEVELS = [2, 7, 5, 3, 4, 6, 8, 9];      // سطح ۱ قابل تغییر نیست
   /* سطوح تازه (۷، ۸، ۹) تا وقتی ادمین برایشان تصمیم نگرفته، از سطوح قبلی همان اجازه پیروی می‌کنند:
      مدیر بخش ← هر چه کارشناس دارد و کارهای مدیر پروژه به‌جز مدیریت سامانه؛ پیمانکار ← همان مهمان؛
@@ -39069,25 +39083,11 @@ body.axq-open{overflow:hidden;}
       if(co && window.coSpaceCur && window.coSpaceCur()) return window.coSpaceCapOk(k);
       /* عضو تیم بیرونی: مثل سامانه‌های بزرگ (الگوی دسترسی شرکت + استثنای فردی)، فقط قواعد نوع تیمش ملاک است و سمتش فقط عنوان است؛
          استثنای فردی که مدیر برای همین شخص گذاشته بر الگو مقدم است */
-      if(co){ let me = ''; try{ me = activeUserName(); }catch(e){} const ov = me ? permUserOf(me, k) : null; if(ov != null) return ov;
-        return window.coCapOk ? window.coCapOk(k, co) : CO_OK.test(k); } }
-    let v = lvl;
-    if(v == null){
-      try{ v = rawLevel(); }catch(e){ v = 3; }
-      if(v === 1) return true;
-      let me = ''; try{ me = activeUserName(); }catch(e){}
-      if(me){
-        const ov = permUserOf(me, k);
-        if(ov != null) return ov;
-        let rl = ''; try{ rl = String(roleOf(me) || ''); }catch(e){}
-        if(rl && permRolesOf(k).some(r => r && rl.indexOf(r) !== -1)) return true;
-        /* سمت مافوق، اجازه‌های سمت‌های زیرمجموعه‌اش را هم دارد (مگر برای آن سمت خاموش شده باشد) */
-        if(rl){ try{ if(permInhFrom(rl, k)) return true; }catch(e){} }
-        if(permLvBlocked(me, k)) return false;
-      }
-    }
-    if(v === 1) return true;                       // ادمین سامانه
-    return permLevelsOf(k).indexOf(v) !== -1;
+      if(co){ let me = ''; try{ me = activeUserName(); }catch(e){} return permCo(me, co, k); } }
+    if(lvl != null) return permDecide('', lvl, k);
+    let v = 3; try{ v = rawLevel(); }catch(e){}
+    let me = ''; if(v !== 1){ try{ me = activeUserName(); }catch(e){} }
+    return permDecide(me, v, k);
   }
   /* ====== دروازهٔ اکسل: فعلاً فقط مدیر سامانه؛ مدیر می‌تواند «ورود و خروج اکسل» را به سطح، سمت یا شخص بدهد ====== */
   function xlOk(){ try{ return !!currentUser && can('xl.io'); }catch(e){ return false; } }
@@ -39149,32 +39149,27 @@ body.axq-open{overflow:hidden;}
     permMap[k] = pos.concat(PERM_NEW.filter(L => pos.indexOf(L) === -1).map(L => -L)).sort((a, b) => a - b);
     const v = permKeyW(k) + '=' + permMap[k].join(',');
     try{
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(PERM_KIND)
-        + '&value=like.' + encodeURIComponent(permKeyW(k) + '=*'), {method:'DELETE'});
+      await listsDel(PERM_KIND, {like: permKeyW(k) + '=*'});
     }catch(e){}
-    await supaFetch('lists?on_conflict=kind,value', {
-      method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: PERM_KIND, value: v}]});
+    await listsPut([{kind: PERM_KIND, value: v}], 'merge');
     clearNetCache();
   }
   async function permRoleSave(k, roles){
     permRoleMap = permRoleMap || {};
     permRoleMap[k] = roles.slice();
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(PERM_ROLE_KIND) + '&value=like.' + encodeURIComponent(permKeyW(k) + '=*'), {method:'DELETE'}); }catch(e){}
-    await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: PERM_ROLE_KIND, value: permKeyW(k) + '=' + roles.join('|')}]});
+    try{ await listsDel(PERM_ROLE_KIND, {like: permKeyW(k) + '=*'}); }catch(e){}
+    await listsPut([{kind: PERM_ROLE_KIND, value: permKeyW(k) + '=' + roles.join('|')}], 'merge');
     clearNetCache();
   }
   /* استثنای فردی: true مجاز، false ممنوع، null برداشتن استثنا */
   async function permUserSave(name, k, val){
     const nk = nameKey(name);
     permUserMap[nk] = permUserMap[nk] || {};
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(PERM_USER_KIND) + '&value=like.' + encodeURIComponent(name + '¦' + permKeyW(k) + '=*'), {method:'DELETE'}); }catch(e){}
+    try{ await listsDel(PERM_USER_KIND, {like: name + '¦' + permKeyW(k) + '=*'}); }catch(e){}
     if(val == null){ delete permUserMap[nk][k]; }
     else{
       permUserMap[nk][k] = !!val;
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-        body:[{kind: PERM_USER_KIND, value: name + '¦' + permKeyW(k) + '=' + (val ? '1' : '0')}]});
+      await listsPut([{kind: PERM_USER_KIND, value: name + '¦' + permKeyW(k) + '=' + (val ? '1' : '0')}], 'merge');
     }
     clearNetCache();
   }
@@ -39427,7 +39422,7 @@ body.axq-open{overflow:hidden;}
   window.rootSet = async (name, on) => { if(!isRootUser()) throw new Error('فقط مدیر اصلی سامانه.'); name = String(name || '').trim(); if(!name) return;
     if(!on && ADMIN_USERS.length <= 1) throw new Error('دست‌کم یک مدیر اصلی لازم است.');
     if(on) await supaFetch('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind: ROOT_K, value: name, project_id: '*'}]});
-    else await supaFetch('lists?kind=eq.' + encodeURIComponent(ROOT_K) + '&value=eq.' + encodeURIComponent(name), {method: 'DELETE'});
+    else await listsDel(ROOT_K, {eq: name});
     const i = ADMIN_USERS.findIndex(x => nameKey(x) === nameKey(name)); if(on && i === -1) ADMIN_USERS.push(name); if(!on && i !== -1) ADMIN_USERS.splice(i, 1);
     try{ localStorage.setItem('siteLogM.roots', JSON.stringify(ADMIN_USERS)); }catch(e){} };
   const isAdminName = n => ADMIN_USERS.some(x => nameKey(x) === nameKey(n)) || (function(){ try{ return !!(window.__pjAdm && window.__pjAdm(n)); }catch(e){ return false; } })();
@@ -40457,7 +40452,7 @@ body.axq-open{overflow:hidden;}
   /* جریان کامل اعلان‌ها */
   function buildFeed(){
     const me = activeUserName();
-    const mgr = isAdminUser() || can('alert.all');
+    const mgr = canAny('alert.all');
     const lseen = feedSeenSet();
     let out = [];
 
@@ -40776,7 +40771,7 @@ body.axq-open{overflow:hidden;}
   /* فهرست اعلان‌ها تکه‌تکه: هر بخش ۲۵ کارت اول، بقیه با «نمایش بیشتر» (پیش‌تر صدها کارت یکجا و صفحه کند) */
   const feedLim = {};
   let feedCat = '';        // دستهٔ انتخاب‌شده در فیلتر؛ خالی یعنی همه
-  const isMgrView = () => isAdminUser() || (typeof can === 'function' && can('deck.manager'));
+  const isMgrView = () => canAny('deck.manager');
   /* اعلان‌ها بی‌پرش: فقط وقتی چیزی واقعاً عوض شده دوباره کشیده می‌شود،
      محل اسکرول می‌ماند، و انیمیشن ورود فقط بار اولِ هر بار باز شدن
      است. پیش‌تر چند تازه‌سازیِ پشت‌سرهم (بارگذاری، نقص گزارش، زنگوله)
@@ -41425,8 +41420,8 @@ body.axq-open{overflow:hidden;}
     const who = to.length === 1 ? (nameKey(to[0]) === nameKey(activeUserName()) ? 'برای خودم' : 'برای ' + esc(to[0])) : 'برای ' + toFa(to.length) + ' نفر';
     return '<b>' + esc(wd) + '، ساعت ' + toFa(w.time) + '</b> <u>(' + rm2Rel(w.at) + ')</u> · ' + who + rep;
   }
-  const canRemind = () => { try{ return isAdminUser() || can('remind.use'); }catch(e){ return true; } };
-  const canRemindOthers = () => { try{ return isAdminUser() || can('remind.others'); }catch(e){ return false; } };
+  const canRemind = () => { try{ return canAny('remind.use'); }catch(e){ return true; } };
+  const canRemindOthers = () => { try{ return canAny('remind.others'); }catch(e){ return false; } };
   function remindBoxHtml(){
     const me = activeUserName();
     if(!rm2.to) rm2.to = [me];
@@ -41608,7 +41603,7 @@ body.axq-open{overflow:hidden;}
       for(let k = 0; k < times; k++){
         const d = k ? faAddDays(toFa(w.date), k * step) : w.date;
         for(const who of to){
-          const ok = await sendAction({action:'nudge', from: me, to: who, kind:'یادآور', itemId:'', title:'REMIND|' + normDate(d) + '|' + w.time, message: text, date: todayShamsi()});
+          const ok = await nudgeTo(who, 'یادآور', 'REMIND|' + normDate(d) + '|' + w.time, text, '', {from: me});
           if(!ok) failed++;
         }
       }
@@ -41711,8 +41706,7 @@ body.axq-open{overflow:hidden;}
       btn.disabled = true; btn.textContent = 'در حال ثبت…';
       let failed = 0;
       for(const w of to){
-        const ok = await sendAction({action:'nudge', from: me, to: w, kind: 'یادآور',
-          itemId: '', title: 'REMIND|' + date + '|' + time, message: text, date: todayShamsi()});
+        const ok = await nudgeTo(w, 'یادآور', 'REMIND|' + date + '|' + time, text, '', {from: me});
         if(!ok) failed++;
       }
       btn.disabled = false; btn.textContent = 'ثبت یادآور';
@@ -41844,8 +41838,7 @@ body.axq-open{overflow:hidden;}
         if(oid) await sendAction({action:'delete', target:'nudge', id: oid});
       }
       if(!same){
-        await sendAction({action:'nudge', from: me, to: row ? (pick(row,N.from) || me) : me,
-          kind: 'واکنش', itemId: cid, title: 'REACT', message: type, date: todayShamsi()});
+        await nudgeTo(row ? (pick(row,N.from) || me) : me, 'واکنش', 'REACT', type, cid, {from: me});
       }
       if(inChat){
         await loadMessages(true);
@@ -42478,11 +42471,7 @@ body.axq-open{overflow:hidden;}
     }
     if(nameKey(to) === nameKey(me)) to = '';   // برای خودمان اعلان نفرستیم
     const title = target + CM_SEP + parent + CM_SEP + (box.dataset.title || '');
-    const ok = await sendAction({
-      action:'nudge', from: me, to: to,
-      kind: COMMENT_KIND, itemId: id, title: title, message: text,
-      date: todayShamsi()
-    });
+    const ok = await nudgeTo(to, COMMENT_KIND, title, text, id, {from: me});
     if(!ok){
       showDialog('warn','ثبت نظر انجام نشد', lastServerError || 'اتصال برقرار نشد؛ دوباره تلاش کنید.');
       return false;
@@ -42493,11 +42482,7 @@ body.axq-open{overflow:hidden;}
       if(nameKey(w) === nameKey(me)) continue;
       try{
         /* نام‌بردن، نه تلنگر: نوع جدا (نام‌بردن) با «بخش⟂عنوان» */
-        await sendAction({action:'nudge', from: me, to: w,
-          kind: MENTION_KIND, itemId: id,
-          title: target + CM_SEP + (box.dataset.title || ''),
-          message: text,
-          date: todayShamsi()});
+        await nudgeTo(w, MENTION_KIND, target + CM_SEP + (box.dataset.title || ''), text, id, {from: me});
       }catch(e){}
     }
     delete box.dataset.tags;
@@ -43066,7 +43051,7 @@ body.axq-open{overflow:hidden;}
       if(u){
         const who = u.dataset.shu, txt = shareBuild();
         u.disabled = true;
-        const ok = await sendAction({action:'nudge', from: activeUserName(), to: who, kind: MSG_KIND, itemId:'', title:'', message: txt, date: todayShamsi()});
+        const ok = await nudgeTo(who, MSG_KIND, '', txt);
         u.disabled = false;
         if(ok){ u.classList.add('sent'); shrToast('برای ' + who + ' در پیام‌های سامانه فرستاده شد ✓'); }
         else showDialog('err','ارسال نشد', lastServerError || 'دوباره تلاش کنید.');
@@ -43696,7 +43681,7 @@ body.axq-open{overflow:hidden;}
         }else if(dl){
           if(!(await askConfirm('حذف گروه', '«' + g.n + '» برای همهٔ اعضا حذف می‌شود و دیگر پیامی در آن فرستاده نمی‌شود.', 'حذف گروه'))) return;
           btn.disabled = true;
-          await supaFetch('lists?kind=eq.' + encodeURIComponent(GRP_K) + '&value=eq.' + encodeURIComponent(g.raw), {method: 'DELETE'});
+          await listsDel(GRP_K, {eq: g.raw});
           chatGroups.delete(g.id); m.remove(); shrToast('گروه حذف شد'); showChatWith(''); renderPeoplePicker('');
         }else if(lv){
           if(!(await askConfirm('خروج از گروه', 'از «' + g.n + '» خارج می‌شوید و پیام‌هایش را دیگر نمی‌بینید.', 'خروج'))) return;
@@ -43776,11 +43761,7 @@ body.axq-open{overflow:hidden;}
       // پیام بی‌درنگ روی صفحه می‌نشیند؛ بعد با پاسخ سرور جایگزین می‌شود
       document.getElementById('msgText').value = '';
       const ghost = appendPendingBubble(text);
-      const ok = await sendAction({
-        action:'nudge', from: activeUserName(), to, kind: MSG_KIND,
-        itemId:'', title:'', message: text,
-        date: normDate(dateInput.value) || todayShamsi()
-      });
+      const ok = await nudgeTo(to, MSG_KIND, '', text, '', {date: normDate(dateInput.value) || todayShamsi()});
       btn.disabled = false;
       if(ok){
         lastChatSig = '';                 // بازکشیدن اجباری
@@ -43843,7 +43824,7 @@ body.axq-open{overflow:hidden;}
         const ghost = appendPendingBubble('پیام صوتی · ' + toFa(Math.floor(dur / 60)) + ':' + toFa(String(dur % 60).padStart(2, '0')));
         try{
           const url = await upEnqueue(() => upTry(f, null, 'chat'));
-          const ok = await sendAction({action:'nudge', from: activeUserName(), to, kind: MSG_KIND, itemId:'', title:'', message: url, date: todayShamsi()});
+          const ok = await nudgeTo(to, MSG_KIND, '', url);
           if(!ok) throw new Error(lastServerError || 'ارسال نشد');
           lastChatSig = ''; await syncInbox(); renderMessages(to);
         }catch(err){ if(ghost) ghost.remove(); showDialog('err', 'پیام صوتی فرستاده نشد', friendlyErr(err)); }
@@ -43885,7 +43866,7 @@ body.axq-open{overflow:hidden;}
       try{
         const urls = [];
         for(const f0 of files){ const f = await upPrep(f0); urls.push(await upEnqueue(() => upTry(f, null, 'chat'))); }
-        const ok = await sendAction({action:'nudge', from: activeUserName(), to, kind: MSG_KIND, itemId:'', title:'', message: (cap ? cap + '\n' : '') + urls.join('\n'), date: todayShamsi()});
+        const ok = await nudgeTo(to, MSG_KIND, '', (cap ? cap + '\n' : '') + urls.join('\n'));
         if(!ok) throw new Error(lastServerError || 'ارسال نشد');
         lastChatSig = ''; await syncInbox(); renderMessages(to);
       }catch(err){ if(ghost) ghost.remove(); ta.value = cap; showDialog('err', 'فرستاده نشد', friendlyErr(err)); }
@@ -44502,11 +44483,7 @@ body.axq-open{overflow:hidden;}
       const targets = [nudgeCtx.to].concat(Array.from(nudgeExtra).filter(n => nameKey(n) !== nameKey(nudgeCtx.to)));
       let done = 0;
       for(const who of targets){
-        const ok = await sendAction({
-          action:'nudge', from: activeUserName(), to: who,
-          kind: nudgeCtx.kind, itemId: nudgeCtx.itemId, title: nudgeCtx.title,
-          message: msg, date: normDate(dateInput.value) || todayShamsi()
-        });
+        const ok = await nudgeTo(who, nudgeCtx.kind, nudgeCtx.title, msg, nudgeCtx.itemId, {date: normDate(dateInput.value) || todayShamsi()});
         if(ok) done++;
       }
       btn.disabled = false;
@@ -45140,8 +45117,8 @@ body.axq-open{overflow:hidden;}
       /* اقدام‌های مدیریتی و شخصی: همان دکمه‌های خانه (data-h3k) */
       const h3 = k => () => { const hv = document.getElementById('homeView'); if(!hv) return; const x = document.createElement('button'); x.type = 'button'; x.hidden = true; x.dataset.h3k = k; hv.appendChild(x); x.click(); x.remove(); };
       try{ if(can('task.general')) L.push(['act', 'ابلاغ فعالیت', 'ابلاغ یک کار به یک یا چند نفر', 'ابلاغ فعالیت تازه assign', h3('gen')]); }catch(e){}
-      try{ if(isAdminUser() || can('remind.use')) L.push(['act', 'یادآور', 'یادآوری به یک نفر یا پیمانکار', 'یادآور remind', h3('rem')]); }catch(e){}
-      try{ if(isAdminUser() || can('fine.approve')) L.push(['act', 'جریمه‌ها', 'جریمه‌های منتظر تأیید', 'جریمه fine', h3('fine')]); }catch(e){}
+      try{ if(canAny('remind.use')) L.push(['act', 'یادآور', 'یادآوری به یک نفر یا پیمانکار', 'یادآور remind', h3('rem')]); }catch(e){}
+      try{ if(canAny('fine.approve')) L.push(['act', 'جریمه‌ها', 'جریمه‌های منتظر تأیید', 'جریمه fine', h3('fine')]); }catch(e){}
       if(window.ogSetupOn && ogSetupOn()) L.push(['act', 'جایگاه من در چارت', 'طرف، سمت و سرپرست خود را انتخاب کنید (با تأیید مدیر)', 'جایگاه چارت سرپرست سمت', () => { try{ window.ogPlaceOpen && ogPlaceOpen(); }catch(e){} }]);
       L.push(['act', 'کارهای باز من', 'بورد کارهای من به ترتیب موعد', 'کارهای من mine', h3('mine')]);
       /* ۷۸۹: اسکن QR حضور داخل خود برنامه (آیفون: دوربین گوشی لینک را در Safari باز می‌کند نه در وب‌اپ) */
@@ -46007,10 +45984,7 @@ body.axq-open{overflow:hidden;}
     try{
       // تصمیم قبلی همین جفت پاک می‌شود تا دو ردیف متضاد نماند
       await removeLinkFromServer(a, b);
-      await supaFetch('lists?on_conflict=kind,value', {
-        method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'},
-        body:[{kind: LINK_LIST_KIND, value: linkValue(a, b, same)}]
-      });
+      await listsPut([{kind: LINK_LIST_KIND, value: linkValue(a, b, same)}], 'ignore');
     }catch(e){}
   }
   async function removeLinkFromServer(a, b){
@@ -46018,8 +45992,7 @@ body.axq-open{overflow:hidden;}
     for(const v of [linkValue(a, b, true), linkValue(a, b, false),
                     linkValue(b, a, true), linkValue(b, a, false)]){
       try{
-        await supaFetch('lists?kind=eq.' + encodeURIComponent(LINK_LIST_KIND)
-          + '&value=eq.' + encodeURIComponent(v), {method:'DELETE'});
+        await listsDel(LINK_LIST_KIND, {eq: v});
       }catch(e){}
     }
   }
@@ -46080,13 +46053,9 @@ body.axq-open{overflow:hidden;}
     if(BACKEND !== 'supabase') return;
     const v = String(name) + LK_SEP + String(skill);
     if(on){
-      await supaFetch('lists?on_conflict=kind,value', {
-        method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'},
-        body:[{kind: SPLIT_LIST_KIND, value: v}]
-      });
+      await listsPut([{kind: SPLIT_LIST_KIND, value: v}], 'ignore');
     }else{
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(SPLIT_LIST_KIND)
-        + '&value=eq.' + encodeURIComponent(v), {method:'DELETE'});
+      await listsDel(SPLIT_LIST_KIND, {eq: v});
     }
   }
 
@@ -46187,7 +46156,7 @@ body.axq-open{overflow:hidden;}
     B.onclick = async e => { const sa = e.target.closest('[data-ctdiall]'); if(sa){ const L = rows.filter(r => !r.has && (!q || r.n.indexOf(q) !== -1)); if(sa.dataset.ctdiclr) pick.clear(); else L.forEach(r => sa.dataset.ctdiall === '1' ? pick.add(r.k) : pick.delete(r.k)); paint(); return; }
       const g = e.target.closest('[data-ctdigo]'); if(!g) return; g.disabled = true;
       const body = rows.filter(r => pick.has(r.k)).map(r => ({kind: CTR_CONTACT_KIND, value: r.v}));
-      try{ await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body}); }catch(er){ g.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
+      try{ await listsPut(body, 'merge'); }catch(er){ g.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
       body.forEach(x => { const i = x.value.indexOf('\u00a6'); const n = x.value.slice(0, i).trim(); let o = {}; try{ o = JSON.parse(x.value.slice(i + 1)) || {}; }catch(er){} o.name = n; ctrContacts.set(normName(n), o);
         try{ const dl = document.getElementById('contractorList'); if(dl && !Array.from(dl.options).some(op => op.value === n)){ const op = document.createElement('option'); op.value = n; dl.appendChild(op); } }catch(er){} });
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(er){}
@@ -46224,12 +46193,11 @@ body.axq-open{overflow:hidden;}
     if(Array.isArray(o.pf) && o.pf.length) clean.pf = o.pf.slice(0, 60);
     const old = ctrContactOf(canon);
     if(old && old.name){
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(old.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => {});
+      await recDel(CTR_CONTACT_KIND, old.name).catch(() => {});
       ctrContacts.delete(normName(old.name));
     }
     if(Object.keys(clean).length){
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'},
-        body:[{kind: CTR_CONTACT_KIND, value: canon + '\u00a6' + JSON.stringify(clean)}]});
+      await recPut(CTR_CONTACT_KIND, canon, clean, 'ignore');
       clean.name = canon; ctrContacts.set(normName(canon), clean);
     }
     try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(e){}
@@ -46627,7 +46595,7 @@ body.axq-open{overflow:hidden;}
       /* ۶۴۶: اسناد عمومی همین طرف داخل پرونده (بیمه، ضمانت‌نامه، مجوز، …) */
       + '<section class="ctx-s" data-ctxsec="gdocs"><div class="ctx-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><b>اسناد عمومی</b></div>'
       +   ((window.arcGenFor && window.arcGenFor(name)) || '<p class="ctx-e">هنوز سند عمومی (بیمه، ضمانت‌نامه، مجوز، گواهی…) برای این طرف ثبت نشده.</p>')
-      +   (can('write.adm') || isAdminUser() ? '<button type="button" class="ctc-add" data-ctgnew="' + esc(ctrCanon(name)) + '">+ ثبت سند عمومی برای همین طرف</button>' : '') + '</section>'
+      +   (canAny('write.adm') ? '<button type="button" class="ctc-add" data-ctgnew="' + esc(ctrCanon(name)) + '">+ ثبت سند عمومی برای همین طرف</button>' : '') + '</section>'
       /* ۶۵۶: مالی و رسمی جدا از تماس */
       + '<section class="ctx-s" data-ctxsec="fin"><div class="ctx-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><b>مالی و رسمی</b></div>'
       + '<div class="ctc-grp"><b>شناسه‌های رسمی</b><small>برای تنظیم قرارداد و صورت‌حساب</small></div>'
@@ -46967,7 +46935,7 @@ body.axq-open{overflow:hidden;}
   function ctRepRow(n){
     let c = {}; try{ c = ctrContactOf(n) || {}; }catch(e){}
     try{ const t = ctrTypeOf(n); if(t && t !== 'ctr' && t !== 'sup') return ''; }catch(e){}
-    let ed = false; try{ ed = isAdminUser() || can('ctr.contact'); }catch(e){}
+    let ed = false; try{ ed = canAny('ctr.contact'); }catch(e){}
     const L = ctrRepsOf(c).filter(x => x.n);
     if(!L.length) return ed ? '<div class="ct-rep none">' + CTC_I.user + '<span><b>نماینده تعیین نشده</b><small>سرپرست کارگاه و نمایندگان را در «تماس» پرونده اضافه کنید</small></span><button type="button" class="mini" data-ctcedit="' + esc(n) + '">افزودن</button></div>' : '';
     /* شماره‌ها در دکمهٔ «تماس» بالای کارت‌اند؛ اینجا فقط کیست و چه سمتی دارد */
@@ -47245,7 +47213,7 @@ body.axq-open{overflow:hidden;}
           /* اطلاعات تماس هم زیر نام تازه می‌رود */
           if(oldC && oldC.name){
             const cp = Object.assign({}, oldC); delete cp.name;
-            await supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(oldC.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => {});
+            await recDel(CTR_CONTACT_KIND, oldC.name).catch(() => {});
             ctrContacts.delete(normName(oldC.name));
             await ctrContactSave(to, cp);
           }
@@ -47534,7 +47502,7 @@ body.axq-open{overflow:hidden;}
   }
   async function cendSave(k, o){
     if(BACKEND === 'supabase'){
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(CEND_KIND) + '&value=like.' + encodeURIComponent(k + '¦*'), {method:'DELETE'});
+      await listsDel(CEND_KIND, {like: k + '¦*'});
       if(o && (o.done || o.rate)) await kxListAdd(CEND_KIND, k + '¦' + JSON.stringify(o));
     }
     if(o && (o.done || o.rate)) cendCfg.set(k, o); else cendCfg.delete(k);
@@ -47559,7 +47527,7 @@ body.axq-open{overflow:hidden;}
   }
   async function cbhSave(k, L){
     L = (L || []).filter(x => x && (x.n || x.c));
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(CBH_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method:'DELETE'});
+    await recDel(CBH_KIND, k);
     if(L.length) await kxListAdd(CBH_KIND, k + '¦' + JSON.stringify(L));
     if(L.length) cbh.set(k, L); else cbh.delete(k);
     try{ localStorage.setItem('siteLogM.cbh', JSON.stringify(Object.fromEntries(cbh))); }catch(e){}
@@ -47594,7 +47562,7 @@ body.axq-open{overflow:hidden;}
   }
   async function amdSave(k, o){
     if(BACKEND === 'supabase'){
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(AMD_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method:'DELETE'});
+      await recDel(AMD_KIND, k);
       if(o) await kxListAdd(AMD_KIND, k + '¦' + JSON.stringify(o));
     }
     if(o) amdMeta.set(k, o); else amdMeta.delete(k);
@@ -48802,7 +48770,7 @@ body.axq-open{overflow:hidden;}
     try{
       for(const n of names){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
       const c = ctrContactOf(canon);
-      if(c && c.name){ await supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(c.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+      if(c && c.name){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(err){}
       for(const n of names){ for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} } }
       ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(names.some(n => normName(n) === normName(o.value))) o.remove(); }); });
@@ -48823,7 +48791,7 @@ body.axq-open{overflow:hidden;}
     let sameKey = false; try{ const cn = ctrCanon(n); sameKey = normName(cn) === normName(n) && String(cn).trim() !== String(n).trim(); }catch(e){}
     if(!sameKey){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
     const c = sameKey ? null : ctrContacts.get(normName(n));
-    if(c && c.name && normName(c.name) === normName(n)){ await supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(c.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+    if(c && c.name && normName(c.name) === normName(n)){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
     for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} }
     ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(normName(o.value) === normName(n)) o.remove(); }); });
     ctrPersist(); clearNetCache(); try{ ctrInvalidate(); }catch(err){} ctrNamesChanged();
@@ -48839,7 +48807,7 @@ body.axq-open{overflow:hidden;}
       const names = Array.from(new Set(ctrNamesOf(canon).concat([canon, canon0]).filter(Boolean)));
       for(const n of names){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
       const c = ctrContactOf(canon);
-      if(c && c.name){ await supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(c.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+      if(c && c.name){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
       for(const n of names){ for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} } }
       ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(names.some(n => normName(n) === normName(o.value))) o.remove(); }); });
       ok++;
@@ -49099,7 +49067,7 @@ body.axq-open{overflow:hidden;}
         if(!quiet && !(await askConfirm('جایگزینی کامل محل', '«' + from + '» در همهٔ ردیف‌های گزارش با «' + toN + '» جایگزین شود؟', 'جایگزین کن'))) return false;
         await zmRewrite(from, toN); await zmSaveAlias(); return true; },
       distinct: async (a, b) => { const A = gmLocId(a), B = gmLocId(b); a = A ? A.v : a; b = B ? B.v : b;
-        await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: ZM_DIST_KIND, value: zmKey(a) + ZM_SEP + zmKey(b)}]}); zmLocAdd(ZM_DIST_KIND, [zmKey(a) + ZM_SEP + zmKey(b)]); ZM_DIST.add(zmPairKey(a, b)); clearNetCache(); },
+        await listsPut([{kind: ZM_DIST_KIND, value: zmKey(a) + ZM_SEP + zmKey(b)}], 'merge'); zmLocAdd(ZM_DIST_KIND, [zmKey(a) + ZM_SEP + zmKey(b)]); ZM_DIST.add(zmPairKey(a, b)); clearNetCache(); },
       /* ۷۵۷: محل «حذف» (خالی) نمی‌شود؛ همیشه با املا/محل درست جایگزین می‌شود */
       remove: async (n, rep) => { if(rep) return GM.loc.merge(n, rep);
         showDialog('warn', 'محل درست را بنویسید', 'محل گزارش‌ها خالی نمی‌شود؛ در «جایگزینی کامل» محل یا املای درست را بنویسید تا همهٔ ردیف‌ها با آن جایگزین شوند.'); return false; },
@@ -49117,7 +49085,7 @@ body.axq-open{overflow:hidden;}
         nm = String(nm || '').replace(/\s+/g, ' ').trim() || zmStripFloor(raw) || raw;
         if(v === 'none'){ if(zmKey(nm) !== zmKey(raw) || nm !== raw) await zmRewrite(raw, nm);
           const ks = Array.from(new Set([zmKey(raw), zmKey(nm)]));
-          await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: ks.map(k => ({kind: ZM_NOFL_KIND, value: k}))}); zmLocAdd(ZM_NOFL_KIND, ks); ks.forEach(k => ZM_NOFL.add(k)); await zmSaveAlias(); }
+          await listsPut(ks.map(k => ({kind: ZM_NOFL_KIND, value: k})), 'merge'); zmLocAdd(ZM_NOFL_KIND, ks); ks.forEach(k => ZM_NOFL.add(k)); await zmSaveAlias(); }
         else if(v === '*'){ if(nm !== raw) await zmRewrite(raw, nm); zmFloorPairs = zmFloorPairs.filter(x => zmKey(x.z) !== zmKey(raw) && zmKey(x.z) !== zmKey(nm)).concat([{z: nm, f: spFloors().map(x => x.key).join(',')}]); await zmSaveFloor(); await zmSaveAlias(); }
         else{ const to = slCompose([v], nm); if(!to) return false; await zmRewrite(raw, to); await zmSaveAlias(); }
         clearNetCache(); return true; }}
@@ -49288,7 +49256,7 @@ body.axq-open{overflow:hidden;}
     }
     const t = lfTo(o, f, nm); if(t.err) throw new Error(t.err);
     if(t.v !== o.z) await zmRewrite(o.z, t.v);
-    if(f === 'none'){ const ks = Array.from(new Set([zmKey(o.z), zmKey(t.v)])); await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: ks.map(k => ({kind: ZM_NOFL_KIND, value: k}))}); zmLocAdd(ZM_NOFL_KIND, ks); ks.forEach(k => ZM_NOFL.add(k)); }
+    if(f === 'none'){ const ks = Array.from(new Set([zmKey(o.z), zmKey(t.v)])); await listsPut(ks.map(k => ({kind: ZM_NOFL_KIND, value: k})), 'merge'); zmLocAdd(ZM_NOFL_KIND, ks); ks.forEach(k => ZM_NOFL.add(k)); }
     if(f === '*'){ zmFloorPairs = zmFloorPairs.filter(x => zmKey(x.z) !== zmKey(t.v) && zmKey(x.z) !== zmKey(o.z)).concat([{z: t.v, f: spFloors().map(x => x.key).join(',')}]); await zmSaveFloor(); }
     await zmSaveAlias(); lf.ed.delete(key); return true;
   }
@@ -49322,7 +49290,7 @@ body.axq-open{overflow:hidden;}
     if(b.dataset.lfck){ const k = r.dataset.lfk; lf.sel.has(k) ? lf.sel.delete(k) : lf.sel.add(k); lfRepaint(); return; }
     if(b.dataset.lfuse != null){ const n = r.querySelector('.lf-n'); n.value = b.dataset.lfuse; lfLive(r); n.focus(); return; }
     if(b.dataset.lfdist){ let A = []; try{ A = JSON.parse(b.dataset.lfdist); }catch(er){} const me = b.dataset.lfme;
-      try{ const vals = A.map(v => zmKey(me) + ZM_SEP + zmKey(v)); await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: vals.map(v => ({kind: ZM_DIST_KIND, value: v}))}); zmLocAdd(ZM_DIST_KIND, vals); A.forEach(v => ZM_DIST.add(zmPairKey(me, v))); }
+      try{ const vals = A.map(v => zmKey(me) + ZM_SEP + zmKey(v)); await listsPut(vals.map(v => ({kind: ZM_DIST_KIND, value: v})), 'merge'); zmLocAdd(ZM_DIST_KIND, vals); A.forEach(v => ZM_DIST.add(zmPairKey(me, v))); }
       catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); return; }
       lfAfter('جدا ماندند؛ دیگر پیشنهاد نمی‌شوند'); return; }
     if(b.dataset.lfsave){ const fs = r.querySelector('.lf-f'), n = r.querySelector('.lf-n'); b.disabled = true; b.textContent = '…';
@@ -49553,10 +49521,10 @@ body.axq-open{overflow:hidden;}
       /* ردیف‌های قبلیِ همین نام‌ها پاک و همه با یک درخواست نوشته می‌شوند */
       const olds = items.map(x => ctrContactOf(x.canon)).filter(c => c && c.name);
       for(let i = 0; i < olds.length; i += 8)
-        await Promise.all(olds.slice(i, i + 8).map(c => supaFetch('lists?kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&value=like.' + encodeURIComponent(c.name.replace(/[*%]/g, '') + '\u00a6*'), {method:'DELETE'}).catch(() => { fail++; })));
+        await Promise.all(olds.slice(i, i + 8).map(c => recDel(CTR_CONTACT_KIND, c.name).catch(() => { fail++; })));
       const body = items.map(x => { const cl = {}; Object.keys(x.o).forEach(k => { const v = x.o[k]; if(Array.isArray(v) ? v.length : v) cl[k] = v; }); x.clean = cl; return {kind: CTR_CONTACT_KIND, value: x.canon + '\u00a6' + JSON.stringify(cl)}; });
       for(let i = 0; i < body.length; i += 200)
-        await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body: body.slice(i, i + 200)});
+        await listsPut(body.slice(i, i + 200), 'ignore');
       olds.forEach(c => ctrContacts.delete(normName(c.name)));
       items.forEach(x => ctrContacts.set(normName(x.canon), Object.assign({}, x.clean, {name: x.canon})));
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(e){}
@@ -50009,7 +49977,7 @@ body.axq-open{overflow:hidden;}
     try{
       await ctrContactSave(name, {ad: todayShamsi(), cn, d, c, p: p ? [p] : [], fn, ln, co, t: ty, ro});
       /* در فهرست انتخاب پیمانکار و طرف قرارداد، روی همهٔ دستگاه‌ها */
-      try{ await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body:(ty === 'cons' || ty === 'emp' || ty === 'own' ? [] : [{kind:'پیمانکار', value:name}]).concat([{kind:'طرف قرارداد', value: cn || name}])}); }catch(err){}
+      try{ await listsPut((ty === 'cons' || ty === 'emp' || ty === 'own' ? [] : [{kind:'پیمانکار', value:name}]).concat([{kind:'طرف قرارداد', value: cn || name}]), 'ignore'); }catch(err){}
       try{ if(ty !== 'cons' && ty !== 'emp') mergeIntoList('contractorList', [name]); mergeIntoList('contractPartyList', [cn || name]); }catch(err){}
       if(cn && normName(cn) !== normName(name)){ try{ await kxLink(name, cn, true); await kxSetPrimary(name); }catch(err){} }
       clearNetCache(); try{ ctrInvalidate(); }catch(err){}
@@ -50106,6 +50074,11 @@ body.axq-open{overflow:hidden;}
      (مثلاً «نوری» وقتی «نوری — برق‌کار» زیر «میثم نوری» است) هم نام همان پرونده را می‌گیرد،
      به شرط این‌که فقط یک پرونده چنین عضوی داشته باشد */
   let ctrLooseC = {sig: '', m: null};
+  /* ۷۹۲: آیا دو نام به یک طرف (پیمانکار/مشاور/…) اشاره دارند؟ — نام یکسان یا نام رسمی (ctrCanon) یکسان */
+  function ctrSame(a, b){ if(!a || !b) return false; if(nameKey(a) === nameKey(b)) return true; try{ return nameKey(ctrCanon(a)) === nameKey(ctrCanon(b)); }catch(e){ return false; } }
+  /* ۷۹۲: پرکنندهٔ تنبل جاهای خالی پروندهٔ طرف (انبار، کیفیت، تغییرات…): داده یک بار خوانده و هر جا یک بار پر می‌شود */
+  async function fillSlots(attr, load, render){ const slots = Array.from(document.querySelectorAll('[data-' + attr + ']:not([data-done])')); if(!slots.length) return; try{ await load(); }catch(e){ return; }
+    slots.forEach(el => { el.dataset.done = '1'; let h = ''; try{ h = render(el.getAttribute('data-' + attr)); }catch(e){} if(h) el.innerHTML = h; }); }
   function ctrCanonLoose(v){
     const x = String(v || '').trim(); if(!x) return x;
     let c = x; try{ c = ctrCanon(canonicalName(x)) || x; }catch(e){}
@@ -50392,9 +50365,7 @@ body.axq-open{overflow:hidden;}
       }
     }catch(e){ errs.push(String(e && e.message || e)); }
     try{
-      await supaFetch('lists?on_conflict=kind,value', {
-        method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-        body:[{kind:'پیمانکار', value: to}]});
+      await listsPut([{kind:'پیمانکار', value: to}], 'merge');
     }catch(e){}
     clearNetCache();
     try{ mtAllRows = null; }catch(e){}
@@ -50503,11 +50474,8 @@ body.axq-open{overflow:hidden;}
       for(const r of (ls || [])){
         if(!r || !r.kind) continue;
         try{
-          await supaFetch('lists?on_conflict=kind,value', {
-            method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-            body:[{kind: r.kind, value: to}]});
-          await supaFetch('lists?kind=eq.' + encodeURIComponent(r.kind)
-            + '&value=eq.' + encodeURIComponent(from), {method:'DELETE'});
+          await listsPut([{kind: r.kind, value: to}], 'merge');
+          await listsDel(r.kind, {eq: from});
           n++;
         }catch(e2){}
       }
@@ -51171,7 +51139,7 @@ body.axq-open{overflow:hidden;}
   }
   window.ogBoss = ogBoss; window.ogTeam = ogTeam;
   /* ویرایش چارت و تأیید جایگاه‌ها: ادمین، مدیریت پروژه و کنترل پروژه — در میز کار؛ گزارش چارت فقط نمایش */
-  function ogCanEdit(){ try{ return isAdminUser() || can('org.edit'); }catch(e){ return false; } }
+  function ogCanEdit(){ try{ return canAny('org.edit'); }catch(e){ return false; } }
   window.ogCanEdit = ogCanEdit;
   /* سرپرست تیم (مثل مدیر طراحی یا مدیر مشاور): فقط تیم زیر خودش را در چارت می‌چیند و نفرات ذی‌صلاحش را اضافه می‌کند */
   function ogTeamLead(){ try{ if(ogCanEdit()) return false; return can('org.team'); }catch(e){ return false; } }
@@ -51368,17 +51336,13 @@ body.axq-open{overflow:hidden;}
     const ed = t.closest('#ogDeskBody [data-ogedit="1"]'); if(ed && og.edit && og.draft.size && !ed.__ok){ e.preventDefault(); e.stopPropagation(); if(await ogDraftAsk()){ ed.__ok = 1; ed.click(); } return; }
   }, true);
   window.addEventListener('beforeunload', e => { if(og.draft && og.draft.size){ e.preventDefault(); e.returnValue = ''; } });
-  async function ogSaveRowNow(kind, key, obj){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=like.' + encodeURIComponent(String(key).replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(obj) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind, value: key + '¦' + JSON.stringify(obj)}]});
-    try{ clearNetCache(); }catch(e){}
-  }
+  async function ogSaveRowNow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
 
   /* ====== اسناد: انتخاب گروهی و حذف (فقط ادمین سامانه) ====== */
   (function(){
     const st = {on: false, sel: new Map()};
     const bar = () => document.getElementById('admSelBar');
-    const isA = () => { try{ return isAdminUser() || can('adm.bulk'); }catch(e){ return false; } };
+    const isA = () => { try{ return canAny('adm.bulk'); }catch(e){ return false; } };
     const RSEL = '#adminView .rv[data-scope="admin"][data-id][data-target], #adminView .afr[data-id][data-afrkind]';
     const tOf = r => r.dataset.target || r.dataset.afrkind;
     const rows = () => Array.from(document.querySelectorAll(RSEL)).filter(r => r.offsetParent);
@@ -51490,9 +51454,9 @@ body.axq-open{overflow:hidden;}
       const rj = t.closest('[data-ivrej]'); if(rj){ const n = rj.dataset.ivrej; if(!(await askConfirm('رد درخواست', 'درخواست حساب «' + n + '» رد و حذف شود؟', 'رد'))) return;
         try{ await supaFetch('people?name=eq.' + encodeURIComponent(n) + '&pending=eq.true', {method: 'DELETE'}); await loadPeople(true); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
       const ac2 = t.closest('[data-ivact], [data-ivactall]'); if(ac2){ ac2.disabled = true; const pid = invPid(), L = ac2.dataset.ivact ? [ac2.dataset.ivact] : (window.pjMembersOf ? window.pjMembersOf(pid) : []).filter(x => x.state === 'دعوت').map(x => x.name);
-        try{ for(const n of L){ await window.pjMemSet(pid, n, {state: 'فعال'}); await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'دعوت پروژه', itemId: pid, title: 'عضویت شما در پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» فعال شد', message: 'از «پروژه‌ها» وارد شوید.'}).catch(() => {}); }
+        try{ for(const n of L){ await window.pjMemSet(pid, n, {state: 'فعال'}); await nudgeTo(n, 'دعوت پروژه', 'عضویت شما در پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» فعال شد', 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
           shrToast(toFa(L.length) + ' نفر عضو پروژه شد'); paint(); }catch(er){ ac2.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
-      const rs = t.closest('[data-ivresend]'); if(rs){ const n = rs.dataset.ivresend; try{ await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'دعوت پروژه', itemId: invPid(), title: 'یادآوری دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', message: 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.'}); shrToast('یادآوری رفت'); }catch(er){} return; }
+      const rs = t.closest('[data-ivresend]'); if(rs){ const n = rs.dataset.ivresend; try{ await nudgeTo(n, 'دعوت پروژه', 'یادآوری دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', invPid()); shrToast('یادآوری رفت'); }catch(er){} return; }
       const cn = t.closest('[data-ivcancel]'); if(cn){ const n = cn.dataset.ivcancel; if(!(await askConfirm('لغو دعوت', 'دعوت «' + n + '» لغو شود؟', 'لغو دعوت'))) return; try{ await window.pjMemDel(invPid(), n); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
       const md = t.closest('[data-ivmode]'); if(md){ st.addMode = md.dataset.ivmode; paint(); return; }
       const sd = t.closest('[data-ivsend]'); if(sd){ const A = window.listNamesAll ? window.listNamesAll() : [], fv = k => String((B.querySelector('[data-ivf="' + k + '"]') || {}).value || '').trim().replace(/\s+/g, ' ');
@@ -51518,9 +51482,9 @@ body.axq-open{overflow:hidden;}
           if(pid === 'p1'){ if(!isNew) try{ await window.p1xSet(n, false); }catch(er){} await savePerson(n, {role: rl || null}); try{ await savePerson(n, {level: L}); }catch(e2){} }
           else if(isNew) await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
           else if((B.querySelector('[data-ivauto]') || {}).checked){ await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
-            await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'دعوت پروژه', itemId: pid, title: 'به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» اضافه شدید', message: (rl ? 'با سمت ' + rl + '. ' : '') + 'از «پروژه‌ها» وارد شوید.'}).catch(() => {}); }
+            await nudgeTo(n, 'دعوت پروژه', 'به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» اضافه شدید', (rl ? 'با سمت ' + rl + '. ' : '') + 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
           else { await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'دعوت'});
-            await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'دعوت پروژه', itemId: pid, title: 'دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', message: (rl ? 'با سمت ' + rl + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.'}).catch(() => {}); }
+            await nudgeTo(n, 'دعوت پروژه', 'دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', (rl ? 'با سمت ' + rl + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', pid).catch(() => {}); }
           if(lvS && here) await window.accApply(n, lvS);
           try{ clearNetCache(); await loadPeople(true); }catch(e2){}
           if(isNew) await pmShowTempPass(n, 'عضو تازه ساخته شد'); else shrToast(pid === 'p1' ? n + ' به‌روز شد' : (B.querySelector('[data-ivauto]') || {}).checked ? n + ' عضو پروژه شد' : 'دعوت برای ' + n + ' رفت');
@@ -51723,7 +51687,7 @@ body.axq-open{overflow:hidden;}
         try{ await loadPeople(true); }catch(er){}
       }
       await ogSaveRow(ONB_PROP, n, null); og.prop.delete(nameKey(n));
-      try{ if(q.by) await sendAction({action: 'nudge', from: activeUserName(), to: q.by, kind: 'تلنگر', itemId: '', title: ok ? 'پیشنهاد شما تأیید شد' : 'پیشنهاد شما رد شد', message: n + (ok ? ' به پروژه دعوت شد.' : ' به پروژه اضافه نشد.')}); }catch(er){}
+      try{ if(q.by) await nudgeTo(q.by, 'تلنگر', ok ? 'پیشنهاد شما تأیید شد' : 'پیشنهاد شما رد شد', n + (ok ? ' به پروژه دعوت شد.' : ' به پروژه اضافه نشد.')); }catch(er){}
       try{ shrToast(ok ? n + ' دعوت شد' : 'پیشنهاد رد شد'); }catch(er){} ogRepaintChart(); try{ homeRender(); }catch(er){}
     }catch(err){ b.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
   }, true);
@@ -51820,7 +51784,7 @@ body.axq-open{overflow:hidden;}
         for(const T of st.team){ if(T.old || !T.n || T.n.length < 3) continue; let n = T.n; try{ const M = idMatch(n, 100).filter(x => x.src.has('acc')); if(M.length) n = M[0].n; }catch(er){}
           const q = {by: me, rel: T.rel || 'sub', rl: T.rl || '', mob: T.mob || '', side: st.pl.side || '', at: todayShamsi()}; await ogSaveRow(ONB_PROP, n, q); (og.prop = og.prop || new Map()).set(nameKey(n), Object.assign({n}, q)); }
         /* مدیران پروژه باخبر شوند (یک تلنگر، بی‌متن خصوصی) */
-        try{ const A = window.pjAdminsCur ? window.pjAdminsCur() : []; for(const a of A){ if(nameKey(a) === nameKey(me)) continue; await sendAction({action: 'nudge', from: me, to: a, kind: 'تلنگر', itemId: '', title: 'درخواست تازه در چارت سازمانی', message: me + ' اطلاعاتش را تکمیل کرد و منتظر تأیید است.'}); } }catch(er){}
+        try{ const A = window.pjAdminsCur ? window.pjAdminsCur() : []; for(const a of A){ if(nameKey(a) === nameKey(me)) continue; await nudgeTo(a, 'تلنگر', 'درخواست تازه در چارت سازمانی', me + ' اطلاعاتش را تکمیل کرد و منتظر تأیید است.', '', {from: me}); } }catch(er){}
         bg.remove(); try{ shrToast('ثبت شد؛ جایگاه و افراد پیشنهادی پس از تأیید مدیر پروژه اعمال می‌شوند'); }catch(er){} try{ homeRender(); }catch(er){}
       }catch(err){ nx.disabled = false; nx.textContent = 'ارسال'; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
     });
@@ -51832,15 +51796,12 @@ body.axq-open{overflow:hidden;}
   /* ---- پنل سمت‌ها در مرکز دسترسی ---- */
   /* چرا یک نفر یک اجازه را دارد یا ندارد (همان ترتیب canUser) */
   function permWhy(name, k){
-    try{ if(isAdminName(name)) return {on: true, t: 'ادمین سامانه'}; }catch(e){}
-    const ov = permUserOf(name, k); if(ov != null) return {on: ov, t: ov ? 'استثنای فردی: مجاز' : 'استثنای فردی: ممنوع', x: 1};
-    let rl = ''; try{ rl = String(roleOf(name) || ''); }catch(e){}
-    const hit = rl && permRolesOf(k).find(r => r && rl.indexOf(r) !== -1); if(hit) return {on: true, t: 'از سمت «' + hit + '»'};
-    { let ih = null; try{ ih = rl ? permInhFrom(rl, k) : null; }catch(e){} if(ih) return {on: true, t: 'از زیرمجموعه: سمت «' + ih + '»'}; }
-    let L = 3; try{ L = levelOf(name); }catch(e){}
-    if(L === 1) return {on: true, t: 'مدیر سامانهٔ پروژه'};
-    if(permLvBlocked(name, k)) return {on: false, t: 'حالت سمت‌محور: سمتش این اجازه را ندارد'};
-    return permLevelsOf(k).indexOf(L) !== -1 ? {on: true, t: L === 4 ? 'فقط مشاهده' : 'از الگوی پایهٔ سمت («' + (LEVEL_SHORT[L] || L) + '»)'} : {on: false, t: L === 4 ? 'فقط مشاهده' : 'سمتش این اجازه را ندارد'};
+    const r = permTraceUser(name, k), on = r.on;
+    const T = {adm: 'ادمین سامانه', off: 'این بخش در این پروژه خاموش است', co: 'الگوی دسترسی تیم «' + r.v + '»', lv1: 'مدیر سامانهٔ پروژه',
+      ov: on ? 'استثنای فردی: مجاز' : 'استثنای فردی: ممنوع', role: 'از سمت «' + r.v + '»', inh: 'از زیرمجموعه: سمت «' + r.v + '»',
+      pos: 'حالت سمت‌محور: سمتش این اجازه را ندارد',
+      lv: r.v === 4 ? 'فقط مشاهده' : on ? 'از الگوی پایهٔ سمت («' + (LEVEL_SHORT[r.v] || r.v) + '»)' : 'سمتش این اجازه را ندارد'};
+    return r.by === 'ov' ? {on, t: T.ov, x: 1} : {on, t: T[r.by]};
   }
   /* قالب پیشنهادی: اجازه‌هایی از قالب هر سمت که هنوز روشن نشده؛ روشن کردن گروهی با ذخیرهٔ موازی (هر بار ۶ تا) */
   /* قالب کامل هر سمت = اجازه‌های خاص سمت (tpl) + آنچه سطحِ معمول این سمت امروز دارد.
@@ -53200,11 +53161,11 @@ body.axq-open{overflow:hidden;}
   const kxState = (() => { let t = 'sug'; try{ t = localStorage.getItem(KX_KEY) || 'sug'; }catch(e){} return {tab: t, q:'', f:'all', open:''}; })();
   async function kxListAdd(kind, value){
     if(BACKEND !== 'supabase') return;
-    await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body:[{kind, value}]});
+    await listsPut([{kind, value}], 'ignore');
   }
   async function kxListDel(kind, value){
     if(BACKEND !== 'supabase') return;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=eq.' + encodeURIComponent(value), {method:'DELETE'});
+    await listsDel(kind, {eq: value});
   }
   /* آمار هر املا: ردیف‌های گزارش (به تفکیک تخصص) و اسناد اداری */
   function kxStats(){
@@ -53901,7 +53862,7 @@ body.axq-open{overflow:hidden;}
     const b = e.target.closest && e.target.closest('[data-u-setpass]');
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
-    if(!(isAdminUser() || can('users.manage'))) return;
+    if(!(canAny('users.manage'))) return;
     const row = b.closest('.um-row');
     const pass = String((row.querySelector('.u-pass') || {}).value || '').trim();
     const must = !!(row.querySelector('.u-pass-must') || {}).checked;
@@ -55262,9 +55223,9 @@ body.axq-open{overflow:hidden;}
     return o.sh || a || nameKey(n) === nameKey(activeUserName()) ? o.p : ''; }
   window.sphShown = sphShown;
   async function sphSave(n, o){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(SPH_KIND) + '&value=like.' + encodeURIComponent(String(n).replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
+    await recDel(SPH_KIND, String(n)).catch(() => {});
     if(o){ const c = {}; ['p','ok','sh','pend','by'].forEach(k => { if(o[k]) c[k] = o[k]; });
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body:[{kind: SPH_KIND, value: n + '¦' + JSON.stringify(c)}]});
+      await recPut(SPH_KIND, n, c, 'ignore');
       c.n = n; sph.set(nameKey(n), c); }
     else sph.delete(nameKey(n));
     try{ localStorage.setItem('siteLogM.sph.v1', JSON.stringify(Array.from(sph.values()))); }catch(e){}
@@ -55312,8 +55273,7 @@ body.axq-open{overflow:hidden;}
         if(me) await sphSave(n, {p, ok: 1, sh: m.querySelector('.sph-sh').checked ? 1 : 0});
         /* پیشنهاد مدیر: اگر همان شمارهٔ تأییدشده است چیزی عوض نمی‌شود */
         else if(!(o0.ok && telOf(o0.p) === telOf(p))){ await sphSave(n, {p, pend: 1, by: activeUserName()});
-          try{ await sendAction({action:'nudge', from: activeUserName(), to: n, kind: MSG_KIND, itemId:'', title:'',
-            message: 'برای شما یک شمارهٔ تماس پیشنهاد شده؛ از «تنظیمات ← شمارهٔ تماس من» تأیید یا اصلاحش کنید. تا تأیید شما به کسی نشان داده نمی‌شود.', date: todayShamsi()}); }catch(err){} }
+          try{ await nudgeTo(n, MSG_KIND, '', 'برای شما یک شمارهٔ تماس پیشنهاد شده؛ از «تنظیمات ← شمارهٔ تماس من» تأیید یا اصلاحش کنید. تا تأیید شما به کسی نشان داده نمی‌شود.'); }catch(err){} }
       }
       m.remove();
       try{ shrToast(dl ? 'شماره برداشته شد' : me ? 'شمارهٔ شما ثبت شد' : 'پیشنهاد ثبت شد؛ منتظر تأیید ' + n); }catch(err){}
@@ -55830,16 +55790,16 @@ body.axq-open{overflow:hidden;}
   async function zmSaveKind(kind, rows){
     if(!zmSrv[kind]){
       /* نوع‌هایی که فهرست سرورشان اینجا نگه داشته نمی‌شود: مثل قبل کل فهرست بازنویسی می‌شود */
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(kind), {method:'DELETE'}).catch(() => {});
-      if(rows.length) await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: Array.from(new Set(rows)).map(v => ({kind, value: v}))});
+      await listsDel(kind).catch(() => {});
+      if(rows.length) await listsPut(Array.from(new Set(rows)).map(v => ({kind, value: v})), 'merge');
       try{ clearNetCache(); }catch(e){} return;
     }
     const want = new Set(rows.map(String)), had = zmSrv[kind];
     const add = Array.from(want).filter(v => !had.has(v)), del = Array.from(had).filter(v => !want.has(v));
     const L = zmLoc[kind] || (zmLoc[kind] = {add: new Set(), del: new Set(), t: 0});
     add.forEach(v => { L.add.add(v); L.del.delete(v); }); del.forEach(v => { L.del.add(v); L.add.delete(v); }); L.t = Date.now(); zmLocSave();
-    for(let i = 0; i < add.length; i += 200) await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: add.slice(i, i + 200).map(v => ({kind, value: v}))});
-    for(const v of del) await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=eq.' + encodeURIComponent(v), {method:'DELETE'});
+    for(let i = 0; i < add.length; i += 200) await listsPut(add.slice(i, i + 200).map(v => ({kind, value: v})), 'merge');
+    for(const v of del) await listsDel(kind, {eq: v});
     add.forEach(v => had.add(v)); del.forEach(v => had.delete(v)); zmSrv[kind] = had;
     try{ clearNetCache(); }catch(e){}
   }
@@ -56222,12 +56182,12 @@ body.axq-open{overflow:hidden;}
   }
   document.addEventListener('click', async e => {
     const du = e.target.closest && e.target.closest('#rptPanel [data-rptdu]');
-    if(!du || !(isAdminUser() || can('rpt.config'))) return;
+    if(!du || !(canAny('rpt.config'))) return;
     const [w, k] = du.dataset.rptdu.split('|'), cur = rptDuty(w);
     try{ await rptDutySet(w, {[k]: !cur[k]}); renderRptPanel(); try{ lastMissCheck = 0; }catch(e2){} }catch(err){ showDialog('err','ذخیره نشد', friendlyErr(err)); }
   });
   document.addEventListener('change', async e => {
-    const t = e.target; if(!t.matches || !t.matches('#rptPanel [data-rptdt]') || !(isAdminUser() || can('rpt.config'))) return;
+    const t = e.target; if(!t.matches || !t.matches('#rptPanel [data-rptdt]') || !(canAny('rpt.config'))) return;
     const [w, k] = t.dataset.rptdt.split('|');
     try{ await rptDutySet(w, {[k]: t.value || '17:00'}); }catch(err){ showDialog('err','ذخیره نشد', friendlyErr(err)); }
   });
@@ -56235,7 +56195,7 @@ body.axq-open{overflow:hidden;}
     const p = e.target.closest('#rptPanel [data-rptp]');
     const x = e.target.closest('#rptPanel [data-rptx]');
     if(!p && !x) return;
-    if(!(isAdminUser() || can('rpt.config'))) return;
+    if(!(canAny('rpt.config'))) return;
     try{
       if(p){
         const n = p.dataset.rptp;
@@ -56268,7 +56228,7 @@ body.axq-open{overflow:hidden;}
   const LEAVE_KIND = 'مرخصی';
   let leaveRows = [];
   const lvState = {t:'day', view:'mine', busy:false};
-  const leaveApprover = () => isAdminUser() || can('leave.approve');
+  const leaveApprover = () => canAny('leave.approve');
   function leaveParse(vals){
     return (vals || []).map(v => { try{ const o = JSON.parse(v); return (o && o.id && o.who) ? Object.assign(o, {raw: v}) : null; }catch(e){ return null; } })
       .filter(Boolean).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
@@ -56283,9 +56243,8 @@ body.axq-open{overflow:hidden;}
   }
   async function leaveWrite(o, old){
     const val = JSON.stringify(Object.assign({}, o, {raw: undefined}));
-    if(old) await supaFetch('lists?kind=eq.' + encodeURIComponent(LEAVE_KIND) + '&value=eq.' + encodeURIComponent(old), {method:'DELETE'});
-    await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: LEAVE_KIND, value: val}]});
+    if(old) await listsDel(LEAVE_KIND, {eq: old});
+    await listsPut([{kind: LEAVE_KIND, value: val}], 'merge');
     clearNetCache();
     o.raw = val;
     const i = leaveRows.findIndex(x => x.id === o.id);
@@ -56963,8 +56922,7 @@ body.axq-open{overflow:hidden;}
     const msg = 'فعالیت اجرایی از سوی ' + (me || '—') + ' به شما ابلاغ شد.' + (dueFa ? '\nموعد اتمام: ' + taskDate(dueFa) : '') + (floor ? '\nطبقه: ' + (floor === 'ALL' ? 'کل ساختمان' : floorLabel(floor)) : '') + (pos ? '\nمحل کارکرد: ' + pos : '');
     try{ await supaFetch('nudges', {method:'POST', body: owners.filter(n => nameKey(n) !== nameKey(me)).map(n => ({date_fa: startFa || todayShamsi(), from_name: me, to_name: n,
       kind:'task', item_id: id || null, title, message: msg, seen:false}))}); }catch(e){}
-    if(id && note){ try{ await sendAction({action:'nudge', from: me, to: owners[0] === me ? '' : owners[0], kind: COMMENT_KIND, itemId: id,
-      title: 'task' + CM_SEP + '' + CM_SEP + title, message: note, date: todayShamsi()}); }catch(e){} }
+    if(id && note){ try{ await nudgeTo(owners[0] === me ? '' : owners[0], COMMENT_KIND, 'task' + CM_SEP + '' + CM_SEP + title, note, id, {from: me}); }catch(e){} }
     return made;
   }
   /* صورت وضعیت و قرارداد: همان فرم دفتر فنی، ولی بی‌واسطه ثبت می‌شود */
@@ -57650,7 +57608,7 @@ body.axq-open{overflow:hidden;}
         + (extra || '<span class="ar">' + PF_I.next + '</span>') + '</button>';
       /* تنظیمات شخصی (بدون زیربخش): بخش‌های سنگین مدیریت ساخته نمی‌شوند تا صفحه زود باز شود */
       const stSub = (pf3Sub && pf3Sub.settings) || '';
-      const admUsers = me && !!stSub && (isAdminUser() || can('users.manage'));
+      const admUsers = me && !!stSub && (canAny('users.manage'));
       const ctTool = me && !!stSub && (can('ctr.contact') || can('rep.hr'));
       const admTools = admUsers || ctTool;
       /* تنظیمات v3: «حساب من» همیشه باز؛ ابزارهای مدیریت به شکل کاشی که هر کدام
@@ -57859,7 +57817,7 @@ body.axq-open{overflow:hidden;}
       }
       /* این دو بخشی در پنل ندارند و مستقیم باز می‌شوند */
       subs.push(['deck', 'کارت‌های فعالیت', 0, SEC_ICON.adm, 'مرور کارت‌به‌کارت همه', 'vio', 'deck']);
-      if(isAdminUser() || can('users.manage')) subs.push(['bc', 'پیام گروهی', 0, PF_I.msg, 'به همهٔ کاربران', 'ink', 'bc']);
+      if(canAny('users.manage')) subs.push(['bc', 'پیام گروهی', 0, PF_I.msg, 'به همهٔ کاربران', 'ink', 'bc']);
       if(isMgrView()) kMgrReps = '<div class="mg3-h">گزارش‌های پروژه</div><div class="mg2-reps mg3">' + mgLinksHtml() + '</div>';
       kSubs = subs;
       if(isMgrView()){
@@ -58149,11 +58107,7 @@ body.axq-open{overflow:hidden;}
       btn.disabled = true; btn.textContent = 'در حال ارسال…';
       let failed = 0;
       for(const t of targets){
-        const ok = await sendAction({
-          action:'nudge', from: meName, to: t, kind: MSG_KIND,
-          itemId:'', title:'', message: txt,
-          date: normDate(dateInput.value) || todayShamsi()
-        });
+        const ok = await nudgeTo(t, MSG_KIND, '', txt, '', {from: meName, date: normDate(dateInput.value) || todayShamsi()});
         if(!ok) failed++;
       }
       btn.disabled = false; btn.textContent = 'ارسال به همه';
@@ -58165,7 +58119,7 @@ body.axq-open{overflow:hidden;}
 
     const tpb = document.getElementById('tasksPdfBtn');
     if(tpb) tpb.hidden = !isAdminUser();
-    if(me && (isAdminUser() || can('users.manage'))
+    if(me && (canAny('users.manage'))
        && document.getElementById('adminPanel')) renderAdminPanel();
 
     const ulT = document.getElementById('userLogToggle');
@@ -58244,7 +58198,7 @@ body.axq-open{overflow:hidden;}
         showDialog('warn','نام ادمین سامانه','نام حساب ادمین سامانه ثابت است و از اینجا تغییر نمی‌کند.');
         return;
       }
-      if(isAdminUser() || can('users.manage')){
+      if(canAny('users.manage')){
         try{ umState.tab = 'users'; umState.q = ''; umState.open.add(nameKey(me2)); }catch(e2){}
         pf3Sub.settings = 'users';
         await renderProfile();
@@ -58636,7 +58590,7 @@ body.axq-open{overflow:hidden;}
   try{ layoutApply(); }catch(e){}
   async function layDefSave(v){
     try{
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(LAY_KIND), {method:'DELETE'}).catch(() => {});
+      await listsDel(LAY_KIND).catch(() => {});
       await supaFetch('lists', {method:'POST', body:[{kind: LAY_KIND, value: v}]});
       try{ localStorage.setItem('siteLogM.layDef', v); }catch(e){}
       layoutApply();
@@ -59588,13 +59542,13 @@ body.axq-open{overflow:hidden;}
     {k:'sp', t:'فضاها و واحدها', s:'طبقات، محل‌ها، کارت واحد و فروش', c:'#2f7d6b', area:'spArea', ic:() => HM_I.sp, ok:() => !!(window.spVisible && window.spVisible()), inside:'ctr'},
     {k:'ib', t:'نامه‌ها و مکاتبات', s:'نامه، صورت وضعیت، قرارداد و مدارک دریافتی و ارسالی', c:'#2b6cb0', area:'ibArea', go:() => { try{ window.umOpenIb('in', ''); }catch(e){} }, ic:() => HM_I.ib, ok:() => !!(window.ibVisible && window.ibVisible())},
     {k:'cad', t:'نقشه‌خوان', s:'باز کردن نقشه، اندازه‌گیری و مساحت محل‌ها', c:'#24577a', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h7v12M10 13h11M15 3v10"/></svg>',
-      ok:() => { try{ return can('tab.admin') || can('qt.view') || can('sp.view') || isAdminUser(); }catch(e){ return true; } },
+      ok:() => { try{ return canAny('tab.admin', 'qt.view', 'sp.view'); }catch(e){ return true; } },
       go:() => { try{ window.open('cad.html?theme=' + (document.documentElement.dataset.theme || ''), '_blank', 'noopener'); }catch(e){} }},
-    {k:'att', t:'ورود و خروج', s:'حضور و غیاب پرسنل: ثبت روزانه، شیفت و مرخصی', c:'#2f8a5f', area:'attArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', ok:() => { try{ return window.attCanAny ? window.attCanAny() : (isAdminUser() || can('att.rec')); }catch(e){ return false; } }},
-    {k:'pgp', t:'پیشرفت فیزیکی', s:'درصد پیشرفت هر تخصص در هر طبقه، محدوده و پیشرفت هر پیمانکار', c:'#2f7fa8', area:'pgArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', ok:() => { try{ return can('sp.prog') || can('sp.view') || isAdminUser(); }catch(e){ return false; } }},
+    {k:'att', t:'ورود و خروج', s:'حضور و غیاب پرسنل: ثبت روزانه، شیفت و مرخصی', c:'#2f8a5f', area:'attArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', ok:() => { try{ return window.attCanAny ? window.attCanAny() : (canAny('att.rec')); }catch(e){ return false; } }},
+    {k:'pgp', t:'پیشرفت فیزیکی', s:'درصد پیشرفت هر تخصص در هر طبقه، محدوده و پیشرفت هر پیمانکار', c:'#2f7fa8', area:'pgArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', ok:() => { try{ return canAny('sp.prog', 'sp.view'); }catch(e){ return false; } }},
     {k:'sch', t:'برنامهٔ زمان‌بندی', s:'گانت، مسیر بحرانی، منابع و خط مبنا · هم‌گام با فهرست فعالیت‌ها', c:'#3b6ea5', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7M8 10h9M6 15h6M13 20h7"/><path d="M3 3v18"/></svg>',
       ok:() => true,
-      go:() => { let ed = false; try{ ed = can('tab.admin') || isAdminUser(); }catch(e){} try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : ''), '_blank', 'noopener'); }catch(e){} }},
+      go:() => { let ed = false; try{ ed = canAny('tab.admin'); }catch(e){} try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : ''), '_blank', 'noopener'); }catch(e){} }},
     {k:'cut', t:'برش ورق', s:'چیدمان قطعه‌ها روی ورق و کمترین پرت', c:'#8a5a2f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h11M14 4v16M14 14h7"/></svg>',
       ok:() => true,
       go:() => { try{ window.open('cut.html?theme=' + (document.documentElement.dataset.theme || ''), '_blank', 'noopener'); }catch(e){} }},
@@ -59613,7 +59567,7 @@ body.axq-open{overflow:hidden;}
     {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', c:'#1f7a4a', ic:() => HM_I.st, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
     {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => HM_I.people, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('mtg')},
     {k:'con', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', c:'#5a6577', ic:() => HM_I.qc, ok:() => true, go:() => wsFire('fxgo', 'con')},
-    {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', c:'#4f63b8', ic:() => WS_I.ctr, ok:() => { try{ return isAdminUser() || can('ctr.contact') || can('rep.hr'); }catch(e){ return false; } }},
+    {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', c:'#4f63b8', ic:() => WS_I.ctr, ok:() => { try{ return canAny('ctr.contact', 'rep.hr'); }catch(e){ return false; } }},
     {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', c:'#6d5bb5', ic:() => WS_GI('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="3.5"/>'), ok:() => false /* ۶۴۶: در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
   ];
   /* cur: '' یعنی فهرست بخش‌ها؛ وگرنه کلید بخشِ باز */
@@ -59918,7 +59872,7 @@ body.axq-open{overflow:hidden;}
         return L.length ? {t: toFa(L.length) + ' رخداد این ماه' + (hi ? '، ' + toFa(hi) + ' شدید' : ''), n: L.length, hot: !!hi} : {t:'رخدادی در این ماه ثبت نشده', ok:true}; }
       if(k === 'prc'){ const P = homePrcStats(); if(!P) return null; return P.open ? {t: toFa(P.open) + ' قلم باز' + (P.hot ? '، ' + toFa(P.hot) + ' بحرانی' : ''), n: P.open, hot: !!P.hot} : {t:'خرید بازی نیست', ok:true}; }
       if(k === 'wh'){ if(!wh.t) return null;
-        let mgr = false; try{ mgr = can('wh.manage') || isAdminUser(); }catch(e){}
+        let mgr = false; try{ mgr = canAny('wh.manage'); }catch(e){}
         if(mgr){ const open = wh.reqs.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد').length, low = wh.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min).length;
           const b = []; if(open) b.push(toFa(open) + ' درخواست منتظر'); if(low) b.push(toFa(low) + ' کالا زیر حد');
           return b.length ? {t: b.join('، '), n: open || low, hot: !!open} : {t: toFa(wh.items.filter(i => !i.off).length) + ' کالا، موجودی مرتب', ok:true}; }
@@ -62455,7 +62409,7 @@ body.axq-open{overflow:hidden;}
   let ptyAvaMig = false, ptyAvaMigAt = 0;
   async function ptyAvaMigrate(){
     if(ptyAvaMig || Date.now() - ptyAvaMigAt < 600000) return;
-    let ed = false; try{ ed = isAdminUser() || can('ctr.contact') || can('ctr.edit'); }catch(e){}
+    let ed = false; try{ ed = canAny('ctr.contact', 'ctr.edit'); }catch(e){}
     if(!ed) return;
     try{ if(Date.now() - (+localStorage.getItem('siteLogM.avaMigOff.v1') || 0) < 86400000) return; }catch(e){}
     ptyAvaMig = true; ptyAvaMigAt = Date.now();
@@ -62478,7 +62432,7 @@ body.axq-open{overflow:hidden;}
     if(uri && /^data:/.test(uri)){ try{ uri = await avaUpS3(uri); }catch(er){} }
     if(uri && avaRef(uri)){
       const val = name + '\u00a6' + uri;
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body: [{kind: PTY_AVA_KIND, value: val}]});
+      await listsPut([{kind: PTY_AVA_KIND, value: val}], 'ignore');
       await supaFetch(base + '&value=neq.' + encodeURIComponent(val), {method:'DELETE'}).catch(() => {});
       ptyAvaHold.set(avaKey(name), {uri, at: Date.now()});
     }else if(uri){
@@ -62487,7 +62441,7 @@ body.axq-open{overflow:hidden;}
       const ver = String(Date.now()), C = 1800, n = Math.ceil(uri.length / C), rows = [];
       for(let j = 0; j < n; j++) rows.push({kind: PTY_AVA_KIND, value: name + '\u00a6#' + j + '/' + n + '/' + ver + '\u00a6' + uri.slice(j * C, (j + 1) * C)});
       for(let i = 0; i < rows.length; i += 8)
-        await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body: rows.slice(i, i + 8)});
+        await listsPut(rows.slice(i, i + 8), 'ignore');
       const back = await supaFetch('lists?select=value&kind=eq.' + encodeURIComponent(PTY_AVA_KIND) + '&value=like.' + encodeURIComponent(String(name).replace(/[*%]/g, '') + '\u00a6#*/' + n + '/' + ver + '\u00a6*'), {prefer:'return=representation'}).catch(() => null);
       if(Array.isArray(back) && back.length < n) throw new Error('عکس کامل ذخیره نشد؛ دوباره تلاش کنید.');
       await supaFetch(base + '&value=not.like.' + encodeURIComponent(String(name).replace(/[*%]/g, '') + '\u00a6#*/' + ver + '\u00a6*'), {method:'DELETE'}).catch(() => {});
@@ -62559,7 +62513,7 @@ body.axq-open{overflow:hidden;}
     const cnt = Array.from(extParty.values()).filter(p => p === co).length;
     if(!(await askConfirm('نوع تیم', 'نوع تیم «' + co + '» «' + T[side] + '» شود؟' + (cnt > 1 ? ' (برای هر ' + toFa(cnt) + ' عضوش)' : '') + ' دسترسی اعضا از قواعد همین نوع می‌آید.', 'تغییر نوع'))) return 'cancel';
     await window.coTeamTypeSet(co, side); try{ shrToast('تیم «' + co + '»: ' + T[side]); }catch(e){} return 'ok'; };
-  window.coMgrSet = async (u, on) => { await supaFetch('lists?kind=eq.' + encodeURIComponent(CO_MGR_KIND) + '&value=like.' + encodeURIComponent(String(u).replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
+  window.coMgrSet = async (u, on) => { await recDel(CO_MGR_KIND, String(u)).catch(() => {});
     if(on) await kxListAdd(CO_MGR_KIND, u + '¦' + (extParty.get(nameKey(u)) || '')); on ? coMgr.add(nameKey(u)) : coMgr.delete(nameKey(u)); };
   /* اجازه‌ها در فضای تیم: سرپرست تیم مثل مدیر روی تیم خودش؛ عضو فقط کارهای خودش */
   const CO_SP_MGR = /^(tab\.tasks|task\.(add|edit|general|approve)|deck\.(all|manager)|alert\.all|remind\.use|write\.editOwn|leave\.approve|org\.team|mgr\.critical)$/;
@@ -62633,7 +62587,7 @@ body.axq-open{overflow:hidden;}
   /* ۴۶۳: «قابل مشاهده برای» و «اشتراک با…» در جزئیات هر سند (فقط تیم اصلی می‌بیند) */
   const coTeams = () => { const M = new Map(); try{ extParty.forEach(co => { if(co && !M.has(coNk(co))) M.set(coNk(co), co); }); }catch(e){} return Array.from(M.values()); };
   window.docShareHtml = function(kind, r){ try{ if(coScopeMe()) return ''; }catch(e){ return ''; } if(!DV_KINDS.some(x => x[0] === kind)) return '';
-    const id = String(pick(r, AD.id) || ''); if(!id) return ''; const T = coTeams(); let adm = false; try{ adm = isAdminUser() || can('tab.admin'); }catch(e){}
+    const id = String(pick(r, AD.id) || ''); if(!id) return ''; const T = coTeams(); let adm = false; try{ adm = canAny('tab.admin'); }catch(e){}
     const sh = shrOf(kind, r), shared = new Set(((sh && sh.to) || []).map(coNk));
     const vis = T.filter(co => { try{ return coRowOk(kind, r, co); }catch(e){ return false; } });
     const chip = co => { const via = shared.has(coNk(co)) ? 'shr' : (docVisOf(kind, co) === 'all' ? 'all' : 'own'); return '<span class="dsh-c ' + via + '" title="' + (via === 'shr' ? 'با اشتراک' + (sh && sh.by ? ' — ' + esc(sh.by) : '') : via === 'all' ? 'قاعدهٔ «همه» برای این نوع تیم' : 'سهم خود این تیم') + '"><i></i>' + esc(co) + (via === 'shr' ? '<em>اشتراک</em>' : '') + '</span>'; };
@@ -62650,7 +62604,7 @@ body.axq-open{overflow:hidden;}
       const to = Array.from(m.querySelectorAll('input:checked:not(:disabled)')).map(i => i.value);
       try{ if(to.length) await fxPut(SHR_K, key, {to, by: activeUserName(), at: Date.now()}); else await fxPut(SHR_K, key, null); }catch(er){ sv.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(er)); return; }
       if(to.length) SHR.set(key, {to, by: activeUserName(), at: Date.now()}); else SHR.delete(key);
-      to.filter(co => !cur.has(coNk(co))).forEach(co => { try{ coMembers(co).forEach(u => { const n = (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u; sendAction({action: 'nudge', from: activeUserName(), to: n, kind, itemId: id, title: 'سندی با تیم شما به اشتراک گذاشته شد', message: (KIND_LABEL && KIND_LABEL[kind] || 'سند') + ' در «اسناد» پروژه برای تیم شما دیده می‌شود.', date: todayShamsi()}); }); }catch(er){} });
+      to.filter(co => !cur.has(coNk(co))).forEach(co => { try{ coMembers(co).forEach(u => { const n = (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u; nudgeTo(n, kind, 'سندی با تیم شما به اشتراک گذاشته شد', (KIND_LABEL && KIND_LABEL[kind] || 'سند') + ' در «اسناد» پروژه برای تیم شما دیده می‌شود.', id); }); }catch(er){} });
       m.remove(); shrToast('اشتراک ذخیره شد'); document.querySelectorAll('.dsh[data-dshk="' + CSS.escape(key) + '"]').forEach(el => { const tmp = document.createElement('div'); tmp.innerHTML = window.docShareHtml(kind, r); el.replaceWith(tmp.firstElementChild || document.createTextNode('')); }); }); }, true);
   window.dvOpen = function(){ let adm = false; try{ adm = isAdminUser(); }catch(e){} if(!adm) return;
     const DV_S = [['all', 'همه'], ['own', 'سهم خودش'], ['none', 'نمی‌بیند']];
@@ -62676,7 +62630,7 @@ body.axq-open{overflow:hidden;}
   /* پیش‌فرض همهٔ پروژه‌ها (فقط مدیر اصلی): ردیف sys در «قوانین سامانه» با project_id='*' */
   async function sysRuleSet(patch){ if(!isRootUser()) throw new Error('فقط مدیر اصلی سامانه.');
     const L = await fxList('قوانین سامانه', true); const y = (L || []).find(r => r.id === 'sys'); const cur = Object.assign({}, (y && y.o && y.o.v) || {}, patch); Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
-    await supaFetch('lists?kind=eq.' + encodeURIComponent('قوانین سامانه') + '&value=like.' + encodeURIComponent('sys¦*'), {method: 'DELETE'}).catch(() => {});
+    await listsDel('قوانین سامانه', {like: 'sys¦*'}).catch(() => {});
     await supaFetch('lists', {method: 'POST', body: [{kind: 'قوانین سامانه', value: 'sys¦' + JSON.stringify({v: cur, by: activeUserName(), at: Date.now()}), project_id: '*'}]});
     try{ const S = window.__pmSysRules; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, cur); localStorage.setItem('siteLogM.rules.sys', JSON.stringify(cur)); }catch(e){} }
   window.sysRuleSet = sysRuleSet;
@@ -62868,7 +62822,7 @@ body.axq-open{overflow:hidden;}
     const ok = await sendAction({action: 'update', target: 'design', id, values: {'وضعیت مدرک': st, __dsDate: todayShamsi(), __dsNote: note}});
     if(!ok){ if(box) box.classList.remove('busy'); showDialog('err', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
     try{ const by = String(pick(r, AD.eng) || ''), tm = extParty.get(nameKey(by)) || ''; const to = new Set([by].concat(tm ? coMembers(tm).map(u => (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u) : []).filter(Boolean));
-      for(const n of to) await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'design', itemId: id, title: (pick(r, AD.dNo) || pick(r, AD.dTitle) || 'نقشه') + ' — ' + st, message: note || (st === 'تأیید شده' ? 'نقشه تأیید و برای همهٔ تیم‌ها منتشر شد.' : '')}).catch(() => {}); }catch(er){}
+      for(const n of to) await nudgeTo(n, 'design', (pick(r, AD.dNo) || pick(r, AD.dTitle) || 'نقشه') + ' — ' + st, note || (st === 'تأیید شده' ? 'نقشه تأیید و برای همهٔ تیم‌ها منتشر شد.' : ''), id).catch(() => {}); }catch(er){}
     try{ if(window.ntCc) window.ntCc('notif.ds', 'نقشه ' + st + ': ' + (pick(r, AD.dNo) || pick(r, AD.dTitle) || ''), (pick(r, AD.dParty) || '') + ' — ' + (pick(r, AD.dTitle) || '') + ' ' + st + '.', [String(pick(r, AD.eng) || '')]); }catch(er){}
     try{ Object.assign(r, {'وضعیت مدرک': st}); }catch(er){}
     if(box){ box.classList.remove('busy'); box.classList.add('done'); const a = box.querySelector('.dq-act'); if(a) a.innerHTML = '<i class="dq-dn">' + esc(st) + ' ✓</i>'; }
@@ -63036,7 +62990,7 @@ body.axq-open{overflow:hidden;}
   const orgIsAdmin = (o, u) => { if(!u && !org.mem.some(m => m.o === o && m.a)){ try{ if(isRootUser()) return true; }catch(e){} } const k = nameKey(u || activeUserName() || ''); return org.mem.some(m => m.o === o && nameKey(m.u) === k && m.a); };
   const orgTypeT = t => ({cons: 'طراحی و مشاوره', emp: 'کارفرما', ctr: 'پیمانکاری', own: 'سرمایه‌گذار'})[t] || 'سازمان';
   const orgW = async (kind, value, del) => del
-    ? supaFetchRaw('lists?kind=eq.' + encodeURIComponent(kind) + '&value=eq.' + encodeURIComponent(value), {method: 'DELETE'})
+    ? listsDel(kind, {eq: value}, 1)
     : supaFetchRaw('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind, value, project_id: '*'}]});
   const orgMemVal = m => [m.o, m.u, m.r || '', m.a ? '1' : '0'].join('¦');
   async function orgMemSet(o, u, r, a){ const old = org.mem.find(m => m.o === o && nameKey(m.u) === nameKey(u)); if(old) await orgW(ORGM_K, old.raw, true);
@@ -63138,7 +63092,7 @@ body.axq-open{overflow:hidden;}
       try{ const row = {title: g('title'), owner1: g('owner'), side: g('pj') || 'داخلی', start_date: todayShamsi(), due_date: due, co_space: o, project_id: '*', created_by: me};
         const made = await supaFetchRaw('tasks', {method: 'POST', body: [row], prefer: 'return=representation'});
         orgSt.T.push(Object.assign({id: (made && made[0] && made[0].id) || ('t' + Date.now()), done: false}, row));
-        try{ if(nameKey(row.owner1) !== nameKey(me)) await sendAction({action: 'nudge', from: me, to: row.owner1, kind: 'پیام', itemId: '', title: 'کار تازه از ' + o, message: row.title + (due ? ' — موعد ' + toFa(due) : '')}); }catch(er){}
+        try{ if(nameKey(row.owner1) !== nameKey(me)) await nudgeTo(row.owner1, 'پیام', 'کار تازه از ' + o, row.title + (due ? ' — موعد ' + toFa(due) : ''), '', {from: me}); }catch(er){}
         shrToast('کار ثبت و به ' + row.owner1 + ' ابلاغ شد'); orgPaint(); }catch(er){ sv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er) + (/co_space|column/.test(String(er && er.message)) ? ' — org_space.sql را اجرا کنید.' : '')); } return; }
     const dn = t.closest('[data-orgdone]'); if(dn && !dn.disabled){ const x = orgSt.T.find(y => String(y.id) === dn.dataset.orgdone); if(!x) return; const v = !x.done;
       try{ await supaFetchRaw('tasks?id=eq.' + encodeURIComponent(x.id), {method: 'PATCH', body: {done: v, doing: false}}); x.done = v; orgPaint(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
@@ -63204,7 +63158,7 @@ body.axq-open{overflow:hidden;}
   const extIsExt = () => { try{ const L = rawLevel(); return L === 4 || L === 6 || L === 8 || L === 9; }catch(e){ return false; } };
   window.extIsExt = extIsExt;
   async function extSave(user, party, type){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(EXT_KIND) + '&value=like.' + encodeURIComponent(String(user).replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
+    await recDel(EXT_KIND, String(user)).catch(() => {});
     if(party) await kxListAdd(EXT_KIND, user + '¦' + party + (type ? '¦' + type : '')); if(party && type) coTeamT.set(party, type);
     if(party) extParty.set(nameKey(user), party); else extParty.delete(nameKey(user));
     try{ clearNetCache(); }catch(e){}
@@ -63232,7 +63186,7 @@ body.axq-open{overflow:hidden;}
   async function sugDecide(key, st, note){
     const o = sugList.find(x => x.key === key); if(!o) return;
     const n = Object.assign({}, o, {st, dec: activeUserName(), decAt: todayShamsi(), note: note || ''}); delete n.key; delete n.raw;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(SUG_KIND) + '&value=like.' + encodeURIComponent(key + '¦*'), {method:'DELETE'});
+    await listsDel(SUG_KIND, {like: key + '¦*'});
     await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(n));
     Object.assign(o, n, {raw: key + '¦' + JSON.stringify(n)});
   }
@@ -63264,7 +63218,7 @@ body.axq-open{overflow:hidden;}
   }, true);
   /* عکس کارت پیمانکار و طرف‌ها؛ مدیر سامانه و مسئول پرونده‌ها دکمهٔ تغییر عکس دارند */
   function ctAvaHtml(name){
-    let ed = false; try{ ed = isAdminUser() || can('ctr.contact') || can('ctr.edit') || can('write.adm'); }catch(e){}
+    let ed = false; try{ ed = canAny('ctr.contact', 'ctr.edit', 'write.adm'); }catch(e){}
     return '<span class="ct-ava">' + avatarHtml(name, 'lg', true) + (ed ? '<button type="button" class="ct-cam" data-ctava="' + esc(name) + '" title="تغییر عکس" aria-label="تغییر عکس">' + PF_I.cam + '</button>' : '') + '</span>';
   }
   document.addEventListener('click', e => {
@@ -63391,7 +63345,7 @@ body.axq-open{overflow:hidden;}
   function discIcon(d){ const m = discFind(d); return m ? {h: +m.h || 205, t: m.t, svg: discSvg(m.i)} : null; }
   window.discIcon = discIcon; window.discFind = discFind;
   window.discOpen = function(focus){
-    const ed = (function(){ try{ return isAdminUser() || can('ctr.contact'); }catch(e){ return false; } })();
+    const ed = (function(){ try{ return canAny('ctr.contact'); }catch(e){ return false; } })();
     let L = discList().map(x => Object.assign({}, x)), tab = focus ? 'ctr' : 'list', q = '', op = -1;
     const ctrs = () => { const M = new Map(); try{ (adminAll || []).forEach(a => { if(a.kind !== 'contract' || !a.row) return; ctrPartySplit(String(pick(a.row,AD.cParty) || '')).forEach(pp => { const c = ctrCanon(pp); if(c) M.set(nameKey(c), c); }); }); }catch(e){}
       try{ Array.from(ctrContacts.values()).forEach(c => { if(c && c.name && (!c.t || c.t === 'ctr' || c.t === 'sup')) M.set(nameKey(c.name), c.name); }); }catch(e){} return Array.from(M.values()).sort((a, b) => a.localeCompare(b, 'fa')); };
@@ -63495,7 +63449,7 @@ body.axq-open{overflow:hidden;}
       ptyCol = Object.assign({}, PTY_DEF, o); try{ localStorage.setItem('siteLogM.ptyCol', JSON.stringify(o)); }catch(e){} ptyApply(); }catch(e){}
   }
   setTimeout(ptyLoad, 2400);
-  const ptyCanEdit = () => { try{ return isAdminUser() || can('org.edit'); }catch(e){ return false; } };
+  const ptyCanEdit = () => { try{ return canAny('org.edit'); }catch(e){ return false; } };
   window.ptyOpen = function(){
     let m = document.getElementById('ptyM'); if(m) m.remove();
     const ed = ptyCanEdit(), cur = Object.assign({}, ptyCol);
@@ -63518,7 +63472,7 @@ body.axq-open{overflow:hidden;}
       sv.disabled = true;
       const o = {}; Object.keys(PTY_DEF).forEach(k => { if(ptyOk(cur[k]) && cur[k].toLowerCase() !== PTY_DEF[k]) o[k] = cur[k].toLowerCase(); });
       try{
-        if(BACKEND === 'supabase'){ await supaFetch('lists?kind=eq.' + encodeURIComponent(PTY_KIND), {method: 'DELETE'}); if(Object.keys(o).length) await kxListAdd(PTY_KIND, 'cfg¦' + JSON.stringify(o)); }
+        if(BACKEND === 'supabase'){ await listsDel(PTY_KIND); if(Object.keys(o).length) await kxListAdd(PTY_KIND, 'cfg¦' + JSON.stringify(o)); }
         ptyCol = Object.assign({}, PTY_DEF, o); try{ localStorage.setItem('siteLogM.ptyCol', JSON.stringify(o)); }catch(er){} ptyApply();
         m.remove(); try{ shrToast('رنگ طرف‌ها ثبت شد'); }catch(er){}
       }catch(err){ sv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
@@ -63956,10 +63910,8 @@ body.axq-open{overflow:hidden;}
   window.rptSetReq = async L => { REQUIRED_REPORTERS.splice(0, REQUIRED_REPORTERS.length, ...L); await rptCfgSave(); };
   async function rptCfgSave(){
     rptCfg.req = REQUIRED_REPORTERS.slice();
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(RPT_KIND), {method:'DELETE'}); }catch(e){}
-    await supaFetch('lists?on_conflict=kind,value', {
-      method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: RPT_KIND, value: JSON.stringify(rptCfg)}]});
+    try{ await listsDel(RPT_KIND); }catch(e){}
+    await listsPut([{kind: RPT_KIND, value: JSON.stringify(rptCfg)}], 'merge');
     clearNetCache();
   }
   /* وظیفهٔ هر گزارش‌دهنده: گزارش روزانه (با ساعت مهلت)، گزارش کارگری (مجموع روز، با ساعت
@@ -64008,10 +63960,8 @@ body.axq-open{overflow:hidden;}
     try{ NORM_CACHE.clear(); }catch(e){}
   }
   async function aliasSave(){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(ALIAS_KIND), {method:'DELETE'}).catch(() => {});
-    if(aliasPairs.length) await supaFetch('lists?on_conflict=kind,value', {
-      method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body: aliasPairs.map(x => ({kind: ALIAS_KIND, value: x.a + ALIAS_SEP + x.b}))});
+    await listsDel(ALIAS_KIND).catch(() => {});
+    if(aliasPairs.length) await listsPut(aliasPairs.map(x => ({kind: ALIAS_KIND, value: x.a + ALIAS_SEP + x.b})), 'merge');
     aliasRebuild();
     clearNetCache();
   }
@@ -66464,7 +66414,7 @@ body.axq-open{overflow:hidden;}
     const {own} = ctEmpParts();
     if(!own.length) return '<div class="esh-empty"><span class="esh-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><b>هنوز سهم کارفرمایی ثبت نشده</b><small>در پروندهٔ هر کارفرما «جایگاه» را «صاحب‌کار» بگذارید و درصد سهمش را در بخش «سهام» بنویسید؛ نمودار سهم‌ها همین‌جا ساخته می‌شود.</small></div>';
     const tot = own.reduce((t, x) => t + x.sh, 0), amt = own.reduce((t, x) => t + x.sa, 0);
-    let ed = false; try{ ed = isAdminUser() || can('ctr.contact'); }catch(e){}
+    let ed = false; try{ ed = canAny('ctr.contact'); }catch(e){}
     return '<div class="cf emp-sh"><div class="rc-title">سهم کارفرمایان<span class="n">' + toFa(own.length) + '</span><small style="margin-inline-start:auto;font-weight:600;color:var(--muted)">جمع ' + toFa(Math.round(tot * 100) / 100) + '٪' + (amt ? ' · ' + esc(shTmn(amt)) : '') + '</small></div>'
       + '<div class="esh-bar">' + own.filter(x => x.sh).map((x, i) => '<i style="flex:' + x.sh + ';--h:' + ((i * 67) % 360) + '" title="' + esc(x.n) + ' ' + toFa(x.sh) + '٪"></i>').join('') + (tot < 100 ? '<i class="rest" style="flex:' + (100 - tot) + '" title="تعریف‌نشده"></i>' : '') + '</div>'
       + own.slice().sort((a, b) => b.sh - a.sh).map((x, i) => '<div class="esh-r"><i class="esh-av">' + avatarHtml(x.n, 'sm', true) + '</i><span><b>' + esc(x.n) + '</b><small>' + esc([x.sn, x.sa ? shTmn(x.sa) : ''].filter(Boolean).join(' · ') || x.ro) + '</small></span>'
@@ -71066,6 +71016,18 @@ body.axq-open{overflow:hidden;}
   window.maintSet = async function(on, msg){ let a = false; try{ a = isAdminUser(); }catch(e){} if(!a) return;
     await fxPut(MAINT_K, 'cfg', on ? {on: true, msg: msg || '', by: activeUserName(), at: Date.now()} : {on: false, by: activeUserName(), at: Date.now()}); await maintLoad(); };
   document.addEventListener('click', async e => { if(e.target.closest && e.target.closest('[data-maintoff]')){ try{ await window.maintSet(false); shrToast('حالت نگهداری خاموش شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } } });
+  /* ۷۹۲: درگاه واحد جدول «lists» (تنظیم‌ها و فهرست‌های کلید/مقدار). نوشتن و حذف فقط از این دو؛
+     ساختن نشانی و سرآیندها یک جاست تا انتقال به API سرور فقط همین‌جا را عوض کند.
+     listsPut(rows, 'merge'|'ignore', raw) — درج/به‌روزرسانی بر پایهٔ (kind,value)
+     listsDel(kind, {eq|like}, raw)        — حذف همهٔ ردیف‌های یک نوع، یا ردیف برابر/شبیه */
+  function listsQ(kind, f){ return 'lists?kind=eq.' + encodeURIComponent(kind) + (f && f.eq != null ? '&value=eq.' + encodeURIComponent(f.eq) : f && f.like != null ? '&value=like.' + encodeURIComponent(f.like) : ''); }
+  function listsDel(kind, f, raw){ return (raw ? supaFetchRaw : supaFetch)(listsQ(kind, f), {method: 'DELETE'}); }
+  function listsPut(rows, mode, raw){ return (raw ? supaFetchRaw : supaFetch)('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=' + (mode === 'ignore' ? 'ignore' : 'merge') + '-duplicates'}, body: rows}); }
+  /* رکوردهای «کلید¦JSON» در یک نوع از lists (الگوی رایج تنظیم‌های هر بخش) */
+  function recPut(kind, key, obj, mode, raw){ return listsPut([{kind, value: key + '¦' + JSON.stringify(obj)}], mode, raw); }
+  function recDel(kind, key, raw){ return listsDel(kind, {like: String(key).replace(/[*%]/g, '') + '¦*'}, raw); }
+  /* جایگزینی یک رکورد: حذف نسخهٔ قبلی و درج تازه (obj تهی = فقط حذف) */
+  async function recSave(kind, key, obj){ await recDel(kind, key).catch(() => {}); if(obj != null && obj !== false && obj !== '') await recPut(kind, key, obj, 'merge'); }
   async function supaFetch(path, opts){
     if(maintBlocks(path, opts)) throw new Error('سایت در حالت نگهداری است و فعلاً ثبت و ویرایش ممکن نیست. ' + ((maint && maint.msg) || ''));
     /* فضای شرکت: کار تازه با برچسب شرکت ثبت می‌شود؛ خواندن کارها فقط کارهای فضای فعلی را برمی‌گرداند */
@@ -72518,9 +72480,7 @@ body.axq-open{overflow:hidden;}
     const rows = pairs.filter(p => p && p[0] && p[1]).map(p => ({kind:p[0], value:String(p[1]).trim()}));
     if(!rows.length) return;
     try{
-      await supaFetch('lists?on_conflict=kind,value', {
-        method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body: rows
-      });
+      await listsPut(rows, 'ignore');
     }catch(e){}
   }
 
@@ -72541,7 +72501,7 @@ body.axq-open{overflow:hidden;}
       try{ const f = new File([JSON.stringify(row)], 'trash-' + table + '-' + id + '.json', {type: 'application/json'}); meta.lk = await s3UpMain(f, null, 'trash'); body = JSON.stringify(meta); }
       catch(e){ body = JSON.stringify(Object.assign({}, meta, {row: null, big: 1})); }
     }
-    await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: TRASH_KIND, value: meta.at + '¦' + body}]});
+    await listsPut([{kind: TRASH_KIND, value: meta.at + '¦' + body}], 'merge');
   }
   async function trashList(){
     const R = await supaFetch('lists?kind=eq.' + encodeURIComponent(TRASH_KIND) + '&select=value&order=value.desc&limit=60');
@@ -72552,7 +72512,7 @@ body.axq-open{overflow:hidden;}
     if(!row && it.lk){ const m = String(it.lk).match(/^s3b?:([^#]+)#?(.*)$/); const u = m ? await s3Url(m[1], m[2] || '', false) : ''; if(u){ const r = await fetch(u); row = await r.json(); } }
     if(!row) throw new Error('نسخهٔ ذخیره‌شدهٔ این مورد در دسترس نیست');
     await supaFetch(it.t + '?on_conflict=id', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [row]});
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(TRASH_KIND) + '&value=eq.' + encodeURIComponent(it.raw), {method: 'DELETE'});
+    await listsDel(TRASH_KIND, {eq: it.raw});
     try{ clearNetCache(); }catch(e){}
   }
   window.trashList = trashList; window.trashRestore = trashRestore; window.__trashKeep = trashKeep;
@@ -72924,13 +72884,19 @@ body.axq-open{overflow:hidden;}
       const rcp = milestoneRecipients();
       if(ev === 'sent') empHolderNames().forEach(n => { if(!rcp.some(x => nameKey(x) === nameKey(n))) rcp.unshift(n); });
       for(const w of (ev === 'sent' ? rcp.filter(x => nameKey(x) !== nameKey(me)) : rcp)){
-        try{ await sendActionRaw({action:'nudge', from: me, to: w, kind: DONE_KIND, itemId: id,
-          title: kind + CM_SEP + (ev === 'sent' ? 'ارسال به کارفرما' : payLbl) + CM_SEP + docT, message: msg, date: todayShamsi()}); }catch(e){}
+        try{ await nudgeTo(w, DONE_KIND, kind + CM_SEP + (ev === 'sent' ? 'ارسال به کارفرما' : payLbl) + CM_SEP + docT, msg, id, {raw: 1, from: me}); }catch(e){}
       }
     }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
     try{ if(typeof syncInbox === 'function') syncInbox(); }catch(e){}
   }
+  /* ۷۹۲: درگاه واحد اعلان — همهٔ بخش‌ها اعلان را فقط از این دو می‌فرستند (فرستنده، تاریخ و شناسه یک جا؛
+     «nudgeMany» تکراری‌ها و خودِ فرستنده را کنار می‌گذارد). انتقال ارسال به سرور فقط همین‌جا را عوض می‌کند. */
+  function nudgeTo(to, kind, title, message, itemId, o){ o = o || {};
+    return (o.raw ? sendActionRaw : sendAction)({action: 'nudge', from: o.from || activeUserName(), to: to || '', kind, itemId: itemId == null ? '' : itemId, title: title == null ? '' : title, message: message == null ? '' : message, date: o.date || todayShamsi()}); }
+  async function nudgeMany(names, kind, title, message, itemId, o){ const me = nameKey((o && o.from) || activeUserName()), seen = new Set(); let n = 0;
+    for(const w of names || []){ const k = nameKey(w); if(!w || seen.has(k) || k === me) continue; seen.add(k); try{ if(await nudgeTo(w, kind, title, message, itemId, o)) n++; }catch(e){} }
+    return n; }
   async function sendActionRaw(obj){
     if(obj && ['nudge','nudgeRead','update','delete'].indexOf(obj.action) !== -1
        && typeof invalidateNudges === 'function') invalidateNudges();
@@ -73657,7 +73623,7 @@ body.axq-open{overflow:hidden;}
       const D = await r.json();
       const have = k => new Set((lists[k] || []).map(String));
       const put = async (kind, vals) => { const h = have(kind), body = Array.from(new Set(vals.map(v => String(v || '').trim()).filter(v => v && !h.has(v)))).map(value => ({kind, value}));
-        for(let i = 0; i < body.length; i += 200) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: body.slice(i, i + 200)}); return body.map(x => x.value); };
+        for(let i = 0; i < body.length; i += 200) await listsPut(body.slice(i, i + 200), 'ignore'); return body.map(x => x.value); };
       const LID = {'پیمانکار': 'contractorList', 'ماشین‌آلات': 'machineList', 'موقعیت جزء': 'subList', 'تخصص': 'skillList'};
       for(const k of Object.keys(D.lists || {})){ const add = await put(k, D.lists[k]); try{ LID[k] && mergeIntoList(LID[k], add); }catch(e){} }
       const ctHave = new Set(CT_BASE.map(x => x.n));
@@ -73665,7 +73631,7 @@ body.axq-open{overflow:hidden;}
       if(ctAdd.length){ const L = {}; L[CT_BASE_K] = (lists[CT_BASE_K] || []).concat(ctAdd); window.ctBaseLoad(L); }
       try{ if(!window.rptHasCfg() && Array.isArray(D.reporters) && D.reporters.length) await window.rptSetReq(D.reporters); }catch(e){}
       try{ window.pjSeedP1 && await window.pjSeedP1(D); }catch(e){}
-      await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind: SEED_MARK, value: 'v' + (D.v || 1)}]});
+      await listsPut([{kind: SEED_MARK, value: 'v' + (D.v || 1)}], 'ignore');
       window.seedP1Run.__done = 1;
       try{ clearNetCache(); }catch(e){}
     }catch(e){ try{ console.warn('seedP1', e); }catch(e2){} }
@@ -73841,8 +73807,8 @@ body.axq-open{overflow:hidden;}
   const docLocOf = (kind, r) => DOC_LOC.get(kind + ':' + String(pick(r,AD.id) || '')) || '';
   window.docLocOf = docLocOf;
   async function docLocSave(kind, id, v){ id = String(id || ''); if(!id) return; const k = kind + ':' + id; v = String(v || '').trim(); if((DOC_LOC.get(k) || '') === v) return;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(DOC_LOC_KIND) + '&value=like.' + encodeURIComponent(k + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(v){ await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: DOC_LOC_KIND, value: k + '¦' + v}]}); DOC_LOC.set(k, v); } else DOC_LOC.delete(k);
+    await listsDel(DOC_LOC_KIND, {like: k + '¦*'}).catch(() => {});
+    if(v){ await listsPut([{kind: DOC_LOC_KIND, value: k + '¦' + v}], 'merge'); DOC_LOC.set(k, v); } else DOC_LOC.delete(k);
     try{ clearNetCache(); }catch(e){} }
   window.docLocSave = docLocSave;
   function docLocSecHtml(kind, r){ const cur = r && pick(r,AD.id) ? docLocOf(kind, r) : '', zi = cur.indexOf(' › '), l1 = zi > 0 ? cur.slice(0, zi) : cur, sub = zi > 0 ? cur.slice(zi + 3) : '', uid = 'dl' + Math.random().toString(36).slice(2, 8);
@@ -73888,8 +73854,8 @@ body.axq-open{overflow:hidden;}
   async function ltrMetaSave(id, m, row){ id = String(id || ''); if(!id) return;
     const old = LTR_META.get(id) || {}, cc = Array.from(new Set((m.cc || []).map(x => String(x).trim()).filter(Boolean)));
     const nv = {sc: m.sc === 'in' ? 'in' : 'ex', team: m.sc === 'in' ? (old.team || ltrTeamOf(activeUserName())) : '', cc};
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(LTR_META_KIND) + '&value=like.' + encodeURIComponent(id + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(nv.sc === 'in' || cc.length){ await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: LTR_META_KIND, value: id + '¦' + JSON.stringify(nv)}]}); LTR_META.set(id, nv); }
+    await listsDel(LTR_META_KIND, {like: id + '¦*'}).catch(() => {});
+    if(nv.sc === 'in' || cc.length){ await recPut(LTR_META_KIND, id, nv, 'merge'); LTR_META.set(id, nv); }
     else LTR_META.delete(id);
     /* رونوشتِ تازه: اعلان به همان شخص */
     const was = new Set((old.cc || []).map(nameKey)), me = nameKey(activeUserName() || '');
@@ -73897,8 +73863,7 @@ body.axq-open{overflow:hidden;}
     const sent = new Set([me]);
     for(const e0 of cc){ if(was.has(nameKey(e0))) continue; const c0 = ccParse(e0);
       for(const n of ccMembers(e0)){ const k0 = nameKey(n); if(!k0 || sent.has(k0)) continue; sent.add(k0);
-        try{ await sendAction({action: 'nudge', from: activeUserName(), to: n, kind: 'letter', itemId: id, title: ttl,
-          message: activeUserName() + ' رونوشت این نامه را ' + (c0.t === 'p' ? 'برای شما' : 'برای «' + c0.label + '»') + ' فرستاد.', date: todayShamsi()}); }catch(e){} } }
+        try{ await nudgeTo(n, 'letter', ttl, activeUserName() + ' رونوشت این نامه را ' + (c0.t === 'p' ? 'برای شما' : 'برای «' + c0.label + '»') + ' فرستاد.', id); }catch(e){} } }
     try{ clearNetCache(); }catch(e){}
   }
   window.ltrMetaSave = ltrMetaSave;
@@ -74056,7 +74021,7 @@ body.axq-open{overflow:hidden;}
   /* افزودن فایل به سند: هر کس ویرایش می‌کند، به‌علاوهٔ ادمین، مدیر پروژه و کارشناس دفتر فنی */
   function canUploadAdm(kind, r){
     try{ if(canEditAdm(kind, r)) return true; }catch(e){}
-    try{ if(isAdminUser() || can('adm.upload') || can('write.adm') || can('adm.editAny')) return true; }catch(e){}
+    try{ if(canAny('adm.upload', 'write.adm', 'adm.editAny')) return true; }catch(e){}
     return false;
   }
   function canEditAdm(kind, r){
@@ -75020,8 +74985,7 @@ body.axq-open{overflow:hidden;}
     const clean = (steps || []).filter(s => s && String(s.name || '').trim()).map(s => ({name: String(s.name).trim(), label: String(s.label || '').trim()}));
     const pid = rvPid(), scope = pid === 'p1' ? '&value=not.like.' + encodeURIComponent('*"pj":*') : '&value=like.' + encodeURIComponent('*"pj":"' + pid + '"*');
     try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(RVC_KIND) + scope, {method:'DELETE'}); }catch(e){}
-    if(clean.length) await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: RVC_KIND, value: JSON.stringify(pid === 'p1' ? {steps: clean} : {steps: clean, pj: pid})}]});
+    if(clean.length) await listsPut([{kind: RVC_KIND, value: JSON.stringify(pid === 'p1' ? {steps: clean} : {steps: clean, pj: pid})}], 'merge');
     rvChain = {steps: clean};
     try{ clearNetCache(); }catch(e){}
   }
@@ -75167,7 +75131,7 @@ body.axq-open{overflow:hidden;}
     }else if(st === 'بررسی داخلی'){
       const who = reviewersOf(r), dn = reviewersDoneOf(r);
       const meK = nameKey(activeUserName());
-      let boss = false; try{ boss = isAdminUser() || can('review.tickAny'); }catch(e){}
+      let boss = false; try{ boss = canAny('review.tickAny'); }catch(e){}
       const tickOf = n => (id && (boss || nameKey(n) === meK)) ? {id: id, kind: kind} : null;
       const nDone = who.filter(n => dn.has(nameKey(n))).length;
       if(who.length){
@@ -75206,7 +75170,7 @@ body.axq-open{overflow:hidden;}
     /* هرکس می‌تواند تیک خودش را بزند؛ ادمین و مدیر برای همه. */
     const meK0 = nameKey(activeUserName());
     let boss = false;
-    try{ boss = isAdminUser() || can('review.tickAny'); }catch(e){}
+    try{ boss = canAny('review.tickAny'); }catch(e){}
     const tickOf = n => (id && (boss || nameKey(n) === meK0)) ? {id: id, kind: kind} : null;
     const stepLab = rvLevelLabel(r);
     const inner = '<u>' + (stepLab ? 'تأیید ' + esc(stepLab) : 'بررسی داخلی') + '</u>'
@@ -75560,7 +75524,7 @@ body.axq-open{overflow:hidden;}
     const to = [];
     [ans.fix, own].forEach(n => { if(n && nameKey(n) !== nameKey(me) && !to.some(x => nameKey(x) === nameKey(n))) to.push(n); });
     for(const w of (to.length ? to : [''])){
-      try{ await sendActionRaw({action: 'nudge', from: me, to: w, kind: COMMENT_KIND, itemId: id, title: String(kind) + CM_SEP + '' + CM_SEP + title, message: msg, date: todayShamsi()}); }catch(e){}
+      try{ await nudgeTo(w, COMMENT_KIND, String(kind) + CM_SEP + '' + CM_SEP + title, msg, id, {raw: 1, from: me}); }catch(e){}
     }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
   }
@@ -75572,7 +75536,7 @@ body.axq-open{overflow:hidden;}
     try{ if(rj && rj.side === 'i') reviewersOf(row).forEach(n => { if(nameKey(n) !== nameKey(me)) L.push(n); }); }catch(e){}
     const msg = me + ' پس از اصلاح دوباره فرستاد' + (rj ? ' (رد ' + toFa(rj.n) + ')' : '') + (ans.note ? ': ' + ans.note : '.');
     for(const w of L){ const k = nameKey(w); if(who.has(k)) continue; who.add(k);
-      try{ await sendActionRaw({action: 'nudge', from: me, to: w, kind: COMMENT_KIND, itemId: id, title: String(kind) + CM_SEP + '' + CM_SEP + rfTitle(kind, row), message: msg, date: todayShamsi()}); }catch(e){} }
+      try{ await nudgeTo(w, COMMENT_KIND, String(kind) + CM_SEP + '' + CM_SEP + rfTitle(kind, row), msg, id, {raw: 1, from: me}); }catch(e){} }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
   }
   window.rjNotify = rjNotify; window.rsNotify = rsNotify;
@@ -75699,7 +75663,7 @@ body.axq-open{overflow:hidden;}
       const k = [kind, id, nameKey(w), day].join('|'); if(rvNotified.has(k)) continue;
       let dup = false; try{ dup = ((typeof nudgeCache !== 'undefined' ? nudgeCache.rows : []) || []).some(x => String(pick(x,N.itemId) || '') === String(id) && nameKey(pick(x,N.to)) === nameKey(w) && /بررسی داخلی این مورد را به شما سپرد/.test(String(pick(x,N.msg) || '')) && dayKey(pick(x,N.date)) === dayKey(day)); }catch(e){}
       rvNotified.add(k); if(dup) continue;
-      try{ await sendAction({action:'nudge', from: me, to: w, kind: kind, itemId: id, title: title, date: day, message: msg}); }catch(e){}
+      try{ await nudgeTo(w, kind, title, msg, id, {from: me, date: day}); }catch(e){}
     }
     if(typeof invalidateNudges === 'function') invalidateNudges();
   }
@@ -75732,7 +75696,7 @@ body.axq-open{overflow:hidden;}
   async function rvCtrSet(kind, id, on){
     const k = rvcKey(kind, id);
     if(BACKEND === 'supabase'){
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(RVP_KIND) + '&value=like.' + encodeURIComponent(k + '¦*'), {method: 'DELETE'});
+      await listsDel(RVP_KIND, {like: k + '¦*'});
       if(!on) await kxListAdd(RVP_KIND, k + '¦' + JSON.stringify({nc: 1}));
     }
     if(on) rvcMap.delete(k); else rvcMap.set(k, {nc: 1});
@@ -76041,7 +76005,7 @@ body.axq-open{overflow:hidden;}
       const row = rowMap.get(id, kind);
       if(!row) return true;
       let boss = false;
-      try{ boss = isAdminUser() || can('review.tickAny'); }catch(e2){}
+      try{ boss = canAny('review.tickAny'); }catch(e2){}
       if(!boss && nameKey(nm) !== nameKey(activeUserName())){
         showDialog('warn','فقط تیک خودتان','هرکس تیک خودش را می‌زند؛ ادمین و مدیریت برای همه.');
         return true;
@@ -76231,7 +76195,7 @@ body.axq-open{overflow:hidden;}
       /* رد در گردش: ردکننده انتخاب می‌کند چه کسی اصلاح یا ریوایز کند؛ مسئول مورد عوض می‌شود و تلنگر می‌رود */
       const fixer = ''; /* ۷۹۰: اصلاح‌کننده، علت و مهلت را پنجرهٔ «ثبت رد» در sendAction می‌پرسد */
       const ok = await sendAction({action:'update', target:kind, id:id, values:values});
-      if(ok && fixer && nameKey(fixer) !== nameKey(activeUserName())){ try{ await sendAction({action:'nudge', from: activeUserName(), to: fixer, kind: kind, itemId: id, title: (typeof rfTitle === 'function' ? rfTitle(kind, rowNow) : ''), message: activeUserName() + ' این مورد را برای اصلاح به شما سپرد.', date: todayShamsi()}); if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){} }
+      if(ok && fixer && nameKey(fixer) !== nameKey(activeUserName())){ try{ await nudgeTo(fixer, kind, typeof rfTitle === 'function' ? rfTitle(kind, rowNow) : '', activeUserName() + ' این مورد را برای اصلاح به شما سپرد.', id); if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){} }
       if(!ok){
         showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.');
         lastServerError = '';
@@ -78725,8 +78689,8 @@ body.axq-open{overflow:hidden;}
     const k = mnAttKey(subj, meet); if(!k || k === '|') return;
     const L = Array.from(new Set((names || []).map(x => String(x).trim()).filter(Boolean)));
     if(L.length) MN_ATT.set(k, L); else MN_ATT.delete(k);
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(MN_ATT_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}); }catch(e){}
-    if(L.length) try{ await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: MN_ATT_KIND, value: k + '¦' + JSON.stringify(L)}]}); }catch(e){}
+    try{ await recDel(MN_ATT_KIND, k); }catch(e){}
+    if(L.length) try{ await recPut(MN_ATT_KIND, k, L, 'merge'); }catch(e){}
     try{ clearNetCache(); }catch(e){}
   }
   window.mnAttSave = mnAttSave;
@@ -79601,10 +79565,8 @@ body.axq-open{overflow:hidden;}
     storageOff = upCfg.mode === 'drive';
   }
   async function upCfgSave(cfg){
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(UP_KIND), {method:'DELETE'}); }catch(e){}
-    await supaFetch('lists?on_conflict=kind,value', {
-      method:'POST', headers:{'Prefer':'resolution=merge-duplicates'},
-      body:[{kind: UP_KIND, value: JSON.stringify(cfg)}]});
+    try{ await listsDel(UP_KIND); }catch(e){}
+    await listsPut([{kind: UP_KIND, value: JSON.stringify(cfg)}], 'merge');
     upCfg = Object.assign({}, UP_DEF, cfg);
     storageOff = upCfg.mode === 'drive';
     try{ clearNetCache(); }catch(e){}
@@ -82690,11 +82652,7 @@ body.axq-open{overflow:hidden;}
   }
   window.sfLoad = sfLoad; window.sfCKey = sfCKey;
   window.SF_Sget = k => SF_S.get(k);
-  async function sfSaveRow(kind, key, obj){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=like.' + encodeURIComponent(key.replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(obj) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind, value: key + '¦' + JSON.stringify(obj)}]});
-    try{ clearNetCache(); }catch(e){}
-  }
+  async function sfSaveRow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
   const sfRetOf = ck => { const o = SF_C.get(ck); return o && o.ret != null ? +o.ret : null; };
   /* پیش‌پرداخت قرارداد: مبلغ و درصد استهلاک از ناخالص هر صورت وضعیت تا تسویهٔ کامل */
   /* ۷۵۸: الحاقیه می‌تواند مبلغ یا درصد استهلاک پیش‌پرداخت را عوض کند */
@@ -84179,7 +84137,7 @@ body.axq-open{overflow:hidden;}
       if(r.p) o.p = String(r.p).trim().slice(0, 80); if(r.nt) o.nt = String(r.nt).slice(0, 600); if(r.link) o.f = r.link; o.__r = r; return o; });
     if(objs.length){
       try{ const body = objs.map(o => { const r = o.__r; delete o.__r; o.__raw0 = r; return {kind: ARC_GEN_KIND, value: JSON.stringify(Object.assign({}, o, {__raw0: undefined}))}; });
-        await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body});
+        await listsPut(body, 'ignore');
         objs.forEach((o, k) => { o.__raw0.st = 'ok'; delete o.__raw0; o.__raw = body[k].value; (arc.gen = arc.gen || []).unshift(o); });
         try{ clearNetCache(); }catch(err){}
       }catch(err){ objs.forEach(o => { if(o.__raw0){ o.__raw0.st = 'err'; delete o.__raw0; } }); B.busy = false; arcRender(); showDialog('err', 'ذخیره نشد', friendlyErr(err)); return; }
@@ -84239,7 +84197,7 @@ body.axq-open{overflow:hidden;}
             + (f.nt ? '<p class="arc-gnt">' + esc(f.nt) + '</p>' : '') + A.map(a => attachItemHtml(a, false)).join('') + '</div>'; }).join('') + '</div>'
         : '<div class="arc-none"><b>' + (L0.length ? 'سندی با این فیلتر نیست' : 'هنوز سند عمومی ثبت نشده') + '</b><small>مدارک پیمانکاران، بیمه‌نامه، ضمانت‌نامه، مجوزها و هر مدرک دیگر را با عنوان، نوع و شرح اینجا نگه دارید.</small></div>');
   }
-  const arcCanAdd = () => { try{ return isAdminUser() || can('write.adm'); }catch(e){ return false; } };
+  const arcCanAdd = () => { try{ return canAny('write.adm'); }catch(e){ return false; } };
   function arcFiles(){
     const out = [];
     (adminAll || []).forEach(x => {
@@ -84450,13 +84408,13 @@ body.axq-open{overflow:hidden;}
     const del = t.closest('[data-arcdel]');
     if(del){ const f = arc.forms.find(x => String(x.id) === del.dataset.arcdel); if(!f) return;
       if(!(await askConfirm('حذف فرم', '«' + f.t + '» از آرشیو برداشته شود؟ فایلش در فضای ذخیره‌سازی می‌ماند.', 'حذف'))) return;
-      try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(ARC_FORM_KIND) + '&value=eq.' + encodeURIComponent(f.__raw), {method:'DELETE'}); arc.forms = arc.forms.filter(x => x !== f); try{ clearNetCache(); }catch(err){} arcRender(); }
+      try{ await listsDel(ARC_FORM_KIND, {eq: f.__raw}); arc.forms = arc.forms.filter(x => x !== f); try{ clearNetCache(); }catch(err){} arcRender(); }
       catch(err){ showDialog('err', 'حذف نشد', friendlyErr(err)); } return; }
     const ga = t.closest('[data-arcgadd]'); if(ga){ arc.gadd = ga.dataset.arcgadd === '1'; arcRender(); if(arc.gadd){ const i = document.querySelector('#arcBody [data-arcg="t"]'); if(i) i.focus(); } return; }
     const gd = t.closest('[data-arcgdel]');
     if(gd){ const f = (arc.gen || []).find(x => String(x.id) === gd.dataset.arcgdel); if(!f) return;
       if(!(await askConfirm('حذف سند', '«' + f.t + '» از اسناد عمومی برداشته شود؟', 'حذف'))) return;
-      try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(ARC_GEN_KIND) + '&value=eq.' + encodeURIComponent(f.__raw), {method:'DELETE'}); arc.gen = arc.gen.filter(x => x !== f); try{ clearNetCache(); }catch(err){} arcRender(); }
+      try{ await listsDel(ARC_GEN_KIND, {eq: f.__raw}); arc.gen = arc.gen.filter(x => x !== f); try{ clearNetCache(); }catch(err){} arcRender(); }
       catch(err){ showDialog('err', 'حذف نشد', friendlyErr(err)); } return; }
     const gs = t.closest('[data-arcgsave]');
     if(gs){ const box = gs.closest('.arc-new'), v = k2 => String((box.querySelector('[data-arcg="' + k2 + '"]') || {}).value || '').trim();
@@ -84465,7 +84423,7 @@ body.axq-open{overflow:hidden;}
       const o = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: v('t').slice(0, 140), ty: v('ty') || 'سایر', by: activeUserName() || '', d: normDate(v('d')) || todayShamsi()};
       if(v('p')) o.p = v('p').slice(0, 80); if(v('nt')) o.nt = v('nt').slice(0, 600); if(files) o.f = files;
       gs.disabled = true;
-      try{ const raw = JSON.stringify(o); await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body:[{kind: ARC_GEN_KIND, value: raw}]});
+      try{ const raw = JSON.stringify(o); await listsPut([{kind: ARC_GEN_KIND, value: raw}], 'ignore');
         o.__raw = raw; (arc.gen = arc.gen || []).unshift(o); arc.gadd = false; try{ clearNetCache(); }catch(err){} arcRender(); try{ shrToast('سند در اسناد عمومی ذخیره شد'); }catch(err){} }
       catch(err){ gs.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(err)); }
       return; }
@@ -84480,7 +84438,7 @@ body.axq-open{overflow:hidden;}
       const o = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: title.slice(0, 120), g: (v('g') || 'سایر').slice(0, 40), f: files, by: activeUserName() || '', d: todayShamsi()};
       if(v('nt')) o.nt = v('nt').slice(0, 160);
       sv.disabled = true;
-      try{ const raw = JSON.stringify(o); await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=ignore-duplicates'}, body:[{kind: ARC_FORM_KIND, value: raw}]});
+      try{ const raw = JSON.stringify(o); await listsPut([{kind: ARC_FORM_KIND, value: raw}], 'ignore');
         o.__raw = raw; arc.forms.unshift(o); arc.add = false; try{ clearNetCache(); }catch(err){} arcRender(); try{ shrToast('فرم در آرشیو ذخیره شد'); }catch(err){} }
       catch(err){ sv.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(err)); }
     }
@@ -85230,7 +85188,7 @@ body.axq-open{overflow:hidden;}
   function criticalList(tasks, opts){
     const o = opts || {};
     const me = activeUserName();
-    let watchAll = false; try{ watchAll = isAdminUser() || can('task.watchAll'); }catch(e){}
+    let watchAll = false; try{ watchAll = canAny('task.watchAll'); }catch(e){}
     const out = [], seenAdm = new Set();
     (tasks || []).forEach(r => {
       const id = pick(r,T.id) || r.__admId;
@@ -86838,8 +86796,8 @@ body.axq-open{overflow:hidden;}
     if(!(await askConfirm('پیش‌فرض برای همه', 'نمای فعلی شما — نوع نما، ترتیب و گروه‌بندی در اسناد، فعالیت‌ها و برنامهٔ اجرا — برای همه پیش‌فرض شود؟ هر کس بعداً می‌تواند برای خودش عوضش کند.', 'ذخیره برای همه'))) return;
     const d = {ts: Date.now(), by: activeUserName() || '', v: vdSnap()};
     try{
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(VD_KIND), {method:'DELETE'}).catch(() => {});
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: VD_KIND, value: JSON.stringify(d)}]});
+      await listsDel(VD_KIND).catch(() => {});
+      await listsPut([{kind: VD_KIND, value: JSON.stringify(d)}], 'merge');
       try{ localStorage.setItem(VD_LS, JSON.stringify(d)); localStorage.setItem(VD_AP, String(d.ts)); }catch(e){}
       try{ clearNetCache(); }catch(e){}
       try{ shrToast('نمای پیش‌فرض برای همه ذخیره شد'); }catch(e){}
@@ -87873,7 +87831,7 @@ body.axq-open{overflow:hidden;}
   const CRS_ST = {open: 'باز', ans: 'پاسخ داده', closed: 'بسته'};
   let crsLoaded = false, crsBusy = false, crsAnsOpen = '';
   const crsGet = id => (((fxC.get(CRS_K) || []).find(x => x.id === id) || {}).o || {items: []});
-  const crsCanClose = () => { try{ return isAdminUser() || can('write.adm') || can('doc.design.all'); }catch(e){ return false; } };
+  const crsCanClose = () => { try{ return canAny('write.adm', 'doc.design.all'); }catch(e){ return false; } };
   /* طرفِ ثبت‌کننده خودکار از جایگاه همان نفر در چارت سازمانی — کسی نمی‌تواند به نام طرف یا شخص دیگری نظر بگذارد.
      طراح (سمت در واحد «طراحی» یا نام سمت شامل «طراح») پاسخ می‌دهد و نظر بررسی نمی‌گذارد؛ پیمانکار هیچ‌کدام. */
   function crsMySide(){
@@ -87885,7 +87843,7 @@ body.axq-open{overflow:hidden;}
   }
   const crsMyPos = () => { try{ return String(roleOf(activeUserName()) || '').trim(); }catch(e){ return ''; } };
   const crsCanReview = () => { const s = crsMySide(); return s === 'cons' || s === 'emp' || s === 'pm'; };
-  const crsCanAnswer = () => { try{ return crsMySide() === 'des' || isAdminUser() || can('doc.design.all'); }catch(e){ return false; } };
+  const crsCanAnswer = () => { try{ return crsMySide() === 'des' || canAny('doc.design.all'); }catch(e){ return false; } };
   function crsHtml(id, rev){
     const D = crsGet(id), L = D.items || [], open = L.filter(x => x.st !== 'closed').length;
     const lb = s => (CRS_SIDES.find(x => x[0] === s) || [s, s])[1];
@@ -88454,8 +88412,7 @@ body.axq-open{overflow:hidden;}
     if(!follower) return;
     const msg = 'شما مسئول پیگیری این بند صورتجلسه هستید: «' + (text || '') + '»'
       + (owner ? '\nمسئول انجام: ' + owner : '') + (due ? '\nموعد اقدام: ' + toFa(admDate(due) || due) : '') + '\nثبت: ' + me;
-    try{ await sendActionRaw({action:'nudge', from: me, to: follower, kind:'minute', itemId: id,
-      title: (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), message: msg, date: todayShamsi()}); }catch(e){}
+    try{ await nudgeTo(follower, 'minute', (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), msg, id, {raw: 1, from: me}); }catch(e){}
   }
   async function mnNotifyFollowers(created, item){
     for(let k = 0; k < created.length; k++){
@@ -88510,7 +88467,7 @@ body.axq-open{overflow:hidden;}
   async function prNotify(code, title, msg){
     const me = activeUserName();
     for(const w of prRecipients()){
-      try{ await sendActionRaw({action:'nudge', from: me, to: w, kind: PRC_NOTE_KIND, itemId: code, title, message: msg, date: todayShamsi()}); }catch(e){}
+      try{ await nudgeTo(w, PRC_NOTE_KIND, title, msg, code, {raw: 1, from: me}); }catch(e){}
     }
   }
   async function prcLoad(force){
@@ -88765,10 +88722,7 @@ body.axq-open{overflow:hidden;}
     const to = new Set(hseRecipients());
     if(d.aOwn && String(d.action || '').trim()) to.add(d.aOwn);
     if(d.fine && d.fine.on && d.fine.target === 'کارگر'){ try{ (listNames() || []).filter(n => !isAdminName(n) && (window.canUser ? window.canUser(n, 'crew.boss') : false)).forEach(n => to.add(n)); }catch(e){} }
-    for(const w of to){
-      if(nameKey(w) === nameKey(me)) continue;
-      try{ await sendActionRaw({action:'nudge', from: me, to: w, kind: HSE_NOTE_KIND, itemId: d.code, title: 'گزارش HSE ' + d.code + ' — ' + hseTypeT(d.type), message: msg, date: todayShamsi()}); }catch(e){}
-    }
+    await nudgeMany(Array.from(to), HSE_NOTE_KIND, 'گزارش HSE ' + d.code + ' — ' + hseTypeT(d.type), msg, d.code, {raw: 1, from: me});
   }
   function hseWorkerNames(){
     let W = []; try{ W = (typeof workersAll !== 'undefined' && workersAll.length) ? workersAll : workersLive; }catch(e){ W = []; }
@@ -89003,7 +88957,7 @@ body.axq-open{overflow:hidden;}
 
   /* ====== ۷۲۱: گزارش ایمنی و HSE (بازه، پیمانکار، نوع) + اکسل و PDF ====== */
   const hrp = {from:'', to:'', ctr:'', type:'all'};
-  const hseRepCan = () => { try{ return isAdminUser() || can('write.hse') || can('hse.notify'); }catch(e){ return false; } };
+  const hseRepCan = () => { try{ return canAny('write.hse', 'hse.notify'); }catch(e){ return false; } };
   const hseAmt = r => parseInt(toEn(String((r.fine && r.fine.amount) || '')).replace(/\D/g, ''), 10) || 0;
   const hseD = v => toEn(String(v || '')).replace(/-/g, '/');
   function hseRepRows(){
@@ -90780,7 +90734,7 @@ body.axq-open{overflow:hidden;}
     await loadTaskBlockers(true);
     await tbSync(taskId);
   }
-  const tbCanAdmin = () => { try{ return isAdminUser() || can('task.blockAdmin'); }catch(e){ return false; } };
+  const tbCanAdmin = () => { try{ return canAny('task.blockAdmin'); }catch(e){ return false; } };
   const tbFind = bid => { for(const arr of tbCache.items.values()){ const h = arr.find(x => x.id === String(bid)); if(h) return h; } return null; };
   async function tbEdit(bid, taskId, v){
     const it = tbFind(bid);
@@ -91900,8 +91854,8 @@ body.axq-open{overflow:hidden;}
     return out;
   }
   window.daRun = daRun; window.daGuess = daGuess;
-  const canEditTask = () => { try{ return isAdminUser() || can('task.edit') || can('adm.editAny'); }catch(e){ return false; } };
-  const canAddTask = () => { try{ return isAdminUser() || can('task.add'); }catch(e){ return false; } };
+  const canEditTask = () => { try{ return canAny('task.edit', 'adm.editAny'); }catch(e){ return false; } };
+  const canAddTask = () => { try{ return canAny('task.add'); }catch(e){ return false; } };
   const TK_DEP_T = {FS:'پایان به شروع', SS:'شروع به شروع', FF:'پایان به پایان', SF:'شروع به پایان'};
   function tkDepsOf(r){
     if(!r) return [];
@@ -91981,7 +91935,7 @@ body.axq-open{overflow:hidden;}
       + (act.length > 12 ? '<div class="tc2-more">و ' + toFa(act.length - 12) + ' فعالیت دیگر</div>' : '') + (!act.length ? '<div class="tc2-none">همهٔ فعالیت‌های برنامه انجام شده‌اند.</div>' : '') + '</div>'; }); }
   window.schPfPaint = schPfPaint;
   new MutationObserver(() => { if(!document.querySelector('[data-pfsch]:not([data-done])')) return; tkPlanLoad().then(schPfPaint).catch(() => {}); }).observe(document.body, {childList: true, subtree: true});
-  function schCanEdit(){ try{ return can('tab.admin') || isAdminUser(); }catch(e){ return false; } }
+  function schCanEdit(){ try{ return canAny('tab.admin'); }catch(e){ return false; } }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-schact]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const ed = schCanEdit(); try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : '') + '&act=' + encodeURIComponent(b.dataset.schact) + (b.dataset.schdel ? '&del=1' : ''), '_blank', 'noopener'); }catch(er){} });
   function tkPlanInner(id){ const x = TKP.m && TKP.m[id]; if(!x) return '';
@@ -91995,7 +91949,7 @@ body.axq-open{overflow:hidden;}
     if(!TKP.m || Date.now() - TKP.at > 3 * 60000) tkPlanLoad();
     const h = tkPlanInner(id); return '<div class="tkpl" data-tkplan="' + esc(id) + '"' + (h ? '' : ' hidden') + '>' + h + '</div>'; }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tkplango]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    let ed = false; try{ ed = can('tab.admin') || isAdminUser(); }catch(er){} try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : '') + '&focus=' + encodeURIComponent(b.dataset.tkplango), '_blank', 'noopener'); }catch(er){} }, true);
+    let ed = false; try{ ed = canAny('tab.admin'); }catch(er){} try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : '') + '&focus=' + encodeURIComponent(b.dataset.tkplango), '_blank', 'noopener'); }catch(er){} }, true);
   function tkDepsHtml(r){
     if(!r || r.__adm) return '';
     const id = pick(r,T.id);
@@ -92150,7 +92104,7 @@ body.axq-open{overflow:hidden;}
         const nid = made && made[0] && made[0].id;
         if(nid && body.deps && body.deps.length){ try{ await supaFetch('tasks?id=eq.' + encodeURIComponent(nid), {method:'PATCH', body:{deps: body.deps}}); }catch(e){} }
         if(S.newCat && S.cat === S.newCat){
-          try{ await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: TK_CAT_KIND, value: S.newCat}]}); }catch(e){}
+          try{ await listsPut([{kind: TK_CAT_KIND, value: S.newCat}], 'merge'); }catch(e){}
         }
         clearNetCache(); m.hidden = true; teS = null;
         try{ await loadTasks(); }catch(e){}
@@ -92164,7 +92118,7 @@ body.axq-open{overflow:hidden;}
     try{
       await supaFetch('tasks?id=eq.' + encodeURIComponent(S.id), {method:'PATCH', body});
       if(S.newCat && S.cat === S.newCat){
-        try{ await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: TK_CAT_KIND, value: S.newCat}]}); }catch(e){}
+        try{ await listsPut([{kind: TK_CAT_KIND, value: S.newCat}], 'merge'); }catch(e){}
       }
       const set = (k, v) => setCell(r, k, v == null ? '' : v);
       set('عنوان فعالیت', body.title); set('مسئول 1', body.owner1); set('مسئول 2', body.owner2);
@@ -92726,7 +92680,7 @@ body.axq-open{overflow:hidden;}
     const byRank = (a,b) => ((a === 'بدون مسئول') - (b === 'بدون مسئول')) || ((lv(a) === 50) - (lv(b) === 50)) || roleRank(a) - roleRank(b) || lv(a) - lv(b) || byName(a,b);
     /* دیدن کارهای دیگران: ادمین و مدیریت همه را می‌بینند؛ بقیه همه را جز کارهای مدیر/ادمین */
     const meK = nameKey(activeUserName());
-    let seeMgr = false; try{ seeMgr = isAdminUser() || can('task.seeMgr'); }catch(e){}
+    let seeMgr = false; try{ seeMgr = canAny('task.seeMgr'); }catch(e){}
     const hideMgr = p => { if(seeMgr || p === 'بدون مسئول' || nameKey(p) === meK) return false;
       try{ return !isAdminName(p) && canUser(p, 'home.mgr'); }catch(e){ return false; } };
     const inNames  = Array.from(people.keys()).filter(p => !isOut(p) && !hideMgr(p)).sort(byRank);
@@ -94194,9 +94148,9 @@ body.axq-open{overflow:hidden;}
   const whNum = v => { const n = parseFloat(toEn(String(v == null ? '' : v)).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; };
   const whFmt = n => { n = Math.round((+n || 0) * 100) / 100; return toFa(String(n)); };
   const whProj = () => ((document.getElementById('brandProject') || {}).textContent || '').trim();
-  const whMgr = () => { try{ return isAdminUser() || can('wh.manage'); }catch(e){ return false; } };
+  const whMgr = () => { try{ return canAny('wh.manage'); }catch(e){ return false; } };
   const whCanReq = () => { try{ return whMgr() || can('wh.request'); }catch(e){ return false; } };
-  const whCanAppr = () => { try{ return isAdminUser() || can('wh.approve'); }catch(e){ return false; } };
+  const whCanAppr = () => { try{ return canAny('wh.approve'); }catch(e){ return false; } };
   async function whLoad(force){
     if(!force && wh.t && Date.now() - wh.t < 30000) return wh;
     if(wh.busy) return wh.busy;
@@ -94257,10 +94211,8 @@ body.axq-open{overflow:hidden;}
     mk('whSupList', wh.moves.filter(m => m.t === 'in').map(m => m.from));
   }
   async function whNotify(names, title, msg, ref){
-    const me = activeUserName(), sent = new Set();
     try{ if(window.ntCc) window.ntCc('notif.wh', title, msg, names); }catch(e){}
-    for(const w of names){ const k = nameKey(w); if(!w || sent.has(k) || k === nameKey(me)) continue; sent.add(k);
-      try{ await sendActionRaw({action:'nudge', from: me, to: w, kind: WH_NOTE_KIND, itemId: ref || '', title, message: msg, date: todayShamsi()}); }catch(e){} }
+    return nudgeMany(names, WH_NOTE_KIND, title, msg, ref, {raw: 1});
   }
   const whWho = usersWithPerm;
   const whLinesTxt = L => L.slice(0, 5).map(l => { const it = whItem(l.c); return '• ' + (it ? it.n : (l.d || l.c)) + ' — ' + whFmt(l.q) + ' ' + ((it && it.u) || l.u || ''); }).join('\n') + (L.length > 5 ? '\n…' : '');
@@ -94656,18 +94608,14 @@ body.axq-open{overflow:hidden;}
 
   /* ---- پروندهٔ پیمانکار: مصالح تحویلی ---- */
   function whCtrSlot(name){ return '<div class="wh-ctr" data-whctr="' + esc(name) + '"></div>'; }
-  async function whCtrFill(){
-    const slots = Array.from(document.querySelectorAll('[data-whctr]:not([data-done])')); if(!slots.length) return;
-    try{ await whLoad(); }catch(e){ return; }
-    slots.forEach(el => {
-      el.dataset.done = '1';
-      const nm = el.dataset.whctr; let can0 = ''; try{ can0 = ctrCanon(nm); }catch(e){ can0 = nm; }
-      const same = v => { if(!v) return false; if(nameKey(v) === nameKey(nm)) return true; try{ return nameKey(ctrCanon(v)) === nameKey(can0); }catch(e){ return false; } };
+  function whCtrFill(){
+    return fillSlots('whctr', whLoad, nm => {
+      const same = v => ctrSame(v, nm);
       const M = wh.moves.filter(m => (m.t === 'out' || m.t === 'loan' || m.t === 'ret') && (same(m.to) || same(m.from)));
-      if(!M.length) return;
+      if(!M.length) return '';
       const sum = new Map(); M.forEach(m => m.lines.forEach(l => { const s = m.t === 'ret' ? -1 : 1; sum.set(l.c, (sum.get(l.c) || 0) + s * whNum(l.q)); }));
       const loans = whLoansOpen().filter(x => same(x.m.to));
-      el.innerHTML = '<div class="pf-view"><div class="pf-vh"><b>مصالح تحویلی از انبار</b><small>' + toFa(M.length) + ' سند' + (loans.length ? ' · ' + toFa(loans.length) + ' امانت باز' : '') + '</small></div>'
+      return '<div class="pf-view"><div class="pf-vh"><b>مصالح تحویلی از انبار</b><small>' + toFa(M.length) + ' سند' + (loans.length ? ' · ' + toFa(loans.length) + ' امانت باز' : '') + '</small></div>'
         + Array.from(sum.entries()).filter(([, q]) => q).map(([c, q]) => { const it = whItem(c); return '<div class="pf-vr"><span class="pf-va"><b>' + esc(it ? it.n : c) + '</b><small dir="ltr">' + esc(c) + '</small></span><span class="pf-vc"></span><span class="pf-vq"><b>' + whFmt(q) + '</b> ' + esc((it && it.u) || '') + '</span></div>'; }).join('')
         + '</div>';
     });
@@ -94768,9 +94716,9 @@ body.axq-open{overflow:hidden;}
   const QC_ST = {wait:'در انتظار بازرسی', ok:'پذیرفته', cond:'پذیرفته مشروط', rej:'رد شد', cancel:'لغو شد'};
   const QC_SEV = ['جزئی','عمده','بحرانی'];
   const qc = {t: 0, busy: null, irs: [], ncrs: [], tpls: [], tab: '', q: '', f: 'open', draft: null, insp: null, saving: false};
-  const qcCanReq = () => { try{ return isAdminUser() || can('qc.request') || can('qc.inspect'); }catch(e){ return false; } };
-  const qcCanInsp = () => { try{ return isAdminUser() || can('qc.inspect'); }catch(e){ return false; } };
-  const qcCanTpl = () => { try{ return isAdminUser() || can('qc.manage'); }catch(e){ return false; } };
+  const qcCanReq = () => { try{ return canAny('qc.request', 'qc.inspect'); }catch(e){ return false; } };
+  const qcCanInsp = () => { try{ return canAny('qc.inspect'); }catch(e){ return false; } };
+  const qcCanTpl = () => { try{ return canAny('qc.manage'); }catch(e){ return false; } };
   async function qcLoad(force){
     if(!force && qc.t && Date.now() - qc.t < 30000) return qc;
     if(qc.busy) return qc.busy;
@@ -94804,14 +94752,12 @@ body.axq-open{overflow:hidden;}
   const QC_NCR_KEYS = ['no','date','ctr','fl','loc','disc','desc','sev','ir','due','fix','st','log','files','proj','close'];
   const qcTplAll = () => qc.tpls.filter(t => !t.off).concat(QC_BASE.filter(b => !qc.tpls.some(t => t.base === b.id)));
   const qcTpl = id => qcTplAll().find(t => t.id === id) || null;
-  const qcSame = (a, b) => { if(!a || !b) return false; if(nameKey(a) === nameKey(b)) return true; try{ return nameKey(ctrCanon(a)) === nameKey(ctrCanon(b)); }catch(e){ return false; } };
+  const qcSame = ctrSame;
   const qcNcrLate = n => n.st !== 'بسته' && n.due && daysSince(n.due) > 0;
   const qcWho = usersWithPerm;
   async function qcNotify(names, title, msg, ref){
-    const me = activeUserName(), sent = new Set();
     try{ if(window.ntCc) window.ntCc('notif.qc', title, msg, names); }catch(e){}
-    for(const w of names){ const k = nameKey(w); if(!w || sent.has(k) || k === nameKey(me)) continue; sent.add(k);
-      try{ await sendActionRaw({action:'nudge', from: me, to: w, kind: QC_NOTE_KIND, itemId: ref || '', title, message: msg, date: todayShamsi()}); }catch(e){} }
+    return nudgeMany(names, QC_NOTE_KIND, title, msg, ref, {raw: 1});
   }
   const QC_I = {
     ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -95151,16 +95097,13 @@ body.axq-open{overflow:hidden;}
 
   /* ---- پروندهٔ پیمانکار: کیفیت ---- */
   function qcCtrSlot(name){ return '<div class="qc-ctr" data-qcctr="' + esc(name) + '"></div>'; }
-  async function qcCtrFill(){
-    const slots = Array.from(document.querySelectorAll('[data-qcctr]:not([data-done])')); if(!slots.length) return;
-    try{ await qcLoad(); }catch(e){ return; }
-    slots.forEach(el => {
-      el.dataset.done = '1'; const nm = el.dataset.qcctr;
+  function qcCtrFill(){
+    return fillSlots('qcctr', qcLoad, nm => {
       const I = qc.irs.filter(r => qcSame(r.ctr, nm) && r.st !== QC_ST.cancel), NC = qc.ncrs.filter(n => qcSame(n.ctr, nm));
-      if(!I.length && !NC.length) return;
+      if(!I.length && !NC.length) return '';
       const done = I.filter(r => r.insp), pass = done.length ? Math.round(100 * done.filter(r => r.st === QC_ST.ok).length / done.length) : null;
       const open = NC.filter(n => n.st !== 'بسته');
-      el.innerHTML = '<div class="pf-view"><div class="pf-vh"><b>کنترل کیفیت</b><small>' + toFa(I.length) + ' بازرسی · ' + toFa(NC.length) + ' NCR</small></div>'
+      return '<div class="pf-view"><div class="pf-vh"><b>کنترل کیفیت</b><small>' + toFa(I.length) + ' بازرسی · ' + toFa(NC.length) + ' NCR</small></div>'
         + '<div class="qc-cs"><span><b>' + (pass == null ? '—' : toFa(pass) + '٪') + '</b><u>پذیرش در بازرسی</u></span><span><b class="' + (open.length ? 'bad' : '') + '">' + toFa(open.length) + '</b><u>NCR باز</u></span><span><b>' + toFa(I.filter(r => r.st === QC_ST.wait).length) + '</b><u>در انتظار</u></span></div>'
         + open.slice(0, 4).map(n => '<div class="pf-vr"><span class="pf-va"><b>' + esc(String(n.desc || '').split('\n')[0].slice(0, 70)) + '</b><small dir="ltr">' + esc(n.no) + '</small></span><span class="pf-vc"></span><span class="pf-vq"><span class="qc-sev s' + QC_SEV.indexOf(n.sev || 'عمده') + '">' + esc(n.sev || 'عمده') + '</span></span></div>').join('')
         + '</div>';
@@ -95319,12 +95262,8 @@ body.axq-open{overflow:hidden;}
   const ndRow = (kind, no, o, to) => ({date_fa: o.date || todayShamsi(), from_name: activeUserName(), to_name: to || 'پروژه', kind, item_id: no, title: no, message: JSON.stringify(o), seen: true});
   const rialIn = v => Math.round(whNum(v));
   const tmn = n => arToman(Math.abs(n || 0)) + ' تومان';
-  function ndWho(perm){ let all = []; try{ all = listNames(); }catch(e){} return all.filter(n => { try{ return canUser(n, perm); }catch(e){ return false; } }); }
-  async function ndNotify(kind, names, title, msg, ref){
-    const me = activeUserName(), sent = new Set();
-    for(const w of names){ const k = nameKey(w); if(!w || sent.has(k) || k === nameKey(me)) continue; sent.add(k);
-      try{ await sendActionRaw({action:'nudge', from: me, to: w, kind, itemId: ref || '', title, message: msg, date: todayShamsi()}); }catch(e){} }
-  }
+  const ndWho = usersWithPerm;
+  const ndNotify = (kind, names, title, msg, ref) => nudgeMany(names, kind, title, msg, ref, {raw: 1});
   function ndContractList(){
     const L = []; try{ (adminAll || []).forEach(x => { if(x.kind !== 'contract') return; const r = x.row; const t = [pick(r,AD.cNo) ? 'قرارداد ' + pick(r,AD.cNo) : '', pick(r,AD.cTitle) || ''].filter(Boolean).join(' — '); if(t) L.push({t, p: String(pick(r,AD.cParty) || ''), amt: amtNum(pick(r,AD.cAmount))}); }); }catch(e){}
     return L;
@@ -95338,8 +95277,8 @@ body.axq-open{overflow:hidden;}
   const CO_T = {co:{t:'دستور تغییر کار', p:'CO', c:'run'}, cl:{t:'ادعای پیمانکار', p:'CL', c:'adj'}, ec:{t:'ادعا از کارفرما', p:'EC', c:'loan'}};
   const CO_WHY = ['تغییر نقشه یا مشخصات','درخواست کارفرما','شرایط پیش‌بینی‌نشدهٔ کارگاه','کار اضافه','حذف کار','تأخیر در تحویل یا ابلاغ','تغییر قیمت مصالح','توقف کار','سایر'];
   const co = {t: 0, busy: null, list: [], tab: 'list', q: '', f: 'open', ty: '', draft: null, saving: false};
-  const coCanW = () => { try{ return isAdminUser() || can('co.write') || can('co.approve'); }catch(e){ return false; } };
-  const coCanA = () => { try{ return isAdminUser() || can('co.approve'); }catch(e){ return false; } };
+  const coCanW = () => { try{ return canAny('co.write', 'co.approve'); }catch(e){ return false; } };
+  const coCanA = () => { try{ return canAny('co.approve'); }catch(e){ return false; } };
   async function coLoad(force){
     if(!force && co.t && Date.now() - co.t < 30000) return co;
     if(co.busy) return co.busy;
@@ -95432,11 +95371,11 @@ body.axq-open{overflow:hidden;}
   const SP_USE = ['مسکونی', 'پذیرایی و نشیمن', 'خواب', 'سرویس و حمام', 'آشپزخانه', 'تراس و بالکن', 'تجاری', 'اداری', 'مشاعات', 'تأسیسات', 'انبار', 'پارکینگ', 'فضای سبز'];
   const spPP = k => (sp.pp && sp.pp.get(k)) || {};
   async function spPPSave(k, o){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(SP_PP_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
+    await recDel(SP_PP_KIND, k).catch(() => {});
     const v = {}; if(o.a) v.a = o.a; if(o.u) v.u = o.u; if(o.n) v.n = o.n;
     /* از نقشه: مساحت سقف، محیط، نام فایل نقشه و داشتن تصویر — فرم مساحت آن‌ها را پاک نمی‌کند */
     const prev = spPP(k); ['c', 'pr', 'f', 'im', 'w', 'cn'].forEach(x => { const val = o[x] != null ? o[x] : prev[x]; if(val) v[x] = val; });
-    if(Object.keys(v).length) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: SP_PP_KIND, value: k + '¦' + JSON.stringify(v)}]});
+    if(Object.keys(v).length) await recPut(SP_PP_KIND, k, v, 'merge');
     if(!sp.pp) sp.pp = new Map();
     if(Object.keys(v).length) sp.pp.set(k, v); else sp.pp.delete(k);
     try{ clearNetCache(); }catch(e){}
@@ -95520,8 +95459,8 @@ body.axq-open{overflow:hidden;}
     try{ spTypeLoad(lists); }catch(e){}
   }
   window.spLoad = spLoad;
-  const spCanE = () => { try{ return isAdminUser() || can('sp.edit'); }catch(e){ return false; } };
-  const spCanS = () => { try{ return isAdminUser() || can('sp.sale'); }catch(e){ return false; } };
+  const spCanE = () => { try{ return canAny('sp.edit'); }catch(e){ return false; } };
+  const spCanS = () => { try{ return canAny('sp.sale'); }catch(e){ return false; } };
   /* فضاها و واحدها: فقط طبقه‌ها (نه ردیف «کل بلوک»)؛ با انتخاب بلوک فقط همان بلوک */
   const spFloors = () => { const B = (typeof BUILDING !== 'undefined' ? BUILDING : []).filter(f => f.kind !== 'blk'); const k = window.__spCtx ? (window.__spBlk || '') : ''; return k ? B.filter(f => f.blk === k) : B; };
   window.spBlkBar = () => { const L = window.pjBlocks ? window.pjBlocks() : []; const ed = (function(){ try{ return spCanE(); }catch(e){ return false; } })();
@@ -95588,11 +95527,11 @@ body.axq-open{overflow:hidden;}
     if(key === '*'){
       key = SP_ALL_K;
       const old = (sp.leg && sp.leg[kind]) || [];
-      for(const raw of old) await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=eq.' + encodeURIComponent(raw), {method:'DELETE'}).catch(() => {});
+      for(const raw of old) await listsDel(kind, {eq: raw}).catch(() => {});
       if(sp.leg) sp.leg[kind] = [];
     }
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=like.' + encodeURIComponent(String(key).replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
-    if(val != null) await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind, value: key + '¦' + val}]});
+    await recDel(kind, String(key)).catch(() => {});
+    if(val != null) await listsPut([{kind, value: key + '¦' + val}], 'merge');
     try{ clearNetCache(); }catch(e){}
   }
   /* ---- نمایش ---- */
@@ -95942,7 +95881,7 @@ body.axq-open{overflow:hidden;}
     ((lists && lists[PGA_KIND]) || []).forEach(v => { const p = String(v).split('¦'); if(p.length < 3) return; try{ const o = JSON.parse(p.slice(2).join('¦')) || {}; pg.a.push({c: p[0], s: cn(p[1]), f: Array.isArray(o.f) ? o.f.map(String) : []}); }catch(e){} });
   }
   window.pgLoad = pgLoad;
-  const pgCanE = () => { try{ return isAdminUser() || can('sp.prog'); }catch(e){ return false; } };
+  const pgCanE = () => { try{ return canAny('sp.prog'); }catch(e){ return false; } };
   const pgVal = (s, f, l) => { const o = pg.v.get(pgKey(s, f, l)); return o && o.p != null ? +o.p : null; };
   function pgFloor(s, fk){
     const L1 = spL1(fk), base = pgVal(s, fk, '');
@@ -96005,20 +95944,20 @@ body.axq-open{overflow:hidden;}
   const pgBar = (p, cls) => '<span class="pg-bar' + (cls ? ' ' + cls : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></span><b class="pg-n">' + toFa(Math.round(p)) + '٪</b>';
   async function pgSave(s, f, l, p){
     const k = pgKey(s, f, l);
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(PG_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
+    await recDel(PG_KIND, k).catch(() => {});
     if(p == null){ pg.v.delete(k); }
     else{
       const o = {p, d: todayShamsi(), by: activeUserName()};
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: PG_KIND, value: k + '¦' + JSON.stringify(o)}]});
+      await recPut(PG_KIND, k, o, 'merge');
       pg.v.set(k, o);
     }
     try{ clearNetCache(); }catch(e){}
   }
   async function pgSaveA(c, s, fl){
     const k = c + '¦' + s;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(PGA_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
+    await recDel(PGA_KIND, k).catch(() => {});
     pg.a = pg.a.filter(x => !(normName(x.c) === normName(c) && x.s === s));
-    if(fl){ await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: PGA_KIND, value: k + '¦' + JSON.stringify({f: fl})}]}); pg.a.push({c, s, f: fl}); }
+    if(fl){ await recPut(PGA_KIND, k, {f: fl}, 'merge'); pg.a.push({c, s, f: fl}); }
     try{ clearNetCache(); }catch(e){}
   }
   /* تغییر نام یا یکی کردن تخصص: درصدها و محدوده‌ها هم به نام تازه می‌روند */
@@ -96029,8 +95968,8 @@ body.axq-open{overflow:hidden;}
       if(!Array.isArray(rows)) continue;
       const si = kind === PG_KIND ? 0 : 1, put = [], del = [];
       rows.forEach(rw => { const a = String(rw.value).split('¦'); if(a.length > si && normName(a[si]) === kO){ del.push(rw.value); a[si] = newN; put.push({kind, value: a.join('¦')}); } });
-      for(const v of del){ try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=eq.' + encodeURIComponent(v), {method:'DELETE'}); }catch(e){} }
-      if(put.length){ try{ await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: put}); }catch(e){} }
+      for(const v of del){ try{ await listsDel(kind, {eq: v}); }catch(e){} }
+      if(put.length){ try{ await listsPut(put, 'merge'); }catch(e){} }
     }
     const V = new Map(); pg.v.forEach((o, k) => { const a = k.split('¦'); if(normName(a[0]) === kO) a[0] = newN; V.set(a.join('¦'), o); }); pg.v = V;
     pg.a.forEach(x => { if(normName(x.s) === kO) x.s = newN; });
@@ -96224,7 +96163,7 @@ body.axq-open{overflow:hidden;}
   const AX_SO = [['', 'خودکار'], ['l', 'مرخصی روزانه'], ['lh', 'مرخصی ساعتی'], ['m', 'مأموریت'], ['a', 'غیبت']];
   const atn = {m: new Map(), ld: new Set(), cfg: {s: '08:00', e: '17:00', g: 15, wk: [6], sh: []}, ppl: [], rd: '', tab: '', q: '', unit: '', flt: '', sel: new Set(), note: '', view: 'day', day: '', busy: false, showOff: false};
   const attKey = (d, n) => toEn(normDate(d) || String(d || '')) + '|' + String(n || '').trim();
-  const axP = k => { try{ return isAdminUser() || can(k); }catch(e){ return false; } };
+  const axP = k => { try{ return canAny(k); }catch(e){ return false; } };
   const attCanR = () => axP('att.rec'), attCanV = () => axP('att.view'), attCanE = () => axP('att.edit'), attCanS = () => axP('att.self'), attCanP = () => axP('att.ppl') || axP('att.edit');
   window.attCanAny = () => attCanR() || attCanS() || attCanP() || attCanE();
   const attNow = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -96256,7 +96195,7 @@ body.axq-open{overflow:hidden;}
     /* ۷۷۷: تنظیمات همیشه کامل نوشته می‌شود (پیش‌تر فقط بخش تغییرکرده نوشته می‌شد و مثلاً ذخیرهٔ روزهای تعطیل، شیفت‌ها را روی سرور پاک می‌کرد) */
     if(k === 'cfg' && o) o = Object.assign({}, atn.cfg, o);
     if(BACKEND === 'supabase'){
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'});
+      await recDel(ATN_KIND, k);
       if(o) await kxListAdd(ATN_KIND, k + '¦' + JSON.stringify(o));
     }
     if(k === 'cfg'){ if(o) atn.cfg = Object.assign(atn.cfg, o); return; }
@@ -96567,7 +96506,7 @@ body.axq-open{overflow:hidden;}
     setTimeout(() => window.print(), 60);
   }
   async function axqPutNet(o){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('qr¦*'), {method: 'DELETE'});
+    await listsDel(ATN_KIND, {like: 'qr¦*'});
     await kxListAdd(ATN_KIND, 'qr¦' + JSON.stringify(o));
   }
   async function axqGetNet(){
@@ -97094,7 +97033,7 @@ body.axq-open{overflow:hidden;}
   const mq = {d: new Map(), b: new Map(), o: new Map(), e: new Map(), w: new Map(), ld: false,
     tab: (function(){ try{ const t = localStorage.getItem('siteLogM.mqTab2'); return ['est', 'base', 'list', 'stm', 'mat'].indexOf(t) !== -1 ? t : 'est'; }catch(e){ return 'est'; } })(),
     loc: {f: '', z: '', s: ''}, dsc: '', ds: '', xo: new Set(), cp: null, pk: null, ws: '', ms: 'est', ot: false, sq: '', dr: {t: 'wall', q: 1}};
-  const qtCanE = () => { try{ return isAdminUser() || can('qt.edit'); }catch(e){ return false; } };
+  const qtCanE = () => { try{ return canAny('qt.edit'); }catch(e){ return false; } };
   window.qtVisible = () => { try{ return qtCanE() || can('qt.view'); }catch(e){ return false; } };
   const qtNum = v => { const n = parseFloat(toEn(String(v == null ? '' : v)).replace(/[,٬\s]/g, '').replace('/', '.')); return isFinite(n) ? n : 0; };
   const mqHas = v => v !== '' && v != null && String(v).trim() !== '';
@@ -97126,16 +97065,13 @@ body.axq-open{overflow:hidden;}
       qtLoad(lists); mq.ld = true;
     }).catch(() => { mq.ld = true; }));
   }
-  async function mqSave(kind, id, o){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=like.' + encodeURIComponent(String(id).replace(/[*%_]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(o != null) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind, value: id + '¦' + JSON.stringify(o)}]});
-  }
+  const mqSave = recSave;
   async function mqSaveMany(kind, ids){
     for(let i = 0; i < ids.length; i += 150){
       const P = ids.slice(i, i + 150);
       await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&or=(' + P.map(id => 'value.like.' + encodeURIComponent(String(id).replace(/[*%_,()]/g, '') + '¦*')).join(',') + ')', {method: 'DELETE'}).catch(() => {});
       const M = mqMap(kind), body = P.filter(id => M.has(id)).map(id => ({kind, value: id + '¦' + JSON.stringify(M.get(id))}));
-      if(body.length) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body});
+      if(body.length) await listsPut(body, 'merge');
     }
     try{ clearNetCache(); }catch(e){}
   }
@@ -98126,12 +98062,12 @@ body.axq-open{overflow:hidden;}
     const rows = [];
     for(let i = 0; i < units.length; i += 8){
       await Promise.all(units.slice(i, i + 8).map(async u => {
-        await supaFetch('lists?kind=eq.' + encodeURIComponent(SP_UNIT_KIND) + '&value=like.' + encodeURIComponent(String(u).replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
-        if(sp.parts.has(u)){ await supaFetch('lists?kind=eq.' + encodeURIComponent(SP_PART_KIND) + '&value=like.' + encodeURIComponent(String(u).replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {}); sp.parts.delete(u); }
+        await recDel(SP_UNIT_KIND, String(u)).catch(() => {});
+        if(sp.parts.has(u)){ await recDel(SP_PART_KIND, String(u)).catch(() => {}); sp.parts.delete(u); }
       }));
     }
     units.forEach(u => { const o = Object.assign({}, sp.units.get(u) || {}, {tp: n}); if(T.ty) o.ty = T.ty; if(T.area) o.area = T.area; sp.units.set(u, o); rows.push({kind: SP_UNIT_KIND, value: u + '¦' + JSON.stringify(o)}); });
-    for(let i = 0; i < rows.length; i += 100) await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: rows.slice(i, i + 100)});
+    for(let i = 0; i < rows.length; i += 100) await listsPut(rows.slice(i, i + 100), 'merge');
     try{ clearNetCache(); }catch(e){}
     try{ spLists(); }catch(e){}
   }
@@ -98267,10 +98203,10 @@ body.axq-open{overflow:hidden;}
   const spwCanE = () => { try{ return pgCanE() || spCanE(); }catch(e){ return false; } };
   async function spwSave(s, f, l, o){
     const k = pgKey(s, f, l);
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(SPW_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method:'DELETE'}).catch(() => {});
+    await recDel(SPW_KIND, k).catch(() => {});
     const v = {}; ['c','q','u','b','e','n'].forEach(x => { if(o[x]) v[x] = o[x]; }); if(o.r && o.r.length) v.r = o.r;
     if(Object.keys(v).length){
-      await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: SPW_KIND, value: k + '¦' + JSON.stringify(v)}]});
+      await recPut(SPW_KIND, k, v, 'merge');
       spw.m.set(k, v);
     }else spw.m.delete(k);
     try{ clearNetCache(); }catch(e){}
@@ -99164,10 +99100,7 @@ body.axq-open{overflow:hidden;}
     try{ await fxPutNet(kind, id, o); }catch(e){ if(oqNet(e)){ queue(); return; } throw e; }
     local();
   }
-  async function fxPutNet(kind, id, o){
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&value=like.' + encodeURIComponent(String(id).replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
-    if(o) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind, value: id + '¦' + JSON.stringify(o)}]});
-  }
+  const fxPutNet = recSave;
   window.fxPutNet = fxPutNet;
   const fxId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const fxUrlC = new Map();
@@ -99926,7 +99859,7 @@ body.axq-open{overflow:hidden;}
   }
   function mdrPaint(){
     const m = document.getElementById('mdrM'); if(!m) return; const B = m.querySelector('.fx-bd');
-    const {L, extra} = mdrRows(), canW = (function(){ try{ return isAdminUser() || can('write.adm'); }catch(e){ return false; } })();
+    const {L, extra} = mdrRows(), canW = (function(){ try{ return canAny('write.adm'); }catch(e){ return false; } })();
     const discs = Array.from(new Set(L.map(x => x.disc).filter(Boolean)));
     const q = normName(MDR.q || '');
     const F = L.filter(x => (!MDR.disc || x.disc === MDR.disc) && (!MDR.st || (MDR.st === 'late' ? (mdrDl(x.pIssue, x.a && x.a.first) > 0 || mdrDl(x.pAppr, x.a && x.a.apv) > 0) : MDR.st === 'no' ? !x.a : MDR.st === 'ok' ? x.pct === 100 : x.a && x.pct < 100)) && (!q || normName([x.code, x.title, x.party, x.disc].join(' ')).indexOf(q) !== -1))
@@ -100116,7 +100049,7 @@ body.axq-open{overflow:hidden;}
         if(!old) rows.push({kind: WXD_K, value: k + '¦' + JSON.stringify(o)});
         else if(old.tmp && (k !== today || JSON.stringify(old) !== JSON.stringify(o))) upd.push([k, o]); });
       try{
-        for(let i = 0; i < rows.length; i += 100) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: rows.slice(i, i + 100)});
+        for(let i = 0; i < rows.length; i += 100) await listsPut(rows.slice(i, i + 100), 'merge');
         for(const [k, o] of upd) await fxPutNet(WXD_K, k, o);
         rows.forEach(r => { const i = r.value.indexOf('¦'); have.set(r.value.slice(0, i), JSON.parse(r.value.slice(i + 1))); });
         upd.forEach(([k, o]) => have.set(k, o));
@@ -100757,7 +100690,7 @@ body.axq-open{overflow:hidden;}
       const A = mp.dataset.mra, B = mp.dataset.mrb;
       try{
         if(t.closest('[data-mrok]')){
-          await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body:[{kind: ZM_DIST_KIND, value: zmKey(A) + ZM_SEP + zmKey(B)}]}); zmLocAdd(ZM_DIST_KIND, [zmKey(A) + ZM_SEP + zmKey(B)]);
+          await listsPut([{kind: ZM_DIST_KIND, value: zmKey(A) + ZM_SEP + zmKey(B)}], 'merge'); zmLocAdd(ZM_DIST_KIND, [zmKey(A) + ZM_SEP + zmKey(B)]);
           ZM_DIST.add(zmPairKey(A, B)); try{ clearNetCache(); }catch(e){}
         }else{
           let to = '';
@@ -100785,7 +100718,7 @@ body.axq-open{overflow:hidden;}
         if(mode === 'out' || mode === 'none'){
           const to = mode === 'out' && (!nm || zmKey(nm) === zmKey(raw)) ? nm || 'محوطه' : nm;
           if(to && zmKey(to) !== zmKey(raw)) await mrAlias(raw, to);
-          await supaFetch('lists?on_conflict=kind,value', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: Array.from(new Set([zmKey(raw)].concat(to ? [zmKey(to)] : []))).map(v => ({kind: ZM_NOFL_KIND, value: v}))}); zmLocAdd(ZM_NOFL_KIND, Array.from(new Set([zmKey(raw)].concat(to ? [zmKey(to)] : []))));
+          await listsPut(Array.from(new Set([zmKey(raw)].concat(to ? [zmKey(to)] : []))).map(v => ({kind: ZM_NOFL_KIND, value: v})), 'merge'); zmLocAdd(ZM_NOFL_KIND, Array.from(new Set([zmKey(raw)].concat(to ? [zmKey(to)] : []))));
           ZM_NOFL.add(zmKey(raw)); if(to) ZM_NOFL.add(zmKey(to));
           await zmSaveAlias();
         }else if(mode === '*'){
@@ -101061,7 +100994,7 @@ body.axq-open{overflow:hidden;}
   document.addEventListener('visibilitychange', () => { if(!document.hidden) ibFresh(); });
   window.ibTrPending = () => { try{ return ibCanR() ? ib.list.filter(o => o.t === 'design' && o.st === 'q') : ib.list.filter(o => o.t === 'design' && o.st === 'q' && ibIn(o)); }catch(e){ return []; } };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-ibtrq]')){ e.preventDefault(); try{ ib.tf = 'design'; window.umOpenIb(ibCanR() ? 'q' : 'in', ''); }catch(er){} } });
-  const ibCanR = () => { try{ return isAdminUser() || can('inbox.review'); }catch(e){ return false; } };
+  const ibCanR = () => { try{ return canAny('inbox.review'); }catch(e){ return false; } };
   window.ibVisible = () => !!activeUserName();
   /* ۶۲۰: ترنسمیتال‌ها برای بخش اسناد (کنار فرم‌ها): بررسی‌کننده همه را می‌بیند، بقیه ارسالی خودشان و آنچه به آن‌ها رسیده */
   /* ۶۳۰: صف بررسی هر نوع سند (دریافتی‌های منتظر اقدامِ من) برای بخش‌های اسناد */
@@ -101103,15 +101036,15 @@ body.axq-open{overflow:hidden;}
     const o = ib.list.find(x => x.id === b.dataset.ibdel); if(!o) return;
     if(!await askConfirm('حذف «' + (o.ti || o.no || 'این مورد') + '»؟', 'از مکاتبات همهٔ کاربران حذف می‌شود و برنمی‌گردد.' + (o.made ? ' سندی که از آن در «اسناد» ثبت شده حذف نمی‌شود.' : ''), 'حذف')) return;
     b.disabled = true;
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(IB_KIND) + '&value=like.' + encodeURIComponent(o.id + '¦*'), {method: 'DELETE'});
+    try{ await listsDel(IB_KIND, {like: o.id + '¦*'});
       ib.list = ib.list.filter(x => x.id !== o.id);
       for(const x of ib.list.filter(y => y.next === o.id || y.prev === o.id)){ const y = Object.assign({}, x); if(y.next === o.id) delete y.next; if(y.prev === o.id) delete y.prev; await ibSave(y).catch(() => {}); }
       try{ clearNetCache(); }catch(er){} try{ ibBadge(); }catch(er){} ib.open = ''; ibRender(); try{ shrToast('حذف شد'); }catch(er){} }
     catch(err){ b.disabled = false; showDialog('err', 'حذف نشد', friendlyErr(err)); } });
   async function ibSave(o){
     const v = Object.assign({}, o); delete v.id;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(IB_KIND) + '&value=like.' + encodeURIComponent(o.id + '¦*'), {method: 'DELETE'}).catch(() => {});
-    await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: IB_KIND, value: o.id + '¦' + JSON.stringify(v)}]});
+    await listsDel(IB_KIND, {like: o.id + '¦*'}).catch(() => {});
+    await recPut(IB_KIND, o.id, v, 'merge');
     const k = ib.list.findIndex(x => x.id === o.id); if(k === -1) ib.list.unshift(o); else ib.list[k] = o;
     try{ ibBadge(); }catch(e){}
     try{ clearNetCache(); }catch(e){}
@@ -101415,7 +101348,7 @@ body.axq-open{overflow:hidden;}
       else { const rows = o.docs.map(d => Object.assign(base(d), {date_fa: todayShamsi(), project: ((document.getElementById('projectName') || {}).value || '').trim(), engineer: me, co_space: co,
           co_log: cdMetaStr({src: d.src || '', L: [{a: 'new', by: me, at: now, prev: prev || undefined}].concat(ev)})}));
         await supaFetchRaw('designs', {method: 'POST', body: rows, prefer: 'return=representation'}); }
-      if(rv && !cdIsMe(rv)){ try{ await sendAction({action: 'nudge', from: me, to: rv, kind: 'پیام', itemId: '', title: 'بازبینی داخلی «' + co + '»', message: toFa(o.docs.length) + ' سند از ' + me + ' منتظر بازبینی شماست: ' + o.docs.map(d => d.ti).join('، ').slice(0, 140)}); }catch(er){} }
+      if(rv && !cdIsMe(rv)){ try{ await nudgeTo(rv, 'پیام', 'بازبینی داخلی «' + co + '»', toFa(o.docs.length) + ' سند از ' + me + ' منتظر بازبینی شماست: ' + o.docs.map(d => d.ti).join('، ').slice(0, 140), '', {from: me}); }catch(er){} }
       const mm = box.closest('.modal-bg, .fx-bg'); if(mm) mm.remove(); CD.f = mode === 'ok' ? 'ok' : mode === 'rev' ? 'run' : 'run';
       shrToast(mode === 'rev' ? 'برای بازبینی ' + rv + ' فرستاده شد' : mode === 'ok' ? 'تأیید داخلی شد؛ آمادهٔ ارسال به پروژه' : 'پیش‌نویس ذخیره شد');
       if(document.getElementById('cdM')) await cdRefresh(); else window.cdOpen(CD.f); }
@@ -101429,7 +101362,7 @@ body.axq-open{overflow:hidden;}
     setTimeout(() => { const t = m.querySelector(opt.sel ? '[data-cdas]' : '[data-cdan]'); if(t) t.focus(); }, 60); }); }
   async function cdPatch(r, patch, ev){ const m = cdMeta(r); m.L = m.L.concat(ev ? [Object.assign({by: cdMe(), at: cdNow()}, ev)] : []);
     await supaFetchRaw('designs?id=eq.' + encodeURIComponent(r.id), {method: 'PATCH', body: Object.assign({}, patch, {co_log: cdMetaStr(m)})}); }
-  const cdNudge = (to, title, msg) => { if(!to || cdIsMe(to)) return; try{ sendAction({action: 'nudge', from: cdMe(), to, kind: 'پیام', itemId: '', title, message: msg}); }catch(e){} };
+  const cdNudge = (to, title, msg) => { if(!to || cdIsMe(to)) return; try{ nudgeTo(to, 'پیام', title, msg, '', {from: cdMe()}); }catch(e){} };
   /* ارسال به پروژه: ترانسمیتال با مدارک، کدها و فایل‌های همین اسناد پیش‌پر می‌شود */
   function cdSend(rows){ if(!cdCanSend()){ showDialog('warn', 'ارسال به پروژه', 'ارسال رسمی به پروژه با سرپرست تیم است؛ از او بخواهید.'); return; }
     rows = rows.filter(r => cdSt(r) === 'ok'); if(!rows.length){ showDialog('warn', 'ارسال به پروژه', 'فقط اسنادی که «تأیید داخلی» شده‌اند فرستاده می‌شوند.'); return; }
@@ -101689,7 +101622,7 @@ body.axq-open{overflow:hidden;}
   window.ntCc = ntCc;
   /* ۶۲۳: اعلان مکاتبه با شناسهٔ خودِ مورد، تا زدنش همان مورد را باز کند (پیش‌تر بی‌شناسه بود و زدنش جایی نمی‌برد) */
   function ibNotify(to, title, msg, id){
-    try{ return sendAction({action: 'nudge', from: activeUserName(), to, kind: IB_KIND, itemId: id || '', title, message: msg, date: todayShamsi()}); }catch(e){}
+    try{ return nudgeTo(to, IB_KIND, title, msg, id || ''); }catch(e){}
   }
   window.ibOpenAny = id => { const o = id ? ib.list.find(x => x.id === id) : null; let R = false; try{ R = ibCanR(); }catch(e){}
     if(!o){ try{ window.ibFresh && window.ibFresh().then(() => { const o2 = ib.list.find(x => x.id === id); umOpenIb(o2 ? (ibIn(o2) ? 'in' : ibMine(o2) ? 'mine' : R && o2.st === 'q' && !o2.to ? 'q' : R ? 'arc' : 'in') : (R ? 'q' : 'in'), o2 ? id : ''); }); }catch(e){ umOpenIb(R ? 'q' : 'in', ''); } return; }
@@ -102196,12 +102129,10 @@ body.axq-open{overflow:hidden;}
     coQT = setTimeout(() => { co.q = v; coRender().then(() => { const i = document.querySelector('#coArea [data-coq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }); }, 220);
   });
   function coCtrSlot(name){ return '<div data-coctr="' + esc(name) + '"></div>'; }
-  async function coCtrFill(){
-    const slots = Array.from(document.querySelectorAll('[data-coctr]:not([data-done])')); if(!slots.length) return;
-    try{ await coLoad(); }catch(e){ return; }
-    slots.forEach(el => { el.dataset.done = '1'; const nm = el.dataset.coctr; const L = co.list.filter(x => qcSame(x.ctr, nm)); if(!L.length) return;
+  function coCtrFill(){
+    return fillSlots('coctr', coLoad, nm => { const L = co.list.filter(x => qcSame(x.ctr, nm)); if(!L.length) return '';
       const ok = L.filter(coOk), pend = L.filter(coOpen);
-      el.innerHTML = '<div class="pf-view"><div class="pf-vh"><b>تغییرات و ادعاها</b><small>' + toFa(L.length) + ' مورد' + (pend.length ? ' · ' + toFa(pend.length) + ' در انتظار' : '') + '</small></div>'
+      return '<div class="pf-view"><div class="pf-vh"><b>تغییرات و ادعاها</b><small>' + toFa(L.length) + ' مورد' + (pend.length ? ' · ' + toFa(pend.length) + ' در انتظار' : '') + '</small></div>'
         + '<div class="qc-cs"><span><b>' + esc(arToman(ok.filter(x => x.t === 'co').reduce((a, x) => a + coAmt(x), 0))) + '</b><u>تغییرات تأییدشده (تومان)</u></span><span><b>' + esc(arToman(ok.filter(x => x.t === 'cl').reduce((a, x) => a + coAmt(x), 0))) + '</b><u>ادعای پذیرفته</u></span><span><b>' + toFa(ok.reduce((a, x) => a + coDays(x), 0)) + '</b><u>روز تمدید</u></span></div>'
         + pend.slice(0, 3).map(x => '<div class="pf-vr"><span class="pf-va"><b>' + esc(x.title) + '</b><small dir="ltr">' + esc(x.no) + '</small></span><span class="pf-vc"></span><span class="pf-vq">' + esc(tmn(x.amt)) + '</span></div>').join('') + '</div>'; });
   }
@@ -102214,7 +102145,7 @@ body.axq-open{overflow:hidden;}
   const MC_TYPES = ['تاورکرین','بالابر','لودر','بیل مکانیکی','بابکت','پمپ بتن','میکسر','جرثقیل','کمپرسی','دیزل ژنراتور','کمپرسور باد','ویبراتور','پیکور','سایر'];
   const MC_LT = {work:{t:'کارکرد', c:'ok'}, down:{t:'خرابی', c:'out'}, svc:{t:'سرویس و تعمیر', c:'adj'}};
   const mc = {t: 0, busy: null, items: [], logs: [], tab: 'list', q: '', draft: null, saving: false, open: ''};
-  const mcCanM = () => { try{ return isAdminUser() || can('mc.manage'); }catch(e){ return false; } };
+  const mcCanM = () => { try{ return canAny('mc.manage'); }catch(e){ return false; } };
   const mcCanL = () => { try{ return mcCanM() || can('mc.log'); }catch(e){ return false; } };
   async function mcLoad(force){
     if(!force && mc.t && Date.now() - mc.t < 30000) return mc;
@@ -102376,7 +102307,7 @@ body.axq-open{overflow:hidden;}
      قراردادها و تغییرات تأییدشده، پرداخت از صورت وضعیت‌ها و قسط‌هایشان. */
   const BUD_KIND = 'بودجه پروژه';
   const bud = {t: 0, doc: null, id: '', edit: false};
-  const budCan = () => { try{ return isAdminUser() || can('bud.manage'); }catch(e){ return false; } };
+  const budCan = () => { try{ return canAny('bud.manage'); }catch(e){ return false; } };
   async function budLoad(force){
     if(!force && bud.t && Date.now() - bud.t < 30000) return bud;
     try{ const A = await ndLoadKinds([BUD_KIND]); const last = A[A.length - 1]; bud.doc = last ? {lines: last.lines || [], fc: last.fc || {}, total: last.total || 0} : {lines: [], fc: {}, total: 0}; bud.id = last ? last.id : ''; bud.t = Date.now(); }catch(e){ bud.doc = bud.doc || {lines: [], fc: {}}; }
@@ -102478,7 +102409,7 @@ body.axq-open{overflow:hidden;}
   /* منبع هر عکس — همین ترتیب در ردیف فیلتر (۷۳۵: HSE و صورتجلسه جدا) */
   const GL_SRC = {pg:'عکس پیشرفت', rep:'گزارش روزانه', hse:'HSE', qc:'بازرسی و NCR', mom:'صورتجلسه', doc:'پیوست اسناد', pj:'تصاویر پروژه'};
   const gl = {t: 0, list: [], fl: '', src: '', add: false, n: 48, q: '', view: (function(){ try{ return localStorage.getItem(pjLs('siteLogM.glView')) || 'grid'; }catch(e){ return 'grid'; } })()};
-  const glCanAdd = () => { try{ return isAdminUser() || can('write.daily') || can('write.adm') || can('qc.request'); }catch(e){ return false; } };
+  const glCanAdd = () => { try{ return canAny('write.daily', 'write.adm', 'qc.request'); }catch(e){ return false; } };
   async function glLoad(force){
     if(!force && gl.t && Date.now() - gl.t < 30000) return gl;
     try{ gl.list = await ndLoadKinds([GL_KIND]); gl.t = Date.now(); }catch(e){}
@@ -102571,7 +102502,7 @@ body.axq-open{overflow:hidden;}
   function secLoad(lists){ const v = ((lists && lists[SEC_KIND]) || []).slice(-1)[0] || ''; sec.raw = v; try{ const o = JSON.parse(v || '{}'); sec.idle = Math.max(0, +o.idle || 0); sec.autoBk = !!o.autoBk; }catch(e){ sec.idle = 0; sec.autoBk = false; } secBox(); try{ bkCloudPaint(); }catch(e){} }
   async function secSave(patch){
     const o = Object.assign({idle: sec.idle, autoBk: !!sec.autoBk}, patch, {by: activeUserName(), d: todayShamsi()}), raw = JSON.stringify(o);
-    if(sec.raw) await supaFetch('lists?kind=eq.' + encodeURIComponent(SEC_KIND), {method:'DELETE'});
+    if(sec.raw) await listsDel(SEC_KIND);
     await supaFetch('lists', {method:'POST', body:[{kind: SEC_KIND, value: raw}]});
     sec.raw = raw; sec.idle = o.idle; sec.autoBk = o.autoBk; try{ clearNetCache(); }catch(err){}
   }
@@ -103034,8 +102965,7 @@ body.axq-open{overflow:hidden;}
     for(const w of window.ntHolders('notif.task')){
       if(nameKey(w) === nameKey(me)) continue;      // برای خودمان اعلان نمی‌فرستیم
       try{
-        await sendAction({action:'nudge', from: me, to: w, kind: DONE_KIND,
-                          itemId: id, title: title, message: msg, date: todayShamsi()});
+        await nudgeTo(w, DONE_KIND, title, msg, id, {from: me});
       }catch(e){}
     }
   }
@@ -103421,7 +103351,7 @@ body.axq-open{overflow:hidden;}
         +     '</div>'
         +     '<button type="button" class="tk-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>سه هفتهٔ آینده</button>'
         +     (canAddTask() ? '<button type="button" class="tk-addbtn" data-tkadd="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>فعالیت</button>' : '')
-        +     ((txCanBulk() || isAdminUser() || can('task.export')) ? '<details class="tk-more"><summary title="ابزارهای بیشتر" aria-label="ابزارهای بیشتر"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>'
+        +     ((txCanBulk() || canAny('task.export')) ? '<details class="tk-more"><summary title="ابزارهای بیشتر" aria-label="ابزارهای بیشتر"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>'
         +       '<div class="tk-more-m">'
         +       (isAdminUser() ? '<u>نما</u><button type="button" data-vdsave="1" title="نمای فعلی فعالیت‌ها، برنامهٔ اجرا و اسناد برای همه پیش‌فرض شود">' + VD_PIN + 'پیش‌فرض همه</button>' : '')
         +       (can('task.export') ? '<u>خروجی</u><button type="button" data-tkpdf="1" title="چاپ یا PDF همین فهرست با فیلترهای فعلی">' + TX_I.down + 'PDF فهرست فعلی</button>' : '')
@@ -105088,7 +105018,7 @@ body.axq-open{overflow:hidden;}
      می‌رود و در پنلش «جریمه‌های در انتظار تأیید» دیده می‌شود. اگر
      خودِ سرپرست جریمه را ثبت کند، بی‌واسطه اعمال می‌شود. */
   const FINE_KIND = 'جریمه';
-  const wrkFineApprover = () => isAdminUser() || can('fine.approve');
+  const wrkFineApprover = () => canAny('fine.approve');
   const isFineReq = c => !!(c && c.payload && c.payload.sup);
   /* هر درخواستی که جریمه در آن عوض می‌شود — چه جریمهٔ مستقیم (تأیید
      سرپرست) چه تغییر مشخصاتی که جریمه هم دارد (تأیید ادمین) */
@@ -105729,7 +105659,7 @@ body.axq-open{overflow:hidden;}
   function wfApply(w){ const o = wf.m.get(wfKeyOf(w)) || {}; w.iban = o.iban || ''; w.holder = o.holder || ''; w.payMode = o.pm || ''; w.cash = +o.cash || 0; w.ph = Array.isArray(o.ph) ? o.ph.filter(x => x && x.m && +x.p > 0).sort((a, b) => String(a.m).localeCompare(String(b.m))) : []; }
   async function wfSave(w, o){
     const k = wfKeyOf(w); if(!k) return;
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(WF_KIND) + '&value=like.' + encodeURIComponent(k.replace(/[*%]/g, '') + '¦*'), {method: 'DELETE'}).catch(() => {});
+    await recDel(WF_KIND, k).catch(() => {});
     const v = {iban: o.iban || '', ph: (o.ph || []).filter(x => x && x.m && +x.p > 0)};
     /* صاحب حساب، نحوهٔ پرداخت (بانکی/نقدی/هر دو) و مبلغ نقدی آخر هر ماه؛ اگر داده نشده، همان قبلی می‌ماند */
     const old = wf.m.get(k) || {};
@@ -105737,7 +105667,7 @@ body.axq-open{overflow:hidden;}
     v.pm = o.pm != null ? String(o.pm || '') : (old.pm || '');
     v.cash = o.cash != null ? (+o.cash || 0) : (+old.cash || 0);
     if(!v.holder) delete v.holder; if(!v.pm) delete v.pm; if(!v.cash) delete v.cash;
-    if(v.iban || v.ph.length || v.holder || v.pm || v.cash) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: WF_KIND, value: k + '¦' + JSON.stringify(v)}]});
+    if(v.iban || v.ph.length || v.holder || v.pm || v.cash) await recPut(WF_KIND, k, v, 'merge');
     wf.m.set(k, v); wfApply(w);
     try{ clearNetCache(); }catch(e){}
   }
@@ -106162,14 +106092,14 @@ body.axq-open{overflow:hidden;}
           : '<div class="wk-empty">سمتی با دو نفر یا بیشتر پیدا نشد.</div>') + '</section></div>'; }
   function wrkGrpOpen(){ const m = fxModal('wgrpM', 'گروه کاری مشترک', '', wrkGrpHtml()); m.classList.add('wgp-m');
     m.addEventListener('click', async e => { const kb = e.target.closest('[data-wkidt]'); if(kb && !kb.disabled && isAdminUser()){ const kk = kb.dataset.wkidt, off = !(window.__wrkKidOff && window.__wrkKidOff.has(kk)); kb.disabled = true;
-        try{ if(off) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: 'شاگرد جدا', value: kk}]});
-          else await supaFetch('lists?kind=eq.' + encodeURIComponent('شاگرد جدا') + '&value=eq.' + encodeURIComponent(kk), {method: 'DELETE'});
+        try{ if(off) await listsPut([{kind: 'شاگرد جدا', value: kk}], 'merge');
+          else await listsDel('شاگرد جدا', {eq: kk});
           if(!window.__wrkKidOff) window.__wrkKidOff = new Set(); if(off) window.__wrkKidOff.add(kk); else window.__wrkKidOff.delete(kk); try{ clearNetCache(); }catch(er){}
           const body = m.querySelector('.wgp'); if(body) body.outerHTML = wrkGrpHtml(); window.wrkGrpChanged(); try{ shrToast(off ? 'شاگرد جدا پر می‌شود' : 'شاگرد دوباره با استادش پر می‌شود'); }catch(er){} }
         catch(err){ kb.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(err)); } return; }
       const b = e.target.closest('[data-wgrpt]'); if(!b || b.disabled || !isAdminUser()) return; const r = b.dataset.wgrpt, on = !wrkGrpOn(r); b.disabled = true;
-      try{ if(on) await supaFetch('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates'}, body: [{kind: WRK_GRP_KIND, value: r}]});
-        else for(const v of Array.from(window.__wrkGrp || []).filter(v => wrkRoleKey(v) === r)) await supaFetch('lists?kind=eq.' + encodeURIComponent(WRK_GRP_KIND) + '&value=eq.' + encodeURIComponent(v), {method: 'DELETE'});
+      try{ if(on) await listsPut([{kind: WRK_GRP_KIND, value: r}], 'merge');
+        else for(const v of Array.from(window.__wrkGrp || []).filter(v => wrkRoleKey(v) === r)) await listsDel(WRK_GRP_KIND, {eq: v});
         if(!window.__wrkGrp) window.__wrkGrp = new Set(); if(on) window.__wrkGrp.add(r); else Array.from(window.__wrkGrp).filter(v => wrkRoleKey(v) === r).forEach(v => window.__wrkGrp.delete(v)); try{ clearNetCache(); }catch(er){}
         const body = m.querySelector('.wgp'); if(body) body.outerHTML = wrkGrpHtml(); window.wrkGrpChanged();
         try{ shrToast('گروه مشترک «' + r + '» ' + (on ? 'روشن شد' : 'خاموش شد')); }catch(er){} }
@@ -107501,7 +107431,7 @@ body.axq-open{overflow:hidden;}
     let rows = mk(matMethodCol !== false);
     if(!rows.length && !mine.some(r => r.id) && !wrkMatGone.size){ showDialog('warn','چیزی برای ثبت نیست','دست‌کم نوع یک مصالح را بنویسید.'); return; }
     /* انتقال مصالح فقط تا پایان همان روز ثبت یا ویرایش می‌شود (ادمین و دارندهٔ «ویرایش همه» مستثنا) */
-    { let ex = false; try{ ex = isAdminUser() || can('crew.editAny'); }catch(e){}
+    { let ex = false; try{ ex = canAny('crew.editAny'); }catch(e){}
       if(pmRule('matSameDay', true) && !ex && normDate(d) !== normDate(todayShamsi())){ showDialog('warn','مهلت ثبت گذشته', 'انتقال مصالح فقط تا پایان همان روز ثبت می‌شود. برای ' + toFa(d) + ' دیگر نمی‌توانید ثبت یا ویرایش کنید؛ از مدیر بخواهید.'); return; } }
     wrkBusy = true;
     try{
@@ -108829,7 +108759,7 @@ body.axq-open{overflow:hidden;}
             wrkHrsFrom = first; wrkHrsTo = k === 'm' ? t : last; } }
         await wrkRender(); return; }
       const hf = e.target.closest('[data-hrsfri]');
-      if(hf){ if(!(isAdminUser() || can('crew.manage'))) return; hf.disabled = true;
+      if(hf){ if(!(canAny('crew.manage'))) return; hf.disabled = true;
         try{ const L0 = await fxList(RULES_K, true); const x0 = (L0 || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x0 && x0.o && x0.o.v) || {}); cur.wrkFriFull = !cur.wrkFriFull;
           await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.assign(window.__pmRules, cur); if(!cur.wrkFriFull) delete window.__pmRules.wrkFriFull;
           try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(er){}
@@ -110569,7 +110499,7 @@ body.axq-open{overflow:hidden;}
             const ok = done.has(nameKey(n));
             const me = nameKey(activeUserName()) === nameKey(n);
             let can = me;
-            try{ if(isAdminUser() || canPerm('review.tickAny')) can = true; }catch(e){}
+            try{ if(canAny('review.tickAny')) can = true; }catch(e){}
             return '<span class="dk-rvn' + (ok ? ' ok' : '') + (me ? ' me' : '') + '">'
               + avatarHtml(n, '', true) + '<span>' + esc(n) + '</span>'
               + (can
@@ -111700,12 +111630,7 @@ body.axq-open{overflow:hidden;}
         const me = activeUserName();
         const g = x.goto || {};
         cb.disabled = true;
-        const ok = await sendAction({
-          action:'nudge', from: me, to: (x.who && nameKey(x.who) !== nameKey(me)) ? x.who : '',
-          kind: COMMENT_KIND, itemId: g.id,
-          title: String(g.kind || 'task') + CM_SEP + '' + CM_SEP + (x.title || ''),
-          message: txt, date: todayShamsi()
-        });
+        const ok = await nudgeTo((x.who && nameKey(x.who) !== nameKey(me)) ? x.who : '', COMMENT_KIND, String(g.kind || 'task') + CM_SEP + '' + CM_SEP + (x.title || ''), txt, g.id, {from: me});
         cb.disabled = false;
         if(ok){
           if(ta) ta.value = '';
@@ -111932,9 +111857,7 @@ body.axq-open{overflow:hidden;}
               ? 'گزارش روزانه ثبت نشده است؛ لطفاً ثبتش کنید.'
               : 'لطفاً وضعیت این مورد را به‌روز کنید.');
         ndb.disabled = true;
-        const ok = await sendAction({action:'nudge', from: activeUserName(), to: x.who || '',
-          kind:'تلنگر', itemId: (x.goto && x.goto.id) || '', title: x.title || '', message: txt,
-          date: todayShamsi()});
+        const ok = await nudgeTo(x.who || '', 'تلنگر', x.title || '', txt, (x.goto && x.goto.id) || '');
         ndb.disabled = false;
         if(ok){ deckDone(ndb, 'رفت'); if(ta) ta.value = ''; if(typeof invalidateNudges === 'function') invalidateNudges(); }
         else showDialog('warn','تلنگر نرفت', lastServerError || 'اتصال برقرار نشد.');
@@ -112006,10 +111929,7 @@ body.axq-open{overflow:hidden;}
             const noteN = 'این مورد به ' + (toWho || '—') + ' توسط ' + (activeUserName() || '—')
               + ' ابلاغ شد (' + notifyLabel(nb.dataset.v) + ').';
             if(!autoNoteExists(id, noteN))
-              await sendAction({action:'nudge', from: activeUserName(), to: toWho,
-                kind: COMMENT_KIND, itemId: id,
-                title: String(kind) + CM_SEP + '' + CM_SEP + (x.title || ''),
-                message: noteN, date: todayShamsi()});
+              await nudgeTo(toWho, COMMENT_KIND, String(kind) + CM_SEP + '' + CM_SEP + (x.title || ''), noteN, id);
           }catch(e2){}
           const ok = await sendAction({action:'update', target:kind, id:id,
             values:{'وضعیت ابلاغ': nb.dataset.v, 'تاریخ ارسال': todayShamsi()}});
@@ -112846,7 +112766,7 @@ body.axq-open{overflow:hidden;}
     if(k === 'act') return !!(G.tasks && G.tasks());
     if(k === 'docs') return !!(G.docs && G.docs());
     if(k === 'prc') return hmCan('write.prc');
-    if(k === 'hse' || k === 'fine') return !!window.hseHomeStat && (function(){ try{ return isAdminUser() || can('write.hse') || can('hse.notify'); }catch(e){ return false; } })();
+    if(k === 'hse' || k === 'fine') return !!window.hseHomeStat && (function(){ try{ return canAny('write.hse', 'hse.notify'); }catch(e){ return false; } })();
     return true;
   }
   function htDef(mobile){
@@ -113456,7 +113376,7 @@ body.axq-open{overflow:hidden;}
     return '<div class="h3-wk">' + chips + '<div class="h3-box">' + body + '</div>' + more + '</div>';
   }
   /* شمار «بحرانی» کل پروژه فقط برای کسی که اجازهٔ دیدن هشدارهای همه را دارد */
-  function hmAllAlerts(){ try{ return isAdminUser() || can('alert.all'); }catch(e){ return false; } }
+  function hmAllAlerts(){ try{ return canAny('alert.all'); }catch(e){ return false; } }
   /* ====== نمای مدیریتی خانه: چند نمودار کوچک ======
      رنگ‌ها از پالت سنجیده (نسخهٔ روشن و تیره جدا)؛ هر نوع سند همان رنگ کاشی‌اش در «اسناد» را دارد.
      هر نشانه با برچسب و عدد کنارش است تا معنا فقط به رنگ نباشد؛ با نگه داشتن موس عدد دقیق دیده می‌شود. */
@@ -113508,10 +113428,10 @@ body.axq-open{overflow:hidden;}
       + (top ? '<span>بیشترین حضور: <b>' + esc(top[0]) + '</b> (' + toFa(top[1].days) + ' روز)</span>' : '') + '</div></div>';
   }
   /* نمودارهای مدیریتی فقط برای سطوح بالا (دسترسی «نمودارهای مدیریتی خانه») */
-  const hmDashOk = () => { try{ return isAdminUser() || can('home.dash'); }catch(e){ return false; } };
+  const hmDashOk = () => { try{ return canAny('home.dash'); }catch(e){ return false; } };
   /* ۴۷۶: هر نوع آمار خانه دسترسی جدا دارد (ماتریس دسترسی‌ها ← گزارش‌ها). تیم بیرونی (فضای شرکت) آمار کل پروژه را هرگز نمی‌بیند؛ فقط کارهای خودش */
   const hmWide = () => { try{ return isAdminUser() || !coScopeMe(); }catch(e){ return true; } };
-  const hmCapX = k => { try{ return isAdminUser() || can(k); }catch(e){ return false; } };
+  const hmCapX = k => { try{ return canAny(k); }catch(e){ return false; } };
   const hmG = {
     tasks: () => hmWide() && tabOk('tasks') && hmCapX('home.tasks'),
     docs: () => hmWide() && tabOk('admin') && hmCapX('home.docs'),
@@ -115152,7 +115072,7 @@ body.axq-open{overflow:hidden;}
   const P1X_K = 'حساب پروژه‌ای'; let P1X = new Set();
   window.p1xLoad = lists => { P1X = new Set(((lists && lists[P1X_K]) || []).map(v => nameKey(String(v)))); };
   window.p1xSet = async (name, on) => { if(on) await supaFetchRaw('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind: P1X_K, value: name, project_id: '*'}]});
-    else await supaFetchRaw('lists?kind=eq.' + encodeURIComponent(P1X_K) + '&value=eq.' + encodeURIComponent(name), {method: 'DELETE'}); on ? P1X.add(nameKey(name)) : P1X.delete(nameKey(name)); };
+    else await listsDel(P1X_K, {eq: name}, 1); on ? P1X.add(nameKey(name)) : P1X.delete(nameKey(name)); };
   /* ۳۹۴: حساب‌هایی که پیش از علامت «حساب پروژه‌ای» برای پروژهٔ دیگری ساخته شده‌اند (بی‌سمت در پروژهٔ اصلی و عضو فعال پروژهٔ دیگر)
      یک بار توسط ادمین در پروژهٔ اصلی علامت می‌خورند تا هم در فهرست‌ها و هم در سرور (pm_project) از پروژهٔ اصلی جدا شوند */
   window.p1xAuto = async function(){ try{ if(window.__realUser || !PJ || PJ.cur !== 'p1' || !isAdminUser() || window.__p1xAutoDone) return 0; window.__p1xAutoDone = 1;
@@ -115215,8 +115135,8 @@ body.axq-open{overflow:hidden;}
     return Array.from(PJ.all.values()).filter(p => (p.id === 'p1' && (adm || pjP1Me() !== false)) || adm || ((pjMemOf(p.id, me) || {}).state === PJ_ST_ON) || nameKey(p.by || '') === nameKey(me));
   }
   function pjInvites(){ const me = activeUserName(); return PJ.mem.filter(m => nameKey(m.name) === nameKey(me) && m.state === PJ_ST_INV && PJ.all.has(m.pid)); }
-  const pjCanEdit = () => { try{ return isAdminUser() || (window.can ? window.can('pj.edit') : false); }catch(e){ return false; } };
-  const pjCanNew = () => { try{ return isAdminUser() || (window.can ? window.can('pj.new') : false); }catch(e){ return false; } };
+  const pjCanEdit = () => { try{ return canAny('pj.edit'); }catch(e){ return false; } };
+  const pjCanNew = () => { try{ return canAny('pj.new'); }catch(e){ return false; } };
   /* سمت و سطح هر کس در پروژه‌ای غیر از پروژهٔ اصلی، از دعوتش می‌آید */
   /* عضو پروژهٔ فعلی؟ (پروژهٔ اصلی یا تا وقتی فهرست اعضا نرسیده: همه) */
   /* ====== مدیریت کل (فقط مدیر اصلی): اعضا و واگذاری هر پروژه ====== */
@@ -115229,7 +115149,7 @@ body.axq-open{overflow:hidden;}
   window.pjHandover = async (pid, name, role, level) => { const p = PJ.all.get(pid); if(!p) throw new Error('پروژه پیدا نشد');
     if(pid !== 'p1') await window.pjMemSet(pid, name, {role: role || 'مدیر پروژه', level: level || 1, state: PJ_ST_ON});
     const q = Object.assign({}, p, {owner: name, ownerAt: todayShamsi(), ownerBy: activeUserName()}); await pjSaveReg(q);
-    try{ await sendAction({action: 'nudge', from: activeUserName(), to: name, kind: PJ_INV, itemId: pid, title: 'مدیریت پروژهٔ «' + (p.name || '') + '» به شما سپرده شد', message: 'از «پروژه‌ها» وارد شوید.'}); }catch(e){} };
+    try{ await nudgeTo(name, PJ_INV, 'مدیریت پروژهٔ «' + (p.name || '') + '» به شما سپرده شد', 'از «پروژه‌ها» وارد شوید.', pid); }catch(e){} };
   /* مدیر همان پروژه (عضو فعال با سطح ۱): داخل همان پروژه مثل مدیر سامانه کار می‌کند؛ مدیر اصلی همیشه */
   window.__pjAdm = n => { try{ if(!PJ || PJ.cur === 'p1' || !PJ.mem.length) return false; const m = pjMemOf(PJ.cur, n); return !!(m && m.state === PJ_ST_ON && m.level === 1); }catch(e){ return false; } };
   window.pjInviteCur = async (name, role, level) => { if(!PJ || PJ.cur === 'p1') return; const m = pjMemOf(PJ.cur, name); if(m && m.state === PJ_ST_ON) return; await pjInvite(PJ.cur, name, role || '', level || 0); };
@@ -115327,7 +115247,7 @@ body.axq-open{overflow:hidden;}
   async function pjSaveReg(p){
     const o = Object.assign({}, p); const id = o.id; delete o.id;
     const v = id + PJ_SEP + JSON.stringify(o);
-    await supaFetch('lists?kind=eq.' + encodeURIComponent(PJ_KIND) + '&value=like.' + encodeURIComponent(id + PJ_SEP + '*'), {method:'DELETE'});
+    await listsDel(PJ_KIND, {like: id + PJ_SEP + '*'});
     await supaFetch('lists', {method:'POST', body:[{kind: PJ_KIND, value: v}]});
     PJ.all.set(id, Object.assign({}, o, {id}));
     pjCacheWrite(); if(id === PJ.cur) pjApply();
@@ -115344,7 +115264,7 @@ body.axq-open{overflow:hidden;}
     if(ch) await pjSaveReg(o);
   };
   async function pjSaveMem(m, old){
-    if(old) await supaFetch('lists?kind=eq.' + encodeURIComponent(PJM_KIND) + '&value=eq.' + encodeURIComponent(old.raw), {method:'DELETE'});
+    if(old) await listsDel(PJM_KIND, {eq: old.raw});
     if(m){ const v = pjMemVal(m); await supaFetch('lists', {method:'POST', body:[{kind: PJM_KIND, value: v}]}); m.raw = v; }
     PJ.mem = PJ.mem.filter(x => x !== old && !(m && x.pid === m.pid && nameKey(x.name) === nameKey(m.name)));
     if(m) PJ.mem.push(m);
@@ -115358,14 +115278,14 @@ body.axq-open{overflow:hidden;}
     const me = activeUserName();
     const old = pjMemOf(pid, name);
     await pjSaveMem({pid, name, role, level, state: PJ_ST_INV, by: me}, old);
-    try{ await sendAction({action:'nudge', from: me, to: name, kind: PJ_INV, itemId: pid, title: 'دعوت به پروژهٔ «' + (p.name || '') + '»', message: (role ? 'با سمت ' + role + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را تأیید کنید.', date: todayShamsi()}); }catch(e){}
+    try{ await nudgeTo(name, PJ_INV, 'دعوت به پروژهٔ «' + (p.name || '') + '»', (role ? 'با سمت ' + role + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را تأیید کنید.', pid, {from: me}); }catch(e){}
   }
   async function pjAnswer(m, ok){
     const me = activeUserName();
     try{ await supaFetch('rpc/pm_pj_accept', {method:'POST', body:{p_project: m.pid, p_ok: !!ok}});
       const nm = Object.assign({}, m, {state: ok ? PJ_ST_ON : PJ_ST_NO}); nm.raw = pjMemVal(nm); PJ.mem = PJ.mem.filter(x => x !== m); PJ.mem.push(nm); pjCacheWrite(); }
     catch(e){ await pjSaveMem(Object.assign({}, m, {state: ok ? PJ_ST_ON : PJ_ST_NO}), m); }
-    try{ if(m.by) await sendAction({action:'nudge', from: me, to: m.by, kind: PJ_ACC, itemId: m.pid, title: (ok ? 'دعوت پذیرفته شد: ' : 'دعوت رد شد: ') + ((PJ.all.get(m.pid) || {}).name || ''), message: me + (ok ? ' به پروژه پیوست.' : ' دعوت را نپذیرفت.'), date: todayShamsi()}); }catch(e){}
+    try{ if(m.by) await nudgeTo(m.by, PJ_ACC, (ok ? 'دعوت پذیرفته شد: ' : 'دعوت رد شد: ') + ((PJ.all.get(m.pid) || {}).name || ''), me + (ok ? ' به پروژه پیوست.' : ' دعوت را نپذیرفت.'), m.pid, {from: me}); }catch(e){}
   }
 
   /* ====== پنجرهٔ پروژه‌ها ====== */
