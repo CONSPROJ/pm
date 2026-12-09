@@ -55,11 +55,48 @@ function canon(t){ let o = t.replace(/\s+/g, ' ').trim(), p;
   const subjSafe = /[.#][\w-]/.test(subj) && !(subj.match(/[.#][\w-]+/g) || []).some(k => HB.has(k.slice(1))) && !/^(html|body)\b/.test(subj) && !/data-theme/.test(subj);
   if(subjSafe) o = o.replace(/^html\s+/, '').replace(/^body\s+/, '').replace(/^(html\[[^\]]*\]\s+)body\s+/, '$1');
   return o.replace(/\s*([>+~])\s*/g, ' $1 ').replace(/\s+/g, ' ').trim(); }
+/* ۷۹۱-ب: ساختار سلکتور برای «دربرگیری»: زنجیرهٔ ترکیب‌ها (فقط فاصله و >)، هر ترکیب مجموعهٔ توکن‌های ساده.
+   :is(X,#zN) باز می‌شود، :not(#zN) و * کنار می‌روند؛ ترکیب‌های + و ~ یا تودرتو ← null (بررسی نمی‌شود). */
+const DUMMY = n => n && n.type === 'Selector' && n.children.size === 1 && n.children.first.type === 'IdSelector' && /^z\d+$/.test(n.children.first.name);
+function struct(sel){
+  const comps = [{toks: new Set(), pe: ''}], combs = []; let bad = false;
+  const addSimple = (n, cur) => {
+    if(n.type === 'Combinator'){ bad = true; return; }
+    if(n.type === 'TypeSelector'){ if(n.name !== '*') cur.toks.add(n.name.toLowerCase()); return; }
+    if(n.type === 'PseudoElementSelector'){ cur.pe = csstree.generate(n); return; }
+    if(n.type === 'NestingSelector'){ bad = true; return; }
+    if(n.type === 'PseudoClassSelector' && /^(is|matches|where)$/i.test(n.name) && n.children){
+      const L = n.children.first; if(L && L.type === 'SelectorList'){ const real = L.children.toArray().filter(x => !DUMMY(x));
+        if(real.length === 1 && !real[0].children.toArray().some(x => x.type === 'Combinator')){ real[0].children.forEach(x => addSimple(x, cur)); return; }
+        if(!real.length) return; } }
+    if(n.type === 'PseudoClassSelector' && /^not$/i.test(n.name) && n.children){ const L = n.children.first; if(L && L.type === 'SelectorList' && L.children.toArray().every(DUMMY)) return; }
+    cur.toks.add(csstree.generate(n));
+  };
+  sel.children.forEach(n => { if(bad) return;
+    if(n.type === 'Combinator'){ if(n.name !== ' ' && n.name !== '>'){ bad = true; return; } combs.push(n.name); comps.push({toks: new Set(), pe: ''}); return; }
+    addSimple(n, comps[comps.length - 1]); });
+  if(bad || comps.some((c, i) => i < comps.length - 1 && c.pe)) return null;
+  return {comps, combs};
+}
+const sub = (a, b) => { for(const t of a) if(!b.has(t)) return false; return true; };
+/* آیا هر عنصری که s1 می‌گیرد، s2 هم می‌گیرد؟ */
+function covers(s2, s1){
+  const A = s2.comps.slice(), C = s2.combs.slice(), B = s1.comps, D = s1.combs;
+  const subj1 = B[B.length - 1], subj2 = A[A.length - 1];
+  if(!subj2.toks.size || subj2.pe !== subj1.pe || !sub(subj2.toks, subj1.toks)) return false;
+  /* اجداد خالص html/body در s2 همیشه برقرارند وقتی هدف s1 نمی‌تواند خود html/body باشد */
+  const safe = [...subj1.toks].some(t => /^[.#]/.test(t) && !HB.has(t.slice(1))) && !subj1.toks.has('html') && !subj1.toks.has('body') && ![...subj1.toks].some(t => /data-theme/.test(t));
+  while(safe && A.length > 1 && A[0].toks.size === 1 && (A[0].toks.has('html') || A[0].toks.has('body')) && !A[0].pe){ A.shift(); C.shift(); }
+  const m = (i2, pos1) => { if(i2 < 0) return true; const comb = C[i2], T = A[i2].toks; if(!T.size) return m(i2 - 1, pos1 - 0) && false;
+    if(comb === '>'){ const k = pos1 - 1; return k >= 0 && D[k] === '>' && sub(T, B[k].toks) && m(i2 - 1, k); }
+    for(let k = pos1 - 1; k >= 0; k--) if(sub(T, B[k].toks) && m(i2 - 1, k)) return true; return false; };
+  return m(A.length - 2, B.length - 1);
+}
 function declRange(css, d){ let a = d.loc.start.offset, b = d.loc.end.offset; while(b < css.length && /[ \t]/.test(css[b])) b++; if(css[b] === ';') b++; return [a, b]; }
 
 const re = /<style(\s[^>]*)?>([\s\S]*?)<\/style>/g; let m; const blocks = [];
 while((m = re.exec(html))){ blocks.push({start: m.index, end: re.lastIndex, head: m[0].slice(0, m[0].indexOf('>') + 1), css: m[2]}); }
-let order = 0; const R = []; const byCanon = new Map();
+let order = 0; const R = []; const byCanon = new Map(), byTok = new Map();
 blocks.forEach((B, bi) => {
   const css = B.css; let ast; try{ ast = csstree.parse(css, {positions: true, parseValue: false, parseAtrulePrelude: false, parseCustomProperty: false}); }catch(e){ B.skip = true; return; }
   B.cuts = [];
@@ -73,9 +110,10 @@ blocks.forEach((B, bi) => {
         if(x.type === 'PseudoClassSelector' && /^(is|where|not|has|host|nth-child|nth-last-child)$/.test(x.name)) return csstree.walk.skip;
         if((x.type === 'ClassSelector' || x.type === 'IdSelector') && !alive(x.name)) d = true; }}); return d; });
       if(dead){ B.cuts.push([n.loc.start.offset, n.loc.end.offset]); stat.dead++; return; }
-      rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel)}));
+      rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel), st: struct(sel)}));
       n.block.children.forEach(d => { if(d.type === 'Declaration'){ const v = css.slice(d.loc.start.offset, d.loc.end.offset); rec.decls.push({d, p: d.property.toLowerCase(), imp: !!d.important, safe: !RISKY.test(v)}); } else rec.nested = true; });
-      R.push(rec); rec.sels.forEach((x, i) => { if(!byCanon.has(x.c)) byCanon.set(x.c, []); byCanon.get(x.c).push({rec, i}); });
+      R.push(rec); rec.sels.forEach((x, i) => { if(!byCanon.has(x.c)) byCanon.set(x.c, []); byCanon.get(x.c).push({rec, i});
+        if(x.st){ const subj = x.st.comps[x.st.comps.length - 1]; subj.toks.forEach(t => { if(!byTok.has(t)) byTok.set(t, []); byTok.get(t).push({rec, i}); }); } });
       if(rec.nested) n.block.children.forEach(c => { if(c.type !== 'Declaration') walk(c, chain.concat(['R ' + css.slice(n.prelude.loc.start.offset, n.prelude.loc.end.offset)]), kf); });
       return; }
     if(n.children && n.children.forEach) n.children.forEach(c => walk(c, chain, kf)); if(n.block) walk(n.block, chain, kf); })(ast, [], false);
@@ -90,13 +128,15 @@ R.forEach(r1 => {
   r1.decls.forEach(x => {
     /* اگر همین ویژگی بعدتر در همین قاعده آمده، این اعلان fallback است؛ دست نمی‌خورد */
     const dupLocal = r1.decls.filter(y => y.p === x.p).length > 1; if(dupLocal) return;
-    const covered = r1.sels.every(s1 => (byCanon.get(s1.c) || []).some(({rec: r2, i}) => {
+    const cands = s1 => { const L = (byCanon.get(s1.c) || []).slice(); if(s1.st){ const seen = new Set(); s1.st.comps[s1.st.comps.length - 1].toks.forEach(t => (byTok.get(t) || []).forEach(o => { if(!seen.has(o)){ seen.add(o); if(o.rec.sels[o.i].st && covers(o.rec.sels[o.i].st, s1.st)) L.push(o); } })); } return L; };
+    const covered = r1.sels.every(s1 => cands(s1).some(({rec: r2, i}) => {
       if(r2 === r1 || r2.nested || !isPrefix(r2.chain, r1.chain)) return false;
       const ys = r2.decls.filter(y => y.p === x.p); if(!ys.length || !ys.every(y => y.safe)) return false;
       const y = ys[ys.length - 1];
       if(x.imp && !y.imp) return false; if(y.imp && !x.imp) return true;
       const c = cmp(r2.sels[i].s, s1.s); return c > 0 || (c === 0 && r2.order > r1.order); }));
-    if(covered){ r1.B.cuts.push(declRange(r1.B.css, x.d)); stat.over++; removed++; }
+    if(covered){ r1.B.cuts.push(declRange(r1.B.css, x.d)); stat.over++; removed++;
+      if(process.env.CSS_EXPLAIN){ const s1 = r1.sels[0]; const o = cands(s1).find(({rec: r2, i}) => r2 !== r1 && r2.decls.some(y => y.p === x.p)); if(o) console.log('-', x.p, '|', r1.B.css.slice(r1.node.prelude.loc.start.offset, r1.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 120), ' ==BY== ', o.rec.B.css.slice(o.rec.node.prelude.loc.start.offset, o.rec.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 150)); } }
   });
   if(removed && removed === r1.decls.length){ r1.B.cuts.push([r1.node.loc.start.offset, r1.node.loc.end.offset]); stat.empty++; }
 });
