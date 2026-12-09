@@ -230,13 +230,12 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on)'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
   var de = document.documentElement;
   function sync(){ for(var i = 0; i < F.length; i++){ var on = false; try{ on = !!document.querySelector(F[i][1]); }catch(e){} if(de.classList.contains(F[i][0]) !== on) de.classList.toggle(F[i][0], on); } }
-  window.hxSync = sync;
   try{ new MutationObserver(sync).observe(de, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-cur', 'data-cat']}); }catch(e){}
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); sync();
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261209160153">
+<meta name="pm-build" content="20261209175905">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -37919,6 +37918,31 @@ body.axq-open{overflow:hidden;}
 <script>
   /* ۷۹۱: یک سازندهٔ آیکون خطی مشترک (پیش‌تر ۱۷ نسخهٔ یکسان در بخش‌های مختلف) */
   function svgIc(d, w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  /* ۷۹۵: هماهنگ‌ساز یکتای رابط — به‌جای بیست setInterval جدا (هر ۳۰۰ تا ۲۰۰۰ میلی‌ثانیه) که هر کدام چیزی از صفحه را
+     دوباره می‌سنجیدند (دکمهٔ مدیریت، نشان‌ها، برچسب‌ها…). هر کار ثبت‌شده: بلافاصله بعد از کلیک، تغییر زبانه، بارگذاری
+     دسترسی‌ها یا برگشت به برنامه اجرا می‌شود؛ و برای تغییرهای دیگر، با فاصلهٔ خودش. وقتی برنامه پنهان است هیچ‌کدام اجرا نمی‌شود. */
+  const UIS = []; let uisQ = false, uisLast = 0;
+  function uiSync(fn, ms){ UIS.push({fn, ms: Math.max(500, ms || 3000), at: Date.now()}); }
+  const uisRun = (all) => { if(document.hidden) return; const now = Date.now(); UIS.forEach(t => { if(all || now - t.at >= t.ms){ t.at = now; try{ t.fn(); }catch(e){} } }); };
+  function uiKick(){ if(uisQ) return; uisQ = true; requestAnimationFrame(() => { uisQ = false; const now = Date.now(); if(now - uisLast < 200){ setTimeout(uiKick, 220 - (now - uisLast)); return; } uisLast = now; uisRun(true); }); }
+  window.uiKick = uiKick;
+  setInterval(() => uisRun(false), 500);
+  document.addEventListener('click', uiKick, true);
+  window.addEventListener('popstate', () => setTimeout(uiKick, 0));
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) uiKick(); });
+  document.addEventListener('pm:people', () => uiKick());
+  /* ۷۹۵: یک ناظر برای «عنصر تازه به صفحه آمد ← آماده‌اش کن» به‌جای ده ناظر جدا که بعضی با هر تغییر کل سند را می‌گشتند.
+     فقط شاخهٔ اضافه‌شده گشته می‌شود. onAdded(سلکتور، تابع، {now}) — now: همان لحظه (پیش از نقاشی)، وگرنه قاب بعدی.
+     onAddedRaw(تابع): فهرست ریشه‌های اضافه‌شده (برای منطق‌هایی که به والد نگاه می‌کنند). تابع‌ها باید تکرارپذیر باشند. */
+  const ADDH = []; let addQ = [], addT = 0;
+  function onAdded(sel, fn, opt){ ADDH.push({sel, fn, now: !!(opt && opt.now)}); }
+  function onAddedRaw(fn){ ADDH.push({sel: null, fn, now: false}); }
+  const addRun = (L, now) => { ADDH.forEach(h => { if(h.now !== now) return;
+    if(!h.sel){ try{ h.fn(L.filter(n => n.isConnected)); }catch(e){} return; }
+    L.forEach(n => { if(!n.isConnected) return; try{ if(n.matches(h.sel)) h.fn(n); if(n.firstElementChild) n.querySelectorAll(h.sel).forEach(h.fn); }catch(e){} }); }); };
+  new MutationObserver(ms => { const L = []; for(const m of ms) for(const n of m.addedNodes) if(n.nodeType === 1) L.push(n); if(!L.length) return;
+    addRun(L, true); for(const n of L) addQ.push(n); if(!addT) addT = requestAnimationFrame(() => { addT = 0; const Q = addQ; addQ = []; addRun(Q, false); }); })
+    .observe(document.documentElement, {childList: true, subtree: true});
   /* ۷۹۱: سازنده‌های مشترک (پیش‌تر هر بخش نسخهٔ یکسان خودش را داشت) */
   const svgIcA19 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const svgIcA2 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -39597,7 +39621,7 @@ body.axq-open{overflow:hidden;}
   (function(){ const wrap = X => { if(!X || typeof X !== 'object') return X; ['writeFile', 'writeFileXLSX', 'read', 'readFile'].forEach(f => { const o = X[f]; if(typeof o !== 'function' || o.__xlg) return; const w = function(){ if(!xlOk() && !(Date.now() - (window.__xlFree || 0) < 120000)){ xlNo(); throw new Error('اکسل فقط با اجازهٔ مدیر سامانه'); } return o.apply(this, arguments); }; w.__xlg = 1; try{ X[f] = w; }catch(e){} }); return X; };
     let cur = window.XLSX;
     try{ Object.defineProperty(window, 'XLSX', {configurable: true, get(){ return wrap(cur); }, set(v){ cur = v; }}); }catch(e){} })();
-  setInterval(xlSync, 5000);
+  uiSync(xlSync, 5000);
   const PERM_CACHE_KEY = 'siteLogM.permLists.v1';
   /* ۳۳۵: دسترسی‌ها برای هر پروژه جدا. کلید اجازه در پروژهٔ غیر اصلی با «@شناسهٔ پروژه» ذخیره می‌شود (k@px).
      پروژهٔ اصلی همان ردیف‌های قبلی (بی‌@) را می‌خواند و ردیف‌های پروژه‌های دیگر به هم نمی‌رسند. بی‌تغییر پایگاه‌داده. */
@@ -39637,6 +39661,7 @@ body.axq-open{overflow:hidden;}
       });
       permMap = Object.keys(m).length ? m : null;
     }catch(e){ permMap = null; }
+    try{ setTimeout(uiKick, 0); }catch(e){}
   }
   async function permSave(k, levels){
     permMap = permMap || {};
@@ -39776,7 +39801,7 @@ body.axq-open{overflow:hidden;}
     let view = 'd', yPage = 0;     // d روزها · m ماه‌ها · y سال‌ها
     const I_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
     const I_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
-    const pad = n => String(n).padStart(2, '0');
+    
     function draw(){
       if(!curY || !curM || curM < 1 || curM > 12){
         const t0 = jToday(); curY = t0.y; curM = t0.m;
@@ -41367,7 +41392,6 @@ body.axq-open{overflow:hidden;}
       return p && nameKey(p) !== nameKey(activeUserName()) ? p : '';
     }catch(e){ return ''; }
   }
-  window.__feedPartyOf = x => feedPartyOf(x);
   function feedRowHtml(x, i){
     const goto = x.goto && (x.goto.id || x.goto.kind === 'general');
     const shortNm = n => String(n || '').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '');
@@ -45565,12 +45589,12 @@ body.axq-open{overflow:hidden;}
     /* نمایهٔ تازه جدا ساخته و آخر کار جایگزین می‌شود؛ تا آماده شود، نمایهٔ قبلی جست‌وجو می‌شود */
     let idx = [], idxAt = 0, idxBusy = null, idxW = null, idxSrc = null;
     const add = (o) => { o.k = norm([o.title, o.sub, o.extra].filter(Boolean).join(' ')); o.kt = norm(o.title); o.kc = o.k.replace(/ /g, ''); (idxW || idx).push(o); };
-    const short = n => String(n || '').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '');
+    
     const KIND_IC = {statement:'st', contract:'ct', letter:'lt', minute:'mn', design:'dz'};
     const KIND_FA = {statement:'صورت وضعیت', contract:'قرارداد', letter:'نامه', minute:'صورتجلسه', design:'سند طراحی'};
 
     function navItems(){
-      const me = (typeof activeUserName === 'function') ? activeUserName() : '';
+      
       const tab = (t, after) => () => { switchTab(t); if(after) setTimeout(after, 260); };
       const click = sel => () => { const b = document.querySelector(sel); if(b) b.click(); };
       /* دفتر فنی، مستقیم روی یک دسته: تا کاشی‌ها ساخته شوند صبر می‌کند */
@@ -46166,7 +46190,6 @@ body.axq-open{overflow:hidden;}
       if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.key === 'ک')){ e.preventDefault(); if(ov && !ov.hidden) close(); else open(''); }
       else if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable){ e.preventDefault(); open(''); }
     });
-    window.spotlightOpen = open;
     /* نمایه در زمان بیکاری از پیش آماده می‌شود تا با زدن دکمه، جست‌وجو فوری باز شود */
     const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, {timeout: 4000}) : setTimeout(f, 300));
     setTimeout(() => idle(() => { try{ if(typeof currentUser === 'undefined' || currentUser) buildIndex(false); }catch(e){} }), 9000);
@@ -46392,7 +46415,7 @@ body.axq-open{overflow:hidden;}
 
   function aliasesOf(name){
     loadLinks();
-    const k = normName(name), out = new Set([String(name).trim()]);
+    const out = new Set([String(name).trim()]);
     let grew = true;
     while(grew){
       grew = false;
@@ -48241,8 +48264,8 @@ body.axq-open{overflow:hidden;}
             + (hasQ ? '<span>' + (cbhMoney(x.q) ? toFa(x.q) : '—') + '</span><span>' + (cbhMoney(x.q) && cbhMoney(x.p) ? toFa(Math.round(cbhMoney(x.p) * cbhMoney(x.q)).toLocaleString('en-US')) : '—') + '</span>' : '') + '</div>').join('')
           + (eff.length > 8 ? '<button type="button" class="amd-ptm" data-amdtbl="' + esc(mid) + '">همهٔ ' + toFa(eff.length) + ' ردیف ›</button>' : '')
           + (tot ? '<div class="amd-ptr amd-ptt"><span></span><span>جمع برآورد</span><span></span><span></span><span></span><span>' + toFa(Math.round(tot).toLocaleString('en-US')) + ' ریال</span></div>' : '') + '</div></details>'; }
-      const st = normDate(String(pick(main, AD.cStart) || pick(main, AD.cDate) || '')) || '';
-      const baseN = (cbh.get(cendKey(main)) || []).length;
+      
+      
       h += amdHistHtml(grp, main, ed) + tbl + '</div>';
       return h;
     }catch(e){ return ''; }
@@ -48638,7 +48661,7 @@ body.axq-open{overflow:hidden;}
   }
   window.cbhSyncAmt = cbhSyncAmt;
   document.addEventListener('input', e => { const a = e.target; if(a && a.matches && a.matches('.a-cAmount, [data-cck="amt"]') && e.isTrusted) a.dataset.cbhAuto = ''; }, true);
-  window.cbhReadBox = cbhRead; window.cbhSaveKey = cbhSave;
+  window.cbhSaveKey = cbhSave;
   /* چسباندن چند ردیف از اکسل: «کد ⇥ شرح ⇥ واحد ⇥ بها» یا «شرح ⇥ واحد ⇥ بها» */
   document.addEventListener('paste', e => {
     const inp = e.target.closest && e.target.closest('.cbh [data-cbh]'); if(!inp) return;
@@ -49234,7 +49257,7 @@ body.axq-open{overflow:hidden;}
     if(kp){ const p = kp.closest('.skx-p'), keep = kp.dataset.skkeep === 'a' ? p.dataset.ska : p.dataset.skb, drop = kp.dataset.skkeep === 'a' ? p.dataset.skb : p.dataset.ska;
       kp.disabled = true; await skRename(drop, keep); ctcRepaint(); return; }
     const no = t.closest('[data-skno]');
-    if(no){ const p = no.closest('.skx-p'), v = p.dataset.ska + '¦' + p.dataset.skb; skNo.add(skPairId(p.dataset.ska, p.dataset.skb)); skPersist(); try{ await kxListAdd(SK_NO_KIND, skPairId(p.dataset.ska, p.dataset.skb)); }catch(err){} ctcRepaint(); return; }
+    if(no){ const p = no.closest('.skx-p'); skNo.add(skPairId(p.dataset.ska, p.dataset.skb)); skPersist(); try{ await kxListAdd(SK_NO_KIND, skPairId(p.dataset.ska, p.dataset.skb)); }catch(err){} ctcRepaint(); return; }
     const ad = t.closest('[data-skadd]');
     if(ad){ const i = t.closest('.skx').querySelector('.skx-in'), v = String(i.value || '').replace(/\s+/g, ' ').trim(); if(!v) return;
       const ex = skUsage().find(x => normName(x.n) === normName(v));
@@ -49586,7 +49609,6 @@ body.axq-open{overflow:hidden;}
         else{ const to = slCompose([v], nm); if(!to) return false; await zmRewrite(raw, to); await zmSaveAlias(); }
         clearNetCache(); return true; }}
   };
-  window.GM_TYPES = GM;
   function gmHtml(k){
     if(k === 'loc') return lfHtml();
     if(k === 'names' || k === 'disc' || k === 'skill') return gxHtml(k);
@@ -50174,7 +50196,7 @@ body.axq-open{overflow:hidden;}
     const ed = can('ctr.contact');
     const ents = ctdEntities(), di = ctdDocIndex();
     ents.forEach(e => { e.inf = ctdInfoOf(e, di); });
-    const sug = ed ? ctdSug() : {pairs: [], multi: []}, nFix = sug.pairs.length;
+    const sug = ed ? ctdSug() : {pairs: [], multi: []};
     /* ۶۴۳: مرکز پرونده‌ها — هاب مرکزی: نمای کلی، طرف‌ها، پرسنل و تیم‌ها، قرارداد و مالی، تطبیق داده‌ها، رشته و تخصص، اکسل */
     let adm = false; try{ adm = isAdminUser(); }catch(e){}
     const canMatch = adm || can('db.edit') || ed;
@@ -50202,7 +50224,6 @@ body.axq-open{overflow:hidden;}
       else if(adm && typeof mt !== 'undefined' && !mt.busy && typeof mtLoad === 'function' && !ctcRepaint0.__mtAsk){ ctcRepaint0.__mtAsk = 1; Promise.resolve(mtLoad()).then(() => { try{ if(document.querySelector('.phb')) ctcRepaint(); }catch(er){} }).catch(() => {}); } }catch(e){}
     try{ if(typeof skDupes === 'function') nSk = skDupes(skUsage()).length; }catch(e){}
     /* ۶۴۷: رشته‌های تکراری یا شبیه (برق/الکتریکال، املای دیگر) — تصمیم «جدا هستند» در قانون discNo */
-    const discNo = new Set(String((function(){ try{ return window.pmRule ? window.pmRule('discNo', '') : ''; }catch(e){ return ''; } })() || '').split(';').filter(Boolean));
     const discDup = discDupes();
     const nMatch = nNames + (nLoc || 0) + nSk + discDup.length;
     const SV = svgIcA19;
@@ -50232,8 +50253,8 @@ body.axq-open{overflow:hidden;}
     const finSub = ed ? subBar([['fin', 'خلاصهٔ مالی طرف‌ها'], ['ct', 'فهرست قراردادها']]) : '';
     const cntB = n => n == null ? ' <i class="phb-sbn">…</i>' : n ? ' <i class="phb-sbn due">' + toFa(n) + '</i>' : ' <i class="phb-sbn ok">✓</i>';
     const matchSub = subBar([['match', 'نام افراد و طرف‌ها' + cntB(nNames)]].concat(adm ? [['loc', 'محل‌ها و فضاها' + cntB(nLoc)]] : []).concat(ed ? [['disc', 'رشته‌ها' + cntB(discDup.length)], ['skill', 'تخصص‌ها' + cntB(nSk)]] : []).concat(adm ? [['db', 'پایگاه داده']] : []));
-    const discSub = matchSub;
-    const gmHelp = '<p class="phb-mh">همهٔ تطبیق‌ها یک الگو دارند: «منتظر تصمیم» (جفت‌های شبیه: موردی که درست است را بزنید، یا «جدا هستند») و «همهٔ موارد» (جایگزینی کامل با مورد دیگر یا حذف کامل؛ انتخاب گروهی هم دارد).</p>';
+    
+    
     let body = '';
     if(tab === 'sp') body = '<div class="phb-sphost"></div>';
     else if(tab === 'ov'){
@@ -51851,7 +51872,6 @@ body.axq-open{overflow:hidden;}
         + (st.sel.size ? '<button type="button" class="mini" data-admsel="none">هیچ</button>' : '') + '<span></span>'
         + '<button type="button" class="mini danger" data-admsel="del"' + (st.sel.size ? '' : ' disabled') + '>حذف</button><button type="button" class="mini" data-admsel="off">پایان</button>';
       R.forEach(r => r.classList.toggle('adm-sel', st.sel.has(tOf(r) + '|' + r.dataset.id))); };
-    window.admSelPaint = paint;
     document.addEventListener('click', async e => {
       const b = e.target.closest && e.target.closest('[data-admsel]');
       if(b){ e.preventDefault(); e.stopPropagation(); const a = b.dataset.admsel;
@@ -51991,7 +52011,7 @@ body.axq-open{overflow:hidden;}
     });
   };
   /* عدد روی ورودی «مدیریت سامانه» در ستون کناری */
-  setInterval(() => { try{ const b = document.getElementById('tabAc'); if(!b || !ogCanEdit()) return; const n = window.invHubCount(); let i = b.querySelector('.tab-n'); if(!n){ if(i) i.remove(); return; } if(!i){ i = document.createElement('i'); i.className = 'tab-n'; b.appendChild(i); } const t = toFa(n); if(i.textContent !== t) i.textContent = t; }catch(e){} }, 4000);
+  uiSync(() => { try{ const b = document.getElementById('tabAc'); if(!b || !ogCanEdit()) return; const n = window.invHubCount(); let i = b.querySelector('.tab-n'); if(!n){ if(i) i.remove(); return; } if(!i){ i = document.createElement('i'); i.className = 'tab-n'; b.appendChild(i); } const t = toFa(n); if(i.textContent !== t) i.textContent = t; }catch(e){} }, 4000);
 
   /* ====== ۳۳۶: هویت یکتا، ورود به پروژه و تکمیل اطلاعات ======
      اصل: هر آدم یک حساب در کل سامانه دارد؛ پروژه فقط «عضویت» نگه می‌دارد (سمت، سطح، جایگاه چارت).
@@ -52478,12 +52498,12 @@ body.axq-open{overflow:hidden;}
     let adm = false; try{ adm = isAdminUser(); }catch(e){}
     const L = ogPositions(), P = ogPeople(), side = tm.side;
     const holders = n => P.filter(x => ogRoleOf(x) === n);
-    const SV = svgIcA2;
+    
     const tabs = '<div class="tms-tabs" role="tablist">' + OG_SIDES.map(([k, t]) => { const G = L.filter(x => (x.side || 'pm') === k && !x.off), nP = P.filter(n => { const r = ogRoleOf(n); return r && G.some(x => x.n === r); }).length;
       return '<button type="button" role="tab" class="' + (k === side ? 'on' : '') + '" data-tmside="' + k + '" style="--c:' + OG_SC[k] + '"><i></i><b>' + esc(t) + '</b><small>' + toFa(G.length) + ' سمت · ' + toFa(nP) + ' نفر</small></button>'; }).join('') + '</div>';
     const G = L.filter(x => (x.side || 'pm') === side);
     const U = new Map(); G.forEach(x => { const u = tmUnitOf(x); if(!U.has(u)) U.set(u, []); U.get(u).push(x); });
-    const units = Array.from(U.entries()).sort((a, b) => { const ah = a[1].some(x => !x.up || !G.some(y => y.n === x.up)), bh = b[1].some(x => !x.up || !G.some(y => y.n === x.up));
+    const units = Array.from(U.entries()).sort((a, b) => { 
       return (a[0] === 'مدیریت' ? -1 : 0) - (b[0] === 'مدیریت' ? -1 : 0) || (Math.min.apply(null, a[1].map(ogOrd)) - Math.min.apply(null, b[1].map(ogOrd))) || a[0].localeCompare(b[0], 'fa'); });
     const ext = side !== 'pm';
     const sideT = OG_SIDE_T(side);
@@ -52492,7 +52512,6 @@ body.axq-open{overflow:hidden;}
         + (x.up ? '<small>زیر نظر ' + esc(x.up) + '</small>' : '<small>رأس ' + (G.some(y => y.up === x.n) ? 'واحد' : 'تیم') + '</small>') + '</span>'
         + '<span class="tms-ph">' + (H.length ? H.slice(0, 3).map(n => '<i title="' + esc(n) + '">' + avatarHtml(n, 'xs', true) + '</i>').join('') + (H.length > 3 ? '<u>+' + toFa(H.length - 3) + '</u>' : '') : '<em>خالی</em>') + '</span></button>'; };
     const editor = x => { const H = holders(x.n), def = !!x.def, lv = tmLvOf(x);
-      const unitsAll = Array.from(new Set(L.map(tmUnitOf))).sort((a, b) => a.localeCompare(b, 'fa'));
       const others = P.filter(n => ogRoleOf(n) !== x.n).sort((a, b) => a.localeCompare(b, 'fa'));
       const sideOf = n => { try{ const co = window.extPartyOf ? window.extPartyOf(n) : ''; return co ? window.coTypeOf(co) : 'pm'; }catch(e){ return 'pm'; } };
       const mine = others.filter(n => sideOf(n) === side), rest = others.filter(n => sideOf(n) !== side);
@@ -52661,7 +52680,7 @@ body.axq-open{overflow:hidden;}
     const owners = E ? E.ext.filter(e => e.em).map(e => ({n: e.n, d: e.d, ext: true})).concat(E.roots.filter(isOwnerUser).map(n => ({n, d: ogRoleOf(n) || 'کارفرما'}))) : [];
     const empTeamExt = E ? E.ext.filter(e => !e.em) : [], empTeamRoots = E ? E.roots.filter(n => !isOwnerUser(n)) : [];
     const ownerKids = E ? E.roots.filter(isOwnerUser).reduce((a, n) => a.concat(kids(n)), []) : [];
-    const ed = '';
+    
     let body = '';
     /* گره‌های آزاد و اصلاح طرف‌های بیرونی */
     const OV = k => og.nodes.get('o:' + k) || {};
@@ -52697,12 +52716,9 @@ body.axq-open{overflow:hidden;}
           + (K.length ? '<button type="button" class="ogc-tg' + (shut ? ' shut' : '') + '" data-ogtg="' + esc(n) + '" aria-label="' + (shut ? 'باز کردن' : 'جمع کردن') + ' زیرمجموعه">' + (shut ? '+' + toFa(cnt(n)) : '−') + '</button>' : '')
           + addB('p:' + nameKey(n)) + (og.edit ? '<button type="button" class="ogc-ed" data-ogpedit="1" title="ویرایش سمت، تیم و جایگاه">✎</button>' : '') + '</div>' + ul(K.length && !shut ? K.slice().reverse().map(k => card(k, d + 1)).join('') : '', 'p:' + nameKey(n), OG_SC[dsd(n)] || '#777') + '</li>'; };
       cardFn = card;
-      const grp = (x, inner) => '<li><div class="ogc-g" data-ogk="g:' + x.k + '" style="--sc:' + OG_SC[x.k] + '"><b>' + esc(x.t) + '</b><small>' + toFa(x.all.length + extN(x)) + ' نفر</small>' + addB('g:' + x.k) + outB(x.k) + '</div>'
-        + ul(inner, 'g:' + x.k, OG_SC[x.k]) + '</li>';
+      
       /* تیم مدیریت پیمان: قابی که مدیریت پروژه و زیرمجموعه‌اش داخل آن است (نه گرهی بالای آن) */
-      const frame = (x, inner) => { const u2 = ul(inner, 'g:' + x.k, OG_SC[x.k]);
-        return '<li><div class="ogc-fr" data-ogk="g:' + x.k + '" style="--sc:' + OG_SC[x.k] + '"><span class="ogc-frl"><b>' + esc(x.t) + '</b><small>' + toFa(x.all.length + extN(x)) + ' نفر</small>' + addB('g:' + x.k) + outB(x.k) + '</span>'
-          + (u2 ? u2.replace(/^<ul>/, '<ul class="ogc-fru">') : '') + '</div></li>'; };
+      
       /* سرفصل خودکار رشته‌ها: کسانی که سمتشان یک رشته است (مدیر طراحی سازه، طراح معماری…) و زیر سرفصل دستی نیستند، زیر سرفصل رشتهٔ خودشان */
       /* رشته از روی سمت: همهٔ رشته‌های کاتالوگ (بلندترها اول تا «تأسیسات مکانیکی» بر «تأسیسات» مقدم باشد) + چند نام کوتاه رایج */
       const DISC_AUTO = (function(){ const L = []; try{ window.discCatalog().forEach(([m, s]) => { L.push(m); s.forEach(x => L.push(x)); }); }catch(e){} ['تأسیسات', 'مکانیک', 'برق', 'منظر', 'ترافیک', 'حریق', 'BIM'].forEach(x => { if(L.indexOf(x) === -1) L.push(x); }); return L.sort((a, b) => b.length - a.length); })();
@@ -52714,8 +52730,7 @@ body.axq-open{overflow:hidden;}
       /* طرح نواری: هر طرف یک نوار جدا با عنوان خودش (کارفرما، تیم مدیریت پیمان، طراح و مشاور، مالک، پیمانکاران)؛
          درخت هر طرف داخل نوار خودش. کارفرمایان اصلی ردیف بالای نوار کارفرما و نیروی هر کدام زیر خودش. */
       const rev = a => a.slice().reverse();
-      const band = (k, t, inner, n) => inner ? '<section class="ogb" style="--sc:' + (OG_SC[k] || '#777') + '"><div class="ogb-h" data-ogk="g:' + k + '"><i></i><b>' + esc(t) + '</b>' + (n ? '<small>' + toFa(n) + ' نفر</small>' : '') + addB('g:' + k) + '</div>'
-        + '<div class="ogb-b"><ul class="ogc-t">' + inner + '</ul></div></section>' : (og.edit ? '<section class="ogb ogb-e" style="--sc:' + (OG_SC[k] || '#777') + '"><div class="ogb-h" data-ogk="g:' + k + '"><i></i><b>' + esc(t) + '</b>' + addB('g:' + k) + '</div></section>' : '');
+      
       const sub = (k, t, inner) => inner ? '<li><div class="ogc-g sm" style="--sc:' + OG_SC[k] + '"><b>' + esc(t) + '</b></div><ul>' + inner + '</ul></li>' : '';
       /* طرح درختی (به‌جای نوارهای زیر هم): کارفرما بالا — کارفرمایان و تیم کارفرما در یک قاب —
          و زیرش، کنار هم: تیم مدیریت پیمان (همیشه زیر نظر کارفرما)، طراح و مشاور، مالک، پیمانکاران و بقیهٔ طرف‌ها؛ هر طرف قاب خودش */
@@ -53237,7 +53252,7 @@ body.axq-open{overflow:hidden;}
     const people = (peopleRows || []).filter(p => p.active !== false && !p.pending).map(p => p.name)
       .filter(n => !isAdminName(n)).sort((a, b) => String(a).localeCompare(String(b), 'fa'));
     const cntL = {}; people.forEach(n => { const L = levelOf(n); cntL[L] = (cntL[L] || 0) + 1; });
-    const tab = (k, ic, t) => '<button type="button" class="pc-tab' + (pcState.tab === k ? ' on' : '') + '" data-pctab="' + k + '">' + ic + '<span>' + t + '</span></button>';
+    
     let body = '';
     if(pcState.tab === 'mx'){
       body = permRoleMatrixHtml(c => capOk(c) && !ntIs(c));
@@ -54423,8 +54438,7 @@ body.axq-open{overflow:hidden;}
 
     /* یک گزینهٔ سطح دسترسی. جدا نوشته شد چون ساختنش وسط رشتهٔ طولانی
        یک‌بار به «+ +» و مقدار NaN ختم شده بود. */
-    const lvlOpt = (L, sel) => '<option value="' + L + '"'
-      + (L === sel ? ' selected' : '') + '>' + esc(LEVEL_SHORT[L] || '') + '</option>';
+    
     /* ادمین می‌تواند خودش کاربر بسازد، بی‌آنکه طرف درخواست حساب بدهد.
        برای کاربر تازه رمز موقت ساخته می‌شود. */
     /* ====== مدیریت کاربران v2 ======
@@ -54478,15 +54492,9 @@ body.axq-open{overflow:hidden;}
     const nCt = U.filter(u => u.ct).length;
     const nAct = U.filter(u => u.active && !u.ct).length;
     const nInit = U.filter(u => u.pass !== 'own').length;
-    const LV_NAME = LEVEL_SHORT;
+    
     const PASS_T = {own:'رمز شخصی', init:'رمز موقت (باید عوض شود)', none:'بدون رمز'};
     const isAdm = isAdminUser();
-    let mtPend = 0;
-    try{
-      const pools = namePools();
-      mtPend = (pools.contractors.length && pools.parties.length)
-        ? pendingMatches(pools.contractors, pools.parties).length : 0;
-    }catch(e){}
     if((umState.tab === 'perm' || umState.tab === 'db' || umState.tab === 'up' || umState.tab === 'sec') && !isAdm) umState.tab = 'users';
     if(isAdm && (umState.tab === 'match' || umState.tab === 'db')) umState.tab = 'users';
     /* امنیت، محل آپلود و زنجیرهٔ تأیید بخش‌های جدای «مدیریت سامانه» در میز کارند */
@@ -55682,7 +55690,7 @@ body.axq-open{overflow:hidden;}
     let all = ''; try{ const R = await fxList(PMV_K, true); const x = (R || []).find(q => q.id === 'all'); all = x && x.o ? String(x.o.b || '') : ''; }catch(e){}
     const me = (function(){ try{ return localStorage.getItem('siteLogM.pin') || ''; }catch(e){ return ''; } })();
     const cur = window.__pmArch || String((document.querySelector('meta[name="pm-build"]') || {}).content || '');
-    const latest = L.length ? String(L[0].b) : '';
+    
     const paint = () => {
       B.innerHTML = '<div class="pmv-now"><b>اکنون: ' + (window.__pmArch ? 'نسخهٔ ' + esc(pmvTxt(cur)) : 'آخرین نسخه') + '</b>'
         + '<small>' + (all ? 'برای همه روی نسخهٔ ' + esc(pmvTxt(all)) + ' گذاشته شده' : 'همه آخرین نسخه را می‌بینند') + (me && me !== 'latest' ? ' · خودتان: ' + esc(pmvTxt(me)) : '') + '</small>'
@@ -56417,11 +56425,7 @@ body.axq-open{overflow:hidden;}
   /* هر تطبیقی از هر جا (فضاها ← «تطبیق محل‌ها»، نیروی انسانی ← «اصلاح نام‌ها»، …) برای ادمین در «مرکز داده و تطبیق» باز می‌شود */
   /* ۶۴۷: «مرکز داده و تطبیق» جدا نیست؛ همهٔ تطبیق‌ها در «مرکز پرونده‌ها ← تطبیق و اصلاح داده‌ها» */
   window.dcOpen = tab => { const T = {loc: 'loc', skill: 'skill', db: 'db', disc: 'disc'}; try{ acGoHub(T[tab] || 'match'); }catch(e){} };
-  window.dcOpenOld = tab => {
-    if(tab) dcState.tab = tab; try{ localStorage.setItem('siteLogM.dcTab', dcState.tab); }catch(e){}
-    const hv = document.getElementById('homeView') || document.body; const x = document.createElement('button'); x.type = 'button'; x.hidden = true; x.dataset.h3s = 'data|مرکز داده و تطبیق'; hv.appendChild(x); x.click(); x.remove();
-    setTimeout(() => { try{ renderDataCenter(); }catch(e){} }, 60);
-  };
+
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-h3s^="data|"]'); if(!t) return; e.preventDefault(); e.stopImmediatePropagation(); try{ acGoHub('match'); }catch(er){} }, true);
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-sptab="mt"], [data-cdxtab="fix"], [data-dcgo]'); if(!t) return;
@@ -56435,51 +56439,16 @@ body.axq-open{overflow:hidden;}
     if(!box || !isAdminUser()) return;
     if(window.__umClick && box.dataset.umw !== '1'){ box.dataset.umw = '1'; box.addEventListener('click', window.__umClick); }
     const m = await dcLoad(force);
-    const all = Array.from(m.entries()).map(([n, x]) => ({n, types: x.types, c: x.n, al: NAME_ALIAS.get(nameKeyRaw(n)) || null}));
+    
     const sugg = dcSuggest(m);
     let mtPend = 0;
     try{ const sg = kxSuggest(); mtPend = sg.pairs.length + sg.multi.length; }catch(e){}
-    const cnt = t => all.filter(x => x.types.has(t)).length;
-    const tab = (k, ic, t, n, bad) => '<button type="button" class="dc-tab' + (dcState.tab === k ? ' on' : '') + '" data-dctab="' + k + '">'
-      + ic + '<span>' + t + '</span>' + (n ? '<i' + (bad ? ' class="bad"' : '') + '>' + toFa(n) + '</i>' : '') + '</button>';
-    const chip = (k, t, n) => '<button type="button" class="dc-f' + (dcState.f === k ? ' on' : '') + '" data-dcf="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>';
-    const q = String(dcState.q || '').trim();
-    const shown = all.filter(x => {
-      if(dcState.f === 'alias') { if(!x.al) return false; }
-      else if(dcState.f !== 'all' && !x.types.has(dcState.f)) return false;
-      if(q && String(x.n).indexOf(q) === -1 && nameKeyRaw(x.n).indexOf(nameKeyRaw(q)) === -1) return false;
-      return true;
-    }).sort((a2, b2) => b2.c - a2.c || String(a2.n).localeCompare(String(b2.n), 'fa')).slice(0, 300);
-    const aliasesOf = n => aliasPairs.filter(x => nameKey(x.b) === nameKey(n) && nameKeyRaw(x.a) !== nameKeyRaw(n));
-    const rowHtml = x => {
-      const op = dcState.open === x.n;
-      const kids = aliasesOf(x.n);
-      return '<div class="dc-row' + (op ? ' open' : '') + (x.al ? ' is-al' : '') + '" data-dcn="' + esc(x.n) + '">'
-        + '<button type="button" class="dc-rh" data-dcrow="' + esc(x.n) + '">'
-        +   '<span class="dc-av">' + esc(initialsOf(x.n)) + '</span>'
-        +   '<span class="dc-nm"><b>' + esc(x.n) + '</b><small>'
-        +     Array.from(x.types).filter(t => t !== 'alias').map(t => '<em class="t-' + t + '">' + DC_T[t] + '</em>').join('')
-        +     (x.al ? '<em class="t-alias">مستعارِ ' + esc(x.al.n) + '</em>' : '')
-        +     (kids.length ? '<em class="t-has">' + toFa(kids.length) + ' نام مستعار</em>' : '')
-        +   '</small></span>'
-        +   '<span class="dc-c">' + (x.c ? toFa(x.c) + '<u>رکورد</u>' : '<u>بی‌رکورد</u>') + '</span>'
-        + '</button>'
-        + (op ? '<div class="dc-act">'
-            + (x.al
-                ? '<div class="dc-note">این نام، نام مستعارِ «' + esc(x.al.n) + '» است و همهٔ رکوردهایش به حساب آن نوشته می‌شود.</div>'
-                  + '<div class="dc-btns"><button type="button" class="mini" data-dcunal="' + esc(x.n) + '">' + DC_I.split + 'برداشتن نام مستعار</button>'
-                  + '<button type="button" class="mini go" data-dcrep="' + esc(x.n) + '" data-to="' + esc(x.al.n) + '">' + DC_I.swap + 'جایگزینی کامل با «' + esc(x.al.n) + '»</button></div>'
-                : '<label class="dc-to"><span>نام مقصد</span><input type="text" class="dc-in" list="dcAllNames" placeholder="نام اصلی یا املای درست…" autocomplete="off"></label>'
-                  + '<div class="dc-btns">'
-                  +   '<button type="button" class="mini go" data-dcal="' + esc(x.n) + '" title="هر دو نام با یک کاربری کار می‌کنند؛ رکوردی عوض نمی‌شود">' + DC_I.link + 'نام مستعارِ مقصد شود</button>'
-                  +   '<button type="button" class="mini" data-dcrep="' + esc(x.n) + '" title="نام در همهٔ جدول‌ها عوض می‌شود">' + DC_I.swap + 'جایگزینی کامل با مقصد</button>'
-                  + '</div>'
-                  + '<div class="dc-help"><b>نام مستعار</b>: «' + esc(x.n) + '» و نام مقصد یکی حساب می‌شوند، با هر دو می‌شود وارد شد و گزارش‌ها یک‌جا جمع می‌شوند. <b>جایگزینی کامل</b>: «' + esc(x.n) + '» در همهٔ رکوردها به نام مقصد تغییر می‌کند (برگشت‌ناپذیر).</div>')
-            + (kids.length ? '<div class="dc-kids"><u>نام‌های مستعار این نام</u>' + kids.map(k2 =>
-                '<span>' + esc(k2.a) + '<button type="button" data-dcunal="' + esc(k2.a) + '" title="برداشتن">×</button></span>').join('') + '</div>' : '')
-            + '</div>' : '')
-        + '</div>';
-    };
+    
+    
+    
+    
+    
+    
     const suggHtml = sugg.length
       ? '<div class="dc-sg"><div class="dc-sgh"><b>احتمالاً یک نفر/یک پیمانکار</b><small>' + toFa(sugg.length) + ' پیشنهاد — نام پرکاربردتر سمت راست است</small></div>'
         + sugg.slice(0, 12).map(x =>
@@ -57497,7 +57466,7 @@ body.axq-open{overflow:hidden;}
     const wIds = profileState.warnIds || new Set();
     const now0 = new Date(); now0.setHours(0,0,0,0);
     const top = (m.top || []).map(r => { const d = taskDue(r); return kartItemHtml(r, wIds, d ? Math.round((d - now0) / 86400000) : null); }).join('');
-    const stat = (n, l, cls, go) => '<button type="button" class="kt-s' + (cls ? ' ' + cls : '') + '" data-ktgo="' + go + '"><b>' + toFa(n) + '</b><u>' + l + '</u></button>';
+    
     const chip = (cls, ic, t, go) => '<button type="button" class="kt-c ' + cls + '"' + (go ? ' data-ktgo="' + go + '"' : '') + '>' + ic + '<span>' + t + '</span></button>';
     const ago = lastRep ? daysSince(lastRep) : null;
     let chips = !(myRows.length || ktIsReporter(name)) ? '' : myRows.length
@@ -58158,7 +58127,7 @@ body.axq-open{overflow:hidden;}
        دسترسی‌ها دقیقاً همان قبلی است: بخش‌های مدیریتی با همان شرط‌ها. */
     const K = me && profileState.tab === 'kart';
     const PK = !me && profileState.tab === 'person';
-    let kRep = '', kMine = '', kMgrPanes = '', kMgrReps = '', kSubs = [], kAll = [];
+    let kRep = '', kMine = '', kMgrPanes = '', kMgrReps = '', kSubs = [];
     profileState.kProj = null; profileState.kMine = null;
     if(profileState.tab === 'reports' || K || PK){
       const h0 = h; h = '';
@@ -58376,7 +58345,6 @@ body.axq-open{overflow:hidden;}
       const warn = open.filter(r => wIds.has(String(pick(r,T.id) || r.__admId || ''))).length;
 
       const doneN = all.length - open.length;
-      kAll = all;
       if(K || PK){
         /* کارهای من: موعددارها به ترتیب نزدیکی موعد، بعد بقیه */
         const now0 = new Date(); now0.setHours(0,0,0,0);
@@ -59851,7 +59819,7 @@ body.axq-open{overflow:hidden;}
     });
     /* نگه داشتن = مکث؛ کشیدن = جابه‌جایی (راست‌به‌چپ: کشیدن به راست یعنی جلو) */
     const stage = wrap.querySelector('.ix-stage');
-    let sx = null, sy = 0, st = 0;
+    let sx = null, sy = 0;
     stage.addEventListener('pointerdown', e => {
       if(e.target.closest('button')) return;
       sx = e.clientX; sy = e.clientY; st = Date.now(); setPause(true);
@@ -60341,7 +60309,6 @@ body.axq-open{overflow:hidden;}
     const h = wsFamHtml(k); if(!h) return; const hd = box.firstElementChild; if(hd) hd.insertAdjacentHTML('afterend', h); else box.insertAdjacentHTML('afterbegin', h); }catch(e){} };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wsfam]'); if(!b || b.classList.contains('on')) return; e.preventDefault(); wsSet(b.dataset.wsfam); });
   /* بخشی که صفحهٔ خودش را دارد (go، مثل گزارش پیمانکاری) در میز کار نیست */
-  window.wsHas = k => { const x = wsMod(k); return !!(x && x.k !== 'tasks' && !x.go && wsOk(x)); };
   window.wsCan = k => { const x = wsMod(k); return !!(x && x.k !== 'tasks' && wsOk(x)); };
   /* ۶۴۵: کلیدهای اجازه‌ای که هر بخش میز کار برای دیده شدن می‌پرسد (برای «قابلیت‌های هر نفر»):
      یک بار، با can و isAdminUser موقتاً «نه» تا همهٔ شاخه‌های «یا» پرسیده شوند */
@@ -60474,7 +60441,7 @@ body.axq-open{overflow:hidden;}
       const H = new Map(L.map(x => [x.k, wsHint(x.k)]));
       const rank = x => pins.indexOf(x.k) !== -1 ? 0 : (H.get(x.k) && H.get(x.k).hot) ? 1 : (H.get(x.k) && H.get(x.k).n) ? 2 : 3;
       const S = L.map((x, i) => ({x, i})).sort((a, b) => rank(a.x) - rank(b.x) || (rank(a.x) === 0 ? pins.indexOf(a.x.k) - pins.indexOf(b.x.k) : a.i - b.i)).map(o => o.x);
-      const P = S.filter(x => pins.indexOf(x.k) !== -1).concat(pins.map(wsMod).filter(x => x && x.inside && wsOk(x) && L.indexOf(x) === -1)), R0 = S.filter(x => pins.indexOf(x.k) === -1);
+      const P = S.filter(x => pins.indexOf(x.k) !== -1).concat(pins.map(wsMod).filter(x => x && x.inside && wsOk(x) && L.indexOf(x) === -1));
       const hot = L.filter(x => H.get(x.k) && H.get(x.k).hot).length;
       const q = ws.q || '';
       let n = 0;
@@ -60563,7 +60530,7 @@ body.axq-open{overflow:hidden;}
      پنهان می‌شود تا نوار بالا در خانه، میز کار، اسناد و گزارش‌ها هم‌ارتفاع بنشیند */
   (function(){ let last = null; const chk = () => { try{ /* ۷۷۵: getElementsByClassName — مجموعهٔ زنده و کش‌شده؛ به‌جای پیمایش کل DOM هر ۳۵۰ms */ const on = !![...document.getElementsByClassName('ws-hero')].find(h => h.offsetParent && h.matches('.page .panel:not([hidden]) .ws-hero'));
       if(on !== last){ last = on; document.documentElement.classList.toggle('pg-hero-on', on); } }catch(e){} };
-    setInterval(chk, 350); document.addEventListener('click', () => requestAnimationFrame(chk), true); })();
+    uiSync(chk, 700); })();
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pghelp]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const h = b.closest('.pg-hero'), k = h && h.dataset.pgkey, on = !h.classList.contains('help'); h.classList.toggle('help', on); b.setAttribute('aria-expanded', on); if(on) PG_HELP.add(k); else PG_HELP.delete(k); }, true);
   const PG_TIPS = {
@@ -60834,10 +60801,14 @@ body.axq-open{overflow:hidden;}
     let b = document.getElementById('tabAc'); if(!a){ if(b) b.remove(); return; } if(b) return;
     b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-ac'; b.id = 'tabAc'; b.dataset.acopen = '1'; b.title = 'کنسول مدیریت سامانه';
     b.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="lb">مدیریت سامانه</span>';
-    { const sb = v.nextElementSibling; (sb && sb.classList.contains('sb-sub') ? sb : v).after(b); } }catch(e){} };
-  acTabSync(); setTimeout(acTabSync, 0); setInterval(acTabSync, 1500);
-  /* اگر زیرفهرست گزارش‌ها بعداً ساخته شد، «مدیریت سامانه» همیشه بعد از آن بماند */
-  setInterval(() => { try{ const v = document.getElementById('tabView'), b = document.getElementById('tabAc'); if(!v || !b) return; const sb = v.parentElement.querySelector('.sb-sub[data-for="tabView"]'); const w0 = sb || v; const q = document.getElementById('tabQr'); /* ۷۸۵: اگر «حضور با QR» هست، بعد از آن — دو جای‌گذار با هم کشمکش نکنند */ const want = (q && q.previousElementSibling === w0) ? q : w0; if(want.nextElementSibling !== b) want.after(b); }catch(e){} }, 1500);
+    v.after(b); sbTabPlace(); }catch(e){} };
+  /* ۷۹۵: جای‌گذاری یکجا: «گزارش‌ها» (و زیرفهرستش) ← «حضور با QR» ← «مدیریت سامانه».
+     پیش‌تر سه تکهٔ جدا (و یک تکهٔ دوره‌ای) هر کدام جای خودشان را درست می‌کردند. */
+  function sbTabPlace(){ try{ const v = document.getElementById('tabView'); if(!v) return;
+    let at = v.parentElement.querySelector('.sb-sub[data-for="tabView"]') || v;
+    ['tabQr', 'tabAc'].forEach(id => { const b = document.getElementById(id); if(!b) return; if(at.nextElementSibling !== b) at.after(b); at = b; });
+  }catch(e){} }
+  acTabSync(); setTimeout(acTabSync, 0); uiSync(() => { acTabSync(); sbTabPlace(); }, 3000);
   /* «مدیریت کل سامانه» جدا در ستون کناری نیست؛ اولین بخش همان «مدیریت سامانه» (کنسول) است — برای مدیر اصلی */
   /* نشانگر کشویی زیر گزینهٔ انتخاب‌شدهٔ نوار */
   function wsSegInk(){
@@ -61074,7 +61045,7 @@ body.axq-open{overflow:hidden;}
   }
   window.closePgPages = closePgPages;
   function switchTab(name){
-    setTimeout(() => { try{ window.filesSync && window.filesSync(); }catch(e){} }, 0);
+    setTimeout(() => { try{ window.filesSync && window.filesSync(); }catch(e){} try{ uiKick(); }catch(e){} }, 0);
     try{ closePgPages(); }catch(e){}
     if(name === 'admin') try{ window.admSkelEnsure && admSkelEnsure(); }catch(e){}
     if(!TABS[name]) name = 'home';
@@ -61443,7 +61414,7 @@ body.axq-open{overflow:hidden;}
       let box = pn.querySelector(':scope > .lnd'); if(!box){ box = document.createElement('div'); box.className = 'lnd'; pn.prepend(box); }
       /* مثل لانچر میز کار: گروه‌ها در ستون‌ها، هر مورد یک ردیف (آیکن، نام، توضیح، شمار) */
       const row = (attr, c, ic, t, sub, n, hot) => '<button type="button" class="lnd-r' + (hot ? ' hot' : '') + '" ' + attr + ' style="--c:' + c + '"><i>' + ic + '</i><span class="lnd-t"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>';
-      void 0; const grp = (t, sub, rows) => rows ? '<div class="lnd-grp"><div class="lnd-gh"><b>' + t + '</b><small>' + sub + '</small></div>' + rows + '</div>' : '';
+      void 0; 
       let cols = ''; const CHadm = {}, CHview = {}, VC = {intro:'#2f6f9f', org:'#5b6b7d', daily:'#3d7fb0', hr:'#b07512', crew:'#3f7a52', pc:'#6d5bb5', admin:'#2a8a6a', dcc:'#2b6cb0', cf:'#b5527e', prc:'#6d5bb5', wh:'#b07f12', qc:'#2a8f86', mc:'#5b6b7d'};
       if(kind === 'adm'){
         const R = {};
@@ -61565,7 +61536,6 @@ body.axq-open{overflow:hidden;}
     let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(() => { try{ run(); }catch(e){} }, 220); };
     HOSTS.forEach(id => { const h = document.getElementById(id); if(h) new MutationObserver(soon).observe(h, {childList: true, subtree: true}); });
     window.addEventListener('resize', soon); document.addEventListener('click', () => setTimeout(soon, 50), true);
-    window.autoGridRun = run;
   })();
 
   /* ====== راه‌اندازی ظاهر تازه ====== */
@@ -61624,8 +61594,8 @@ body.axq-open{overflow:hidden;}
         /* ۵۳۲: سربرگ رایانه با صفحه بالا می‌رود ولی عنوان صفحه ثابت است؛ بعد از رفتن سربرگ عنوان هم پنهان (پیش‌تر روی محتوا می‌افتاد) */
         { const ph = window.scrollY > 52; if(de.classList.contains('past-head') !== ph) de.classList.toggle('past-head', ph); }
         /* نوار پرش: پایین رفتن ← کنار می‌رود؛ بالا آمدن ← برمی‌گردد */
-        const y = window.scrollY, dy = y - (onScroll.__y || 0); onScroll.__y = y;
-        const away = y > 160 && dy > 6 ? true : (dy < -6 || y < 120 ? false : null);
+        const y = window.scrollY; onScroll.__y = y;
+        
         const L = document.getElementsByClassName('jump-bar');
         for(let i = 0; i < L.length; i++){ const jb = L[i];
           if(!jb.offsetParent){ if(jb.classList.contains('stuck')) jb.classList.remove('stuck'); continue; }
@@ -63036,7 +63006,7 @@ body.axq-open{overflow:hidden;}
   window.coSpOn = (role, t, k) => { const L = coSpListOf(role, t); return L ? L.indexOf(k) !== -1 : (role === 'mgr' ? CO_SP_MGR : CO_SP_MEM).test(k); };
   window.coSpaceCapOk = k => window.coSpOn(window.coIsMgr() ? 'mgr' : 'mem', window.coTypeOf ? window.coTypeOf(coScopeMe()) : 'cons', k);
   /* کاربر تیمی: گزارش‌ها، ثبت گزارش کارگاه و مدیریت از ستون کناری و نوار پایین برداشته می‌شود */
-  setInterval(() => { try{ const on = !!coScopeMe(), de = document.documentElement; if(de.classList.contains('co-scoped') !== on) de.classList.toggle('co-scoped', on); }catch(e){} }, 1500);
+  uiSync(() => { try{ const on = !!coScopeMe(), de = document.documentElement; if(de.classList.contains('co-scoped') !== on) de.classList.toggle('co-scoped', on); }catch(e){} }, 3000);
   const coMembers = co => { const k = coNk(co), out = []; extParty.forEach((p, u) => { if(coNk(p) === k) out.push(u); }); return out; };
   /* این مقدار (طرف/طراح سند) مال همین تیم است؟ */
   function coMatch(v, co){ const a = coNk(v), b = coNk(co); if(!a || !b) return false; if(a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1) return true;
@@ -63130,7 +63100,6 @@ body.axq-open{overflow:hidden;}
       try{ await docVisSet(b.dataset.dvk, b.dataset.dvt, b.dataset.dvv); B.innerHTML = paint(); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); B.innerHTML = paint(); } }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-critopen]')){ e.preventDefault(); e.stopPropagation(); window.rulesOpen('اسناد و هشدارها'); } }, true);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-dvopen]')){ e.preventDefault(); e.stopPropagation(); window.dvOpen(); } }, true);
-  window.CO_OK_RE = CO_OK;
   /* اجازه‌های هر نوع تیم: تنظیم ادمین (قانون coCaps.نوع = فهرست کلیدها)، وگرنه پیش‌فرض محدود */
   const CO_TYPES = [['cons', 'طراحان و مشاوران'], ['emp', 'کارفرما'], ['ctr', 'پیمانکاران'], ['own', 'مالک و سرمایه‌گذار']];
   const coCapsOf = t => { let v = ''; try{ v = window.pmRule ? window.pmRule('coCaps.' + t, '') : ''; }catch(e){} return v ? String(v).split(',').filter(Boolean) : null; };
@@ -63221,12 +63190,11 @@ body.axq-open{overflow:hidden;}
     /* «سفارشی» یعنی همین پروژه تنظیم خودش را دارد (نه پیش‌فرض سامانه) */
     const rule = k => { try{ const v = (window.__pmRules || {})[k]; return v != null && v !== ''; }catch(e){ return false; } };
     let pos = 0; try{ pos = ogPositions().filter(x => !x.off).length; }catch(e){}
-    let q = 0; try{ q = dqDesigns().filter(x => dqExt(x.row) && DQ_OPEN.indexOf(dqSt(x.row)) !== -1).length; }catch(e){}
-    const nExt = Object.keys(T).reduce((a, t) => a + T[t].n, 0), nMgr = Object.keys(T).reduce((a, t) => a + T[t].m, 0);
-    const k1 = (v, t, cls) => '<div class="axh-k1' + (cls ? ' ' + cls : '') + '"><b>' + toFa(v) + '</b><u>' + t + '</u></div>';
-    const lay = (n, t, d, st, act) => '<section class="axh-l"><span class="axh-n">' + toFa(n) + '</span><div class="axh-lx"><b>' + t + '</b><small>' + d + '</small>' + (st ? '<div class="axh-st">' + st + '</div>' : '') + '</div><div class="axh-la">' + act + '</div></section>';
+    const nExt = Object.keys(T).reduce((a, t) => a + T[t].n, 0);
+    
+    
     const btn = (attr, t, go) => '<button type="button" class="axh-b' + (go ? ' go' : '') + '" ' + attr + '>' + t + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>';
-    const chips = ACC_GRPS.filter(g => cnt[g[0]]).map(g => '<i class="axh-c lv' + g[2] + '">' + esc(g[1]) + ' <em>' + toFa(cnt[g[0]]) + '</em></i>').join('');
+    
     const NM = window.listNamesAll ? window.listNamesAll() : A, nmOf = u => NM.find(a => nameKey(a) === u) || u;
     const TM = {}; CO_TYPES.forEach(([t]) => { TM[t] = new Map(); }); extParty.forEach((co, u) => { const t = coTypeOf(co); if(!TM[t]) return; if(!TM[t].has(co)) TM[t].set(co, []); TM[t].get(co).push(nmOf(u)); });
     const mainL = A.filter(n => !extParty.has(nameKey(n))), mc = {}; mainL.forEach(n => { const k = (window.accOf ? window.accOf(n) : {k: 'pm'}).k; mc[k] = (mc[k] || 0) + 1; });
@@ -63336,8 +63304,8 @@ body.axq-open{overflow:hidden;}
     if(box){ box.classList.remove('busy'); box.classList.add('done'); const a = box.querySelector('.dq-act'); if(a) a.innerHTML = '<i class="dq-dn">' + esc(st) + ' ✓</i>'; }
     try{ shrToast(st === 'تأیید شده' ? 'تأیید شد و برای همه منتشر شد' : 'ثبت شد و به طراح خبر داده شد'); }catch(er){} try{ clearNetCache(); setTimeout(loadAdmin, 400); }catch(er){} }, true);
   /* اسناد طراحی ارسالیِ تیم‌های بیرونی در فهرست اسناد با رنگ و برچسب جدا */
-  setInterval(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .afr[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id, 'design')) || null; if(!r || !dqExt(r)) return;
-      el.classList.add('dq-ext'); const h = el.querySelector('.afr-ttl, .rv-h, .adm-h, b, .t'); const tag = document.createElement('i'); tag.className = 'dq-xtag'; tag.textContent = 'ارسالی ' + (pick(r, AD.dParty) || 'مشاور'); (h || el).appendChild(tag); }); }catch(e){} }, 1500);
+  uiSync(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .afr[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id, 'design')) || null; if(!r || !dqExt(r)) return;
+      el.classList.add('dq-ext'); const h = el.querySelector('.afr-ttl, .rv-h, .adm-h, b, .t'); const tag = document.createElement('i'); tag.className = 'dq-xtag'; tag.textContent = 'ارسالی ' + (pick(r, AD.dParty) || 'مشاور'); (h || el).appendChild(tag); }); }catch(e){} }, 2500);
   /* نوار صف بررسی روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد) */
   window.dqStripHtml = function(){ let co = ''; try{ co = coScopeMe(); }catch(e){}
     const C = window.ibCorPending ? window.ibCorPending() : [], KN = {letter:'نامه', statement:'صورت وضعیت', contract:'قرارداد'};
@@ -63412,7 +63380,7 @@ body.axq-open{overflow:hidden;}
       + '<div class="dsh-w">' + W.map(([k, tt, n, c, sub]) => '<button type="button" class="' + c + '" data-dshw="' + k + '"><b>' + toFa(n) + '</b><u>' + tt + '</u>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>').join('') + '</div></section>';
     BB.forEach(B => { if(B.__h !== h){ B.innerHTML = h; B.__h = h; } }); };
   /* ۶۱۲: فقط وقتی دیده می‌شود (پیش‌تر اسلات پنهانِ نقاشی‌نشده هر ۱٫۵ ثانیه همهٔ داشبورد را از نو می‌ساخت) */
-  setInterval(() => { try{ if(document.visibilityState === 'visible' && Array.from(document.getElementsByClassName('ds-hub-slot')).some(B => B.offsetParent)) window.dsHubPaint(); }catch(e){} }, 1500);
+  uiSync(() => { try{ if(Array.from(document.getElementsByClassName('ds-hub-slot')).some(B => B.offsetParent)) window.dsHubPaint(); }catch(e){} }, 3000);
   document.addEventListener('click', e => { const t = e.target; if(!t.closest) return;
     const nw = t.closest('[data-ibnew]'); if(nw){ e.preventDefault(); try{ window.ibNewOf(nw.dataset.ibnew); }catch(er){} return; }
     const w = t.closest('[data-dshw]'); if(!w) return; e.preventDefault(); const k = w.dataset.dshw;
@@ -63463,7 +63431,7 @@ body.axq-open{overflow:hidden;}
     /* نقشه‌های من: فهرست اسناد طراحی با گروه‌بندی طراح، روی خودم */
     try{ switchTab('admin'); }catch(er){} setTimeout(() => { try{ window.admSetCat('design'); }catch(er){} }, 150); });
   /* میز طراحی پیش از رسیدن اجازه‌ها کشیده می‌شود؛ اگر بعد معلوم شد اجازه ندارد برداشته می‌شود */
-  setInterval(() => { const pn = document.querySelector('.dsk'); if(pn && !dsIsDesigner()) pn.remove(); }, 2000);
+  uiSync(() => { const pn = document.querySelector('.dsk'); if(pn && !dsIsDesigner()) pn.remove(); }, 3000);
   /* فضای «تیم ما»: ابلاغ کار به تیم، کارهای تیم، یادآور، اعضا؛ فقط اعضای همین تیم */
   function coSpacePanelHtml(co){
     const M = coMembers(co).map(u => (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u), mgr = window.coIsMgr();
@@ -63621,14 +63589,13 @@ body.axq-open{overflow:hidden;}
   async function orgMyLoad(){ const L = orgMine(); if(!L.length){ orgMyT = []; return; } const me = activeUserName(); let r = [];
     try{ r = await supaFetchRaw('tasks?select=' + orgTaskSel + '&project_id=eq.*&done=is.false&owner1=eq.' + encodeURIComponent(me) + '&co_space=in.(' + L.map(o => '"' + String(o).replace(/"/g, '') + '"').join(',') + ')&limit=100') || []; }catch(e){ r = []; }
     orgMyT = (r || []).filter(t => t && L.indexOf(t.co_space) !== -1 && nameKey(t.owner1) === nameKey(me) && !t.done); try{ window.renderNotif && window.renderNotif(); }catch(e){} }
-  window.orgMyCount = () => orgMyT.length;
   window.orgFeedItems = lseen => orgMyT.map(t => { const d = orgDue(t), fid = 'org:' + t.id;
     return {cat: 'nudge', fid, level: d != null && d < 0 ? 'hot' : 'warm', who: t.created_by || '', title: 'کار سازمان «' + t.co_space + '»' + (d != null ? (d < 0 ? ' — ' + toFa(-d) + ' روز گذشته' : d === 0 ? ' — موعد امروز' : '') : ''),
       text: (t.title || '') + (t.side && t.side !== 'داخلی' ? ' · ' + t.side : ''), time: t.start_date || '', seen: !!(lseen && lseen.has(fid)), forMe: true, goto: {kind: 'org', id: t.co_space}}; });
   document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-goto-kind="org"]'); if(!z) return; e.preventDefault(); e.stopPropagation(); try{ const nm = document.getElementById('notifModal'); if(nm) nm.hidden = true; }catch(er){} window.orgOpen(z.dataset.gotoId); }, true);
   setTimeout(function orgTick(){ orgMyLoad(); setTimeout(orgTick, 4 * 60000); }, 6000);
   /* سوییچ دو فضا در ستون کناری (فقط کاربر تیمی) */
-  setInterval(() => { try{ const co = coScopeMe(), bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw');
+  uiSync(() => { try{ const co = coScopeMe(), bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw');
     /* عضو سازمان: «پروژه | سازمان من» (فضای سازمان در همهٔ پروژه‌ها) به‌جای «تیم ما» */
     /* ۴۸۶: عضو سازمانی که تیم بیرونی همین پروژه هم هست، «تیم ما» (فضای داخلی تیم در پروژه) را هم دارد؛ پیش‌تر «سازمان من» جای آن را می‌گرفت */
     const OL = orgMine(); if(OL.length && !co && !window.coSpaceCur()){ if(!sw){ sw = document.createElement('div'); sw.id = 'coSpSw'; sw.className = 'co-sw'; const nb = bar.querySelector('#navBrand'); (nb || bar.firstElementChild).after(sw); }
@@ -63645,7 +63612,7 @@ body.axq-open{overflow:hidden;}
       { const hd = pg.querySelector(':scope > .app-head'); if(hd && bn.previousElementSibling !== hd) hd.after(bn); }
       const hb = cur === 'co' ? '<b>سازمان من · فضای داخلی «' + esc(co) + '»</b><span>این‌جا را فقط اعضای تیم شما می‌بینند؛ تیم پروژه و کارفرما نه. سند آماده را با «ارسال به پروژه» رسمی بفرستید.</span><button type="button" data-cosp="pj">رفتن به فضای پروژه</button>'
         : '<b>فضای پروژه</b><span>آنچه این‌جا می‌فرستید رسمی و برای تیم مدیریت پروژه است؛ ' + (coIsCtr(co) ? 'کارهای داخلی تیم' : 'پیش‌نویس و بازبینی داخلی') + ' در «سازمان من».</span><button type="button" data-cosp="co">سازمان من</button>';
-      if(bn.__h !== hb){ bn.innerHTML = hb; bn.__h = hb; } bn.className = 'co-ban ' + cur; } }catch(e){} }, 1200);
+      if(bn.__h !== hb){ bn.innerHTML = hb; bn.__h = hb; } bn.className = 'co-ban ' + cur; } }catch(e){} }, 2500);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cosp]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const on = b.dataset.cosp === 'co'; if(!!window.coSpaceCur() === on) return; window.coSpaceSet(on); }, true);
   /* پنل نماینده روی خانه: ارسال صورت وضعیت، ارسال نامه، دیدن کارکرد و اسناد خودش */
   window.repPanelHtml = function(){
@@ -64013,7 +63980,7 @@ body.axq-open{overflow:hidden;}
       tg.insertAdjacentHTML('afterbegin', '<span class="ava ctr-ava auto' + (avatarOf(n) ? '"' : ' noimg' + avaOrg(n) + '" style="--ah:' + avaVars(n) + '"') + ' aria-hidden="true">' + ctrAvaIn(n) + '</span>');
       tg.classList.add('has-cava');
     }
-    let q = new Set(), t = 0;
+    let q = new Set();
     const flush = () => { t = 0; const L = Array.from(q); q = new Set(); L.forEach(root => { if(!root.isConnected) return; if(root.matches && root.matches(SEL)) deco(root); if(root.querySelectorAll) root.querySelectorAll(SEL).forEach(deco); }); };
     /* همان لحظه (پیش از نقاشی صفحه)، نه یک قاب بعد: وگرنه نام اول بی‌عکس دیده می‌شود و بعد عکس می‌پرد کنارش */
     new MutationObserver(ms => { for(const m of ms) for(const n0 of m.addedNodes){ if(n0.nodeType === 1) q.add(n0); } if(q.size) flush(); })
@@ -65134,7 +65101,7 @@ body.axq-open{overflow:hidden;}
                      .reduce((n,r) => n + menOf(r), 0);
       return {d, men};
     });
-    const max = maxOf(perDay.map(x => x.men), 1);
+    
     const nz = perDay.filter(x => x.men > 0);
     const avg = nz.length ? Math.round(perDay.reduce((n,x) => n + x.men, 0) / nz.length) : 0;
     const hi = perDay.reduce((a,b) => b.men > a.men ? b : a, perDay[0] || {men:0,d:''});
@@ -65172,28 +65139,6 @@ body.axq-open{overflow:hidden;}
             +   '<i class="pe" style="flex:' + x.pe + '"></i><i class="am" style="flex:' + x.am + '"></i></span>'
             + '<span class="tdt-x">' + ((i % every === 0 || i === nB - 1) ? esc(dayLabel(x.d)) : '') + '</span></div>';
         }).join('') + '</div>';
-    const trend = '<div class="rc-legend">'
-      +   '<span class="lg am">امانی</span><span class="lg pe">پیمانی</span>'
-      + '</div>'
-      + '<div class="rc-plot">'
-      +   '<div class="lc-grid"><i></i><i></i><i></i><i></i></div>'
-      +   '<span class="lc-ymax">' + toFa(sMax) + '</span>'
-      +   '<div class="rc-bars">'
-      +   split.map((x,i) => {
-            const empty = !(x.am + x.pe);
-            return '<span class="rc-bar' + (empty ? ' zero' : '') + '" '
-              + 'title="' + esc(dayLabel(x.d))
-              + (empty ? ' — بدون نیرو' : ' — امانی ' + toFa(x.am) + ' · پیمانی ' + toFa(x.pe))
-              + '">'
-              + (empty ? ''
-                  : '<i class="pe" style="height:' + Math.round(x.pe / sMax * 100) + '%"></i>'
-                    + '<i class="am" style="height:' + Math.round(x.am / sMax * 100) + '%"></i>')
-              + '</span>';
-          }).join('')
-      +   '</div>'
-      + '</div>'
-      // برچسب تاریخ بیرون از ستون‌ها، با مکان دقیق؛ در نمای ماهانه دیگر بریده نمی‌شود
-      + axisTicksHtml(nB, i => ((i + 0.5) / nB) * 100, i => esc(dayLabel(split[i].d)), 'lc-x rc-x');
 
     /* نمودار خطی همان دادهٔ ستون‌ها را تکرار می‌کرد؛ جایش ترکیب تخصص‌ها
        در بازه می‌آید که پیش‌تر هیچ‌جا نبود. */
@@ -65384,13 +65329,7 @@ body.axq-open{overflow:hidden;}
       })
       .sort((x, y) => y.p - x.p || y.men - x.men);
     const label = ({week:'هفتهٔ قبل', month:'ماه قبل', quarter:'سه ماه قبل', year:'سال قبل'})[rangeMode] || 'بازهٔ قبل';
-    const delta = x => {
-      if(x.dAvg == null) return '<span class="att-dim">—</span>';
-      const v = Math.round(x.dAvg * 10) / 10;
-      if(Math.abs(v) < 0.05) return '<span class="att-dim">بدون تغییر</span>';
-      return '<span class="' + (v > 0 ? 'att-up' : 'att-down') + '">'
-        + (v > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(v)) + '</span>';
-    };
+    
     return '<div class="att-list">'
       + list.map(x => {
           /* نوار، «نسبت نفرات» را می‌سنجد (نفر-روز این پیمانکار به
@@ -65720,16 +65659,13 @@ body.axq-open{overflow:hidden;}
       /* روند نیروی یک پیمانکار: خط و سطح نرم با برچسب روزها؛ روزهای
          غیبت روی خط صفر با نقطهٔ قرمز دیده می‌شوند. ستون‌های قبلی در
          نمای ماهانه روی وب باریک و شلوغ می‌شدند. */
-      const mini = lineChart2Html(series.map(x => ({d: x.d, am: 0, pe: x.men})), dayLabel2,
-        {single: true, zeros: true, cls: 'lc2-mini', ltr: true});
+      
 
       const st = lastOf(list('statements'), 'statement', name);
       const ct = lastOf(list('contracts'),  'contract',  name);
-      const lt = lastOf(list('letters'),    'letter',    name);
-      const mn = lastOf(list('minutes'),    'minute',    name);
 
       // مطالبات از همهٔ صورت‌وضعیت‌های همان پیمانکار
-      let amt = 0, paid = 0, payDate = '', lastPaid = 0;
+      let amt = 0, paid = 0, payDate = '';
       stLive(list('statements').filter(r => sameEntity(admParty('statement', r), name)))
         .forEach(r => {
           amt  += amtNum(pick(r,AD.sAmount));
@@ -65746,7 +65682,7 @@ body.axq-open{overflow:hidden;}
       /* مدت عدم پرداخت از تاریخ ارسال به بررسی کارفرما شمرده می‌شود،
          چون از آن لحظه سند دست کارفرماست و تأخیر به او منتسب است.
          برای اسنادی که هنوز به کارفرما نرفته‌اند عددی ساخته نمی‌شود. */
-      let oldestOpen = '', openCount = 0, openAmt = 0;
+      let oldestOpen = '', openCount = 0;
       stLive(list('statements').filter(r => sameEntity(admParty('statement', r), name)))
         .forEach(r => {
           const a2 = amtNum(pick(r,AD.sAmount));
@@ -65764,17 +65700,7 @@ body.axq-open{overflow:hidden;}
         ? '<span class="kv' + (cls ? ' ' + cls : '') + '"><i>' + esc(lb) + '</i>'
           + '<b>' + esc(v) + '</b></span>' : '';
 
-      const admRow = (lb, r, kind) => {
-        if(!r) return '<span class="kv"><i>' + esc(lb) + '</i><b class="dim">ثبت نشده</b></span>';
-        const num = kind === 'statement' ? pick(r,AD.sNo)
-                  : kind === 'contract'  ? pick(r,AD.cNo)
-                  : kind === 'letter'    ? pick(r,AD.lNo) : pick(r,AD.mIdx);
-        const d0 = admSentDate(kind, r);
-        const ago = daysSince(d0);
-        return '<span class="kv"><i>' + esc(lb) + (num ? ' — شمارهٔ ' + esc(toFa(num)) : '') + '</i>'
-          + '<b>' + (d0 ? esc(admDate(d0)) : '—')
-          + (ago != null ? ' <u>' + faDur(ago) + ' پیش</u>' : '') + '</b></span>';
-      };
+      
 
       // هشدار: مطالبات مانده یا نبود قرارداد با وجود کارکرد
       // هشدارهای اداری همان پیمانکار، با همان قواعد بخش اداری
@@ -65884,7 +65810,7 @@ body.axq-open{overflow:hidden;}
                     const series0 = series, wk = series0.length > 62;
                     const serC = wk ? (function(){ const out = []; for(let i = series0.length; i > 0; i -= 7){ const g = series0.slice(Math.max(0, i - 7), i), on = g.filter(x => x.men);
                         out.unshift({d: g[g.length - 1].d, men: on.length ? Math.round(on.reduce((t, x) => t + x.men, 0) / on.length) : 0, wk: 1}); } return out; })() : series0;
-                    const mx = Math.max(1, ...serC.map(x => x.men)), n = serC.length || 1, W = 600, H = 150, bw = W / n;
+                    const mx = Math.max(1, ...serC.map(x => x.men)), n = serC.length || 1;
                     const step = Math.max(1, Math.ceil(n / 8));
                     /* متن برچسب‌ها بیرون از svg (svg کشیده می‌شود و متنِ داخلش هم کج و کشیده می‌شد) */
                     const xl = '<div class="att-xl" dir="ltr">' + serC.map((x, i) => (i % step === 0 && (i === n - 1 || n - 1 - i >= step * .6)) || i === n - 1 ? '<span style="left:' + ((i + .5) / n * 100).toFixed(2) + '%"' + (i === n - 1 ? ' class="last"' : '') + '>' + esc(dayLabel2(x.d)) + '</span>' : '').join('') + '</div>';
@@ -66062,7 +65988,7 @@ body.axq-open{overflow:hidden;}
                           const Z = groupByZone(Array.from(o.byZone.keys()), z => hrZoneLbl(z), 'بدون محل').map(([z, keys]) => {
                             const zo = {z, men: 0, acts: new Set()}; keys.forEach(k => { const x = o.byZone.get(k); if(x){ zo.men += x.men; x.acts.forEach(a => zo.acts.add(a)); } }); return zo; })
                             .sort((a, b) => b.men - a.men);
-                          const tot = Z.reduce((t, x) => t + x.men, 0) || 1, mx = Z.length ? Z[0].men || 1 : 1;
+                          
                           return Z; })().map((zo, zi, Z) => { const z = zo.z, tot = Z.reduce((t, x) => t + x.men, 0) || 1, pc = Math.round(zo.men / tot * 100), rel = Math.round(zo.men / (Z[0].men || 1) * 100);
                           return '<div class="hrz' + (zi === 0 && Z.length > 1 ? ' top' : '') + '" style="--p:' + rel + '%"><div class="hrz-h"><b>' + esc(z) + '</b><span>' + toFa(zo.men) + ' نفر-روز</span></div>'
                             + '<div class="hrz-bar"><i></i><small>' + (zi === 0 && Z.length > 1 ? 'بیشترین کار · ' : '') + toFa(pc) + '٪ از کل</small></div>'
@@ -67306,33 +67232,8 @@ body.axq-open{overflow:hidden;}
       const a2 = String(pick(r,F.activity) || '').trim();
       if(a2) o.acts.add(a2);
     });
-    const cArr = Array.from(byC.entries()).sort((a,b) => b[1].men - a[1].men);
-    const cMax = maxOf(cArr.map(x => x[1].men), 1);
-    const contractors = '<div class="tcal sumpanel" id="secContractors">'
-      + '<button type="button" class="tcal-toggle">'
-      +   '<span class="tt-ico">👷</span><b>پیمانکاران</b>'
-      +   '<span class="tt-n">' + toFa(cArr.length) + ' پیمانکار</span>'
-      +   '<span class="tt-arrow">▾</span>'
-      + '</button>'
-      + '<div class="tcal-body">'
-      +   (cArr.length
-          ? cArr.map(([c, o]) =>
-              '<div class="subsec"><button type="button" class="subsec-head">'
-              + '<span class="ss-ico">•</span><b>' + esc(c) + '</b>'
-              + '<span class="n">' + toFa(o.men) + ' نفر · ' + toFa(o.days.size) + ' روز</span>'
-              + '<span class="ss-ar">▾</span></button>'
-              + '<div class="subsec-body">'
-              +   '<div class="rc-row"><span class="rc-lb">سهم از کل</span>'
-              +     '<span class="rc-tr"><i style="width:'
-              +       Math.round(o.men / cMax * 100) + '%"></i></span>'
-              +     '<b>' + toFa(o.men) + '</b></div>'
-              +   (o.acts.size
-                  ? Array.from(o.acts).map(a4 =>
-                      '<div class="sum-iss"><span class="si-tx">' + esc(a4) + '</span></div>').join('')
-                  : '<div class="empty">فعالیتی ثبت نشده است.</div>')
-              + '</div></div>').join('')
-          : '<div class="empty">پیمانکاری نیست.</div>')
-      + '</div></div>';
+    
+    
 
     // ---- مشکلات بدون تکرار ----
     const iss = dedupeIssues(issues || []);
@@ -67840,8 +67741,7 @@ body.axq-open{overflow:hidden;}
         : '<div class="empty">داده‌ای نیست.</div>';
     };
     const skArr = Array.from(bySkill, ([label, value]) => ({label, value})).sort((x, y) => y.value - x.value).slice(0, 10);
-    const cosArr = Array.from(byCos, ([c, v]) => ({c, o:v.o, s:v.s})).sort((x, y) => (y.o + y.s) - (x.o + x.s)).slice(0, 10);
-    const cosMax = Math.max(1, ...cosArr.map(x => x.o + x.s));
+    
     h += '<div class="td-sh" id="secCharts"><span class="ic">' + TD_I.chart + '</span><h3>نمای کلی</h3></div>'
       + '<div class="td-charts">'
       + (filtered ? '' : tdTrendSlot(dateLabel))
@@ -68357,7 +68257,7 @@ body.axq-open{overflow:hidden;}
     const groups = dcc
       ? [['letter', a.letters], ['minute', a.minutes], ['design', a.designs || []]]
       : [['statement', a.statements], ['contract', a.contracts]];
-    const total = groups.reduce((n, g) => n + (g[1] || []).length, 0);
+    
     const row = (k, r) => { arCards.set(k + '|' + String(pick(r,AD.id) || ''), r); return admFastRow(k, r); };
     const kpi = (l, v, sub, cls) => '<div class="arx-k' + (cls ? ' ' + cls : '') + '"><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
     const head = (ic, t, sub) => '<div class="ar-hero arx" id="secAdmSum"><div class="arh-top"><span class="arh-ic">' + ic + '</span>'
@@ -68576,7 +68476,7 @@ body.axq-open{overflow:hidden;}
     };
     const workerOf = code => (workersAll || []).find(x => String(x.code) === String(code)
         || String(x.pno || '') === String(code));
-    const roleOfCode = code => { const w = workerOf(code); return w ? (w.role || '') : ''; };
+    
 
     /* یک ردیف برای هر کارگر، با جمع روزها */
     const by = new Map();
@@ -68661,7 +68561,7 @@ body.axq-open{overflow:hidden;}
     const tHrs  = rows.reduce((t, x) => t + x.hrs, 0);
     const tOt   = rows.reduce((t, x) => t + x.otHrs, 0);
     const tWage = rows.reduce((t, x) => t + x.wage, 0);
-    const r1 = n => Math.round(n * 10) / 10;
+    
 
     /* نیروی هر روز = هرکس که آن روز غایب نبوده، چه ردیف ثبت‌شده داشته
        باشد چه نه. بیشینه‌اش سقف نیروی بازه است و پایهٔ «تراز نیرو». */
@@ -70835,7 +70735,6 @@ body.axq-open{overflow:hidden;}
     }
   }
   const rowMap = new RowMapK();
-  window.__rowKind = r => { try{ return ROWK.get(r) || ''; }catch(e){ return ''; } };
 
   // برگه‌های موانع و ماشین‌آلات جدا شده‌اند
   const I = {
@@ -71966,7 +71865,7 @@ body.axq-open{overflow:hidden;}
   }
   function dbxHeadHtml(){
     if(!dbx.t) return '';
-    const pd = dbxPending();
+    
     return '<div class="dbx-h1">'
       +   '<span class="dbx-hic">' + DBX_I.table + '</span>'
       +   '<span class="dbx-ht"><b>' + esc(DBX_NAME[dbx.t] || dbx.t) + '</b>'
@@ -73023,7 +72922,7 @@ body.axq-open{overflow:hidden;}
     await listsDel(TRASH_KIND, {eq: it.raw});
     try{ clearNetCache(); }catch(e){}
   }
-  window.trashList = trashList; window.trashRestore = trashRestore; window.__trashKeep = trashKeep;
+  window.trashList = trashList; window.trashRestore = trashRestore;
   async function trashPaint(){
     const box = document.getElementById('trashBox'); if(!box) return;
     box.innerHTML = '<div class="trs-h"><b>سطل بازیافت</b><small>اسناد و ردیف‌های حذف‌شده — بازگردانی با همان شناسه و همهٔ اطلاعات</small></div><div class="trs-l"><div class="trs-0">در حال دریافت…</div></div>';
@@ -73232,7 +73131,6 @@ body.axq-open{overflow:hidden;}
     if(av && admLzIO) new MutationObserver(() => { if(t) return; t = requestAnimationFrame(() => { t = 0; av.querySelectorAll('.afr-lzmore:not([data-io])').forEach(b => { b.dataset.io = '1'; admLzIO.observe(b); }); }); }).observe(av, {childList: true, subtree: true}); }
   /* پرش به سند یا برگشت به سر جای قبلی: سطرهای ساخته‌نشده اول ساخته می‌شوند */
   window.admLzAll = root => { (root || document).querySelectorAll('.afr-lzmore').forEach(b => admLzMore(b, true)); };
-  window.admLzReveal = () => {};
   function admLiveOne(kind, id){
     const row = admRowById(id, kind); if(!row) return;
     const sel = CSS.escape(id);
@@ -74975,7 +74873,6 @@ body.axq-open{overflow:hidden;}
     const d = admRowDateRaw(kind, r);
     const m = toEn(String(faDateOf(d || '') || '')).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
     if(!m) return '';
-    let y0 = ''; try{ y0 = toEn(todayShamsi()).slice(0, 4); }catch(e){}
     return toFa(+m[3]) + ' ' + (FA_MONTHS[+m[2] - 1] || '') + ' ' + toFa(m[1]);
   }
   /* قرارداد تمام‌شده، کنسل‌شده یا «انقضا اعلام شد» دیگر «منقضی» نشان داده نمی‌شود */
@@ -75149,7 +75046,7 @@ body.axq-open{overflow:hidden;}
           if(kind === 'statement' || kind === 'contract'){ try{ const lc = docLocOf(kind, r); if(lc) tg += '<em class="afr-tg loc" title="طبقه و محل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>' + esc(lc.length > 40 ? lc.slice(0, 38) + '…' : lc) + '</em>'; }catch(e){} }
           /* ۶۳۰: نامه — درون‌سازمانی و رونوشت */
           /* ۶۷۰: نامه — همان ردیف مشترک فهرست‌ها؛ جهت، دامنه، رونوشت (شخص/تیم/شرکت) و «تازه» به شکل برچسب‌های همیشگی */
-          if(kind === 'letter'){ try{ const lm = ltrMeta(r), dir = ltrDirOf(r), cc = ltrCcOf(r);
+          if(kind === 'letter'){ try{ const dir = ltrDirOf(r), cc = ltrCcOf(r);
             const un = window.ltrUnread && window.ltrUnread(r);
             tg = (un ? '<em class="afr-tg lnew">تازه</em>' : '')
               + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + (dir === 'دریافتی' ? '↙ دریافتی' : '↗ ارسالی') + '</em>'
@@ -75275,7 +75172,7 @@ body.axq-open{overflow:hidden;}
       if(done) doneN++;
       if(late) lateN++;
       const owner = pick(r,AD.mOwner);
-      const cat = String(pick(r,AD.mCat) || '').trim() === 'اجرایی' ? 'exec' : 'adm';
+      
       const idx = pick(r,AD.mIdx);
 
       /* متن ساده با رنگ وضعیت، نه کپسول */
@@ -75332,7 +75229,7 @@ body.axq-open{overflow:hidden;}
       + '<details class="mn3-more"><summary>جزئیات بیشتر</summary><div class="mn3-info">'
       +   '<div class="mn3-kv"><u>ابلاغ</u><b>' + (function(){
             const nv = String(admNotify('minute', first) || '');
-            const lbl = esc(notifyLabel(nv) || 'ثبت نشده');
+            
             return statChip({live: canEditAdm('minute', first), what:'notify', id: pick(first,AD.id), kind:'minute', raw: nv,
               cls: nv ? notifyCls(nv) : 'off', cap:'ابلاغ', txt: notifyLabel(nv) || 'ثبت نشده'});
           })() + '</b></div>'
@@ -77452,7 +77349,7 @@ body.axq-open{overflow:hidden;}
         if(g != null && g >= 0) total = '<b>' + toFa(g) + '</b> روز از ابلاغ تا امروز';
       }
     }
-    const pill = paid ? 'تسویه شده' : (rv || notifyLabel(notify) || '');
+    
     const pillK = bad ? 'bad' : (stage || 'td');
     /* مرحله و رنگش را نوار گردشِ بالای کارت نشان می‌دهد؛ اینجا تکرار نمی‌شود */
     return msTrackHtml(msHeadHtml('گردش ' + (KIND_LABEL[kind] || ''), '', pillK, total).replace(/<\/div>$/, pathEditBtn(kind, r) + '</div>'), items, '', admPctHtml(kind, r) + rjRegHtml(kind, r));
@@ -78160,7 +78057,6 @@ body.axq-open{overflow:hidden;}
   function dcCfg(){ const src = window.__dcCfg || null; let pj = ''; try{ pj = localStorage.getItem('siteLogM.project.v1') || ''; }catch(e){}
     if(dcMemo.v && dcMemo.src === src && dcMemo.pj === pj) return dcMemo.v; const v = dcCfgBuild(); v.ver = ++dcVerN; dcMemo = {src, pj, v}; return v; }
   let dcVerN = 0;
-  window.dcCfgReset = () => { dcMemo = {src: undefined, pj: '', v: null}; };
   function dcCfgBuild(){ const r = dcCfg0(), c = window.__dcCfg || {};
     if(r.preset === 'isatis' && c.t){ const d = DC_PRESETS.isatis.t; ['bld', 'stg', 'zn', 'lvl', 'dsc', 'typ'].forEach(k => { r.t[k] = (k === 'stg' && dcStgPick(d.stg, c.t.stg)) || dcUnion(d[k], c.t[k]); }); r.t.sh = dcShUnion(d.sh, c.t.sh);
       if(c.pat && c.pat.design && c.pat.design.indexOf('{L}') === -1 && /\{SH\}/.test(c.pat.design)) r.pat.design = c.pat.design.replace('{SH}', '{SH}' + r.sep + '{L}'); }
@@ -78222,7 +78118,6 @@ body.axq-open{overflow:hidden;}
   window.dcPieces = function(kind, V){ const c = dcCfg(), L = [], pat = String(c.pat[kind] || '') + (kind === 'design' && c.tail ? c.sep + c.tail : '');
     pat.split(c.sep).filter(Boolean).forEach(seg => { const ks = Array.from(seg.matchAll(/\{([A-Z]+)\}/g)).map(m => m[1]); const k = ks[0] || ''; const v = dcBuild(kind, V, null, seg); const ISO_POS = ['پروژه', 'پدیدآورنده', 'حجم / زون', 'تراز', 'نوع اطلاعات', 'نقش', 'شماره']; L.push({k, t: ks.length ? ks.map(x => DC_TOK[x] || x).join(' · ') : (c.preset === 'iso' && ISO_POS[L.length] ? ISO_POS[L.length] : 'ثابت'), v, tail: kind === 'design' && c.tail && c.tail.indexOf(seg) !== -1}); }); return L; };
   /* زون‌ها: جدول تنظیم‌شده + ساختمان‌ها/بلوک‌های پروژه (کد بلوک = کد زون)، بی‌تکرار */
-  window.dcTabLb = k => { try{ return dcTab(k).map(x => x[1]); }catch(e){ return []; } };
   const dcTab = k => { const L = (dcCfg().t[k] || []); if(k !== 'zn') return L; if((dcCfg().tp || dcCfg().preset) === 'isatis'){ let B0 = []; try{ B0 = window.pjBlocks ? window.pjBlocks() : []; }catch(e){} return B0.length ? B0.map(b => [String(b.c).toUpperCase(), b.n || b.c]) : L; } let B = []; try{ B = window.pjBlocks ? window.pjBlocks() : []; }catch(e){} if(!B.length) return L;
     const have = new Set(L.map(x => String(x[0]).toUpperCase())); return L.concat(B.filter(b => !have.has(String(b.c).toUpperCase())).map(b => [String(b.c).toUpperCase(), b.n || b.c])); };
   /* کد هر عنوان فارسی (دیسیپلین، نوع، وضعیت…) */
@@ -78418,7 +78313,7 @@ body.axq-open{overflow:hidden;}
     const af = t.closest('.af-c, [data-afv], .sl-chip, [data-slk], .af-chips button'); if(af){ setTimeout(() => { const host = af.closest('.nf-body, .modal, .af, form'); const box = host && host.querySelector('.dc-f:not(button)'); if(box) dcSync(box); }, 30); }
     const mb = t.closest('[data-dcman]'); if(mb && mb.tagName === 'BUTTON'){ const b = mb.closest('.dc-f:not(button)'); b.classList.toggle('man'); mb.textContent = b.classList.contains('man') ? 'ساختن با کدینگ' : 'نوشتن دستی'; if(!b.classList.contains('man')) dcSync(b); return; }
     const nx = t.closest('[data-dcnext]'); if(nx){ const b = nx.closest('.dc-f:not(button)'); const i = b.querySelector('[data-dcp="SH"]'); i.value = ''; dcSync(b); i.value = dcNextSheet(b.__parts || {}); dcSync(b); } });
-  new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType !== 1) continue; const L = n.matches && n.matches('.dc-f:not(button)') ? [n] : (n.querySelectorAll ? n.querySelectorAll('.dc-f:not(button)') : []); L.forEach(b => { if(!b.__dcInit){ b.__dcInit = 1; setTimeout(() => dcSync(b), 60); } }); } }).observe(document.body, {childList: true, subtree: true});
+  onAdded('.dc-f:not(button)', b => { if(!b.__dcInit){ b.__dcInit = 1; setTimeout(() => dcSync(b), 60); } }, {now: true});
   /* بعد از ذخیرهٔ سند طراحی: بخش‌های دستیِ کد برای ویرایش بعدی */
   window.dcRemember = async function(host){ try{ const b = host && host.querySelector('.dc-f'); if(!b || b.classList.contains('man') || !b.__parts) return; const code = (b.querySelector('.a-dNo') || {}).value; if(!code) return; const P = {}; b.querySelectorAll('select[data-dcp][data-dcman="1"], input[data-dcp="SH"], input[data-dcp="L"]').forEach(e => { if(e.value) P[e.dataset.dcp] = e.value; }); await fxPut(DC_REC_K, code, {p: P, at: Date.now()}); }catch(e){} };
   setTimeout(() => { try{ fxList(DC_REC_K); }catch(e){} }, 4000);
@@ -78451,7 +78346,6 @@ body.axq-open{overflow:hidden;}
   /* ۴۴۴: بخش‌های سفارشی کد (cfg.cx = [{k: 'PH', t: 'فاز'}]): توکن {PH} در قالب، جدول خودش، و فیلد خودکار در فرم سند */
   const dcTblAll = cx => DC_TBL.concat((cx || []).map(x => [x.k.toLowerCase(), esc(x.t), 'بخش سفارشی؛ در قالب با {' + x.k + '}', 'بخش سفارشی؛ در قالب با {' + x.k + '}', x.k]));
   const dcTokAll = cx => Object.assign({}, DC_TOK, ...(cx || []).map(x => ({[x.k]: x.t})));
-  window.dcCxOf = k => { try{ return (dcCfg().cx || []).find(x => x.k === k) || null; }catch(e){ return null; } };
   const dcRowsOf = txt => String(txt || '').split('\n').map(l => { const i = l.indexOf('='); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(r => r && r[0]);
   const dcRowHtml = (r, adm) => '<div class="dc-r">' + (adm ? '<span class="dc-dg" draggable="true" title="جابه‌جایی؛ روی استاندارد دیگر رها کنید تا کپی شود" aria-label="جابه‌جایی">⋮⋮</span>' : '') + '<input type="text" class="dc-rc" dir="ltr" value="' + esc(r[0]) + '" placeholder="کد"' + (adm ? '' : ' readonly') + '><input type="text" class="dc-rt" dir="auto" value="' + esc(r[1]) + '" placeholder="عنوان"' + (adm ? '' : ' readonly') + '>'
     + (adm ? '<button type="button" class="dc-rx" data-dcrdel="1" aria-label="حذف">×</button>' : '') + '</div>';
@@ -78556,7 +78450,7 @@ body.axq-open{overflow:hidden;}
     m.addEventListener('dragover', e => { if(!drg) return; const sw = e.target.closest('[data-dctp]'), rw = e.target.closest('.dc-r'), box = e.target.closest('.dc-tb');
       if(!(sw && !sw.classList.contains('on')) && !rw && !box) return; e.preventDefault(); m.querySelectorAll('.dc-ov').forEach(x => x.classList.remove('dc-ov')); (sw || box).classList.add('dc-ov');
       if(rw && rw !== drg && !sw){ const r = rw.getBoundingClientRect(); rw.parentNode.insertBefore(drg, e.clientY > r.top + r.height / 2 ? rw.nextSibling : rw); } else if(box && !rw && !sw){ const L = box.querySelector('.dc-rows'); if(drg.parentNode !== L) L.appendChild(drg); } });
-    m.addEventListener('drop', e => { if(!drg) return; e.preventDefault(); const from = drg.__from, sw = e.target.closest('[data-dctp]');
+    m.addEventListener('drop', e => { if(!drg) return; e.preventDefault(); const sw = e.target.closest('[data-dctp]');
       if(sw && !sw.classList.contains('on')){ const k = drg.closest('.dc-tb').dataset.dctb, G = m.querySelector('.dc-tbs[data-tp="' + sw.dataset.dctp + '"]'), tb = G && G.querySelector('[data-dctb="' + k + '"]');
         const code = drg.querySelector('.dc-rc').value.trim(), title = drg.querySelector('.dc-rt').value.trim(); if(!tb || !code) return;
         const ex = Array.from(tb.querySelectorAll('.dc-r')).find(r => r.querySelector('.dc-rc').value.trim() === code); if(ex) ex.querySelector('.dc-rt').value = title; else tb.querySelector('.dc-rows').insertAdjacentHTML('beforeend', dcRowHtml([code, title], adm));
@@ -78725,7 +78619,7 @@ body.axq-open{overflow:hidden;}
     const id = pick(r,AD.id);
     /* هشدار زمانِ تسویه و بلاتکلیفی در زنگوله و گزارش موارد بحرانی
        می‌آید؛ تکرارش روی خودِ کارت فقط شلوغی بود. */
-    const admAl = null;
+    
     const kv = (label, value, cls) => value
       ? '<span class="kv '+(cls||'')+'"><i>'+esc(label)+'</i><b>'+esc(value)+'</b></span>' : '';
     const head = {
@@ -78791,70 +78685,18 @@ body.axq-open{overflow:hidden;}
     const party = admParty(kind, r);
     const notify = admNotify(kind, r);
     const owner = pick(r, AD_OWNER[kind]);
-    const st = admDoneState(kind, r);
     const age = daysSince(admSentDate(kind, r));
 
-    // موعد اتمام و مانده تا موعد (صورتجلسه «تاریخ اقدام» خودش را دارد)
-    /* از مرحلهٔ بررسی کارفرما به بعد، کار از دست ما خارج شده و موعدِ
-       داخلی معنایی ندارد؛ نمایشش فقط هشدار الکی می‌ساخت. */
+    /* ۷۹۵: ردیف موعد، دایرهٔ موعد، خلاصهٔ بسته و نشان رسیدگی اینجا برای هر کارت ساخته می‌شد ولی در کارت نمی‌آمد؛ حذف شد */
+    /* از مرحلهٔ بررسی کارفرما به بعد، کار از دست ما خارج شده و موعدِ داخلی معنایی ندارد */
     const rvNow = String(pick(r,AD.review) || '');
     const pastUs = ['بررسی کارفرما','رد کارفرما','تایید شده','پرداخت شده'].indexOf(rvNow) !== -1;
     const dueRaw = (kind === 'minute' || pastUs) ? '' : pick(r,AD.due);
-    let dueRow = '';
-    if(dueRaw){
-      const dl = daysSince(dueRaw);
-      const left = dl == null ? null : -dl;
-      dueRow = kv('موعد اتمام', admDate(dueRaw), left != null && left < 0 ? 'warn' : '')
-        + (left == null ? '' : kv('مانده تا موعد',
-            left >= 0 ? (toFa(left) + ' روز') : (faDur(Math.abs(left)) + ' گذشته'),
-            left >= 0 ? '' : 'warn'));
-    }
-
-    // دایرهٔ موعد: برای صورتجلسه «تاریخ اقدام»، برای بقیه «موعد اتمام»
-    const ring = (kind === 'minute')
-      ? dueRing(pick(r,AD.mMeet), pick(r,AD.mDate), 'اقدام')
-      : dueRing(admSentDate(kind, r), dueRaw, 'موعد');
-
-    // خلاصهٔ مهم هر مورد — فقط در حالت بسته دیده می‌شود
-    const sumDefs = {
-      statement: [['مبلغ (ریال)', moneyFa(pick(r,AD.sAmount)), 'money'],
-                  ['پرداختی (ریال)', paidOf(r) ? moneyFa(paidOf(r)) : '', 'paid'],
-                  ['تاریخ ابلاغ', pick(r,AD.sDate) ? admDate(pick(r,AD.sDate)) : '', '']],
-      contract:  [['مبلغ قرارداد (ریال)', moneyFa(pick(r,AD.cAmount)), 'money'],
-                  ['پرداختی (ریال)', moneyFa(pick(r,AD.cPaid)), 'paid'],
-                  ['تاریخ ابلاغ', pick(r,AD.cDate) ? admDate(pick(r,AD.cDate)) : '', '']],
-      minute:    [['تاریخ جلسه', pick(r,AD.mMeet) ? admDate(pick(r,AD.mMeet)) : '', ''],
-                  ['تاریخ اقدام', pick(r,AD.mDate) ? admDate(pick(r,AD.mDate)) : '', ''],
-                  ['نوع بند', pick(r,AD.mCat) || 'اداری', '']],
-      design:    [['رشته', pick(r,AD.dDisc), ''],
-
-                  ['تاریخ دریافت', exact(r,'تاریخ ارسال') ? admDate(exact(r,'تاریخ ارسال')) : '', '']],
-      letter:    [['تاریخ ابلاغ', pick(r,AD.lDate) ? admDate(pick(r,AD.lDate)) : '', ''],
-                  ['موعد', dueRaw ? admDate(dueRaw) : '', ''],
-                  ['طرف مقابل', pick(r,AD.lParty), '']]
-    }[kind].filter(x => String(x[1] || '').trim())
-      // تاریخ ابلاغ حالا روی نوار تاریخ‌ها هست؛ تکرارش لازم نیست
-      .filter(x => !(x[0] === 'تاریخ ابلاغ' && (kind === 'statement' || kind === 'contract')
-                     && exact(r, 'تاریخ ارسال')))
-      .slice(0, 3);
-
-    const sumHtml = sumDefs.length
-      ? '<div class="adm-sum">' + sumDefs.map(x =>
-          '<span class="sm ' + x[2] + '"><u>' + esc(x[0]) + '</u>'
-          + '<b>' + esc(x[1]) + '</b></span>').join('') + '</div>'
-      : '';
-
     // شمارهٔ سند کنار برچسب شاخه (نامه و قرارداد و صورت وضعیت)
     const docNo = {
       statement: pick(r,AD.sNo), contract: pick(r,AD.cNo),
       letter: pick(r,AD.lNo), minute: pick(r,AD.mIdx), design: pick(r,AD.dNo)
     }[kind];
-
-    const reviewBadge = (kind === 'statement' || kind === 'contract')
-      ? (function(){
-          const rs = reviewSpan(kind, r);
-          return rs ? ageBadge(rs.days, 'رسیدگی', rs.closed ? 'flat' : '') : '';
-        })() : '';
 
     return '<div class="rv adm-k adm-'+kind+'" data-id="'+esc(id)+'" '
       + 'data-scope="admin" data-target="'+kind+'">'
@@ -79299,12 +79141,7 @@ body.axq-open{overflow:hidden;}
             }).join('')
         + '</div></div></div>';
     };
-    const reviewSel = (cls, cur) => '<div class="field" style="margin-bottom:8px;"><label>وضعیت رسیدگی</label>'
-      + '<select class="'+cls+'">'
-      + [''].concat(REVIEW_STATES.map(x => x.v)).map(v =>
-          '<option value="'+esc(v)+'"'+(cur === v ? ' selected' : '')+'>'
-          + (v ? v : 'انتخاب کنید') + '</option>').join('')
-      + '</select></div>';
+    
     const catSel = (cls, cur) => '<div class="field"><label>نوع بند</label>'
       + '<select class="'+cls+'">'
       + ['اداری','اجرایی'].map(v =>
@@ -80522,13 +80359,7 @@ body.axq-open{overflow:hidden;}
   /* برای عکس‌هایی که هنوز در صفحه نیستند (فهرست پروژه‌ها پیش از باز شدن): بی‌درنگ در صف، نه با دیدن روی صفحه */
   window.s3ThumbWatch = img => { if(img.dataset.q) return; img.dataset.q = '1'; const tk = img.dataset.tk, b = tk && s3ThB.get(tk); if(b){ img.src = b; return; }
     const c = tk && s3ThumbC.get(tk); if(c && c.t > Date.now() && c.u){ s3ThumbSet(img, c); return; } if(tk){ s3TQ.push({img, tk}); if(!s3TT) s3TT = setTimeout(s3ThumbFlush, 60); } };
-  new MutationObserver(ms => {
-    for(const m of ms) for(const n of m.addedNodes){
-      if(n.nodeType !== 1) continue;
-      if(n.matches('img.s3t')) s3TWatch(n);
-      else if(n.firstElementChild) n.querySelectorAll('img.s3t:not([data-q])').forEach(s3TWatch);
-    }
-  }).observe(document.documentElement, {childList:true, subtree:true});
+  onAdded('img.s3t', s3TWatch, {now: true});
   /* اول فضای اصلی؛ اگر در دسترس نبود یا تنظیم نشده بود، فضای جایگزین */
   async function s3UpMain(file, onProgress, kind){
     try{ return await uploadToS3(file, onProgress, kind, 1); }
@@ -80733,13 +80564,7 @@ body.axq-open{overflow:hidden;}
         : r.endpoint ? 'اتصال کامل نیست؛ همهٔ خانه‌ها را پر کنید.' : (slot === 2 ? 'تنظیم نشده — فایل‌ها فقط در فضای اصلی ذخیره می‌شوند.' : 'هنوز اتصالی ذخیره نشده است.');
     });
   }
-  new MutationObserver(ms => {
-    for(const m of ms) for(const n of m.addedNodes){
-      if(n.nodeType !== 1) continue;
-      const L = n.matches('.upc') ? [n] : (n.querySelector('.upc') ? n.querySelectorAll('.upc:not([data-s3i])') : []);
-      L.forEach(b => { if(!b.dataset.s3i){ b.dataset.s3i = '1'; s3InfoPaint(b); } });
-    }
-  }).observe(document.documentElement, {childList:true, subtree:true});
+  onAdded('.upc', b => { if(!b.dataset.s3i){ b.dataset.s3i = '1'; s3InfoPaint(b); } }, {now: true});
   document.addEventListener('click', async e => {
     const sv = e.target.closest && e.target.closest('[data-s3-save], [data-s3-test], [data-s3-del]');
     if(!sv) return;
@@ -81767,7 +81592,6 @@ body.axq-open{overflow:hidden;}
     img.addEventListener('pointerup', up); img.addEventListener('pointercancel', up);
     apply(false);
   }
-  window.fvOpenList = (L, i, t) => fvOpen(L, i, t);
   function fvOpen(L, i, title){
     if(!L || !L.length) return;
     fvS = {L, i: Math.max(0, Math.min(L.length - 1, i || 0)), title: title || ''};
@@ -82956,7 +82780,7 @@ body.axq-open{overflow:hidden;}
   function afSync(af){
     if(!af || !af.isConnected) return;
     try{ afSmart(af); }catch(e){}
-    const host = af.closest('[data-new-kind], [data-kind], .nf') || af, kind = (host.dataset && (host.dataset.newKind || host.dataset.kind)) || '';
+    
     const miss = [];
     af.querySelectorAll('[data-afrq]').forEach(f => { const i = f.querySelector('.' + f.dataset.afrq); if(i && !afVal(i)) miss.push(f); else f.classList.remove('af-bad'); });
     af.querySelectorAll('.af-nav [data-afgo]').forEach(b => { const sec = af.querySelector('[data-afs="' + b.dataset.afgo + '"]'); if(!sec) return;
@@ -83147,7 +82971,6 @@ body.axq-open{overflow:hidden;}
     ((lists && lists[SF_S_KIND]) || []).forEach(v => { const p = String(v).split('¦'); if(p.length < 3) return; try{ SF_S.set(p[0] + '¦' + p[1], JSON.parse(p.slice(2).join('¦')) || {}); }catch(e){} });
   }
   window.sfLoad = sfLoad; window.sfCKey = sfCKey;
-  window.SF_Sget = k => SF_S.get(k);
   async function sfSaveRow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
   const sfRetOf = ck => { const o = SF_C.get(ck); return o && o.ret != null ? +o.ret : null; };
   /* پیش‌پرداخت قرارداد: مبلغ و درصد استهلاک از ناخالص هر صورت وضعیت تا تسویهٔ کامل */
@@ -83273,10 +83096,9 @@ body.axq-open{overflow:hidden;}
   document.addEventListener('input', e => { const t = e.target; if(!t || !t.classList) return;
     if(t.matches('.cadv input')){ cadvSync(t.closest('.cadv'), t.classList.contains('a-cAdvR') ? 'r' : t.classList.contains('a-cAdv') ? 'a' : ''); return; }
     if(t.classList.contains('a-cAmount')){ const root = t.closest('.af, .ab-admf, form') || document; root.querySelectorAll('.cadv').forEach(b => cadvSync(b, 'amt')); } }, true);
-  new MutationObserver(() => { document.querySelectorAll('.cadv:not([data-cadv])').forEach(b => { b.setAttribute('data-cadv', '1'); try{ cadvSync(b, ''); }catch(e){} }); }).observe(document.documentElement, {childList: true, subtree: true});
+  onAdded('.cadv:not([data-cadv])', b => { b.setAttribute('data-cadv', '1'); try{ cadvSync(b, ''); }catch(e){} }, {now: true});
   /* فرم که باز شد، خلاصهٔ محاسبه نقاشی شود */
-  let sfpT = 0;
-  new MutationObserver(() => { if(sfpT) return; sfpT = requestAnimationFrame(() => { sfpT = 0; document.querySelectorAll('.sf:not([data-sfp])').forEach(b => { b.setAttribute('data-sfp', '1'); try{ sfPaint(b); }catch(e){} }); }); }).observe(document.documentElement, {childList: true, subtree: true});
+  onAdded('.sf:not([data-sfp])', b => { b.setAttribute('data-sfp', '1'); try{ sfPaint(b); }catch(e){} });
   /* ====== برچسب اسناد: یک سند در چند دسته + اسناد مرتبط ======
      هر سند دفتر فنی می‌تواند برچسب دسته‌های دیگر را هم داشته باشد (مثلاً سند طراحی که نامه هم هست)
      و به اسناد ثبت‌شدهٔ دیگر ارجاع دهد. سند در دستهٔ خودش می‌ماند و در دسته‌های برچسب‌خورده
@@ -83320,7 +83142,6 @@ body.axq-open{overflow:hidden;}
     DT_LOC.set(key, {o: has ? o : null, at: Date.now()});
     await sfSaveRow(DT_KIND, key, has ? o : null).catch(() => {});
   }
-  window.__dtSaveNew = (kind, id, o) => dtSave(dtKey(kind, id), o);
   /* روی کارت: برچسب‌ها، ارجاع‌ها و ارجاع‌های برگشتی */
   function dtCardHtml(kind, r){
     const id = pick(r,AD.id); if(!id) return '';
@@ -83479,10 +83300,10 @@ body.axq-open{overflow:hidden;}
   }
   window.docKindOk = docKindOk;
   /* ۷۷۵: یک پیمایش DOM به‌جای پنج پیمایش در هر تیک (روی اندروید پرهزینه‌ترین تایمر بیکاری بود) */
-  setInterval(() => { try{ if(document.hidden) return; const OK = {}; ['statement', 'contract', 'letter', 'minute', 'design'].forEach(k => { OK[k] = !!(docKindOk(k) || (k === 'minute' && (adminAll || []).some(x => x.kind === 'minute' && window.mnIsMine && window.mnIsMine(x.row, '')))); });
+  uiSync(() => { try{ const OK = {}; ['statement', 'contract', 'letter', 'minute', 'design'].forEach(k => { OK[k] = !!(docKindOk(k) || (k === 'minute' && (adminAll || []).some(x => x.kind === 'minute' && window.mnIsMine && window.mnIsMine(x.row, '')))); });
     const set = (e, ok) => { if(e && ok !== undefined && e.hidden === ok) e.hidden = !ok; };
     Object.keys(OK).forEach(k => set(document.getElementById('secAdm' + k), OK[k]));
-    document.querySelectorAll('[data-admcat], .kcap[data-acat]').forEach(e => { const k = e.getAttribute('data-admcat'); if(k != null && OK.hasOwnProperty(k)) set(e, OK[k]); if(e.classList.contains('kcap')){ const c = e.getAttribute('data-acat'); if(c != null && OK.hasOwnProperty(c)) set(e, OK[c]); } }); }catch(e){} }, 1500);
+    document.querySelectorAll('[data-admcat], .kcap[data-acat]').forEach(e => { const k = e.getAttribute('data-admcat'); if(k != null && OK.hasOwnProperty(k)) set(e, OK[k]); if(e.classList.contains('kcap')){ const c = e.getAttribute('data-acat'); if(c != null && OK.hasOwnProperty(c)) set(e, OK[c]); } }); }catch(e){} }, 2500);
   const pendingAdmin = new Map();   // id → {target, values, del}
   const pendingNewAdmin = [];       // [{kind, item, label}]
 
@@ -83690,7 +83511,7 @@ body.axq-open{overflow:hidden;}
     const kind = host.dataset.newKind;
     if(window.afReqCheck && !window.afReqCheck(host)) return;
     const v = admValues(kind, host);
-    const key = {statement:'statements', contract:'contracts', minute:'minutes', letter:'letters', design:'designs'}[kind];
+    
     const item = {};
     if(kind === 'statement'){
       Object.assign(item, {contractName:v['نام قرارداد'], party:v['طرف قرارداد'], contractNo:v['شماره قرارداد'],
@@ -84726,7 +84547,7 @@ body.axq-open{overflow:hidden;}
       && (!q || arcNorm([f.a.name, f.a.note, f.ttl, f.no, f.party, KIND_LABEL[f.kind]].join(' ')).indexOf(q) !== -1));
     const cnt = k => F.filter(f => !k || f.kind === k).length;
     if(!F.length) return '<div class="arc-none"><b>هنوز فایلی پیوست نشده</b><small>فایل‌هایی که روی صورت وضعیت، قرارداد، نامه، صورتجلسه یا سند طراحی پیوست شوند، این‌جا جمع می‌شوند.</small></div>';
-    const tc = t => F.filter(f => ATT_KIND(f.a.ext) === t).length, ym = toEn(todayShamsi()).slice(0, 7);
+    const tc = t => F.filter(f => ATT_KIND(f.a.ext) === t).length;
     /* یک خط خلاصه، یک جست‌وجو، یک ردیف نوع سند و یک ردیف «نوع فایل + ترتیب» — ساده و یکسان روی گوشی و دسکتاپ */
     const sum = [toFa(F.length) + ' فایل', tc('pdf') ? toFa(tc('pdf')) + ' PDF' : '', tc('img') ? toFa(tc('img')) + ' تصویر' : '', F.filter(f => /dwg|dxf/i.test(f.a.ext || '')).length ? toFa(F.filter(f => /dwg|dxf/i.test(f.a.ext || '')).length) + ' نقشه' : ''].filter(Boolean).join(' · ');
     const tyOpts = ARC_TYPES.filter(([t]) => !t || F.some(f => ATT_KIND(f.a.ext) === t));
@@ -86077,7 +85898,7 @@ body.axq-open{overflow:hidden;}
     }
     /* سند طراحی: دسته‌ها بر اساس این‌که سند الان دست کیست، یا به تفکیک طبقه */
     if(kind === 'design'){
-      const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+      
       const tg = '';   // گزینه‌های گروه‌بندی حالا در نوار بالای فهرست‌اند
       /* زیرپنجره‌های شخص: باز، کارت‌ها بسته */
       const byPerson = (key0, list) => {
@@ -86391,10 +86212,8 @@ body.axq-open{overflow:hidden;}
         const nCc = list.filter(isCc).length, inDir = list.filter(x => ltrDirOf(x.row) === admLtrDir);
         /* ۶۶۸: صندوق نامه — سه پوشه (ورودی، خروجی، رونوشت‌ها) با شمار ندیده‌ها، و دامنه */
         const unIn = list.filter(x => ltrDirOf(x.row) === 'دریافتی' && scOk(x) && ltrUnread(x.row)).length, unCc = list.filter(x => isCc(x) && ltrUnread(x.row)).length;
-        const FI = {in: 'M4 13h4l2 3h4l2-3h4M4 13l2.5-7h11L20 13v5a1 1 0 01-1 1H5a1 1 0 01-1-1z', out: 'M21 3L10 14M21 3l-7 18-4-7-7-4z', cc: 'M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a4 4 0 017.5-2M16 7a3 3 0 11-6 0 3 3 0 016 0z'};
-        const fold = (on, attr, ic, t, sub, n, un) => '<button type="button" role="tab" aria-selected="' + on + '" class="lmb-f' + (on ? ' on' : '') + '" ' + attr + '>'
-          + '<span class="lmb-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + FI[ic] + '"/></svg></span>'
-          + '<span class="lmb-ft"><b>' + t + '</b><small>' + sub + '</small></span><span class="lmb-fn">' + (un ? '<em>' + toFa(un) + ' تازه</em>' : '') + '<i>' + toFa(n) + '</i></span></button>';
+        
+        
         /* ۶۷۰: همان کنترل تکه‌ای همیشگی؛ سه پوشه (ورودی، خروجی، رونوشت‌ها) با شمار «تازه»، و دامنه */
         const seg = (on, attr, d, t, n, un, cls) => '<button type="button" role="tab" class="lf-' + cls + (on ? ' on' : '') + '" ' + attr + '>'
           + '<span class="lf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' + (un ? '<em class="ltr-un">' + toFa(un) + '</em>' : '') + '</span>'
@@ -86416,7 +86235,7 @@ body.axq-open{overflow:hidden;}
       /* گروه‌بندی هرگز با مرتب‌سازی عوض نمی‌شود؛ ترتیب داخل هر گروه (و زیرگروه) اعمال می‌شود. برای ترتیب سراسری، گروه‌بندی را «بدون گروه» کنید */
       const grp = admGrpOf(k);
       if(k === 'letter'){
-        const mk1 = nameKey(activeUserName() || '');
+        
         rows = admLtrSc === 'cc' ? rows.filter(r => ltrCcMine(r))
           : rows.filter(r => ltrDirOf(r) === admLtrDir && (admLtrSc === 'in' ? ltrIsIn(r) : admLtrSc === 'ex' ? !ltrIsIn(r) : true));
         if(!rows.length){ box.innerHTML = '<div class="empty" style="margin:10px 0 14px;">' + (admLtrSc === 'cc' ? 'رونوشتی برای شما نیست.' : 'نامهٔ ' + admLtrDir + (admLtrSc === 'in' ? ' درون‌سازمانی' : admLtrSc === 'ex' ? ' برون‌سازمانی' : '') + ' ثبت نشده است.') + '</div>'; return; }
@@ -88365,7 +88184,7 @@ body.axq-open{overflow:hidden;}
     if(!crsLoaded){ if(crsBusy) return; crsBusy = true; fxList(CRS_K, true).then(() => { crsLoaded = true; }).catch(() => { crsLoaded = true; }).finally(() => { crsBusy = false; crsPaintAll(); }); return; }
     B.forEach(b => { const h = crsHtml(b.dataset.crs, b.dataset.crsrev); const ae = document.activeElement, typing = ae && b.contains(ae) && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName) && String(ae.value || '').trim(); if(b.__h !== h && !typing){ b.__h = h; b.innerHTML = h; } });
   }
-  setInterval(crsPaintAll, 1200);
+  uiSync(crsPaintAll, 3000);
   async function crsSave(id, D, box){ try{ await fxPut(CRS_K, id, D); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); } if(box){ box.__h = ''; } crsPaintAll(); }
   document.addEventListener('click', async e => {
     const box = e.target.closest && e.target.closest('.crs[data-crs]'); if(!box) return;
@@ -88554,19 +88373,15 @@ body.axq-open{overflow:hidden;}
     if(revs.length > 1) add('ویرایش‌ها', toFa(revs.length) + ' ویرایش');
     if(pick(r,AD.link)){ try{ add('پیوست', attachChipsHtml(pick(r,AD.link), 3)); }catch(e){} }
     const act = (editable && id) ? (function(){
-      const nx = dsNextOf(lastSt || st), I = p => svgIc(p, 2);
+      const I = p => svgIc(p, 2);
       /* دکمهٔ اصلی همیشه «ثبت مرحلهٔ جدید»؛ قدم معمولِ بعد از پیش انتخاب شده است */
-      const pri = '<button type="button" class="dz-go" data-dsstep="' + esc(id) + '"' + (nx && nx.st ? ' data-dsto="' + esc(nx.st) + '"' : '') + ' title="' + esc(nx ? 'پیشنهاد: ' + nx.t : 'ثبت مرحلهٔ تازه برای این سند') + '">'
-          + '<b>ثبت مرحلهٔ جدید</b>' + I('<path d="M14 7l-5 5 5 5"/>') + '</button>';
       const ln = (attr, ic, t, tip) => '<button type="button" class="dz-ln" ' + attr + '="' + esc(id) + '" title="' + tip + '" aria-label="' + tip + '">' + I(ic) + '<span>' + t + '</span></button>';
       return '<div class="dz-act3"><span class="dz-alt">'
         + ln('data-dsedit', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'اصلاح', 'اصلاح همین مرحله: اگر تاریخ، مرحله یا نگه‌دارنده اشتباه ثبت شده؛ مرحلهٔ تازه‌ای اضافه نمی‌شود')
         + ln('data-dsrev', '<path d="M12 5v14M5 12h14"/>', 'ویرایش جدید', 'ویرایش جدید (Rev ' + esc(dsNextRev(cur.rev)) + '): نسخهٔ تازهٔ سند رسیده است؛ گردش از «دریافت» شروع می‌شود')
         + '</span></div>';
     })() : '';
-    const cyc = (function(){ try{ return dsCycleDays(cur, true); }catch(e){ return null; } })();
-    const head = msHeadHtml('گردش ویرایش ' + toFa(cur.rev), '', '', cyc != null ? toFa(cyc) + ' روز' : '');
-    const old = revs.slice(0, -1).reverse();
+    
     /* همهٔ ویرایش‌ها با فایل‌هایشان (دانلود و آپلود) */
     const filesH = (function(){ try{ return dsRevListHtml(r, revs, editable, id); }catch(e){ return ''; } })();
     const flowDet = (function(){
@@ -89859,7 +89674,7 @@ body.axq-open{overflow:hidden;}
     if(t.closest('[data-prfx]')){ prcState.fed = ''; prcRender(); return; }
     const fdl = t.closest('[data-prfdel]'); if(fdl){ fdl.closest('.prf-er').remove(); return; }
     const fad = t.closest('[data-prfadd]');
-    if(fad){ const box = fad.closest('.prf-ed'); fad.parentElement.insertAdjacentHTML('beforebegin', '<div class="prf-er" data-j="new"><select class="prf-es">' + PR_ST.map(s1 => '<option>' + esc(s1) + '</option>').join('') + '</select><input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(todayShamsi())) + '"><button type="button" class="prf-ex" data-prfdel="n" title="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'); return; }
+    if(fad){  fad.parentElement.insertAdjacentHTML('beforebegin', '<div class="prf-er" data-j="new"><select class="prf-es">' + PR_ST.map(s1 => '<option>' + esc(s1) + '</option>').join('') + '</select><input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(todayShamsi())) + '"><button type="button" class="prf-ex" data-prfdel="n" title="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'); return; }
     const fsv = t.closest('[data-prfsave]');
     if(fsv){
       const box = fsv.closest('.prf-ed'), [rid, ii] = box.dataset.prfed.split(':');
@@ -91605,15 +91420,8 @@ body.axq-open{overflow:hidden;}
     const pc = n => (n / tot * 100).toFixed(2);
     const donePct = Math.round(nDone / tot * 100);
     const cur = elVal('fTaskStatus');
-    const C = 2 * Math.PI * 26;
-    const tile = (st, cls, label, n, ico) =>
-      '<button type="button" class="tkh-t ' + cls + (st && cur === st ? ' on' : '') + '" data-tkst="' + st + '"'
-      + ' title="' + (st ? 'فقط «' + label + '»' : 'همهٔ وضعیت‌ها') + '">'
-      + '<span class="tkh-ic">' + ico + '</span>'
-      + '<span class="tkh-l">' + label + '</span>'
-      + '<b>' + toFa(n) + '</b>'
-      + (st && list.length ? '<i class="tkh-pc">' + toFa(Math.round(n / tot * 100)) + '٪</i>' : '')
-      + '</button>';
+    
+    
     const I = {
       all:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
       done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -92412,7 +92220,7 @@ body.axq-open{overflow:hidden;}
     try{ fix(tasksAll); }catch(e){} try{ fix(bundleCache && bundleCache.data && bundleCache.data.tasks); }catch(e){} try{ fix(heavyCache && heavyCache.data && heavyCache.data.tasks); }catch(e){}
     if(n){ try{ if(window.homeSoon) window.homeSoon(); else if(window.homeRender) window.homeRender(); }catch(e){} try{ window.applyTaskFilters && window.applyTaskFilters(); }catch(e){} } return n; }
   setTimeout(function tpf(){ tkPlanLoad().then(() => tkPlanSideFix()).catch(() => {}); }, 3500);
-  setInterval(() => { try{ if(TKP.m) tkPlanSideFix(); }catch(e){} }, 6000);
+  uiSync(() => { try{ if(TKP.m) tkPlanSideFix(); }catch(e){} }, 6000);
   /* ====== تقویم: فعالیت‌های برنامهٔ زمان‌بندی که مسئول یا منبعشان این شخص یا تیم اوست ======
      رکورد A در «زمان‌بندی: محاسبه»: [id, نام, شروع, پایان, پیشرفت, مسئولان[], منابع[], بحرانی, گروه] */
   function schMine(who){ const A = TKP.A || []; if(!who || !A.length) return [];
@@ -92775,11 +92583,11 @@ body.axq-open{overflow:hidden;}
     const row = r.__admRow, id = r.__admId || pick(row,AD.id);
     const revs = dsRevsOf(row); revs.forEach(x => { try{ Object.defineProperty(x, '__r', {value: row, enumerable: false, configurable: true}); }catch(e){} });
     const cur = revs[revs.length - 1], L = (cur.log || []).filter(x => x && x.st), st = L.length ? L[L.length - 1].st : (pick(row,AD.dStatus) || '');
-    const hn = dsHolderNow(row), tone = st ? dsTone(st) : 'info';
-    const no = pick(row,AD.dNo), ttl = pick(row,AD.dTitle) || 'سند طراحی', disc = pick(row,AD.dDisc);
-    const fl = attachList(dsRevFiles(row, revs, revs.length - 1));
+    const tone = st ? dsTone(st) : 'info';
+    const ttl = pick(row,AD.dTitle) || 'سند طراحی';
+    
     const ed = (function(){ try{ return canEditAdm('design', row); }catch(e){ return false; } })();
-    const nx = ed ? dsNextOf(st) : null;
+    
     /* کارت مخصوص سند طراحی: همان پنل کارت دفتر فنی (وضعیت، نزد کیست، ثبت مرحلهٔ جدید،
        گردش پشت «جزئیات» و همهٔ ویرایش‌ها با فایل‌ها)، به‌اضافهٔ مشخصات کوتاه و نظرات */
     const body = (function(){ try{ return designDocHtml(row, ed, id); }catch(e){ return ''; } })();
@@ -92814,8 +92622,7 @@ body.axq-open{overflow:hidden;}
   function taskCardHtml(r){
     const today = new Date(); today.setHours(0,0,0,0);
     const st = taskStatus(r);
-    const due = taskDue(r);
-    const late = due && st.cls !== 'done' && due < today;
+    
     /* دایره‌های موعد و «از ابلاغ» جای خود را به خط زمانی زیر کارت
        داده‌اند (taskTimelineHtml)؛ ستون کناری فقط برای عکس
        بررسی‌کنندگان می‌ماند. */
@@ -94001,7 +93808,7 @@ body.axq-open{overflow:hidden;}
       else if(c[0] === '%R' && cur && f){ const o = {}; f.forEach((k, i) => { o[k] = c[i + 1]; }); T2[cur].push(o); }
     });
     const wbs = {}; (T2.PROJWBS || []).forEach(w => { wbs[w.wbs_id] = w; });
-    const depth = id => { let d = 0, w = wbs[id]; while(w && w.parent_wbs_id && wbs[w.parent_wbs_id] && d < 12){ d++; w = wbs[w.parent_wbs_id]; } return d; };
+    
     const rows = [], byW = {};
     (T2.TASK || []).forEach(t => { (byW[t.wbs_id] = byW[t.wbs_id] || []).push(t); });
     const kids = {}; Object.values(wbs).forEach(w => { (kids[w.parent_wbs_id] = kids[w.parent_wbs_id] || []).push(w); });
@@ -96580,7 +96387,7 @@ body.axq-open{overflow:hidden;}
       try{ Object.defineProperty(el, 'value', {configurable: true, get(){ return el.dataset.tpv || ''; }, set(x){ el.dataset.tpv = norm(x) || ''; HTMLInputElement.prototype.__lookupSetter__ ? HTMLInputElement.prototype.__lookupSetter__('value').call(el, el.dataset.tpv ? fa(el.dataset.tpv) : '') : 0; }}); }catch(e){}
       el.value = el.dataset.tpv; }
     const scan = root => { (root || document).querySelectorAll('input[type="time"], input[data-list="timeList"], input.tp-want').forEach(up); };
-    let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => scan(document), 30); }).observe(document.documentElement, {childList: true, subtree: true});
+    onAdded('input[type="time"], input[data-list="timeList"], input.tp-want', up);
     setTimeout(() => scan(document), 500);
     let P = null, cur = null;
     const close = noFire => { const el = cur; if(P){ P.remove(); P = null; } if(bd){ bd.remove(); bd = null; } cur = null; if(!noFire && el && el.dataset.tpPend){ delete el.dataset.tpPend; fire(el); } };
@@ -97017,8 +96824,7 @@ body.axq-open{overflow:hidden;}
     if(!window.isSecureContext) throw new Error('موقعیت مکانی فقط روی نشانی امن (https) کار می‌کند');
     if(!navigator.geolocation) throw new Error('این مرورگر موقعیت‌یاب ندارد؛ با Chrome یا Safari باز کنید');
     try{ const P = navigator.permissions && await navigator.permissions.query({name: 'geolocation'}); if(P && P.state === 'denied') throw {code: 1}; }catch(e){ if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
-    let e1 = null;
-    try{ return await axqGeo1(true, 10000, 0); }catch(e){ e1 = e; if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
+    try{ return await axqGeo1(true, 10000, 0); }catch(e){ if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
     try{ return await axqGeo1(false, 15000, 20000); }catch(e){ if(e && e.code === 1) throw new Error(AXQ_GEO_DENY); }
     throw new Error('موقعیت مکانی پیدا نشد؛ «Location / موقعیت مکانی» گوشی را روشن کنید (در اندروید حالت «دقت بالا»)، چند ثانیه نزدیک پنجره یا فضای باز بمانید و دوباره امتحان کنید');
   };
@@ -97207,7 +97013,7 @@ body.axq-open{overflow:hidden;}
 
   /* ---------- تنظیمات QR (زبانهٔ «شیفت و تنظیمات») ---------- */
   function axqPrintedHtml(){
-    const QS = atn.cfg.qrs, G = atn.cfg.geo;
+    const QS = atn.cfg.qrs;
     return '<div class="axq-cr axq-pc"><div class="axq-geo">' + AXQ_I.qr + '<span><b>کد QR چاپی حضور</b><small>' + (QS && QS.t
         ? 'فعال · ساخته‌شده ' + esc(toFa(QS.d || '')) + ' · کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + '. هر کس با گوشی و حساب خودش اسکن می‌کند؛ هر گوشی روزی برای یک نفر.' + (axqGeoEff() ? '' : ' <em class="axq-wn">محدودهٔ مکانی تعیین نشده: تا تعیین نشود اسکن‌ها ثبت نمی‌شوند.</em>')
         : 'یک کد ثابت بسازید، چاپ کنید و در ورودی کارگاه نصب کنید؛ دیگر به گوشی یا تبلت ایستگاه نیاز نیست.') + '</small></span></div>'
@@ -97302,12 +97108,12 @@ body.axq-open{overflow:hidden;}
   const axqTabSync = () => { try{ const v = document.getElementById('tabView'); if(!v) return; const ok = window.axqDoorOk(); let b = document.getElementById('tabQr');
     if(!ok){ if(b) b.remove(); return; }
     if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-desk tab-qr'; b.id = 'tabQr'; b.title = 'حضور با QR — ورود و خروج پرسنل';
-      b.innerHTML = '<span class="ic">' + AXQ_I.qr + '</span><span class="lb">حضور با QR</span>'; b.addEventListener('click', () => window.axqDoorOpen()); }
-    const sb = v.parentElement.querySelector('.sb-sub[data-for="tabView"]'), want = sb || v; if(want.nextElementSibling !== b) want.after(b);
+      b.innerHTML = '<span class="ic">' + AXQ_I.qr + '</span><span class="lb">حضور با QR</span>'; b.addEventListener('click', () => window.axqDoorOpen()); v.after(b); }
+    sbTabPlace();
   }catch(e){} };
-  setTimeout(axqTabSync, 800); setInterval(axqTabSync, 2000);
+  setTimeout(axqTabSync, 800); uiSync(axqTabSync, 3000);
   function axqCfgHtml(){
-    const G = atn.cfg.geo || null, only = !!atn.cfg.qrOnly;
+    const only = !!atn.cfg.qrOnly;
     return '<section class="ax-form axq-cfg"><div class="ax-fh"><b>ورود و خروج با QR</b><small>ایستگاه QR را روی گوشی یا تبلت در ورودی کارگاه باز کنید؛ پرسنل با دوربین گوشی خودشان اسکن می‌کنند. کد هر ' + toFa(AXQ_ROT / 1000) + ' ثانیه عوض می‌شود.</small></div>'
       + '<div class="axq-cr"><label class="axq-sw"><input type="checkbox" data-axqonly' + (only ? ' checked' : '') + '><span><b>ثبت «حضور من» فقط با QR</b><small>دکمهٔ ثبت مستقیم برداشته می‌شود و هر کس باید کد ایستگاه را اسکن کند.</small></span></label></div>'
       + axqGeoHtml()
@@ -97788,7 +97594,7 @@ body.axq-open{overflow:hidden;}
         + '<label class="mq-f sm"><span>واحد</span><select id="mqNiU" data-nons="1">' + QT_U.map(u => mqOpt(u, u, u === 'm²')).join('') + '</select></label>'
         + '<button type="button" class="mx-btn pri" data-mqnewit="1">افزودن و شروع متره</button><button type="button" class="mx-btn" data-mqnewitx="1">انصراف</button></div>' : '') + '</div>';
     if(!R.length) return h + mqEmpty('در این محل هنوز متره‌ای برای ' + esc(d.n || '') + ' ثبت نشده', ed ? 'از فهرست بالا ردیف فهرست بها را انتخاب کنید تا برگهٔ متره‌اش باز شود.' : '');
-    const F = spFloors().map(f => f.key);
+    
     R.sort((a, b) => its.findIndex(x => String(x.c) === String(a.i)) - its.findIndex(x => String(x.c) === String(b.i)) || String(a.z || '').localeCompare(String(b.z || ''), 'fa', {numeric: true}) || String(a.s || '').localeCompare(String(b.s || ''), 'fa'));
     h += R.map(r => mqRecHtml(r, ed)).join('');
     return h;
@@ -97817,10 +97623,10 @@ body.axq-open{overflow:hidden;}
     return h;
   }
   function mqLineHtml(r, x, i, u, ro){
-    const k = 'data-mql="' + i + '"', W = mqIsW(u), q = mqLineQ(x, u), bad = mqLineBad(x, u);
+    const k = 'data-mql="' + i + '"', q = mqLineQ(x, u), bad = mqLineBad(x, u);
     let h = '<div class="mq-tr mq-ln' + (x.sg ? ' neg' : '') + (bad ? ' bad' : '') + ' k-' + x.k + '" ' + k + '><span class="mq-c-i">' + toFa(i + 1) + '</span>';
     if(x.k === 'b'){
-      const e = mq.b.get(x.id), g = e ? mqGeo(e) : null, v = f => e && mqHas(e[f]) ? toFa(e[f]) : '<i>·</i>';
+      const e = mq.b.get(x.id), v = f => e && mqHas(e[f]) ? toFa(e[f]) : '<i>·</i>';
       h += '<span class="mq-c-t"><b>' + MQ_I.wall + (e ? esc((MQ_T[e.t] || '') + ' ' + toFa(e.c || '')) : 'ردیف داده پایه حذف شده') + '</b>'
         + '<small>' + (e ? esc(mqLocLb(e)) + (e.op && e.op.length ? ' · ' + toFa(e.op.length) + ' بازشو کسر شده' : '') : '') + '</small>'
         + '<select data-mqlf="m" data-nons="1"' + (ro ? ' disabled' : '') + '>' + MQ_MS.map(m => mqOpt(m[0], m[1], (x.m || 'na') === m[0])).join('') + '</select></span>'
@@ -98104,7 +97910,7 @@ body.axq-open{overflow:hidden;}
     h += '<div class="mq-top">' + mqLocBar('<span class="mq-hint sm">فیلتر محل فقط برای دیدن است؛ جمع‌ها از همهٔ محل‌هاست.</span>') + '</div>';
     const R = mqRecs(w.d, L), its = d.it || [];
     if(!R.length) return h + mqEmpty('برای ' + esc(d.n || '') + ' در این محل متره‌ای نیست', 'اول در «متره و برآورد» ردیف‌ها را متره کنید.');
-    let ta = 0, tc = 0;
+    
     h += '<div class="mq-tbl mq-wt"><div class="mq-tr mq-th"><span>ردیف / محل</span><span>برآورد</span><span>قبلی</span><span>این دوره</span><span></span><span>تا کنون</span><span>٪</span><span>بها</span><span>مبلغ این دوره</span></div>';
     its.forEach(it => {
       const RR = R.filter(r => String(r.i) === String(it.c)); if(!RR.length) return;
@@ -99225,9 +99031,9 @@ body.axq-open{overflow:hidden;}
     if(a === 'undo'){
       const u = xlUndoGet(S); if(!u || xl.busy) return;
       if(!(await askConfirm('برگرداندن آخرین ورود از اکسل', 'ورود «' + (u.file || 'اکسل') + '» (' + u.d + '): ' + [u.n ? toFa(u.n) + ' سند تازه به سطل بازیافت می‌رود' : '', u.u ? toFa(u.u) + ' سند به مقدار قبلی برمی‌گردد' : ''].filter(Boolean).join(' و ') + '.', 'برگرداندن'))) return;
-      xl.busy = true; let ok = 0, bad = 0;
-      for(const c of (u.created || [])){ try{ await supaAction({action: 'delete', target: c.kind, id: c.id}); ok++; }catch(e){ bad++; } }
-      for(const x of (u.updated || [])){ try{ await supaFetch(x.tbl + '?id=eq.' + encodeURIComponent(x.id), {method: 'PATCH', body: x.before}); ok++; }catch(e){ bad++; } }
+      xl.busy = true; let bad = 0;
+      for(const c of (u.created || [])){ try{ await supaAction({action: 'delete', target: c.kind, id: c.id}); }catch(e){ bad++; } }
+      for(const x of (u.updated || [])){ try{ await supaFetch(x.tbl + '?id=eq.' + encodeURIComponent(x.id), {method: 'PATCH', body: x.before}); }catch(e){ bad++; } }
       xl.busy = false; xlUndoSet(S, null); try{ clearNetCache(); }catch(e){}
       try{ shrToast('ورود برگردانده شد' + (bad ? ' · ' + toFa(bad) + ' مورد نشد' : '')); }catch(e){} try{ S.after && S.after(); }catch(e){}
       xl.res = null; xl.src = null; xlPaint(); return; }
@@ -99916,7 +99722,6 @@ body.axq-open{overflow:hidden;}
     const pim = area.querySelector('img'); const go = () => setTimeout(() => window.print(), 60); if(pim.complete) go(); else { pim.onload = go; pim.onerror = go; }
   }
   /* شمار ایراد/ایمنی باز هر طبقه برای کارت طبقه */
-  window.fxqOpenCount = fk => { const L = fxC.get(FX_PIN); if(!L) return null; return L.filter(x => x.o.f === fk && fxqSt(x) && fxqSt(x) !== 'ok').length; };
 
   /* ---------- ۲) چک‌لیست تحویل واحد (ایرادها) ---------- */
   const FX_SNAG_CAT = ['کاشی و سرامیک', 'رنگ و نازک‌کاری', 'درب و پنجره', 'تأسیسات مکانیکی', 'تأسیسات الکتریکال', 'کابینت و کمد', 'نما', 'سایر'];
@@ -100097,7 +99902,6 @@ body.axq-open{overflow:hidden;}
   const regList = k => (fxC.get(REGS[k].kind) || []).slice().sort(REGS[k].sort || ((a, b) => String(b.o.at || '').localeCompare(String(a.o.at || ''))));
   /* ۴۰۹: ترنسمیتال قدیمی کنار گذاشته شد؛ همهٔ ارسال‌ها از ترانسمیتال واحد (مکاتبات) */
   window.trnNew = function(){ try{ window.trOpen(); }catch(e){} };
-  window.trnNewOld = function(docs){ try{ regOpen('trn'); }catch(e){ return; } setTimeout(() => { RG.draft = {date: todayShamsi(), docs: (docs || []).slice(0, 200)}; regPaint(); }, 150); };
   const TRN_PUR = [['S2', 'برای اطلاع'], ['S3', 'برای بررسی و نظر'], ['S4', 'برای تأیید'], ['A1', 'برای ساخت'], ['S1', 'برای هماهنگی'], ['CR', 'چون‌ساخت (ازبیلت)']];
   function trnDocsHtml(L, ro){ if(!L.length) return '<small class="rg-h">' + (ro ? 'سندی پیوست نیست.' : 'سندی انتخاب نشده؛ از جست‌وجوی زیر اضافه کنید.') + '</small>';
     return '<table class="trn-t"><thead><tr><th>#</th><th>کد سند</th><th>عنوان</th><th>ویرایش</th><th>وضعیت</th>' + (ro ? '' : '<th></th>') + '</tr></thead><tbody>'
@@ -100663,7 +100467,6 @@ body.axq-open{overflow:hidden;}
     if(keepFocus){ const i = B.querySelector('[data-rcnq]'); if(i){ i.focus(); const n = i.value.length; try{ i.setSelectionRange(n, n); }catch(e){} } }
   }
   /* مجوزهای فعال یک طبقه (برای نمایش در کارت طبقه و برنامهٔ سه‌هفته‌ای) */
-  window.ptwActiveOn = fk => (fxC.get(REGS.ptw.kind) || []).filter(x => x.o.st === 'ok' && x.o.fl === fk && !(x.o.to && daysSince(x.o.to) > 0));
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-regopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); regOpen(b.dataset.regopen); }, true);
 
   /* ---------- ۳) پیش‌بینی زمان و هزینهٔ پروژه ----------
@@ -101620,7 +101423,7 @@ body.axq-open{overflow:hidden;}
   /* شمارهٔ ترانسمیتال: بیشترین شمارهٔ ثبت‌شده در یادداشت اسناد طراحی + ۱، با الگوی trn کدینگ مرکزی */
   const trNoN = () => { let mx = 0; try{ (adminAll || []).filter(x => x && x.kind === 'design').forEach(x => { const m = /ترانسمیتال\s+(\S+)/.exec(String(pick(x.row, AD.dNote) || '')); if(m){ const n = parseInt(String(m[1]).replace(/^.*?(\d+)\D*$/, '$1'), 10); if(n > mx) mx = n; } }); }catch(e){} return mx + 1; };
   function trHtml(){
-    const me = activeUserName(), party = ibMyParty(), R = ibRoute('design'), PF = ib.trPrefill || null;
+    const party = ibMyParty(), R = ibRoute('design'), PF = ib.trPrefill || null;
     const poi = IB_POI[0];
     return '<div class="trx">' + (PF && PF.cd ? '<div class="trx-pf cdz"><b>ارسال اسناد تأییدشدهٔ داخلی «' + esc(party) + '»</b><small>مدارک، کد و فایل‌ها از «سازمان من» آمده‌اند. هدف ارسال و گیرنده را بررسی کنید و «ارسال ترانسمیتال» را بزنید؛ وضعیت بررسی پروژه همان‌جا کنار هر سند دیده می‌شود.</small></div>' : '') + (PF && !PF.cd ? '<div class="trx-pf"><b>اصلاحیهٔ ترانسمیتال <span dir="ltr">' + esc(PF.prevNo || '') + '</span></b><small>مدارکی که «نیاز به اصلاح» یا «رد» شده‌اند با ویرایش بعدی آمده‌اند؛ فایل‌های اصلاح‌شده را پیوست کنید. ارسال قبلی و نظرهایش در تاریخچه می‌ماند.</small></div>' : '') + '<div class="trx-top"><span class="ibx-tr"><u>شمارهٔ ترانسمیتال</u><b dir="ltr">' + esc(trNo() || 'TR') + '</b></span>'
       + '<p>هر مدرک کد خودش را دارد؛ بخش‌های کد به ترتیب کدینگ مرکزی پروژه‌اند و نام فایل‌ها همان کد می‌شود. پس از ارسال، ترانسمیتال در صف بررسی تیم اصلی می‌نشیند و پس از بررسی و تأیید، هر مدرک با نتیجه و نظر بررسی در «اسناد طراحی» ثبت می‌شود.</p></div>'
@@ -101639,7 +101442,7 @@ body.axq-open{overflow:hidden;}
   /* ارسال نقشه همیشه در همان مکاتبات (یک جا) */
   window.trOpen = function(){ try{ ib.kind = 'design'; window.umOpenIb('new', ''); setTimeout(() => { const b = document.querySelector('#ibArea .trx'); if(b) trSeq(b); }, 250); }catch(e){} };
   window.trOpenPage = function(){ try{ window.fxPageWatch && window.fxPageWatch('tr'); }catch(e){} const m = fxModal('trM', 'ارسال مدارک و نقشه‌ها', 'ترانسمیتال طراحی — جدا از مکاتبات، با کدینگ مرکزی پروژه', trHtml(), true); m.classList.add('tr-page'); setTimeout(() => trSeq(m.querySelector('.trx')), 200); return m; };
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-tropen]')){ e.preventDefault(); try{ if(typeof um !== 'undefined' && um.mode === 'ib') umIbExit(); }catch(er){} try{ const cm = document.getElementById('chatModal'); if(cm && !cm.hidden && cm.querySelector('[data-tropen]')){ const x = cm.querySelector('.modal .ico-btn, [data-close]'); } }catch(er){} window.trOpen(); } });
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-tropen]')){ e.preventDefault(); try{ if(typeof um !== 'undefined' && um.mode === 'ib') umIbExit(); }catch(er){} try{ const cm = document.getElementById('chatModal'); if(cm && !cm.hidden && cm.querySelector('[data-tropen]')){  } }catch(er){} window.trOpen(); } });
   /* ردیف‌های هم‌پیشوند در یک ترانسمیتال شمارهٔ تکراری نگیرند: شمارهٔ خودکار پشت سر هم */
   function trSeq(box){ if(!box || !window.dcNextSh) return; const used = new Map();
     box.querySelectorAll('form.trd').forEach(f => { const b = f.querySelector('.dc-f'), Li = b && b.querySelector('[data-dcp="L"]');
@@ -101678,7 +101481,7 @@ body.axq-open{overflow:hidden;}
     if(o.to && nameKey(o.to) === nameKey(me)) o.to = '';
     const n = Object.assign({id: 'ib' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: 'design', st: 'q', by: me, at: now, log: [{by: me, at: now, note: 'ترانسمیتال ' + o.no + ' ارسال شد'}]}, o, {party: o.party || ibMyParty()});
     /* گیرندهٔ خودکار از تأییدکنندهٔ رشتهٔ مدرک اول (مگر کاربر خودش گیرنده را عوض کرده باشد) */
-    try{ const R0 = ibRoute('design'), toIn = box.querySelector('[data-ibk="to"]'), auto = !n.to || (R0 && nameKey(n.to) === nameKey(R0.to)); const dd = box.querySelector('form.trd select[data-dcp="DSC"]'), pos = dd && dd.value ? (window.drvCfg().rvw || {})[dd.value] : '';
+    try{ const R0 = ibRoute('design'), auto = !n.to || (R0 && nameKey(n.to) === nameKey(R0.to)); const dd = box.querySelector('form.trd select[data-dcp="DSC"]'), pos = dd && dd.value ? (window.drvCfg().rvw || {})[dd.value] : '';
       if(auto && pos){ const hit = (peopleRows || []).find(p => p && p.name && !p.pending && nameKey(p.name) !== nameKey(me) && String(roleOf(p.name) || '') === pos); if(hit){ n.to = hit.name; n.rv = hit.name; } } }catch(er){}
     const PF = ib.trPrefill; if(PF && PF.prev){ n.prev = PF.prev; n.log[0].note += ' — اصلاحیهٔ ' + (PF.prevNo || ''); }
     if(!n.to) delete n.to; if(!n.ti) n.ti = n.docs.length === 1 ? n.docs[0].ti : 'ارسال ' + toFa(n.docs.length) + ' مدرک — ' + (n.docs[0].disc || '');
@@ -101782,7 +101585,7 @@ body.axq-open{overflow:hidden;}
       + (r.note ? '<div class="cdz-nt"><h5>یادداشت</h5><p>' + esc(r.note) + '</p></div>' : '')
       + (A.length ? '<div class="cdz-acts" data-cdid="' + esc(id) + '">' + A.join('') + '</div>' : '')
       + '<div class="cdz-tl"><h5>تاریخچه</h5>' + m.L.slice().reverse().map(e => '<div class="cdz-ev"><i class="' + esc(e.a || '') + '"></i><span><b>' + esc(CD_EV[e.a] || e.a || '') + (e.to ? ' ← ' + esc(e.to) : '') + (e.no ? ' · <span dir="ltr">' + esc(e.no) + '</span>' : '') + '</b><small>' + esc(e.by || '') + ' · ' + esc(toFa(e.at || '')) + '</small>' + (e.note ? '<em>' + esc(e.note) + '</em>' : '') + '</span></div>').join('') + '</div></div>'; }
-  function cdPageHtml(){ const co = cdCo(), R = CD.rows, q = CD.q.trim();
+  function cdPageHtml(){ const R = CD.rows, q = CD.q.trim();
     if(CD.col === false) return '<div class="cdz-off"><b>اسناد داخلی هنوز روی سرور فعال نشده</b><p>مدیر سامانه باید یک بار فایل <code dir="ltr">co_docs.sql</code> را در Supabase اجرا کند. تا آن موقع می‌توانید مستقیم از «ارسال نقشه» در فضای پروژه ترانسمیتال بفرستید.</p></div>';
     const n = k => R.filter(r => cdFilt(r, k)).length;
     const steps = [['run', 'پیش‌نویس و بازبینی', R.filter(r => ['draft', 'rev', 'back'].indexOf(cdSt(r)) !== -1).length], ['ok', 'تأیید داخلی', n('ok')], ['sent', 'در بررسی پروژه', R.filter(r => cdView(r).k === 'q' && cdSt(r) === 'sent').length], ['sent', 'نتیجه گرفته', R.filter(r => cdSt(r) === 'sent' && cdView(r).k !== 'q').length]];
@@ -101807,7 +101610,7 @@ body.axq-open{overflow:hidden;}
     if(CD.open && !CD.rows.some(r => String(r.id) === CD.open && cdFilt(r, CD.f))) CD.open = ''; cdPaint(); };
   async function cdRefresh(){ CD.at = 0; await cdLoad(true); cdPaint(); try{ cdHomeFill(true); }catch(e){} }
   /* فرم یک یا چند سند داخلی: همان ردیف‌های کددار ترانسمیتال (کدینگ مرکزی، فایل اصلی و منبع) */
-  function cdCompose(docs, opt){ opt = opt || {}; const co = cdCo(), poi = IB_POI[0], me = cdMe();
+  function cdCompose(docs, opt){ opt = opt || {}; const co = cdCo(), poi = IB_POI[0];
     const RV = cdMgrs(co).filter(n => !cdIsMe(n)), OT = cdMembers(co).filter(n => !cdIsMe(n) && !RV.some(x => nameKey(x) === nameKey(n)));
     const rvOpts = (RV.length ? '<optgroup label="سرپرست تیم">' + RV.map(n => '<option>' + esc(n) + '</option>').join('') + '</optgroup>' : '') + (OT.length ? '<optgroup label="اعضای تیم">' + OT.map(n => '<option>' + esc(n) + '</option>').join('') + '</optgroup>' : '');
     const D = docs && docs.length ? docs : [null];
@@ -101919,7 +101722,7 @@ body.axq-open{overflow:hidden;}
         .map(([f, t, n, cl]) => '<button type="button" class="' + cl + '" data-cdopenpg="' + f + '"><b>' + toFa(n) + '</b><u>' + t + '</u></button>').join('');
       if(k.__h !== h){ k.innerHTML = h; k.__h = h; } b.dataset.cdok = '1'; }); };
     if(force || !CD.at) cdLoad(!!force).then(go); else go(); }
-  setInterval(() => { try{ if(document.hidden) return; if([...document.getElementsByClassName('cdz-hm')].some(b => b.hasAttribute('data-cdhome') && !b.hasAttribute('data-cdok'))) cdHomeFill(); }catch(e){} }, 900);
+  uiSync(() => { try{ if([...document.getElementsByClassName('cdz-hm')].some(b => b.hasAttribute('data-cdhome') && !b.hasAttribute('data-cdok'))) cdHomeFill(); }catch(e){} }, 2000);
   /* از فضای پروژه: «اسناد داخلی» به «سازمان من» می‌برد و همان‌جا باز می‌شود */
   setTimeout(() => { try{ if(sessionStorage.getItem('siteLogM.cdOpen') === '1' && window.coSpaceCur && window.coSpaceCur()){ sessionStorage.removeItem('siteLogM.cdOpen'); window.cdOpen('me'); } }catch(e){} }, 2600);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cdgo]'); if(!b) return; e.preventDefault(); if(window.coSpaceCur && window.coSpaceCur()) return window.cdOpen('me');
@@ -101980,7 +101783,7 @@ body.axq-open{overflow:hidden;}
     if(IB_KC.indexOf(ib.kind) === -1) ib.kind = IB_KC[0];
     if(ib.kind === 'design') return '<div class="ib-new ibx-pane ibm"><div class="ibm-top"><button type="button" class="ibx-back" data-ibback="1" aria-label="بازگشت">›</button><b class="ibm-h">ارسال مدارک و نقشه‌ها</b>'
       + '<div class="ibm-seg" role="tablist">' + IB_KC.map(k => '<button type="button" role="tab" aria-selected="' + (ib.kind === k) + '" class="k-' + k + (ib.kind === k ? ' on' : '') + '" data-ibkind="' + k + '">' + IB_TI[k] + '<span>' + IB_T[k] + '</span></button>').join('') + '</div></div>' + trHtml() + '</div>';
-    const me = activeUserName();
+    
     const party = ibMyParty();
     const o = {t: ib.kind, party, d: todayShamsi()}, K = {letter: 'نامهٔ تازه', statement: 'صورت وضعیت تازه', contract: 'قرارداد تازه'};
     return '<div class="ib-new ibx-pane ibm"><div class="ibm-top"><button type="button" class="ibx-back" data-ibback="1" aria-label="بازگشت">›</button><b class="ibm-h">' + esc(K[ib.kind] || 'مکاتبهٔ تازه') + '</b>'
@@ -102073,7 +101876,7 @@ body.axq-open{overflow:hidden;}
         + '</div><div class="trr-f">' + (d.files ? '<div class="ib-files">' + fl(d.files) + '</div>' : '') + (d.src ? '<div class="ib-files trr-src"><u>فایل منبع</u>' + fl(d.src) + '</div>' : '') + '</div></div>'; }).join('')
       + (fixOk ? '<div class="trr-fixbar"><button type="button" class="ib-go" data-trfix="' + esc(o.id) + '">ارسال نسخه‌های اصلاحی برای بررسی دوباره</button><small>هر مدرک با ویرایش بعدی و همان کد می‌رود؛ این ارسال و نظرهایش در تاریخچه می‌ماند.</small></div>' : '') + '</div>';
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-trrvb]'); if(!b) return; const [i, c] = b.dataset.trrvb.split(':'), w = b.closest('.trr-rb');
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-trrvb]'); if(!b) return; const c = b.dataset.trrvb.split(':')[1], w = b.closest('.trr-rb');
     w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); w.querySelector('[data-trrv]').value = c; const row = b.closest('.trr-r'); row.className = row.className.replace(/\s*rv-[A-D]/g, '') + ' rv-' + c; });
   function ibRender(){
     const body = document.getElementById('ibBody'); if(!body) return;
@@ -102375,11 +102178,11 @@ body.axq-open{overflow:hidden;}
     if(cur !== slSubSplit(hv.value).join('، ')){ w2.querySelectorAll('.sl-chip').forEach(c => c.remove()); const inp = w2.querySelector('.sl-2in'); if(inp) inp.insertAdjacentHTML('beforebegin', slChips(hv.value)); } };
   document.addEventListener('input', e => { const t = e.target; if(t && t.classList && t.classList.contains('sl-2v')) slChipSync(t); });
   document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('sl-2v')) slChipSync(t); });
-  setInterval(() => { if(document.hidden) return; Array.from(document.getElementsByClassName('sl-2v')).forEach(hv => { if(hv.__lv !== hv.value){ hv.__lv = hv.value; slChipSync(hv); } }); }, 800);
+  uiSync(() => { Array.from(document.getElementsByClassName('sl-2v')).forEach(hv => { if(hv.__lv !== hv.value){ hv.__lv = hv.value; slChipSync(hv); } }); }, 1500);
   document.addEventListener('focusout', e => { const t = e.target; if(t && t.classList && t.classList.contains('sl-2in') && t.value.trim()) setTimeout(() => { if(document.activeElement !== t) slSubAdd(t); }, 180); });
   document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-slchipx]'); if(!x) return; e.preventDefault(); e.stopPropagation();
     const w2 = x.closest('.sl-2w'), c = x.closest('.sl-chip'); slSubSet(w2, slSubSplit(w2.querySelector('.sl-2v').value).filter(v => v !== c.dataset.v)); }, true);
-  window.slParse = slParse; window.slCompose = slCompose; window.slFloorLb = k => (slFloorByLabel(k) || {label: k}).label;
+  window.slParse = slParse; window.slCompose = slCompose;
   function slSync(row, fromFloor){
     const fs = slFsOf(row), l10 = row.querySelector('.sl-1'), hz = row.querySelector('.' + row.dataset.slzc);
     const w2 = row.querySelector('.sl-2w'), s2 = w2 && (w2.querySelector('.sl-2in') || w2.querySelector('input'));
@@ -102435,7 +102238,7 @@ body.axq-open{overflow:hidden;}
     try{ const ae = document.activeElement; if(ae && ae.blur && ae.matches && ae.matches('input')) ae.blur(); document.querySelectorAll('.combo-pop').forEach(p => { p.hidden = true; }); }catch(e){}
     const sel = new Set(slFsOf(row));
     /* همیشه چندانتخابی؛ با بیش از یک طبقه، برای هر طبقه می‌شود محل جدا گذاشت */
-    const multi = true; const per = slPerOf(row);
+     const per = slPerOf(row);
     const pop = document.createElement('div'); pop.id = 'slPop'; pop.className = 'flp-pop sl-pop';
     /* پروژهٔ چندبلوکی: اول بلوک، بعد طبقه‌های همان بلوک (فهرست ده‌ها ویلا یک‌جا نمی‌آید) */
     const BLs = (function(){ try{ return window.pjBlocks ? window.pjBlocks() : []; }catch(e){ return []; } })();
@@ -102883,7 +102686,7 @@ body.axq-open{overflow:hidden;}
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest) return;
     const be = t.closest('[data-budedit]'), host = t.closest('.pc');
-    const repaint = async () => { const box = document.getElementById('viewBody') || (host && host.parentElement); if(host && host.parentElement){ const p = host.parentElement; p.innerHTML = await cfReportHtml(); } };
+    const repaint = async () => {  if(host && host.parentElement){ const p = host.parentElement; p.innerHTML = await cfReportHtml(); } };
     if(be){ bud.edit = be.dataset.budedit === '1'; await repaint(); return; }
     const box = t.closest('.cf-ed'); if(!box) return;
     if(t.closest('[data-cfladd]')){ cfReadEdit(box); bud.doc.lines.push({}); await repaint(); return; }
@@ -102936,7 +102739,7 @@ body.axq-open{overflow:hidden;}
     const L = P.filter(p => (!gl.fl || p.fl === gl.fl) && (!gl.src || p.src === gl.src) && (!gl.ty || (gl.ty === 'رندر' ? p.ty === 'رندر' : p.ty !== 'رندر')) && (!q || normName([p.fl, p.z, p.t].join(' ')).indexOf(q) !== -1));
     const shown = L.slice(0, gl.n), idx = p => shown.indexOf(p);
     const ym = toEn(todayShamsi()).slice(0, 7), thisM = P.filter(p => toEn(normDate(p.d) || '').slice(0, 7) === ym).length;
-    const cover = P[0];
+    
     const tile = (p, cls) => '<button type="button" class="gx-t' + (cls ? ' ' + cls : '') + '" data-fv="' + idx(p) + '" title="' + esc(p.t || '') + '">' + attThumb(p.a)
       + (p.fl ? '<em class="gx-fl">' + esc(p.fl) + '</em>' : '') + (p.ty === 'رندر' ? '<em class="gx-ty">رندر</em>' : '')
       + '<span class="gx-cap"><b>' + esc(p.z || p.t || (GL_SRC[p.src] || 'عکس پیشرفت')) + '</b><small>' + esc(p.d ? toFa(p.d) : '') + (p.z && p.t ? ' · ' + esc(p.t) : '') + '</small></span></button>';
@@ -103799,7 +103602,7 @@ body.axq-open{overflow:hidden;}
       return;
     }
 
-    let done = 0;
+    
     list.forEach(r => { if(taskStatus(r).cls === 'done') done++; });
     const focusBar = taskFocusWho
       ? '<div class="focus-bar">'
@@ -105585,7 +105388,7 @@ body.axq-open{overflow:hidden;}
   document.addEventListener('click', e => {
     const h = e.target.closest('#taskView .eng.open > .eng-body .subsec > .subsec-head');
     if(!h) return;
-    const body = h.closest('.eng-body');
+    
     const mine = h.parentElement;
     setTimeout(() => {
       if(!mine.classList.contains('open')) return;
@@ -107341,7 +107144,7 @@ body.axq-open{overflow:hidden;}
       + '</div>';
   }
   function wrkMatHtml(){
-    const me = wrkMe();
+    
     const ic = {
       dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
       up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
@@ -107883,7 +107686,7 @@ body.axq-open{overflow:hidden;}
           method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: rows
         }); }catch(er0){
           /* ستون‌های بازهٔ دوم هنوز ساخته نشده (worker_ot_range2.sql): بی آن ثبت و هشدار */
-          if(kind === 'ot' && /t_start2|t_end2|PGRST204|column/i.test(String(er0 && (er0.message || er0)))){ const r2 = rows.map(r => { const x = Object.assign({}, r); const had = x.t_start2 || x.t_end2; delete x.t_start2; delete x.t_end2; return x; });
+          if(kind === 'ot' && /t_start2|t_end2|PGRST204|column/i.test(String(er0 && (er0.message || er0)))){ const r2 = rows.map(r => { const x = Object.assign({}, r);  delete x.t_start2; delete x.t_end2; return x; });
             await supaFetch(tbl + '?on_conflict=date_fa,worker_code', {method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: r2});
             if(rows.some(r => r.t_start2 || r.t_end2)) setTimeout(() => showDialog('warn', 'بازهٔ دوم ذخیره نشد', 'ساعت کل (با بازهٔ دوم) ثبت شد، ولی خود ساعت‌های بازهٔ دوم جا ندارند. فایل worker_ot_range2.sql را یک‌بار در Supabase اجرا کنید.'), 600); }
           else throw er0; } }
@@ -111170,7 +110973,7 @@ body.axq-open{overflow:hidden;}
       + (more ? dkMoreBtn('جزئیات') + '<div class="dk-xbody">' + more + '</div>' : '');
   }
   function deckCardHtml(x, i, n){
-    const m = DECK_META[x.cat] || {t:'مورد', ico:'•'};
+    
     const lvl = x.level === 'hot' ? 'hot' : (x.level === 'warm' ? 'warm' : 'calm');
     const kind = deckKindOf(x);
     const row = deckRowOf(x, kind);
@@ -111872,7 +111675,6 @@ body.axq-open{overflow:hidden;}
     return true;
   }
   window.deckOpenAt = deckOpenAt;
-  window.openDeckHub = c => openDeck(c);
   function closeDeck(){
     const bg = document.getElementById('deckModal');
     if(!bg) return;
@@ -112757,11 +112559,7 @@ body.axq-open{overflow:hidden;}
     const SEL = '.rv, .tfr-item, .dk-card, .prc-card, .cct-r, .ctdk-c, .tkp, .hr-card, .dzl-w, .flr-it';
     const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), {rootMargin: '200px 0px'});
     const add = el => { if(el.__io) return; el.__io = 1; io.observe(el); };
-    let pend = [], t = 0;
-    const flush = () => { t = 0; const L = pend; pend = [];
-      L.forEach(n => { if(!n.isConnected) return; if(n.matches(SEL)) add(n); if(n.firstElementChild) n.querySelectorAll(SEL).forEach(add); }); };
-    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) pend.push(n); })); if(pend.length && !t) t = setTimeout(flush, 300); })
-      .observe(document.body, {childList: true, subtree: true});
+    onAdded(SEL, add);
     document.querySelectorAll(SEL).forEach(add);
   })();
 
@@ -112848,7 +112646,7 @@ body.axq-open{overflow:hidden;}
   /* بعد از اولین نقاشی خانه، رسیدن پشت‌سرهم داده‌ها دست‌کم ۱٫۵ ثانیه فاصله می‌گیرد (گوشی ضعیف هر بار ~۴۰۰ms قفل می‌شد) */
   window.homeSoon = homeSoon;
   /* رنگ پروژه برای ستون کناری و هر جای دیگری که --pjh می‌خواند */
-  setInterval(function pjhSync(){ try{ const h = pjHue(PJ.cur); if(document.documentElement.style.getPropertyValue('--pjh') !== String(h)) document.documentElement.style.setProperty('--pjh', String(h)); }catch(e){} return pjhSync; }(), 5000);
+  uiSync(function pjhSync(){ try{ const h = pjHue(PJ.cur); if(document.documentElement.style.getPropertyValue('--pjh') !== String(h)) document.documentElement.style.setProperty('--pjh', String(h)); }catch(e){} return pjhSync; }(), 5000);
   /* عوض شدن اندازهٔ پنجره از دسکتاپ به باریک (یا برعکس): خانه با چیدمان درست دوباره ساخته می‌شود */
   try{ const mqH = window.matchMedia('(min-width:1180px)'); const onH = () => { try{ homeSoon(); }catch(e){} }; if(mqH.addEventListener) mqH.addEventListener('change', onH); else mqH.addListener(onH); }catch(e){}
   /* نقش صفحهٔ اول: مدیر (ادمین و سطح ۲ یا اجازهٔ کارت مدیر)، کارشناس،
@@ -113249,7 +113047,7 @@ body.axq-open{overflow:hidden;}
     const pm = document.getElementById('profileModal');
     if(pm) new MutationObserver(() => { if(pm.hidden) pm.classList.remove('pg-mode'); }).observe(pm, {attributes:true, attributeFilter:['hidden']});
     /* صفحهٔ پروفایل: دکمهٔ «‹ بازگشت» (بررسی سبک دوره‌ای؛ ناظر روی class با کدهای قدیمی حلقه می‌ساخت) */
-    if(pm) setInterval(() => { try{ const on = !pm.hidden && pm.classList.contains('pg-mode'); if(on && !pm.querySelector('.as-back')) window.pgBackOn(pm); else if(!on && pm.querySelector('.as-back')) window.pgBackOff(pm); }catch(e){} }, 300);
+    if(pm) uiSync(() => { try{ const on = !pm.hidden && pm.classList.contains('pg-mode'); if(on && !pm.querySelector('.as-back')) window.pgBackOn(pm); else if(!on && pm.querySelector('.as-back')) window.pgBackOff(pm); }catch(e){} }, 600);
   })();
 
   /* ====== ۷۲۴: کاشی‌های بالای خانه — قابل انتخاب، بر پایهٔ اجازه‌ها، جدا برای هر پروژه ======
@@ -113325,7 +113123,7 @@ body.axq-open{overflow:hidden;}
     const t = todayShamsi(), pp = faParts(t); let wd = ''; try{ wd = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][new Date().getDay()]; }catch(e){}
     let pj = {}, pjN = 0, pgA = null; try{ pj = pjCur() || {}; pjN = pjMine().length; }catch(e){}
     try{ const S0 = pgSkills(); if(S0.length) pgA = Math.round(S0.reduce((a, x) => a + pgSkillPct(x), 0) / S0.length); }catch(e){}
-    const K = [], dots = '<i class="hm-dots"></i>';
+    const K = [];
     const k = (v, l, cls, attr) => K.push('<button type="button" class="h5-k' + (cls ? ' ' + cls : '') + '" ' + attr + '>' + (typeof v === 'number' ? '<b data-cnt="' + v + '">' + toFa(v) + '</b>' : '<b>' + v + '</b>') + '<span>' + l + '</span></button>');
     /* ۷۲۴: کاشی‌ها از چیدمان خود نفر (یا پیش‌فرض نقشش) */
     { const sel = htSel(true), ctx = {tk, day, dDate, adm, prc: hmCan('write.prc') ? (function(){ try{ return homePrcStats(); }catch(e){ return null; } })() : null, AP, mobile: true};
@@ -113455,7 +113253,7 @@ body.axq-open{overflow:hidden;}
       if(U.length){ const W = [...new Set(U.map(r => pick(r,N.from)))];
         C.push(card('sky', HM_I.msg, 'پیام‌ها', toFa(U.length) + ' خوانده‌نشده از ' + esc(W.slice(0, 2).join('، ')) + (W.length > 2 ? ' و ' + toFa(W.length - 2) + ' نفر دیگر' : ''), 'خواندن', 'data-h3msg="' + esc(W.length === 1 ? W[0] : '') + '"')); } }catch(e){}
     /* نبض کارگاه برای مدیران: نفرات امروز و گزارش‌دهنده‌هایی که هنوز نفرستاده‌اند */
-    try{ const L = (typeof levelOf === 'function') ? levelOf(me) : 3;
+    try{ 
       if((function(){ try{ return can('home.dash') && can('home.site') && (isAdminUser() || !coScopeMe()); }catch(e){ return false; } })() && X.day && X.day.has){
         const miss = (X.day.req || []).filter(x => !x.ok);
         const dlt = X.day.prevTot ? X.day.tot - X.day.prevTot : 0;
@@ -113604,7 +113402,7 @@ body.axq-open{overflow:hidden;}
   });
   /* گروه‌های کاشی: «کارتابل من» بزرگ؛ بقیه کاشی‌های فشرده، هر گروه زیر یک سرتیتر */
   function h3Groups(work, tk){
-    const hot = work.filter(x => x.level === 'hot').length;
+    
     const G = {me: [], fol: [], prj: [], adm: []};
     const add = (g, k, t, sub, ic, c, n, alert, attr) => G[g].push({k, t, sub, ic, c, n, alert, attr: attr || 'data-h3k="' + k + '"'});
     add('me', 'mine', 'کارهای من', tk ? (tk.mineLate ? toFa(tk.mineLate) + ' مورد عقب از موعد' : tk.mine ? 'همه در موعد' : 'کار بازی ندارید') : 'در حال دریافت…', KT_I.mine, 'hc-ind', tk ? tk.mine : null, tk && tk.mineLate);
@@ -113641,7 +113439,6 @@ body.axq-open{overflow:hidden;}
     if(hmCan('write.daily')) add('me', 'rep', 'گزارش‌های من', 'گزارش روزانه و سابقه', KT_I.rep, 'hc-sky');
     let lw = 0, lm = 0; try{ lw = leaveWaiting().length; lm = leaveMine().filter(o => o.st === 'pending').length; }catch(e){}
     add('me', 'leave', 'مرخصی', lw ? 'منتظر تأیید شما' : lm ? 'درخواست در انتظار' : 'درخواست و پیگیری', LV_I.plane, 'hc-teal', lw || lm || null, lw);
-    let mg = false; try{ mg = isMgrView(); }catch(e){}
     /* «نیازمند توجه» و «اخبار» همان دسته‌های کارت‌های فعالیت‌اند؛ کاشی جدا تکراری بود */
     let gen = false; try{ gen = canSendGeneral(); }catch(e){}
     if(gen){ add('fol', 'gen', 'ابلاغ', 'فعالیت، صورت وضعیت، قرارداد', PF_I.mega, 'hc-grn'); /* «تقویم موعدها» همان زبانهٔ «تقویم» فعالیت‌هاست؛ تکرار نمی‌شود */ }
@@ -113712,7 +113509,7 @@ body.axq-open{overflow:hidden;}
   function h3KartBox(G){
     h3Today();
     const td = h3Today.rows || [];
-    const tdHot = td.filter(c => /class="h3-td (due|bad|vio)/.test(c)).length;
+    
     const P = [];
     /* «امروز»: کارهای امروز و کارهای من یک‌جا؛ بالایش میان‌برهای همیشگی */
     const QA = [], RQ = [];
@@ -113995,7 +113792,7 @@ body.axq-open{overflow:hidden;}
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dshpick]'); if(!b) return; e.preventDefault(); e.stopPropagation(); window.dashPick(); }, true);
   function hzKpis(day, dDate, adm, tk, prc){
-    const TL = [], pct = (a, b) => b ? Math.round(a / b * 100) : 0, MN = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const TL = [], pct = (a, b) => b ? Math.round(a / b * 100) : 0;
     const OFF = dashOffSet();
     const tile = (cls, ic, l, big, unit, sub, viz, attr, side) => OFF.has(cls.slice(2)) ? 0 : TL.push('<div class="hzk-t ' + cls + (side ? ' sd' : '') + '" ' + attr + ' role="button" tabindex="0"><div class="hzk-x"><span class="hzk-l"><i>' + (HM_I[ic] || '') + '</i>' + l + '</span>'
       + '<b class="hzk-v">' + big + (unit ? '<small>' + unit + '</small>' : '') + '</b><span class="hzk-s">' + (sub || '&nbsp;') + '</span>' + (side ? '' : '<div class="hzk-z">' + viz + '</div>') + '</div>' + (side ? '<div class="hzk-z">' + viz + '</div>' : '') + '</div>');
@@ -114202,7 +113999,7 @@ body.axq-open{overflow:hidden;}
     const W = 600, H = 110, P = 4, n = L.length; if(n < 2) return '';
     const lastD = L[n - 1].d, partial = lastD !== today;
     const tot = L.map(x => x.am + x.pe), max = Math.max(1, ...tot) * 1.1;
-    const X = i => P + i * (W - 2 * P) / (n - 1), Y = v => H - (v / max) * (H - 8);
+    const X = i => P + i * (W - 2 * P) / (n - 1);
     /* منحنی نرم (Catmull-Rom → Bézier با کشش کم) به‌جای خط شکسته */
     /* منحنی یکنوا (Fritsch–Carlson): از نقطه‌ها بیرون نمی‌زند؛ دو روز برابر یعنی خط صاف، نه فرورفتگی */
     const curve = (pts, mv) => { const m = pts.length; let d = (mv ? 'M' : 'L') + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1); if(m < 2) return d;
@@ -114210,8 +114007,8 @@ body.axq-open{overflow:hidden;}
       t[0] = sl[0]; t[m - 1] = sl[m - 2]; for(let i = 1; i < m - 1; i++) t[i] = sl[i - 1] * sl[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / sl[i - 1] + (dx[i] + 2 * dx[i - 1]) / sl[i]);
       for(let i = 0; i < m - 1; i++){ const h = dx[i] / 3, p1 = pts[i], p2 = pts[i + 1];
         d += ' C' + (p1[0] + h).toFixed(1) + ' ' + (p1[1] + t[i] * h).toFixed(1) + ' ' + (p2[0] - h).toFixed(1) + ' ' + (p2[1] - t[i + 1] * h).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1); } return d; };
-    const line = arr => curve(arr.map((v, i) => [X(i), Y(v)]), true);
-    const area = (top, bot) => line(top) + ' ' + curve(bot.map((v, i) => [X(n - 1 - i), Y(v)]), false) + ' Z';
+    
+    
     const am = L.map(x => x.am), all = tot, zero = L.map(() => 0);
     /* میانگین‌ها فقط روی روزهایی که گزارش دارند (جمعه و تعطیل صفر حساب نمی‌شوند) */
     const nz = tot.filter(v => v > 0), avg = nz.length ? Math.round(nz.reduce((a, b) => a + b, 0) / nz.length) : 0, last = tot[n - 1];
@@ -114338,12 +114135,7 @@ body.axq-open{overflow:hidden;}
       return '<div class="tm-r3" data-tmp="' + esc(p.name) + '" role="button" tabindex="0"><span class="tm-a3">' + avatarHtml(p.name, 'xs', true) + (r[1] ? '<i class="tm-d3 ' + r[0] + '" title="' + r[1] + '"></i>' : '') + '</span>'
         + '<span class="tm-n3"><b>' + esc(String(p.name).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</b><small>' + esc(rl && rl !== '—' ? rl : 'بی‌سمت') + '</small></span>'
         + (allT ? '<span class="tm-p3" title="' + toFa(d) + '٪ انجام‌شده"><i style="width:' + d + '%;background:' + c + '"></i></span><em class="tm-o3">' + toFa(x.open || 0) + '</em><em class="tm-l3' + (x.late ? ' bad' : '') + '">' + (x.late ? toFa(x.late) : '—') + '</em>' : '') + '</div>'; };
-    const row = (p, c) => { const x = S.get(nameKey(p.name)) || {}, rl = rlOf(p.name), r = site ? (REP[x.rep] || REP.na) : REP.na, d = x.all ? Math.round(x.done / x.all * 100) : 0;
-      return '<div class="tm-r" data-tmp="' + esc(p.name) + '" role="button" tabindex="0">' + avatarHtml(p.name, 'sm', true)
-        + '<span class="tm-n"><b>' + esc(String(p.name).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</b><small>' + esc(rl && rl !== '—' ? rl : 'سمت تعیین نشده') + '</small></span>'
-        + (r[1] ? '<i class="tm-st ' + r[0] + '">' + r[1] + '</i>' : '<i class="tm-st"></i>')
-        + (allT ? '<span class="tm-pg" title=""' + toFa(d) + '٪ کارهای انجام‌شده"><i style="width:' + d + '%;background:' + c + '"></i></span>'
-        + '<span class="tm-nums"><em>' + toFa(x.open || 0) + '<small>باز</small></em>' + (x.late ? '<em class="bad">' + toFa(x.late) + '<small>دیرکرد</small></em>' : '<em class="mut">—</em>') + '</span>' : '') + '</div>'; };
+    
     return '<div class="hdb-p hdb-team tm2"><div class="hdb-h"><div><u>تیم پروژه</u><b>' + toFa(P.length) + '<small>نفر</small></b></div>'
       + '<div class="tm-kp">'
       +   (site && need ? kp('گزارش امروز', toFa(sent) + '<small> از ' + toFa(need) + '</small>', need - sent ? toFa(need - sent) + ' نفر ثبت نکرده‌اند' : 'همه ثبت کرده‌اند', need - sent ? 'bad' : 'ok', ring(need ? sent / need * 100 : 0, need - sent ? '#c0574a' : '#2e8b57')) : '')
@@ -114410,7 +114202,7 @@ body.axq-open{overflow:hidden;}
       tiles.reverse().forEach(t => { const k = Array.from(t.classList).find(c => /^k-/.test(c)); if(k){ t.dataset.dk = 'hz:' + k; t.setAttribute('draggable', 'true'); } g.insertBefore(t, g.firstChild); });
       hz.classList.add('dsz-merged'); g.dataset.dszOrd = ''; });
     H.querySelectorAll('.hd4-g, .hdb-g, .hzk').forEach(box => {
-      const h4 = box.classList.contains('hd4-g'), hz = box.classList.contains('hzk'), sfx = h4 ? '.h4' : '.hz';
+      const h4 = box.classList.contains('hd4-g'), hz = box.classList.contains('hzk');
       box.classList.add('dsz-g');
       Array.from(box.children).forEach(el => {
         if(h4 && el.classList.contains('hd4-c') && !el.dataset.dk){ const k = Array.from(el.classList).find(c => /^hd4-(?!c$)/.test(c)); if(k){ el.dataset.dk = 'h4:' + k; el.setAttribute('draggable', 'true'); } }
@@ -114466,29 +114258,18 @@ body.axq-open{overflow:hidden;}
   function h3DeskTop(work, tk, day, dDate, adm, prc){
     const me = activeUserName();
     let nm = ''; try{ nm = welcomeName() || me; }catch(e){ nm = me; }
-    let rl = ''; try{ rl = roleOf(me) || ''; }catch(e){}
-    const hr = new Date().getHours(), isDay = hr >= 5 && hr < 18;
-    let lw = 0, nf = 0; try{ lw = leaveWaiting().length; }catch(e){} try{ nf = wrkFineApprover() ? (wrkPending || []).filter(isFineAny).length : 0; }catch(e){}
-    const appr = lw + nf;
-    const repDue = !!h3RepDue(me);
+    
     let pj = {}, pjN = 0; try{ pj = pjCur() || {}; pjN = pjMine().length; }catch(e){}
     let pgA = null; try{ const S0 = pgSkills(); if(S0.length) pgA = Math.round(S0.reduce((t, x) => t + pgSkillPct(x), 0) / S0.length); }catch(e){}
-    const t0 = todayShamsi(); let wd = ''; try{ wd = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][new Date().getDay()]; }catch(e){}
+    const t0 = todayShamsi();
     let dl = ''; try{ dl = faDateLong(t0) || toFa(t0); }catch(e){ dl = toFa(t0); }
     const dots = '<i class="hm-dots"></i>';
     const num = v => typeof v === 'number' ? '<b class="hdx-mv" data-cnt="' + v + '">' + toFa(v) + '</b>' : '<b class="hdx-mv">' + v + '</b>';
-    const m = (tone, ic, v, l, sub, attr, hot) => '<button type="button" class="hdx-m t-' + tone + (hot ? ' hot' : '') + '" ' + attr + '>'
-      + '<span class="hdx-mh"><span class="hdx-mi">' + (HM_I[ic] || '') + '</span><span class="hdx-ml">' + l + '</span></span>' + num(v)
-      + '<span class="hdx-ms">' + (sub || '&nbsp;') + '</span></button>';
+    
     /* کارتابل تأیید: همهٔ انواع (اسناد، جریمه، مرخصی، مجوز کار، ورود مصالح، چارت، انبار) */
     const AP = (function(){ try{ return window.apvHome ? window.apvHome(4) : {n: 0, sub: '', html: ''}; }catch(e){ return {n: 0, sub: '', html: ''}; } })();
     /* فوری‌ترین کار */
-    let al = '';
-    if(tk && tk.mineLate) al = ['bad', 'data-h3k="mine"', toFa(tk.mineLate) + ' کار از موعدش گذشته', 'از قدیمی‌ترین شروع کنید', 'مشاهده'];
-    else if(appr && !AP.n) al = ['warn', 'data-h3k="' + (nf ? 'fine' : 'leave') + '"', [nf ? toFa(nf) + ' جریمه' : '', lw ? toFa(lw) + ' مرخصی' : ''].filter(Boolean).join(' و ') + ' منتظر تأیید شماست', 'بررسی و تأیید', 'بررسی'];
-    else if(repDue) al = ['warn', 'data-hm="crew"', 'گزارش روزانهٔ شما هنوز ثبت نشده', 'چند دقیقه بیشتر طول نمی‌کشد', 'ثبت گزارش'];
-    const alert = al ? '<button type="button" class="hdx-al ' + al[0] + '" ' + al[1] + '><span class="hdx-ali">' + HM_I[al[0] === 'bad' ? 'clock' : 'warn'] + '</span>'
-      + '<span class="hdx-alt"><b>' + al[2] + '</b><small>' + al[3] + '</small></span><span class="hdx-alg">' + al[4] + HM_I.go + '</span></button>' : '';
+    
     /* کادر بالای خانه: یک کارت خلوت — سرآیند، یک ردیف عدد «کارهای من» بی‌قاب، نوار فوری‌ترین کار؛
        و فقط برای سطوح بالا، نوار «نمای پروژه» با شاخص‌ها و نمودارها در همین کارت */
     const st = (v, l, sub, attr, hot, ic) => '<button type="button" class="hz-s' + (hot ? ' hot' : '') + (ic ? ' ic' : '') + '" ' + attr + '>' + (ic ? '<span class="hz-si">' + (HM_I[ic] || '') + '</span>' : '') + '<span class="hz-sb"><span class="hz-sl">' + l + '</span>' + num(v)
@@ -114538,7 +114319,7 @@ body.axq-open{overflow:hidden;}
               + (more ? '<button type="button" class="hz-q hz-qm" data-hzqmore="1"><span class="a">+ ' + toFa(Q.length - MX) + ' میان‌بر دیگر</span><span class="b">کمتر</span></button>' : '') + '</div>' : '';
           })() + '</div>';
     }
-    const alert2 = al ? '<button type="button" class="hz-al ' + al[0] + '" ' + al[1] + '><i></i><b>' + al[2] + '</b><small>' + al[3] + '</small><span>' + al[4] + HM_I.go + '</span></button>' : '';
+    
     return '<section class="hz h3-a" style="--i:0;--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
       + '<div class="hz-hd"><span class="hz-av">' + avatarHtml(me, 'md', true) + '</span>'
       +   '<div class="hz-who"><small>' + hmGreeting() + '</small><h1>' + esc(nm) + '</h1>'
@@ -114683,7 +114464,7 @@ body.axq-open{overflow:hidden;}
     return G;
   }
   function mtgOpen(){
-    const G = mtgAgendaItems(), t0 = todayShamsi(), next = normDate(faAddDays(toFa(t0), 7)) || t0;
+    const G = mtgAgendaItems(), t0 = todayShamsi();
     const pj = (function(){ try{ return pjCur(); }catch(e){ return {}; } })();
     const people = Array.from(new Set(G.flatMap(g => g.L.map(x => x.owner)).filter(Boolean))).slice(0, 20);
     let m = document.getElementById('mtgM'); if(m) m.remove();
@@ -115017,7 +114798,7 @@ body.axq-open{overflow:hidden;}
     const it = (attr, ic, t, n, hot, st) => '<div class="sb-itw"><button type="button" class="sb-it" ' + attr + '><i>' + (ic || '') + '</i><span>' + esc(t) + '</span>' + (n ? '<em' + (hot ? ' class="hot"' : '') + '>' + toFa(n) + '</em>' : '') + '</button>' + (st ? window.starBtn(st[0], st[1], 'sb-st') : '') + '</div>';
     /* ۵۵۷: گروه «ستاره‌دار» بالای هر زیرفهرست */
     const starGrp = rows => rows ? '<div class="sb-stg"><div class="sb-gh sb-sth">' + window.STAR_SVG + '<span>ستاره‌دار</span></div>' + rows + '</div>' : '';
-    const grp = t => '<div class="sb-gh">' + esc(t) + '</div>';
+    
     /* دسته‌های میز کار تاشو؛ پیش‌فرض بسته (جز دستهٔ بخشی که باز است)، و وضعیت هر دسته یادش می‌ماند */
     const SBG_K = 'siteLogM.sbGrp';
     const sbgGet = () => { try{ return JSON.parse(localStorage.getItem(SBG_K) || '{}') || {}; }catch(e){ return {}; } };
@@ -115035,7 +114816,7 @@ body.axq-open{overflow:hidden;}
       let b = t.querySelector(':scope > .sb-exp'); if(!d || !d.__h){ if(b) b.hidden = true; return; }
       if(!b){ t.insertAdjacentHTML('beforeend', '<span class="sb-exp" role="button" tabindex="0" aria-label="باز و بسته کردن زیرفهرست"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>'); b = t.querySelector(':scope > .sb-exp'); }
       if(b.hidden) b.hidden = false; const on = d.classList.contains('open'); if(b.classList.contains('on') !== on) b.classList.toggle('on', on); if(b.getAttribute('aria-expanded') !== String(on)) b.setAttribute('aria-expanded', String(on)); }); }
-    setTimeout(sbExpPaint, 1500); setInterval(() => { try{ if(mq.matches) sbExpPaint(); }catch(e){} }, 4000);
+    setTimeout(sbExpPaint, 1500); uiSync(() => { try{ if(mq.matches) sbExpPaint(); }catch(e){} }, 4000);
     function put(id, html, open){ const d = box(id); if(!d) return; if(d.__h !== html){ d.innerHTML = html; d.__h = html; } d.classList.toggle('open', !!open && !!html); }
     function build(){
       if(!mq.matches) return;
@@ -116654,7 +116435,7 @@ body.axq-open{overflow:hidden;}
     return M;
   }
   function laCrewSeen(){
-    const S = new Set(); const t0 = toEn(todayShamsi());
+    const S = new Set(); 
     Object.keys(homeDays || {}).forEach(d => { const dd = daysSince(d); if(dd == null || dd > 7 || dd < 0) return; (homeDays[d].rows || []).forEach(r => { const c = String(pick(r,F.contractor) || '').trim(); if(c){ S.add(nameKey(c)); try{ S.add(nameKey(ctrCanon(c))); }catch(e){} } }); });
     return S;
   }
@@ -117107,9 +116888,9 @@ body.axq-open{overflow:hidden;}
   }
   window.regRepHtml = regRepHtml;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rcrun]'); if(b){ e.preventDefault(); const [k, how] = b.dataset.rcrun.split('|'); rcRun(k, how, b); return; }
-    const o = e.target.closest && e.target.closest('[data-rropen]'); if(o){ e.preventDefault(); if(o.dataset.rropen === 'sch'){ const t = document.querySelector('[data-tkplango]'); try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + '&ed=1', '_blank', 'noopener'); }catch(er){} return; } if(o.dataset.rropen === 'rcn'){ rcnOpen(); return; } regOpen(o.dataset.rropen); } });
+    const o = e.target.closest && e.target.closest('[data-rropen]'); if(o){ e.preventDefault(); if(o.dataset.rropen === 'sch'){  try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + '&ed=1', '_blank', 'noopener'); }catch(er){} return; } if(o.dataset.rropen === 'rcn'){ rcnOpen(); return; } regOpen(o.dataset.rropen); } });
   /* کارت‌های گزارش تازه فقط برای کسی که اجازه دارد */
-  setInterval(() => { try{ RR_KINDS.forEach(k => { const b = document.querySelector('#viewKindCaps [data-kind="' + k + '"]'); if(!b) return; const ok = k === 'pf' ? regCan('reg.pf') : k === 'rcn' ? regCan('reg.rcn') : k === 'site' ? (regCanW() || regCanQc()) : rcCan(k === 'eng' ? 'rfi' : k === 'sch' ? 'task' : k === 'cst' ? 'bud' : k); const mk = {site:'mrc', mnt:'mc', eng:'rfi', cst:'cc'}[k] || k; let mOff = false; try{ mOff = !!(window.modHardOff && (window.modHardOff(mk) || (k === 'site' && window.modHardOff('ptw') && window.modHardOff('mrc')))); if(k === 'site' && !window.modHardOff('ptw')) mOff = false; }catch(e){} const ok2 = ok && !mOff; if(b.hidden === ok2) b.hidden = !ok2; }); }catch(e){} }, 3000);
+  uiSync(() => { try{ RR_KINDS.forEach(k => { const b = document.querySelector('#viewKindCaps [data-kind="' + k + '"]'); if(!b) return; const ok = k === 'pf' ? regCan('reg.pf') : k === 'rcn' ? regCan('reg.rcn') : k === 'site' ? (regCanW() || regCanQc()) : rcCan(k === 'eng' ? 'rfi' : k === 'sch' ? 'task' : k === 'cst' ? 'bud' : k); const mk = {site:'mrc', mnt:'mc', eng:'rfi', cst:'cc'}[k] || k; let mOff = false; try{ mOff = !!(window.modHardOff && (window.modHardOff(mk) || (k === 'site' && window.modHardOff('ptw') && window.modHardOff('mrc')))); if(k === 'site' && !window.modHardOff('ptw')) mOff = false; }catch(e){} const ok2 = ok && !mOff; if(b.hidden === ok2) b.hidden = !ok2; }); }catch(e){} }, 3000);
   const RC_LIST = [
     {k: 'debt', t: 'بدهکاری‌ها', d: 'مانده مطالبات هر پیمانکار، تأییدشده و در بررسی', ic: 'debt', c: '#c0392b', need: {adm: 1}, f: rcDebt},
     {k: 'all', t: 'گزارش جامع پروژه', d: 'همهٔ بخش‌ها در یک فایل: مالی، فعالیت، ایمنی، کیفیت، تدارکات…', ic: 'all', c: '#2f6f9f', need: {adm: 1, hse: 1, qc: 1, prc: 1, wh: 1, co: 1, mc: 1}, f: rcAll},
@@ -117153,7 +116934,7 @@ body.axq-open{overflow:hidden;}
   /* جست‌وجو در گزارش‌های روزانهٔ کارت پیمانکار */
   document.addEventListener('input', e => { const i = e.target; if(!i || !i.matches || !i.matches('[data-cwkq]')) return; const q = toEn(String(i.value || '').trim()).toLowerCase(), L = i.closest('.cwk-p');
     /* ۶۳۱: با جست‌وجو (مثلاً «راه‌پله مرکزی») داخل هر روز فقط ردیف‌های همان محل/تخصص می‌ماند و شمار نفرات همان ردیف‌هاست؛ جمع کل هم می‌آید */
-    if(!L) return; let n = 0, menT = 0, rowsT = 0; const nz = t => String(t || '').replace(/[\u200c\u0654ـ]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' '), qz = nz(q), has = t => { const tz = nz(t); if(tz.indexOf(qz) === -1) return false; const i = tz.indexOf(qz), nx = tz.charAt(i + qz.length); return !(/\d$/.test(qz) && /\d/.test(nx)); };
+    if(!L) return; let n = 0, menT = 0; const nz = t => String(t || '').replace(/[\u200c\u0654ـ]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' '), qz = nz(q), has = t => { const tz = nz(t); if(tz.indexOf(qz) === -1) return false; const i = tz.indexOf(qz), nx = tz.charAt(i + qz.length); return !(/\d$/.test(qz) && /\d/.test(nx)); };
     L.querySelectorAll('details.cdl-d').forEach(d => { const R = Array.from(d.querySelectorAll('.cdl-r')); let men = 0, hitR = 0;
       R.forEach(r => { const ok = !q || has(String(r.dataset.rq || '')); r.hidden = !ok; if(ok){ hitR++; men += +r.dataset.men || 0; } });
       const hit = !q || hitR > 0 || has(String(d.dataset.q || '').toLowerCase()); if(q && !hitR && hit) R.forEach(r => { r.hidden = false; men += +r.dataset.men || 0; hitR++; });
@@ -117278,7 +117059,7 @@ body.axq-open{overflow:hidden;}
   window.rcOpen = rcOpen;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rcopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); rcOpen(); }, true);
   /* کاشی «مرکز گزارش» فقط برای کسی که دست‌کم یک گزارش برایش باز است */
-  setInterval(() => { try{ const ok = rcCanAny(); document.querySelectorAll('.kcap[data-rcopen]').forEach(b => { if(b.hidden === ok) b.hidden = !ok; }); }catch(e){} }, 4000);
+  uiSync(() => { try{ const ok = rcCanAny(); document.querySelectorAll('.kcap[data-rcopen]').forEach(b => { if(b.hidden === ok) b.hidden = !ok; }); }catch(e){} }, 4000);
   /* ستون کناری دسکتاپ: دکمهٔ تعویض پروژه کنار نام پروژه، و پای ستون (پروفایل، حالت روز/شب، میان‌برها) */
   (function(){
     const bar = document.getElementById('tabBar'), nb = document.getElementById('navBrand'); if(!bar || !nb) return;
@@ -117463,7 +117244,10 @@ body.axq-open{overflow:hidden;}
       f.appendChild(m); if(hasUp) f.appendChild(sd); if(foot){ foot.classList.add('fx-foot'); f.appendChild(foot); }
     }
     const scan = () => { if(!mq.matches) return; document.querySelectorAll('.prf:not(.hsf), .wh-form').forEach(wrap); };
-    let t = 0; new MutationObserver(() => { if(!t) t = requestAnimationFrame(() => { t = 0; scan(); }); }).observe(document.documentElement, {childList: true, subtree: true});
+    /* فرم تازه، یا بخشی تازه داخل فرمی که هنوز چیده نشده */
+    const FSEL = '.prf:not(.hsf), .wh-form';
+    onAddedRaw(L => { if(!mq.matches) return; L.forEach(n => { const f = n.closest(FSEL); if(f) wrap(f); if(n.firstElementChild) n.querySelectorAll(FSEL).forEach(wrap); }); });
+    try{ mq.addEventListener && mq.addEventListener('change', scan); }catch(e){}
     scan();
   })();
 
@@ -117473,10 +117257,7 @@ body.axq-open{overflow:hidden;}
     const mark = el => { if(!el || !el.matches || !el.matches(SEL)) return; const t = el.type; if(t === 'checkbox' || t === 'radio' || t === 'file' || t === 'hidden') return;
       el.classList.toggle('has-val', String(el.value || '').trim() !== ''); };
     ['input', 'change', 'focusout'].forEach(ev => document.addEventListener(ev, e => mark(e.target), true));
-    let q = [], t = 0;
-    new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes) if(n.nodeType === 1) q.push(n);
-      if(q.length && !t) t = requestAnimationFrame(() => { t = 0; const L = q; q = []; L.forEach(n => { if(!n.isConnected) return; mark(n); n.querySelectorAll && n.querySelectorAll(SEL).forEach(mark); }); });
-    }).observe(document.documentElement, {childList: true, subtree: true});
+    onAdded(SEL, mark);
     document.querySelectorAll(SEL).forEach(mark);
   })();
 </script>
