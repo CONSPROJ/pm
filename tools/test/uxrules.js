@@ -42,7 +42,7 @@ function audit(){
   btns.forEach(b => { const t = norm(b.innerText); const tabby = b.getAttribute('role') === 'tab' || Array.from(b.attributes).some(a => /^data-[a-z0-9]*tab$/.test(a.name)) || /(^|\s|-)(tab|tabs|seg|kcap)(\s|-|$)|tab-|-tab/.test((b.className || '') + ' ' + ((b.parentElement && b.parentElement.className) || ''));
     if(tabby && /تازه$/.test(t)) add('R2', t); });
   /* R4: چیپ فیلتر صفر و پررنگ */
-  btns.forEach(b => { const t = norm(b.innerText); if(/^همه/.test(t) || t.length > 30) return; const m = /(^|\s)[۰0](\s|$)/.test(t) && /[آ-ی]/.test(t);
+  btns.forEach(b => { const t = norm(b.innerText); if(/^همه/.test(t) || t.length > 30 || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true') return; /* چیپ انتخاب‌شده کم‌رنگ نمی‌شود */ const m = /(^|\s)[۰0](\s|$)/.test(t) && /[آ-ی]/.test(t);
     if(!m || !/chip|pill|cap|fl|flt|tag|seg|qf|kcap/.test(String(b.className) + ' ' + String(b.parentElement && b.parentElement.className))) return;
     if(+getComputedStyle(b).opacity >= .7) add('R4', t); });
   /* R5: تناقض «همه‌چیز مرتب است» با «عقب از موعد» > ۰ */
