@@ -40352,6 +40352,17 @@ body.axq-open{overflow:hidden;}
      گزارش‌های ثبت‌نشده) و شمارنده چند لحظه عدد نادرست (مثلاً «۱») نشان
      می‌داد و بعد عوض می‌شد. حالا شمارنده فقط وقتی نشان داده می‌شود که
      بررسی گزارش‌ها تمام شده و عدد دست‌کم ۲ ثانیه ثابت مانده باشد. */
+  /* شمارندهٔ زنگوله فقط چیزهایی را می‌شمارد که پس از آخرین باز کردن فهرست رسیده‌اند؛
+     خوانده‌نشده‌ها در خود فهرست همان‌طور تازه می‌مانند. */
+  const BELL_ACK_K = () => 'siteLogM.bellAck.v1.' + nameKey(activeUserName() || '');
+  let bellAckSet = null;
+  const bellAcks = () => { if(!bellAckSet){ try{ bellAckSet = new Set(JSON.parse(localStorage.getItem(BELL_ACK_K()) || '[]')); }catch(e){ bellAckSet = new Set(); } } return bellAckSet; };
+  function bellAck(){
+    const S = bellAcks();
+    try{ feedShown(buildFeed()).forEach(x => { if(x && !x.seen && x.fid) S.add(String(x.fid)); }); }catch(e){ return; }
+    try{ localStorage.setItem(BELL_ACK_K(), JSON.stringify(Array.from(S).slice(-1500))); }catch(e){}
+  }
+  window.bellAckReset = () => { bellAckSet = null; };
   let bellSettled = false, bellMissDone = false, bellBootVal = null, bellBootT = 0, bellBootTimer = 0;
   function settleBell(){ bellMissDone = true; try{ refreshBell(); }catch(e){} }
   setTimeout(() => { bellSettled = true; try{ refreshBell(); }catch(e){} }, 12000);
@@ -40372,7 +40383,8 @@ body.axq-open{overflow:hidden;}
     }
     let feed = [];
     try{ feed = buildFeed(); }catch(e){ feed = []; }
-    const fresh = feedShown(feed).filter(x => !x.seen && (x.dcat !== 'critical' || !window.feedCritOk || window.feedCritOk(x)));
+    const acks = bellAcks();
+    const fresh = feedShown(feed).filter(x => !x.seen && !(x.fid && acks.has(String(x.fid))) && (x.dcat !== 'critical' || !window.feedCritOk || window.feedCritOk(x)));
     /* عدد شمارنده فقط موارد شخصی (تلنگر، نظر، نام‌بردن، کار من…)؛ بحرانی‌های کل پروژه فقط یک نقطه */
     const own = fresh.filter(x => (x.dcat || x.cat) !== 'critical').length;
     el.hidden = !fresh.length;
@@ -41564,6 +41576,7 @@ body.axq-open{overflow:hidden;}
          بستن پنجره انجام می‌شود. */
       await loadNotif();
       renderNotif();
+      bellAck();
       refreshBell();
       if(ret){ const nb = document.getElementById('notifBody'); if(nb) requestAnimationFrame(() => { nb.scrollTop = ret.y || 0;
         const c = ret.fid && nb.querySelector('[data-fid="' + ret.fid + '"]'); if(c){ c.classList.add('fz-back'); setTimeout(() => c.classList.remove('fz-back'), 1600); } }); }
