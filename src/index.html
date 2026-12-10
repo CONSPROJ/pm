@@ -35529,6 +35529,16 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 .hs-e:not(.hs-s){-webkit-mask-image:linear-gradient(to right, transparent 0, #000 34px);mask-image:linear-gradient(to right, transparent 0, #000 34px);}
 .hs-s:not(.hs-e){-webkit-mask-image:linear-gradient(to left, transparent 0, #000 34px);mask-image:linear-gradient(to left, transparent 0, #000 34px);}
 .hs-s.hs-e{-webkit-mask-image:linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);mask-image:linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);}
+:is(html,#z0) :is(body,#z1) .sb-all{all:unset;box-sizing:border-box;order:-1;cursor:pointer;display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:4px 8px 6px;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:600;color:var(--sky);background:color-mix(in srgb, var(--sky) 8%, transparent);transition:background-color .16s ease;}
+:is(html,#z0) :is(body,#z1) .sb-all[hidden]{display:none;}
+:is(html,#z0) :is(body,#z1) .sb-all:hover{background:color-mix(in srgb, var(--sky) 14%, transparent);}
+:is(html,#z0) :is(body,#z1) .sb-all svg{width:15px;height:15px;flex:none;}
+:is(html,#z0) :is(body,#z1) .sb-all span{flex:1;min-width:0;line-height:1.55;overflow-wrap:anywhere;}
+:is(html,#z0) :is(body,#z1) .sb-all kbd{font:inherit;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;}
+/* سربرگ گوشی: شمار کارت‌های فعالیت هشدار نیست؛ به‌جای «۹۹+» یک نقطه (عدد در title می‌ماند) */
+@media (max-width:700px){
+  :is(html,#z0) :is(body,#z1) :is(.app-head,#z2) #deckCount:not([hidden]):not(#z9){font-size:0 !important;min-width:0 !important;width:10px !important;height:10px !important;padding:0 !important;border-radius:50% !important;box-shadow:0 0 0 2px var(--canvas) !important;top:5px !important;inset-inline-end:5px !important;}
+}
 :is(html,#z0) :is(body,#z1) .af .ctp{grid-column:1/-1;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in{position:relative;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in > svg{position:absolute;inset-inline-start:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none;}
@@ -46234,6 +46244,7 @@ body.axq-open{overflow:hidden;}
       const p = buildIndex(false);
       if(p && p.then) p.then(() => { if(!ov.hidden) paint(); });
     }
+    window.spOpenQ = q => open(q);
     function close(){
       if(!ov || ov.hidden) return;
       ov.classList.remove('in');
@@ -117331,11 +117342,18 @@ body.axq-open{overflow:hidden;}
         items().forEach(b => { const hit = !q || b.textContent.indexOf(q) !== -1; b.classList.toggle('sb-hit', !!q && hit); b.hidden = !!q && !hit; if(q && hit && !first) first = b; });
         bar.querySelectorAll('.sb-gh').forEach(g => { g.hidden = !!q; }); bar.classList.toggle('sb-qing', !!q);
         bar.querySelectorAll('.sb-sub').forEach(d => { d.classList.toggle('sb-qopen', !!q && !!d.querySelector('.sb-it:not([hidden])')); });
-        bar.__first = first; };
+        bar.__first = first;
+        /* بخشی پیدا نشد: همان متن در جست‌وجوی کل سامانه (اسناد، اشخاص، پیمانکاران، فایل‌ها) */
+        let all = bar.querySelector('.sb-all');
+        if(q && !first && window.spOpenQ){ if(!all){ all = document.createElement('button'); all.type = 'button'; all.className = 'sb-all'; f.after(all);
+            all.addEventListener('click', () => { const v = inp.value.trim(); inp.value = ''; run(); inp.blur(); window.spOpenQ(v); }); }
+          all.hidden = false; all.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><span>جست‌وجوی «' + esc(q) + '» در همهٔ سامانه</span><kbd>Enter</kbd>'; }
+        else if(all) all.hidden = true; };
       inp.addEventListener('input', run);
       inp.addEventListener('keydown', e => {
         if(e.key === 'Escape'){ inp.value = ''; run(); inp.blur(); }
         if(e.key === 'Enter' && bar.__first){ e.preventDefault(); const b = bar.__first; inp.value = ''; run(); inp.blur(); b.click(); }
+        else if(e.key === 'Enter' && inp.value.trim() && window.spOpenQ){ e.preventDefault(); const v = inp.value.trim(); inp.value = ''; run(); inp.blur(); window.spOpenQ(v); }
         if(e.key === 'ArrowDown'){ e.preventDefault(); const L = items().filter(b => !b.hidden); if(L[0]) L[0].focus(); } });
     }
     /* جمع کردن */
