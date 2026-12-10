@@ -1,0 +1,91 @@
+/* قاعده‌های کاربرپذیری (docs/UX-PLAN.md) روی صفحه‌های اصلی؛ دسکتاپ و گوشی؛ مدیر و کاربر عادی.
+   استفاده: node tools/test/uxrules.js URL [--base] [--gate] [--json out.json]
+     --base: نتیجه در tools/test/uxrules-base.json نوشته می‌شود (خط پایه)
+     --gate: اگر شمار هر قاعده در هر صحنه از خط پایه بیشتر شود، خروج با خطا (پسرفت) */
+const { chromium, devices } = require('playwright'); const { install } = require('./mock.js');
+const fs = require('fs'), path = require('path');
+const URL = process.argv[2] || 'http://localhost:8799/index.html';
+const BASE = path.join(__dirname, 'uxrules-base.json');
+const A = process.argv.slice(3);
+
+const SCENES0 = [
+  ['home', () => switchTab('home')],
+  ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
+  ['contract', () => { switchTab('admin'); admSetCat('contract'); }],
+  ['reports', () => { switchTab('view'); const x = document.getElementById('loadBtn'); x && x.click(); }],
+  ['desk', () => { switchTab('tasks'); wsSet(''); }],
+  ['tasks', () => { switchTab('tasks'); wsSet('tasks'); }],
+  ['wrk', () => { switchTab('tasks'); wsSet('wrk'); }],
+  ['att', () => { switchTab('tasks'); wsSet('att'); }],
+  ['hse', () => { switchTab('tasks'); wsSet('hse'); }],
+  ['wh', () => { switchTab('tasks'); wsSet('wh'); }],
+  ['qc', () => { switchTab('tasks'); wsSet('qc'); }],
+  ['ctr', () => { switchTab('tasks'); wsSet('ctr'); }],
+];
+const SCENES = process.env.UXS ? SCENES0.filter(x => process.env.UXS.split(',').includes(x[0])) : SCENES0;
+const USERS = [['admin', 'آقای کاوه رستمی', false], ['user', 'آقای بهرام نیک‌پور', true]];
+
+function audit(){
+  const vis = el => { if(!el.getClientRects().length) return false; for(let e = el; e && e !== document.documentElement; e = e.parentElement){ const c = getComputedStyle(e); if(c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const norm = t => String(t || '').replace(/[\s‌]+/g, ' ').replace(/[+＋]/g, '').trim();
+  /* ریشهٔ صفحه: پنجرهٔ باز بالایی، وگرنه محتوای اصلی (بی ستون کناری و سربرگ سراسری) */
+  const modal = Array.from(document.querySelectorAll('.modal-bg:not([hidden]), .fx-bg')).filter(vis).pop();
+  const root = modal || document.querySelector('main') || document.body;
+  const out = {}, ex = {}; const add = (k, s) => { out[k] = (out[k] || 0) + 1; (ex[k] = ex[k] || []).length < 4 && ex[k].push(String(s).slice(0, 70)); };
+  const inChrome = el => !modal && el.closest('#tabBar, .sb-nav, #nbSide, .app-header, header.top, #topBar, .hdr, .bnav, #bottomNav');
+  const btns = Array.from(root.querySelectorAll('button, a[role="button"], [role="tab"]')).filter(b => vis(b) && !inChrome(b));
+  /* R1: «اکسل» یا یک دکمهٔ ثبت با همان برچسب دو بار در یک صفحه (بیرون از ردیف‌های فهرست) */
+  const solo = btns.filter(b => !b.closest('tr, li, .afr, .afr-row, [data-id], .ws-li, .h3-r, .hl-it, .tk-r, .kt-card, .ws-bl, .rv, .ws-fam, .wrow'));
+  const seen = {}; solo.forEach(b => { const t = norm(b.innerText); if(t.length < 3 || t.length > 40) return; if(/^(اکسل|ثبت|گزارش|درخواست|رسید|افزودن|ثبت گزارش)/.test(t)) (seen[t] = seen[t] || []).push(b); });
+  Object.keys(seen).forEach(t => { if(seen[t].length > 1) add('R1', t + ' ×' + seen[t].length); });
+  /* R2: زبانهٔ «… تازه» */
+  btns.forEach(b => { const t = norm(b.innerText); const tabby = b.getAttribute('role') === 'tab' || Array.from(b.attributes).some(a => /^data-[a-z0-9]*tab$/.test(a.name)) || /(^|\s|-)(tab|tabs|seg|kcap)(\s|-|$)|tab-|-tab/.test((b.className || '') + ' ' + ((b.parentElement && b.parentElement.className) || ''));
+    if(tabby && /تازه$/.test(t)) add('R2', t); });
+  /* R4: چیپ فیلتر صفر و پررنگ */
+  btns.forEach(b => { const t = norm(b.innerText); if(/^همه/.test(t) || t.length > 30) return; const m = /(^|\s)[۰0](\s|$)/.test(t) && /[آ-ی]/.test(t);
+    if(!m || !/chip|pill|cap|fl|flt|tag|seg|qf|kcap/.test(String(b.className) + ' ' + String(b.parentElement && b.parentElement.className))) return;
+    if(+getComputedStyle(b).opacity >= .7) add('R4', t); });
+  /* R5: تناقض «همه‌چیز مرتب است» با «عقب از موعد» > ۰ */
+  const txt = root.innerText || '';
+  if(/همه‌چیز مرتب است/.test(txt)){ const lates = Array.from(root.querySelectorAll('*')).filter(e => e.children.length < 6 && /عقب از موعد/.test(e.textContent) && /[۱-۹1-9]/.test(e.textContent) && vis(e)); if(lates.length) add('R5', 'مرتب + عقب از موعد'); }
+  /* R6: پیام خالی بی راهنما و بی دکمه */
+  Array.from(root.querySelectorAll('.empty, [class*="empty"], [class$="-emp"], [class*="-emp "], [class$="-none"], [class*="-none "], .td4-ok')).filter(e => vis(e) && !/(rv|tn|pt|ty|lv|st)-(emp|none)/.test(e.className)).forEach(e => { if(e.closest('.empty') && e.closest('.empty') !== e) return;
+    const t = norm(e.innerText); if(!t || t.length > 200) return; if(e.querySelector('button, a')) return; if(t.split(/[.؛،]/).filter(s => s.trim().length > 6).length >= 2 || t.length >= 28) return; add('R6', t + ' [' + String(e.className).slice(0, 30) + ']'); });
+  /* R7: متن بریده بی title */
+  Array.from(root.querySelectorAll('b, span, small, a, button, div, td')).forEach(e => { if(e.children.length > 2) return; const c = getComputedStyle(e); if(c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) return; if(!vis(e)) return;
+    if(e.closest('[title]') || e.getAttribute('aria-label')) return; add('R7', e.textContent.trim()); });
+  /* R8: «٪» پیش از عدد */
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n = tw.nextNode())){ if(/٪\s*[۰-۹0-9]/.test(n.nodeValue) && n.parentElement && vis(n.parentElement)) add('R8', n.nodeValue.trim()); }
+  return {c: out, ex};
+}
+
+(async () => {
+  const b = await chromium.launch(); const res = {}; const errs = [];
+  for(const [uk, who, non] of USERS){
+    process.env.WHO = who; if(non) process.env.NONADMIN = '1'; else delete process.env.NONADMIN;
+    for(const dev of ['desktop', 'phone']){
+      const ctx = await b.newContext(dev === 'phone' ? devices['iPhone 13'] : {viewport: {width: 1440, height: 900}});
+      const p = await ctx.newPage(); p.on('pageerror', e => errs.push(uk + '/' + dev + ': ' + e.message)); await install(p);
+      await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
+        const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ if(String(k).indexOf('siteLogM.tour.v1:') === 0) return '1'; return g.call(this, k); }; }, who);
+      await p.goto(URL); await p.waitForTimeout(6500);
+      for(const [n, f] of SCENES){
+        try{ await p.evaluate(f); }catch(e){ continue; }
+        await p.waitForTimeout(1400);
+        const r = await p.evaluate(audit);
+        res[uk + '/' + dev + '/' + n] = r;
+        await p.evaluate(() => { document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { if(m.id) m.hidden = true; }); document.querySelectorAll('.fx-bg').forEach(x => x.remove()); });
+      }
+      await ctx.close();
+    }
+  }
+  await b.close();
+  const tot = {}; Object.values(res).forEach(r => Object.keys(r.c).forEach(k => tot[k] = (tot[k] || 0) + r.c[k]));
+  console.log('uxrules total', JSON.stringify(tot), errs.length ? 'errors ' + errs.length : '');
+  Object.keys(res).forEach(k => { const r = res[k]; if(Object.keys(r.c).length) console.log('  ' + k, JSON.stringify(r.c), JSON.stringify(r.ex)); });
+  const ji = A.indexOf('--json'); if(ji !== -1) fs.writeFileSync(A[ji + 1], JSON.stringify(res, null, 1));
+  if(A.includes('--base')){ const o = {}; Object.keys(res).forEach(k => { if(Object.keys(res[k].c).length) o[k] = res[k].c; }); fs.writeFileSync(BASE, JSON.stringify(o, null, 1) + '\n'); console.log('base written'); }
+  if(A.includes('--gate')){ let base = {}; try{ base = JSON.parse(fs.readFileSync(BASE, 'utf8')); }catch(e){}
+    const bad = []; Object.keys(res).forEach(k => Object.keys(res[k].c).forEach(r => { const lim = (base[k] || {})[r] || 0; if(res[k].c[r] > lim) bad.push(k + ' ' + r + ': ' + res[k].c[r] + ' > ' + lim + ' ' + JSON.stringify(res[k].ex[r])); }));
+    if(bad.length){ console.log('uxrules: FAIL (پسرفت)'); bad.forEach(x => console.log('  ✗ ' + x)); process.exit(1); } else console.log('uxrules: ok'); }
+})();

@@ -226,7 +226,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     ['hx-tcal','#panelTasks #taskView .tcal.tpanel:not(.open)'], ['hx-wrkw','#panelWrite #wrkArea:not([hidden])'], ['hx-wrkh','#wsHost #wrkArea:not([hidden])'],
     ['hx-modal','body > .modal-bg:not([hidden])'], ['hx-fv','body > .fv-bg:not([hidden])'], ['hx-rs','.rs'], ['hx-wsgrp','.page #wsList:not([hidden]) .ws-grp'],
     ['hx-crsum','#panelWrite #crSum'], ['hx-vkio','#panelView #viewKindCaps :is([data-kind="intro"], [data-kind="org"]).on'],
-    ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on)'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
+    ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on, #wsHost [data-qctab="new"].on, #wsHost [data-whtab="in"].on, #wsHost [data-whtab="ask"].on)'],
+    ['hx-wsadd','#panelTasks #wsBar .ws-badd'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
   var de = document.documentElement;
   function sync(){ for(var i = 0; i < F.length; i++){ var on = false; try{ on = !!document.querySelector(F[i][1]); }catch(e){} if(de.classList.contains(F[i][0]) !== on) de.classList.toggle(F[i][0], on); } }
   try{ new MutationObserver(sync).observe(de, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-cur', 'data-cat']}); }catch(e){}
@@ -234,7 +235,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261210034753">
+<meta name="pm-build" content="20261210054544">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -29627,8 +29628,9 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .prf-more > summary::-webkit-details-marker{display:none;} .prf-more > summary::after{content:'▾';margin-inline-start:auto;color:var(--muted);} .prf-more[open] > summary::after{content:'▴';}
   .prf-more > summary em{font-style:normal;font-weight:500;color:var(--muted);} .prf-more[open]{padding-bottom:10px;}
 
-/* وقتی فرم تازهٔ همان بخش باز است، دکمهٔ «+ ثبت» بالای صفحه تکراری است */
-:is(html,#z0):where(.hx-wsnew) :is(body,#z1) #panelTasks:is(*, #wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on) #wsBar .ws-badd{display:none!important}
+/* ثبت تازه فقط با دکمهٔ «+» بالای صفحه؛ زبانهٔ فرم (همان کار) پنهان است. وقتی فرم باز است، همان دکمه حالت انتخاب‌شده می‌گیرد و دوباره‌زدنش فرم نیمه‌کاره را از نو نمی‌سازد */
+:is(html,#z0):where(.hx-wsadd) :is(body,#z1) #panelTasks #wsHost :is([data-prtab="new"], [data-hstab="new"], [data-cotab="new"], [data-qctab="new"], [data-whtab="in"], [data-whtab="ask"]){display:none!important}
+:is(html,#z0):where(.hx-wsnew) :is(body,#z1) #panelTasks #wsBar .ws-badd{background:color-mix(in srgb, var(--c) 14%, transparent)!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px var(--c)!important;pointer-events:none;}
 
 /* کارت‌های انتخاب نوع گزارش (طرح قدیمی) دیگر دیده نمی‌شوند؛ «+» برگهٔ ثبت تازه را باز می‌کند و زبانهٔ ثبت فقط گزارش پیمانکاری است */
 :is(html,#z0) :is(body,#z1) #panelWrite #wModeCaps{display:none!important}
@@ -106539,7 +106541,7 @@ body.axq-open{overflow:hidden;}
       +   '<input type="text" class="wrk-search" id="wrkSearch" '
       +   'placeholder="جست‌وجوی نام، سمت، کد یا نام مهندس" autocomplete="off"></label>'
       + '<div class="wk-tools" role="group" aria-label="خروجی و ورودی">'
-      +   '<button type="button" class="wk-tool" data-wdl="' + kind + '" title="دانلود اکسل">' + ic.dl + '<span>اکسل</span></button>'
+      +   '<button type="button" class="wk-tool" data-wdl="' + kind + '" title="دانلود اکسل همین فهرست">' + ic.dl + '<span>دانلود</span></button>'
       +   '<button type="button" class="wk-tool" data-wup="' + kind + '" title="آپلود اکسل">' + ic.up + '<span>بارگذاری</span></button>'
       +   '<button type="button" class="wk-tool" data-wpdfall="' + kind + '" title="پی‌دی‌اف کل فهرست">' + ic.pdf + '<span>پی‌دی‌اف</span></button>'
       +   '<button type="button" class="wk-tool" data-wpdf="' + kind + '" title="پی‌دی‌اف فهرست من">' + ic.me + '<span>فهرست من</span></button>'
@@ -107023,7 +107025,7 @@ body.axq-open{overflow:hidden;}
     return '<div class="wk-top">'
       + '<span class="mat-hint">کارشناس اجرایی هر ردیف همان «مسئول» آن است.</span>'
       + '<div class="wk-tools" role="group">'
-      +   '<button type="button" class="wk-tool" data-wdl="mat" title="دانلود اکسل">' + ic.dl + '<span>اکسل</span></button>'
+      +   '<button type="button" class="wk-tool" data-wdl="mat" title="دانلود اکسل همین فهرست">' + ic.dl + '<span>دانلود</span></button>'
       +   '<button type="button" class="wk-tool" data-wup="mat" title="آپلود اکسل">' + ic.up + '<span>بارگذاری</span></button>'
       +   '<button type="button" class="wk-tool" data-wpdf="mat" title="پی‌دی‌اف همهٔ ردیف‌ها">' + ic.pdf + '<span>پی‌دی‌اف</span></button>'
       + '</div>'

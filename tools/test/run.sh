@@ -11,3 +11,5 @@ sleep 1
 node tools/test/smoke.js "http://localhost:$PORT/index.html"
 # هیچ متنی روی متن دیگر نیفتد (گوشی و دسکتاپ، روشن و تیره)؛ برخورد = توقف انتشار
 node tools/test/overlap.js "http://localhost:$PORT/index.html"
+# قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…)؛ هیچ قاعده‌ای از خط مبنا بدتر نشود
+node tools/test/uxrules.js "http://localhost:$PORT/index.html" --gate
