@@ -43,19 +43,18 @@ self.addEventListener('fetch', e => {
   const rest = url.pathname.slice(scope.pathname.length);
   if(rest && rest !== 'index.html') return;
   const key = new Request(scope.href);
-  /* ۶۹۱: شمارهٔ ساخت نسخهٔ نگه‌داشته کنار خودش؛ با build.txt (چند بایت) مقایسه می‌شود */
+  /* شمارهٔ ساخت نسخهٔ نگه‌داشته کنار خودش؛ با build.txt (چند بایت) مقایسه می‌شود */
   const bkey = new Request(scope.href + '__pm_build');
   const buildNow = async ms => { try{ const r = await Promise.race([fetch(scope.href + 'build.txt?t=' + Date.now(), {cache: 'no-store'}), new Promise(z => setTimeout(() => z(null), ms))]); return r && r.ok ? String(await r.text()).trim() : null; }catch(err){ return null; } };
   const fromNet = async () => {
     const res = await fetch(req, {cache: 'no-cache'});
-    /* ۷۸۸: پاسخ همان لحظه (جریانی) برمی‌گردد؛ ذخیره در حافظه در پس‌زمینه */
+    /* پاسخ همان لحظه (جریانی) برمی‌گردد؛ ذخیره در حافظه در پس‌زمینه */
     if(res && res.ok && res.type === 'basic'){ const c1 = res.clone(), c2 = res.clone();
       e.waitUntil((async () => { try{ const c = await caches.open(PAGE_CACHE); await c.put(key, c1);
         const txt = await c2.text(); const m = /<meta name="pm-build" content="(\d+)"/.exec(txt.slice(0, 120000)); if(m) await c.put(bkey, new Response(m[1])); }catch(err){} })()); }
     return res;
   };
-  /* ۷۸۸: صفحهٔ چند مگابایتی تازه حداکثر ms منتظر می‌ماند؛ بعد نسخهٔ نگه‌داشته باز می‌شود و دانلود در پس‌زمینه برای بار بعد ادامه دارد
-     (پیش‌تر وب‌اپ نصب‌شده بعد از هر انتشار تا پایان دانلود کامل سفید می‌ماند) */
+  /* صفحهٔ چند مگابایتی تازه حداکثر ms منتظر می‌ماند؛ بعد نسخهٔ نگه‌داشته باز می‌شود و دانلود در پس‌زمینه برای بار بعد ادامه دارد */
   const netOr = (ms) => { const net = fromNet(); e.waitUntil(net.then(() => {}, () => {}));
     return Promise.race([net.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]); };
   const offline = () => new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سامانه پروژه</title>'
@@ -67,8 +66,7 @@ self.addEventListener('fetch', e => {
     /* نسخهٔ مشخص خواسته شده (به‌روزرسانی): از شبکه */
     if(url.searchParams.has('v')){ if(!hit){ try{ return await fromNet(); }catch(err){ return offline(); } } const res = await netOr(20000); return res && res.ok ? res : hit; }
     if(!hit){ try{ return await fromNet(); }catch(err){ return offline(); } }
-    /* نسخهٔ نگه‌داشته همان آخرین نسخه است؟ فوری باز می‌شود (بی دانلود ۷ مگابایت). نسخهٔ تازه منتشر شده؟ همان نسخهٔ تازه یک بار از شبکه
-       (پیش‌تر اگر شبکه بیش از ۳ ثانیه طول می‌کشید نسخهٔ قدیم نشان داده می‌شد و بعد صفحه خودش دوباره بار می‌شد). */
+    /* نسخهٔ نگه‌داشته همان آخرین نسخه است؟ فوری باز می‌شود (بی دانلود ۷ مگابایت). نسخهٔ تازه منتشر شده؟ همان نسخهٔ تازه یک بار از شبکه. */
     const have = await (async () => { try{ const r = await caches.match(bkey); return r ? String(await r.text()).trim() : null; }catch(err){ return null; } })();
     const latest = await buildNow(2500);
     if(latest && have && latest === have){ e.waitUntil(Promise.resolve()); return hit; }

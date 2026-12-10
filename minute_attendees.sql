@@ -1,4 +1,4 @@
--- ۵۰۱: صورتجلسه برای حاضرانش (خود شخص یا هم‌تیمی‌هایش) از سرور هم برگردد
+-- صورتجلسه برای حاضرانش (خود شخص یا هم‌تیمی‌هایش) از سرور هم برگردد
 create or replace function public.pm_nt(t text) returns text
 language sql immutable
 as $$

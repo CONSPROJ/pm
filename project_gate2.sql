@@ -1,4 +1,4 @@
--- ۵۲۰: حسابی که در پروژهٔ دیگری عضو یا دعوت‌شده است و در پروژهٔ اصلی نه سمت دارد نه عضویت، پروژهٔ اصلی را نمی‌بیند (بی‌نیاز به علامت دستی)
+-- حسابی که در پروژهٔ دیگری عضو یا دعوت‌شده است و در پروژهٔ اصلی نه سمت دارد نه عضویت، پروژهٔ اصلی را نمی‌بیند (بی‌نیاز به علامت دستی)
 create or replace function public.pm_project() returns text
 language plpgsql stable security definer
 set search_path = public

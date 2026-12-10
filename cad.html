@@ -48,7 +48,7 @@
   .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:0 auto 10px;} @keyframes sp{to{transform:rotate(360deg)}}
   .lab{font:700 11px Vazirmatn,Tahoma,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:3px;fill:var(--ink);}
   @media (max-width:760px){ .main{grid-template-columns:1fr;grid-template-rows:1fr auto;} .side{border:0;border-top:1px solid var(--line);max-height:38vh;} .top .nm b{max-width:60vw;} }
-  /* گوشی: نوار ابزار افقی اسکرول می‌خورد (پیش‌تر عرض ۷۳۰px داشت و کل صفحه کوچک‌نمایی می‌شد) */
+  /* گوشی: نوار ابزار افقی اسکرول می‌خورد */
   @media (max-width:760px){
     html, body{overflow:hidden;overscroll-behavior:none;}
     .app{width:100vw;max-width:100vw;overflow:hidden;grid-template-columns:minmax(0,1fr);}
@@ -433,7 +433,7 @@ stage.addEventListener('pointerdown', e => {
   if(ptrs.size === 2){ const [a, b] = Array.from(ptrs.values()); pinch = {d: Math.hypot(a.x - b.x, a.y - b.y)}; pan = null; return; }
   if(S.tool === 'pan' || e.button === 1){ pan = {x: e.clientX, y: e.clientY, vb: Object.assign({}, S.vb)}; stage.classList.add('drag'); return; }
   if(e.button !== 0) return;
-  /* مداد (۴۲۳): کشیدن آزاد با نگه داشتن */
+  /* مداد: کشیدن آزاد با نگه داشتن */
   if(S.tool === 'pen'){ const w = toWorld(e.clientX, e.clientY); S.cur = {type: 'pen', pts: [{x: w.x, y: w.y}], color: $('#col').value, name: ''}; S.penOn = true; return; }
   addPoint(snap(toWorld(e.clientX, e.clientY), e));
 });

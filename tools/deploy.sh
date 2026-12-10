@@ -37,10 +37,7 @@ for f in "$T"/s*.js; do node --check "$f"; done
 # آزمون پیش از انتشار (دسکتاپ و گوشی، دادهٔ ساختگی)؛ اگر خطا داشت انتشار متوقف می‌شود. رد کردن: SKIP_TEST=1
 [ -n "$SKIP_TEST" ] || tools/test/run.sh
 git add -A
-git commit -q -m "$1
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01RLpbZQmQg8xt61b9LwVNvb"
+git commit -q -m "$1"
 BR=$(git branch --show-current)
 for i in 1 2 3 4; do git push -q -u origin "$BR" && break; sleep $((2**i)); done
 echo "pushed $(git rev-parse --short HEAD) build $B"

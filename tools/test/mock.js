@@ -45,8 +45,8 @@ for(let i = 1; i <= 150; i++){ ds.push({id: 'd' + i, created_at: '2026-' + Strin
 if(process.env.MOCK_REVS){ try{ ds[4].revs = require('fs').readFileSync(process.env.MOCK_REVS, 'utf8'); }catch(e){} }
 for(let i = 1; i <= (+process.env.TASKBIG || 700); i++){ const s = i % 5; tk.push({id: i, title: ['اجرای بلوک‌چینی طبقه ' + (i % 16 + 1), 'نصب داکت‌های تأسیسات', 'بتن‌ریزی سقف', 'کاشی‌کاری سرویس‌ها', 'لوله‌کشی آب و فاضلاب'][i % 5], created_by: ENG[i % 3], approved: true, owner1: i % 4 ? CTR[i % 6] : 'آقای کاوه رستمی', owner2: '', side: 'اجرایی', position: 'طبقه ' + (i % 16 + 1),
   done: s === 0, doing: s === 1 || s === 2, not_done: s >= 3, start_date: addDays(T0, -30 + i % 20), due_date: addDays(T0, (i % 3 === 0 ? -5 : 10) + (i % 7)), blockers: '', category: ['سفت‌کاری', 'تأسیسات', 'نازک‌کاری'][i % 3], floor: String(i % 16 + 1)}); }
-const people = ENG.concat(['آقای فرهادی', 'آقای یزدانی', 'آقای نیما توکلی']).map((n, i) => ({name: n, role: ['کنترل پروژه', 'امور قراردادی', 'مهندس اجرا', 'مدیریت پروژه', 'سرپرست کارگاه', 'مهندس اجرا'][i], level: i === 3 ? 2 : 3, avatar_url: i % 2 ? '' : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90"><rect width="120" height="90" fill="#5a7"/><circle cx="60" cy="40" r="22" fill="#fc9"/></svg>'), /* ۷۲۹: نیمی با عکس واقعی تا حلقهٔ دور عکس هم سنجیده شود */ must_change: false, active: true, pending: false}));
-/* ۶۰۸: طرف‌های غیرپیمانکار (کارفرما، مشاور، مالک) با نوع ثبت‌شده در پرونده و چند سند، تا کارت کارفرما/مشاور و رنگ طرف‌ها هم آزموده شوند */
+const people = ENG.concat(['آقای فرهادی', 'آقای یزدانی', 'آقای نیما توکلی']).map((n, i) => ({name: n, role: ['کنترل پروژه', 'امور قراردادی', 'مهندس اجرا', 'مدیریت پروژه', 'سرپرست کارگاه', 'مهندس اجرا'][i], level: i === 3 ? 2 : 3, avatar_url: i % 2 ? '' : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90"><rect width="120" height="90" fill="#5a7"/><circle cx="60" cy="40" r="22" fill="#fc9"/></svg>'), /* نیمی با عکس واقعی تا حلقهٔ دور عکس هم سنجیده شود */ must_change: false, active: true, pending: false}));
+/* طرف‌های غیرپیمانکار (کارفرما، مشاور، مالک) با نوع ثبت‌شده در پرونده و چند سند، تا کارت کارفرما/مشاور و رنگ طرف‌ها هم آزموده شوند */
 const PTY = [['شرکت توسعهٔ آریا', 'emp'], ['مهندسین مشاور پارس طرح', 'cons'], ['آقای رضایی (مالک)', 'own']];
 const FORMS = [{id:'fm1', t:'فرم معیار صورتجلسه', g:'اداری', nt:'برای همهٔ جلسات هماهنگی هفتگی', by:'آقای کاوه رستمی', d:'1405/07/29', f:'https://example.com/f/MOM.pdf#MOM.pdf'},
   {id:'fm2', t:'فرم مجوز کار در ارتفاع', g:'ایمنی', nt:'پیش از هر کار بالای ۲ متر', by:'آقای آرش صدری', d:'1405/06/10', f:'https://example.com/f/permit.docx#permit.docx'},
@@ -57,14 +57,14 @@ const TRN = [
   {id:'ibt2', t:'design', st:'ok', by:'آقای آرش صدری', at:'1405/08/10 09:00', no:'RAR-TRN-0006', ti:'سازه — دیتیل‌های فونداسیون', party:'مشاور طرح نو', poi:'برای بررسی و اظهارنظر', rv:'آقای کاوه رستمی',
    docs:[{ti:'دیتیل فونداسیون ۱', disc:'سازه', code:'S-101', rev:'1', rv:'A'}, {ti:'دیتیل فونداسیون ۲', disc:'سازه', code:'S-102', rev:'1', rv:'B'}, {ti:'مقاطع شمع', disc:'سازه', code:'S-103', rev:'1', rv:'C'}], log:[]},
   {id:'ibt3', t:'design', st:'no', by:'آقای کاوه رستمی', at:'1405/07/02 14:00', no:'RAR-TRN-0004', ti:'تأسیسات برقی — روشنایی لابی', party:'تیم مدیریت پروژه', poi:'برای اطلاع', docs:[{ti:'روشنایی لابی', disc:'تأسیسات برقی', code:'E-210', rev:'0', rv:'D'}], log:[]}];
-/* ۶۴۲: اسناد عمومی یک طرف (کارت طرف) */
+/* اسناد عمومی یک طرف (کارت طرف) */
 const GEN = [{id:'g1', t:'بیمه‌نامهٔ مسئولیت مدنی ۱۴۰۵', ty:'بیمه', p:'تأسیسات نوین', d:'1405/02/10', nt:'اعتبار تا ۱۴۰۶/۰۲/۱۰', by:'آقای کاوه رستمی', f:'https://example.com/f/ins.pdf#ins.pdf'},
   {id:'g2', t:'ضمانت‌نامهٔ حسن انجام کار', ty:'ضمانت‌نامه', p:'تأسیسات نوین', d:'1405/03/01', by:'آقای کاوه رستمی', f:'https://example.com/f/g.xlsx#g.xlsx\nhttps://example.com/f/g2.docx#g2.docx'}];
 const LMETA = [['l1', {sc: 'in', team: 'x:شرکت دیگر', cc: []}], ['l2', {sc: 'in', team: 's:pm', cc: []}], ['l4', {sc: 'ex', team: '', cc: ['آقای کاوه رستمی']}]];
 const lists = LMETA.map(([id, o]) => ({kind: 'مشخصات نامه', value: id + '\u00a6' + JSON.stringify(o)})).concat(TRN.map(o => ({kind: 'صندوق ورودی', value: o.id + '\u00a6' + JSON.stringify(Object.assign({}, o, {id: undefined}))})).concat(FORMS.map(f => ({kind: 'فرم آرشیو', value: JSON.stringify(f)}))).concat(GEN.map(f => ({kind: 'سند عمومی', value: JSON.stringify(f)}))).concat(PTY.map(([n, t]) => ({kind: 'پیمانکار — تماس', value: n + '\u00a6' + JSON.stringify({t, tel: t === 'emp' ? '02188000000' : '', d: ''})}))));
-/* ۶۷۸: همان چیزی که سرور واقعی دارد — مدیر اصلی سامانه و داده‌های پروژهٔ اصلی (منتقل‌شده از lib/seed-p1.json) */
+/* همان چیزی که سرور واقعی دارد — مدیر اصلی سامانه و داده‌های پروژهٔ اصلی (منتقل‌شده از lib/seed-p1.json) */
 lists.push({kind: 'مدیر اصلی سامانه', value: 'آقای کاوه رستمی'});
-/* ۶۸۴: برنامهٔ زمان‌بندی بزرگ برای آزمون کارایی (PLANBIG=40000) */
+/* برنامهٔ زمان‌بندی بزرگ برای آزمون کارایی (PLANBIG=40000) */
 if(process.env.PLANBIG){ const N = +process.env.PLANBIG; let g = '';
   for(let i = 0; i < N; i++){ if(i % 50 === 0){ g = 'g' + i; lists.push({kind: 'زمان‌بندی', value: g + '¦' + JSON.stringify({n: 'بستهٔ کاری ' + (i / 50 + 1), p: '', o: i / 50, d: 0, dep: [], pc: 0})}); }
     lists.push({kind: 'زمان‌بندی', value: 'a' + i + '¦' + JSON.stringify({n: 'فعالیت ' + i, p: g, o: i % 50, d: 3 + (i % 7), dep: i % 50 ? [{id: 'a' + (i - 1), t: 'FS', l: 0}] : [], pc: i % 3 ? 0 : 40, ty: i % 9 === 0 ? 'ds' : ''})}); } }
@@ -80,7 +80,7 @@ PTY.forEach(([n, t], j) => {
   for(let i = 1; i <= 3; i++) lt.push({id: 'lp' + j + i, created_at: '2026-10-01T08:00:00+00:00', date_fa: addDays(T0, -i * 5 - j), project: 'رویال آدرس رزیدنس', engineer: ENG[i % 3], subject: ['درخواست صورت‌جلسه', 'اعلام نظر نقشه‌ها', 'پیگیری پرداخت'][i - 1], number: 'L-9' + j + i, party: n, sent_date: addDays(T0, -i * 5 - j), notify: 'برون‌سازمانی', owner: ENG[i % 3]});
   if(t !== 'own') ct.push({id: 'cp' + j, created_at: '2026-06-01T08:00:00+00:00', date_fa: addDays(T0, -40 - j), project: 'رویال آدرس رزیدنس', engineer: ENG[j % 3], title: t === 'emp' ? 'قرارداد اصلی پیمان مدیریت' : 'قرارداد خدمات مشاوره و نظارت', number: 'CP-' + (900 + j), party: n, subject: '', amount: String(12000000000 * (j + 1)), paid: String(4000000000), start_date: addDays(T0, -40 - j), sent_date: addDays(T0, -40 - j), notify: 'برون‌سازمانی', review: 'تایید شده', owner: ENG[j % 3]});
 });
-/* ۶۱۶: پیوست برای آرشیو (PDF، تصویر، نقشه، اکسل، ورد) روی بخشی از اسناد */
+/* پیوست برای آرشیو (PDF، تصویر، نقشه، اکسل، ورد) روی بخشی از اسناد */
 const EXT = ['pdf', 'pdf', 'jpg', 'dwg', 'xlsx', 'pdf', 'docx', 'png'];
 const att = (i, base) => { const n = 1 + (i % 3); let o = []; for(let j = 0; j < n; j++){ const e = EXT[(i + j) % EXT.length]; o.push('https://example.com/f/' + base + i + '_' + j + '.' + e + '#' + encodeURIComponent(base + ' ' + i + (j ? ' - ' + (j + 1) : '') + '.' + e)); } return o.join('\n'); };
 st.forEach((x, i) => { if(i % 3 === 0) x.link = att(i, 'صورت-وضعیت'); });
@@ -90,7 +90,7 @@ const prevDay = addDays(T0, -1);
 const dayOf = d => ({rows: activities.filter(r => r.date_fa === d), prev_rows: activities.filter(r => r.date_fa === addDays(d, -1)), issues: issues.filter(r => r.date_fa === d), machines: []});
 function json(route, body, status){ return route.fulfill({status: status || 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(body)}); }
 async function install(page){
-  /* ۷۳۸: دو پیمانکار هم عکس دارند (عکس غیرمربع) تا عکس پیمانکاران در نمودارها و فهرست‌ها هم سنجیده شود */
+  /* دو پیمانکار هم عکس دارند (عکس غیرمربع) تا عکس پیمانکاران در نمودارها و فهرست‌ها هم سنجیده شود */
   await page.addInitScript(() => { try{ const u = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="130"><rect width="90" height="130" fill="#a75"/><circle cx="45" cy="50" r="22" fill="#fdb"/></svg>');
     localStorage.setItem('siteLogM.ptyAva.v1.p1', JSON.stringify([['گروهبرقپارس', u], ['نمایسنگالبرز', u]])); }catch(e){} });
   await page.route(/supabase\.co\/(rest|storage|functions)\//, async route => {
@@ -115,7 +115,7 @@ async function install(page){
         if(k){ for(let i = lists.length - 1; i >= 0; i--){ const r = lists[i]; if(r.kind !== k[1]) continue; if(v){ const pre = v[1].replace(/\*$/, ''); if(String(r.value).indexOf(pre) !== 0) continue; } if(ve && r.value !== ve[1]) continue; lists.splice(i, 1); } }
         return json(route, []); }
     }
-    /* ۶۷۹: پیام‌ها در حافظهٔ همین آزمون (ثبت، ویرایش، خواندن) */
+    /* پیام‌ها در حافظهٔ همین آزمون (ثبت، ویرایش، خواندن) */
     if(path.startsWith('nudges')){
       const NS = install.__nudges || (install.__nudges = []);
       if(req.method() === 'POST' && Array.isArray(body)){ const out = body.map(x => { const t = new Date().toISOString(); const r = Object.assign({}, x, {id: 'm' + (NS.length + 1), created_at: t, updated_at: t}); NS.push(r); return r; }); return json(route, out); }
@@ -123,13 +123,13 @@ async function install(page){
       if(req.method() === 'GET'){ const k = url.match(/[?&]kind=eq\.([^&]+)/); const kd = k ? decodeURIComponent(k[1]) : ''; const ki = url.match(/[?&]kind=in\.\(([^)]*)\)/), kin = ki ? decodeURIComponent(ki[1]).split(',').map(x => x.replace(/"/g, '')) : null; return json(route, NS.slice().reverse().filter(x => (!kd || x.kind === kd) && (!kin || kin.indexOf(x.kind) !== -1))); }
     }
     /* ثبت تازه: مثل سرور واقعی ردیف‌ها را با شناسه برمی‌گرداند (return=representation) */
-    /* ۶۴۴: ثبت فرد (سمت، تیم، …) در آزمون هم ماندگار است */
+    /* ثبت فرد (سمت، تیم، …) در آزمون هم ماندگار است */
     if(path.startsWith('people') && req.method() === 'POST' && Array.isArray(body)){ body.forEach(r => { const x = people.find(q => q.name === r.name); if(x) Object.assign(x, r); else people.push(Object.assign({active: true}, r)); }); return json(route, body); }
-    /* ۷۳۶: ویرایش صورت وضعیت در آزمون ماندگار است (بازتاب در کارت و مالی) */
+    /* ویرایش صورت وضعیت در آزمون ماندگار است (بازتاب در کارت و مالی) */
     if(path.startsWith('statements') && req.method() === 'PATCH'){ const m = url.match(/id=eq\.([^&]+)/); const r = m && st.find(x => String(x.id) === decodeURIComponent(m[1])); if(r) Object.assign(r, body); return json(route, r ? [r] : []); }
     if(req.method() === 'POST' && Array.isArray(body)) return json(route, body.map((x, i) => Object.assign({}, x, {id: 'n' + Date.now() + '_' + i})));
     if(req.method() !== 'GET') return json(route, []);
-    /* ۷۴۶: کارگران و اضافه‌کاری نمونه برای آزمون بخش کارگری */
+    /* کارگران و اضافه‌کاری نمونه برای آزمون بخش کارگری */
     if(path.startsWith('workers?') || path === 'workers') return json(route, [
       {id: 1, code: 'W1', sort: 1, name: 'رضا کریمی', role: 'بنا', active: true, join_date: '1404/01/01', shift: 'day'},
       {id: 2, code: 'W2', sort: 2, name: 'علی موسوی', role: 'کارگر ساده', active: true, join_date: '1404/01/01', shift: 'day'}]);

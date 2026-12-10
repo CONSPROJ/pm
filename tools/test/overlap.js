@@ -1,4 +1,4 @@
-/* آزمون روی‌هم‌افتادن متن (۶۰۲): صفحه‌ها و کارت‌های اصلی روی گوشی و دسکتاپ (روشن و تیره) باز می‌شوند و جای واقعی هر تکه متن
+/* آزمون روی‌هم‌افتادن متن: صفحه‌ها و کارت‌های اصلی روی گوشی و دسکتاپ (روشن و تیره) باز می‌شوند و جای واقعی هر تکه متن
    (Range.getClientRects) با بقیه سنجیده می‌شود. دو متنِ جدا که بیش از ۳px روی هم بیفتند = خطا (نام صفحه، دو متن، جای برخورد).
    متن‌های داخل آواتار، نشان‌های عمداً روی‌هم (نقطهٔ پیام، شمارنده روی آیکن)، پنهان و بریده‌شده نادیده‌اند.
    استفاده: node tools/test/overlap.js http://localhost:PORT/index.html  — خروج غیرصفر یعنی برخورد پیدا شد. */
@@ -50,7 +50,7 @@ function detect(rootSel){
       out.push('«' + a.t + '» × «' + b.t + '»  [' + path(a.el) + ' | ' + path(b.el) + '] @' + Math.round(Math.max(a.l, b.l)) + ',' + Math.round(Math.max(a.t0, b.t0)));
     }
   }
-  /* ۶۰۳: متن داخل چیپ/دکمه (قاب گرد کوچک با زمینه یا حاشیه) به لبه نچسبد و بریده نشود */
+  /* متن داخل چیپ/دکمه (قاب گرد کوچک با زمینه یا حاشیه) به لبه نچسبد و بریده نشود */
   const boxOf = el => { for(let e = el, k = 0; e && k < 4; e = e.parentElement, k++){ const c = getComputedStyle(e), b = e.getBoundingClientRect();
       if(parseFloat(c.borderTopLeftRadius) >= 8 && b.width < 360 && b.height < 56 && b.height > 14 && (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none')) return {e, b, c}; } return null; };
   const seenBox = new Set();
@@ -60,11 +60,11 @@ function detect(rootSel){
     const pl = Math.min(it.rl, it.l) - bx.b.left, pr = bx.b.right - Math.max(it.rr, it.r);
     if((pl < 2 || pr < 2) && bx.c.textOverflow !== 'ellipsis'){ seenBox.add(bx.e);
       out.push('لبه: «' + it.t + '» ' + (Math.min(pl, pr) < 0 ? 'بریده شده' : 'به لبهٔ قاب چسبیده') + ' (' + Math.round(Math.min(pl, pr)) + 'px) [' + bx.e.tagName.toLowerCase() + '.' + String(bx.e.className || '').trim().split(/\s+/).slice(0, 2).join('.') + ']'); } });
-  /* ۷۲۷: عکس اشخاص همیشه دایره — هر .ava یا عکسی که پهنا و بلندی‌اش برابر نیست، خطاست */
+  /* عکس اشخاص همیشه دایره — هر .ava یا عکسی که پهنا و بلندی‌اش برابر نیست، خطاست */
   document.querySelectorAll('.ava').forEach(av => { const r = av.getBoundingClientRect(); if(r.width < 6 || r.height < 6) return;
     const cs = getComputedStyle(av); if(cs.visibility === 'hidden' || cs.display === 'none') return;
-    /* ۷۲۹: عکس باید کل دایره را پر کند (جز ۱px قاب) و حلقهٔ رنگی دقیقاً هم‌مرکز و دور همان عکس باشد */
-    { const im = av.querySelector(':scope > img'); if(im && im.offsetWidth){ const q = im.getBoundingClientRect(); /* ۷۴۵: با حلقهٔ طرف، عکس عمداً با فاصلهٔ کوچک (تا ۲.۵px هر طرف) و هم‌مرکز درون حلقه است */ const hasRg = !!av.querySelector(':scope > .pty-ring'), tol = hasRg ? 7.5 : 2.5, ctr = Math.abs((q.left + q.width / 2) - (r.left + r.width / 2)) <= 1 && Math.abs((q.top + q.height / 2) - (r.top + r.height / 2)) <= 1; if(Math.abs(q.width - r.width) > tol || Math.abs(q.height - r.height) > tol || (hasRg && !ctr)) out.push('عکس کوچک‌تر از قاب: ' + Math.round(q.width) + ' در ' + Math.round(r.width) + ' [' + (av.parentElement ? av.parentElement.tagName.toLowerCase() + '.' + String(av.parentElement.className || '').trim().split(/\s+/).slice(0, 2).join('.') : '') + ']');
+    /* عکس باید کل دایره را پر کند (جز ۱px قاب) و حلقهٔ رنگی دقیقاً هم‌مرکز و دور همان عکس باشد */
+    { const im = av.querySelector(':scope > img'); if(im && im.offsetWidth){ const q = im.getBoundingClientRect(); /* با حلقهٔ طرف، عکس عمداً با فاصلهٔ کوچک (تا ۲.۵px هر طرف) و هم‌مرکز درون حلقه است */ const hasRg = !!av.querySelector(':scope > .pty-ring'), tol = hasRg ? 7.5 : 2.5, ctr = Math.abs((q.left + q.width / 2) - (r.left + r.width / 2)) <= 1 && Math.abs((q.top + q.height / 2) - (r.top + r.height / 2)) <= 1; if(Math.abs(q.width - r.width) > tol || Math.abs(q.height - r.height) > tol || (hasRg && !ctr)) out.push('عکس کوچک‌تر از قاب: ' + Math.round(q.width) + ' در ' + Math.round(r.width) + ' [' + (av.parentElement ? av.parentElement.tagName.toLowerCase() + '.' + String(av.parentElement.className || '').trim().split(/\s+/).slice(0, 2).join('.') : '') + ']');
         const rg = av.querySelector(':scope > .pty-ring'); if(rg && getComputedStyle(rg).display !== 'none'){ const g2 = rg.getBoundingClientRect(); if(Math.abs((g2.left + g2.width / 2) - (q.left + q.width / 2)) > 1.2 || Math.abs((g2.top + g2.height / 2) - (q.top + q.height / 2)) > 1.2 || Math.abs(g2.width - g2.height) > 1.2 || g2.width - q.width > 12 || g2.width < q.width) out.push('حلقهٔ نامتمرکز: ' + Math.round(g2.width) + '×' + Math.round(g2.height) + ' دور عکس ' + Math.round(q.width) + ' [' + (av.parentElement ? av.parentElement.tagName.toLowerCase() + '.' + String(av.parentElement.className || '').trim().split(/\s+/).slice(0, 2).join('.') : '') + ']'); } } }
     if(Math.abs(r.width - r.height) > 1.5) out.push('بیضی: عکس ' + Math.round(r.width) + '×' + Math.round(r.height) + ' [' + (av.parentElement ? av.parentElement.tagName.toLowerCase() + '.' + String(av.parentElement.className || '').trim().split(/\s+/).slice(0, 2).join('.') : '') + '>' + String(av.className).trim().split(/\s+/).slice(0, 3).join('.') + ']'); });
   return {n: items.length, hits: Array.from(new Set(out)).slice(0, 30)};
