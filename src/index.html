@@ -35516,6 +35516,15 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
   :is(html,#z0) :is(body,#z1) .af .af-foot > .af-st:not(#z9):not(#z8){order:-4;flex:1 0 100%;margin:0;justify-content:center;font-size:12px;}
   :is(html,#z0) :is(body,#z1) .af .af-foot > .af-st.hint:not(#z9):not(#z8){display:none;}
 }
+/* گوشهٔ دکمه‌ها یک مقیاس: کوچک (تا ۳۰px) ۸، متوسط (۳۱ تا ۴۰) ۱۰، بزرگ ۱۲؛ قرصی‌ها دست نخورده */
+:is(html,#z0) :is(body,#z1) :is(.hdb2-vs > button, .dlc, .ctx-nav > button, .ctg-f, .axh-e, .phb-f):not(#z9):not(#z8){border-radius:8px !important;}
+:is(html,#z0) :is(body,#z1) :is(.tab, .adm-newbtn, .aq-ch > button, .vb-print, .bmode, .tk-addbtn, .ws-badd, .phb-b, .phb-hr, .phb-sub > button, .lf-sv, .lf-tabs > button, .mx-btn, .um-addbtn, .hr-tabs > button, .ns-btn, .axh-b, .tms-ub, .ctc-mb, .dk-tab, .pc2-a, .wh-pb, .arc-addb, .afm-dl, .xlh-subs > button, .h3-rp, .xlh-b):not(#z9):not(#z8){border-radius:10px !important;}
+:is(html,#z0) :is(body,#z1) :is(.phb-moreb):not(#z9):not(#z8){border-radius:12px !important;}
+/* باز شدن نرم پنجره‌ها: پنجره‌ای که حرکت باز شدن خودش را ندارد، پرده‌اش محو و کارتش کمی بالا می‌آید (بی‌ویژگی، پس هر حرکت اختصاصی برنده است) */
+:where(.modal-bg:not([hidden])){animation:fadeIn .18s ease both;}
+:where(.modal-bg:not([hidden])) > :where(.modal-card, .ctc-modal, .ct-card, .modal){animation:popIn .26s cubic-bezier(.22,.7,.2,1) both;}
+#ctProfModal .ct-body.ct-ready{animation:fadeIn .24s ease both;}
+@media (prefers-reduced-motion:reduce){ :where(.modal-bg:not([hidden])), :where(.modal-bg:not([hidden])) > *, #ctProfModal .ct-body.ct-ready{animation:none !important;} }
 :is(html,#z0) :is(body,#z1) .af .ctp{grid-column:1/-1;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in{position:relative;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in > svg{position:absolute;inset-inline-start:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none;}
@@ -39999,10 +40008,11 @@ body.axq-open{overflow:hidden;}
       }
     });
 
+    /* مرجع کادر نگه داشته می‌شود؛ شنوندهٔ input ممکن است تقویم را همان وسط ببندد (target = null) */
     function fire(){
-      if(!target) return;
-      target.dispatchEvent(new Event('input', {bubbles:true}));
-      target.dispatchEvent(new Event('change', {bubbles:true}));
+      const t = target; if(!t) return;
+      t.dispatchEvent(new Event('input', {bubbles:true}));
+      t.dispatchEvent(new Event('change', {bubbles:true}));
     }
   })();
 
@@ -67128,7 +67138,7 @@ body.axq-open{overflow:hidden;}
       if(pt0 === 'cons' || pt0 === 'emp' || pt0 === 'own'){
         const ttl0 = bg.querySelector('.mc-head'), body0 = bg.querySelector('.ct-body');
         try{ if(ttl0){ ttl0.insertAdjacentHTML('afterbegin', ctAvaHtml(name)); bg.querySelector('.mc-title').insertAdjacentHTML('beforeend', '<small>' + esc(ctrRoleLabel(name)) + '</small>'); } try{ const ob = ctOwnBadge(name); if(ob) bg.querySelector('.mc-title').insertAdjacentHTML('beforeend', ob); }catch(e2){} }catch(e){}
-        if(body0) body0.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '');
+        if(body0){ body0.classList.add('ct-ready'); } if(body0) body0.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '');
         ct4Head();
         return;
       }
@@ -67141,6 +67151,8 @@ body.axq-open{overflow:hidden;}
     if(!document.body.contains(bg)) return;      // کاربر زودتر بسته است
 
     const body = bg.querySelector('.ct-body');
+    /* محتوای رسیده جای «در حال دریافت» را نرم می‌گیرد (یک بار؛ بازسازی‌های بعدی چشمک نمی‌زنند) */
+    if(body) body.classList.add('ct-ready');
     const ttl = bg.querySelector('.mc-head');
     if(ttl && card) ttl.insertAdjacentHTML('afterbegin', ctAvaHtml(name));
     if(ttl){ try{ const rr = ctRepRow(name); if(rr) ttl.insertAdjacentHTML('afterend', rr); }catch(e){} }
@@ -104114,7 +104126,8 @@ body.axq-open{overflow:hidden;}
     /* مقدارهایی که کد عوض می‌کند (حذف فیلترها، کپسول ✕) بی‌رویداد change: بعد از هر کلیک همگام می‌شوند */
     let raf = 0;
     const syncAll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      document.querySelectorAll('select.ns-native').forEach(sync);
+      /* بی‌اندیس: آرگومان دوم sync یعنی «همگام‌سازی کامل»؛ forEach(sync) هر کلیک همهٔ دکمه‌ها را دوباره می‌نوشت */
+      document.querySelectorAll('select.ns-native').forEach(x => sync(x));
       /* دکمه‌ای که select اش رفته یا عوض شده، می‌رود */
       document.querySelectorAll('.ns-btn').forEach(b => { if(!b.__sel || !b.__sel.isConnected || b.__sel.__nsBtn !== b || b.previousElementSibling !== b.__sel) b.remove(); });
     }); };
