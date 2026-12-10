@@ -35495,6 +35495,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .af .afr-more b{font-size:12.5px;font-weight:800;}
 :is(html,#z0) :is(body,#z1) .af .afr-more small{font-size:11px;color:var(--muted);font-weight:500;}
 :is(html,#z0) :is(body,#z1) .af .af-sec.af-hid{display:none !important;}
+:is(html,#z0) :is(body,#z1) .af .af-dup:not([hidden]){display:block;margin-top:6px;font-size:11.5px;color:var(--alert);line-height:1.6;}
 :is(html,#z0) :is(body,#z1) .af .ctp{grid-column:1/-1;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in{position:relative;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in > svg{position:absolute;inset-inline-start:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none;}
@@ -79349,7 +79350,7 @@ body.axq-open{overflow:hidden;}
               + '<option value=""' + (ctIsInvoice(r) ? '' : ' selected') + '>قرارداد</option>'
               + '<option value="فاکتور"' + (ctIsInvoice(r) ? ' selected' : '') + '>فاکتور</option></select></div>')
           + f('a-cTitle','عنوان قرارداد', pick(r,AD.cTitle), false, 'contractSubjectList')
-          + f('a-cNo','شماره قرارداد', pick(r,AD.cNo), false, 'contractNoList')
+          + f('a-cNo','شماره قرارداد', pick(r,AD.cNo), false, 'contractNoList').replace('</div>', (isNewItem ? '<button type="button" class="af-sug" data-afcsug="1" hidden></button>' : '') + '<small class="af-dup" hidden></small></div>')
           + f('a-cParty','طرف قرارداد', pick(r,AD.cParty), false, 'contractPartyList')
           /* الحاقیه فقط از فرم مخصوص الحاقیه (ctAmdOpen) ساخته می‌شود؛ این‌جا ردیف الحاقیه فقط نشانش را دارد
              و برای قرارداد تازه، میان‌بر «ثبت الحاقیه برای قرارداد موجود» همان فرم مخصوص را باز می‌کند */
@@ -82792,7 +82793,7 @@ body.axq-open{overflow:hidden;}
   window.afKeepRead = (host, kind) => { const o = {}; (AF_KEEP[kind] || []).forEach(c => { const el = host.querySelector('.af .' + c); if(el && String(el.value || '').trim()) o[c] = el.value; }); return o; };
   window.afKeepApply = (host, o) => { const af = host.querySelector('.af'); if(!af || !o) return; af.__keep = o; af.__drChecked = true;
     Object.keys(o).forEach(c => afSet(af, af.querySelector('.' + c), o[c]));
-    setTimeout(() => { try{ afSugNo(af); afSync(af); const f = af.querySelector('[data-afrq] input'); const sc = afScroller(af); if(sc) sc.scrollTop = 0; if(f){ f.__noPop = true; f.focus({preventScroll: true}); } }catch(e){} }, 60); };
+    setTimeout(() => { try{ afSugNo(af); afCNo(af); afSync(af); const f = af.querySelector('[data-afrq] input'); const sc = afScroller(af); if(sc) sc.scrollTop = 0; if(f){ f.__noPop = true; f.focus({preventScroll: true}); } }catch(e){} }, 60); };
 
   /* پیش‌نویس: هر فرم ثبت تازه (برای هر پروژه و هر دسته) روی همین دستگاه نگه داشته می‌شود تا بستن نیمه‌کاره چیزی را گم نکند */
   const afDK = kind => { let pj = ''; try{ pj = (document.getElementById('projectName') || {}).value || ''; }catch(e){} return 'siteLogM.afDraft.v1:' + pj + ':' + kind; };
@@ -82868,7 +82869,7 @@ body.axq-open{overflow:hidden;}
   function afSync(af){
     if(!af || !af.isConnected) return;
     try{ afSmart(af); }catch(e){}
-    
+    if(!af.__cno && af.querySelector('.a-cNo')){ af.__cno = 1; try{ afCNo(af); }catch(e){} }
     const miss = [];
     af.querySelectorAll('[data-afrq]').forEach(f => { const i = f.querySelector('.' + f.dataset.afrq); if(i && !afVal(i)) miss.push(f); else f.classList.remove('af-bad'); });
     af.querySelectorAll('.af-nav [data-afgo]').forEach(b => { const sec = af.querySelector('[data-afs="' + b.dataset.afgo + '"]'); if(!sec) return;
@@ -82923,6 +82924,26 @@ body.axq-open{overflow:hidden;}
     b.hidden = !nx || !!afVal(no); b.dataset.v = nx ? toFa(nx) : '';
     b.innerHTML = nx ? 'شمارهٔ بعدی این قرارداد: <b>' + toFa(nx) + '</b> <span>— استفاده</span>' : '';
   }
+  /* قرارداد: شمارهٔ بعدی پیشنهاد می‌شود (همان پیشوند پرتکرار، بزرگ‌ترین عدد + ۱) و شمارهٔ تکراری همان لحظه هشدار می‌گیرد */
+  function afCNo(af){
+    const no = af && af.querySelector('.a-cNo'); if(!no) return; const fld = no.closest('.field'); if(!fld) return;
+    const b = fld.querySelector('[data-afcsug]'), w = fld.querySelector('.af-dup'), v = String(no.value || '').trim();
+    const host = af.closest('[data-id]'), id = host ? host.dataset.id : '';
+    if(w){ let hit = null; try{ hit = v && window.ctNoTaken ? window.ctNoTaken(id, '', v) : null; }catch(e){}
+      w.hidden = !hit; w.innerHTML = hit ? 'این شماره قبلاً برای <b>' + esc(String(pick(hit, AD.cTitle) || '—')) + '</b>' + (pick(hit, AD.cParty) ? ' · ' + esc(String(pick(hit, AD.cParty))) : '') + ' ثبت شده است.' : ''; }
+    if(!b) return;
+    const G = new Map(); let fa = 0, n = 0;
+    (typeof adminAll !== 'undefined' ? adminAll : []).forEach(x => { if(x.kind !== 'contract') return; const raw = String(pick(x.row, AD.cNo) || '').trim(); if(!raw) return;
+      const m = toEn(raw).match(/^(.*?)(\d+)\s*$/); if(!m) return; n++; if(/[۰-۹]/.test(raw)) fa++;
+      const g = G.get(m[1]) || {c: 0, mx: 0, len: 0}; g.c++; if(+m[2] > g.mx){ g.mx = +m[2]; g.len = m[2].length; } G.set(m[1], g); });
+    let best = null, pre = ''; G.forEach((g, k) => { if(!best || g.c > best.c){ best = g; pre = k; } });
+    let nx = ''; if(best){ nx = String(best.mx + 1); while(nx.length < best.len) nx = '0' + nx; nx = pre + (fa * 2 > n ? toFa(nx) : nx); }
+    b.hidden = !nx || !!v; b.dataset.v = nx;
+    b.innerHTML = nx ? 'شمارهٔ بعدی: <b>' + esc(nx) + '</b> <span>— استفاده</span>' : '';
+  }
+  document.addEventListener('input', e => { const t = e.target; if(t.matches && t.matches('.af .a-cNo')) setTimeout(() => afCNo(t.closest('.af')), 120); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-afcsug]'); if(!b) return; e.preventDefault();
+    const no = b.closest('.field').querySelector('.a-cNo'); no.value = b.dataset.v || ''; no.dispatchEvent(new Event('input', {bubbles: true})); no.dispatchEvent(new Event('change', {bubbles: true})); b.hidden = true; });
   document.addEventListener('input', e => { const t = e.target; if(t.matches && t.matches('.af .a-sCno, .af .a-sName, .af .a-sNo')) setTimeout(() => afSugNo(t.closest('.af')), 120); });
   document.addEventListener('change', e => { const t = e.target; if(t.matches && t.matches('.af .a-sCno, .af .a-sName')) setTimeout(() => afSugNo(t.closest('.af')), 120); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-afsug]'); if(!b) return; e.preventDefault();
