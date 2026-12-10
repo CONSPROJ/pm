@@ -29511,41 +29511,103 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   @media (max-width:700px){ .tk-more-m{inset-inline-end:auto !important;inset-inline-start:0 !important;max-width:calc(100vw - 24px);} }
 
   /* ====== کنسول مدیریت ====== */
-  #acM{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:240px minmax(0,1fr);background:var(--canvas, var(--bg, #f3f5f8));color:var(--ink);}
+  /* کنسول مدیریت: منوی گروه‌بندی‌شده + صفحه‌های فهرستی یکدست؛ روی گوشی فهرست بخش‌ها و بعد صفحهٔ هر بخش */
+  #acM{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:264px minmax(0,1fr);background:var(--canvas, var(--bg, #f3f5f8));color:var(--ink);}
   html.ac-open, html.ac-open body{overflow:hidden;}
-  #acM .ac-nav{display:flex;flex-direction:column;gap:2px;padding:16px 12px;background:var(--surface);border-inline-end:1px solid var(--line);overflow:auto;}
-  #acM .ac-brand{display:flex;flex-direction:column;padding:4px 10px 14px;margin-bottom:6px;border-bottom:1px solid var(--line);} #acM .ac-brand b{font-size:15px;font-weight:800;} #acM .ac-brand small{font-size:11.5px;color:var(--muted);}
-  #acM .ac-nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:600;color:color-mix(in srgb, var(--ink) 80%, var(--muted));}
-  #acM .ac-nav button svg{width:18px;height:18px;flex:none;color:var(--muted);} #acM .ac-nav button:hover{background:color-mix(in srgb, var(--ink) 5%, transparent);}
-  #acM .ac-nav button.on{background:color-mix(in srgb, var(--vz1, #2a6fa0) 10%, transparent);color:var(--ink);font-weight:800;} #acM .ac-nav button.on svg{color:var(--vz1, #2a6fa0);}
-  #acM .ac-nav .ac-x{margin-top:auto;color:var(--muted);justify-content:flex-start;} #acM .ac-nav .ac-x > *{flex:none;position:static;} #acM .ac-x svg.xi{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;}
-  #acM .ac-body{overflow:auto;padding:24px 28px 40px;}
-  #acM .ac-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;} #acM .ac-h h2{margin:0;font-size:20px;font-weight:800;} #acM .ac-h small{font-size:12px;color:var(--muted);}
-  #acM .ac-ov .wsa{margin:0 0 14px;} #acM .ac-ov .wsa-h{display:none;}
-  @media (max-width:900px){ #acM .wsa-g{grid-template-columns:repeat(2, minmax(0,1fr));} #acM .wsa-g > :last-child{grid-column:1 / -1;} }
-  #acM .ac-2{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:14px;margin-bottom:14px;}
-  #acM .ac-box{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);}
-  #acM .ac-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;} #acM .ac-bh b{font-size:13.5px;font-weight:800;}
-  #acM .ac-g{display:grid;}
-  #acM .ac-card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:12px;border-radius:14px;background:var(--surface);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);transition:border-color .15s, box-shadow .15s;}
-  #acM .ac-card:hover{border-color:color-mix(in srgb, var(--ink) 18%, var(--line));box-shadow:0 8px 22px -18px rgba(0,0,0,.4);}
-  #acM .ac-ci{display:grid;place-items:center;background:color-mix(in srgb, var(--vz1, #2a6fa0) 10%, transparent);color:var(--vz1, #2a6fa0);} #acM .ac-ci svg{width:18px;height:18px;}
-  #acM .ac-cx{display:flex;flex-direction:column;gap:2px;min-width:0;} #acM .ac-cx b{font-size:13.5px;font-weight:800;} #acM .ac-cx small{font-size:11.5px;color:var(--muted);line-height:1.6;}
-  #acM .ac-cx em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink);margin-top:2px;} #acM .ac-cx em i{font-style:normal;} #acM .ac-on, #acM .ac-warn{color:#b0700f;} #acM .ac-bad{color:#c4453a;}
-  #acM .ac-n{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--field);} #acM .ac-n.hot{background:#c4453a;color:#fff;}
-  #acM .ac-go{color:var(--muted);display:grid;} #acM .ac-go svg{width:16px;height:16px;}
-  #acM .ac-chk .bk-row{padding:6px 0;} #acM .ac-evs{display:flex;flex-direction:column;gap:2px;}
-  #acM .ac-ev{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent);font-size:12.5px;}
+  #acM svg{display:block;}
+  #acM .ac-nav{display:flex;flex-direction:column;gap:2px;padding:14px 12px 12px;background:var(--surface);border-inline-end:1px solid var(--line);overflow:auto;min-height:0;}
+  #acM .ac-brand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;}
+  #acM .ac-bi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft, var(--field));color:var(--ink);} #acM .ac-bi svg{width:18px;height:18px;}
+  #acM .ac-bt{flex:1;min-width:0;display:flex;flex-direction:column;} #acM .ac-bt b{font-size:14.5px;font-weight:800;line-height:1.4;} #acM .ac-bt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #acM .ac-x{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);} #acM .ac-x:hover{background:var(--field);color:var(--ink);} #acM .ac-x svg{width:16px;height:16px;}
+  #acM .ac-q{display:flex;align-items:center;gap:8px;height:38px;margin:0 0 6px;padding:0 11px;border-radius:10px;background:var(--field);color:var(--muted);border:1px solid transparent;}
+  #acM .ac-q:focus-within{border-color:color-mix(in srgb, var(--ink) 30%, var(--line));background:var(--surface);}
+  #acM .ac-q svg{width:15px;height:15px;flex:none;} #acM .ac-q input{all:unset;flex:1;min-width:0;font:inherit;font-size:12.5px;color:var(--ink);}
+  #acM .ac-ng{display:flex;flex-direction:column;gap:1px;padding:6px 0;} #acM .ac-ng + .ac-ng{border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent);}
+  #acM .ac-ng > u{text-decoration:none;font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 10px 4px;}
+  #acM .ac-ng button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:10px;min-height:38px;padding:7px 10px;border-radius:9px;font-size:13px;color:color-mix(in srgb, var(--ink) 82%, var(--muted));}
+  #acM .ac-ng button > svg{width:18px;height:18px;flex:none;color:var(--muted);}
+  #acM .ac-ng button:hover{background:var(--field);}
+  #acM .ac-ng button.on{background:var(--accent-soft, var(--field));color:var(--ink);} #acM .ac-ng button.on b{font-weight:800;} #acM .ac-ng button.on > svg{color:var(--ink);}
+  #acM .ac-nt{flex:1;min-width:0;display:flex;flex-direction:column;} #acM .ac-nt b{font-weight:600;line-height:1.5;} #acM .ac-nt small{display:none;}
+  #acM .ac-nc{display:none;}
+  #acM .ac-nb{font-style:normal;margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:var(--field);color:var(--ink);}
+  #acM .ac-nb.hot{background:var(--alert, #c4453a);color:#fff;}
+  #acM .ac-back2{all:unset;box-sizing:border-box;cursor:pointer;margin-top:auto;display:flex;align-items:center;gap:10px;min-height:38px;padding:7px 10px;border-radius:9px;font-size:12.5px;color:var(--muted);}
+  #acM .ac-back2:hover{background:var(--field);color:var(--ink);} #acM .ac-back2 svg{width:17px;height:17px;}
+  #acM .ac-main{display:flex;flex-direction:column;min-width:0;min-height:0;}
+  #acM .ac-mbar{display:none;}
+  #acM .ac-body{flex:1;min-height:0;overflow:auto;padding:28px 32px 48px;}
+  #acM .ac-body > *{max-width:1080px;margin-inline:auto;}
+  #acM .ac-h{display:flex;flex-direction:column;gap:3px;margin-bottom:20px;} #acM .ac-h h2{margin:0;font-size:20px;font-weight:800;line-height:1.5;} #acM .ac-h small{font-size:12.5px;color:var(--muted);line-height:1.8;}
+  #acM .ac-grp{margin-bottom:22px;} #acM .ac-grp > h3{margin:0 2px 8px;font-size:12px;font-weight:700;color:var(--muted);}
+  #acM .ac-list{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card, 14px);overflow:hidden;}
+  #acM .ac-list.c2{grid-template-columns:repeat(2, minmax(0,1fr));}
+  #acM .ac-card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:36px minmax(0,1fr) auto 16px;align-items:center;gap:12px;min-height:64px;padding:12px 16px;transition:background .15s;}
+  #acM .ac-list > .ac-card + .ac-card{border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
+  #acM .ac-list.c2 > .ac-card:nth-child(2){border-top:0;} #acM .ac-list.c2 > .ac-card:nth-child(even){border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
+  #acM .ac-card:hover{background:color-mix(in srgb, var(--field) 70%, transparent);} #acM .ac-card:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;}
+  #acM .ac-ci{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--field);color:var(--ink);} #acM .ac-ci svg{width:18px;height:18px;}
+  #acM .ac-cx{display:flex;flex-direction:column;gap:1px;min-width:0;} #acM .ac-cx b{font-size:13.5px;font-weight:700;line-height:1.6;} #acM .ac-cx small{font-size:11.5px;color:var(--muted);line-height:1.7;}
+  #acM .ac-ce{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:0;max-width:240px;}
+  #acM .ac-ce em{font-style:normal;font-size:11.5px;color:var(--muted);text-align:end;line-height:1.6;} #acM .ac-ce em i{font-style:normal;}
+  #acM .ac-on, #acM .ac-warn{color:var(--warn, #b0700f) !important;} #acM .ac-bad{color:var(--alert, #c4453a) !important;font-weight:700;}
+  #acM .ac-n{font-style:normal;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--field);} #acM .ac-n.hot{background:var(--alert, #c4453a);color:#fff;}
+  #acM .ac-go{color:var(--muted);display:grid;opacity:.7;} #acM .ac-go svg{width:16px;height:16px;}
+  #acM .ac-2{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:14px;margin-bottom:22px;align-items:start;}
+  #acM .ac-box{padding:14px 16px;border-radius:var(--r-card, 14px);background:var(--surface);border:1px solid var(--line);margin-bottom:14px;}
+  #acM .ac-2 > .ac-box{margin:0;}
+  #acM .ac-bh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px;min-height:28px;} #acM .ac-bh b{font-size:13.5px;font-weight:800;} #acM .ac-bh small{font-size:11.5px;color:var(--muted);}
+  #acM .ac-note{margin-top:4px;margin-bottom:0;padding-inline:2px;font-size:12px;line-height:1.9;color:var(--muted);}
+  #acM .ac-chk{display:flex;flex-direction:column;}
+  #acM .ac-chk .bk-row{background:none;border-radius:0;padding:9px 2px;font-size:12.5px;} #acM .ac-chk .bk-row + .bk-row{border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent);}
+  #acM .ac-chk .bk-row > i{flex-basis:8px;height:8px;margin-top:7px;} #acM .ac-chk .bk-row small{line-height:1.7;}
+  #acM .ac-evs{display:flex;flex-direction:column;}
+  #acM .ac-ev{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 2px;font-size:12.5px;} #acM .ac-ev + .ac-ev{border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent);}
   #acM .ac-ev small{font-size:11px;color:var(--muted);white-space:nowrap;} #acM .ac-ev u{text-decoration:none;color:var(--muted);} #acM .ac-evt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  #acM .ac-more{all:unset;cursor:pointer;align-self:flex-start;margin-top:8px;font-size:12px;font-weight:800;color:var(--vz1, #2a6fa0);} #acM .ac-empty{font-size:12px;color:var(--muted);padding:6px 0;}
-  #tabBar .tab-ac .ic svg{width:20px;height:20px;}
+  #acM .ac-more{all:unset;cursor:pointer;align-self:flex-start;margin-top:8px;font-size:12px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;} #acM .ac-empty{font-size:12px;color:var(--muted);padding:8px 2px;line-height:1.9;}
+  /* نوار وضعیت نمای کلی: یک قاب با خانه‌های جدا، رنگ فقط برای وضعیت */
+  #acM .ac-ov{margin-bottom:22px;} #acM .ac-ov .wsa{margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-card, 14px);background:var(--surface);overflow:hidden;} #acM .ac-ov .wsa-h{display:none;}
+  #acM .ac-ov .wsa-g{gap:0;grid-template-columns:repeat(5, minmax(0,1fr));}
+  #acM .ac-ov .wsa-t{border:0;border-radius:0;padding:14px 16px;background:none;gap:10px;} #acM .ac-ov .wsa-t + .wsa-t{border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
+  #acM .ac-ov .wsa-t:hover{background:color-mix(in srgb, var(--field) 70%, transparent);}
+  #acM .ac-ov .wsa-t::before{display:none;} #acM .ac-ov .wsa-t.warn .wsa-x b{color:var(--warn, #b0700f);}
+  #acM .ac-ov .wsa-i{width:32px;height:32px;border-radius:9px;background:var(--field);color:var(--ink);}
+  #acM .ac-ov .wsa-x b{font-size:16px;} #acM .ac-ov .wsa-t.bad .wsa-x b{color:var(--alert, #c4453a);}
   html.ac-open #profileModal{z-index:65!important;} html.ac-open #toTop{display:none!important;}
+  @media (max-width:1180px) and (min-width:901px){ #acM .ac-list.c2{grid-template-columns:1fr;} #acM .ac-list.c2 > .ac-card:nth-child(2){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} #acM .ac-list.c2 > .ac-card:nth-child(even){border-inline-start:0;} #acM .ac-ov .wsa-g{grid-template-columns:repeat(3, minmax(0,1fr));} #acM .ac-ov .wsa-t:nth-child(4){border-inline-start:0;} #acM .ac-ov .wsa-t:nth-child(n+4){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} #acM .ac-ov .wsa-g > :last-child{grid-column:auto;} }
+  /* گوشی: صفحهٔ اول فهرست بخش‌ها؛ با زدن هر بخش صفحهٔ آن با دکمهٔ برگشت */
   @media (max-width:900px){
-    #acM{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);}
-    #acM .ac-nav{flex-direction:row;overflow-x:auto;padding:10px;gap:4px;border-inline-end:0;border-bottom:1px solid var(--line);scrollbar-width:none;}
-    #acM .ac-brand{display:none;} #acM .ac-nav button{flex:none;white-space:nowrap;padding:8px 12px;} #acM .ac-nav .ac-x{margin:0;order:-1;}
-    #acM .ac-body{padding:16px 14px 90px;} #acM .ac-h{flex-direction:column;gap:2px;} #acM .ac-h h2{font-size:18px;} #acM .ac-2{grid-template-columns:1fr;} 
+    #acM{grid-template-columns:1fr;}
+    #acM .ac-nav{border:0;padding:12px 14px calc(24px + env(safe-area-inset-bottom));background:var(--canvas, var(--bg, #f3f5f8));}
+    #acM.ac-in:not(.ac-qon) .ac-nav{display:none;} #acM:not(.ac-in):not(.ac-qon) .ac-main{display:none;}
+    #acM.ac-qon{grid-template-rows:auto minmax(0,1fr);} #acM.ac-qon .ac-ng, #acM.ac-qon .ac-back2, #acM.ac-qon .ac-mbar{display:none;} #acM.ac-qon .ac-nav{padding-bottom:0;overflow:visible;}
+    #acM .ac-brand{padding:2px 2px 12px;} #acM .ac-bt b{font-size:17px;}
+    #acM .ac-q{height:42px;margin-bottom:10px;background:var(--surface);border-color:var(--line);}
+    #acM .ac-ng{padding:0;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card, 14px);overflow:hidden;gap:0;}
+    #acM .ac-ng + .ac-ng{border-top:1px solid var(--line);}
+    #acM .ac-ng > u{padding:9px 14px 3px;}
+    #acM .ac-ng button{border-radius:0;min-height:60px;padding:10px 14px;gap:12px;}
+    #acM .ac-ng button + button{border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
+    #acM .ac-ng button > svg{width:20px;height:20px;color:var(--ink);}
+    #acM .ac-ng button.on{background:none;} #acM .ac-ng button.on b{font-weight:600;}
+    #acM .ac-nt b{font-size:14px;} #acM .ac-nt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #acM .ac-nc{display:grid;flex:none;color:var(--muted);opacity:.7;} #acM .ac-nc svg{width:16px;height:16px;}
+    #acM .ac-nb{margin-inline-start:0;}
+    #acM .ac-back2{margin-top:4px;justify-content:center;border:1px solid var(--line);background:var(--surface);min-height:44px;}
+    #acM .ac-mbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;min-height:52px;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--line);}
+    #acM .ac-mb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:2px;height:40px;min-width:40px;padding:0 8px;border-radius:10px;font-size:13px;color:var(--ink);justify-content:center;} #acM .ac-mb:active{background:var(--field);} #acM .ac-mb svg{width:20px;height:20px;}
+    #acM .ac-mt{font-size:14.5px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #acM .ac-body{padding:16px 14px calc(40px + env(safe-area-inset-bottom));}
+    #acM .ac-h{margin-bottom:14px;} #acM .ac-h h2{display:none;}
+    #acM .ac-2{grid-template-columns:1fr;}
+    #acM .ac-list.c2{grid-template-columns:1fr;} #acM .ac-list.c2 > .ac-card:nth-child(2){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} #acM .ac-list.c2 > .ac-card:nth-child(even){border-inline-start:0;}
+    #acM .ac-card{grid-template-columns:36px minmax(0,1fr) auto 16px;padding:12px 14px;gap:10px;}
+    #acM .ac-ce{max-width:none;grid-column:2 / 4;grid-row:2;justify-content:flex-start;} #acM .ac-ce:empty{display:none;} #acM .ac-ce em{text-align:start;}
+    #acM .ac-go{grid-column:4;grid-row:1;}
+    #acM .ac-ov .wsa-g{grid-template-columns:repeat(2, minmax(0,1fr));} #acM .ac-ov .wsa-t + .wsa-t{border-inline-start:0;} #acM .ac-ov .wsa-t:nth-child(even){border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);} #acM .ac-ov .wsa-t:nth-child(n+3){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} #acM .ac-ov .wsa-g > :last-child{grid-column:1 / -1;border-inline-start:0;}
   }
+  #tabBar .tab-ac .ic svg{width:20px;height:20px;}
 
   /* بخش‌های میز کار که پنجره‌ای بودند: روی دسکتاپ صفحهٔ کامل در جای محتوا */
   :is(html,#z0) .modal-bg.fx-page{z-index:46 !important;background:var(--canvas, var(--bg, #f3f5f8)) !important;backdrop-filter:none !important;padding:0;align-items:stretch;justify-content:center;}
@@ -29791,7 +29853,8 @@ body.adm-selon #adminView .afr[data-afrkind]::before{top:50% !important;margin-t
 .flp-blkl button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.flp-blkl u{text-decoration:none;font-size:10.5px;padding:0 5px;border-radius:99px;background:color-mix(in srgb,currentColor 15%,transparent)}
 .og-link{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.og-link u{text-decoration:none;font-size:12px;font-weight:700}.og-link u small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
 .og-lsug{display:flex;gap:6px;flex-wrap:wrap}.og-lsug button{display:inline-flex;align-items:center;gap:6px}.og-lsug i{font-style:normal;font-size:10.5px;color:var(--muted)}.og-lrow{display:flex;gap:6px}.og-lrow input{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--field);font:inherit;padding:0 10px;min-width:0}
-.sys-k{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.sys-k1{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:start;font:inherit}.sys-k1 u{text-decoration:none;font-size:12px;color:var(--muted)}.sys-k1 b{font-size:22px;font-weight:800}.sys-k1 small{font-size:11px;color:var(--muted)}.sys-k1.hot b{color:#c0392b}.sys-k1.btn{cursor:pointer}.sys-k1.btn b{font-size:15px;color:var(--sky,#2f6f9f)}
+.sys-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,14px);overflow:hidden}.sys-k1{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:14px 16px;text-align:start;min-width:0}.sys-k1+.sys-k1{border-inline-start:1px solid color-mix(in srgb,var(--line) 75%,transparent)}.sys-k1 u{text-decoration:none;font-size:11.5px;color:var(--muted)}.sys-k1 b{font-size:20px;font-weight:800;line-height:1.4}.sys-k1 small{font-size:11px;color:var(--muted);line-height:1.6}.sys-k1.hot b{color:var(--alert,#c4453a)}.sys-k1.btn{cursor:pointer}.sys-k1.btn:hover{background:color-mix(in srgb,var(--field) 70%,transparent)}.sys-k1.btn b{font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#acM p.sys-adm{margin:0;font-size:12.5px;line-height:1.9;color:var(--muted)}
 .sys-pl{display:flex;flex-direction:column;gap:8px}.sys-p{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--field);border-inline-start:3px solid hsl(var(--h) 55% 50%)}
 .sys-cv{flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:hsl(var(--h) 45% 92%);color:hsl(var(--h) 50% 35%);font-weight:800;position:relative}.sys-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sys-pm{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.sys-pm>b{font-size:14px;display:flex;align-items:center;gap:6px}.sys-pm small{font-size:11.5px;color:var(--muted)}.sys-cur{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:99px;background:hsl(var(--h) 55% 50% / .14);color:hsl(var(--h) 50% 38%)}
@@ -29799,7 +29862,7 @@ body.adm-selon #adminView .afr[data-afrkind]::before{top:50% !important;margin-t
 .sys-pa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.sys-adm p{margin:0;font-size:12.5px;line-height:1.9;color:var(--muted)}
 .sys-ho{display:flex;flex-direction:column;gap:10px}.sys-ho label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.sys-ho label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.sys-ho input:not([type=checkbox]){height:40px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:inherit;padding:0 10px}
 .sys-ml{display:flex;flex-direction:column;gap:6px}.sys-mr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--field)}.sys-mr>span{flex:1;display:flex;flex-direction:column}.sys-mr small{font-size:11px;color:var(--muted)}.sys-mr select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font:inherit}
-@media (max-width:760px){.sys-k{grid-template-columns:1fr 1fr}.sys-p{flex-wrap:wrap}.sys-pa{width:100%;justify-content:flex-start}}
+@media (max-width:760px){.sys-k{grid-template-columns:1fr 1fr}.sys-k1:nth-child(odd){border-inline-start:0}.sys-k1:nth-child(n+3){border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}.sys-k1:last-child{grid-column:1/-1}.sys-p{flex-wrap:wrap}.sys-pa{width:100%;justify-content:flex-start}}
 /* اشخاص — دکمه‌ها مثل بقیهٔ سایت، فهرست پرسنل یک‌ستونه و خوانا */
 :is(html,#z0) :is(body,#z1) .cdx-tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
@@ -30088,7 +30151,7 @@ html.co-space .co-sw button.on{color:#7a5bc4}
 
  
  
-:is(html,#z0) :is(body,#z1) #acM .axh2{position:relative;border:1px solid color-mix(in srgb, var(--line) 85%, transparent);border-radius:16px;background:var(--surface);overflow:hidden;}
+:is(html,#z0) :is(body,#z1) #acM .axh2{position:relative;}
 
 
 
@@ -30101,7 +30164,7 @@ html.co-space .co-sw button.on{color:#7a5bc4}
 :is(html,#z0) :is(body,#z1) #acM .axh-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--ink);background:var(--field);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);transition:border-color .15s, background .15s;white-space:nowrap;}
 :is(html,#z0) :is(body,#z1) #acM .axh-b svg{width:13px;height:13px;opacity:.55;} :is(html,#z0) :is(body,#z1) #acM .axh-b:hover{border-color:color-mix(in srgb, var(--ink) 25%, var(--line));}
 :is(html,#z0) :is(body,#z1) #acM .axh-b.go{color:#2a6fa0;background:color-mix(in srgb, #2a6fa0 8%, var(--surface));border-color:color-mix(in srgb, #2a6fa0 28%, transparent);}
-:is(html,#z0) :is(body,#z1) #acM .axh-tw{padding:0 16px 14px 16px;padding-inline-start:60px;}
+:is(html,#z0) :is(body,#z1) #acM .axh-tw{padding:0;}
 
 
  
@@ -30129,7 +30192,7 @@ html.pj-gated body > *:not(#pjGate):not(script){visibility:hidden!important;}
 :is(html,#z0) :is(body,#z1) #acM .axh-main{border:1px solid color-mix(in srgb, var(--line) 80%, transparent);border-radius:12px;}
 :is(html,#z0) :is(body,#z1) #acM .axh-rn{display:flex;flex-direction:column;gap:2px;min-width:0;} :is(html,#z0) :is(body,#z1) #acM .axh-rn b{font-size:12.5px;font-weight:800;}
 :is(html,#z0) :is(body,#z1) #acM .axh-rn small{font-size:11px;color:var(--muted);line-height:1.6;} :is(html,#z0) :is(body,#z1) #acM .axh-rn small i{font-style:normal;color:#b0700f;}
-:is(html,#z0) :is(body,#z1) #acM .axh-av{display:flex;align-items:center;} :is(html,#z0) :is(body,#z1) #acM .axh-av > *{margin-inline-start:-6px;box-shadow:0 0 0 2px var(--surface);border-radius:50%;}
+:is(html,#z0) :is(body,#z1) #acM .axh-av{display:flex;align-items:center;} :is(html,#z0) :is(body,#z1) #acM .axh-av{gap:3px;} :is(html,#z0) :is(body,#z1) #acM .axh-av > *{margin:0;border-radius:50%;}
 :is(html,#z0) :is(body,#z1) #acM .axh-av em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);margin-inline-start:4px;box-shadow:none;}
 :is(html,#z0) :is(body,#z1) #acM .axh-gr, :is(html,#z0) :is(body,#z1) #acM .axh-ra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
 :is(html,#z0) :is(body,#z1) #acM .axh-swl{text-decoration:none;font-size:11px;color:var(--muted);}
@@ -32167,20 +32230,6 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) #ctcModal [data-ctxsec="gdocs"] .ctg-h > b{display:none;}
 :is(html,#z0) :is(body,#z1) #ctcModal .ctc-bh{display:grid !important;grid-template-columns:1fr 1fr;gap:6px;} :is(html,#z0) :is(body,#z1) #ctcModal .ctc-bh input{min-width:0;}
 
-/* کنسول مدیریت — جست‌وجو، نشانه، کارت هم‌ارتفاع، بخش‌های تازه */
-:is(html,#z0) :is(body,#z1) #acM .ac-q{display:flex;align-items:center;gap:8px;height:40px;margin:0 2px 10px;padding:0 10px;border-radius:11px;background:var(--field);color:var(--muted);border:1px solid transparent;}
-:is(html,#z0) :is(body,#z1) #acM .ac-q:focus-within{border-color:color-mix(in srgb, var(--vz1, #2a6fa0) 50%, var(--line));background:var(--surface);}
-:is(html,#z0) :is(body,#z1) #acM .ac-q svg{width:16px;height:16px;flex:none;} :is(html,#z0) :is(body,#z1) #acM .ac-q input{all:unset;flex:1;min-width:0;font:inherit;font-size:12.5px;color:var(--ink);}
-:is(html,#z0) :is(body,#z1) #acM .ac-nav button{position:relative;}
-:is(html,#z0) :is(body,#z1) #acM .ac-nb{font-style:normal;margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:var(--field);color:var(--ink);}
-:is(html,#z0) :is(body,#z1) #acM .ac-nb.hot{background:#c4453a;color:#fff;}
-:is(html,#z0) :is(body,#z1) #acM .ac-g{grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:12px;}
-:is(html,#z0) :is(body,#z1) #acM .ac-card{min-height:88px;padding:16px;align-items:center;}
-:is(html,#z0) :is(body,#z1) #acM .ac-card:hover .ac-ci{background:var(--vz1, #2a6fa0);color:#fff;}
-:is(html,#z0) :is(body,#z1) #acM .ac-ci{width:42px;height:42px;border-radius:12px;transition:background .15s, color .15s;} :is(html,#z0) :is(body,#z1) #acM .ac-ci svg{width:20px;height:20px;}
-:is(html,#z0) :is(body,#z1) #acM .ac-card{grid-template-columns:42px minmax(0,1fr) auto auto;}
-:is(html,#z0) :is(body,#z1) #acM .ac-sr{margin-bottom:16px;} :is(html,#z0) :is(body,#z1) #acM .ac-sr > u{display:block;text-decoration:none;font-size:12px;font-weight:800;color:var(--muted);margin:0 2px 8px;}
-@media (max-width:900px){ :is(html,#z0) :is(body,#z1) #acM .ac-q{display:none;} :is(html,#z0) :is(body,#z1) #acM .ac-g{grid-template-columns:1fr;grid-auto-rows:auto;} }
 /* بخش‌های میز کار برای یک نفر (دادن/گرفتن) */
 :is(html,#z0) :is(body,#z1) .pp-mods .pp-ml{display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:8px;}
 :is(html,#z0) :is(body,#z1) .pp-mods .pp-m2{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-width:0;}
@@ -33168,34 +33217,34 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 @media (max-width:759px){ :is(html[data-theme="dark"],#z0) :is(body,#z1) :is(#adminView,#z3) .adm-srch #admSearch, :is(html[data-theme="dark"],#z0) :is(body,#z1) :is(#adminView,#z3) .adm-srch .ftb > :is(.adm-xwrap) .adm-xtg, :is(html[data-theme="dark"],#z0) :is(body,#z1) :is(#adminView,#z3) .adm-srch #admViewBtn{background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.1) !important;} }
 /* داشبورد دسترسی‌های پروژه */
 :is(html,#z0) :is(body,#z1) :is(.axh2,#z2){display:flex !important;flex-direction:column !important;gap:14px !important;} :is(html,#z0) :is(body,#z1) .axts{margin-top:2px;} :is(html,#z0) :is(body,#z1) .axh-sh{margin-top:10px !important;}
-:is(html,#z0) :is(body,#z1) .axks{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:8px;}
-:is(html,#z0) :is(body,#z1) .axk{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);}
-:is(html,#z0) :is(body,#z1) .axk-i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--sky);background:color-mix(in srgb, var(--sky) 10%, transparent);} :is(html,#z0) :is(body,#z1) .axk-i svg{width:18px;height:18px;}
-:is(html,#z0) :is(body,#z1) .axk > span:last-child{display:flex;flex-direction:column;min-width:0;} :is(html,#z0) :is(body,#z1) .axk b{font-size:19px;font-weight:900;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;}
+:is(html,#z0) :is(body,#z1) .axks{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card, 14px);overflow:hidden;}
+:is(html,#z0) :is(body,#z1) .axk{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 16px;} :is(html,#z0) :is(body,#z1) .axk + .axk{border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
+:is(html,#z0) :is(body,#z1) .axk-i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ink);background:var(--field);} :is(html,#z0) :is(body,#z1) .axk-i svg{width:17px;height:17px;}
+:is(html,#z0) :is(body,#z1) .axk > span:last-child{display:flex;flex-direction:column;min-width:0;} :is(html,#z0) :is(body,#z1) .axk b{font-size:18px;font-weight:800;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums;}
 :is(html,#z0) :is(body,#z1) .axk small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-:is(html,#z0) :is(body,#z1) .axts{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px;}
-:is(html,#z0) :is(body,#z1) .axt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:13px;min-width:0;padding:15px;border-radius:16px;border:1px solid var(--line);
+:is(html,#z0) :is(body,#z1) .axts{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card, 14px);overflow:hidden;}
+:is(html,#z0) :is(body,#z1) .axt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-width:0;min-height:72px;padding:12px 16px;transition:background .15s;} :is(html,#z0) :is(body,#z1) .axt:nth-child(n+3){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} :is(html,#z0) :is(body,#z1) .axt:nth-child(even){border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);}
   background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--tc) 8%, transparent), transparent 60%), var(--surface);transition:border-color .15s, box-shadow .15s, transform .15s;}
-:is(html,#z0) :is(body,#z1) .axt:hover{border-color:color-mix(in srgb, var(--tc) 45%, var(--line));box-shadow:0 12px 26px -20px var(--tc);transform:translateY(-1px);}
-:is(html,#z0) :is(body,#z1) .axt:focus-visible{outline:2px solid var(--tc);outline-offset:2px;}
-:is(html,#z0) :is(body,#z1) .axt-i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--tc);box-shadow:0 8px 18px -10px var(--tc);} :is(html,#z0) :is(body,#z1) .axt-i svg{width:22px;height:22px;}
-:is(html,#z0) :is(body,#z1) .axt-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:start;}
-:is(html,#z0) :is(body,#z1) .axt-x b{font-size:14px;font-weight:800;color:var(--ink);} :is(html,#z0) :is(body,#z1) .axt-x small{font-size:11.5px;color:var(--muted);line-height:1.7;}
-:is(html,#z0) :is(body,#z1) .axt-x em{align-self:flex-start;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:7px;color:var(--tc);background:color-mix(in srgb, var(--tc) 10%, transparent);}
-:is(html,#z0) :is(body,#z1) .axt-go{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--muted);} :is(html,#z0) :is(body,#z1) .axt-go svg{width:15px;height:15px;} :is(html,#z0) :is(body,#z1) .axt:hover .axt-go{color:var(--tc);}
+:is(html,#z0) :is(body,#z1) .axt:hover{background:color-mix(in srgb, var(--field) 70%, transparent);}
+:is(html,#z0) :is(body,#z1) .axt:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;}
+:is(html,#z0) :is(body,#z1) .axt-i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink);background:var(--field);} :is(html,#z0) :is(body,#z1) .axt-i svg{width:18px;height:18px;}
+:is(html,#z0) :is(body,#z1) .axt > .axt-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:start;width:auto;height:auto;border-radius:0;place-items:initial;}
+:is(html,#z0) :is(body,#z1) .axt > .axt-x b{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.6;} :is(html,#z0) :is(body,#z1) .axt > .axt-x small{font-size:11.5px;color:var(--muted);line-height:1.7;}
+:is(html,#z0) :is(body,#z1) .axt > .axt-x em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:600;margin-top:2px;padding:1px 8px;border-radius:7px;color:var(--ink);background:var(--field);}
+:is(html,#z0) :is(body,#z1) .axt-go{flex:none;display:grid;color:var(--muted);opacity:.7;} :is(html,#z0) :is(body,#z1) .axt-go svg{width:16px;height:16px;}
 :is(html,#z0) :is(body,#z1) .axh-sh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;}
 :is(html,#z0) :is(body,#z1) .axh-sh b{font-size:14.5px;font-weight:800;color:var(--ink);} :is(html,#z0) :is(body,#z1) .axh-sh small{flex-basis:100%;order:3;font-size:11.5px;color:var(--muted);} :is(html,#z0) :is(body,#z1) .axh-sh .axh-b{margin-inline-start:auto;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-tw{margin:0 !important;}
-:is(html,#z0) :is(body,#z1) .axh2 .axh-g{--gc:#6d5bb5;border-radius:16px !important;border:1px solid color-mix(in srgb, var(--gc) 18%, var(--line)) !important;background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--gc) 6%, transparent), transparent 55%), var(--surface) !important;}
+:is(html,#z0) :is(body,#z1) .axh2 .axh-g{--gc:#6d5bb5;border-radius:var(--r-card, 14px) !important;border:1px solid var(--line) !important;background:var(--surface) !important;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-g.t-emp{--gc:#b07512;} :is(html,#z0) :is(body,#z1) .axh2 .axh-g.t-ctr{--gc:#c0563a;} :is(html,#z0) :is(body,#z1) .axh2 .axh-g.t-own{--gc:#2f8a5a;} :is(html,#z0) :is(body,#z1) .axh2 .axh-g.t-cons{--gc:#6d5bb5;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-gh, :is(html,#z0) :is(body,#z1) .axh2 .axh-r.axh-main{display:flex !important;align-items:center;gap:11px;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-gi{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--gc, #2f6f8f);background:color-mix(in srgb, var(--gc, #2f6f8f) 12%, transparent);}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-gi svg{width:19px;height:19px;}
-:is(html,#z0) :is(body,#z1) .axh2 .axh-r.axh-main{--gc:#2f6f8f;padding:12px 14px !important;border-radius:16px !important;border:1px solid color-mix(in srgb, var(--gc) 20%, var(--line)) !important;background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--gc) 7%, transparent), transparent 55%), var(--surface) !important;}
+:is(html,#z0) :is(body,#z1) .axh2 .axh-r.axh-main{--gc:#2f6f8f;padding:12px 14px !important;border-radius:var(--r-card, 14px) !important;border:1px solid var(--line) !important;background:var(--surface) !important;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-r.axh-main > .axh-rn{flex:1;min-width:0;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-gh > .axh-rn{flex:1;min-width:0;}
 :is(html,#z0) :is(body,#z1) .axh2 .axh-e{border-radius:9px !important;} :is(html,#z0) :is(body,#z1) .axh2 .axh-e.cu{color:var(--gc, var(--sky)) !important;border-color:color-mix(in srgb, var(--gc, var(--sky)) 40%, transparent) !important;background:color-mix(in srgb, var(--gc, var(--sky)) 8%, transparent) !important;}
-@media (max-width:900px){ :is(html,#z0) :is(body,#z1) .axks{grid-template-columns:repeat(2, minmax(0,1fr));} :is(html,#z0) :is(body,#z1) .axks > .axk:first-child{grid-column:1 / -1;} :is(html,#z0) :is(body,#z1) .axts{grid-template-columns:minmax(0,1fr);} }
+@media (max-width:900px){ :is(html,#z0) :is(body,#z1) .axks{grid-template-columns:repeat(2, minmax(0,1fr));} :is(html,#z0) :is(body,#z1) .axks > .axk:first-child{grid-column:1 / -1;} :is(html,#z0) :is(body,#z1) .axk + .axk{border-inline-start:0;} :is(html,#z0) :is(body,#z1) .axk:nth-child(n+2){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} :is(html,#z0) :is(body,#z1) .axk:nth-child(odd):not(:first-child){border-inline-start:1px solid color-mix(in srgb, var(--line) 75%, transparent);} :is(html,#z0) :is(body,#z1) .axts{grid-template-columns:minmax(0,1fr);} :is(html,#z0) :is(body,#z1) .axt:nth-child(even){border-inline-start:0;} :is(html,#z0) :is(body,#z1) .axt:nth-child(n+2){border-top:1px solid color-mix(in srgb, var(--line) 75%, transparent);} }
 @media (max-width:640px){ :is(html,#z0) :is(body,#z1) .axh2 .axh-gh{flex-wrap:wrap;} :is(html,#z0) :is(body,#z1) .axh2 .axh-gr{flex-basis:100%;flex-wrap:wrap;} }
 :is(html[data-theme="dark"],#z0) :is(body,#z1) .axk, :is(html[data-theme="dark"],#z0) :is(body,#z1) .axt{border-color:rgba(255,255,255,.08);}
 /* صندوق نامه — یک کارت یک‌پارچه: زبانه‌های پوشه با خط رنگی، دامنه تکه‌ای آرام */
@@ -60973,6 +61022,21 @@ body.axq-open{overflow:hidden;}
     pj: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/></svg>', t:'اطلاعات پروژه', sub:'نام، کاربری، مرحله، تصاویر و مشخصات', attr:'data-pjopen="1"'},
     db: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>', t:'ویرایشگر پایگاه داده', sub:'دیدن و اصلاح مستقیم جدول‌ها (با بازبینی پیش از ثبت)', run: () => { try{ dbxOpen(); }catch(e){} }}};
   let acSec = (function(){ try{ return sessionStorage.getItem('siteLogM.acSec') || 'ov'; }catch(e){ return 'ov'; } })();
+  /* گروه‌بندی ابزارهای هر بخش و منوی کناری */
+  const AC_GS = {ppl: [['حساب‌ها و دعوت', ['inv', 'users']], ['ساختار سازمانی', ['org', 'chart', 'hub']], ['ارتباط با تیم', ['rpt', 'bc']]],
+    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'hmadd', 'rx']], ['قوانین و محاسبه', ['rules', 'pct']]],
+    docs: [['کدینگ و مهلت', ['dc', 'crit']], ['گردش تأیید', ['chain', 'drv']], ['تیم‌های بیرونی', ['dv']]],
+    sec: [['پشتیبان و ورودها', ['sec', 'log']], ['نگهداری سایت', ['maint', 'ver']]]};
+  const AC_NAVG = [['', ['all', 'ov']], ['تنظیمات پروژه', ['ppl', 'acc', 'prj', 'docs']], ['داده و نگهداری', ['data', 'sec']]];
+  const AC_SVG = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const acHead = (t, d) => '<header class="ac-h"><h2>' + t + '</h2>' + (d ? '<small>' + d + '</small>' : '') + '</header>';
+  const acList = (ks, c2) => { const r = ks.map(acCard).filter(Boolean); return r.length ? '<div class="ac-list' + (c2 ? ' c2' : '') + '">' + r.join('') + '</div>' : ''; };
+  function acGroups(S){
+    const G = (AC_GS[S.k] || [['', S.ks]]).map(g => [g[0], g[1].slice()]), used = new Set(); G.forEach(g => g[1].forEach(k => used.add(k)));
+    const rest = (S.ks || []).filter(k => !used.has(k)); if(rest.length) G.push([G.length > 1 ? 'سایر' : '', rest]);
+    const out = G.map(([t, ks]) => { const L = acList(ks); return L ? '<section class="ac-grp">' + (t ? '<h3>' + t + '</h3>' : '') + L + '</section>' : ''; }).join('');
+    return out || '<div class="ac-empty">ابزاری در این بخش برای شما فعال نیست.</div>';
+  }
   function acTools(){ const A = ((window.__h3G && window.__h3G.adm) || []).slice(); const m = {}; A.forEach(x => { m[x.k] = x; }); return m; }
   /* میان‌برهای کنسول به بخش‌های بیرون از کنسول */
   function acCloseMe(){ const m = document.getElementById('acM'); if(m) m.remove(); document.documentElement.classList.remove('ac-open'); }
@@ -61031,8 +61095,8 @@ body.axq-open{overflow:hidden;}
     const T = acTools(), x = T[k] || AC_EXTRA[k]; if(!x) return '';
     const st = acStatus(k);
     const rn = AC_RENAME[k];
-    return '<button type="button" class="ac-card" data-acrun="' + k + '"><span class="ac-ci">' + (x.ic || '') + '</span><span class="ac-cx"><b>' + esc(rn ? rn[0] : x.t) + '</b><small>' + (rn ? esc(rn[1]) : typeof x.sub === 'string' ? x.sub : '') + '</small>'
-      + (st ? '<em>' + st + '</em>' : '') + '</span>' + (x.n ? '<i class="ac-n' + (x.alert ? ' hot' : '') + '">' + toFa(x.n) + '</i>' : '') + '<span class="ac-go">' + WS_CHEV + '</span></button>';
+    return '<button type="button" class="ac-card" data-acrun="' + k + '"><span class="ac-ci">' + (x.ic || '') + '</span><span class="ac-cx"><b>' + esc(rn ? rn[0] : x.t) + '</b><small>' + (rn ? esc(rn[1]) : typeof x.sub === 'string' ? x.sub : '') + '</small></span>'
+      + '<span class="ac-ce">' + (st ? '<em>' + st + '</em>' : '') + (x.n ? '<i class="ac-n' + (x.alert ? ' hot' : '') + '">' + toFa(x.n) + '</i>' : '') + '</span><span class="ac-go">' + WS_CHEV + '</span></button>';
   }
   async function acRecent(box){
     try{ const R = await supaFetch('audit_log?select=at,who,op,tbl,data&order=at.desc&limit=12', {prefer: 'return=representation'}) || [];
@@ -61049,7 +61113,7 @@ body.axq-open{overflow:hidden;}
     const P = (window.pjAllList ? window.pjAllList() : []).slice().sort((a, b) => (a.id === 'p1' ? -1 : b.id === 'p1' ? 1 : String(b.created || '').localeCompare(String(a.created || ''))));
     const A = (window.__peopleAll || []); const act = A.filter(p => !p.pending && p.active !== false).length, pend = A.filter(p => p.pending).length;
     const k = (t, v, sub, cls) => '<div class="sys-k1' + (cls ? ' ' + cls : '') + '"><u>' + t + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-    body.innerHTML = '<div class="ac-h"><h2>مدیریت کل سامانه</h2><small>فقط برای مدیر اصلی: همهٔ پروژه‌ها، اعضا و واگذاری مدیریت هر پروژه به شخص دیگر</small></div>'
+    body.innerHTML = acHead('مدیریت کل سامانه', 'فقط برای مدیر اصلی: همهٔ پروژه‌ها، اعضا و واگذاری مدیریت هر پروژه به شخص دیگر')
       + '<div class="sys-k">' + k('پروژه‌ها', toFa(P.length)) + k('حساب‌های فعال', toFa(act), 'یک حساب برای همهٔ پروژه‌ها') + k('درخواست حساب', toFa(pend), pend ? 'منتظر تأیید' : 'چیزی منتظر نیست', pend ? 'hot' : '')
       + '<button type="button" class="sys-k1 btn" data-idrev="1"><u>تطبیق افراد</u><b>بررسی</b><small>حساب‌های تکراری و نام‌های ثبت‌شده</small></button>'
       + '<button type="button" class="sys-k1 btn" data-acrun="sec"><u>پشتیبان کل سامانه</u><b>دانلود</b><small>' + (function(){ try{ const b = JSON.parse(localStorage.getItem('siteLogM.bkLast') || 'null'); return b ? 'آخرین: ' + esc(b.fa || '') + (b.all ? ' (کل)' : ' (یک پروژه)') : 'هنوز گرفته نشده'; }catch(e){ return ''; } })() + '</small></button></div>'
@@ -61068,7 +61132,7 @@ body.axq-open{overflow:hidden;}
             + '</section>'; })()
       + '<section class="ac-box"><div class="ac-bh"><b>مدیران اصلی سامانه</b><small>همهٔ پروژه‌ها و همهٔ اختیارات؛ دست‌کم یک نفر</small></div><div class="sys-roots">' + window.rootsList().map(r => '<span class="sys-root">' + avatarHtml(r, 'xs', true) + '<b>' + esc(r) + '</b>' + (window.rootsList().length > 1 ? '<button type="button" class="mini bad" data-rootdel="' + esc(r) + '">برداشتن</button>' : '') + '</span>').join('')
         + '<span class="sys-root add"><input data-rootn="1" list="sysRootL" placeholder="افزودن مدیر اصلی…" autocomplete="off"><datalist id="sysRootL">' + (window.listNamesAll ? window.listNamesAll() : []).map(a => '<option value="' + esc(a) + '">').join('') + '</datalist><button type="button" class="mini go" data-rootadd="1">افزودن</button></span></div></section>'
-      + '<section class="ac-box"><div class="ac-bh"><b>مدیران</b></div><div class="sys-adm"><p>مدیر اصلی سامانه: <b>' + esc(window.rootsList().join('، ')) + '</b> — در همهٔ پروژه‌ها به همه‌چیز دسترسی دارد. «واگذاری مدیریت» یک نفر را مدیر کامل همان پروژه می‌کند (همهٔ بخش‌ها و تنظیمات آن پروژه)، بی‌آنکه به پروژه‌های دیگر راه پیدا کند.</p></div></section>';
+      + '<p class="ac-note">مدیر اصلی سامانه: <b>' + esc(window.rootsList().join('، ')) + '</b> — در همهٔ پروژه‌ها به همه‌چیز دسترسی دارد. «واگذاری مدیریت» یک نفر را مدیر کامل همان پروژه می‌کند (همهٔ بخش‌ها و تنظیمات آن پروژه)، بی‌آنکه به پروژه‌های دیگر راه پیدا کند.</p>';
     try{ const r = await supaRpc('pm_portfolio', {}); const L = (r && r.projects) || [];
       L.forEach(x => { const el = body.querySelector('[data-sysst="' + CSS.escape(x.id) + '"]'); if(!el) return; const docs = (+x.statements || 0) + (+x.contracts || 0) + (+x.letters || 0) + (+x.minutes || 0);
         el.innerHTML = [['گزارش', x.activities], ['فعالیت', x.tasks], ['سند', docs], ['RFI باز', x.rfi_open], ['ریسک بالا', x.risk_hi]].filter(([, v]) => +v).map(([t, v]) => '<i>' + toFa(v) + ' ' + t + '</i>').join('') || '<em>هنوز داده‌ای ندارد</em>'; });
@@ -61105,13 +61169,15 @@ body.axq-open{overflow:hidden;}
       B.onclick = async e2 => { const d = e2.target.closest('[data-smd]'); if(!d) return; if(!(await askConfirm('برداشتن عضو', d.dataset.smd + ' از این پروژه برداشته شود؟ حسابش و سوابقش می‌ماند.', 'برداشتن'))) return; try{ await window.pjMemDel(pid, d.dataset.smd); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } };
       return; }
   }, true);
-  let acQ = '';
+  let acQ = '', acIn = false;
   const acNorm = v => toEn(String(v || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]+/g, ' ').trim();
   function acPaint(){
     const m = document.getElementById('acM'); if(!m) return;
     const S = AC_SECS.find(x => x.k === acSec) || AC_SECS[0];
     m.querySelectorAll('[data-acsec]').forEach(b => b.classList.toggle('on', !acQ.trim() && b.dataset.acsec === S.k));
-    const body = m.querySelector('.ac-body');
+    m.classList.toggle('ac-in', acIn); m.classList.toggle('ac-qon', !!acQ.trim());
+    const mt = m.querySelector('.ac-mt'); if(mt) mt.textContent = acQ.trim() ? 'جست‌وجو' : S.t;
+    const body = m.querySelector('.ac-body'); body.scrollTop = 0;
     /* نشانه‌های کنار بخش‌ها (منتظر تأیید، پشتیبان) */
     try{ const bd = {}; const pend = (peopleRows || []).filter(p => p && p.pending).length; if(pend) bd.ppl = [toFa(pend), 'hot'];
       if(/ac-bad/.test(acStatus('sec') || '')) bd.sec = ['!', 'hot'];
@@ -61120,36 +61186,42 @@ body.axq-open{overflow:hidden;}
     if(acQ.trim()){ const q = acNorm(acQ), seen = new Set(), R = [];
       AC_SECS.forEach(sx => (sx.ks || (sx.k === 'acc' ? ['feat', 'co', 'va', 'users'] : [])).forEach(k => { if(seen.has(k)) return; seen.add(k); const T = acTools(), x = T[k] || AC_EXTRA[k]; if(!x) return; const rn = AC_RENAME[k];
         const hay = acNorm([rn ? rn[0] : x.t, rn ? rn[1] : (typeof x.sub === 'string' ? x.sub : ''), sx.t].join(' ')); if(q.split(' ').every(w => hay.indexOf(w) !== -1)) R.push([sx, k]); }));
-      body.innerHTML = '<div class="ac-h"><h2>نتیجهٔ جست‌وجو</h2><small>«' + esc(acQ) + '» · ' + toFa(R.length) + ' ابزار</small></div>'
-        + (R.length ? Array.from(new Set(R.map(r => r[0]))).map(sx => '<section class="ac-sr"><u>' + esc(sx.t) + '</u><div class="ac-g">' + R.filter(r => r[0] === sx).map(r => acCard(r[1])).join('') + '</div></section>').join('')
+      body.innerHTML = acHead('نتیجهٔ جست‌وجو', '«' + esc(acQ) + '» · ' + toFa(R.length) + ' ابزار')
+        + (R.length ? Array.from(new Set(R.map(r => r[0]))).map(sx => '<section class="ac-grp"><h3>' + esc(sx.t) + '</h3>' + acList(R.filter(r => r[0] === sx).map(r => r[1])) + '</section>').join('')
           : '<div class="ac-empty">ابزاری با این نام پیدا نشد. واژهٔ دیگری بنویسید (مثلاً «پشتیبان»، «سمت»، «مهلت»).</div>');
       return; }
     if(S.k === 'all'){ let r = false; try{ r = isRootUser(); }catch(e){} if(!r){ acSec = 'ov'; return acPaint(); } sysPaint(body); try{ sessionStorage.setItem('siteLogM.acSec', S.k); }catch(e){} return; }
     if(S.k === 'acc'){ try{ body.innerHTML = window.accHubHtml(); }catch(e){ body.innerHTML = '<div class="ac-empty">بارگذاری نشد: ' + esc(e.message || '') + '</div>'; } }
     else if(S.k === 'ov'){
-      body.innerHTML = '<div class="ac-h"><h2>نمای کلی</h2><small>' + esc(faDateLong(todayShamsi()) || '') + '</small></div>'
+      body.innerHTML = acHead('نمای کلی', 'وضعیت سامانه در ' + esc(faDateLong(todayShamsi()) || 'امروز'))
         + '<div class="ac-ov">' + (function(){ try{ return wsAdmHead(); }catch(e){ return ''; } })() + '</div>'
         + '<div class="ac-2"><section class="ac-box"><div class="ac-bh"><b>بررسی امنیت</b><button type="button" class="mini" data-bkcheck="1">بررسی دوباره</button></div><div id="bkStBody" class="ac-chk"></div></section>'
         + '<section class="ac-box"><div class="ac-bh"><b>رویدادهای اخیر</b></div><div class="ac-evs"><div class="fx-wait">در حال دریافت…</div></div></section></div>'
-        + '<section class="ac-box"><div class="ac-bh"><b>کارهای پرکاربرد</b></div><div class="ac-g">' + ['users', 'feat', 'hub', 'org', 'mods', 'sec'].map(acCard).join('') + '</div></section>';
+        + '<section class="ac-grp"><h3>میان‌برهای پرکاربرد</h3>' + acList(['users', 'feat', 'hub', 'org', 'mods', 'sec'], 1) + '</section>';
       setTimeout(() => { const b = body.querySelector('[data-bkcheck]'); if(b) b.click(); acRecent(body.querySelector('.ac-evs')); }, 0);
     }else{
-      body.innerHTML = '<div class="ac-h"><h2>' + S.t + '</h2><small>' + S.d + '</small></div><div class="ac-g">' + S.ks.map(acCard).join('') + '</div>';
+      body.innerHTML = acHead(S.t, S.d) + acGroups(S);
     }
     try{ sessionStorage.setItem('siteLogM.acSec', S.k); }catch(e){}
   }
   window.acOpen = function(sec){
     let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return;
     if(sec) acSec = sec;
+    if(sec) acIn = true; else if(!document.getElementById('acM')) acIn = false;
     let m = document.getElementById('acM');
     if(!m){ m = document.createElement('div'); m.id = 'acM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'کنسول مدیریت');
-      m.innerHTML = '<aside class="ac-nav"><div class="ac-brand"><b>کنسول مدیریت</b><small>' + esc((pjCur() || {}).name || '') + '</small></div>'
-        + '<label class="ac-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="acQ" placeholder="جست‌وجوی تنظیمات…" autocomplete="off"></label>'
-        + AC_SECS.filter(x => !x.root || (function(){ try{ return isRootUser(); }catch(e){ return false; } })()).map(x => '<button type="button" data-acsec="' + x.k + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + x.ic + '</svg><span>' + x.t + '</span></button>').join('')
-        + '<button type="button" class="ac-x" data-acclose="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg><span>بستن</span></button></aside><main class="ac-body"></main>';
+      const isR = (function(){ try{ return isRootUser(); }catch(e){ return false; } })(), XI = AC_SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
+      m.innerHTML = '<aside class="ac-nav"><div class="ac-brand"><span class="ac-bi">' + AC_SVG('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>') + '</span><span class="ac-bt"><b>کنسول مدیریت</b><small>' + esc((pjCur() || {}).name || '') + '</small></span>'
+        + '<button type="button" class="ac-x" data-acclose="1" title="بستن کنسول" aria-label="بستن">' + XI + '</button></div>'
+        + '<label class="ac-q">' + AC_SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<input type="search" id="acQ" placeholder="جست‌وجوی تنظیمات…" autocomplete="off"></label>'
+        + AC_NAVG.map(([gt, ks]) => { const L = ks.map(k => AC_SECS.find(x => x.k === k)).filter(x => x && (!x.root || isR)); if(!L.length) return '';
+            return '<div class="ac-ng">' + (gt ? '<u>' + gt + '</u>' : '') + L.map(x => '<button type="button" data-acsec="' + x.k + '">' + AC_SVG(x.ic) + '<span class="ac-nt"><b>' + x.t + '</b><small>' + x.d + '</small></span><span class="ac-nc">' + WS_CHEV + '</span></button>').join('') + '</div>'; }).join('')
+        + '<button type="button" class="ac-back2" data-acclose="1">' + AC_SVG('<path d="M15 5l7 7-7 7M22 12H9"/>') + '<span>بازگشت به سایت</span></button></aside>'
+        + '<main class="ac-main"><div class="ac-mbar"><button type="button" class="ac-mb" data-acback="1" aria-label="همهٔ بخش‌ها">' + AC_SVG('<path d="M9 6l6 6-6 6"/>') + '<span>کنسول</span></button><b class="ac-mt"></b><button type="button" class="ac-mb" data-acclose="1" aria-label="بستن">' + XI + '</button></div><div class="ac-body"></div></main>';
       document.body.appendChild(m);
       m.addEventListener('input', e => { if(e.target.id !== 'acQ') return; acQ = e.target.value; acPaint(); });
-      m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acPaint(); return; }
+      m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acIn = true; acPaint(); return; }
+        if(e.target.closest('[data-acback]')){ acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acIn = false; acPaint(); return; }
         if(e.target.closest('[data-acclose]')){ m.remove(); document.documentElement.classList.remove('ac-open'); return; }
         const ax = e.target.closest('[data-axgo]'); if(ax){ try{ umState.tab = ax.dataset.axgo; }catch(er){} acRun('users'); return; }
         const xc = e.target.closest('[data-axco]'); if(xc){ window.coRulesOpen(xc.dataset.axco, xc.dataset.axsec); return; }
