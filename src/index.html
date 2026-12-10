@@ -35525,6 +35525,10 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :where(.modal-bg:not([hidden])) > :where(.modal-card, .ctc-modal, .ct-card, .modal){animation:popIn .26s cubic-bezier(.22,.7,.2,1) both;}
 #ctProfModal .ct-body.ct-ready{animation:fadeIn .24s ease both;}
 @media (prefers-reduced-motion:reduce){ :where(.modal-bg:not([hidden])), :where(.modal-bg:not([hidden])) > *, #ctProfModal .ct-body.ct-ready{animation:none !important;} }
+/* لبهٔ محو ردیف‌های لغزان (صفحه راست‌به‌چپ است: شروع = راست، پایان = چپ) */
+.hs-e:not(.hs-s){-webkit-mask-image:linear-gradient(to right, transparent 0, #000 34px);mask-image:linear-gradient(to right, transparent 0, #000 34px);}
+.hs-s:not(.hs-e){-webkit-mask-image:linear-gradient(to left, transparent 0, #000 34px);mask-image:linear-gradient(to left, transparent 0, #000 34px);}
+.hs-s.hs-e{-webkit-mask-image:linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);mask-image:linear-gradient(to right, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);}
 :is(html,#z0) :is(body,#z1) .af .ctp{grid-column:1/-1;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in{position:relative;}
 :is(html,#z0) :is(body,#z1) .af .ctp-in > svg{position:absolute;inset-inline-start:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none;}
@@ -51653,7 +51657,7 @@ body.axq-open{overflow:hidden;}
   (function tierFixOnce(tries){ setTimeout(async () => { try{
       if(window.__realUser || !isAdminUser()) return; if(window.pmRule && String(window.pmRule('posTierSet', '')) === '2') return;
       if(!window.__listsSrv){ if(tries < 20) tierFixOnce(tries + 1); return; }
-      const n = await window.ogTierFix(); if(n < 0) return; await coRuleSet({posTierSet: '2'}); if(n) try{ shrToast('الگوی پایهٔ ' + toFa(n) + ' سمت ثبت شد'); }catch(e){}
+      const n = await window.ogTierFix(); if(n < 0) return; await coRuleSet({posTierSet: '2'}); /* بی‌صدا: مهاجرت داخلی است و برای کاربر معنایی ندارد */
     }catch(e){} }, tries ? 3000 : 8000); })(0);
   /* تیم‌های چارت برای برنامهٔ زمان‌بندی: همان الگوریتم plan.html — برچسب تیم و اعضای زیر سرپرست */
   function ogTeamIndex(N){ /* N: Map(id → گره چارت). خروجی: تیم‌ها {id, label, head, members[]} — نام تکراری با نام سرپرست (یا گروه بالا) جدا می‌شود */
@@ -112913,6 +112917,20 @@ body.axq-open{overflow:hidden;}
         L.push({g, k: 'reg-' + k, t, s: sd, ic: REG_I[k] || '', c: 'hc-ind', run: () => { regOpen(k).then(() => { try{ RG.draft = {date: todayShamsi(), from: todayShamsi()}; if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
     return L;
   }
+  /* ====== نشانهٔ ادامه در ردیف‌های لغزان ======
+     ردیفی که به پهلو اسکرول می‌خورد، لبه‌ای که هنوز محتوا دارد را محو نشان می‌دهد (hs-s: سمت شروع، hs-e: سمت پایان).
+     کلاس فقط وقتی عوض شود نوشته می‌شود؛ بررسی با اسکرول همان ردیف و هر ۱٫۵ ثانیه برای ردیف‌های دیده‌شده. */
+  (function(){
+    const SEL = '.hd4-g, .hdb2-vs, .jump-bar, .aq-ch, .ws-hq, .tkc-chips, .kind-caps, .wk-filters, .phb-n, .phb-sub, .ctx-nav, .ac-nav, .phb-cs, .phb-fs2, .tms-tabs, .dk-track, .pf3-nav, .hsl-f, .arc-tabs, .arc-chips, .af-nav';
+    const upd = e => { const sw = e.scrollWidth, cw = e.clientWidth; let s0 = false, e0 = false;
+      if(sw > cw + 6){ const x = Math.abs(e.scrollLeft); s0 = x > 4; e0 = x + cw < sw - 4; }
+      if(e.classList.contains('hs-s') !== s0) e.classList.toggle('hs-s', s0);
+      if(e.classList.contains('hs-e') !== e0) e.classList.toggle('hs-e', e0); };
+    const scan = () => { if(document.hidden) return; document.querySelectorAll(SEL).forEach(e => { if(e.offsetParent || e.getClientRects().length) upd(e); }); };
+    document.addEventListener('scroll', ev => { const t = ev.target; if(t && t.matches && t.matches(SEL)) upd(t); }, {capture: true, passive: true});
+    window.addEventListener('resize', () => setTimeout(scan, 120));
+    setInterval(scan, 1500); setTimeout(scan, 1200);
+  })();
   /* ====== کارهای اخیر من ======
      هر بار که کسی گزارش یا سندی را باز می‌کند، همان کار بالای نوار کاشی‌ها
      می‌آید (روی همین دستگاه؛ تازه‌ترین اول). */
@@ -114788,7 +114806,7 @@ body.axq-open{overflow:hidden;}
       if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; }
       /* نقش هر نفر معلوم است؛ پرسش اضافه نه: خانه و میز کار همان لحظه از روی نقش چیده می‌شود و از «چیدمان خانه» قابل تغییر است */
       const sg = hlSuggest(); hlApplyPreset(sg); try{ window.wsLayPreset && window.wsLayPreset(sg); }catch(er){} hlRerender();
-      try{ const P = hlPs().find(x => x.k === sg) || {}, rr = (window.RX_ROLES || []).find(x => x[0] === (window.rxRole ? window.rxRole() : '')); shrToast('خانه متناسب با نقش ' + (rr ? '«' + rr[1] + '»' : 'شما') + ' چیده شد؛ از «چیدمان خانه» قابل تغییر است'); }catch(er){} }catch(e){} }, 9000);
+      try{ const P = hlPs().find(x => x.k === sg) || {}, rr = (window.RX_ROLES || []).find(x => x[0] === (window.rxRole ? window.rxRole() : '')); void P; void rr; /* بی‌پیام: چیدمان پیش‌فرض نقش بی‌صدا اعمال می‌شود؛ «چیدمان خانه» همیشه در دسترس است */ }catch(er){} }catch(e){} }, 9000);
   /* نسخهٔ نسخهٔ کش خانه — کش ساخته‌شده با نسخهٔ قدیمی (نمودارهای قبلی، ترتیب پیش‌فرض) دیگر نشان داده نمی‌شود.
      کش حالا صفحهٔ «پس از چیدمان کاربر» را نگه می‌دارد، نه HTML خام پیش‌فرض. با هر تغییر ظاهر خانه این عدد بالا می‌رود. */
   const HOME_CV = 742;
@@ -116440,7 +116458,8 @@ body.axq-open{overflow:hidden;}
         cur.tplVer = OG_TPL_VER;
         await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()});
         try{ Object.keys(window.__pmRules).forEach(k => delete window.__pmRules[k]); Object.assign(window.__pmRules, cur); localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){}
-        if(n || posOn) shrToast('دسترسی‌ها با قالب تازهٔ سمت‌ها به‌روز شد' + (n ? ' (' + toFa(n) + ' اجازه)' : ''));
+        /* بی‌صدا: به‌روزرسانی داخلی؛ فقط در کنسول ثبت می‌شود */
+        if(n || posOn) console.info('tpl migrate', n);
       }catch(e){ console.warn('tpl migrate', e); }
     }, 4000);
   };
