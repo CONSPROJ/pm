@@ -235,7 +235,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261210054544">
+<meta name="pm-build" content="20261210082219">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -29628,6 +29628,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .prf-more > summary::-webkit-details-marker{display:none;} .prf-more > summary::after{content:'▾';margin-inline-start:auto;color:var(--muted);} .prf-more[open] > summary::after{content:'▴';}
   .prf-more > summary em{font-style:normal;font-weight:500;color:var(--muted);} .prf-more[open]{padding-bottom:10px;}
 
+/* چیپ یا کپسولی که شمارش صفر است (کلاس is-zero را سازندهٔ همان چیپ می‌گذارد): کم‌رنگ، تا چشم روی موارد دارای کار بماند؛ با اشاره یا انتخاب، پررنگ */
+:is(html,#z0) :is(body,#z1) .is-zero:not(.on):not(:hover):not(:focus-visible){opacity:.55;}
 /* ثبت تازه فقط با دکمهٔ «+» بالای صفحه؛ زبانهٔ فرم (همان کار) پنهان است. وقتی فرم باز است، همان دکمه حالت انتخاب‌شده می‌گیرد و دوباره‌زدنش فرم نیمه‌کاره را از نو نمی‌سازد */
 :is(html,#z0):where(.hx-wsadd) :is(body,#z1) #panelTasks #wsHost :is([data-prtab="new"], [data-hstab="new"], [data-cotab="new"], [data-qctab="new"], [data-whtab="in"], [data-whtab="ask"]){display:none!important}
 :is(html,#z0):where(.hx-wsnew) :is(body,#z1) #panelTasks #wsBar .ws-badd{background:color-mix(in srgb, var(--c) 14%, transparent)!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px var(--c)!important;pointer-events:none;}
@@ -48514,6 +48516,41 @@ body.axq-open{overflow:hidden;}
   window.cendSaveFrom = async (key, o0) => { if(!key) return; const old = cendCfg.get(key) || {}, rate = +toEn(String(o0.rate || '')).replace(/[^\d]/g, '') || 0, done = !!o0.done;
     if(!!old.done === done && (+old.rate || 0) === rate) return; await cendSave(key, {done, doneAt: done ? (old.doneAt || todayShamsi()) : '', rate}); };
   window.cendKeyOfNo = no => toEn(String(no || '')).replace(/\s+/g, '').toUpperCase();
+  /* ====== عوض شدن شمارهٔ قرارداد ======
+     داده‌های جانبی قرارداد با شمارهٔ قرارداد کلید خورده‌اند: اتمام و جریمه، جدول بها (اصل و الحاقیه‌ها)، مشخصات الحاقیه‌ها،
+     شرایط (حسن انجام کار، پیش‌پرداخت) و مبالغ صورت وضعیت‌ها؛ ردیف‌های الحاقیه و صورت وضعیت‌ها هم شمارهٔ قرارداد را دارند.
+     ۱) پیش از ذخیره: اگر شمارهٔ تازه مال قرارداد دیگری است، ذخیره رد می‌شود (وگرنه داده‌های دو قرارداد قاطی می‌شوند).
+     ۲) فرم‌ها داده‌های جانبی را با کلید فعلی (شمارهٔ قدیم) ذخیره می‌کنند.
+     ۳) بعد از ذخیرهٔ موفق ردیف، همه‌چیز یک‌جا به کلید تازه می‌رود: اول نوشتن در کلید تازه، بعد پاک کردن قدیمی (بی از دست رفتن داده). */
+  window.ctNoTaken = (id, oldNo, newNo) => {
+    const k = window.cendKeyOfNo(newNo); if(!k || k === window.cendKeyOfNo(oldNo)) return null;
+    return cctRows().find(r => cctNoK(r) === k && String(pick(r, AD.id) || '') !== String(id || '')) || null;
+  };
+  async function ctKeyMove(oldK, newK){
+    if(!oldK || !newK || oldK === newK) return;
+    try{ await cendLoad(); }catch(e){} try{ await cbhLoad(); }catch(e){} try{ await amdLoad(); }catch(e){}
+    const sub = k => k === oldK || k.indexOf(oldK + '#A') === 0, to = k => newK + k.slice(oldK.length);
+    if(cendCfg.has(oldK)){ await cendSave(newK, cendCfg.get(oldK)); await cendSave(oldK, null); }
+    for(const k of Array.from(cbh.keys()).filter(sub)){ await cbhSave(to(k), cbh.get(k)); await cbhSave(k, []); }
+    for(const k of Array.from(amdMeta.keys()).filter(sub)){ await amdSave(to(k), amdMeta.get(k)); await amdSave(k, null); }
+  }
+  window.ctRenameApply = async (id, o, n) => {
+    const main = cctRows().find(r => String(pick(r, AD.id) || '') === String(id)); if(main && cctAddV(main)) return;
+    const oK = window.cendKeyOfNo(o.no), nK = window.cendKeyOfNo(n.no);
+    const sameNo = oK === nK, sameT = normName(String(o.t || '')) === normName(String(n.t || ''));
+    if(sameNo && (oK || sameT)) return;
+    await ctKeyMove(oK || ('#' + id), nK || ('#' + id));
+    try{ if(window.sfKeyMove) await window.sfKeyMove(window.sfCKey(o.no, o.t), window.sfCKey(n.no, n.t)); }catch(e){}
+    /* ردیف‌های همان قرارداد: الحاقیه‌ها و صورت وضعیت‌ها */
+    const ups = [];
+    (adminAll || []).forEach(a => { const r = a.row; if(!r || (a.kind === 'contract' && String(pick(r, AD.id) || '') === String(id))) return;
+      if(a.kind === 'contract' && oK && !sameNo && cctNoK(r) === oK) ups.push([a.kind, r, {'شماره قرارداد': n.no}]);
+      if(a.kind === 'statement'){ const sk = window.cendKeyOfNo(pick(r, AD.sCno));
+        if(oK && !sameNo && sk === oK) ups.push([a.kind, r, {'شماره قرارداد': n.no}]);
+        else if(!oK && !sk && !sameT && normName(String(pick(r, AD.sName) || '')) === normName(String(o.t || ''))) ups.push([a.kind, r, {'نام قرارداد': n.t}]); } });
+    for(const [kind, r, v] of ups){ try{ if(await sendAction({action: 'update', target: kind, id: pick(r, AD.id), values: v})) Object.keys(v).forEach(k => setCell(r, k, v[k])); }catch(e){} }
+    try{ clearNetCache(); }catch(e){}
+  };
   function cbhHtml(r){
     /* فرم ثبت تازه (بی شناسه): جدول با کلید موقت و بی دکمهٔ ثبت؛ با ثبت خود قرارداد ذخیره می‌شود */
     const isNew = !!(r && r.__new);
@@ -48924,9 +48961,13 @@ body.axq-open{overflow:hidden;}
       const vals = {'شماره قرارداد': g('no'), 'عنوان قرارداد': g('t'), 'طرف قرارداد': P.join('، '), 'مبلغ قرارداد': toEn(g('amt')).replace(/[^\d]/g, ''), 'تاریخ شروع قرارداد': normDate(g('d')) || g('d'), 'شماره الحاقیه': g('add'), 'مبلغ پرداختی': toEn(g('paid')).replace(/[^\d]/g, '')};
       { const r0 = id ? cctRows().find(x => String(pick(x, AD.id)) === id) : null, ne = normDate(g('end')) || g('end'), oe = r0 ? (normDate(String(cEndRaw(r0) || '')) || String(cEndRaw(r0) || '')) : '';
         if(ne !== oe) vals['تاریخ اتمام قرارداد'] = ne; }
+      const rOld = id ? cctRows().find(x => String(pick(x, AD.id)) === id) : null;
+      const ctO = rOld ? {no: String(pick(rOld, AD.cNo) || ''), t: String(pick(rOld, AD.cTitle) || '')} : null;
+      { const tk = window.ctNoTaken(id, ctO ? ctO.no : '', g('no'));
+        if(tk){ showDialog('warn', 'شمارهٔ قرارداد تکراری است', 'شمارهٔ «' + toFa(g('no')) + '» مال قرارداد «' + (pick(tk, AD.cTitle) || '') + '» است. شمارهٔ دیگری بنویسید؛ برای جابه‌جا کردن شمارهٔ دو قرارداد، اول یکی را به شمارهٔ موقت ببرید.'); return; } }
       sv.disabled = true;
-      /* حسن انجام کار و پیش‌پرداخت — همان ذخیرهٔ فرم دفتر فنی */
-      try{ const ri = ed.querySelector('.a-cRet'); if(ri){ const ck = sfCKey(g('no'), g('t')); const v = parseFloat(toEn(ri.value).replace(/[^\d.]/g, ''));
+      /* حسن انجام کار و پیش‌پرداخت — همان ذخیرهٔ فرم دفتر فنی؛ در ویرایش با کلید شمارهٔ ذخیره‌شده */
+      try{ const ri = ed.querySelector('.a-cRet'); if(ri){ const ck = ctO ? sfCKey(ctO.no, ctO.t) : sfCKey(g('no'), g('t')); const v = parseFloat(toEn(ri.value).replace(/[^\d.]/g, ''));
           const av = moneyNum((ed.querySelector('.a-cAdv') || {}).value || ''), apv = parseFloat(toEn((ed.querySelector('.a-cAdvP') || {}).value || '').replace(/[^\d.]/g, ''));
           if(ck){ const base = Object.assign({}, SF_C.get(ck) || {}); if(isFinite(v)) base.ret = v; else delete base.ret; if(av) base.adv = av; else delete base.adv; if(isFinite(apv)) base.advP = apv; else delete base.advP;
             { const pd = moneyNum((ed.querySelector('.a-cAdvPd') || {}).value || ''); if(pd) base.advPd = pd; else delete base.advPd; }
@@ -48952,6 +48993,7 @@ body.axq-open{overflow:hidden;}
       }
       sv.disabled = false;
       if(!ok){ showDialog('err', 'ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError = ''; return; }
+      if(id && ctO) try{ await window.ctRenameApply(id, ctO, {no: String(vals['شماره قرارداد'] || ''), t: String(vals['عنوان قرارداد'] || '')}); }catch(err){}
       if(id){ const r = cctRows().find(x => String(pick(x, AD.id)) === id); if(r) Object.keys(vals).forEach(k => { try{ setCell(r, k, vals[k]); }catch(err){} }); }
       try{ P.forEach(p1 => mergeIntoList('contractPartyList', [p1])); }catch(err){}
       cct.open = ''; cct.neu = false;
@@ -61213,12 +61255,14 @@ body.axq-open{overflow:hidden;}
   /* «صورت وضعیت» ← برچسب + نشان شمار؛ فقط یک بار برای هر کپسول */
   function jumpBadges(bar){
     bar.querySelectorAll(':scope > button .jlbl, :scope > button:not(:has(.jlbl))').forEach(l => {
-      if(l.__jbn) return; l.__jbn = 1;
-      const u = l.querySelector('u');
-      if(u){ u.className = 'jb-n'; return; }
-      if(l.childElementCount) return;
-      const m = l.textContent.match(/^(.*?)\s*\(([۰-۹0-9,٬]+)\)\s*$/);
-      if(m) l.innerHTML = esc(m[1]) + '<i class="jb-n">' + esc(m[2]) + '</i>';
+      if(!l.__jbn){ l.__jbn = 1;
+        const u = l.querySelector('u');
+        if(u) u.className = 'jb-n';
+        else if(!l.childElementCount){ const m = l.textContent.match(/^(.*?)\s*\(([۰-۹0-9,٬]+)\)\s*$/); if(m) l.innerHTML = esc(m[1]) + '<i class="jb-n">' + esc(m[2]) + '</i>'; }
+      }
+      /* بخش خالی (شمار صفر) کم‌رنگ؛ شمار ممکن است بعداً عوض شود، پس هر بار */
+      const c = l.querySelector('.jb-n'), b = l.closest('button');
+      if(b) b.classList.toggle('is-zero', !!c && /^[۰0]$/.test(c.textContent.trim()));
     });
   }
   function jumpStagger(bar){
@@ -73348,12 +73392,18 @@ body.axq-open{overflow:hidden;}
         const dloc = vals.__dloc; delete vals.__dloc;
         const cend = vals.__cend; delete vals.__cend;
         const cbhv = vals.__cbh; delete vals.__cbh;
+        const r1 = target === 'contract' ? (rowMap.get(id, 'contract') || {}) : null;
+        const ctO = r1 ? {no: String(pick(r1, AD.cNo) || ''), t: String(pick(r1, AD.cTitle) || '')} : null;
+        const ctN = r1 ? {no: 'شماره قرارداد' in vals ? String(vals['شماره قرارداد'] || '') : ctO.no, t: 'عنوان قرارداد' in vals ? String(vals['عنوان قرارداد'] || '') : ctO.t} : null;
+        if(r1){ const tk = window.ctNoTaken && window.ctNoTaken(id, ctO.no, ctN.no);
+          if(tk){ showDialog('warn', 'شمارهٔ قرارداد تکراری است', 'شمارهٔ «' + toFa(ctN.no) + '» مال قرارداد «' + (pick(tk, AD.cTitle) || '') + '» است. شمارهٔ دیگری بنویسید؛ برای جابه‌جا کردن شمارهٔ دو قرارداد، اول یکی را به شمارهٔ موقت ببرید.'); return; } }
         host.classList.add('busy');
         const okA = await sendAction({action:'update', target: target, id: id, values: vals});
         if(okA && lmeta && target === 'letter') try{ await window.ltrMetaSave(id, lmeta, rowMap.get(id, 'letter')); }catch(e){}
         if(okA && dloc != null) try{ await window.docLocSave(target, id, dloc); }catch(e){}
         if(okA && cbhv && !cbhv.isNew && target === 'contract' && cbhv.k && cbhv.k !== '__new') try{ await window.cbhSaveKey(cbhv.k, cbhv.rows); }catch(e){}
-        if(okA && cend && target === 'contract') try{ const r1 = rowMap.get(id, 'contract') || {}; await window.cendSaveFrom(window.cendKeyOfNo(vals['شماره قرارداد'] || pick(r1, AD.cNo)) || ('#' + id), cend); }catch(e){}
+        if(okA && cend && r1) try{ await window.cendSaveFrom(window.cendKeyOfNo(ctO.no) || ('#' + id), cend); }catch(e){}
+        if(okA && r1) try{ await window.ctRenameApply(id, ctO, ctN); }catch(e){}
         host.classList.remove('busy');
         if(!okA){
           showDialog('err','ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.');
@@ -82860,6 +82910,13 @@ body.axq-open{overflow:hidden;}
   }
   window.sfLoad = sfLoad; window.sfCKey = sfCKey;
   async function sfSaveRow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
+  /* شمارهٔ قرارداد عوض شد: شرایط قرارداد و مبالغ صورت وضعیت‌هایش به کلید تازه (اول نوشتن، بعد پاک کردن) */
+  window.sfKeyMove = async (oldCk, newCk) => {
+    if(!oldCk || !newCk || oldCk === newCk) return;
+    if(SF_C.has(oldCk)){ const o = SF_C.get(oldCk); SF_C.set(newCk, o); await sfSaveRow(SF_C_KIND, newCk, o); SF_C.delete(oldCk); await sfSaveRow(SF_C_KIND, oldCk, null); }
+    for(const k of Array.from(SF_S.keys()).filter(k => k.slice(0, k.lastIndexOf('¦')) === oldCk)){ const nk = newCk + k.slice(oldCk.length), o = SF_S.get(k);
+      SF_S.set(nk, o); await sfSaveRow(SF_S_KIND, nk, o); SF_S.delete(k); await sfSaveRow(SF_S_KIND, k, null); }
+  };
   const sfRetOf = ck => { const o = SF_C.get(ck); return o && o.ret != null ? +o.ret : null; };
   /* پیش‌پرداخت قرارداد: مبلغ و درصد استهلاک از ناخالص هر صورت وضعیت تا تسویهٔ کامل */
   /* الحاقیه می‌تواند مبلغ یا درصد استهلاک پیش‌پرداخت را عوض کند */
@@ -82955,7 +83012,10 @@ body.axq-open{overflow:hidden;}
     if(bx){ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), no = sfNo((af.querySelector('.a-sNo') || {}).value);
       if(ck && isFinite(no)){ const o = sfRead(bx); try{ o.advD = sfCalc(o).adv; delete o.advUsed; }catch(e2){} const has = o.cum || o.ded.length || o.adv; const k = ck + '¦' + no; if(has) SF_S.set(k, o); else SF_S.delete(k); sfSaveRow(SF_S_KIND, k, has ? o : null).catch(() => {}); } }
     const ri = af.querySelector('.a-cRet');
-    if(ri){ const ck = sfCKey((af.querySelector('.a-cNo') || {}).value, (af.querySelector('.a-cTitle') || {}).value); const v = parseFloat(toEn(ri.value).replace(/[^\d.]/g, ''));
+    if(ri){ const hid = ((sv.closest('[data-id]') || {}).dataset || {}).id, r0 = hid ? rowMap.get(hid, 'contract') : null;
+      /* ویرایش: کلید همان شمارهٔ ذخیره‌شده؛ اگر شماره عوض شده، بعد از ذخیرهٔ ردیف همه‌چیز جابه‌جا می‌شود (ctRenameApply) */
+      if(r0 && window.ctNoTaken && window.ctNoTaken(hid, pick(r0, AD.cNo), (af.querySelector('.a-cNo') || {}).value)) return;
+      const ck = r0 ? sfCKey(pick(r0, AD.cNo), pick(r0, AD.cTitle)) : sfCKey((af.querySelector('.a-cNo') || {}).value, (af.querySelector('.a-cTitle') || {}).value); const v = parseFloat(toEn(ri.value).replace(/[^\d.]/g, ''));
       const av = moneyNum((af.querySelector('.a-cAdv') || {}).value || ''), apv = parseFloat(toEn((af.querySelector('.a-cAdvP') || {}).value || '').replace(/[^\d.]/g, ''));
       if(ck){ const base = Object.assign({}, SF_C.get(ck) || {}); if(isFinite(v)) base.ret = v; else delete base.ret; if(av) base.adv = av; else delete base.adv; if(isFinite(apv)) base.advP = apv; else delete base.advP;
         { const pd = moneyNum((af.querySelector('.a-cAdvPd') || {}).value || ''); if(pd) base.advPd = pd; else delete base.advPd; }
@@ -94436,7 +94496,7 @@ body.axq-open{overflow:hidden;}
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="جست‌وجوی کالا، کد یا محل…" value="' + esc(wh.q) + '"></label>'
       + (mgr ? '<button type="button" class="wh-pb" data-whnewitem="1">' + WH_I.plus + 'کالای تازه</button>' : '') + '</div>'
       + '<div class="arc-chips"><button type="button" data-whg="" class="' + (!wh.g && wh.f !== 'low' ? 'on' : '') + '">همه</button>'
-      + '<button type="button" data-whf="low" class="' + (wh.f === 'low' ? 'on' : '') + '">زیر حد سفارش <em>' + toFa(lowAll.length) + '</em></button>'
+      + '<button type="button" data-whf="low" class="' + (wh.f === 'low' ? 'on' : '') + (lowAll.length ? '' : ' is-zero') + '">زیر حد سفارش <em>' + toFa(lowAll.length) + '</em></button>'
       + groups.map(g => '<button type="button" data-whg="' + esc(g) + '" class="' + (wh.g === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>'
       + (mgr && lowAll.length ? '<div class="wh-low"><span><b>' + toFa(lowAll.length) + ' کالا به حد سفارش رسیده</b><small>' + esc(lowAll.slice(0, 3).map(i => i.n).join('، ')) + (lowAll.length > 3 ? '…' : '') + '</small></span><button type="button" class="dz-b pri" data-whbuy="1">ساخت درخواست خرید</button></div>' : '')
       + (wh.draft && wh.draft.kind === 'item' ? whItemFormHtml() : '')
@@ -106445,7 +106505,7 @@ body.axq-open{overflow:hidden;}
     const from = wrkRingLast; wrkRingLast = pct;
     const R = 22, L = 2 * Math.PI * R;
     const chip = (k, lb, n) => (k === 'away' && kind !== 'daily') ? ''
-      : '<button type="button" class="wf-chip' + (wrkFilter === k ? ' on' : '') + '" '
+      : '<button type="button" class="wf-chip' + (wrkFilter === k ? ' on' : '') + (!n && k !== 'all' ? ' is-zero' : '') + '" '
         + 'data-wfilter="' + k + '">' + lb + '<b>' + toFa(n) + '</b></button>';
     return '<div class="wk-sum">'
       + '<div class="wk-ring' + (pct <= 0 ? ' zero' : '') + '" style="--L:' + L.toFixed(1) + ';--from:' + (L * (1 - from)).toFixed(1)
@@ -114430,7 +114490,7 @@ body.axq-open{overflow:hidden;}
       if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; }
       /* نقش هر نفر معلوم است؛ پرسش اضافه نه: خانه و میز کار همان لحظه از روی نقش چیده می‌شود و از «چیدمان خانه» قابل تغییر است */
       const sg = hlSuggest(); hlApplyPreset(sg); try{ window.wsLayPreset && window.wsLayPreset(sg); }catch(er){} hlRerender();
-      try{ const P = hlPs().find(x => x.k === sg) || {}, rr = (window.RX_ROLES || []).find(x => x[0] === (window.rxRole ? window.rxRole() : '')); shrToast('خانه برای ' + (rr ? '«' + rr[1] + '»' : 'شما') + ' چیده شد (الگوی «' + (P.t || '') + '»)؛ از «چیدمان خانه» عوضش کنید'); }catch(er){} }catch(e){} }, 9000);
+      try{ const P = hlPs().find(x => x.k === sg) || {}, rr = (window.RX_ROLES || []).find(x => x[0] === (window.rxRole ? window.rxRole() : '')); shrToast('خانه متناسب با نقش ' + (rr ? '«' + rr[1] + '»' : 'شما') + ' چیده شد؛ از «چیدمان خانه» قابل تغییر است'); }catch(er){} }catch(e){} }, 9000);
   /* نسخهٔ نسخهٔ کش خانه — کش ساخته‌شده با نسخهٔ قدیمی (نمودارهای قبلی، ترتیب پیش‌فرض) دیگر نشان داده نمی‌شود.
      کش حالا صفحهٔ «پس از چیدمان کاربر» را نگه می‌دارد، نه HTML خام پیش‌فرض. با هر تغییر ظاهر خانه این عدد بالا می‌رود. */
   const HOME_CV = 742;
