@@ -234,7 +234,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261210032409">
+<meta name="pm-build" content="20261210034753">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -31108,7 +31108,8 @@ html.ui2 :is(.adm-newbtn, button.pri, .btn.pri, .pj-pri){box-shadow:none !import
 :is(html,#z0) :is(body,#z1) .ws-hero .ws-ht{text-align:start;display:flex !important;flex-direction:column;align-items:flex-start;gap:2px;}
 :is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bt b{font-size:15px;font-weight:800;color:var(--ink);}
 :is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bt small{font-size:11.5px;color:var(--muted);}
-:is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bt small i{font-style:normal;color:var(--alert);font-weight:700;}
+:is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bt small{white-space:nowrap;}
+:is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bt small i{display:inline;width:auto;height:auto;background:none;border-radius:0;font-style:normal;color:var(--alert);font-weight:700;}
 :is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bl{display:flex;flex-direction:column;padding:2px 8px 8px;}
 :is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bl .ws-mt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"i b e" "i s e";column-gap:11px;align-items:center;min-height:52px;padding:7px 8px;border-radius:12px;cursor:pointer;transition:background .12s;}
 :is(html,#z0) :is(body,#z1) :is(#wsList, .lnd) .ws-bl .ws-mt:hover{background:color-mix(in srgb, var(--gc) 8%, var(--field));}
@@ -35421,7 +35422,7 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) .af .af-st:empty{display:none;}
 :is(html,#z0) :is(body,#z1) .af .af-st svg{width:17px;height:17px;flex:none;}
 :is(html,#z0) :is(body,#z1) .af .af-st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-:is(html,#z0) :is(body,#z1) .af .af-st.need{color:#b54708;} :is(html,#z0) :is(body,#z1) .af .af-st.ok{color:#1e8a5c;}
+:is(html,#z0) :is(body,#z1) .af .af-st.need{color:#b54708;} :is(html,#z0) :is(body,#z1) .af .af-st.hint{color:var(--muted);font-weight:600;} :is(html,#z0) :is(body,#z1) .af .af-st.ok{color:#1e8a5c;}
 :is(html,#z0) :is(body,#z1) .af .af-st kbd{font:inherit;font-size:11px;font-weight:700;color:var(--muted);background:var(--field);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:1px 7px;margin-inline-start:4px;}
 /* مرحلهٔ رسیدگی در سند تازه: جمع‌شده */
 :is(html,#z0) :is(body,#z1) .af .afr-fold:not(.open) :is(.afr-path, .afr-alt){display:none !important;}
@@ -82673,12 +82674,14 @@ body.axq-open{overflow:hidden;}
       const ok = rq.every(f => afVal(f.querySelector('.' + f.dataset.afrq))) && (rq.length ? true : ins.some(i => afVal(i)));
       b.classList.toggle('ok', !!(ins.length || rq.length) && ok); });
     const st = af.querySelector('[data-afst]'); if(!st) return;
-    if(miss.length){ st.className = 'af-st need'; st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span>' + esc('«' + afLbl(miss[0]) + '» را وارد کنید') + '</span>'; }
+    /* پیش از اولین تایپ یا تلاش ثبت، فقط راهنمای خنثی؛ هشدار نارنجی برای فرمی که کاربر هنوز شروعش نکرده عجیب است */
+    if(miss.length && !af.__tried && !af.__touched){ st.className = 'af-st hint'; st.innerHTML = '<span>فیلدهای ستاره‌دار (*) لازم‌اند</span>'; }
+    else if(miss.length){ st.className = 'af-st need'; st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span>' + esc('«' + afLbl(miss[0]) + '» را وارد کنید') + '</span>'; }
     else { let desk = false; try{ desk = matchMedia('(hover:hover) and (min-width:760px)').matches; }catch(e){}
       st.className = 'af-st ok'; st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>آمادهٔ ثبت</span>' + (desk ? '<kbd dir="ltr">Ctrl + Enter</kbd>' : ''); }
   }
   let afT = 0; const afSyncAll = () => { clearTimeout(afT); afT = setTimeout(() => document.querySelectorAll('.af').forEach(af => { if(af.getClientRects().length) afSync(af); }), 90); };
-  document.addEventListener('input', e => { const af = e.target.closest && e.target.closest('.af'); if(!af) return; const f = e.target.closest('.af-bad'); if(f && afVal(e.target)){ f.classList.remove('af-bad'); const m = f.querySelector('.af-errm'); if(m) m.remove(); } afSyncAll(); });
+  document.addEventListener('input', e => { const af = e.target.closest && e.target.closest('.af'); if(!af) return; af.__touched = true; const f = e.target.closest('.af-bad'); if(f && afVal(e.target)){ f.classList.remove('af-bad'); const m = f.querySelector('.af-errm'); if(m) m.remove(); } afSyncAll(); });
   document.addEventListener('change', e => { if(e.target.closest && e.target.closest('.af')) afSyncAll(); });
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.af, .nf-toggle, #admNewBtn, [data-quick-new], [data-addkind]')) afSyncAll(); });
   /* پیش از ثبت: فیلد ضروری خالی همان‌جا قرمز و با پیام کوتاه نشان داده می‌شود و فرم به آن می‌رود */
@@ -82686,7 +82689,7 @@ body.axq-open{overflow:hidden;}
     const bad = Array.from(host.querySelectorAll('[data-afrq]')).filter(f => { const i = f.querySelector('.' + f.dataset.afrq); return i && !afVal(i); });
     if(!bad.length) return true;
     bad.forEach(f => { f.classList.add('af-bad'); if(!f.querySelector('.af-errm')) f.insertAdjacentHTML('beforeend', '<small class="af-errm">' + esc(afLbl(f) + ' لازم است') + '</small>'); });
-    const f0 = bad[0], af = f0.closest('.af'), sec = f0.closest('.af-sec');
+    const f0 = bad[0], af = f0.closest('.af'), sec = f0.closest('.af-sec'); if(af) af.__tried = true;
     if(af && sec) afGo(af, sec); const i = f0.querySelector('.' + f0.dataset.afrq);
     if(i) setTimeout(() => { try{ i.__noPop = true; i.focus({preventScroll: true}); }catch(er){} }, 320);
     if(af) afSync(af);
@@ -113411,22 +113414,16 @@ body.axq-open{overflow:hidden;}
       mine.sort((a, b) => ((cnt[h3WkCat(b)] || 0) - (cnt[h3WkCat(a)] || 0)) || (rk(a) - rk(b)));
     }catch(e){}
     homeMineList = mine.slice(0, 6);
-    const WK_T = {adm:'دفتر فنی', exec:'اجرایی', rep:'گزارش'};
-    const mineH = '<div class="h3-mh"><b>کارهای من</b>' + (mine.length ? '<em>' + toFa(mine.length) + '</em>' : '') + '<button type="button" class="h3-link" data-h3k="mine">همه' + HM_I.go + '</button></div>'
-      + (homeMineList.length ? '<div class="h3-list h3-mine">' + homeMineList.map((x, i) => {
-          const who = x.who && nameKey(x.who) !== nameKey(activeUserName()) ? x.who : '';
-          return '<button type="button" class="h3-r lv-' + esc(x.level || 'calm') + '" data-hmm="' + i + '"><span class="h3-rd"></span>'
-            + '<span class="h3-rx"><b>' + esc(x.title || '') + '</b><small><em>' + (WK_T[h3WkCat(x)] || '') + '</em>' + esc(h3WhoLine(x) || x.text || x.stage || '') + '</small></span>'
-            + (who ? '<span class="h3-ra">' + avatarHtml(who, 'sm', true) + '</span>' : '') + '<span class="h3-rg">' + HM_I.go + '</span></button>'; }).join('') + '</div>'
-        : '<div class="h3-mempty">' + HM_I.ok + 'کار بازی به نام شما نیست</div>');
-    void mineH;
     const recH = RQ.length ? '<div class="h3-recw"><div class="h3-sub"><b>پرکاربردهای من</b><small>بیشترین استفادهٔ شما، تازه‌ترین اول</small></div><div class="h3-rps">' + RQ.join('') + '</div></div>' : '';
-    /* میان‌برها: زبانهٔ جدا کنار «گزارش‌گیری» (نه ردیفی زیر همهٔ زبانه‌ها) */
-    const toolH = '';
     P.push({k:'td', t:'کار امروز', n: td2.filter(c => /class="h3-td (due|bad|vio)/.test(c)).length + (G.folN || 0), body:(function(){
       /* امروز: اول آنچه اقدام می‌خواهد، بعد وضعیت‌های ثبت‌شده */
       const need = td2.filter(c => /class="h3-td (due|bad|vio)/.test(c)), info = td2.filter(c => need.indexOf(c) === -1);
-      if(!td2.length) return '<div class="td4-ok">' + HM_I.ok + '<b>همه‌چیز مرتب است</b><small>کار فوری‌ای برای امروز نیست</small></div>';
+      /* «همه‌چیز مرتب است» فقط وقتی کار بازی به نام کاربر نیست؛ وگرنه با کارت «عقب از موعد» بالای همین صفحه تناقض دارد */
+      let tkS = null; try{ tkS = homeTaskStats(); }catch(e){}
+      const nMine = tkS ? tkS.mine : mine.length, nLate = tkS ? tkS.mineLate : 0;
+      if(!td2.length) return nMine
+        ? '<div class="td4-ok">' + HM_I.ok + '<b>برای امروز موعد تازه‌ای نیست</b><small>' + toFa(nMine) + ' کار باز به نام شماست' + (nLate ? '؛ ' + toFa(nLate) + ' مورد عقب از موعد' : '') + '</small><button type="button" class="h3-link" data-h3k="mine">مشاهده' + HM_I.go + '</button></div>'
+        : '<div class="td4-ok">' + HM_I.ok + '<b>همه‌چیز مرتب است</b><small>کار بازی به نام شما نیست</small></div>';
       return (need.length ? '<div class="h3-tds td4">' + need.join('') + '</div>' : '')
         + (info.length ? '<div class="td4-h"><b>گزارش‌های امروز</b><i>' + toFa(info.length) + '</i></div><div class="h3-tds td4">' + info.join('') + '</div>' : '');
     })()});
@@ -113450,7 +113447,6 @@ body.axq-open{overflow:hidden;}
       + (P.length > 1 ? '<div class="h3-seg" role="tablist">' + P.map(x => '<button type="button" role="tab" data-h3kt="' + x.k + '" class="' + (x.k === homeKt ? 'on' : '') + '" aria-selected="' + (x.k === homeKt) + '">' + (H3_SEG_I[x.k] || '') + '<span>' + x.t + '</span>' + (x.n ? '<i class="' + (x.k === 'td' ? 'hot' : '') + '">' + toFa(x.n) + '</i>' : '') + '</button>').join('') + '<span class="h3-seg-ink"></span></div>' : '')
       + P.map(x => '<div class="h3-kp" data-kp="' + x.k + '">' + x.body + '</div>').join('')
       + '</div>'
-      + toolH
       + '</section>';
   }
   const H3_SEG_I = {
