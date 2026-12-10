@@ -1,5 +1,6 @@
 -- =====================================================================
 --  دسترسی: تیم و سمت‌های هر بخش (مثلاً مدیر اجرا، سرپرست کارگاه، کارشناس اجرا)
+--  هر بخش برای هر طرف پروژه (تیم مدیریت پیمان، کارفرما، مالک، مشاور، پیمانکار) تیم جدا دارد.
 --  هر سمت یکی از چهار سطح اختیار را دارد: مدیریت بخش، تأیید و سرپرستی، ثبت، مشاهده.
 --  پیش‌نیاز: مراحل امنیت (pm_me، pm_is_admin) و project.sql (pm_project). اجرای دوباره بی‌خطر است.
 --  • تیم هر بخش فقط با این تابع ذخیره می‌شود: ادمین، یا کسی که در همان پروژه سمتی با سطح «مدیریت بخش» در همان بخش دارد.
@@ -30,7 +31,8 @@ declare me text := public.pm_me(); pj text := public.pm_project(); cur text; ok 
 begin
   if me is null then raise exception 'ورود لازم است' using errcode = '42501'; end if;
   if pj is null then raise exception 'پروژه نامعتبر است' using errcode = '42501'; end if;
-  if coalesce(p_m, '') !~ '^[a-z]{2,10}$' then raise exception 'بخش نامعتبر است'; end if;
+  -- کلید: «بخش» برای تیم اصلی، «بخش@طرف» برای همان بخش در کارفرما، مالک، مشاور یا پیمانکار
+  if coalesce(p_m, '') !~ '^[a-z]{2,10}(@(emp|own|cons|ctr))?$' then raise exception 'بخش نامعتبر است'; end if;
   if public.pm_is_admin() then ok := true;
   else
     select value into cur from public.lists
