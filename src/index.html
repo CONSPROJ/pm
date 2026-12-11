@@ -37680,6 +37680,22 @@ body.axq-open{overflow:hidden;}
   :is(html,#z0) :is(body,#z1) .rvh .dvh-st{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;}
   :is(html,#z0) :is(body,#z1) .rvh .dvh-st::-webkit-scrollbar{display:none;}
 }
+/* ====== سربرگ‌ها و جلدها بی‌تزیین: بدون نقطه، حلقه، هاله و نشانهٔ کج پشت زمینه؛ یک رنگ تخت و عمیق با سایه‌روشن بسیار کم ====== */
+:is(html,#z0) :is(body,#z1) :is(#wsBar > .wmh, :is(#panelView, #adminView) > .rvh, #wsList .ws-cv, #wsList .wp2-cv, .rv2 .rv-g > .rv-gcv){background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.06)), color-mix(in srgb, var(--gc) 84%, #0b1320) !important;}
+:is(html,#z0) :is(body,#z1) .rv2 .rv-h.rv-h{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.06)), #2c3a6e !important;}
+:is(html,#z0) :is(body,#z1) .rv2.ds2 .rv-h.ds-h{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.06)), #23536a !important;}
+:is(html,#z0) :is(body,#z1) :is(#wsBar > .wmh, :is(#panelView, #adminView) > .rvh, .rv2 .rv-h, #wsList .ws-cv, .rv2 .rv-g > .rv-gcv)::before{content:"" !important;display:block !important;position:absolute !important;inset:0 !important;left:0 !important;top:0 !important;width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important;transform:none !important;z-index:0 !important;pointer-events:none;opacity:1 !important;
+  background:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 24px 24px !important;
+  -webkit-mask-image:linear-gradient(to left, transparent 30%, #000 95%);mask-image:linear-gradient(to left, transparent 30%, #000 95%);}
+:is(html,#z0) :is(body,#z1) :is(#wsBar > .wmh, :is(#panelView, #adminView) > .rvh, .rv2 .rv-h)::after{content:"" !important;display:block !important;position:absolute !important;inset:0 !important;left:0 !important;bottom:0 !important;width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important;z-index:0 !important;pointer-events:none;background:radial-gradient(90% 140% at 0% 100%, rgba(255,255,255,.10), transparent 60%) !important;}
+/* جای نشانه: گوشهٔ پایین سمت کنش‌ها، بخشی بیرون از قاب؛ نه وسط و نه کج */
+:is(html,#z0) :is(body,#z1) #wsBar .wmh-w, :is(html,#z0) :is(body,#z1) .rvh-w{top:auto !important;bottom:-38px !important;left:-22px !important;margin:0 !important;width:150px !important;height:150px !important;}
+:is(html,#z0) :is(body,#z1) .rv2 .rv-cvw, :is(html,#z0) :is(body,#z1) #wsList .ws-cvw{top:auto !important;bottom:-30px !important;left:-16px !important;width:104px !important;height:104px !important;}
+:is(html,#z0) :is(body,#z1) #wsList .wp2-w{top:auto !important;bottom:-26px !important;left:-12px !important;width:84px !important;height:84px !important;}
+/* نشانهٔ پشت زمینه: صاف (بی چرخش و بی بزرگ‌نمایی با نشانگر)، خط نازک و کم‌رنگ، از لبه بریده */
+:is(html,#z0) :is(body,#z1) :is(#wsBar .wmh-w, .rvh-w, .rv2 .rv-cvw, #wsList .ws-cvw, #wsList .wp2-w){transform:none !important;opacity:.12 !important;transition:none !important;z-index:0 !important;}
+:is(html,#z0) :is(body,#z1) :is(#wsBar .wmh-w, .rvh-w, .rv2 .rv-cvw, #wsList .ws-cvw, #wsList .wp2-w) svg{stroke-width:1 !important;}
+:is(html,#z0) :is(body,#z1) :is(#wsBar > .wmh, :is(#panelView, #adminView) > .rvh, .rv2 .rv-h){box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 28px -22px rgba(15,23,42,.55) !important;}
 </style>
 </head>
 <body class="wpick-idle">
@@ -58081,8 +58097,7 @@ body.axq-open{overflow:hidden;}
     const onLeave = leaveOnDay(today, name);
     const fineN = (wrkFineApprover() && (wrkPending || []).filter(isFineAny).length) || 0;
     const hr = new Date().getHours();
-    const hi = hr < 12 ? 'صبح بخیر' : hr < 17 ? 'روز بخیر' : 'عصر بخیر';
-    const first = String(name).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').split(/\s+/)[0] || name;
+    void hr;
     const stat = (n, l, cls, go) => '<button type="button" class="kt2-s' + (cls && n ? ' ' + cls : '') + '" data-ktgo="' + go + '"><b>' + toFa(n) + '</b><u>' + l + '</u></button>';
     /* صندوق امروز: هر چیزی که همین حالا اقدام می‌خواهد، یک ردیف باریک */
     const IN = [];
@@ -58107,7 +58122,7 @@ body.axq-open{overflow:hidden;}
     const cta = urgent ? '' : (m.open ? '<button type="button" class="kt2-cta" data-ktgo="mine">کارهای من' + KT_I.open + '</button>' : '');
     let h = '<section class="kt2">'
       + '<div class="kt2-h">'
-      +   '<div class="kt2-hi"><small>' + hi + '، ' + esc(first) + ' · ' + esc(taskDate(today) || toFa(today)) + '</small><b>' + line + '</b></div>'
+      +   '<div class="kt2-hi"><small>' + esc(taskDate(today) || toFa(today)) + '</small><b>' + line + '</b></div>'
       +   cta
       + '</div>'
       + '<div class="kt2-st">'
@@ -61577,11 +61592,8 @@ body.axq-open{overflow:hidden;}
   }
   /* بی‌عکس: طرح خطی ساختمان و جرثقیل روی رنگ پروژه */
   const WS_HERO_ART = '<svg viewBox="0 0 420 260" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M40 250h340"/><path d="M90 250V96h150v154"/><path d="M90 96h150M90 127h150M90 158h150M90 189h150M90 220h150"/><path d="M115 96v154M140 96v154M165 96v154M190 96v154M215 96v154" opacity=".55"/><path d="M90 96V74M115 96V80M140 96V74M165 96V80M190 96V74M215 96V80M240 96V74" opacity=".7"/><path d="M290 250V40"/><path d="M290 40H120M290 40h70"/><path d="M290 22l-170 18M290 22l70 18M290 22v18"/><path d="M290 70l12-30M290 100l12-30M290 130l12-30M290 160l12-30M290 190l12-30M290 220l12-30" opacity=".5"/><rect x="338" y="40" width="20" height="13"/><path d="M168 40v62"/><rect x="160" y="102" width="16" height="9"/></svg>';
-  function wsHello(){
-    const h = new Date().getHours(), g = h < 5 ? 'شب بخیر' : h < 12 ? 'صبح بخیر' : h < 17 ? 'روز بخیر' : h < 20 ? 'عصر بخیر' : 'شب بخیر';
-    let n = ''; try{ n = String(activeUserName() || '').replace(/^(سرکار خانم|جناب آقای|آقای|خانم|مهندس|دکتر)\s+/, '').trim().split(/\s+/)[0] || ''; }catch(e){}
-    return n ? g + '، ' + n : g;
-  }
+  /* عنوان بالای میز کار: نام پروژه (بی سلام و نام شخص) */
+  function wsHello(){ let p = null; try{ p = pjCur(); }catch(e){} return (p && p.name) || 'میز کار'; }
   const WS_OK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function wsHero2Html(qrow, L, H){
     let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
@@ -61601,7 +61613,7 @@ body.axq-open{overflow:hidden;}
       + '<div class="wh2-ph" aria-hidden="true"><div class="wh2-art">' + WS_HERO_ART + '</div>' + pics.map((x, i) => '<div class="wh2-f' + (i ? '' : ' on') + '" data-cap="' + esc(x.cap) + '">' + x.h + '</div>').join('') + '</div>'
       + (PG_TIPS.desk && PG_TIPS.desk.length ? '<button type="button" class="pg-hg" data-pghelp="1" aria-expanded="' + on + '" title="راهنمای این بخش" aria-label="راهنمای این بخش">?</button>' : '')
       + '<div class="wh2-in">'
-      +   '<div class="wh2-d">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span>' + esc([(p && p.name) || '', dl].filter(Boolean).join(' · ')) + '</span></div>'
+      +   '<div class="wh2-d">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span>' + esc(['میز کار', dl].filter(Boolean).join(' · ')) + '</span></div>'
       +   '<h2 class="wh2-t">' + words + '</h2>'
       +   (pics.length && pics[0].cap ? '<div class="wh2-cap" title="' + esc(pics[0].cap) + '"><i></i><span data-whcap>' + esc(pics[0].cap) + '</span></div>' : '')
       +   qrow
@@ -114834,7 +114846,7 @@ body.axq-open{overflow:hidden;}
       sel.forEach(key => { let kk = key; if(kk === 'appr' && !AP.n && !(function(){ try{ return localStorage.getItem(htPk()); }catch(e){ return null; } })() && window.hmG.tasks()) kk = 'act';
         const d = htData(kk, ctx); if(!d) return; k(d.v, d.l, d.warn ? 'warn' : d.hot ? 'bad' : '', d.attr); }); }
     return '<section class="h5 h3-a" style="--i:0;--h:' + pjHue(PJ.cur) + '">'
-      + '<div class="h5-top"><button type="button" class="h5-cfg" data-heropick="1" title="چیدمان کاشی‌های بالا" aria-label="چیدمان کاشی‌های بالا">' + HT_CFG_I + '</button><div class="h5-hi"><small>' + (dayT ? HM_I.sun : HM_I.moon) + hmGreeting() + (pp ? ' · ' + wd + ' ' + toFa(pp[2]) + ' ' + FA_MONTHS[pp[1] - 1] : '') + '</small><h2>' + esc(nm) + '</h2></div>' + wxChipHtml() + '</div>'
+      + '<div class="h5-top"><button type="button" class="h5-cfg" data-heropick="1" title="چیدمان کاشی‌های بالا" aria-label="چیدمان کاشی‌های بالا">' + HT_CFG_I + '</button><div class="h5-hi"><small>' + (dayT ? HM_I.sun : HM_I.moon) + (pp ? wd + ' ' + toFa(pp[2]) + ' ' + FA_MONTHS[pp[1] - 1] : '') + '</small><h2>' + esc(((function(){ try{ return pjCur(); }catch(e){ return null; } })() || {}).name || 'خانه') + '</h2></div>' + wxChipHtml() + '</div>'
       + '<button type="button" class="h5-pj" data-pjopen="1"><span class="h5-pc">' + pjCoverHtml(pj, 'h5-pcv') + '</span><span class="h5-pt"><b>' + esc(pj.name || 'پروژه') + '</b><small>' + esc([pj.status || '', pjN > 1 ? toFa(pjN) + ' پروژه' : ''].filter(Boolean).join(' · ') || 'پروژهٔ فعال') + '</small></span>'
       +   (pgA != null ? '<span class="h5-pg"><i style="width:' + pgA + '%"></i></span><em>' + toFa(pgA) + '٪</em>' : '') + '<span class="h5-pch">' + PJ_I.go.replace('M15 6l-6 6 6 6', 'M6 9l6 6 6-6') + '</span></button>'
       + '<div class="h5-ks n' + K.length + '">' + K.join('') + '</div>'
@@ -116017,7 +116029,7 @@ body.axq-open{overflow:hidden;}
     
     return '<section class="hz h3-a" style="--i:0;--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
       + '<div class="hz-hd"><span class="hz-av">' + avatarHtml(me, 'md', true) + '</span>'
-      +   '<div class="hz-who"><small>' + hmGreeting() + '</small><h1>' + esc(nm) + '</h1>'
+      +   '<div class="hz-who"><small>خانه</small><h1>' + esc(((function(){ try{ return pjCur(); }catch(e){ return null; } })() || {}).name || 'پروژه') + '</h1>'
       +   '<p><span>' + esc(dl) + '</span>' + wxChipHtml() + '</p></div>'
       +   '<div class="hz-pjx" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
       +     '<button type="button" class="hz-pjm" data-pjopen="1" title="معرفی پروژه">' + pjCoverHtml(pj, 'hz-pjc') + '<span class="hz-pjt"><small>پروژه</small><b>' + esc(pj.name || 'پروژه') + '</b>'
