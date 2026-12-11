@@ -119837,13 +119837,13 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
   /* دسکتاپ: نوار بالا با اسکرول به پایین جمع و با اسکرول به بالا یا بردن نشانگر روی آن باز می‌شود */
   (function(){
     if(!window.matchMedia) return; const mq = window.matchMedia('(min-width:1180px)'), R = document.documentElement, hd = document.querySelector('.app-head'); if(!hd) return;
-    /* با آستانه: فقط پس از ۶۰ پیکسل حرکت پیوسته در یک جهت تغییر می‌کند تا با لرزش اسکرول باز و بسته نشود */
+    /* با آستانه: تا ۴۰۰ پیکسل اول همیشه باز؛ جمع شدن پس از ۲۰۰ پیکسل حرکت پیوسته به پایین، باز شدن با ۴۰ پیکسل به بالا */
     let ly = window.scrollY || 0, base = ly, dir = 0, hov = false;
     window.addEventListener('scroll', () => { const y = window.scrollY || 0, d = y > ly ? 1 : y < ly ? -1 : dir;
       if(d !== dir){ dir = d; base = ly; } ly = y;
-      if(!mq.matches || y < 80){ if(!hov || y < 80) R.classList.remove('tisl-mini'); return; }
-      if(dir < 0 && base - y > 60) R.classList.remove('tisl-mini');
-      else if(dir > 0 && y - base > 60 && !hov) R.classList.add('tisl-mini'); }, {passive: true});
+      if(!mq.matches || y < 400){ R.classList.remove('tisl-mini'); return; }
+      if(dir < 0 && base - y > 40) R.classList.remove('tisl-mini');
+      else if(dir > 0 && y - base > 200 && !hov) R.classList.add('tisl-mini'); }, {passive: true});
     hd.querySelectorAll(':scope > .hd-acts, :scope > #whoChip').forEach(el => { el.addEventListener('mouseenter', () => { hov = true; R.classList.remove('tisl-mini'); }); el.addEventListener('mouseleave', () => { hov = false; }); });
     hd.addEventListener('focusin', () => R.classList.remove('tisl-mini'));
   })();
