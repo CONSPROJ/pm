@@ -30874,7 +30874,8 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
    هم برای CSS (بازنویسی mediaText همین‌جا، پیش از اولین رسم) و هم برای matchMedia در کد. */
 (function(){
   var mode = 'studio';
-  try{ mode = localStorage.getItem('siteLogM.vm.v1') === 'classic' ? 'classic' : 'studio'; }catch(e){}
+  /* «کلاسیک» برداشته شد؛ همیشه استودیو (انتخاب قدیمی هم پاک می‌شود) */
+  try{ if(localStorage.getItem('siteLogM.vm.v1')) localStorage.removeItem('siteLogM.vm.v1'); }catch(e){}
   window.__vm = {mode: mode};
   if(mode !== 'classic') return;
   document.documentElement.classList.add('vm-classic');
@@ -37828,6 +37829,40 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 :is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row > .hz-s{align-self:stretch !important;height:auto !important;}
 :is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row::before, :is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row::after{display:none !important;content:none !important;}
 :is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-ends{flex-direction:row !important;align-items:center !important;gap:6px !important;}
+/* خانهٔ دسکتاپ: «کارهای من» و کارت کناری‌اش ظریف‌تر */
+@media (min-width:1180px){
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles > .hz-row:not(.sm) > .hz-s:first-child .hdx-mv{font-size:34px !important;letter-spacing:-.5px;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles > .hz-row:not(.sm) > .hz-s:not(:first-child) .hdx-mv{font-size:17px !important;font-weight:700 !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles > .hz-row:not(.sm) > .hz-s + .hz-s{border-top-color:rgba(255,255,255,.08) !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles > .hz-row:not(.sm) > .hz-s .hz-si{width:28px !important;height:28px !important;border-radius:8px !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles > .hz-row:not(.sm) > .hz-s .hz-sl{font-size:12.5px !important;font-weight:600 !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .hz-tiles .hz-pb{height:4px !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-seg > button{font-size:12.5px !important;font-weight:600 !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-seg > button.on{font-weight:800 !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-seg > button > i{font-size:9.5px !important;min-width:16px !important;height:16px !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-td .h3-tdx b{font-size:13px !important;font-weight:700 !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-td .h3-tdx small{font-size:11.5px !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-td .h3-tdb{border:0 !important;background:transparent !important;box-shadow:none !important;color:var(--pac2,var(--sky)) !important;font-size:11.5px !important;font-weight:700 !important;padding:5px 10px !important;border-radius:9px !important;transition:background .2s;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-td:hover .h3-tdb{background:color-mix(in srgb,var(--sky) 10%,transparent) !important;}
+  :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #homeView#homeView .h3.hdx > .h3-kb .h3-td.bad .h3-tdb{color:var(--alert) !important;}
+}
+/* انتخاب‌گر تم (ستون کناری دسکتاپ و کشوی گوشی؛ هر دو تیره) */
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:13px;background:#15171c;position:relative;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk > button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;color:#8b919b;font:700 11.5px/1 var(--f);transition:background .3s,color .3s;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk > button svg{width:15px;height:15px;flex:none;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk > button:hover{color:#fff;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk > button.on{background:#2a2e36;color:#fff;box-shadow:0 2px 8px -2px rgba(0,0,0,.5);}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pk > button:focus-visible, :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pal:focus-visible{outline:2px solid var(--pac,var(--sky));outline-offset:1px;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;margin-top:6px;border-radius:12px;background:#15171c;color:#8b919b;font:600 11.5px/1 var(--f);}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pal:hover{background:#1b1e24;color:#fff;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pal > i{width:16px;height:16px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--ph1,#2f6f8f),var(--ph0,#173548));box-shadow:0 0 0 2px #15171c,0 0 0 3.5px var(--pac,#9fd3ea);}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .th-pal > b{margin-inline-start:auto;color:#e6e8ec;font-weight:800;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #tabBar#tabBar#tabBar.nav5 > .sb-foot{flex-wrap:wrap !important;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #tabBar#tabBar#tabBar.nav5 > .sb-foot > .sbf-th{order:-1 !important;flex:1 0 100% !important;display:block !important;margin:0 0 8px !important;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #tabBar#tabBar#tabBar.nav5 > .sb-foot > .sbf-vm{display:none !important;}
+:is(html,#z0):is(html,#y0).sb-mini :is(body,#z1):is(body,#y1) #tabBar#tabBar#tabBar.nav5 > .sb-foot > .sbf-th{display:none !important;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .drw .dw-th{padding:2px 14px 10px;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .drw .dw-th .dw-h{padding:0 0 8px !important;margin:0 !important;}
 /* عکس محو گوشهٔ سربرگ — میز کار، اسناد و گزارش‌ها مثل خانه */
 :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #wsList > .wh2.wh2, :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .rv2 .rv-h.rv-h{isolation:isolate;}
 :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #wsList > .wh2.wh2 > .wh2-ph, :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) .rv2 .rv-h.rv-h > .pg-ph{display:block !important;position:absolute !important;top:0 !important;bottom:0 !important;left:0 !important;right:auto !important;width:56% !important;height:auto !important;z-index:-1 !important;pointer-events:none;margin:0 !important;border-radius:0 !important;background:none !important;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 30%,transparent 96%);mask-image:linear-gradient(to right,#000 30%,transparent 96%);}
@@ -57125,7 +57160,7 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
     return '<span class="vm-cards" role="radiogroup" aria-label="حالت نمایش">' + card('studio') + card('classic') + '</span>';
   }
   function vmSettingsLine(){
-    if(!vmWide()) return '';
+    return '';
     return '<div class="st2-ln col vm-ln"><span class="ic">' + VM_I[vmMode()] + '</span><span class="stx"><b>حالت نمایش</b><small>فقط روی همین رایانه؛ با انتخاب، صفحه یک لحظه تازه می‌شود</small></span>' + vmCardsHtml() + '</div>';
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vmset]'); if(!b) return; e.preventDefault(); e.stopPropagation();
@@ -60776,6 +60811,32 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
   const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   window.__setTheme = v => { try{ localStorage.setItem(THEME_KEY, v); }catch(e){} applyTheme(); };
+  /* انتخاب‌گر تم برای ستون کناری دسکتاپ و کشوی گوشی */
+  const TH_I = {auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+  const thPref = () => { try{ return localStorage.getItem(THEME_KEY) || 'auto'; }catch(e){ return 'auto'; } };
+  window.thPickHtml = () => {
+    const cur = thPref(); let pal = '';
+    try{ if(isAdminUser() && window.palOpen){ const k = String(window.pmRule('pal', '') || ''); pal = '<button type="button" class="th-pal" data-palopen="1" title="تیپ و پالت رنگ سامانه"><i></i><span>پالت</span><b>' + String((window.PAL_NAMES || {})[k] || 'کلاسیک').replace(/[<>&"]/g, '') + '</b></button>'; } }catch(e){}
+    return '<div class="th-pk" role="radiogroup" aria-label="تم">' + [['auto', 'خودکار'], ['light', 'روز'], ['dark', 'شب']].map(([k, t]) => '<button type="button" role="radio" data-thset="' + k + '" aria-checked="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + '" title="' + THEME_LABELS[k] + '">' + TH_I[k] + '<span>' + t + '</span></button>').join('') + '</div>' + pal;
+  };
+  document.addEventListener('click', e => {
+    const pb = e.target.closest && e.target.closest('[data-palopen]'); if(pb){ e.preventDefault(); e.stopPropagation(); try{ if(window.drwClose) window.drwClose(); window.palOpen(); }catch(er){} return; }
+    const b = e.target.closest && e.target.closest('[data-thset]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    const v = b.dataset.thset, was = document.documentElement.dataset.theme; if(v === thPref()) return;
+    document.querySelectorAll('.th-pk [data-thset]').forEach(x => { const on = x.dataset.thset === v; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    const set = () => window.__setTheme(v);
+    const willDark = v === 'dark' || (v === 'auto' && mqDark.matches); let reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(er){}
+    if((willDark ? 'dark' : 'light') === was || reduce || !document.startViewTransition){ set(); return; }
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(set);
+    vt.ready.then(() => { document.documentElement.animate({clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)']}, {duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)'}); }).catch(() => {});
+  }, true);
+  /* اگر تم از جای دیگری (دکمهٔ نوار بالا) عوض شد، انتخاب‌گرها همگام شوند */
+  try{ uiSync(() => { document.querySelectorAll('.sbf-th').forEach(el => { const h = window.thPickHtml(); if(el.__h !== h){ el.__h = h; el.innerHTML = h; } }); }, 3000); }catch(e){}
+  try{ uiSync(() => { const v = thPref(); document.querySelectorAll('.th-pk [data-thset]').forEach(x => { const on = x.dataset.thset === v; if(x.classList.contains('on') !== on){ x.classList.toggle('on', on); x.setAttribute('aria-checked', on); } }); }, 1500); }catch(e){}
+
   function applyTheme(){
     let pref = 'auto';
     try{ pref = localStorage.getItem(THEME_KEY) || 'auto'; }catch(e){}
@@ -116492,8 +116553,8 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
   const dashSz = () => { try{ return JSON.parse(localStorage.getItem(dashSzK()) || '{}') || {}; }catch(e){ return {}; } };
   const DSZ_STEPS = [3, 4, 6, 8, 12];
   /* پیش‌فرض و کمینهٔ هر پنل */
-  /* چیدمان پیش‌فرض: ردیف ۱ کاشی‌ها + گردش صورت وضعیت؛ ردیف ۲ نیروی کارگاه + مطالبات؛ ردیف ۳ تیم + میان‌برها */
-  const DSZ_DEF = {hr: 8, fn: 4, fl: 4, pp: 8, qk: 4}, DSZ_MIN = {hr: 4, pp: 6, fn: 3, fl: 3, qk: 3};
+  /* چیدمان پیش‌فرض: ردیف ۱ کاشی‌ها + گردش صورت وضعیت؛ ردیف ۲ نیروی کارگاه + مطالبات؛ ردیف ۳ تیم (تمام‌عرض؛ میان‌برها به زبانهٔ کارتابل رفت) */
+  const DSZ_DEF = {hr: 8, fn: 4, fl: 4, pp: 12, qk: 4}, DSZ_MIN = {hr: 4, pp: 6, fn: 3, fl: 3, qk: 3};
   const hzkN = el => el.parentElement ? el.parentElement.querySelectorAll(':scope > .hzk-t').length : 0;
   const dszMin = el => DSZ_MIN[el.dataset.dk] || (el.classList.contains('hzk-t') ? 3 : 3);
   const dszDef = el => (el.dataset.dk === 'fl' && hzkN(el) >= 3) ? 3 : DSZ_DEF[el.dataset.dk] || (el.classList.contains('hd4-c') ? 3 : el.classList.contains('hdb-wide') ? 8 : el.classList.contains('hzk-t') ? (hzkN(el) >= 3 ? 3 : 4) : 4);
@@ -116584,7 +116645,6 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
       + '<div class="hz2-mt">' + (pj.status ? '<b>' + esc(pj.status) + '</b>' : '') + '<span>' + esc(dl) + '</span>' + wxChipHtml() + '</div>'
       + '<h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button></h1>' + pr + '</div>'
       + '<div class="hz2-ac">' + (window.pjChipHtml ? window.pjChipHtml() : '') + (wOk ? '<button type="button" class="hz2-b p" data-hzwrite="1">' + HM_I.plus + 'ثبت تازه</button>' : '')
-      + '<button type="button" class="hz2-b" data-h3k="mine">کارتابل</button>'
       + (pjN > 1 ? '<button type="button" class="hz2-b hz2-sw" data-pjsw="1" aria-haspopup="true" title="تعویض پروژه · ' + toFa(pjN) + ' پروژه" aria-label="تعویض پروژه">' + SW + '</button>' : '')
       + '</div></div>';
   }
@@ -116628,7 +116688,7 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
       band = '<div class="hz-band"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pj.name || '') + '</small><button type="button" class="hz-dsh" data-dshpick="1" title="انتخاب نمودارها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>سفارشی‌سازی</span></button></div>'
         /* شاخص‌هایی که نمودار خودشان را دارند تکرار نمی‌شوند */
         /* ردیف اول نمودارها برداشته شود، ردیف عددهای قدیمی جایش نمی‌نشیند */
-        + (ch || '') + (function(){ let qk = ''; try{ qk = hzQk(); }catch(e){} let h = ''; try{ h = hdbHtml(qk ? [['qk', qk]] : []); }catch(e){} return h || (qk ? '<div class="hdb hdb-in">' + qk + '</div>' : ''); })() + '</div>';
+        + (ch || '') + (function(){ /* «میان‌برها» همان زبانهٔ کارت کارتابل است؛ پایین خانه تکرار نمی‌شود */ let h = ''; try{ h = hdbHtml([]); }catch(e){} return h || ''; })() + '</div>';
     }
     function hzQk(){ /* میان‌برهای مدیریت — یک کارت در شبکهٔ «نمای پروژه» */
             const Q = [];
@@ -119408,10 +119468,8 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
       ft.innerHTML = '<button type="button" class="sbf-me" title="پروفایل و تنظیمات"><span class="sbf-av"></span><span class="sbf-tx"><b></b><small></small></span></button>'
         + '<div class="sbf-keys"><span><kbd>Ctrl</kbd><kbd>K</kbd> جست‌وجو</span><span><kbd>Ctrl</kbd><kbd>↵</kbd> ثبت</span><span><kbd>Alt</kbd><kbd>۱–۴</kbd> بخش‌ها</span></div>';
       bar.appendChild(ft);
-      /* کلید حالت نمایش: استودیو ⇄ کلاسیک، با نشانگر لغزان */
-      try{ const vm = document.createElement('div'); vm.className = 'sbf-vm'; vm.setAttribute('role', 'radiogroup'); vm.setAttribute('aria-label', 'حالت نمایش'); vm.dataset.cur = vmMode();
-        vm.innerHTML = '<i class="vm-th" aria-hidden="true"></i>' + ['studio', 'classic'].map(m => '<button type="button" data-vmset="' + m + '" role="radio" aria-checked="' + (vmMode() === m) + '" class="' + (vmMode() === m ? 'on' : '') + '" title="' + VM_T[m][0] + ' — ' + VM_T[m][1] + '">' + VM_I[m] + '<span>' + VM_T[m][0] + '</span></button>').join('');
-        ft.insertBefore(vm, ft.firstChild); }catch(e){}
+      /* انتخاب تم (خودکار / روز / شب) و برای مدیر، پالت رنگ */
+      try{ const th = document.createElement('div'); th.className = 'sbf-th'; th.innerHTML = window.thPickHtml ? window.thPickHtml() : ''; ft.insertBefore(th, ft.firstChild); }catch(e){}
       ft.querySelector('.sbf-me').addEventListener('click', e => { e.stopPropagation(); const w = document.getElementById('whoChip'); if(w) w.click(); });
     }
     /* پای ستون: کارت کاربر + تنظیمات + جمع کردن ستون، همه در یک نوار */
@@ -119514,8 +119572,7 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
       const ex = [['msgBtn', 'پیام‌ها', 'msgCount'], ['ibBtn', 'دریافتی‌ها', 'ibCount']];
       ex.forEach(([id, t, c]) => { const b = document.getElementById(id); if(!b || b.hidden) return; const n = cnt(c);
         h += '<button type="button" class="dw-it" data-dwbtn="' + id + '"' + st() + '><span class="ic">' + ((b.querySelector('svg') || {}).outerHTML || '') + '</span>' + t + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>'; });
-      const th = document.getElementById('themeBtn'), dark = document.documentElement.dataset.theme === 'dark';
-      if(th) h += '<button type="button" class="dw-it" data-dwbtn="themeBtn"' + st() + '><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>' + (dark ? 'تم روشن' : 'تم تیره') + '</button>';
+      if(window.thPickHtml) h += '<div class="dw-th"' + st() + '><div class="dw-h">تم</div>' + window.thPickHtml() + '</div>';
       if(document.getElementById('langBtn')) h += '<button type="button" class="dw-it" data-dwbtn="langBtn"' + st() + '><span class="ic"><b style="font-size:11px">EN</b></span>English</button>';
       dw.innerHTML = h;
     }
