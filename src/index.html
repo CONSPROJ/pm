@@ -69,6 +69,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   /* لایهٔ پیش‌فرض همهٔ پروژه‌ها (مدیر اصلی تعیین می‌کند): قاعدهٔ پروژه ← پیش‌فرض سامانه ← مقدار کارخانه */
   try{ S = JSON.parse(localStorage.getItem('siteLogM.rules.sys') || '{}') || {}; }catch(e){}
   window.__pmRules = R; window.__pmSysRules = S;
+  /* تیپ سامانه پیش از نخستین نقاشی، بی‌پرش رنگ */
+  try{ var pal = R.pal || S.pal; if(pal && /^[A-Z]$/.test(pal)) document.documentElement.setAttribute('data-pal', pal); }catch(e){}
   window.pmRule = function(k, d){ var v = R[k]; if(v === undefined || v === null || v === '') v = S[k]; if(v === undefined || v === null || v === '') return d; if(typeof d === 'number'){ var n = +v; return isFinite(n) ? n : d; } if(typeof d === 'boolean') return v === true || v === 'true' || v === 1; return v; };
 })();
 </script>
@@ -37767,6 +37769,65 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
 :is(html,#z0) :is(body,#z1) #homeView#homeView .h3.hdx > .hz.hz-solo .hz-band{margin:0 !important;padding:0 !important;border:0 !important;background:none !important;}
 :is(html,#z0) :is(body,#z1) #homeView#homeView .h3.hdx > .hz.hz-solo .hz-bh{margin:6px 4px 10px !important;}
 :is(html,#z0) :is(body,#z1) #homeView#homeView .h3.hdx > .hz.hz-solo .hz-bh > small{font-size:0 !important;}
+/* تیپ سامانه (پالت): مدیر از کنسول انتخاب می‌کند؛ html[data-pal]. ساختار سربرگ‌ها همان است، فقط رنگ‌ها */
+html[data-pal="A"]{--ph0:#0e2f2a;--ph1:#1d4b41;--pac:#c9a96a;--pg-b1:#2f5470;--pg-b2:#3a5f7d;--pg-b3:#45577f;--pg-g:#2d6a55;--pg-t:#2e6b6a;--pg-y:#a07f3f;--pg-p1:#5b4a7a;--pg-p2:#6a557f;--pg-r1:#8c3a3a;--pg-r2:#94503d;--pg-c:#9a6038;--pg-n:#5a6068}
+html[data-pal="A"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f1f3f1;--bg-top:color-mix(in srgb,#f1f3f1 45%,#fff);--bg-g1:color-mix(in srgb,#1d4b41 9%,transparent);--bg-g2:color-mix(in srgb,#c9a96a 10%,transparent);--sky:#1f5c4e;--sky-deep:#0e2f2a;--sky-soft:color-mix(in srgb,#1f5c4e 8%,#fff);--sky-line:color-mix(in srgb,#1f5c4e 20%,#fff);--vz1:#2f5470;--vz2:#a07f3f;--vz3:#2d6a55;--vz4:#5b4a7a;--vz5:#94503d}
+html[data-pal="B"]{--ph0:#111a30;--ph1:#26385c;--pac:#dcc6a0;--pg-b1:#2c4a78;--pg-b2:#34557f;--pg-b3:#3e4f86;--pg-g:#3d6b5c;--pg-t:#2f6670;--pg-y:#a68a55;--pg-p1:#5d4f86;--pg-p2:#6b5a8c;--pg-r1:#8a3b48;--pg-r2:#93504a;--pg-c:#9b6b48;--pg-n:#5b6270}
+html[data-pal="B"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f0f2f6;--bg-top:color-mix(in srgb,#f0f2f6 45%,#fff);--bg-g1:color-mix(in srgb,#26385c 9%,transparent);--bg-g2:color-mix(in srgb,#dcc6a0 10%,transparent);--sky:#2c4673;--sky-deep:#111a30;--sky-soft:color-mix(in srgb,#2c4673 8%,#fff);--sky-line:color-mix(in srgb,#2c4673 20%,#fff);--vz1:#2c4a78;--vz2:#a68a55;--vz3:#3d6b5c;--vz4:#5d4f86;--vz5:#93504a}
+html[data-pal="C"]{--ph0:#1a1d22;--ph1:#33383f;--pac:#d08b5b;--pg-b1:#3f5f78;--pg-b2:#46667c;--pg-b3:#4f5d7c;--pg-g:#4f6b4f;--pg-t:#3f6a68;--pg-y:#9c7a43;--pg-p1:#67526e;--pg-p2:#725a74;--pg-r1:#9a4632;--pg-r2:#a3553a;--pg-c:#b06a3f;--pg-n:#5e636b}
+html[data-pal="C"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f2f2f1;--bg-top:color-mix(in srgb,#f2f2f1 45%,#fff);--bg-g1:color-mix(in srgb,#33383f 9%,transparent);--bg-g2:color-mix(in srgb,#d08b5b 10%,transparent);--sky:#3a4149;--sky-deep:#1a1d22;--sky-soft:color-mix(in srgb,#3a4149 8%,#fff);--sky-line:color-mix(in srgb,#3a4149 20%,#fff);--vz1:#3f5f78;--vz2:#9c7a43;--vz3:#4f6b4f;--vz4:#67526e;--vz5:#a3553a}
+html[data-pal="D"]{--ph0:#0c2833;--ph1:#1e4d61;--pac:#e6d6b4;--pg-b1:#285b78;--pg-b2:#2f6280;--pg-b3:#3a5a86;--pg-g:#3e6e5a;--pg-t:#2b6e70;--pg-y:#a5864d;--pg-p1:#594a7c;--pg-p2:#664f80;--pg-r1:#8e4040;--pg-r2:#985043;--pg-c:#a0643f;--pg-n:#59646d}
+html[data-pal="D"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#eff3f4;--bg-top:color-mix(in srgb,#eff3f4 45%,#fff);--bg-g1:color-mix(in srgb,#1e4d61 9%,transparent);--bg-g2:color-mix(in srgb,#e6d6b4 10%,transparent);--sky:#1f5068;--sky-deep:#0c2833;--sky-soft:color-mix(in srgb,#1f5068 8%,#fff);--sky-line:color-mix(in srgb,#1f5068 20%,#fff);--vz1:#285b78;--vz2:#a5864d;--vz3:#3e6e5a;--vz4:#594a7c;--vz5:#985043}
+html[data-pal="E"]{--ph0:#241928;--ph1:#45293f;--pac:#d9a891;--pg-b1:#3b5273;--pg-b2:#415a78;--pg-b3:#4a4f7a;--pg-g:#43685a;--pg-t:#355f66;--pg-y:#a3814e;--pg-p1:#66466c;--pg-p2:#74506f;--pg-r1:#8d3d4b;--pg-r2:#96503f;--pg-c:#a8674a;--pg-n:#5f5a63}
+html[data-pal="E"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f4f1f3;--bg-top:color-mix(in srgb,#f4f1f3 45%,#fff);--bg-g1:color-mix(in srgb,#45293f 9%,transparent);--bg-g2:color-mix(in srgb,#d9a891 10%,transparent);--sky:#5a3552;--sky-deep:#241928;--sky-soft:color-mix(in srgb,#5a3552 8%,#fff);--sky-line:color-mix(in srgb,#5a3552 20%,#fff);--vz1:#3b5273;--vz2:#a3814e;--vz3:#43685a;--vz4:#66466c;--vz5:#96503f}
+html[data-pal="F"]{--ph0:#20241b;--ph1:#3d4530;--pac:#cdbd8c;--pg-b1:#3f5a6a;--pg-b2:#46616e;--pg-b3:#4f5a74;--pg-g:#4f6b45;--pg-t:#3d6660;--pg-y:#9a7f45;--pg-p1:#5f5170;--pg-p2:#6a5a72;--pg-r1:#8f4636;--pg-r2:#985a3e;--pg-c:#a0683f;--pg-n:#5e6158}
+html[data-pal="F"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f2f2ee;--bg-top:color-mix(in srgb,#f2f2ee 45%,#fff);--bg-g1:color-mix(in srgb,#3d4530 9%,transparent);--bg-g2:color-mix(in srgb,#cdbd8c 10%,transparent);--sky:#4a5638;--sky-deep:#20241b;--sky-soft:color-mix(in srgb,#4a5638 8%,#fff);--sky-line:color-mix(in srgb,#4a5638 20%,#fff);--vz1:#3f5a6a;--vz2:#9a7f45;--vz3:#4f6b45;--vz4:#5f5170;--vz5:#985a3e}
+html[data-pal="G"]{--ph0:#0a2131;--ph1:#18435e;--pac:#dde6ea;--pg-b1:#2a5d84;--pg-b2:#2f6888;--pg-b3:#3b5d8f;--pg-g:#2f6e62;--pg-t:#23707a;--pg-y:#9a8250;--pg-p1:#4f5b8f;--pg-p2:#5d5990;--pg-r1:#8a4150;--pg-r2:#94534a;--pg-c:#a06a4a;--pg-n:#56636e}
+html[data-pal="G"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#eef3f6;--bg-top:color-mix(in srgb,#eef3f6 45%,#fff);--bg-g1:color-mix(in srgb,#18435e 9%,transparent);--bg-g2:color-mix(in srgb,#dde6ea 10%,transparent);--sky:#1f5577;--sky-deep:#0a2131;--sky-soft:color-mix(in srgb,#1f5577 8%,#fff);--sky-line:color-mix(in srgb,#1f5577 20%,#fff);--vz1:#2a5d84;--vz2:#9a8250;--vz3:#2f6e62;--vz4:#4f5b8f;--vz5:#94534a}
+html[data-pal="H"]{--ph0:#22170f;--ph1:#46321f;--pac:#e3cba0;--pg-b1:#3d566b;--pg-b2:#445d70;--pg-b3:#4c5670;--pg-g:#4d6a50;--pg-t:#3d6662;--pg-y:#a07a3e;--pg-p1:#61506a;--pg-p2:#6d5670;--pg-r1:#8e3f36;--pg-r2:#9a553a;--pg-c:#a8683a;--pg-n:#64594f}
+html[data-pal="H"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f5f2ee;--bg-top:color-mix(in srgb,#f5f2ee 45%,#fff);--bg-g1:color-mix(in srgb,#46321f 9%,transparent);--bg-g2:color-mix(in srgb,#e3cba0 10%,transparent);--sky:#5a3f28;--sky-deep:#22170f;--sky-soft:color-mix(in srgb,#5a3f28 8%,#fff);--sky-line:color-mix(in srgb,#5a3f28 20%,#fff);--vz1:#3d566b;--vz2:#a07a3e;--vz3:#4d6a50;--vz4:#61506a;--vz5:#9a553a}
+html[data-pal="I"]{--ph0:#1c181b;--ph1:#3b2a31;--pac:#d08a88;--pg-b1:#3e566e;--pg-b2:#455e72;--pg-b3:#4d5574;--pg-g:#47665a;--pg-t:#3a6266;--pg-y:#9a7c4a;--pg-p1:#614b6b;--pg-p2:#6e5470;--pg-r1:#8c2f3d;--pg-r2:#974339;--pg-c:#a15f45;--pg-n:#5d5a5e}
+html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1f2;--bg-top:color-mix(in srgb,#f3f1f2 45%,#fff);--bg-g1:color-mix(in srgb,#3b2a31 9%,transparent);--bg-g2:color-mix(in srgb,#d08a88 10%,transparent);--sky:#5a2f3c;--sky-deep:#1c181b;--sky-soft:color-mix(in srgb,#5a2f3c 8%,#fff);--sky-line:color-mix(in srgb,#5a2f3c 20%,#fff);--vz1:#3e566e;--vz2:#9a7c4a;--vz3:#47665a;--vz4:#614b6b;--vz5:#974339}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2, :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2 .rv-h.rv-h, :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2.ds2 .rv-h.ds-h{background:radial-gradient(70% 140% at 0% 0%,color-mix(in srgb,var(--pac) 16%,transparent),transparent 60%),linear-gradient(225deg,var(--ph1),var(--ph0)) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #wsList > .wh2{background:linear-gradient(225deg,var(--ph1),var(--ph0)) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #wsList .wh2-ph::after{background:linear-gradient(270deg,color-mix(in srgb,var(--ph0) 92%,transparent) 0%,color-mix(in srgb,var(--ph0) 66%,transparent) 45%,color-mix(in srgb,var(--ph0) 25%,transparent) 85%),linear-gradient(0deg,color-mix(in srgb,var(--ph0) 60%,transparent),transparent 55%) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2-mt b{background:var(--pac) !important;color:var(--ph0) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2-bar i{background:var(--pac) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2-b.p, :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2-b.p *{color:var(--ph0) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2 .rv-h .pg-tips li::before{background:var(--pac) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2 .rv-k small i{color:var(--pac) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="3d7fb0"]{--gc:var(--pg-b1) !important;--c:var(--pg-b1) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="2f6f8f"]{--gc:var(--pg-b1) !important;--c:var(--pg-b1) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="2f6f9f"]{--gc:var(--pg-b2) !important;--c:var(--pg-b2) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="4f6fa8"]{--gc:var(--pg-b3) !important;--c:var(--pg-b3) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="2f8a5f"]{--gc:var(--pg-g) !important;--c:var(--pg-g) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="2a8a6a"]{--gc:var(--pg-g) !important;--c:var(--pg-g) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="2a8f86"]{--gc:var(--pg-t) !important;--c:var(--pg-t) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="b07f12"]{--gc:var(--pg-y) !important;--c:var(--pg-y) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="6d5bb5"]{--gc:var(--pg-p1) !important;--c:var(--pg-p1) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="7a5bc4"]{--gc:var(--pg-p2) !important;--c:var(--pg-p2) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="c0392b"]{--gc:var(--pg-r1) !important;--c:var(--pg-r1) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="c4553f"]{--gc:var(--pg-r2) !important;--c:var(--pg-r2) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="b0631c"]{--gc:var(--pg-c) !important;--c:var(--pg-c) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="7c828c"]{--gc:var(--pg-n) !important;--c:var(--pg-n) !important}
+:is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="5b6b7d"]{--gc:var(--pg-n) !important;--c:var(--pg-n) !important}
+/* انتخابگر تیپ */
+#palM .pal-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:2px}
+#palM .pal-c{all:unset;box-sizing:border-box;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s}
+#palM .pal-c:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px rgba(0,0,0,.5)}
+#palM .pal-c.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+#palM .pal-hv{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:86px;padding:12px 14px;color:#fff}
+#palM .pal-hv i{position:absolute;top:12px;inset-inline-start:14px;width:22px;height:4px;border-radius:4px}
+#palM .pal-hv b{font-size:15px;font-weight:800}
+#palM .pal-hv small{font-size:11px;opacity:.72;direction:ltr;text-align:right}
+#palM .pal-gs{display:flex;gap:5px;padding:10px 14px}
+#palM .pal-gs i{flex:1;height:16px;border-radius:5px}
+#palM .pal-ok{padding:0 14px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+#palM .pal-c.on .pal-ok{color:var(--ink)}
+/* خانه: کاشی‌های «کارهای من» ارتفاع کارت را پر می‌کنند؛ بی فاصلهٔ خالی میان ردیف‌ها */
+:is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row > .hz-s{align-self:stretch !important;height:auto !important;}
+:is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row::before, :is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-row::after{display:none !important;content:none !important;}
+:is(html,#z0) :is(body,#z1) #homeView#homeView .hz-tiles .hz-ends{flex-direction:row !important;align-items:center !important;gap:6px !important;}
 </style>
 </head>
 <body class="wpick-idle">
@@ -61383,6 +61444,7 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
       /* قانون‌های تازهٔ سرور همین حالا اعمال می‌شوند */
       try{ const R = window.__pmRules, before = JSON.stringify(R); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, o);
         if(JSON.stringify(R) !== before){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbRefresh && window.sbRefresh(); }catch(e){} } }catch(e){}
+      try{ window.palApply && window.palApply(); }catch(e){}
       return o; }catch(e){ return null; } }
   setTimeout(rulesLoad, 4000);
   window.rulesOpen = async function(only){
@@ -61967,11 +62029,12 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
     {k:'ov',   t:'نمای کلی',          d:'سلامت سامانه، بررسی امنیت و رویدادهای اخیر', ic:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>'},
     {k:'ppl',  t:'افراد و تیم‌ها',      d:'کاربران، دعوت‌ها، مرکز پرونده‌ها، ساختار تیم‌ها و چارت', ks:['inv','users','hub','org','chart','rpt','bc'], ic:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 4.6a3 3 0 010 6M17.5 14.2c1.8.6 3 2.2 3.5 4.8"/>'},
     {k:'acc',  t:'دسترسی‌ها',          d:'سمت‌ها و اجازه‌ها، قابلیت‌های هر نفر، تیم‌های بیرونی و آزمون دسترسی', ic:'<rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.6"/>'},
-    {k:'prj',  t:'پروژه',              d:'اطلاعات و مرحلهٔ پروژه، بخش‌های فعال، منوی ثبت تازه، تجربهٔ نقش‌ها، قوانین و وزن پیشرفت', ks:['pj','mods','hmadd','rx','rules','pct','up'], ic:'<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>'},
+    {k:'prj',  t:'پروژه',              d:'اطلاعات و مرحلهٔ پروژه، بخش‌های فعال، منوی ثبت تازه، تجربهٔ نقش‌ها، قوانین و وزن پیشرفت', ks:['pj','mods','hmadd','rx','pal','rules','pct','up'], ic:'<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>'},
     {k:'docs', t:'اسناد و گردش کار',   d:'کدینگ، مهلت مراحل، زنجیره و گردش تأیید، دید اسناد تیم‌های بیرونی', ks:['dc','crit','chain','drv','dv'], ic:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'},
     {k:'data', t:'داده',               d:'تطبیق نام‌ها، محل و طبقه، تخصص‌ها و ویرایشگر پایگاه داده', ks:['data','db'], ic:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'},
     {k:'sec',  t:'امنیت و نگهداری',    d:'پشتیبان، ورودها، گزارش کار، حالت نگهداری و نسخه‌های سایت', ks:['sec','log','maint','ver'], ic:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'}];
   const AC_EXTRA = {
+    pal: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>', t:'تیپ و پالت رنگ', sub:'رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارهای همهٔ سامانه'},
     hub: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l6-4 6 4v13"/><path d="M15 21V11h6v10"/><path d="M7 11h4M7 15h4"/></svg>', t:'مرکز پرونده‌ها', sub:'طرف‌ها، پرسنل، قرارداد و مالی، تطبیق نام‌ها و اکسل', run: () => acGoHub('ov')},
     org: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>', t:'ساختار تیم‌ها و سمت‌ها', sub:'واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد بین تیم‌ها', run: () => acGoHub('org')},
     chart: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M5 16.5V14h14v2.5M12 11.5V14"/></svg>', t:'چارت سازمانی', sub:'جایگاه افراد و گروه‌ها، ویرایش چارت', run: () => { acCloseMe(); try{ window.ogDeskOpen(); }catch(e){} }},
@@ -61986,7 +62049,7 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
   let acSec = (function(){ try{ return sessionStorage.getItem('siteLogM.acSec') || 'ov'; }catch(e){ return 'ov'; } })();
   /* گروه‌بندی ابزارهای هر بخش و منوی کناری */
   const AC_GS = {ppl: [['حساب‌ها و دعوت', ['inv', 'users']], ['ساختار سازمانی', ['org', 'chart', 'hub']], ['ارتباط با تیم', ['rpt', 'bc']]],
-    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'hmadd', 'rx']], ['قوانین و محاسبه', ['rules', 'pct']]],
+    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'hmadd', 'rx']], ['ظاهر', ['pal']], ['قوانین و محاسبه', ['rules', 'pct']]],
     docs: [['کدینگ و مهلت', ['dc', 'crit']], ['گردش تأیید', ['chain', 'drv']], ['تیم‌های بیرونی', ['dv']]],
     sec: [['پشتیبان و ورودها', ['sec', 'log']], ['نگهداری سایت', ['maint', 'ver']]]};
   const AC_NAVG = [['', ['all', 'ov']], ['تنظیمات پروژه', ['ppl', 'acc', 'prj', 'docs']], ['داده و نگهداری', ['data', 'sec']]];
@@ -62011,6 +62074,7 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
   function acStatus(k){
     try{
       if(k === 'users'){ const P = (peopleRows || []).filter(p => p && p.active !== false); const pend = P.filter(p => p.pending).length; return toFa(P.length) + ' کاربر فعال' + (pend ? ' · ' + toFa(pend) + ' منتظر تأیید' : ''); }
+      if(k === 'pal'){ let p = ''; try{ p = String(window.pmRule('pal', '') || ''); }catch(e){} const P = (window.PAL_NAMES || {}); return 'فعلی: ' + (P[p] || 'کلاسیک'); }
       if(k === 'mods'){ const all = WS_MODS.filter(x => { try{ return !!x.ok(); }catch(e){ return false; } }).length; return toFa(all - modOff.size) + ' از ' + toFa(all) + ' بخش روشن'; }
       if(k === 'rules'){ const n = Object.keys(window.__pmRules || {}).length; return n ? toFa(n) + ' قاعده تغییر داده شده' : 'همه روی مقدار پیش‌فرض'; }
       if(k === 'maint') return (window.maintIsOn && window.maintIsOn()) ? '<i class="ac-on">روشن — سایت برای دیگران فقط‌خواندنی است</i>' : 'خاموش';
@@ -62039,6 +62103,7 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
     if(k === 'ver'){ try{ window.pmVerOpen(); }catch(e){} return; }
     if(k === 'mods'){ try{ window.modOpen(); }catch(e){} return; }
     if(k === 'rules'){ try{ window.rulesOpen(); }catch(e){} return; }
+    if(k === 'pal'){ try{ window.palOpen(); }catch(e){} return; }
     if(k === 'data' || k === 'db'){ acGoHub(k === 'db' ? 'db' : 'match'); return; }
     if(k === 'hmadd'){ try{ const am = document.getElementById('acM'); if(am){ am.remove(); document.documentElement.classList.remove('ac-open'); } window.homeAddCustomize(); }catch(e){} return; }
     if(k === 'dc'){ try{ window.dcgLoad(true).then(() => window.dcgOpen()); }catch(e){} return; }
@@ -64783,6 +64848,36 @@ html[data-theme="dark"] :is(html,#z0) :is(body,#z1) #homeView#homeView .hz2{back
     await supaFetch('lists', {method: 'POST', body: [{kind: 'قوانین سامانه', value: 'sys¦' + JSON.stringify({v: cur, by: activeUserName(), at: Date.now()}), project_id: '*'}]});
     try{ const S = window.__pmSysRules; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, cur); localStorage.setItem('siteLogM.rules.sys', JSON.stringify(cur)); }catch(e){} }
   window.sysRuleSet = sysRuleSet;
+  /* ====== تیپ سامانه (پالت رنگ) ======
+     مدیر اصلی برای همهٔ پروژه‌ها (پیش‌فرض سامانه) یا مدیر پروژه برای همان پروژه یکی را برمی‌گزیند؛
+     قاعدهٔ «pal» در «قوانین سامانه». ساختار سربرگ‌ها همان می‌ماند؛ رنگ سربرگ‌ها، جلد گروه‌ها، پس‌زمینه، دکمهٔ اصلی و نمودارها عوض می‌شود. */
+  const PAL_DEFS = [["", "کلاسیک", "Classic", "#173548", "#2f6f8f", "#9fd3ea", "#eef2f7", ["#3d7fb0", "#2f8a5f", "#b07f12", "#6d5bb5", "#c0392b", "#2a8f86", "#7c828c"]], ["A", "زمرد و برنج", "Emerald & Brass", "#0e2f2a", "#1d4b41", "#c9a96a", "#f1f3f1", ["#2f5470", "#2d6a55", "#a07f3f", "#5b4a7a", "#8c3a3a", "#2e6b6a", "#5a6068"]], ["B", "سرمه‌ای و شامپاینی", "Midnight & Champagne", "#111a30", "#26385c", "#dcc6a0", "#f0f2f6", ["#2c4a78", "#3d6b5c", "#a68a55", "#5d4f86", "#8a3b48", "#2f6670", "#5b6270"]], ["C", "گرافیت و مس", "Graphite & Copper", "#1a1d22", "#33383f", "#d08b5b", "#f2f2f1", ["#3f5f78", "#4f6b4f", "#9c7a43", "#67526e", "#9a4632", "#3f6a68", "#5e636b"]], ["D", "نفتی و عاج", "Petrol & Ivory", "#0c2833", "#1e4d61", "#e6d6b4", "#eff3f4", ["#285b78", "#3e6e5a", "#a5864d", "#594a7c", "#8e4040", "#2b6e70", "#59646d"]], ["E", "آلو و رزگلد", "Plum & Rose Gold", "#241928", "#45293f", "#d9a891", "#f4f1f3", ["#3b5273", "#43685a", "#a3814e", "#66466c", "#8d3d4b", "#355f66", "#5f5a63"]], ["F", "سنگ و زیتون", "Stone & Olive", "#20241b", "#3d4530", "#cdbd8c", "#f2f2ee", ["#3f5a6a", "#4f6b45", "#9a7f45", "#5f5170", "#8f4636", "#3d6660", "#5e6158"]], ["G", "اقیانوس و مروارید", "Ocean & Pearl", "#0a2131", "#18435e", "#dde6ea", "#eef3f6", ["#2a5d84", "#2f6e62", "#9a8250", "#4f5b8f", "#8a4150", "#23707a", "#56636e"]], ["H", "قهوه و کرم", "Espresso & Cream", "#22170f", "#46321f", "#e3cba0", "#f5f2ee", ["#3d566b", "#4d6a50", "#a07a3e", "#61506a", "#8e3f36", "#3d6662", "#64594f"]], ["I", "یاقوت و دود", "Garnet & Smoke", "#1c181b", "#3b2a31", "#d08a88", "#f3f1f2", ["#3e566e", "#47665a", "#9a7c4a", "#614b6b", "#8c2f3d", "#3a6266", "#5d5a5e"]]];
+  window.PAL_NAMES = Object.fromEntries(PAL_DEFS.map(p => [p[0], p[1]]));
+  function palApply(){ let k = ''; try{ k = String(window.pmRule('pal', '') || ''); }catch(e){} if(!PAL_DEFS.some(p => p[0] === k)) k = '';
+    if(k) document.documentElement.setAttribute('data-pal', k); else document.documentElement.removeAttribute('data-pal'); }
+  window.palApply = palApply;
+  const palName = k => { const p = PAL_DEFS.find(x => x[0] === k); return p ? p[1] : 'کلاسیک'; };
+  window.palOpen = function(){
+    let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return;
+    const root = isRootUser();
+    const cur = () => { try{ return String(window.pmRule('pal', '') || ''); }catch(e){ return ''; } };
+    const card = p => '<button type="button" class="pal-c' + (p[0] === cur() ? ' on' : '') + '" data-palk="' + p[0] + '" aria-pressed="' + (p[0] === cur()) + '">'
+      + '<span class="pal-hv" style="background:radial-gradient(70% 140% at 0% 0%,color-mix(in srgb,' + p[5] + ' 22%,transparent),transparent 60%),linear-gradient(225deg,' + p[4] + ',' + p[3] + ')"><i style="background:' + p[5] + '"></i><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></span>'
+      + '<span class="pal-gs" style="background:' + p[6] + '">' + p[7].map(c => '<i style="background:' + c + '"></i>').join('') + '</span>'
+      + '<span class="pal-ok">' + (p[0] === cur() ? 'تیپ فعلی' : 'انتخاب') + '</span></button>';
+    const sub = root ? 'برای همهٔ پروژه‌ها و همهٔ کاربران اعمال می‌شود. ساختار صفحه‌ها همان می‌ماند؛ رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارها عوض می‌شود.' : 'برای همهٔ کاربران این پروژه اعمال می‌شود. ساختار صفحه‌ها همان می‌ماند؛ رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارها عوض می‌شود.';
+    const m = fxModal('palM', 'تیپ و پالت رنگ سامانه', sub, '<div class="pal-g">' + PAL_DEFS.map(card).join('') + '</div>', true);
+    const B = m.querySelector('.fx-bd') || m;
+    B.addEventListener('click', async e => { const b = e.target.closest('[data-palk]'); if(!b || b.classList.contains('on') || B.dataset.busy) return;
+      const k = b.dataset.palk, prev = cur(); B.dataset.busy = '1';
+      if(k) document.documentElement.setAttribute('data-pal', k); else document.documentElement.removeAttribute('data-pal');
+      try{
+        if(root){ await sysRuleSet({pal: k || null}); if(window.__pmRules && window.__pmRules.pal) await rulesPatch({pal: null}); }
+        else await rulesPatch({pal: k || ''});
+        palApply(); B.querySelector('.pal-g').innerHTML = PAL_DEFS.map(card).join(''); shrToast('تیپ «' + palName(k) + '» ذخیره شد');
+      }catch(er){ if(prev) document.documentElement.setAttribute('data-pal', prev); else document.documentElement.removeAttribute('data-pal'); showDialog('err', 'ذخیره نشد', friendlyErr(er)); }
+      delete B.dataset.busy; });
+  };
   async function coRuleSet(patch){ const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch);
     Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
     await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); try{ Object.keys(window.__pmRules).forEach(k => delete window.__pmRules[k]); Object.assign(window.__pmRules, cur); localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
