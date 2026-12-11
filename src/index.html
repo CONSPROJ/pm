@@ -65080,7 +65080,8 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
     const cor = C.length ? '<button type="button" class="dq-strip h3-a" data-ibcorq="1"><i>' + toFa(C.length) + '</i><span><b>مکاتبات منتظر بررسی</b><small>' + Object.keys(kc).map(k => toFa(kc[k]) + ' ' + (KN[k] || 'مورد')).join(' · ') + '</small></span><em>بررسی</em></button>' : '';
     let adm = false; try{ adm = !co && can('tab.admin'); }catch(e){}
     if(!adm){ const T2 = (window.ibTrPending ? window.ibTrPending() : []); return cor + (T2.length ? '<button type="button" class="dq-strip h3-a" data-ibtrq="1"><i>' + toFa(T2.length) + '</i><span><b>ترانسمیتال منتظر شما</b><small>' + toFa(T2.reduce((a, o) => a + ((o.docs || []).length || 1), 0)) + ' مدرک طراحی</small></span><em>بررسی</em></button>' : ''); }
-    const T = window.ibTrPending ? window.ibTrPending() : [];
+    let trTile = false; try{ trTile = !!(window.matchMedia && matchMedia('(min-width:1180px)').matches) && htSel(false).indexOf('trn') !== -1; }catch(e){}
+    const T = window.ibTrPending && !trTile ? window.ibTrPending() : [];
     const tr = T.length ? '<button type="button" class="dq-strip h3-a" data-ibtrq="1"><i>' + toFa(T.length) + '</i><span><b>ترانسمیتال منتظر تأیید</b><small>' + toFa(T.reduce((a, o) => a + ((o.docs || []).length || 1), 0)) + ' مدرک طراحی</small></span><em>بررسی و تأیید ‹</em></button>' : '';
     const Q = dqDesigns().filter(x => dqExt(x.row) && DQ_OPEN.indexOf(dqSt(x.row)) !== -1); if(!Q.length) return cor + tr;
     const late = Q.filter(x => (dqAge(dqDate(x.row)) || 0) > 7).length, cos = new Set(Q.map(x => String(pick(x.row, AD.dParty) || ''))).size;
@@ -114933,7 +114934,7 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 
   /* ====== کاشی‌های بالای خانه — قابل انتخاب، بر پایهٔ اجازه‌ها، جدا برای هر پروژه ======
      هر کاشی شرط دیدن خودش را دارد (can)؛ پیش‌فرض بر پایهٔ نقش (مسئول HSE کاشی ایمنی را می‌بیند). */
-  const HT_ALL = [['mine', 'کار باز من'], ['late', 'عقب از موعد'], ['soon', 'موعد این هفته'], ['appr', 'منتظر تأیید من'], ['ppl', 'نفرات کارگاه'], ['act', 'فعالیت باز'], ['docs', 'سند در جریان'], ['prc', 'خرید باز'], ['hse', 'ایمنی (HSE)'], ['fine', 'جریمه‌های ایمنی']];
+  const HT_ALL = [['mine', 'کار باز من'], ['trn', 'ترانسمیتال منتظر تأیید'], ['late', 'عقب از موعد'], ['soon', 'موعد این هفته'], ['appr', 'منتظر تأیید من'], ['ppl', 'نفرات کارگاه'], ['act', 'فعالیت باز'], ['docs', 'سند در جریان'], ['prc', 'خرید باز'], ['hse', 'ایمنی (HSE)'], ['fine', 'جریمه‌های ایمنی']];
   const htPk = () => { let id = ''; try{ id = pjHdrId(); }catch(e){} return 'siteLogM.heroT.v1:' + (id || 'x') + ':' + nameKey(activeUserName() || ''); };
   function htOk(k){
     const G = window.hmG || {};
@@ -114941,13 +114942,15 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
     if(k === 'act') return !!(G.tasks && G.tasks());
     if(k === 'docs') return !!(G.docs && G.docs());
     if(k === 'prc') return hmCan('write.prc');
+    if(k === 'trn') return !!window.ibTrPending;
     if(k === 'hse' || k === 'fine') return !!window.hseHomeStat && (function(){ try{ return canAny('write.hse', 'hse.notify'); }catch(e){ return false; } })();
     return true;
   }
   function htDef(mobile){
     const hseMe = (function(){ try{ return can('write.hse'); }catch(e){ return false; } })() && htOk('hse');
-    const D = mobile ? ['mine', 'late', htOk('ppl') ? 'ppl' : 'soon', 'appr'] : ['mine', 'late', 'soon', 'appr'];
-    if(hseMe) D.splice(2, 1, 'hse');
+    /* دسکتاپ: «عقب از موعد» داخل «کار باز من»؛ ترانسمیتال به‌جای نوار جدا ته خانه */
+    const D = mobile ? ['mine', 'late', htOk('ppl') ? 'ppl' : 'soon', 'appr'] : ['mine', 'appr', htOk('trn') ? 'trn' : 'late', 'soon'];
+    if(hseMe) D.splice(mobile ? 2 : 3, 1, 'hse');
     return D;
   }
   function htSel(mobile){
@@ -114958,7 +114961,10 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
   /* داده و برچسب هر کاشی: {v, l, sub, hot, attr, ic} */
   function htData(k, c){
     const {tk, day, dDate, adm, prc, AP} = c, dots = '<i class="hm-dots"></i>', t0 = todayShamsi();
-    if(k === 'mine') return {v: tk ? tk.mine : dots, l: 'کار باز من', sub: tk ? (tk.mine ? 'در کارتابل' : 'کاری باز نیست') : '', attr: 'data-h3k="mine"', ic: 'task'};
+    if(k === 'mine'){ const lt = tk && tk.mineLate && c.sel && c.sel.indexOf('late') === -1 ? tk.mineLate : 0;
+      return {v: tk ? tk.mine : dots, l: 'کار باز من', sub: tk ? (lt ? '<i class="dn">' + toFa(lt) + ' عقب از موعد</i>' : tk.mine ? 'در کارتابل' : 'کاری باز نیست') : '', attr: 'data-h3k="mine"', hot: lt, ic: 'task'}; }
+    if(k === 'trn'){ const T = window.ibTrPending ? window.ibTrPending() : [], nd = T.reduce((a, o) => a + ((o.docs || []).length || 1), 0);
+      return {v: T.length, l: 'ترانسمیتال منتظر تأیید', sub: T.length ? toFa(nd) + ' مدرک طراحی' : 'چیزی در صف نیست', attr: 'data-ibtrq="1"', warn: T.length, ic: 'doc'}; }
     if(k === 'late') return {v: tk ? tk.mineLate : dots, l: 'عقب از موعد', sub: tk ? (tk.mineLate ? 'نیاز به اقدام' : 'همه در موعد') : '', attr: 'data-h3k="mine"', hot: tk && tk.mineLate, ic: 'clock'};
     if(k === 'soon') return {v: tk ? (tk.mineSoon || 0) : dots, l: 'موعد این هفته', sub: 'تا هفت روز آینده', attr: 'data-h3k="mine"', ic: 'cal'};
     if(k === 'appr') return {v: AP.n, l: c.mobile ? 'منتظر تأیید' : 'منتظر تأیید من', sub: AP.n ? AP.sub : 'چیزی منتظر نیست', attr: 'data-apvopen="1"', hot: AP.n, warn: AP.n, ic: 'ok'};
@@ -115697,7 +115703,8 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
         + '<div class="hzk-sl">' + L.filter(x => x.n).map(x => '<span><i class="s' + HD_KIND_SLOT[x.k] + '"></i>' + x.t + ' ' + toFa(x.n) + '</span>').join('') + '</div>', 'data-hm="admin"');
     }
     /* خرید باز */
-    if(prc && hmCan('write.prc')){
+    /* خالی (بی درخواست باز) نمایش داده نمی‌شود */
+    if(prc && hmCan('write.prc') && (prc.open || 0)){
       const ph = hmAllAlerts() ? (prc.hot || 0) : 0, op = prc.open || 0;
       tile('k-pr' + (op ? '' : ' is-zero'), 'prc', 'خرید باز', '<span data-cnt="' + op + '">' + toFa(op) + '</span>', 'درخواست', ph ? '<em class="bad">' + toFa(ph) + ' بحرانی</em>' : (op ? '<em class="ok">بدون مورد بحرانی</em>' : '<em>خرید بازی نیست</em>'),
         (op ? '' : '<!--') + '<div class="hzk-two" data-tip="' + hdbTip('خرید', [['جاری', toFa(op - ph), 'a'], ['بحرانی', toFa(ph), 'r']]) + '"><i class="a" style="flex:' + Math.max(1, op - ph) + '"></i>' + (ph ? '<i class="bd" style="flex:' + ph + '"></i>' : '') + '</div>' + (op ? '' : '-->'), 'data-hm="prcList"');
@@ -116025,13 +116032,14 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
   const dashOrdK = () => 'siteLogM.dashOrd.' + dashPk() + '.' + (activeUserName() || '');
   const dashOrd = () => { try{ return JSON.parse(localStorage.getItem(dashOrdK()) || '[]') || []; }catch(e){ return []; } };
   const dashTag = (k, h) => h ? h.replace('<div class="hdb-p', '<div draggable="true" data-dk="' + k + '" class="hdb-p') : '';
-  function hdbHtml(){
+  function hdbHtml(X){
     let ok = false; try{ ok = hmDashOk(); }catch(e){} if(!ok) return '';
     const OFF = dashOffSet();
     const D = hdbData(), P = [];
     try{ if(hmG.site() && !OFF.has('hr')) P.push(['hr', D && D.days.length ? hdbArea(D) : '<div class="hdb-p hdb-wide hdb-sk"><div class="hdb-h"><div><u>روند نیروی کارگاه · ۳۰ روز</u><b>…</b></div></div><div class="hdb-plot"></div></div>']); }catch(e){}
     try{ if(hmG.fin() && !OFF.has('fn')) P.push(['fn', hdbDebt()]); if(hmG.docs() && !OFF.has('fl')) P.push(['fl', hdbFunnel()]); }catch(e){}
     try{ if(hmWide() && !OFF.has('pp')) P.push(['pp', hdbTeam()]); }catch(e){}
+    (X || []).forEach(x => P.push(x));
     const ord = dashOrd(); const pos = k => { const i = ord.indexOf(k); return i === -1 ? 99 : i; };
     const L = P.filter(x => x[1]).map((x, i) => [x[0], x[1], i]).sort((a, b) => (pos(a[0]) - pos(b[0])) || (a[2] - b[2]));
     if(!L.length) return '';
@@ -116056,9 +116064,11 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
   const dashSz = () => { try{ return JSON.parse(localStorage.getItem(dashSzK()) || '{}') || {}; }catch(e){ return {}; } };
   const DSZ_STEPS = [3, 4, 6, 8, 12];
   /* پیش‌فرض و کمینهٔ هر پنل */
-  const DSZ_DEF = {hr: 6, fn: 3, fl: 3, pp: 12}, DSZ_MIN = {hr: 4, pp: 6, fn: 3, fl: 3};
+  /* چیدمان پیش‌فرض: ردیف ۱ کاشی‌ها + گردش صورت وضعیت؛ ردیف ۲ نیروی کارگاه + مطالبات؛ ردیف ۳ تیم + میان‌برها */
+  const DSZ_DEF = {hr: 8, fn: 4, fl: 4, pp: 8, qk: 4}, DSZ_MIN = {hr: 4, pp: 6, fn: 3, fl: 3, qk: 3};
+  const hzkN = el => el.parentElement ? el.parentElement.querySelectorAll(':scope > .hzk-t').length : 0;
   const dszMin = el => DSZ_MIN[el.dataset.dk] || (el.classList.contains('hzk-t') ? 3 : 3);
-  const dszDef = el => DSZ_DEF[el.dataset.dk] || (el.classList.contains('hd4-c') ? 3 : el.classList.contains('hdb-wide') ? 8 : el.classList.contains('hzk-t') ? Math.max(3, Math.floor(12 / Math.max(1, el.parentElement.querySelectorAll(':scope > .hzk-t').length))) : 4);
+  const dszDef = el => (el.dataset.dk === 'fl' && hzkN(el) >= 3) ? 3 : DSZ_DEF[el.dataset.dk] || (el.classList.contains('hd4-c') ? 3 : el.classList.contains('hdb-wide') ? 8 : el.classList.contains('hzk-t') ? (hzkN(el) >= 3 ? 3 : 4) : 4);
   const dszOn = () => window.matchMedia && matchMedia('(min-width:1100px)').matches;
   window.hmDashEnh = () => dashEnhance();
   function dashEnhance(){
@@ -116138,7 +116148,11 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
     else if(el != null) pr = '<div class="hz2-pr"><span>روز <b>' + toFa(el) + '</b> از شروع پروژه</span></div>';
     let wOk = false; try{ const tw = document.getElementById('tabWrite'); wOk = !!tw && !tw.hidden; }catch(e){}
     const SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
-    return '<div class="hz-hd hz2 h3-a"><div class="hz2-tx">'
+    /* عکس پروژه (عکس معرفی، وگرنه آخرین عکس پیشرفت) کمرنگ در لبهٔ سربرگ؛ بی‌عکس، طرح خطی ساختمان */
+    let ph = ''; try{ (pj.images || []).some((u, i) => { const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return false; const a = attachList(u)[0]; ph = a ? wsImgFull(a) : ''; return !!ph; }); }catch(e){}
+    if(!ph){ try{ const P0 = wsHeroPics(); if(P0.length) ph = P0[0].h; }catch(e){} }
+    const phH = '<div class="hz2-ph' + (ph ? '' : ' art') + '" aria-hidden="true">' + (ph || (typeof WS_HERO_ART === 'string' ? WS_HERO_ART : '')) + '</div>';
+    return '<div class="hz-hd hz2 h3-a' + (ph ? ' hz2-photo' : '') + '">' + phH + '<div class="hz2-tx">'
       + '<div class="hz2-mt">' + (pj.status ? '<b>' + esc(pj.status) + '</b>' : '') + '<span>' + esc(dl) + '</span>' + wxChipHtml() + '</div>'
       + '<h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button></h1>' + pr + '</div>'
       + '<div class="hz2-ac">' + (wOk ? '<button type="button" class="hz2-b p" data-hzwrite="1">' + HM_I.plus + 'ثبت تازه</button>' : '')
@@ -116167,7 +116181,7 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
     const st = (v, l, sub, attr, hot, ic) => '<button type="button" class="hz-s' + (hot ? ' hot' : '') + (ic ? ' ic' : '') + '" ' + attr + '>' + (ic ? '<span class="hz-si">' + (HM_I[ic] || '') + '</span>' : '') + '<span class="hz-sb"><span class="hz-sl">' + l + '</span>' + num(v)
       + '<span class="hz-ss">' + (sub || '&nbsp;') + '</span></span></button>';
     /* کاشی‌ها از چیدمان خود نفر (یا پیش‌فرض نقشش) */
-    const htC = {tk, day, dDate, adm, prc, AP, mobile: false};
+    const htC = {tk, day, dDate, adm, prc, AP, mobile: false, sel: htSel(false)};
     const mine = '<div class="hz-row n' + htSel(false).length + '">'
       + htSel(false).map(key => { const d = htData(key, htC); return d ? st(d.v, d.l, d.sub, d.attr, d.hot, d.ic) : ''; }).join('')
       + '<span class="hz-ends"><button type="button" class="hz-all hz-allx" data-h3k="mine" title="همهٔ کارهای من" aria-label="همهٔ کارهای من"><span>همه</span><i>' + HM_I.go + '</i></button>'
@@ -116186,8 +116200,9 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
       band = '<div class="hz-band"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pj.name || '') + '</small><button type="button" class="hz-dsh" data-dshpick="1" title="انتخاب نمودارها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>سفارشی‌سازی</span></button></div>'
         /* شاخص‌هایی که نمودار خودشان را دارند تکرار نمی‌شوند */
         /* ردیف اول نمودارها برداشته شود، ردیف عددهای قدیمی جایش نمی‌نشیند */
-        + (ch || '') + (function(){ try{ return hdbHtml(); }catch(e){ return ''; } })()
-        + (function(){ /* میان‌برهای مدیریت — زیر نمودارها */
+        + (ch || '') + (function(){ let qk = ''; try{ qk = hzQk(); }catch(e){} let h = ''; try{ h = hdbHtml(qk ? [['qk', qk]] : []); }catch(e){} return h || (qk ? '<div class="hdb hdb-in">' + qk + '</div>' : ''); })() + '</div>';
+    }
+    function hzQk(){ /* میان‌برهای مدیریت — یک کارت در شبکهٔ «نمای پروژه» */
             const Q = [];
             const q = (go, ic, t, c, attr) => Q.push('<button type="button" class="hz-q" ' + (attr || 'data-hzgo="' + go + '"') + ' style="--c:' + c + '"><i>' + (HM_I[ic] || ic || '') + '</i>' + t + '</button>');
             /* اقدام‌های مدیریتی اول: ابلاغ فعالیت، یادآور، جریمه */
@@ -116207,9 +116222,8 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
             /* فقط چند میان‌بر اول؛ بقیه با «بیشتر» */
             const MX = 6; let all = false; try{ all = sessionStorage.getItem('siteLogM.hzqAll') === '1'; }catch(e){}
             const more = Q.length > MX + 1;
-            return Q.length ? '<div class="hz-qk hz-qk-b' + (all ? ' all' : '') + '">' + Q.map((h, i) => more && i >= MX ? h.replace('class="hz-q"', 'class="hz-q x"') : h).join('')
-              + (more ? '<button type="button" class="hz-q hz-qm" data-hzqmore="1"><span class="a">+ ' + toFa(Q.length - MX) + ' میان‌بر دیگر</span><span class="b">کمتر</span></button>' : '') + '</div>' : '';
-          })() + '</div>';
+            return Q.length ? '<div class="hdb-p hdb-qk"><div class="hdb-h"><div><u>میان‌برها</u></div></div><div class="hz-qk hz-qk-b' + (all ? ' all' : '') + '">' + Q.map((h, i) => more && i >= MX ? h.replace('class="hz-q"', 'class="hz-q x"') : h).join('')
+              + (more ? '<button type="button" class="hz-q hz-qm" data-hzqmore="1"><span class="a">+ ' + toFa(Q.length - MX) + ' میان‌بر دیگر</span><span class="b">کمتر</span></button>' : '') + '</div></div>' : '';
     }
     
     /* سربرگ نفتی جدا؛ کاشی‌های «کارهای من» یک کارت جدا تا کنار «کار امروز» بنشیند */
