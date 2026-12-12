@@ -35404,14 +35404,17 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) #hseRep .hr-pf small:not(#z9){color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;}
 :is(html,#z0) :is(body,#z1) #hseRep .hr-phmore:not(#z9){align-self:center;margin-top:4px;}
 /* ویرایش سند در همان پنل کناری ثبت تازه؛ نیاکانی که content-visibility/contain دارند جای fixed را به هم می‌زدند */
-:is(html,#z0) :is(body,#z1) :is(.adm-grp, .adm-sec, .adm-sec-body, .afr, .afr-cg, .afr-adds, .afr-adl, .afr-body, .adm-k, .rv, .adm-fast, .adm-list, .dk-card, #deckTrack, .adm-sub):has(.adm-edit.open):not(#z9){content-visibility:visible !important;contain:none !important;transform:none !important;filter:none !important;will-change:auto !important;}
+:is(html,#z0) :is(body,#z1) :is(.adm-grp, .adm-sec, .adm-sec-body, .afr, .afr-cg, .afr-adds, .afr-adl, .afr-body, .adm-k, .rv, .adm-fast, .adm-list, .dk-card, #deckTrack, .dk-modal, .adm-sub):has(.adm-edit.open):not(#z9){content-visibility:visible !important;contain:none !important;transform:none !important;filter:none !important;will-change:auto !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;}
 :is(html,#z0) :is(body,#z1) .adm-edit.open > .nf-toggle b .nf-eno:not(#z9){display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:99px;background:var(--field);color:var(--muted);font-size:12px;font-weight:700;}
 @media(min-width:760px){
-  :is(html,#z0) :is(body,#z1) #adminView .nf.adm-edit[data-persist="1"].open:not(#z9){position:fixed !important;inset:0 !important;margin:auto !important;width:min(940px, 94vw) !important;max-width:none !important;height:min(880px, 90vh) !important;border-radius:20px !important;z-index:3000 !important;}
+  :is(html,#z0) :is(body,#z1) :is(#adminView, #deckModal) .nf.adm-edit[data-persist="1"].open:not(#z9){position:fixed !important;inset:0 !important;margin:auto !important;width:min(940px, 94vw) !important;max-width:none !important;height:min(880px, 90vh) !important;border-radius:20px !important;z-index:3000 !important;}
 }
 @media(max-width:759px){
-  :is(html,#z0) :is(body,#z1) #adminView .nf.adm-edit[data-persist="1"].open:not(#z9){position:fixed !important;top:5vh !important;bottom:0 !important;inset-inline:0 !important;width:100vw !important;max-width:none !important;margin:0 !important;border-radius:20px 20px 0 0 !important;z-index:3000 !important;}
+  :is(html,#z0) :is(body,#z1) :is(#adminView, #deckModal) .nf.adm-edit[data-persist="1"].open:not(#z9){position:fixed !important;top:5vh !important;bottom:0 !important;inset-inline:0 !important;width:100vw !important;max-width:none !important;margin:0 !important;border-radius:20px 20px 0 0 !important;z-index:3000 !important;}
 }
+/* پنجره‌هایی که هنگام ذخیرهٔ فرم ویرایش باز می‌شوند (ثبت پرداخت، رد، گردش رسیدگی، سپردن) روی خود فرم می‌نشینند؛ پیش‌تر پشت پردهٔ تیرهٔ فرم می‌ماندند و صفحه قفل به نظر می‌رسید */
+html.nf-dr :is(body,#z1) :is(#pyModal, #rjModal, #rfModal, #hoModal):not([hidden]):not(#z9){z-index:3100 !important;}
+html.nf-dr :is(body,#z1) :is(.ns-pop, .flp-pop):not(#z9){z-index:3200 !important;}
 /* کارگری — یک فهرست تک‌ستونی ثابت در همهٔ عرض‌ها و همهٔ زبانه‌ها */
 :is(html,#z0) :is(body,#z1) :is(#panelWrite, #wsHost) #wrkArea #wrkListBox .wrk-list:not(#z9), :is(html,#z0) :is(body,#z1) .wrk-list:not(#z9){grid-template-columns:minmax(0,1fr) !important;grid-auto-flow:row !important;gap:8px !important;}
 :is(html,#z0) :is(body,#z1) .wrk-list > .wrow:not(#z9), :is(html,#z0) :is(body,#z1) .wrk-list > .wrow.open:not(#z9){grid-column:1 / -1 !important;}
@@ -44049,13 +44052,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           else document.getElementById('notifModal').hidden = true;   // پشتیبان
           const wantCm = card.dataset.gotoCm === '1';
           const cmId = card.dataset.gotoId;
-          /* اعلانِ یک مورد، کارت فعالیت همان مورد را باز می‌کند */
-          if(!wantCm && fg.dataset.fgo !== 'doc'){
-            let opened = false;
-            try{ opened = window.deckOpenAt && window.deckOpenAt(card.dataset.gotoKind, cmId); }catch(e){}
-            if(opened) return;
-          }
-          const itemEl = await gotoAdminItem(card.dataset.gotoKind, cmId, card.dataset.gotoWho);
+          /* اعلانِ فعالیت، کارت فعالیت همان مورد را باز می‌کند؛ اعلانِ سند دفتر فنی (صورت وضعیت، قرارداد، نامه…) خود سند را در دفتر فنی */
+          const itemEl = await gotoAdminItem(card.dataset.gotoKind, cmId, card.dataset.gotoWho, fg.dataset.fgo === 'doc' ? true : 'doc');
           /* برای نظرها پنجرهٔ نظرهای همان کارت هم باز می‌شود؛
              دکمه‌ای انتخاب می‌شود که واقعاً روی صفحه دیده می‌شود. */
           if(wantCm && cmId){
@@ -44107,8 +44105,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         else document.getElementById('notifModal').hidden = true;   // پشتیبان
         const go = gt.querySelector('[data-fgo="1"]');
         if(go){ go.click(); return; }
-        try{ if(window.deckOpenAt && window.deckOpenAt(gt.dataset.gotoKind, gt.dataset.gotoId)) return; }catch(e){}
-        gotoAdminItem(gt.dataset.gotoKind, gt.dataset.gotoId, gt.dataset.gotoWho);
+        gotoAdminItem(gt.dataset.gotoKind, gt.dataset.gotoId, gt.dataset.gotoWho, 'doc');
         return;
       }
       // یادآوری مستقیم به کسی که گزارش نداده
@@ -47150,7 +47147,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }catch(e){}
     }
     /* هر جا که باشیم: خودِ کارت همان‌جا باز می‌شود؛ رفتن به صفحهٔ فهرست فقط اگر در کارت‌ها نبود */
-    try{ if(!noDeck && window.deckOpenAt && window.deckOpenAt(TASK_KINDS.indexOf(String(kind)) !== -1 ? 'task' : kind, id)) return null; }catch(e){}
+    /* noDeck = 'doc' (از اعلان‌ها): سند دفتر فنی در خود دفتر فنی باز می‌شود، فعالیت در کارت‌ها */
+    const skipDeck = noDeck === 'doc' ? ['statement', 'contract', 'letter', 'minute', 'design', 'transmittal'].indexOf(String(kind)) !== -1 : !!noDeck;
+    try{ if(!skipDeck && window.deckOpenAt && window.deckOpenAt(TASK_KINDS.indexOf(String(kind)) !== -1 ? 'task' : kind, id)) return null; }catch(e){}
     if(TASK_KINDS.indexOf(String(kind)) !== -1){
       /* فیلتر شخص یا جست‌وجو ممکن است مورد را پنهان کرده باشد */
       try{
@@ -87466,6 +87465,19 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
   wireAdminNew(document.getElementById('admNewBox'));
   wireAdminNew(document.getElementById('adminView'));
+  /* کارت دفتر فنی بیرون از خود دفتر فنی (کارت‌های فعالیت، پرونده‌ها): مرحله، مسئولین بررسی و منوهای سریع همان رفتار را دارند */
+  document.addEventListener('click', async e => {
+    if(!e.target.closest || e.target.closest('#adminView, #admNewBox')) return;
+    if(!e.target.closest('.adm-host, .rv.adm-k')) return;
+    try{ await wireFastEdit(e); }catch(er){ console.warn(er); }
+  });
+  /* دکمهٔ «پرداخت» روی کارت‌هایی که بیرون از دفتر فنی دیده می‌شوند (کارت‌های فعالیت، پرونده‌ها) */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button[data-pay]');
+    if(!b || b.closest('#adminView, #admNewBox')) return;
+    e.preventDefault();
+    markPaid(b.dataset.pay);
+  });
   /* ====== فرم سند تازه در پنل کناری ======
      فرم ثبت (صورت وضعیت، قرارداد، نامه، صورتجلسه، سند طراحی) سر جای خودش در صفحه می‌ماند (رویدادها
      همان‌جا وصل‌اند) ولی با باز شدن، پنل کناری تمام‌قد می‌شود (گوشی: برگهٔ پایین) با پس‌زمینهٔ تیره؛
@@ -93606,7 +93618,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const sig = L => JSON.stringify(L.map(e => [amtNum(e.amount), toEn(normDate(e.date) || String(e.date || '')), !!e.final]));
     const old = base.filter(e => e && e.type === 'pay');
     const edited = pe.dataset.touched === '1';
-    if(!edited && sig(old) === sig(rows)) return null;
+    /* دست‌نخورده: ستون‌های خود سند (از جمله «مبلغ پرداختی» که شاید همین حالا در فرم عوض شده) معتبرند */
+    if(!edited || sig(old) === sig(rows) && old.length) return null;
     const tot = rows.reduce((t, e) => t + e.amount, 0), amt = moneyNum(pe.dataset.amt || '');
     const dated = rows.filter(e => e.date);
     return {log: base.filter(e => !(e && e.type === 'pay')).concat(rows), paid: tot, date: dated.length ? dated[dated.length - 1].date : '',
