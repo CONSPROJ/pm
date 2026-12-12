@@ -37924,7 +37924,7 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView .h5 .h5-k b{font-size:17px !important;}
 }
 @media (min-width:1180px){ :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView .hz2 > .hl-cust{top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;} :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView .hz2 .hz2-ac{margin-inline-end:44px !important;} }
-/* پاسپورت پیمانکار */
+/* نمای کلی پیمانکار */
 :is(#ctProfModal,#flrModal,#profileModal):is(#ctProfModal,#flrModal,#profileModal) .pp > *{align-self:stretch;width:auto;min-width:0;}
 :is(#ctProfModal,#flrModal,#profileModal):is(#ctProfModal,#flrModal,#profileModal) .pp{--pp-ok:#2f9a6a;--pp-wr:#d89a2b;--pp-al:#e5484d;--pp-b1:var(--sky,#2f7fa8);display:flex;flex-direction:column;gap:14px;padding:4px 0 12px;}
 :is(#ctProfModal,#flrModal,#profileModal):is(#ctProfModal,#flrModal,#profileModal) .pp-cv{position:relative;height:150px;border-radius:18px;overflow:hidden;background:linear-gradient(225deg,var(--ph1,#23536a),var(--ph0,#173f52));}
@@ -59652,8 +59652,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   document.addEventListener('change', e => { if(e.target && (e.target.id === 'abDue' || e.target.id === 'abStart')){ const s = document.getElementById('abSum'); if(s) s.innerHTML = abSumText(); } });
 
   /* ====== کارتابل شخص (پروفایل دیگران) ====== */
-  /* پاسپورت شخص (کارت پرسنل): کارنامهٔ موعدها، بار کاری نسبت به تیم، حوزه‌های مسئولیت و الگوی حضور.
-     همان قالب پاسپورت پیمانکار؛ الگوی حضور بعد از خواندن تاریخ گزارش‌ها از سرور پر می‌شود */
+  /* نمای کلی شخص (کارت پرسنل): کارنامهٔ موعدها، بار کاری نسبت به تیم، حوزه‌های مسئولیت و الگوی حضور.
+     همان قالب نمای کلی پیمانکار؛ الگوی حضور بعد از خواندن تاریخ گزارش‌ها از سرور پر می‌شود */
   const PS_DIM = [['due', 'سر موعد', '#2f9a6a'], ['load', 'بار کاری', '#2f7fa8'], ['rep', 'گزارش‌دهی', '#7a5bb0']];
   function psData(name){
     const all = profileState.calList || [], now0 = new Date(); now0.setHours(0, 0, 0, 0);
@@ -59793,10 +59793,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
             + (P.feed ? '<div class="rc-title">آخرین اسناد<span class="n">' + toFa(P.feedRows.length) + '</span></div>' + P.feed : '') + '</div>'
           : '<div class="pv-empty"><b>سند مرتبطی نیست</b><small>اسنادی که این شخص ثبت کرده، بررسی‌کننده یا عضو تیم انجام آن است این‌جا می‌آید.</small></div>'};
       }catch(e){ return {n: 0, html: ''}; } })();
-    /* پاسپورت شخص: اولین بخش کارت و باز در ورود؛ بقیهٔ بخش‌ها جزئیات‌اند */
+    /* نمای کلی شخص: اولین بخش کارت و باز در ورود؛ بقیهٔ بخش‌ها جزئیات‌اند */
     let psH = ''; try{ psH = psHtml(psData(name)); setTimeout(() => { psAttFill(name).catch(() => {}); }, 0); }catch(e){}
     h += pf3NavHtml('person', [
-      ...(psH ? [['pass', 'پاسپورت', 0, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>', 'شاخص‌ها، موعدها، بار کاری و حضور', 'sky']] : []),
+      ...(psH ? [['pass', 'نمای کلی', 0, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>', 'شاخص‌ها، موعدها، بار کاری و حضور', 'sky']] : []),
       ['sum', 'خلاصه', 0, KT_I.bolt, 'فوری‌ترین کارها و وضعیت امروز', 'sky'],
       ['mine', 'کارها و تقویم', m.open, KT_I.mine, m.warn ? toFa(m.warn) + ' مورد بحرانی' : 'همهٔ کارهای باز', m.warn ? 'bad' : 'sky'],
       ['rep', 'گزارش‌ها', myRows.length, KT_I.rep, 'گزارش روزانهٔ این شخص', 'ok'],
@@ -69717,7 +69717,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(ab){ e.preventDefault(); const L = ab.closest('.cwk-iss'); if(L) L.classList.add('all'); ab.remove(); }
   });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cdlall]'); if(!b) return; e.preventDefault(); const L = b.closest('.ctd-log'); if(L) L.classList.add('all'); b.remove(); });
-  /* ====== پاسپورت پیمانکار ======
+  /* ====== نمای کلی پیمانکار ======
      زبانهٔ اول کارت پیمانکار: جلد با آخرین عکس کار، حضور امروز، شاخص سلامت قرارداد با دلیل،
      جمع‌بندی هفته، نیروی انسانی، جبهه‌های کاری، جریان مالی، گردش اسناد، کیفیت و HSE،
      عملکرد تطبیقی و نمایندگان. زبانه‌های قبلی کارت دست‌نخورده بعد از آن می‌مانند. */
@@ -69824,10 +69824,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     h += '</div></div></div>';
     return h;
   }
-  /* پاسپورت چهرهٔ کامل کارت است: نوار زبانه‌ها پنهان می‌شود و زبانه‌های قبلی (کارکرد، مالی، اسناد، …) به‌صورت «جزئیات کامل»
-     از درون همان بخش پاسپورت و از پایین فهرست کناری باز می‌شوند؛ چیزی از کارت قبلی حذف نمی‌شود */
+  /* نمای کلی چهرهٔ کامل کارت است: نوار زبانه‌ها پنهان می‌شود و زبانه‌های قبلی (کارکرد، مالی، اسناد، …) به‌صورت «جزئیات کامل»
+     از درون همان بخش نمای کلی و از پایین فهرست کناری باز می‌شوند؛ چیزی از کارت قبلی حذف نمی‌شود */
   const PP_DET = {brief: 'sum', crew: 'work', front: 'work', fin: 'fin', docs: 'docs', qhse: 'hse', q: 'sum', obl: 'docs', loop: 'docs', dlv: 'docs', hist: 'sum', res: 'sum', cash: 'docs', ppl: 'sum'};
-  /* فعلاً فقط پاسپورت دیده می‌شود (زبانه‌های قبلی در صفحه می‌مانند ولی پنهان‌اند)؛ با true شدن این، «جزئیات کامل» برمی‌گردد */
+  /* فعلاً فقط نمای کلی دیده می‌شود (زبانه‌های قبلی در صفحه می‌مانند ولی پنهان‌اند)؛ با true شدن این، «جزئیات کامل» برمی‌گردد */
   const PP_DETAILS = false;
   function ppDetailize(sp, pn){
     if(!sp || !pn) return; sp.classList.add('pp-host'); if(!PP_DETAILS) return;
@@ -69839,27 +69839,27 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(nav && !nav.querySelector('.pp-nvx')) nav.insertAdjacentHTML('beforeend', '<div class="pp-nvx"><small>جزئیات کامل</small>' + T.map(b => '<button type="button" data-ppdetail="' + esc(b.dataset.hrtab) + '">' + esc(lb(b)) + '<span aria-hidden="true">‹</span></button>').join('') + '</div>');
     pn.querySelectorAll('.pp-sec[data-ppsec]').forEach(x => { const k = PP_DET[x.dataset.ppsec]; const h = x.querySelector(':scope > h4');
       if(k && has(k) && h && !h.querySelector('[data-ppdetail]')) h.insertAdjacentHTML('beforeend', '<button type="button" class="pp-more" data-ppdetail="' + k + '">' + esc(lb(T.find(b => b.dataset.hrtab === k))) + ' ‹</button>'); });
-    /* در هر صفحهٔ جزئیات، دکمهٔ بازگشت به پاسپورت بالای همان صفحه */
+    /* در هر صفحهٔ جزئیات، دکمهٔ بازگشت به نمای کلی بالای همان صفحه */
     T.forEach(b => { const pane = sp.querySelector(':scope > .hr-pane[data-pane="' + b.dataset.hrtab + '"]'); if(pane && !pane.querySelector(':scope > .pp-back'))
-      pane.insertAdjacentHTML('afterbegin', '<button type="button" class="pp-back" data-ppback="1"><span aria-hidden="true">›</span>بازگشت به پاسپورت<b>' + esc(lb(b)) + '</b></button>'); });
+      pane.insertAdjacentHTML('afterbegin', '<button type="button" class="pp-back" data-ppback="1"><span aria-hidden="true">›</span>بازگشت به نمای کلی<b>' + esc(lb(b)) + '</b></button>'); });
   }
-  /* زبانهٔ «پاسپورت» اول زبانه‌ها؛ با باز شدن کارت همین زبانه باز است */
+  /* زبانهٔ «نمای کلی» اول زبانه‌ها؛ با باز شدن کارت همین زبانه باز است */
   async function ppMount(body, name, open){
     const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
     const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
-    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>پاسپورت</button>');
-    const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = '<div class="pp pp-ld"><div class="pp-cv art"></div><div class="empty">در حال ساختن پاسپورت…</div></div>';
+    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>نمای کلی</button>');
+    const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = '<div class="pp pp-ld"><div class="pp-cv art"></div><div class="empty">در حال ساختن نمای کلی…</div></div>';
     const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
     if(!PP_DETAILS) open = true;
     if(open){ tabs.querySelector('[data-hrtab="pass"]').click(); sp.classList.add('pp-host'); }
     let D = null; try{ D = await ppData(name); }catch(e){ D = null; }
     if(!D) sp.classList.remove('pp-host');
     if(!pn.isConnected) return;
-    pn.innerHTML = D ? ppHtml(D) : '<div class="empty">ساختن پاسپورت ممکن نشد؛ زبانه‌های دیگر را ببینید.</div>';
+    pn.innerHTML = D ? ppHtml(D) : '<div class="empty">ساختن نمای کلی ممکن نشد؛ زبانه‌های دیگر را ببینید.</div>';
     if(D) try{ ppDetailize(sp, pn); }catch(e){}
   }
   window.ppMount = ppMount;
-  /* پاسپورت کارفرما و مشاور/طراح: همان قالب پاسپورت پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
+  /* نمای کلی کارفرما و مشاور/طراح: همان قالب نمای کلی پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
      کارفرما: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها. مشاور/طراح: زمان بررسی، نتیجه‌ها، صف، چرخهٔ اصلاح، تحویل رشته‌ها */
   const PX_DIM = {
     emp: [['resp', 'پاسخ‌گویی', '#7a5bb0'], ['pay', 'پرداخت', '#d89a2b'], ['obl', 'تعهدات', '#2f7fa8']],
@@ -69968,12 +69968,12 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     h += '</div></div></div>';
     return h;
   }
-  /* زبانهٔ «پاسپورت» برای کارفرما و مشاور، مثل پیمانکار */
+  /* زبانهٔ «نمای کلی» برای کارفرما و مشاور، مثل پیمانکار */
   function pxMount(body, name, open){
     const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
     const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
     let H = ''; try{ H = pxHtml(pxData(name)); }catch(e){ return; }
-    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>پاسپورت</button>');
+    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>نمای کلی</button>');
     const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = H;
     const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
     try{ ppDetailize(sp, pn); }catch(e){}
@@ -92751,7 +92751,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   };
   window.hseGoRep = () => { hrp.init = 0; hrp.ctr = ''; hrp.type = 'all'; try{ switchTab('view'); }catch(e){} setTimeout(() => { const k = document.querySelector('#viewKindCaps [data-kind="hse"]'); if(k){ k.hidden = false; k.click(); } }, 250); };
   window.hseCtrSlot = name => '<div class="hse-ctr" data-hsectr="' + esc(name) + '"></div>';
-  /* آمار HSE یک پیمانکار برای پاسپورت: رخدادها، اقدام‌های باز، روزهای بی‌حادثه */
+  /* آمار HSE یک پیمانکار برای نمای کلی: رخدادها، اقدام‌های باز، روزهای بی‌حادثه */
   window.hseCtrStat = async nm => { try{ await hseLoad(); }catch(e){ return null; }
     const k = nameKey(nm), L = hseState.list.filter(r => nameKey(r.ctr || '') === k || (r.fine && r.fine.on && r.fine.target === 'پیمانکار' && nameKey(r.fine.name || '') === k)).sort((a, b) => hseD(b.date).localeCompare(hseD(a.date)));
     const inc = L.filter(r => r.type === 'inc'); let free = null; if(inc.length){ try{ free = daysSince(inc[0].date); }catch(e){} }
@@ -96647,8 +96647,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     flrModal().hidden = false;
     flrPaint();
   }
-  /* پاسپورت طبقه: الان چه کسانی در طبقه‌اند، توالی تخصص‌ها، نیروی ۳۰ روز، سیر عکس‌ها، موانع و ایرادها.
-     همان قالب پاسپورت پیمانکار (کلاس‌های pp)، با داده‌های گزارش روزانه و لیست فعالیت همین طبقه */
+  /* نمای کلی طبقه: الان چه کسانی در طبقه‌اند، توالی تخصص‌ها، نیروی ۳۰ روز، سیر عکس‌ها، موانع و ایرادها.
+     همان قالب نمای کلی پیمانکار (کلاس‌های pp)، با داده‌های گزارش روزانه و لیست فعالیت همین طبقه */
   const FLP_DIM = [['prog', 'پیشرفت', '#2f7fa8'], ['crew', 'حضور نیرو', '#2f9a6a'], ['flow', 'روانی کار', '#7a5bb0'], ['qhse', 'ایرادها', '#e5484d']];
   async function flpData(k){
     const end = flrEnd(), endK = dayKey(end) || end, n = 30;
@@ -96721,7 +96721,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + (k !== 'ALL' ? '<em>' + esc(floorCode(k)) + '</em>' : '') + toFa(nT) + ' فعالیت' + (endTxt ? ' · گزارش تا ' + esc(toFa(endTxt)) : '') + '</small></div>'
       + '<button type="button" class="tx-x" data-flrclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>';
     const tabsHtml = nDs => '<div class="flr-tabs" role="tablist">'
-      + (k !== 'ALL' ? '<button type="button" data-flrtab="pp"' + (tab === 'pp' ? ' class="on"' : '') + '>پاسپورت</button>' : '')
+      + (k !== 'ALL' ? '<button type="button" data-flrtab="pp"' + (tab === 'pp' ? ' class="on"' : '') + '>نمای کلی</button>' : '')
       + '<button type="button" data-flrtab="rep"' + (tab === 'rep' ? ' class="on"' : '') + '>گزارش طبقه</button>'
       + (k !== 'ALL' ? '<button type="button" data-flrtab="pf"' + (tab === 'pf' ? ' class="on"' : '') + '>نمای کلی</button>' : '')
       + '<button type="button" data-flrtab="ds"' + (tab === 'ds' ? ' class="on"' : '') + '>اسناد طراحی' + (nDs != null ? ' <i>' + toFa(nDs) + '</i>' : '') + '</button></div>';
@@ -96731,7 +96731,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       try{ if(!flrS.end) flrS.end = await flrLatestDay(); }catch(e){ flrS.end = todayShamsi(); }
       let PD = null; try{ PD = await flpData(k); }catch(e){ PD = null; }
       if(tk1 !== flrS.tk || m.hidden) return;
-      const bd = box.querySelector('.flr-body'); if(bd) bd.innerHTML = PD ? flpHtml(PD) : '<p class="flr-empty">ساختن پاسپورت طبقه ممکن نشد؛ «گزارش طبقه» را ببینید.</p>';
+      const bd = box.querySelector('.flr-body'); if(bd) bd.innerHTML = PD ? flpHtml(PD) : '<p class="flr-empty">ساختن نمای کلی طبقه ممکن نشد؛ «گزارش طبقه» را ببینید.</p>';
       { const h = box.querySelector('.flr-hd'); if(h) h.outerHTML = headHtml(flrEnd()); }
       return;
     }
@@ -98821,7 +98821,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     });
   }
   window.qcCtrFill = qcCtrFill;
-  /* آمار کیفیت یک پیمانکار برای پاسپورت: بازرسی‌ها، درصد پذیرش، NCR باز */
+  /* آمار کیفیت یک پیمانکار برای نمای کلی: بازرسی‌ها، درصد پذیرش، NCR باز */
   window.qcCtrStat = async nm => { try{ await qcLoad(); }catch(e){ return null; }
     const I = qc.irs.filter(r => qcSame(r.ctr, nm) && r.st !== QC_ST.cancel), NC = qc.ncrs.filter(n => qcSame(n.ctr, nm)), done = I.filter(r => r.insp);
     return {n: I.length, pass: done.length ? Math.round(100 * done.filter(r => r.st === QC_ST.ok).length / done.length) : null, open: NC.filter(n => n.st !== 'بسته').map(n => ({t: String(n.desc || '').split('\n')[0].slice(0, 70), no: n.no}))}; };
