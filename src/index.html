@@ -30882,6 +30882,14 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
 :is(html,#z0) :is(body,#z1) :is(.afr,#z2) .af-c.afr-x.r.on{background:var(--alert-soft) !important;border-color:color-mix(in srgb, var(--alert) 45%, transparent) !important;color:var(--alert) !important;}
 :is(html,#z0) :is(body,#z1) :is(.afr,#z2) .af-c.afr-x.k.on{background:color-mix(in srgb, var(--ink) 9%, transparent) !important;border-color:color-mix(in srgb, var(--ink) 25%, transparent) !important;color:var(--ink) !important;}
 /* مسئولین بررسی: فهرست جمع‌شونده و ردیف‌های فشرده */
+:is(html,#z0) .rvw-field.rvw2 .rvw2-lock{display:none;}
+:is(html,#z0) .rvw-field.rvw2.rvw-off .rvw2-lock{display:block;font-size:11.5px;line-height:1.7;color:var(--muted);font-weight:500;margin:2px 2px 6px;}
+:is(html,#z0) .rvw-field.rvw2.rvw-off .rvw2-tg{opacity:.45;pointer-events:none;cursor:default;}
+:is(html,#z0) .rvw-field.rvw2.rvw-off .rvw2-pk{display:none !important;}
+:is(html,#z0) .rvw-field.rvw2.rvw-off .rvw2-empty{display:none;}
+:is(html,#z0) :is(body,#z1) .af .rvw-field.rvw2.rvw-off .rvw2-sel:has(> .rvw2-empty){display:none;}
+:is(html,#z0) :is(body,#z1) .af input.a-sPaid[readonly]:not(#z9){background:transparent !important;border-style:dashed !important;cursor:default;box-shadow:none !important;}
+
 :is(html,#z0) :is(body,#z1) .af .rvw2{padding-top:12px;border-top:1px solid color-mix(in srgb, var(--ink) 7%, transparent);}
 :is(html,#z0) :is(body,#z1) .af .rvw2 .rvw2-h > label{display:block !important;font-size:12px;font-weight:800;color:var(--ink);}
 :is(html,#z0) :is(body,#z1) .af .rvw2-sel{min-height:40px;margin-bottom:8px;}
@@ -31021,6 +31029,8 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
 <style id="ui2css">
 /* ====== ظاهر تازه (html.ui2) — پس‌زمینهٔ آرام بی‌هاله، یک رنگ اصلی (آبی نفتی)، سربرگ یک‌تکه، ستون کناری هم‌رنگ صفحه ====== */
 /* چهار رنگ‌بندی: الف سفید و سرمه‌ای، ب خاکستری روشن و آبی، ج کاجی، د گرافیتی. --ui2b دکمهٔ اصلی، --ui2bf نوشتهٔ آن */
+/* نام‌های مستعار رنگ (کارت/زمینهٔ نرم/خط دوم) که چند بخش استفاده می‌کنند؛ بدون این‌ها در حالت شب رنگ روشنِ پیش‌فرض می‌گرفتند */
+:root{--card:var(--surface);--soft:var(--field);--line2:var(--line);}
 html.ui2:not([data-theme="dark"]){--surface:#ffffff;--ink:#14161a;--muted:#5d6169;}
 html.ui2[data-ui2p="a"]:not([data-theme="dark"]){--canvas:#ffffff;--sbar:#f8f9fb;--field:#f3f5f8;--line:#e6e9ef;--line-soft:#f0f2f6;--sky:#1f3b63;--vz1:#1f3b63;--ui2b:#1f3b63;--ui2bf:#fff;}
 html.ui2[data-ui2p="b"]:not([data-theme="dark"]){--canvas:#f3f5f8;--sbar:#f3f5f8;--field:#eef1f5;--line:#e1e6ed;--line-soft:#ebeff4;--sky:#2361a8;--vz1:#2361a8;--ui2b:#2361a8;--ui2bf:#fff;}
@@ -77066,6 +77076,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(scope === 'admin'){
 
         // ذخیرهٔ مستقیم، بدون صف و بدون تأیید دوم
+        /* هر پرداختِ فهرست (اگر ویرایش شده) باید تاریخ داشته باشد؛ پرداخت بی‌تاریخ نمودار و موعدها را به‌هم می‌ریزد */
+        { const pe = target === 'statement' && host.querySelector('.pye[data-touched="1"]');
+          const bad = pe ? Array.from(pe.querySelectorAll('.pye-r')).findIndex(x => moneyNum((x.querySelector('.pye-a') || {}).value || '') > 0 && !normDate(toEn((x.querySelector('.pye-d') || {}).value || ''))) : -1;
+          if(bad !== -1){ const d = pe.querySelectorAll('.pye-r')[bad].querySelector('.pye-d'); try{ d.focus(); d.scrollIntoView({block: 'center'}); }catch(e){}
+            showDialog('warn', 'تاریخ پرداخت لازم است', 'برای پرداخت ردیف ' + toFa(bad + 1) + ' تاریخ واریز را بنویسید (مثلاً ' + toFa(todayShamsi()) + ').'); return; } }
         const vals = admValues(target, host);
         /* حاضران صورتجلسه در فهرست جدا ذخیره می‌شوند، نه در ستون سطر */
         if(vals.__att){ try{ const sj = vals['موضوع صورتجلسه'] || pick(rowMap.get(id, 'minute') || {}, AD.mSubject), mt = vals['تاریخ صورتجلسه'] || pick(rowMap.get(id, 'minute') || {}, AD.mMeet); mnAttSave(sj, mt, vals.__att); }catch(e){} }
@@ -82745,17 +82760,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
        بالا: انتخاب‌شده‌ها با دکمهٔ حذف و شمارنده؛ زیرش جست‌وجو و کاشی هر
        نفر (عکس، نام، سمت، تیک). نام‌ها همچنان در input مخفی با | جمع
        می‌شوند تا admValues بدون تغییر بخواندشان. */
-    const reviewersField = cur => {
+    const reviewersField = (cur, stage) => {
       const on = new Set((cur || []).map(nameKey));
       const names = listNames();
-      return '<div class="field rvw-field rvw2">'
+      /* انتخاب مسئول فقط وقتی مرحلهٔ بررسی داخلی (یا بعد از آن) انتخاب شده باشد؛ تا آن موقع غیرفعال با راهنما */
+      const off = stage !== undefined && window.rvwOffFor && window.rvwOffFor(stage);
+      return '<div class="field rvw-field rvw2' + (off ? ' rvw-off' : '') + '">'
         + '<div class="rvw2-h"><label>مسئولین بررسی داخلی</label><span class="rvw2-n">' + (on.size ? toFa(on.size) + ' نفر انتخاب شده' : 'کسی انتخاب نشده') + '</span></div>'
         + '<input type="hidden" class="a-rvWho" value="' + esc((cur || []).join('|')) + '">'
         + '<div class="rvw2-sel">' + rvwSelHtml(cur || []) + '</div>'
-        + '<button type="button" class="rvw2-tg" data-rvtg="1" aria-expanded="' + (on.size ? 'false' : 'true') + '">'
+        + '<small class="rvw2-lock">برای انتخاب مسئولین، اول مرحلهٔ «بررسی داخلی» را در مسیر بالا انتخاب کنید.</small>'
+        + '<button type="button" class="rvw2-tg" data-rvtg="1"' + (off ? ' disabled' : '') + ' aria-expanded="' + (on.size || off ? 'false' : 'true') + '">'
         +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
         +   '<span>' + (on.size ? 'افزودن یا تغییر مسئولین' : 'انتخاب از فهرست') + '</span><em>' + toFa(names.length) + ' نفر</em></button>'
-        + '<div class="rvw2-pk"' + (on.size ? ' hidden' : '') + '>'
+        + '<div class="rvw2-pk"' + (on.size || off ? ' hidden' : '') + '>'
         + (names.length > 6 ? '<label class="rvw2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
             + '<input type="text" class="rvw2-find" placeholder="جست‌وجوی نام یا سمت…" autocomplete="off"></label>' : '')
         + '<div class="rvw-pickrow rvw2-grid">'
@@ -82854,7 +82872,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           /* ثبت تازه در مرحلهٔ بالاتر (سند قدیمی یا بسته) فقط با اجازهٔ «ویرایش مسیر گردش اسناد»؛ بقیه از «در حال تنظیم» شروع می‌کنند */
           .replace('<div class="afr-path"', !can('adm.path') ? '<div class="afr-path"' : '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>برای ثبت سند قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"')
           + '<input type="hidden" class="a-rvWho" value=""><small class="af-hint">مسئولین بررسی بعد از ثبت، با «ویرایش» تعیین می‌شوند.</small>', 'one')
-      : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r)), 'one');
+      : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r), String(pick(r,AD.review) || '')), 'one');
 
     if(kind === 'statement'){
       const CTP_HTML = '<div class="field ctp"><label>قرارداد</label><div class="ctp-sel"></div>'
@@ -82872,7 +82890,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           + dspSelChips('a-sType', 'نوع صورت وضعیت', ST_TYPES, String(pick(r,AD.sType) || ''), 'sty'))
         + sec('money', 'مبالغ', sfFormHtml(r)
           + fm('a-sAmount','مبلغ قابل پرداخت صورت وضعیت (ریال)', pick(r,AD.sAmount))
-          + fm('a-sPaid','مبلغ پرداختی (ریال)', pick(r,AD.sPaid)), 'two')
+          + (isNewItem ? fm('a-sPaid','مبلغ پرداختی (ریال)', pick(r,AD.sPaid))
+              /* در ویرایش، مبلغ پرداختی فقط جمع فهرست «پرداخت‌ها» است (هر پرداخت با تاریخ)؛ عدد بی‌تاریخ جدا وارد نمی‌شود */
+              : fm('a-sPaid','مبلغ پرداختی (ریال)', pick(r,AD.sPaid)).replace('class="a-sPaid money-in"', 'class="a-sPaid money-in" readonly data-pysum="1" tabindex="-1"')
+                  .replace(/<small class="af-tm">[^<]*<\/small>/, '<small class="af-tm">جمع پرداخت‌های فهرست پایین؛ برای تغییر، پرداخت را با تاریخ در «پرداخت‌ها» ثبت یا اصلاح کنید.</small>')), 'two')
         /* پرداخت‌ها — هر پرداخت (تاریخ و مبلغ) ویرایش یا حذف می‌شود؛ جمع، تاریخ آخرین پرداخت و وضعیت پرداخت از همین فهرست */
         + (r && Object.keys(r).length ? sec('money', 'پرداخت‌ها', pyeHtml(r), 'one') : '')
         + sec('cal', 'زمان‌بندی و مسئول',
@@ -86579,6 +86600,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     box.querySelectorAll('.dsp-g').forEach(g => { let n = 0; g.querySelectorAll('.dsp-c').forEach(c => { const hit = !q || c.textContent.toLowerCase().indexOf(q) !== -1 || c.classList.contains('on'); c.hidden = !hit; if(hit) n++; }); g.hidden = !n; });
   });
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-dsptq]')){ e.preventDefault(); const c = e.target.closest('.dsp-t').querySelector('.dsp-c:not([hidden]):not(.on)'); if(c) c.click(); } });
+  /* مسئولین بررسی داخلی فقط از مرحلهٔ «بررسی داخلی» به بعد انتخاب‌شدنی‌اند */
+  window.rvwOffFor = st => { st = String(st || ''); return !st || st === RV_DRAFT; };
+  function rvwLockSync(sel){
+    const root = sel && sel.closest('.sec, .af, .adm-edit'); if(!root) return;
+    const box = root.querySelector('.rvw-field.rvw2'); if(!box) return;
+    const off = window.rvwOffFor(sel.value);
+    if(off === box.classList.contains('rvw-off')) return;
+    box.classList.toggle('rvw-off', off);
+    const tg = box.querySelector('.rvw2-tg'), pk = box.querySelector('.rvw2-pk');
+    if(tg){ tg.disabled = off; tg.setAttribute('aria-expanded', 'false'); }
+    if(pk) pk.hidden = true;
+    if(!off){ const n = box.querySelector('.a-rvWho'); if(tg && pk && !(n && n.value)){ pk.hidden = false; tg.setAttribute('aria-expanded', 'true'); } }
+  }
+  document.addEventListener('change', e => { const t = e.target; if(t && t.matches && t.matches('.afr > select')) rvwLockSync(t); }, true);
   function rvwSelHtml(list){
     if(!list.length) return '<span class="rvw2-empty">از فهرست زیر یک یا چند نفر را برای بررسی داخلی انتخاب کنید.</span>';
     return list.map((n, i) => '<span class="rvw2-chip"><i>' + toFa(i + 1) + '</i>' + avatarHtml(n, '', true)
@@ -87324,6 +87359,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         if(kind === 'statement'){ base['مبلغ صورت وضعیت'] = item.amount || ''; base['مبلغ پرداختی'] = item.paid || ''; }
         const st = Object.assign({}, reviewStamp(kind, base, item.review, normDate(item.sentDate || '') || ''), stageSideValues(kind, base, item.review));
         delete st['نوع ابلاغ']; delete st['وضعیت ابلاغ']; delete st['rvDone'];
+        /* ثبت مستقیم «پرداخت شده»: پرداخت با تاریخ در فهرست پرداخت‌ها هم ثبت می‌شود */
+        if(kind === 'statement' && item.review === RV_PAID){
+          const amt = moneyNum(st['مبلغ پرداختی'] || item.paid || '') || 0;
+          if(amt > 0){ const lg = Array.isArray(st['rvStageLog']) ? st['rvStageLog'] : [];
+            st['rvStageLog'] = lg.concat([{type: 'pay', amount: amt, date: st['تاریخ پرداخت'] || todayShamsi(), by: activeUserName(), final: true}]);
+            st['مبلغ پرداختی'] = String(amt); }
+        }
         item.__stage = st;
       }catch(e){}
     }
@@ -93713,10 +93755,17 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(a){ e.preventDefault(); const pe = a.closest('.pye'), l = pe.querySelector('.pye-l'); l.insertAdjacentHTML('beforeend', pyeRow({date: todayShamsi(), amount: 0}, l.children.length)); pe.dataset.touched = '1';
       const inp = l.lastElementChild && l.lastElementChild.querySelector('.pye-a'); if(inp) inp.focus(); return; }
     const d = e.target.closest && e.target.closest('[data-pyedel]');
-    if(d){ e.preventDefault(); const pe = d.closest('.pye'); d.closest('.pye-r').remove(); pe.dataset.touched = '1'; pe.querySelectorAll('.pye-n').forEach((n, i) => { n.textContent = toFa(i + 1); }); return; }
+    if(d){ e.preventDefault(); const pe = d.closest('.pye'); d.closest('.pye-r').remove(); pe.dataset.touched = '1'; pe.querySelectorAll('.pye-n').forEach((n, i) => { n.textContent = toFa(i + 1); }); pyeSum(pe); return; }
   });
+  /* «مبلغ پرداختی» فرم همیشه برابر جمع فهرست پرداخت‌ها */
+  function pyeSum(pe){
+    const host = pe && pe.closest('.af, .adm-edit'); const out = host && host.querySelector('.a-sPaid[data-pysum]'); if(!out) return;
+    const tot = Array.from(pe.querySelectorAll('.pye-r .pye-a')).reduce((t, x) => t + (moneyNum(x.value || '') || 0), 0);
+    out.value = tot ? moneyView(String(tot)) : '';
+  }
   document.addEventListener('input', e => { const pe = e.target.closest && e.target.closest('.pye'); if(!pe) return; pe.dataset.touched = '1';
-    if(e.target.classList.contains('pye-a')){ const n = moneyNum(e.target.value); e.target.value = n ? toFa(Number(n).toLocaleString('en-US')) : ''; } });
+    if(e.target.classList.contains('pye-a')){ const n = moneyNum(e.target.value); e.target.value = n ? toFa(Number(n).toLocaleString('en-US')) : ''; }
+    pyeSum(pe); });
   document.addEventListener('change', e => { const pe = e.target.closest && e.target.closest('.pye'); if(pe) pe.dataset.touched = '1'; });
   /* جعبهٔ پرداخت‌ها روی کارت صورت وضعیت */
   function payBoxHtml(kind, r, editable, id){
