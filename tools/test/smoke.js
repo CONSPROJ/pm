@@ -39,6 +39,13 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         await openEd(); if(!await p.$(H + ' .pye-r')) throw new Error('فهرست پرداخت‌ها در فرم ویرایش نیامد');
         await setv(H + ' .pye-r:nth-child(1) .pye-a', '1000000000'); await p.evaluate(H => document.querySelector(H + ' [data-pyeadd]').click(), H);
         await setv(H + ' .pye-r:nth-child(2) .pye-a', '700000000'); await setv(H + ' .pye-r:nth-child(2) .pye-d', '1405/09/01');
+        /* پرداخت بی‌تاریخ ثبت نمی‌شود: ردیف اول (قدیمی) تاریخ ندارد → پیام و بدون ذخیره */
+        await setv(H + ' .pye-r:nth-child(1) .pye-d', '');
+        { const n0 = PB.length; await p.evaluate(H => document.querySelector(H + ' [data-save]').click(), H); await p.waitForTimeout(900);
+          const warn = await p.evaluate(() => [...document.querySelectorAll('.modal-bg:not([hidden])')].map(x => x.innerText).join(' '));
+          if(PB.length !== n0 || !/تاریخ پرداخت لازم است/.test(warn)) errs.push('pay-edit: پرداخت بی‌تاریخ جلوگیری نشد');
+          await p.evaluate(() => document.querySelectorAll('.modal-bg:not([hidden]) button').forEach(b => { if(/باشه/.test(b.textContent)) b.click(); })); await p.waitForTimeout(300); }
+        await setv(H + ' .pye-r:nth-child(1) .pye-d', '1405/08/01');
         await p.evaluate(H => document.querySelector(H + ' [data-save]').click(), H);
         const c1 = await card(), b1 = PB[PB.length - 1] || {};
         if(+b1.paid !== 1700000000 || (b1.stage_log || []).filter(e => e.type === 'pay').length !== 2 || b1.pay_status !== 'پرداخت جزئی') errs.push('pay-edit: ذخیره نادرست ' + JSON.stringify({paid: b1.paid, n: (b1.stage_log || []).length, st: b1.pay_status}));
