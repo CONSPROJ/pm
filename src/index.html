@@ -38962,7 +38962,7 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
      دیده نشوند؛ وقتی خانه (یا هر صفحهٔ دیگر، یا صفحهٔ ورود) واقعاً آماده شد، نرم کنار می‌رود. حداکثر ۷ ثانیه. -->
 <div id="pmBoot" aria-hidden="true"><div class="pmb-c"><svg class="pmb-ic" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="pmbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a85a9"/><stop offset="1" stop-color="#173c50"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#pmbG)"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.2) scale(.93)"><path d="M11 27V7.5A1.5 1.5 0 0 1 12.5 6h7A1.5 1.5 0 0 1 21 7.5V27"/><path d="M21 27V13h3.5A1.5 1.5 0 0 1 26 14.5V27"/><path d="M11 27V17H7.5A1.5 1.5 0 0 0 6 18.5V27"/></g></svg><b id="pmbN"></b><small>سامانهٔ پروژه</small><i class="pmb-bar"><i></i></i></div></div>
 <style>
-#pmBoot{position:fixed;inset:0;z-index:2147483600;pointer-events:none;display:grid;place-items:center;background:#f3f5f8;color:#14202b;transition:opacity .28s ease,visibility .28s;font-family:Vazirmatn,Tahoma,sans-serif;}
+#pmBoot{position:fixed;inset:0;z-index:2147483600;pointer-events:none;display:grid;place-items:center;background:#f3f5f8;color:#14202b;transition:opacity .16s ease,visibility .16s;font-family:Vazirmatn,Tahoma,sans-serif;}
 html[data-theme="dark"] #pmBoot{background:#0d141b;color:#e8eef3;}
 @media (prefers-color-scheme:dark){ html:not([data-theme="light"]) #pmBoot{background:#0d141b;color:#e8eef3;} }
 #pmBoot.out{opacity:0;visibility:hidden;pointer-events:none;}
@@ -38989,7 +38989,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     ((c && c.p) || []).forEach(function(v){ v = String(v || ''); var i = v.indexOf('\u00a6'); if(i > 0 && v.slice(0, i) === cur){ try{ nm = JSON.parse(v.slice(i + 1)).name || nm; }catch(e){} } });
     document.getElementById('pmbN').textContent = nm || ''; }catch(e){}
   var t0 = Date.now(), seen = 0, done = false;
-  function off(){ if(done) return; done = true; el.classList.add('out'); d.classList.remove('pmb-on'); setTimeout(function(){ try{ el.remove(); d.classList.remove('pmb'); }catch(e){} }, 400); clearInterval(iv); }
+  function off(){ if(done) return; done = true; el.classList.add('out'); d.classList.remove('pmb-on'); setTimeout(function(){ try{ el.remove(); d.classList.remove('pmb'); }catch(e){} }, 220); clearInterval(iv); }
   window.__pmBootOff = off;
   function ready(){
     var u = document.getElementById('userModal'); if(u && !u.hidden) return true;
@@ -38997,10 +38997,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     var h = document.querySelector('.h3-a, .pg-hero, .hz-hd');
     return !!(h && h.getBoundingClientRect().height > 40);
   }
-  /* بعد از آماده شدن، کمی صبر تا اعداد اولیه جا بیفتند */
+  /* همین که سربرگ خانه ساخته شد (یک قاب برای جا افتادن) پرده برمی‌خیزد؛ اگر داده دیر برسد بیش از ۲٫۵ ثانیه صفحه پوشیده نمی‌ماند */
   var iv = setInterval(function(){ var t = Date.now() - t0;
-    if(t > 7000) return off();
-    if(ready()){ if(!seen) seen = Date.now(); if(Date.now() - seen > 450) off(); } else seen = 0; }, 90);
+    if(t > 2500) return off();
+    if(ready()){ if(!seen) seen = Date.now(); if(Date.now() - seen >= 60) off(); } else seen = 0; }, 40);
 }catch(e){ try{ document.getElementById('pmBoot').remove(); }catch(e2){} } })();
 </script>
 <div id="errBar" hidden></div>
@@ -77080,7 +77080,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         if(r1){ const tk = window.ctNoTaken && window.ctNoTaken(id, ctO.no, ctN.no);
           if(tk){ showDialog('warn', 'شمارهٔ قرارداد تکراری است', 'شمارهٔ «' + toFa(ctN.no) + '» مال قرارداد «' + (pick(tk, AD.cTitle) || '') + '» است. شمارهٔ دیگری بنویسید؛ برای جابه‌جا کردن شمارهٔ دو قرارداد، اول یکی را به شمارهٔ موقت ببرید.'); return; } }
         host.classList.add('busy');
-        const okA = await sendAction({action:'update', target: target, id: id, values: vals});
+        /* خطای پیش‌بینی‌نشده (پنجرهٔ پرداخت، رد، شبکه) فرم را در حالت «در حال ثبت» قفل نکند */
+        let okA = false;
+        try{ okA = await sendAction({action:'update', target: target, id: id, values: vals}); }
+        catch(er){ console.error(er); lastServerError = (typeof friendlyErr === 'function' ? friendlyErr(er) : '') || String(er && er.message || er); }
         if(okA && lmeta && target === 'letter') try{ await window.ltrMetaSave(id, lmeta, rowMap.get(id, 'letter')); }catch(e){}
         if(okA && dloc != null) try{ await window.docLocSave(target, id, dloc); }catch(e){}
         if(okA && cbhv && !cbhv.isNew && target === 'contract' && cbhv.k && cbhv.k !== '__new') try{ await window.cbhSaveKey(cbhv.k, cbhv.rows); }catch(e){}
@@ -87426,7 +87429,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(!r) return;
     markPaidBusy = true;
     try{
-      const okP = await sendAction({action:'update', target:'statement', id: id, values: {'وضعیت پرداخت': RV_PAID}});
+      let okP = false;
+      try{ okP = await sendAction({action:'update', target:'statement', id: id, values: {'وضعیت پرداخت': RV_PAID}}); }
+      catch(er){ console.error(er); lastServerError = (typeof friendlyErr === 'function' ? friendlyErr(er) : '') || String(er && er.message || er); }
       if(!okP){
         if(lastServerError && lastServerError !== PY_CANCEL) showDialog('err','ثبت نشد', lastServerError);
         lastServerError = '';
@@ -93589,7 +93594,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         pyPaintSum();
       }
     });
-    m.addEventListener('keydown', e => { if(e.key === 'Escape' && pyS) done(null); });
+    m.addEventListener('keydown', e => { if(e.key === 'Escape' && pyS) done(null);
+      if(e.key === 'Enter' && pyS && e.target && e.target.tagName === 'INPUT'){ e.preventDefault(); const g = m.querySelector('[data-pygo]'); if(g) g.click(); } });
     return m;
   }
   function pyFinal(S){
