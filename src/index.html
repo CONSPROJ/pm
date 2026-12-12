@@ -37906,7 +37906,8 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 #ctProfModal#ctProfModal .px .pp-dc{background:var(--field);box-shadow:none;margin:0;}
 #ctProfModal#ctProfModal .px .pp-dc b{font-weight:800;}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) :is(#ctProfModal,#z2)#ctProfModal#ctProfModal .hr-split.ct2.pp-host:has(> .hr-tabs > [data-hrtab="pass"].on) > .hr-tabs:not(#z9):not(#z8):not(#z7){display:none !important;}
-#ctProfModal#ctProfModal .ct-body:has(> .hr-split.ct2.pp-host > .hr-tabs > [data-hrtab="pass"].on) .hr-rng2{display:none !important;}
+:is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) :is(#ctProfModal,#z2)#ctProfModal#ctProfModal .ct-body:has(.hr-split.ct2.pp-host > .hr-tabs > [data-hrtab="pass"].on) .hr-rng2:not(#z9):not(#z8){display:none !important;}
+#ctProfModal#ctProfModal .pp-cv.art{height:84px;}
 #ctProfModal#ctProfModal .pp-nvx{display:grid;gap:2px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
 #ctProfModal#ctProfModal .pp-nvx small{font-size:10.5px;font-weight:800;color:var(--muted);padding:0 10px 4px;}
 #ctProfModal#ctProfModal .pp-nvx button{display:flex;justify-content:space-between;align-items:center;}
@@ -69540,8 +69541,10 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
   /* پاسپورت چهرهٔ کامل کارت است: نوار زبانه‌ها پنهان می‌شود و زبانه‌های قبلی (کارکرد، مالی، اسناد، …) به‌صورت «جزئیات کامل»
      از درون همان بخش پاسپورت و از پایین فهرست کناری باز می‌شوند؛ چیزی از کارت قبلی حذف نمی‌شود */
   const PP_DET = {brief: 'sum', crew: 'work', front: 'work', fin: 'fin', docs: 'docs', qhse: 'hse', q: 'sum', obl: 'docs', loop: 'docs', dlv: 'docs', hist: 'sum', res: 'sum', cash: 'docs', ppl: 'sum'};
+  /* فعلاً فقط پاسپورت دیده می‌شود (زبانه‌های قبلی در صفحه می‌مانند ولی پنهان‌اند)؛ با true شدن این، «جزئیات کامل» برمی‌گردد */
+  const PP_DETAILS = false;
   function ppDetailize(sp, pn){
-    if(!sp || !pn) return; sp.classList.add('pp-host');
+    if(!sp || !pn) return; sp.classList.add('pp-host'); if(!PP_DETAILS) return;
     const T = Array.from(sp.querySelectorAll(':scope > .hr-tabs > [data-hrtab]')).filter(b => b.dataset.hrtab !== 'pass' && sp.querySelector(':scope > .hr-pane[data-pane="' + b.dataset.hrtab + '"]'));
     if(!T.length) return;
     const lb = b => { const c = b.cloneNode(true); c.querySelectorAll('i,svg').forEach(x => x.remove()); return c.textContent.trim(); };
@@ -69561,8 +69564,10 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
     tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>پاسپورت</button>');
     const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = '<div class="pp pp-ld"><div class="pp-cv art"></div><div class="empty">در حال ساختن پاسپورت…</div></div>';
     const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
-    if(open) tabs.querySelector('[data-hrtab="pass"]').click();
+    if(!PP_DETAILS) open = true;
+    if(open){ tabs.querySelector('[data-hrtab="pass"]').click(); sp.classList.add('pp-host'); }
     let D = null; try{ D = await ppData(name); }catch(e){ D = null; }
+    if(!D) sp.classList.remove('pp-host');
     if(!pn.isConnected) return;
     pn.innerHTML = D ? ppHtml(D) : '<div class="empty">ساختن پاسپورت ممکن نشد؛ زبانه‌های دیگر را ببینید.</div>';
     if(D) try{ ppDetailize(sp, pn); }catch(e){}
@@ -69686,7 +69691,7 @@ html.drw-on .drw .dw-it, html.drw-on .drw .dw-pj, html.drw-on .drw .dw-h, html.d
     const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = H;
     const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
     try{ ppDetailize(sp, pn); }catch(e){}
-    if(open) tabs.querySelector('[data-hrtab="pass"]').click();
+    if(open || !PP_DETAILS) tabs.querySelector('[data-hrtab="pass"]').click();
   }
   window.pxMount = pxMount;
   document.addEventListener('click', e => {
