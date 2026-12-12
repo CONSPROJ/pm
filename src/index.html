@@ -70,7 +70,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   try{ S = JSON.parse(localStorage.getItem('siteLogM.rules.sys') || '{}') || {}; }catch(e){}
   window.__pmRules = R; window.__pmSysRules = S;
   /* تیپ سامانه پیش از نخستین نقاشی، بی‌پرش رنگ */
-  try{ var pal = R.pal || S.pal; if(pal && /^[A-Z]$/.test(pal)) document.documentElement.setAttribute('data-pal', pal); }catch(e){}
+  /* پالت شخصی (روی همین دستگاه) بر پالت پروژه مقدم است؛ «0» یعنی کلاسیک */
+  try{ var pme = localStorage.getItem('siteLogM.pal.me'), pal = pme ? (pme === '0' ? '' : pme) : (R.pal || S.pal); if(pal && /^[A-Z]$/.test(pal)) document.documentElement.setAttribute('data-pal', pal); }catch(e){}
   window.pmRule = function(k, d){ var v = R[k]; if(v === undefined || v === null || v === '') v = S[k]; if(v === undefined || v === null || v === '') return d; if(typeof d === 'number'){ var n = +v; return isFinite(n) ? n : d; } if(typeof d === 'boolean') return v === true || v === 'true' || v === 1; return v; };
 })();
 </script>
@@ -37899,6 +37900,10 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="7c828c"]{--gc:var(--pg-n) !important;--c:var(--pg-n) !important}
 :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) :is([style*="--gc"],[style*="--c"])[style*="5b6b7d"]{--gc:var(--pg-n) !important;--c:var(--pg-n) !important}
 /* انتخابگر تیپ */
+#palM .pal-hv b small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;opacity:.8}
+#palM .pal-md{display:flex;gap:4px;padding:4px;margin:0 2px 10px;border-radius:12px;background:var(--field);width:max-content;max-width:100%}
+#palM .pal-md button{all:unset;cursor:pointer;padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--muted)}
+#palM .pal-md button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #palM .pal-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:2px}
 #palM .pal-c{all:unset;box-sizing:border-box;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s}
 #palM .pal-c:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px rgba(0,0,0,.5)}
@@ -38712,9 +38717,9 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
 @media (min-width:1180px) and (prefers-reduced-motion:reduce){ :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz-tiles.hzx .hz-s, :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz-tiles.hzx .hz-rg circle{animation:none !important;} }
 /* هوای امروز در سربرگ خانه: کپسول شیشه‌ای — آیکن در دایره، دمای درشت، وضعیت و شهر، بیشینه/کمینه و هشدار کارگاهی با متن */
 .wx-chip .wx-w, .wx-chip .wx-hl{display:none;}
-:is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip{height:34px !important;padding:0 4px 0 12px !important;gap:8px !important;border-radius:17px !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px -10px rgba(0,0,0,.4) !important;transition:background .25s !important;}
+:is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip{height:34px !important;padding:0 3px 0 12px !important;gap:8px !important;border-radius:17px !important;background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 6px 18px -10px rgba(0,0,0,.4) !important;transition:background .25s !important;}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip:hover{background:rgba(255,255,255,.2) !important;}
-:is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip > i{width:28px !important;height:28px !important;overflow:hidden;border-radius:50% !important;display:grid !important;place-items:center !important;background:linear-gradient(160deg,#ffd27a,#f2a93b) !important;color:#5a3a00 !important;flex:none;margin-inline-start:-8px;box-shadow:0 0 12px rgba(255,200,90,.45);}
+:is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip > i{width:28px !important;height:28px !important;margin:0 !important;flex:none !important;overflow:hidden;border-radius:50% !important;display:grid !important;place-items:center !important;background:linear-gradient(160deg,#ffd27a,#f2a93b) !important;color:#5a3a00 !important;flex:none;margin-inline-start:-8px;box-shadow:0 0 12px rgba(255,200,90,.45);}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip > i svg{width:15px !important;height:15px !important;overflow:visible;}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip > b{font-size:15px !important;font-weight:800 !important;color:#fff !important;}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #homeView#homeView .hz2 .wx-chip.wx-chip > span{display:inline !important;font-size:12px !important;color:rgba(255,255,255,.88) !important;}
@@ -58144,6 +58149,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         /* پیش‌نمایش زنده: با هر تغییر پوسته، ظاهر یا اندازهٔ نوشته همین‌جا دیده می‌شود */
         '<div class="st2-pv" aria-hidden="true"><div class="st2-pvw"><div class="st2-pvh"><i></i><b>سامانهٔ پروژه</b><u></u></div><div class="st2-pvb"><div class="st2-pvc"><b>گزارش امروز</b><small>۱۲ ردیف · ۳ عکس</small><span><em style="width:68%"></em></span></div><div class="st2-pvc"><b>کارهای باز</b><small>۵ مورد · ۱ بحرانی</small><span><em style="width:40%"></em></span></div><button type="button" tabindex="-1">ثبت تازه</button></div></div><small>پیش‌نمایش زنده</small></div>'
       +         stLine(ST2_I.sun, 'پوسته', '', stSeg('theme', theme, [['auto','خودکار'],['light','روز'],['dark','شب']]), true)
+      + stLine(ST2_I.sun, 'پالت رنگ', 'فقط برای خودت، روی همین دستگاه', '<button type="button" class="mini" data-palopen="1"><b dir="ltr" data-palnm="1">' + esc(String((window.PAL_NAMES || {})[window.palEff ? window.palEff() : ''] || 'Classic')) + '</b> · تغییر</button>', true)
       /* نام‌های ظاهر (الف، ب، …) برداشته شد؛ نمونهٔ رنگ هر ظاهر؛ ادمین ظاهر پیش‌فرض همین پروژه را تعیین می‌کند */
       + stLine(ST2_I.sun, 'ظاهر', 'روی همین دستگاه' + (function(){ let d = ''; try{ d = String((window.__pmRules || {}).ui2Def || ''); }catch(e){} return d ? ' · پیش‌فرض پروژه تعیین شده' : ''; })(), (function(){ const cur = document.documentElement.classList.contains('ui2') ? (document.documentElement.dataset.ui2p || 'b') : '0';
           const SW = {'0': ['#f3f4f6', '#2b6c8f', 'کلاسیک'], a: ['#ffffff', '#1f2f5c', 'سفید و سرمه‌ای'], b: ['#eef1f5', '#2f6fb0', 'خاکستری و آبی'], c: ['#f4f2ec', '#2f6a4a', 'سبز کاجی'], d: ['#e9eaec', '#2c2f36', 'گرافیتی']};
@@ -61713,7 +61719,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const thPref = () => { try{ return localStorage.getItem(THEME_KEY) || 'auto'; }catch(e){ return 'auto'; } };
   window.thPickHtml = () => {
     const cur = thPref(); let pal = '';
-    try{ if(isAdminUser() && window.palOpen){ const k = String(window.pmRule('pal', '') || ''); pal = '<button type="button" class="th-pal" data-palopen="1" title="تیپ و پالت رنگ سامانه"><i></i><span>پالت</span><b dir="ltr">' + String((window.PAL_NAMES || {})[k] || 'Classic').replace(/[<>&"]/g, '') + '</b></button>'; } }catch(e){}
+    try{ if(window.palOpen){ const k = window.palEff ? window.palEff() : ''; pal = '<button type="button" class="th-pal" data-palopen="1" title="پالت رنگ"><i></i><span>پالت</span><b dir="ltr" data-palnm="1">' + String((window.PAL_NAMES || {})[k] || 'Classic').replace(/[<>&"]/g, '') + '</b></button>'; } }catch(e){}
     return '<div class="th-pk" role="radiogroup" aria-label="تم">' + [['auto', 'خودکار'], ['light', 'روز'], ['dark', 'شب']].map(([k, t]) => '<button type="button" role="radio" data-thset="' + k + '" aria-checked="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + '" title="' + THEME_LABELS[k] + '">' + TH_I[k] + '<span>' + t + '</span></button>').join('') + '</div>' + pal;
   };
   document.addEventListener('click', e => {
@@ -63447,7 +63453,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(k === 'ver'){ try{ window.pmVerOpen(); }catch(e){} return; }
     if(k === 'mods'){ try{ window.modOpen(); }catch(e){} return; }
     if(k === 'rules'){ try{ window.rulesOpen(); }catch(e){} return; }
-    if(k === 'pal'){ try{ window.palOpen(); }catch(e){} return; }
+    if(k === 'pal'){ try{ window.palOpen('all'); }catch(e){} return; }
     if(k === 'data' || k === 'db'){ acGoHub(k === 'db' ? 'db' : 'match'); return; }
     if(k === 'hmadd'){ try{ const am = document.getElementById('acM'); if(am){ am.remove(); document.documentElement.classList.remove('ac-open'); } window.homeAddCustomize(); }catch(e){} return; }
     if(k === 'dc'){ try{ window.dcgLoad(true).then(() => window.dcgOpen()); }catch(e){} return; }
@@ -66199,29 +66205,49 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
      قاعدهٔ «pal» در «قوانین سامانه». ساختار سربرگ‌ها همان می‌ماند؛ رنگ سربرگ‌ها، جلد گروه‌ها، پس‌زمینه، دکمهٔ اصلی و نمودارها عوض می‌شود. */
   const PAL_DEFS = [["", "کلاسیک", "Classic", "#173548", "#2f6f8f", "#9fd3ea", "#eef2f7", ["#3d7fb0", "#2f8a5f", "#b07f12", "#6d5bb5", "#c0392b", "#2a8f86", "#7c828c"]], ["A", "زمرد و برنج", "Emerald & Brass", "#0e2f2a", "#1d4b41", "#c9a96a", "#f1f3f1", ["#2f5470", "#2d6a55", "#a07f3f", "#5b4a7a", "#8c3a3a", "#2e6b6a", "#5a6068"]], ["B", "سرمه‌ای و شامپاینی", "Midnight & Champagne", "#111a30", "#26385c", "#dcc6a0", "#f0f2f6", ["#2c4a78", "#3d6b5c", "#a68a55", "#5d4f86", "#8a3b48", "#2f6670", "#5b6270"]], ["C", "گرافیت و مس", "Graphite & Copper", "#1a1d22", "#33383f", "#d08b5b", "#f2f2f1", ["#3f5f78", "#4f6b4f", "#9c7a43", "#67526e", "#9a4632", "#3f6a68", "#5e636b"]], ["D", "نفتی و عاج", "Petrol & Ivory", "#0c2833", "#1e4d61", "#e6d6b4", "#eff3f4", ["#285b78", "#3e6e5a", "#a5864d", "#594a7c", "#8e4040", "#2b6e70", "#59646d"]], ["E", "آلو و رزگلد", "Plum & Rose Gold", "#241928", "#45293f", "#d9a891", "#f4f1f3", ["#3b5273", "#43685a", "#a3814e", "#66466c", "#8d3d4b", "#355f66", "#5f5a63"]], ["F", "سنگ و زیتون", "Stone & Olive", "#20241b", "#3d4530", "#cdbd8c", "#f2f2ee", ["#3f5a6a", "#4f6b45", "#9a7f45", "#5f5170", "#8f4636", "#3d6660", "#5e6158"]], ["G", "اقیانوس و مروارید", "Ocean & Pearl", "#0a2131", "#18435e", "#dde6ea", "#eef3f6", ["#2a5d84", "#2f6e62", "#9a8250", "#4f5b8f", "#8a4150", "#23707a", "#56636e"]], ["H", "قهوه و کرم", "Espresso & Cream", "#22170f", "#46321f", "#e3cba0", "#f5f2ee", ["#3d566b", "#4d6a50", "#a07a3e", "#61506a", "#8e3f36", "#3d6662", "#64594f"]], ["I", "یاقوت و دود", "Garnet & Smoke", "#1c181b", "#3b2a31", "#d08a88", "#f3f1f2", ["#3e566e", "#47665a", "#9a7c4a", "#614b6b", "#8c2f3d", "#3a6266", "#5d5a5e"]]];
   window.PAL_NAMES = Object.fromEntries(PAL_DEFS.map(p => [p[0], p[2]]));
-  function palApply(){ let k = ''; try{ k = String(window.pmRule('pal', '') || ''); }catch(e){} if(!PAL_DEFS.some(p => p[0] === k)) k = '';
+  const PAL_ME = 'siteLogM.pal.me';
+  const palMine = () => { try{ return localStorage.getItem(PAL_ME) || ''; }catch(e){ return ''; } };
+  const palProj = () => { try{ return String(window.pmRule('pal', '') || ''); }catch(e){ return ''; } };
+  /* پالتی که الان روی این دستگاه دیده می‌شود: انتخاب شخصی، وگرنه پالت پروژه */
+  const palEff = () => { const m = palMine(); return m ? (m === '0' ? '' : m) : palProj(); };
+  window.palEff = palEff;
+  function palApply(){ let k = palEff(); if(!PAL_DEFS.some(p => p[0] === k)) k = '';
     if(k) document.documentElement.setAttribute('data-pal', k); else document.documentElement.removeAttribute('data-pal'); }
   window.palApply = palApply;
   const palName = k => { const p = PAL_DEFS.find(x => x[0] === k); return p ? p[2] : 'Classic'; };
-  window.palOpen = function(){
-    let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return;
-    const root = isRootUser();
-    const cur = () => { try{ return String(window.pmRule('pal', '') || ''); }catch(e){ return ''; } };
-    const card = p => '<button type="button" class="pal-c' + (p[0] === cur() ? ' on' : '') + '" data-palk="' + p[0] + '" aria-pressed="' + (p[0] === cur()) + '">'
-      + '<span class="pal-hv" style="background:radial-gradient(70% 140% at 0% 0%,color-mix(in srgb,' + p[5] + ' 22%,transparent),transparent 60%),linear-gradient(225deg,' + p[4] + ',' + p[3] + ')"><i style="background:' + p[5] + '"></i><b dir="ltr">' + esc(p[2]) + '</b></span>'
-      + '<span class="pal-gs" style="background:' + p[6] + '">' + p[7].map(c => '<i style="background:' + c + '"></i>').join('') + '</span>'
-      + '<span class="pal-ok">' + (p[0] === cur() ? 'تیپ فعلی' : 'انتخاب') + '</span></button>';
-    const sub = root ? 'برای همهٔ پروژه‌ها و همهٔ کاربران اعمال می‌شود. ساختار صفحه‌ها همان می‌ماند؛ رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارها عوض می‌شود.' : 'برای همهٔ کاربران این پروژه اعمال می‌شود. ساختار صفحه‌ها همان می‌ماند؛ رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارها عوض می‌شود.';
-    const m = fxModal('palM', 'تیپ و پالت رنگ سامانه', sub, '<div class="pal-g">' + PAL_DEFS.map(card).join('') + '</div>', true);
+  /* هر کاربر پالت خودش را روی همین دستگاه برمی‌گزیند؛ مدیر در زبانهٔ «برای همه» پالت پیش‌فرض پروژه (یا همهٔ پروژه‌ها) را تعیین می‌کند */
+  window.palOpen = function(md0){
+    let isA = false; try{ isA = isAdminUser(); }catch(e){}
+    const root = isA && isRootUser();
+    let mode = isA && md0 === 'all' ? 'all' : 'me';
+    const cur = () => mode === 'me' ? (palMine() || 'def') : palProj();
+    const sw = (p, t) => '<span class="pal-hv" style="background:radial-gradient(70% 140% at 0% 0%,color-mix(in srgb,' + p[5] + ' 22%,transparent),transparent 60%),linear-gradient(225deg,' + p[4] + ',' + p[3] + ')"><i style="background:' + p[5] + '"></i>' + (t ? '<b>' + t + '<small dir="ltr">' + esc(p[2]) + '</small></b>' : '<b dir="ltr">' + esc(p[2]) + '</b>') + '</span>'
+      + '<span class="pal-gs" style="background:' + p[6] + '">' + p[7].map(c => '<i style="background:' + c + '"></i>').join('') + '</span>';
+    const card = (k, p, t) => { const on = k === cur(); return '<button type="button" class="pal-c' + (on ? ' on' : '') + '" data-palk="' + k + '" aria-pressed="' + on + '">' + sw(p, t) + '<span class="pal-ok">' + (on ? (mode === 'me' ? 'انتخاب من' : 'پالت فعلی') : 'انتخاب') + '</span></button>'; };
+    const grid = () => { let h = '';
+      if(mode === 'me'){ const pj = PAL_DEFS.find(x => x[0] === palProj()) || PAL_DEFS[0]; h += card('def', pj, 'پیش‌فرض پروژه'); }
+      h += PAL_DEFS.map(p => card(mode === 'me' ? (p[0] || '0') : p[0], p)).join(''); return h; };
+    const subs = {me: 'فقط برای خودت و روی همین دستگاه. اگر «پیش‌فرض پروژه» را بزنی، پالتی که مدیر برای پروژه گذاشته دیده می‌شود.',
+      all: root ? 'پیش‌فرض همهٔ پروژه‌ها و همهٔ کاربرانی که خودشان پالتی انتخاب نکرده‌اند.' : 'پیش‌فرض همهٔ کاربران این پروژه که خودشان پالتی انتخاب نکرده‌اند.'};
+    const tabs = isA ? '<div class="pal-md" role="tablist"><button type="button" role="tab" data-palmd="me" class="on" aria-selected="true">برای خودم</button><button type="button" role="tab" data-palmd="all" aria-selected="false">برای همه (پیش‌فرض پروژه)</button></div>' : '';
+    const m = fxModal('palM', 'پالت رنگ', subs[mode], tabs + '<div class="pal-g">' + grid() + '</div>', true);
     const B = m.querySelector('.fx-bd') || m;
-    B.addEventListener('click', async e => { const b = e.target.closest('[data-palk]'); if(!b || b.classList.contains('on') || B.dataset.busy) return;
-      const k = b.dataset.palk, prev = cur(); B.dataset.busy = '1';
-      if(k) document.documentElement.setAttribute('data-pal', k); else document.documentElement.removeAttribute('data-pal');
+    const redraw = () => { B.querySelector('.pal-g').innerHTML = grid(); const sp = m.querySelector('.fx-sub'); if(sp) sp.textContent = subs[mode];
+      B.querySelectorAll('[data-palmd]').forEach(b => { const on = b.dataset.palmd === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      try{ document.querySelectorAll('[data-palnm]').forEach(x => x.textContent = palName(palEff())); }catch(e){} };
+    if(mode !== 'me') redraw();
+    B.addEventListener('click', async e => {
+      const md = e.target.closest('[data-palmd]'); if(md){ mode = md.dataset.palmd; redraw(); return; }
+      const b = e.target.closest('[data-palk]'); if(!b || b.classList.contains('on') || B.dataset.busy) return;
+      const k = b.dataset.palk;
+      if(mode === 'me'){ try{ if(k === 'def') localStorage.removeItem(PAL_ME); else localStorage.setItem(PAL_ME, k); }catch(er){}
+        palApply(); redraw(); shrToast(k === 'def' ? 'پالت پیش‌فرض پروژه برگشت' : 'پالت «' + palName(k === '0' ? '' : k) + '» برای تو ذخیره شد'); return; }
+      B.dataset.busy = '1';
       try{
         if(root){ await sysRuleSet({pal: k || null}); if(window.__pmRules && window.__pmRules.pal) await rulesPatch({pal: null}); }
         else await rulesPatch({pal: k || ''});
-        palApply(); B.querySelector('.pal-g').innerHTML = PAL_DEFS.map(card).join(''); shrToast('تیپ «' + palName(k) + '» ذخیره شد');
-      }catch(er){ if(prev) document.documentElement.setAttribute('data-pal', prev); else document.documentElement.removeAttribute('data-pal'); showDialog('err', 'ذخیره نشد', friendlyErr(er)); }
+        palApply(); redraw(); shrToast('پالت پیش‌فرض «' + palName(k) + '» ذخیره شد' + (palMine() ? '؛ خودت پالت شخصی داری' : ''));
+      }catch(er){ palApply(); showDialog('err', 'ذخیره نشد', friendlyErr(er)); }
       delete B.dataset.busy; });
   };
   async function coRuleSet(patch){ const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch);
