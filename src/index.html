@@ -38134,6 +38134,10 @@ html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1
 #reportView .rpk-bs i.z{background:color-mix(in srgb, var(--line) 80%, transparent);}
 #reportView .rpk-g.re .rpk-bs i{animation:none;}
 #reportView .rpk:nth-child(5) .rpk-bs i:not(.z){background:color-mix(in srgb, var(--alert, #d64545) 70%, transparent);}
+#reportView .rpk-sb{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:12px;background:color-mix(in srgb, var(--sky) 70%, transparent);}
+#reportView .rpk-sb i{display:block;height:100%;background:#2f9a6a;}
+#reportView .td-hero .rpk-g.rpk-day{margin:12px 0 10px;}
+@media (min-width:641px){ #reportView .td-hero .rpk-g.rpk-day{grid-template-columns:repeat(3,minmax(0,1fr));} #reportView .td-hero .rpk-day > .rpk:first-child{grid-column:span 2;} }
 #reportView .rpk-dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;}
 #reportView .rpk-dots i{width:8px;height:8px;border-radius:3px;background:color-mix(in srgb, var(--line) 85%, transparent);}
 #reportView .rpk-dots i.on{background:var(--sky);}
@@ -70314,6 +70318,35 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + k(4, 'موانع', toFa(iss.length), '', iss.length ? 'در ' + toFa(zN) + ' محل' : 'مانعی ثبت نشده', '', rpSpark(V.map(o => o.iss), true))
       + '</div>';
   }
+  /* «نبض روز»: همان کاشی‌های گزارش هفتگی/ماهانه برای یک روز؛ نمودار کوچک ۱۴ روز اخیر و تغییر نسبت به دیروز */
+  const RDK = new Map();
+  function rpDayKpiHtml(o){
+    window.__rpDArgs = o;
+    const D = []; for(let i = 13; i >= 0; i--) D.push(dayKey(faAddDays(o.date, -i)));
+    const key = D[0] + '|' + D[12]; let P = RDK.get(key);
+    if(!P){ P = {d: null}; RDK.set(key, P); if(RDK.size > 8) RDK.delete(RDK.keys().next().value);
+      const all = window.supaAllPages;
+      if(all){ const rg = '&date_fa=gte.' + encodeURIComponent(toFa(D[0])) + '&date_fa=lte.' + encodeURIComponent(toFa(D[12]));
+        all('activities?select=date_fa,contractor,ostad,shagerd' + rg).then(L => { P.d = L || []; }).catch(() => { P.d = []; })
+          .finally(() => { try{ const a = window.__rpDArgs; if(a) document.querySelectorAll('#rpDK').forEach(el => { el.outerHTML = rpDayKpiHtml(a).replace('class="rpk-g', 'class="rpk-g re'); }); }catch(e){} }); }
+      else P.d = []; }
+    const per = new Map(D.map(d => [d, {men: 0, c: new Set()}]));
+    (P.d || []).forEach(r => { const x = per.get(dayKey(r.date_fa)); if(!x) return; const m = (+toEn(String(r.ostad || 0)) || 0) + (+toEn(String(r.shagerd || 0)) || 0); x.men += m; const c = String(r.contractor || '').trim(); if(c && m) x.c.add(c); });
+    { const t = per.get(D[13]); t.men = o.men; o.ctrs.forEach(c => t.c.add(c)); }
+    const V = D.map(d => per.get(d)), ld = !P.d;
+    const act = V.slice(0, 13).filter(x => x.men), avg = act.length ? Math.round(act.reduce((t, x) => t + x.men, 0) / act.length) : 0;
+    const dl = (dv, tail) => dv == null ? '' : '<em class="rpk-d ' + (dv > 0 ? 'up' : dv < 0 ? 'dn' : 'z') + '">' + (dv > 0 ? '▲ ' : dv < 0 ? '▼ ' : '') + (dv ? toFa(Math.abs(dv)) + (tail || '') : 'بدون تغییر') + ' <small>دیروز</small></em>';
+    const sp = (vals, bars) => ld ? '<span class="rpk-bs">' + vals.map(() => '<i class="z"></i>').join('') + '</span>' : rpSpark(vals, bars);
+    const k = (i, t, v, u, sub, d, s) => '<div class="rpk" style="--i:' + i + '"><u>' + t + '</u><b>' + v + (u ? '<small>' + u + '</small>' : '') + '</b>' + (sub ? '<span class="rpk-s">' + sub + '</span>' : '') + (d || '') + (s || '') + '</div>';
+    const pAm = o.men ? Math.round(o.am / o.men * 100) : 0;
+    return '<div class="rpk-g rpk-day" id="rpDK">'
+      + k(0, 'نفرات امروز', toFa(o.men), 'نفر', avg ? 'میانگین ۱۴ روز: ' + toFa(avg) : '', dl(o.dTot, ' نفر'), sp(V.map(x => x.men)))
+      + k(1, 'امانی / پیمانی', toFa(o.am) + '<small>/</small>' + toFa(o.men - o.am), '', o.men ? 'امانی ' + toFa(pAm) + '٪ · پیمانی ' + toFa(100 - pAm) + '٪' : '', dl(o.dAm), '<span class="rpk-sb"><i style="width:' + pAm + '%"></i></span>')
+      + k(2, 'پیمانکاران فعال', toFa(o.ctrs.length), '', '', '', sp(V.map(x => x.c.size)))
+      + k(3, 'محل‌های فعال', toFa(o.zones), '', o.mach ? toFa(o.mach) + ' ماشین‌آلات' : 'ماشین‌آلاتی ثبت نشده', '', '')
+      + k(4, 'موانع', toFa(o.iss), '', o.iss ? 'در ' + toFa(o.issZ) + ' محل' : 'مانعی ثبت نشده', '', '')
+      + '</div>';
+  }
   /* گزارش‌های دوره: هر روز یک بخش، داخلش هر گزارش‌دهنده یک کارت */
   function rpFeedHtml(rows, issues, days){
     if(!rows || !rows.length) return '';
@@ -70842,21 +70875,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         +   '<div class="tdh-tx"><h2>گزارش روزانه</h2><small>' + esc(stampFa(dateLabel) || dateLabel) + '</small></div>'
         +   '<span class="exp-bar">' + exportBarHtml('pdfViewBtn','xlsViewBtn','copyViewBtn') + '</span>'
         + '</div>'
-        + '<div class="tdh-kpis">'
-        +   '<div class="tdk big"><u>کل نفرات</u><b>' + toFa(tAll) + '</b>'
-        +     (dTot != null ? deltaI(dTot, ' نفر').replace('</i>', ' نسبت به دیروز (' + toFa(prevStats.workers || 0) + ')</i>') : '')
-        +   '</div>'
-        /* به‌جای استادکار و شاگرد: نیروی امانی (کارگری) و پیمانی، هرکدام با تغییرش نسبت به دیروز */
-        +   '<div class="tdk am"><u>امانی</u><b>' + toFa(amaniWorkers) + '</b>' + (dAm != null ? deltaI(dAm) : '<i>نیروی کارگری</i>') + '</div>'
-        +   '<div class="tdk pe"><u>پیمانی</u><b>' + toFa(peymaniWorkers) + '</b>' + (dPe != null ? deltaI(dPe) : '<i>نیروی پیمانکار</i>') + '</div>'
-        +   '<div class="tdk"><u>پیمانکاران</u><b>' + toFa(cItems.length) + '</b></div>'
-        +   '<div class="tdk"><u>محل‌های فعال</u><b>' + toFa(zItems.length) + '</b></div>'
-        +   '<div class="tdk' + (dIssues.length ? ' warn' : '') + '"><u>موانع</u><b>' + toFa(dIssues.length) + '</b></div>'
-        +   '<div class="tdk"><u>ماشین‌آلات</u><b>' + toFa(dMachines.length) + '</b></div>'
-        + '</div>'
-        + (tAll ? '<div class="tdh-split"><div class="tds-bar"><i class="am" style="width:' + pctAm + '%"></i><i class="pe" style="width:' + (100 - pctAm) + '%"></i></div>'
-            + '<div class="tds-leg"><span><i class="am"></i>امانی <b>' + toFa(amaniWorkers) + '</b> نفر · ' + toFa(pctAm) + '٪</span>'
-            + '<span><i class="pe"></i>پیمانی <b>' + toFa(peymaniWorkers) + '</b> نفر · ' + toFa(100 - pctAm) + '٪</span></div></div>' : '')
+        + (function(){ try{ const iz = new Set(dIssues.map(r => String(pick(r,I.zone) || '').trim()).filter(Boolean)).size;
+            return rpDayKpiHtml({date: dateLabel, men: tAll, am: amaniWorkers, dTot, dAm, ctrs: cItems.map(x => String(x.label || '')), zones: zItems.length, mach: dMachines.length, iss: dIssues.length, issZ: iz}); }
+          catch(e){ console.warn('rpDK', e); return '<div class="tdh-kpis"><div class="tdk big"><u>کل نفرات</u><b>' + toFa(tAll) + '</b></div><div class="tdk"><u>موانع</u><b>' + toFa(dIssues.length) + '</b></div></div>'; } })()
         + '<div class="tdh-who"><u>ارسال گزارش · ' + toFa(okN) + ' از ' + toFa(checkList.length) + '</u>'
         +   checkList.map(x => '<span class="tdw ' + (x.ok ? 'ok' : 'no') + '" title="' + esc(x.name) + (x.ok
               ? (clockOf(x.time) ? ' — ثبت ساعت ' + clockOf(x.time) : ' — ثبت شده') : ' — هنوز ثبت نشده') + '">'
