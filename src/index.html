@@ -65414,6 +65414,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       });
     }
 
+    /* پرش به جلو (مثلاً از بررسی داخلی مستقیم به بررسی کارفرما): مرحله‌ای که شروع شده و بسته نشده،
+       همان روزِ پرش بسته می‌شود تا نمودار و مدت‌ها نیمه‌کاره نمانند. مرحله‌ای که اصلاً شروع نشده، خالی می‌ماند (رد شده از رویش) */
+    if(at !== -1){
+      [['rvISent', 'rvIOk', 2], ['rvPSent', 'rvPOk', 4], ['rvCSent', 'rvCOk', 6]].forEach(([sf, of, oi]) => {
+        if(at > oi && out[of] === undefined && pick(r,[sf]) && !pick(r,[of])) out[of] = today;
+      });
+    }
+
     const f = RV_DATE_FIELD[newVal];
     /* اگر تاریخ را خودتان از کادر منو انتخاب کرده‌اید، همان نوشته
        می‌شود — حتی اگر آن مرحله از قبل تاریخ داشته باشد. تا حالا
@@ -76380,7 +76388,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           amount: x.amount ? Number(toEn(String(x.amount)).replace(/[^\d.]/g,'')) : null,
           paid: x.paid ? Number(toEn(String(x.paid)).replace(/[^\d.]/g,'')) : null,
           sent_date:x.sentDate, due_date:x.dueDate || null, notify:x.notify, review:x.review, owner:x.owner, link:x.link, note:x.note
-        }, (x.stType && STMT_TYPE_COL === true) ? {st_type: x.stType} : {}, (x.revision && STMT_REV_COL === true) ? {revision: String(x.revision)} : {})]));
+        }, (x.stType && STMT_TYPE_COL === true) ? {st_type: x.stType} : {}, (x.revision && STMT_REV_COL === true) ? {revision: String(x.revision)} : {}, x.__stage ? toSupa('statements', Object.assign({}, x.__stage)) : {})]));
         (payload.contracts || []).forEach(x => jobs.push(['contracts', Object.assign({
           date_fa: payload.date, project: payload.project, engineer: payload.engineer,
           title:x.title, number:x.number, party:x.party, subject:x.subject,
@@ -76388,7 +76396,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           paid: x.paid ? Number(toEn(String(x.paid)).replace(/[^\d.]/g,'')) : null,
           start_date:x.startDate, sent_date:x.sentDate, due_date:x.dueDate || null, notify:x.notify, review:x.review,
           owner:x.owner, link:x.link
-        }, x.addendum ? {addendum_no: String(x.addendum)} : {}, (x.endDate && CTR_END_COL === true) ? {end_date: String(x.endDate)} : {})]));
+        }, x.addendum ? {addendum_no: String(x.addendum)} : {}, (x.endDate && CTR_END_COL === true) ? {end_date: String(x.endDate)} : {}, x.__stage ? toSupa('contracts', Object.assign({}, x.__stage)) : {})]));
         (payload.minutes || []).forEach(m => {
           const mid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
           (m.items || []).forEach((it, k) => jobs.push(['minutes', Object.assign({
@@ -76734,6 +76742,41 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(obj && obj.action === 'update' && (obj.target === 'statement' || obj.target === 'contract') && obj.values)
         admBefore = Object.assign({}, admRowById(obj.id, obj.target) || {});
     }catch(e){}
+    /* پرش از روی مرحله‌های اجباری گردش، از هر مسیری (فرم، کارت، منوی سریع، پنجرهٔ گردش) */
+    if(admBefore && obj.values && obj.values['وضعیت رسیدگی'] != null && window.rvJumpOk){
+      let cur0 = String(pick(admBefore,AD.review) || ''); try{ cur0 = String(effectiveReview(admBefore) || cur0); }catch(e){}
+      const nv0 = String(obj.values['وضعیت رسیدگی'] || '');
+      if(nv0 !== cur0 && !window.rvJumpOk(cur0, nv0)){
+        const sk = window.rvSkipped(cur0, nv0);
+        lastServerError = 'رفتن از «' + (cur0 || 'در حال تنظیم') + '» مستقیم به «' + nv0 + '» مرحلهٔ ' + sk.map(x => '«' + x + '»').join(' و ')
+          + ' را جا می‌اندازد. مرحله‌ها را به‌ترتیب جلو ببرید؛ پرش از مرحله فقط با اجازهٔ «ویرایش مسیر گردش اسناد» (مسئول دفتر فنی) ممکن است.';
+        return false;
+      }
+    }
+    /* تغییر مرحله از مسیری که خودش تاریخ و تاریخچه را نزده (مثلاً فرم «ویرایش»): همین‌جا مهر می‌خورد —
+       تاریخ ورود به مرحله، بستن مرحلهٔ باز قبلی، مدت‌ها و یک سطر تاریخچه — تا نمودار گردش درست بماند */
+    if(admBefore && obj.values && obj.values['وضعیت رسیدگی'] != null){
+      const v = obj.values, nv1 = String(v['وضعیت رسیدگی'] || ''), pv1 = String(pick(admBefore,AD.review) || '');
+      const lg0 = stageLogOf(admBefore).length;
+      const stamped = Object.keys(RV_DATE_FIELD).some(k => v[RV_DATE_FIELD[k]] !== undefined && k !== RV_PAID)
+        || (Array.isArray(v['rvStageLog']) && v['rvStageLog'].slice(lg0).some(e => e && e.to === nv1));
+      if(nv1 && nv1 !== pv1 && !stamped){
+        try{
+          const add = Object.assign({}, reviewStamp(obj.target, admBefore, nv1, ''), stageSideValues(obj.target, admBefore, nv1));
+          /* پرداخت را پنجرهٔ «ثبت پرداخت» می‌پرسد؛ این‌جا دست نمی‌خورد */
+          if(nv1 === RV_PAID){ delete add['وضعیت پرداخت']; delete add['تاریخ پرداخت']; delete add['مبلغ پرداختی']; }
+          const v2 = Object.assign({}, v);
+          Object.keys(add).forEach(k => {
+            if(k === 'rvStageLog'){
+              const entry = add.rvStageLog[add.rvStageLog.length - 1];
+              v2.rvStageLog = (Array.isArray(v.rvStageLog) ? v.rvStageLog : stageLogOf(admBefore)).concat([entry]).slice(-80);
+            }else if(v2[k] === undefined) v2[k] = add[k];
+            else if((k === 'نوع ابلاغ' || k === 'وضعیت ابلاغ') && String(v2[k] || '') === String(exact(admBefore, k) || '')) v2[k] = add[k];
+          });
+          obj = Object.assign({}, obj, {values: v2});
+        }catch(e){}
+      }
+    }
     /* رفتن به «پرداخت شده» از هر مسیری: اول مبلغ و تاریخ این پرداخت
        پرسیده می‌شود؛ اگر کامل نباشد «پرداخت جزئی» ثبت می‌شود */
     let pay = null;
@@ -82805,9 +82848,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const flowSec = (nCls, nVal, rCls) => isNewItem
       /* ثبت تازه: وضعیت ابلاغ و رسیدگی هم قابل انتخاب (تأییدشده، ردشده، پرداخت‌شده… برای سندهای قدیمی یا بسته)؛ پیش‌فرض «در حال تنظیم» */
       ? sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, 'درون‌سازمانی') + afrHtml(rCls, 'در حال تنظیم').replace('<div class="field af-chips afr', '<div class="field af-chips afr afr-fold')
-          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>برای ثبت سند قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"')
+          /* ثبت تازه در مرحلهٔ بالاتر (سند قدیمی یا بسته) فقط با اجازهٔ «ویرایش مسیر گردش اسناد»؛ بقیه از «در حال تنظیم» شروع می‌کنند */
+          .replace('<div class="afr-path"', !can('adm.path') ? '<div class="afr-path"' : '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>برای ثبت سند قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"')
           + '<input type="hidden" class="a-rvWho" value=""><small class="af-hint">مسئولین بررسی بعد از ثبت، با «ویرایش» تعیین می‌شوند.</small>', 'one')
-      : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id}) + reviewersField(reviewersOf(r)), 'one');
+      : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r)), 'one');
 
     if(kind === 'statement'){
       const CTP_HTML = '<div class="field ctp"><label>قرارداد</label><div class="ctp-sel"></div>'
@@ -86199,6 +86243,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const AFR_SUB = {'در حال تنظیم':'پیش‌نویس، هنوز ارسال نشده', 'بررسی داخلی':'نزد مسئولین بررسی تیم', 'تأیید داخلی':'آمادهٔ ارسال به طرف قرارداد',
     'بررسی پیمانکار':'نزد پیمانکار', 'تأیید پیمانکار':'پیمانکار پذیرفته', 'بررسی کارفرما':'نزد کارفرما / مشاور', 'تایید شده':'نهایی و تأییدشده', 'پرداخت شده':'تسویه شده',
     'رد داخلی':'در بررسی داخلی رد شد', 'رد پیمانکار':'پیمانکار رد کرد', 'رد کارفرما':'کارفرما رد کرد', 'کنسل شده':'پرونده بسته شد'};
+  /* پرش از روی مرحله‌های اجباری گردش (مثلاً «در حال تنظیم» ← «بررسی کارفرما» بی بررسی داخلی) فقط با اجازهٔ
+     «ویرایش مسیر گردش اسناد»؛ بقیه قدم‌به‌قدم جلو می‌روند (مرحله‌های پیمانکار اختیاری‌اند). برگشت، رد و کنسل آزاد است.
+     خروجی: نام مرحله‌های اجباری که جا می‌افتند (خالی یعنی مجاز) */
+  function rvSkipped(cur, nv){
+    cur = String(cur || ''); nv = String(nv || '');
+    const at0 = AFR_MAIN.indexOf(AFR_STOP[cur] || cur || 'در حال تنظیم'), to = AFR_MAIN.indexOf(nv);
+    if(to === -1 || to <= at0 + 1 || cur === 'کنسل شده') return [];
+    const from = at0 === -1 ? 0 : at0;
+    return AFR_MAIN.slice(from + 1, to).filter(v => RV_CTR.indexOf(v) === -1);
+  }
+  window.rvSkipped = rvSkipped;
+  window.rvJumpOk = (cur, nv) => { try{ return can('adm.path') || !rvSkipped(cur, nv).length; }catch(e){ return true; } };
   /* مرحله‌های همین سند (بی پیمانکار اگر از مسیر برداشته شده) */
   const afrSteps = nc => nc ? AFR_MAIN.filter(v => RV_CTR.indexOf(v) === -1) : AFR_MAIN;
   function afrStepCls(cur, v, steps){
@@ -86220,7 +86276,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const nc = !!opts.nc && RV_CTR.indexOf(cur) === -1, steps = afrSteps(nc);
     const all = [''].concat(REVIEW_STATES.map(x => x.v));
     if(cur && all.indexOf(cur) === -1) all.push(cur);
-    return '<div class="field af-chips afr' + (nc ? ' afr-nc' : '') + '" data-tone="' + afrTone(cur) + '"' + (opts.id ? ' data-afrk="' + esc(opts.kind || '') + '" data-afrid="' + esc(opts.id) + '"' : '') + '>'
+    return '<div class="field af-chips afr' + (nc ? ' afr-nc' : '') + '" data-tone="' + afrTone(cur) + '"' + (opts.id ? ' data-afrk="' + esc(opts.kind || '') + '" data-afrid="' + esc(opts.id) + '" data-afr0="' + esc(opts.eff != null ? opts.eff : cur) + '"' : '') + '>'
       + '<select class="' + cls + '" hidden>' + all.map(v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>'
       + '<div class="afr-now">' + afrNowHtml(cur, steps) + '</div>'
       + '<div class="afr-path" role="group" aria-label="مرحلهٔ رسیدگی">'
@@ -86597,6 +86653,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const again = c.classList.contains('on');
     /* در مسیر رسیدگی، کلیک دوباره روی مرحلهٔ جاری آن را خالی نمی‌کند */
     if(again && box.classList.contains('afr')) return;
+    /* فرم ویرایش: پرش از مرحله‌های اجباری همین‌جا یادآوری می‌شود (ذخیره هم جلویش را می‌گیرد) */
+    if(box.classList.contains('afr') && box.dataset.afr0 != null && window.rvJumpOk && !window.rvJumpOk(box.dataset.afr0, c.dataset.afv)){
+      const sk = window.rvSkipped(box.dataset.afr0, c.dataset.afv);
+      showDialog('warn', 'پرش از مرحله مجاز نیست', 'از «' + (box.dataset.afr0 || 'در حال تنظیم') + '» به «' + c.dataset.afv + '» مرحلهٔ ' + sk.map(x => '«' + x + '»').join(' و ')
+        + ' جا می‌افتد. مرحله‌ها را به‌ترتیب جلو ببرید؛ پرش فقط با اجازهٔ «ویرایش مسیر گردش اسناد» (مسئول دفتر فنی) ممکن است.');
+      return;
+    }
     sel.value = again ? '' : c.dataset.afv;
     box.querySelectorAll('.af-c').forEach(x => x.classList.toggle('on', !again && x === c));
     /* گزینهٔ با مقدار خالی (مثل «قرارداد») یعنی حالت پیش‌فرض؛ با برداشتن انتخاب همان روشن می‌شود */
@@ -87246,6 +87309,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       Object.assign(item, {direction:v['جهت نامه'] || '', subject:v['موضوع نامه'], number:v['شماره نامه'], party:v['طرف مقابل'],
         sentDate:v['تاریخ ارسال'], dueDate:v['موعد اتمام'], notify:v['وضعیت ابلاغ'], owner:v['مسئول'], link:v['لینک']});
       if(v.__lmeta) item.__lmeta = v.__lmeta;
+    }
+    /* ثبت تازه در مرحله‌ای جلوتر از «در حال تنظیم»: تاریخ همان مرحله (تاریخ ابلاغ، وگرنه امروز) و یک سطر تاریخچه، تا نمودار گردش از همان روز اول درست باشد */
+    if((kind === 'statement' || kind === 'contract') && item.review && item.review !== RV_DRAFT){
+      if(window.rvJumpOk && !window.rvJumpOk(RV_DRAFT, item.review)){
+        showDialog('warn', 'ثبت در این مرحله مجاز نیست', 'سند تازه از «در حال تنظیم» شروع می‌شود. ثبت مستقیم در مرحلهٔ «' + item.review + '» فقط با اجازهٔ «ویرایش مسیر گردش اسناد» (مسئول دفتر فنی) ممکن است.');
+        return;
+      }
+      try{
+        const base = {'وضعیت رسیدگی': RV_DRAFT};
+        if(kind === 'statement'){ base['مبلغ صورت وضعیت'] = item.amount || ''; base['مبلغ پرداختی'] = item.paid || ''; }
+        const st = Object.assign({}, reviewStamp(kind, base, item.review, normDate(item.sentDate || '') || ''), stageSideValues(kind, base, item.review));
+        delete st['نوع ابلاغ']; delete st['وضعیت ابلاغ']; delete st['rvDone'];
+        item.__stage = st;
+      }catch(e){}
     }
     if(v.__cend && kind === 'contract') item.__cend = Object.assign({no: v['شماره قرارداد']}, v.__cend);
     if(v.__cbh && kind === 'contract' && v.__cbh.rows && v.__cbh.rows.length) item.__cbh = Object.assign({no: v['شماره قرارداد']}, v.__cbh);
