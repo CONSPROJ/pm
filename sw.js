@@ -68,7 +68,7 @@ self.addEventListener('fetch', e => {
     if(!hit){ try{ return await fromNet(); }catch(err){ return offline(); } }
     /* نسخهٔ نگه‌داشته همان آخرین نسخه است؟ فوری باز می‌شود (بی دانلود ۷ مگابایت). نسخهٔ تازه منتشر شده؟ همان نسخهٔ تازه یک بار از شبکه. */
     const have = await (async () => { try{ const r = await caches.match(bkey); return r ? String(await r.text()).trim() : null; }catch(err){ return null; } })();
-    const latest = await buildNow(2500);
+    const latest = await buildNow(1200);
     if(latest && have && latest === have){ e.waitUntil(Promise.resolve()); return hit; }
     if(latest){ const res = await netOr(8000); if(res && res.ok) return res; return hit; }
     /* بی‌شبکه یا خیلی کند: مثل قبل — شبکه تا ۳ ثانیه، وگرنه نسخهٔ نگه‌داشته */
