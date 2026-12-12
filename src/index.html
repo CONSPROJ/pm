@@ -109067,7 +109067,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return (code && (wrkIdx.code.get(code) || wrkIdx.pno.get(toEn(code))))
       || (r.worker_name ? wrkIdx.name.get(nameKey(r.worker_name)) : null) || null;
   }
-  const wrkRowKey = r => { const w = wrkResolve(r); return w ? String(w.code) : String(r.worker_code || r.worker_name || ''); };
+  const wrkRowKey = r => { const w = wrkResolve(r); return w ? String(w.code || w.name) : String(r.worker_code || r.worker_name || ''); };
   let workersLive = [];       // فقط کسانی که الان در پروژه‌اند
   let workersFromDb = false;
   let wrkTab = 'daily';
@@ -110033,12 +110033,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
 
   let wrkDayAt = '';          // تاریخی که داده‌اش خوانده شده
+  let wrkDayErr = '';         // خطای خواندن گزارش‌های همان روز؛ تا رفع نشود، ثبت بسته است تا ردیف دیگران رونویسی نشود
   async function wrkLoadDay(force){
     const d = wrkDateVal();
     /* عوض کردن زبانه نباید چیزی را که نوشته‌اید و هنوز ثبت نکرده‌اید
        دور بریزد؛ فقط با عوض شدن تاریخ یا بعد از ثبت، دوباره می‌خوانیم. */
     if(!force && wrkDayAt === d) return;
-    wrkDayAt = d;
+    wrkDayAt = d; wrkDayErr = '';
     wrkData.daily = new Map(); wrkData.ot = new Map(); wrkMat = []; wrkMatGone = new Set();
     ['daily', 'ot'].forEach(k => { wrkDirty[k].clear(); wrkGone[k].clear(); wrkWhy[k].clear(); });
     wrkEditing = new Set();
@@ -110072,7 +110073,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         t1: r.t_in || '', t2: r.t_out || '', id: r.id, by: r.created_by || '', at: r.created_at || '', up: r.updated_at || '',
         orig: {activity: r.activity || '', engineer: r.engineer || '', zone: r.zone || '', state: r.state || 'ok', t1: r.t_in || '', t2: r.t_out || ''}
       }));
-    }catch(e){}
+    }catch(e){ wrkDayErr = String(e && e.message || e) || 'daily'; }
     try{
       const rows = await supaFetch('worker_ot?select=*' + q, {prefer:'return=representation'});
       (rows || []).forEach(r => wrkData.ot.set(wrkRowKey(r), {
@@ -110081,7 +110082,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         t1: r.t_start || '', t2: r.t_end || '', t3: r.t_start2 || '', t4: r.t_end2 || '', id: r.id, by: r.created_by || '', at: r.created_at || '', up: r.updated_at || '',
         orig: {activity: r.activity || '', engineer: r.engineer || '', zone: r.zone || '', state: 'ok', t1: r.t_start || '', t2: r.t_end || '', t3: r.t_start2 || '', t4: r.t_end2 || ''}
       }));
-    }catch(e){}
+    }catch(e){ wrkDayErr = String(e && e.message || e) || 'ot'; }
     try{
       const rows = await supaFetch('material_move?select=*' + q + '&order=created_at.asc',
         {prefer:'return=representation'});
@@ -111390,6 +111391,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   async function wrkSaveDaily(kind){
     if(wrkBusy) return;
     const d = wrkDateVal(), proj = wrkProjVal();
+    /* اگر گزارش‌های همین روز خوانده نشده یا تاریخ بعد از خواندن عوض شده، ثبت رونویسیِ ردیف‌های دیگران می‌شد */
+    if(wrkDayAt !== d){ showDialog('warn', 'تاریخ عوض شده', 'گزارش‌های ' + toFa(d) + ' هنوز خوانده نشده. چند لحظه صبر کنید و دوباره «ثبت» را بزنید.'); try{ wrkForce = true; await wrkRender(); }catch(e){} return; }
+    if(wrkDayErr){ showDialog('err', 'ثبت انجام نشد', 'گزارش‌های ثبت‌شدهٔ این روز از سرور خوانده نشد، پس ثبت ممکن است کار دیگران را رونویسی کند. اینترنت را بررسی و صفحه را تازه کنید؛ چیزی که نوشته‌اید تا تازه کردن روی صفحه می‌ماند.'); return; }
     const me = wrkMe();
     const tbl = (kind === 'ot') ? 'worker_ot' : 'worker_daily';
     const rows = [];
@@ -111414,7 +111418,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         /* غایب و انضباطی و جریمه بدون شرح فعالیت هم ثبت می‌شوند */
       }
       const base = {
-        date_fa: d, project: proj, worker_code: w.code || '', worker_name: w.name,
+        date_fa: d, project: proj, worker_code: w.code || w.name, worker_name: w.name,
         worker_role: wrkRole(w) || '', activity: String(c.activity || '').trim(),
         zone: String(c.zone || '').trim(), engineer: c.engineer,
         /* اگر کسی جز خودِ مهندس سطر را عوض کرد، نامش با نشانه می‌ماند */
@@ -111432,6 +111436,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }
       rows.push(base);
     });
+    /* دو کارگر با یک کد: پایگاه‌داده کل ثبت را رد می‌کرد؛ اینجا با نام‌ها گفته می‌شود */
+    { const seen = new Map(), dup = [];
+      rows.forEach(r => { const k = String(r.worker_code); if(seen.has(k)) dup.push(seen.get(k) + ' و ' + r.worker_name + ' (کد ' + k + ')'); else seen.set(k, r.worker_name); });
+      if(dup.length){ showDialog('err', 'کد تکراری', 'این کارگرها کد یکسان دارند و گزارششان با هم ثبت نمی‌شود:\n\n' + dup.join('\n') + '\n\nدر «مدیریت کارگران» کد یکی را عوض کنید.'); return; } }
     if(!rows.length && !gone.length){
       showDialog('warn', 'چیزی برای ثبت نیست',
         missing ? 'برای اضافه کاری، شرح فعالیت الزامی است.'
@@ -111493,6 +111501,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   async function wrkSaveMat(){
     if(wrkBusy) return;
     const d = wrkDateVal(), proj = wrkProjVal();
+    /* ردیف‌های قبلی فرم مال تاریخ خوانده‌شده‌اند؛ با تاریخ عوض‌شده، ثبت آن‌ها را از روز قبل پاک می‌کرد */
+    if(wrkDayAt !== d){ showDialog('warn', 'تاریخ عوض شده', 'انتقال مصالح ' + toFa(d) + ' هنوز خوانده نشده. چند لحظه صبر کنید و دوباره «ثبت» را بزنید.'); try{ wrkForce = true; await wrkRender(); }catch(e){} return; }
     const me = wrkMe();
     /* فقط ردیف‌هایی که این کاربر اجازهٔ تغییرشان را دارد نوشته و
        جایگزین می‌شوند؛ ردیف‌های دیگران دست نمی‌خورند */
@@ -112890,8 +112900,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const id = row.dataset.wm || '';
         const w = workersAll.find(x => (x.id && x.id === id) || (x.code && x.code === id));
         /* کدِ پایدارِ همین کارگر دست نمی‌خورد. */
-        const code = (w && w.code) ? w.code
-          : (pno || ('X' + String(workersAll.length + 1).padStart(3,'0')));
+        /* کد تازه هرگز تکراری نمی‌شود (قبلاً از تعداد کارگران ساخته می‌شد و بعد از حذف یکی، کد نفر دیگری تکرار می‌شد) */
+        const code = (w && w.code) ? w.code : (function(){
+          const used = new Set(workersAll.map(x => String(x.code || '')));
+          if(pno && !used.has(pno)) return pno;
+          let n = workersAll.reduce((m, x) => { const g = /^X(\d+)$/.exec(String(x.code || '')); return g ? Math.max(m, +g[1]) : m; }, workersAll.length);
+          let c; do { n++; c = 'X' + String(n).padStart(3, '0'); } while(used.has(c));
+          return c; })();
         /* شبا و تغییرهای دریافتی: مستقیم ثبت می‌شوند */
         const ibV = wfIban((row.querySelector('.wm-iban') || {}).value || '');
         if(!wfIbanOk(ibV)){ showDialog('warn','شماره شبا درست نیست','شبا باید با IR شروع شود و ۲۴ رقم داشته باشد.'); return; }
