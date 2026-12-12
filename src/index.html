@@ -82871,8 +82871,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* ثبت تازه: وضعیت ابلاغ و رسیدگی هم قابل انتخاب (تأییدشده، ردشده، پرداخت‌شده… برای سندهای قدیمی یا بسته)؛ پیش‌فرض «در حال تنظیم» */
       ? sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, 'درون‌سازمانی') + afrHtml(rCls, 'در حال تنظیم').replace('<div class="field af-chips afr', '<div class="field af-chips afr afr-fold')
           /* ثبت تازه در مرحلهٔ بالاتر (سند قدیمی یا بسته) فقط با اجازهٔ «ویرایش مسیر گردش اسناد»؛ بقیه از «در حال تنظیم» شروع می‌کنند */
-          .replace('<div class="afr-path"', !can('adm.path') ? '<div class="afr-path"' : '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>برای ثبت سند قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"')
-          + '<input type="hidden" class="a-rvWho" value=""><small class="af-hint">مسئولین بررسی بعد از ثبت، با «ویرایش» تعیین می‌شوند.</small>', 'one')
+          /* مرحلهٔ شروع برای کنترل پرش (بدون «ویرایش مسیر گردش اسناد» فقط «بررسی داخلی» یک قدم جلوتر مجاز است) */
+          .replace('<div class="field af-chips afr afr-fold"', '<div class="field af-chips afr afr-fold" data-afr0="' + RV_DRAFT + '"')
+          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>' + (can('adm.path') ? 'ارسال به بررسی داخلی، یا ثبت سند قدیمی، تأییدشده یا بسته‌شده' : 'ارسال مستقیم به بررسی داخلی و انتخاب مسئولین') + '</small></span></button><div class="afr-path"')
+          /* مسئولین بررسی داخلی همین‌جا؛ با انتخاب مرحلهٔ «بررسی داخلی» فعال می‌شود */
+          + reviewersField([], RV_DRAFT), 'one')
       : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r), String(pick(r,AD.review) || '')), 'one');
 
     if(kind === 'statement'){
@@ -87358,8 +87361,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       try{
         const base = {'وضعیت رسیدگی': RV_DRAFT};
         if(kind === 'statement'){ base['مبلغ صورت وضعیت'] = item.amount || ''; base['مبلغ پرداختی'] = item.paid || ''; }
+        if(v['rvWho']) base['rvWho'] = v['rvWho'];
         const st = Object.assign({}, reviewStamp(kind, base, item.review, normDate(item.sentDate || '') || ''), stageSideValues(kind, base, item.review));
-        delete st['نوع ابلاغ']; delete st['وضعیت ابلاغ']; delete st['rvDone'];
+        delete st['نوع ابلاغ']; delete st['وضعیت ابلاغ'];
+        /* مسئولین بررسی داخلی انتخاب‌شده در همان ثبت ذخیره می‌شوند؛ اگر مرحله از بررسی داخلی گذشته، بررسی‌شان انجام‌شده حساب می‌شود */
+        if(v['rvWho']) st['rvWho'] = v['rvWho']; else delete st['rvDone'];
         /* ثبت مستقیم «پرداخت شده»: پرداخت با تاریخ در فهرست پرداخت‌ها هم ثبت می‌شود */
         if(kind === 'statement' && item.review === RV_PAID){
           const amt = moneyNum(st['مبلغ پرداختی'] || item.paid || '') || 0;
