@@ -31016,7 +31016,8 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
         /* کاربری که خودش ظاهری انتخاب نکرده، پیش‌فرض پروژه (تعیین ادمین) را می‌گیرد */
         if(u2 == null){ try{ var pj0 = localStorage.getItem('siteLogM.project.v1') || 'p1', R0 = JSON.parse(localStorage.getItem('siteLogM.rules.' + pj0) || '{}'); if(R0 && R0.ui2Def) u2 = String(R0.ui2Def); }catch(e){} }
         u2 = u2 || '0';
-        if(/^[abcd]$/.test(u2)){ document.documentElement.classList.add('ui2'); document.documentElement.dataset.ui2p = u2; } }catch(e){}
+        /* «ظاهر» جدا برداشته شد؛ رنگ‌بندی فقط با پالت */
+        u2 = '0'; }catch(e){}
       var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       var up = JSON.parse(localStorage.getItem('siteLogM.prefs.v1') || '{}');
@@ -32085,6 +32086,13 @@ html.ui2[data-theme="dark"]{--canvas:#0d1015;--sbar:#0d1015;--surface:#161a20;--
 :is(html,#z0) :is(body,#z1) .ui2-sw button i b{position:absolute;inset-inline-start:0;top:0;bottom:0;width:40%;}
 :is(html,#z0) :is(body,#z1) .ui2-sw button.def::after{content:'';position:absolute;top:3px;inset-inline-end:3px;width:6px;height:6px;border-radius:50%;background:#d49b18;}
 :is(html,#z0) :is(body,#z1) .ui2-sw button{position:relative;}
+:is(html,#z0) :is(body,#z1) .pal-sw{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:2px 0;}
+:is(html,#z0) :is(body,#z1) .pal-sw > button{flex:0 0 auto !important;margin:0 !important;}
+:is(html,#z0) :is(body,#z1) .pal-sw button{position:relative;width:34px;height:34px;min-width:0;padding:0 !important;border-radius:11px;display:grid;place-items:center;border:1.5px solid transparent !important;background:transparent !important;}
+:is(html,#z0) :is(body,#z1) .pal-sw button i{display:block;width:26px;height:26px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.18);}
+:is(html,#z0) :is(body,#z1) .pal-sw button i b{position:absolute;width:9px;height:9px;border-radius:50%;inset-inline-end:-1px;bottom:-1px;box-shadow:0 0 0 2px var(--surface);}
+:is(html,#z0) :is(body,#z1) .pal-sw button.on{border-color:var(--ink) !important;}
+:is(html,#z0) :is(body,#z1) .pal-sw button:hover:not(.on){border-color:var(--line) !important;}
 :is(html,#z0) :is(body,#z1) .ui2-def{margin-inline-start:8px;}
 :is(html,#z0) :is(body,#z1) .cdl-qm{display:inline-block;margin-inline-start:6px;font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:var(--sky);background:color-mix(in srgb, var(--sky) 12%, transparent);}
 :is(html,#z0) :is(body,#z1) .hr-fls{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:8px;margin:0 0 14px;}
@@ -37893,6 +37901,14 @@ html[data-pal="H"]{--ph0:#22170f;--ph1:#46321f;--pac:#e3cba0;--pg-b1:#3d566b;--p
 html[data-pal="H"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f5f2ee;--bg-top:color-mix(in srgb,#f5f2ee 45%,#fff);--bg-g1:color-mix(in srgb,#46321f 9%,transparent);--bg-g2:color-mix(in srgb,#e3cba0 10%,transparent);--sky:#5a3f28;--sky-deep:#22170f;--sky-soft:color-mix(in srgb,#5a3f28 8%,#fff);--sky-line:color-mix(in srgb,#5a3f28 20%,#fff);--vz1:#3d566b;--vz2:#a07a3e;--vz3:#4d6a50;--vz4:#61506a;--vz5:#9a553a}
 html[data-pal="I"]{--ph0:#1c181b;--ph1:#3b2a31;--pac:#d08a88;--pg-b1:#3e566e;--pg-b2:#455e72;--pg-b3:#4d5574;--pg-g:#47665a;--pg-t:#3a6266;--pg-y:#9a7c4a;--pg-p1:#614b6b;--pg-p2:#6e5470;--pg-r1:#8c2f3d;--pg-r2:#974339;--pg-c:#a15f45;--pg-n:#5d5a5e}
 html[data-pal="I"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f3f1f2;--bg-top:color-mix(in srgb,#f3f1f2 45%,#fff);--bg-g1:color-mix(in srgb,#3b2a31 9%,transparent);--bg-g2:color-mix(in srgb,#d08a88 10%,transparent);--sky:#5a2f3c;--sky-deep:#1c181b;--sky-soft:color-mix(in srgb,#5a2f3c 8%,#fff);--sky-line:color-mix(in srgb,#5a2f3c 20%,#fff);--vz1:#3e566e;--vz2:#9a7c4a;--vz3:#47665a;--vz4:#614b6b;--vz5:#974339}
+html[data-pal="J"]{--ph0:#14173a;--ph1:#2b3172;--pac:#c9cdd8;--pg-b1:#36509a;--pg-b2:color-mix(in srgb,#36509a 88%,#fff);--pg-b3:color-mix(in srgb,#36509a 70%,#5e4f94);--pg-g:#3a6b62;--pg-t:#2f6b7a;--pg-y:#9a8450;--pg-p1:#5e4f94;--pg-p2:color-mix(in srgb,#5e4f94 88%,#fff);--pg-r1:#8e3d52;--pg-r2:color-mix(in srgb,#8e3d52 80%,#9a8450);--pg-c:color-mix(in srgb,#8e3d52 55%,#9a8450);--pg-n:#5c6070}
+html[data-pal="J"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f1f2f7;--bg-top:color-mix(in srgb,#f1f2f7 45%,#fff);--bg-g1:color-mix(in srgb,#2b3172 9%,transparent);--bg-g2:color-mix(in srgb,#c9cdd8 10%,transparent);--sky:#363e9a;--sky-deep:#14173a;--sky-soft:color-mix(in srgb,#363e9a 8%,#fff);--sky-line:color-mix(in srgb,#363e9a 20%,#fff);--vz1:#36509a;--vz2:#9a8450;--vz3:#3a6b62;--vz4:#5e4f94;--vz5:#8e3d52}
+html[data-pal="K"]{--ph0:#2a1610;--ph1:#6a3322;--pac:#e3c49c;--pg-b1:#3f5b78;--pg-b2:color-mix(in srgb,#3f5b78 88%,#fff);--pg-b3:color-mix(in srgb,#3f5b78 70%,#6a4f6e);--pg-g:#4f6b4c;--pg-t:#3f6966;--pg-y:#a77c3c;--pg-p1:#6a4f6e;--pg-p2:color-mix(in srgb,#6a4f6e 88%,#fff);--pg-r1:#9a3b2c;--pg-r2:color-mix(in srgb,#9a3b2c 80%,#a77c3c);--pg-c:color-mix(in srgb,#9a3b2c 55%,#a77c3c);--pg-n:#665b54}
+html[data-pal="K"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f6f2ee;--bg-top:color-mix(in srgb,#f6f2ee 45%,#fff);--bg-g1:color-mix(in srgb,#6a3322 9%,transparent);--bg-g2:color-mix(in srgb,#e3c49c 10%,transparent);--sky:#9c4529;--sky-deep:#2a1610;--sky-soft:color-mix(in srgb,#9c4529 8%,#fff);--sky-line:color-mix(in srgb,#9c4529 20%,#fff);--vz1:#3f5b78;--vz2:#a77c3c;--vz3:#4f6b4c;--vz4:#6a4f6e;--vz5:#9a3b2c}
+html[data-pal="L"]{--ph0:#1d2923;--ph1:#3e5a4b;--pac:#dccfb2;--pg-b1:#3d5d72;--pg-b2:color-mix(in srgb,#3d5d72 88%,#fff);--pg-b3:color-mix(in srgb,#3d5d72 70%,#5e5577);--pg-g:#4b7058;--pg-t:#3a6b66;--pg-y:#a08448;--pg-p1:#5e5577;--pg-p2:color-mix(in srgb,#5e5577 88%,#fff);--pg-r1:#8f4a40;--pg-r2:color-mix(in srgb,#8f4a40 80%,#a08448);--pg-c:color-mix(in srgb,#8f4a40 55%,#a08448);--pg-n:#5b625c}
+html[data-pal="L"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f2f4f1;--bg-top:color-mix(in srgb,#f2f4f1 45%,#fff);--bg-g1:color-mix(in srgb,#3e5a4b 9%,transparent);--bg-g2:color-mix(in srgb,#dccfb2 10%,transparent);--sky:#46695a;--sky-deep:#1d2923;--sky-soft:color-mix(in srgb,#46695a 8%,#fff);--sky-line:color-mix(in srgb,#46695a 20%,#fff);--vz1:#3d5d72;--vz2:#a08448;--vz3:#4b7058;--vz4:#5e5577;--vz5:#8f4a40}
+html[data-pal="M"]{--ph0:#141518;--ph1:#2c2e33;--pac:#e2a23a;--pg-b1:#3d5a78;--pg-b2:color-mix(in srgb,#3d5a78 88%,#fff);--pg-b3:color-mix(in srgb,#3d5a78 70%,#5f5080);--pg-g:#3f6a55;--pg-t:#2f6a70;--pg-y:#b07f22;--pg-p1:#5f5080;--pg-p2:color-mix(in srgb,#5f5080 88%,#fff);--pg-r1:#9a3e34;--pg-r2:color-mix(in srgb,#9a3e34 80%,#b07f22);--pg-c:color-mix(in srgb,#9a3e34 55%,#b07f22);--pg-n:#5e6168}
+html[data-pal="M"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#f2f2f2;--bg-top:color-mix(in srgb,#f2f2f2 45%,#fff);--bg-g1:color-mix(in srgb,#2c2e33 9%,transparent);--bg-g2:color-mix(in srgb,#e2a23a 10%,transparent);--sky:#33363d;--sky-deep:#141518;--sky-soft:color-mix(in srgb,#33363d 8%,#fff);--sky-line:color-mix(in srgb,#33363d 20%,#fff);--vz1:#3d5a78;--vz2:#b07f22;--vz3:#3f6a55;--vz4:#5f5080;--vz5:#9a3e34}
 :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #homeView .hz2, :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2 .rv-h.rv-h, :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) .rv2.ds2 .rv-h.ds-h{background:radial-gradient(70% 140% at 0% 0%,color-mix(in srgb,var(--pac) 16%,transparent),transparent 60%),linear-gradient(225deg,var(--ph1),var(--ph0)) !important}
 :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #wsList > .wh2{background:linear-gradient(225deg,var(--ph1),var(--ph0)) !important}
 :is(html,#z0):is([data-pal],#z5) :is(body,#z1):is(body,#z6) #wsList .wh2-ph::after{background:linear-gradient(270deg,color-mix(in srgb,var(--ph0) 92%,transparent) 0%,color-mix(in srgb,var(--ph0) 66%,transparent) 45%,color-mix(in srgb,var(--ph0) 25%,transparent) 85%),linear-gradient(0deg,color-mix(in srgb,var(--ph0) 60%,transparent),transparent 55%) !important}
@@ -39012,10 +39028,16 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     var h = document.querySelector('.h3-a, .pg-hero, .hz-hd');
     return !!(h && h.getBoundingClientRect().height > 40);
   }
-  /* همین که سربرگ خانه ساخته شد (یک قاب برای جا افتادن) پرده برمی‌خیزد؛ اگر داده دیر برسد بیش از ۲٫۵ ثانیه صفحه پوشیده نمی‌ماند */
-  var iv = setInterval(function(){ var t = Date.now() - t0;
-    if(t > 2500) return off();
-    if(ready()){ if(!seen) seen = Date.now(); if(Date.now() - seen >= 60) off(); } else seen = 0; }, 40);
+  /* پرده وقتی برمی‌خیزد که دادهٔ پروژه رسیده و خانه با همان داده ساخته شده (چند لحظه بی‌تغییر مانده)؛
+     تا آن موقع صفحهٔ نیمه‌خالی دیده نمی‌شود. اگر شبکه خیلی کند باشد، حداکثر ۸ ثانیه. */
+  var lastMut = 0, mo = null;
+  function watchHome(){ if(mo) return; var h = document.getElementById('homeView'); if(!h || !window.MutationObserver) return;
+    mo = new MutationObserver(function(){ lastMut = Date.now(); }); mo.observe(h, {childList: true, subtree: true, characterData: true}); lastMut = Date.now(); }
+  var off0 = off; off = function(){ try{ mo && mo.disconnect(); }catch(e){} off0(); }; window.__pmBootOff = off;
+  var iv = setInterval(function(){ var t = Date.now() - t0; watchHome();
+    if(t > 8000) return off();
+    var u = document.getElementById('userModal'); if((u && !u.hidden) || document.querySelector('#pjGate')) return off();
+    if(window.__pmData && ready() && lastMut > window.__pmData){ if(!seen) seen = Date.now(); if(Date.now() - seen >= 120 && Date.now() - lastMut >= 260) off(); } else seen = 0; }, 40);
 }catch(e){ try{ document.getElementById('pmBoot').remove(); }catch(e2){} } })();
 </script>
 <div id="errBar" hidden></div>
@@ -58167,13 +58189,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         /* پیش‌نمایش زنده: با هر تغییر پوسته، ظاهر یا اندازهٔ نوشته همین‌جا دیده می‌شود */
         '<div class="st2-pv" aria-hidden="true"><div class="st2-pvw"><div class="st2-pvh"><i></i><b>سامانهٔ پروژه</b><u></u></div><div class="st2-pvb"><div class="st2-pvc"><b>گزارش امروز</b><small>۱۲ ردیف · ۳ عکس</small><span><em style="width:68%"></em></span></div><div class="st2-pvc"><b>کارهای باز</b><small>۵ مورد · ۱ بحرانی</small><span><em style="width:40%"></em></span></div><button type="button" tabindex="-1">ثبت تازه</button></div></div><small>پیش‌نمایش زنده</small></div>'
       +         stLine(ST2_I.sun, 'پوسته', '', stSeg('theme', theme, [['auto','خودکار'],['light','روز'],['dark','شب']]), true)
-      + stLine(ST2_I.sun, 'پالت رنگ', 'فقط برای خودت، روی همین دستگاه', '<button type="button" class="mini" data-palopen="1"><b dir="ltr" data-palnm="1">' + esc(String((window.PAL_NAMES || {})[window.palEff ? window.palEff() : ''] || 'Classic')) + '</b> · تغییر</button>', true)
-      /* نام‌های ظاهر (الف، ب، …) برداشته شد؛ نمونهٔ رنگ هر ظاهر؛ ادمین ظاهر پیش‌فرض همین پروژه را تعیین می‌کند */
-      + stLine(ST2_I.sun, 'ظاهر', 'روی همین دستگاه' + (function(){ let d = ''; try{ d = String((window.__pmRules || {}).ui2Def || ''); }catch(e){} return d ? ' · پیش‌فرض پروژه تعیین شده' : ''; })(), (function(){ const cur = document.documentElement.classList.contains('ui2') ? (document.documentElement.dataset.ui2p || 'b') : '0';
-          const SW = {'0': ['#f3f4f6', '#2b6c8f', 'کلاسیک'], a: ['#ffffff', '#1f2f5c', 'سفید و سرمه‌ای'], b: ['#eef1f5', '#2f6fb0', 'خاکستری و آبی'], c: ['#f4f2ec', '#2f6a4a', 'سبز کاجی'], d: ['#e9eaec', '#2c2f36', 'گرافیتی']};
-          let def = ''; try{ def = String((window.__pmRules || {}).ui2Def || ''); }catch(e){}
-          return '<span class="st2-seg ui2-sw" role="radiogroup">' + Object.keys(SW).map(v => { const [bg, ac, t] = SW[v]; return '<button type="button" role="radio" aria-checked="' + (cur === v) + '" aria-label="' + t + '" title="' + t + (def === v ? ' — پیش‌فرض پروژه' : '') + '" class="' + (cur === v ? 'on' : '') + (def === v ? ' def' : '') + '" data-ui2p="' + v + '"><i style="background:' + bg + '"><b style="background:' + ac + '"></b></i></button>'; }).join('') + '</span>'
-            + (isAdminUser() ? '<button type="button" class="mini ui2-def" data-ui2def="1" title="همین ظاهر برای همهٔ اعضای این پروژه که خودشان چیزی انتخاب نکرده‌اند">پیش‌فرض پروژه</button>' : ''); })(), true)
+      /* پالت رنگ بخش اصلی ظاهر: نمونهٔ همهٔ پالت‌ها همین‌جا؛ با یک لمس روی همین دستگاه عوض می‌شود. «همهٔ پالت‌ها» پیش‌نمایش کامل (و برای مدیر، پیش‌فرض پروژه) */
+      + stLine(ST2_I.sun, 'پالت رنگ', 'فقط برای خودت، روی همین دستگاه · <b dir="ltr" data-palnm="1">' + esc(String((window.PAL_NAMES || {})[window.palEff ? window.palEff() : ''] || 'Classic')) + '</b>', (window.palSwHtml ? window.palSwHtml() : '')
+          + '<button type="button" class="mini" data-palopen="1">همهٔ پالت‌ها</button>', true)
       + stLine(ST2_I.txt, 'اندازهٔ نوشته‌ها', 'روی همین دستگاه', stSeg('zoom', upref('zoom'), [['s','ریز'],['m','معمولی'],['l','درشت'],['xl','خیلی درشت']]), true)
       + stLine(ST2_I.txt, 'زبان / Language', 'فارسی یا انگلیسی؛ روی همین دستگاه، با انتخاب صفحه تازه می‌شود', '<span class="st2-seg" role="radiogroup">' + [['fa','فارسی'],['en','English']].map(([v, t]) => '<button type="button" role="radio" aria-checked="' + ((window.pmLang || 'fa') === v) + '" class="' + ((window.pmLang || 'fa') === v ? 'on' : '') + '" data-pmlang="' + v + '">' + t + '</button>').join('') + '</span>', true)
       + vmSettingsLine()
@@ -66229,7 +66247,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* ====== تیپ سامانه (پالت رنگ) ======
      مدیر اصلی برای همهٔ پروژه‌ها (پیش‌فرض سامانه) یا مدیر پروژه برای همان پروژه یکی را برمی‌گزیند؛
      قاعدهٔ «pal» در «قوانین سامانه». ساختار سربرگ‌ها همان می‌ماند؛ رنگ سربرگ‌ها، جلد گروه‌ها، پس‌زمینه، دکمهٔ اصلی و نمودارها عوض می‌شود. */
-  const PAL_DEFS = [["", "کلاسیک", "Classic", "#173548", "#2f6f8f", "#9fd3ea", "#eef2f7", ["#3d7fb0", "#2f8a5f", "#b07f12", "#6d5bb5", "#c0392b", "#2a8f86", "#7c828c"]], ["A", "زمرد و برنج", "Emerald & Brass", "#0e2f2a", "#1d4b41", "#c9a96a", "#f1f3f1", ["#2f5470", "#2d6a55", "#a07f3f", "#5b4a7a", "#8c3a3a", "#2e6b6a", "#5a6068"]], ["B", "سرمه‌ای و شامپاینی", "Midnight & Champagne", "#111a30", "#26385c", "#dcc6a0", "#f0f2f6", ["#2c4a78", "#3d6b5c", "#a68a55", "#5d4f86", "#8a3b48", "#2f6670", "#5b6270"]], ["C", "گرافیت و مس", "Graphite & Copper", "#1a1d22", "#33383f", "#d08b5b", "#f2f2f1", ["#3f5f78", "#4f6b4f", "#9c7a43", "#67526e", "#9a4632", "#3f6a68", "#5e636b"]], ["D", "نفتی و عاج", "Petrol & Ivory", "#0c2833", "#1e4d61", "#e6d6b4", "#eff3f4", ["#285b78", "#3e6e5a", "#a5864d", "#594a7c", "#8e4040", "#2b6e70", "#59646d"]], ["E", "آلو و رزگلد", "Plum & Rose Gold", "#241928", "#45293f", "#d9a891", "#f4f1f3", ["#3b5273", "#43685a", "#a3814e", "#66466c", "#8d3d4b", "#355f66", "#5f5a63"]], ["F", "سنگ و زیتون", "Stone & Olive", "#20241b", "#3d4530", "#cdbd8c", "#f2f2ee", ["#3f5a6a", "#4f6b45", "#9a7f45", "#5f5170", "#8f4636", "#3d6660", "#5e6158"]], ["G", "اقیانوس و مروارید", "Ocean & Pearl", "#0a2131", "#18435e", "#dde6ea", "#eef3f6", ["#2a5d84", "#2f6e62", "#9a8250", "#4f5b8f", "#8a4150", "#23707a", "#56636e"]], ["H", "قهوه و کرم", "Espresso & Cream", "#22170f", "#46321f", "#e3cba0", "#f5f2ee", ["#3d566b", "#4d6a50", "#a07a3e", "#61506a", "#8e3f36", "#3d6662", "#64594f"]], ["I", "یاقوت و دود", "Garnet & Smoke", "#1c181b", "#3b2a31", "#d08a88", "#f3f1f2", ["#3e566e", "#47665a", "#9a7c4a", "#614b6b", "#8c2f3d", "#3a6266", "#5d5a5e"]]];
+  const PAL_DEFS = [["", "کلاسیک", "Classic", "#173548", "#2f6f8f", "#9fd3ea", "#eef2f7", ["#3d7fb0", "#2f8a5f", "#b07f12", "#6d5bb5", "#c0392b", "#2a8f86", "#7c828c"]], ["A", "زمرد و برنج", "Emerald & Brass", "#0e2f2a", "#1d4b41", "#c9a96a", "#f1f3f1", ["#2f5470", "#2d6a55", "#a07f3f", "#5b4a7a", "#8c3a3a", "#2e6b6a", "#5a6068"]], ["B", "سرمه‌ای و شامپاینی", "Midnight & Champagne", "#111a30", "#26385c", "#dcc6a0", "#f0f2f6", ["#2c4a78", "#3d6b5c", "#a68a55", "#5d4f86", "#8a3b48", "#2f6670", "#5b6270"]], ["C", "گرافیت و مس", "Graphite & Copper", "#1a1d22", "#33383f", "#d08b5b", "#f2f2f1", ["#3f5f78", "#4f6b4f", "#9c7a43", "#67526e", "#9a4632", "#3f6a68", "#5e636b"]], ["D", "نفتی و عاج", "Petrol & Ivory", "#0c2833", "#1e4d61", "#e6d6b4", "#eff3f4", ["#285b78", "#3e6e5a", "#a5864d", "#594a7c", "#8e4040", "#2b6e70", "#59646d"]], ["E", "آلو و رزگلد", "Plum & Rose Gold", "#241928", "#45293f", "#d9a891", "#f4f1f3", ["#3b5273", "#43685a", "#a3814e", "#66466c", "#8d3d4b", "#355f66", "#5f5a63"]], ["F", "سنگ و زیتون", "Stone & Olive", "#20241b", "#3d4530", "#cdbd8c", "#f2f2ee", ["#3f5a6a", "#4f6b45", "#9a7f45", "#5f5170", "#8f4636", "#3d6660", "#5e6158"]], ["G", "اقیانوس و مروارید", "Ocean & Pearl", "#0a2131", "#18435e", "#dde6ea", "#eef3f6", ["#2a5d84", "#2f6e62", "#9a8250", "#4f5b8f", "#8a4150", "#23707a", "#56636e"]], ["H", "قهوه و کرم", "Espresso & Cream", "#22170f", "#46321f", "#e3cba0", "#f5f2ee", ["#3d566b", "#4d6a50", "#a07a3e", "#61506a", "#8e3f36", "#3d6662", "#64594f"]], ["I", "یاقوت و دود", "Garnet & Smoke", "#1c181b", "#3b2a31", "#d08a88", "#f3f1f2", ["#3e566e", "#47665a", "#9a7c4a", "#614b6b", "#8c2f3d", "#3a6266", "#5d5a5e"]], ["J", "نیلی و نقره", "Indigo & Silver", "#14173a", "#2b3172", "#c9cdd8", "#f1f2f7", ["#36509a", "#3a6b62", "#9a8450", "#5e4f94", "#8e3d52", "#2f6b7a", "#5c6070"]], ["K", "آجری و شنی", "Terracotta & Sand", "#2a1610", "#6a3322", "#e3c49c", "#f6f2ee", ["#3f5b78", "#4f6b4c", "#a77c3c", "#6a4f6e", "#9a3b2c", "#3f6966", "#665b54"]], ["L", "مریمی و کتان", "Sage & Linen", "#1d2923", "#3e5a4b", "#dccfb2", "#f2f4f1", ["#3d5d72", "#4b7058", "#a08448", "#5e5577", "#8f4a40", "#3a6b66", "#5b625c"]], ["M", "زغالی و کهربا", "Charcoal & Amber", "#141518", "#2c2e33", "#e2a23a", "#f2f2f2", ["#3d5a78", "#3f6a55", "#b07f22", "#5f5080", "#9a3e34", "#2f6a70", "#5e6168"]]];
   window.PAL_NAMES = Object.fromEntries(PAL_DEFS.map(p => [p[0], p[2]]));
   const PAL_ME = 'siteLogM.pal.me';
   const palMine = () => { try{ return localStorage.getItem(PAL_ME) || ''; }catch(e){ return ''; } };
@@ -66240,6 +66258,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function palApply(){ let k = palEff(); if(!PAL_DEFS.some(p => p[0] === k)) k = '';
     if(k) document.documentElement.setAttribute('data-pal', k); else document.documentElement.removeAttribute('data-pal'); }
   window.palApply = palApply;
+  /* نمونه‌های پالت در تنظیمات (بخش ظاهر) */
+  window.palSwHtml = () => { const cur = palEff() || '';
+    return '<span class="pal-sw" role="radiogroup" aria-label="پالت رنگ">' + PAL_DEFS.map(p => { const on = (p[0] || '') === cur;
+      return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-palq="' + (p[0] || '0') + '" title="' + esc(p[1] + ' — ' + p[2]) + '" aria-label="' + esc(p[1]) + '">'
+        + '<i style="background:linear-gradient(225deg,' + p[4] + ',' + p[3] + ')"><b style="background:' + p[5] + '"></b></i></button>'; }).join('') + '</span>'; };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-palq]'); if(!b) return; e.preventDefault();
+    const k = b.dataset.palq; try{ localStorage.setItem(PAL_ME, k); }catch(er){}
+    palApply(); const box = b.closest('.pal-sw'); if(box) box.querySelectorAll('[data-palq]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    try{ document.querySelectorAll('[data-palnm]').forEach(x => x.textContent = palName(palEff())); }catch(er){} });
   const palName = k => { const p = PAL_DEFS.find(x => x[0] === k); return p ? p[2] : 'Classic'; };
   /* هر کاربر پالت خودش را روی همین دستگاه برمی‌گزیند؛ مدیر در زبانهٔ «برای همه» پالت پیش‌فرض پروژه (یا همهٔ پروژه‌ها) را تعیین می‌کند */
   window.palOpen = function(md0){
@@ -66260,7 +66287,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const B = m.querySelector('.fx-bd') || m;
     const redraw = () => { B.querySelector('.pal-g').innerHTML = grid(); const sp = m.querySelector('.fx-sub'); if(sp) sp.textContent = subs[mode];
       B.querySelectorAll('[data-palmd]').forEach(b => { const on = b.dataset.palmd === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-      try{ document.querySelectorAll('[data-palnm]').forEach(x => x.textContent = palName(palEff())); }catch(e){} };
+      try{ document.querySelectorAll('[data-palnm]').forEach(x => x.textContent = palName(palEff())); }catch(e){}
+      try{ document.querySelectorAll('.pal-sw').forEach(x => { x.outerHTML = window.palSwHtml(); }); }catch(e){} };
     if(mode !== 'me') redraw();
     B.addEventListener('click', async e => {
       const md = e.target.closest('[data-palmd]'); if(md){ mode = md.dataset.palmd; redraw(); return; }
@@ -74558,6 +74586,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(BACKEND === 'supabase'){
       const sb = await supaBundle(d || '', d ? (prevDay(d) || '') : '');
       bundleCache = {key, data: sb, t: Date.now()};
+      window.__pmData = window.__pmData || Date.now();   /* پردهٔ آغاز: دادهٔ پروژه رسید */
       if(sb.avatars && Object.keys(sb.avatars).length) avatars = sb.avatars;
       try{ applyLinkLists(sb.lists); }catch(e){}
       try{ ctrCanonBundle(sb); }catch(e){}
@@ -74574,6 +74603,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     };
     bundleCache = {key, data, t: Date.now()};
     if(data.avatars && typeof data.avatars === 'object') avatars = data.avatars;
+    window.__pmData = window.__pmData || Date.now();
     try{ applyLinkLists(data.lists); }catch(e){}
     try{ ctrCanonBundle(data); }catch(e){}
     try{ window.coScopeBundle && window.coScopeBundle(data); }catch(e){}
@@ -118630,7 +118660,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const me = activeUserName();
     if(!me){ box.innerHTML = ''; homeWho = ''; return; }
     /* موج بعدی داده وسط حرکت ورود نرسد: صبر تا حرکت تمام شود (وگرنه کاشی‌ها نیمه‌راه می‌پرند و صفحه چشمک می‌زند) */
-    if(homeWho === me && box.classList.contains('hm-in') && !box.classList.contains('hm-still') && Date.now() - (box.__inAt || 0) < 1400){
+    if(homeWho === me && box.classList.contains('hm-in') && !box.classList.contains('hm-still') && Date.now() - (box.__inAt || 0) < 1400 && !document.documentElement.classList.contains('pmb-on')){
       clearTimeout(box.__waitT); box.__waitT = setTimeout(() => { try{ homeRender(); }catch(e){} }, 1450 - (Date.now() - box.__inAt)); return;
     }
     const work = homeWork();
@@ -121302,12 +121332,16 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const bar = document.getElementById('tabBar'); if(!bar || !window.matchMedia) return;
     const mq = window.matchMedia('(max-width:1179px)'); let ly = window.scrollY || 0, tm = 0;
     const open = () => bar.classList.remove('isl-mini');
+    /* فقط اسکرولِ خود کاربر (لمس یا چرخ موس) نوار را جمع می‌کند؛ پرش صفحه هنگام عوض کردن زبانه یا بخش نه */
+    let ut = 0; const mark = e => { if(e && e.target && e.target.closest && e.target.closest('#tabBar, .modal-bg, [role=dialog]')) return; ut = Date.now(); };
+    ['touchstart', 'touchmove', 'wheel'].forEach(ev => window.addEventListener(ev, mark, {passive: true}));
+    window.addEventListener('keydown', e => { if(/^(Arrow|Page|Home|End| )/.test(e.key)) mark(); });
     window.addEventListener('scroll', () => {
       if(!mq.matches) return; const y = window.scrollY || 0;
-      if(y <= 24) open(); else if(Math.abs(y - ly) > 3) bar.classList.add('isl-mini');
+      if(y <= 24) open(); else if(Math.abs(y - ly) > 3 && Date.now() - ut < 900) bar.classList.add('isl-mini');
       ly = y; clearTimeout(tm); tm = setTimeout(open, 750);
     }, {passive: true});
-    bar.addEventListener('click', open);
+    bar.addEventListener('click', () => { ut = 0; open(); });
   })();
   (function(){
     const bar = document.getElementById('tabBar'); if(!bar) return;
