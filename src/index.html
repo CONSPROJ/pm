@@ -83807,7 +83807,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
      WebP اگر مرورگر بسازد (وگرنه JPEG)؛ فقط اگر واقعاً کوچک‌تر شد جایگزین می‌شود. گیف و SVG دست نمی‌خورند. */
   async function imgSlim(file){
     try{
-      if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '') || typeof createImageBitmap !== 'function') return file;
+      if(file.__slim || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '') || typeof createImageBitmap !== 'function') return file;
       let bmp; try{ bmp = await createImageBitmap(file, {imageOrientation: 'from-image'}); }catch(e){ bmp = await createImageBitmap(file); }
       const MX = 2560, sc = Math.min(1, MX / Math.max(bmp.width, bmp.height));
       if(sc === 1 && file.size < 700 * 1024){ try{ bmp.close(); }catch(e){} return file; }
@@ -84266,12 +84266,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const sc = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
       const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h);
+      /* مستقیم WebP (شفافیت PNG می‌ماند)؛ فقط اگر مرورگر WebP نسازد JPEG. یک بار فشرده می‌شود، نه دو بار */
+      const g = c.getContext('2d'); if(!/png/i.test(t)){ g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.drawImage(bmp, 0, 0, w, h);
       try{ bmp.close(); }catch(e){}
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+      let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.82));
+      if(!blob || blob.type !== 'image/webp'){ if(/png/i.test(t)){ g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)); }
       if(!blob || blob.size >= file.size * 0.85) return file;
-      const nf = new File([blob], file.name.replace(/\.(png|webp|jpe?g)$/i, '') + '.jpg', {type:'image/jpeg', lastModified: file.lastModified});
-      nf.__from = file.size;
+      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const nf = new File([blob], file.name.replace(/\.(png|webp|jpe?g|hei[cf])$/i, '') + '.' + ext, {type: blob.type, lastModified: file.lastModified});
+      nf.__from = file.size; nf.__slim = 1;
       return nf;
     }catch(e){ return file; }
   }
