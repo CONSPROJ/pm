@@ -18437,6 +18437,9 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .acat.hot::before{top:auto;bottom:auto;inset-inline-end:auto;inset-inline-start:44px;top:10px;}
   .acat.hot .acat-n{margin-inline-end:0;}
   #adminView:not(.searching) > .adm-sec > .adm-sec-head{display:none !important;}
+  /* هنگام جست‌وجو سربرگ بخشِ میزبانِ نوار جست‌وجو (دستهٔ فعلی) پنهان می‌ماند تا نوار از جای خودش پایین نرود؛ سربرگ بقیهٔ بخش‌ها می‌ماند */
+  #adminView.searching > .adm-sec:has(.adm-srch) > .adm-sec-head{display:none !important;}
+  #adminView.searching > .adm-sec:has(.adm-srch) > .adm-sec-body{display:block !important;}
   #adminView:not(.searching) > .adm-sec{border-radius:20px !important;}
 
   /* ================= کارت‌های فعالیت v2 ================= */
@@ -51469,6 +51472,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return S.left === 0 ? 'قرارداد امروز تمام می‌شود' : toFa(S.left) + ' روز تا اتمام قرارداد';
   }
   window.ctrEndMsg = ctrEndMsg;
+  /* «ردیف مؤثر» قرارداد برای ترتیب، فیلتر، گروه‌بندی و «تمام‌شده‌ها ته فهرست»: آخرین الحاقیهٔ همان شماره.
+     قرارداد الحاقیه‌دار با تاریخ و وضعیت جاری‌اش (آخرین الحاقیه) سنجیده می‌شود، نه با اصل قدیمی‌اش؛
+     همهٔ اعضای یک گروه یک ردیف مؤثر دارند تا با هم بمانند. نمایش هر ردیف دست نمی‌خورد. */
+  let ctEffMap = null;
+  function ctEffRow(r){
+    let nk = ''; try{ nk = cctNoK(r); }catch(e){} if(!nk) return r;
+    if(!ctEffMap){ ctEffMap = new Map(); setTimeout(() => { ctEffMap = null; }, 0);
+      try{ cctRows().forEach(x => { const k = cctNoK(x), v = cctAddV(x); if(!k || !v) return; const c = ctEffMap.get(k);
+        if(!c || v > cctAddV(c) || (v === cctAddV(c) && (+toEn(String(pick(x,AD.id) || '')) || 0) > (+toEn(String(pick(c,AD.id) || '')) || 0))) ctEffMap.set(k, x); }); }catch(e){} }
+    return ctEffMap.get(nk) || r;
+  }
+  window.admEff = (kind, r) => (kind === 'contract' && r ? ctEffRow(r) : r);
   function cctRows(){
     /* همهٔ قراردادهای بخش اسناد؛ اگر دفتر فنی هنوز باز نشده، از بستهٔ دریافت‌شده */
     const L = ((typeof adminAll !== 'undefined' && adminAll) || []).filter(x => x.kind === 'contract').map(x => x.row);
@@ -78297,13 +78312,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 
     return list.slice().sort((a,b) => {
       // ۱) تاریخ
-      const da = latestDateOf(kind,a), db = latestDateOf(kind,b);
+      const ea = admEff(kind, a), eb = admEff(kind, b);
+      const da = latestDateOf(kind,ea), db = latestDateOf(kind,eb);
       if(da && db && da.getTime() !== db.getTime()) return db - da;
       if(da && !db) return -1;
       if(!da && db) return 1;
 
       // ۲) زمان ثبت
-      const ta = String(pick(a,AD.time) || ''), tb = String(pick(b,AD.time) || '');
+      const ta = String(pick(ea,AD.time) || ''), tb = String(pick(eb,AD.time) || '');
       if(ta && tb && ta !== tb) return tb.localeCompare(ta);
 
       // ۳) شمارهٔ سند، برای دسته‌هایی که شماره دارند
@@ -78555,9 +78571,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const partyOf = r => String(pick(r, kind === 'statement' ? AD.sParty : kind === 'contract' ? AD.cParty : kind === 'letter' ? AD.lParty : kind === 'minute' ? AD.mFollow : AD.dParty) || '');
     if(by === 'title' || by === 'party'){ const g = by === 'title' ? titleOf : partyOf; return rows.slice().sort((a, b) => { const x = g(a), y = g(b); if(!x && !y) return 0; if(!x) return 1; if(!y) return -1; return x.localeCompare(y, 'fa') * sg; }); }
     const f = by === 'no' ? noVal : by === 'new' ? newVal : by === 'act' ? actVal : by === 'due' ? dueVal : by === 'amt' ? amtVal : dVal;
-    const M = new Map(rows.map(r => [r, f(r)]));
+    const M = new Map(rows.map(r => [r, f(admEff(kind, r))]));
     /* برابرها (مثلاً سندهای قدیمیِ یک‌جا وارد شده با زمان ثبت یکسان): تاریخ سند، بعد شناسه، هم‌جهت */
-    const T = f === dVal ? null : new Map(rows.map(r => [r, dVal(r)]));
+    const T = f === dVal ? null : new Map(rows.map(r => [r, dVal(admEff(kind, r))]));
     const idv = r => +toEn(String(pick(r,AD.id) || '')) || 0;
     return rows.slice().sort((a, b) => {
       const va = M.get(a), vb = M.get(b);
@@ -89728,7 +89744,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* فقط در ترتیب پیش‌فرض؛ با مرتب‌سازی دستی همان ترتیب انتخابی دست نمی‌خورد */
     if(admSortK(kind) !== 'new-desc') return rows.slice();
     return rows.slice().sort((a, b) =>
-      (admIsDone(kind, a) ? 1 : 0) - (admIsDone(kind, b) ? 1 : 0));
+      (admIsDone(kind, admEff(kind, a)) ? 1 : 0) - (admIsDone(kind, admEff(kind, b)) ? 1 : 0));
   }
   /* صورت وضعیت، قرارداد و نامه: زیرپنجره‌ها بر اساس «وضعیت بررسی»،
      به ترتیب مسیر گردش (تنظیم ← داخلی ← پیمانکار ← کارفرما ← تأیید ←
@@ -89947,10 +89963,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }).join('');
       })();
     }
-    return groupBy(rows, row => admNotify(kind, row), ADM_FLOW).map(([v, list]) => {
+    return groupBy(rows, row => admNotify(kind, admEff(kind, row)), ADM_FLOW).map(([v, list]) => {
       const meta = ADM_FLOW_META[v] || {t: notifyLabel(v) || v, c:'off'};
       const key = kind + '|' + v;
-      const rvs = byRv ? groupBy(list, row => effectiveReview(row), RV_GRP_ORDER.concat([''])) : [];
+      const rvs = byRv ? groupBy(list, row => effectiveReview(admEff(kind, row)), RV_GRP_ORDER.concat([''])) : [];
       /* اگر فقط یک زیرپنجرهٔ وضعیت بررسی هست، لایهٔ دوم با همان شمار تکرار نمی‌شود؛ نامش کنار عنوان می‌آید */
       if(rvs.length === 1 && rvs[0][0]) return grpHtml(key, Object.assign({}, meta, {t: meta.t + ' · ' + rvGrpMeta(rvs[0][0]).t}), list, admByPartyHtml(kind, list, bodyHtml), false);
       const inner = rvs.length > 1
@@ -90112,7 +90128,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* موارد تکمیل‌شده ته فهرست می‌روند. کارِ باز باید بالا باشد؛
        چیزی که تمام شده فقط برای مرور لازم است. ترتیب داخل هر گروه
        دست نمی‌خورد. */
-    const admFinished = x => {
+    const admFinished = x0 => {
+      const x = x0.kind === 'contract' ? {kind: x0.kind, row: admEff('contract', x0.row)} : x0;
       const st = String(pick(x.row, AD.review) || '');
       if(st === 'تایید شده' || st === RV_PAID || st === RV_CANCEL) return true;
       if(x.kind === 'statement') return !!String(pick(x.row,AD.sPayDate) || '').trim();
@@ -90360,6 +90377,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const srch = !!(qAdmin || kindFilter || otherFilter || elVal('fAdmOwner'));
       admCatsPaint(adminAll, srch ? items : null);
       if(av) av.classList.toggle('searching', srch);
+      /* جست‌وجو در همهٔ بخش‌ها: بخش دستهٔ فعلی (که نوار جست‌وجو در آن است) اول می‌آید تا نوار از جایش پایین نرود */
+      if(av && srch && admCat){ const hs = document.getElementById('secAdm' + admCat), f0 = av.querySelector(':scope > .adm-sec'); if(hs && f0 && hs !== f0 && hs.parentNode === av) av.insertBefore(hs, f0); }
       admSetCat(admCat, true);
       /* جست‌وجو: هر بخشی که نتیجه دارد باز می‌شود و بخش‌های بی‌نتیجه
          پنهان می‌مانند؛ قبلاً نتیجه‌ها داخل بخش‌های بسته گم می‌شدند. */
@@ -90384,7 +90403,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const adminFilters = filterGroup([
     {id:'fAdmKind',   val: x => x.kind, fixed:true},
     {id:'fAdmParty',  val: x => admParty(x.kind, x.row)},
-    {id:'fAdmNotify', val: x => admNotify(x.kind, x.row)}
+    {id:'fAdmNotify', val: x => admNotify(x.kind, admEff(x.kind, x.row))}
   ], () => adminAll, () => applyAdminFilters());
 
   // انتخاب مسئول، جدا از موتور فیلتر چون لیست کشویی عکس‌دار است
@@ -90429,14 +90448,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(rs && !rs.__aq){ rs.__aq = 1; rs.addEventListener('click', () => { AQ.st = ''; AQ.amin = 0; AQ.amax = 0; AQ.from = ''; AQ.to = ''; F.querySelectorAll('[data-aqst], [data-aqa], [data-aqd]').forEach(i => { i.value = ''; }); applyAdminFilters(); }); } }
   document.addEventListener('change', e => { const t = e.target; if(!t.closest) return; if(t.matches('[data-aqst]')){ AQ.st = t.value; applyAdminFilters(); } else if(t.matches('[data-aqa]')){ AQ[t.dataset.aqa] = (+toEn(String(t.value).replace(/[,،\s]/g, '')) || 0) * 10; applyAdminFilters(); } });
   const AQ_STK = new Set(['statement', 'contract']);
-  function aqAdvOk(x){ if(!AQ_STK.has(x.kind)) return true; if(AQ.st){ let v = ''; try{ v = String(effectiveReview(x.row) || pick(x.row, AD.review) || ''); }catch(e){} if(v !== AQ.st) return false; }
+  function aqAdvOk(x){ if(!AQ_STK.has(x.kind)) return true; if(AQ.st){ let v = ''; const er = admEff(x.kind, x.row); try{ v = String(effectiveReview(er) || pick(er, AD.review) || ''); }catch(e){} if(v !== AQ.st) return false; }
     if(AQ.amin || AQ.amax){ const a = moneyNum(pick(x.row, x.kind === 'statement' ? AD.sAmount : AD.cAmount)) || 0; if(AQ.amin && a < AQ.amin) return false; if(AQ.amax && a > AQ.amax) return false; }
     return true; }
   const AQ_F = [['', 'همه'], ['open', 'باز'], ['alert', 'نیاز به توجه'], ['hot', 'بحرانی'], ['mine', 'منتظر من'], ['done', 'تمام‌شده']];
-  const aqDateOf = x => { const r = x.row; const v = exact(r, 'تاریخ ارسال') || exact(r, 'تاریخ') || exact(r, 'تاریخ جلسه') || ''; return normDate(v) || ''; };
+  const aqDateOf = x => { const r = admEff(x.kind, x.row); const v = exact(r, 'تاریخ ارسال') || exact(r, 'تاریخ') || exact(r, 'تاریخ جلسه') || ''; return normDate(v) || ''; };
   /* وضعیت هر سند در یک دور فیلتر/شمارش فقط یک بار حساب می‌شود */
   let aqMemo = null, aqMemoT = 0;
-  function aqOk(x, f){ const k = x.kind, r = x.row; let me = ''; try{ me = nameKey(activeUserName()); }catch(e){}
+  function aqOk(x, f){ const k = x.kind, r = admEff(x.kind, x.row); let me = ''; try{ me = nameKey(activeUserName()); }catch(e){}
     if(!aqMemo || Date.now() - aqMemoT > 400){ aqMemo = new Map(); aqMemoT = Date.now(); setTimeout(() => { aqMemo = null; }, 0); }
     let M = aqMemo.get(r); if(!M){ M = {}; aqMemo.set(r, M); }
     const done = M.d != null ? M.d : (M.d = (() => { try{ return admDoneState(k, r).cls === 'ok'; }catch(e){ return false; } })());
