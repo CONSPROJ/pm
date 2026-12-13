@@ -42517,7 +42517,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     empWatch(A.statements, 'statement',
       r => 'صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''));
     empWatch(A.contracts, 'contract',
-      r => 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''));
+      r => ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''));
 
     (A.statements || []).forEach(r => {
       if(isPaid(r)) return;
@@ -42555,7 +42555,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       endSeen.add(String(pick(r,AD.id)));
       out.push({level: S.level, kind:'contract', id: pick(r,AD.id), who,
         stage: 'اتمام قرارداد', stageDays: S.over || 0,
-        title: 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''),
+        title: ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
         note: window.ctrEndMsg(S) + (S.over ? ' — الحاقیهٔ تمدید ثبت نشده' : '')});
     });
     (A.contracts || []).forEach(r => {
@@ -42564,14 +42564,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const n = pick(r,AD.cNotify);
       const od = dueOver(r);
       if((n === 'برون‌سازمانی' || n === 'درون‌سازمانی') && !od) return;
-      if(!od && !admInDraft(r)){ stageWatch(r, 'contract', 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || '')); return; }
+      if(!od && !admInDraft(r)){ stageWatch(r, 'contract', ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || '')); return; }
       const dl = daysSince(pick(r,AD.cDate) || pick(r,AD.cStart));
       if(od){
         const who0 = pick(r, AD_OWNER.contract);
         if(!mine(who0)) return;
         out.push({od: od, level:'hot', kind:'contract', id: pick(r,AD.id), who: who0,
           stageDays: reviewStageDays(r), stage: String(pick(r,AD.review) || ''),
-          title: 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''),
+          title: ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
           note: 'موعد ' + faDur(od) + ' گذشته و هنوز ابلاغ نشده'});
         return;
       }
@@ -42581,7 +42581,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const cd = reviewStageDays(r);
       out.push({od: dl, level: dl > ADM_HOT_DAYS ? 'hot' : 'warm', kind:'contract', id: pick(r,AD.id), who,
         stageDays: cd, stage: String(pick(r,AD.review) || ''),
-        title: 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''),
+        title: ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
         note: toFa(dl) + ' روز در حال تنظیم و هنوز ابلاغ نشده'});
     });
 
@@ -42659,7 +42659,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     rvWaiting(A.statements, 'statement', r =>
       'صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''));
     rvWaiting(A.contracts, 'contract', r =>
-      'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''));
+      ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''));
 
     /* قرارداد بدون تاریخ اتمام بحرانی نمی‌شود؛ فقط هشدار عادی */
     out.forEach(x => {
@@ -51484,6 +51484,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return ctEffMap.get(nk) || r;
   }
   window.admEff = (kind, r) => (kind === 'contract' && r ? ctEffRow(r) : r);
+  /* شمارش اسناد: قرارداد و الحاقیه‌هایش یک سند حساب می‌شوند (با وضعیت آخرین الحاقیه)؛ بقیهٔ اسناد همان */
+  window.admColl = L => { const seen = new Set(), out = [];
+    (L || []).forEach(x => { if(!x || x.kind !== 'contract' || !x.row){ out.push(x); return; } let k = ''; try{ k = cctNoK(x.row); }catch(e){}
+      if(!k){ out.push(x); return; } if(seen.has(k)) return; seen.add(k); out.push(Object.assign({}, x, {row: ctEffRow(x.row)})); });
+    return out; };
+  /* نام قرارداد در اعلان، کارت فعالیت و هشدار: «قرارداد C-12 · الحاقیهٔ ۲» تا الحاقیه با خود قرارداد یکی دیده نشود */
+  window.ctLbl = r => { let n = 0; try{ n = cctAddV(r); }catch(e){} return 'قرارداد ' + (pick(r,AD.cNo) || '') + (n ? ' · الحاقیهٔ ' + toFa(n) : ''); };
   function cctRows(){
     /* همهٔ قراردادهای بخش اسناد؛ اگر دفتر فنی هنوز باز نشده، از بستهٔ دریافت‌شده */
     const L = ((typeof adminAll !== 'undefined' && adminAll) || []).filter(x => x.kind === 'contract').map(x => x.row);
@@ -64414,7 +64421,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* چهار عدد با همان معیار فیلترهای سریع داخل هر بخش */
       let ld = true; try{ ld = !!adminLoaded; }catch(e){}
       const cnt = f => { try{ return window.dsCount ? window.dsCount(f) : 0; }catch(e){ return 0; } };
-      const all = (() => { try{ return (adminAll || []).filter(x => x && x.row).length; }catch(e){ return 0; } })();
+      const all = (() => { try{ return admColl((adminAll || []).filter(x => x && x.row)).length; }catch(e){ return 0; } })();
       const ST = [['mine', 'منتظر من', 'بررسی یا پاسخ شما', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>'], ['alert', 'نیاز به توجه', 'هشدار و دیرکرد', '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
         ['open', 'در گردش', 'هنوز بسته نشده', '<path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v4h-4"/>'], ['done', 'تمام‌شده', all ? 'از ' + toFa(all) + ' سند' : 'بسته و بایگانی', '<path d="M5 12.5l4.5 4.5L19 7.5"/>']];
       const tile = x => { const n = ld ? cnt(x[0]) : null, hot = (x[0] === 'mine' || x[0] === 'alert') && n, ok = x[0] === 'done' && n;
@@ -79860,7 +79867,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const r = rowMap.get(id, kind) || {};
     const title = (kind === 'statement')
       ? ('صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''))
-      : ('قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''));
+      : (ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''));
     const msg = me + ' بررسی داخلی این مورد را به شما سپرد.';
     for(const w of added){
       if(!w || nameKey(w) === nameKey(me)) continue;
@@ -88916,9 +88923,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const n = admNotify(x.kind, x.row);
       return n === 'برون‌سازمانی' || n === 'درون‌سازمانی';
     };
-    setTimeout(() => { try{ arcCount(); if(admCat === 'archive') arcRender(); if(admCat === 'all') allRender(); const n = document.querySelector('[data-acn="all"]'); if(n) n.textContent = toFa((adminAll || []).filter(x => x && KIND_LABEL[x.kind]).length); }catch(e){} }, 0);
+    setTimeout(() => { try{ arcCount(); if(admCat === 'archive') arcRender(); if(admCat === 'all') allRender(); const n = document.querySelector('[data-acn="all"]'); if(n) n.textContent = toFa(admColl((adminAll || []).filter(x => x && KIND_LABEL[x.kind])).length); }catch(e){} }, 0);
     ADM_ORDER.forEach(k => {
-      const L = (items || []).filter(x => x.kind === k);
+      const L = admColl((items || []).filter(x => x.kind === k));
       let open = 0, hot = 0;
       L.forEach(x => { if(!fin(x)) open++; try{ if(admCardHot(k, x.row)) hot++; }catch(e){} });
       const n = document.querySelector('[data-acn="' + k + '"]'); if(n) n.textContent = toFa(L.length);
@@ -88932,7 +88939,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* در حالت جست‌وجو، تعداد نتیجهٔ هر دسته روی کارتش */
       if(c){
         if(found){
-          const fn = found.filter(x => x.kind === k).length;
+          const fn = admColl(found.filter(x => x.kind === k)).length;
           if(sb) sb.innerHTML = '<em class="acat-res' + (fn ? '' : ' z') + '">' + (fn ? toFa(fn) + ' نتیجه' : 'بدون نتیجه') + '</em>';
           c.classList.toggle('nores', !fn);
           c.classList.add('res');
@@ -90165,7 +90172,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       [sec, box, form, addBtn].forEach(el => { if(el) el.style.display = hide ? 'none' : ''; });
       if(form) form.style.display = hide || kindFilter || otherFilter ? 'none' : '';
 
-      if(cnt) cnt.textContent = toFa(list.length);
+      if(cnt) cnt.textContent = toFa(admColl(list).length);
 
 
 
@@ -90485,7 +90492,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(!base) return;
     let cat = ''; try{ cat = admCat || ''; }catch(e){} const B = base.filter(x => !cat || x.kind === cat);
     let M = bar.querySelector(':scope > .aq-main'); if(!M){ bar.innerHTML = '<div class="aq-main"></div><div class="aq-side"></div>'; M = bar.firstChild; }
-    M.innerHTML = '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = B.filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
+    M.innerHTML = '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
       /* بازهٔ تاریخ به پنل فیلتر رفت تا بالای فهرست خلوت بماند؛ اینجا فقط یادآور بازهٔ فعال */
       + (AQ.from || AQ.to ? '<span class="aq-dtx">' + esc((AQ.from ? 'از ' + toFa(AQ.from) : '') + (AQ.to ? ' تا ' + toFa(AQ.to) : '')) + '</span>' : '')
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
@@ -90520,7 +90527,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(b.dataset.aqx){ AQ.f = ''; AQ.from = ''; AQ.to = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
   document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-aqd]'); if(!i) return; AQ[i.dataset.aqd] = normDate(i.value) || ''; applyAdminFilters(); });
   /* شمار اسناد با همان معیار فیلترهای سریع (برای صفحهٔ آغاز اسناد و سربرگ هر بخش) */
-  window.dsCount = (f, k) => { let n = 0; (adminAll || []).forEach(x => { if(x && x.row && (!k || x.kind === k) && aqOk(x, f)) n++; }); return n; };
+  window.dsCount = (f, k) => { let n = 0; admColl(adminAll || []).forEach(x => { if(x && x.row && (!k || x.kind === k) && aqOk(x, f)) n++; }); return n; };
   window.dsQuick = f => { AQ.f = f || ''; applyAdminFilters(); };
   window.dsQuickOn = () => AQ.f;
   function applyAdminFilters(){
@@ -108364,7 +108371,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         : ((n === 'برون‌سازمانی' || n === 'درون‌سازمانی') ? 'done' : (n === 'Hold' ? 'todo' : 'doing'));
       const ow = outsideOwner(r, AD.cParty);
       const before = out.length, ro = rjOf(r);
-      mk(rjTi(ro, 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || '')),
+      mk(rjTi(ro, ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || '')),
         ow || pick(r, AD_OWNER.contract), 'قرارداد',
         (ro && ro.d) || pick(r,AD.cDate) || pick(r,AD.cStart), (ro && ro.due) || pick(r,AD.due),
         status, pick(r,AD.cParty), 'contract', pick(r,AD.id), {row: r});
@@ -108412,7 +108419,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
            + (pick(r,AD.sName) || pick(r,AD.sParty) || ''),
       r => pick(r,AD.sDate));
     rvRows(A.contracts, 'contract', 'قرارداد',
-      r => 'قرارداد ' + (pick(r,AD.cNo) || '') + ' — ' + (pick(r,AD.cTitle) || ''),
+      r => ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
       r => pick(r,AD.cDate) || pick(r,AD.cStart));
 
     (A.minutes || []).forEach(r => mkMinute(r));
@@ -113916,7 +113923,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(mine && !role) return;
       const docNo = {statement: pick(row,AD.sNo), contract: pick(row,AD.cNo),
                      letter: pick(row,AD.lNo), minute: pick(row,AD.mIdx)}[kind];
-      const title = (KIND_LABEL[kind] || '') + (docNo ? ' ' + toFa(docNo) : '')
+      const title = (KIND_LABEL[kind] || '') + (docNo ? ' ' + toFa(docNo) : '') + (kind === 'contract' && window.ctAddNo && window.ctAddNo(row) ? ' · الحاقیهٔ ' + toFa(window.ctAddNo(row)) : '')
         + ' — ' + (admParty(kind, row) || pick(row,AD.sName) || pick(row,AD.cTitle)
                  || pick(row,AD.lSubject) || pick(row,AD.mSubject) || '');
       const note = (kind === 'minute' ? pick(row,AD.mText) : '')
@@ -114120,7 +114127,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
                      letter: pick(row,AD.lNo), minute: pick(row,AD.mIdx)}[kind];
       let ttl = '';
       try{
-        ttl = (KIND_LABEL[kind] || '') + (docNo ? ' ' + toFa(docNo) : '')
+        ttl = (KIND_LABEL[kind] || '') + (docNo ? ' ' + toFa(docNo) : '') + (kind === 'contract' && window.ctAddNo && window.ctAddNo(row) ? ' · الحاقیهٔ ' + toFa(window.ctAddNo(row)) : '')
           + ' — ' + (admParty(kind, row) || pick(row,AD.sName) || pick(row,AD.cTitle)
                    || pick(row,AD.lSubject) || pick(row,AD.mSubject) || '');
       }catch(e){}
