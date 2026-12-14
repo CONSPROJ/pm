@@ -42900,9 +42900,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const st = String(pick(r,AD.review) || '');
       /* ردِ باز با مهلت اصلاح: نزدیک یا گذشتنِ مهلت، هشدار برای اصلاح‌کننده (مسئول) */
       let ro = null; try{ ro = RJ_SIDE[st] ? rjOpenOf(r) : null; }catch(e){}
+      /* ردِ باز و هنوز دور از مهلت: کار اصلاح‌کننده است و در «نیاز به اقدام» او می‌ماند تا دوباره بفرستد
+         (پیش‌تر فقط یک نظر می‌رفت که فردایش از فهرست می‌افتاد و سند ردشده گم می‌شد) */
+      if(ro && !(ro.due && ro.left != null && ro.left <= 1)){
+        const who = ro.fix || pick(r, AD_OWNER[kind] || AD_OWNER.statement);
+        if(!mine(who)) return;
+        const w = String(ro.why || ro.cats.join('، ') || '').split('\n')[0];
+        out.push({level: 'warm', kind, id: pick(r,AD.id), who, stageDays: ro.days, stage: st, title,
+          note: st + (ro.by ? ' توسط ' + String(ro.by).replace(/^(آقای|خانم|مهندس)\s+/, '') : '') + (w ? ' («' + (w.length > 60 ? w.slice(0, 60) + '…' : w) + '»)' : '')
+            + '؛ منتظر اصلاح و ارسال دوباره' + (ro.due && ro.left != null ? ' · مهلت ' + toFa(ro.left) + ' روز دیگر' : '')});
+        return;
+      }
       if(ro && ro.due && ro.left != null){
         if(ro.left > 1) return;
-        const who = pick(r, AD_OWNER[kind] || AD_OWNER.statement);
+        const who = ro.fix || pick(r, AD_OWNER[kind] || AD_OWNER.statement);
         if(!mine(who)) return;
         const w = String(ro.why || ro.cats.join('، ') || '').split('\n')[0];
         out.push({level: ro.left < 0 ? 'hot' : 'warm', kind, id: pick(r,AD.id), who, stageDays: ro.days, stage: st, title,
@@ -43808,13 +43819,24 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
      دیشب آمده از دست نمی‌رود. */
   const FEED_MAX_AGE_DAYS = 1;
 
-  function feedTooOld(stamp){
+  /* «امروز»، «دیروز»، «۳ روز پیش» از زمان ثبت */
+  function feedAgo(stamp){
+    if(!stamp) return '';
+    const p = (typeof stampParts === 'function') ? stampParts(stamp) : null;
+    if(!p) return '';
+    const d = new Date(p.y, (p.m || 1) - 1, p.d || 1), t = new Date(); t.setHours(0, 0, 0, 0);
+    if(isNaN(d)) return '';
+    const n = Math.round((t - d) / 86400000);
+    if(n > 3650) return '';
+    return n <= 0 ? 'امروز' : n === 1 ? 'دیروز' : toFa(n) + ' روز پیش';
+  }
+  function feedTooOld(stamp, maxDays){
     if(!stamp) return false;                 // تاریخ ندارد، قضاوت نمی‌کنیم
     const p = (typeof stampParts === 'function') ? stampParts(stamp) : null;
     if(!p) return false;
     const d = new Date(p.y, (p.m || 1) - 1, p.d || 1);
     if(isNaN(d)) return false;
-    return ((Date.now() - d.getTime()) / 86400000) > FEED_MAX_AGE_DAYS;
+    return ((Date.now() - d.getTime()) / 86400000) > (maxDays || FEED_MAX_AGE_DAYS);
   }
 
   /* کسانی که سند الان نزدشان است؛ null یعنی همان مسئول خودِ سند */
@@ -43833,7 +43855,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const st = String(pick(r,AD.review) || '');
     /* نزد کارفرما یعنی نزد طرف کارفرما، نه شخصی که در چارت اول آمده و در مسیر سند نیست */
     if(st === 'بررسی کارفرما') return ['کارفرما'];
-    if(st === 'بررسی داخلی' || st === 'رد داخلی'){
+    /* ردِ داخلی دست اصلاح‌کننده است (مسئول سند)، نه بررسی‌کننده‌ها */
+    if(st === 'رد داخلی'){ let f = ''; try{ const ro = rjOpenOf(r); f = (ro && ro.fix) || pick(r, AD_OWNER[kind] || AD_OWNER.statement) || ''; }catch(e){} return f ? [f] : null; }
+    if(st === 'بررسی داخلی'){
       let w = []; try{ const D = reviewersDoneOf(r); w = (reviewersOf(r) || []).filter(n => !D.has(nameKey(n))); }catch(e){}
       return w.length ? w : null;
     }
@@ -43861,7 +43885,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }
       if(kind === 'minute' || kind === 'letter') return null;
       if(st === 'بررسی کارفرما') return ok('کارفرما', rvEmployerDays(r));
-      if(st === 'بررسی داخلی' || st === 'رد داخلی'){
+      if(st === 'رد داخلی'){
+        let f = '', d = null; try{ const ro = rjOpenOf(r); f = (ro && ro.fix) || pick(r, AD_OWNER[kind] || AD_OWNER.statement) || ''; d = ro && ro.days != null ? ro.days : admStageDays(r); }catch(e){}
+        return ok(String(f || 'مسئول سند').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, ''), d);
+      }
+      if(st === 'بررسی داخلی'){
         let w = []; try{ const D = reviewersDoneOf(r); w = (reviewersOf(r) || []).filter(n => !D.has(nameKey(n))); if(!w.length) w = reviewersOf(r) || []; }catch(e){}
         return ok(w.length ? w.map(n => String(n).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')).slice(0, 2).join('، ') : 'بررسی داخلی', rvInternalDays(r));
       }
@@ -43901,6 +43929,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       let held = null;
       if(ADM_FEED_K.indexOf(x.kind) !== -1){
         try{ const aid = String((x.row && x.row.__admId) || x.id); const a0 = (adminAll || []).find(a => a.kind === x.kind && String(pick(a.row,AD.id)) === aid); held = a0 && admHeldBy(x.kind, a0.row); }catch(e){}
+        try{ if(held && nameKey(held.who) === nameKey(String(me || '').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, ''))) held = Object.assign({}, held, {who: 'شما'}); }catch(e){}
       }
       /* کارِ خودم: هر بامداد دوباره تازه (تا حل نشده یادم بماند).
          بحرانیِ دیگران (نظارتی): یک بار خوانده = خوانده؛ فقط وقتی مرحله‌اش عوض شود دوباره تازه می‌شود. */
@@ -44024,6 +44053,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
                || 'تلنگر',
         text: (function(){ const p = ndParse(pick(r,N.msg)); return (p.urg ? p.urg + ' · ' : '') + p.text + (p.dl ? ' · مهلت: ' + p.dl : ''); })(),
         urg: ndParse(pick(r,N.msg)).urg,
+        /* واگذاری خودکار بررسی/اصلاح سند: جملهٔ خودش را دارد، نه «یادآوری فرستاد» */
+        asg: (function(){ const m = String(pick(r,N.msg) || ''); return /بررسی داخلی این مورد را به شما سپرد/.test(m) ? 'rv' : /برای اصلاح به شما سپرد/.test(m) ? 'fix' : /این مورد را برای بررسی داخلی ابلاغ کرد/.test(m) ? 'ntf' : ''; })(),
         time: pick(r,N.time),
         /* پرداخت و … — تاریخ خودِ رویداد (نه روز ثبتش) از متن پیام: «… در ۱۴۰۵/۰۷/۱۱ واریز شد» */
         evDate: isDone ? feedEvDate(pick(r,N.msg)) : '', evLbl: isDone && /پرداخت|واریز|تسویه/.test(String(pick(r,N.title) || '') + String(pick(r,N.msg) || '')) ? 'تاریخ پرداخت' : 'تاریخ رویداد',
@@ -44132,8 +44163,12 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 
     // تازه‌ها بالا، بعد بر اساس زمان
     const gone = feedClearedSet();
+    /* سپردن بررسی یا اصلاح یک سند تا وقتی کار سر جایش است می‌ماند (ndStale خودش بعد از انجام برش می‌دارد)؛
+       تلنگر نخوانده تا یک هفته؛ بقیه همان امروز و دیروز */
+    const ndKeep = x => x.cat === 'nudge' && !!x.asg;
     out = out.filter(x =>
-      (x.cat !== 'nudge' && x.cat !== 'comment' && x.cat !== 'mention') || !feedTooOld(x.time));
+      (x.cat !== 'nudge' && x.cat !== 'comment' && x.cat !== 'mention') || ndKeep(x)
+      || (!x.seen && x.cat !== 'comment' ? !feedTooOld(x.time, 7) : !feedTooOld(x.time)));
     /* ترتیب: نخوانده‌ها بالا، بعد شدت (بحرانی پیش از هشدار پیش از خبر)،
        و در آخر تازه‌ترین. مورد بحرانیِ خوانده‌شده نباید بالای یک تلنگر
        نخوانده بنشیند، برای همین «خوانده‌نشده» اول می‌آید. */
@@ -44259,7 +44294,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     } else {
       /* دسته‌ها: فقط وقتی بیش از یک دسته اعلان دارد */
       const grpN = {}, grpAny = {};
-      mine.forEach(x => { const g = feedGrpOf(x); grpAny[g] = 1; if(!x.seen) grpN[g] = (grpN[g] || 0) + 1; });
+      /* شمارش هر سند یک بار، مثل خود فهرست که پیام‌های یک سند را یک ردیف می‌کند */
+      const grpK = new Set();
+      mine.forEach(x => { const g = feedGrpOf(x); grpAny[g] = 1; if(x.seen) return; const k = feedDocKey(x); if(k){ if(grpK.has(g + '|' + k)) return; grpK.add(g + '|' + k); } grpN[g] = (grpN[g] || 0) + 1; });
       if(feedCat && !grpAny[feedCat]) feedCat = '';
       const gl = FEED_GRP.filter(g => grpAny[g[0]]);
       if(gl.length > 1) h += '<div class="nr-chips" role="tablist">' + [['', 'همه']].concat(gl).map(g => { const n = g[0] ? grpN[g[0]] : mineNew;
@@ -44268,7 +44305,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         + (mineNew ? '<button type="button" class="nr-lk" id="fReadAll">' + FEED_ICON.readAll + 'خواندن همه</button>' : '')
         + (mineSeen ? '<button type="button" class="nr-lk' + (feedShowSeen ? ' on' : '') + '" id="fToggleSeen">' + (feedShowSeen ? 'پنهان کردن خوانده‌شده‌ها' : 'خوانده‌شده‌ها (' + toFa(mineSeen) + ')') + '</button>' : '')
         + '</div>';
-      const rows = feedGroupRows(mine.filter(visible).filter(x => !feedCat || feedGrpOf(x) === feedCat).sort((a, b) => (a.seen ? 1 : 0) - (b.seen ? 1 : 0) || tsOf(b) - tsOf(a)));
+      const actRk = x => (feedCat === 'act' ? (x.asg ? 0 : x.dcat === 'nudge' ? 1 : 2) : 0);
+      const rows = feedGroupRows(mine.filter(visible).filter(x => !feedCat || feedGrpOf(x) === feedCat).sort((a, b) => (a.seen ? 1 : 0) - (b.seen ? 1 : 0) || actRk(a) - actRk(b) || tsOf(b) - tsOf(a)));
       if(!rows.length){
         h += feedEmptyHtml(mine.length ? 'همه‌چیز خوانده شده' : 'اعلانی برای شما نیست', mine.length ? 'خوانده‌شده‌ها را با دکمهٔ بالا ببینید.' : 'تلنگر، نظر، نام‌بردن و کارهایی که به شما سپرده می‌شود اینجا می‌آید.');
       } else {
@@ -44277,7 +44315,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         if(!feedCat){
           const act = rows.filter(x => !x.seen && feedGrpOf(x) === 'act');
           if(act.length > 4){
-            const rk = x => (x.dcat === 'nudge' ? 0 : x.level === 'hot' ? 1 : 2), odv = x => (typeof x.od === 'number' ? x.od : -1);
+            const rk = x => (x.asg ? -1 : x.dcat === 'nudge' ? 0 : x.level === 'hot' ? 1 : 2), odv = x => (typeof x.od === 'number' ? x.od : -1);
             act.sort((a, b) => rk(a) - rk(b) || odv(b) - odv(a) || tsOf(b) - tsOf(a));
             h += '<div class="nr-day nr-act">نیاز به اقدام شما <span>' + toFa(act.length) + '</span></div><div class="nr-list">' + act.slice(0, 3).map(x => feedRowHtml(x, idx++)).join('') + '</div>'
               + '<button type="button" class="nr-more" data-fcat="act">همهٔ ' + toFa(act.length) + ' مورد نیاز به اقدام ›</button>';
@@ -44331,14 +44369,17 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const who = pplTx || shortNm(whoF);
     /* جملهٔ کامل و رسمی: «فلانی برای «سند» یادآوری فرستاد» و پیام در خط دوم داخل گیومه */
     const T = '<b class="nr-o">' + esc(x.title) + '</b>', W = '<b class="nr-w">' + esc(who) + '</b>';
+    const ASG = {rv: W + ' بررسی داخلی ' + T + ' را به شما سپرد', fix: W + ' ' + T + ' را برای اصلاح به شما سپرد', ntf: W + ' ' + T + ' را برای بررسی داخلی ابلاغ کرد'};
     const VERB = {nudge: W + ' برای ' + T + ' یادآوری فرستاد', comment: W + ' روی ' + T + ' نظر گذاشت', mention: W + ' در ' + T + ' از شما نام برد', done: W + ' ' + T + ' را تکمیل‌شده اعلام کرد'};
     const hz = x.hse || null;
     const line1 = hz ? '<b class="nr-o">' + esc(hz.typ) + (hz.zone ? ' در ' + esc(hz.zone) : '') + '</b>' + (hz.svT ? ' <em class="nr-hsv">' + esc(hz.svT) + '</em>' : '')
-      : (who && VERB[x.dcat]) ? VERB[x.dcat] : T;
-    const quote = !hz && !!(who && VERB[x.dcat] && tx);
+      : (who && x.asg && ASG[x.asg]) ? ASG[x.asg] : (who && VERB[x.dcat]) ? VERB[x.dcat] : T;
+    /* واگذاری: به‌جای نقل پیام، چقدر از سپردن گذشته و وضعیت فعلی سند (از هشدار همان سند) */
+    const asgDue = x.asg && x.__grp ? x.__grp.find(y => y.cat === 'due') : null;
+    const quote = !hz && !x.asg && !!(who && VERB[x.dcat] && tx);
     const stg = x.stage ? (/^نزد /.test(x.stage) ? x.stage : 'در «' + x.stage + '»') + (x.stageDays ? ' · ' + toFa(x.stageDays) + ' روز' : '') : '';
-    const meta = quote ? '«' + tx + '»' : [x.dcat === 'critical' ? '' : FEED_SHORT[x.dcat] || '', x.dcat === 'critical' ? shortNm(x.who || '') : who, tx, stg].filter(Boolean).join(' · ');
-    const grp = x.__grp && x.__grp.length ? x.__grp : [];
+    const meta = x.asg ? [feedAgo(x.time), asgDue ? clean(asgDue.text).replace(/\s*·\s*[۰-۹\d]+\s*روز$/, '') : (x.asg === 'fix' ? 'منتظر اصلاح شما' : 'منتظر بررسی شما')].filter(Boolean).join(' · ') : quote ? '«' + tx + '»' : [x.dcat === 'critical' ? '' : FEED_SHORT[x.dcat] || '', x.dcat === 'critical' ? shortNm(x.who || '') : who, tx, stg].filter(Boolean).join(' · ');
+    const grp = x.__grp && x.__grp.length ? x.__grp.filter(y => y !== asgDue) : [];
     const unseenG = grp.filter(y => !y.seen);
     /* با زدن ردیف باز می‌شود: متن کامل، جزئیات، پیام‌های دیگر همان مورد و دکمه‌های اقدام */
     const avs = (x.avatars && x.avatars.length ? x.avatars : []).filter(n => nameKey(n) !== nameKey(activeUserName()));
@@ -88071,13 +88112,23 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* دسترسی سند به سند: هر نوع سند اجازهٔ خودش را دارد (سطح، سمت چارت، یا فرد — از پنل دسترسی‌ها)؛
      اسناد طراحی برای کسی که «همهٔ رشته‌ها» ندارد فقط رشته‌های سمت خودش. کاربر صفر همه را می‌بیند. */
   function docKindOk(kind){ try{ return can('doc.' + kind); }catch(e){ return true; } }
+  function docMine(kind, row){
+    if(!row || (kind !== 'statement' && kind !== 'contract' && kind !== 'design')) return false;
+    try{
+      const me = nameKey(activeUserName() || ''); if(!me) return false;
+      const own = [pick(row, AD_OWNER[kind] || ['مسئول']), pick(row, AD.eng)].some(n => n && nameKey(n) === me);
+      return own || reviewersOf(row).some(n => nameKey(n) === me);
+    }catch(e){ return false; }
+  }
   function docRowOk(x){
     if(!x) return false;
     /* نامهٔ درون‌سازمانیِ تیم دیگر دیده نمی‌شود؛ رونوشت همیشه */
     if(x.kind === 'letter' && window.ltrVisible){ const lv = window.ltrVisible(x.row); if(lv === false) return false; if(lv === 'cc') return true; }
     /* صورتجلسه‌ای که در آن حاضر، مسئول یا پیگیر هستم، حتی بی‌دسترسی به کل صورتجلسه‌ها */
     if(x.kind === 'minute' && !docKindOk('minute')){ try{ return !!(window.mnIsMine && window.mnIsMine(x.row, '')); }catch(e){ return false; } }
-    if(!docKindOk(x.kind)) return false;
+    /* سندی که خودم مسئول، نویسنده یا بررسی‌کننده‌اش هستم، حتی بی‌دسترسی به کل آن بخش دیده می‌شود؛
+       وگرنه کارتش باز نمی‌شد و نه می‌شد برای بررسی فرستاد، نه سهم خود را تأیید یا رد کرد */
+    if(!docKindOk(x.kind) && !docMine(x.kind, x.row)) return false;
     { const co = window.coScopeMe ? window.coScopeMe() : ''; if(co && !(window.coRowOk && window.coRowOk(x.kind, x.row, co))) return false; }
     if(x.kind !== 'design') return true;
     try{ if(can('doc.design.all')) return true; }catch(e){ return true; }
