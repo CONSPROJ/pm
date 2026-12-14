@@ -44268,13 +44268,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const shownAll = feedShown(feed);
     const critAll = shownAll.filter(x => x.dcat === 'critical');
     const crit = critAll.filter(x => window.feedCritOk(x)), execN = critAll.length - crit.length;
-    const mine = shownAll.filter(x => x.dcat !== 'critical');
+    /* کارهای اجرایی (فعالیت‌های برنامه، نه سند) زبانهٔ جدای «اجرایی» دارند تا اعلان‌های شخصی زیرشان گم نشود */
+    const meAll = shownAll.filter(x => x.dcat !== 'critical');
+    const execL = meAll.filter(feedIsExecRow), execNew = execL.filter(x => !x.seen).length;
+    const mine0 = meAll.filter(x => !feedIsExecRow(x));
+    const mine = feedTab === 'exec' ? execL : mine0;
     const mineNew = mine.filter(x => !x.seen).length, mineSeen = mine.length - mineNew;
-    if(sub) sub.textContent = mineNew ? toFa(mineNew) + ' اعلان تازه' : (mine.length ? 'همه خوانده شده‌اند' : 'اعلان تازه‌ای نیست');
+    const mine0New = mine0.filter(x => !x.seen).length;
+    if(sub) sub.textContent = (mine0New + execNew) ? toFa(mine0New + execNew) + ' اعلان تازه' : (meAll.length ? 'همه خوانده شده‌اند' : 'اعلان تازه‌ای نیست');
     if(feedTab === 'crit' && !critAll.length) feedTab = 'me';
+    if(feedTab === 'exec' && !execL.length) feedTab = 'me';
     let h = '';
     h += '<div class="nr-tabs" role="tablist">'
-      + '<button type="button" role="tab" class="nr-tab' + (feedTab === 'me' ? ' on' : '') + '" data-ftab="me">اعلان‌ها' + (mineNew ? '<i>' + toFa(mineNew) + '</i>' : '') + '</button>'
+      + '<button type="button" role="tab" class="nr-tab' + (feedTab === 'me' ? ' on' : '') + '" data-ftab="me">اعلان‌ها' + (mine0New ? '<i>' + toFa(mine0New) + '</i>' : '') + '</button>'
+      + (execL.length ? '<button type="button" role="tab" class="nr-tab' + (feedTab === 'exec' ? ' on' : '') + '" data-ftab="exec">اجرایی' + (execNew ? '<i>' + toFa(execNew) + '</i>' : '') + '</button>' : '')
       + (critAll.length ? '<button type="button" role="tab" class="nr-tab crit' + (feedTab === 'crit' ? ' on' : '') + '" data-ftab="crit">بحرانی‌ها<i>' + toFa(crit.length) + '</i></button>' : '')
       + '</div>';
     const tsOf = x => { const t = x.time ? Date.parse(String(x.time)) : NaN; return isFinite(t) ? t : 0; };
@@ -44298,7 +44305,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const grpK = new Set();
       mine.forEach(x => { const g = feedGrpOf(x); grpAny[g] = 1; if(x.seen) return; const k = feedDocKey(x); if(k){ if(grpK.has(g + '|' + k)) return; grpK.add(g + '|' + k); } grpN[g] = (grpN[g] || 0) + 1; });
       if(feedCat && !grpAny[feedCat]) feedCat = '';
-      const gl = FEED_GRP.filter(g => grpAny[g[0]]);
+      if(feedTab === 'exec') feedCat = '';
+      const gl = feedTab === 'exec' ? [] : FEED_GRP.filter(g => grpAny[g[0]]);
       if(gl.length > 1) h += '<div class="nr-chips" role="tablist">' + [['', 'همه']].concat(gl).map(g => { const n = g[0] ? grpN[g[0]] : mineNew;
         return '<button type="button" role="tab" class="nr-chip' + ((feedCat || '') === g[0] ? ' on' : '') + '" aria-selected="' + ((feedCat || '') === g[0]) + '" data-fcat="' + g[0] + '">' + g[1] + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>'; }).join('') + '</div>';
       h += '<div class="nr-bar">'
@@ -44309,6 +44317,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const rows = feedGroupRows(mine.filter(visible).filter(x => !feedCat || feedGrpOf(x) === feedCat).sort((a, b) => (a.seen ? 1 : 0) - (b.seen ? 1 : 0) || actRk(a) - actRk(b) || tsOf(b) - tsOf(a)));
       if(!rows.length){
         h += feedEmptyHtml(mine.length ? 'همه‌چیز خوانده شده' : 'اعلانی برای شما نیست', mine.length ? 'خوانده‌شده‌ها را با دکمهٔ بالا ببینید.' : 'تلنگر، نظر، نام‌بردن و کارهایی که به شما سپرده می‌شود اینجا می‌آید.');
+      } else if(feedTab === 'exec'){
+        /* اجرایی: عقب از موعد (بیشترین تأخیر بالا)، در جریان، تکمیل‌شده */
+        const odv = x => { if(typeof x.od === 'number') return x.od; if(x.__odv != null) return x.__odv;
+          let d = null; try{ const t = taskById(String((x.goto && x.goto.id) || '')); d = t ? daysSince(pick(t,T.due)) : null; }catch(e){}
+          if(d == null && /گذشته/.test(String(x.text || ''))) d = 1;
+          return (x.__odv = d == null ? -1 : d); };
+        const B = [['عقب از موعد', [], 'x:late'], ['در جریان', [], 'x:open'], ['تکمیل‌شده', [], 'x:done']];
+        rows.forEach(x => (x.cat === 'done' ? B[2] : odv(x) > 0 ? B[0] : B[1])[1].push(x));
+        B[0][1].sort((a, b) => (a.seen ? 1 : 0) - (b.seen ? 1 : 0) || odv(b) - odv(a));
+        B.forEach(([lb, L, k]) => { if(!L.length) return; const lim = feedLim[k] || 25;
+          h += '<div class="nr-day">' + lb + ' <span>' + toFa(L.length) + '</span></div><div class="nr-list">' + L.slice(0, lim).map(x => feedRowHtml(x, idx++)).join('') + '</div>'
+            + (L.length > lim ? '<button type="button" class="nr-more" data-fzmore="' + k + '">' + toFa(Math.min(50, L.length - lim)) + ' مورد دیگر</button>' : ''); });
       } else {
         /* نمای «همه»: وقتی کارهای منتظر زیاد است، سه مورد مهم‌تر بالا و بقیه در دستهٔ «نیاز به اقدام» — فهرست شلوغ نمی‌شود */
         let rest = rows;
@@ -44444,6 +44464,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const feedExecOn = () => { try{ return localStorage.getItem('siteLogM.feedExec.v1') === '1'; }catch(e){ return false; } };
   const feedIsExec = x => !(x.goto && FEED_DOC_K.indexOf(x.goto.kind) !== -1);
   window.feedCritOk = x => feedExecOn() || !feedIsExec(x);
+  /* ردیف اجرایی برای زبانهٔ «اجرایی»: موعد یا تکمیل یک فعالیت برنامه (نه سند، ایمنی، گزارش روزانه یا کار سازمان) */
+  const feedIsExecRow = x => !!x && !x.hse && (x.cat === 'due' || x.cat === 'done') && !(x.goto && /^(statement|contract|design|letter|minute|org|daily|ایمنی)$/.test(String(x.goto.kind || '')));
   /* چند رویدادِ یک سند در یک ردیف: اولی می‌ماند و بقیه در __grp («+N رویداد»؛ «خواندم» همه را خوانده می‌کند) */
   function feedGroupRows(L){ const out = [], by = new Map();
     L.forEach(x => { const k = feedDocKey(x); if(k && by.has(k)){ const g = by.get(k); (g.__grp = g.__grp || []).push(x); return; } x.__grp = null; if(k) by.set(k, x); out.push(x); });
@@ -44557,7 +44579,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(e.target.closest('#fReadAll')){
         const btn0 = e.target.closest('#fReadAll');
         btn0.disabled = true; btn0.textContent = '…';
-        const ids = feedCache.filter(x => !x.seen);
+        /* فقط همان زبانه: «خواندن همه» در اعلان‌ها کارهای اجرایی را خوانده نمی‌کند و برعکس */
+        const ids = feedCache.filter(x => !x.seen && (x.dcat === 'critical' ? feedTab === 'crit' : (feedTab === 'exec') === feedIsExecRow(x)));
         for(const x of ids){ if(x.nid) await sendAction({action:'nudgeRead', id: x.nid}); }
         feedMarkSeen(ids.map(x => x.fid));
         if(typeof invalidateNudges === 'function') invalidateNudges();
