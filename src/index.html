@@ -28642,7 +28642,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   @media (prefers-reduced-motion: reduce){ .vm-card, .vm-ck, .sbf-vm > .vm-th, html.vm-going body{transition:none !important;animation:none !important;} }
 
   /* بدون اجازهٔ اکسل، دکمه‌های اکسل/CSV دیده نمی‌شوند */
-  html.no-xl :is([data-xlhub], .ws-bxl, .adm-export, .adm-xbtn.xls, .ico-btn.xls, [data-wup], [data-wfup], [data-wfdl], [data-wdl], [data-gtexp], [data-ulx="xls"], [data-mqwx], [data-mqmatx], [data-mqbx], #xlsPick, #xlsTpl, [data-whcsv], [data-qccsv], [data-pccsv], [data-mccsv], [data-rpxl], [data-ctdxl], #crewXls, .xls-block){display:none !important;}
+  html.no-xl :is([data-xlhub], .ws-bxl, .adm-export, .adm-xbtn.xls, .ico-btn.xls, [data-wup], [data-wfup], [data-wfdl], [data-wfpay], [data-wdl], [data-gtexp], [data-ulx="xls"], [data-mqwx], [data-mqmatx], [data-mqbx], #xlsPick, #xlsTpl, [data-whcsv], [data-qccsv], [data-pccsv], [data-mccsv], [data-rpxl], [data-ctdxl], #crewXls, .xls-block){display:none !important;}
 
   /* ====== مرکز گزارش و خروجی ====== */
   .rc-bg{z-index:1200;}
@@ -39322,6 +39322,8 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
 :is(html,#z0) :is(body,#z1) #chatModal #msgPeople{padding:2px 14px 18px !important;}
 :is(html,#z0) :is(body,#z1) #chatModal #msgPeople .rule.cm-sec{margin:14px 4px 7px !important;}
 :is(html,#z0) :is(body,#z1) #chatModal #msgPeople .rule.cm-sec h3{color:var(--ink) !important;font-size:11.5px !important;}
+:is(html,#z0) :is(body,#z1) #wrkBody .hrs-rg #wrkPayXls{height:38px !important;padding:0 16px !important;border-radius:12px !important;font-size:12.5px !important;font-weight:700 !important;background:var(--surface) !important;border:1px solid var(--line) !important;color:var(--ink) !important;margin-inline-end:8px;}
+:is(html,#z0) :is(body,#z1) #wrkBody .hrs-rg #wrkPayXls:hover{border-color:color-mix(in srgb, var(--ink) 25%, var(--line)) !important;}
 :is(html,#z0) :is(body,#z1) #chatModal #msgPeople > *{flex-shrink:0 !important;}
 /* ۸۴۱: سربرگ خلاصهٔ پیام‌ها دقیقاً هم‌شکل سربرگ بخش‌ها */
 :is(html,#z0) :is(body,#z1) #chatModal .cm-sh > .cm-ic{width:42px !important;height:42px !important;min-width:42px !important;max-width:42px !important;flex:0 0 42px !important;border-radius:14px !important;opacity:1 !important;background:linear-gradient(145deg, var(--brand-a, #4b8db3), var(--brand-b, #2f6f8f)) !important;color:#fff !important;border:0 !important;align-items:center !important;justify-content:center !important;padding:0 !important;}
@@ -42482,7 +42484,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* ====== دروازهٔ اکسل: فعلاً فقط مدیر سامانه؛ مدیر می‌تواند «ورود و خروج اکسل» را به سطح، سمت یا شخص بدهد ====== */
   function xlOk(){ try{ return !!currentUser && can('xl.io'); }catch(e){ return false; } }
   window.xlOk = xlOk;
-  const XL_SEL = '[data-xlhub], .ws-bxl, .adm-export, .adm-xbtn.xls, .ico-btn.xls, [data-wup], [data-wfup], [data-wfdl], [data-wdl], [data-gtexp], [data-ulx="xls"], [data-mqwx], [data-mqmatx], [data-mqbx], #xlsPick, #xlsTpl, [data-whcsv], [data-qccsv], [data-pccsv], [data-mccsv], [data-rpxl], [data-ctdxl], #crewXls, .xls-block, input[type=file][accept*="xls"], input[type=file][accept*="csv"]';
+  const XL_SEL = '[data-xlhub], .ws-bxl, .adm-export, .adm-xbtn.xls, .ico-btn.xls, [data-wup], [data-wfup], [data-wfdl], [data-wfpay], [data-wdl], [data-gtexp], [data-ulx="xls"], [data-mqwx], [data-mqmatx], [data-mqbx], #xlsPick, #xlsTpl, [data-whcsv], [data-qccsv], [data-pccsv], [data-mccsv], [data-rpxl], [data-ctdxl], #crewXls, .xls-block, input[type=file][accept*="xls"], input[type=file][accept*="csv"]';
   function xlNo(){ try{ showDialog('warn', 'اکسل فقط با اجازهٔ مدیر', 'دانلود و بارگذاری اکسل فعلاً فقط با مدیر سامانه است. اگر لازم دارید، از مدیر بخواهید «ورود و خروج اکسل» را برایتان باز کند.'); }catch(e){ alert('اکسل فقط با اجازهٔ مدیر سامانه'); } }
   function xlSync(){ const on = xlOk(), de = document.documentElement; if(de.classList.contains('no-xl') === on) de.classList.toggle('no-xl', !on); }
   window.xlSync = xlSync;
@@ -111711,7 +111713,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         +   '<label class="hrs-d"><span>تا</span><input type="text" class="date-in" inputmode="numeric" data-hrsto="1" value="' + esc(toFa(t0)) + '"></label>'
         +   '<span class="hrs-q">' + [['7', '۷ روز'], ['30', '۳۰ روز'], ['m', 'این ماه'], ['pm', 'ماه قبل']].map(([k, t]) => '<button type="button" data-hrsq="' + k + '">' + t + '</button>').join('') + '</span>'
         +   '<button type="button" class="hrs-fri' + (wrkFriFull() ? ' on' : '') + '" data-hrsfri="1"' + (isAdminUser() ? '' : ' disabled') + ' title="' + (isAdminUser() ? 'تعیین برای همهٔ پروژه' : 'فقط ادمین تغییر می‌دهد') + '"><i></i>جمعهٔ کاری = روز کامل ۸ ساعته</button>'
-        +   '<span class="grow"></span><button type="button" class="mini go" id="wrkHrsXlsM">دانلود اکسل این بازه</button>'
+        +   '<span class="grow"></span><button type="button" class="mini" id="wrkPayXls" data-wfpay="1" title="هر کارگری که در این بازه در پروژه بوده، یک بار، با کارکرد و شبا">لیست حقوق</button><button type="button" class="mini go" id="wrkHrsXlsM">دانلود اکسل این بازه</button>'
         + '</div>'
         + '<div id="wrkHrsMonth"><div class="empty">در حال جمع‌بندی بازه…</div></div>'; }
 
@@ -111762,48 +111764,55 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function wrkRangeDays(){ const to = normDate(wrkHrsTo) || wrkDateVal(); let from = normDate(wrkHrsFrom); if(!from){ let c = to; for(let i = 0; i < 29; i++) c = faMinusDay(c); from = c; }
     if(faCmp(from, to) > 0){ const t0 = from; from = to; wrkHrsTo = t0; }
     const out = []; let c = normDate(wrkHrsTo) || to; for(let i = 0; i < 186 && c && faCmp(c, from) >= 0; i++){ out.push(c); c = faMinusDay(c); } return out.reverse(); }
+  /* جمع‌بندی بازه برای هر کارگر یکتا: جدول ماهانه، اکسل و لیست حقوق همه از همین می‌خوانند */
+  async function wrkRangeAgg(dates){
+    const from = dates[0], to = dates[dates.length - 1];
+    const {daily, ot} = await crewFetchRange(dates);
+    const by = new Map();
+    const get = w => {
+      const k = w.code || w.name;
+      if(!by.has(k)) by.set(k, {w, pno: w.pno || w.code || '', name: w.name, role: wrkRole(w, to) || wrkRole(w) || '', days:0, off:0, fri:0, hrs:0, oth:0, left:'', join:''});
+      return by.get(k);
+    };
+    const dMap = new Map(), oMap = new Map();
+    (daily || []).forEach(r => dMap.set(r.date_fa + '¦' + wrkRowKey(r), r));
+    (ot || []).forEach(r => { const k = r.date_fa + '¦' + wrkRowKey(r); oMap.set(k, (oMap.get(k) || 0) + (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r)); });
+    const fri = wrkFriFull();
+    dates.forEach(d => {
+      const isF = isFridayFa(d);
+      (workersAll || []).forEach(w => {
+        if(!wrkOnDay(w, d)) return;
+        const key = String(w.code || '');
+        const rec = dMap.get(d + '¦' + key) || dMap.get(toEn(d) + '¦' + key) || dMap.get(toFa(d) + '¦' + key);
+        /* جمعهٔ بی‌ثبت: تعطیل، نه حضور */
+        if(isF && !rec && !oMap.has(d + '¦' + key)) return;
+        const g = get(w);
+        const st = rec ? String(rec.state || 'ok') : 'ok';
+        if(st === 'off'){ g.off++; }
+        else{
+          const def = wrkDefTimes(d, w) || [];
+          const h = (rec && (rec.t_in || rec.t_out)) ? (wrkDayHours(rec.t_in, rec.t_out) || 0) : (wrkDayHours(def[0], def[1]) || 0);
+          if(h > 0 || !isF){ g.days++; if(isF) g.fri++; }
+          g.hrs += wrkDayCount(d, h);
+        }
+        g.oth += (oMap.get(d + '¦' + key) || 0);
+      });
+    });
+    /* شروع و ترک کار در بازه، از دوره‌های همکاری */
+    (workersAll || []).forEach(w => { wrkPeriodsOf(w).forEach(p2 => {
+      if(p2.to && faCmp(p2.to, from) >= 0 && faCmp(p2.to, to) <= 0){ const g = get(w); g.left = p2.to; }
+      if(p2.from && faCmp(p2.from, from) >= 0 && faCmp(p2.from, to) <= 0){ const g = get(w); g.join = p2.from; } }); });
+    const rows = Array.from(by.values()).sort((a, b) => (!!a.left - !!b.left) || String(a.role).localeCompare(String(b.role), 'fa') || String(a.name).localeCompare(String(b.name), 'fa'));
+    return {rows, daily, ot, from, to};
+  }
   async function wrkHrsMonthFill(){
     const box = document.getElementById('wrkHrsMonth');
     if(!box) return;
     try{
       const dates = wrkRangeDays(); if(!dates.length){ box.innerHTML = '<div class="empty">بازه درست نیست.</div>'; return; }
       const from = dates[0], to = dates[dates.length - 1];
-      const {daily, ot} = await crewFetchRange(dates);
-      const by = new Map();
-      const get = w => {
-        const k = w.code || w.name;
-        if(!by.has(k)) by.set(k, {w, pno: w.pno || w.code || '', name: w.name, role: wrkRole(w, to) || wrkRole(w) || '', days:0, off:0, fri:0, hrs:0, oth:0, left:'', join:''});
-        return by.get(k);
-      };
-      const dMap = new Map(), oMap = new Map();
-      (daily || []).forEach(r => dMap.set(r.date_fa + '¦' + wrkRowKey(r), r));
-      (ot || []).forEach(r => { const k = r.date_fa + '¦' + wrkRowKey(r); oMap.set(k, (oMap.get(k) || 0) + (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r)); });
+      const {rows} = await wrkRangeAgg(dates);
       const fri = wrkFriFull();
-      dates.forEach(d => {
-        const isF = isFridayFa(d);
-        (workersAll || []).forEach(w => {
-          if(!wrkOnDay(w, d)) return;
-          const key = String(w.code || '');
-          const rec = dMap.get(d + '¦' + key) || dMap.get(toEn(d) + '¦' + key) || dMap.get(toFa(d) + '¦' + key);
-          /* جمعهٔ بی‌ثبت: تعطیل، نه حضور */
-          if(isF && !rec && !oMap.has(d + '¦' + key)) return;
-          const g = get(w);
-          const st = rec ? String(rec.state || 'ok') : 'ok';
-          if(st === 'off'){ g.off++; }
-          else{
-            const def = wrkDefTimes(d, w) || [];
-            const h = (rec && (rec.t_in || rec.t_out)) ? (wrkDayHours(rec.t_in, rec.t_out) || 0) : (wrkDayHours(def[0], def[1]) || 0);
-            if(h > 0 || !isF){ g.days++; if(isF) g.fri++; }
-            g.hrs += wrkDayCount(d, h);
-          }
-          g.oth += (oMap.get(d + '¦' + key) || 0);
-        });
-      });
-      /* شروع و ترک کار در بازه، از دوره‌های همکاری */
-      (workersAll || []).forEach(w => { wrkPeriodsOf(w).forEach(p2 => {
-        if(p2.to && faCmp(p2.to, from) >= 0 && faCmp(p2.to, to) <= 0){ const g = get(w); g.left = p2.to; }
-        if(p2.from && faCmp(p2.from, from) >= 0 && faCmp(p2.from, to) <= 0){ const g = get(w); g.join = p2.from; } }); });
-      const rows = Array.from(by.values()).sort((a, b) => (!!a.left - !!b.left) || String(a.role).localeCompare(String(b.role), 'fa') || String(a.name).localeCompare(String(b.name), 'fa'));
       const r1 = n => Math.round(n * 10) / 10, L = rows.filter(g => g.left), J = rows.filter(g => g.join);
       const sum = k => rows.reduce((t, g) => t + g[k], 0);
       box.innerHTML = rows.length
@@ -111969,37 +111978,63 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     XLSX.writeFile(wb, 'کارکرد کارگران - ' + xlsSheetName(d) + '.xlsx');
   }
 
-  /* یک ماه کارکرد: سی روز منتهی به تاریخ انتخابی؛ هر روز برگهٔ خودش
-     با نام تاریخ، به‌علاوهٔ برگهٔ بازه‌ها برای کل ماه */
-  async function wrkHrsExcelMonth(){
+  /* لیست حقوق: هر کارگری که در بازه در پروژه بوده، یک بار، با کارکرد و اطلاعات واریز */
+  const XLS_PAY_COLS = ['ردیف','کد پرسنلی','نام و نام خانوادگی','سمت','روز حضور','روز غیبت','جمعه','ساعت کارکرد','ساعت اضافه‌کاری',
+    'دریافتی روزانه (ریال)','جریمه (روز)','نحوهٔ پرداخت','شماره شبا','بانک','صاحب حساب','نقدی آخر ماه (ریال)','شروع کار','ترک کار'];
+  function wrkPaySheetOf(rows, from, to){
+    const r1 = n => Math.round((+n || 0) * 10) / 10;
+    const L = rows.slice().sort(byPno);
+    const aoa = [['لیست حقوق کارگران — ' + toFa(from) + ' تا ' + toFa(to)], [], XLS_PAY_COLS];
+    L.forEach((g, i) => { const w = g.w || {}, ib = String(w.iban || '');
+      aoa.push([i + 1, g.pno, g.name, g.role, g.days, g.off || '', g.fri || '', r1(g.hrs), g.oth ? r1(g.oth) : '',
+        wrkPayAt(w, to) || '', w.fine ? +toEn(String(w.fine)) || w.fine : '', WF_PM_T[w.payMode] || '',
+        ib, ib ? (wfBank(ib) || '') : '', w.holder || (ib ? g.name : ''), +w.cash || '', g.join ? toFa(g.join) : '', g.left ? toFa(g.left) : '']); });
+    const sum = k => L.reduce((t, g) => t + (+g[k] || 0), 0);
+    aoa.push(['', '', 'جمع ' + toFa(L.length) + ' نفر', '', sum('days'), sum('off'), sum('fri'), r1(sum('hrs')), r1(sum('oth'))]);
+    const sh = XLSX.utils.aoa_to_sheet(aoa);
+    wrkXlsTypes(sh, [], [1], 2);
+    sh['!cols'] = [5, 10, 24, 14, 9, 9, 7, 11, 12, 16, 9, 14, 30, 14, 22, 16, 11, 11].map(w => ({wch: w}));
+    sh['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:XLS_PAY_COLS.length - 1}}];
+    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:2, c:0}, e:{r:2 + L.length, c:XLS_PAY_COLS.length - 1}})};
+    return sh;
+  }
+  const wrkRangeTag = (from, to) => xlsSheetName(from) + ' تا ' + xlsSheetName(to);
+
+  /* اکسل بازهٔ انتخابی: اول لیست حقوق، بعد برگهٔ بازه‌ها، بعد هر روز برگهٔ خودش */
+  async function wrkHrsExcelMonth(onlyPay){
     if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
     const days = wrkRangeDays();
-    const btn = document.getElementById('wrkHrsXlsM');
+    if(!days.length){ showDialog('warn','بازه درست نیست','تاریخ «از» و «تا» را بررسی کنید.'); return; }
+    const btn = document.getElementById(onlyPay ? 'wrkPayXls' : 'wrkHrsXlsM'), lbl = btn ? btn.textContent : '';
     if(btn){ btn.disabled = true; btn.textContent = 'در حال گرفتن…'; }
     try{
+      /* شبا و اطلاعات واریز فقط برای کسی که اکسل مالی را می‌بیند */
+      const fin = !!(window.xlOk && window.xlOk());
+      if(onlyPay && !fin) return;
+      if(fin){ try{ await wfLoad(true); workersAll.forEach(wfApply); }catch(e){} }
+      const {rows, daily, ot, from, to} = await wrkRangeAgg(days);
+      if(!rows.length){ showDialog('warn','داده‌ای نیست','در این بازه کارگری در پروژه نبوده است.'); return; }
       const wb = XLSX.utils.book_new(); xlsBookRtl(wb);
+      if(fin) XLSX.utils.book_append_sheet(wb, wrkPaySheetOf(rows, from, to), 'لیست حقوق');
+      if(onlyPay){ XLSX.writeFile(wb, 'لیست حقوق کارگران - ' + wrkRangeTag(from, to) + '.xlsx'); return; }
+      const byDay = (L, dd) => { const k = toEn(dd), m = new Map(); (L || []).forEach(r => { if(toEn(String(r.date_fa || '')) === k) m.set(wrkRowKey(r), r); }); return m; };
       const perDay = [];
-      for(const dd of days){
-        const dq = 'date_fa=in.(' + encodeURIComponent(Array.from(new Set([toEn(dd), toFa(dd)])).map(x => '"' + x + '"').join(',')) + ')';
-        let dr = [], orr = [];
-        try{ dr = await supaFetch('worker_daily?select=*&' + dq, {prefer:'return=representation'}) || []; }catch(e){}
-        try{ orr = await supaFetch('worker_ot?select=*&' + dq, {prefer:'return=representation'}) || []; }catch(e){}
-        const dMap = new Map(), oMap = new Map();
-        dr.forEach(r => dMap.set(wrkRowKey(r), r));
-        orr.forEach(r => oMap.set(wrkRowKey(r), r));
+      days.forEach(dd => {
+        const dMap = byDay(daily, dd), oMap = byDay(ot, dd);
         const items = wrkDayItems(dd, dMap, oMap);
-        if(!items.length || isFridayFa(dd) && !dr.length && !orr.length) continue;
+        if(!items.length || isFridayFa(dd) && !dMap.size && !oMap.size) return;
         perDay.push([dd, items]);
+      });
+      if(perDay.length){
+        XLSX.utils.book_append_sheet(wb, wrkSpanSheetOf(perDay), 'بازه‌ها');
+        perDay.forEach(([dd, items]) =>
+          XLSX.utils.book_append_sheet(wb, wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(dd)), xlsSheetName(dd)));
       }
-      if(!perDay.length){ showDialog('warn','داده‌ای نیست','در این بازه کارکردی پیدا نشد.'); return; }
-      XLSX.utils.book_append_sheet(wb, wrkSpanSheetOf(perDay), 'بازه‌ها');
-      perDay.forEach(([dd, items]) =>
-        XLSX.utils.book_append_sheet(wb, wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(dd)), xlsSheetName(dd)));
-      XLSX.writeFile(wb, 'کارکرد کارگران - ماه منتهی به ' + xlsSheetName(end) + '.xlsx');
+      XLSX.writeFile(wb, 'کارکرد کارگران - ' + wrkRangeTag(from, to) + '.xlsx');
     }catch(err){
       showDialog('err','گرفته نشد', friendlyErr(err));
     }finally{
-      if(btn){ btn.disabled = false; btn.textContent = 'اکسل کارکرد یک ماه'; }
+      if(btn){ btn.disabled = false; btn.textContent = lbl; }
     }
   }
 
@@ -113821,6 +113856,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* اکسل کارکرد کارگران برای همه آزاد است (بیرون از دروازهٔ اکسل) */
       if(e.target.closest('#wrkHrsXls')){ window.__xlFree = Date.now(); wrkHrsExcel(); return; }
       if(e.target.closest('#wrkHrsXlsM')){ window.__xlFree = Date.now(); try{ await wrkHrsExcelMonth(); }finally{ window.__xlFree = Date.now(); } return; }
+      /* لیست حقوق شبا دارد: مثل اکسل مالی پشت دروازهٔ اکسل */
+      if(e.target.closest('#wrkPayXls')){ await wrkHrsExcelMonth(true); return; }
       if(e.target.closest('#matAdd')){
         wrkMat.push({material:'', qty:'', unit:'', src:'', dst:'', party:'', note:'', who: wrkMe()});
         const mr = document.getElementById('matRows');
