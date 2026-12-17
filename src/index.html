@@ -43018,7 +43018,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           note: 'موعد تنظیم ' + faDur(od) + ' گذشته و هنوز به گردش نرفته'});
         return;
       }
-      if(dl == null || dl <= 5) return;
+      if(dl == null || dl <= 5){
+        /* سند تازه در حال تنظیم: از همان روز اول در «منتظر اقدام» مسئولش (فقط خودش، نه مدیران) */
+        const ow = pick(r, AD_OWNER.statement);
+        if(ow && nameKey(ow) === nameKey(me) && !isPaid(r) && !admCancelled(r))
+          out.push({level:'warm', kind:'statement', id: pick(r,AD.id), who: ow, stage: 'در حال تنظیم',
+            title: 'صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''),
+            note: 'به شما سپرده شده · در حال تنظیم' + (dl != null && dl > 0 ? ' · ' + toFa(dl) + ' روز' : '')});
+        return;
+      }
       const who = pick(r, AD_OWNER.statement);
       if(!mine(who)) return;
       const sd = reviewStageDays(r);
@@ -43058,7 +43066,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           note: 'موعد ' + faDur(od) + ' گذشته و هنوز ابلاغ نشده'});
         return;
       }
-      if(dl == null || dl <= 5) return;
+      if(dl == null || dl <= 5){
+        const ow = pick(r, AD_OWNER.contract);
+        if(ow && nameKey(ow) === nameKey(me) && !admCancelled(r))
+          out.push({level:'warm', kind:'contract', id: pick(r,AD.id), who: ow, stage: 'در حال تنظیم',
+            title: ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
+            note: 'به شما سپرده شده · در حال تنظیم' + (dl != null && dl > 0 ? ' · ' + toFa(dl) + ' روز' : '')});
+        return;
+      }
       const who = pick(r, AD_OWNER.contract);
       if(!mine(who)) return;
       const cd = reviewStageDays(r);
@@ -43071,15 +43086,21 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     (A.minutes || []).forEach(r => {
       if(mnDone(r)) return;   // بند انجام‌شده
       const d = pick(r,AD.mDate);
-      if(!d) return;
-      const dl = daysSince(d);          // مثبت یعنی گذشته
-      if(dl == null || dl < -3) return; // فقط نزدیک یا گذشته
-      const who = pick(r,AD.mOwner);
-      if(!mine(who)) return;
-      out.push({od: dl, level: dl > 0 ? 'hot' : 'warm', kind:'minute', id: pick(r,AD.id), who,
+      const dl = d ? daysSince(d) : null;          // مثبت یعنی گذشته
+      const who = String(pick(r,AD.mOwner) || '').trim(), fol = String(pick(r,AD.mFollow) || '').trim();
+      /* مسئول انجام و مسئول پیگیری هر بند باز را همیشه در کارهای خود می‌بینند (حتی دور از موعد یا بی‌موعد)؛
+         مدیران فقط بندهای نزدیک یا گذشته از موعد را (بحرانی پروژه) */
+      const meOwn = !!who && nameKey(who) === nameKey(me), meFol = !!fol && nameKey(fol) === nameKey(me);
+      const near = dl != null && dl >= -3;
+      if(!(meOwn || meFol || (near && who && mine(who)))) return;
+      if(!who && !meFol) return;
+      out.push({od: dl, level: dl != null && dl > 0 ? 'hot' : 'warm', kind:'minute', id: pick(r,AD.id), who: who || fol,
+        avatars: [who, fol].filter((n, i, a) => n && a.findIndex(y => nameKey(y) === nameKey(n)) === i),
         title: window.mnTitleOf ? window.mnTitleOf(r, 90) : ((pick(r,AD.mSubject) || 'صورتجلسه') + ' — بند ' + toFa(pick(r,AD.mIdx) || '')),
-        note: dl > 0 ? ('موعد اقدام ' + faDur(dl) + ' گذشته')
-                     : ('تا موعد اقدام ' + faDur(Math.abs(dl)) + ' مانده')});
+        note: (meFol && !meOwn ? 'پیگیری · ' : '') + (dl == null ? 'موعد اقدام ثبت نشده'
+          : dl > 0 ? ('موعد اقدام ' + faDur(dl) + ' گذشته')
+          : dl === 0 ? 'موعد اقدام امروز است'
+          : ('تا موعد اقدام ' + faDur(Math.abs(dl)) + ' مانده'))});
     });
 
     (A.designs || []).forEach(r => {
@@ -43160,6 +43181,16 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function ndStale(r){
     try{
       const k = pick(r,N.kind), m = String(pick(r,N.msg) || '');
+      if(/مسئولیت این مورد را به شما سپرد/.test(m)){
+        /* سپردن مسئولیت: تا وقتی همان شخص مسئول (یا پیگیر بند) است و کار باز است */
+        const id0 = String(pick(r,N.itemId) || ''); if(!id0 || !(adminAll || []).length) return false;
+        const a0 = adminAll.find(x => x.kind === k && String(pick(x.row,AD.id)) === id0); if(!a0) return true;
+        const to0 = nameKey(pick(r,N.to) || '');
+        if(k === 'minute') return mnDone(a0.row) || (nameKey(pick(a0.row,AD.mOwner) || '') !== to0 && nameKey(pick(a0.row,AD.mFollow) || '') !== to0);
+        if(admCancelled(a0.row) || (k === 'statement' && isPaid(a0.row))) return true;
+        try{ if(admExtHolder(k, a0.row)) return true; }catch(e){}   /* نزد کارفرما/پیمانکار: کار مسئول داخلی نیست */
+        return nameKey(pick(a0.row, AD_OWNER[k] || ['مسئول']) || '') !== to0;
+      }
       if(k !== 'statement' && k !== 'contract') return false;
       const asg = /بررسی داخلی این مورد را به شما سپرد/.test(m), fix = /برای اصلاح به شما سپرد/.test(m);
       if(!asg && !fix) return false;
@@ -43984,8 +44015,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* «مالِ من» یعنی مسئولش باشم، یا در بررسی داخلی‌اش، یا فعالیت
          به نامم. موارد بقیه فقط برای سطح ۱ و ۲ ساخته می‌شوند و در
          بخش «نیاز به اقدام» نمی‌آیند — فقط در نوار بحرانی. */
-      const mineItem = (x.who && nameKey(x.who) === nameKey(me))
-        || (x.avatars || []).some(n => nameKey(n) === nameKey(me));
+      /* سندی که نزد کارفرما یا پیمانکار است کارِ مسئول داخلی نیست (توپ در زمین طرف بیرونی است)؛ فقط برای مدیران بحرانی است */
+      let extHeld = x.side === 'employer';
+      if(!extHeld && (x.kind === 'statement' || x.kind === 'contract')){ try{ const a0 = (adminAll || []).find(a => a.kind === x.kind && String(pick(a.row,AD.id)) === String((x.row && x.row.__admId) || x.id)); extHeld = !!(a0 && admExtHolder(x.kind, a0.row)); }catch(e){} }
+      const mineItem = !extHeld && ((x.who && nameKey(x.who) === nameKey(me))
+        || (x.avatars || []).some(n => nameKey(n) === nameKey(me)));
       /* موارد بقیه فقط وقتی وارد فهرست می‌شوند که بحرانی باشند و
          بیننده سطح ۱ یا ۲ باشد. غیر از این ساخته نمی‌شوند، وگرنه
          شمرده می‌شدند ولی هیچ‌جا دیده نمی‌شدند. */
@@ -44120,7 +44154,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         text: (function(){ const p = ndParse(pick(r,N.msg)); return (p.urg ? p.urg + ' · ' : '') + p.text + (p.dl ? ' · مهلت: ' + p.dl : ''); })(),
         urg: ndParse(pick(r,N.msg)).urg,
         /* واگذاری خودکار بررسی/اصلاح سند: جملهٔ خودش را دارد، نه «یادآوری فرستاد» */
-        asg: (function(){ const m = String(pick(r,N.msg) || ''); return /بررسی داخلی این مورد را به شما سپرد/.test(m) ? 'rv' : /برای اصلاح به شما سپرد/.test(m) ? 'fix' : /این مورد را برای بررسی داخلی ابلاغ کرد/.test(m) ? 'ntf' : ''; })(),
+        asg: (function(){ const m = String(pick(r,N.msg) || ''); return /بررسی داخلی این مورد را به شما سپرد/.test(m) ? 'rv' : /برای اصلاح به شما سپرد/.test(m) ? 'fix' : /مسئولیت این مورد را به شما سپرد/.test(m) ? 'own' : /این مورد را برای بررسی داخلی ابلاغ کرد/.test(m) ? 'ntf' : ''; })(),
         time: pick(r,N.time),
         /* پرداخت و … — تاریخ خودِ رویداد (نه روز ثبتش) از متن پیام: «… در ۱۴۰۵/۰۷/۱۱ واریز شد» */
         evDate: isDone ? feedEvDate(pick(r,N.msg)) : '', evLbl: isDone && /پرداخت|واریز|تسویه/.test(String(pick(r,N.title) || '') + String(pick(r,N.msg) || '')) ? 'تاریخ پرداخت' : 'تاریخ رویداد',
@@ -44470,7 +44504,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const who = pplTx || shortNm(whoF);
     /* جملهٔ کامل و رسمی: «فلانی برای «سند» یادآوری فرستاد» و پیام در خط دوم داخل گیومه */
     const T = '<b class="nr-o">' + esc(x.title) + '</b>', W = '<b class="nr-w">' + esc(who) + '</b>';
-    const ASG = {rv: W + ' بررسی داخلی ' + T + ' را به شما سپرد', fix: W + ' ' + T + ' را برای اصلاح به شما سپرد', ntf: W + ' ' + T + ' را برای بررسی داخلی ابلاغ کرد'};
+    const ASG = {rv: W + ' بررسی داخلی ' + T + ' را به شما سپرد', fix: W + ' ' + T + ' را برای اصلاح به شما سپرد', own: W + ' مسئولیت ' + T + ' را به شما سپرد', ntf: W + ' ' + T + ' را برای بررسی داخلی ابلاغ کرد'};
     const VERB = {nudge: W + ' برای ' + T + ' یادآوری فرستاد', comment: W + ' روی ' + T + ' نظر گذاشت', mention: W + ' در ' + T + ' از شما نام برد', done: W + ' ' + T + ' را تکمیل‌شده اعلام کرد'};
     const hz = x.hse || null;
     const line1 = hz ? '<b class="nr-o">' + esc(hz.typ) + (hz.zone ? ' در ' + esc(hz.zone) : '') + '</b>' + (hz.svT ? ' <em class="nr-hsv">' + esc(hz.svT) + '</em>' : '')
@@ -44479,7 +44513,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const asgDue = x.asg && x.__grp ? x.__grp.find(y => y.cat === 'due') : null;
     const quote = !hz && !x.asg && !!(who && VERB[x.dcat] && tx);
     const stg = x.stage ? (/^نزد /.test(x.stage) ? x.stage : 'در «' + x.stage + '»') + (x.stageDays ? ' · ' + toFa(x.stageDays) + ' روز' : '') : '';
-    const meta = x.asg ? [feedAgo(x.time), asgDue ? clean(asgDue.text).replace(/\s*·\s*[۰-۹\d]+\s*روز$/, '') : (x.asg === 'fix' ? 'منتظر اصلاح شما' : 'منتظر بررسی شما')].filter(Boolean).join(' · ') : quote ? '«' + tx + '»' : [x.dcat === 'critical' ? '' : FEED_SHORT[x.dcat] || '', x.dcat === 'critical' ? shortNm(x.who || '') : who, x.__place || '', tx, stg].filter(Boolean).join(' · ');
+    const meta = x.asg ? [feedAgo(x.time), asgDue ? clean(asgDue.text).replace(/\s*·\s*[۰-۹\d]+\s*روز$/, '') : (x.asg === 'fix' ? 'منتظر اصلاح شما' : x.asg === 'own' ? 'مسئول این مورد شما هستید' : 'منتظر بررسی شما')].filter(Boolean).join(' · ') : quote ? '«' + tx + '»' : [x.dcat === 'critical' ? '' : FEED_SHORT[x.dcat] || '', x.dcat === 'critical' ? shortNm(x.who || '') : who, x.__place || '', tx, stg].filter(Boolean).join(' · ');
     const grp = x.__grp && x.__grp.length ? x.__grp.filter(y => y !== asgDue) : [];
     const unseenG = grp.filter(y => !y.seen);
     /* با زدن ردیف باز می‌شود: متن کامل، جزئیات، پیام‌های دیگر همان مورد و دکمه‌های اقدام */
@@ -78050,6 +78084,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
                    owner: obj.values['مسئول'] || (b0 && pick(b0,AD.mOwner)), due: obj.values['تاریخ اقدام'] || (b0 && pick(b0,AD.mDate))};
       }catch(e){}
     }
+    /* «مسئول» عوض شد: مسئول تازه اعلان می‌گیرد */
+    let ownNew = null;
+    if(obj && obj.action === 'update' && obj.values && ['statement','contract','letter','design','minute'].indexOf(obj.target) !== -1 && obj.values['مسئول'] != null){
+      try{
+        const b0 = admRowById(obj.id, obj.target);
+        const no = String(obj.values['مسئول'] || '').trim();
+        if(no && b0 && nameKey(pick(b0, AD_OWNER[obj.target] || ['مسئول']) || '') !== nameKey(no)) ownNew = {o: no, row: b0};
+      }catch(e){}
+    }
     /* سند طراحی: تغییر وضعیت یا ویرایش از هر مسیری در تاریخچهٔ ویرایش‌ها ثبت می‌شود */
     if(obj && obj.action === 'update' && obj.target === 'design' && obj.values){
       try{
@@ -78068,6 +78111,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       try{ admApplyLocal(obj.target, obj.id, obj.values); }catch(e){}
     if(ok && admBefore) try{ notifyAdmMilestone(obj.target, obj.id, admBefore, obj.values, pay); }catch(e){}
     if(ok && mnFol) try{ mnNotify(obj.id, mnFol.subject, mnFol.text, mnFol.f, mnFol.owner, mnFol.due); }catch(e){}
+    if(ok && ownNew) try{ const k = obj.target, rw = admRowById(obj.id, k) || ownNew.row;
+      if(k === 'minute') mnOwnerNotify(obj.id, pick(rw,AD.mSubject), pick(rw,AD.mText), ownNew.o, pick(rw,AD.mFollow), pick(rw,AD.mDate));
+      else admOwnerNotify(k, obj.id, ownNew.o, typeof rfTitle === 'function' ? rfTitle(k, rw) : ''); }catch(e){}
     if(ok && rjDo) try{ if(rjDo.t === 'rj') rjNotify(obj.target, obj.id, admBefore, rjDo.nv, rjDo.ans); else rsNotify(obj.target, obj.id, admBefore, rjDo.R, rjDo.ans); }catch(e){}
     return ok;
   }
@@ -78085,6 +78131,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* سندِ تازه‌ای که همان موقع ثبت «بررسی کارفرما» یا «پرداخت شده» است:
      ثبتِ تازه از مسیر sendAction نمی‌گذرد، پس اعلان و پنجرهٔ پرداخت
      اینجا جدا انجام می‌شود */
+  /* سپردن سند به مسئول: در ثبت تازه یا عوض شدن «مسئول»، خودِ مسئول اعلان می‌گیرد (پیش‌تر فقط پس از چند روز ماندن هشدار می‌رفت) */
+  const ADM_OWN_MSG = 'مسئولیت این مورد را به شما سپرد.';
+  async function admOwnerNotify(kind, id, owner, title, extra){
+    const me = activeUserName();
+    owner = String(owner || '').trim();
+    if(!owner || !id || nameKey(owner) === nameKey(me)) return;
+    try{ await nudgeTo(owner, kind, title || (KIND_LABEL[kind] || 'سند'), me + ' ' + ADM_OWN_MSG + (extra ? '\n' + extra : ''), id, {raw: 1, from: me}); }catch(e){}
+    try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
+  }
+  window.admOwnerNotify = admOwnerNotify;
+  const admItemTitle = (kind, it) => { it = it || {}; const lb = KIND_LABEL[kind] || '';
+    if(kind === 'statement') return lb + ' ' + (it.number || '') + ' — ' + (it.party || '');
+    if(kind === 'contract') return (it.title || lb) + (it.number ? ' ' + it.number : '') + (it.party ? ' — ' + it.party : '');
+    return lb + ' — ' + (it.subject || it.title || it.number || ''); };
   async function admNewMilestones(cr, item){
     if(!cr || !cr.id || !item) return;
     const kind = cr.kind;
@@ -88495,6 +88555,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         try{ if(rec.item && rec.item.__cend && rec.item.__cend.no) await window.cendSaveFrom(window.cendKeyOfNo(rec.item.__cend.no), rec.item.__cend); }catch(e){}
         try{ if(rec.item && rec.item.__cbh && rec.item.__cbh.rows.length) await window.cbhSaveKey(window.cendKeyOfNo(rec.item.__cbh.no) || ('#' + r.created[0].id), rec.item.__cbh.rows); }catch(e){}
         try{ await admNewMilestones(r.created[0], rec.item); }catch(e){}
+        try{ const k0 = r.created[0].kind || rec.kind; if(rec.item && k0 !== 'minute' && ['statement','contract','letter','design'].indexOf(k0) !== -1) await admOwnerNotify(k0, r.created[0].id, rec.item.owner, admItemTitle(k0, rec.item)); }catch(e){}
         try{ if(rec.item && rec.item.items) await mnNotifyFollowers(r.created.filter(c => c.kind === 'minute'), rec.item); }catch(e){}
       }
     }
@@ -93811,10 +93872,20 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + (owner ? '\nمسئول انجام: ' + owner : '') + (due ? '\nموعد اقدام: ' + toFa(admDate(due) || due) : '') + '\nثبت: ' + me;
     try{ await nudgeTo(follower, 'minute', (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), msg, id, {raw: 1, from: me}); }catch(e){}
   }
+  /* مسئول انجام بند هم اعلان می‌گیرد (پیش‌تر فقط مسئول پیگیری) */
+  async function mnOwnerNotify(id, subject, text, owner, follower, due){
+    const me = activeUserName();
+    if(!owner || nameKey(owner) === nameKey(me)) return;
+    const msg = me + ' ' + ADM_OWN_MSG + '\nبند صورتجلسه: «' + (text || '') + '»'
+      + (follower ? '\nمسئول پیگیری: ' + follower : '') + (due ? '\nموعد اقدام: ' + toFa(admDate(due) || due) : '');
+    try{ await nudgeTo(owner, 'minute', (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), msg, id, {raw: 1, from: me}); }catch(e){}
+  }
   async function mnNotifyFollowers(created, item){
     for(let k = 0; k < created.length; k++){
       const it = (item.items || [])[k]; if(!it) continue;
       if(it.follower) await mnNotify(created[k].id, item.subject, it.text, it.follower, it.owner || item.owner, it.actionDate || item.actionDate);
+      const ow = String(it.owner || item.owner || '').trim();
+      if(ow && (!it.follower || nameKey(ow) !== nameKey(it.follower))) await mnOwnerNotify(created[k].id, item.subject, it.text, ow, it.follower, it.actionDate || item.actionDate);
     }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
   }
@@ -115083,7 +115154,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         text: isGen
           ? [String(pick(row,T.blockers) || '').trim(), bits].filter(Boolean).join(' — ')
           : [bits, pick(row,T.blockers) ? 'مانع: ' + pick(row,T.blockers) : ''].filter(Boolean).join(' — '),
-        goto:{kind:'task', id: id}, fid:'dk-task:' + id, seen:true});
+        /* بند صورتجلسه همان کارت «بند صورتجلسه» را می‌گیرد، نه کارت فعالیت؛ وگرنه بندهای یک جلسه دو شکل جدا داشتند */
+        goto: row.__adm && row.__admKind === 'minute' ? {kind:'minute', id: id} : {kind:'task', id: id}, fid:'dk-task:' + id, seen:true});
     });
     /* فعالیت عمومیِ چندنفره: برای هر گیرنده یک ردیف دارد؛ اینجا در یک
        کارت جمع می‌شود (عنوان + تاریخ ابلاغ) با عکس و وضعیت همهٔ افراد. */
