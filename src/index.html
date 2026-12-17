@@ -13881,7 +13881,9 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     padding:9px 11px;border-radius:var(--r-inner);
     background:var(--surface);border:1px solid var(--line);
   }
-  .att-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  /* ۸۵۸: سرِ کارت یک سطر؛ نام و تخصص کوتاه می‌شوند تا میانگین و تغییر به سطر بعد نیفتند */
+  .att-top{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0;}
+  .att-top > :not(.att-name):not(.att-sk){flex-shrink:0;} .att-top > .att-sk{max-width:32%;}
   .att-avg{
     display:inline-flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:800;color:var(--ink);
   }
@@ -19633,6 +19635,14 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   
    
   .rx-cols{display:grid;grid-template-columns:1fr;gap:10px;} @media (min-width:760px){ .rx-cols{grid-template-columns:1fr 1fr;} }
+  /* ۸۵۸: ستون خالی «تمام‌شده» حذف می‌شود؛ «پیش رو» تمام‌عرض و فهرستش دوستونه */
+  @media (min-width:760px){ .rx-cols.one{grid-template-columns:1fr;} .rx-cols.one > .rx-c{display:grid;grid-template-columns:1fr 1fr;column-gap:0;} .rx-cols.one > .rx-c > .rx-ch, .rx-cols.one > .rx-c > .hr-note{grid-column:1 / -1;} }
+  /* ۸۵۸: طبقه‌های بی‌نیروی کل بازه در فهرست دسکتاپ جمع می‌شوند؛ روی گوشی ساختمان کامل می‌ماند */
+  .b2-zn{display:none;}
+  @media (min-width:1180px){
+    :is(html,#z0) :is(body,#z1) .bld2 > .b2f.z{display:none !important;}
+    :is(html,#z0) :is(body,#z1) .bld2 > .b2-zn{display:block;padding:8px 2px 0;font-size:11.5px;color:var(--muted);text-align:center;}
+  }
   .rx-c{display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line);overflow:hidden;}
   .rx-ch{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:12.5px;font-weight:800;background:var(--field);} .rx-ch small{font-size:10.5px;font-weight:600;color:var(--muted);} .rx-ch i{margin-inline-start:auto;font-style:normal;font-size:11px;color:var(--muted);}
   .rx-t{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:9px 12px;border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent);}
@@ -27513,7 +27523,7 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     html body #secRange > .tcal-body > .rc-title:has(+ .rc-rows.rc-fl), html body #secRange > .tcal-body > .rc-rows.rc-fl{grid-column:2 / span 2 !important;}
     html body #secRange #attBox > .att-list{grid-template-columns:repeat(3, minmax(0,1fr)) !important;}
     html body #secRange > .tcal-body > .rc-rows.rc-fl{display:grid !important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--fr, 8), auto);column-gap:28px;}
-    html body #secExec .rx-ks{grid-template-columns:1.5fr repeat(5, minmax(0,1fr)) !important;}
+    html body #secExec .rx-ks{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
     /* آمار تکراری روند (همان شاخص‌های خلاصهٔ مدیریتی) پنهان؛ نمودار تمام‌عرض */
     html body #reportView:has(> #secExec) #secRange > .tcal-body > .rc-stats{display:none !important;}
     html body #reportView:has(> #secExec) #secRange > .tcal-body > .tr-box{grid-column:1 / -1 !important;}
@@ -29147,6 +29157,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .rc-pvbody .rcp{color:#14171c;max-width:900px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4);}
   /* برگهٔ گزارش (هم پیش‌نمایش هم چاپ) */
   .rcp{font-family:var(--f);direction:rtl;font-size:11px;line-height:1.7;color:#14171c;}
+  /* ۸۵۸: «سنجش دوره‌ای» روی صفحه هم کلاس rcp (برگهٔ چاپ) را دارد؛ رنگ متن از پوسته، تا در حالت شب خوانا باشد */
+  #secCmp.rcp{color:var(--ink);} #secCmp .rcp-h{border-bottom-color:var(--line);}
   .rcp-h{justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:2px solid #1d4a61;margin-bottom:14px;}
   .rcp-h small{color:#5b6573;font-size:11px;} .rcp-h h1{margin:2px 0 2px;font-size:19px;font-weight:800;color:#0f2c3b;} .rcp-h p{margin:0;color:#5b6573;font-size:11px;}
   .rcp-by{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#5b6573;text-align:left;}
@@ -73386,7 +73398,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       void groundDone;
       const spk = (DL.length >= 2 && d) ? (function(){ const vals = DL.map(x => d.byDay.get(x) || 0), mx = Math.max(1, ...vals), w = 60, h = 16;
           return '<svg class="b2-sp" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + vals.map((v, i) => (i / (vals.length - 1) * w).toFixed(1) + ',' + (h - 1 - v / mx * (h - 2)).toFixed(1)).join(' ') + '"/></svg>'; })() : '';
-      return pre + '<div class="b2f' + (active ? ' on' : '') + (active && men === peakMen ? ' peak' : '') + (f.kind ? ' k-' + f.kind : '') + '" data-b2k="' + esc(f.key) + '" style="--h:' + heat.toFixed(2) + ';--d:' + (NB - fi) + '">'
+      return pre + '<div class="b2f' + (active ? ' on' : (d && d.men > 0 ? '' : ' z')) + (active && men === peakMen ? ' peak' : '') + (f.kind ? ' k-' + f.kind : '') + '" data-b2k="' + esc(f.key) + '" style="--h:' + heat.toFixed(2) + ';--d:' + (NB - fi) + '">'
         + '<span class="b2-lb" data-flr="' + esc(f.key) + '" title="کارت ' + esc(f.label) + '">' + esc(f.label) + '</span>'
         + '<span class="b2-body">'
         +   '<span class="b2-win">'
@@ -73433,7 +73445,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
             return top3.length ? '<div class="b2-top3">' + top3.map((x, j) => '<span class="b2t r' + (j + 1) + '"><i>' + toFa(j + 1) + '</i>' + esc(x.f.label) + '<b>' + toFa(x.m) + ' نفر</b></span>').join('') + '</div>' : '';
           })()
       +   (activeN
-            ? '<div class="bld2" style="--rows:' + Math.ceil(BUILDING.length / 2) + '"><div class="b2-roof"><span class="b2-crane" aria-hidden="true"></span></div>' + floors + '</div>'
+            ? '<div class="bld2" style="--rows:' + Math.ceil(BUILDING.length / 2) + '"><div class="b2-roof"><span class="b2-crane" aria-hidden="true"></span></div>' + floors
+              + (function(){ const zn = BUILDING.filter(f => !((perFloor.get(f.key) || {}).men > 0)).length; return zn ? '<div class="b2-zn">' + toFa(zn) + ' طبقهٔ دیگر در این بازه نیرویی نداشته‌اند</div>' : ''; })() + '</div>'
             : '<div class="b2-empty"><b>در این بازه نیرویی به طبقه‌ای نسبت داده نشده</b><small>محل کار در گزارش‌ها (مثل «طبقه ۵» یا «واحد ۵۰۲») که ثبت شود، پراکندگی اینجا دیده می‌شود.</small></div>')
       +   (outside.size
             ? '<div class="b2-out">'
@@ -73613,7 +73626,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     submitted.forEach((v,k) => {
       if(!REQUIRED_REPORTERS.some(n => nameKey(n) === k)) checkList.push({name:v.name, ok:true, time:v.time});
     });
-    const late = pastDeadline(dateLabel) && checkList.some(x => !x.ok);
 
     let h = '<div class="jump-bar" id="jumpBar"></div>';
 
@@ -73656,8 +73668,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
               + '<b>' + esc(String(x.name).replace(/^(آقای|خانم|مهندس)\s+/, '')) + '</b>'
               + '<i>' + (x.ok ? (clockOf(x.time) || '✓') : 'ثبت نشده') + '</i></span>').join('')
         + '</div>'
-        + (late ? '<div class="late-note">گزارش این افراد تا کنون ثبت نگردیده است: '
-            + checkList.filter(x => !x.ok).map(x => esc(x.name)).join('، ') + '</div>' : '')
         + '</div>';
     }else{
       h = '<div class="td-fbar"><b>گزارش ' + esc(dateLabel) + '</b>'
@@ -73787,7 +73797,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const gT = g.o + g.s, gPe = gT - gAm;
       const cN = new Set(g.rows.map(r => r.c).filter(Boolean)).size;
       const zN = new Set(g.rows.map(r => r.z).filter(Boolean)).size;
-      return '<div class="eng rp2" style="--k:' + Math.min(ei, 8) + '">'
+      return '<div class="eng rp2" data-ag="off" style="--k:' + Math.min(ei, 8) + '">'
         + '<div class="eng-head rp2-h">'
         +   avatarHtml(eng)
         +   '<span class="rp2-who">' + personName(eng)
@@ -96471,11 +96481,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const sig = [];
     if(trend != null && Math.abs(trend) >= 5) sig.push(['نیرو ' + (trend > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(trend)) + '٪', trend > 0 ? 'ok' : 'warn', 'نیمهٔ دوم دوره نسبت به نیمهٔ اول']);
     if(topC && tot) sig.push(['بیشترین: ' + esc(topC[0]) + ' ' + toFa(Math.round(topC[1] / tot * 100)) + '٪', '', toFa(topC[1]) + ' نفر-روز']);
-    if(late.length) sig.push([toFa(late.length) + ' فعالیت دیرکرد', 'bad', 'از موعد گذشته و هنوز باز']);
-    if(bOpen) sig.push([toFa(bOpen) + ' مانع باز', 'warn', toFa(bNew) + ' تازه · ' + toFa(bFix) + ' رفع در دوره']);
-    { const iss0 = dedupeIssues(issues || []).length; if(iss0) sig.push([toFa(iss0) + ' مشکل گزارش‌شده', '', 'در گزارش‌های روزانهٔ دوره']); }
-    const spark = (function(){ if(vals.length < 2) return ''; const mx = Math.max(1, ...vals);
-      return '<span class="rx-spk">' + vals.map(v => '<i style="height:' + Math.max(v ? 12 : 4, Math.round(v / mx * 100)) + '%"' + (v === pk && v ? ' class="pk"' : '') + '></i>').join('') + '</span>'; })();
     const ins = [];
     if(trend != null && Math.abs(trend) >= 5) ins.push((trend > 0 ? '▲ ' : '▼ ') + 'نیروی کارگاه در نیمهٔ دوم دوره ' + toFa(Math.abs(trend)) + '٪ ' + (trend > 0 ? 'بیشتر' : 'کمتر') + ' از نیمهٔ اول بوده است.');
     if(topC && tot) ins.push('بیشترین نیرو: ' + esc(topC[0]) + ' با ' + toFa(topC[1]) + ' نفر-روز (' + toFa(Math.round(topC[1] / tot * 100)) + '٪ کل).');
@@ -96490,19 +96495,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return '<section class="rx" id="secExec">'
       + '<div class="rx-h"><b>خلاصهٔ مدیریتی</b><small>' + rangeName() + ' · ' + toFa(D.length) + ' روز</small></div>'
       + '<div class="rx-ks">'
-      +   k('میانگین نیروی روزانه', toFa(avg) + ' نفر', spark || (work.length ? toFa(work.length) + ' روز کاری' : ''), 'avg')
-      +   k('اوج نیرو', toFa(pk) + ' نفر', pkD ? esc(toFa(admDate(pkD) || pkD)) : '')
+      /* ۸۵۸: میانگین و اوج نیرو در شاخص‌های بالای گزارش آمده‌اند؛ اینجا فقط کار و مانع */
       +   (pgA != null ? k('پیشرفت فیزیکی', toFa(pgA) + '٪', 'میانگین تخصص‌ها', 'pg') : '')
       +   k('فعالیت تمام‌شده', toFa(done.length), 'در همین دوره', done.length ? 'ok' : '')
       +   k('از موعد گذشته', toFa(late.length), 'فعالیت باز', late.length ? 'bad' : 'ok')
       +   k('موانع', toFa(bNew) + ' تازه · ' + toFa(bFix) + ' رفع', bOpen ? toFa(bOpen) + ' باز' : 'مانع بازی نیست', bOpen ? 'warn' : '')
       + '</div>'
       + (sig.length ? '<div class="rx-sig">' + sig.map(x => '<span class="' + x[1] + '" title="' + esc(x[2]) + '">' + x[0] + '</span>').join('') + '</div>' : '')
-      + '<div class="rx-cols">'
+      + '<div class="rx-cols' + (done.length ? '' : ' one') + '">'
       +   '<div class="rx-c"><div class="rx-ch">پیش رو<small>موعد تا ' + (ahead === 7 ? 'هفتهٔ آینده' : 'سی روز آینده') + '</small><i>' + toFa(next.length) + '</i></div>'
       +     (next.length ? next.slice(0, 5).map(tRow).join('') : '<div class="hr-note">کاری با موعد نزدیک نیست.</div>') + '</div>'
-      +   '<div class="rx-c"><div class="rx-ch">تمام‌شده در دوره<i>' + toFa(done.length) + '</i></div>'
-      +     (done.length ? done.slice(0, 5).map(r => '<button type="button" class="rx-t ok" data-rxtask="' + esc(pick(r,T.id) || '') + '"><b>' + esc(pick(r,T.title) || 'فعالیت') + '</b><small>' + esc(toFa(admDate(taskDoneDate(r)) || '')) + (pick(r,T.m1) ? ' · ' + esc(pick(r,T.m1)) : '') + '</small></button>').join('') : '<div class="hr-note">فعالیتی در این دوره تمام نشده است.</div>') + '</div>'
+      +   (done.length ? '<div class="rx-c"><div class="rx-ch">تمام‌شده در دوره<i>' + toFa(done.length) + '</i></div>'
+      +     done.slice(0, 5).map(r => '<button type="button" class="rx-t ok" data-rxtask="' + esc(pick(r,T.id) || '') + '"><b>' + esc(pick(r,T.title) || 'فعالیت') + '</b><small>' + esc(toFa(admDate(taskDoneDate(r)) || '')) + (pick(r,T.m1) ? ' · ' + esc(pick(r,T.m1)) : '') + '</small></button>').join('') + '</div>' : '')
       + '</div></section>';
   }
   document.addEventListener('click', e => {
