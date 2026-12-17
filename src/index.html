@@ -28802,6 +28802,9 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   @media (max-width:1179px){html.lang-en :is(body,#z1) .adm-k .adm-meta > .mi-t::before{content:"Date" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-k::before{content:"Doc" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #deckModal .dk-adm > .rv.adm-k > .adm-body > .adm-meta > .mi-k::before{content:"Doc" !important;}}
+  /* برچسب اختصاصی هر خط (مثلاً بند صورتجلسه: «مسئول انجام»، «مسئول پیگیری») — همهٔ اندازه‌ها */
+  :is(html,#z0) :is(body,#z1) #deckModal#deckModal .adm-k .adm-meta > [data-l][data-l]::before,
+  :is(html,#z0) :is(body,#z1) .adm-k .adm-meta > [data-l][data-l]::before{content:attr(data-l) !important;}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-st::before{content:"Type" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #deckModal .dk-adm > .rv.adm-k > .adm-body > .adm-meta > .mi-st::before{content:"Type" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-p::before{content:"Party" !important;}}
@@ -43011,7 +43014,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const who = pick(r,AD.mOwner);
       if(!mine(who)) return;
       out.push({od: dl, level: dl > 0 ? 'hot' : 'warm', kind:'minute', id: pick(r,AD.id), who,
-        title: (pick(r,AD.mSubject) || 'صورتجلسه') + ' — بند ' + toFa(pick(r,AD.mIdx) || ''),
+        title: window.mnTitleOf ? window.mnTitleOf(r, 90) : ((pick(r,AD.mSubject) || 'صورتجلسه') + ' — بند ' + toFa(pick(r,AD.mIdx) || '')),
         note: dl > 0 ? ('موعد اقدام ' + faDur(dl) + ' گذشته')
                      : ('تا موعد اقدام ' + faDur(Math.abs(dl)) + ' مانده')});
     });
@@ -72825,7 +72828,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
             : (k === 'statement') ? (pick(r,AD.sName) || 'صورت وضعیت')
             : (k === 'contract') ? (pick(r,AD.cTitle) || 'قرارداد')
             : (k === 'letter') ? (pick(r,AD.lSubject) || 'نامه')
-            : (pick(r,AD.mSubject) || pick(r,AD.mText) || 'صورتجلسه');
+            : mnTitleOf(r);
     return (k === 'design' ? 'سند' : KIND_LABEL[k]) + (no ? ' ' + window.noFa(no) : '') + ' — ' + t;
   }
 
@@ -79654,7 +79657,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
                    : (kind === 'statement') ? ((pick(r,AD.sName) || 'صورت وضعیت') + (sRevRaw(r) && sRevRaw(r) !== '0' ? ' · Rev ' + sRevRaw(r) : ''))
                    : (kind === 'contract')  ? (pick(r,AD.cTitle) || 'قرارداد')
                    : (kind === 'letter')    ? (pick(r,AD.lSubject) || 'نامه')
-                   : (pick(r,AD.mSubject) || pick(r,AD.mText) || 'صورتجلسه');   /* عنوان = موضوع جلسه؛ بند زیرش */
+                   : mnTitleOf(r);   /* عنوان = متن بند؛ موضوع جلسه زیرش */
     const party  = admParty(kind, r) || '';
     const review = (kind === 'statement' || kind === 'contract')
       ? String((typeof effectiveReview === 'function' ? effectiveReview(r) : pick(r,AD.review)) || '') : '';
@@ -79739,7 +79742,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
               + (cc.length ? '<em class="afr-tg lcc" title="رونوشت: ' + esc(cc.join('، ')) + '">رونوشت: ' + esc(cc.slice(0, 2).map(x => window.ccParse ? window.ccParse(x).label : x).join('، ')) + (cc.length > 2 ? ' +' + toFa(cc.length - 2) : '') + '</em>' : '') + tg; }catch(e){} }
           /* صورتجلسه — متن بند زیر موضوع */
           if(kind === 'minute'){ const sj = String(pick(r,AD.mSubject) || '').trim(), tx = String(pick(r,AD.mText) || '').trim(), ix = pick(r,AD.mIdx);
-            if(sj && tx && tx !== sj) tg = '<em class="afr-tg mcl" title="' + esc(tx) + '">' + (ix ? 'بند ' + esc(toFa(ix)) + ': ' : '') + esc(tx.length > 70 ? tx.slice(0, 68) + '…' : tx) + '</em>' + tg; }
+            if(sj && tx && tx !== sj) tg = '<em class="afr-tg mcl" title="' + esc(sj) + '">' + (ix ? 'بند ' + esc(toFa(ix)) + ' · ' : '') + esc(sj.length > 70 ? sj.slice(0, 68) + '…' : sj) + '</em>' + tg; }
           /* صورت وضعیت: شمارهٔ قرارداد در فهرست */
           if(kind === 'statement'){ const cn = String(pick(r,AD.sCno) || '').trim(); if(cn) tg = '<em class="afr-tg cno" title="شمارهٔ قرارداد"' + (/[A-Za-z]/.test(cn) ? ' dir="ltr"' : '') + '>' + esc(toFa(cn)) + '</em>' + tg; }
           return tg ? '<span class="afr-l2">' + tg + '</span>' : ''; })()
@@ -79773,8 +79776,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function minuteTaskRow(r){
     const doneFlag = mnDone(r);
     return {
-      'عنوان فعالیت': (pick(r,AD.mSubject) || 'صورتجلسه')
-        + (pick(r,AD.mText) ? ' — ' + pick(r,AD.mText) : ''),
+      'عنوان فعالیت': mnTitleOf(r, 160),
+      '__mnSubj': pick(r,AD.mSubject) || '',
       'مسئول 1': pick(r,AD.mOwner), 'مسئول 2': pick(r,AD.mFollow) || '', 'طرف عملیات': 'صورتجلسه',
       'موقعیت': '', 'تاریخ ابلاغ': pick(r,AD.mMeet) || pick(r,AD.date),
       'موعد اتمام': pick(r,AD.mDate),
@@ -83327,14 +83330,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const dl = daysSince(pick(r,AD.mDate));
         const left = dl == null ? null : -dl;
         return {
-          title: pick(r,AD.mSubject) || pick(r,AD.mText) || 'صورتجلسه',
+          title: mnTitleOf(r, 140),
           rows: kv('تاریخ صورتجلسه', admDate(pick(r,AD.mMeet)))
               + kv('تاریخ اقدام', admDate(pick(r,AD.mDate)))
               + (left == null ? '' : kv('مانده تا اقدام',
                   left >= 0 ? (toFa(left) + ' روز') : (faDur(Math.abs(left)) + ' گذشته'),
                   left >= 0 ? '' : 'warn'))
               + kv('ردیف بند', pick(r,AD.mIdx) ? toFa(pick(r,AD.mIdx)) : '')
-              + (pick(r,AD.mSubject) && pick(r,AD.mText) && pick(r,AD.mText) !== pick(r,AD.mSubject) ? kv('متن بند', pick(r,AD.mText)) : ''),
+              + (pick(r,AD.mSubject) && pick(r,AD.mText) && pick(r,AD.mText) !== pick(r,AD.mSubject) ? kv('صورتجلسه', pick(r,AD.mSubject)) + (String(pick(r,AD.mText)).length > 140 ? kv('متن کامل بند', pick(r,AD.mText)) : '') : ''),
           note: ''
         };
       },
@@ -83673,12 +83676,24 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function mnWhoListEnsure(){
     let dl = document.getElementById('mnWhoList');
     if(!dl){ dl = document.createElement('datalist'); dl.id = 'mnWhoList'; document.body.appendChild(dl); }
+    /* همهٔ طرف‌های جلسه: نفرات پروژه، کارفرما، مشاور و ناظر، پیمانکاران و نمایندگانشان.
+       هر بار که کادر فوکوس می‌گیرد از نو ساخته می‌شود؛ قبلاً فقط هنگام ساختن فرم (پیش از رسیدن داده‌ها) پر می‌شد و
+       ممکن بود فقط کارفرما در آن بماند */
     const people = (function(){ try{ return listNames(); }catch(e){ return []; } })();
     const ctr = ctrCardNames();
+    const cons = [], reps = [];
+    try{ window.pjPartyPeople().forEach(x => { if(x.t === 'cons') cons.push([x.n, '']); }); }catch(e){}
+    try{ ctrContacts.forEach(c => { if(!c) return; try{ if(ctrIsHidden(c.name)) return; }catch(e){} const t = (function(){ try{ return ctrTypeOf(c.name); }catch(e){ return c.t || ''; } })();
+      if(t === 'emp' || t === 'own') return;
+      if(t === 'cons'){ cons.push([c.name, '']); ctrRepsOf(c).forEach(r => r.n && cons.push([r.n, (r.r || 'نماینده') + ' · ' + c.name])); return; }
+      ctrRepsOf(c).forEach(r => r.n && reps.push([r.n, (r.r || 'نماینده') + ' · ' + c.name])); }); }catch(e){}
     const seen = new Set();
-    const opt = (n, g) => { const k = nameKey(n); if(!k || seen.has(k)) return ''; seen.add(k); return '<option value="' + esc(n) + '" data-g="' + g + '">'; };
-    dl.innerHTML = people.map(n => opt(n, 'نفرات پروژه')).join('') + mnEmpNames().map(n => opt(n, 'کارفرما')).join('') + ctr.map(n => opt(n, 'پیمانکاران')).join('');
+    const opt = (n, g, sub) => { n = String(n || '').trim(); const k = nameKey(n); if(!k || seen.has(k)) return ''; seen.add(k); return '<option value="' + esc(n) + '" data-g="' + g + '"' + (sub ? ' data-s="' + esc(sub) + '"' : '') + '>'; };
+    dl.innerHTML = people.map(n => opt(n, 'نفرات پروژه')).join('') + mnEmpNames().map(n => opt(n, 'کارفرما')).join('')
+      + cons.map(([n, s]) => opt(n, 'مشاور و ناظر', s)).join('')
+      + ctr.map(n => opt(n, 'پیمانکاران')).join('') + reps.map(([n, s]) => opt(n, 'نمایندگان پیمانکاران', s)).join('');
   }
+  document.addEventListener('focusin', e => { const t = e.target; if(t && t.getAttribute && t.getAttribute('data-list') === 'mnWhoList'){ try{ mnWhoListEnsure(); }catch(er){} } }, true);
   /* اشخاص کارفرما و مالک برای حاضران جلسه: سمت‌های کارفرما، کارفرمای «اطلاعات پروژه»، حساب‌های بیرونی کارفرما و افراد پروندهٔ کارفرما */
   function mnEmpNames(){
     const out = [], add = n => { n = String(n || '').trim(); if(n) out.push(n); }, isE = t => t === 'emp' || t === 'own';
@@ -83720,6 +83735,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
   window.mnAttSave = mnAttSave;
   const mnAttSplit = v => String(v || '').split(/[،,\n]+/).map(x => x.trim()).filter(Boolean);
+  /* عنوان یک بند صورتجلسه: خودِ متن بند (کوتاه‌شده)؛ موضوع جلسه فقط وقتی بند متنی ندارد */
+  function mnTitleOf(r, max){ const tx = String(pick(r,AD.mText) || '').replace(/\s+/g, ' ').trim(), sj = String(pick(r,AD.mSubject) || '').trim(); const m = max || 110;
+    const t = tx || sj || 'صورتجلسه'; return t.length > m ? t.slice(0, m - 2).trim() + '…' : t; }
+  window.mnTitleOf = mnTitleOf;
   /* انتخاب چند حاضر: کپسول برای هر نفر؛ مقدار در a-mAtt (پنهان) با «، » */
   function mnAttPickerHtml(L){
     const names = Array.from(new Set((L || []).map(x => String(x).trim()).filter(Boolean)));
@@ -83761,9 +83780,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<span class="mnb-n"></span>'
       + '<textarea class="a-mBand" rows="2" placeholder="شرح بند — چه کاری باید انجام شود؟">'+esc(d.text || '')+'</textarea>'
       + '<div class="band-meta mnb-meta">'
-      + '<label><u>مسئول انجام</u><input type="text" class="a-mBandOwner" placeholder="نفرات پروژه یا پیمانکار" '
+      + '<label><u>مسئول انجام</u><input type="text" class="a-mBandOwner" placeholder="انتخاب نفر" '
         + 'data-list="mnWhoList" autocomplete="off" value="'+esc(d.owner || '')+'"></label>'
-      + '<label><u>مسئول پیگیری</u><input type="text" class="a-mBandFollow" placeholder="چه کسی پیگیری کند؟" '
+      + '<label><u>مسئول پیگیری</u><input type="text" class="a-mBandFollow" placeholder="انتخاب نفر" '
         + 'data-list="mnWhoList" autocomplete="off" value="'+esc(d.follower || '')+'"></label>'
       + '<label><u>موعد اقدام</u><input type="text" class="a-mBandDate date-in" placeholder="۱۴۰۵/۰۷/۲۰" value="'+esc(d.actionDate || '')+'"></label>'
       + '<button type="button" class="rm a-bandrm" aria-label="حذف بند">×</button>'
@@ -114838,7 +114857,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const title = (KIND_LABEL[kind] || '') + (docNo ? ' ' + toFa(docNo) : '') + (kind === 'contract' && window.ctAddNo && window.ctAddNo(row) ? ' · الحاقیهٔ ' + toFa(window.ctAddNo(row)) : '')
         + ' — ' + (admParty(kind, row) || pick(row,AD.sName) || pick(row,AD.cTitle)
                  || pick(row,AD.lSubject) || pick(row,AD.mSubject) || '');
-      const note = (kind === 'minute' ? pick(row,AD.mText) : '')
+      const note = (kind === 'minute' ? pick(row,AD.mSubject) : '')
         || pick(row,AD.cSubject) || pick(row,AD.sNote) || admCardAlert(kind, row) || '';
       const revs2 = (typeof reviewersOf === 'function') ? reviewersOf(row) : [];
       /* موارد کهنه و غیربحرانی در کارت‌های روزانه نمی‌آیند */
@@ -115290,7 +115309,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(!id) return null;
     const hit = deckGet(id, kind || deckKindOf(x));
     if(hit) return hit.row;
-    if(kind === 'task'){ try{ return taskById(id); }catch(e){ return null; } }
+    if(kind === 'task'){ try{ const t = taskById(id); if(t) return t; }catch(e){}
+      /* بند صورتجلسه در فهرست فعالیت شناسهٔ فعالیت ندارد؛ با شناسهٔ خودِ بند پیدا می‌شود */
+      try{ return (tasksAll || []).find(r => r && r.__adm && String(r.__admId) === String(id)) || null; }catch(e){ return null; } }
     return null;
   }
 
@@ -115960,6 +115981,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(x.genAll && x.genAll.length > 1){ /* گیرنده‌ها و انجام‌داده‌ها روی نمودار نشان داده می‌شوند */ }
     else if(owners.length > 1) bits.push('<span class="mi-p">' + owners.map(esc).join('، ') + '</span>');
     const due = taskDue(row); if(due) bits.push('<span class="mi-t">موعد ' + esc(taskDate(due)) + '</span>');
+    /* بند صورتجلسه: نام جلسه، شمارهٔ بند، مسئول انجام و پیگیر */
+    let mnFull = '';
+    if(row.__admKind === 'minute' && row.__admRow){ try{ const mr = row.__admRow, sj = String(pick(mr,AD.mSubject) || '').trim(), ix = pick(mr,AD.mIdx), mt = pick(mr,AD.mMeet), fo = pick(mr,AD.mFollow);
+      bits.length = 0; bits.push('<span class="mi-k" data-l="صورتجلسه"><b>' + esc(sj || '—') + '</b></span>');
+      if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(admDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
+      if(owner) bits.push('<span class="mi-p" data-l="مسئول انجام">' + esc(owner) + '</span>');
+      if(fo) bits.push('<span class="mi-p" data-l="مسئول پیگیری">' + esc(fo) + '</span>');
+      if(due) bits.push('<span class="mi-t" data-l="موعد اقدام">' + esc(taskDate(due)) + '</span>');
+      const tx = String(pick(mr,AD.mText) || '').trim(); if(tx && tx !== String(title || '').trim()) mnFull = tx; }catch(e){} }
     let tl = ''; try{ row.__gen = (x.genAll && x.genAll.length > 1) ? x.genAll : null; tl = taskTlBlockHtml(row); }catch(e){ tl = ''; } try{ delete row.__gen; }catch(e){}
     /* موانع همیشه پیدا؛ فقط بررسی و فهرست افراد پشت «جزئیات» */
     const blk = deckBlockHtml(x, 'task', row, i);
@@ -115971,6 +116001,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + commentBarHtml('task', id, title, {owner: owner, shareBody: ['فعالیت', owner ? 'مسئول: ' + owner : '', 'وضعیت: ' + st.label, due ? 'موعد: ' + taskDate(due) : ''].filter(Boolean).join('\n')})
       + '<div class="adm-body"><div class="adm-meta">' + bits.join('<i></i>') + '</div>' + tl + '</div>'
       + '</div></div>'
+      + (mnFull ? '<p class="dk-text">' + esc(mnFull) + '</p>' : '')
       + dkCmPeek(x, i)
       + blk
       + (more ? dkMoreBtn('جزئیات' + (nb ? ' · ' + toFa(nb) + ' مانع' : '')) + '<div class="dk-xbody">' + more + '</div>' : '');
@@ -115987,9 +116018,19 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const crit = x.done ? ''
       : x.level === 'hot' ? '<span class="adm-crit' + (emp ? ' emp' : '') + '"><i>' + (emp ? 'بحرانی کارفرما' : 'بحرانی') + '</i></span>'
       : x.level === 'warm' ? '<span class="adm-crit warn"><i>نزدیک موعد</i></span>' : '';
-    const bits = ['<span class="mi-k">' + esc(m.t) + (kind && KIND_LABEL[kind] ? ' <b>' + esc(KIND_LABEL[kind]) + '</b>' : '') + '</span>'];
+    let bits = ['<span class="mi-k">' + esc(m.t) + (kind && KIND_LABEL[kind] ? ' <b>' + esc(KIND_LABEL[kind]) + '</b>' : '') + '</span>'];
     deckWhosOf(x).slice(0, 3).forEach(n => bits.push('<span class="mi-p">' + esc(n) + '</span>'));
     if(x.role) bits.push('<span class="mi-t">' + esc(x.role) + '</span>');
+    /* بند صورتجلسه: جلسه، مسئول انجام، پیگیر و موعد؛ متن کامل بند اگر در عنوان کوتاه شده */
+    let mnFull = '';
+    if(kind === 'minute'){ try{ const mr = (row && (row.__admRow || row)) || {};
+      const sj = String(pick(mr,AD.mSubject) || '').trim(), ix = pick(mr,AD.mIdx), mt = pick(mr,AD.mMeet), ow = pick(mr,AD.mOwner), fo = pick(mr,AD.mFollow), du = pick(mr,AD.mDate);
+      if(sj || ow){ bits = ['<span class="mi-k" data-l="صورتجلسه"><b>' + esc(sj || '—') + '</b></span>'];
+        if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(admDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
+        if(ow) bits.push('<span class="mi-p" data-l="مسئول انجام">' + esc(ow) + '</span>');
+        if(fo) bits.push('<span class="mi-p" data-l="مسئول پیگیری">' + esc(fo) + '</span>');
+        if(du) bits.push('<span class="mi-t" data-l="موعد اقدام">' + esc(toFa(admDate(du) || du)) + '</span>'); }
+      const tx = String(pick(mr,AD.mText) || '').trim(); if(tx && tx !== String(x.title || '').trim()) mnFull = tx; }catch(e){} }
     const owner = deckWhosOf(x)[0] || '';
     const tl = deckTimesHtml(x, kind, row);
     const more = deckInfoHtml(x, kind, row) + deckBlockHtml(x, kind, row, i) + deckReviewHtml(kind, row);
@@ -116000,7 +116041,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<div class="adm-body"><div class="adm-meta">' + bits.join('<i></i>') + '</div>' + tl + '</div>'
       + '</div></div>'
       + dkCmPeek(x, i)
-      + (x.text ? '<p class="dk-text">' + esc(x.text) + '</p>' : '')
+      + (mnFull ? '<p class="dk-text">' + esc(mnFull) + '</p>' : x.text ? '<p class="dk-text">' + esc(x.text) + '</p>' : '')
       + (more ? dkMoreBtn('جزئیات') + '<div class="dk-xbody">' + more + '</div>' : '');
   }
   function deckCardHtml(x, i, n){
