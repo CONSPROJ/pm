@@ -43121,8 +43121,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
          مدیران فقط بندهای نزدیک یا گذشته از موعد را (بحرانی پروژه) */
       const meOwn = !!who && nameKey(who) === nameKey(me), meFol = !!fol && nameKey(fol) === nameKey(me);
       const near = dl != null && dl >= -3;
-      if(!(meOwn || meFol || (near && who && mine(who)))) return;
-      if(!who && !meFol) return;
+      /* بند بی‌مسئول هم برای مدیران (نزدیک یا گذشته از موعد) دیده می‌شود */
+      if(!(meOwn || meFol || (near && mine(who)))) return;
       out.push({od: dl, level: dl != null && dl > 0 ? 'hot' : 'warm', kind:'minute', id: pick(r,AD.id), who: who || fol,
         avatars: [who, fol].filter((n, i, a) => n && a.findIndex(y => nameKey(y) === nameKey(n)) === i),
         title: window.mnTitleOf ? window.mnTitleOf(r, 90) : ((pick(r,AD.mSubject) || 'صورتجلسه') + ' — بند ' + toFa(pick(r,AD.mIdx) || '')),
@@ -44395,7 +44395,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* ۸۴۶: دو زبانه — «برای من» (سندها و پیام‌ها ردیفی، کارها در بسته‌های جمع‌شونده) و «پروژه» (بحرانی‌های دیگران در بسته‌های نوع سند) */
     const visible = x => feedShowSeen || !x.seen || feedKeep.has(String(x.fid));
     const shownAll = feedShown(feed);
-    const critAll = shownAll.filter(x => x.dcat === 'critical');
+    /* ۸۴۹: «پروژه» تصویر کامل بحرانی‌های پروژه است؛ برای مدیران موارد بحرانیِ خودشان (بندی که پیگیرش هستند، کار اجرایی به نامشان) هم اینجا می‌آید، بی‌آنکه از «برای من» کم شود */
+    const mgrV = canAny('alert.all');
+    const critAll = shownAll.filter(x => x.dcat === 'critical' || (mgrV && x.cat === 'due' && x.mine && x.level === 'hot'));
     const crit = critAll.filter(x => window.feedCritOk(x)), execN = critAll.length - crit.length;
     const meAll = shownAll.filter(x => x.dcat !== 'critical');
     const meNew = meAll.filter(x => !x.seen && x.cat !== 'done').length;
@@ -44408,7 +44410,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<button type="button" role="tab" class="nr-tab crit' + (feedTab === 'crit' ? ' on' : '') + '" data-ftab="crit">پروژه<i>' + toFa(crit.length) + '</i></button>'
       + '</div>';
     const tsOf = x => { const t = x.time ? Date.parse(String(x.time)) : NaN; return isFinite(t) ? t : 0; };
-    const odOf = x => (typeof x.od === 'number' ? x.od : -1);
+    const odOf = x => fpkOd(x);
     let idx = 0;
     if(feedTab === 'crit'){
       const on = feedExecOn();
@@ -44605,7 +44607,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return h + '<p class="nr-note">این تنظیمات فقط برای شما و روی همین دستگاه ذخیره می‌شود.</p></div>';
   }
   const FEED_DOC_K = ['statement', 'contract', 'design', 'letter', 'minute'];
-  const feedExecOn = () => { try{ return localStorage.getItem('siteLogM.feedExec.v1') === '1'; }catch(e){ return false; } };
+  const feedExecOn = () => { try{ return localStorage.getItem('siteLogM.feedExec.v2') !== '0'; }catch(e){ return true; } };
   const feedIsExec = x => !(x.goto && FEED_DOC_K.indexOf(x.goto.kind) !== -1);
   window.feedCritOk = x => feedExecOn() || !feedIsExec(x);
   /* ردیف اجرایی برای زبانهٔ «اجرایی»: موعد یا تکمیل یک فعالیت برنامه (نه سند، ایمنی، گزارش روزانه یا کار سازمان) */
@@ -44781,7 +44783,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const tb = e.target.closest('[data-ftab]');
       if(tb){ e.stopImmediatePropagation(); feedTab = tb.dataset.ftab; const nb = document.getElementById('notifBody'); renderNotif(); if(nb) nb.scrollTop = 0; return; }
       const ex = e.target.closest('[data-fexec]');
-      if(ex){ e.stopImmediatePropagation(); setTimeout(() => { try{ localStorage.setItem('siteLogM.feedExec.v1', ex.checked ? '1' : '0'); }catch(er){} renderNotif(); refreshBell(); }, 0); return; }
+      if(ex){ e.stopImmediatePropagation(); setTimeout(() => { try{ localStorage.setItem('siteLogM.feedExec.v2', ex.checked ? '1' : '0'); }catch(er){} renderNotif(); refreshBell(); }, 0); return; }
       const rw = e.target.closest('#notifBody .nr');
       if(rw && !e.target.closest('button, a, input, label, .nr-x')){ e.stopImmediatePropagation(); const k = String(rw.dataset.fid), on = !rw.classList.contains('open');
         if(on) feedOpen.add(k); else feedOpen.delete(k); rw.classList.toggle('open', on); rw.setAttribute('aria-expanded', on); return; }
