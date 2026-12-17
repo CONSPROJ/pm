@@ -20384,6 +20384,37 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .shr-toast{pointer-events:none;position:fixed;left:50%;bottom:90px;transform:translate(-50%, 20px);z-index:400;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--surface);font:700 12px var(--f);
     opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;}
   .shr-toast.on{opacity:1;transform:translate(-50%, 0);}
+  /* ۸۵۲: کارت پیام کوتاه (ثبت/ذخیره/ارسال) — تیک کشیده‌شونده، موج، نوار زمان */
+  #shrToast.shr-toast{padding:0 !important;background:none !important;box-shadow:none !important;border-radius:0 !important;color:var(--ink);font-family:var(--f);pointer-events:none;width:max-content;max-width:min(440px, calc(100vw - 24px))}
+  #shrToast.shr-toast.on{pointer-events:auto}
+  .stk{position:relative;display:flex;align-items:center;gap:11px;padding:10px 14px 12px 12px;border-radius:17px;background:var(--surface);border:1px solid var(--line);overflow:hidden;cursor:pointer;
+    box-shadow:0 1px 2px rgba(16,24,40,.06), 0 18px 40px -16px rgba(16,24,40,.35);animation:stkIn .46s cubic-bezier(.2,1.25,.35,1) both}
+  .stk-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;position:relative}
+  .stk-ic svg{width:36px;height:36px;overflow:visible}
+  .stk.k-ok .stk-ic .c{fill:var(--ok);transform-origin:18px 18px;animation:stkDisc .42s cubic-bezier(.2,1.4,.4,1) both}
+  .stk.k-ok .stk-ic .r{fill:none;stroke:var(--ok);stroke-width:2;transform-origin:18px 18px;opacity:0;animation:stkWave .9s .18s ease-out}
+  .stk.k-ok .stk-ic .k{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:stkDraw .38s .2s cubic-bezier(.65,0,.35,1) forwards}
+  .stk.k-del .stk-ic{background:var(--alert-soft);color:var(--alert);animation:stkTilt .5s .1s ease-in-out} .stk.k-del .stk-ic svg{width:19px;height:19px}
+  .stk.k-off .stk-ic{background:var(--field);color:var(--muted)} .stk.k-off .stk-ic svg, .stk.k-info .stk-ic svg{width:20px;height:20px}
+  .stk.k-info .stk-ic{background:var(--sky-soft);color:var(--sky)}
+  .stk-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .stk-tx b{font-size:13.2px;font-weight:850;line-height:1.55;color:var(--ink)}
+  .stk-tx small{font-size:11.6px;font-weight:500;line-height:1.7;color:var(--muted)}
+  .stk-tx > *{animation:stkUp .4s .1s cubic-bezier(.2,.8,.2,1) both} .stk-tx small{animation-delay:.16s}
+  .stk-tm{flex:none;align-self:flex-start;margin-top:2px;margin-inline-start:4px;font:700 10.5px var(--m);color:var(--muted);background:var(--field);border-radius:6px;padding:1px 6px}
+  .stk-bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:color-mix(in srgb, var(--muted) 30%, transparent);transform-origin:right;animation:stkBar var(--stkd, 2600ms) linear forwards}
+  .stk.k-ok .stk-bar{background:var(--ok)} .stk.k-del .stk-bar{background:var(--alert)} .stk.k-info .stk-bar{background:var(--sky)}
+  .stk.k-ok{border-color:color-mix(in srgb, var(--ok) 28%, var(--line))}
+  [data-theme="dark"] .stk{box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 44px -14px rgba(0,0,0,.7)}
+  [data-theme="dark"] .stk.k-ok .stk-ic .k{stroke:#0d1a12}
+  @keyframes stkIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes stkDisc{from{transform:scale(.3)}to{transform:scale(1)}}
+  @keyframes stkWave{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+  @keyframes stkDraw{to{stroke-dashoffset:0}}
+  @keyframes stkUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @keyframes stkBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  @keyframes stkTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}}
+  @media (prefers-reduced-motion: reduce){ .stk, .stk *, .stk-ic svg *{animation-duration:.01ms !important;animation-delay:0s !important} .k-ok .stk-ic .k{stroke-dashoffset:0} }
   /* ۸۵۰: پنجرهٔ «گزارش ثبت شد» — تیک کشیده‌شونده، موج، ذره‌ها و شمارش آمار */
   .rdn-bg{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,18,26,.46);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:rdnFade .22s ease both}
   .rdn-bg.out{animation:rdnFade .2s ease reverse both}
@@ -46990,11 +47021,40 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     try{ shrToast(msg); }catch(e){ showDialog('warn', 'اطلاعات ناقص', msg); }
   }
   window.needField = needField;
-  function shrToast(t){
-    let el = document.getElementById('shrToast');
-    if(!el){ el = document.createElement('div'); el.id = 'shrToast'; el.className = 'shr-toast'; document.body.appendChild(el); }
-    el.textContent = t; el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), 2200);
+  /* ۸۵۲: پیام کوتاه یکدست همهٔ سایت — کارت با تیک کشیده‌شونده برای «ثبت/ذخیره/ارسال…»، سطل برای حذف، و نشانهٔ ساده برای راهنما.
+     همهٔ بخش‌ها همین را صدا می‌زنند (مستقیم یا از showDialog('ok')) تا انیمیشن ثبت همه‌جا یکی باشد. */
+  const STK_BAD = /آفلاین|نشد|نشده|نمی‌|نمی |خطا|ناموفق|هنوز|صبر کنید|فقط |انتخاب کنید|بزنید|بنویسید|ندارد|نیست|نبود|پیدا نشد/;
+  function stkKind(s){
+    s = String(s || '');
+    if(STK_BAD.test(s)) return 'info';
+    if(/(حذف|پاک)\s*(شد|شدند)/.test(s)) return 'del';
+    if(/(برداشته|رد|بی‌صدا|لغو|خالی|خاموش|خارج)\s*(شد|شدند|شدید)/.test(s)) return 'off';
+    if(/(شد|شدند|شدید|رفت|آمد|آماده است|درست است|به‌روز است)(\s|[.،؛!)✓]|$)/.test(s)) return 'ok';
+    return 'info';
   }
+  const STK_IC = {
+    ok: '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="c" cx="18" cy="18" r="16"/><circle class="r" cx="18" cy="18" r="16"/><path class="k" d="M11 18.6l4.6 4.6L25.4 13"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/><path d="M10.3 11v6M13.7 11v6"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg>'
+  };
+  function shrToast(t, o){
+    o = o || {};
+    let el = document.getElementById('shrToast');
+    if(!el){ el = document.createElement('div'); el.id = 'shrToast'; el.className = 'shr-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el);
+      el.addEventListener('click', () => { clearTimeout(el.__t); el.classList.remove('on'); }); }
+    const tx = String(t == null ? '' : t).trim(), ti = String(o.title || '').trim();
+    const k = o.kind || stkKind(ti + ' ' + tx);
+    const head = ti && ti !== tx ? ti : tx, sub = ti && ti !== tx ? tx : '';
+    const dur = Math.min(5200, 2600 + Math.max(0, (head + sub).length - 40) * 28);
+    let clk = ''; try{ clk = toFa(new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit', hour12: false})); }catch(e){}
+    el.innerHTML = '<div class="stk k-' + k + '" style="--stkd:' + dur + 'ms"><span class="stk-ic">' + STK_IC[k] + '</span><span class="stk-tx"><b>' + esc(head) + '</b>'
+      + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (k === 'ok' && clk ? '<span class="stk-tm">' + esc(clk) + '</span>' : '') + '<i class="stk-bar"></i></div>';
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    if(k === 'ok') try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+    clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), dur);
+  }
+  window.shrToast = shrToast;
   (function(){
     const sheet = document.getElementById('shareSheet');
     if(!sheet) return;
@@ -63179,7 +63239,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* «انجام شد» کوتاه = پیام کوتاه پایین صفحه، نه پنجره‌ای که باید بست (یک الگو در کل سایت).
        استثنا: متن بلند، یا هر چیزی دربارهٔ رمز، لینک، کلید یا کد که کاربر باید با دقت بخواند یا کپی کند. */
     if(type === 'ok'){ const tx = String(text || ''), all = String(title || '') + ' ' + tx;
-      if(tx.length <= 160 && !/رمز|لینک|کلید|توکن|کپی/.test(all)){ try{ shrToast(tx || title || 'انجام شد'); return; }catch(e){} } }
+      if(tx.length <= 160 && !/رمز|لینک|کلید|توکن|کپی/.test(all)){ try{ shrToast(tx || title || 'انجام شد', {title: tx ? title : ''}); return; }catch(e){} } }
     const bg = document.getElementById('msgModal');
     if(!bg){ alert(text); return; }
     document.getElementById('msgModalTitle').textContent = title || (type === 'ok' ? 'انجام شد' : 'خطا');
@@ -89181,6 +89241,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* مدرک تازه: بعد از ثبت، همان مورد در دفتر فنی باز می‌شود */
     if(newDocs.length && !failed){
       const nd = newDocs[newDocs.length - 1];
+      try{ const K = {statement: 'صورت‌وضعیت', contract: 'قرارداد', letter: 'نامه', minute: 'صورتجلسه', design: 'مدرک فنی'}, lb = K[nd.kind] || 'سند';
+        let tt = ''; try{ tt = admItemTitle(nd.kind, nd) || ''; }catch(e){}
+        shrToast(newDocs.length > 1 ? toFa(newDocs.length) + ' سند در دفتر فنی ثبت شد.' : (tt ? '«' + String(tt).slice(0, 70) + '» در دفتر فنی نشست.' : 'در دفتر فنی نشست و باز می‌شود.'), {title: newDocs.length > 1 ? 'اسناد ثبت شد' : lb + ' ثبت شد', kind: 'ok'}); }catch(e){}
       setTimeout(async () => {
         try{ await loadAdmin(); }catch(e){}
         try{ window.__admMarkEdited && window.__admMarkEdited(nd.kind, nd.id); }catch(e){}
