@@ -16377,6 +16377,21 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   }
   #notifModal.nf2{animation:fadeIn .25s ease both;}
   #notifModal.nf2.closing{animation:nfFadeOut .23s ease both;}
+  /* ۸۵۱: پنجرهٔ اعلان‌ها = پاپ‌اوور زیر زنگ (طرح ج) — از خود زنگ باز می‌شود؛ جا و اندازه را JS از جای زنگ می‌دهد */
+  #notifModal.nf2.nfpop{display:block;padding:0;background:rgba(16,22,34,.16);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #notifModal.nf2.nfpop .modal{position:fixed;top:var(--nft);left:var(--nfl);width:var(--nfw);max-width:none;height:auto;max-height:var(--nfh);margin:0;
+    border-radius:20px;border:1px solid var(--line);border-bottom:1px solid var(--line);transform-origin:var(--nfo) 0;
+    box-shadow:0 24px 60px -18px rgba(15,20,35,.45),0 2px 8px rgba(15,20,35,.08);animation:nfPop .34s cubic-bezier(.2,1.15,.32,1) both}
+  #notifModal.nf2.nfpop.closing .modal{animation:nfPopOut .18s ease-in both}
+  #notifModal.nf2.nfpop .modal-head.nfh{padding-top:14px;border-radius:20px 20px 0 0}
+  #notifModal.nf2.nfpop .modal-head.nfh::before{display:none}
+  #notifModal.nf2.nfpop::after{content:"";position:fixed;top:calc(var(--nft) - 7px);left:calc(var(--nfc) - 8px);width:16px;height:16px;transform:rotate(45deg);
+    background:var(--surface);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:3px 0 0 0;z-index:2;animation:fadeIn .2s .08s ease both}
+  #notifModal.nf2.nfpop.closing::after{opacity:0}
+  [data-theme="dark"] #notifModal.nf2.nfpop{background:rgba(0,0,0,.32)}
+  @keyframes nfPop{from{opacity:0;transform:scale(.62) translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes nfPopOut{to{opacity:0;transform:scale(.9) translateY(-4px)}}
+  @media(prefers-reduced-motion:reduce){ #notifModal.nf2.nfpop .modal, #notifModal.nf2.nfpop::after{animation:none !important} }
   @keyframes nfFadeOut{to{opacity:0;}}
   @keyframes nfDrawer{from{opacity:.4;transform:translateX(-40px) scale(.98);}to{opacity:1;transform:none;}}
   @keyframes nfDrawerOut{to{opacity:0;transform:translateX(-30px);}}
@@ -44789,9 +44804,23 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 
   (function(){
     const bg = document.getElementById('notifModal');
+    /* جای پاپ‌اوور از روی زنگ: دسکتاپ کارت ۴۲۰ پیکسلی زیر زنگ، گوشی کارت تمام‌عرض (۸ پیکسل حاشیه) زیر سربرگ */
+    function nfPlace(){
+      const bb = document.getElementById('bellBtn'), R = bb && bb.getBoundingClientRect();
+      if(!R || !R.width || R.bottom > innerHeight * .5){ bg.classList.remove('nfpop'); return; }
+      const vw = document.documentElement.clientWidth, vh = innerHeight, cx = R.left + R.width / 2, phone = vw <= 640;
+      const w = phone ? vw - 16 : Math.min(420, vw - 24), l = phone ? 8 : Math.max(12, Math.min(vw - w - 12, cx - w / 2)), t = R.bottom + 10;
+      bg.style.setProperty('--nft', t + 'px'); bg.style.setProperty('--nfl', l + 'px'); bg.style.setProperty('--nfw', w + 'px');
+      bg.style.setProperty('--nfh', Math.max(320, Math.min(phone ? vh * .8 : 700, vh - t - 12)) + 'px');
+      bg.style.setProperty('--nfo', Math.round(cx - l) + 'px'); bg.style.setProperty('--nfc', Math.round(cx) + 'px');
+      bg.classList.add('nfpop');
+      bg.classList.remove('ds-sheet'); const c0 = bg.firstElementChild; if(c0){ c0.classList.remove('ds-card'); c0.style.transform = ''; }
+    }
+    window.addEventListener('resize', () => { if(!bg.hidden) nfPlace(); });
     document.getElementById('bellBtn').addEventListener('click', async (ev) => {
       if(ev){ ev.preventDefault(); ev.stopPropagation(); }
       clearTimeout(bg.__closeT); bg.classList.remove('closing');
+      try{ nfPlace(); }catch(e){ bg.classList.remove('nfpop'); }
       bg.hidden = false;
       feedShowSeen = false; feedView = '';
       /* برگشت از کارت فعالیتی که از همین فهرست باز شده بود: همان دسته و همان جای فهرست */
@@ -123143,7 +123172,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 (function(){
   const mqM = window.matchMedia ? matchMedia('(max-width:760px)') : {matches: false};
   const LOAD = /^\s*(در حال|درحال)\s/;
-  const SKIP = '#confirmModal, #askConfirmModal, .pg-mode, .a2hs, #fvModal';
+  const SKIP = '#confirmModal, #askConfirmModal, .pg-mode, .a2hs, #fvModal, .nfpop';
   /* اسکلت بارگذاری: شکلش از جایی که در آن است می‌آید */
   function sklKind(el){
     if(el.closest('#homeView')) return 'home';
