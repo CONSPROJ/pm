@@ -20369,6 +20369,49 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .shr-toast{pointer-events:none;position:fixed;left:50%;bottom:90px;transform:translate(-50%, 20px);z-index:400;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--surface);font:700 12px var(--f);
     opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;}
   .shr-toast.on{opacity:1;transform:translate(-50%, 0);}
+  /* ۸۵۰: پنجرهٔ «گزارش ثبت شد» — تیک کشیده‌شونده، موج، ذره‌ها و شمارش آمار */
+  .rdn-bg{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,18,26,.46);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:rdnFade .22s ease both}
+  .rdn-bg.out{animation:rdnFade .2s ease reverse both}
+  .rdn{position:relative;width:min(400px,100%);background:var(--surface);color:var(--ink);border-radius:26px;padding:30px 20px 18px;text-align:center;box-shadow:0 24px 70px rgba(10,20,35,.32);font-family:var(--f);animation:rdnPop .52s cubic-bezier(.2,1.35,.4,1) both;overflow:hidden}
+  .rdn-bg.out .rdn{animation:rdnOut .2s ease both}
+  .rdn::before{content:"";position:absolute;inset:0 0 auto;height:130px;background:radial-gradient(260px 130px at 50% 0,var(--ok-soft),transparent 75%);pointer-events:none}
+  .rdn-ic{position:relative;width:84px;height:84px;margin:0 auto 14px}
+  .rdn-ic svg{position:relative;z-index:2;width:84px;height:84px}
+  .rdn-ic .c{fill:var(--ok);transform-origin:42px 42px;animation:rdnDisc .45s .12s cubic-bezier(.2,1.4,.4,1) both}
+  .rdn-ic .r{fill:none;stroke:var(--ok);stroke-width:3;stroke-dasharray:252;stroke-dashoffset:252;opacity:.35;animation:rdnDraw .6s .05s ease-out forwards}
+  .rdn-ic .k{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:rdnDraw .38s .42s cubic-bezier(.6,0,.3,1) forwards}
+  .rdn-ic .w{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);opacity:0;animation:rdnWave 1.1s .35s ease-out both}
+  .rdn-ic .w+.w{animation-delay:.6s}
+  .rdn-ic .p{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:2px;background:var(--pc);opacity:0;animation:rdnBurst .9s .4s cubic-bezier(.15,.7,.3,1) both}
+  .rdn h3{font-size:19px;font-weight:800;margin:0 0 4px;animation:rdnUp .4s .5s both}
+  .rdn>p{font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.8;animation:rdnUp .4s .58s both}
+  .rdn-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin:0 0 12px}
+  .rdn-st div{background:var(--field);border-radius:14px;padding:9px 6px 8px;animation:rdnUp .4s both}
+  .rdn-st b{display:block;font-size:20px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+  .rdn-st small{font-size:11px;color:var(--muted);font-weight:600}
+  .rdn-st .ok b{color:var(--ok)} .rdn-st .bad b{color:var(--alert)} .rdn-st .warn b{color:var(--warn)} .rdn-st .sky b{color:var(--sky)}
+  .rdn-ls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px}
+  .rdn-ls span{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:3px 10px;color:var(--ink);background:var(--surface);animation:rdnUp .35s both}
+  .rdn-tm{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--muted);margin:0 0 16px;animation:rdnUp .4s .9s both}
+  .rdn-tm i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+  .rdn-bt{display:flex;gap:8px;animation:rdnUp .4s 1s both}
+  .rdn-bt button{flex:1;height:46px;border-radius:14px;font:700 14px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .rdn-bt button.pr{background:var(--ok);border-color:var(--ok);color:#fff}
+  [data-theme="dark"] .rdn-bt button.pr{color:#0d1a12} [data-theme="dark"] .rdn-ic .k{stroke:#0d1a12} [data-theme="dark"] .rdn{box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px var(--line)}
+  .rdn-st div{min-width:0} .rdn-st small{white-space:nowrap}
+  .rdn-bt button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .rdn-bar{position:absolute;inset:auto 0 0;height:3px;background:var(--ok);transform-origin:right;opacity:.5;animation:rdnBar 9s 1.1s linear both}
+  .rdn:hover .rdn-bar,.rdn:focus-within .rdn-bar{animation-play-state:paused}
+  @keyframes rdnFade{from{opacity:0}to{opacity:1}}
+  @keyframes rdnPop{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+  @keyframes rdnOut{to{opacity:0;transform:translateY(12px) scale(.96)}}
+  @keyframes rdnDisc{from{transform:scale(0)}to{transform:scale(1)}}
+  @keyframes rdnDraw{to{stroke-dashoffset:0}}
+  @keyframes rdnWave{0%{opacity:.5;transform:scale(.9)}100%{opacity:0;transform:scale(1.9)}}
+  @keyframes rdnBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.5)}}
+  @keyframes rdnUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes rdnBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  @media (prefers-reduced-motion: reduce){.rdn-bg,.rdn-bg *{animation-duration:.01s !important;animation-delay:0s !important}.rdn-ic .p,.rdn-ic .w{display:none}}
   /* ====== لاگ کاربران ====== */
   .ulx{display:flex;flex-direction:column;gap:10px;}
   .ulx-head{display:flex;align-items:center;gap:8px;}
@@ -20416,6 +20459,49 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .ulx-det u{text-decoration:none;font-size:10px;color:var(--muted);} .ulx-det b{font-size:11px;font-weight:600;color:var(--ink);word-break:break-word;}
   .ulx-more{height:38px;border-radius:11px;border:1px dashed var(--line);background:none;font:700 12px var(--f);color:var(--sky-deep, var(--sky));cursor:pointer;}
   .ulx-empty{padding:22px;text-align:center;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;}
+  /* ۸۵۰: لاگ کاربران نسخهٔ ۲ — جملهٔ خوانا، قبل/بعد، مُهر ثبت سرور */
+  .ulx-src{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--surface)}
+  .ulx-src i{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--muted)}
+  .ulx-src span{display:flex;flex-direction:column;gap:2px;min-width:0} .ulx-src b{font-size:12.5px;font-weight:800;color:var(--ink)} .ulx-src small{font-size:11px;line-height:1.7;color:var(--muted)}
+  .ulx-src.ok{border-color:var(--ok-line);background:var(--ok-soft)} .ulx-src.ok i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent)}
+  .ulx-src.warn{border-color:var(--warn-line);background:var(--warn-soft)} .ulx-src.warn i{background:var(--warn)} .ulx-src.warn b{color:var(--warn)}
+  .ulx-ops button.o-INSERT.on{background:var(--ok);border-color:var(--ok);color:#fff} .ulx-ops button.o-UPDATE.on{background:var(--sky);border-color:var(--sky);color:#fff} .ulx-ops button.o-DELETE.on{background:var(--alert);border-color:var(--alert);color:#fff}
+  .ulx-ops button.o-DELETE:not(.on) u{color:var(--alert)}
+  .ulx-sum{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--field)}
+  .ulx-sum span{display:flex;flex-direction:column;gap:1px;min-width:0} .ulx-sum b{font-size:13px;font-weight:800;color:var(--ink)} .ulx-sum small{font-size:11px;color:var(--muted);line-height:1.7} .ulx-sum em{font-style:normal;color:var(--alert);font-weight:800}
+  .ulx-s{font-size:12.6px;line-height:1.8;color:var(--ink);font-weight:500}
+  .ulx-s .ulx-w{font-weight:800} .ulx-s em{font-style:normal;font-weight:700}
+  .ulx-vb{display:inline-block;font-size:11px;font-weight:800;padding:0 7px;border-radius:6px;line-height:19px;background:var(--field);color:var(--muted);white-space:nowrap}
+  .ulx-vb.v-ok{background:var(--ok-soft);color:var(--ok)} .ulx-vb.v-sky{background:var(--sky-soft);color:var(--sky)} .ulx-vb.v-bad{background:var(--alert-soft);color:var(--alert)}
+  .ulx-k{flex:none;align-self:flex-start;margin-top:3px;font-style:normal;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:5px;background:var(--field);color:var(--muted);white-space:nowrap}
+  .ulx-k.c-rep{color:var(--sky-deep, var(--sky));background:color-mix(in srgb, var(--sky) 12%, var(--surface))} .ulx-k.c-iss{color:var(--alert);background:color-mix(in srgb, var(--alert) 10%, var(--surface))}
+  .ulx-k.c-task{color:var(--ok);background:color-mix(in srgb, var(--ok) 10%, var(--surface))} .ulx-k.c-adm{color:#7a5cc4;background:color-mix(in srgb, #7a5cc4 11%, var(--surface))}
+  .ulx-k.c-wrk{color:var(--warn);background:color-mix(in srgb, var(--warn) 11%, var(--surface))} .ulx-k.c-up{color:var(--sky);background:var(--sky-soft)} .ulx-k.c-auth{color:var(--ink);background:var(--field)}
+  @media (max-width:520px){ .ulx-k{display:none} }
+  .ulx-r.op-DELETE{box-shadow:inset -3px 0 0 var(--alert)} .ulx-r.op-LOGIN_FAIL, .ulx-r.op-LOCKED{box-shadow:inset -3px 0 0 var(--alert)}
+  .ulx-det2{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px;padding-inline-start:59px}
+  @media (max-width:480px){ .ulx-det2{padding-inline-start:12px} }
+  .ulx-tb{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:11.5px}
+  .ulx-tb th{background:var(--field);color:var(--muted);font-weight:700;font-size:10.5px;text-align:start;padding:6px 9px}
+  .ulx-tb td{padding:6px 9px;border-top:1px solid var(--line);vertical-align:top;word-break:break-word;color:var(--ink)}
+  .ulx-tb td:first-child{font-weight:700;width:30%} .ulx-tb td.o{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--alert) 55%, transparent)} .ulx-tb td.n{color:var(--ok);font-weight:700}
+  .ulx-kv{display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:6px}
+  .ulx-kv > small{grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--alert)}
+  .ulx-kv > div{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:8px;background:var(--field);min-width:0}
+  .ulx-kv.del > div{background:var(--alert-soft)}
+  .ulx-kv u, .ulx-proof u{text-decoration:none;font-size:10px;color:var(--muted)} .ulx-kv b, .ulx-proof b{font-size:11px;font-weight:600;color:var(--ink);word-break:break-word}
+  .ulx-msg{font-size:12px;line-height:1.8;color:var(--ink);background:var(--field);border-radius:9px;padding:7px 10px;margin:0}
+  .ulx-proof{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:4px 12px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+  .ulx-proof > div{display:flex;flex-direction:column;min-width:0}
+  .ulx-seal{grid-column:1 / -1;justify-self:start;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-bottom:3px}
+  .ulx-seal.ok{background:var(--ok-soft);color:var(--ok)}
+  .ulx-acts{grid-column:1 / -1;flex-direction:row !important;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .ulx-acts .ulx-ib{height:30px;font-size:11px}
+  .ulx-sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .ulx-sub li + li{border-top:1px solid var(--line)}
+  .ulx-sub li > button{width:100%;display:flex;gap:9px;align-items:center;padding:7px 10px;border:0;background:none;font:500 12px var(--f);color:var(--ink);text-align:start;cursor:pointer}
+  .ulx-sub li > button span{font:600 10.5px var(--m);color:var(--muted);flex:none}
+  .ulx-sub .ulx-det2{padding:0 10px 10px}
   /* ====== پرونده‌های پیمانکار ====== */
   .kx{display:flex;flex-direction:column;gap:12px;}
   .kx-gd > summary{cursor:pointer;list-style:none;font-size:11px;font-weight:700;color:var(--sky-deep, var(--sky));padding:2px 0;}
@@ -58038,38 +58124,150 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     subject:'موضوع', number:'شماره', amount:'مبلغ', paid:'پرداختی', review:'رسیدگی', notify:'ابلاغ', due_date:'موعد', from_name:'از', to_name:'به',
     message:'پیام', kind:'نوع', worker_name:'کارگر', state:'وضعیت', t_in:'ورود', t_out:'خروج', t_start:'شروع', t_end:'پایان', requested_by:'درخواست‌کننده',
     new_role:'سمت تازه', old_role:'سمت قبلی', name:'نام', count:'تعداد', created_by:'ابلاغ‌کننده', start_date:'تاریخ ابلاغ', contract_name:'نام قرارداد', side:'طرف'};
-  const ulx = {range:'7', who:'', cat:'', q:'', rows:null, busy:false, show:80, open:''};
-  async function ulxLoad(){
-    if(ulx.busy) return;
-    ulx.busy = true; ulxPaint();
-    const days = +ulx.range || 7;
-    const since = new Date(Date.now() - days * 86400000).toISOString();
-    const jobs = ULX_SRC.map(async src => {
+  /* ۸۵۰: لاگ کاربران نسخهٔ ۲ — منبع اصلی «ثبت سرور» (audit_log): هر افزودن/ویرایش/حذف با نام کاربرِ نشستِ سرور،
+     زمان سرور، IP و دستگاه، و قبل/بعد هر فیلد؛ قابل استناد چون از سایت ویرایش یا حذف نمی‌شود.
+     اگر ثبت سرور در دسترس نباشد، همان روش قدیمی (از روی ردیف‌های ثبت‌شده) با هشدار. آپلودها و پیام‌ها از nudges. */
+  const ulx = {range:'7', who:'', cat:'', op:'', q:'', rows:null, busy:false, show:60, open:'', src:'', err:''};
+  const ULX_CAT2 = Object.assign({}, ULX_CAT, {usr:'کاربران و دسترسی', auth:'ورود و خروج', oth:'سایر'});
+  const ULX_T2C = {activities:'rep', issues:'iss', machines:'rep', material_move:'rep', tasks:'task', statements:'adm', contracts:'adm', minutes:'adm', letters:'adm', designs:'adm',
+    workers:'wrk', worker_daily:'wrk', worker_ot:'wrk', worker_changes:'wrk', people:'usr', auth:'auth'};
+  const ULX_TLB = {activities:'گزارش روزانه', issues:'مانع', machines:'ماشین‌آلات', material_move:'جابه‌جایی مصالح', tasks:'فعالیت', statements:'صورت وضعیت', contracts:'قرارداد',
+    minutes:'صورتجلسه', letters:'نامه', designs:'سند طراحی', workers:'پروندهٔ کارگر', worker_daily:'حضور کارگر', worker_ot:'اضافه‌کاری', worker_changes:'تغییر کارگر', people:'کاربر', lists:'فهرست'};
+  const ULX_VERB = {INSERT:['ثبت کرد','ثبت','ok'], UPDATE:['ویرایش کرد','ویرایش','sky'], DELETE:['حذف کرد','حذف','bad'],
+    LOGIN:['وارد سایت شد','ورود','ok'], LOGOUT:['از سایت خارج شد','خروج',''], LOGIN_FAIL:['رمز اشتباه وارد کرد','رمز اشتباه','bad'], LOCKED:['حسابش قفل شد','قفل','bad'],
+    PASS_CHANGE:['رمزش را عوض کرد','تغییر رمز','sky'], PASS_RESET:['رمزش بازنشانی شد','بازنشانی رمز','sky'], UPLOAD:['فایل آپلود کرد','آپلود','sky'], MSG:['پیام فرستاد','پیام','']};
+  const ULX_OPS = [['', 'همه'], ['INSERT', 'ثبت'], ['UPDATE', 'ویرایش'], ['DELETE', 'حذف'], ['auth', 'ورود و خروج']];
+  const ulxV = x => Array.isArray(x) ? x[1] : x;
+  function ulxLabels(tbl){ const L = {}; try{ Object.entries(SUPA_MAP[tbl] || {}).forEach(([fa, col]) => { if(!L[col]) L[col] = fa; }); }catch(e){} return Object.assign({}, ULX_LABEL, L); }
+  function ulxTitle(r){
+    const d = r.data || {}, v = k => { const x = ulxV(d[k]); return x == null ? '' : String(x).trim(); };
+    if(r.tbl === 'auth') return '';
+    if(r.tbl === 'lists'){ try{ return audTitle(r); }catch(e){ return ''; } }
+    if(r.tbl === 'activities') return [v('contractor'), v('activity')].filter(Boolean).join(' — ');
+    if(/^worker_/.test(r.tbl) || r.tbl === 'workers') return [v('worker_name') || v('name'), v('date_fa') ? toFa(v('date_fa')) : ''].filter(Boolean).join(' · ');
+    if(r.tbl === 'statements') return [v('number') ? 'شمارهٔ ' + toFa(v('number')) : '', v('party') || v('contract_name')].filter(Boolean).join(' — ');
+    if(r.tbl === 'issues') return [v('text'), v('zone')].filter(Boolean).join(' · ');
+    let t = ''; try{ t = audTitle(r); }catch(e){ t = v('title') || v('subject') || v('name') || ''; }
+    /* ویرایش فقط فیلدهای عوض‌شده را دارد؛ عنوان از خود سند */
+    if((!t || t === String(r.row_id || '')) && r.row_id){ const id = String(r.row_id), kd = DH_KIND_OF[r.tbl];
+      try{ if(kd && kd !== 'task'){ const a0 = (adminAll || []).find(a => a.kind === kd && String(pick(a.row, AD.id)) === id); if(a0){ const rw = a0.row; t = String((kd === 'design' ? dsTitle(rw) : kd === 'minute' ? (window.mnTitleOf ? mnTitleOf(rw, 70) : pick(rw,AD.mSubject)) : kd === 'letter' ? pick(rw,AD.lSubject) : kd === 'contract' ? pick(rw,AD.cTitle) || pick(rw,AD.cSubject) : pick(rw,AD.sName)) || '') || t; } } }catch(e){}
+      try{ if(r.tbl === 'tasks'){ const t0 = (tasksAll || []).find(x => String(pick(x, T.id) || '') === id); if(t0) t = String(pick(t0, T.title) || '') || t; } }catch(e){} }
+    return t === String(r.row_id || '') ? '' : t;
+  }
+  function ulxVal(v){
+    if(v == null || v === '') return 'خالی';
+    if(typeof v === 'boolean') return v ? 'بله' : 'خیر';
+    if(typeof v === 'object') return '(ساختار داده)';
+    let t = String(v); if(/^\s*[\[{]/.test(t)) return '(ساختار داده)';
+    if(/^(https?:|s3b?:)/.test(t)) return toFa(t.split(/\n/).length) + ' پیوست';
+    if(/^\d{4}-\d\d-\d\dT/.test(t)){ try{ return stampFa(t) + ' ' + clockOf(t); }catch(e){} }
+    return toFa(t.length > 160 ? t.slice(0, 160) + '…' : t);
+  }
+  const ULX_NOISE = /^(id|created_at|updated_at|project_id|stage_log|rvStageLog|revs|edit_log|send_history|seen|payload|periods)$/;
+  function ulxClock(t, sec){ try{ return toFa(new Date(t).toLocaleTimeString('fa-IR', sec ? {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false} : {hour:'2-digit', minute:'2-digit', hour12:false})); }catch(e){ return clockOf(t); } }
+  /* ردیف audit → رویداد خوانا */
+  function ulxFromAudit(r){
+    const d = r.data || {}, isAuth = r.tbl === 'auth';
+    const c = isAuth ? 'auth' : (ULX_T2C[r.tbl] || 'oth');
+    const ch = r.op === 'UPDATE' ? Object.keys(d).filter(k => !ULX_NOISE.test(k)) : [];
+    if(r.op === 'UPDATE' && !ch.length) return null;
+    const kindLb = r.tbl === 'lists' ? (String(ulxV(d.kind) || '').replace(/^دسترسی: /, 'دسترسی · ') || 'فهرست') : (ULX_TLB[r.tbl] || r.tbl);
+    const LB = ulxLabels(r.tbl);
+    let verb = (ULX_VERB[r.op] || [r.op])[0];
+    if(r.op === 'UPDATE' && ch.length === 1 && /^(review|stage|state|status)$/.test(ch[0]) && Array.isArray(d[ch[0]])) verb = 'را از «' + ulxVal(d[ch[0]][0]) + '» به «' + ulxVal(d[ch[0]][1]) + '» برد';
+    const ua = r.ua || (isAuth ? d.ua : '') || '', ip = r.ip || (isAuth ? d.ip : '') || '';
+    return {id: 'a' + r.id, at: r.at, who: String(r.who || '').trim() || (isAuth ? '—' : 'سامانه'), op: r.op, c, t: r.tbl, kind: kindLb, title: ulxTitle(r), verb,
+      ch: ch.map(k => ({k, l: LB[k] || k, a: Array.isArray(d[k]) ? d[k][0] : null, b: Array.isArray(d[k]) ? d[k][1] : d[k]})),
+      raw: d, rid: r.row_id || '', ip, dev: audDevice(ua), ua, src: 'srv', by: isAuth ? d.by || '' : '', n: isAuth ? d.n : null};
+  }
+  async function ulxAudit(since){
+    const out = [];
+    for(let off = 0; off < 6000; off += 1000){
+      const part = await supaFetch('audit_log?select=*&at=gte.' + encodeURIComponent(since) + '&order=at.desc&limit=1000&offset=' + off, {prefer:'return=representation'}) || [];
+      out.push.apply(out, part); if(part.length < 1000) break;
+    }
+    return out;
+  }
+  async function ulxLegacy(since, days, only){
+    const jobs = ULX_SRC.filter(s => !only || only.indexOf(s.t) !== -1).map(async src => {
       try{
-        const rows = await supaFetch(src.t + '?select=*&created_at=gte.' + encodeURIComponent(since)
-          + '&order=created_at.desc&limit=' + (days > 30 ? 600 : 300), {prefer:'return=representation'});
+        const rows = await supaFetch(src.t + '?select=*&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=' + (days > 30 ? 600 : 300), {prefer:'return=representation'});
         return (rows || []).map(x => {
-          const who = src.who.map(k => x[k]).find(v => v && String(v).trim()) || '—';
+          const who = String(src.who.map(k => x[k]).find(v => v && String(v).trim()) || '—').trim();
           const txt = src.txt.map(k => x[k]).filter(v => v != null && String(v).trim()).map(String).join(' · ');
-          if(src.t === 'nudges' && x.kind === 'آپلود'){
-            const L = attachList(x.message || '');
-            return {at: x.created_at, who: String(who).trim(), what: 'آپلود فایل', c: 'up', t: src.t, raw: x, files: x.message || '',
-              txt: (x.title || '') + (L.length ? ' — ' + L.map(a => a.name).join('، ') : ''), id: src.t + ':' + (x.id || x.created_at)};
+          if(src.t === 'nudges'){
+            /* یادآوری‌ها و پیام‌های خودکار سامانه کارِ کسی نیست */
+            if(!String(x.from_name || '').trim() || /^(سامانه|سیستم|system)$/i.test(String(x.from_name).trim())) return null;
+            if(x.kind === 'آپلود'){ const L = attachList(x.message || '');
+              return {id: 'n' + (x.id || x.created_at), at: x.created_at, who, op: 'UPLOAD', c: 'up', t: 'nudges', kind: 'فایل', title: (x.title || '') + (L.length ? ' — ' + L.map(a => a.name).join('، ') : ''), verb: (ULX_VERB.UPLOAD)[0], ch: [], raw: x, files: x.message || '', src: 'msg'}; }
+            if(String(x.kind || '') === 'تغییر کارگری'){ const m = String(x.message || '').split(WRK_PREV_SEP)[0];
+              return {id: 'n' + (x.id || x.created_at), at: x.created_at, who, op: 'UPDATE', c: 'wrk', t: 'nudges', kind: 'گزارش کارگری', title: (x.title ? toFa(x.title) : '') + (x.item_id ? ' · ' + String(x.item_id).split(':').pop() : ''), verb: 'را تغییر داد', ch: [], raw: null, txt: m, src: 'msg'}; }
+            return {id: 'n' + (x.id || x.created_at), at: x.created_at, who, op: 'MSG', c: 'msg', t: 'nudges', kind: 'پیام', title: (x.to_name ? 'به ' + x.to_name : '') + (x.title ? ' · ' + x.title : ''), verb: (ULX_VERB.MSG)[0], ch: [], raw: x, txt: x.message || '', src: 'msg'};
           }
-          return {at: x.created_at, who: String(who).trim(), what: src.what, c: src.c, t: src.t, txt: txt.trim(), raw: x,
-                  id: src.t + ':' + (x.id || x.created_at)};
-        });
+          return {id: 'l' + src.t + (x.id || x.created_at), at: x.created_at, who, op: 'INSERT', c: src.c, t: src.t, kind: src.what, title: txt, verb: 'ثبت کرد', ch: [], raw: x, src: 'old'};
+        }).filter(Boolean);
       }catch(e){ return []; }
     });
-    const all = [].concat.apply([], await Promise.all(jobs));
-    ulx.rows = all.filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    ulx.busy = false; ulx.show = 80;
+    return [].concat.apply([], await Promise.all(jobs));
+  }
+  async function ulxLoad(){
+    if(ulx.busy) return;
+    ulx.busy = true; ulx.err = ''; ulxPaint();
+    const days = +ulx.range || 7;
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    let A = null;
+    try{ A = await ulxAudit(since); }catch(e){ A = null; ulx.err = /404|PGRST20[12]|does not exist|Could not find/i.test(String(e && e.message || e)) ? 'none' : 'fail'; }
+    const ev = (A || []).map(ulxFromAudit).filter(Boolean);
+    let rows;
+    if(A && A.length){ ulx.src = 'srv'; rows = ev.concat(await ulxLegacy(since, days, ['nudges'])); }
+    else { ulx.src = 'old'; rows = await ulxLegacy(since, days); }
+    ulx.rows = rows.filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    ulx.busy = false; ulx.show = 60;
     ulxPaint();
   }
   function ulxFiltered(){
     const q = String(ulx.q || '').trim();
     return (ulx.rows || []).filter(x => (!ulx.who || nameKey(x.who) === nameKey(ulx.who)) && (!ulx.cat || x.c === ulx.cat)
-      && (!q || (x.who + ' ' + x.what + ' ' + x.txt).indexOf(q) !== -1));
+      && (!ulx.op || (ulx.op === 'auth' ? x.c === 'auth' : x.op === ulx.op))
+      && (!q || (x.who + ' ' + x.kind + ' ' + x.title + ' ' + x.verb + ' ' + (x.txt || '') + ' ' + x.ch.map(c => c.l + ' ' + c.a + ' ' + c.b).join(' ')).indexOf(q) !== -1));
+  }
+  /* پشت‌سرهم‌های یک نفر، یک بخش و یک کار (مثلاً ۸ ردیف یک گزارش روزانه) یک خط می‌شوند */
+  function ulxGroup(L){
+    const out = [];
+    L.forEach(x => { const g = out[out.length - 1];
+      if(g && x.c !== 'auth' && x.op !== 'MSG' && g.who === x.who && g.t === x.t && g.op === x.op && Math.abs(Date.parse(g.last.at) - Date.parse(x.at)) < 5 * 60000){ (g.items = g.items || [g.head]).push(x); g.last = x; return; }
+      out.push({head: x, last: x, who: x.who, t: x.t, op: x.op, items: null}); });
+    return out;
+  }
+  const ulxSay = (x, n) => '<b class="ulx-w">' + esc(x.who) + '</b> '
+    + (x.c === 'auth' ? '<span class="ulx-vb v-' + ((ULX_VERB[x.op] || [])[2] || '') + '">' + esc(x.verb) + '</span>'
+      : (n > 1 ? '<em>' + toFa(n) + ' ردیف ' + esc(x.kind) + '</em> ' : esc(x.kind) + (x.title ? ' «<em>' + esc(x.title.length > 70 ? x.title.slice(0, 70) + '…' : x.title) + '</em>»' : '') + ' ')
+        + '<span class="ulx-vb v-' + ((ULX_VERB[x.op] || [])[2] || '') + '">' + esc(n > 1 ? x.verb.replace(/^را /, '') : x.verb) + '</span>');
+  function ulxDet(x){
+    let h = '';
+    if(x.files) h += '<div class="ulx-files">' + filePillsHtml(x.files, {max: 12, cls: 'sm'}) + '</div>';
+    if(x.txt) h += '<p class="ulx-msg">' + esc(toFa(String(x.txt).slice(0, 600))) + '</p>';
+    if(x.op === 'UPDATE' && x.ch.length) h += '<table class="ulx-tb"><thead><tr><th>فیلد</th><th>قبل</th><th>بعد</th></tr></thead><tbody>' + x.ch.map(c => '<tr><td>' + esc(c.l) + '</td><td class="o">' + esc(ulxVal(c.a)) + '</td><td class="n">' + esc(ulxVal(c.b)) + '</td></tr>').join('') + '</tbody></table>';
+    else if((x.op === 'INSERT' || x.op === 'DELETE') && x.raw){ const LB = ulxLabels(x.t);
+      const ks = Object.keys(x.raw).filter(k => !ULX_NOISE.test(k) && !ULX_HIDE.test(k) && x.raw[k] != null && String(x.raw[k]).trim() !== '' && typeof x.raw[k] !== 'object').slice(0, 18);
+      if(ks.length) h += '<div class="ulx-kv' + (x.op === 'DELETE' ? ' del' : '') + '">' + (x.op === 'DELETE' ? '<small>محتوای حذف‌شده (برای استناد نگه داشته شده):</small>' : '') + ks.map(k => '<div><u>' + esc(LB[k] || k) + '</u><b>' + esc(ulxVal(x.raw[k])) + '</b></div>').join('') + '</div>'; }
+    const proof = [['زمان سرور', stampFa(x.at) + ' — ساعت ' + ulxClock(x.at, true)], ['انجام‌دهنده', x.who + (x.by ? ' (به‌دست ' + x.by + ')' : '')],
+      x.dev ? ['دستگاه', x.dev] : null, x.ip ? ['IP', x.ip] : null, x.n ? ['تلاش ناموفق', toFa(x.n) + ' از ۵'] : null,
+      x.src === 'srv' && x.t !== 'auth' ? ['مورد', (ULX_TLB[x.t] || x.t) + (x.rid ? ' · شناسهٔ ' + x.rid : '')] : null,
+      ['شمارهٔ رویداد', x.src === 'srv' ? toFa(x.id.slice(1)) : '—']].filter(Boolean);
+    h += '<div class="ulx-proof"><span class="ulx-seal ' + (x.src === 'srv' ? 'ok' : '') + '">' + (x.src === 'srv' ? '✓ ثبت سرور — غیرقابل ویرایش' : 'از روی ردیف ثبت‌شده (ثبت سرور نیست)') + '</span>'
+      + proof.map(p => '<div><u>' + esc(p[0]) + '</u><b dir="auto">' + esc(p[1]) + '</b></div>').join('')
+      + '<div class="ulx-acts"><button type="button" class="ulx-ib" data-ulcopy="' + esc(x.id) + '">کپی متن مستند</button>'
+      + (DH_KIND_OF[x.t] && x.rid && x.op !== 'DELETE' ? '<button type="button" class="ulx-ib" data-dochist="' + esc(DH_KIND_OF[x.t] + '|' + x.rid) + '" data-dochist-t="' + esc(x.title || '') + '">سابقهٔ کامل این سند</button>' : '') + '</div></div>';
+    return '<div class="ulx-det2">' + h + '</div>';
+  }
+  const DH_KIND_OF = (function(){ const o = {}; try{ Object.keys(DH_TBL).forEach(k => { o[DH_TBL[k]] = k; }); }catch(e){} return o; })();
+  function ulxPlain(x){
+    return x.who + ' ' + (x.c === 'auth' ? x.verb : x.kind + (x.title ? ' «' + x.title + '»' : '') + ' ' + x.verb) + '\n'
+      + 'زمان سرور: ' + stampFa(x.at) + ' ساعت ' + ulxClock(x.at, true)
+      + (x.dev ? '\nدستگاه: ' + x.dev : '') + (x.ip ? '\nIP: ' + x.ip : '')
+      + (x.ch.length ? '\nتغییرات:\n' + x.ch.map(c => '  ' + c.l + ': ' + ulxVal(c.a) + ' ← ' + ulxVal(c.b)).join('\n') : '')
+      + '\nمنبع: ' + (x.src === 'srv' ? 'ثبت سرور (شمارهٔ رویداد ' + x.id.slice(1) + ')' : 'ردیف ثبت‌شده');
   }
   function ulxPaint(focusId){
     const box = document.getElementById('ulx');
@@ -58079,41 +58277,53 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const seg = [['1','امروز'],['7','۷ روز'],['30','۳۰ روز'],['90','۹۰ روز']].map(([k, t]) =>
       '<button type="button" class="' + (ulx.range === k ? 'on' : '') + '" data-ulr="' + k + '">' + t + '</button>').join('');
     const cats = {}; rows.forEach(x => { cats[x.c] = (cats[x.c] || 0) + 1; });
-    const people = {}; rows.forEach(x => { if(x.who !== '—') people[x.who] = (people[x.who] || 0) + 1; });
+    const people = {}; rows.forEach(x => { if(x.who !== '—' && x.who !== 'سامانه') people[x.who] = (people[x.who] || 0) + 1; });
     const ppl = Object.keys(people).sort((a, b) => people[b] - people[a]);
-    /* نمودار روزانه */
-    const byDay = new Map();
-    list.forEach(x => { const d = stampFa(x.at) || ''; byDay.set(d, (byDay.get(d) || 0) + 1); });
+    const byDay = new Map(); list.forEach(x => { const d = stampFa(x.at) || ''; byDay.set(d, (byDay.get(d) || 0) + 1); });
     const dayKeys = Array.from(byDay.keys()).reverse().slice(-30);
     const mx = Math.max(1, ...dayKeys.map(d => byDay.get(d)));
-    let h = '<div class="ulx-head"><div class="ulx-ttl"><b>لاگ کاربران</b><small>' + (ulx.busy ? 'در حال خواندن…' : toFa(list.length) + ' رویداد' + (list.length !== rows.length ? ' از ' + toFa(rows.length) : '')) + '</small></div>'
-      + '<button type="button" class="ulx-ib" data-ulx="xls" title="خروجی اکسل">اکسل</button>'
-      + '<button type="button" class="ulx-ib" data-ulx="reload" title="بازخوانی">↻</button></div>'
-      + '<div class="ulx-seg">' + seg + '</div>'
+    let h = '<div class="ulx-head"><div class="ulx-ttl"><b>لاگ کاربران</b><small>' + (ulx.busy ? 'در حال خواندن…' : toFa(list.length) + ' رویداد' + (list.length !== rows.length ? ' از ' + toFa(rows.length) : '') + ' · ' + toFa(ppl.length) + ' نفر') + '</small></div>'
+      + '<button type="button" class="ulx-ib" data-ulx="xls" title="خروجی اکسل با قبل/بعد، IP و دستگاه">اکسل</button>'
+      + '<button type="button" class="ulx-ib" data-ulx="reload" title="بازخوانی" aria-label="بازخوانی">↻</button></div>';
+    if(!ulx.busy && ulx.rows) h += ulx.src === 'srv'
+      ? '<div class="ulx-src ok"><i></i><span><b>ثبت سرور — قابل استناد</b><small>هر کار با نام کاربرِ واردشده، ساعت سرور، دستگاه و قبل/بعد هر فیلد ثبت می‌شود و از سایت قابل ویرایش یا حذف نیست.</small></span></div>'
+      : '<div class="ulx-src warn"><i></i><span><b>ثبت سرور فعال نیست؛ لاگ ناقص است</b><small>فقط «ثبت»ها از روی خود ردیف‌ها دیده می‌شوند؛ ویرایش، حذف، ورود و نام واقعی انجام‌دهنده نه. فایل audit_v2.sql را یک بار در Supabase اجرا کنید.</small></span></div>';
+    h += '<div class="ulx-seg">' + seg + '</div>'
       + '<label class="ulx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
-      + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، نوع و متن…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
-      + '<div class="ulx-chips">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همه<u>' + toFa(rows.length) + '</u></button>'
-      + Object.keys(ULX_CAT).filter(k => cats[k]).map(k => '<button type="button" class="c-' + k + (ulx.cat === k ? ' on' : '') + '" data-ulc="' + k + '">' + ULX_CAT[k] + '<u>' + toFa(cats[k]) + '</u></button>').join('') + '</div>'
+      + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، سند، فیلد یا مقدار…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
+      + '<div class="ulx-chips ulx-ops">' + ULX_OPS.map(([k, t]) => { const n = k ? rows.filter(x => k === 'auth' ? x.c === 'auth' : x.op === k).length : rows.length;
+          return (k && !n) ? '' : '<button type="button" class="o-' + (k || 'all') + (ulx.op === k ? ' on' : '') + '" data-ulop="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>'; }).join('') + '</div>'
+      + '<div class="ulx-chips">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همهٔ بخش‌ها</button>'
+      + Object.keys(ULX_CAT2).filter(k => cats[k]).map(k => '<button type="button" class="c-' + k + (ulx.cat === k ? ' on' : '') + '" data-ulc="' + k + '">' + ULX_CAT2[k] + '<u>' + toFa(cats[k]) + '</u></button>').join('') + '</div>'
       + (ppl.length ? '<div class="ulx-ppl"><button type="button" class="ulx-p' + (!ulx.who ? ' on' : '') + '" data-ulw=""><span class="ulx-all">همه</span><small>همه افراد</small></button>'
-          + ppl.map(n => '<button type="button" class="ulx-p' + (ulx.who && nameKey(ulx.who) === nameKey(n) ? ' on' : '') + '" data-ulw="' + esc(n) + '">' + avatarHtml(n, '', true) + '<small>' + esc(String(n).replace(/^(آقای|خانم)\s+/, '')) + '</small><i>' + toFa(people[n]) + '</i></button>').join('') + '</div>' : '')
-      + (dayKeys.length > 1 ? '<div class="ulx-spark" dir="ltr">' + dayKeys.map(d => '<i style="height:' + Math.max(6, byDay.get(d) * 100 / mx) + '%" title="' + esc(d) + ' — ' + toFa(byDay.get(d)) + ' رویداد"></i>').join('') + '</div>' : '');
+          + ppl.map(n => '<button type="button" class="ulx-p' + (ulx.who && nameKey(ulx.who) === nameKey(n) ? ' on' : '') + '" data-ulw="' + esc(n) + '">' + avatarHtml(n, '', true) + '<small>' + esc(String(n).replace(/^(آقای|خانم)\s+/, '')) + '</small><i>' + toFa(people[n]) + '</i></button>').join('') + '</div>' : '');
+    /* خلاصهٔ یک نفر */
+    if(ulx.who && rows.length){ const P = rows.filter(x => nameKey(x.who) === nameKey(ulx.who)), cnt = k => P.filter(x => x.op === k).length;
+      const lg = P.find(x => x.op === 'LOGIN'), last = P[0];
+      h += '<div class="ulx-sum">' + avatarHtml(ulx.who, '', true) + '<span><b>' + esc(ulx.who) + '</b><small>'
+        + [cnt('INSERT') ? toFa(cnt('INSERT')) + ' ثبت' : '', cnt('UPDATE') ? toFa(cnt('UPDATE')) + ' ویرایش' : '', cnt('DELETE') ? '<em>' + toFa(cnt('DELETE')) + ' حذف</em>' : '', cnt('UPLOAD') ? toFa(cnt('UPLOAD')) + ' آپلود' : '', cnt('LOGIN') ? toFa(cnt('LOGIN')) + ' ورود' : ''].filter(Boolean).join(' · ')
+        + '</small><small>' + (last ? 'آخرین کار: ' + esc(stampFa(last.at)) + ' ساعت ' + esc(ulxClock(last.at)) : '') + (lg && lg.dev ? ' · آخرین ورود از ' + esc(lg.dev) : '') + '</small></span></div>'; }
+    if(dayKeys.length > 1) h += '<div class="ulx-spark" dir="ltr">' + dayKeys.map(d => '<i style="height:' + Math.max(6, byDay.get(d) * 100 / mx) + '%" title="' + esc(d) + ' — ' + toFa(byDay.get(d)) + ' رویداد"></i>').join('') + '</div>';
     if(ulx.busy && !rows.length) h += '<div class="ulx-empty">در حال خواندن لاگ…</div>';
     else if(!list.length) h += '<div class="ulx-empty">رویدادی با این فیلترها نیست.</div>';
     else{
-      let last = '';
-      h += '<div class="ulx-list">' + list.slice(0, ulx.show).map(x => {
+      const G = ulxGroup(list); let last = '', shown = 0;
+      h += '<div class="ulx-list">' + G.filter(() => shown++ < ulx.show).map(g => {
+        const x = g.head, n = g.items ? g.items.length : 1;
         const d = stampFa(x.at) || '';
         const head = d !== last ? (last = d, '<div class="ulx-day">' + esc(d) + '</div>') : '';
         const op = ulx.open === x.id;
-        const det = op ? '<div class="ulx-det">' + (x.files ? '<div class="ulx-files">' + filePillsHtml(x.files, {max: 12, cls: 'sm'}) + '</div>' : '') + Object.keys(x.raw || {}).filter(k => !ULX_HIDE.test(k) && !(x.files && /^(message|seen|to_name|kind|date_fa)$/.test(k)) && x.raw[k] != null && String(x.raw[k]).trim() !== '' && typeof x.raw[k] !== 'object')
-            .map(k => '<div><u>' + esc(ULX_LABEL[k] || k) + '</u><b>' + esc(toFa(String(x.raw[k])).slice(0, 300)) + '</b></div>').join('')
-            + '<div><u>زمان دقیق</u><b>' + esc(stampFa(x.at)) + ' — ' + esc(clockOf(x.at)) + '</b></div></div>' : '';
-        return head + '<div class="ulx-r' + (op ? ' open' : '') + '"><button type="button" class="ulx-rh" data-ulo="' + esc(x.id) + '">'
-          + '<span class="ulx-t">' + esc(clockOf(x.at)) + '</span>' + avatarHtml(x.who, 'xs', true)
-          + '<span class="ulx-m"><span class="ulx-l1"><b>' + esc(x.who) + '</b><i class="c-' + x.c + '">' + esc(x.what) + '</i></span>'
-          + (x.txt ? '<small>' + esc(x.txt.length > 110 ? x.txt.slice(0, 110) + '…' : x.txt) + '</small>' : '') + '</span></button>' + det + '</div>';
+        const sub = n > 1 ? g.items.slice(0, 4).map(y => y.title).filter(Boolean).join('، ') + (n > 4 ? '، …' : '')
+          : x.op === 'UPDATE' ? 'تغییر: ' + x.ch.slice(0, 4).map(c => c.l).join('، ') + (x.ch.length > 4 ? ' و ' + toFa(x.ch.length - 4) + ' فیلد دیگر' : '')
+          : x.c === 'auth' ? [x.dev, x.ip ? 'IP ' + x.ip : ''].filter(Boolean).join(' · ') : (x.txt ? String(x.txt).slice(0, 110) : '');
+        const det = op ? (n > 1 ? '<div class="ulx-det2"><ol class="ulx-sub">' + g.items.map(y => '<li><button type="button" data-ulo2="' + esc(y.id) + '"><span>' + esc(ulxClock(y.at)) + '</span>' + esc(y.title || y.kind) + '</button>' + (ulx.open2 === y.id ? ulxDet(y) : '') + '</li>').join('') + '</ol></div>' : ulxDet(x)) : '';
+        return head + '<div class="ulx-r op-' + x.op + (op ? ' open' : '') + '"><button type="button" class="ulx-rh" data-ulo="' + esc(x.id) + '" aria-expanded="' + op + '">'
+          + '<span class="ulx-t">' + esc(ulxClock(x.at)) + '</span>' + avatarHtml(x.who, 'xs', true)
+          + '<span class="ulx-m"><span class="ulx-s">' + ulxSay(x, n) + '</span>'
+          + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'
+          + '<i class="ulx-k c-' + x.c + '">' + esc(ULX_CAT2[x.c] || '') + '</i></button>' + det + '</div>';
       }).join('') + '</div>'
-        + (list.length > ulx.show ? '<button type="button" class="ulx-more" data-ulx="more">نمایش ' + toFa(Math.min(80, list.length - ulx.show)) + ' رویداد دیگر</button>' : '');
+        + (G.length > ulx.show ? '<button type="button" class="ulx-more" data-ulx="more">نمایش ' + toFa(Math.min(60, G.length - ulx.show)) + ' مورد دیگر</button>' : '');
     }
     box.innerHTML = h;
     if(focusId) window.refocusQ(focusId);
@@ -58122,28 +58332,34 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const t = e.target;
     if(!t.closest || !t.closest('#ulx')) return;
     const r = t.closest('[data-ulr]'); if(r){ ulx.range = r.dataset.ulr; ulxLoad(); return; }
-    const c = t.closest('[data-ulc]'); if(c){ ulx.cat = c.dataset.ulc; ulx.show = 80; ulxPaint(); return; }
-    const w = t.closest('[data-ulw]'); if(w){ ulx.who = w.dataset.ulw; ulx.show = 80; ulxPaint(); return; }
-    const o = t.closest('[data-ulo]'); if(o){ ulx.open = ulx.open === o.dataset.ulo ? '' : o.dataset.ulo; ulxPaint(); return; }
+    const c = t.closest('[data-ulc]'); if(c){ ulx.cat = c.dataset.ulc; ulx.show = 60; ulxPaint(); return; }
+    const op = t.closest('[data-ulop]'); if(op){ ulx.op = op.dataset.ulop; ulx.show = 60; ulxPaint(); return; }
+    const w = t.closest('[data-ulw]'); if(w){ ulx.who = w.dataset.ulw; ulx.show = 60; ulxPaint(); return; }
+    const o2 = t.closest('[data-ulo2]'); if(o2){ ulx.open2 = ulx.open2 === o2.dataset.ulo2 ? '' : o2.dataset.ulo2; ulxPaint(); return; }
+    const o = t.closest('[data-ulo]'); if(o){ ulx.open = ulx.open === o.dataset.ulo ? '' : o.dataset.ulo; ulx.open2 = ''; ulxPaint(); return; }
+    const cp = t.closest('[data-ulcopy]'); if(cp){ const x = (ulx.rows || []).find(y => y.id === cp.dataset.ulcopy); if(x){ const tx = ulxPlain(x);
+        try{ navigator.clipboard.writeText(tx).then(() => shrToast('متن مستند کپی شد'), () => showDialog('ok', 'متن مستند', tx)); }catch(er){ showDialog('ok', 'متن مستند', tx); } } return; }
     const a = t.closest('[data-ulx]'); if(!a) return;
     if(a.dataset.ulx === 'reload') ulxLoad();
-    else if(a.dataset.ulx === 'more'){ ulx.show += 80; ulxPaint(); }
+    else if(a.dataset.ulx === 'more'){ ulx.show += 60; ulxPaint(); }
     else if(a.dataset.ulx === 'xls'){
       const list = ulxFiltered();
-      const aoa = [['تاریخ','ساعت','کاربر','نوع','شرح']].concat(list.map(x => [stampFa(x.at), clockOf(x.at), x.who, x.what, x.txt]));
+      const aoa = [['تاریخ','ساعت (سرور)','کاربر','کار','بخش','مورد','تغییرات (قبل ← بعد)','دستگاه','IP','منبع','شمارهٔ رویداد']].concat(list.map(x => [stampFa(x.at), ulxClock(x.at, true), x.who,
+        (ULX_VERB[x.op] || [x.op, x.op])[1], x.kind, x.title || x.txt || '', x.ch.map(c => c.l + ': ' + ulxVal(c.a) + ' ← ' + ulxVal(c.b)).join(' | '), x.dev || '', x.ip || '',
+        x.src === 'srv' ? 'ثبت سرور' : x.src === 'msg' ? 'پیام‌ها' : 'ردیف ثبت‌شده', x.src === 'srv' ? x.id.slice(1) : '']));
       if(window.XLSX){
         const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = [{wch:12},{wch:8},{wch:24},{wch:16},{wch:70}];
+        ws['!cols'] = [{wch:12},{wch:10},{wch:22},{wch:10},{wch:16},{wch:40},{wch:70},{wch:18},{wch:16},{wch:12},{wch:12}];
         XLSX.utils.book_append_sheet(wb, ws, 'لاگ کاربران');
         XLSX.writeFile(wb, 'لاگ کاربران - ' + toFa(todayShamsi()).replace(/\//g,'-') + '.xlsx');
       }else{
-        downloadBlob(new Blob(['﻿' + aoa.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}), 'لاگ کاربران.csv');
+        downloadBlob(new Blob(['\ufeff' + aoa.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}), 'لاگ کاربران.csv');
       }
     }
   });
   document.addEventListener('input', e => {
     if(!e.target || e.target.id !== 'ulxQ') return;
-    ulx.q = e.target.value; ulx.show = 80;
+    ulx.q = e.target.value; ulx.show = 60;
     clearTimeout(ulxPaint.__t); ulxPaint.__t = setTimeout(() => ulxPaint('ulxQ'), 200);
   });
   async function renderUserLog(){
@@ -62634,6 +62850,48 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
 
   /* ====== پنجرهٔ پیام (موفقیت / خطا) ====== */
+  /* ۸۵۰: پنجرهٔ ثبت موفق گزارش (پیمانکاری و کارگری) — با انیمیشن؛ ۹ ثانیه بعد خودش بسته می‌شود (با نگه‌داشتن نشانگر، نه) */
+  function repDonePop(o){
+    o = o || {};
+    try{ const old = document.getElementById('rdnBg'); if(old) old.remove(); }catch(e){}
+    const bg = document.createElement('div'); bg.id = 'rdnBg'; bg.className = 'rdn-bg';
+    const PC = ['var(--ok)', 'var(--sky)', 'var(--warn)', '#8a6bb8', 'var(--ok)', 'var(--alert)'];
+    let parts = ''; for(let i = 0; i < 16; i++){ const a = (i / 16) * Math.PI * 2 + (i % 2 ? .2 : 0), d = 52 + (i % 3) * 14;
+      parts += '<i class="p" style="--pc:' + PC[i % PC.length] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--rt:' + (i * 47 % 360) + 'deg;' + (i % 3 === 0 ? 'border-radius:50%;' : '') + '"></i>'; }
+    const st = (o.stats || []).filter(x => x && x[0] != null && (x[0] > 0 || x[3]));
+    const ls = (o.list || []).filter(Boolean);
+    let tm = ''; try{ tm = new Date().toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'}); }catch(e){}
+    bg.innerHTML = '<div class="rdn" role="dialog" aria-modal="true" aria-labelledby="rdnT">'
+      + '<div class="rdn-ic" aria-hidden="true"><span class="w"></span><span class="w"></span>' + parts
+      + '<svg viewBox="0 0 84 84"><circle class="r" cx="42" cy="42" r="40"/><circle class="c" cx="42" cy="42" r="33"/><path class="k" d="M28 43.5l9.5 9.5L57 33.5"/></svg></div>'
+      + '<h3 id="rdnT">' + esc(o.title || 'گزارش ثبت شد') + '</h3>'
+      + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '')
+      + (st.length ? '<div class="rdn-st" style="grid-template-columns:repeat(' + Math.min(4, st.length) + ',minmax(0,1fr))">' + st.map((x, i) => '<div class="' + (x[2] || '') + '" style="animation-delay:' + (.62 + i * .07).toFixed(2) + 's"><b data-n="' + (+x[0] || 0) + '">' + toFa(0) + '</b><small>' + esc(x[1]) + '</small></div>').join('') + '</div>' : '')
+      + (ls.length ? '<div class="rdn-ls">' + ls.slice(0, 8).map((t, i) => '<span style="animation-delay:' + (.8 + i * .05).toFixed(2) + 's">' + esc(t) + '</span>').join('') + (ls.length > 8 ? '<span style="animation-delay:1.2s">+' + toFa(ls.length - 8) + '</span>' : '') + '</div>' : '')
+      + '<div class="rdn-tm"><i></i>در سرور ثبت شد' + (tm ? ' · ساعت ' + esc(toFa(tm)) : '') + (o.by ? ' · ' + esc(o.by) : '') + '</div>'
+      + '<div class="rdn-bt">' + (o.viewLabel ? '<button type="button" data-rdn="view">' + esc(o.viewLabel) + '</button>' : '') + '<button type="button" class="pr" data-rdn="ok">باشه</button></div>'
+      + '<span class="rdn-bar"></span></div>';
+    document.body.appendChild(bg);
+    let done = false;
+    const close = (fn) => { if(done) return; done = true; clearTimeout(bg.__t); document.removeEventListener('keydown', onKey, true); bg.classList.add('out'); setTimeout(() => { bg.remove(); if(fn) try{ fn(); }catch(e){} }, 200); };
+    const onKey = e => { if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    bg.addEventListener('click', e => { const b = e.target.closest('[data-rdn]'); if(e.target === bg || (b && b.dataset.rdn === 'ok')) close(); else if(b && b.dataset.rdn === 'view') close(o.onView); });
+    /* شمارش آمار */
+    const nums = bg.querySelectorAll('[data-n]'), t0 = performance.now() + 620, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tick = now => { const k = reduce ? 1 : Math.max(0, Math.min(1, (now - t0) / 650)), e = 1 - Math.pow(1 - k, 3);
+      nums.forEach(n => { const v = +n.dataset.n * e; n.textContent = toFa(Number.isInteger(+n.dataset.n) ? Math.round(v) : Math.round(v * 10) / 10); }); if(k < 1 && !done) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    /* بستن خودکار؛ با نگه‌داشتن نشانگر یا فوکوس متوقف می‌شود */
+    const card = bg.querySelector('.rdn'); let left = 10100, at = Date.now();
+    const arm = () => { at = Date.now(); bg.__t = setTimeout(() => close(), left); };
+    card.addEventListener('pointerenter', () => { clearTimeout(bg.__t); left -= Date.now() - at; });
+    card.addEventListener('pointerleave', arm);
+    arm();
+    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+    return bg;
+  }
+  window.repDonePop = repDonePop;
   function showDialog(type, title, text){
     /* انصرافِ کاربر از پنجرهٔ رد/ارسال دوباره خطا نیست */
     if(window.RJ_CANCELS && window.RJ_CANCELS.indexOf(String(text || '')) !== -1){ try{ shrToast(String(text)); }catch(e){} return; }
@@ -74725,9 +74983,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(wasEdit && !delOk)
         showDialog('warn','نسخهٔ قبلی پاک نشد',
           'نسخهٔ ویرایش‌شدهٔ ' + d + ' ثبت شد ولی نسخهٔ قبلی پاک نشد. از بخش «ثبت‌شده‌ها» آن را حذف کنید.');
-      else showDialog('ok', wasEdit ? 'گزارش ویرایش شد' : 'گزارش ثبت شد',
-        wasEdit ? 'گزارش ' + d + ' با نسخهٔ اصلاح‌شده جایگزین شد.'
-                : 'گزارش ' + d + ' با موفقیت ثبت شد. در بخش «ثبت‌شده‌ها» می‌توانید ویرایش یا حذفش کنید.');
+      else{ const cN = new Set(contractors.map(c => String(c.name || '').trim()).filter(Boolean));
+        repDonePop({title: wasEdit ? 'گزارش ویرایش شد' : 'گزارش ثبت شد',
+          sub: wasEdit ? 'گزارش ' + toFa(d) + ' با نسخهٔ اصلاح‌شده جایگزین شد.' : 'گزارش روزانهٔ ' + toFa(d) + (raw.project ? ' — ' + raw.project : '') + ' ثبت شد.',
+          stats: isAdmin ? [] : [[cN.size, 'پیمانکار', 'sky'], [payload.totalOstad + payload.totalShagerd, 'نفر نیرو', 'ok'], [issues.length, 'مانع', 'bad'], [(raw.machines || []).filter(m => m && m.name).length, 'ماشین‌آلات', 'warn']],
+          list: Array.from(cN), by: payload.engineer,
+          viewLabel: isAdmin ? '' : 'دیدن ثبت‌شده‌ها',
+          onView: () => { const b = document.getElementById('mineBlock'); if(b && !b.hidden) b.scrollIntoView({behavior: 'smooth', block: 'start'}); }}); }
       remember('projectList', [payload.project]);
       remember('engineerList', [payload.engineer]);
       remember('contractorList', contractors.map(c => c.name).concat(issues.map(i => i.who)));
@@ -113055,8 +113317,12 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       wrkDirty[kind].clear(); wrkGone[kind].clear(); wrkWhy[kind].clear();
       clearNetCache(); wrkForce = true;
       try{ crewCache.clear(); }catch(e){}
-      showDialog('ok','ثبت شد', toFa(rows.length) + ' کارگر برای '
-        + d + ' ثبت شد' + (missing ? '؛ ' + toFa(missing) + ' مورد بدون شرح فعالیت رد شد.' : '.'));
+      { const cnt = k => rows.filter(r => (r.state || 'ok') === k).length;
+        const hrs = kind === 'ot' ? Math.round(rows.reduce((a, r) => a + (+r.hours || 0), 0) * 10) / 10 : 0;
+        repDonePop({title: kind === 'ot' ? 'اضافه‌کاری ثبت شد' : 'گزارش کارگری ثبت شد',
+          sub: (kind === 'ot' ? 'اضافه‌کاری ' : 'حضور و غیاب ') + toFa(d) + ' ثبت شد' + (missing ? '؛ ' + toFa(missing) + ' مورد بدون شرح فعالیت رد شد.' : '.'),
+          stats: kind === 'ot' ? [[rows.length, 'کارگر', 'sky', 1], [hrs, 'ساعت', 'ok']] : [[cnt('ok'), 'حاضر', 'ok'], [cnt('off'), 'غایب', 'bad'], [cnt('disc'), 'انضباطی', 'warn'], [gone.length, 'برداشته‌شده', '']].concat(rows.length ? [] : [[0, 'کارگر', 'sky', 1]]),
+          by: me}); }
       await wrkRender();
     }catch(err){
       showDialog('err','ثبت نشد', friendlyErr(err)
