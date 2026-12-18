@@ -12,6 +12,7 @@ const SCENES0 = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
   ['contract', () => { switchTab('admin'); admSetCat('contract'); }],
+  ['letter', () => { switchTab('admin'); admSetCat('letter'); }],
   ['reports', () => { switchTab('view'); const x = document.getElementById('loadBtn'); x && x.click(); }],
   ['desk', () => { switchTab('tasks'); wsSet(''); }],
   ['tasks', () => { switchTab('tasks'); wsSet('tasks'); }],
@@ -67,6 +68,14 @@ function audit(){
     parents.forEach(pa => { const L = Array.from(pa.children).filter(e => vis(e) && e.matches('.wh-kpis, .wh-bar, .arc-chips')).map(rank);
       for(let i = 1; i < L.length; i++) if(L[i] < L[i - 1]){ add('R9', ar.id + ' ترتیب شاخص/نوار فرمان/فیلتر'); break; } });
   });
+  /* R10 (۸۶۲، docs/WORKBENCH_UNIFY.md — قواعد یونیورسال): سربرگ رنگی همیشه بالای زبانه‌ها/دسته‌ها؛ سوییچ هم‌خانواده داخل سربرگ؛
+     روی گوشی نوار شاخص‌ها یک خط کوتاه است */
+  const av = document.getElementById('adminView');
+  if(av && av.classList.contains('dvh-on') && vis(av)){ const h = av.querySelector(':scope > .rvh'), c = av.querySelector(':scope > #admCats');
+    if(h && c && vis(c) && (h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)) add('R10', 'دستهٔ اسناد بالای سربرگ');
+    const j = av.querySelector(':scope > #admJumpBar'); if(j && vis(j) && c && vis(c)) add('R10', 'دو نوار دستهٔ اسناد با هم'); }
+  Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
+  if(innerWidth < 700) Array.from(document.querySelectorAll('.wh-kpis')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
   return {c: out, ex};
 }
 
