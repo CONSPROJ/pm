@@ -5559,31 +5559,6 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     .gt-nm small{display:none;}
     .gt-r.is-late .gt-nm b::after{content:" ●";color:var(--late);font-size:8px;}
   }
-  /* کاشی‌های بالای «کارها»: سه‌تایی کنار هم، ظریف */
-  #tkTiles.tk-tiles{display:grid !important;grid-template-columns:repeat(3, minmax(0,1fr)) !important;gap:8px !important;margin:2px 0 14px !important;}
-  #tkTiles .rk{display:flex !important;align-items:center;gap:9px !important;min-height:0 !important;padding:10px 12px !important;border-radius:16px !important;min-width:0;}
-  #tkTiles .rk .rk-ic{width:34px !important;height:34px !important;flex:none !important;border-radius:11px !important;}
-  #tkTiles .rk .rk-ic svg{width:18px !important;height:18px !important;}
-  #tkTiles .rk .rk-tx{min-width:0;display:flex;flex-direction:column;gap:1px;}
-  #tkTiles .rk .rk-tx b{font-size:13px !important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #tkTiles .rk .rk-tx small{font-size:10.5px !important;white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis;display:block;}
-  /* حالت انتخاب: پُر با رنگ خود کاشی، بی‌خط زیرین */
-  #tkTiles .rk{border:1px solid var(--line) !important;background:var(--surface) !important;box-shadow:0 1px 2px rgba(15,20,30,.04) !important;transition:background .25s, box-shadow .25s, transform .15s, border-color .25s !important;}
-  #tkTiles .rk::after, #tkTiles .rk::before{display:none !important;}
-  #tkTiles .rk:hover{border-color:color-mix(in srgb, var(--c) 35%, var(--line)) !important;transform:translateY(-1px);}
-  #tkTiles .rk .rk-ic{background:color-mix(in srgb, var(--c) 12%, var(--surface)) !important;color:var(--c) !important;transition:background .25s, color .25s;}
-  #tkTiles .rk .rk-tx b{color:var(--ink) !important;} #tkTiles .rk .rk-tx small{color:var(--muted) !important;}
-  #tkTiles .rk.on{background:linear-gradient(150deg, color-mix(in srgb, var(--c) 92%, #fff), var(--c)) !important;border-color:transparent !important;box-shadow:0 14px 28px -16px var(--c), inset 0 1px 0 rgba(255,255,255,.18) !important;}
-  #tkTiles .rk.on .rk-ic{background:rgba(255,255,255,.2) !important;color:#fff !important;}
-  #tkTiles .rk.on .rk-tx b{color:#fff !important;} #tkTiles .rk.on .rk-tx small{color:rgba(255,255,255,.82) !important;}
-  @media(max-width:620px){
-    #tkTiles.tk-tiles{gap:6px !important;}
-    #tkTiles .rk{flex-direction:column !important;align-items:center !important;text-align:center;gap:6px !important;padding:10px 6px 9px !important;}
-    #tkTiles .rk .rk-ic{width:32px !important;height:32px !important;}
-    #tkTiles .rk .rk-tx{align-items:center;width:100%;}
-    #tkTiles .rk .rk-tx b{font-size:12.5px !important;}
-    #tkTiles .rk .rk-tx small{font-size:10px !important;max-width:100%;}
-  }
   /* ====== لیست فعالیت: کاشی پنجره‌ها ====== */
   .tk-tiles{margin:2px 0 14px;}
   #panelTasks .task-div{display:none !important;}
@@ -16435,9 +16410,11 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   /* نوار فرمان: یک ردیف — جست‌وجو و دکمهٔ «فیلتر»؛ مسئول و بقیهٔ فیلترها
      داخل پنل جمع‌شونده، فیلترهای فعال به شکل برچسب زیر ردیف */
   #panelTasks #taskFiltersHost{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    display:grid;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto;
     margin:4px 0 12px;
   }
+  #taskFiltersHost #taskFilterDrawer > :is(.uf-btn, .uv-btn){grid-row:1;}
+  #taskFiltersHost #taskFilterDrawer > .uf-tk{grid-column:1 / -1;}
   #taskFiltersHost > *{margin:0 !important;min-width:0;}
   #taskFiltersHost #taskSearch{grid-column:1;grid-row:1;}
   #taskFiltersHost #taskFilterDrawer{display:contents !important;}
@@ -18869,16 +18846,6 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   @media (max-width:640px){
     html.ws-in:where(.hx-cur-tasks):is(*, #tabBar[data-cur="tasks"]) #pageTitle{display:none !important;}
     html.ws-in #panelTasks > #wsBar{padding-block:4px !important;min-height:0 !important;margin-bottom:6px !important;}
-    #tkTiles.rk-cards{display:grid !important;grid-template-columns:repeat(3, minmax(0,1fr)) !important;gap:4px !important;padding:4px !important;border-radius:14px !important;background:var(--field) !important;margin-bottom:10px !important;}
-    #tkTiles.rk-cards > .rk{min-height:0 !important;height:40px !important;padding:0 8px !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:6px !important;border-radius:10px !important;box-shadow:none !important;border:0 !important;background:transparent !important;color:var(--muted) !important;}
-    #tkTiles.rk-cards > .rk.on{background:var(--surface) !important;color:var(--ink) !important;box-shadow:0 1px 3px rgba(0,0,0,.08) !important;}
-    #tkTiles.rk-cards > .rk .rk-ic{width:20px !important;height:20px !important;flex:0 0 20px !important;background:none !important;}
-    #tkTiles.rk-cards > .rk .rk-ic svg{width:16px !important;height:16px !important;}
-    #tkTiles.rk-cards > .rk.on .rk-ic, #tkTiles.rk-cards > .rk.on .rk-ic svg{color:var(--accent) !important;display:inline-grid !important;opacity:1 !important;}
-    #tkTiles.rk-cards > .rk .rk-tx{display:flex !important;flex-direction:row !important;align-items:baseline;gap:4px;min-width:0;}
-    #tkTiles.rk-cards > .rk .rk-tx b{font-size:12.5px !important;white-space:nowrap;color:inherit !important;}
-    #tkTiles.rk-cards > .rk .rk-tx > :not(b){display:none !important;}
-    #tkTiles.rk-cards > .rk::before, #tkTiles.rk-cards > .rk::after{display:none !important;}
   }
   /* ستون کناری: پرکاربرد و اخیر (فقط دسکتاپ) */
   .sbq, .sbr{display:none;}
@@ -20553,9 +20520,10 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   html:is(#z0,html) body:is(#z1,body) [data-ft] > :is(button, a, .acat)[hidden]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:none !important}
   html:is(#z0,html) body:is(#z1,body) [data-ftb]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){border-start-start-radius:0 !important;margin-top:0 !important;position:relative;z-index:1}
   html:is(#z0,html) body:is(#z1,body) [data-ftb].ft-in:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){animation:ftIn .32s cubic-bezier(.2,.8,.2,1) both}
-  html:is(#z0,html) body:is(#z1,body) [data-ft2]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:flex !important;flex-wrap:nowrap !important;align-items:flex-end !important;gap:4px !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none;
+  html:is(#z0,html) body:is(#z1,body) [data-ft2]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:flex !important;flex-wrap:nowrap !important;align-items:flex-end !important;justify-content:flex-start !important;gap:4px !important;overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none;
     padding:6px 2px 0 !important;background:transparent !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;grid-template-columns:none !important;height:auto !important;min-height:0 !important}
   html:is(#z0,html) body:is(#z1,body) [data-ft2]::-webkit-scrollbar{display:none}
+  html:is(#z0,html) body:is(#z1,body) [data-ft1]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:none !important}
   html:is(#z0,html) body:is(#z1,body) [data-ft2] > :is(button, a):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){flex:0 0 auto !important;width:auto !important;min-width:0 !important;height:40px !important;min-height:0 !important;padding:0 14px !important;margin:0 0 -1px !important;
     display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:6px !important;border-radius:13px 13px 0 0 !important;border:1px solid var(--line) !important;border-bottom-color:transparent !important;box-shadow:none !important;
     background:color-mix(in srgb, var(--ink) 4.5%, var(--ftbg, var(--surface))) !important;color:var(--muted) !important;font:700 12.5px/1 var(--f) !important;white-space:nowrap !important;position:relative;
@@ -20565,6 +20533,15 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   html:is(#z0,html) body:is(#z1,body) [data-ft2] > :is(button, a):is(.on, [aria-selected="true"]):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9)::before{content:"";position:absolute;top:-1px;inset-inline:12px;height:3px;border-radius:0 0 3px 3px;background:var(--vz1, var(--sky));animation:ftBar .35s cubic-bezier(.2,.9,.3,1.2) both}
   html:is(#z0,html) body:is(#z1,body) [data-ft2] > :is(button, a) svg:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){width:15px !important;height:15px !important}
   html:is(#z0,html) body:is(#z1,body) [data-ft2] > :is(button, a)[hidden]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:none !important}
+  /* زبانهٔ دوخطی (.rk: نماد + نام + شمار) در همان نوار زبانه: نماد کوچک، نام و شمار در یک خط */
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk .rk-ic:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:inline-flex !important;width:15px !important;height:15px !important;flex:0 0 15px !important;background:none !important;border-radius:0 !important;color:currentColor !important;opacity:.55}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk.on .rk-ic:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){opacity:.9}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk .rk-tx:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:inline-flex !important;flex-direction:row !important;align-items:baseline !important;gap:6px !important}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk .rk-tx b:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){font-size:12.5px !important;color:inherit !important}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk .rk-tx small:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:inline !important;font-size:11px !important;font-weight:600 !important;color:var(--muted) !important}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9)::after{display:none !important}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .rk.on:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9)::before{display:block !important}
+  html:is(#z0,html) body:is(#z1,body) [data-ft2] > .seg-ind:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:none !important}
   /* ۸۵۵ ب: زبانهٔ فعال آرام و روشن — سطح سفید، متن پررنگ، نوار باریک رنگ بخش؛ بدون ته‌رنگ و درخشش */
   html:is(#z0,html) body:is(#z1,body) :is([data-ft],[data-ft2]) .ft-ic:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:inline-flex;vertical-align:-3px;margin-inline-end:7px;width:15px;height:15px;flex:0 0 15px;opacity:.55;transition:opacity .2s ease}
   html:is(#z0,html) body:is(#z1,body) :is([data-ft],[data-ft2]) .ft-ic svg:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){width:15px !important;height:15px !important}
@@ -20696,6 +20673,34 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   @keyframes ufPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
   /* ۸۶۵ — کارهای جانبی (اکسل، PDF، چاپ، ورود/خروجی) داخل «⋯»: دکمهٔ اصلی پنهان می‌ماند و منو همان را می‌زند */
   html:is(#z0,html) body:is(#z1,body) [data-mx="1"]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
+  /* فیلد «پروژه» وقتی پروژه ثابت است (همان پروژهٔ نوار کناری) در هیچ جای سایت نشان داده نمی‌شود؛ مقدارش برای فرم/گزارش می‌ماند */
+  html:is(#z0,html) body:is(#z1,body) :is(.vb-in, .field, .fld, label):has(> input.pj-fixed):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
+  /* کشوی فیلتر: دکمه‌اش هم‌شکل «فیلتر» یکتا — فقط نماد، شمار فیلتر فعال روی گوشه */
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle:not(.uf-hid):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){flex:0 0 auto !important;width:44px !important;min-width:44px !important;height:44px !important;min-height:0 !important;padding:0 !important;margin:0 !important;justify-content:center !important;align-items:center !important;display:inline-flex !important;position:relative;border-radius:14px !important;border:1px solid var(--line) !important;background:var(--surface) !important;color:var(--ink) !important;box-shadow:none !important;gap:0 !important}
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle > :is(b, .fd-ar):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle > .fd-ic:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:inline-grid !important;place-items:center;margin:0 !important;width:18px;height:18px}
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle > .fd-ic svg:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){width:18px !important;height:18px !important;color:var(--muted)}
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle > .fd-n:not(:empty):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){position:absolute !important;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--surface);font:800 10.5px/18px var(--f);text-align:center;margin:0 !important}
+  html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle:hover:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za), html:is(#z0,html) body:is(#z1,body) .fdrawer:not(.sdrawer) > .fd-toggle[aria-expanded="true"]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za), html:is(#z0,html) body:is(#z1,body) .fdrawer.open:not(.sdrawer) > .fd-toggle:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){background:var(--field, color-mix(in srgb, var(--ink) 5%, var(--surface))) !important}
+  /* «⋯» روی سربرگ رنگی: هم‌شکل نشان‌کردن کنارش */
+  html:is(#z0,html) body:is(#z1,body) :is(.rvh-a, .wmh-a) > .cb-more:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){width:40px !important;height:40px !important;min-width:40px !important;border-radius:12px !important;background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.26) !important;color:#fff !important;box-shadow:none !important}
+  html:is(#z0,html) body:is(#z1,body) :is(.rvh-a, .wmh-a) > .cb-more:hover:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za), html:is(#z0,html) body:is(#z1,body) :is(.rvh-a, .wmh-a) > .cb-more[aria-expanded="true"]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){background:rgba(255,255,255,.24) !important}
+  html:is(#z0,html) body:is(#z1,body) :is(.rvh-a, .wmh-a) > .cb-more svg:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){color:#fff !important}
+  /* ۸۶۵ — بازهٔ زمانی یونیورسال: یک دکمه «دوره · جزئیات» به‌جای ردیف دوره‌ها و هفته‌ها/ماه‌ها */
+  html:is(#z0,html) body:is(#z1,body) [data-urg="1"]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){flex:0 0 auto;display:inline-flex !important;align-items:center;gap:8px;height:44px;min-height:0;margin:0 !important;padding:0 12px 0 10px;max-width:100%;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:none;font:700 13px/1 var(--f);white-space:nowrap;justify-self:start;transition:background-color .15s ease, border-color .18s ease, transform .15s ease}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn:hover:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za), html:is(#z0,html) body:is(#z1,body) .ur-btn[aria-expanded="true"]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){background:var(--field, color-mix(in srgb, var(--ink) 5%, var(--surface)))}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn:active:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){transform:scale(.97)}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn[hidden]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > svg:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > svg:last-child:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){width:14px;height:14px;flex-basis:14px;transition:transform .2s ease}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn[aria-expanded="true"] > svg:last-child:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){transform:rotate(180deg)}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > span:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:inline-flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > span > b:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){font-weight:800;font-size:13px}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > span > small:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){font-size:11.5px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > span > small[hidden]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none}
+  html:is(#z0,html) body:is(#z1,body) .ur-btn > span > small::before{content:"·";margin-inline-end:6px;opacity:.6}
+  .uf-pop .rg-seg{flex-wrap:wrap}
   /* ۸۶۵ — «نما»: کلید خلاصهٔ آمار و خط هشدارِ وقتی خاموش است (docs/SITE_UNIFY.md) */
   html:is(#z0,html) body:is(#z1,body) [data-ui="stats"][hidden]:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){display:none !important}
   html:is(#z0,html) body:is(#z1,body) [data-ui="stats"].uv-in:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za){animation:uvIn .38s cubic-bezier(.2,.8,.2,1) both}
@@ -26367,8 +26372,8 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
       width:320px !important;bottom:20px !important;}
     body.has-dock .dock .dock-in{max-width:none !important;padding:0 !important;}
     /* گزارش‌ها: تاریخ، پروژه و دکمهٔ نمایش در یک ردیف */
-    #panelView .viewbar .vb-row{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px !important;}
-    #panelView .viewbar .vb-row > .vb-in{min-width:0;flex:none !important;width:auto !important;}
+    #panelView .viewbar .vb-row{display:flex !important;gap:8px !important;}
+    #panelView .viewbar .vb-row > .vb-in{min-width:0;flex:1 1 0 !important;width:auto !important;max-width:420px;}
     #panelView .viewbar .vb-row > #loadBtn{width:auto !important;min-width:180px;padding:0 22px !important;margin:0 !important;flex:none !important;}
     /* صفحه‌های تمام‌صفحه (مرخصی، تنظیمات، مدیریت کاربران…) فقط روی ناحیهٔ محتوا؛ ستون کناری دیده و کار می‌کند */
     #profileModal.pg-mode{inset:0 !important;inset-inline-start:var(--sbw) !important;top:var(--hdh) !important;z-index:45 !important;background:var(--bg, var(--canvas)) !important;}
@@ -26747,19 +26752,14 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
     /* نوار زبانه‌های داخل بخش‌ها: یک شکل در همه */
     :is(html,#z0) :is(body,#z1) #wsHost .kind-caps.wrk-caps{margin-bottom:14px !important;}
     /* زبانه‌های خط‌زیر: فعالیت‌ها/تقویم/برنامه، و زبانه‌های هر بخش */
-    :is(html,#z0) :is(body,#z1) #panelTasks:not(.ws-mod):not(.ws-home) > #tkTiles, :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps{display:flex !important;gap:2px !important;width:100% !important;max-width:none !important;padding:0 !important;margin:0 0 16px !important;
+    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps{display:flex !important;gap:2px !important;width:100% !important;max-width:none !important;padding:0 !important;margin:0 0 16px !important;
       background:none !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;grid-template-columns:none !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk, :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap){flex:0 0 auto !important;width:auto !important;min-width:0 !important;height:42px !important;min-height:0 !important;
+    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap){flex:0 0 auto !important;width:auto !important;min-width:0 !important;height:42px !important;min-height:0 !important;
       padding:0 16px !important;margin:0 0 -1px !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:none !important;box-shadow:none !important;
       color:var(--muted) !important;font-weight:700 !important;font-size:13px !important;gap:8px !important;transform:none !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk.on, :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap).on{color:var(--ink) !important;border-bottom-color:var(--vz1) !important;font-weight:800 !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk:hover, :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap):hover{color:var(--ink) !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk .rk-ic{display:none !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk .rk-tx{flex-direction:row !important;align-items:baseline !important;gap:6px !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk .rk-tx b{font-size:13px !important;color:inherit !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk .rk-tx small{font-size:11px !important;color:var(--muted) !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk::before, :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .rk::after{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > .seg-ind, :is(html,#z0) :is(body,#z1) #panelTasks > #tkTiles > .seg-ind{display:none !important;}
+    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap).on{color:var(--ink) !important;border-bottom-color:var(--vz1) !important;font-weight:800 !important;}
+    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > :is(button, .kcap):hover{color:var(--ink) !important;}
+    :is(html,#z0) :is(body,#z1) :is(#panelTasks, #panelWrite) .wrk-caps > .seg-ind{display:none !important;}
     :is(html,#z0) :is(body,#z1) #panelTasks > #taskJumpBar{display:none !important;}
     /* گروه‌ها (پرسنل، کارفرما، پیمانکاران، طبقه): یک نوار با جداکننده، بی آیکون */
     :is(html,#z0) :is(body,#z1) #panelTasks .tkl-tiles{gap:0 !important;border:1px solid var(--line) !important;border-radius:14px !important;overflow:hidden;background:var(--surface) !important;}
@@ -39572,8 +39572,6 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
 @media (max-width:640px){ :root{--stkT:calc(68px + env(safe-area-inset-top, 0px));} }
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #panelTasks > #wsBar.ws-bar{position:relative !important;top:auto !important;}
 :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #adminView:not(.adm-home) > #admCats.adm-cats, :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) .jump-bar.jump-bar.seg:is(#jumpBar,#admJumpBar,#taskJumpBar){position:sticky !important;top:var(--stkT) !important;z-index:25 !important;}
-@media (min-width:1180px){ :is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #panelTasks > #tkTiles.tk-tiles{position:sticky !important;top:var(--stkT) !important;z-index:25 !important;} }
-:is(html,#z0):is(html,#y0):is(html,#x0) :is(body,#z1):is(body,#y1):is(body,#x1) #panelTasks > #tkTiles.tk-tiles{padding:6px 0 !important;margin-top:-4px !important;background:color-mix(in srgb,var(--canvas) 86%,transparent) !important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-radius:18px;}
 /* نشان نوع شخص — «هالهٔ گوشه»: حلقهٔ دور عکس برداشته شد. روی عکس فقط یک هالهٔ محو و خیلی کم‌رنگ به رنگ نوع، در گوشهٔ پایین، داخل همان قاب؛
    عکس کل قاب را پر می‌کند. بی‌عکس‌ها همان آدمک/حروف رنگی خودشان را دارند و هاله نمی‌گیرند. در هر اندازه، گرد یا گوشه‌گرد، روز و شب یکسان */
 :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) :is(.ava,#z9):not(#z8):not(#z7):not(#z6) > .pty-ring, :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) :is(.ava,#z9):not(#z8):not(#z7):not(#z6) > .pty-ring[style*="--prc"]{position:absolute !important;inset:0 !important;width:auto !important;height:auto !important;margin:0 !important;padding:0 !important;border:0 !important;border-radius:inherit !important;box-shadow:none !important;outline:0 !important;pointer-events:none !important;z-index:2 !important;transform:none !important;
@@ -47597,10 +47595,12 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       center(bar, false);
     }
     /* زبانه‌های بخش درون پنجره‌ها و صفحه‌ها: نوع «بسته» — خط زیر خود نوار، زبانهٔ فعال به سطح زیر می‌چسبد */
-    const SEL2 = '.hr-tabs, .um-tabs, .pf-tabs, .org-tabs, .rla-tabs, .pc2-tabs, .arc-tabs, .lf-tabs, .tms-tabs, .dq-tabs, .rx-tabs, .nr-tabs';
+    const SEL2 = '#panelTasks > #tkTiles, #reportView > #jumpBar, .cr-tabs, .hr-tabs, .um-tabs, .pf-tabs, .org-tabs, .rla-tabs, .pc2-tabs, .arc-tabs, .lf-tabs, .tms-tabs, .dq-tabs, .rx-tabs, .nr-tabs';
     function mark2(bar){
       const n = Array.from(bar.children).filter(c => (c.tagName === 'BUTTON' || c.tagName === 'A') && !c.hidden).length;
-      if(n < 2){ delete bar.dataset.ft2; return; }
+      /* یک زبانهٔ تنها چیزی را عوض نمی‌کند: نوارش پنهان می‌شود */
+      if(n < 2){ delete bar.dataset.ft2; if(n === 1){ if(bar.dataset.ft1 !== '1') bar.dataset.ft1 = '1'; } else delete bar.dataset.ft1; return; }
+      if(bar.dataset.ft1) delete bar.dataset.ft1;
       if(!bar.dataset.ft2){ bar.dataset.ft2 = '1';
         let bg = '', el = bar.parentElement; while(el && el !== document.body){ const c = getComputedStyle(el).backgroundColor; if(c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'){ bg = c; break; } el = el.parentElement; }
         if(bg) bar.style.setProperty('--ftbg', bg);
@@ -47610,7 +47610,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     }
     function scan(){ const ac = document.getElementById('admCats');
       if(ac && ac.dataset.ft && !ac.matches('#adminView.dvh-on > #admCats')){ delete ac.dataset.ft; delete ac.dataset.ftl; delete ac.dataset.ftr; delete ac.dataset.ftend; document.querySelectorAll('[data-ftb]').forEach(x => { if(x.__ftOf === ac) delete x.dataset.ftb; }); }
-      document.querySelectorAll(SEL).forEach(bar => { if(bar.offsetParent) mark(bar); }); document.querySelectorAll(SEL2).forEach(bar => { if(bar.offsetParent) mark2(bar); }); }
+      document.querySelectorAll(SEL).forEach(bar => { if(bar.offsetParent) mark(bar); }); document.querySelectorAll(SEL2).forEach(bar => { if(bar.offsetParent || (bar.dataset.ft1 && bar.parentElement && bar.parentElement.offsetParent)) mark2(bar); }); }
     let raf = 0; const kick = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ scan(); }catch(e){} }); };
     const go = () => { scan(); new MutationObserver(kick).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
@@ -47621,14 +47621,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba'], ['#tkViewBar', '.tk-tba']];
     /* ۸۶۳ — کپسول فیلتر یونیورسال: هر ردیف فیلتر فهرست در هر جای سایت برچسب data-ui="chips" می‌گیرد و فقط یک شکل دارد
        (docs/FILTERS_UNIFY.md). ردیف تازه = یک کلاس در این فهرست، یا مستقیم data-ui="chips" در HTML. */
-    const CHIP_ROWS = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+    const CHIP_ROWS = '.hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
     const CHIP_KIDS = '.dc-f, .hrd-c, .ds-st, .adm-xchip';
     const CHIPS = '[data-ui="chips"]';
     /* نوار شاخص بالای فهرست‌ها (کاشی‌های شمارش) — data-ui="stats" */
-    const STATS_ROWS = '.wh-kpis';
+    const STATS_ROWS = '.wh-kpis, #taskInner > .tkc, .arh-ks';
     const NUM = /^[\s۰-۹0-9٬,+]+$/, ZERO = /^[\s۰0]+$/;
     /* سوییچ نما (فهرستی/کارتی، روزانه/ساعتی، شبکه/طبقه/زمان، …) — کنترل تکه‌ای یکتا: data-ui="seg" */
-    const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .ibm-seg, .cwk-sw, .hdb2-vs, .dk-seg, .dk-seg2, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .rc-per';
+    const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .ibm-seg, .cwk-sw, .hdb2-vs, .dk-seg, .dk-seg2, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .rc-per, .ax-sw, .pc-seg';
     function tagChips(){
       document.querySelectorAll(SEG_ROWS).forEach(r => { if(r.dataset.ui !== 'seg' && r.dataset.ui !== 'chips') r.dataset.ui = 'seg'; });
       document.querySelectorAll('[data-ui="seg"] > button').forEach(b => { const ns = Array.from(b.children).filter(c => c.matches('em, i, u, b, small, .n') && NUM.test(c.textContent || '') && (c.textContent || '').trim()); const n = ns[ns.length - 1]; if(n && !n.hasAttribute('data-cn')) n.setAttribute('data-cn', ''); });
@@ -47697,11 +47697,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* ۸۶۵ — کارهای جانبی (اکسل، PDF، چاپ، ورود/خروجی، ارائه) در کل سایت داخل «⋯» (docs/SITE_UNIFY.md).
        دکمهٔ اصلی سر جایش می‌ماند ولی پنهان (data-mx)؛ گزینهٔ منو همان دکمه را می‌زند، پس رفتار و دسترسی همان است.
        دکمه‌های سربرگ صفحه به «⋯»ی نوار جست‌وجوی همان صفحه می‌روند؛ بقیه «⋯»ی خود همان نوار را می‌گیرند. */
-    const MX_ATTR = '[data-xlhub], [data-wup], [data-wdl], [data-admxtg], [data-hslpdf], [data-hsrep], .rvh-b:not(.rvh-pr), .ws-bxl';
+    const MX_ATTR = '[data-xlhub], [data-wup], [data-wdl], [data-admxtg], [data-hslpdf], [data-hsrep], .rvh-b:not(.rvh-pr), [data-rvprint], .ws-bxl';
     const MX_TX = /^(?:[+↓↑]\s*)?(?:اکسل|Excel|PDF|چاپ|دانلود|بارگذاری از|ورود از|خروجی|ارائه|پرینت)/i;
     const MX_NO = 'form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .fx-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st';
     const MX_HERO = '.wmh-a, .rvh-a';
-    const isMx = b => { if(b.closest(MX_NO) || b.matches('.cb-more, .uf-btn, .uv-btn, .rvh-pr, .ws-badd, #admNewBtn')) return false; if(b.matches(MX_ATTR)) return true;
+    const isMx = b => { if(b.closest(MX_NO) || b.matches('.cb-more, .uf-btn, .uv-btn, .ur-btn, .rvh-pr:not([data-rvprint]), .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
       const t = (b.textContent || b.title || '').replace(/\s+/g, ' ').trim(); return t.length > 0 && t.length <= 28 && MX_TX.test(t); };
     /* «⋯»ی اصلی هر صفحه: نوار جست‌وجو/فیلتر همان صفحه */
     const pageMore = from => { const pg = from.closest('#adminView, #panelTasks, #panelView, #panelWrite, .page, .modal') || document.body;
@@ -47797,6 +47797,49 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'فیلتر', ufFill(b), 'uf-pop'); }); return b; }
     function uvBtn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'uv-btn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'نما'; b.setAttribute('aria-label', 'نما'); b.innerHTML = VI;
       b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'نما', uvFill(b), 'uf-pop uv-pop'); }); return b; }
+    /* ۸۶۵ — بازهٔ زمانی یونیورسال (data-ui="range"): ردیف دوره‌ها و ردیف‌های زیرش (هفته‌ها، ماه‌ها) یک دکمه می‌شوند که
+       دوره و جزئیاتش را می‌گوید و در همان پنجرهٔ مشترک باز می‌شود؛ هر گزینه همان دکمهٔ اصلی را می‌زند (رفتار و دسترسی دست نمی‌خورد).
+       بازهٔ تازه = یک ردیف در RANGES: [ردیف دوره‌ها، ردیف‌های زیر، عنوان] */
+    const RANGES = [['#rangeCaps', '#weekCaps, #monthCaps', 'بازهٔ گزارش']];
+    const RI = SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
+    const RCH = SV('<path d="M6 9l6 6 6-6"/>');
+    const rgName = b => (b.title || optLabel(b) || '').trim();
+    function rgInfo(R){ const [ms, ss] = R.__rg, on = R.querySelector(':scope > [data-range].on') || R.querySelector(':scope > [data-range]');
+      const sub = Array.from(document.querySelectorAll(ss)).find(x => x.isConnected); const so = sub && sub.querySelector('.on');
+      let det = so ? so.textContent.trim() : '';
+      if(on && on.dataset.range === 'custom'){ const f = document.getElementById('rngFrom'), t = document.getElementById('rngTo'); if(f && t && f.value && t.value) det = f.value + ' تا ' + t.value; }
+      return {on, sub, det}; }
+    function rgFill(btn){ return pop => {
+      const R = btn.__R, add = (cls, tx) => { const d = document.createElement('div'); d.className = cls; if(tx) d.textContent = tx; pop.appendChild(d); return d; };
+      const draw = () => { Array.from(pop.children).slice(1).forEach(x => x.remove()); const I = rgInfo(R);
+        add('uf-h', 'دوره'); const sg = add('uf-seg rg-seg');
+        Array.from(R.querySelectorAll(':scope > [data-range]')).filter(b => !b.hidden).forEach(b => { const o = document.createElement('button'); o.type = 'button'; o.className = b === I.on ? 'on' : '';
+          o.textContent = b.dataset.range === 'custom' ? 'دلخواه' : optLabel(b); o.title = rgName(b);
+          o.addEventListener('click', () => { if(b !== I.on) b.click(); if(b.dataset.range === 'custom'){ close(); setTimeout(() => { const f = document.getElementById('rngFrom'); if(f) f.focus(); }, 60); return; }
+            /* دوره‌ای که انتخاب‌های ریزتر دارد (هفته‌ها، ماه‌ها) همین‌جا می‌ماند تا آن را هم بگیرد */
+            setTimeout(() => { if(cur && cur.pop === pop){ const J = rgInfo(R); if(J.sub) draw(); else close(); } btnSync(btn); }, 60); });
+          sg.appendChild(o); });
+        if(I.sub){ add('uf-h sep', I.on ? rgName(I.on) : ''); let k = 0;
+          Array.from(I.sub.querySelectorAll('button')).forEach(b => { const on = b.classList.contains('on'); const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-o' + (on ? ' on' : ''); o.setAttribute('role', 'menuitemradio'); o.setAttribute('aria-checked', on ? 'true' : 'false'); o.style.setProperty('--i', k++);
+            o.innerHTML = '<i></i><span><b></b></span>'; o.querySelector('b').textContent = b.textContent.trim(); o.addEventListener('click', () => { close(); if(!on) b.click(); }); pop.appendChild(o); }); } };
+      draw(); }; }
+    function btnSync(b){ const I = rgInfo(b.__R); const n = I.on ? rgName(I.on) : 'بازه', d = I.det && I.det !== n ? I.det : '';
+      const sig = n + '|' + d; if(b.__sig === sig) return; b.__sig = sig;
+      b.querySelector('b').textContent = n; const sm = b.querySelector('small'); sm.textContent = d; sm.hidden = !d; b.setAttribute('aria-label', 'بازه: ' + n + (d ? '، ' + d : '')); }
+    function rgScan(){
+      RANGES.forEach(([ms, ss, tt]) => document.querySelectorAll(ms).forEach(R => {
+        R.__rg = [ms, ss]; let b = R.previousElementSibling; if(b && !b.classList.contains('ur-btn')) b = null;
+        /* ردیف دوره را کد خود بخش نشان/پنهان می‌کند؛ دکمه همان را دنبال می‌کند */
+        const live = R.style.display !== 'none' && !R.hidden && !!R.parentElement && shown(R.parentElement);
+        document.querySelectorAll(ss).forEach(x => { if(x.dataset.urg !== '1') x.dataset.urg = '1'; });
+        if(!live){ if(b) b.hidden = true; return; }
+        if(R.dataset.urg !== '1') R.dataset.urg = '1';
+        if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'ur-btn'; b.dataset.ui = 'range'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = tt;
+          b.innerHTML = RI + '<span><b></b><small hidden></small></span>' + RCH; b.__R = R; b.__tt = tt;
+          b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, b.__tt, rgFill(b), 'uf-pop rg-pop'); }); R.before(b); }
+        b.__R = R; if(b.hidden) b.hidden = false; btnSync(b); }));
+      document.querySelectorAll('.ur-btn').forEach(b => { if(!b.__R || !b.__R.isConnected || b.nextElementSibling !== b.__R) b.remove(); });
+    }
     function ufScan(){
       const H = new Map();
       document.querySelectorAll(UF_CHIPS + ',' + UF_VIEW).forEach(r => {
@@ -47810,7 +47853,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const k = h.bar; if(!H.has(k)) H.set(k, Object.assign(h, {rows: [], views: []})); (view ? H.get(k).views : H.get(k).rows).push(r); });
       H.forEach(S => {
         /* خلاصهٔ آمار همان بخش: نزدیک‌ترین [data-ui="stats"] هم‌سطح نوار جست‌وجو */
-        S.stats = null; for(let a = S.bar, i = 0; a && i < 4 && !S.stats; a = a.parentElement, i++) S.stats = a.querySelector(':scope > [data-ui="stats"]');
+        S.stats = null; for(let a = S.bar, i = 0; a && i < 4 && !S.stats; a = a.parentElement, i++) S.stats = a.querySelector(':scope > [data-ui="stats"], :scope > :not([data-ui]) > [data-ui="stats"]');
         if(!S.rows.length && !S.views.length && !S.stats) return;
         S.rows.concat(S.views).forEach(r => { if(r.dataset.uf !== '1') r.dataset.uf = '1'; });
         /* ترتیب یکتا: جست‌وجو ← فیلتر ← نما ← نشانه‌های فیلتر فعال */
@@ -47855,6 +47898,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       document.querySelectorAll('.uf-tk').forEach(x => { if(!x.__btn || !x.__btn.isConnected) x.remove(); });
       document.querySelectorAll('.uv-al').forEach(x => { const s = x.nextElementSibling; if(!s || s.dataset.ui !== 'stats' || !s.hidden) x.remove(); });
       document.querySelectorAll('.uf-bar').forEach(x => { if(!live.has(x)) x.remove(); });
+      /* کشوی فیلتر قدیمی که ردیف کپسولی ندارد: همان دکمهٔ فقط‌نماد فیلتر (نماد یکسان، نام فقط برای صفحه‌خوان) */
+      document.querySelectorAll('.fdrawer:not(.sdrawer) > .fd-toggle:not(.uf-hid) > .fd-ic').forEach(ic => { if(!ic.__fi){ ic.__fi = 1; ic.innerHTML = FI; } });
       document.querySelectorAll('.fd-toggle.uf-hid').forEach(t => { const d = t.parentElement; if(!d || !d.querySelector(':scope > .uf-btn')){ t.classList.remove('uf-hid'); t.__ufh = 0; } });
     }
     /* دکمهٔ پنل قدیمی فقط از راه «فیلترهای بیشتر» باز می‌شود */
@@ -47867,7 +47912,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         if(!m){ m = document.createElement('button'); m.type = 'button'; m.className = 'cb-more'; m.setAttribute('aria-haspopup', 'menu'); m.setAttribute('aria-expanded', 'false'); m.setAttribute('aria-label', 'کارهای بیشتر'); m.title = 'کارهای بیشتر'; m.innerHTML = DOTS;
           m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const gg = bar.querySelector(':scope > ' + gs); open(m, gg || null); }); bar.appendChild(m); }
         else if(m.nextElementSibling) bar.appendChild(m); }));
-      tagChips(); ufScan(); mxScan();
+      tagChips(); ufScan(); rgScan(); mxScan();
       document.querySelectorAll(CHIPS).forEach(el => { if(el.offsetParent){ edges(el); if(!el.__cbs){ el.__cbs = 1; el.addEventListener('scroll', () => edges(el), {passive: true}); } } });
     }
     let raf = 0; const kick = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ scan(); }catch(e){} }); };
