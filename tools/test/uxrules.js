@@ -92,6 +92,10 @@ function audit(){
   Array.from(document.querySelectorAll(UF)).filter(vis).forEach(r => { if(!r.closest('form, .fd-body, .lv-grid, .ib-form, .nf, .cb-pop')) add('R12', 'ردیف فیلتر بیرون از دکمهٔ فیلتر ' + String(r.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('.uf-btn')).filter(vis).forEach(u => { const p = u.parentElement; if(p.querySelectorAll(':scope > .uf-btn').length > 1) add('R12', 'دو دکمهٔ فیلتر در یک نوار');
     Array.from(p.querySelectorAll(':scope > .fdrawer:not(.sd2) > .fd-toggle')).filter(vis).forEach(() => add('R12', 'دکمهٔ فیلتر قدیمی کنار دکمهٔ یکتا')); });
+  /* R14 (۸۶۶): فیلتر، نما و ⋯ هر نوار در یک گروه ابزار (.ut)؛ کاری که به ⋯ رفته (data-mx) دیده نشود؛ دو گروه هم‌ردیف کنار هم نباشد */
+  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .wmh-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
+  Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
+  Array.from(document.querySelectorAll('.ut')).filter(vis).forEach(g => { const n = g.nextElementSibling; if(n && n.classList.contains('ut') && vis(n)) add('R14', 'دو گروه ابزار کنار هم'); });
   return {c: out, ex};
 }
 
