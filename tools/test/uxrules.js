@@ -21,6 +21,9 @@ const SCENES0 = [
   ['wh', () => { switchTab('tasks'); wsSet('wh'); }],
   ['qc', () => { switchTab('tasks'); wsSet('qc'); }],
   ['ctr', () => { switchTab('tasks'); wsSet('ctr'); }],
+  ['prc', () => { switchTab('tasks'); wsSet('prc'); }],
+  ['mc', () => { switchTab('tasks'); wsSet('mc'); }],
+  ['co', () => { switchTab('tasks'); wsSet('co'); }],
 ];
 const SCENES = process.env.UXS ? SCENES0.filter(x => process.env.UXS.split(',').includes(x[0])) : SCENES0;
 const USERS = [['admin', 'آقای کاوه رستمی', false], ['user', 'آقای بهرام نیک‌پور', true]];
@@ -56,6 +59,14 @@ function audit(){
     if(e.closest('[title]') || e.getAttribute('aria-label')) return; add('R7', e.textContent.trim()); });
   /* R8: «٪» پیش از عدد */
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n = tw.nextNode())){ if(/٪\s*[۰-۹0-9]/.test(n.nodeValue) && n.parentElement && vis(n.parentElement)) add('R8', n.nodeValue.trim()); }
+  /* R9 (۸۶۱، docs/WORKBENCH_UNIFY.md): قالب واحد بخش‌های میز کار — قطعه‌های قدیمیِ جدا نباشند و ترتیب «شاخص ← نوار فرمان ← فیلتر» به‌هم نخورد */
+  Array.from(document.querySelectorAll('#panelTasks [id$="Area"]:not([hidden])')).filter(vis).forEach(ar => {
+    Array.from(ar.querySelectorAll('.hs2-k, .hs2-tb, .hsl-f, .hs2-none, .prl-bar, .prl-f, .ax-tabs')).filter(vis).forEach(e => add('R9', ar.id + ' قطعهٔ قدیمی ' + String(e.className).split(' ')[0]));
+    const rank = e => e.classList.contains('wh-kpis') ? 0 : e.classList.contains('wh-bar') ? 1 : 2;
+    const parents = new Set(Array.from(ar.querySelectorAll('.wh-kpis, .wh-bar, .arc-chips')).filter(vis).map(e => e.parentElement));
+    parents.forEach(pa => { const L = Array.from(pa.children).filter(e => vis(e) && e.matches('.wh-kpis, .wh-bar, .arc-chips')).map(rank);
+      for(let i = 1; i < L.length; i++) if(L[i] < L[i - 1]){ add('R9', ar.id + ' ترتیب شاخص/نوار فرمان/فیلتر'); break; } });
+  });
   return {c: out, ex};
 }
 

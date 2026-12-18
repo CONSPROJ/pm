@@ -25455,6 +25455,18 @@ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:
   .wh-k{padding:9px 11px;border-radius:13px;background:var(--field);display:flex;flex-direction:column;gap:1px;min-width:0;}
   .wh-k b{font-size:18px;font-weight:800;color:var(--ink);line-height:1.2;} .wh-k u{text-decoration:none;font-size:11px;color:var(--muted);} .wh-k small{font-size:10.5px;color:var(--warn);}
   .wh-k.bad b{color:var(--alert);} .wh-k.warn b{color:var(--warn);} .wh-k.run b{color:var(--accent);}
+  /* ۸۶۱: قطعه‌های مشترک بخش‌های میز کار */
+  .wh-k small.mu{color:var(--muted);}
+  .wh-k.wh-kb{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 11px;border-radius:13px;background:var(--field);display:flex;flex-direction:column;gap:1px;min-width:0;text-align:start;transition:background-color .15s ease;}
+  .wh-k.wh-kb:hover{background:color-mix(in srgb, var(--ink) 4%, transparent) !important;}
+  .wh-k.wh-kb:focus-visible{outline:2px solid var(--sky);outline-offset:-2px;}
+  .wh-k.wh-kb.on{background:color-mix(in srgb, var(--ink) 6%, transparent) !important;box-shadow:inset 0 -2px 0 var(--ink) !important;}
+  .wh-kpis.ax-wk6{grid-template-columns:repeat(6,minmax(0,1fr));}
+  @media (max-width:760px){ .wh-kpis.ax-wk6{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  html:is(#z0,html) body:is(#z1,body) .wh-bar > .wh-tba:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){display:none !important}
+  html:is(#z0,html) body:is(#z1,body) .arc-chips > button:is(.hot, .bad):not(.on):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){color:var(--alert) !important}
+  /* یک فاصلهٔ عمودی برای همه: فاصله را خود قاب (gap) می‌دهد، نه حاشیهٔ هر جزء */
+  html:is(#z0,html) body:is(#z1,body) .wh-in > :is(.wh-kpis, .wh-bar, .arc-chips, .arc-none):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){margin:0 !important}
   .wh-sm{display:none !important;}
   @media (max-width:560px){ .wh-k{padding:8px 9px;} .wh-k b{font-size:15px;} .wh-k u{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .wh-k small{font-size:9.5px;}
     .wh-t .wh-hm{display:none;} .wh-sm{display:block !important;} .wh-t td.wide{min-width:0;max-width:none;} .wh-act{white-space:nowrap;} .wh-act .wh-mini{padding:4px 5px;} }
@@ -35129,6 +35141,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-w{display:flex;flex-direction:column;gap:14px;max-width:1240px;margin:0 auto;padding-bottom:24px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-ld{padding:40px;text-align:center;color:var(--muted);font-size:13px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-card{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
+/* ۸۶۱: در میز کار، بدنهٔ ورود و خروج همان کارت سفید بقیهٔ بخش‌هاست؛ ax-card کارتِ دوم نمی‌سازد */
+html:is(#z0,html) body:is(#z1,body) #attBody .ax-card:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){border:0 !important;border-radius:0 !important;background:none !important;padding:0 !important;box-shadow:none !important}
+html:is(#z0,html) body:is(#z1,body) #attBody > .ax-w:not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9){padding-bottom:0 !important}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-h{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-tt{display:flex;flex-direction:column;gap:3px;margin-inline-end:auto;min-width:0;}
 :is(html,#z0) :is(body,#z1) :is(#attArea,#atnRep) .ax-tt b{font-size:16.5px;font-weight:800;letter-spacing:-.2px;}
@@ -40425,7 +40440,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       </div>
       <div class="block" id="spBody"><div class="empty">در حال آماده‌سازی…</div></div>
     </div>
-    <div id="attArea" hidden></div>
+    <div id="attArea" hidden>
+      <div class="block" id="attHead"><div class="kind-caps wrk-caps" id="attTabs" role="tablist" aria-label="ورود و خروج"></div></div>
+      <div class="block" id="attBody"><div class="empty">در حال آماده‌سازی…</div></div>
+    </div>
     <div id="pgArea" hidden>
       <div class="block" id="pgHead">
         <div class="block-head"><span class="tag">۱</span><span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>پیشرفت فیزیکی</b>
@@ -41197,6 +41215,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const svgIcA2 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const pcKpi = (lb, v, sub, cls) => '<div class="pc-k ' + (cls || '') + '"><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const whKpi = (v, l, s, c) => '<div class="wh-k ' + (c || '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
+  /* ۸۶۱: شاخص مشترک بخش‌های میز کار؛ با at (ویژگی data-*) دکمه می‌شود و همان فیلتر را می‌زند. توضیح زیر عدد خنثی است مگر شاخص هشدار داشته باشد */
+  const wsKpi = (v, l, s, c, at) => '<' + (at ? 'button type="button" ' + at : 'div') + ' class="wh-k' + (at ? ' wh-kb' : '') + (c ? ' ' + c : '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small' + (/(^|\s)(bad|warn|run)(\s|$)/.test(c || '') ? '' : ' class="mu"') + '>' + s + '</small>' : '') + '</' + (at ? 'button' : 'div') + '>';
   const rxKpi = (l, v, sub, cls) => '<div class="rx-k' + (cls ? ' ' + cls : '') + '"><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const flrKp = (v, t, cls, sub) => '<div class="flr-kp' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const flrSec = (t, sub, body) => '<section class="flr-sec spf-s"><h4>' + t + (sub ? '<span class="flr-sub">' + sub + '</span>' : '') + '</h4>' + body + '</section>';
@@ -47428,8 +47448,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   })();
   /* ۸۵۶: نوار فرمان یکپارچه — کارهای هر بخش در «⋯»؛ هر گزینه همان دکمهٔ اصلی را می‌زند، پس رفتار و دسترسی‌ها دست نمی‌خورد */
   (function(){
-    const BARS = [['.wk-top', '.wk-tools'], ['.hs2-tb', '.hs2-tba']];
-    const CHIPS = '.wk-filters, .arc-chips, .hsl-f, .prl-f';
+    const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba']];
+    const CHIPS = '.wk-filters, .arc-chips';
     const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
     const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
     const FB = [[/چاپ|PDF|پی‌دی‌اف/i, '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>'], [/دوره|بازه/, '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
@@ -95291,9 +95311,17 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const allIt = prcState.list.flatMap(r => r.items.map(it => ({r, it})));
     const cnt = k => allIt.filter(x => k === 'open' ? prIsOpen(x.it) : k === 'hot' ? prHot(x.r, x.it) : k === 'bought' ? prBought(x.it) : true).length;
     const canEd = can('write.prc');
-    return '<div class="prl">'
-      + '<div class="prl-bar"><label class="rf-q prl-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label>'
-      +   '<div class="prl-f">' + [['open','باز'],['hot','بحرانی'],['bought','خریداری‌شده'],['all','همه']].map(([k, l]) => '<button type="button" class="prl-c' + (f === k ? ' on' : '') + (k === 'hot' && cnt('hot') ? ' hot' : '') + '" data-prf="' + k + '">' + l + '<b>' + toFa(cnt(k)) + '</b></button>').join('') + '</div></div>'
+    /* ۸۶۱: شاخص‌های خرید (چیزی که فیلترها نمی‌گویند: چند برگه باز است و قدیمی‌ترینش چند روز مانده) */
+    const openReqs = prcState.list.filter(r => r.items.some(prIsOpen));
+    const oldest = openReqs.reduce((m, r) => { let d = 0; try{ d = daysSince(r.date) || 0; }catch(e){} return Math.max(m, d); }, 0);
+    const hotN = cnt('hot');
+    return '<div class="prl wh-in">'
+      + '<div class="wh-kpis">' + wsKpi(toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل')
+        + wsKpi(toFa(cnt('open')), 'قلم باز', '', cnt('open') ? 'run' : '')
+        + wsKpi(toFa(hotN), 'قلم بحرانی', '', hotN ? 'bad' : '')
+        + wsKpi(oldest ? toFa(oldest) + ' روز' : '—', 'قدیمی‌ترین باز', '', oldest > 7 ? 'warn' : '') + '</div>'
+      + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label></div>'
+      + '<div class="arc-chips">' + [['open','باز'],['hot','بحرانی'],['bought','خریداری‌شده'],['all','همه']].map(([k, l]) => '<button type="button" class="' + (f === k ? 'on' : '') + (k === 'hot' && hotN ? ' hot' : '') + (!cnt(k) && k !== 'all' ? ' is-zero' : '') + '" data-prf="' + k + '">' + l + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
       + (reqs.length ? reqs.map(r => {
           /* با جست‌وجو فقط اقلامی که خودشان می‌خورند، مگر کد یا سربرگ برگه خورده باشد */
           const head = prMatch({code: r.code, unit: r.unit, requester: r.requester, by: r.by, note: r.note, items: []}, q);
@@ -95318,7 +95346,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
                   + '</div>';
               }).join('')
             + '</div>';
-        }).join('') : '<div class="empty">موردی با این جست‌وجو و فیلتر نیست.</div>')
+        }).join('') : (prcState.list.length ? '<div class="arc-none"><b>درخواستی با این فیلتر نیست</b><small>فیلتر یا جست‌وجو را تغییر دهید.</small></div>'
+          : '<div class="arc-none"><b>هنوز درخواست خریدی ثبت نشده</b><small>از «درخواست خرید» بالای صفحه، کالا یا خدمات لازم را درخواست کنید.</small></div>'))
       + '</div>';
   }
 
@@ -95494,24 +95523,25 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const wide = window.innerWidth >= 1100;
     if(wide && (!hseState.sel || !shown.some(r => r.id === hseState.sel)) && shown.length) hseState.sel = shown[0].id;
     const sel = shown.find(r => r.id === hseState.sel) || null;
-    const chip = (k, t, n, cls) => '<button type="button" class="' + (f === k ? 'on' : '') + (cls ? ' ' + cls : '') + '" data-hsf="' + k + '">' + t + (n != null ? ' <i>' + toFa(n) + '</i>' : '') + '</button>';
+    const chip = (k, t, n, cls) => '<button type="button" class="' + (f === k ? 'on' : '') + (cls ? ' ' + cls : '') + (n === 0 && k !== 'all' ? ' is-zero' : '') + '" data-hsf="' + k + '">' + t + (n != null ? ' <em>' + toFa(n) + '</em>' : '') + '</button>';
     const o = L.filter(hseActOpen), lt = o.filter(r => hseActLate(r)).length;
-    const kp = (v, t, sub, cls, fk) => '<button type="button" class="hs2-k' + (cls ? ' ' + cls : '') + '"' + (fk ? ' data-hsf="' + fk + '"' : '') + '><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
-    return '<div class="hsl hs2">'
-      + '<div class="hs2-ks">' + kp(toFa(mon.length), 'گزارش این ماه', toFa(L.length) + ' در کل', '', 'all')
+    /* ۸۶۱: قطعه‌های مشترک میز کار — نوار شاخص، نوار فرمان، ردیف فیلتر و پیام خالی مثل انبار و کنترل کیفیت */
+    const kp = (v, t, sub, cls, fk) => wsKpi(v, t, sub, cls, fk ? 'data-hsf="' + fk + '"' : '');
+    return '<div class="hsl hs2 wh-in">'
+      + '<div class="wh-kpis">' + kp(toFa(mon.length), 'گزارش این ماه', toFa(L.length) + ' در کل', '', 'all')
       +   kp(toFa(mon.filter(r => r.type === 'inc').length), 'حادثهٔ این ماه', toFa(L.filter(r => r.sev === 'high').length) + ' رخداد شدید', mon.some(r => r.type === 'inc') ? 'bad' : '', 'inc')
       +   kp(toFa(o.length), 'اقدام اصلاحی باز', lt ? toFa(lt) + ' دیرکرد' : 'بی‌دیرکرد', lt ? 'bad' : '', 'open')
       +   kp(toFa(fines.length), 'جریمه', fineSum ? toFa(fineSum.toLocaleString('en-US')) + ' تومان' : '—', '', 'fine') + '</div>'
-      + '<div class="hs2-tb"><input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '">'
-      +   '<div class="hs2-tba"><button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
+      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>'
+      +   '<div class="wh-tba"><button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
-      + '<div class="hsl-f hs2-f">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
+      + '<div class="arc-chips">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
       +   '<span class="hs2-sep"></span>' + chip('high', 'شدید', L.filter(r => r.sev === 'high').length) + chip('open', 'اقدام باز', o.length) + (lt ? chip('late', 'دیرکرد', lt, 'bad') : '') + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
       + (shown.length
         ? '<div class="hs2-main' + (sel ? ' has-sel' : '') + '"><div class="hs2-l"><div class="hs2-lh"><b>' + toFa(shown.length) + ' گزارش</b><small>جدیدترین بالا</small></div>'
           + shown.map(r => hseRowHtml(r, sel && r.id === sel.id) + (sel && r.id === sel.id ? '<div class="hs2-in">' + hseCardHtml(r) + '</div>' : '')).join('') + '</div>'
           + '<aside class="hs2-d">' + (sel ? hseCardHtml(sel) : '<div class="empty">یک گزارش را انتخاب کنید.</div>') + '</aside></div>'
-        : '<div class="hs2-none"><b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
+        : '<div class="arc-none"><b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
       + '</div>';
   }
   function hsePrint(html, title){
@@ -103034,7 +103064,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<div><small>شیفت</small><b>' + axShTxt(sh) + '</b></div></div>' + btn + '</section>';
   }
   /* ---- جدول یک روز ---- mode: rec (میز کار) | rep (گزارش) */
-  function axDayHtml(d, mode){
+  function axDayHtml(d, mode, tools){
     const canIn = mode === 'rec' ? (attCanR() || attCanE()) : attCanE(), td = axN(d) === axToday();
     const all = axStaff().filter(x => (!atn.unit || String(x.u || '') === atn.unit) && (!atn.q || (x.n + ' ' + (x.r || '') + ' ' + (x.c || '') + ' ' + (x.u || '')).indexOf(atn.q) !== -1))
       .map(x => Object.assign({p: x}, axCalc(x.n, d)));
@@ -103044,7 +103074,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(mode === 'rep') rows.sort((a, b) => ((a.i == null) - (b.i == null)) || ((a.i || 0) - (b.i || 0)) || a.p.n.localeCompare(b.p.n, 'fa'));
     const tile = (f, c, t, v, sub) => '<button type="button" class="ax-k ' + c + (atn.flt === f ? ' on' : '') + '" data-axflt="' + f + '"><small>' + t + '</small><b>' + toFa(v) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</button>';
     const pct = cnt.all ? Math.round(cnt.pr / cnt.all * 100) : 0;
-    const kpi = '<div class="ax-ks">' + tile('', 'all', 'کل پرسنل', cnt.all, axOff(d) ? 'روز تعطیل' : '')
+    /* ۸۶۱: در میز کار همان نوار شاخص مشترک (شاخص = فیلتر)؛ در گزارش، کاشی‌های گزارش می‌مانند */
+    const kt = (f, c, t, v, sub) => wsKpi(toFa(v), t, sub, (c === 'late' && v ? 'warn' : c === 'ab' && v ? 'bad' : '') + (atn.flt === f ? ' on' : ''), 'data-axflt="' + f + '"');
+    const kpi = mode === 'rec' ? '<div class="wh-kpis ax-wk6">' + kt('', 'all', 'کل پرسنل', cnt.all, axOff(d) ? 'روز تعطیل' : '') + kt('pr', 'ok', 'حاضر', cnt.pr, toFa(pct) + '٪ حضور') + kt('in', 'in', 'در محل کار', cnt.in, '')
+      + kt('late', 'late', 'تأخیر', cnt.late, '') + kt('lv', 'lv', 'مرخصی و مأموریت', cnt.lv, '') + kt('ab', 'ab', td ? 'نیامده / غایب' : 'غایب', cnt.ab, '') + '</div>'
+      : '<div class="ax-ks">' + tile('', 'all', 'کل پرسنل', cnt.all, axOff(d) ? 'روز تعطیل' : '')
       + tile('pr', 'ok', 'حاضر', cnt.pr, toFa(pct) + '٪ حضور') + tile('in', 'in', 'در محل کار', cnt.in, '') + tile('late', 'late', 'تأخیر', cnt.late, '')
       + tile('lv', 'lv', 'مرخصی و مأموریت', cnt.lv, '') + tile('ab', 'ab', td ? 'نیامده / غایب' : 'غایب', cnt.ab, '') + '</div>';
     const sel = atn.sel, anySel = rows.some(x => sel.has(x.p.n));
@@ -103082,7 +103116,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const empty = !axStaff().length ? '<div class="ax-emp">' + AXI.users + '<b>فهرست پرسنل خالی است</b><small>از زبانهٔ «پرسنل» افراد را اضافه کنید.</small></div>'
       : !rows.length ? '<div class="ax-emp"><b>کسی با این فیلتر نیست</b></div>' : '';
     const foot = rows.length ? '<div class="ax-ft"><span>' + toFa(rows.length) + ' نفر</span><span>جمع کارکرد <b>' + attHm(tot) + '</b></span></div>' : '';
-    return kpi + bulk + '<div class="ax-tb' + (canIn ? ' ed' : '') + '">' + head + body + empty + '</div>' + foot;
+    return kpi + (tools || '') + bulk + '<div class="ax-tb' + (canIn ? ' ed' : '') + '">' + head + body + empty + '</div>' + foot;
   }
   /* ---- زبانهٔ پرسنل ---- */
   function axPplHtml(){
@@ -103127,8 +103161,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<section class="ax-form"><div class="ax-fh"><b>روزهای تعطیل هفته</b><small>در این روزها نبودنِ ثبت، «غایب» شمرده نمی‌شود.</small></div>'
       + '<div class="ax-wk">' + AX_WD.map((w, i) => '<button type="button" class="' + (wk.indexOf(i) !== -1 ? 'on' : '') + '" data-axwk="' + i + '">' + w + '</button>').join('') + '</div></section>';
   }
+  /* ۸۶۱: زبانه‌های ورود و خروج همان زبانه‌های پوشه‌ای بقیهٔ بخش‌های میز کار */
   function axTabsHtml(tabs){
-    return '<div class="ax-tabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" data-atntab="' + t[0] + '"' + (atn.tab === t[0] ? ' class="on" aria-selected="true"' : '') + '>' + t[2] + '<span>' + t[1] + '</span>' + (t[3] != null ? '<i>' + toFa(t[3]) + '</i>' : '') + '</button>').join('') + '</div>';
+    return tabs.map(t => '<button type="button" role="tab" class="kcap sm' + (atn.tab === t[0] ? ' on' : '') + '" data-atntab="' + t[0] + '" aria-selected="' + (atn.tab === t[0]) + '">' + t[1] + (t[3] ? '<i class="wh-n">' + toFa(t[3]) + '</i>' : '') + '</button>').join('');
   }
   function axDateNav(d, attr){
     const isT = axN(d) === axToday();
@@ -103140,8 +103175,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const axTools = (md, ph) => '<div class="ax-tools"><label class="ax-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" class="atn-q" data-atnq="' + md + '" placeholder="' + ph + '" value="' + esc(atn.q) + '"></label>'
     + (axUnits().length ? '<select data-nons class="ax-us" data-axunit aria-label="واحد"><option value="">همهٔ واحدها</option>' + axUnits().map(u => '<option' + (u === atn.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select>' : '') + '</div>';
   window.attRender = async function(){
-    const A = document.getElementById('attArea'); if(!A) return;
-    if(!window.attCanAny()){ A.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>ثبت ورود و خروج برای دارندگان اجازهٔ «ثبت ورود و خروج» است (مثلاً نگهبانی).</small></div></div>'; return; }
+    const A0 = document.getElementById('attArea'); if(!A0) return;
+    const A = document.getElementById('attBody') || A0, TB = document.getElementById('attTabs'), HD = document.getElementById('attHead');
+    if(!window.attCanAny()){ if(HD) HD.hidden = true; A.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>ثبت ورود و خروج برای دارندگان اجازهٔ «ثبت ورود و خروج» است (مثلاً نگهبانی).</small></div></div>'; return; }
     if(!atn.rd) atn.rd = axToday();
     if(!A.firstChild) A.innerHTML = '<div class="ax-ld">در حال دریافت…</div>';
     try{ await Promise.all([attLoadCfg(), attLoadMonth(attYm(atn.rd)), attLoadMonth(attYm(axToday()))]); }catch(e){}
@@ -103152,12 +103188,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(!tabs.some(t => t[0] === atn.tab)) atn.tab = tabs.length ? (axStaff().length || !tabs.some(t => t[0] === 'ppl') ? tabs[0][0] : 'ppl') : '';
     const d = atn.rd, isT = axN(d) === axToday();
     let main = '';
-    if(atn.tab === 'day') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>ثبت ورود و خروج</b><small>' + esc(axLong(d)) + (isT ? ' · <span class="ax-clk">' + esc(toFa(attNow())) + '</span>' : '') + '</small></div>' + axDateNav(d, 'data-atnrd') + '</div>'
+    /* سرِ کارت دیگر نام زبانه را تکرار نمی‌کند؛ در «ثبت روزانه» فقط روز و ساعت و پیمایش روز می‌ماند */
+    if(atn.tab === 'day') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>' + esc(axLong(d)) + '</b>' + (isT ? '<small>امروز · <span class="ax-clk">' + esc(toFa(attNow())) + '</span></small>' : '') + '</div>' + axDateNav(d, 'data-atnrd') + '</div>'
       + (isT && axqCanSt() ? '<div class="axq-cta"><span class="axq-ctt">' + AXQ_I.qr + '<span><b>ورود و خروج با QR</b><small>این دستگاه را در ورودی کارگاه بگذارید؛ پرسنل با دوربین گوشی اسکن می‌کنند.</small></span></span><button type="button" class="ax-pri" data-axqrst="1">' + AXQ_I.qr + 'ایستگاه QR</button></div>' : '')
-      + axTools('rec', 'جست‌وجوی نام، سمت، کد…') + axDayHtml(d, 'rec') + '</section>';
-    else if(atn.tab === 'ppl') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>پرسنل حضور و غیاب</b><small>' + toFa(axStaff().length) + ' نفر فعال' + (axUnits().length ? ' · ' + toFa(axUnits().length) + ' واحد' : '') + '</small></div></div>' + axTools('rec', 'جست‌وجوی نام، سمت، واحد…') + axPplHtml() + '</section>';
-    else if(atn.tab === 'cfg') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>شیفت و تنظیمات</b><small>این تنظیمات برای همهٔ پرسنل همین پروژه است</small></div></div>' + axCfgHtml() + axqCfgHtml() + '</section>';
-    A.innerHTML = '<div class="ax-w">' + axSelfHtml() + (tabs.length > 1 ? axTabsHtml(tabs) : '') + main + '</div>';
+      + axDayHtml(d, 'rec', axTools('rec', 'جست‌وجوی نام، سمت، کد…')) + '</section>';
+    else if(atn.tab === 'ppl') main = '<section class="ax-card">' + axTools('rec', 'جست‌وجوی نام، سمت، واحد…') + axPplHtml() + '</section>';
+    else if(atn.tab === 'cfg') main = '<section class="ax-card">' + axCfgHtml() + axqCfgHtml() + '</section>';
+    if(HD) HD.hidden = !tabs.length;
+    if(TB){ const th = axTabsHtml(tabs); if(TB.__h !== th){ TB.innerHTML = th; TB.__h = th; } }
+    A.innerHTML = '<div class="ax-w">' + axSelfHtml() + main + '</div>';
   };
   /* ---- گزارش (بخش گزارش‌ها) ---- */
   function axMonthHtml(d){
