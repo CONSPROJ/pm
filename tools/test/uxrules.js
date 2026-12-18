@@ -13,6 +13,8 @@ const SCENES0 = [
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
   ['contract', () => { switchTab('admin'); admSetCat('contract'); }],
   ['letter', () => { switchTab('admin'); admSetCat('letter'); }],
+  ['mnt', () => { switchTab('tasks'); wsSet('mnt'); }],
+  ['gl', () => { switchTab('tasks'); wsSet('gl'); }],
   ['reports', () => { switchTab('view'); const x = document.getElementById('loadBtn'); x && x.click(); }],
   ['desk', () => { switchTab('tasks'); wsSet(''); }],
   ['tasks', () => { switchTab('tasks'); wsSet('tasks'); }],
@@ -76,6 +78,15 @@ function audit(){
     const j = av.querySelector(':scope > #admJumpBar'); if(j && vis(j) && c && vis(c)) add('R10', 'دو نوار دستهٔ اسناد با هم'); }
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
   if(innerWidth < 700) Array.from(document.querySelectorAll('.wh-kpis')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
+  /* R11 (۸۶۳، docs/FILTERS_UNIFY.md): کپسول فیلتر و «⋯» یکتا */
+  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+  Array.from(document.querySelectorAll(REG)).filter(vis).forEach(r => { if(r.dataset.ui !== 'chips') add('R11', 'ردیف فیلتر بی‌برچسب ' + String(r.className).split(' ')[0]); });
+  const H0 = []; Array.from(document.querySelectorAll('[data-ui="chips"] > button')).filter(vis).forEach(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b);
+    H0.push(Math.round(r.height)); if(parseFloat(c.borderTopLeftRadius) < r.height / 2 - 1) add('R11', 'کپسول نیمه‌گرد ' + norm(b.innerText).slice(0, 20));
+    const n = b.querySelector(':scope > [data-cn]'); if(n && getComputedStyle(n).order !== '9') add('R11', 'شمار پیش از نام ' + norm(b.innerText).slice(0, 20)); });
+  if(new Set(H0).size > 1) add('R11', 'ارتفاع کپسول‌ها یکسان نیست ' + Array.from(new Set(H0)).join('/'));
+  Array.from(document.querySelectorAll('details.tk-more')).filter(vis).forEach(() => add('R11', '«⋯» قدیمی فعالیت‌ها'));
+  Array.from(document.querySelectorAll('.cb-more')).filter(vis).forEach(m => { if(m.parentElement && m.parentElement.querySelectorAll(':scope > .cb-more').length > 1) add('R11', 'دو «⋯» در یک نوار'); });
   return {c: out, ex};
 }
 
