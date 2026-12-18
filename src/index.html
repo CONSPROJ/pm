@@ -239,7 +239,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261218151336">
+<meta name="pm-build" content="20261218160845">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -3865,6 +3865,10 @@
   .tkd-st{width:8px;height:8px;border-radius:50%;background:var(--line);flex:0 0 8px;}
   .tkd-st.st-done{background:var(--ok);} .tkd-st.st-doing{background:var(--sky);} .tkd-st.st-todo{background:var(--alert);}
   .tkd-warn{font-size:11px;font-weight:700;color:var(--alert);}
+  /* نشان‌های UI_I (به‌جای اموجی): یک اندازه و فاصله در همهٔ جاها */
+  :is(html,#z0) :is(body,#z1) :is(.fb-ico, .tkd-warn, .gt-open, .b-ref, .gen-nudge-all, .dk-ic) > svg{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;}
+  :is(html,#z0) :is(body,#z1) :is(.tkd-warn, .b-ref, .gen-nudge-all) > svg{margin-inline-end:4px;} :is(html,#z0) :is(body,#z1) .gt-open > svg{margin-inline-start:4px;}
+  :is(html,#z0) :is(body,#z1) .mc-ic > svg{width:20px;height:20px;flex:none;color:var(--warn);} :is(html,#z0) :is(body,#z1) .fb-ico{display:inline-flex;align-items:center;color:var(--sky);}
   .te{max-width:600px !important;}
   .te-body{gap:12px !important;}
   .te-f{display:flex;flex-direction:column;gap:5px;min-width:0;}
@@ -5404,7 +5408,7 @@
   .adm-ms{--c-td:var(--warn);}
   .adm-ms .ms-td{--c:var(--c-td);}
   /* نقطهٔ بازگشت به مرحلهٔ قبل */
-  .adm-ms .ms-pt.back u::before{content:"↩ ";font-weight:700;}
+  .adm-ms .ms-pt.back u::before{content:"\21A9\FE0E  ";font-weight:700;}
   .ms-pedit{display:inline-flex;align-items:center;gap:5px;margin-inline-start:8px;padding:4px 10px;border-radius:999px;
     border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;}
   .ms-pedit:hover{color:var(--sky);border-color:var(--sky);}
@@ -28925,7 +28929,7 @@
   #xlHubM .xlh-tw{flex:0 0 auto;min-height:min(260px, 40vh);}
   @media (max-width:640px){ #xlHubM .xlh-subs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);} #xlHubM .xlh-subs button{white-space:nowrap;flex:0 0 auto;}
     #xlHubM .xlh-ft .xlh-b{flex:1 1 auto;} #xlHubM .xlh-ft .xlh-b.pri{flex-basis:100%;order:9;} #xlHubM .xlh-sp{display:none;} #xlHubM .xlh-mg{grid-template-columns:1fr;} }
-  .xlh-t td.nt.w em::before{content:'⚠ ';}
+  .xlh-t td.nt.w em::before{content:'\26A0\FE0E  ';}
   .xlh-sum span.dup{background:color-mix(in srgb, var(--warn, #b7791f) 15%, transparent);color:var(--warn, #b7791f);}
   .xlh-shs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;} .xlh-shs small{color:var(--muted);}
   .xlh-shs button{height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
@@ -29013,70 +29017,86 @@
     html body :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > .afr-meta > .afr-dls{order:6;} html body :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > .afr-meta > .afr-sh{order:7;}
     html body :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > .afr-meta > .afr-date + .afr-d::before{content:'·';margin-inline-end:8px;opacity:.6;}
   }
-  /* ۸۷۱ — فهرست اسناد روی گوشی: ردیف دوخطی (مثل صندوق نامه) برای همهٔ بخش‌ها (صورت وضعیت، قرارداد، نامه، صورتجلسه، اسناد طراحی…)
-     خط اول: شماره، عنوان، برچسب (ویرایش/جهت/بند) و تاریخ. خط دوم: وضعیت رنگی، نزد چه کسی، تأخیر (فقط اگر هست) و پیوست.
-     ردیف‌ها داخل یک قاب با خط مو جدا می‌شوند؛ سرگروه‌ها بی‌جعبه و تک‌خطی‌اند. اشتراک و فلش در پنجرهٔ خود سند است. */
+  /* ۸۷۱/۸۷۲ — فهرست اسناد روی گوشی: یک قاب، ردیف‌های جدا با خط کامل (همهٔ بخش‌ها: صورت وضعیت، قرارداد، نامه، صورتجلسه، اسناد طراحی…)
+     خط ۱: شماره + عنوان (تا دو خط، بی‌برش) و تاریخ. خط ۲: برچسب‌ها (فقط اگر هست، می‌شکند). خط ۳: وضعیت، نزد چه کسی، تأخیر، پیوست.
+     پیشوند html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) باید از قاعدهٔ کلی کارت‌ها (.afr/.adm-grp با ۱۰ شناسه) قوی‌تر باشد؛ سرگروه جلسه (.mtg) قالب خودش را دارد. */
   @media (max-width:620px){
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp{margin:0 0 6px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-body{padding:0 !important;margin:0 !important;background:none !important;border:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-head{min-height:0 !important;padding:14px 4px 8px !important;gap:8px !important;align-items:center !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-head .gd{width:8px !important;height:8px !important;flex:none !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--gc) 18%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-head .g-tx b{font:800 13.5px/1.35 var(--f) !important;color:var(--ink) !important;letter-spacing:-.1px;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-head .gn{background:color-mix(in srgb, var(--gc) 12%, transparent) !important;color:color-mix(in srgb, var(--gc) 80%, var(--ink)) !important;font:700 11px/20px var(--f) !important;padding:0 8px !important;border-radius:99px !important;border:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp > .adm-grp-head .grp-ar{color:var(--muted) !important;font-size:10px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp.adm-sub > .adm-grp-head{padding:10px 4px 6px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp.adm-sub > .adm-grp-head .gd{width:6px !important;height:6px !important;box-shadow:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp.adm-sub > .adm-grp-head .g-tx b{font:700 12px/1.35 var(--f) !important;color:var(--muted) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp.adm-sub > .adm-grp-head .gn{background:none !important;color:var(--muted) !important;padding:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-pty{margin:0 !important;padding:0 !important;border:0 !important;background:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-pty-h{display:flex !important;margin:0 !important;padding:8px 4px 6px !important;min-height:0 !important;gap:8px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-pty-h .ap-ic{width:22px !important;height:22px !important;font-size:9px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-pty-h .ap-n{font:700 12.5px var(--f) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-pty-h u{background:none !important;padding:0 !important;font:600 11px var(--f) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast{display:block !important;gap:0 !important;margin:0 0 4px !important;background:var(--surface) !important;border:1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;border-radius:16px !important;overflow:hidden !important;box-shadow:0 1px 2px rgba(15,25,40,.04), 0 6px 18px -14px rgba(15,25,40,.18) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr){display:grid !important;grid-template-columns:auto minmax(0,1fr) auto auto !important;grid-template-areas:"t t t dt" "st ow dd fl" !important;align-items:center !important;gap:5px 8px !important;width:100% !important;min-height:0 !important;height:auto !important;margin:0 !important;padding:11px 16px 11px 14px !important;border:0 !important;border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;transition:background-color .18s ease !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast > .afr:not(.afr-hdr):last-child, :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast > .afr-cg:last-child > .afr:last-child{border-bottom:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr):active{background:color-mix(in srgb, var(--tc) 6%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr).open{background:color-mix(in srgb, var(--tc) 7%, transparent) !important;border-bottom-color:transparent !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr).hot{background:color-mix(in srgb, var(--alert) 4%, transparent) !important;}
-    :is(html,#z0) body:not(.adm-selon):is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr)::before{content:"" !important;display:block !important;position:absolute !important;inset-block:13px !important;inset-inline-start:0 !important;width:3px !important;height:auto !important;margin:0 !important;border:0 !important;border-radius:0 3px 3px 0 !important;background:var(--tc) !important;opacity:.85;box-shadow:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr)::after{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > :is(.afr-dot, .afr-party, .afr-ar){display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > .afr-meta{display:contents !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) > .afr-ttl{grid-area:t !important;display:flex !important;align-items:center !important;gap:7px !important;min-width:0 !important;width:auto !important;margin:0 !important;font-size:inherit !important;white-space:nowrap !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-l1{display:flex !important;align-items:baseline !important;gap:6px !important;min-width:0 !important;flex:0 1 auto !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-l1 > .afr-tt{display:block !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font:700 14px/1.45 var(--f) !important;color:var(--ink) !important;-webkit-line-clamp:unset !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-l1 > u{order:-1 !important;flex:none !important;display:inline !important;margin:0 !important;padding:0 !important;background:none !important;border:0 !important;font:700 11px/1 var(--m) !important;color:var(--tc) !important;letter-spacing:.2px;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-l2{display:flex !important;flex:0 1 auto !important;min-width:0 !important;max-width:42% !important;gap:4px !important;margin:0 !important;padding:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-l2 .afr-tg{display:block !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;margin:0 !important;height:18px !important;font:600 10.5px/18px var(--f) !important;padding:0 7px !important;border-radius:6px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-date{grid-area:dt !important;justify-self:end !important;margin:0 !important;padding:0 !important;background:none !important;border:0 !important;font:600 11.5px/1 var(--f) !important;color:var(--muted) !important;white-space:nowrap !important;font-variant-numeric:tabular-nums;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-date i{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-st{grid-area:st !important;justify-self:start !important;display:inline-flex !important;align-items:center !important;gap:6px !important;margin:0 !important;padding:0 !important;max-width:none !important;background:none !important;border:0 !important;font:700 12px/1.3 var(--f) !important;color:var(--tc) !important;white-space:nowrap !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-st i{width:6px !important;height:6px !important;flex:none !important;border-radius:50% !important;background:currentColor !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-own{grid-area:ow !important;display:flex !important;align-items:center !important;gap:5px !important;min-width:0 !important;max-width:none !important;width:auto !important;height:auto !important;margin:0 !important;justify-content:flex-start !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-own::before{content:"·" !important;color:var(--muted);opacity:.7;margin-inline-end:1px;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-own > .ava{width:18px !important;height:18px !important;flex:none !important;font-size:8px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-own > .ava .pty-ring{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-own > .afr-onm{display:block !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;padding:0 !important;font:500 12px/1.3 var(--f) !important;color:var(--muted) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-d{grid-area:dd !important;display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr):is(.hot, .warm) .afr-d{display:inline-block !important;margin:0 !important;padding:2px 7px !important;border-radius:6px !important;font:700 10.5px/1.3 var(--f) !important;white-space:nowrap !important;color:var(--warn) !important;background:color-mix(in srgb, var(--warn) 12%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr).hot .afr-d{color:var(--alert) !important;background:color-mix(in srgb, var(--alert) 11%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-d::before{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls{grid-area:fl !important;justify-self:end !important;margin:0 !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls:empty{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc{display:inline-flex !important;align-items:center !important;gap:3px !important;height:auto !important;min-height:0 !important;padding:2px 0 !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;color:var(--muted) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc svg{width:15px !important;height:15px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc svg + svg{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc :is(em, i){font:700 11px var(--f) !important;font-style:normal !important;color:var(--muted) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr) .afr-sh{display:none !important;}
-    /* زیر سرگروه جلسه، برچسب «بند n، نام جلسه» تکرار سرگروه است و عنوان بند را کوتاه می‌کرد */
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-grp.mtg .adm-fast .afr:not(.afr-hdr) .afr-tg.mcl{display:none !important;}
-    :is(html,#z0) body.adm-selon:is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr:not(.afr-hdr){padding-inline-start:44px !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr-body.open{margin:0 !important;padding:2px 12px 12px !important;border:0 !important;border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;border-radius:0 !important;background:color-mix(in srgb, var(--tc) 7%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr-body.open::before{display:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast > .afr-cg{display:block !important;padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:none !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr-adds{margin:0 !important;padding:0 !important;border:0 !important;background:color-mix(in srgb, var(--field) 55%, transparent) !important;}
-    :is(html,#z0) :is(body,#z1) :is(#adminView, .adm-host) .adm-fast .afr-adds > .afr:not(.afr-hdr){padding-inline-start:30px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg){margin:0 0 6px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp > .adm-grp-body{padding:0 !important;margin:0 !important;background:none !important;border:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg) > .adm-grp-head{min-height:0 !important;padding:14px 4px 8px !important;gap:8px !important;align-items:center !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg) > .adm-grp-head .gd{width:8px !important;height:8px !important;flex:none !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--gc) 18%, transparent) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg) > .adm-grp-head .g-tx b{font:800 13.5px/1.4 var(--f) !important;color:var(--ink) !important;white-space:normal !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg) > .adm-grp-head .gn{background:color-mix(in srgb, var(--gc) 12%, transparent) !important;color:color-mix(in srgb, var(--gc) 80%, var(--ink)) !important;font:700 11px/20px var(--f) !important;padding:0 8px !important;border-radius:99px !important;border:0 !important;flex:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp:not(.mtg) > .adm-grp-head .grp-ar{color:var(--muted) !important;font-size:10px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.adm-sub > .adm-grp-head{padding:10px 4px 6px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.adm-sub > .adm-grp-head .gd{width:6px !important;height:6px !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.adm-sub > .adm-grp-head .g-tx b{font:700 12px/1.4 var(--f) !important;color:var(--muted) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.adm-sub > .adm-grp-head .gn{background:none !important;color:var(--muted) !important;padding:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-pty{margin:0 !important;padding:0 !important;border:0 !important;background:none !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-pty-h{display:flex !important;margin:0 !important;padding:8px 4px 6px !important;min-height:0 !important;gap:8px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-pty-h .ap-ic{width:22px !important;height:22px !important;font-size:9px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-pty-h .ap-n{font:700 12.5px var(--f) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-pty-h u{background:none !important;padding:0 !important;font:600 11px var(--f) !important;}
+    /* سرگروه جلسه: کاشی تاریخ کنار عنوان (تا دو خط)؛ حاضران و پیشرفت زیر عنوان، نه روی آن */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg{margin:0 0 12px !important;overflow:hidden !important;border:1px solid var(--line) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h{display:grid !important;grid-template-columns:48px minmax(0,1fr) !important;grid-template-areas:"d t" "d w" !important;align-items:center !important;gap:6px 12px !important;padding:12px 14px !important;min-height:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-d{grid-area:d !important;align-self:start !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-t{grid-area:t !important;display:flex !important;min-width:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-t > b{display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden !important;white-space:normal !important;font:800 14px/1.55 var(--f) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-t > .mtg-bar{max-width:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-who{grid-area:w !important;display:flex !important;justify-self:start !important;min-width:0 !important;flex-wrap:nowrap !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-who .ava.mtg-ava, html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg > .mtg-h > .mtg-who > i{width:24px !important;height:24px !important;min-width:24px !important;font-size:9.5px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg .adm-fast{margin:0 !important;border:0 !important;border-top:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;}
+    /* قاب فهرست */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast{display:block !important;gap:0 !important;margin:0 0 4px !important;background:var(--surface) !important;border:1px solid var(--line) !important;border-radius:16px !important;overflow:hidden !important;box-shadow:0 1px 2px rgba(15,25,40,.04) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr){display:grid !important;grid-template-columns:auto minmax(0,1fr) auto auto !important;grid-template-areas:"t t t dt" "g g g g" "st ow dd fl" !important;align-items:center !important;gap:0 10px !important;width:100% !important;min-height:0 !important;height:auto !important;margin:0 !important;padding:12px 16px 12px 14px !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;transition:background-color .18s ease !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast > .afr:not(.afr-hdr):last-child, html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast > .afr-cg:last-child > .afr:last-child, html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast > .afr-cg:last-child > .afr-adds:last-child .afr:last-child{border-bottom:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr):active{background:color-mix(in srgb, var(--tc) 6%, transparent) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr).open{background:color-mix(in srgb, var(--tc) 7%, transparent) !important;border-bottom-color:transparent !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr).hot{background:color-mix(in srgb, var(--alert) 4%, transparent) !important;}
+    html:is(#z0,html) body:not(.adm-selon):is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr)::before{content:"" !important;display:block !important;position:absolute !important;inset-block:14px !important;inset-inline-start:0 !important;width:3px !important;height:auto !important;margin:0 !important;border:0 !important;border-radius:0 3px 3px 0 !important;background:var(--tc) !important;opacity:.85;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr)::after{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) :is(.afr-dot, .afr-party, .afr-ar, .afr-sh){display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) > :is(.afr-meta, .afr-ttl){display:contents !important;}
+    /* عنوان: شماره و عنوان در یک جریان متن، تا دو خط؛ یک قلم برای شماره و عنوان */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l1{grid-area:t !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden !important;min-width:0 !important;margin:0 !important;white-space:normal !important;text-align:start !important;font:700 14px/1.6 var(--f) !important;color:var(--ink) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l1 > .afr-tt{display:inline !important;font:inherit !important;color:inherit !important;white-space:normal !important;overflow:visible !important;-webkit-line-clamp:unset !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l1 > u{display:inline !important;margin:0 0 0 6px !important;padding:0 !important;background:none !important;border:0 !important;font:800 12.5px/1 var(--f) !important;color:var(--tc) !important;letter-spacing:0 !important;unicode-bidi:isolate;max-width:none !important;overflow:visible !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-date{grid-area:dt !important;align-self:start !important;justify-self:end !important;margin:3px 0 0 !important;padding:0 !important;background:none !important;border:0 !important;font:600 11.5px/1.4 var(--f) !important;color:var(--muted) !important;white-space:nowrap !important;font-variant-numeric:tabular-nums;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-date i{display:none !important;}
+    /* برچسب‌ها: ردیف خودشان، می‌شکنند؛ هر برچسب حداکثر یک خط کامل */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l2{grid-area:g !important;display:flex !important;flex-wrap:wrap !important;gap:4px !important;min-width:0 !important;max-width:none !important;margin:7px 0 0 !important;padding:0 !important;background:none !important;border:0 !important;width:auto !important;height:auto !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l2 .afr-tg{display:inline-flex !important;align-items:center !important;gap:3px !important;max-width:100% !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;margin:0 !important;height:21px !important;box-sizing:border-box !important;font:600 11px/21px var(--f) !important;padding:0 8px !important;border-radius:7px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-l2 .afr-tg svg{width:11px !important;height:11px !important;flex:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) :is(.afr-st, .afr-own, .afr-d, .afr-dls){margin-top:8px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-st{grid-area:st !important;justify-self:start !important;display:inline-flex !important;align-items:center !important;gap:6px !important;padding:0 !important;max-width:none !important;background:none !important;border:0 !important;font:700 12px/1.3 var(--f) !important;color:var(--tc) !important;white-space:nowrap !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-st.nil{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-st i{width:6px !important;height:6px !important;flex:none !important;border-radius:50% !important;background:currentColor !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-own{grid-area:ow !important;display:flex !important;align-items:center !important;gap:5px !important;min-width:0 !important;max-width:none !important;width:auto !important;height:auto !important;justify-content:flex-start !important;overflow:hidden !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-own:empty{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-own > .ava{width:18px !important;height:18px !important;flex:none !important;font-size:8px !important;margin:0 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-own > .ava .pty-ring{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-own > .afr-onm{display:block !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;padding:0 !important;font:500 12px/1.3 var(--f) !important;color:var(--muted) !important;opacity:1 !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-d{grid-area:dd !important;display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr):is(.hot, .warm) .afr-d{display:inline-block !important;padding:2px 7px !important;border-radius:6px !important;font:700 10.5px/1.3 var(--f) !important;white-space:nowrap !important;color:var(--warn) !important;background:color-mix(in srgb, var(--warn) 12%, transparent) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr).hot .afr-d{color:var(--alert) !important;background:color-mix(in srgb, var(--alert) 11%, transparent) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-d::before{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls{grid-area:fl !important;justify-self:end !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls:empty{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc{display:inline-flex !important;align-items:center !important;gap:3px !important;height:auto !important;min-height:0 !important;min-width:0 !important;padding:2px 0 !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;color:var(--muted) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc svg{width:16px !important;height:16px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc svg + svg{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc :is(em, i):not(.dlc-an){font:700 11px var(--f) !important;font-style:normal !important;color:var(--muted) !important;}
+    /* «الحاقیه n» روی دکمهٔ فایل تکرار برچسب «آخرین الحاقیه» است؛ نشان نوع فایل به جایش برمی‌گردد */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc .dlc-an{display:none !important;} html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr) .afr-dls .dlc.dlc-amd svg.dlf{display:block !important;}
+    /* زیر سرگروه جلسه، برچسب «بند n، نام جلسه» تکرار سرگروه است */
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-grp.mtg .adm-fast .afr:not(.afr-hdr) .afr-tg.mcl{display:none !important;}
+    html:is(#z0,html) body.adm-selon:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr:not(.afr-hdr){padding-inline-start:44px !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-body.open{margin:0 !important;padding:2px 12px 12px !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;background:color-mix(in srgb, var(--tc) 7%, transparent) !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-body.open::before{display:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast > .afr-cg{display:block !important;padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-adds{margin:0 !important;padding:0 !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;background:color-mix(in srgb, var(--field) 55%, transparent) !important;}
+    html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-adds > .afr-adl > .afr:not(.afr-hdr), html:is(#z0,html) body:is(#z1,body) :is(#adminView, .adm-host):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-adds > .afr:not(.afr-hdr){padding-inline-start:30px !important;}
   }
   /* فضاها: مساحت‌های طبقه */
   .spa{border:1px solid var(--line);border-radius:14px;padding:0;margin-top:12px;background:var(--surface);}
@@ -34042,7 +34062,9 @@ html.sb-mini :is(body,#z1) #tabBar .tab > .sb-exp{display:none !important;}
 /* نامه‌ها — همان ردیف و کنترل همیشگی، با برچسب‌های جهت، رونوشت و «تازه» */
 :is(html,#z0) :is(body,#z1) .ltr-seg.ltr-seg3{grid-template-columns:repeat(3, minmax(0,1fr));}
 :is(html,#z0) :is(body,#z1) .ltr-seg .ltr-un{font-style:normal;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff;background:var(--alert);}
-:is(html,#z0) :is(body,#z1) .afr-tg.ldir{font-weight:700;} :is(html,#z0) :is(body,#z1) .afr-tg.ldir.in{color:#2f8a5a;background:color-mix(in srgb, #2f8a5a 10%, transparent);} :is(html,#z0) :is(body,#z1) .afr-tg.ldir.out{color:#2f6f8f;background:color-mix(in srgb, #2f6f8f 10%, transparent);}
+:is(html,#z0) :is(body,#z1) .afr-tg.ldir{font-weight:700;display:inline-flex;align-items:center;gap:3px;} :is(html,#z0) :is(body,#z1) .afr-tg.ldir svg{width:11px;height:11px;flex:none;}
+/* داخل پوشهٔ ورودی یا خروجی، جهت نامه همان نام پوشه است؛ نشان «دریافتی/ارسالی» فقط در «رونوشت‌ها» (پوشهٔ دوجهته) می‌ماند */
+html:is(#z0,html) body:is(#z1,body) #adminView:has(.ltr-seg3 > :is(.lf-in, .lf-out).on):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#za):not(#zb) .adm-fast .afr-tg.ldir{display:none !important;} :is(html,#z0) :is(body,#z1) .afr-tg.ldir.in{color:#2f8a5a;background:color-mix(in srgb, #2f8a5a 10%, transparent);} :is(html,#z0) :is(body,#z1) .afr-tg.ldir.out{color:#2f6f8f;background:color-mix(in srgb, #2f6f8f 10%, transparent);}
 :is(html,#z0) :is(body,#z1) .afr-tg.lcc{background:color-mix(in srgb, #b0631c 10%, transparent);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 :is(html,#z0) :is(body,#z1) .afr-tg.lnew{color:#fff;background:var(--sky-btn,var(--sky));font-weight:800;}
 :is(html,#z0) :is(body,#z1) :is(.afr,#z2).unread .afr-tt{font-weight:900;color:var(--ink);}
@@ -40649,7 +40671,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 
       <div class="msg" id="statusMsg"></div>
       <button type="button" class="danger-btn" id="clearDraft" hidden>
-        ⚠️ پاک کردن فرم و پیش‌نویس ذخیره‌شده
+        پاک کردن فرم و پیش‌نویس ذخیره‌شده
       </button>
     </form>
 
@@ -41010,9 +41032,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           <label for="fTaskStatus">وضعیت</label>
           <select id="fTaskStatus">
             <option value="">همه</option>
-            <option value="done">✅ انجام شده</option>
-            <option value="doing">🔄 در حال اجرا</option>
-            <option value="todo">❌ انجام نشده</option>
+            <option value="done">انجام شده</option>
+            <option value="doing">در حال اجرا</option>
+            <option value="todo">انجام نشده</option>
             <option value="none">⚪ بدون وضعیت</option>
           </select>
         </div>
@@ -41488,6 +41510,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
 <script>
   /* یک سازندهٔ آیکون خطی مشترک */
   function svgIc(d, w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  /* نشان‌های کوچک رابط به‌جای اموجی (اموجی در هر گوشی شکل دیگری دارد و روی iOS رنگی و درشت می‌شود) */
+  const UI_I = {
+    warn: svgIc('<path d="M10.3 3.9L2.4 17.6A2 2 0 004.1 20.6h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>', 2.2),
+    bell: svgIc('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>', 2.2),
+    mega: svgIc('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>', 2.2),
+    ext:  svgIc('<path d="M7 17L17 7M9 7h8v8"/>', 2.4)
+  };
   /* هماهنگ‌ساز یکتای رابط — به‌جای بیست setInterval جدا (هر ۳۰۰ تا ۲۰۰۰ میلی‌ثانیه) که هر کدام چیزی از صفحه را
      دوباره می‌سنجیدند (دکمهٔ مدیریت، نشان‌ها، برچسب‌ها…). هر کار ثبت‌شده: بلافاصله بعد از کلیک، تغییر زبانه، بارگذاری
      دسترسی‌ها یا برگشت به برنامه اجرا می‌شود؛ و برای تغییرهای دیگر، با فاصلهٔ خودش. وقتی برنامه پنهان است هیچ‌کدام اجرا نمی‌شود. */
@@ -44973,7 +45002,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const rp = remindParts(r) || {};
         out.push({
           cat:'nudge', fid:'nd:' + pick(r,N.id), nid: pick(r,N.id), level:'warm',
-          who: pick(r,N.from) || '', title: '⏰ یادآور' + (rp.time ? ' — ساعت ' + toFa(rp.time) : ''),
+          who: pick(r,N.from) || '', title: 'یادآور' + (rp.time ? ' — ساعت ' + toFa(rp.time) : ''),
           text: pick(r,N.msg) || '', time: pick(r,N.time),
           seen: pick(r,N.state) === 'خوانده‌شده' || lseen.has('nd:' + pick(r,N.id)),
           reply: nameKey(pick(r,N.from)) === nameKey(me) ? '' : (pick(r,N.from) || ''), forMe: true
@@ -48318,7 +48347,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* متن پیام + پیوست‌ها: هر خطی که نشانی فایل باشد پیوست است؛ عکس‌ها بندانگشتی */
   /* پیش‌نمایش کوتاه: نشانی‌ها به «عکس» یا «فایل» */
   function cmPreview(msg){
-    msg = String(msg || '').replace(/^⟦re:[^⟧]*⟧\n?/gm, '').replace(/^⟦ref:[a-z]+:[^:⟧]+:([^⟧]*)⟧$/gm, (m0, t) => '📎 ' + (t || 'پیوست'));
+    msg = String(msg || '').replace(/^⟦re:[^⟧]*⟧\n?/gm, '').replace(/^⟦ref:[a-z]+:[^:⟧]+:([^⟧]*)⟧$/gm, (m0, t) => (t ? 'پیوست: ' + t : 'پیوست'));
     const L = String(msg || '').split('\n'); let ni = 0, nf = 0, nv = 0; const t = [];
     L.forEach(l => { const u = l.trim(); if(/^(https?:\/\/|s3b?:)/.test(u)){ let a = null; try{ a = attachList(u)[0]; }catch(e){} if(a){ if(/^(m4a|mp3|webm|ogg|oga|wav|aac|opus)$/.test(a.ext)) nv++; else if(ATT_KIND(a.ext) === 'img') ni++; else nf++; return; } } t.push(l); });
     return [t.join(' ').trim(), nv ? 'پیام صوتی' : '', ni ? (ni > 1 ? toFa(ni) + ' عکس' : 'عکس') : '', nf ? (nf > 1 ? toFa(nf) + ' فایل' : 'فایل') : ''].filter(Boolean).join(' · ');
@@ -48368,7 +48397,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           ? '<button type="button" class="b-ref" data-goto-kind="'+esc(pick(r,N.kind))+'" '
             + 'data-goto-who="'+esc(pick(r,N.to) || '')+'" '
             + 'data-goto-id="'+esc(itemId || (pick(r,N.kind) === 'general' ? 'general' : ''))+'">'
-            + (pick(r,N.kind) === 'general' ? '📣 ' : '🔔 ')
+            + (pick(r,N.kind) === 'general' ? UI_I.mega : UI_I.bell)
             + esc(title || 'تلنگر')+' ›</button>'
           : '')
       + (String(pick(r,N.msg) || '') === MSG_DELETED
@@ -59675,7 +59704,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     h += '<div class="ulx-cap">ورودها و نشست‌ها</div><div class="ulx-list ulx-ses">' + L.filter(() => shown++ < ulx.show).map(e => {
       const d = stampFa(e.at) || ''; const head = d !== last ? (last = d, '<div class="ulx-day">' + esc(d) + '</div>') : '';
       if(e.k === 'a'){ const x = e.x, bad = /FAIL|LOCK/.test(x.op);
-        return head + '<div class="ulx-sa' + (bad ? ' bad' : '') + '"><span class="ulx-t">' + esc(ulxClock(x.at)) + '</span><i class="ulx-ai">' + (bad ? '!' : x.op === 'LOGOUT' ? '↩' : x.op === 'LOGIN' ? '→' : '•') + '</i>'
+        return head + '<div class="ulx-sa' + (bad ? ' bad' : '') + '"><span class="ulx-t">' + esc(ulxClock(x.at)) + '</span><i class="ulx-ai">' + (bad ? '!' : x.op === 'LOGOUT' ? '↩\uFE0E' : x.op === 'LOGIN' ? '→' : '•') + '</i>'
           + '<span class="ulx-s"><b class="ulx-w">' + esc(x.who) + '</b> <span class="ulx-vb v-' + ((ULX_VERB[x.op] || [])[2] || '') + '">' + esc(x.verb) + '</span></span>'
           + '<small>' + esc([x.dev, x.ip ? 'IP ' + x.ip : '', x.n ? 'تلاش ' + toFa(x.n) + ' از ۵' : ''].filter(Boolean).join(' · ')) + '</small></div>'; }
       const x = e.x, st = ulxSesState(x), op = ulx.sopen === x.sid, acts = ulxSesActs(x);
@@ -60726,12 +60755,12 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       if(ap){
         e.stopPropagation();
         const k = ap.dataset.admkind, id = ap.dataset.admpick, amt = ap.dataset.amount || '';
-        const opt = (st, emo, lbl) =>
+        const opt = (st, lbl) =>
           '<button type="button" class="st ' + st + ' st-btn" data-admset="'+esc(id)+'" '
           + 'data-admkind="'+esc(k)+'" data-amount="'+esc(amt)+'" data-st="'+st+'">'
           + '<span class="st-dot"></span>' + lbl + '</button>';
         ap.parentElement.innerHTML =
-          opt('done','','انجام شده') + opt('doing','','در حال اجرا') + opt('todo','','انجام نشده');
+          opt('done','انجام شده') + opt('doing','در حال اجرا') + opt('todo','انجام نشده');
         return;
       }
 
@@ -64419,7 +64448,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       head.className = 'mc-head';
       const ic = document.createElement('span');
       ic.className = 'mc-ic';
-      ic.textContent = '⚠️';
+      ic.innerHTML = UI_I.warn;
       const ttl = document.createElement('b');
       ttl.className = 'mc-title';
       ttl.textContent = title || 'تأیید می‌کنید؟';
@@ -68225,18 +68254,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* «پرداخت شده» آخرین مرحلهٔ رسیدگی است؛ وضعیت و تاریخ پرداخت همراهش ثبت می‌شوند */
   const RV_PAID = 'پرداخت شده';
   const REVIEW_STATES = [
-    {v:'در حال تنظیم',  e:'✏️'},
-    {v:'بررسی داخلی',   e:'🔍'},
-    {v:'تأیید داخلی',   e:'☑️'},
-    {v:'بررسی پیمانکار', e:'🧱'},
-    {v:'تأیید پیمانکار', e:'🤝'},
-    {v:'بررسی کارفرما',  e:'👤'},
-    {v:'تایید شده',     e:'✅'},
-    {v:'پرداخت شده',    e:'💰'},
-    {v:'رد داخلی',      e:'❌'},
-    {v:'رد پیمانکار',    e:'⛔'},
-    {v:'رد کارفرما',     e:'⛔'},
-    {v:'کنسل شده',      e:'🚫'}
+    {v:'در حال تنظیم'},
+    {v:'بررسی داخلی'},
+    {v:'تأیید داخلی'},
+    {v:'بررسی پیمانکار'},
+    {v:'تأیید پیمانکار'},
+    {v:'بررسی کارفرما'},
+    {v:'تایید شده'},
+    {v:'پرداخت شده'},
+    {v:'رد داخلی'},
+    {v:'رد پیمانکار'},
+    {v:'رد کارفرما'},
+    {v:'کنسل شده'}
   ];
   /* «کنسل شده»: پرونده بسته است — نه بحرانی، نه موعد، نه کار باز */
   const RV_CANCEL = 'کنسل شده';
@@ -68576,9 +68605,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const dl = daysSince(start);
     return dl == null ? null : {days: dl, closed:false};
   }
-  const NOTIFY_EMOJI = {
-    'درون‌سازمانی':'🏢', 'برون‌سازمانی':'📤', 'در حال تنظیم':'✏️', 'Hold':'⏸'
-  };
+  const NOTIFY_STATES = ['درون‌سازمانی', 'برون‌سازمانی', 'در حال تنظیم', 'Hold'];
   /* «Hold» در پایگاه‌داده همان می‌ماند تا ردیف‌های موجود نشکنند؛ فقط
      برچسبی که کاربر می‌بیند «بن‌بست» است. تغییر خودِ مقدار، مهاجرت
      داده لازم داشت و ارزشش را نداشت. */
@@ -73893,7 +73920,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const issZ = groupByZone(iss, r => pick(r,I.zone), 'بدون محل');
     const issuesHtml = '<div class="tcal sumpanel" id="secIssues">'
       + '<button type="button" class="tcal-toggle">'
-      +   '<span class="tt-ico">⚠️</span><b>موانع و مشکلات</b>'
+      +   '<span class="tt-ico">' + UI_I.warn + '</span><b>موانع و مشکلات</b>'
       +   '<span class="tt-n">' + toFa(iss.length) + ' مورد · '
       +     toFa(issZ.length) + ' محل</span>'
       +   '<span class="tt-arrow">▾</span>'
@@ -81395,28 +81422,28 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   function admDoneState(kind, r){
     if(kind === 'design'){
       const ds = exact(r,'وضعیت مدرک');
-      if(ds === 'تأیید شده' || ds === 'برای اجرا') return {emoji:'✅', label: ds, cls:'ok'};
-      if(ds === 'نیاز به اصلاح') return {emoji:'✏️', label: ds, cls:'warn'};
-      if(ds) return {emoji:'⏳', label: ds, cls:'warn'};
+      if(ds === 'تأیید شده' || ds === 'برای اجرا') return {label: ds, cls:'ok'};
+      if(ds === 'نیاز به اصلاح') return {label: ds, cls:'warn'};
+      if(ds) return {label: ds, cls:'warn'};
     }
-    if(admCancelled(r)) return {emoji:'🚫', label:'کنسل شده', cls:'ok'};
+    if(admCancelled(r)) return {label:'کنسل شده', cls:'ok'};
     if(kind === 'statement')
       return isPaid(r)
-        ? {emoji:'✅', label:'تسویه شده', cls:'ok'}
-        : {emoji:'⏳', label:'در انتظار پرداخت', cls:'warn'};
+        ? {label:'تسویه شده', cls:'ok'}
+        : {label:'در انتظار پرداخت', cls:'warn'};
     /* قراردادِ در گردش: نوع ابلاغ از مرحلهٔ رسیدگی می‌آید و نشانهٔ پایان
        نیست؛ فقط تأیید نهایی کارش را تمام می‌کند. */
     if(kind === 'contract'){
       const rv = String(effectiveReview(r) || '');
       if(rv) return (rv === 'تایید شده' || rv === RV_PAID)
-        ? {emoji:'✅', label: rv === RV_PAID ? 'پرداخت شده' : 'تأیید شده', cls:'ok'}
-        : {emoji:'⏳', label: rv, cls:'warn'};
+        ? {label: rv === RV_PAID ? 'پرداخت شده' : 'تأیید شده', cls:'ok'}
+        : {label: rv, cls:'warn'};
     }
     const n = admNotify(kind, r);
-    if(n === 'برون‌سازمانی' || n === 'درون‌سازمانی') return {emoji:'✅', label:'ابلاغ شده', cls:'ok'};
-    if(n === 'در حال تنظیم') return {emoji:'✏️', label:'در حال تنظیم', cls:'warn'};
-    if(n === 'Hold') return {emoji:'⏸', label:'متوقف', cls:'warn'};
-    return {emoji:'⚪', label:'بدون وضعیت', cls:''};
+    if(n === 'برون‌سازمانی' || n === 'درون‌سازمانی') return {label:'ابلاغ شده', cls:'ok'};
+    if(n === 'در حال تنظیم') return {label:'در حال تنظیم', cls:'warn'};
+    if(n === 'Hold') return {label:'متوقف', cls:'warn'};
+    return {label:'بدون وضعیت', cls:''};
   }
 
   /* ====== نمای فهرست سریع بخش اداری ======
@@ -81814,7 +81841,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           if(kind === 'letter'){ try{ const dir = ltrDirOf(r), cc = ltrCcOf(r);
             const un = window.ltrUnread && window.ltrUnread(r);
             tg = (un ? '<em class="afr-tg lnew">تازه</em>' : '')
-              + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + (dir === 'دریافتی' ? '↙ دریافتی' : '↗ ارسالی') + '</em>'
+              + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === 'دریافتی' ? 'M17 7L7 17M7 9v8h8' : 'M7 17L17 7M9 7h8v8') + '"/></svg>' + (dir === 'دریافتی' ? 'دریافتی' : 'ارسالی') + '</em>'
               + (cc.length ? '<em class="afr-tg lcc" title="رونوشت: ' + esc(cc.join('، ')) + '">رونوشت: ' + esc(cc.slice(0, 2).map(x => window.ccParse ? window.ccParse(x).label : x).join('، ')) + (cc.length > 2 ? ' +' + toFa(cc.length - 2) : '') + '</em>' : '') + tg; }catch(e){} }
           /* صورتجلسه — متن بند زیر موضوع */
           if(kind === 'minute'){ const sj = String(pick(r,AD.mSubject) || '').trim(), tx = String(pick(r,AD.mText) || '').trim(), ix = pick(r,AD.mIdx);
@@ -83080,7 +83107,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* ====== تغییر سریع وضعیت روی خود کارت، بدون ورود به ویرایش ====== */
   function fastMenuHtml(what, kind, id, cur){
     const opts = (what === 'notify')
-      ? Object.keys(NOTIFY_EMOJI)
+      ? NOTIFY_STATES
           .filter(v => !((kind === 'statement' || kind === 'contract') && v === RV_DRAFT))
           .map(v => ({v, cls:notifyCls(v)}))
       : (what === 'pay')
@@ -92052,15 +92079,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       return '<div class="gen-group' + (gRail ? ' has-ring' : '') + '" data-gids="' + esc(ids) + '">'
         + gRail
         + '<div class="zone-head sm"><b>' + esc(t) + '</b>'
-        +   '<span class="n">' + toFa(rows.length) + ' نفر · ✔ ' + toFa(done)
-        +     ' · ✘ ' + toFa(rows.length - done) + '</span>'
+        +   '<span class="n">' + toFa(rows.length) + ' نفر · ' + toFa(done) + ' انجام‌شده'
+        +     ' · ' + toFa(rows.length - done) + ' مانده</span>'
         +   '<span class="adm-acts">'
         +     (rows.some(r => taskStatus(r).cls !== 'done')
                 ? '<button type="button" class="mini gen-nudge-all" data-gnudge-all="'
                   + esc(rows.filter(r => taskStatus(r).cls !== 'done')
                         .map(r => pick(r,T.m1) || '').filter(Boolean).join('|')) + '" '
                   + 'data-gnudge-title="' + esc(t) + '" '
-                  + 'title="تلنگر به همهٔ کسانی که هنوز انجام نداده‌اند">🔔 تلنگر به همه</button>'
+                  + 'title="تلنگر به همهٔ کسانی که هنوز انجام نداده‌اند">' + UI_I.bell + 'تلنگر به همه</button>'
                 : '')
         +     '<button type="button" class="ico-btn" data-ghide="'
         +       esc(String(t).trim() + '¦' + String(pick(rows[0],T.start) || '')) + '" '
@@ -92588,7 +92615,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     bg.id = 'digestModal';
     bg.className = 'modal-bg';
     bg.innerHTML = '<div class="modal-card dg-card">'
-      + '<div class="mc-head"><span class="mc-ic">⚠️</span>'
+      + '<div class="mc-head"><span class="mc-ic">' + UI_I.warn + '</span>'
       +   '<b class="mc-title">' + esc(title) + '</b></div>'
       + '<div class="dg-body">' + innerHtml + '</div>'
       + '<div class="mc-acts">'
@@ -97521,7 +97548,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     function stackReview(list, label){
       const total = list.length || 1;
       const counts = REVIEW_STATES.map(x => ({
-        st:x.v, e:x.e, n: list.filter(r => (pick(r,AD.review) || '') === x.v).length
+        st:x.v, n: list.filter(r => (pick(r,AD.review) || '') === x.v).length
       }));
       const none = list.length - counts.reduce((a,c) => a + c.n, 0);
       return '<div class="stack-row">'
@@ -97833,10 +97860,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return t === '1' || t === 'true' || t === 'yes' || t === '✓' || t === 'بله';
   }
   const ST = {
-    done:  {emoji:'✅', label:'انجام شده'},
-    doing: {emoji:'🔄', label:'در حال اجرا'},
-    todo:  {emoji:'❌', label:'انجام نشده'},
-    none:  {emoji:'⚪', label:'بدون وضعیت'}
+    done:  {label:'انجام شده'},
+    doing: {label:'در حال اجرا'},
+    todo:  {label:'انجام نشده'},
+    none:  {label:'بدون وضعیت'}
   };
   function taskStatus(r){
     if(isOne(pick(r,T.done)))  return Object.assign({cls:'done'},  ST.done);
@@ -99327,7 +99354,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           const d = tkDepsOf(t).find(z => z.id === String(id));
           return chip(t, d ? d.t : '', 'next', 'منتظر این فعالیت: ' + TK_DEP_T[d ? d.t : 'FS']);
         }).join('') + '</span></div>' : '')
-      + (tkDepViolations(r).length ? '<div class="tkd-warn">⚠ ' + esc(tkDepViolations(r).map(x => x.why).join('؛ ')) + '</div>' : '')
+      + (tkDepViolations(r).length ? '<div class="tkd-warn">' + UI_I.warn + esc(tkDepViolations(r).map(x => x.why).join('؛ ')) + '</div>' : '')
       + '</div>';
   }
   document.addEventListener('click', e => {
@@ -101157,7 +101184,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           : '')
       + '<label class="gt-q">' + GT_I.q + '<input type="search" placeholder="جست‌وجو…" value="' + esc(gt.q) + '" data-gtq></label>'
       /* این گانت نمایش است؛ ویرایش برنامه (مسیر بحرانی، وابستگی، خط مبنا) در «برنامهٔ زمان‌بندی» */
-      + (gt.src === 'plan' ? '<button type="button" class="gt-open" data-gtsch="1">ویرایش در برنامهٔ زمان‌بندی ↗</button>' : '')
+      + (gt.src === 'plan' ? '<button type="button" class="gt-open" data-gtsch="1">ویرایش در برنامهٔ زمان‌بندی' + UI_I.ext + '</button>' : '')
       + '<details class="gt-dl"><summary class="gt-btn">' + GT_I.dn + 'دانلود برنامه</summary><div class="gt-dlm">'
       +   '<button type="button" data-gtexp="xml"><b>MS Project</b><small>فایل XML — در Project باز و ویرایش کنید</small></button>'
       +   '<button type="button" data-gtexp="csv"><b>Excel</b><small>فایل CSV — هر سطر یک فعالیت اجرایی</small></button></div></details>'
@@ -107171,7 +107198,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
   function regPdf(id){
     const R = REGS[RG.k], x = regList(RG.k).find(y => y.id === id); if(!x) return; const o = x.o;
-    const val = F => { const v = o[F.k]; if(F.type === 'checks') return (F.opts(o) || []).map(c => ((v || {})[c] ? '☑ ' : '☐ ') + c).join('\n'); if(F.type === 'floor') return v ? floorLabel(v) : ''; if(F.type === 'unit') return v ? spUnitLb(v) : ''; if(F.type === 'bool') return v ? 'بله' : 'خیر'; if(F.type === 'date') return toFa(v || ''); if(F.type === 'photo' || F.type === 'sign') return v ? '(ثبت شده)' : '—'; return String(v == null ? '' : v); };
+    const val = F => { const v = o[F.k]; if(F.type === 'checks') return (F.opts(o) || []).map(c => ((v || {})[c] ? '☑\uFE0E ' : '☐ ') + c).join('\n'); if(F.type === 'floor') return v ? floorLabel(v) : ''; if(F.type === 'unit') return v ? spUnitLb(v) : ''; if(F.type === 'bool') return v ? 'بله' : 'خیر'; if(F.type === 'date') return toFa(v || ''); if(F.type === 'photo' || F.type === 'sign') return v ? '(ثبت شده)' : '—'; return String(v == null ? '' : v); };
     rcPdf({title: R.t + ' ' + (o.code || toFa(o.no || '')), sub: (R.st.find(s => s[0] === o.st) || [0, ''])[1] + ' · ثبت: ' + (o.by || '') + (o.at ? ' · ' + toFa(String(o.at).slice(0, 10)) : ''), kpi: [],
       tables: [{t: 'مشخصات', head: ['عنوان', 'مقدار'], rows: R.f.filter(F => F.type !== 'photo' && F.type !== 'sign' && F.type !== 'docs').map(F => [F.t, val(F)])},
         ...(Array.isArray(o.docs) && o.docs.length ? [{t: 'فهرست اسناد', head: ['ردیف', 'کد سند', 'عنوان', 'ویرایش', 'وضعیت'], rows: o.docs.map((d, i) => [toFa(i + 1), d.c || '', d.t || '', d.r != null ? toFa(d.r) : '', d.s || ''])}] : []),
@@ -110535,13 +110562,13 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(ap){
       const k = ap.dataset.admkind, id = ap.dataset.admpick, amt = ap.dataset.amount || '';
       const rvp = ap.dataset.rvperson || '';
-      const opt = (st, emo, lbl) =>
+      const opt = (st, lbl) =>
         '<button type="button" class="st ' + st + ' st-btn" data-admset="'+esc(id)+'" '
         + 'data-admkind="'+esc(k)+'" data-amount="'+esc(amt)+'" data-st="'+st+'"'
         + (rvp ? ' data-rvperson="'+esc(rvp)+'"' : '') + '>'
         + '<span class="st-dot"></span>' + lbl + '</button>';
       (ap.closest('.st-cell') || ap.parentElement).innerHTML =
-        opt('done','✅','انجام شده') + opt('doing','🔄','در حال اجرا') + opt('todo','❌','انجام نشده');
+        opt('done','انجام شده') + opt('doing','در حال اجرا') + opt('todo','انجام نشده');
       return;
     }
     const as = e.target.closest('button[data-admset]');
@@ -110758,7 +110785,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     
     const focusBar = taskFocusWho
       ? '<div class="focus-bar">'
-        + '<span class="fb-ico">📣</span>'
+        + '<span class="fb-ico">' + UI_I.mega + '</span>'
         + '<span class="fb-txt">از اعلان آمده‌اید — فهرست روی <b>' + esc(taskFocusWho)
         + '</b> فیلتر شده است.</span>'
         + '<button type="button" class="mini go" id="taskFocusReset">بازگشت به حالت اول</button>'
@@ -116872,10 +116899,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   let deckItems = [], deckIdx = 0, deckSel = 0;
 
   const DECK_META = {
-    due:     {t:'پیگیری',      ico:'⏳'},
-    missing: {t:'نقص گزارش',   ico:'📝'},
-    nudge:   {t:'تلنگر',       ico:'🔔'},
-    comment: {t:'نظر تازه',    ico:'💬'}
+    due:     {t:'پیگیری'},
+    missing: {t:'نقص گزارش'},
+    nudge:   {t:'تلنگر'},
+    comment: {t:'نظر تازه'}
   };
   /* ====== سه فهرست کارت‌ها ======
        ۱) موارد نیازمند پیگیری  = همان هشدارهای زنگوله
@@ -118235,7 +118262,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
             + '<textarea class="dk-cmin" rows="1" placeholder="نظر یا یادداشت…" data-dk-i="' + i + '"></textarea>'
             + '<button type="button" class="dk-ic" data-dk-tag="' + i + '" title="تگ کردن افراد" aria-label="تگ">@</button>'
             + (x.who ? '<button type="button" class="dk-ic" data-dk-nudge="' + i + '" '
-                + 'title="تلنگر به ' + esc(x.who) + '" aria-label="تلنگر">🔔</button>' : '')
+                + 'title="تلنگر به ' + esc(x.who) + '" aria-label="تلنگر">' + UI_I.bell + '</button>' : '')
             + '<button type="button" class="dk-send" data-dk-cm="' + i + '" aria-label="ثبت">ثبت</button>'
             + '</div>'
             + '<div class="dk-tagbar" data-dk-tb="' + i + '" hidden></div>' : '')
@@ -118476,7 +118503,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const kind = deckKindOf(x);
     const row = deckRowOf(x, kind);
     const m = x.cat === 'missing' ? DECK_META.missing
-      : {t: (DECK_GROUPS.find(z => z.g === x.grp) || {}).t || (DECK_META[x.cat] || {}).t || 'مورد', ico: ''};
+      : {t: (DECK_GROUPS.find(z => z.g === x.grp) || {}).t || (DECK_META[x.cat] || {}).t || 'مورد'};
     let days = null;
     if(row){
       const d1 = (kind === 'task') ? daysSince(pick(row,T.due))
@@ -118494,7 +118521,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       + '<span class="dk-rdot"></span>'
       + '<span class="dk-rbody">'
       +   '<span class="dk-rtop">'
-      +     '<span class="dk-rkind">' + (m.ico ? m.ico + ' ' : '') + esc(m.t) + '</span>'
+      +     '<span class="dk-rkind">' + esc(m.t) + '</span>'
       +     ((x.level === 'hot' && (x.side === 'employer' || x.who === 'کارفرما'))
               ? '<span class="dk-rlvl emp">بحرانی کارفرما</span>'
             : x.level === 'hot' ? '<span class="dk-rlvl">بحرانی</span>'
