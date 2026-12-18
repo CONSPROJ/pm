@@ -47688,7 +47688,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const box = q.closest(UF_BOX) || q; if(!box.parentElement) return null;
         /* بخش‌هایی که پنل «فیلترهای بیشتر» خودشان را دارند (فعالیت‌ها، اسناد): دکمهٔ آن پنل جای خود را به دکمهٔ یکتا می‌دهد */
         const adv = box.classList.contains('fdrawer') ? Array.from(box.parentElement.children).find(x => x !== box && x.classList.contains('fdrawer') && !x.classList.contains('sd2')) : null;
-        return {bar: box.parentElement, box, adv}; }
+        /* دکمه جای دکمهٔ پنل قدیمی می‌نشیند (همان خانهٔ چیدمان)، نه کنار آن */
+        return adv ? {bar: adv, box: null, adv} : {bar: box.parentElement, box, adv: null}; }
       return null; }
     function ufFill(btn){ return pop => {
       const S = btn.__uf, add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if(html) d.textContent = html; pop.appendChild(d); return d; };
@@ -47728,14 +47729,16 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         if(S.adv){ const t = S.adv.querySelector(':scope > .fd-toggle'); if(t && !t.__ufh){ t.__ufh = 1; t.classList.add('uf-hid'); } }
         S.act = []; S.rows.forEach(r => groups(r).forEach(g => { const d = allOf(g); g.filter(isOn).forEach(on => { if(on !== d) S.act.push([on, d || on]); }); }));
         b.__uf = S;
-        const an = ((S.adv && S.adv.querySelector('.fd-n')) || {}).textContent || ''; const n = S.act.length + (parseInt(String(an).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)), 10) || 0);
+        /* پنل پیشرفته‌ای که خودش فیلتر فعال را نشان می‌دهد (برچسب‌های fd-chips): همان فیلتر دوباره شمرده و نشان داده نمی‌شود */
+        const fdc = ((S.adv && S.adv.querySelector(':scope > .fd-chips')) || {}).textContent || ''; S.tok = S.act.filter(([o]) => !fdc.includes(optLabel(o)));
+        const an = ((S.adv && S.adv.querySelector('.fd-n')) || {}).textContent || ''; const n = S.tok.length + (parseInt(String(an).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)), 10) || 0);
         const bb = b.querySelector('b'); const nt = n ? (typeof toFa === 'function' ? toFa(n) : String(n)) : ''; if(bb.textContent !== nt){ bb.textContent = nt; bb.hidden = !n; if(n){ bb.classList.remove('pop'); void bb.offsetWidth; bb.classList.add('pop'); } }
         b.classList.toggle('on', !!n); if(!S.rows.length) b.title = 'نما'; 
         /* نشانهٔ فیلتر فعال: «باز ۱۴۸ ×» — یک لمس برای برداشتن */
         let tk = b.nextElementSibling; if(!tk || !tk.classList.contains('uf-tk')){ tk = document.createElement('div'); tk.className = 'uf-tk'; b.after(tk); }
-        const sig = S.act.map(([o]) => optLabel(o) + '|' + ((o.querySelector('[data-cn]') || {}).textContent || '')).join('/');
-        if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !S.act.length;
-          S.act.forEach(([o, d]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن این فیلتر'; const c = o.querySelector('[data-cn]');
+        const sig = S.tok.map(([o]) => optLabel(o) + '|' + ((o.querySelector('[data-cn]') || {}).textContent || '')).join('/');
+        if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !S.tok.length;
+          S.tok.forEach(([o, d]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن این فیلتر'; const c = o.querySelector('[data-cn]');
             const cz = c && !ZERO.test(c.textContent) ? c : null; /* شمار صفر در نشانه نمی‌آید */
             x.innerHTML = '<span></span>' + (cz ? '<em></em>' : '') + SV('<path d="M7 7l10 10M17 7L7 17"/>'); x.firstChild.textContent = optLabel(o); if(cz) x.querySelector('em').textContent = cz.textContent.trim();
             x.addEventListener('click', e => { e.preventDefault(); d.click(); }); tk.appendChild(x); }); } });
@@ -47744,7 +47747,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       document.querySelectorAll('.uf-btn').forEach(x => { if(!live.has(x.parentElement)){ const t = x.nextElementSibling; if(t && t.classList.contains('uf-tk')) t.remove(); x.remove(); } });
       document.querySelectorAll('.uf-tk').forEach(x => { const p = x.previousElementSibling; if(!p || !p.classList.contains('uf-btn')) x.remove(); });
       document.querySelectorAll('.uf-bar').forEach(x => { if(!live.has(x)) x.remove(); });
-      document.querySelectorAll('.fd-toggle.uf-hid').forEach(t => { const d = t.parentElement; if(!d || !d.parentElement || !d.parentElement.querySelector(':scope > .uf-btn')){ t.classList.remove('uf-hid'); t.__ufh = 0; } });
+      document.querySelectorAll('.fd-toggle.uf-hid').forEach(t => { const d = t.parentElement; if(!d || !d.querySelector(':scope > .uf-btn')){ t.classList.remove('uf-hid'); t.__ufh = 0; } });
     }
     /* دکمهٔ پنل قدیمی فقط از راه «فیلترهای بیشتر» باز می‌شود */
     document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.fd-toggle.uf-hid'); if(t && !t.__ufok && e.isTrusted){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
