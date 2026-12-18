@@ -17950,8 +17950,8 @@
   .dbx-diff .o{text-decoration:line-through;color:var(--muted);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dbx-diff .n{font-weight:700;color:var(--ink);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dbx-diff .ar{color:var(--muted);}
-  .dbx-pop{position:fixed;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
-    box-shadow:var(--shadow-pop);max-height:70vh;overflow:auto;animation:dbxIn .18s both;box-sizing:border-box;}
+  .dbx-pop{position:fixed;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);
+    box-shadow:var(--pop-sh);max-height:70vh;overflow:auto;animation:var(--pop-in);box-sizing:border-box;}
   .dbx-poh{font-size:12.5px;font-weight:800;}
   .dbx-cl{display:flex;flex-direction:column;gap:2px;max-height:48vh;overflow:auto;}
   .dbx-cl label{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:12.5px;}
@@ -20050,11 +20050,10 @@
   .pj-im{aspect-ratio:auto !important;display:flex;flex-direction:column;} .pj-im .pj-imb{aspect-ratio:1;height:auto;position:relative;} .pj-im .pj-imt{bottom:auto;top:4px;}
   .pj-im .pj-imtg{background:var(--surface);}
   .gx-ty{position:absolute;top:8px;inset-inline-start:8px;font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(122,92,196,.88);color:#fff;z-index:2;}
-  .pjsw-pop{position:absolute;top:46px;inset-inline-end:12px;z-index:20;width:min(300px, calc(100% - 24px));max-height:60vh;overflow:auto;padding:8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(10,20,40,.45);animation:pjswIn .18s ease both;}
-  @keyframes pjswIn{from{opacity:0;transform:translateY(-6px);}}
+  .pjsw-pop{position:absolute;top:46px;inset-inline-end:12px;z-index:20;width:min(300px, calc(100% - 24px));max-height:60vh;overflow:auto;padding:var(--pop-pad);border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);box-shadow:var(--pop-sh);animation:var(--pop-in);}
   .pjsw-h{display:flex;align-items:baseline;gap:8px;padding:6px 8px 8px;} .pjsw-h b{font-size:13px;} .pjsw-h small{font-size:11px;color:var(--muted);}
-  .pjsw-pop > button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;}
-  .pjsw-pop > button:hover{background:var(--field);} .pjsw-pop > button.on{background:color-mix(in srgb, var(--sky) 9%, var(--surface));}
+  .pjsw-pop > button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;min-height:var(--pop-it-h);padding:6px 8px;border-radius:var(--pop-it-r);}
+  .pjsw-pop > button:hover{background:var(--pop-hov);} .pjsw-pop > button.on{background:var(--pop-on);}
   .pjsw-pop > button span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;} .pjsw-pop > button b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .pjsw-pop > button small{font-size:10.5px;color:var(--muted);}
   .pjsw-pop > button i{font-style:normal;color:var(--sky);font-weight:800;}
   .pjsw-cv{width:34px !important;height:34px !important;flex:none;border-radius:10px !important;}
@@ -20253,8 +20252,7 @@
   .flp-btn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start;} .flp-btn span.ph{color:var(--muted);}
   .flp-btn i{font-style:normal;font-size:10px;color:var(--muted);}
   
-  .flp-pop{position:fixed;z-index:2000;max-height:340px;overflow-y:auto;padding:10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px -16px rgba(10,20,40,.45);display:flex;flex-direction:column;gap:8px;animation:flpIn .14s ease-out;}
-  @keyframes flpIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+  .flp-pop{position:fixed;z-index:2000;max-height:340px;overflow-y:auto;padding:10px;border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);box-shadow:var(--pop-sh);display:flex;flex-direction:column;gap:8px;animation:var(--pop-in);}
   .flp-sp{display:flex;flex-direction:column;gap:4px;}
   .flp-wide{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--field);}
   .flp-grid{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:4px;}
@@ -20625,18 +20623,22 @@
   /* برگهٔ کارها (گوشی) و پنجرهٔ کوچک (دسکتاپ) */
   .cb-bd{position:fixed;inset:0;z-index:2400;background:rgba(10,15,22,.42);opacity:0;transition:opacity .22s ease}
   .cb-bd.in{opacity:1}
-  .cb-pop{position:fixed;z-index:2401;background:var(--surface);color:var(--ink);font-family:var(--f);box-shadow:0 24px 60px -24px rgba(10,20,35,.45);border:1px solid var(--line)}
+  /* ۸۷۰ — فهرست یکتا: هر فهرستی که از دکمه باز می‌شود (فیلتر، نمایش، ⋯، انتخابگرها، پیشنهادها، گروه/ستون، پروژه، پیام)
+     یک پوسته و یک ردیف دارد. فقط این متغیرها را عوض کنید؛ هر خانواده از همین‌ها می‌خواند. */
+  :root{--pop-bg:var(--surface);--pop-bd:var(--line);--pop-r:16px;--pop-pad:6px;--pop-sh:0 1px 2px rgba(16,24,40,.06), 0 18px 44px -14px rgba(16,24,40,.34);--pop-it-h:42px;--pop-it-r:10px;--pop-it-pad:6px 10px;--pop-it-f:600 13px/1.45 var(--f);--pop-hov:color-mix(in srgb, var(--ink) 5%, transparent);--pop-on:color-mix(in srgb, var(--sky, #2a6fa0) 10%, transparent);--pop-in:popIn .18s cubic-bezier(.2,.8,.2,1) both}
+  html[data-theme="dark"]{--pop-sh:0 0 0 1px rgba(255,255,255,.03), 0 20px 48px -12px rgba(0,0,0,.66);--pop-hov:color-mix(in srgb, #fff 6%, transparent)}
+  @keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+  .cb-pop{position:fixed;z-index:2401;background:var(--pop-bg);color:var(--ink);font-family:var(--f);box-shadow:var(--pop-sh);border:1px solid var(--pop-bd)}
   .cb-pop.sh{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;border-bottom:0;padding:8px 12px calc(14px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
   .cb-pop.sh.in{transform:none}
   .cb-pop.sh::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 10px}
-  .cb-pop.dd{width:272px;border-radius:16px;padding:6px;opacity:0;transform:translateY(-4px) scale(.96);transform-origin:top left;box-shadow:0 1px 2px rgba(16,24,40,.06), 0 18px 44px -14px rgba(16,24,40,.34);transition:opacity .14s ease, transform .2s cubic-bezier(.2,.8,.2,1)}
-  html[data-theme="dark"] .cb-pop.dd{box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 20px 48px -12px rgba(0,0,0,.66)}
+  .cb-pop.dd{width:272px;border-radius:var(--pop-r);padding:var(--pop-pad);opacity:0;transform:translateY(-4px) scale(.97);transform-origin:top left;transition:opacity .14s ease, transform .2s cubic-bezier(.2,.8,.2,1)}
   .cb-pop.dd.in{opacity:1;transform:none}
   .cb-pop h4{margin:0 6px 8px;font-size:14px;font-weight:900}
   .cb-pop.dd h4{display:none}
   .cb-it{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 8px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:right;cursor:pointer;transition:background-color .15s ease}
-  .cb-pop.dd .cb-it{min-height:42px;padding:6px 8px;border-radius:10px;gap:10px}
-  .cb-it:hover, .cb-it:focus-visible{background:var(--field, color-mix(in srgb, var(--ink) 5%, var(--surface)));outline:0}
+  .cb-pop.dd .cb-it{min-height:var(--pop-it-h);padding:6px 8px;border-radius:var(--pop-it-r);gap:10px}
+  .cb-it:hover, .cb-it:focus-visible{background:var(--pop-hov);outline:0}
   .cb-it:active{transform:scale(.99)}
   .cb-it[disabled]{opacity:.45;pointer-events:none}
   .cb-it > i{flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--field, color-mix(in srgb, var(--ink) 5%, var(--surface)));display:grid;place-items:center;color:var(--ink)}
@@ -20644,7 +20646,7 @@
   .cb-it > i svg{width:18px;height:18px}
   .cb-it > span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
   .cb-it > span b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cb-pop.dd .cb-it > span b{font-size:12.5px;font-weight:700}
+  .cb-pop.dd .cb-it > span b{font:var(--pop-it-f)}
   .cb-it > span small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cb-pop.dd .cb-it > span small{display:none}
   .cb-it > em{font-style:normal;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:var(--surface);display:grid;place-items:center}
@@ -22613,18 +22615,17 @@
   .ns-btn.open .ns-ar{transform:rotate(180deg);}
   .ns-btn[hidden]{display:none;}
   
-  .ns-pop{position:fixed;z-index:3000;max-height:min(340px, 60vh);display:flex;flex-direction:column;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 22px 50px -24px rgba(0,0,0,.45);overflow:hidden;font-family:var(--f);}
-  [data-theme="dark"] .ns-pop{background:#1d2128;border-color:rgba(255,255,255,.1);}
+  .ns-pop{position:fixed;z-index:3000;max-height:min(340px, 60vh);display:flex;flex-direction:column;border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);box-shadow:var(--pop-sh);overflow:hidden;font-family:var(--f);}
   .ns-h{display:none;}
   .ns-q{display:flex;align-items:center;margin:8px 8px 4px;}
   .ns-q input{all:unset;flex:1;min-width:0;font:600 12.5px var(--f);color:var(--ink);}
-  .ns-l{overflow-y:auto;padding:5px;display:flex;flex-direction:column;gap:1px;}
-  .ns-o{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink);}
+  .ns-l{overflow-y:auto;padding:var(--pop-pad);display:flex;flex-direction:column;gap:1px;}
+  .ns-o{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:var(--pop-it-h);padding:var(--pop-it-pad);border-radius:var(--pop-it-r);font:var(--pop-it-f);color:var(--ink);}
   .ns-o span{flex:1;min-width:0;line-height:1.5;}
   .ns-o i{width:16px;height:16px;flex:0 0 16px;color:var(--ink);display:grid;place-items:center;}
   .ns-o i svg{width:15px;height:15px;}
-  .ns-o:hover, .ns-o:focus-visible{background:var(--field);outline:none;}
-  .ns-o.on{font-weight:900;}
+  .ns-o:hover, .ns-o:focus-visible{background:var(--pop-hov);outline:none;}
+  .ns-o.on{font-weight:800;background:var(--pop-on);}
   .ns-o.all span{color:var(--muted);}
   .ns-none{padding:14px;text-align:center;font-size:12.5px;color:var(--muted);}
   
@@ -23469,8 +23470,8 @@
   /* ================= انتخابگر یکپارچه (pk) =================
      همهٔ کشویی‌های نام: فرم‌ها (data-list)، فیلتر افراد و پنجره‌های انتخاب */
   .combo-pop.pk-pop, .combo-pop{
-    padding:6px !important;border-radius:16px !important;border:1px solid var(--line) !important;
-    background:var(--surface) !important;box-shadow:0 22px 48px -18px rgba(15,20,35,.42), 0 2px 6px rgba(15,20,35,.06) !important;
+    padding:var(--pop-pad) !important;border-radius:var(--pop-r) !important;border:1px solid var(--pop-bd) !important;
+    background:var(--pop-bg) !important;box-shadow:var(--pop-sh) !important;
     overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
     animation:pkIn .16s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center;
   }
@@ -23478,7 +23479,6 @@
   @keyframes pkIn{from{opacity:0;transform:translateY(-4px) scale(.985);}to{opacity:1;transform:none;}}
   .combo-pop.pk-up{animation-name:pkInUp;}
   @keyframes pkInUp{from{opacity:0;transform:translateY(4px) scale(.985);}to{opacity:1;transform:none;}}
-  [data-theme="dark"] .combo-pop{background:#1d2128 !important;border-color:rgba(255,255,255,.1) !important;box-shadow:0 22px 48px -14px rgba(0,0,0,.7) !important;}
   .combo-pop.pcombo-pop{position:fixed;inset-inline:auto;min-width:0;z-index:9600;display:flex;flex-direction:column;overflow:hidden;padding:7px !important;}
   .combo-pop.pcombo-pop[hidden]{display:none;}
   .pk-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:none !important;}
@@ -23490,13 +23490,13 @@
   /* ردیف‌ها */
   .combo-pop .pk-it{
     all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;
-    padding:7px 9px;border-radius:11px;cursor:pointer;text-align:start;
+    min-height:var(--pop-it-h);padding:7px 9px;border-radius:var(--pop-it-r);cursor:pointer;text-align:start;
     font-family:var(--f);color:var(--ink);-webkit-tap-highlight-color:transparent;
     transition:background .12s;
   }
-  .combo-pop .pk-it:not(.has-f){padding:9px 11px;}
+  .combo-pop .pk-it:not(.has-f){padding:var(--pop-it-pad);font:var(--pop-it-f);}
   .combo-pop .pk-it + .pk-it{margin-top:1px;}
-  .combo-pop .pk-it:hover, .combo-pop .pk-it.act{background:var(--field);}
+  .combo-pop .pk-it:hover, .combo-pop .pk-it.act{background:var(--pop-hov);}
   .combo-pop .pk-it.act{box-shadow:inset 0 0 0 1.5px var(--sky-line, var(--sky));}
   .combo-pop .pk-it.on{background:color-mix(in srgb, var(--sky) 10%, var(--surface));}
   [data-theme="dark"] .combo-pop .pk-it:hover, [data-theme="dark"] .combo-pop .pk-it.act{background:rgba(255,255,255,.06);}
@@ -25306,9 +25306,9 @@
   .all-dd summary{list-style:none;cursor:pointer;height:38px;padding:0 12px;border-radius:12px;background:var(--field);display:inline-flex;align-items:center;gap:5px;font:600 12px var(--f);color:var(--muted);white-space:nowrap;}
   .all-dd summary::-webkit-details-marker{display:none;} .all-dd summary b{color:var(--ink);font-weight:800;}
   .all-dd[open] summary{background:var(--surface);box-shadow:0 0 0 1px var(--line);}
-  .all-pop{position:absolute;top:44px;inset-inline-end:0;z-index:20;min-width:180px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px -20px rgba(15,20,35,.5);display:flex;flex-direction:column;gap:1px;animation:nsDrop .12s ease-out;}
-  .all-pop button, .all-pop label{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font:600 12px var(--f);color:var(--ink);}
-  .all-pop button:hover, .all-pop label:hover{background:var(--field);} .all-pop button.on{background:color-mix(in srgb, var(--sky) 10%, transparent);color:var(--sky);font-weight:800;}
+  .all-pop{position:absolute;top:44px;inset-inline-end:0;z-index:20;min-width:200px;padding:var(--pop-pad);border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);box-shadow:var(--pop-sh);display:flex;flex-direction:column;gap:1px;animation:var(--pop-in);}
+  .all-pop button, .all-pop label{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:var(--pop-it-h);padding:var(--pop-it-pad);border-radius:var(--pop-it-r);font:var(--pop-it-f);color:var(--ink);}
+  .all-pop button:hover, .all-pop label:hover{background:var(--pop-hov);} .all-pop button.on{background:var(--pop-on);font-weight:800;}
   .all-pop input{accent-color:var(--sky);width:15px;height:15px;margin:0;}
   .all-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);}
   .arc-chips button.on .all-dot{box-shadow:0 0 0 2px var(--surface);}
@@ -26032,7 +26032,7 @@
   .dsc2-auto span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
   .dsc2-auto b{font-size:12.5px;font-weight:800;color:var(--ink);}
   .dsc2-auto small{font-size:11px;color:var(--muted);line-height:1.7;}
-  .ns-pop{animation:nsDrop .12s ease-out;}
+  .ns-pop{animation:var(--pop-in);}
   .ns-pop.up{animation-name:nsDropUp;}
   @keyframes nsDrop{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
   @keyframes nsDropUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
@@ -32070,16 +32070,6 @@ html.ui2 :is(.adm-newbtn, button.pri, .btn.pri, .pj-pri){box-shadow:none !import
 :is(html,#z0) :is(body,#z1) #notifBody .nr-chip.on i{background:color-mix(in srgb, var(--surface) 22%, transparent);color:var(--surface);}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-day.nr-act{color:var(--ink);}
 /* ۸۴۶ — اعلان‌ها: کاشی‌های خلاصه و بسته‌های جمع‌شونده */
-:is(html,#z0) :is(body,#z1) #notifBody .nr-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;text-align:start;}
-:is(html,#z0) :is(body,#z1) #notifBody button.nr-st2{cursor:pointer;transition:border-color .15s, background .15s;}
-:is(html,#z0) :is(body,#z1) #notifBody button.nr-st2:hover{border-color:color-mix(in srgb, var(--ink) 22%, var(--line));}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2 b{font-size:18px;line-height:1.25;font-weight:800;color:var(--ink);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2.h:not(.zero) b{color:var(--alert);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2.v:not(.zero) b{color:var(--vz4);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-st2.zero b{color:var(--muted);opacity:.7;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-pk{--tc:var(--sky);margin:0 0 9px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-pk.t-alert{--tc:var(--alert);}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-pk.t-vi{--tc:var(--vz4);}
@@ -32126,8 +32116,6 @@ html.ui2 :is(.adm-newbtn, button.pri, .btn.pri, .pj-pri){box-shadow:none !import
 :is(html,#z0) :is(body,#z1) #notifBody .nr-pk.quiet .nr-pki{width:36px;height:36px;border-radius:11px;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-pk.quiet .nr-pkh{padding-block:9px;}
 @media (max-width:640px){
-  :is(html,#z0) :is(body,#z1) #notifBody .nr-sum{gap:6px;}
-  :is(html,#z0) :is(body,#z1) #notifBody .nr-st2{padding:8px 9px;font-size:11px;}
   :is(html,#z0) :is(body,#z1) #notifBody .nr-pkh{gap:9px;padding:11px;}
   :is(html,#z0) :is(body,#z1) #notifBody .nr-pki{width:38px;height:38px;border-radius:12px;}
   :is(html,#z0) :is(body,#z1) #notifBody .nr-pkf > .ava:nth-child(n+3){display:none !important;}
@@ -40068,11 +40056,11 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
 :is(html,#z0) :is(body,#z1) #chatModal .cm-atpop button i{margin-inline-start:auto;font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-atpop button.on, :is(html,#z0) :is(body,#z1) #chatModal .cm-atpop button:hover{background:var(--field);}
 /* منوی کوچک (یادآوری) */
-:is(html,#z0) :is(body,#z1) #chatModal .cm-pop{position:absolute;z-index:40;min-width:230px;padding:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 50px -24px rgba(15,20,35,.55);animation:dotPop .2s both;}
+:is(html,#z0) :is(body,#z1) #chatModal .cm-pop{position:absolute;z-index:40;min-width:230px;padding:var(--pop-pad);border-radius:var(--pop-r);background:var(--pop-bg);border:1px solid var(--pop-bd);box-shadow:var(--pop-sh);animation:var(--pop-in);}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-pop > small{display:block;font:800 10.5px/1 var(--f);color:var(--muted);padding:6px 8px 8px;}
-:is(html,#z0) :is(body,#z1) #chatModal .cm-pop button{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 10px;margin:0;border:0;border-radius:10px;background:none;cursor:pointer;text-align:start;font:600 12.5px/1 var(--f);color:var(--ink);}
+:is(html,#z0) :is(body,#z1) #chatModal .cm-pop button{display:flex;align-items:center;gap:10px;width:100%;height:var(--pop-it-h);padding:0 10px;margin:0;border:0;border-radius:var(--pop-it-r);background:none;cursor:pointer;text-align:start;font:var(--pop-it-f);color:var(--ink);}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-pop button svg{width:15px;height:15px;color:var(--warn);flex:none;}
-:is(html,#z0) :is(body,#z1) #chatModal .cm-pop button:hover{background:var(--field);}
+:is(html,#z0) :is(body,#z1) #chatModal .cm-pop button:hover{background:var(--pop-hov);}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-pop button.del, :is(html,#z0) :is(body,#z1) #chatModal .cm-pop button.del svg{color:var(--alert);}
 /* پیوست‌های گفت‌وگو */
 :is(html,#z0) :is(body,#z1) #chatModal #msgChatWrap.files-on > :not(.cm-ch):not(#cmFiles){display:none !important;}
@@ -40259,7 +40247,7 @@ html:not([data-theme="dark"]) .qa-it.all .ic{background:#e6e9ee;color:#2b3038;} 
 :is(html,#z0) :is(body,#z1) #chatModal .cm-tb{border-radius:10px !important;}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-pinbar{background:var(--surface) !important;}
 :is(html,#z0) :is(body,#z1) #chatModal .cm-rebar{background:var(--surface) !important;border:1px solid var(--line);border-inline-start:3px solid var(--sky);border-radius:12px !important;}
-:is(html,#z0) :is(body,#z1) #chatModal .cm-atpop, :is(html,#z0) :is(body,#z1) #chatModal .cm-pop{border-radius:12px !important;}
+:is(html,#z0) :is(body,#z1) #chatModal .cm-atpop{border-radius:var(--pop-r) !important;}
 :is(html,#z0) :is(body,#z1) #chatModal .b-tools{border-radius:12px !important;}
 :is(html,#z0) :is(body,#z1) #chatModal .cmf-seg{border-radius:12px !important;}
 :is(html,#z0) :is(body,#z1) #chatModal .chat-row{position:relative;}
@@ -44580,10 +44568,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }catch(e){ notifCache.comments = []; }
       rebuildOpenNudges(allN);
       try{
-        // زنگوله مثل قبل: اجرایی‌ها اینجا نمی‌آیند تا فهرست شلوغ نشود.
-        // فقط گزارش «موارد بحرانی» در پروفایل کامل است.
+        /* ۸۷۰: برای مدیر (alert.all) کارهای اجرایی عقب‌افتادهٔ همه هم می‌آیند — زبانهٔ «پروژه» کلید «نمایش موارد اجرایی» دارد
+           و بدون این، کلید روشن بود ولی فقط کارهای به نام خود مدیر دیده می‌شد. شمارندهٔ زنگوله این‌ها را نمی‌شمارد (فقط نقطه). */
         notifCritical = criticalList(
-          (b.tasks || []).concat(adminAsTasks(b.admin) || []));
+          (b.tasks || []).concat(adminAsTasks(b.admin) || []), canAny('alert.all') ? {includeExec: true, all: true} : {});
       }catch(e){ notifCritical = []; }
       refreshBell();
     }catch(e){}
@@ -45209,9 +45197,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     if(feedTab === 'crit'){
       const on = feedExecOn();
       const byK = new Map(); crit.forEach(x => { const k = (x.goto && x.goto.kind) || 'other'; const kk = FEED_DOC_K.indexOf(k) !== -1 ? k : 'exec'; if(!byK.has(kk)) byK.set(kk, []); byK.get(kk).push(x); });
-      const nDoc = crit.filter(x => !feedIsExec(x) && (x.goto || {}).kind !== 'minute').length, nEmp = crit.filter(x => /کارفرما/.test(String(x.stage || ''))).length;
-      { const tl = [['h', nDoc, 'سند گیرکرده'], ['', nEmp, 'نزد کارفرما'], ['v', (byK.get('minute') || []).length, 'بند صورتجلسه'], ['', critAll.filter(feedIsExec).length, 'کار اجرایی عقب']].filter(t => t[1]).slice(0, 3);
-        if(tl.length > 1) h += '<div class="nr-sum" style="grid-template-columns:repeat(' + tl.length + ',minmax(0,1fr))">' + tl.map(t => fpkTile(t[0], t[1], t[2], '')).join('') + '</div>'; }
       h += '<div class="nr-bar"><label class="nr-sw"><input type="checkbox" data-fexec="1"' + (on ? ' checked' : '') + '><i></i>نمایش موارد اجرایی' + (!on && execN ? ' <small>(' + toFa(execN) + ' پنهان)</small>' : '') + '</label>'
         + '<button type="button" class="nr-lk" data-fzdeck="x-hot">مرور در کارت‌ها ›</button></div>';
       if(!crit.length) h += feedEmptyHtml('مورد بحرانی نیست', execN ? 'موارد اجرایی پنهان‌اند؛ با کلید بالا نمایش داده می‌شوند.' : 'سندی از موعد یا مرحله‌اش عقب نمانده است.');
@@ -45231,18 +45216,15 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const thr = meAll.filter(x => !pkOf(x));
       const grpN = {}, grpK = new Set();
       thr.forEach(x => { const g = feedGrpOf(x); if(x.seen) return; const k = feedDocKey(x); if(k){ if(grpK.has(g + '|' + k)) return; grpK.add(g + '|' + k); } grpN[g] = (grpN[g] || 0) + 1; });
-      if(feedCat && feedCat !== 'act' && feedCat !== 'talk') feedCat = '';
+      /* ۸۷۰: کاشی‌های فیلتر بالای اعلان‌ها برداشته شد — فقط خود اعلان‌ها */
+      if(feedCat) feedCat = '';
       const P = {exec: [], minute: [], site: [], news: []};
       meAll.filter(visible).forEach(x => { const k = pkOf(x); if(k && P[k]) P[k].push(x); });
       const execLate = P.exec.filter(x => fpkOd(x) > 0).length;
       const mineSeen = meAll.filter(x => x.seen && x.cat !== 'done').length;
-      h += '<div class="nr-sum">' + fpkTile('h', grpN.act || 0, 'منتظر اقدام شما', 'data-fcat="act"' + (feedCat === 'act' ? ' aria-pressed="true"' : ''))
-        + fpkTile('v', grpN.talk || 0, 'نام شما و نظر', 'data-fcat="talk"' + (feedCat === 'talk' ? ' aria-pressed="true"' : ''))
-        + fpkTile('', P.exec.length, 'کار اجرایی', P.exec.length ? 'data-fpk="m:exec"' : '') + '</div>';
       h += '<div class="nr-bar">'
         + (meNew ? '<button type="button" class="nr-lk" id="fReadAll">' + FEED_ICON.readAll + 'خواندن همه</button>' : '')
         + (mineSeen ? '<button type="button" class="nr-lk' + (feedShowSeen ? ' on' : '') + '" id="fToggleSeen">' + (feedShowSeen ? 'پنهان کردن خوانده‌شده‌ها' : 'خوانده‌شده‌ها (' + toFa(mineSeen) + ')') + '</button>' : '')
-        + (feedCat ? '<button type="button" class="nr-lk dim" data-fcat="">نمایش همه ›</button>' : '')
         + '</div>';
       const actRk = x => (x.asg ? 0 : x.dcat === 'nudge' ? 1 : x.level === 'hot' ? 2 : 3);
       const rows = feedGroupRows(thr.filter(visible).filter(x => !feedCat || feedGrpOf(x) === feedCat).sort((a, b) => (a.seen ? 1 : 0) - (b.seen ? 1 : 0) || (feedGrpOf(a) === 'act' ? 0 : 1) - (feedGrpOf(b) === 'act' ? 0 : 1) || actRk(a) - actRk(b) || tsOf(b) - tsOf(a)));
@@ -45447,7 +45429,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'};
   const FPK_TONE = {exec: 'alert', minute: 'vi', site: 'warn', news: 'ok', statement: 'sky', contract: 'warn', letter: 'sky', design: 'vi'};
-  const fpkTile = (cls, n, lb, attrs) => '<' + (attrs ? 'button type="button" ' + attrs : 'div') + ' class="nr-st2' + (cls ? ' ' + cls : '') + (n ? '' : ' zero') + '"><b>' + toFa(n || 0) + '</b><span>' + lb + '</span></' + (attrs ? 'button' : 'div') + '>';
   const fpkDays = d => d >= 60 ? faDur(d) : toFa(d) + ' روز';
   function fpkHtml(o){
     const open = feedPackOpen.has(o.key), L = o.L || [], base = o.all || L;
@@ -45639,14 +45620,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       // ---- نمایش یا پنهان کردن خوانده‌شده‌ها ----
       if(e.target.closest('#fToggleSeen')){
         feedShowSeen = !feedShowSeen;
-        renderNotif();
-        return;
-      }
-      // ---- فیلتر دسته ----
-      const fc = e.target.closest('[data-fcat]');
-      if(fc){
-        e.stopPropagation();
-        const nc = fc.dataset.fcat || ''; feedCat = nc && nc === feedCat ? '' : nc;
         renderNotif();
         return;
       }
@@ -92444,7 +92417,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }
   const GROUP_ORDER = ['ابلاغی','عمومی','صورتجلسه','اداری'];
 
-  /* opts.includeExec: فعالیت‌های اجرایی هم بیایند.
+  /* opts.all: بحرانی‌های همه (نه فقط کار من) — برای اعلان مدیر (alert.all) حتی بی‌دسترسی task.watchAll.
+     opts.includeExec: فعالیت‌های اجرایی هم بیایند.
      خلاصهٔ روزانه عمداً آنها را کنار می‌گذارد چون فهرستش را خیلی
      بلند می‌کرد، ولی گزارش موارد بحرانی باید کامل باشد. */
   function criticalList(tasks, opts){
@@ -92462,7 +92436,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const owners = [pick(r,T.m1), pick(r,T.m2)]
         .map(x => String(x || '').trim()).filter(Boolean);
       const owner = owners[0] || '';
-      if(!watchAll && !owners.some(o => nameKey(o) === nameKey(me))) return;
+      if(!watchAll && !o.all && !owners.some(o => nameKey(o) === nameKey(me))) return;
       /* سند دفتر فنی: موعد فقط تا رفتن به گردش (بررسی داخلی) معنا دارد؛ بعد از آن
          مدت از ابلاغ و ماندن در هر مرحله سنجیده می‌شود */
       const ar0 = r.__admRow, dueRaw0 = (ar0 && !dueTracked(ar0)) ? '' : pick(r,T.due);
