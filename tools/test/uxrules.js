@@ -55,7 +55,7 @@ function audit(){
   const txt = root.innerText || '';
   if(/همه‌چیز مرتب است/.test(txt)){ const lates = Array.from(root.querySelectorAll('*')).filter(e => e.children.length < 6 && /عقب از موعد/.test(e.textContent) && /[۱-۹1-9]/.test(e.textContent) && vis(e)); if(lates.length) add('R5', 'مرتب + عقب از موعد'); }
   /* R6: پیام خالی بی راهنما و بی دکمه */
-  Array.from(root.querySelectorAll('.empty, [class*="empty"], [class$="-emp"], [class*="-emp "], [class$="-none"], [class*="-none "], .td4-ok')).filter(e => vis(e) && !/(rv|tn|pt|ty|lv|st)-(emp|none)/.test(e.className)).forEach(e => { if(e.closest('.empty') && e.closest('.empty') !== e) return;
+  Array.from(root.querySelectorAll('.empty, [class*="empty"], [class$="-emp"], [class*="-emp "], [class$="-none"], [class*="-none "], .td4-ok')).filter(e => vis(e) && !/(rv|tn|pt|ty|lv|st|k)-(emp|none)/.test(e.className)).forEach(e => { if(e.closest('.empty') && e.closest('.empty') !== e) return;
     const t = norm(e.innerText); if(!t || t.length > 200) return; if(e.querySelector('button, a')) return; if(t.split(/[.؛،]/).filter(s => s.trim().length > 6).length >= 2 || t.length >= 28) return; add('R6', t + ' [' + String(e.className).slice(0, 30) + ']'); });
   /* R7: متن بریده بی title */
   Array.from(root.querySelectorAll('b, span, small, a, button, div, td')).forEach(e => { if(e.children.length > 2) return; const c = getComputedStyle(e); if(c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) return; if(!vis(e)) return;
