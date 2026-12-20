@@ -239,7 +239,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261219145222">
+<meta name="pm-build" content="20261220045733">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -43803,7 +43803,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     /* سطح ۱ و ۲ موارد همه را می‌بینند، سطح ۳ فقط مال خودش را.
        جدا کردنِ «نیاز به اقدام» از «بحرانی» پایین‌تر انجام می‌شود:
        اولی همیشه فقط شخصی است، دومی برای مدیریت سراسری. */
-    const mgrView = (typeof can === 'function') ? can('alert.all') : isAdminUser();
+    /* همان معیار مدیرِ زنگوله (canAny): پیش‌تر اینجا can بود و برای ادمینی که نقشش alert.all صریح نداشت، بندهای دیگران اصلاً ساخته نمی‌شد */
+    const mgrView = canAny('alert.all');
     const mine = who => mgrView || (nameKey(who) === nameKey(me));
 
     /* موردی که در بررسی داخلی است، توپ در زمین مسئولین بررسی است نه
@@ -43963,7 +43964,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* مسئول انجام و مسئول پیگیری هر بند باز را همیشه در کارهای خود می‌بینند (حتی دور از موعد یا بی‌موعد)؛
          مدیران فقط بندهای نزدیک یا گذشته از موعد را (بحرانی پروژه) */
       const meOwn = !!who && nameKey(who) === nameKey(me), meFol = !!fol && nameKey(fol) === nameKey(me);
-      const near = dl != null && dl >= -3;
+      const near = dl != null && dl >= -NEAR_DUE_DAYS;   // همان «نزدیک موعد» تنظیمات و کارت سند
       /* بند بی‌مسئول هم برای مدیران (نزدیک یا گذشته از موعد) دیده می‌شود */
       if(!(meOwn || meFol || (near && mine(who)))) return;
       out.push({od: dl, level: dl != null && dl > 0 ? 'hot' : 'warm', kind:'minute', id: pick(r,AD.id), who: who || fol,
@@ -44897,7 +44898,8 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       /* موارد بقیه فقط وقتی وارد فهرست می‌شوند که بحرانی باشند و
          بیننده سطح ۱ یا ۲ باشد. غیر از این ساخته نمی‌شوند، وگرنه
          شمرده می‌شدند ولی هیچ‌جا دیده نمی‌شدند. */
-      if(!mineItem && !(mgr && x.level === 'hot')) return;
+      /* بند صورتجلسهٔ نزدیک موعد هم برای مدیر تصویر پروژه است (زبانهٔ «پروژه»)، نه فقط گذشته از موعد */
+      if(!mineItem && !(mgr && (x.level === 'hot' || x.kind === 'minute'))) return;
       /* شناسهٔ اعلان (fid) همان قبلی می‌ماند تا خوانده‌شده‌ها دوباره تازه نشوند؛ فقط در برخورد دو نوع، نوع هم در آن می‌آید */
       const fkey = dueIds.has('@' + key) ? dk : key; dueIds.add(dk); dueIds.add('@' + key);
       /* موعد گذشته و سند دست کسی است: «دست کارفرما · N روز» */
@@ -44908,7 +44910,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       }
       /* کارِ خودم: هر بامداد دوباره تازه (تا حل نشده یادم بماند).
          بحرانیِ دیگران (نظارتی): یک بار خوانده = خوانده؛ فقط وقتی مرحله‌اش عوض شود دوباره تازه می‌شود. */
-      const fid0 = mineItem ? ('due:' + todayShamsi() + ':' + fkey) : ('crit:' + fkey + ':' + normName(String((held ? 'نزد ' + held.who : x.stage) || '')));
+      const fid0 = mineItem ? ('due:' + todayShamsi() + ':' + fkey) : ('crit:' + fkey + ':' + normName(String((held ? 'نزد ' + held.who : x.stage) || '')) + (x.kind === 'minute' ? ':' + (x.level === 'hot' ? 'late' : 'near') : ''));
       out.push({
         cat:'due', fid: fid0,
         level: x.level === 'hot' ? 'hot' : 'warm',
@@ -45153,7 +45155,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     // دستهٔ نمایشی: هر مورد بحرانیِ غیرِ «نقص گزارش» به دستهٔ بحرانی می‌رود
     out.forEach(x => {
       /* بحرانیِ خودم در «نیاز به اقدام من» می‌ماند (با نشان بحرانی)؛ فقط موارد دیگران «بحرانی‌های پروژه» است */
-      x.dcat = (x.level === 'hot' && x.cat !== 'missing' && x.cat !== 'done' && !(x.cat === 'due' && x.mine) && x.cat !== 'nudge' && x.cat !== 'mention' && x.cat !== 'comment')
+      x.dcat = (((x.level === 'hot') || (x.cat === 'due' && !x.mine && x.goto && x.goto.kind === 'minute')) && x.cat !== 'missing' && x.cat !== 'done' && !(x.cat === 'due' && x.mine) && x.cat !== 'nudge' && x.cat !== 'mention' && x.cat !== 'comment')
         ? 'critical' : x.cat;
     });
     return out.filter(x => !gone.has(String(x.fid))).sort((a,b) => {
@@ -45243,7 +45245,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const shownAll = feedShown(feed);
     /* ۸۴۹: «پروژه» تصویر کامل بحرانی‌های پروژه است؛ برای مدیران موارد بحرانیِ خودشان (بندی که پیگیرش هستند، کار اجرایی به نامشان) هم اینجا می‌آید، بی‌آنکه از «برای من» کم شود */
     const mgrV = canAny('alert.all');
-    const critAll = shownAll.filter(x => x.dcat === 'critical' || (mgrV && x.cat === 'due' && x.mine && x.level === 'hot'));
+    const critAll = shownAll.filter(x => x.dcat === 'critical' || (mgrV && x.cat === 'due' && x.mine && (x.level === 'hot' || (x.goto && x.goto.kind === 'minute'))));
     const crit = critAll.filter(x => window.feedCritOk(x)), execN = critAll.length - crit.length;
     const meAll = shownAll.filter(x => x.dcat !== 'critical');
     const meNew = meAll.filter(x => !x.seen && x.cat !== 'done').length;
@@ -45271,7 +45273,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
           : (x => { const s = String(x.stage || '').trim(); const hd = /^نزد /.test(s) ? s : s ? 'در مرحلهٔ «' + s + '»' : 'سایر'; const w = /^نزد /.test(s) ? s.replace(/^نزد\s+/, '') : ''; return [hd, w, 'p']; });
         const late = L.filter(x => odOf(x) > 0).length, mx = odOf(L[0]);
         const lbl = k === 'exec' ? 'کارهای اجرایی عقب‌افتاده' : k === 'minute' ? 'بندهای صورتجلسه' : (FEED_KIND_LBL_PL[k] || FEED_KIND_LBL[k] || 'سایر');
-        const subT = [late ? '<em>' + toFa(late) + ' عقب</em>' : '', mx > 0 ? 'بیشترین ' + (mx >= 60 ? faDur(mx) : toFa(mx) + ' روز') : '', toFa(new Set(L.map(x => grpBy(x)[0])).size) + (k === 'exec' || k === 'minute' ? ' مسئول' : ' مرحله')].filter(Boolean).join(' · ');
+        const subT = [late ? '<em>' + toFa(late) + ' عقب</em>' : '', k === 'minute' && L.length - late ? toFa(L.length - late) + ' نزدیک موعد' : '', mx > 0 ? 'بیشترین ' + (mx >= 60 ? faDur(mx) : toFa(mx) + ' روز') : '', toFa(new Set(L.map(x => grpBy(x)[0])).size) + (k === 'exec' || k === 'minute' ? ' مسئول' : ' مرحله')].filter(Boolean).join(' · ');
         h += fpkHtml({key: 'c:' + k, kind: k === 'exec' ? 'exec' : k, title: lbl, sub: subT, L, groupBy: grpBy, n: L.length, bar: [late, L.length - late], next: () => idx++});
       });
     } else {
