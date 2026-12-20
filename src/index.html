@@ -241,7 +241,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="pm-build" content="20261220105213">
+<meta name="pm-build" content="20261220120022">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
@@ -31638,6 +31638,13 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
   /* ۸۸۱: چند عکس — هر عکس ۷ ثانیه، ۱٫۵ ثانیه جابه‌جایی نرم */
   #homeView .tq-ph:is(.tqx-2, .tqx-3, .tqx-4) img{position:absolute;inset:0;opacity:0;animation-duration:calc(var(--tqn) * 7s);animation-delay:calc(var(--i) * 7s);animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-fill-mode:none;}
   #homeView .tq-ph img.th-bad{display:none;}
+  /* ۸۸۷: شرح عکس سربرگ (فعالیت، محل، تاریخ) — یک خط زیر خلاصهٔ امروز، مثل میز کار */
+  #homeView .tq-cap{display:inline-flex;align-items:center;gap:8px;max-width:min(100%, 460px);margin:2px 0 10px;font-size:12px;font-weight:500;line-height:1.5;color:rgba(255,255,255,.78);animation:tqCap .6s .35s ease both;}
+  #homeView .tq-cap i{flex:none;width:6px;height:6px;border-radius:50%;background:#5be39a;box-shadow:0 0 0 3px rgba(91,227,154,.22);}
+  #homeView .tq-cap span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  @keyframes tqCap{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  @media (max-width:640px){ #homeView .tq-cap{display:none;} }
+  @media (prefers-reduced-motion:reduce){ #homeView .tq-cap{animation:none;} }
   #homeView .tq-ph.tqx-2{--tqn:2;} #homeView .tq-ph.tqx-3{--tqn:3;} #homeView .tq-ph.tqx-4{--tqn:4;}
   #homeView .tq-ph.tqx-2 img{animation-name:tqX2;} #homeView .tq-ph.tqx-3 img{animation-name:tqX3;} #homeView .tq-ph.tqx-4 img{animation-name:tqX4;}
   @keyframes tqX2{0%{opacity:0;transform:scale(1.04);}10.7%{opacity:.62;}50%{opacity:.62;}60.7%{opacity:0;transform:none;}100%{opacity:0;}}
@@ -31725,31 +31732,36 @@ html[data-dshide~="all"]:is(html,#z0) :is(body,#z1) :is(#admCats > .acat[data-ad
   #homeView .tq-ln{--lc:#4a5fa8;min-width:0;display:flex;flex-direction:column;border-radius:16px;padding:12px 10px 10px;background:color-mix(in srgb, var(--lc) 4%, var(--field, #f4f6f9));border:1px solid color-mix(in srgb, var(--lc) 10%, var(--line));}
   #homeView .tq-ln.lane-act{--lc:#d14b3f;} #homeView .tq-ln.lane-due{--lc:#d08a12;} #homeView .tq-ln.lane-fol{--lc:#6d5bb5;} #homeView .tq-ln.lane-wait{--lc:#3f6fb5;}
   #homeView .tq-lh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:0 6px 12px;}
-  #homeView .tq-lh b{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--ink);letter-spacing:0;}
+  #homeView .tq-lh b{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:0;}
   #homeView .tq-lh b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 3px color-mix(in srgb, var(--lc) 18%, transparent);}
   #homeView .tq-lh em{font-style:normal;margin-inline-start:auto;min-width:24px;height:22px;padding:0 7px;box-sizing:border-box;display:inline-grid;place-items:center;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--surface);color:var(--lc);border:1px solid color-mix(in srgb, var(--lc) 22%, var(--line));}
   #homeView .tq-lh small{flex-basis:100%;padding-inline-start:16px;font-size:11.5px;color:var(--muted);}
   #homeView .tq-lc{display:flex;flex-direction:column;gap:8px;}
-  #homeView .tq-r{--tc:#3f6fb5;position:relative;display:flex;flex-direction:column;gap:10px;padding:12px 12px 10px;background:var(--surface);border-radius:13px;box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(16,24,40,.05);transition:box-shadow .15s ease, transform .15s ease;}
-  #homeView .tq-r::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:0 3px 3px 0;background:var(--tc);opacity:.9;}
+  #homeView .tq-r{--tc:#3f6fb5;position:relative;display:flex;flex-direction:column;gap:7px;padding:10px 12px 8px;background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(16,24,40,.04);transition:box-shadow .15s ease, transform .15s ease;}
+  #homeView .tq-r::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:0 3px 3px 0;background:var(--tc);opacity:.85;}
   #homeView .tq-r:hover{transform:translateY(-1px);box-shadow:0 0 0 1px color-mix(in srgb, var(--tc) 35%, var(--line)), 0 10px 22px -16px rgba(16,24,40,.45);}
   #homeView .tq-r.tqt-red{--tc:#d14b3f;} #homeView .tq-r.tqt-amb{--tc:#d08a12;} #homeView .tq-r.tqt-vio{--tc:#6d5bb5;} #homeView .tq-r.tqt-grn{--tc:#2f8a5f;} #homeView .tq-r.tqt-ind{--tc:#4a5fa8;} #homeView .tq-r.tqt-sky{--tc:#2f7fae;}
-  html:is(#z0,html) body:is(#z1,body) #homeView .tq-rm:not(#z4):not(#z5){all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;align-items:flex-start;gap:10px;}
-  #homeView .tq-ri{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb, var(--tc) 11%, transparent);}
-  #homeView .tq-ri svg{width:17px;height:17px;}
-  #homeView .tq-rx{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;padding-top:1px;}
-  #homeView .tq-rx b{font-size:13.5px;line-height:1.55;font-weight:800;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  #homeView .tq-rx small{font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #homeView .tq-ra{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent);}
-  #homeView .tq-rf{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto;}
-  #homeView .tq-rw{display:inline-flex;}
-  #homeView .tq-rw .ava{box-shadow:0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent);}
-  #homeView .tq-c{font-style:normal;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap;background:var(--field, #f1f3f6);color:var(--muted);}
+  html:is(#z0,html) body:is(#z1,body) #homeView .tq-rm:not(#z4):not(#z5){all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  #homeView .tq-rh{display:flex;align-items:center;gap:7px;min-width:0;}
+  #homeView .tq-ri{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb, var(--tc) 11%, transparent);}
+  #homeView .tq-ri svg{width:13px;height:13px;}
+  #homeView .tq-rk{flex:1;min-width:0;font-size:11px;line-height:1.5;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #homeView .tq-rt{font-size:12.5px;line-height:1.65;font-weight:650;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  #homeView .tq-ra{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:7px;border-top:1px dashed color-mix(in srgb, var(--line) 80%, transparent);min-width:0;}
+  #homeView .tq-rh .tq-c{flex:none;}
+  #homeView .tq-rp{display:flex;align-items:center;gap:7px;min-width:0;flex:1;}
+  #homeView .tq-rp .ava{flex:none;width:22px;height:22px;font-size:9.5px;box-shadow:0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--tc) 25%, transparent);}
+  #homeView .tq-rpt{flex:none;display:inline-flex;}
+  #homeView .tq-rpt .ava{width:22px;height:22px;font-size:9.5px;box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--line);}
+  #homeView .tq-rpn{display:flex;align-items:baseline;gap:4px;min-width:0;line-height:1.4;}
+  #homeView .tq-rpn i{flex:none;font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);}
+  #homeView .tq-rpn b{font-size:11px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #homeView .tq-c{font-style:normal;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap;background:var(--field, #f1f3f6);color:var(--muted);}
   #homeView .tq-c.bad{background:color-mix(in srgb, #d14b3f 11%, transparent);color:#c0392b;}
   #homeView .tq-c.bad::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
   #homeView .tq-c.warn{background:color-mix(in srgb, #d99a1b 15%, transparent);color:#a26a0b;}
   html[data-theme="dark"] #homeView .tq-c.warn{color:#f0bd5a;} html[data-theme="dark"] #homeView .tq-c.bad{color:#f08a7e;}
-  html:is(#z0,html) body:is(#z1,body) #homeView .tq-b:not(#z4):not(#z5){all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px;font-weight:800;white-space:nowrap;transition:background .12s ease, border-color .12s ease, color .12s ease;}
+  html:is(#z0,html) body:is(#z1,body) #homeView .tq-b:not(#z4):not(#z5){all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;flex:none;height:26px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap;transition:background .12s ease, border-color .12s ease, color .12s ease;}
   html:is(#z0,html) body:is(#z1,body) #homeView .tq-b:not(#z4):not(#z5):hover{border-color:color-mix(in srgb, var(--tc) 45%, var(--line));color:var(--tc);}
   html:is(#z0,html) body:is(#z1,body) #homeView .tq-b.p:not(#z4):not(#z5){background:#23536a;border-color:transparent;color:#fff;}
   html:is(#z0,html) body:is(#z1,body) #homeView .tq-b.p:not(#z4):not(#z5):hover{background:#1b4255;color:#fff;}
@@ -32271,17 +32283,6 @@ html.ui2 :is(.adm-newbtn, button.pri, .btn.pri, .pj-pri){box-shadow:none !import
   :is(html,#z0) :is(body,#z1) .ws-hero .ws-hs{flex:none;}
 }
 /* اعلان‌ها — فهرست ردیفی */
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dig{margin:0 0 12px;padding:10px 12px 12px;border:1px solid color-mix(in srgb, var(--alert) 22%, var(--line));border-radius:12px;background:linear-gradient(180deg, color-mix(in srgb, var(--alert) 6%, var(--surface)), var(--surface));}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgh{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:12.5px;color:var(--ink);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgh svg{width:15px;height:15px;color:var(--alert);flex:none;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgh b{font-weight:800;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgh span{margin-inline-start:auto;font-size:11px;color:var(--muted);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgc{display:flex;flex-wrap:wrap;gap:6px;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgk{--k:var(--sky);display:inline-flex;align-items:baseline;gap:5px;height:32px;padding:0 11px;border:1px solid color-mix(in srgb, var(--k) 28%, var(--line));border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:30px;cursor:pointer;transition:border-color .12s, background .12s;}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgk:hover{background:color-mix(in srgb, var(--k) 7%, var(--surface));border-color:color-mix(in srgb, var(--k) 50%, var(--line));}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgk b{font-size:14px;font-weight:800;color:var(--k);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgk small{font-size:10.5px;font-weight:700;color:var(--alert);}
-:is(html,#z0) :is(body,#z1) #notifBody .nr-dgk.t-alert{--k:var(--alert);} :is(html,#z0) :is(body,#z1) #notifBody .nr-dgk.t-warn{--k:var(--warn);} :is(html,#z0) :is(body,#z1) #notifBody .nr-dgk.t-vi{--k:var(--vz4);} :is(html,#z0) :is(body,#z1) #notifBody .nr-dgk.t-ok{--k:var(--ok);}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-bar{display:flex;align-items:center;gap:14px;min-height:28px;margin:0 0 8px;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-lk{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--sky);font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
 :is(html,#z0) :is(body,#z1) #notifBody .nr-lk svg{width:15px;height:15px;}
@@ -39627,6 +39628,8 @@ html[data-pal="U"][data-pal]:not([data-theme="dark"]):not(.pal-x){--canvas:#eff2
 :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) header.app-head.app-head.tisl-mini > .hd-acts > :is(.bell:not(#spBtn):not(#bellBtn),.theme-btn){opacity:0;transform:scale(.45);pointer-events:none;}
 }
 @media (min-width:1180px) and (prefers-reduced-motion:reduce){ :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) header.app-head.app-head *{transition:none !important;} }
+/* ۸۸۷: مسیر صفحه («اسناد و دفتر فنی ‹ صورت وضعیت») در نوار بالای دسکتاپ نمی‌آید؛ ستون کناری جای فعلی را نشان می‌دهد و کپسول نوار بالا دیگر به کنار رانده نمی‌شود */
+@media (min-width:1180px){ :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) #pageTitle#pageTitle{display:none !important;} }
 /* ۸۸۱: جمع و باز شدن کپسول فقط داخل خود سربرگ حساب می‌شود (مرز چیدمان + لایهٔ جدا)؛ پیش‌تر هر فریم انیمیشن چیدمان و نقاشی کل صفحهٔ پرداده (اسناد، گالری) را دوباره می‌ساخت */
 @media (min-width:1180px){
 :is(html,#z0):is(html,#y0) :is(body,#z1):is(body,#y1) header.app-head.app-head{contain:size layout style;height:64px;will-change:transform;}
@@ -45626,24 +45629,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         h += fpkHtml({key: 'c:' + k, kind: k === 'exec' ? 'exec' : k, title: lbl, sub: subT, L, groupBy: grpBy, n: L.length, bar: [late, L.length - late], next: () => idx++});
       });
     } else {
-      /* ۸۸۵: گزیدهٔ بحرانی امروز — چه سندهایی امروز بحرانی‌اند (صورت وضعیت، بند صورتجلسه، قرارداد…)، خوانده یا نخوانده.
-         هر نشان، همان بسته را در «پروژه» یا کارهای خودم باز می‌کند */
-      { const seenD = new Set(), byD = new Map();
-        critAll.concat(shownAll.filter(x => x.cat === 'due' && x.mine && x.level === 'hot')).forEach(x => {
-          const k0 = (x.goto && x.goto.kind) || '', k = FEED_DOC_K.indexOf(k0) !== -1 ? k0 : 'exec';
-          if(k === 'exec' && !(x.level === 'hot' || fpkOd(x) > 0)) return;
-          const u = k + ':' + String((x.goto && x.goto.id) || x.fid); if(seenD.has(u)) return; seenD.add(u);
-          const o = byD.get(k) || {n: 0, late: 0, crit: 0}; o.n++; if(fpkOd(x) > 0) o.late++; if(crit.indexOf(x) !== -1) o.crit++; byD.set(k, o); });
-        if(byD.size){
-          const LB = {statement: 'صورت وضعیت', contract: 'قرارداد', design: 'سند طراحی', letter: 'نامه', minute: 'بند صورتجلسه', exec: 'کار اجرایی'};
-          const ORD = ['statement', 'contract', 'minute', 'letter', 'design', 'exec'];
-          const tot = Array.from(byD.values()).reduce((a, o) => a + o.n, 0);
-          feedDigTo = {};
-          byD.forEach((o, k) => { feedDigTo[k] = o.crit ? 'crit' : (k === 'exec' || k === 'minute') ? 'me' : 'deck'; });
-          h += '<div class="nr-dig" role="group" aria-label="گزیدهٔ بحرانی امروز"><div class="nr-dgh">' + FEED_ICON.critical + '<b>بحرانی امروز</b><span>' + toFa(tot) + ' مورد · ' + esc(toFa(todayShamsi())) + '</span></div><div class="nr-dgc">'
-            + ORD.filter(k => byD.has(k)).map(k => { const o = byD.get(k); return '<button type="button" class="nr-dgk t-' + (FPK_TONE[k] || 'sky') + '" data-fdig="' + k + '"><b>' + toFa(o.n) + '</b>' + LB[k] + (o.late ? '<small>' + toFa(o.late) + ' عقب</small>' : '') + '</button>'; }).join('')
-            + '</div></div>';
-        } }
       /* ردیف‌های سند و پیام (هر سند یک ردیف) جدا از کارها؛ کارها در چهار بسته */
       const pkOf = x => feedPackOf(x);
       const thr = meAll.filter(x => !pkOf(x));
@@ -45828,7 +45813,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     return out; }
   /* ۸۴۶ — بسته‌های جمع‌شونده در اعلان‌ها: کارهای اجرایی (بر اساس طبقه)، بندهای صورتجلسه (بر اساس جلسه)، کارگاه (بر اساس روز) و برای اطلاع */
   const feedPackOpen = new Set(), feedPkSeg = {};
-  let feedDigTo = {};
   const FEED_KIND_LBL_PL = {statement: 'صورت وضعیت‌ها', contract: 'قراردادها', design: 'اسناد طراحی', letter: 'نامه‌ها', minute: 'بندهای صورتجلسه'};
   /* ردیف شخصی به کدام بسته می‌رود؛ خالی یعنی ردیف سند/پیام در بالای فهرست */
   const feedPackOf = x => { if(!x || x.dcat === 'critical') return '';
@@ -46009,15 +45993,6 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       const fpb = e.target.closest('[data-fpb]');
       if(fpb){ e.stopImmediatePropagation(); const P = feedPrefs(); feedPrefSave({off: P.off, bell: fpb.dataset.fpb === 'act' ? 'act' : 'all'}); renderNotif(); refreshBell(); return; }
       /* زبانه‌ها، کلید «موارد اجرایی» و باز/بسته شدن ردیف */
-      const dgk = e.target.closest('[data-fdig]');
-      if(dgk){ e.stopImmediatePropagation(); const k = dgk.dataset.fdig, to = feedDigTo[k] || 'deck';
-        if(to === 'deck'){ try{ window.__closeNotif && window.__closeNotif(); openDeck(false); deckBranch = deckBranchOf('x-hot'); deckShowCards(0, 'x-hot'); }catch(err){ try{ openDeck(); }catch(e2){} } return; }
-        const pk = (to === 'crit' ? 'c:' : 'm:') + k; feedTab = to === 'crit' ? 'crit' : 'me'; feedPackOpen.add(pk);
-        if(to === 'crit' && k === 'exec' && !feedExecOn()){ try{ localStorage.setItem('siteLogM.feedExec.v2', '1'); }catch(er){} }
-        renderNotif();
-        const nb = document.getElementById('notifBody'), sc = nb && nb.querySelector('.nr-pk[data-pk="' + pk + '"]');
-        if(nb) requestAnimationFrame(() => { try{ if(!sc){ nb.scrollTop = 0; return; } const r = sc.getBoundingClientRect(), rb = nb.getBoundingClientRect(); nb.scrollTo({top: nb.scrollTop + r.top - rb.top - 8, behavior: (typeof uiReduced === 'function' && uiReduced()) ? 'auto' : 'smooth'}); }catch(er){} });
-        return; }
       const tb = e.target.closest('[data-ftab]');
       if(tb){ e.stopImmediatePropagation(); feedTab = tb.dataset.ftab; const nb = document.getElementById('notifBody'); renderNotif(); if(nb) nb.scrollTop = 0; return; }
       const ex = e.target.closest('[data-fexec]');
@@ -66582,7 +66557,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* عکس با کیفیت کامل (نه نسخهٔ کوچک) برای پس‌زمینهٔ بالای صفحه */
   function wsImgFull(a){
     try{ if(!a || ATT_KIND(a.ext) !== 'img') return '';
-      if(a.src === 's3'){ const loc = s3Local.get(a.key); if(loc) return '<img src="' + esc(loc) + '" alt="">'; return '<img class="att-th s3t" referrerpolicy="no-referrer" data-tk="' + (a.slot === 2 ? 2 : 1) + ':' + esc(a.key) + '" alt="">'; }
+      if(a.src === 's3'){ const loc = s3Local.get(a.key); if(loc) return '<img src="' + esc(loc) + '" alt="">'; const tk0 = (a.slot === 2 ? 2 : 1) + ':' + a.key, now = window.s3SrcNow ? window.s3SrcNow(tk0) : ''; if(now) return '<img src="' + esc(now) + '" alt="">'; return '<img class="att-th s3t" data-hc="1" referrerpolicy="no-referrer" data-tk="' + (a.slot === 2 ? 2 : 1) + ':' + esc(a.key) + '" alt="">'; }
       if(a.url && a.src !== 'drive') return '<img src="' + esc(a.url) + '" alt="" decoding="async" onerror="this.remove()">';
       return attThumb(a) || ''; }catch(e){ return ''; }
   }
@@ -66603,7 +66578,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
     let hue = 205; try{ hue = pjHue(PJ.cur); }catch(e){}
     let ph = ''; try{ ph = window.pjPhaseLabel ? window.pjPhaseLabel() : ''; }catch(e){}
-    const pics = wsHeroPics(), on = PG_HELP.has('desk');
+    /* ۸۸۷: همان یک عکس خانه، اسناد و گزارش‌ها (نه چرخش چند عکس که هر کدام جدا بارگیری می‌شد) */
+    let pics = []; try{ const P1 = window.h3HeroPick ? window.h3HeroPick(p || {}) : null; pics = P1 ? [{h: P1.h, cap: P1.cap || ''}] : []; }catch(e){}
+    const on = PG_HELP.has('desk');
     /* ثبت سریع: همان فرم‌های «ثبت تازه» که این نفر اجازه دارد (بی‌فهرست‌ها) */
     let AL = []; try{ AL = homeAddList().filter(a => a && a.run && !/List$|^qcIr$/.test(a.k)); }catch(e){}
     ws.hAdd = AL.slice(0, 4);
@@ -66839,8 +66816,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* عکس محو پروژه در گوشهٔ سربرگ (مثل خانه و میز کار)؛ بی‌عکس، طرح خطی ساختمان */
   function pgHeroPhHtml(){
     let p = null, ph = ''; try{ p = pjCur(); }catch(e){}
-    try{ ((p && p.images) || []).some((u, i) => { const tg = (p.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return false; const a = attachList(u)[0]; ph = a ? wsImgFull(a) : ''; return !!ph; }); }catch(e){}
-    if(!ph){ try{ const P0 = wsHeroPics(); if(P0.length) ph = P0[0].h; }catch(e){} }
+    try{ ph = window.h3HeroPic ? window.h3HeroPic(p || {}) : ''; }catch(e){}
     return '<div class="pg-ph' + (ph ? '' : ' art') + '" aria-hidden="true">' + (ph || (typeof WS_HERO_ART === 'string' ? WS_HERO_ART : '')) + '</div>';
   }
   window.pgHeroPhHtml = pgHeroPhHtml;
@@ -87682,14 +87658,26 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   const S3P_K = 'siteLogM.s3thumbs.v1'; let s3P = {}; try{ s3P = JSON.parse(localStorage.getItem(S3P_K) || '{}') || {}; }catch(e){ s3P = {}; }
   const s3PSave = (tk, d) => { try{ s3P[tk] = {d, at: Date.now()}; const K = Object.keys(s3P).sort((a, b) => s3P[b].at - s3P[a].at); K.slice(14).forEach(k => delete s3P[k]); localStorage.setItem(S3P_K, JSON.stringify(s3P)); }catch(e){ try{ s3P = {}; localStorage.removeItem(S3P_K); }catch(e2){} } };
   window.s3SrcNow = tk => { try{ const b = s3ThB.get(tk); if(b) return b; if(s3P[tk] && s3P[tk].d) return s3P[tk].d; const c = s3ThumbC.get(tk); return c && c.t > Date.now() && c.u ? c.u : ''; }catch(e){ return ''; } };
-  function s3ThBKeep(tk, url){
+  /* ۸۸۷: عکس بزرگ سربرگ صفحه‌ها (خانه، میز کار، اسناد، گزارش‌ها) یک بار بارگیری و روی دستگاه نگه داشته می‌شود؛
+     نشانی امضاشده هر بار عوض می‌شود و مرورگر خودش آن را از حافظه نمی‌خواند */
+  const S3HC = 'pm-hero-v1', s3HcTk = new Set(), s3HcU = tk => '/__hero/' + encodeURIComponent(tk);
+  const s3HcGet = tk => { try{ if(!window.caches) return Promise.resolve(null); return caches.open(S3HC).then(c => c.match(s3HcU(tk))).then(r => r ? r.blob() : null).catch(() => null); }catch(e){ return Promise.resolve(null); } };
+  const s3HcPut = (tk, b) => { try{ if(!window.caches) return; caches.open(S3HC).then(c => c.put(s3HcU(tk), new Response(b, {headers: {'content-type': b.type || 'image/jpeg'}})).then(() => c.keys()).then(K => { K.slice(0, Math.max(0, K.length - 6)).forEach(q => c.delete(q)); })).catch(() => {}); }catch(e){} };
+  const s3HcLoad = (img, go) => { const tk = img.dataset.tk; s3HcTk.add(tk);
+    s3HcGet(tk).then(b => { const u0 = s3ThB.get(tk); if(u0){ img.src = u0; return; } if(b && b.size){ const u = URL.createObjectURL(b); s3ThB.set(tk, u); img.src = u; } else go(); }); };
+  function s3ThBKeep(tk, url, img){
     if(s3ThB.has(tk) || !url) return;
     s3ThB.set(tk, '');
-    fetch(url, {referrerPolicy:'no-referrer'}).then(r => r.ok ? r.blob() : null).then(b => { if(b && b.size){ s3ThB.set(tk, URL.createObjectURL(b));
-        if(b.size < 60000 && !s3P[tk]){ try{ const fr = new FileReader(); fr.onload = () => { if(typeof fr.result === 'string') s3PSave(tk, fr.result); }; fr.readAsDataURL(b); }catch(e){} } } else s3ThB.delete(tk); }).catch(() => s3ThB.delete(tk));
+    /* دریافت blob نشد: عکس‌های سربرگِ منتظر همان نشانی را مستقیم می‌گیرند */
+    const hcFail = () => { if(img && !img.getAttribute('src')) img.src = url; if(s3HcTk.has(tk)) document.querySelectorAll('img.s3t[data-hc]').forEach(i => { if(i.dataset.tk === tk && !i.getAttribute('src')) i.src = url; }); };
+    fetch(url, {referrerPolicy:'no-referrer'}).then(r => r.ok ? r.blob() : null).then(b => { if(b && b.size){ const bu = URL.createObjectURL(b); s3ThB.set(tk, bu);
+        if(s3HcTk.has(tk)){ s3HcPut(tk, b); document.querySelectorAll('img.s3t[data-hc]').forEach(i => { if(i.dataset.tk === tk && !i.getAttribute('src')) i.src = bu; }); }
+        if(b.size < 60000 && !s3P[tk]){ try{ const fr = new FileReader(); fr.onload = () => { if(typeof fr.result === 'string') s3PSave(tk, fr.result); }; fr.readAsDataURL(b); }catch(e){} } } else s3ThB.delete(tk); hcFail(); }).catch(() => { s3ThB.delete(tk); hcFail(); });
   }
   function s3ThumbSet(img, r){
     if(!r || !r.u){ img.classList.add('th-bad'); return; }
+    /* عکس سربرگ: فقط یک بار (همان دریافت blob)، نه یک بار برای <img> و یک بار برای نگه‌داشتن */
+    if(img.dataset.hc && img.dataset.tk){ const b0 = s3ThB.get(img.dataset.tk); if(b0){ img.src = b0; return; } if(!s3ThB.has(img.dataset.tk)) s3ThBKeep(img.dataset.tk, r.u, img); return; }
     try{ if(img.dataset.tk) s3ThBKeep(img.dataset.tk, r.u); }catch(e){}
     img.onerror = () => { img.onerror = () => img.classList.add('th-bad'); if(r.a) img.src = r.a; else img.classList.add('th-bad'); };
     img.src = r.u;
@@ -87722,6 +87710,9 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   }, {rootMargin:'300px'}) : null;
   const s3TWatch = img => { if(img.dataset.q) return; img.dataset.q = '1';
     const tk = img.dataset.tk, b = tk && s3ThB.get(tk); if(b){ img.src = b; return; }
+    if(tk && img.dataset.hc && !s3ThB.has(tk)){ s3HcLoad(img, () => s3TWatch0(img)); return; }
+    s3TWatch0(img); };
+  const s3TWatch0 = img => { const tk = img.dataset.tk;
     const c = tk && s3ThumbC.get(tk); if(c && c.t > Date.now() && c.u){ s3ThumbSet(img, c); return; }
     if(s3TIO) s3TIO.observe(img); else { s3TQ.push({img, tk: img.dataset.tk}); if(!s3TT) s3TT = setTimeout(s3ThumbFlush, 60); } };
   /* برای عکس‌هایی که هنوز در صفحه نیستند (فهرست پروژه‌ها پیش از باز شدن): بی‌درنگ در صف، نه با دیدن روی صفحه */
@@ -90517,6 +90508,10 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   /* الحاقیه می‌تواند مبلغ یا درصد استهلاک پیش‌پرداخت را عوض کند */
   const sfAdvOf = ck => { const o = SF_C.get(ck) || {}; let A = null; try{ A = window.amdAdvOfCk ? window.amdAdvOfCk(ck) : null; }catch(e){}
     return {adv: (A && A.adv) || +o.adv || 0, p: A && A.advP != null ? +A.advP : (o.advP != null ? +o.advP : null), on: CADV_ON[o.advOn] && o.advOn ? o.advOn : ''}; };
+  /* مبلغ مؤثر قرارداد (با الحاقیه‌ها) از روی کلید صورت وضعیت */
+  function sfCtAmt(ck){ if(!ck) return 0; let r0 = null;
+    (adminAll || []).some(a => { if(a.kind !== 'contract' || !a.row || cctAddV(a.row)) return false; if(sfCKey(pick(a.row, AD.cNo), pick(a.row, AD.cTitle)) !== ck) return false; r0 = a.row; return true; });
+    return r0 ? (ctTotalAmt(r0) || 0) : 0; }
   function sfAdvUsed(ck, no){ let t = 0; SF_S.forEach((o, k) => { const i = k.lastIndexOf('¦'); if(k.slice(0, i) !== ck) return; const n = +k.slice(i + 1); if(isFinite(no) && n >= no) return; t += +o.advD || 0; }); return t; }
   /* صورت وضعیت قبلیِ همان قرارداد: بزرگ‌ترین شمارهٔ کمتر از این شماره */
   function sfPrev(ck, no, selfId){
@@ -90532,12 +90527,16 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const period = Math.max(0, (+o.cum || 0) - (+o.prev || 0));
     const ret = Math.round(period * (+o.ret || 0) / 100);
     const ded = (o.ded || []).reduce((t, d) => t + (+d.a || 0), 0);
-    /* استهلاک پیش‌پرداخت: درصد از ناخالص این دوره، حداکثر تا ماندهٔ پیش‌پرداخت */
-    const advRem = Math.max(0, (+o.adv || 0) - (+o.advUsed || 0));
-    /* پیش‌پرداخت فقط بر یک بخش (تأمین/اجرا): پایهٔ استهلاک پیشرفت همان بخش در این دوره است */
-    const advBase = o.on ? Math.max(0, (+o.cumP || 0) - (+o.prevP || 0)) : period;
-    const adv = (+o.adv > 0 && +o.advP > 0) ? Math.min(Math.round(advBase * (+o.advP) / 100), advRem) : 0;
-    return {period, ret, ded, adv, advBase, partMissing: !!(o.on && !+o.cumP), advRem: advRem - adv, net: Math.max(0, period - ret - ded - adv)};
+    /* استهلاک پیش‌پرداخت (۸۸۷): بر پایهٔ تجمعی — تا این صورت وضعیت روی هم «درصد × ناخالص تجمعی» و هرگز بیش از کل پیش‌پرداخت.
+       استهلاک‌های قبلی از صورت وضعیت‌های ثبت‌شده خوانده می‌شود؛ اگر ثبت نشده، از ناخالص تجمعی قبلی برآورد می‌شود (تا با جاافتادن سابقه، بیش از کل کم نشود) */
+    const A = Math.max(0, +o.adv || 0), P = +o.advP || 0;
+    /* پیش‌پرداخت فقط بر یک بخش (تأمین/اجرا): پایهٔ استهلاک پیشرفت همان بخش است */
+    const cumB = o.on ? (+o.cumP || 0) : (+o.cum || 0), prevB = o.on ? (+o.prevP || 0) : (+o.prev || 0);
+    const advBase = Math.max(0, cumB - prevB);
+    const used = Math.min(A, +o.advUsed > 0 ? +o.advUsed : Math.round(Math.max(0, prevB) * P / 100));
+    const advRem = Math.max(0, A - used);
+    const adv = (A > 0 && P > 0) ? Math.max(0, Math.min(Math.min(A, Math.round(cumB * P / 100)) - used, advRem, advBase)) : 0;
+    return {period, ret, ded, adv, advBase, used, partMissing: !!(o.on && !+o.cumP), advRem: advRem - adv, net: Math.max(0, period - ret - ded - adv)};
   }
   window.sfCalc = sfCalc;
   function sfRetFieldHtml(r){
@@ -90594,15 +90593,18 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const af = box.closest('.af') || box.parentElement || document; let advUsed = 0;
     try{ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), no = sfNo((af.querySelector('.a-sNo') || {}).value); if(ck) advUsed = sfAdvUsed(ck, no); }catch(e){}
     const pt = box.querySelector('.sf-part:not([hidden])'), on = pt ? pt.dataset.on || '' : '';
-    return Object.assign(on ? {on, cumP: n('.a-sfCumP'), prevP: n('.a-sfPrevP')} : {}, {adv: n('.a-sfAdv'), advP: pct('.a-sfAdvP'), advUsed,
+    /* درصد استهلاک خالی: همان نسبت پیش‌پرداخت به مبلغ قرارداد (روال معمول)، تا پیش‌پرداخت با پایان کار کامل مستهلک شود */
+    let advP = pct('.a-sfAdvP'); const adv0 = n('.a-sfAdv'); box.__advAuto = 0;
+    if(!advP && adv0 > 0 && !on){ try{ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), ct = sfCtAmt(ck); if(ct > adv0){ advP = Math.round(adv0 / ct * 10000) / 100; box.__advAuto = advP; } }catch(e){} }
+    return Object.assign(on ? {on, cumP: n('.a-sfCumP'), prevP: n('.a-sfPrevP')} : {}, {adv: adv0, advP, advUsed,
       cum: n('.a-sfCum'), prev: n('.a-sfPrev'), ret: parseFloat(toEn((box.querySelector('.a-sfRet') || {}).value || '').replace(/[^\d.]/g, '')) || 0,
       ded: Array.from(box.querySelectorAll('.sf-d')).map(d => ({t: d.querySelector('.sf-dt').value.trim(), a: moneyNum(d.querySelector('.sf-da').value)})).filter(d => d.t || d.a)});
   }
   function sfPaint(box){
     const o = sfRead(box), c = sfCalc(o), af = box.closest('.af') || box.parentElement, out = box.querySelector('.sf-out');
     const row = (t, v, cls) => '<div class="' + (cls || '') + '"><span>' + t + '</span><b>' + (v ? moneyView(String(v)) : '۰') + '</b><small>' + (v ? arToman(v) + ' تومان' : '') + '</small></div>';
-    if(out) out.innerHTML = o.cum ? row('ناخالص این دوره', c.period) + row('حسن انجام کار (' + toFa(o.ret || 0) + '٪)', c.ret, 'neg') + (c.adv ? row('استهلاک پیش‌پرداخت (' + toFa(o.advP || 0) + '٪' + (o.on ? ' از بخش ' + CBH_TY_FA[o.on] : '') + ')', c.adv, 'neg') : (o.adv && o.advP && c.partMissing ? '<p class="sf-hint">برای استهلاک پیش‌پرداخت، ناخالص تجمعی بخش ' + CBH_TY_FA[o.on] + ' را وارد کنید.</p>' : '')) + (c.ded ? row('کسورات', c.ded, 'neg') : '') + row('خالص قابل پرداخت', c.net, 'net') : '<p class="sf-hint">با وارد کردن ناخالص تجمعی، خالص قابل پرداخت حساب و در «مبلغ قابل پرداخت» گذاشته می‌شود.</p>';
-    { const em = box.querySelector('.sf-adv-rem'); if(em) em.textContent = o.adv ? 'ماندهٔ پیش‌پرداخت ' + arToman(Math.max(0, o.adv - o.advUsed)) + ' تومان' + (o.cum ? ' · بعد از این ' + arToman(c.advRem) : '') : ''; }
+    if(out) out.innerHTML = o.cum ? row('ناخالص این دوره', c.period) + row('حسن انجام کار (' + toFa(o.ret || 0) + '٪)', c.ret, 'neg') + (c.adv ? row('استهلاک پیش‌پرداخت (' + toFa(o.advP || 0) + '٪' + (box.__advAuto ? ' نسبت پیش‌پرداخت به قرارداد' : '') + (o.on ? ' از بخش ' + CBH_TY_FA[o.on] : '') + ')', c.adv, 'neg') : (o.adv && o.advP && c.partMissing ? '<p class="sf-hint">برای استهلاک پیش‌پرداخت، ناخالص تجمعی بخش ' + CBH_TY_FA[o.on] + ' را وارد کنید.</p>' : '')) + (c.ded ? row('کسورات', c.ded, 'neg') : '') + row('خالص قابل پرداخت', c.net, 'net') : '<p class="sf-hint">با وارد کردن ناخالص تجمعی، خالص قابل پرداخت حساب و در «مبلغ قابل پرداخت» گذاشته می‌شود.</p>';
+    { const em = box.querySelector('.sf-adv-rem'); if(em) em.textContent = o.adv ? 'ماندهٔ پیش‌پرداخت ' + arToman(Math.max(0, o.adv - (c.used || 0))) + ' تومان' + (o.cum ? ' · بعد از این ' + arToman(c.advRem) : '') : ''; }
     if(o.cum && af){ const a = af.querySelector('.a-sAmount'); if(a && !a.__userEdit){ a.value = moneyView(String(c.net)); a.__sf = true; a.dispatchEvent(new Event('input', {bubbles: true})); a.__sf = false; } }
   }
   document.addEventListener('input', e => {
@@ -121609,11 +121611,11 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         chip: red ? {t: 'امروز', c: 'bad'} : null, btn: c.btn ? {t: c.btn === 'ثبت' && /data-hm="(crew|wrk)"/.test(c.attr) ? 'ثبت گزارش' : c.btn, p: red} : null, attr: c.attr, u: red ? 100 : need ? 70 : 40, dt: 0});
     });
     /* ۲) کارتابل تأیید (اسناد، جریمه، مرخصی، مجوز کار، ورود مصالح، چارت، انبار…) */
-    AG.forEach(g => g.rows.forEach(r => I.push({lane: 'act', tab: 'apv', ic: g.ic || HM_I.doc, tone: r.hot ? 'red' : 'sky', t: esc(r.t), sub: esc(g.t), who: r.w || '',
+    AG.forEach(g => g.rows.forEach(r => I.push({lane: 'act', tab: 'apv', ic: g.ic || HM_I.doc, tone: r.hot ? 'red' : 'sky', t: esc(r.t), sub: esc(g.t), who: r.w || '', pp: {l: 'از', n: r.w || ''},
       chip: r.s ? {t: esc(r.s), c: r.hot ? 'bad' : 'warn'} : null, btn: {t: 'بررسی و تأیید', p: true}, go: r.go, u: 80 + Math.min(15, r.d || 0) + (r.hot ? 5 : 0), dt: -(r.d || 0)})));
     /* ۳) مکاتبات و ترانسمیتال‌های منتظر من */
     const IB = window.ibTqRows ? window.ibTqRows() : {inn: [], mine: []};
-    IB.inn.forEach(o => I.push({lane: 'act', tab: 'apv', ic: HM_I.doc, tone: o.d > 7 ? 'red' : 'sky', t: esc(o.t), sub: esc([o.k, o.party || o.by].filter(Boolean).join(' · ')), who: o.by,
+    IB.inn.forEach(o => I.push({lane: 'act', tab: 'apv', ic: HM_I.doc, tone: o.d > 7 ? 'red' : 'sky', t: esc(o.t), sub: esc([o.k, o.party].filter(Boolean).join(' · ')), who: o.by, pp: {l: 'از', n: o.by || ''},
       chip: {t: o.d ? faDur(o.d) + ' منتظر' : 'تازه', c: o.d > 7 ? 'bad' : o.d ? 'warn' : 'mut'}, btn: {t: 'بررسی', p: false}, go: () => window.ibTrOpen(o.id), u: 75 + Math.min(15, o.d), dt: -o.d}));
     /* ۴) کارهای باز من: عقب از موعد و موعد تا هفت روز (همان تعریف کاشی‌های بالا) */
     const used = new Set();
@@ -121621,30 +121623,45 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       used.add(String(pick(r,T.id) || r.__admId || ''));
       const late = dd < 0, du = pick(r,T.due), m2 = String(pick(r,T.m2) || '').trim();
       I.push({lane: 'due', tab: late ? 'late' : 'soon', ic: kindI(r), tone: late ? 'red' : dd <= 1 ? 'amb' : 'ind', t: esc(ttl(r)),
-        sub: esc(kindL(r) + ' · موعد ' + (taskDate(normDate(du)) || toFa(du))), who: m2 && nameKey(m2) !== mk ? m2 : '',
+        sub: esc(kindL(r) + ' · موعد ' + (taskDate(normDate(du)) || toFa(du))), who: m2 && nameKey(m2) !== mk ? m2 : '', pp: {l: 'با', n: m2 && nameKey(m2) !== mk ? m2 : ''},
         chip: {t: late ? faDur(-dd) + ' عقب' : dd === 0 ? 'موعد امروز' : dd === 1 ? 'موعد فردا' : toFa(dd) + ' روز مانده', c: late ? 'bad' : dd <= 1 ? 'warn' : 'mut'},
         btn: {t: 'باز کردن', p: false}, go: () => tqOpenRow(r), row: r, u: late ? 60 + Math.min(20, -dd) : 50 - dd * 3, dt: dd}); });
     /* ۵) پیگیری‌های سپرده به من (کارت‌های فعالیت)، بی‌تکرار با موعدها */
     const W = (G && G.work || []).filter(x => x && x.cat !== 'missing' && (x.forMe || (x.whos || [x.who]).some(n => n && nameKey(n) === mk)) && !(x.goto && x.goto.id && used.has(String(x.goto.id))));
     homeMineList = W;
-    W.forEach(x => I.push({lane: 'fol', tab: 'fol', ic: x.__p === 'b-adm' ? HM_I.doc : (HM_I.task || HM_I.clock), tone: x.level === 'hot' ? 'red' : x.level === 'warm' ? 'amb' : 'vio',
-      t: esc(x.title || ''), sub: esc(h3WhoLine(x) || x.text || x.stage || (x.__p === 'b-adm' ? 'سند' : 'اجرایی')), who: x.who && nameKey(x.who) !== mk ? x.who : '',
+    /* یک مورد یک بار: کارت‌های هم‌عنوان و هم‌شرح (مثلاً همان سند در چند دسته) تکرار نمی‌شوند */
+    const wSeen = new Set(), dueT = new Set(I.filter(x => x.lane === 'due').map(x => String(x.t)));
+    W.filter(x => { const k = String(x.title || '').replace(/\s+/g, ' ').trim() + '|' + String(h3WhoLine(x) || x.text || x.stage || ''); if(wSeen.has(k) || dueT.has(esc(x.title || ''))) return false; wSeen.add(k); return true; }).forEach(x => I.push({lane: 'fol', tab: 'fol', ic: x.__p === 'b-adm' ? HM_I.doc : (HM_I.task || HM_I.clock), tone: x.level === 'hot' ? 'red' : x.level === 'warm' ? 'amb' : 'vio',
+      t: esc(x.title || ''), sub: esc(h3WhoLine(x) || x.text || x.stage || (x.__p === 'b-adm' ? 'سند' : 'اجرایی')), who: x.who && nameKey(x.who) !== mk ? x.who : '', pp: {l: 'با', n: x.who && nameKey(x.who) !== mk ? x.who : ''},
       chip: x.level === 'hot' ? {t: 'فوری', c: 'bad'} : x.level === 'warm' ? {t: 'نزدیک موعد', c: 'warn'} : null, btn: {t: 'پیگیری', p: false}, go: () => tqOpenWork(x),
       row: (function(){ try{ const k = deckKindOf(x); const r = k && k !== 'task' ? deckRowOf(x, k) : null; return r ? {__admKind: k, __admRow: r} : null; }catch(e){ return null; } })(),
       u: x.level === 'hot' ? 55 : x.level === 'warm' ? 35 : 20, dt: x.level === 'hot' ? 0 : x.level === 'warm' ? 3 : 30}));
     /* ۶) ارسالی‌های من: اسنادم در بررسی داخلی دیگران، و مکاتباتی که فرستاده‌ام و هنوز در صف است */
     ((tk && tk.waitL) || []).forEach(r => { let H = null; try{ H = admHeldBy(r.__admKind, r.__admRow); }catch(e){} const dd = H && H.days > 0 ? H.days : 0;
-      I.push({lane: 'wait', tab: 'sent', ic: kindI(r), tone: 'ind', t: esc(ttl(r)), sub: esc(kindL(r) + (H && H.who ? ' · نزد ' + H.who : ' · بررسی داخلی')), who: (H && H.who) || '',
+      I.push({lane: 'wait', tab: 'sent', ic: kindI(r), tone: 'ind', t: esc(ttl(r)), sub: esc(kindL(r) + (H && H.who ? '' : ' · بررسی داخلی')), who: (H && H.who) || '', pp: {l: 'نزد', n: (H && H.who) || ''},
         chip: {t: dd ? faDur(dd) + ' در بررسی' : 'تازه', c: dd > 7 ? 'warn' : 'mut'}, btn: {t: 'دیدن', p: false}, go: () => tqOpenRow(r), row: r, u: 10 + Math.min(10, dd), dt: -dd}); });
     /* یک سند یک بار: قرارداد و الحاقیه‌هایش یک پرونده‌اند (همان قاعدهٔ شمارش اسناد) */
     const secK = r => { let g = ''; if(r.__admKind === 'contract'){ try{ g = cctNoK(r.__admRow); }catch(e){} } return r.__admKind + ':' + (g ? '#' + g : String(pick(r.__admRow, AD.id) || '')); };
     const secSeen = new Set(((tk && tk.waitL) || []).map(secK));
     ((tk && tk.secL) || []).slice().sort((a, b) => (cctAddV0(b) - cctAddV0(a))).forEach(r => { const sk0 = secK(r); if(secSeen.has(sk0)) return; let H = null, hot = false; try{ H = admHeldBy(r.__admKind, r.__admRow); }catch(e){} try{ hot = !!admCardHot(r.__admKind, r.__admRow); }catch(e){}
       if(!((H && H.who && nameKey(H.who) !== mk) || hot)) return; secSeen.add(sk0); const dd = H && H.days > 0 ? H.days : 0, own = String(pick(r,T.m1) || '').trim(), who = (H && H.who) || own;
-      I.push({lane: 'wait', tab: 'sent', sec: 1, ic: kindI(r), tone: hot ? 'red' : 'ind', t: esc(ttl(r)), sub: esc(kindL(r) + ' · بخش من' + (who ? ' · نزد ' + who : '')), who,
-        chip: hot ? {t: 'بحرانی', c: 'bad'} : {t: dd ? faDur(dd) + ' نزد ' + (who || 'دیگران') : 'تازه', c: dd > 7 ? 'warn' : 'mut'}, btn: {t: 'پیگیری', p: hot}, go: () => tqOpenRow(r), row: r, u: (hot ? 45 : 8) + Math.min(10, dd), dt: -dd}); });
-    IB.mine.forEach(o => I.push({lane: 'wait', tab: 'sent', ic: HM_I.doc, tone: 'ind', t: esc(o.t), sub: esc(o.k + (o.to ? ' · برای ' + o.to : ' · صف بررسی')), who: o.to,
+      I.push({lane: 'wait', tab: 'sent', sec: 1, ic: kindI(r), tone: hot ? 'red' : 'ind', t: esc(ttl(r)), sub: esc(kindL(r) + ' · بخش من'), who, pp: {l: 'نزد', n: who},
+        chip: hot ? {t: 'بحرانی', c: 'bad'} : {t: dd ? faDur(dd) + ' در بررسی' : 'تازه', c: dd > 7 ? 'warn' : 'mut'}, btn: {t: 'پیگیری', p: hot}, go: () => tqOpenRow(r), row: r, u: (hot ? 45 : 8) + Math.min(10, dd), dt: -dd}); });
+    IB.mine.forEach(o => I.push({lane: 'wait', tab: 'sent', ic: HM_I.doc, tone: 'ind', t: esc(o.t), sub: esc(o.k + (o.to ? '' : ' · صف بررسی')), who: o.to, pp: {l: 'نزد', n: o.to || ''},
       chip: {t: o.d ? faDur(o.d) + ' در صف' : 'تازه', c: o.d > 7 ? 'warn' : 'mut'}, btn: {t: 'دیدن', p: false}, go: () => window.ibTrOpen(o.id), u: 10 + Math.min(10, o.d), dt: -o.d}));
+    /* ۸۸۷: پیگیری‌های فوری پروژه (نه فقط سپرده به من) در همان ستون «پیگیری‌ها»؛ هر سند یا کار فقط یک بار در کل کانبان */
+    { const ids = new Set(used), tl = new Set(), allT = new Set(I.map(x => String(x.t)));
+      I.forEach(x => { if(x.row){ try{ const ar = x.row.__admRow || x.row; const id = String(pick(ar, AD.id) || pick(ar, T.id) || x.row.__admId || ''); if(id) ids.add(id); }catch(e){} } });
+      W.forEach(x => { if(x.goto && x.goto.id) ids.add(String(x.goto.id)); tl.add(String(x.title || '').replace(/\s+/g, ' ').trim()); });
+      (G && G.work || []).filter(x => x && x.cat !== 'missing' && x.level === 'hot' && W.indexOf(x) === -1).forEach(x => {
+        /* هم شناسه و هم عنوان: یک بند تکراری در چند جلسه هم یک بار می‌آید */
+        const id = x.goto && x.goto.id ? String(x.goto.id) : '', tt = String(x.title || '').replace(/\s+/g, ' ').trim(); if((id && ids.has(id)) || tl.has(tt) || allT.has(esc(x.title || ''))) return; if(id) ids.add(id); tl.add(tt);
+        const hw = (x.whos && x.whos.length ? x.whos : [x.who]).filter(Boolean)[0] || '';
+        I.push({lane: 'fol', tab: 'fol', prj: 1, ic: x.__p === 'b-adm' ? HM_I.doc : (HM_I.task || HM_I.clock), tone: x.level === 'hot' ? 'red' : 'amb',
+          t: esc(x.title || ''), sub: esc('پروژه · ' + (x.stage || x.text || (x.__p === 'b-adm' ? 'سند' : 'اجرایی'))), who: hw, pp: {l: 'نزد', n: hw},
+          chip: x.level === 'hot' ? {t: 'فوری', c: 'bad'} : {t: 'نزدیک موعد', c: 'warn'}, btn: {t: 'پیگیری', p: false}, go: () => tqOpenWork(x),
+          row: (function(){ try{ const k = deckKindOf(x); const r = k && k !== 'task' ? deckRowOf(x, k) : null; return r ? {__admKind: k, __admRow: r} : null; }catch(e){ return null; } })(),
+          u: x.level === 'hot' ? 40 : 18, dt: x.level === 'hot' ? 0 : 3}); }); }
     /* ۷) ایمنی: اقدام‌های اصلاحی باز (با پیمانکار و موعد اقدام) */
     if(tqTabOk('hse')){
       if(hseState.t) (hseState.list || []).filter(r => r && r.aSt === 'open').forEach(r => {
@@ -121679,7 +121696,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
       else if(!tqTabOff().has('prc')) tqLazy('prc', () => prcLoad());
     }
     /* صورت وضعیت و قرارداد: عکس پیمانکار (طرف سند) روی کارت، نه بررسی‌کننده */
-    I.forEach(x => { if(!x.row) return; try{ const k = x.row.__admKind, ar = x.row.__admRow || x.row; if(k === 'statement' || k === 'contract'){ const pt = String(admParty(k, ar) || '').trim(); if(pt) x.who = pt; } }catch(e){} delete x.row; });
+    I.forEach(x => { if(!x.row) return; try{ const k = x.row.__admKind, ar = x.row.__admRow || x.row; if(k === 'statement' || k === 'contract'){ const pt = String(admParty(k, ar) || '').trim(); if(pt){ if(x.pp && x.pp.n){ x.sub += ' · ' + esc(pt); if(nameKey(pt) !== nameKey(x.pp.n)) x.pty = pt; } else x.who = pt; } } }catch(e){} delete x.row; });
     return I;
   }
   /* خواندن بی‌صدای ایمنی/تدارکات برای ستون خودشان؛ یک بار، بعد فقط همان قاب دوباره کشیده می‌شود */
@@ -121733,11 +121750,14 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const sortF = (a, b) => (b.u - a.u) || (a.dt - b.dt);
     const row = x => { const i = tqGo.push(x.go || null) - 1, act = x.go ? 'data-tqgo="' + i + '"' : (x.attr || '');
       const tt = (x.t + ' — ' + x.sub).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;');
-      return '<div class="tq-r tqt-' + x.tone + '"><button type="button" class="tq-rm" title="' + tt + '" ' + act + '><span class="tq-ri">' + x.ic + '</span>'
-        + '<span class="tq-rx"><b>' + x.t + '</b><small>' + x.sub + '</small></span></button>'
-        + '<span class="tq-ra">' + (x.chip ? '<em class="tq-c ' + x.chip.c + '">' + x.chip.t + '</em>' : '<span></span>')
-        + '<span class="tq-rf">' + (x.who ? '<span class="tq-rw" title="' + esc(x.who) + '">' + avatarHtml(x.who, 'sm', true) + '</span>' : '')
-        + (x.btn ? '<button type="button" class="tq-b' + (x.btn.p ? ' p' : '') + '" ' + act + '>' + x.btn.t + '</button>' : '') + '</span></span></div>'; };
+      const P = x.pp && x.pp.n ? x.pp : x.who ? {l: '', n: x.who} : null, pn = P ? String(P.n).trim() : '';
+      const pnS = pn.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '');
+      return '<div class="tq-r tqt-' + x.tone + '"><button type="button" class="tq-rm" title="' + tt + '" ' + act + '>'
+        + '<span class="tq-rh"><span class="tq-ri">' + x.ic + '</span><small class="tq-rk">' + x.sub + '</small>' + (x.chip ? '<em class="tq-c ' + x.chip.c + '">' + x.chip.t + '</em>' : '') + '</span>'
+        + '<b class="tq-rt">' + x.t + '</b></button>'
+        + '<span class="tq-ra">' + (P ? '<span class="tq-rp">' + avatarHtml(pn, 'sm', true) + '<span class="tq-rpn">' + (P.l ? '<i>' + P.l + '</i>' : '') + '<b title="' + esc(pn) + '">' + esc(pnS) + '</b></span></span>' : '<span class="tq-rp"></span>')
+        + (x.pty ? '<span class="tq-rpt" title="' + esc('طرف قرارداد: ' + x.pty) + '">' + avatarHtml(x.pty, 'sm', true) + '</span>' : '')
+        + (x.btn ? '<button type="button" class="tq-b' + (x.btn.p ? ' p' : '') + '" ' + act + '>' + x.btn.t + '</button>' : '') + '</span></div>'; };
     const loading = !tk && !I.length;
     let main;
     if(tool && tool.L) main = '<div class="tq-tool" data-tool="' + tool.k + '">' + (tool.head || '') + (!tool.loaded ? hmSkel(3) : tool.L.length ? '<div class="tq-grid">' + tool.L.slice(0, tqSt.more[tool.k] ? 60 : 12).map(row).join('') + '</div>'
@@ -121749,7 +121769,7 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
         const more = L.length > MX ? '<button type="button" class="tq-lm" data-tqmore="' + k + '">' + toFa(L.length - MX) + ' مورد دیگر</button>'
           : open && L.length > 5 ? '<button type="button" class="tq-lm" data-tqmore="' + k + '">کمتر</button>' : '';
         const pr = k === 'fol' && X.some(x => x.k === 'pr') ? '<button type="button" class="tq-lm" data-tqt="pr">همهٔ پیگیری‌های پروژه</button>' : '';
-        return '<div class="tq-ln lane-' + k + '"><div class="tq-lh"><b>' + t + '</b><em>' + toFa(L.length) + '</em><small>' + (k === 'wait' && L.some(x => x.sec) ? 'ارسالی‌های من و بخش من' : s) + '</small></div><div class="tq-lc">'
+        return '<div class="tq-ln lane-' + k + '"><div class="tq-lh"><b>' + t + '</b><em>' + toFa(L.length) + '</em><small>' + (k === 'wait' && L.some(x => x.sec) ? 'ارسالی‌های من و بخش من' : k === 'fol' && L.some(x => x.prj) ? 'سپرده به من و فوری‌های پروژه' : s) + '</small></div><div class="tq-lc">'
           + (L.length ? L.slice(0, MX).map(row).join('') : '<div class="tq-le">' + HM_I.ok + '<span>چیزی در این ستون نیست</span></div>') + more + pr + '</div></div>'; }).join('') + '</div>';
     const tb = (k, t, n, h, ic) => '<button type="button" role="tab" data-tqt="' + k + '" class="' + (k === tqSt.tab ? 'on' : '') + '" aria-selected="' + (k === tqSt.tab) + '">' + (ic || '') + '<span>' + t + '</span>' + (n ? '<i class="' + (h ? 'hot' : '') + '">' + toFa(n) + '</i>' : '') + '</button>';
     const tabs = '<div class="tq-tabs" role="tablist" aria-label="کارهای امروز من">' + tb('kb', 'کارهای امروز من', loading ? 0 : I.length, I.some(x => x.chip && x.chip.c === 'bad'), TQ_KB_I)
@@ -122355,12 +122375,25 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
   });
   document.addEventListener('mouseleave', e => { const t = e.target; if(t && t.classList && (t.classList.contains('hdb') || t.classList.contains('hzk'))){ const tt = t.querySelector('.hdb-tt'); if(tt) tt.hidden = true; } }, true);
   /* سربرگ ساده و نفتی تیرهٔ خانه: وضعیت و تاریخ، نام پروژه، روز چندم از مدت قرارداد؛ «ثبت تازه» و کارتابل */
-  function h3HeroPic(pj){
-    let ph = ''; try{ const ims = pj.images || [], cv = +pj.cover || 0, ord = ims.map((u, i) => i).sort((x, y) => (x === cv ? -1 : y === cv ? 1 : x - y));
-      ord.some(i => { const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return false; const a = attachList(ims[i])[0]; ph = a ? wsImgFull(a) : ''; return !!ph; }); }catch(e){}
-    if(!ph){ try{ const P0 = wsHeroPics(); if(P0.length) ph = P0[0].h; }catch(e){} }
-    return ph;
+  /* ۸۸۷: یک عکس برای سربرگ همهٔ صفحه‌ها (خانه، میز کار، اسناد، گزارش‌ها): اول عکس جلد پروژه، بعد آخرین عکس کارگاه؛
+     با شرح همان عکس (فعالیت، محل، تاریخ) اگر در گالری یا گزارش روزانه ثبت شده */
+  function h3HeroPick(pj){
+    pj = pj || {}; const capOf = x => x ? [x.t && x.t !== 'تصویر پروژه' ? x.t : '', x.fl, x.d ? (faDateLong(x.d) || toFa(x.d)) : ''].filter(Boolean).join(' · ') : '';
+    let G = []; try{ G = (window.glHeroPics && window.glHeroPics()) || []; }catch(e){}
+    if(!G.length){ try{ G = (window.glPhotosNow ? window.glPhotosNow() : []).filter(x => x.src === 'pg' || x.src === 'rep'); }catch(e){} }
+    const kOf = a => a && (a.key || a.url || a.full) || '';
+    const capFor = a => { const k = kOf(a); const x = k && G.find(y => y && y.a && kOf(y.a) === k && y.src !== 'pj'); return capOf(x); };
+    let a = null; try{ const ims = pj.images || [], cv = +pj.cover || 0, ord = ims.map((u, i) => i).sort((x, y) => (x === cv ? -1 : y === cv ? 1 : x - y));
+      ord.some(i => { const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return false; let b = null; try{ b = attachList(ims[i])[0]; }catch(e){} if(b && wsImgFull(b)){ a = b; return true; } return false; }); }catch(e){}
+    if(a) return {a, h: wsImgFull(a), cap: capFor(a)};
+    const x = G.find(y => y && y.a && y.src !== 'pj' && wsImgFull(y.a));
+    return x ? {a: x.a, h: wsImgFull(x.a), cap: capOf(x)} : null;
   }
+  function h3HeroPic(pj){ const P = h3HeroPick(pj); return P ? P.h : ''; }
+  window.h3HeroPic = h3HeroPic; window.h3HeroPick = h3HeroPick;
+  /* شرح عکس سربرگ: نقطهٔ سبز و یک خط */
+  const h3HeroCap = (P, cls) => P && P.cap ? '<div class="' + cls + '" title="' + esc(P.cap) + '"><i></i><span>' + esc(P.cap) + '</span></div>' : '';
+  window.h3HeroCap = h3HeroCap;
   /* «نمای پروژه» (نمودارها) فقط نمایش یا پنهان؛ انتخاب نمودارها در «الگوی خانه» */
   const hzBandOff = () => { try{ return localStorage.getItem('siteLogM.hzBand.v1') === '0'; }catch(e){ return false; } };
   const HZ_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -122383,30 +122416,19 @@ html.pmb-on, html.pmb-on body{overflow:hidden;}
     const SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
     /* عکس اصلی پروژه کمرنگ پشت قاب؛ بی‌عکس، طرح خطی ساختمان */
     /* آخرین عکس‌های کارگاه (گالری پیشرفت و گزارش روزانه)؛ گالری یک بار بی‌صدا خوانده می‌شود و خانه دوباره کشیده می‌شود */
-    let P = [], G0 = null; try{ G0 = window.glHeroPics ? window.glHeroPics() : null; }catch(e){}
-    if(G0){ P = G0.filter(x => x.src !== 'pj').slice(0, 4); if(!P.length) P = G0.slice(0, 4); }
-    else if(!tqHead.__gl && window.glHeroLoad){ tqHead.__gl = 1;
+    let G0 = null; try{ G0 = window.glHeroPics ? window.glHeroPics() : null; }catch(e){}
+    if(!G0 && !tqHead.__gl && window.glHeroLoad){ tqHead.__gl = 1;
       setTimeout(() => { try{ window.glHeroLoad().then(L => { const bx = document.getElementById('homeView'), ph0 = document.getElementById('panelHome');
             /* فقط اگر هنوز خانه روی صفحه است؛ وگرنه دفعهٔ بعد که خانه کشیده شود عکس‌ها هستند */
             if(L && L.length && bx && ph0 && !ph0.hidden && bx.getClientRects().length){ bx.__h = ''; homeRender(); } }).catch(() => {}); }catch(e){} }, 1500); }
-    /* آخرین عکس‌های کارگاه، محو در گوشهٔ قاب؛ چند عکس آرام جای هم را می‌گیرند (فقط با CSS، بی تایمر). بی‌عکس: عکس اصلی پروژه */
-    /* ۸۸۲: هر نوع پیوست با نشانی درست خودش: فضای ابری (s3) با همان بارگذار امضاشدهٔ سایت، فضای سامانه و لینک مستقیم، گوگل‌درایو با پیش‌نمایش بزرگ.
-       بی‌عکس کارگاه: تصاویر پروژه (عکس جلد اول، نقشه نه) */
-    const heroImg = (a, i) => { const st = ' alt="" decoding="async" style="--i:' + i + '"', er = ' onerror="var p=this.parentNode;this.remove();if(p&&!p.querySelector(\'img\'))p.remove()"';
-      if(!a || ATT_KIND(a.ext) !== 'img') return '';
-      if(a.src === 's3'){ let loc = ''; try{ loc = s3Local.get(a.key) || ''; }catch(e){} return loc ? '<img src="' + esc(loc) + '"' + st + er + '>' : '<img class="s3t" referrerpolicy="no-referrer" data-tk="' + (a.slot === 2 ? 2 : 1) + ':' + esc(a.key) + '"' + st + '>'; }
-      if(a.src === 'drive'){ const m = a.url.match(/\/d\/([\w-]{10,})/) || a.url.match(/[?&]id=([\w-]{10,})/); return m ? '<img src="https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200" referrerpolicy="no-referrer"' + st + er + '>' : ''; }
-      return /^https?:/.test(a.url || '') ? '<img src="' + esc(a.url) + '"' + st + er + '>' : ''; };
-    /* ۸۸۴: اول عکس جلد خود پروژه، بعد آخرین عکس‌های کارگاه (تا ۴ عکس، آرام جای هم را می‌گیرند) */
-    let A = []; try{ const seen = new Set(), add = a => { const k = a && (a.full || a.key || a.url); if(!a || !k || seen.has(k) || ATT_KIND(a.ext) !== 'img' || A.length >= 4) return; seen.add(k); A.push(a); };
-      const ims = pj.images || [], cv = +pj.cover || 0; ims.map((u, i) => i).sort((x, y) => (x === cv ? -1 : y === cv ? 1 : x - y)).some(i => { const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return false; let a = null; try{ a = attachList(ims[i])[0]; }catch(e){} if(a && ATT_KIND(a.ext) === 'img'){ add(a); return true; } return false; });
-      P.forEach(x => add(x && x.a)); }catch(e){}
-    const IM = A.map(heroImg).filter(Boolean), phH = IM.length ? '<div class="tq-ph tqx-' + IM.length + '" aria-hidden="true">' + IM.map((h, i) => h.replace(/--i:\d+/, '--i:' + i)).join('') + '</div>' : '';
+    /* ۸۸۷: همان یک عکس صفحه‌های دیگر، با شرحش */
+    let HP = null; try{ HP = h3HeroPick(pj); }catch(e){}
+    const phH = HP ? '<div class="tq-ph tqx-1" aria-hidden="true">' + HP.h + '</div>' : '';
     return '<section class="tq h3-a' + (tqCtx.on ? ' tq-join' : '') + (phH ? ' has-ph' : '') + '" style="--i:0"><div class="tq-top">' + phH
       + '<div class="tq-hd"><div class="tq-tx">'
       +   '<div class="tq-mt">' + (pj.status ? '<b>' + esc(pj.status) + '</b>' : '') + '<span>' + esc(dl) + '</span></div>'
       +   '<h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button></h1>'
-      +   (sum ? '<p class="tq-sum">' + sum + '</p>' : '') + '<div class="tq-row">' + pr + (window.wxHeroHtml ? window.wxHeroHtml() : '') + '</div></div></div>'
+      +   (sum ? '<p class="tq-sum">' + sum + '</p>' : '') + h3HeroCap(HP, 'tq-cap') + '<div class="tq-row">' + pr + (window.wxHeroHtml ? window.wxHeroHtml() : '') + '</div></div></div>'
       + (pjN > 1 ? '<div class="tq-ac"><button type="button" class="tq-hb ic" data-pjsw="1" aria-haspopup="true" title="تعویض پروژه · ' + toFa(pjN) + ' پروژه" aria-label="تعویض پروژه">' + SW + '</button></div>' : '')
       + '</div>';
   }
