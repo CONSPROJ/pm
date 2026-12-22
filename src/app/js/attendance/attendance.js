@@ -356,7 +356,7 @@
     else if(atn.tab === 'cfg') main = '<section class="ax-card">' + axCfgHtml() + axqCfgHtml() + '</section>';
     if(HD) HD.hidden = !tabs.length;
     if(TB){ const th = axTabsHtml(tabs); if(TB.__h !== th){ TB.innerHTML = th; TB.__h = th; } }
-    A.innerHTML = '<div class="ax-w">' + axSelfHtml() + main + '</div>';
+    uiView(A, '<div class="ax-w">' + axSelfHtml() + main + '</div>');
   };
   /* ---- گزارش (بخش گزارش‌ها) ---- */
   function axMonthHtml(d){
@@ -387,10 +387,10 @@
     try{ await Promise.all([attLoadCfg(), attLoadMonth(attYm(atn.day))]); }catch(e){}
     const mon = atn.view === 'mon', p = faParts(axN(atn.day)) || [0, 1, 1];
     const nav = mon ? '<div class="ax-nav"><button type="button" data-attnv="-1" aria-label="ماه قبل">' + AXI.prev + '</button><b class="ax-mn">' + esc(AX_MN[p[1] - 1] + ' ' + toFa(p[0])) + '</b><button type="button" data-attnv="1" aria-label="ماه بعد">' + AXI.next + '</button></div>' : axDateNav(atn.day, 'data-attnv');
-    R.innerHTML = '<div class="ax-w"><section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>گزارش حضور و غیاب پرسنل</b><small>' + esc(mon ? 'ماه ' + AX_MN[p[1] - 1] + ' ' + toFa(p[0]) : axLong(atn.day)) + '</small></div>'
+    uiView(R, '<div class="ax-w"><section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>گزارش حضور و غیاب پرسنل</b><small>' + esc(mon ? 'ماه ' + AX_MN[p[1] - 1] + ' ' + toFa(p[0]) : axLong(atn.day)) + '</small></div>'
       + '<div class="ax-sw"><button type="button" data-atnv="day"' + (!mon ? ' class="on"' : '') + '>روزانه</button><button type="button" data-atnv="mon"' + (mon ? ' class="on"' : '') + '>ماهانه</button></div>' + nav
       + '<div class="ax-hb"><button type="button" class="ax-sec" data-axcsv>' + AXI.dl + 'اکسل</button><button type="button" class="ax-sec" data-axprint>' + AXI.pr + 'چاپ</button></div></div>'
-      + axTools('rep', 'جست‌وجوی نام…') + (mon ? axMonthHtml(atn.day) : axDayHtml(atn.day, 'rep')) + '</section></div>';
+      + axTools('rep', 'جست‌وجوی نام…') + (mon ? axMonthHtml(atn.day) : axDayHtml(atn.day, 'rep')) + '</section></div>');
   };
   function axCsv(){
     const mon = atn.view === 'mon', rows = [];

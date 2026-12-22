@@ -79,9 +79,9 @@
     const side = document.getElementById('coSide'); if(side){ const p = co.list.filter(coOpen).length; side.innerHTML = p ? '<b class="prc-hotlbl">' + toFa(p) + ' در انتظار تصمیم</b>' : toFa(co.list.length) + ' مورد'; }
     const tabs = document.getElementById('coTabs');
     if(!coCanW()) co.tab = 'list';
-    if(tabs) tabs.innerHTML = '<button type="button" class="kcap sm' + (co.tab === 'list' ? ' on' : '') + '" data-cotab="list">فهرست تغییرات و ادعاها' + (co.list.filter(coOpen).length ? '<i class="wh-n">' + toFa(co.list.filter(coOpen).length) + '</i>' : '') + '</button>'
-      + (coCanW() ? '<button type="button" class="kcap sm' + (co.tab === 'new' ? ' on' : '') + '" data-cotab="new">ثبت تازه</button>' : '');
-    body.innerHTML = '<div class="wh-in">' + (co.tab === 'new' ? coFormHtml() : coListHtml()) + '</div>';
+    if(tabs) uiPaint(tabs, '<button type="button" class="kcap sm' + (co.tab === 'list' ? ' on' : '') + '" data-cotab="list">فهرست تغییرات و ادعاها' + (co.list.filter(coOpen).length ? '<i class="wh-n">' + toFa(co.list.filter(coOpen).length) + '</i>' : '') + '</button>'
+      + (coCanW() ? '<button type="button" class="kcap sm' + (co.tab === 'new' ? ' on' : '') + '" data-cotab="new">ثبت تازه</button>' : ''));
+    uiView(body, '<div class="wh-in">' + (co.tab === 'new' ? coFormHtml() : coListHtml()) + '</div>');
   }
   window.coRender = coRender;
   window.coVisible = () => { try{ return coCanW() || can('co.view'); }catch(e){ return false; } };

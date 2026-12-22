@@ -52,17 +52,21 @@
     const tab0 = wrkTab;
     const had = box.firstElementChild && !box.querySelector(':scope > .empty');
     if(had){
-      box.style.minHeight = box.offsetHeight + 'px';
-      box.classList.add('wk-busy');
+      /* کم‌رنگ شدن فقط وقتی خواندن واقعاً طول بکشد؛ با تغییرهای کوچک صفحه چشمک نمی‌زند */
+      clearTimeout(box.__wkB);
+      box.__wkB = setTimeout(() => { if(tok === wrkRenderTok) box.classList.add('wk-busy'); }, tab0 === wrkRenderedTab ? 900 : 120);
     }else{
       box.innerHTML = '<div class="wk-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
     }
     const stale = () => tok !== wrkRenderTok;
     const paint = html => {
       if(stale()) return false;
-      box.innerHTML = html;
+      clearTimeout(box.__wkB);
+      /* همان زبانه: فقط تکهٔ عوض‌شده. زبانهٔ تازه: ساخت کامل */
+      if(tab0 !== wrkRenderedTab) box.replaceChildren();
+      uiPaint(box, html, {keep: WRK_KEEP});
       box.classList.remove('wk-busy');
-      requestAnimationFrame(() => { box.style.minHeight = ''; });
+      try{ wm3Sync(); }catch(e){}
       return true;
     };
     const cap = document.getElementById('wrkManCap');
@@ -112,7 +116,7 @@
       }
     }catch(e){
       if(stale()) return;
-      box.classList.remove('wk-busy'); box.style.minHeight = '';
+      clearTimeout(box.__wkB); box.classList.remove('wk-busy');
       box.innerHTML = '<div class="empty">دریافت اطلاعات انجام نشد.</div>';
     }
   }

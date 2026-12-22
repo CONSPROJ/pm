@@ -117,6 +117,7 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
   eq('اضافه‌کاری دو بازه', [W.wrkOtH({t1: '17:00', t2: '19:00', t3: '21:00', t4: '23:30'}), W.wrkOtH({t3: '21:00', t4: '22:00'}), W.wrkOtH({})], [4.5, 1, null]);
   eq('ساعت پیش‌فرض', [W.wrkDefTimes(FR, {}), W.wrkDefTimes(SAT, {}), W.wrkDefTimes(SAT, {role: 'نگهبان شب'})], [['08:00', '13:00'], ['08:00', '17:00'], ['20:00', '08:00']]);
   eq('جمعه بی‌قاعده', W.wrkDayCount(FR, 4), 4); W.setLaborHooks({friFull: () => true}); eq('جمعه با قاعده', [W.wrkDayCount(FR, 4), W.wrkDayCount(FR, 0), W.wrkDayCount(SAT, 4)], [8, 0, 4]);
+  eq('جمعهٔ بی‌ثبت تعطیل است', [[FR, 0], [FR, 1], [SAT, 0]].map(x => W.wrkCountsAt(...x)), [false, true, true]); W.setLaborHooks({friWork: () => true}); eq('جمعه روز کاری', W.wrkCountsAt(FR, 0), true);
   const w = {role: 'کارگر', pay: 100, ph: [{m: '1405/03', p: 200}, {m: '1405/08', p: 300}], periods: W.wrkNormPeriods([{from: '1405/06/01', to: '', role: 'بنا'}, {from: '1405/01/01', to: '1405/03/31'}])};
   eq('دورهٔ حضور', ['1404/12/29', '1405/01/01', '1405/03/31', '1405/04/01', '1405/06/01'].map(d => W.wrkOnDay(w, d)), [false, true, true, false, true]); eq('هنوز هست', W.wrkIsHere(w), true);
   eq('سمت هر دوره', ['1405/02/01', '1405/07/01'].map(d => W.wrkRole(w, d)), ['کارگر', 'بنا']);

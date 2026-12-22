@@ -3,12 +3,15 @@
      حدود ۱۲۰ سطر اول ساخته می‌شود (هر فهرست سهم خودش، دست‌کم ۶ سطر)؛ بقیه پشت دکمهٔ «نمایش …» می‌مانند و با نزدیک شدن اسکرول یا زدن دکمه
      ساخته می‌شوند. داده‌ها (جست‌وجو، فیلتر، خروجی، شمارها) از ردیف‌ها خوانده می‌شود نه از صفحه، پس دست نمی‌خورند. */
   const ADM_LZ = new Map(); let admLzBudget = 1e9, admLzSeq = 0; const ADM_LZ_STEP = 60;
-  window.__admLzReset = n => { admLzBudget = n; };
+  /* تعداد سطرهایی که کاربر با اسکرول باز کرده می‌ماند؛ وگرنه با هر تغییر، فهرست کوتاه می‌شد و صفحه بالا می‌پرید */
+  const ADM_LZ_SEEN = new Map(); let admLzAt = '', admLzNo = 0;
+  window.__admLzReset = (n, at) => { admLzBudget = n; admLzAt = at || ''; admLzNo = 0; };
   window.__admLzClear = () => ADM_LZ.clear();
   function admFastList(items, fastOf){
-    const n = items.length; let take = Math.min(n, Math.max(4, admLzBudget)); if(n - take <= 4) take = n; admLzBudget -= take;
+    const n = items.length, seen = admLzAt + '|' + (admLzNo++); let take = Math.min(n, Math.max(4, admLzBudget)); admLzBudget -= take;
+    take = Math.min(n, Math.max(take, Math.min(600, ADM_LZ_SEEN.get(seen) || 0))); if(n - take <= 4) take = n;
     let h = items.slice(0, take).map(fastOf).join('');
-    if(take < n){ const key = 'lz' + (++admLzSeq); ADM_LZ.set(key, {rest: items.slice(take), fn: fastOf});
+    if(take < n){ const key = 'lz' + (++admLzSeq); ADM_LZ.set(key, {rest: items.slice(take), fn: fastOf, seen, n: take});
       h += '<button type="button" class="afr-lzmore" data-lzk="' + key + '"><b>نمایش ' + toFa(Math.min(ADM_LZ_STEP, n - take)) + ' مورد بعد · ' + toFa(n - take) + ' مانده</b><small data-lzall="1">همه</small></button>'; }
     return '<div class="adm-fast">' + h + '</div>';
   }
@@ -16,9 +19,9 @@
   function admLzMore(btn, all){
     const e = btn && ADM_LZ.get(btn.dataset.lzk); if(!e){ if(btn) btn.remove(); return; }
     const chunk = e.rest.splice(0, all ? e.rest.length : ADM_LZ_STEP);
-    btn.insertAdjacentHTML('beforebegin', chunk.map(e.fn).join(''));
+    uiBefore(btn, chunk.map(e.fn).join('')); e.n += chunk.length; ADM_LZ_SEEN.set(e.seen, e.n);
     if(e.rest.length) btn.querySelector('b').textContent = 'نمایش ' + toFa(Math.min(ADM_LZ_STEP, e.rest.length)) + ' مورد بعد · ' + toFa(e.rest.length) + ' مانده';
-    else { ADM_LZ.delete(btn.dataset.lzk); try{ admLzIO && admLzIO.unobserve(btn); }catch(er){} btn.remove(); }
+    else { ADM_LZ.delete(btn.dataset.lzk); try{ admLzIO && admLzIO.unobserve(btn); }catch(er){} uiDrop(btn); }
     try{ markAlertCards('#adminView'); }catch(er){}
   }
   const admLzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting && e.target.isConnected) admLzMore(e.target); }), {rootMargin: '800px 0px'}) : null;
@@ -33,13 +36,13 @@
     const frag = html => { const t = document.createElement('div'); t.innerHTML = html; return t; };
     document.querySelectorAll('.afr[data-afr="' + sel + '"]').forEach(b => {
       if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
-      const nb = frag(admFastRow(kind, row)).querySelector('.afr'); if(!nb) return;
+      const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.afr'); if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
       if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });
     if(kind !== 'minute') document.querySelectorAll('#adminView .rv.adm-k.adm-' + kind + '[data-id="' + sel + '"]').forEach(c => {
       if(c.closest('.dk-adm')) return;
-      const nc = frag(admCard(kind, row, true)).querySelector('.rv.adm-k'); if(!nc) return;
+      const nc = frag(admCard(kind, row, true)).querySelector('.rv.adm-k'); if(!nc || uiSwap(c, nc.outerHTML, ADM_PNT)) return;
       if(c.classList.contains('open')){ nc.classList.add('open'); const ax = nc.querySelector('.adm-exp .ax'); if(ax) ax.textContent = '▴'; }
       c.querySelectorAll('details[open]').forEach(d => { const cls = d.className && d.className.split(' ')[0]; const nd = cls && nc.querySelector('details.' + CSS.escape(cls)); if(nd) nd.open = true; });
       c.replaceWith(nc);

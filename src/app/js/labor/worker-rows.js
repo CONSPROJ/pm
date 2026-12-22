@@ -29,7 +29,7 @@
         nc.t1 = (!a || a === dp[0]) ? dn[0] : a; nc.t2 = (!b || b === dp[1]) ? dn[1] : b; }
       if(!wrkCanEditRow(nc)) { skip++; return; }
       nc.auto = false; wrkData[kind].set(key, nc); wrkDirty[kind].add(key); wrkGone[kind].delete(key); n++; });
-    const box = document.getElementById('wrkListBox'); if(box) box.innerHTML = wrkListHtml(kind);
+    wrkListPaint();
     try{ const dt = document.querySelector('[data-wkdirty="' + kind + '"]'); if(dt){ const k2 = wrkDirty[kind].size + wrkGone[kind].size; dt.hidden = !k2; dt.textContent = toFa(k2) + ' تغییر ثبت‌نشده'; } }catch(e){}
     if(n) showDialog('ok', toFa(n) + ' نفر از گزارش ' + toFa(src) + ' آمد', 'مسئول، شرح فعالیت، محل و ساعت پر شد' + (skip ? ' (' + toFa(skip) + ' نفر که امروز ثبت دارند، غایب‌اند یا دیگر فعال نیستند کنار ماندند)' : '') + '. بعد از بررسی و اصلاح، «ثبت» را بزنید.');
     else showDialog('warn', 'چیزی اضافه نشد', 'همهٔ افراد گزارش ' + toFa(src) + ' برای امروز ثبت دارند، غایب‌اند یا دیگر فعال نیستند.');
@@ -63,7 +63,7 @@
         const body = m.querySelector('.wgp'); if(body) body.outerHTML = wrkGrpHtml(); window.wrkGrpChanged();
         try{ shrToast('گروه مشترک «' + r + '» ' + (on ? 'روشن شد' : 'خاموش شد')); }catch(er){} }
       catch(err){ b.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(err)); } }); }
-  window.wrkGrpChanged = () => { try{ const box = document.getElementById('wrkListBox'); if(box && (wrkTab === 'daily' || wrkTab === 'ot')) box.innerHTML = wrkListHtml(wrkTab);
+  window.wrkGrpChanged = () => { try{ if(wrkTab === 'daily' || wrkTab === 'ot') wrkListPaint();
       document.querySelectorAll('[data-wgrp] span').forEach(sp => { sp.innerHTML = 'گروه مشترک' + (window.__wrkGrp && window.__wrkGrp.size ? ' <b>' + toFa(new Set(Array.from(window.__wrkGrp).map(wrkRoleKey)).size) + '</b>' : ''); }); }catch(e){ console.error('wrkGrpChanged', e); } };
   /* زمان ثبت هر سطر (created_at) به شمسی؛ اگر روزِ ثبت بعد از تاریخ گزارش باشد «دیرثبت» است */
   function wrkAtFa(iso){ try{ const d = new Date(iso); if(isNaN(d)) return null; const j = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()), p = x => String(x).padStart(2, '0');
@@ -329,7 +329,7 @@
     return '<div class="wk-top">'
       + '<label class="wk-search">' + ic.search
       +   '<input type="text" class="wrk-search" id="wrkSearch" '
-      +   'placeholder="جست‌وجوی نام، سمت، کد یا نام مهندس" autocomplete="off"></label>'
+      +   'value="' + esc((document.getElementById('wrkSearch') || {}).value || '') + '" placeholder="جست‌وجوی نام، سمت، کد یا نام مهندس" autocomplete="off"></label>'
       + '<div class="wk-tools" role="group" aria-label="خروجی و ورودی">'
       +   '<button type="button" class="wk-tool" data-wdl="' + kind + '" title="دانلود اکسل همین فهرست">' + ic.dl + '<span>دانلود</span></button>'
       +   '<button type="button" class="wk-tool" data-wup="' + kind + '" title="آپلود اکسل">' + ic.up + '<span>بارگذاری</span></button>'
@@ -364,6 +364,7 @@
       const key = w.code || w.name;
       const d = wrkData.daily.get(key) || null;
       const o = wrkData.ot.get(key) || null;
+      if(!wrkCountsAt(day, d || o)) return;
       const st = d ? String(d.state || 'ok') : 'ok';
       const def = wrkDefTimes(day, w) || [];
       /* ساعت ثبت‌شده مقدم است؛ اگر ثبت نشده، ساعت پیش‌فرض همان روز */
@@ -523,8 +524,7 @@
         if(!wrkOnDay(w, d)) return;
         const key = String(w.code || '');
         const rec = dMap.get(d + '¦' + key) || dMap.get(toEn(d) + '¦' + key) || dMap.get(toFa(d) + '¦' + key);
-        /* جمعهٔ بی‌ثبت: تعطیل، نه حضور */
-        if(isF && !rec && !oMap.has(d + '¦' + key)) return;
+        if(!wrkCountsAt(d, rec || oMap.has(d + '¦' + key))) return;
         const g = get(w);
         const st = rec ? String(rec.state || 'ok') : 'ok';
         if(st === 'off'){ g.off++; }
@@ -645,7 +645,7 @@
     (workersAll || []).forEach(w => {
       if(!wrkOnDay(w, day)) return;
       const k = String(w.code || w.name);
-      const d = dMap.get(k) || null, o = oMap.get(k) || null;
+      const d = dMap.get(k) || null, o = oMap.get(k) || null; if(!wrkCountsAt(day, d || o)) return;
       const st = d ? String(d.state || 'ok') : 'ok';
       const def = wrkDefTimes(day, w) || [];
       const t1 = (d && (d.t_in || d.t1)) || (st === 'off' ? '' : (def[0] || ''));
@@ -761,7 +761,7 @@
       days.forEach(dd => {
         const dMap = byDay(daily, dd), oMap = byDay(ot, dd);
         const items = wrkDayItems(dd, dMap, oMap);
-        if(!items.length || isFridayFa(dd) && !dMap.size && !oMap.size) return;
+        if(!items.length) return;
         perDay.push([dd, items]);
       });
       if(perDay.length){

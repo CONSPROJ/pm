@@ -122,7 +122,7 @@
         const qi = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-ws-q]');
         const still = !!list.__h && !!list.offsetParent, snap = wsFxSnap(list);
         list.classList.toggle('ws-still', still);
-        list.innerHTML = wsHtml; list.__h = wsHtml;
+        if(still) uiPaint(list, wsHtml); else list.innerHTML = wsHtml; list.__h = wsHtml;
         wsFxAfter(list, !still, snap);
         if(qi){ const i = list.querySelector('[data-ws-q]'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } }
       }

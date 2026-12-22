@@ -645,8 +645,8 @@
     }
 
     if(mode === 'floor') flrList = list;
-    box.innerHTML = taskStats(list) + (pNames.length ? '' : '<div class="empty">موردی نیست.</div>')
-      + (mode === 'person' ? tkLevelsHtml(sp, people, personBlock, 'open') : pNames.map((p,i) => sp.headAt(i) + personBlock(p, i)).join(''));
+    taskPaint(box, taskStats(list) + (pNames.length ? '' : '<div class="empty">موردی نیست.</div>')
+      + (mode === 'person' ? tkLevelsHtml(sp, people, personBlock, 'open') : pNames.map((p,i) => sp.headAt(i) + personBlock(p, i)).join('')));
     if(window.updateJumpActive) setTimeout(window.updateJumpActive, 60);
     return;
 
@@ -716,7 +716,7 @@
       if(!it) return;
       const keep = tfrScope;
       tfrScope = !!it.list;
-      try{ b.innerHTML = it.fn(); }catch(e){}
+      try{ uiPaint(b, it.fn(), TASK_PNT); }catch(e){}
       finally{ tfrScope = keep; }
     });
   }

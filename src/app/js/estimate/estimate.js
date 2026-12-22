@@ -734,7 +734,7 @@
   function qtRender(){
     const tabs = document.getElementById('qtTabs'), body = document.getElementById('qtBody'); if(!body) return;
     if(!mq.ld){ body.innerHTML = mqEmpty('در حال خواندن…', ''); mqEnsure().then(() => qtRender()); return; }
-    if(tabs) tabs.innerHTML = MQ_TABS.map(([k, t]) => '<button type="button" class="kcap sm' + (mq.tab === k ? ' on' : '') + '" data-mqtab="' + k + '">' + t + '</button>').join('');
+    if(tabs) uiPaint(tabs, MQ_TABS.map(([k, t]) => '<button type="button" class="kcap sm' + (mq.tab === k ? ' on' : '') + '" data-mqtab="' + k + '">' + t + '</button>').join(''));
     if(mq.busy){ clearTimeout(mq.reT); mq.reT = setTimeout(qtRender, 0); return; }
     const ae = document.activeElement, keep = ae && body.contains(ae) ? {sel: mqSelOf(ae), s: ae.selectionStart, e: ae.selectionEnd} : null;
     mq.busy = true;

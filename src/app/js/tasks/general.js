@@ -234,10 +234,10 @@
       const ms = r => { const d = faToDate(pick(r,T.start)); return d ? d.getTime() : 0; };
       const sorted = groups.slice().sort((a2, b2) =>
         ((gDone(a2) ? 1 : 0) - (gDone(b2) ? 1 : 0)) || (ms(b2[0]) - ms(a2[0])));
-      body.innerHTML = sorted.length
+      uiView(body, sorted.length
         ? '<div class="adm-list-grid chore-grid">'
           + sorted.map(g => choreCardHtml(g[0], g)).join('') + '</div>'
-        : '<div class="empty">فعالیت عمومی‌ای ثبت نشده است.</div>';
+        : '<div class="empty">فعالیت عمومی‌ای ثبت نشده است.</div>');
     }catch(e){
       body.innerHTML = '<div class="empty">دریافت اطلاعات انجام نشد.</div>';
     }

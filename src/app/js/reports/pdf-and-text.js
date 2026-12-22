@@ -83,7 +83,7 @@
     stashTaskFilters();   // وگرنه نوار مسئول و فیلترها با پاک شدن پنجره از بین می‌روند
     const btn = document.getElementById('loadTasks');
     if(btn) btn.disabled = true;
-    if(!box.querySelector('[data-id], [data-task-id]')) box.innerHTML = '<div class="empty">در حال دریافت فعالیت‌ها...</div>';
+    if(!document.getElementById('taskInner')) box.innerHTML = '<div class="empty">در حال دریافت فعالیت‌ها...</div>';
     try{
       const [bundle] = await Promise.all([fetchBundle(normDate(dateInput.value) || todayShamsi()),
         loadTaskBlockers().catch(() => null)]);

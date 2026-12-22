@@ -161,21 +161,11 @@
       }
       if(t.id === 'wmSearch'){
         wrkManQ = t.value;
-        const box3 = document.getElementById('wmRows');
-        if(box3){
-          const keep = t.selectionStart;
-          const body = document.getElementById('wrkBody');
-          if(body){
-            body.innerHTML = wrkManHtml();
-            const again = document.getElementById('wmSearch');
-            if(again){ again.focus(); try{ again.setSelectionRange(keep, keep); }catch(e2){} }
-          }
-        }
+        wrkManPaint();
         return;
       }
       if(t.id === 'wrkSearch'){
-        const box2 = document.getElementById('wrkListBox');
-        if(box2) box2.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
       }
     });
 
@@ -198,7 +188,7 @@
         /* وسط انتخاب ساعت (پنجرهٔ ساعت باز است) فهرست از نو ساخته نمی‌شود؛ بعد از بستنش، با خروج بعدی */
         if(document.querySelector('.tp-pop')){ body.__kidRedraw = true; return; }
         const bx = document.getElementById('wrkListBox');
-        if(bx && !bx.contains(document.activeElement)) bx.innerHTML = wrkListHtml(wrkTab);
+        if(bx) wrkListPaint();
       }, 120);
     });
     body.addEventListener('change', e => {
@@ -234,8 +224,7 @@
       if(e.target && e.target.id === 'wrkEngSel'){
         wrkFilter = e.target.value ? 'eng:' + e.target.value : 'all';
         wrkOnlyPicked = false;
-        const bxe = document.getElementById('wrkListBox');
-        if(bxe) bxe.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
       }
     });
     body.addEventListener('click', async e => {
@@ -243,7 +232,7 @@
       const r2a = e.target.closest('[data-wr2add]'), r2x = e.target.closest('[data-wr2x]');
       if((r2a || r2x) && wrkTab === 'ot'){ const key = (r2a || r2x).dataset[r2a ? 'wr2add' : 'wr2x'], cur = wrkData.ot.get(key); if(!cur || !wrkCanEditRow(cur)) return;
         if(r2a){ cur.r2 = true; } else { cur.r2 = false; cur.t3 = ''; cur.t4 = ''; wrkDirty.ot.add(key); }
-        const bx = document.getElementById('wrkListBox'); if(bx) bx.innerHTML = wrkListHtml('ot');
+        wrkListPaint();
         if(r2a) setTimeout(() => { const i = document.querySelector('#wrkBody [data-wt3="' + CSS.escape(key) + '"]'); if(i) i.focus(); }, 50);
         try{ const dt = document.querySelector('[data-wkdirty="ot"]'); if(dt){ const k2 = wrkDirty.ot.size + wrkGone.ot.size; dt.hidden = !k2; dt.textContent = toFa(k2) + ' تغییر ثبت‌نشده'; } }catch(e3){}
         return; }
@@ -257,7 +246,7 @@
         const w = workersLive.find(x => (x.code || x.name) === key);
         const row = we.closest('.wrow');
         if(w && row){
-          row.outerHTML = wrkRowHtml(w, wrkTab);
+          wrkListPaint();
           const nr = document.querySelector('#wrkListBox .wrow[data-wcode="' + CSS.escape(key) + '"]');
           const fi = nr && nr.querySelector('[data-wact]');
           if(fi) fi.focus();
@@ -269,15 +258,14 @@
       if(wf){
         wrkFilter = wf.dataset.wfilter || 'all';
         wrkOnlyPicked = false;
-        const bxf = document.getElementById('wrkListBox');
-        if(bxf) bxf.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
         return;
       }
       /* منوی وضعیت حضور */
       if(e.target.closest('#wrkOnly')){
         wrkOnlyPicked = !wrkOnlyPicked;
         const bx = document.getElementById('wrkBody');
-        if(bx) bx.innerHTML = wrkFormHtml(wrkTab);
+        uiPaint(bx, wrkFormHtml(wrkTab));
         return;
       }
       const stb = e.target.closest('[data-wstate]');
@@ -309,8 +297,7 @@
         wrkData[wrkTab].set(key, cur);
         /* حاضر/غایب هر نفر جداست — وضعیت به شاگردها و هم‌گروهی‌ها سرایت نمی‌کند */
         wrkJustKey = key;
-        const box3 = document.getElementById('wrkListBox');
-        if(box3) box3.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
         return;
       }
       const sd = e.target.closest('[data-wsdel]');
@@ -320,8 +307,7 @@
         if(old0 && old0.id) wrkGone[wrkTab].add(sd.dataset.wsdel);
         wrkDirty[wrkTab].delete(sd.dataset.wsdel);
         wrkData[wrkTab].delete(sd.dataset.wsdel);
-        const box3 = document.getElementById('wrkListBox');
-        if(box3) box3.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
         return;
       }
       /* منوی انتخاب مهندس — فقط ادمین و مدیریت */
@@ -364,8 +350,7 @@
         { const ch = wrkSyncKids(wrkTab, key, prevE), pr = wrkPeersOf(w2).map(x => x.code || x.name).filter(x => ch.indexOf(x) !== -1);
           if(pr.length) try{ shrToast('مسئول ' + toFa(pr.length) + ' نفر دیگر «' + wrkRoleKey(wrkRole(w2)) + '» هم ' + (nm ? '«' + nm + '» شد' : 'برداشته شد')); }catch(er){} }
         wrkJustKey = key;
-        const box3 = document.getElementById('wrkListBox');
-        if(box3) box3.innerHTML = wrkListHtml(wrkTab);
+        wrkListPaint();
         return;
       }
       /* کپی گزارش دیروز / گروه مشترک */
@@ -395,7 +380,7 @@
         wrkJustKey = key;
         const box2 = document.getElementById('wrkListBox');
         if(box2){
-          box2.innerHTML = wrkListHtml(wrkTab);
+          wrkListPaint();
           /* روی رایانه، بعد از افزودن مستقیم سراغ شرح فعالیت برویم؛ روی گوشی
              نه، وگرنه با هر افزودن صفحه‌کلید باز می‌شد. */
           if(cur.engineer && matchMedia('(hover:hover)').matches){
@@ -436,7 +421,7 @@
       if(e.target.closest('#matAdd')){
         wrkMat.push({material:'', qty:'', unit:'', src:'', dst:'', party:'', note:'', who: wrkMe()});
         const mr = document.getElementById('matRows');
-        if(mr) mr.innerHTML = wrkMat.map(wrkMatRowHtml).join('');
+        uiPaint(mr, wrkMat.map(wrkMatRowHtml).join(''));
         return;
       }
       const mw = e.target.closest('[data-matwho]');
@@ -464,7 +449,7 @@
         const i = +ms.dataset.matset;
         if(wrkMat[i]) wrkMat[i].who = ms.dataset.n || '';
         const mr = document.getElementById('matRows');
-        if(mr) mr.innerHTML = wrkMat.map(wrkMatRowHtml).join('');
+        uiPaint(mr, wrkMat.map(wrkMatRowHtml).join(''));
         return;
       }
       const mp = e.target.closest('[data-matpdf]');
@@ -487,7 +472,7 @@
         wrkMat.splice(di0, 1);
         if(!wrkMat.length) wrkMat = [{material:'', qty:'', unit:'', src:'', dst:'', party:'', note:'', who: wrkMe()}];
         const mr = document.getElementById('matRows');
-        if(mr) mr.innerHTML = wrkMat.map(wrkMatRowHtml).join('');
+        uiPaint(mr, wrkMat.map(wrkMatRowHtml).join(''));
         return;
       }
 
@@ -534,13 +519,13 @@
       let wme = e.target.closest('[data-wmedit]');
       if(!wme){ const hr = e.target.closest('.wm3 > .wm2-h'); if(hr && !e.target.closest('a, input, select, textarea, label')) wme = hr.querySelector('[data-wmedit]'); }
       const sel = e.target.closest('[data-wmsel]');
-      if(sel){ const k = sel.dataset.wmsel; if(sel.checked) wrkManSel.add(k); else wrkManSel.delete(k); const body = document.getElementById('wrkBody'); if(body) body.innerHTML = wrkManHtml(); return; }
+      if(sel){ const k = sel.dataset.wmsel; if(sel.checked) wrkManSel.add(k); else wrkManSel.delete(k); wrkManPaint(); return; }
       const sla = e.target.closest('[data-wmselall]');
-      if(sla){ document.querySelectorAll('#wmRows > .wman-row:not(.gone) [data-wmsel]').forEach(x => { if(sla.checked) wrkManSel.add(x.dataset.wmsel); else wrkManSel.delete(x.dataset.wmsel); }); const body = document.getElementById('wrkBody'); if(body) body.innerHTML = wrkManHtml(); return; }
+      if(sla){ document.querySelectorAll('#wmRows > .wman-row:not(.gone) [data-wmsel]').forEach(x => { if(sla.checked) wrkManSel.add(x.dataset.wmsel); else wrkManSel.delete(x.dataset.wmsel); }); wrkManPaint(); return; }
       const srt = e.target.closest('[data-wmsort]');
-      if(srt){ wrkManSort = wrkManSort === srt.dataset.wmsort ? '' : srt.dataset.wmsort; const body = document.getElementById('wrkBody'); if(body) body.innerHTML = wrkManHtml(); return; }
+      if(srt){ wrkManSort = wrkManSort === srt.dataset.wmsort ? '' : srt.dataset.wmsort; wrkManPaint(); return; }
       const bk = e.target.closest('[data-wmbulk]');
-      if(bk){ if(bk.dataset.wmbulk === 'clear'){ wrkManSel.clear(); const body = document.getElementById('wrkBody'); if(body) body.innerHTML = wrkManHtml(); return; } bk.disabled = true; try{ await wm3Bulk(bk.dataset.wmbulk); }finally{ bk.disabled = false; } return; }
+      if(bk){ if(bk.dataset.wmbulk === 'clear'){ wrkManSel.clear(); wrkManPaint(); return; } bk.disabled = true; try{ await wm3Bulk(bk.dataset.wmbulk); }finally{ bk.disabled = false; } return; }
       const pmb = e.target.closest('[data-wmpm]');
       if(pmb){ const sec = pmb.closest('.wm3-pay'), k = sec.dataset.pm === pmb.dataset.wmpm ? '' : pmb.dataset.wmpm; sec.dataset.pm = k; const sl = sec.querySelector('.wm-pm'); if(sl) sl.value = k;
         sec.querySelectorAll('[data-wmpm]').forEach(b => { b.classList.toggle('on', b.dataset.wmpm === k); b.setAttribute('aria-checked', b.dataset.wmpm === k); }); return; }
@@ -561,8 +546,7 @@
       const wmr = e.target.closest('[data-wmrole]');
       if(wmr){
         wrkManRole = wmr.dataset.wmrole || '';
-        const body = document.getElementById('wrkBody');
-        if(body) body.innerHTML = wrkManHtml();
+        wrkManPaint();
         return;
       }
       if(e.target.closest('#wmAdd')){
@@ -571,7 +555,7 @@
           /* کارت تازه با همان ساختار کارت‌ها؛ تاریخ ورود از «دورهای حضور»
              خوانده می‌شود. */
           mr.insertAdjacentHTML('afterbegin',
-            '<div class="wman-row wm2 wm3 new open" data-wm="">'
+            '<div class="wman-row wm2 wm3 new open" data-wm="" data-uikeep="1">'
             + '<div class="wm2-h"><span class="wm3-who"><span class="wm2-ava">+</span><span class="wm3-nm"><b>کارگر تازه</b><small>در حال ثبت</small></span></span></div>'
             + wm3BodyHtml({periods: [{from: wrkDateVal(), to: ''}]}, true, true)
             + '</div>');
@@ -693,7 +677,7 @@
             + (fineSt === 'pending' ? '\nجریمه برای تأیید سرپرست کارگاه فرستاده شد.' : '')
             + (said ? '\n' + said : ''));
           if(st === 'done') await wrkLoadWorkers(true);
-          wrkManOpen.clear();
+          if(id) wrkManOpen.delete(id); else row.remove();
           await wrkRender();
         }catch(err){ showDialog('err','انجام نشد', friendlyErr(err)); }
         return;

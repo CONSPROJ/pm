@@ -281,7 +281,7 @@
       const html = deckCatsHtml();
       if(!(quiet && box.__html === html)){
         box.classList.toggle('dk-still', !!quiet);
-        box.innerHTML = html;
+        if(quiet) uiPaint(box, html); else box.innerHTML = html;
         box.__html = html;
       }
     }
@@ -489,8 +489,11 @@
   function deckFillOne(i){
     const track = document.getElementById('deckTrack'); if(!track) return;
     const el = deckEl(i); if(!el || el.dataset.dkFilled === '1') return;
-    const tmp = document.createElement('div'); tmp.innerHTML = deckCardHtml(deckView[i], i, deckView.length);
-    const fresh = tmp.firstElementChild; if(!fresh) return; fresh.dataset.dkFilled = '1'; el.replaceWith(fresh);
+    const html = deckCardHtml(deckView[i], i, deckView.length);
+    /* یک ذخیره دو بار خبر می‌دهد (همان لحظه و پس از خواندن از سرور)؛ بار دومِ یکسان کارت را از نو نمی‌سازد */
+    if(el.__dkH === html && Date.now() - el.__dkT < 4000){ el.dataset.dkFilled = '1'; return; }
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const fresh = tmp.firstElementChild; if(!fresh) return; fresh.dataset.dkFilled = '1'; fresh.__dkH = html; fresh.__dkT = Date.now(); el.replaceWith(fresh);
   }
   /* کارت باز همین حالا از دادهٔ تازه دوباره ساخته می‌شود (بی‌بارگذاری دوباره) */
   window.deckRefill = () => { try{ const dm = document.getElementById('deckModal'); if(!dm || dm.hidden) return; const el = deckEl(deckIdx); if(!el) return; el.dataset.dkFilled = '0'; deckFillOne(deckIdx); }catch(e){} };

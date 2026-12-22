@@ -44,6 +44,7 @@ insert into setting_defs (key, module, title, description, value_type, default_v
   ('report.deadline_hour','daily', 'ساعت مهلت گزارش روزانه',         null, 'number', '17', null),
   ('report.missing_back_days','daily','اعلان نقص گزارش تا چند روز قبل', null, 'number', '3', null),
   ('material.same_day', 'crew',    'انتقال مصالح فقط تا پایان همان روز', null, 'boolean', 'true', null),
+  ('crew.friday_work',  'crew',    'جمعه روز کاری است',              'خاموش: فقط جمعه‌های ثبت‌شده حساب می‌شوند', 'boolean', 'false', null),
   ('crew.lunch_from',   'crew',    'شروع ساعت ناهار',                null, 'number', '12', null),
   ('crew.lunch_hours',  'crew',    'مدت ناهار (ساعت)',               null, 'number', '1', null),
   ('doc.near_due_days', 'docs',    'هشدار نزدیک موعد (روز)',          null, 'number', '3', null),

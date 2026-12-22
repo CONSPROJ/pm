@@ -199,7 +199,7 @@
         +   (mine || isAdminUser() ? '<button type="button" class="del" data-rm2del="1" title="حذف" aria-label="حذف">' + RM2_I.trash + '</button>' : '')
         + '</span></div>';
     });
-    body.innerHTML = h;
+    uiView(body, h);
   }
   document.addEventListener('click', async e => {
     const t = e.target;

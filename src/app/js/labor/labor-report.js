@@ -104,10 +104,12 @@
       g.byDay.set(r.date_fa, d0);
       seen.add(r.date_fa + '¦' + wrkRowKey(r));
     });
+    const otSeen = new Set(ot.map(r => r.date_fa + '¦' + wrkRowKey(r)));
     dates.forEach(d => {
       (workersAll || []).forEach(w => {
         if(!wrkOnDay(w, d)) return;
         const k = String(w.code || w.name || '');
+        if(!wrkCountsAt(d, otSeen.has(d + '¦' + k))) return;   // جمعهٔ بی‌ثبت
         if(seen.has(d + '¦' + k)) return;             // ردیف ثبت‌شده دارد
         const g = grab({worker_code: k, worker_name: w.name, worker_role: wrkRole(w, d)});
         const t = wrkDefTimes(d, w) || [];
@@ -133,6 +135,7 @@
       const wb = workersAll.find(x => String(x.code) === b.code);
       return ((wa && wa.sort) || 9999) - ((wb && wb.sort) || 9999);
     });
+    if(!rows.length && dates.every(isFridayFa)) return '<div class="empty">جمعه است و کارکردی ثبت نشده است.</div>';
     rows.forEach(g => {
       const w = workerOf(g.code);
       const p2 = w ? wrkPayAt(w, endFa) : payOf(g.code);

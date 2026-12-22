@@ -1,3 +1,11 @@
+  /* فهرست فعالیت‌ها درجا به‌روز می‌شود؛ گروه و ردیفِ بازِ کاربر باز می‌ماند، مگر جست‌وجو یا نام انتخاب‌شده عوض شده باشد */
+  function taskPaint(box, html){
+    const key = [qTask, elVal('taskWho'), taskView].join('|'), same = box.__tk === key; box.__tk = key;
+    uiPaint(box, html, same ? TASK_PNT : null); }
+  /* بدنهٔ گروه و کارت ردیف فقط هنگام باز شدن ساخته می‌شوند؛ بازها با دادهٔ تازه درجا به‌روز و بسته‌ها خالی می‌شوند */
+  const TASK_PNT = {open: '.tfr-item, .foldable, .subsec, .tkl-sec', lazy: '.tfr-in, .eng-body', refresh: b => {
+    const it = b.closest('.tfr-item, .eng'); if(!it || !it.classList.contains('open')){ b.replaceChildren(); return; }
+    if(b.matches('.eng-body')) tkLazyFill(b); else tfrFill(it, b); }};
   // حالت انتخاب نام: جدول چک‌لیست
   function renderTasksTable(list, who){
     const box = document.getElementById('taskInner') || document.getElementById('taskView');
@@ -28,11 +36,11 @@
     }).join('');
 
     rebuildTaskJump('table');
-    box.innerHTML = taskStats(list)
+    taskPaint(box, taskStats(list)
       + '<div class="tbl-wrap" id="taskTable"><table class="tl"><thead><tr>'
       + '<th>عنوان فعالیت</th><th>موقعیت</th><th class="c">وضعیت</th><th class="c">روز گذشته</th>'
       + '<th class="c">تاریخ ابلاغ</th><th class="c">موعد اتمام</th><th>موانع فعلی</th>'
-      + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>');
   }
 
   // دکمه‌های تغییر وضعیت و ثبت مانع
@@ -639,14 +647,14 @@
     }
 
     const fr = document.getElementById('taskFocusReset');
-    if(fr) fr.addEventListener('click', resetTaskView);
+    if(fr) fr.onclick = resetTaskView;
 
     const inner = document.getElementById('taskInner');
     const allList = openList.concat(doneList);
     if(!allList.length && narrowing){
-      if(inner) inner.innerHTML = '<div class="empty search-empty">'
+      if(inner) taskPaint(inner, '<div class="empty search-empty">'
         + '<b>موردی پیدا نشد</b>'
-        + '<span>' + (qTask ? 'برای «' + esc(qTask) + '» ' : '') + 'فعالیت بازی با این شرایط نیست.</span></div>';
+        + '<span>' + (qTask ? 'برای «' + esc(qTask) + '» ' : '') + 'فعالیت بازی با این شرایط نیست.</span></div>');
     }else if(who) renderTasksTable(allList, who);
     else renderTasksByPerson(allList);
 

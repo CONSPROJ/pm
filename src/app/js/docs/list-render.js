@@ -322,38 +322,23 @@
     if(t.dataset.rqtg){ const k = t.dataset.rqtg; if(ADM_RQ_OPEN.has(k)) ADM_RQ_OPEN.delete(k); else ADM_RQ_OPEN.add(k); try{ localStorage.setItem(pjLs('admRqOpen'), JSON.stringify(Array.from(ADM_RQ_OPEN))); }catch(er){} const h = document.getElementById('admRq-' + k); if(h) h.innerHTML = admRqHtml(k); return; }
     if(t.dataset.rqact === 'ib'){ try{ window.ibOpenAny(t.dataset.rqid); }catch(er){} return; }
     try{ gotoAdminItem(t.dataset.rqk, t.dataset.rqid); }catch(er){} }, true);
-  /* بازکشیدن فهرست فقط تکه‌های عوض‌شده را عوض می‌کند — رسیدن دادهٔ تازه (مثلاً رسیدگی صورت وضعیت‌ها چند صد میلی‌ثانیه بعد از باز شدن) کل فهرست را از نو نمی‌سازد. */
-  function admMorph(a, b, d){
-    const A = a.childNodes, B = b.childNodes;
-    if(d > 5 || A.length !== B.length){ a.replaceChildren(...Array.from(B)); return; }
-    const bl = Array.from(B);
-    for(let x = 0; x < bl.length; x++){ const o = A[x], n = bl[x];
-      if(o.nodeType !== n.nodeType || o.nodeName !== n.nodeName){ o.replaceWith(n); continue; }
-      if(o.nodeType !== 1){ if(o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; continue; }
-      if(o.outerHTML === n.outerHTML) continue;
-      /* ویژگی‌ها در جا هم‌سان می‌شوند (شمار، کلاس وضعیت…)، بعد فرزندان */
-      Array.from(o.attributes).forEach(t => { if(!n.hasAttribute(t.name)) o.removeAttribute(t.name); });
-      Array.from(n.attributes).forEach(t => { if(o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value); });
-      if(o.innerHTML !== n.innerHTML) admMorph(o, n, d + 1); }
-  }
-  function admSetHtml(box, html){
-    /* اگر کس دیگری (اسکلت، پیام خالی) محتوا را عوض کرده، ساخت کامل */
-    const mine = box.__ah && box.childNodes.length && box.firstElementChild === box.__af;
-    if(mine && box.__ah === html) return;
-    box.__ah = html;
-    if(!mine){ box.innerHTML = html; box.__af = box.firstElementChild; return; }
-    try{ const t = document.createElement('template'); t.innerHTML = html; admMorph(box, t.content, 0); }catch(e){ box.innerHTML = html; }
-    box.__af = box.firstElementChild;
-  }
+  /* رسیدن دادهٔ تازه (مثلاً رسیدگی صورت وضعیت‌ها چند صد میلی‌ثانیه بعد از باز شدن) کل فهرست را از نو نمی‌سازد؛ همان html یعنی هیچ کاری */
+  function admSetHtml(box, html){ if(uiPainted(box, html)) uiFresh(box, ADM_PNT); else uiPaint(box, html, ADM_PNT); }
+  /* کارت و گروهی که کاربر باز کرده باز می‌ماند و محتوای کارت باز از دادهٔ تازه درجا به‌روز می‌شود */
+  const ADM_PNT = {open: '.afr, .afr-body, .adm-grp, .foldable, .subsec, .rv', lazy: '.afr-body', own: '.cm-panel, .cm-open',
+    refresh: b => { if(!b.classList.contains('open')){ b.replaceChildren(); return; } admBodyFill(b, admKindOfBody(b)); }};
+  const admKindOfBody = b => { const p = b.previousElementSibling; return p && p.dataset.afr != null ? p.dataset.afrkind || '' : ''; };
   function renderAdminListIn(items){
     adminOpenSnap = snapAdminOpen();
     if(!document.getElementById('admList-statement')) renderAdminSkeleton();
     refreshAdmPending();
     refreshGenPeople();
     const admBar = document.getElementById('admJumpBar');
-    if(admBar) admBar.innerHTML = ADM_ORDER.map(k =>
+    const barH = ADM_ORDER.map(k =>
       '<button type="button" class="mini' + (typeof admCat !== 'undefined' && admCat === k ? ' on' : '') + '" data-jumpadm="secAdm'+k+'">'
       + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(items.filter(x => x.kind === k).length) + ')</span></button>').join('');
+    /* شمارها را ui/jump-bar.js می‌آراید؛ تا نوار عوض نشده دست نمی‌خورد */
+    if(admBar && (admBar.__h !== barH || !admBar.firstElementChild)){ admBar.innerHTML = barH; admBar.__h = barH; }
     const kindFilter = document.getElementById('fAdmKind').value;
     const otherFilter = !!(document.getElementById('fAdmParty').value
       || document.getElementById('fAdmNotify').value);
@@ -381,7 +366,7 @@
     const lazyOff = !!(qAdmin || kindFilter || otherFilter || elVal('fAdmOwner')) || !curCatL;
     try{ window.__admLzClear(); }catch(e){}
     ADM_ORDER.forEach(k => {
-      try{ window.__admLzReset(50); }catch(e){}
+      try{ window.__admLzReset(50, k); }catch(e){}
       const raw0 = items.filter(x => x.kind === k);
       /* تفکیک دیسیپلین اسناد طراحی: نوار رشته‌ها بالای فهرست؛ با انتخاب یکی، فقط اسناد همان رشته */
       const dDisc = k === 'design' ? dsDiscSel() : '';
@@ -594,13 +579,13 @@
     try{ ADM_ORDER.forEach(k => { const lb = document.getElementById('admList-' + k); if(!lb || !lb.parentNode) return;
         let host = document.getElementById('admRq-' + k); if(!host){ host = document.createElement('div'); host.id = 'admRq-' + k; host.className = 'adm-rq'; }
         const anchor = (k === 'letter' && document.getElementById('ltrSegHost')) || lb; if(host.nextElementSibling !== anchor) anchor.parentNode.insertBefore(host, anchor);
-        host.innerHTML = admRqHtml(k); }); }catch(e){}
+        uiPaint(host, admRqHtml(k)); }); }catch(e){}
     /* ارسالی / دریافتی: زبانه‌های بالای نوار ابزار نامه‌ها، نه داخل فهرست */
     { const lb = document.getElementById('admList-letter');
       if(lb && lb.parentNode){
         let host = document.getElementById('ltrSegHost');
         if(!host){ host = document.createElement('div'); host.id = 'ltrSegHost'; lb.parentNode.insertBefore(host, lb); }
-        host.innerHTML = (ltrSeg && lb.style.display !== 'none') ? ltrSeg : '';
+        uiPaint(host, (ltrSeg && lb.style.display !== 'none') ? ltrSeg : '');
       } }
     restoreAdminOpen(adminOpenSnap);
     refreshSecAlerts();
@@ -718,13 +703,13 @@
     if(!base) return;
     let cat = ''; try{ cat = admCat || ''; }catch(e){} const B = base.filter(x => !cat || x.kind === cat);
     let M = bar.querySelector(':scope > .aq-main'); if(!M){ bar.innerHTML = '<div class="aq-main"></div><div class="aq-side"></div>'; M = bar.firstChild; }
-    M.innerHTML = '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
+    uiPaint(M, '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
       /* بازهٔ تاریخ به پنل فیلتر رفت تا بالای فهرست خلوت بماند؛ اینجا فقط یادآور بازهٔ فعال */
       + (AQ.from || AQ.to ? '<span class="aq-dtx">' + esc((AQ.from ? 'از ' + toFa(AQ.from) : '') + (AQ.to ? ' تا ' + toFa(AQ.to) : '')) + '</span>' : '')
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
       + (function(){ try{ if(!(cat in ADM_SUB_OPTS)) return ''; const v = admSubOf(cat); if(v === 'none') return ''; const o = ADM_SUB_OPTS[cat].find(x => x[0] === v);
           return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن زیرگروه" aria-label="برداشتن زیرگروه ' + esc(o ? o[1] : '') + '"><span>زیرگروه: <b>' + esc(o ? o[1] : v) + '</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'; }catch(e){ return ''; } })()
-      + (AQ.f || AQ.from || AQ.to ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : '');
+      + (AQ.f || AQ.from || AQ.to ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
     try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });
   /* نوار پرش شناور دسکتاپ: وقتی نوار دسته‌ها بالای صفحه دیده نمی‌شود (اسکرول یا چیدمان)، وسط ستون اسناد */

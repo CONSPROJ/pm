@@ -405,11 +405,11 @@
     if(sp.tab === 'pg' || sp.tab === 'mt') sp.tab = 'fl';
     if(sp.tab === 'set' && !spCanE()) sp.tab = 'fl';
     const resi = spResi(); if(!resi && !n && sp.tab === 'sale') sp.tab = 'fl';
-    if(tabs) tabs.innerHTML = [['fl', resi ? 'طبقات و محل‌ها' : 'طبقات و فضاها']].concat(resi || n ? [['sale', (resi ? 'واحدها و فروش' : 'واحدها') + (n ? '<i class="wh-n">' + toFa(s) + '/' + toFa(n) + '</i>' : '')]] : []).concat(spCanE() ? [['set', 'تیپ‌ها و اجزا']] : [])
-      .map(([k, t]) => '<button type="button" class="kcap sm' + (sp.tab === k ? ' on' : '') + '" data-sptab="' + k + '">' + t + '</button>').join('');
-    body.innerHTML = '<div class="wh-in">' + spDLs() + (window.spBlkBar ? window.spBlkBar() : '') + spFindHtml() + (sp.tab === 'mt' ? lfHtml() : sp.tab === 'set' ? spTypesHtml() + spSetHtml() : sp.tab === 'pg' ? pgHtml() : sp.tab === 'sale' ? spKpis() + spSaleHtml()
+    if(tabs) uiPaint(tabs, [['fl', resi ? 'طبقات و محل‌ها' : 'طبقات و فضاها']].concat(resi || n ? [['sale', (resi ? 'واحدها و فروش' : 'واحدها') + (n ? '<i class="wh-n">' + toFa(s) + '/' + toFa(n) + '</i>' : '')]] : []).concat(spCanE() ? [['set', 'تیپ‌ها و اجزا']] : [])
+      .map(([k, t]) => '<button type="button" class="kcap sm' + (sp.tab === k ? ' on' : '') + '" data-sptab="' + k + '">' + t + '</button>').join(''));
+    uiView(body, '<div class="wh-in">' + spDLs() + (window.spBlkBar ? window.spBlkBar() : '') + spFindHtml() + (sp.tab === 'mt' ? lfHtml() : sp.tab === 'set' ? spTypesHtml() + spSetHtml() : sp.tab === 'pg' ? pgHtml() : sp.tab === 'sale' ? spKpis() + spSaleHtml()
       : spKpis() + spGlobalHtml() + '<p class="sp-hint">' + (resi ? 'محل اصلی همه‌جا طبقه است؛ در طبقهٔ مسکونی محل سطح ۱ واحد و محل جزء اجزای واحد است. روی هر طبقه بزنید.'
-          : 'پروژهٔ ' + esc((pjCur() || {}).type || 'غیرمسکونی') + ': روی هر طبقه بزنید و فضاهایش (مثلاً ' + esc(spSugByType().slice(0, 3).join('، ') || 'اتاق‌ها و سالن‌ها') + ') را اضافه کنید؛ همین فضاها در گزارش روزانه، متره و پیشرفت می‌آیند.') + '</p>' + (window.innerWidth >= 1180 ? spBldHtml() : '<div class="sp-fls">' + spFloors().map(spFloorHtml).join('') + '</div>')) + '</div>';
+          : 'پروژهٔ ' + esc((pjCur() || {}).type || 'غیرمسکونی') + ': روی هر طبقه بزنید و فضاهایش (مثلاً ' + esc(spSugByType().slice(0, 3).join('، ') || 'اتاق‌ها و سالن‌ها') + ') را اضافه کنید؛ همین فضاها در گزارش روزانه، متره و پیشرفت می‌آیند.') + '</p>' + (window.innerWidth >= 1180 ? spBldHtml() : '<div class="sp-fls">' + spFloors().map(spFloorHtml).join('') + '</div>')) + '</div>');
   }
   window.spRender = spRender;
   window.spVisible = () => { try{ return spCanE() || spCanS() || can('sp.prog') || can('sp.view'); }catch(e){ return false; } };
@@ -665,7 +665,7 @@
   /* «پیشرفت فیزیکی» بخش خودش را در برنامه‌ریزی و کنترل دارد */
   window.pgRender = () => { const b = document.getElementById('pgBody'); if(!b) return; const SK = pgSkills();
     const side = document.getElementById('pgSide'); if(side) side.textContent = SK.length ? toFa(SK.length) + ' تخصص' : '';
-    b.innerHTML = '<div class="wh-in">' + spDLs() + pgHtml() + '</div>'; };
+    uiView(b, '<div class="wh-in">' + spDLs() + pgHtml() + '</div>'); };
   const pgRe = () => { const g = document.getElementById('pgArea'); if(g && !g.hidden) window.pgRender(); const a = document.getElementById('spArea'); if(a && !a.hidden) pgRe(); };
   document.addEventListener('click', async e => {
     const host = e.target.closest && e.target.closest('#spArea, #pgArea'); if(!host) return;

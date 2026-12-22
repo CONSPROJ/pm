@@ -305,7 +305,7 @@
     const side = document.getElementById('hseSide');
     if(side){ const ym = toEn(todayShamsi()).slice(0, 7); const n = hseState.list.filter(r => r.type === 'inc' && toEn(String(r.date || '')).slice(0, 7) === ym).length;
       side.innerHTML = n ? '<b class="prc-hotlbl">' + toFa(n) + ' حادثه این ماه</b>' : 'بدون حادثه در این ماه'; }
-    body.innerHTML = hseState.tab === 'new' ? hseNewHtml() : hseListHtml();
+    uiView(body, hseState.tab === 'new' ? hseNewHtml() : hseListHtml());
   }
 
   /* ====== گزارش ایمنی و HSE (بازه، پیمانکار، نوع) + اکسل و PDF ====== */
@@ -615,7 +615,7 @@
     const hotAll = prcState.list.reduce((t, r) => t + r.items.filter(it => prHot(r, it)).length, 0);
     const side = document.getElementById('prcSide');
     if(side) side.innerHTML = toFa(openAll) + ' قلم باز' + (hotAll ? ' · <b class="prc-hotlbl">' + toFa(hotAll) + ' بحرانی</b>' : '');
-    body.innerHTML = prcState.tab === 'new' ? prNewHtml() : prListHtml();
+    uiView(body, prcState.tab === 'new' ? prNewHtml() : prListHtml());
     try{ prHotCheck(); }catch(e){}
   }
   document.addEventListener('click', async e => {
@@ -757,7 +757,7 @@
       prcState.qt = setTimeout(() => {
         const body = document.getElementById('prcBody'); if(!body) return;
         const pos = e.target.selectionStart;
-        body.innerHTML = prListHtml();
+        uiView(body, prListHtml());
         const qi = document.getElementById('prQ'); if(qi){ qi.focus(); try{ qi.setSelectionRange(pos, pos); }catch(err){} }
       }, 220);
     }

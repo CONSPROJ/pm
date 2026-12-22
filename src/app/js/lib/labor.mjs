@@ -2,8 +2,8 @@
 import {toEn} from './text.mjs';
 import {todayShamsi, isFridayFa, faCmp} from './date.mjs';
 
-/* از برنامه: day روزِ انتخاب‌شده در فرم کارکرد؛ friFull قاعدهٔ «جمعهٔ کاری دست‌کم ۸ ساعت» */
-const HK = {day: () => todayShamsi(), friFull: () => false};
+/* از برنامه: day روزِ انتخاب‌شده در فرم کارکرد؛ friFull قاعدهٔ «جمعهٔ کاری دست‌کم ۸ ساعت»؛ friWork یعنی جمعه روز کاری پروژه است */
+const HK = {day: () => todayShamsi(), friFull: () => false, friWork: () => false};
 export function setLaborHooks(h){ Object.assign(HK, h); }
 
 /* ---- ساعت ---- */
@@ -58,6 +58,9 @@ export function wrkDayHours(a, b){
 /* ساعتِ حساب‌شدهٔ یک روز: جمعهٔ کاری با قاعدهٔ جمعه دست‌کم ۸ ساعت */
 export function wrkDayCount(d, h){ h = +h || 0; if(h > 0 && HK.friFull() && isFridayFa(d)) return Math.max(h, 8); return h; }
 /* ---- روز کاری، دورهٔ حضور و سمت ---- */
+/* کارگری که در پروژه است آن روز به حساب می‌آید؟ جمعه فقط با ثبت (کارکرد یا اضافه‌کاری)، مگر جمعه روز کاری پروژه باشد.
+   گزارش کارگری، جمع ماه، لیست حقوق، اکسل و تراز نیرو همه از همین می‌پرسند. */
+export const wrkCountsAt = (d, hasRec) => !!hasRec || !isFridayFa(d) || !!HK.friWork();
 export const wrkIsNight = w => String(w.shift || '') === 'night' || /نگهبان\s*شب/.test(String(w.role || ''));
 /* ساعت پیش‌فرض: روز عادی ۸ تا ۱۷، جمعه و تعطیل ۸ تا ۱۳،
    نگهبان شب ۲۰ تا ۸ صبح. */

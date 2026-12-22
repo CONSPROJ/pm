@@ -415,10 +415,13 @@
     box.innerHTML = wshHtml();
     const b2 = box.querySelector('.wsh-body'); if(b2) b2.scrollTop = sc;
   }
+  /* فقط سطرهای عوض‌شده دست می‌خورند (uiPaint): جای صفحه، پنل باز و متن نیمه‌نوشته می‌ماند */
+  function wrkListPaint(){ const box = document.getElementById('wrkListBox'); if(box) uiPaint(box, wrkListHtml(wrkTab)); }
+  function wrkManPaint(){ uiPaint(document.getElementById('wrkBody'), wrkManHtml(), {keep: WRK_KEEP}); try{ wm3Sync(); }catch(e){} }
+  const WRK_KEEP = '.wman-row.open';   // پنل باز ویرایش کارگر: آنچه کاربر نوشته و ثبت نکرده می‌ماند
   function wrkRepaintList(key){
     if(key) wrkJustKey = key;
-    const box = document.getElementById('wrkListBox');
-    if(box) box.innerHTML = wrkListHtml(wrkTab);
+    wrkListPaint();
     const n = wrkDirty[wrkTab].size + wrkGone[wrkTab].size;
     document.querySelectorAll('[data-wkdirty="' + wrkTab + '"]').forEach(x => { x.hidden = !n; x.textContent = toFa(n) + ' تغییر ثبت‌نشده'; });
   }
@@ -565,7 +568,7 @@
   });
   /* حساب ساعت، حضور و دریافتی در lib/labor است؛ این‌ها را از برنامه می‌گیرد */
   setLunch(pmRule('lunchFrom', 12), pmRule('lunchH', 1));
-  setLaborHooks({day: () => wrkDateVal(), friFull: () => wrkFriFull()});
+  setLaborHooks({day: () => wrkDateVal(), friFull: () => wrkFriFull(), friWork: () => { const v = pmRule('wrkFriWork', false); return v === true || v === 'true'; }});
   const wrkGone = {daily: new Set(), ot: new Set()};   // سطرهای ثبت‌شده‌ای که برداشته شدند
   /* سطح «مدیریت کارگران» هم تغییرهایش بی‌واسطه اعمال می‌شود */
   const wrkIsAdmin = () => { try{ return can('crew.instant'); }catch(e){ return false; } };

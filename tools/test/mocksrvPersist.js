@@ -2,7 +2,10 @@
    و بازخوانی صفحه همان را برمی‌گرداند. خواندن‌ها را خود mock.js جواب می‌دهد (route.fallback).
    install(page) → {log, find(table, متن), fail(table|null)}؛ fail یعنی سرور نوشتن روی آن جدول را رد کند. */
 const base = require('./mock.js');
-const TB = Object.assign({}, base.tables, {nudges: [], machines: []});
+const TB = Object.assign({}, base.tables, {nudges: [], machines: [], worker_daily: [],
+  workers: Array.from({length: 60}, (_, i) => ({id: i + 1, code: 'W' + (i + 1), sort: i + 1, name: ['رضا', 'علی', 'حمید', 'ناصر', 'یوسف', 'کریم'][i % 6] + ' ' + ['کریمی', 'موسوی', 'احمدی', 'رستگار', 'شریفی', 'نوری', 'بهرامی', 'صالحی', 'مرادی', 'یزدانی'][Math.floor(i / 6)],
+    role: ['بنا', 'کارگر ساده', 'جوشکار', 'آرماتوربند'][i % 4], active: true, join_date: '1404/01/01', shift: 'day'}))});
+const LIVE = ['nudges', 'workers', 'worker_daily'];   // جدول‌هایی که خواندنشان هم از همین حافظه است
 let seq = 900000;
 const H = {'access-control-allow-origin': '*'};
 /* شرط‌های PostgREST که برنامه برای نوشتن به کار می‌برد؛ شرط ناشناخته = خطا، تا آزمون بی‌صدا ردیف اشتباه را عوض نکند */
@@ -29,7 +32,7 @@ async function install(page){
     const send = (o, s) => route.fulfill({status: s || 200, contentType: 'application/json', headers: H, body: JSON.stringify(o)});
     /* فهرست‌ها و افراد را mock.js خودش نگه می‌دارد */
     if(!TB[t] || t === 'lists' || t === 'people' || M === 'OPTIONS') return route.fallback();
-    if(M === 'GET'){ if(t !== 'nudges') return route.fallback(); let m; try{ m = matcher(url); }catch(e){ return route.fallback(); } return send(TB.nudges.filter(m.ok)); }
+    if(M === 'GET'){ if(!LIVE.includes(t)) return route.fallback(); let m; try{ m = matcher(url); }catch(e){ return route.fallback(); } return send(TB[t].filter(m.ok)); }
     let body = null; try{ body = JSON.parse(q.postData() || 'null'); }catch(e){}
     log.push({m: M, t, q: decodeURIComponent(url.search), body});
     if(bad === t) return send({code: '42501', message: 'new row violates row-level security policy'}, 403);

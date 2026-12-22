@@ -88,8 +88,8 @@
     try{ qcLists(); }catch(e){}
     const side = document.getElementById('mcSide'); if(side){ const n = mc.items.filter(i => !i.off).length, bad = mc.items.filter(i => !i.off).map(i => mcStat(i)).filter(s => s.openDown || s.due === 'late').length; side.innerHTML = toFa(n) + ' دستگاه' + (bad ? ' · <b class="prc-hotlbl">' + toFa(bad) + ' نیاز به توجه</b>' : ''); }
     const tabs = document.getElementById('mcTabs');
-    if(tabs) tabs.innerHTML = '<button type="button" class="kcap sm' + (mc.tab === 'list' ? ' on' : '') + '" data-mctab="list">دستگاه‌ها</button><button type="button" class="kcap sm' + (mc.tab === 'hist' ? ' on' : '') + '" data-mctab="hist">همهٔ سوابق</button>' + ((function(){ try{ return regCan('reg.mnt') && !(window.wsCan && window.wsCan('mnt')); }catch(e){ return false; } })() ? '<button type="button" class="kcap sm" data-mcmnt="1">سرویس و تعمیرات</button>' : '');
-    body.innerHTML = '<div class="wh-in">' + (mc.draft && mc.draft.kind === 'log' ? mcLogFormHtml() : mc.tab === 'hist' ? mcHistHtml('') : mcListHtml()) + '</div>';
+    if(tabs) uiPaint(tabs, '<button type="button" class="kcap sm' + (mc.tab === 'list' ? ' on' : '') + '" data-mctab="list">دستگاه‌ها</button><button type="button" class="kcap sm' + (mc.tab === 'hist' ? ' on' : '') + '" data-mctab="hist">همهٔ سوابق</button>' + ((function(){ try{ return regCan('reg.mnt') && !(window.wsCan && window.wsCan('mnt')); }catch(e){ return false; } })() ? '<button type="button" class="kcap sm" data-mcmnt="1">سرویس و تعمیرات</button>' : ''));
+    uiView(body, '<div class="wh-in">' + (mc.draft && mc.draft.kind === 'log' ? mcLogFormHtml() : mc.tab === 'hist' ? mcHistHtml('') : mcListHtml()) + '</div>');
   }
   window.mcRender = mcRender;
   window.mcVisible = () => mcCanL() || (function(){ try{ return can('rep.mc'); }catch(e){ return false; } })();

@@ -115,7 +115,7 @@
     };
     let t = null;
     new MutationObserver(() => { clearTimeout(t); t = setTimeout(fix, 30); })
-      .observe(root, {childList:true, subtree:true});
+      .observe(root, {childList:true, subtree:true, characterData:true});
     fix();
     });
   })();

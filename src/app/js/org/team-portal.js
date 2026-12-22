@@ -274,12 +274,12 @@
           return '<div class="org-pc">' + (function(){ try{ return pjCoverOf ? pjCoverOf(p, 'org-cv') : ''; }catch(e){ return ''; } })() + '<span><b>' + esc(p.name || p.id) + '</b><small>' + esc([p.status, p.city].filter(Boolean).join('، ')) + '</small><em>' + toFa(n) + ' کار باز اعضا</em></span>' + (inMe ? '<button type="button" class="mini" data-orgpj="' + esc(p.id) + '">ورود</button>' : '') + '</div>'; }).join('') + '</div>'
         : '<div class="org-empty">' + OI('<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>') + '<b>پروژه‌ای ثبت نشده</b><small>پروژه‌هایی که اعضای سازمان در آن‌ها عضوند این‌جا می‌آید.</small></div>';
     }
-    B.innerHTML = '<div class="org">'
+    uiView(B, '<div class="org">'
       + '<header class="org-h"><span class="org-lg">' + avatarHtml(o, 'lg', true) + '</span><span class="org-ht"><small>' + esc(orgTypeT(O.t)) + (orgMine().length > 1 ? ' · <button type="button" class="org-swc" data-orgsw="1">تغییر سازمان</button>' : '') + '</small><b>' + esc(O.n || o) + '</b><em>' + toFa(M.length) + ' عضو، ' + toFa(PJ.length) + ' پروژه' + (adm ? ' · شما ادمین هستید' : '') + '</em></span>'
       + '<span class="org-av">' + M.slice(0, 7).map(x => avatarHtml(x.u, 'sm', true)).join('') + (M.length > 7 ? '<i>+' + toFa(M.length - 7) + '</i>' : '') + '</span></header>'
       + '<div class="org-ks">' + k(open.length, 'کار باز') + k(late.length, 'عقب از موعد', late.length ? 'bad' : '') + k(mine.length, 'کارهای من') + k(all.filter(t => t.done).length, 'انجام‌شده', 'ok') + '</div>'
       + '<nav class="org-tabs">' + [['tasks', 'کارها'], ['team', 'اعضا و نقش‌ها'], ['pj', 'پروژه‌ها']].map(([k2, t2]) => '<button type="button" class="' + (orgSt.tab === k2 ? 'on' : '') + '" data-orgtab="' + k2 + '">' + t2 + '</button>').join('') + '</nav>'
-      + '<div class="org-b">' + body + '</div></div>'; }
+      + '<div class="org-b">' + body + '</div></div>'); }
   document.addEventListener('change', async e => { const t = e.target; if(!t.closest || !t.closest('#orgM')) return; const o = orgSt.o;
     if(t.matches('[data-orgallpj]')){ orgSt.allPj = t.checked; orgPaint(); return; }
     if(t.closest('[data-orgadm]') && !orgIsAdmin(o)){ t.checked = !t.checked; return; }
@@ -646,7 +646,7 @@
   function ptyApply(){ const st = document.documentElement.style; Object.keys(PTY_DEF).forEach(k => { const c = ptyOk(ptyCol[k]) ? ptyCol[k] : PTY_DEF[k]; st.setProperty('--ty-' + k, c);
       const hs = hexHs(c); if(hs && AVA_SIDE[k]){ AVA_SIDE[k][0] = hs.h; AVA_SAT[k] = hs.s; } });
     /* عکس‌های بی‌تصویری که الان روی صفحه‌اند */
-    try{ document.querySelectorAll('[style*="--ah:"]').forEach(el => { const nm = el.getAttribute('title') || (el.closest('[data-hrprof]') || {}).dataset && el.closest('[data-hrprof]').dataset.hrprof; if(!nm) return;
+    try{ document.querySelectorAll('[style*="--ah:"]').forEach(el => { const nm = el.dataset.person || el.getAttribute('title') || (el.closest('[data-hrprof]') || {}).dataset && el.closest('[data-hrprof]').dataset.hrprof; if(!nm) return;
       const sd = avaSide(String(nm).split(' · ')[0]); if(!sd || !AVA_SIDE[sd]) return; el.style.setProperty('--ah', AVA_SIDE[sd][0]); el.style.setProperty('--as', (AVA_SAT[sd] || 62) + '%'); }); }catch(e){} }
   ptyApply();
   window.ptyColors = () => Object.assign({}, ptyCol);

@@ -31,11 +31,11 @@
     try{ const L = []; if(regCanHse()) L.push(fxList(REGS.ptw.kind, true)); if(regCanQc()) L.push(fxList(REGS.mrc.kind, true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
     const G = apvItems(); apvCache = [];
     const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
-    B.innerHTML = '<div class="apv">'
+    uiView(B, '<div class="apv">'
       + '<div class="apv-sum ' + (n ? 'due' : 'ok') + '"><b>' + (n ? toFa(n) + ' مورد منتظر تأیید شما' : 'چیزی منتظر تأیید شما نیست ✓') + '</b>' + (n ? '<small>' + G.map(g => g.t + ' ' + toFa(g.rows.length)).join(' · ') + '</small>' : '') + '</div>'
       + G.map(g => '<section class="apv-g"><div class="apv-gh"><span class="apv-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><em>' + toFa(g.rows.length) + '</em></div><div class="apv-l">'
         + g.rows.map(r => { const i = apvCache.push(r.go) - 1; return '<button type="button" class="apv-r' + (r.hot ? ' hot' : '') + '" data-apvgo="' + i + '"><span><b>' + esc(r.t) + '</b>' + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span><i>بررسی ›</i></button>'; }).join('')
-        + '</div></section>').join('') + '</div>';
+        + '</div></section>').join('') + '</div>');
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-apvgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const f = apvCache[+b.dataset.apvgo]; const m = document.getElementById('apvM'); if(m) m.hidden = true; try{ f && f(); }catch(err){} }, true);

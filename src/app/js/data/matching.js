@@ -973,7 +973,7 @@
     const spA = document.getElementById('spArea');
     if(spA){ if(!window.__spHome) window.__spHome = {p: spA.parentElement, n: spA.nextSibling};
       if(spA.closest('.phb')){ try{ window.__spHome.p.insertBefore(spA, window.__spHome.n && window.__spHome.n.parentElement === window.__spHome.p ? window.__spHome.n : null); }catch(e){ window.__spHome.p.appendChild(spA); } spA.hidden = true; } }
-    boxes.forEach(b => { b.innerHTML = html; });
+    boxes.forEach(b => uiPaint(b, html));
     if(tab === 'staff') boxes.forEach(b => { const h = b.querySelector('.phs'); if(h) phsFill(h); });
     if(tab === 'sp' && spA){ const hh = boxes[0].querySelector('.phb-sphost'); if(hh){ hh.appendChild(spA); spA.hidden = false; try{ spRender(); }catch(e){} } }
     /* گوشی: بخش باز در نوار لغزان دیده شود */

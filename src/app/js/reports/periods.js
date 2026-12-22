@@ -323,7 +323,9 @@
     if(!eng || !d){ block.hidden = true; return; }
     block.hidden = false;
     if(head) head.textContent = 'ثبت‌شده‌های ' + eng + ' — ' + d;
-    if(!attempt) body.innerHTML = '<div class="empty">در حال بارگذاری...</div>';
+    /* همان فهرستِ همان روز پس از ویرایش پاک نمی‌شود؛ پیام فقط برای روز یا نام دیگر */
+    if(!attempt && !(body.__k === eng + '|' + d && body.firstElementChild && !body.querySelector(':scope > .empty'))) body.innerHTML = '<div class="empty">در حال بارگذاری...</div>';
+    body.__k = eng + '|' + d;
     try{
       const day = await fetchDay(d);
       const mine = day.rows.filter(r => nameKey(pick(r,F.engineer)) === nameKey(eng));
@@ -341,9 +343,9 @@
         setTimeout(() => loadMine(eng, d, (attempt || 0) + 1), 1800);
         return;
       }
-      body.innerHTML = (mine.length || mineIss.length || mineMac.length)
+      uiPaint(body, (mine.length || mineIss.length || mineMac.length)
         ? renderMine(mine, mineIss, mineMac)
-        : '<div class="empty">برای این تاریخ گزارشی از شما ثبت نشده است.</div>';
+        : '<div class="empty">برای این تاریخ گزارشی از شما ثبت نشده است.</div>');
       if(typeof rebuildWriteJump === 'function') rebuildWriteJump();
       if(window.updateJumpActive) setTimeout(window.updateJumpActive, 80);
     }catch(e){

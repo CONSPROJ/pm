@@ -46,7 +46,7 @@
       const groups = new Map();
       (workersAll || []).filter(w => wrkOnDay(w, d)).forEach(w => {
         const x = recs.get(String(w.code || '')) || recs.get(String(w.name || ''));
-        if(x && String(x.state || 'ok') === 'off') return;
+        if(!wrkCountsAt(d, x) || (x && String(x.state || 'ok') === 'off')) return;
         const zone = String((x && x.zone) || '').trim() || 'محل ثبت نشده';
         const act = String((x && x.activity) || '').trim();
         const wr = wrkRole(w, d), disc = wrkDiscOf(wr);
@@ -178,7 +178,10 @@
     if(!d){ box.innerHTML = '<div class="empty">تاریخ را به شکل ۱۴۰۳/۰۵/۱۵ وارد کنید.</div>'; return; }
     viewDate.value = d;
     loadBtn.disabled = true;
-    box.innerHTML = '<div class="empty">در حال دریافت گزارش‌های '+esc(d)+' ...</div>';
+    /* تازه‌سازیِ همان گزارش صفحه را خالی نمی‌کند (صفحه بالا می‌پرید)؛ پیام فقط برای گزارش یا روز دیگر */
+    const k0 = document.getElementById('viewKind').value + '|' + d + '|' + rangeMode;
+    if(box.__k !== k0 || box.childElementCount < 2) box.innerHTML = '<div class="empty">در حال دریافت گزارش‌های '+esc(d)+' ...</div>';
+    box.__k = k0;
     try{
       let kind = document.getElementById('viewKind').value;
       if(kind === 'prc'){

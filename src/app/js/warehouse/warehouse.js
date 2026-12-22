@@ -311,9 +311,9 @@
       let dl = document.getElementById('whFloorList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'whFloorList'; document.body.appendChild(dl); } dl.innerHTML = Array.from(fl).map(v => '<option value="' + esc(v) + '">').join(''); }catch(e){}
     const side = document.getElementById('whSide');
     if(side){ const low = wh.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min).length; side.innerHTML = toFa(wh.items.filter(i => !i.off).length) + ' کالا' + (low ? ' · <b class="prc-hotlbl">' + toFa(low) + ' زیر حد</b>' : ''); }
-    const tabsEl = document.getElementById('whTabs'); const tabs = whTabs(); if(tabsEl) tabsEl.innerHTML = tabs;
+    const tabsEl = document.getElementById('whTabs'); const tabs = whTabs(); uiPaint(tabsEl, tabs);
     const t = wh.tab;
-    body.innerHTML = '<div class="wh-in">' + (t === 'stock' ? whStockHtml() : t === 'in' ? whFormHtml('in') : t === 'out' ? whFormHtml('out') : t === 'ask' ? whFormHtml('ask') : t === 'req' ? whReqHtml() : t === 'moves' ? whMovesHtml() : whMineHtml()) + '</div>';
+    uiView(body, '<div class="wh-in">' + (t === 'stock' ? whStockHtml() : t === 'in' ? whFormHtml('in') : t === 'out' ? whFormHtml('out') : t === 'ask' ? whFormHtml('ask') : t === 'req' ? whReqHtml() : t === 'moves' ? whMovesHtml() : whMineHtml()) + '</div>');
   }
   window.whRender = whRender;
   window.whVisible = () => whCanReq() || whMgr();

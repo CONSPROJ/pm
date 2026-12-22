@@ -530,34 +530,34 @@
     try{ pushNavBack('لیست فعالیت', () => switchTab('tasks')); }catch(err){}
     gotoAdminItem(k, id);
   }, true);
+  /* محتوای کارت باز فعالیت؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
+  function tfrInnerHtml(r){
+    if(!r) return '';
+    const goAdm = '<button type="button" class="tk-goadm" data-tkgoadm="' + esc(r.__admKind || '') + '|' + esc(r.__admId || '') + '">باز کردن در دفتر فنی ‹</button></div>';
+    /* سندِ دفتر فنی همان کارت دفتر فنی را می‌گیرد، نه نسخهٔ قدیمی کارت اداری */
+    if(r.__admKind === 'design' && r.__admRow){ try{ return taskDesignCardHtml(r, true); }catch(e){ return taskCardHtml(r); } }
+    /* بند صورتجلسه: همان کارت صورتجلسهٔ دفتر فنی (با همهٔ اختیارات کاربر) */
+    if(r.__adm && r.__admRow && r.__admKind === 'minute'){ try{ return '<div class="adm-host tk-admhost">' + minuteCard([r.__admRow]) + goAdm; }catch(e){ return taskCardHtml(r); } }
+    if(r.__adm && r.__admRow && ['statement','contract','letter'].indexOf(r.__admKind) !== -1) return '<div class="adm-host tk-admhost">' + admCard(r.__admKind, r.__admRow) + goAdm;
+    if(r.__admKind === 'prc' && r.__prc){
+      const req = r.__prc;
+      return '<div class="tk-prc">' + req.items.filter(prIsOpen).map(it =>
+          '<div class="tk-prc-it' + (prHot(req, it) ? ' hot' : '') + '"><b>' + esc(it.d) + '</b><small>'
+          + (it.q ? esc(toFa(it.q)) + ' ' + esc(it.u || '') + ' · ' : '') + esc(it.st) + '</small>'
+          + '<em>' + toFa(prAge(req, it)) + ' روز</em></div>').join('')
+        + '<button type="button" class="tk-goadm" data-prcgo="' + esc(req.code) + '">پیگیری در تدارکات ‹</button></div>';
+    }
+    return taskCardHtml(r);
+  }
+  function tfrFill(item, inn){
+    uiPaint(inn, tfrInnerHtml(tfrCards.get(item.dataset.tfr)), {open: '.rv, .foldable, .subsec', own: '.cm-panel, .cm-open'});
+    try{ if(typeof markAlertCards === 'function') markAlertCards('#taskView'); }catch(e){}
+  }
   function tfrToggle(item, force){
     if(!item) return;
     const open = (force === true) ? true : (force === false ? false : !item.classList.contains('open'));
     const inn = item.querySelector(':scope > .tfr-body > .tfr-in');
-    if(open && inn && !inn.firstChild){
-      const r = tfrCards.get(item.dataset.tfr);
-      /* سندِ دفتر فنی همان کارت دفتر فنی را می‌گیرد، نه نسخهٔ قدیمی کارت اداری */
-      if(r && r.__admKind === 'design' && r.__admRow){ try{ inn.innerHTML = taskDesignCardHtml(r, true); }catch(e){ inn.innerHTML = taskCardHtml(r); } }
-      else if(r && r.__adm && r.__admRow && r.__admKind === 'minute'){
-        /* بند صورتجلسه: همان کارت صورتجلسهٔ دفتر فنی (با همهٔ اختیارات کاربر) */
-        try{ inn.innerHTML = '<div class="adm-host tk-admhost">' + minuteCard([r.__admRow])
-          + '<button type="button" class="tk-goadm" data-tkgoadm="minute|' + esc(r.__admId) + '">باز کردن در دفتر فنی ‹</button></div>'; }
-        catch(e){ inn.innerHTML = taskCardHtml(r); }
-      }
-      else if(r && r.__adm && r.__admRow && ['statement','contract','letter'].indexOf(r.__admKind) !== -1)
-        inn.innerHTML = '<div class="adm-host tk-admhost">' + admCard(r.__admKind, r.__admRow)
-          + '<button type="button" class="tk-goadm" data-tkgoadm="' + esc(r.__admKind) + '|' + esc(r.__admId) + '">باز کردن در دفتر فنی ‹</button></div>';
-      else if(r && r.__admKind === 'prc' && r.__prc){
-        const req = r.__prc;
-        inn.innerHTML = '<div class="tk-prc">' + req.items.filter(prIsOpen).map(it =>
-            '<div class="tk-prc-it' + (prHot(req, it) ? ' hot' : '') + '"><b>' + esc(it.d) + '</b><small>'
-            + (it.q ? esc(toFa(it.q)) + ' ' + esc(it.u || '') + ' · ' : '') + esc(it.st) + '</small>'
-            + '<em>' + toFa(prAge(req, it)) + ' روز</em></div>').join('')
-          + '<button type="button" class="tk-goadm" data-prcgo="' + esc(req.code) + '">پیگیری در تدارکات ‹</button></div>';
-      }
-      else if(r) inn.innerHTML = taskCardHtml(r);
-      try{ if(typeof markAlertCards === 'function') markAlertCards('#taskView'); }catch(e){}
-    }
+    if(open && inn && !inn.firstChild) tfrFill(item, inn);
     item.classList.toggle('open', open);
     const h = item.querySelector(':scope > .tfr'); if(h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
   }

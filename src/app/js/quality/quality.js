@@ -277,9 +277,9 @@
     await qcLoad(); qcLists();
     const side = document.getElementById('qcSide');
     if(side){ const w = qc.irs.filter(r => r.st === QC_ST.wait).length, o = qc.ncrs.filter(n => n.st !== 'بسته').length; side.innerHTML = toFa(w) + ' در انتظار' + (o ? ' · <b class="prc-hotlbl">' + toFa(o) + ' NCR باز</b>' : ''); }
-    const tabsEl = document.getElementById('qcTabs'); if(tabsEl) tabsEl.innerHTML = qcTabs();
+    const tabsEl = document.getElementById('qcTabs'); uiPaint(tabsEl, qcTabs());
     const t = qc.tab;
-    body.innerHTML = '<div class="wh-in">' + (t === 'new' ? qcIrFormHtml() : t === 'ir' ? qcIrListHtml() : t === 'ncr' ? qcNcrListHtml() : qcTplHtml()) + '</div>';
+    uiView(body, '<div class="wh-in">' + (t === 'new' ? qcIrFormHtml() : t === 'ir' ? qcIrListHtml() : t === 'ncr' ? qcNcrListHtml() : qcTplHtml()) + '</div>');
     try{ fxImgFill(body); }catch(e){}
   }
   window.qcRender = qcRender;

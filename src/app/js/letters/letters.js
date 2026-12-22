@@ -522,7 +522,7 @@
       + (sel.length ? '<div class="cdz-sendbar"><b>' + toFa(sel.length) + ' سند تأییدشده انتخاب شد</b><button type="button" data-cdclr="1">لغو انتخاب</button><button type="button" class="pri" data-cdsendsel="1">' + CD_IC.send + 'ارسال به پروژه</button></div>' : '')
       + '</div>'; }
   function cdPaint(){ const b = document.querySelector('#cdM .cdz-host'); if(!b) return; const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-cdq]');
-    b.innerHTML = cdPageHtml(); if(qf){ const i = b.querySelector('[data-cdq]'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } } }
+    uiView(b, cdPageHtml()); if(qf){ const i = b.querySelector('[data-cdq]'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } } }
   window.cdOpen = async function(f){ const co = cdCo(); if(!co) return; if(f) CD.f = f;
     const m = fxModal('cdM', 'اسناد داخلی «' + esc(co) + '»', 'فقط اعضای تیم شما این اسناد را می‌بینند؛ تیم پروژه و کارفرما نه. هر سند پس از تأیید داخلی، با «ارسال به پروژه» در قالب ترانسمیتال برای پروژه فرستاده می‌شود و نتیجهٔ بررسی همین‌جا برمی‌گردد.', '<div class="cdz-host"><div class="cdz-load">در حال خواندن اسناد داخلی…</div></div>', true);
     m.classList.add('cdz-page'); try{ window.ibFresh && window.ibFresh(); }catch(e){}
@@ -828,7 +828,7 @@
       : '<div class="ibx-empty big">' + IB_FI.q + '<b>موردی را برای دیدن انتخاب کنید</b><small>مشخصات، پیوست‌ها، مراحل بررسی و تاریخچهٔ تغییرات اینجا نمایش داده می‌شود.</small></div>') + '</section>';
     const reading = ib.tab === 'new' || !!cur;
     const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-ibq]');
-    body.innerHTML = '<div class="ibx' + (reading ? ' reading' : '') + (ib.tab === 'new' ? ' composing' : '') + '">' + side + listHtml + reader + '</div>';
+    uiView(body, '<div class="ibx' + (reading ? ' reading' : '') + (ib.tab === 'new' ? ' composing' : '') + '">' + side + listHtml + reader + '</div>');
     if(qf){ const i = body.querySelector('[data-ibq]'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } }
   }
   document.addEventListener('input', e => { if(!(e.target && e.target.matches && e.target.matches('[data-ibq]'))) return; ib.q = e.target.value; clearTimeout(ibRender.__t); ibRender.__t = setTimeout(ibRender, 180); });
