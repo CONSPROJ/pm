@@ -1,0 +1,554 @@
+  /* ============ رفع روشن شدن ناگهانی هنگام باز شدن پنجره‌ها ============
+     پنجره‌های داخل صفحه backdrop-filter با saturate داشتند. با باز شدنشان
+     همه‌چیزِ پشتشان روشن‌تر و پررنگ‌تر می‌شد. این افکت برای پنجره‌های
+     شناور (سربرگ، تب‌ها، مودال‌ها) می‌ماند و از محتوای صفحه برداشته می‌شود. */
+  #taskView .eng, #taskView .tcal, #taskView .subsec, #taskView .rv,
+  :is(#adminView, .adm-host) .adm-sec, :is(#adminView, .adm-host) .tcal, :is(#adminView, .adm-host) .rv, :is(#adminView, .adm-host) .adm-k,
+  #reportView .tcal, #reportView .rv, #reportView .sumpanel, #reportView .rchart,
+  .cm-panel, .gen-group, .band-line, .line{
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+
+  /* ============ نظرات روی موبایل ============ */
+  @media(max-width:520px){
+    .cm-item{gap:7px;}
+    .cm-item .ava{width:26px;height:26px;font-size:10px;}
+    .cm-item.reply .ava{width:22px;height:22px;font-size:8.5px;}
+    /* نام در یک خط، ساعت خط بعد؛ دکمه‌ها سر جای ثابتشان */
+    .cm-hd{flex-wrap:wrap;row-gap:1px;padding-inline-end:62px;}
+    .cm-hd b{flex:1 1 100%;min-width:0;}
+    .cm-hd .cm-t{margin-inline-start:0;font-size:10px;}
+    .cm-tools{top:5px;inset-inline-end:6px;height:24px;}
+    .cm-ic{
+      flex:0 0 24px !important;width:24px !important;height:24px !important;
+      min-width:24px;max-width:24px;
+    }
+    .cm-bub{padding:9px 11px;}
+    .cm-kids{margin-inline-start:8px;padding-inline-start:11px;}
+    .cm-new .ava{width:26px;height:26px;}
+    .cm-tag{flex:0 0 26px;font-size:12.5px;}
+    .cm-send{flex:0 0 30px;}
+    /* نوار زیر کارت: چیپ‌ها بشکنند، بیرون نزنند */
+    .cm-bar{flex-wrap:wrap;gap:6px;}
+    .cm-act{padding:5px 9px;font-size:11px;}
+    .cm-act.cm-share{margin-inline-start:0;}
+    .cm-editbox .cm-eacts{flex-wrap:wrap;}
+  }
+  /* دایرهٔ موعد بالا بماند و نوار نظرات تمام‌عرض شود */
+  .rv.has-age > .line-rail,
+  .line.has-age > .line-rail{align-self:start;grid-row:1 / span 3;}
+  .rv.has-age > .cm-bar,  .line.has-age > .cm-bar,
+  .rv.has-age > .cm-panel,.line.has-age > .cm-panel{grid-column:1 / -1;}
+
+  /* نشان هشدار روی سرتیتر نام هر نفر و پنجرهٔ لیست فعالیت‌ها */
+  .eng.foldable > .eng-head > .sec-alert-wrap,
+  .tcal.tpanel > .tcal-toggle > .sec-alert-wrap{
+    margin-inline-start:6px;display:inline-flex;align-items:center;gap:4px;
+  }
+  .eng.foldable.has-alert > .eng-head{
+    border-color:color-mix(in srgb, var(--alert) 30%, var(--glass-brd));
+  }
+  /* رنگ‌بندی تب فعالیت‌ها یکجا و پایین‌تر تعریف شده است — بخش «ریدیزاین بخش فعالیت‌ها» */
+  /* ============ نوارهای چسبانِ بالا کاملاً مات شوند ============
+     سربرگ و نوار تب‌ها پس‌زمینهٔ محوشونده و backdrop-filter با saturate
+     داشتند. محتوایی که زیرشان قرار می‌گرفت تار و کم‌رنگ دیده می‌شد و
+     بعد از اسکرول که از زیرشان بیرون می‌آمد، دوباره عادی می‌شد. */
+  .app-head{
+    background:var(--canvas) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  .tabs{
+    background:var(--surface) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  .jump-bar{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+  [data-theme="dark"] .app-head,
+  [data-theme="dark"] .jump-bar{background:var(--canvas) !important;}
+  [data-theme="dark"] .tabs{background:var(--surface) !important;}
+  /* ================= علتِ کم‌رنگ شدن پنجره‌ها =================
+     --sheen یک گرادیانِ سفید است که در ۴۲٪ ارتفاعِ عنصر محو می‌شود.
+     تا وقتی پنجره کوتاه است فقط یک نوار نازک بالای آن سفید می‌شود؛
+     ولی وقتی پنجرهٔ یک نفر با ۲۰۰ فعالیت باز می‌شود، ارتفاعش چند هزار
+     پیکسل می‌گردد و همان ۴۲٪ روی صدها پیکسل از محتوا پردهٔ سفید
+     می‌اندازد — یعنی سرتیتر شخص، سرتیتر اجرایی و کارت‌های اول
+     همه کم‌رنگ می‌شوند و بعد از اسکرول دوباره عادی می‌شوند.
+     راه‌حل: ارتفاع این درخشش ثابت شود، نه درصدی. */
+  .block, .eng, .stat, .chart,
+  .modal, .modal-card, .dock-in, .tcal, .rv{
+    background-repeat:no-repeat;
+    background-size:100% 110px, auto;
+    background-position:top center;
+  }
+  /* ==========================================================
+     ریدیزاین بخش فعالیت‌ها — نردبان سطح‌ها (Cohesion) و رنگ ثابت
+     ----------------------------------------------------------
+     پیش‌تر هر سطح رنگ دستیِ خودش را داشت (#e9f1f5، #eef2f6، …) و
+     با باز شدنِ هر پنجره یک ته‌رنگ تازه وارد می‌شد؛ نتیجه این بود
+     که هرچه عمیق‌تر می‌رفتیم، رنگ زمینه می‌پرید.
+     حالا همهٔ سطح‌ها از دو متغیر ساخته می‌شوند:
+       --tv-paper  کاغذِ پایه
+       --tv-tint   یک ته‌رنگِ واحد و ثابت
+     هر لایه فقط چند درصد بیشتر از لایهٔ بالای خودش ته‌رنگ می‌گیرد؛
+     پس همهٔ سطح‌ها هم‌خانواده‌اند و ترتیبشان یکنواخت است:
+       سطح ۰ پنجرهٔ بیرونی → سطح ۱ کارت شخص → سطح ۲ زیربخش →
+       سطح ۳ نوار طبقه → سطح ۴ ردیف فعالیت.
+     رنگ پویا (--tv-accent) در همهٔ سطح‌ها و در هر دو حالتِ باز و بسته
+     یکی است؛ باز شدن پنجره فقط شفافیت و مرز را عوض می‌کند، نه رنگ را.
+     ========================================================== */
+  #taskView{
+    --tv-paper:#ffffff;
+    --tv-tint:#2f6f8f;
+    --tv-accent:#2f6f8f;          /* رنگ پویا — ثابت، در هیچ مرحله‌ای عوض نمی‌شود */
+    --tv-ink:#15171b;
+    --tv-sub:#5b6068;
+    --tv-edge:#e6e8ed;
+
+    /* نردبان چهار پله‌ای؛ هر پله فقط چند درصد ته‌رنگِ بیشتر از پلهٔ بالایی */
+    --tv-0 : var(--tv-paper);                                          /* پنجرهٔ بیرونی (فعالیت‌های باز / تکمیل‌شده) */
+    --tv-1 : color-mix(in srgb, var(--tv-tint)  4%, var(--tv-paper));  /* کارت شخص */
+    --tv-1h: color-mix(in srgb, var(--tv-tint) 10%, var(--tv-paper));  /* سرتیتر کارت شخص */
+    --tv-2 : color-mix(in srgb, var(--tv-tint)  7%, var(--tv-paper));  /* زیربخش نوع فعالیت */
+    --tv-2h: color-mix(in srgb, var(--tv-tint) 14%, var(--tv-paper));  /* سرتیتر زیربخش */
+    --tv-3 : color-mix(in srgb, var(--tv-tint) 11%, var(--tv-paper));  /* نوار طبقه / شاخه */
+
+    --tv-chip: var(--tv-paper);   /* چیپ‌ها همیشه یک پله روشن‌تر از زیرشان */
+    --tv-brd : color-mix(in srgb, var(--tv-tint) 16%, var(--tv-edge));
+    --tv-brd-soft: color-mix(in srgb, var(--tv-tint) 8%, var(--tv-edge));
+    --tv-title: color-mix(in srgb, var(--tv-accent) 42%, var(--tv-ink));
+    color:var(--tv-ink);
+  }
+  [data-theme="dark"] #taskView{
+    --tv-paper:#222731;
+    --tv-tint:#7fb4d0;
+    --tv-accent:#7fb4d0;
+    --tv-ink:#f2f3f4;
+    --tv-sub:#a9adb4;
+    --tv-edge:#39404b;
+
+    --tv-0 : var(--tv-paper);
+    --tv-1 : color-mix(in srgb, var(--tv-tint)  4%, var(--tv-paper));
+    --tv-1h: color-mix(in srgb, var(--tv-tint) 10%, var(--tv-paper));
+    --tv-2 : color-mix(in srgb, var(--tv-tint)  7%, var(--tv-paper));
+    --tv-2h: color-mix(in srgb, var(--tv-tint) 14%, var(--tv-paper));
+    --tv-3 : color-mix(in srgb, var(--tv-tint) 11%, var(--tv-paper));
+
+    --tv-chip: color-mix(in srgb, var(--tv-tint) 3%, var(--tv-paper));
+    --tv-brd : color-mix(in srgb, var(--tv-tint) 18%, var(--tv-edge));
+    --tv-brd-soft: color-mix(in srgb, var(--tv-tint) 9%, var(--tv-edge));
+    --tv-title: color-mix(in srgb, var(--tv-accent) 62%, var(--tv-ink));
+  }
+
+  /* --- هیچ شیشه، درخشش، تاری یا شفافیتی در این تب باقی نماند --- */
+  #taskView,
+  #taskView *{
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  #taskView .eng,
+  #taskView .tcal,
+  #taskView .rv,
+  #taskView .block,
+  #taskView .subsec,
+  #taskView .gen-group,
+  #taskView .line,
+  #taskView .cm-panel{
+    background-image:none !important;
+    opacity:1 !important;
+    filter:none !important;
+  }
+  #taskView .eng::after,
+  #taskView .rv.adm-k::after{display:none !important;}
+
+  /* ================= سطح ۰ — پنجره‌های بیرونی و تقویم ================= */
+  #taskView .tcal,
+  #taskView .tbl-wrap,
+  #taskView > .rv{
+    background-color:var(--tv-0);
+    border:1px solid var(--tv-brd);
+    border-radius:16px;
+    box-shadow:0 1px 2px rgba(20,25,45,.04), 0 12px 28px -20px rgba(20,25,45,.32);
+  }
+
+  /* ================= سطح ۱ — کارت شخص ================= */
+  #taskView .eng,
+  #taskView .gen-group{
+    background-color:var(--tv-1);
+    border:1px solid var(--tv-brd-soft);
+    border-radius:14px;
+    box-shadow:none;
+  }
+  
+  #taskView .eng > .eng-head{
+    position:relative;
+    background-color:var(--tv-1h);
+    border-bottom:1px solid var(--tv-brd-soft);
+  }
+  #taskView .eng.foldable:not(.open) > .eng-head{border-bottom-color:transparent;}
+  #taskView .eng-head b{color:var(--tv-title);}
+  #taskView .eng-body{padding:4px 14px 12px;}
+  /* تقویم و پنجره‌های tcal پدینگ داخلی دارند؛ سرتیترشان فقط با یک خط جدا می‌شود */
+  #taskView .tcal.open > .tcal-toggle{border-bottom-color:var(--tv-brd-soft);}
+  #taskView .tcal-toggle b{color:var(--tv-title);}
+
+  /* نشانهٔ «باز بودن»: فقط یک نوار به همان رنگ پویا؛ رنگ عوض نمی‌شود */
+  #taskView .eng.foldable > .eng-head::before,
+  #taskView .subsec > .subsec-head::before{
+    content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;
+    background:var(--tv-accent);opacity:0;transition:opacity .18s ease;
+  }
+  #taskView .eng.foldable.open > .eng-head::before,
+  #taskView .subsec.open > .subsec-head::before{opacity:1;}
+
+  /* کارت‌های آمار بالای تب هم روی همان نردبان می‌نشینند */
+  #taskView .stat{background-color:var(--tv-0);}
+  
+  #taskView .stat span{color:var(--tv-sub);}
+  #taskView .stat b{color:var(--tv-ink);}
+  /* شدت نوار بالای هر کارت فقط با درصدِ همان رنگ پویا ساخته می‌شود */
+  #taskView .stat:nth-child(1){border-top:3px solid var(--tv-accent);}
+  #taskView .stat:nth-child(1) b{color:var(--tv-accent);}
+  #taskView .stat:nth-child(2){border-top:3px solid color-mix(in srgb, var(--tv-accent) 62%, var(--tv-brd));}
+  #taskView .stat:nth-child(3){border-top:3px solid color-mix(in srgb, var(--tv-accent) 34%, var(--tv-brd));}
+  #taskView .stat:nth-child(4){border-top:3px solid var(--tv-brd);}
+
+  /* ================= سطح ۲ — زیربخشِ نوع فعالیت ================= */
+  #taskView .subsec{
+    margin:9px 0;
+    background-color:var(--tv-2);
+    border:1px solid var(--tv-brd-soft);
+    border-radius:12px;
+    box-shadow:none;
+    overflow:hidden;
+  }
+  #taskView .subsec > .subsec-head{
+    position:relative;
+    background-color:var(--tv-2h);
+    border-bottom:1px solid transparent;
+  }
+  #taskView .subsec.open > .subsec-head{
+    border-bottom-color:var(--tv-brd-soft);
+    margin-bottom:8px;
+  }
+  #taskView .subsec > .subsec-body{background:none;padding:2px 12px 10px;}
+  #taskView .subsec > .subsec-head b{color:var(--tv-ink);}
+  /* نشان و فلشِ زیربخش همیشه هم‌رنگِ رنگ پویا هستند — باز و بسته فرقی ندارد */
+  #taskView .subsec > .subsec-head .ss-ico,
+  #taskView .subsec.open > .subsec-head .ss-ico,
+  #taskView .subsec > .subsec-head .ss-ar,
+  #taskView .eng-ar,
+  #taskView .tt-arrow{color:var(--tv-accent);}
+
+  /* ================= سطح ۳ — نوار طبقه / شاخه ================= */
+  #taskView .zone-head.sm{
+    margin:12px 0 6px;padding:5px 10px;border-radius:9px;
+    background-color:var(--tv-3);
+    border:1px solid var(--tv-brd-soft);
+  }
+  #taskView .zone-head.sm::after{display:none;}
+  #taskView .zone-head b{color:var(--tv-ink);}
+  #taskView .zone-head b::before{background:var(--tv-accent);}
+
+  /* ================= سطح ۴ — ردیف فعالیت ================= */
+  #taskView .line,
+  #taskView .band-line{
+    background-color:transparent;
+    border-bottom:1px solid var(--tv-brd-soft);
+    color:var(--tv-ink);
+  }
+  #taskView .line:last-child,
+  #taskView .band-line:last-child{border-bottom:none;}
+  #taskView .line .top b,
+  #taskView .band-line .top b{color:var(--tv-ink);}
+  #taskView .line .act,
+  #taskView .badge-wrap u{color:var(--tv-sub);}
+
+  /* هیچ کلاسی رنگ زمینهٔ ردیف‌ها را عوض نکند */
+  #taskView .alerted,
+  #taskView .line.alerted,
+  #taskView .band-line.alerted{
+    border-color:inherit !important;
+    box-shadow:none !important;
+    background:none !important;
+  }
+  #taskView .eng.foldable.has-alert,
+  #taskView .eng.foldable.has-alert > .eng-head,
+  #taskView .tcal.tpanel.has-alert,
+  #taskView .tcal.tpanel.has-alert > .tcal-toggle{border-color:var(--tv-brd) !important;}
+  #taskView .subsec.has-alert,
+  #taskView .subsec.has-alert > .subsec-head{border-color:var(--tv-brd-soft) !important;}
+
+  /* ================= چیپ‌ها و شمارنده‌ها — یک زبان در همهٔ سطح‌ها ================= */
+  #taskView .pill,
+  #taskView .eng-head .meta,
+  #taskView .subsec-head .n,
+  #taskView .zone-head .n,
+  #taskView .stat-chip,
+  #taskView .mini,
+  #taskView .cm-act{
+    background-color:var(--tv-chip);
+    border:1px solid var(--tv-brd-soft);
+    color:var(--tv-sub);
+  }
+  #taskView .pill.z{
+    background-color:var(--tv-chip);
+    border-color:color-mix(in srgb, var(--tv-accent) 26%, var(--tv-edge));
+    color:var(--tv-accent);
+  }
+  #taskView .pill.kind{background-color:var(--tv-accent);border-color:var(--tv-accent);color:#fff;}
+  [data-theme="dark"] #taskView .pill.kind{color:#15161a;}
+
+  /* ================= تقویم و کارت‌های داخل آن ================= */
+  #taskView .tc-cell{background-color:var(--tv-1);border-color:transparent;}
+  #taskView .tc-cell.empty{background:none;}
+  #taskView .tc-day .day-item{
+    background-color:var(--tv-1);
+    border:1px solid var(--tv-brd-soft);
+  }
+  #taskView .tc-day .day-item.on{
+    border-color:var(--tv-accent);
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--tv-accent) 16%, transparent);
+  }
+  #taskView .tc-day .day-item.on .rng-hint{color:var(--tv-accent);}
+  #taskView .day-board{
+    background-color:var(--tv-2);
+    border:1px solid var(--tv-brd-soft);
+    box-shadow:none;
+  }
+
+  /* ================= عمیق‌ترین لایه — نظرات ================= */
+  #taskView .cm-panel{
+    background-color:var(--tv-3);
+    
+  }
+
+  /* باز شدن پنجره‌ها: فقط یک محوشدنِ کوتاه، بدون هیچ تغییر رنگی */
+  #taskView .eng.foldable.open > .eng-body,
+  #taskView .subsec.open > .subsec-body{animation:tvOpen .18s ease-out;}
+  @keyframes tvOpen{
+    from{opacity:0;transform:translateY(-2px);}
+    to{opacity:1;transform:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #taskView .eng.foldable.open > .eng-body,
+    #taskView .subsec.open > .subsec-body{animation:none;}
+  }
+
+  /* ====== گردش بررسی در کارت اداری ======
+     مینیمال و تک‌رنگ: هر مرحله نوار خودش را دارد و نسبت به
+     طولانی‌ترین مرحله سنجیده می‌شود. رنگ فقط جایی می‌آید که
+     معنا دارد — رد شده و متوقف. */
+  .rv-flow{
+    --rvf:#2f6f8f;
+    margin:12px 0 4px;padding:12px 2px 2px;
+    border-top:1px solid var(--line);
+  }
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
+
+  
+  
+  /* مرحلهٔ باز کم‌رنگ‌تر است تا با مرحلهٔ تمام‌شده اشتباه نشود */
+  
+  
+  /* متوقف: راه‌راه خنثی، بدون رنگ هشدار — تقصیر کسی نیست */
+  
+  
+  /* تنها جایی که رنگ هشدار می‌آید */
+  
+  
+
+  /* ====== دورهای بررسی داخلی روی نمودار ======
+     نمودار گردش فقط یک قطعهٔ «بررسی داخلی» دارد، حتی اگر کار دو یا سه
+     بار بین گروه‌های مختلف چرخیده باشد. این بخش همان قطعه را باز
+     می‌کند: هر دور با شمارهٔ خودش، افرادش، بازهٔ تاریخش و مدتش. */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+
+  /* ====== کپسول مسئولین بررسی داخلی ====== */
+  /* overflow پنهان بود و تیکِ بالای عکس را می‌برید؛ حالا عکس با
+     border-radius خودش گرد می‌ماند و تیک بیرون می‌زند. */
+  .ava.xs{width:20px;height:20px;font-size:8.5px;overflow:visible;}
+  .ava.xs img{border-radius:999px;}
+  .rvw-chip .rvw-ava{display:inline-flex;align-items:center;}
+  /* عکس‌ها کمی روی هم می‌افتند تا ردیف جمع‌وجور بماند */
+  .rvw-chip .rvw-ava .ava{margin-inline-start:-6px;box-shadow:0 0 0 2px var(--surface);}
+  .rvw-chip .rvw-ava .ava:first-child{margin-inline-start:0;}
+  .rvw-chip.off b{color:var(--muted);font-weight:500;}
+
+  .rvw-menu{flex-wrap:wrap;gap:6px;}
+  .rvw-menu .rvw-p{display:inline-flex;align-items:center;gap:6px;}
+  .rvw-menu .rvw-p b{font-weight:500;}
+  .rvw-menu .rvw-p .ava{margin:0;}
+  /* انتخاب‌شده فقط با یک حلقهٔ نازک مشخص می‌شود، نه رنگ پر */
+  .rvw-menu .rvw-p.on{
+    border-color:var(--sky);
+    box-shadow:inset 0 0 0 1px var(--sky);
+  }
+  .rvw-menu .mini.go{align-self:center;}
+
+  /* ردیف انتخاب مسئولین داخل فرم ثبت */
+  .rvw-pickrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .rvw-pickrow .rvw-p{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+  .rvw-pickrow .rvw-p b{font-weight:500;}
+  .rvw-pickrow .rvw-p.on{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky);}
+
+  /* ====== لاگ کارهای کاربران — فقط متن، بدون کارت و قاب ====== */
+  #userLog{margin-bottom:12px;}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  /* ====== فیلتر دستهٔ اعلان‌ها ====== */
+  
+  
+   
+   
+  
+  
+  
+
+  /* ردیف عکس مسئولین بررسی روی کارت اعلان */
+  
+  
+  
+  
+
+  /* دستهٔ بحرانی — همان قاب بخش‌های دیگر، با رنگ هشدار */
+  
+  
+  
+  
+  
+
+  /* ردیف اداری در پروفایل، قابل کلیک برای رفتن به همان بخش */
+  #profileBody .line[data-go-kind]{cursor:pointer;}
+
+  /* عدد روزِ بررسی داخلی، داخل دایره کنار عکس مسئولین */
+  .rvw-days{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:20px;height:20px;padding:0 4px;margin-inline-start:5px;
+    border-radius:999px;font-family:var(--m);font-size:10.5px;font-weight:600;
+    background:var(--field);color:var(--muted);border:1px solid var(--line);
+  }
+  .rvw-days.late{
+    background:color-mix(in srgb, var(--alert) 14%, transparent);
+    color:var(--alert);border-color:color-mix(in srgb, var(--alert) 34%, transparent);
+  }
+  /* همان ردیف عکس، این بار به‌جای نوار سن در ردیف فعالیت */
+  .rvw-ava.inline{display:inline-flex;align-items:center;}
+  .rvw-ava.inline .ava{margin-inline-start:-6px;box-shadow:0 0 0 2px var(--surface);}
+  .rvw-ava.inline .ava:first-child{margin-inline-start:0;}
+  .line.has-age .line-rail .rvw-ava.inline{gap:0;}
+
+  /* نشان مدت مرحله روی کارت اعلان — با عنوان، نه فقط عدد */
+  
+  
+  
+  
+  
+  
+  .stat-chip .rvw-days{margin-inline-start:6px;min-width:18px;height:18px;font-size:10px;}
+
+  .rvw-days u{text-decoration:none;font-size:8.5px;margin-inline-start:2px;opacity:.75;}
+
+  /* گزارش مدیریتی */
+  
+  .mg-person{margin-bottom:8px;}
+  .mg-row{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;
+    padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--line);
+  }
+  .mg-row:last-of-type{border-bottom:none;}
+  .mg-why{color:var(--alert);font-size:11px;}
+  .mg-act{display:flex;justify-content:flex-end;padding-top:8px;}
+
+  .mg-sum{font-size:11px;color:var(--muted);margin-bottom:10px;}
+  .mg-person.quiet .eng-head b{color:var(--muted);font-weight:500;}
+  .mg-sub{margin:6px 0;}
+
+  .mg-diag{
+    font-family:var(--m);font-size:10.5px;color:var(--muted);
+    padding:5px 9px;margin-bottom:10px;border-radius:8px;
+    background:var(--field);border:1px solid var(--line);
+  }
+
+  .mg-row .rvw-days{margin-inline-start:auto;}
+  .mg-share{
+    font-size:10px;padding:1px 6px;border-radius:999px;
+    background:var(--field);color:var(--muted);border:1px solid var(--line);
+  }
+
+  .nd-preset{margin-bottom:8px;}
+  .nd-preset select{width:100%;}
+
+  /* نوار تایم‌فریم: هر وضعیت یک قطعه به پهنای روزهایش */
+  /* قطعه‌ها زیر یک عرض حداقلی خوانا نمی‌مانند، پس به‌جای فشرده شدن،
+     نوار افقی اسکرول می‌شود. نسبت‌ها بین قطعه‌ها حفظ می‌شود. */
+  /* تعریف قدیمی نوار و قطعه‌ها برداشته شد: min-height و padding و
+     min-width آن، ارتفاع نوار تازه را خنثی می‌کرد و همان خط کلفت را
+     می‌ساخت. */
+  
+
+  /* عکس مسئولین: با نگه داشتن ماوس کمی بزرگ می‌شود */
+  .rvw-ava .ava, .rvw-chip .ava{transition:transform .14s ease;position:relative;}
+  .rvw-ava .ava:hover, .rvw-chip .ava:hover{transform:scale(1.45);z-index:5;}
+
+  /* تیک انجام روی عکس کسی که سهم خودش را تمام کرده */
+  .ava.rv-done::after{
+    content:"\2713";
+    position:absolute;inset-block-start:-7px;inset-inline-start:50%;
+    transform:translateX(50%);
+    width:13px;height:13px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;line-height:1;font-weight:700;
+    background:var(--ok);color:#fff;box-shadow:0 0 0 1.5px var(--surface);
+  }
+  /* جا برای تیک، تا بالای عکس بریده نشود. کپسول‌ها overflow پنهان
+     دارند و بدون این، تیک در بخش اداری اصلاً دیده نمی‌شد. */
+  .rvw-ava, .rvw-chip .rvw-ava{padding-block-start:8px;}
+  .stat-chip.rvw-chip{overflow:visible;}
+  .stat-chip.rvw-chip .rvw-ava .ava{overflow:visible;}
+  .stat-chip.rvw-chip .rvw-ava .ava img{border-radius:999px;}
+  .rvw-ava .ava.rv-done{overflow:visible;}
+
+  
+  
+  
+
+  .rvw-did{margin-inline-start:6px;}
+
+

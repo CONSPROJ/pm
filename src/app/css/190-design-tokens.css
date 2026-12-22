@@ -1,0 +1,737 @@
+  /* ================================================================
+     یکدست‌سازی سراسری (Design tokens)
+     یک مقیاس، یک شکل، در همهٔ برگه‌ها: ثبت گزارش، گزارش‌ها،
+     لیست فعالیت، اداری، پروفایل و پنجره‌ها.
+       متن بدنه ۱۳ · عنوان بخش ۱۴ · برچسب ۱۱٫۵ · کپسول ۱۰٫۵
+       ارتفاع کپسول ۲۱ · دکمهٔ کوچک ۲۸ · گردی کارت ۱۴ · کادر ۱۱
+     ================================================================ */
+  :root{
+    /* یک پله ریزتر از مرحلهٔ قبل؛ همه‌جا از همین‌ها می‌آید */
+    --t-body:12.5px; --t-head:13.5px; --t-label:11px; --t-chip:10px; --t-small:10.5px;
+    --h-chip:20px; --h-mini:27px; --h-field:38px;
+    --r-card:14px; --r-inner:12px; --r-field:11px; --r-chip:999px;
+    --gap-1:4px; --gap-2:8px; --gap-3:12px; --gap-4:16px;
+  }
+
+  :is(#panelWrite,#wsHost) label,
+  #panelView label,
+  #panelTasks label,
+  #panelAdmin label,
+  #profileBody label,
+  #notifBody label,
+  .modal-card label,
+  :is(#panelWrite,#wsHost) .field label,
+  #panelView .field label,
+  #panelTasks .field label,
+  #panelAdmin .field label,
+  #profileBody .field label,
+  #notifBody .field label,
+  .modal-card .field label{
+    font-size:var(--t-label);font-weight:500;letter-spacing:0;
+    color:color-mix(in srgb, var(--ink) 66%, var(--muted));margin-bottom:var(--gap-1);
+  }
+  :is(#panelWrite,#wsHost) .block-head h2,
+  #panelView .block-head h2,
+  #panelTasks .block-head h2,
+  #panelAdmin .block-head h2,
+  #profileBody .block-head h2,
+  #notifBody .block-head h2,
+  .modal-card .block-head h2,
+  :is(#panelWrite,#wsHost) .rule h3,
+  #panelView .rule h3,
+  #panelTasks .rule h3,
+  #panelAdmin .rule h3,
+  #profileBody .rule h3,
+  #notifBody .rule h3,
+  .modal-card .rule h3{
+    font-size:var(--t-head);font-weight:700;letter-spacing:-.1px;color:var(--ink);
+  }
+  :is(#panelWrite,#wsHost) .mini,
+  #panelView .mini,
+  #panelTasks .mini,
+  #panelAdmin .mini,
+  #profileBody .mini,
+  #notifBody .mini,
+  .modal-card .mini{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:var(--h-mini);padding:0 12px;border-radius:var(--r-chip);
+    font-family:var(--f);font-size:var(--t-small);font-weight:600;letter-spacing:0;line-height:1;
+  }
+  :is(#panelWrite,#wsHost) .pill,
+  #panelView .pill,
+  #panelTasks .pill,
+  #panelAdmin .pill,
+  #profileBody .pill,
+  #notifBody .pill,
+  .modal-card .pill,
+  :is(#panelWrite,#wsHost) .n,
+  #panelView .n,
+  #panelTasks .n,
+  #panelAdmin .n,
+  #profileBody .n,
+  #notifBody .n,
+  .modal-card .n,
+  :is(#panelWrite,#wsHost) .tt-n,
+  #panelView .tt-n,
+  #panelTasks .tt-n,
+  #panelAdmin .tt-n,
+  #profileBody .tt-n,
+  #notifBody .tt-n,
+  .modal-card .tt-n,
+  :is(#panelWrite,#wsHost) .sec-n,
+  #panelView .sec-n,
+  #panelTasks .sec-n,
+  #panelAdmin .sec-n,
+  #profileBody .sec-n,
+  #notifBody .sec-n,
+  .modal-card .sec-n,
+  :is(#panelWrite,#wsHost) .stat-chip,
+  #panelView .stat-chip,
+  #panelTasks .stat-chip,
+  #panelAdmin .stat-chip,
+  #profileBody .stat-chip,
+  #notifBody .stat-chip,
+  .modal-card .stat-chip,
+  :is(#panelWrite,#wsHost) .no-tag,
+  #panelView .no-tag,
+  #panelTasks .no-tag,
+  #panelAdmin .no-tag,
+  #profileBody .no-tag,
+  #notifBody .no-tag,
+  .modal-card .no-tag,
+  :is(#panelWrite,#wsHost) .hs,
+  #panelView .hs,
+  #panelTasks .hs,
+  #panelAdmin .hs,
+  #profileBody .hs,
+  #notifBody .hs,
+  .modal-card .hs{
+    display:inline-flex;align-items:center;gap:4px;
+    height:var(--h-chip);padding:0 8px;border-radius:var(--r-chip);
+    font-family:var(--f);font-size:var(--t-chip);letter-spacing:0;line-height:1;white-space:nowrap;
+  }
+  
+  :is(#panelWrite,#wsHost) .block,
+  #panelView .block,
+  #panelTasks .block,
+  #panelAdmin .block,
+  #profileBody .block,
+  #notifBody .block,
+  .modal-card .block{
+    padding:13px;border-radius:var(--r-card);margin-bottom:10px;
+  }
+  :is(#panelWrite,#wsHost) .rv,
+  #panelView .rv,
+  #panelTasks .rv,
+  #panelAdmin .rv,
+  #profileBody .rv,
+  #notifBody .rv,
+  .modal-card .rv,
+  :is(#panelWrite,#wsHost) .crew,
+  #panelView .crew,
+  #panelTasks .crew,
+  #panelAdmin .crew,
+  #profileBody .crew,
+  #notifBody .crew,
+  .modal-card .crew,
+  :is(#panelWrite,#wsHost) .tbl-wrap,
+  #panelView .tbl-wrap,
+  #panelTasks .tbl-wrap,
+  #panelAdmin .tbl-wrap,
+  #profileBody .tbl-wrap,
+  #notifBody .tbl-wrap,
+  .modal-card .tbl-wrap{
+    border-radius:var(--r-inner);
+  }
+  :is(#panelWrite,#wsHost) input[type=text],
+  #panelView input[type=text],
+  #panelTasks input[type=text],
+  #panelAdmin input[type=text],
+  #profileBody input[type=text],
+  #notifBody input[type=text],
+  .modal-card input[type=text],
+  :is(#panelWrite,#wsHost) input[type=number],
+  #panelView input[type=number],
+  #panelTasks input[type=number],
+  #panelAdmin input[type=number],
+  #profileBody input[type=number],
+  #notifBody input[type=number],
+  .modal-card input[type=number],
+  :is(#panelWrite,#wsHost) input[type=search],
+  #panelView input[type=search],
+  #panelTasks input[type=search],
+  #panelAdmin input[type=search],
+  #profileBody input[type=search],
+  #notifBody input[type=search],
+  .modal-card input[type=search],
+  :is(#panelWrite,#wsHost) select,
+  #panelView select,
+  #panelTasks select,
+  #panelAdmin select,
+  #profileBody select,
+  #notifBody select,
+  .modal-card select,
+  :is(#panelWrite,#wsHost) textarea,
+  #panelView textarea,
+  #panelTasks textarea,
+  #panelAdmin textarea,
+  #profileBody textarea,
+  #notifBody textarea,
+  .modal-card textarea{
+    font-family:var(--f);font-size:var(--t-body);letter-spacing:0;
+    padding:9px 11px;border-radius:var(--r-field);
+  }
+  :is(#panelWrite,#wsHost) .empty,
+  #panelView .empty,
+  #panelTasks .empty,
+  #panelAdmin .empty,
+  #profileBody .empty,
+  #notifBody .empty,
+  .modal-card .empty{
+    font-size:12.5px;font-weight:400;padding:16px;border-radius:var(--r-card);
+  }
+  :is(#panelWrite,#wsHost) .stat b,
+  #panelView .stat b,
+  #panelTasks .stat b,
+  #panelAdmin .stat b,
+  #profileBody .stat b,
+  #notifBody .stat b,
+  .modal-card .stat b{line-height:1.5;}
+  :is(#panelWrite,#wsHost) .stat span,
+  #panelView .stat span,
+  #panelTasks .stat span,
+  #panelAdmin .stat span,
+  #profileBody .stat span,
+  #notifBody .stat span,
+  .modal-card .stat span{font-size:10.5px;font-weight:400;color:var(--muted);}
+  :is(#panelWrite,#wsHost) .add,
+  #panelView .add,
+  #panelTasks .add,
+  #panelAdmin .add,
+  #profileBody .add,
+  #notifBody .add,
+  .modal-card .add{
+    padding:10px;border-radius:var(--r-inner);font-size:12.5px;font-weight:600;letter-spacing:0;
+  }
+  :is(#panelWrite,#wsHost) .tcal-toggle b,
+  #panelView .tcal-toggle b,
+  #panelTasks .tcal-toggle b,
+  #panelAdmin .tcal-toggle b,
+  #profileBody .tcal-toggle b,
+  #notifBody .tcal-toggle b,
+  .modal-card .tcal-toggle b,
+  :is(#panelWrite,#wsHost) .adm-sec-head b,
+  #panelView .adm-sec-head b,
+  #panelTasks .adm-sec-head b,
+  #panelAdmin .adm-sec-head b,
+  #profileBody .adm-sec-head b,
+  #notifBody .adm-sec-head b,
+  .modal-card .adm-sec-head b,
+  :is(#panelWrite,#wsHost) .eng-head > b,
+  #panelView .eng-head > b,
+  #panelTasks .eng-head > b,
+  #panelAdmin .eng-head > b,
+  #profileBody .eng-head > b,
+  #notifBody .eng-head > b,
+  .modal-card .eng-head > b,
+  :is(#panelWrite,#wsHost) .subsec-head > b,
+  #panelView .subsec-head > b,
+  #panelTasks .subsec-head > b,
+  #panelAdmin .subsec-head > b,
+  #profileBody .subsec-head > b,
+  #notifBody .subsec-head > b,
+  .modal-card .subsec-head > b{
+    font-size:12.5px;font-weight:700;letter-spacing:0;
+  }
+  :is(#panelWrite,#wsHost) .n,
+  #panelView .n,
+  #panelTasks .n,
+  #panelAdmin .n,
+  #profileBody .n,
+  #notifBody .n,
+  .modal-card .n,
+  :is(#panelWrite,#wsHost) .tt-n,
+  #panelView .tt-n,
+  #panelTasks .tt-n,
+  #panelAdmin .tt-n,
+  #profileBody .tt-n,
+  #notifBody .tt-n,
+  .modal-card .tt-n,
+  :is(#panelWrite,#wsHost) .pill,
+  #panelView .pill,
+  #panelTasks .pill,
+  #panelAdmin .pill,
+  #profileBody .pill,
+  #notifBody .pill,
+  .modal-card .pill,
+  :is(#panelWrite,#wsHost) .stat b,
+  #panelView .stat b,
+  #panelTasks .stat b,
+  #panelAdmin .stat b,
+  #profileBody .stat b,
+  #notifBody .stat b,
+  .modal-card .stat b,
+  :is(#panelWrite,#wsHost) .st,
+  #panelView .st,
+  #panelTasks .st,
+  #panelAdmin .st,
+  #profileBody .st,
+  #notifBody .st,
+  .modal-card .st,
+  :is(#panelWrite,#wsHost) .no-tag,
+  #panelView .no-tag,
+  #panelTasks .no-tag,
+  #panelAdmin .no-tag,
+  #profileBody .no-tag,
+  #notifBody .no-tag,
+  .modal-card .no-tag,
+  :is(#panelWrite,#wsHost) .hs,
+  #panelView .hs,
+  #panelTasks .hs,
+  #panelAdmin .hs,
+  #profileBody .hs,
+  #notifBody .hs,
+  .modal-card .hs,
+  :is(#panelWrite,#wsHost) .kv b,
+  #panelView .kv b,
+  #panelTasks .kv b,
+  #panelAdmin .kv b,
+  #profileBody .kv b,
+  #notifBody .kv b,
+  .modal-card .kv b,
+  :is(#panelWrite,#wsHost) .sec-count,
+  #panelView .sec-count,
+  #panelTasks .sec-count,
+  #panelAdmin .sec-count,
+  #profileBody .sec-count,
+  #notifBody .sec-count,
+  .modal-card .sec-count,
+  :is(#panelWrite,#wsHost) .crew-no,
+  #panelView .crew-no,
+  #panelTasks .crew-no,
+  #panelAdmin .crew-no,
+  #profileBody .crew-no,
+  #notifBody .crew-no,
+  .modal-card .crew-no,
+  :is(#panelWrite,#wsHost) .issue-no,
+  #panelView .issue-no,
+  #panelTasks .issue-no,
+  #panelAdmin .issue-no,
+  #profileBody .issue-no,
+  #notifBody .issue-no,
+  .modal-card .issue-no,
+  :is(#panelWrite,#wsHost) .tm,
+  #panelView .tm,
+  #panelTasks .tm,
+  #panelAdmin .tm,
+  #profileBody .tm,
+  #notifBody .tm,
+  .modal-card .tm,
+  :is(#panelWrite,#wsHost) .tm *,
+  #panelView .tm *,
+  #panelTasks .tm *,
+  #panelAdmin .tm *,
+  #profileBody .tm *,
+  #notifBody .tm *,
+  .modal-card .tm *{
+    font-family:var(--f) !important;letter-spacing:0 !important;
+  }
+
+  @media (hover:none) and (pointer:coarse){
+    :root{--h-mini:32px;}
+  }
+
+  /* آخرین ناهمخوانی‌های باقی‌مانده، همه روی توکن‌های مشترک */
+  #panelView .rule .n,
+  #panelAdmin .rule .n,
+  #panelTasks .rule .n,
+  #notifBody .rule .n{font-size:var(--t-chip);padding:0 8px;height:var(--h-chip);border-radius:var(--r-chip);}
+  #panelTasks input[type=text],
+  #panelTasks input[type=number],
+  #panelTasks select,
+  #panelTasks textarea{font-size:var(--t-body);padding:9px 11px;border-radius:var(--r-field);}
+  #panelTasks #taskView .sec-count{font-size:var(--t-chip);}
+  #panelAdmin .add,
+  :is(#adminView, .adm-host) .add{padding:10px;border-radius:var(--r-inner);}
+  /* اندازهٔ کادر جست‌وجو و فیلترها هم همان کادرهای دیگر */
+  .sd-row .sd-in{height:var(--h-field);font-size:var(--t-body) !important;}
+
+  /* ---------- ریزتر کردن یک‌پلهٔ مقیاس، همه‌جا با هم ---------- */
+  
+  
+  :is(#panelWrite,#wsHost) .stat span, #panelView .stat span, #panelTasks .stat span,
+  #panelAdmin .stat span, #profileBody .stat span{font-size:10px;}
+  :is(#panelWrite,#wsHost) .tcal-toggle b, #panelView .tcal-toggle b, #panelTasks .tcal-toggle b,
+  #panelAdmin .tcal-toggle b, #profileBody .tcal-toggle b,
+  #panelAdmin .adm-sec-head b, #panelTasks .eng-head > b, #panelTasks .subsec-head > b{
+    font-size:12.5px;
+  }
+  :is(#panelWrite,#wsHost) .add, #panelView .add, #panelTasks .add, #panelAdmin .add,
+  :is(#adminView, .adm-host) .add{font-size:12.5px;}
+  :is(#panelWrite,#wsHost) .block-head h2, #panelView .block-head h2, #panelTasks .block-head h2,
+  #panelAdmin .block-head h2, #profileBody .block-head h2,
+  :is(#panelWrite,#wsHost) .rule h3, #panelView .rule h3, #panelAdmin .rule h3, #profileBody .rule h3{
+    font-size:var(--t-head);
+  }
+  /* متن کارت‌ها و توضیح‌ها */
+  #panelTasks #taskView .line > .top > b{font-size:12.5px;}
+  :is(#adminView, .adm-host) .adm-title,
+  :is(#adminView, .adm-host) .adm-head h4{font-size:12.5px;}
+  :is(#adminView, .adm-host) .adm-meta,
+  :is(#adminView, .adm-host) .adm-meta *{font-size:10.5px;}
+  .cm-tx{font-size:12.5px;}
+  .cm-hd b{font-size:11px;}
+  :is(#panelWrite,#wsHost) .sec-n{font-size:10px;height:20px;}
+
+  /* ================================================================
+     مرحلهٔ بعد — نوار بالا/پایین و پنجره‌های شناور، همه با یک قالب
+     دو نام‌گذاری موازی در برنامه بود: modal/modal-head/modal-body و
+     modal-card/mc-head/mc-body. هر دو از این به بعد یک شکل‌اند.
+     ================================================================ */
+  :root{ --shadow-pop:0 18px 44px -18px rgba(20,25,45,.34); }
+  [data-theme="dark"]{ --shadow-pop:0 18px 44px -14px rgba(0,0,0,.7); }
+
+  .modal, .modal-card{
+    border-radius:16px;
+    box-shadow:var(--shadow-pop);
+  }
+  .modal-head, .mc-head{
+    display:flex;align-items:center;gap:9px;
+    padding:12px 14px;border-bottom:1px solid var(--line);
+  }
+  .modal-head b, .mc-head b, .mc-title, .chat-head b{
+    font-size:var(--t-head);font-weight:700;letter-spacing:-.1px;color:var(--ink);
+  }
+  .modal-body, .mc-body, .ct-body, .nf-body{padding:12px 14px;}
+  .modal-foot{padding:11px 14px;gap:8px;}
+  /* دکمهٔ بستن: یک اندازه در همهٔ پنجره‌ها */
+  .modal-head .x, .mc-head .ico-btn, .mc-head [data-ctx]{
+    margin-inline-start:auto;width:30px;height:30px;padding:0;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:15px;line-height:1;border:none;background:none;color:var(--muted);cursor:pointer;
+  }
+  .modal-head .x:hover, .mc-head .ico-btn:hover, .mc-head [data-ctx]:hover{
+    background:var(--field);color:var(--alert);
+  }
+  /* سرتیتر چسبان داخل پنجره‌ها */
+  .chat-head{padding:11px 14px;font-size:var(--t-body);}
+
+  /* کشوها و پنجره‌های کوچک شناور: گردی و سایهٔ یکسان */
+  .combo-pop, .pcombo-pop, .cm-menu, .fz-pop, .tp-pop, .fast-menu{
+    border-radius:var(--r-inner);box-shadow:var(--shadow-pop);
+  }
+
+  /* نوار پایین: برچسب‌ها و ارتفاع از توکن‌ها */
+  .tabs{padding:6px 8px;}
+  .tabs button{border-radius:var(--r-inner);padding:7px 10px;}
+  .tabs button .tb-lbl, .tabs button span:last-child{font-size:var(--t-chip);font-weight:600;}
+  /* نوار بالا */
+  .app-head{padding:10px 14px;}
+  .app-head .ah-title, .app-head h1{font-size:var(--t-head);font-weight:700;}
+  
+  /* عنوان بالای هر برگه */
+  .page-title{font-size:var(--t-head);font-weight:700;}
+
+  /* ================================================================
+     حالت‌های خالی، پیام‌ها و پنجره‌های خبر — یک لحن و یک شکل
+     ================================================================ */
+  /* --- حالت خالی --- */
+  :is(#panelWrite,#wsHost) .empty, #panelView .empty, #panelTasks .empty,
+  #panelAdmin .empty, :is(#adminView, .adm-host) .empty, #profileBody .empty, .modal .empty{
+    display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+    font-size:12.5px;line-height:1.9;color:var(--muted);
+    background:var(--field);border:1px dashed var(--line);border-radius:var(--r-card);
+    padding:14px;
+  }
+  :is(#panelWrite,#wsHost) .empty b, #panelView .empty b, #panelTasks .empty b,
+  #panelAdmin .empty b, :is(#adminView, .adm-host) .empty b, #profileBody .empty b{
+    font-size:12.5px;font-weight:600;color:var(--ink);
+  }
+  /* واترمارک لوگو یکدست و کم‌رنگ، در همهٔ حالت‌های خالی یک اندازه */
+  .empty::before{width:30px;height:30px;opacity:.06;inset-inline-end:12px;}
+  .empty.load-fail{border-style:solid;}
+
+  /* --- پیام‌های داخل صفحه (msg) --- */
+  .msg{
+    font-size:var(--t-body);padding:10px 12px;border-radius:var(--r-inner);
+    margin-top:10px;line-height:1.85;
+  }
+  .msg.ok{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line);
+    border-inline-start:3px solid var(--ok);}
+  .msg.err{background:var(--alert-soft);color:var(--alert);font-weight:500;
+    border:1px solid var(--alert-line);border-inline-start:3px solid var(--alert);}
+  .msg.warn{background:var(--warn-soft);color:var(--warn);
+    border:1px solid var(--warn-line);border-inline-start:3px solid var(--warn);}
+
+  /* --- پنجرهٔ خبر و تأیید --- */
+  #msgModal .modal, #confirmModal .modal-card{max-width:400px;}
+  #msgModal #msgModalIcon{
+    width:42px;height:42px;margin:2px auto 10px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:700;line-height:1;
+    background:var(--alert-soft);color:var(--alert);
+  }
+  #msgModal[data-dtype="ok"] #msgModalIcon{background:var(--ok-soft);color:var(--ok);}
+  #msgModal[data-dtype="warn"] #msgModalIcon{background:var(--warn-soft);color:var(--warn);}
+  #msgModal #msgModalTitle{font-size:var(--t-head);font-weight:700;}
+  #msgModal #msgModalText{
+    margin:0;font-size:var(--t-body);line-height:2;color:var(--muted);text-align:center;
+    white-space:pre-line;-webkit-user-select:text;user-select:text;
+  }
+  #confirmModal .mc-ic{
+    width:34px;height:34px;flex:0 0 34px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--warn-soft);color:var(--warn);font-size:16px;line-height:1;
+  }
+  #confirmModal .mc-title{font-size:var(--t-head);font-weight:700;letter-spacing:-.1px;}
+  #confirmModal .mc-text{font-size:var(--t-body);line-height:2;color:var(--muted);margin-bottom:13px;}
+  #confirmModal .mc-acts .add,
+  .dg-card .mc-acts .add{padding:10px;border-radius:var(--r-inner);font-size:12.5px;}
+  #confirmModal .mc-acts .mini{padding:0 16px;}
+
+  /* دکمهٔ خطرناک: هم‌شکل بقیهٔ دکمه‌ها */
+  .danger-btn{
+    border-radius:var(--r-inner);padding:10px 14px;font-size:12.5px;font-weight:600;
+    border:1px solid var(--alert-line);background:var(--alert-soft);color:var(--alert);
+  }
+  .danger-btn:hover{background:var(--alert);color:#fff;border-color:var(--alert);}
+
+  /* ================================================================
+     نوار پرش و فیلترها — آخرین گروه عناصر تکرارشونده
+     همه‌جا: کپسول پرش با یک اندازه و یک حالت فعال، کشوی فیلتر و
+     جست‌وجو با یک سطح و یک گردی.
+     ================================================================ */
+  .jump-bar{
+    display:flex;align-items:center;gap:6px;padding:8px 14px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .jump-bar::-webkit-scrollbar{display:none;}
+  .jump-bar .mini{
+    flex:0 0 auto;min-height:27px;padding:0 12px;border-radius:var(--r-chip);
+    font-size:var(--t-chip);font-weight:600;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  }
+  .jump-bar .mini .jlbl{font-size:inherit;}
+  /* بخش فعال: یک شکل در هر چهار برگه */
+  .jump-bar .mini.on,
+  .jump-bar .mini.active{
+    background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700;
+  }
+  .jump-bar .mini:hover{color:var(--ink);border-color:color-mix(in srgb, var(--ink) 25%, var(--line));}
+  .jump-bar .mini.on:hover{color:var(--surface);}
+  /* خط موییِ جداکننده وقتی نوار چسبیده است */
+  .jump-bar{border-bottom:1px solid transparent;}
+  
+
+  /* کشوی فیلتر/جست‌وجو و جعبهٔ فیلتر: یک سطح، یک گردی، یک قلم */
+  .toolbar.filterbox,
+  .fd-toggle,
+  .fdrawer .fd-body .sd-row .sd-in{
+    background:var(--field);border:1px solid var(--line);
+  }
+  .toolbar.filterbox,
+  .fd-toggle{border-radius:var(--r-inner);}
+  .fd-toggle{
+    min-height:38px;padding:9px 12px;gap:8px;
+    font-family:var(--f);font-size:var(--t-body);font-weight:600;color:var(--ink);
+  }
+  .fd-toggle .fd-ar{margin-inline-start:auto;font-size:10px;color:var(--muted);}
+  .fdrawer.open > .fd-toggle{border-bottom-left-radius:0;border-bottom-right-radius:0;}
+  .fd-body{padding:8px 0 0;}
+  
+  /* نشان «فیلتر فعال» یکسان */
+  .fdrawer .fd-n{
+    min-width:auto;height:auto;font-size:10px;color:var(--sky);font-weight:700;
+  }
+  .fdrawer.active > .fd-toggle{border-color:color-mix(in srgb, var(--sky) 40%, var(--line));}
+  /* کپسول‌های فیلتر داخل کشو */
+  .fd-body .mini{min-height:var(--h-mini);}
+
+  #panelView .fdrawer > .fd-toggle,
+  #panelTasks .fdrawer > .fd-toggle,
+  #panelAdmin .fdrawer > .fd-toggle,
+  :is(#panelWrite,#wsHost) .fdrawer > .fd-toggle{background:var(--field);border-color:var(--line);}
+
+  /* ================================================================
+     جدول‌ها و نمودارها — بازبینی نهایی یکدست‌سازی
+     ================================================================ */
+  /* --- جدول‌ها: یک قلم، یک فاصله، یک سرستون --- */
+  table.tl, .recv-tbl, .dg-tbl, table.mini-tbl{
+    width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;
+  }
+  table.tl th, .recv-tbl th, table.mini-tbl th{
+    background:var(--field);color:var(--muted);
+    font-size:10.5px;font-weight:600;padding:9px 10px;white-space:nowrap;
+    border-bottom:1px solid var(--line);text-align:right;
+  }
+  table.tl td, .recv-tbl td, table.mini-tbl td{
+    padding:9px 10px;border-bottom:1px solid var(--line-soft);
+    vertical-align:middle;font-size:12.5px;
+  }
+  table.tl tbody tr:last-child td,
+  .recv-tbl tbody tr:last-child td{border-bottom:none;}
+  table.tl tbody tr:hover td,
+  .recv-tbl tbody tr:hover td{background:var(--field);}
+  table.tl .ttl, .recv-tbl .ttl{font-weight:700;font-size:12.5px;line-height:1.6;}
+  table.tl td.c, table.tl th.c{text-align:center;}
+  /* ردیف عقب‌افتاده: نوار کناری، نه زمینهٔ پررنگ روی کل ردیف */
+  table.tl tr.late td{background:none;}
+  table.tl tr > td:first-child{border-inline-start:3px solid transparent;}
+  table.tl tr.late > td:first-child{border-inline-start-color:var(--alert);}
+  
+  .tbl-wrap{
+    background:var(--surface);border:1px solid var(--glass-line);border-radius:var(--r-card);
+    overflow-x:auto;box-shadow:0 10px 24px -22px rgba(20,25,45,.5);
+  }
+
+  /* --- نمودارها: قاب و عنوان مثل بقیهٔ کارت‌ها --- */
+  .chart{
+    background:var(--surface);border:1px solid var(--glass-line);
+    border-radius:var(--r-card);padding:13px;
+    box-shadow:0 10px 24px -22px rgba(20,25,45,.5);
+  }
+  .chart h4{margin:0 0 10px;font-size:var(--t-body);font-weight:700;color:var(--ink);}
+  .charts{gap:10px;}
+
+  /* --- راهنمای رنگ‌ها (legend): یک شکل در همهٔ نمودارها --- */
+  .tc-legend, .sr-legend, .tl-legend, .pay-legend, .att-legend, .cbar-legend, .dn-legend{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+    font-size:10px;color:var(--muted);margin-bottom:8px;
+  }
+  .tc-legend span, .sr-legend span, .tl-legend span,
+  .pay-legend .pl, .att-legend span, .dn-legend span{
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .tc-legend i, .sr-legend i, .tl-legend i, .att-legend i, .dn-legend i{
+    width:8px;height:8px;border-radius:999px;display:inline-block;flex:0 0 8px;
+  }
+  
+
+  /* --- نوارهای افقی: یک ارتفاع و یک گردی --- */
+  
+  
+  .bar-row .bt, .sr-bar{height:12px;border-radius:999px;background:var(--field);}
+
+  /* اعداد داخل نمودارها با فونت برنامه */
+  .chart text, .lc-svg text, .donut text{font-family:var(--f);}
+
+  /* ================================================================
+     یکدست‌سازی ارتفاع سرتیترها و سطح پنجره‌ها
+     سه سطح، سه ارتفاع ثابت:
+       سطح ۱ پنجرهٔ بیرونی ۴۴ · سطح ۲ کارت شخص/دسته ۴۶ · سطح ۳ زیربخش ۳۴
+     سطح شیشه‌ای فقط برای چیزهایی که روی محتوا شناورند (سربرگ، نوار
+     پایین، پنجره‌ها و کشوهای بازشو). کارت‌های محتوا همه سطح ساده.
+     ================================================================ */
+  :root{ --h-head1:44px; --h-head2:46px; --h-head3:34px; }
+
+  /* --- سطح: کارت‌های محتوا شیشه‌ای نباشند --- */
+  :is(#panelWrite,#wsHost) .block, #panelView .block, #panelTasks .block, #panelAdmin .block,
+  #profileBody .block,
+  .tcal, .eng, .rv, .chart, .tbl-wrap, .crew, .gen-box, .chore-box, .rv.nf, .hr-card,
+  .adm-grp, .adm-sec-head, .toolbar.filterbox{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background-image:none;
+  }
+  :is(#panelWrite,#wsHost) .block, #panelView .block, #panelTasks .block, #panelAdmin .block,
+  #profileBody .block, .tcal, .eng, .chart, .tbl-wrap, .hr-card, .adm-grp{
+    background-color:var(--surface);
+    border-color:var(--glass-line);
+  }
+  .crew, .rv.nf, .gen-box, .chore-box{background-color:var(--surface);}
+
+  /* --- سطح ۱: پنجرهٔ بیرونی --- */
+  .tcal{padding:11px 13px;}
+  .tcal:not(.open){padding:11px 13px;}
+  .tcal > .tcal-toggle{min-height:22px;padding:0;}
+  .tcal.open > .tcal-toggle{padding-bottom:0;border-bottom:none;}
+  .tcal > .tcal-body{padding:11px 0 0;}
+  #panelTasks #taskView .tcal.tpanel > .tcal-toggle{min-height:22px;padding:0;border-bottom:none !important;}
+  #panelTasks #taskView .tcal.tpanel > .tcal-body{padding:11px 0 0;}
+  #panelTasks #taskCal .tcal-toggle{min-height:22px;}
+  .adm-sec > .adm-sec-head{min-height:var(--h-head1);padding:10px 13px;}
+
+  /* --- سطح ۲: کارت شخص یا دستهٔ وضعیت --- */
+  .eng > .eng-head,
+  .hr-card > .hr-head,
+  .adm-grp > .adm-grp-head{min-height:var(--h-head2);padding:8px 12px;}
+  /* کارت گزارش‌دهنده در برگهٔ گزارش‌ها هم مثل کارت فعالیت، دو سطری و جمع */
+  #panelView .eng > .eng-head{
+    display:grid;align-items:center;column-gap:9px;row-gap:1px;
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"ava name alert ar" "ava meta alert ar";
+  }
+  #panelView .eng-head > .ava{grid-area:ava;width:28px;height:28px;font-size:10.5px;}
+  #panelView .eng-head > b{grid-area:name;align-self:end;justify-self:start;font-size:12.5px;}
+  #panelView .eng-head .meta,
+  #panelView .eng-head > span:not(.ava):not(.sec-alert-wrap):not(.eng-ar){
+    grid-area:meta;align-self:start;justify-self:start;
+  }
+  #panelView .eng-head .sec-alert-wrap{grid-area:alert;margin:0;}
+  #panelView .eng-head .eng-ar{grid-area:ar;margin:0;}
+
+  /* --- سطح ۳: زیربخش --- */
+  .subsec > .subsec-head{min-height:var(--h-head3);}
+  #panelTasks #taskView .subsec > .subsec-head{min-height:var(--h-head3);}
+
+  #panelView .eng-head .meta{
+    padding:0;height:auto;background:none;border:none;
+    font-size:10px;color:var(--muted);line-height:1.6;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* ================================================================
+     حالت شب: یک سطح، بدون براقی — و آرام‌تر کردن شلوغی در هر دو حالت
+     ================================================================ */
+  [data-theme="dark"]{
+    --surface-2:#1c1e23;      /* سطح فرورفته: جعبهٔ فیلتر، حالت خالی، آمار */
+    --line-dark:rgba(255,255,255,.07);
+  }
+  /* سطح کارت‌ها: همه یک رنگ، هیچ‌کدام شیشه‌ای یا براق */
+  [data-theme="dark"] :is(#panelWrite,#wsHost) .block,
+  [data-theme="dark"] #panelView .block,
+  [data-theme="dark"] #panelTasks .block,
+  [data-theme="dark"] #panelAdmin .block,
+  [data-theme="dark"] #profileBody .block,
+  [data-theme="dark"] .tcal,
+  [data-theme="dark"] .eng,
+  [data-theme="dark"] .rv,
+  [data-theme="dark"] .crew,
+  [data-theme="dark"] .chart,
+  [data-theme="dark"] .tbl-wrap,
+  [data-theme="dark"] .hr-card,
+  [data-theme="dark"] .adm-grp,
+  [data-theme="dark"] .line{
+    background-color:var(--surface) !important;
+    background-image:none !important;
+    border-color:var(--line-dark) !important;
+    box-shadow:0 10px 26px -22px rgba(0,0,0,.9) !important;
+  }
+  /* سطح فرورفته */
+  [data-theme="dark"] .toolbar.filterbox,
+  [data-theme="dark"] .fd-toggle,
+  [data-theme="dark"] .empty,
+  [data-theme="dark"] .stat,
+  [data-theme="dark"] .sd-in,
+  [data-theme="dark"] .tc-cell{
+    background-color:var(--surface-2) !important;
+    border-color:var(--line-dark) !important;
+    box-shadow:none !important;
+  }
+  /* سرتیتر کارت شخص: یک ته‌رنگ آبی ملایم در همهٔ برگه‌ها */
+  [data-theme="dark"] .eng > .eng-head,
+  [data-theme="dark"] .hr-card > .hr-head{
+    background-color:rgba(127,180,208,.10) !important;
+    border-bottom-color:var(--line-dark) !important;
+  }
+  /* هیچ خط روشنِ حالت روز داخل حالت شب نماند */
+  [data-theme="dark"] .subsec,
+  [data-theme="dark"] .subsec + .subsec,
+  [data-theme="dark"] .zone-head::after,
+  [data-theme="dark"] .line .cm-bar,
+  [data-theme="dark"] .adm-grp-body,
+  [data-theme="dark"] table.tl td,
+  [data-theme="dark"] table.tl th{
+    border-color:var(--line-dark) !important;
+  }
+  [data-theme="dark"] .zone-head::after{background:var(--line-dark) !important;}
+

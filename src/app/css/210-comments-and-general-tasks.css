@@ -1,0 +1,647 @@
+  /* ================================================================
+     فعالیت عمومی — هم‌مقیاس با کارت‌های اداری
+     ================================================================ */
+  :is(#adminView, .adm-host) .gen-group{
+    padding:10px 11px !important;margin-bottom:8px;
+    border-radius:var(--r-inner);box-shadow:none;
+  }
+  :is(#adminView, .adm-host) .gen-group.has-ring{padding-inline-start:52px !important;}
+  
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm{gap:6px;row-gap:5px;margin-bottom:7px !important;}
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm b{font-size:12.5px !important;font-weight:700;line-height:1.6;}
+  :is(#adminView, .adm-host) .gen-group .n,
+  :is(#adminView, .adm-host) .gen-group .gen-open,
+  :is(#adminView, .adm-host) .gen-group .gen-done{
+    height:var(--h-chip);padding:0 8px;font-size:var(--t-chip);
+  }
+  :is(#adminView, .adm-host) .gen-group .mini{min-height:24px;padding:0 9px;font-size:10px;}
+  :is(#adminView, .adm-host) .gen-row-item .who{font-weight:600;}
+  :is(#adminView, .adm-host) .gen-row-item .t{font-size:10px;}
+  :is(#adminView, .adm-host) .gen-group .gen-foot,
+  :is(#adminView, .adm-host) .gen-group > .act{font-size:10px;color:var(--muted);margin-top:6px;}
+
+
+  /* نوار بالای کارت‌ها، یک‌خطی: دسته‌ها به‌شکل نوار تکه‌ای افقی و فیلتر شخص
+     یک دکمهٔ گرد در انتهای همان خط؛ دیگر کارت‌ها را پایین نمی‌راند */
+  .dk-bg:not(.cats-mode):not(.list-mode) .dk-tabs{display:flex !important;flex-wrap:wrap !important;align-items:center;gap:8px !important;padding:8px 14px 6px !important;overflow:visible !important;}
+  .dk-seg{flex:1 1 0;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--field);overflow-x:auto;scrollbar-width:none;}
+  .dk-seg::-webkit-scrollbar{display:none;} .dk-seg.solo{background:none;padding:0;align-items:center;}
+  .dk-segt{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--ink);padding:0 4px;}
+  .dk-segt i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--field);border-radius:99px;padding:2px 8px;}
+  [data-theme="dark"] .dk-seg{background:rgba(255,255,255,.05);}
+  .dk-seg .dk-tab{flex:1 0 auto;height:32px !important;padding:0 11px !important;border:0 !important;border-radius:11px !important;background:transparent;color:var(--muted);
+    font:700 11.5px var(--f);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background .2s, color .2s, box-shadow .2s;}
+  .dk-seg .dk-tab span{min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;background:color-mix(in srgb, var(--ink) 8%, transparent);color:inherit;}
+  .dk-seg .dk-tab.on{background:var(--surface) !important;color:var(--ink) !important;box-shadow:0 2px 8px -3px rgba(0,0,0,.25);}
+  .dk-seg .dk-tab.on span{background:var(--ink);color:var(--surface);}
+  [data-theme="dark"] .dk-seg .dk-tab.on{background:rgba(255,255,255,.12) !important;}
+  .dk-tabs .dk-pwrap{display:contents;}
+  .dk-tabs .dk-pbtn{flex:none;width:38px;height:38px;padding:0 !important;justify-content:center;border-radius:13px;position:relative;}
+  .dk-tabs .dk-pbtn > span:not(.ava){display:none;}
+  .dk-seg.ovf{-webkit-mask-image:linear-gradient(to left, transparent 0, #000 26px);mask-image:linear-gradient(to left, transparent 0, #000 26px);}
+  .dk-seg.ovf.at-end{-webkit-mask-image:none;mask-image:none;}
+  .dk-tabs .dk-pbtn .dk-pic{width:18px;height:18px;}
+  .dk-tabs .dk-pbtn .ava{width:30px;height:30px;font-size:10px;}
+  .dk-tabs .dk-pbtn.on{background:var(--surface);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);}
+  .dk-tabs .dk-prow-wrap{flex:1 0 100%;order:5;}
+  .dk-bg:not(.cats-mode):not(.list-mode) .dk-dots{padding:2px 16px 4px !important;}
+  .dk-dots.bar{display:block !important;}
+  .dk-pbar{display:block;height:4px;border-radius:99px;background:color-mix(in srgb, var(--ink) 10%, transparent);overflow:hidden;}
+  .dk-pbar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg, var(--alert), color-mix(in srgb, var(--alert) 70%, var(--warn)));margin-inline-start:0;transition:width .35s cubic-bezier(.22,.8,.2,1);}
+  .dk-dots:not(.bar) i{height:4px !important;border-radius:99px;}
+  .dk-dots:not(.bar) i:has(~ i.on){background:color-mix(in srgb, var(--ink) 35%, transparent);}
+  .dk-dots:not(.bar) i.hot:has(~ i.on){background:color-mix(in srgb, var(--alert) 70%, transparent);}
+
+  /* ===== کارت فعالیت جمع‌وجور (همهٔ بخش‌ها یک پوسته) ===== */
+  #deckModal .dk-hic{width:32px !important;height:32px !important;flex:0 0 32px !important;border-radius:10px !important;}
+  #deckModal .dk-htx{flex-direction:row !important;align-items:baseline;gap:8px;}
+  #deckModal .dk-htx b{font-size:15px !important;}
+  #deckModal .dk-htx .dk-pos{font-size:11px;font-weight:700;color:var(--muted);}
+  
+  .dk-card{padding:12px 13px !important;gap:8px !important;position:relative;}
+  .dk-go3{position:absolute;top:12px;inset-inline-end:12px;z-index:3;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink);display:grid;place-items:center;cursor:pointer;}
+  .dk-go3 svg{width:15px;height:15px;} .dk-go3:hover{background:var(--ink);color:var(--surface);}
+  .dk-card .dk-adm{margin:0 !important;}
+  .dk-card .dk-adm .rv.adm-k{gap:7px !important;}
+  .dk-card .dk-adm .adm-head{padding:2px 2px 0 !important;padding-inline-end:40px !important;gap:9px !important;}
+  .dk-card .dk-adm .adm-head .nudge-flag{width:26px !important;height:26px !important;flex:0 0 26px !important;}
+  .dk-card .dk-adm .adm-title{line-height:1.55 !important;}
+  .dk-card .dk-adm .adm-titlewrap{gap:3px !important;}
+  .dk-card .dk-adm .adm-crit{height:auto !important;min-height:21px;padding-block:2px !important;}
+  .dk-card .dk-adm .adm-crit i{height:16px !important;font-size:10px !important;}
+  .dk-card .dk-adm .adm-body{gap:7px !important;}
+  .dk-card .dk-adm .adm-meta{padding:6px 10px !important;font-size:11px !important;border-radius:10px !important;}
+  .dk-card .dk-adm .adm-ms{padding:9px 10px 8px !important;margin:0 !important;}
+  .dk-card .dk-adm .adm-ms .ms-head{margin-bottom:2px;}
+  .dk-card .dk-adm .cm-bar{padding:2px 0 0 !important;}
+  .dk-card .dk-adm .cm-bar .cm-act{height:30px;font-size:11px;}
+  /* نظرات، تلنگر و اشتراک همیشه دیده شوند: در صفحهٔ کوتاه، کارت اسکرول می‌خورد
+     و این نوار پایینِ کارت می‌چسبد، نه اینکه زیر لبه پنهان بماند */
+  .dk-card .dk-adm .rv.adm-k.adm-k{overflow:clip !important;}
+  .dk-card .dk-adm .cm-bar{position:sticky;bottom:-15px;z-index:30;isolation:isolate;background:var(--dk-bg, var(--surface));margin-bottom:-6px !important;padding-bottom:8px !important;box-shadow:0 -10px 14px -10px rgba(0,0,0,.18);}
+  /* پیشرفت همیشه پیدا، ولی باریک: عنوان و درصد و نوار، بی برچسب‌های زیر */
+  .dk-card .dk-adm .pgx{margin:6px 0 0 !important;padding:6px 10px !important;border-radius:10px !important;}
+  .dk-card:not(.dk-x) .dk-adm .pgx .pgx-sl, .dk-card:not(.dk-x) .dk-adm .pgx .pgx-a, .dk-card:not(.dk-x) .dk-adm .pgx .pgx-e{display:none !important;}
+  .dk-card:not(.dk-x) .dk-adm .pgx{display:grid !important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;}
+  .dk-card:not(.dk-x) .dk-adm .pgx .pgx-s{display:none !important;}
+  .dk-card .dk-adm .pgx .pgx-h{gap:6px;min-height:0;margin:0 !important;} .dk-card .dk-adm .pgx .pgx-v{font-size:13.5px;} .dk-card .dk-adm .pgx .pgx-l{font-size:11px;}
+  .dk-card:not(.dk-x) .dk-adm .pgx .pgx-bar{height:6px !important;margin:0 4px !important;}
+  .dk-card:not(.dk-x) .dk-adm .pgx .pgx-t{width:10px !important;height:10px !important;border-width:2px !important;}
+  .dk-card:not(.dk-x) .dk-adm .pgx .pgx-t.cur{box-shadow:0 0 0 3px color-mix(in srgb, var(--sky) 25%, transparent) !important;}
+  .dk-card .dk-text{font-size:11px !important;margin:0 !important;}
+  .dk-card .dk-xbtn{height:30px !important;}
+  .dk-card .dk-edit2 .dk-ehead{min-height:36px !important;}
+
+  /* پیشرفت در کارت فعالیت، برای همهٔ نوع‌ها یک شکل: قاب خنثی، فقط رنگ نوار از وضعیت */
+  .dk-card .dk-adm .pgx{background:var(--surface) !important;border:1px solid var(--line) !important;}
+  [data-theme="dark"] .dk-card .dk-adm .pgx{background:rgba(255,255,255,.03) !important;}
+  .dk-card .dk-adm .pgx .pgx-l{color:var(--muted) !important;font-weight:700;}
+  .dk-card .dk-adm .pgx .pgx-v{color:var(--ink) !important;font-weight:900;}
+  .dk-card .dk-cmlist{margin:0;}
+  .dk-card .dk-cmrow span{white-space:normal !important;overflow:visible !important;-webkit-line-clamp:unset !important;display:block;}
+
+  /* ===== تلنگر v2 ===== */
+  .nd2{max-width:440px !important;padding:0 !important;overflow:hidden;border-radius:22px !important;}
+  .nd2-head{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;background:linear-gradient(135deg, color-mix(in srgb, var(--warn) 16%, var(--surface)), var(--surface));
+    border-bottom:1px solid var(--line-soft);}
+  .nd2-ava .ava{width:46px;height:46px;font-size:15px;box-shadow:0 0 0 3px var(--surface), 0 0 0 5px color-mix(in srgb, var(--warn) 45%, transparent);}
+  .nd2-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .nd2-ht small{font-size:10.5px;font-weight:800;color:var(--warn);letter-spacing:.2px;}
+  .nd2-ht b{font-size:15px;font-weight:900;color:var(--ink);}
+  .nd2-ht span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .nd2-head .x{width:36px;height:36px;border-radius:12px;border:0 !important;background:var(--field) !important;color:var(--ink);font-size:17px;display:grid;place-items:center;}
+  .nd2-body{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px !important;}
+  .nd2-lb{display:block;font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:6px;}
+  .nd2-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:13px;background:var(--field);}
+  .nd2-seg button{height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:700 12px var(--f);cursor:pointer;}
+  .nd2-seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -3px rgba(0,0,0,.25);}
+  .nd2-seg button.f.on{background:var(--alert);color:#fff;}
+  .nd2-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .nd2-chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 11.5px var(--f);cursor:pointer;}
+  .nd2-chips button.on{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+  .nd2-msg{margin:0 !important;} .nd2-msg textarea{min-height:76px;border-radius:14px;}
+  .nd2-hist{display:flex;flex-direction:column;gap:5px;} .nd2-hist:empty{display:none;}
+  .nd2-h{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:12px;background:var(--field);font-size:11px;}
+  .nd2-h.f{background:var(--alert-soft);}
+  .nd2-h .ava{width:22px;height:22px;font-size:8.5px;}
+  .nd2-h span{flex:1;min-width:0;line-height:1.7;} .nd2-h span b{display:block;font-size:10.5px;color:var(--muted);}
+  .nd2-h i{font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap;}
+  .nd2-send{height:48px;border-radius:15px !important;font-size:13.5px !important;background:linear-gradient(135deg, var(--warn), color-mix(in srgb, var(--warn) 70%, #000)) !important;}
+  .nd2-send.f{background:linear-gradient(135deg, var(--alert), color-mix(in srgb, var(--alert) 70%, #000)) !important;}
+  
+  
+  
+  .nd2-sel{position:relative;}
+  .nd2-sel select{width:100%;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 12.5px var(--f);padding:0 12px 0 34px;-webkit-appearance:none;appearance:none;}
+  .nd2-sel::after{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(-45deg);pointer-events:none;}
+  .nd2-hint{display:block;margin-top:5px;font-size:10.5px;color:var(--muted);}
+  /* ===== نظرها v2 ===== */
+  .cm-panel{border-radius:18px !important;padding:12px !important;background:var(--surface) !important;border:1px solid var(--line) !important;box-shadow:0 10px 28px -20px rgba(0,0,0,.4) !important;}
+  [data-theme="dark"] .cm-panel{background:rgba(255,255,255,.035) !important;}
+  
+  .cm-bub{border-radius:16px !important;border-start-start-radius:6px !important;background:var(--field) !important;border:0 !important;}
+  .cm-item.mine .cm-bub{background:color-mix(in srgb, var(--sky) 12%, var(--surface)) !important;}
+  .cm-item.nudge .cm-bub{background:color-mix(in srgb, var(--warn) 10%, var(--surface)) !important;border-inline-start:3px solid var(--warn) !important;}
+  
+  
+  
+  
+  
+  
+  .cm-new{gap:8px !important;}
+  .cm-field{border-radius:16px !important;background:var(--field) !important;border:1px solid var(--line) !important;padding:4px !important;}
+  .cm-tag{width:32px !important;height:32px !important;border-radius:11px !important;background:color-mix(in srgb, #6d5bb5 14%, transparent) !important;color:#6d5bb5 !important;font-weight:900 !important;}
+  .cm-tag.on{background:#6d5bb5 !important;color:#fff !important;}
+  .cm-send{width:34px !important;height:34px !important;border-radius:11px !important;background:var(--sky-btn,var(--sky)) !important;color:#fff !important;}
+  .cm-tagbar{border-radius:14px !important;border:1px solid color-mix(in srgb, #6d5bb5 30%, var(--line)) !important;background:color-mix(in srgb, #6d5bb5 5%, var(--surface)) !important;padding:10px !important;}
+  .cm-tagcap{font-size:11px !important;font-weight:800 !important;color:#6d5bb5 !important;}
+  [data-theme="dark"] .cm-tagcap{color:#b9abff !important;}
+  .cm-tagpeople .nd-p.on{background:#6d5bb5 !important;border-color:#6d5bb5 !important;color:#fff !important;}
+  /* انتخاب شخص با فهرست بازشو */
+  .dk-pbtn{
+    display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 4px;
+    border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;
+    font-family:var(--f);font-size:11px;font-weight:700;color:var(--muted);
+  }
+  .dk-pbtn .ava{width:22px;height:22px;font-size:8.5px;}
+  .dk-pbtn .dk-pico{font-size:12.5px;}
+  .dk-pbtn i{font-style:normal;font-size:10px;color:var(--muted);}
+  .dk-pbtn.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  
+  
+  
+  
+  
+  
+  
+  
+
+  /* ================================================================
+     فعالیت عمومی — بازطراحی: کارت جمع، افراد بازشو، سرتیتر دسته
+     ================================================================ */
+  
+  
+  
+  
+  
+  /* عکس‌های ردیفی و دکمهٔ باز کردن */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  :is(#adminView, .adm-host) .gen-people-list{margin-top:7px;}
+  :is(#adminView, .adm-host) .gen-meta{font-size:10px;color:var(--muted);margin-top:6px;}
+
+  /* ---------- فعالیت عمومی: فهرست افراد افقی، بدون روی‌هم‌افتادن ---------- */
+  
+  
+  
+  :is(#adminView, .adm-host) .gen-people-list{
+    display:flex !important;flex-direction:row !important;flex-wrap:nowrap;gap:6px;
+    overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;
+  }
+  :is(#adminView, .adm-host) .gen-people-list::-webkit-scrollbar{display:none;}
+  :is(#adminView, .adm-host) .gen-row-item{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    padding:5px 8px;border-radius:999px;min-height:30px;
+    background:var(--field);border:1px solid var(--line);
+  }
+  :is(#adminView, .adm-host) .gen-row-item .who{flex:0 0 auto;white-space:nowrap;font-size:11px;}
+  :is(#adminView, .adm-host) .gen-row-item .t{display:none;}          /* وضعیت با رنگ تیک نشان داده می‌شود */
+  :is(#adminView, .adm-host) .gen-row-item .mark{width:18px;height:18px;font-size:10px;}
+  :is(#adminView, .adm-host) .gen-row-item .ico-btn{width:22px;height:22px;}
+  :is(#adminView, .adm-host) .gen-row-item .ava{width:19px;height:19px;font-size:7.5px;}
+
+  /* ---------- فعالیت عمومی: کارت نازک با الگوی کارت‌های اداری ---------- */
+  
+  
+  :is(#adminView, .adm-host) .rv.adm-k.gen-group{
+    padding:9px 11px !important;margin:0 0 7px;border-radius:var(--r-inner);
+  }
+  :is(#adminView, .adm-host) .gen-group .adm-title{font-size:12.5px;font-weight:700;line-height:1.6;}
+  :is(#adminView, .adm-host) .gen-group > .adm-line{margin-top:5px;}
+  :is(#adminView, .adm-host) .gen-group .cl-p{font-size:var(--t-chip);color:var(--muted);font-weight:500;}
+  /* ردیف افقی افراد */
+  :is(#adminView, .adm-host) .gen-group .gen-people-list{
+    flex-wrap:nowrap;gap:5px;
+    overflow-x:auto;margin-top:7px;padding-bottom:2px;scrollbar-width:none;
+  }
+  :is(#adminView, .adm-host) .gen-group .gen-people-list::-webkit-scrollbar{display:none;}
+  
+  
+  
+  
+  
+  
+  
+  
+  :is(#adminView, .adm-host) .gen-group .gen-add,
+  :is(#adminView, .adm-host) .gen-group .gen-edit{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft);}
+
+  /* سطر کپسول‌ها و ترتیب اجزای کارت فعالیت عمومی */
+  :is(#adminView, .adm-host) .rv.adm-k.gen-group > .adm-line{display:flex !important;order:2;flex-wrap:wrap;}
+  :is(#adminView, .adm-host) .gen-group > .adm-head{order:1;}
+  :is(#adminView, .adm-host) .gen-group > .gen-people-list{order:3;}
+  :is(#adminView, .adm-host) .gen-group > .gen-add{order:4;}
+  :is(#adminView, .adm-host) .gen-group > .gen-edit{order:5;}
+
+  /* نوار بالای کارت‌ها: کشو بریده نشود */
+  .dk-tabs{overflow:visible;flex-wrap:wrap;}
+  .dk-pwrap{position:static;width:100%;display:flex;flex-direction:column;gap:6px;}
+  /* فهرست افقی افراد */
+  .dk-prow-h{
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;
+    overflow-x:auto;padding:1px 0 3px;scrollbar-width:none;
+  }
+  .dk-prow-h::-webkit-scrollbar{display:none;}
+  .dk-prow-h[hidden]{display:none;}
+  .dk-prow-h .dk-pchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:30px;
+    padding:0 9px 0 3px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);cursor:pointer;white-space:nowrap;
+    font-family:var(--f);font-size:10.5px;color:var(--muted);
+  }
+  .dk-prow-h .dk-pchip .ava{width:22px;height:22px;font-size:8.5px;}
+  .dk-prow-h .dk-pchip em{
+    font-style:normal;font-size:10px;background:var(--field);color:var(--muted);
+    height:17px;min-width:17px;padding:0 5px;border-radius:999px;display:inline-flex;
+    align-items:center;justify-content:center;
+  }
+  .dk-prow-h .dk-pchip.on{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700;}
+  .dk-prow-h .dk-pchip.on em{background:rgba(255,255,255,.22);color:var(--surface);}
+
+
+  /* حالت کشیدن با ماوس */
+  @media(hover:hover){
+    .dk-prow-h, .dk-tabs, .jump-bar, :is(#adminView, .adm-host) .gen-people-list,
+    .kind-caps, .month-caps{cursor:grab;}
+    .dk-prow-h.dragging, .dk-tabs.dragging, .jump-bar.dragging,
+    :is(#adminView, .adm-host) .gen-people-list.dragging, .kind-caps.dragging,
+    .month-caps.dragging{cursor:grabbing;scroll-behavior:auto;user-select:none;}
+  }
+
+  /* ================================================================
+     فعالیت عمومی در بخش اداری — کارت جمع و استفاده از عرض صفحه
+     ================================================================ */
+  :is(#adminView, .adm-host) .adm-chore .tag-row{gap:5px;}
+  :is(#adminView, .adm-host) .adm-chore .kind-tag,
+  :is(#adminView, .adm-host) .adm-chore .party-badge{height:var(--h-chip);font-size:var(--t-chip);}
+  :is(#adminView, .adm-host) .adm-chore .adm-tags{margin-top:6px;}
+  
+  
+  
+  :is(#adminView, .adm-host) .adm-chore .band-txt{margin-top:6px;font-size:11px;}
+  :is(#adminView, .adm-host) .adm-chore > .card-rail{
+    transform:scale(.82);transform-origin:top right;
+  }
+
+  /* ترتیب اجزای کارت‌های اداری در چیدمان ستونی (وگرنه بخش‌هایی که
+     ترتیب نگرفته‌اند بالای سرتیتر می‌افتند) */
+  :is(#adminView, .adm-host) .rv.adm-k > .card-rail{order:0;}
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-head{order:1;}
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-line{order:2;}
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-tags{order:3;}
+  
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-times{order:5;}
+  :is(#adminView, .adm-host) .rv.adm-k > .band-txt{order:6;}
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-body{order:7;}
+  :is(#adminView, .adm-host) .rv.adm-k > .gen-people-list{order:7;}
+  :is(#adminView, .adm-host) .rv.adm-k > .gen-add{order:8;}
+  :is(#adminView, .adm-host) .rv.adm-k > .gen-edit{order:8;}
+  
+  :is(#adminView, .adm-host) .rv.adm-k > .cm-bar{order:9;}
+  :is(#adminView, .adm-host) .rv.adm-k > .cm-panel{order:10;}
+
+  /* فعالیت عمومی برگهٔ اداری: هم‌شکل کارت اسناد */
+  :is(#adminView, .adm-host) .rv.adm-k.adm-chore{padding:9px 11px !important;}
+  :is(#adminView, .adm-host) .adm-chore.has-rail{padding-inline-start:11px !important;}
+  :is(#adminView, .adm-host) .adm-chore .adm-title{font-size:12.5px;font-weight:700;line-height:1.6;}
+  :is(#adminView, .adm-host) .rv.adm-k.adm-chore > .adm-line{display:flex !important;flex-wrap:wrap;gap:5px 7px;margin-top:6px;order:2;}
+  :is(#adminView, .adm-host) .adm-chore .cl-st{border:none;cursor:pointer;font-family:var(--f);}
+  :is(#adminView, .adm-host) .adm-chore .ch-note{order:6;margin-top:6px;font-size:11px;line-height:1.85;}
+  :is(#adminView, .adm-host) .adm-chore .cm-bar{margin-top:7px;padding-top:6px;}
+
+  /* فهرست‌های اداری تک‌ستونی و تمام‌عرض می‌مانند (مثل قبل) */
+  :is(#adminView, .adm-host) .adm-list-grid,
+  :is(#adminView, .adm-host) .chore-grid{display:flex !important;flex-direction:column;gap:7px;}
+  :is(#adminView, .adm-host) .adm-list-grid > *,
+  :is(#adminView, .adm-host) .chore-grid > *{width:100%;box-sizing:border-box;}
+
+  /* ردیف دکمه‌های پایین فرم فعالیت عمومی، مثل بقیهٔ فرم‌های اداری */
+  :is(#adminView, .adm-host) .chore-box .nf-foot{
+    display:flex;align-items:center;gap:8px;justify-content:flex-start;margin-top:10px;
+  }
+  :is(#adminView, .adm-host) .chore-box .nf-foot .add{flex:0 0 auto;min-width:130px;}
+  :is(#adminView, .adm-host) .chore-box .ch-combo{min-height:38px;}
+
+  /* ردیف افراد با دکمه‌های پیمایش در دو سر */
+  .dk-prow-wrap{position:relative;display:flex;align-items:center;width:100%;}
+  .dk-prow-wrap[hidden]{display:none;}
+  .dk-prow-wrap .dk-prow-h{flex:1 1 auto;min-width:0;scroll-behavior:smooth;}
+  .dk-parrow{
+    flex:0 0 auto;width:26px;height:30px;border-radius:9px;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);cursor:pointer;
+    font-family:var(--f);font-size:15px;line-height:1;display:inline-flex;
+    align-items:center;justify-content:center;
+  }
+  .dk-parrow:hover{color:var(--ink);border-color:color-mix(in srgb, var(--ink) 25%, var(--line));}
+  .dk-parrow.r{margin-inline-end:5px;}
+  .dk-parrow.l{margin-inline-start:5px;}
+  @media (hover:none){ .dk-parrow{display:none;} }
+
+  /* نوار پیشرفت بالای کارت‌ها: بدون پرش و لرزش هنگام عوض شدن کارت */
+  .dk-dots{min-height:3px;contain:layout paint;}
+  .dk-dots i{transition:background-color .22s ease;}
+  .dk-track{overscroll-behavior-x:contain;}
+  .dk-card{will-change:auto;}
+  /* دکمه‌های پیمایش افراد */
+  .dk-parrow[hidden]{display:none;}
+  .dk-parrow:disabled{opacity:.35;cursor:default;}
+
+  /* حالت روز: کپسول انتخاب‌شده آبی ملایم، نه مشکیِ تخت */
+  html:not([data-theme="dark"]) .dk-prow-h .dk-pchip.on,
+  html:not([data-theme="dark"]) .dk-pbtn.on,
+  html:not([data-theme="dark"]) .dk-tab.on{
+    background:var(--sky-soft);
+    border-color:color-mix(in srgb, var(--sky) 40%, transparent);
+    color:var(--sky);
+  }
+  html:not([data-theme="dark"]) .dk-prow-h .dk-pchip.on em{
+    background:color-mix(in srgb, var(--sky) 16%, transparent);color:var(--sky);
+  }
+  html:not([data-theme="dark"]) .dk-tab.on span{
+    background:color-mix(in srgb, var(--sky) 16%, transparent);color:var(--sky);
+  }
+  html:not([data-theme="dark"]) .jump-bar .mini.on,
+  html:not([data-theme="dark"]) .jump-bar .mini.active{
+    background:var(--sky-soft);border-color:color-mix(in srgb, var(--sky) 40%, transparent);color:var(--sky);
+  }
+
+  /* خط واگذاری روی کارت */
+  
+  
+  
+
+  /* جای دکمهٔ ارسال نظر وقتی متن دو خطی می‌شود */
+  .cm-new{align-items:flex-end;}
+  .cm-field{align-items:flex-end;padding-bottom:4px;}
+  .cm-field textarea{align-self:stretch;}
+  .cm-field .cm-send, .cm-field button{align-self:flex-end;flex:0 0 auto;margin-bottom:1px;}
+  :is(#adminView, .adm-host) .cm-new{align-items:flex-end;}
+
+  /* ================================================================
+     گزارش مالی و اداری: کارت‌های پرداخت جمع‌تر
+     ================================================================ */
+  #reportView .recv-card{padding:10px 11px;border-radius:var(--r-inner);margin-bottom:8px;}
+  #reportView .recv-head{gap:8px;align-items:center;}
+  #reportView .recv-head .rh-cap{font-size:12.5px;font-weight:700;}
+  #reportView .recv-head .rh-amt{font-size:12.5px;font-weight:800;}
+  #reportView .recv-head .rh-amt u{font-size:10px;font-weight:500;margin-inline-start:4px;}
+  #reportView .recv-age{
+    display:flex;align-items:center;gap:7px;margin-top:6px;padding:6px 8px;border-radius:10px;
+  }
+  #reportView .recv-age .ra-n{font-size:17px;font-weight:800;line-height:1;}
+  #reportView .recv-age .ra-t{font-size:10px;}
+  #reportView .recv-card .recv-bar{height:5px;margin-top:7px;}
+  
+  #reportView .delay-cal{margin-top:7px;}
+  
+  #reportView .recv-sum{padding:10px 11px;border-radius:var(--r-inner);}
+  @media(max-width:520px){
+    #reportView .recv-age .ra-n{font-size:15px;}
+  }
+
+  /* کادرهای نوار بالای گزارش‌ها: جای آیکن محفوظ بماند (قاعدهٔ عمومی
+     فاصلهٔ داخلی، فاصلهٔ آیکن را پاک می‌کرد و متن روی آیکن می‌افتاد) */
+  #panelView .vb-in input[type=text],
+  #panelView .vb-in select{
+    padding-inline-start:34px !important;padding-inline-end:11px !important;
+    text-align:start;
+  }
+  #panelView .vb-in .vb-ic{inset-inline-start:11px;}
+  #panelView .vb-in .vb-ic svg{width:15px;height:15px;}
+
+  /* جست‌وجوی پیمانکار در گزارش بازه */
+  .rc-search{margin:6px 0 8px;}
+  .rc-search input{
+    width:100%;min-height:36px;padding:0 12px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface);
+    font-family:var(--f);font-size:12.5px;color:var(--ink);
+  }
+  .rc-item[hidden]{display:none;}
+  /* جدول حضور و غیبت */
+  .att-wrap{margin-top:4px;}
+  .att-tbl .att-ok{color:var(--ok);font-weight:700;}
+  .att-tbl .att-no{color:var(--alert);font-weight:700;}
+
+  /* انتخاب پیمانکار در گزارش بازه: دکمه + فهرست بازشو */
+  .rc-toggle{
+    display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;
+    border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;
+    font-family:var(--f);font-size:11px;font-weight:700;color:var(--ink);margin-bottom:6px;
+  }
+  .rc-toggle .rci-ic{font-size:12.5px;}
+  .rc-toggle i{font-style:normal;font-size:10px;color:var(--muted);margin-inline-start:auto;}
+  .rc-box[hidden]{display:none;}
+  .rc-box{
+    padding:8px;border-radius:12px;background:var(--field);margin-bottom:8px;
+  }
+  /* ستون‌های مقایسه در جدول حضور */
+  .att-tbl .att-up{color:var(--ok);font-weight:700;}
+  .att-tbl .att-down{color:var(--alert);font-weight:700;}
+  .att-tbl .att-dim{color:var(--muted);}
+  .att-tbl u{text-decoration:none;font-size:10px;}
+
+  /* ---------- گزارش حضور و غیبت: کارت، بدون اسکرول افقی ---------- */
+  .att-list{display:flex;flex-direction:column;gap:7px;}
+  .att-card{
+    padding:9px 11px;border-radius:var(--r-inner);
+    background:var(--surface);border:1px solid var(--line);
+  }
+  /* ۸۵۸: سرِ کارت یک سطر؛ نام و تخصص کوتاه می‌شوند تا میانگین و تغییر به سطر بعد نیفتند */
+  .att-top{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0;}
+  .att-top > :not(.att-name):not(.att-sk){flex-shrink:0;} .att-top > .att-sk{max-width:32%;}
+  .att-avg{
+    display:inline-flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:800;color:var(--ink);
+  }
+  .att-avg u{text-decoration:none;font-size:10px;font-weight:500;color:var(--muted);}
+  .att-bar{
+    height:5px;border-radius:999px;margin:7px 0;overflow:hidden;
+    background:color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .att-bar > i{display:block;height:100%;border-radius:999px;background:var(--sky);}
+  .att-meta{display:flex;flex-wrap:wrap;gap:5px;}
+  .att-chip{
+    display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;
+    background:var(--field);color:var(--muted);font-size:10px;font-weight:600;
+  }
+  .att-chip.ok{background:var(--ok-soft);color:var(--ok);}
+  .att-chip.no{background:var(--alert-soft);color:var(--alert);}
+  .att-chip.up{background:var(--ok-soft);color:var(--ok);}
+  .att-chip.down{background:var(--alert-soft);color:var(--alert);}
+  .att-chip.dim{background:transparent;color:var(--muted);font-weight:500;}
+  .att-note{margin-top:6px;font-size:10px;color:var(--muted);text-align:center;}
+
+  /* ---------- فهرست پیمانکاران: عمودی، بدون اسکرول افقی ---------- */
+  .rc-box .rc-pick{
+    display:flex !important;flex-direction:column !important;flex-wrap:nowrap !important;
+    gap:4px;max-height:260px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  }
+  /* سطرها فشرده نشوند */
+  .rc-box .rc-item{flex:0 0 auto;min-height:34px;}
+  .rc-box .rc-item{
+    display:flex;align-items:center;gap:8px;width:100%;min-width:0;
+    padding:7px 9px;border-radius:10px;text-align:start;
+  }
+  .rc-box .rc-item .rci-n{
+    flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:11px;
+  }
+  .rc-box .rc-item .rci-v{flex:0 0 auto;font-size:10px;}
+
+  /* دو نوار مقایسه روی کارت حضور */
+  .att-bars{display:flex;flex-direction:column;gap:5px;margin:8px 0 7px;}
+  .att-row{display:flex;align-items:center;gap:7px;}
+  .att-row u{
+    text-decoration:none;flex:0 0 52px;font-size:10px;color:var(--muted);text-align:start;
+  }
+  .att-row b{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--ink);min-width:16px;text-align:center;}
+  .att-row .att-bar{flex:1 1 auto;margin:0;}
+  .att-row.prev .att-bar > i{background:color-mix(in srgb, var(--ink) 22%, transparent);}
+  .att-row.prev b{color:var(--muted);}
+
+  /* نام پیمانکار: کلیک‌پذیر، و تخصص کنارش بدون به‌هم‌ریختن سطر */
+  .att-name{
+    flex:1 1 auto;min-width:0;text-align:start;background:none;border:none;padding:0;cursor:pointer;
+    font-family:var(--f);font-size:12.5px;font-weight:700;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;
+    text-decoration-color:color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  .att-sk{
+    flex:0 1 auto;max-width:45%;min-width:0;
+    display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;
+    background:var(--field);color:var(--muted);font-size:10px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  @media(max-width:380px){ .att-sk{max-width:38%;} }
+
+  /* تقویم‌ها پهن‌تر و خوانا‌تر (داده‌شان زیاد است) */
+  .jc-week, .tc-wd, .tc-grid, .pc-wd, .pc-grid{max-width:100% !important;}
+  #taskCal .jc-week, #taskCal .tc-grid, #taskCal .tc-wd{max-width:100% !important;}
+  #profileBody .jc-week, #profileBody .tc-grid, #profileBody .tc-wd{max-width:100% !important;}
+  #panelTasks .tc-cell, #profileBody .tc-cell{min-height:64px !important;}
+  #panelTasks .tc-cell > b, #profileBody .tc-cell > b{font-size:12.5px;}
+  .tc-faces .ava{width:17px;height:17px;font-size:7.5px;}
+  .tc-faces em{height:17px;font-size:8.5px;}
+  @media(min-width:700px){
+    .jc-week, .tc-wd, .tc-grid{max-width:560px !important;}
+    .pc-wd, .pc-grid{max-width:460px !important;}
+    #panelTasks .tc-cell, #profileBody .tc-cell{min-height:72px !important;}
+  }
+
+  /* ====== سرِ کارت پیمانکار (نسخهٔ تازه) ======
+     پیش از این چند لایه قاعدهٔ قدیمی روی هم افتاده بود و نتیجه‌اش
+     نامِ بریده و کپسول‌های ناهمگون بود. این بلوک همهٔ آن‌ها را
+     کنار می‌زند و سر کارت را هم‌شکل بقیهٔ کارت‌های برنامه می‌کند. */
+  #reportView .hr-card > .hr-head.hv2{
+    display:flex !important;align-items:center;flex-wrap:wrap;gap:8px;
+    background:transparent !important;
+    width:100%;cursor:pointer;text-align:start;
+  }
+  #reportView .hr-card.open > .hr-head.hv2{
+    border-bottom:1px solid var(--line-soft) !important;
+  }
+  #reportView .hr-head.hv2 .hv-ava{flex:0 0 auto;display:inline-flex;}
+  #reportView .hr-head.hv2 .hv-ava .ava{width:30px;height:30px;font-size:11px;}
+  #reportView .hr-head.hv2 .hv-id{
+    display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 170px;
+  }
+  #reportView .hr-head.hv2 .hv-name{
+    font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;
+    border-bottom:1px dashed transparent;align-self:flex-start;max-width:100%;
+  }
+  #reportView .hr-head.hv2 .hv-name:hover{
+    color:var(--sky);border-bottom-color:var(--sky);
+  }
+  #reportView .hr-head.hv2 .hv-tag{
+    font-size:10.5px;color:var(--muted);line-height:1.5;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
+  }
+  #reportView .hr-head.hv2 .hv-tag.none{opacity:.6;font-style:italic;}
+  #reportView .hr-head.hv2 .hv-stats{
+    display:flex;align-items:center;flex-wrap:wrap;gap:5px;
+    margin-inline-start:auto;min-width:0;overflow:visible;
+  }
+  #reportView .hr-head.hv2 .hv-s{
+    display:inline-flex;align-items:baseline;gap:5px;flex:0 0 auto;
+    height:24px;padding:0 9px;border-radius:999px;line-height:24px;
+    background:var(--field);border:1px solid var(--line);white-space:nowrap;
+  }
+  #reportView .hr-head.hv2 .hv-s u{text-decoration:none;font-size:10px;color:var(--muted);}
+  #reportView .hr-head.hv2 .hv-s b{font-family:var(--m);font-size:11px;font-weight:700;color:var(--ink);}
+  #reportView .hr-head.hv2 .hv-s.zero{opacity:.55;}
+  #reportView .hr-head.hv2 .hv-s.bad{
+    background:color-mix(in srgb, var(--alert) 10%, transparent);
+    border-color:color-mix(in srgb, var(--alert) 30%, transparent);
+  }
+  #reportView .hr-head.hv2 .hv-s.bad b, #reportView .hr-head.hv2 .hv-s.bad u{color:var(--alert);}
+  #reportView .hr-head.hv2 .hv-s.ok{
+    background:color-mix(in srgb, var(--ok) 9%, transparent);
+    border-color:color-mix(in srgb, var(--ok) 28%, transparent);
+  }
+  #reportView .hr-head.hv2 .hv-s.ok b{color:var(--ok);}
+  #reportView .hr-head.hv2 .sec-alert-wrap{flex:0 0 auto;margin:0;}
+  #reportView .hr-head.hv2 .hr-ar{
+    flex:0 0 auto;font-size:11px;color:var(--muted);
+    transition:transform .16s ease;
+  }
+  #reportView .hr-card.open > .hr-head.hv2 .hr-ar{transform:rotate(180deg);}
+  /* موبایل: یک ردیف فشرده (عکس، نام و برچسب، هشدار، فلش) و زیرش کپسول‌ها */
+  @media(max-width:620px){
+    #reportView .hr-card > .hr-head.hv2{display:grid !important;grid-template-columns:auto minmax(0,1fr) auto auto;
+      grid-template-areas:"av id al ar" "st st st st";align-items:center;column-gap:9px;row-gap:8px;}
+    #reportView .hr-head.hv2 .hv-ava{grid-area:av;}
+    #reportView .hr-head.hv2 .hv-id{grid-area:id;min-width:0;}
+    #reportView .hr-head.hv2 .sec-alert-wrap{grid-area:al;}
+    #reportView .hr-head.hv2 .hr-ar{grid-area:ar;}
+    #reportView .hr-head.hv2 .hv-stats{grid-area:st;margin:0;gap:4px;}
+    #reportView .hr-head.hv2 .hv-s{height:22px;line-height:22px;padding:0 8px;}
+    #reportView .hr-head.hv2 .hv-stats:empty{display:none;}
+  }
+
+  /* فهرست فشردهٔ آخرین صورت وضعیت‌ها داخل کارت پیمانکار */
+  #reportView .st-mini{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+  #reportView .stm{
+    display:grid;gap:4px 10px;align-items:center;width:100%;text-align:start;
+    grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;
+    grid-template-areas:"no amt st" "d d d";
+    padding:8px 11px;border-radius:12px;cursor:pointer;
+    background:var(--field);border:1px solid var(--line);
+    font-family:var(--f);color:var(--ink);
+  }
+  #reportView .stm:hover{border-color:var(--sky);background:var(--surface);}
+  
+  
+  
+  
+  
+  
+  
+  
+  #reportView .stm.bad{border-color:color-mix(in srgb, var(--alert) 26%, var(--line));}
+  #reportView .stm.more{
+    display:block;text-align:center;font-size:10.5px;color:var(--muted);
+    background:transparent;border:1px dashed var(--line);cursor:default;padding:6px;
+  }
+  @media(max-width:520px){
+    #reportView .stm{grid-template-columns:1fr auto;
+      grid-template-areas:"no st" "amt amt" "d d";}
+  }
+

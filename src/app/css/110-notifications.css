@@ -1,0 +1,579 @@
+  /* ============ اعلان‌ها: نمای تازه و مدرن ============ */
+  #notifModal .modal{max-width:460px;}
+  #notifBody{padding-top:2px;}
+  #notifBody .rule{
+    margin:18px 0 10px;padding:0 2px 7px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  #notifBody .rule:first-of-type{margin-top:2px;}
+  #notifBody .rule .n{font-weight:700;background:var(--field);border:1px solid var(--glass-line);color:var(--muted);}
+
+
+  /* کارت اعلان */
+
+  /* فهرست مخاطبان: متن پیش‌نمایش در یک خط بماند */
+  .p-card span.rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* ============ اصلاحات نسخهٔ وب ============ */
+  @media(min-width:700px){
+    /* ۱) عکس نفرات روی خانه‌های تقویم، بزرگ‌تر و خواناتر
+       (فقط اندازه بزرگ می‌شود؛ چیدمان خانه‌ها دست نمی‌خورد
+        تا نشان‌ها و شمارنده‌های روی تقویم سر جایشان بمانند) */
+    .tc-cell b{font-size:13.5px;}
+    .tc-dots i{width:7px;height:7px;}
+
+  }
+
+  /* ۳) «ثبت … تازه» در بخش اداری بزرگ‌تر و خواناتر */
+  :is(#adminView, .adm-host) .rv.nf > .nf-toggle b,
+  :is(#adminView, .adm-host) .gen-box > .nf-toggle b,
+  :is(#adminView, .adm-host) .chore-box > .ch-toggle b{letter-spacing:-.2px;}
+  :is(#adminView, .adm-host) .nf-toggle b,:is(#adminView, .adm-host) .ch-toggle b{font-size:13.5px;font-weight:700;}
+  /* نوار انتخاب تاریخ در پنجرهٔ گزارش‌های سابق */
+  .prev-pick{
+    display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;
+    margin:0 0 12px;padding:10px 12px;border-radius:13px;
+    background:var(--field);border:1px solid var(--glass-line);
+  }
+  .prev-pick .mini{height:34px;}
+  .prev-pick label{font-size:10.5px;}
+  /* ============ نوار زیر کارت: نظر، تلنگر، اشتراک ============ */
+  .cm-bar{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft);
+  }
+  .cm-act{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    padding:5px 11px;border-radius:999px;
+    background:var(--field);border:1px solid var(--glass-line);
+    font-family:var(--f);font-size:11px;font-weight:600;color:var(--muted);
+    transition:.15s;
+  }
+  .cm-act:hover{color:var(--ink);border-color:var(--sky);background:var(--sky-soft);}
+  .cm-act svg{width:15px;height:15px;}
+  .cm-act.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  .cm-act .cm-n{font-family:var(--m);font-weight:700;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--sky-btn,var(--sky));color:#fff;}
+  .cm-act.on .cm-n{background:var(--surface);color:var(--ink);}
+  .cm-act.cm-share{margin-inline-start:auto;}
+
+  /* پنجرهٔ نظرات، چسبیده به کارت */
+  .cm-panel{margin-top:10px;animation:cmIn .22s ease;}
+  @keyframes cmIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+
+  
+  
+  
+
+  .cm-list{display:flex;flex-direction:column;gap:11px;margin-bottom:12px;}
+  .cm-thread{display:flex;flex-direction:column;gap:8px;}
+
+  .cm-item{display:flex;gap:9px;align-items:flex-start;}
+  .cm-item .ava{width:30px;height:30px;font-size:11px;}
+  .cm-bd{flex:1 1 auto;min-width:0;}
+  .cm-bub{padding:10px 13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),
+               0 6px 16px -14px rgba(20,25,45,.55);transition:.16s;}
+  .cm-item:hover > .cm-bd > .cm-bub{
+    border-color:color-mix(in srgb, var(--sky) 32%, var(--glass-line));
+  }
+  .cm-item.mine .cm-bub{border-color:var(--sky-line);}
+  [data-theme="dark"] .cm-bub{
+    
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px -16px rgba(0,0,0,.9);
+  }
+  [data-theme="dark"] .cm-item.mine .cm-bub{
+    
+    border-color:var(--glass-brd);
+  }
+  .cm-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:3px;}
+  .cm-hd b{font-weight:700;letter-spacing:-.1px;}
+  .cm-hd .cm-t{
+    font-family:var(--m);font-size:10px;color:var(--muted);
+    margin-inline-start:auto;white-space:nowrap;
+  }
+  .cm-tx{line-height:1.9;overflow-wrap:anywhere;}
+
+  .cm-ops{display:flex;margin:5px 0 0 0;padding-inline-start:4px;}
+  .cm-ops button{
+    background:none;border:none;cursor:pointer;padding:0;
+    font-family:var(--f);font-size:10.5px;font-weight:600;color:var(--muted);
+  }
+  .cm-ops button:hover{color:var(--sky);}
+  .cm-ops button.rm:hover{color:var(--alert);}
+
+  /* پاسخ‌ها، با خط اتصال */
+  .cm-kids{
+    position:relative;display:flex;flex-direction:column;gap:8px;
+    margin-inline-start:15px;padding-inline-start:16px;
+  }
+  .cm-kids::before{
+    content:"";position:absolute;top:2px;bottom:10px;inset-inline-start:0;
+    width:2px;border-radius:2px;background:var(--line-soft);
+  }
+  .cm-item.reply .ava{width:24px;height:24px;font-size:10px;}
+  .cm-item.reply .cm-bub{padding:7px 11px;}
+  .cm-item.reply .cm-tx{font-size:12.5px;}
+
+  /* حالت خالی */
+  .cm-blank{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:18px 12px;text-align:center;color:var(--muted);
+  }
+  .cm-blank-ic{display:inline-flex;opacity:.4;margin-bottom:3px;}
+  .cm-blank-ic svg{width:26px;height:26px;}
+  .cm-blank b{font-size:12.5px;font-weight:700;color:var(--ink);}
+  .cm-blank span{font-size:11px;}
+
+  /* نوار نوشتن */
+  .cm-new{display:flex;}
+  .cm-new .ava{width:30px;height:30px;font-size:11px;}
+  .cm-field{flex:1 1 auto;min-width:0;display:flex;gap:6px;transition:.15s;}
+  .cm-field:focus-within{border-color:var(--sky);box-shadow:0 0 0 3px var(--sky-soft);}
+  .cm-new textarea{
+    flex:1 1 auto;min-height:30px;max-height:120px;resize:none;
+    padding:6px 10px;border:none;background:none;outline:none;
+    font-family:var(--f);font-size:12.5px;line-height:1.8;color:var(--ink);
+  }
+  .cm-send{flex:0 0 32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border:none;font-size:12.5px;line-height:1;transform:scaleX(-1);transition:.15s;}
+  
+  .cm-send:disabled{opacity:.45;cursor:default;}
+
+  .cm-repbar[hidden]{display:none !important;}
+  .cm-repbar{
+    display:flex;align-items:center;gap:7px;margin-bottom:9px;
+    padding:6px 11px;border-radius:999px;
+    background:var(--sky-soft);border:1px solid var(--sky-line);
+    font-size:11px;color:var(--muted);
+  }
+  .cm-repbar b{color:var(--ink);font-weight:700;}
+  .cm-repbar button{margin-inline-start:auto;background:none;border:none;
+    cursor:pointer;color:var(--alert);font-size:12.5px;line-height:1;}
+  [data-theme="dark"] .cm-repbar{background:rgba(127,180,208,.14);border-color:var(--glass-brd);}
+
+  /* پنجرهٔ اشتراک‌گذاری */
+  
+  
+  
+  
+  
+  
+  
+  
+  /* نوار نظرات داخل کارت‌های ریل‌دار، تمام‌عرض بماند */
+  .adm-k.has-rail > .cm-bar,
+  .adm-k.has-rail > .cm-panel{grid-column:1 / -1;}
+  /* نوار «تغییر ثبت‌نشده» در پنل ادمین */
+  .save-bar{
+    position:sticky;top:6px;z-index:12;
+    display:flex;align-items:center;gap:9px;margin:0 0 12px;
+    padding:10px 12px;border-radius:14px;
+    background:linear-gradient(135deg,
+      color-mix(in srgb, var(--alert) 16%, var(--surface)), var(--surface));
+    border:1px solid color-mix(in srgb, var(--alert) 38%, var(--glass-brd));
+    box-shadow:0 10px 26px -18px rgba(20,25,45,.6);
+  }
+  .sb-ico{
+    flex:0 0 30px;width:30px;height:30px;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--glass-line);color:var(--alert);
+    font-size:13.5px;
+  }
+  .sb-tx{flex:1 1 auto;font-size:12.5px;color:var(--muted);}
+  .sb-tx b{font-family:var(--m);font-size:13.5px;font-weight:700;color:var(--ink);}
+  .save-bar .mini{height:31px;padding:0 13px;font-size:11px;border-radius:9px;}
+
+  /* دکمهٔ ویرایش دیتابیس */
+  
+  
+  
+  
+  
+  
+  
+  /* نشان ویرایش و کادر ویرایش نظر */
+  .cm-ed{
+    font-family:var(--f);font-size:10px;font-weight:600;color:var(--muted);
+    padding:1px 6px;border-radius:6px;
+    background:var(--field);border:1px solid var(--glass-line);
+  }
+  .cm-editbox{margin-top:8px;}
+  .cm-einput{
+    width:100%;min-height:60px;resize:vertical;
+    padding:8px 11px;border-radius:11px;
+    background:var(--surface);border:1.5px solid var(--sky);
+    font-family:var(--f);font-size:12.5px;line-height:1.85;color:var(--ink);outline:none;
+  }
+  .cm-eacts{display:flex;gap:7px;justify-content:flex-end;margin-top:7px;}
+  .cm-eacts .mini{height:29px;padding:0 12px;font-size:11px;border-radius:9px;}
+  /* عکس نویسندهٔ نظر: بدون شمارندهٔ پیام */
+  .cm-panel .ava .msg-dot{display:none !important;}
+  .cm-panel .ava.has-msg{box-shadow:none;}
+  /* منوی سه‌نقطهٔ هر نظر */
+  .cm-hd{position:relative;}
+  /* (منوی سه‌نقطه برداشته شد؛ دکمه‌ها مستقیم روی نظر هستند) */
+
+  /* شمارندهٔ نظرها، روی خودِ آیکون نظر */
+  .cm-act.cm-open{position:relative;}
+  .cm-act .cm-n{
+    position:absolute;top:-5px;inset-inline-start:-5px;
+    min-width:16px;height:16px;padding:0 4px;font-size:10px;
+    border:1.5px solid var(--surface);
+    box-shadow:0 2px 6px -2px rgba(20,25,45,.5);
+  }
+  .cm-act.on .cm-n{border-color:var(--ink);}
+  /* قاب‌هایی که محتوایی ندارند، جا اشغال نکنند */
+  #admPendingBar:empty,
+  #admNewBox:empty,
+  :is(#adminView, .adm-host) .jump-bar:empty,
+  .jump-bar:empty,
+  .toolbar.filterbox:empty,
+  .fdrawer:empty,
+  .adm-acts:empty,
+  .cm-bar:empty,
+  .row-act:empty{display:none !important;}
+  .cm-panel[hidden]{display:none !important;}
+  /* انتخاب محتوای اشتراک‌گذاری */
+  
+  
+  
+  
+  
+  
+  /* نام پیمانکار به‌شکل کپسولِ قابل کلیک */
+  
+  
+  
+  
+  
+  
+  
+  .gen-bell{
+    flex:0 0 26px;width:26px;height:26px;font-size:12.5px;
+    margin-inline-start:4px;opacity:.6;transition:.15s;
+  }
+  .gen-bell svg{width:14px;height:14px;}
+  .gen-row-item:hover .gen-bell{opacity:1;}
+  /* هشدار سن‌بالا روی کارت اداری */
+  .adm-alert-note{
+    display:block;margin-top:3px;font-size:10.5px;font-weight:600;color:var(--alert);
+  }
+  .sec-alert.hot{background:var(--alert);color:#fff;border-color:var(--alert);}
+  /* گیرندگان بیشتر برای تلنگر */
+  .nd-more{
+    display:flex;align-items:center;gap:7px;width:100%;cursor:pointer;
+    margin:2px 0 9px;padding:8px 11px;border-radius:11px;text-align:start;
+    background:var(--field);border:1px dashed var(--line);
+    font-family:var(--f);font-size:11px;font-weight:600;color:var(--muted);
+  }
+  .nd-more:hover,.nd-more.on{border-style:solid;border-color:var(--sky);
+    background:var(--sky-soft);color:var(--ink);}
+  .nd-more span{font-size:13.5px;line-height:1;}
+  .nd-picks{
+    display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;
+    margin:0 0 11px;padding:9px;border-radius:12px;
+    background:var(--field);border:1px solid var(--glass-line);
+  }
+  .nd-picks[hidden]{display:none;}
+  .nd-p{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    padding:4px 10px 4px 5px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--glass-line);
+    font-family:var(--f);font-size:11px;font-weight:600;color:var(--ink);
+  }
+  .nd-p .ava{width:22px;height:22px;font-size:10px;}
+  .nd-p:hover{border-color:var(--sky);}
+  .nd-p.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  /* تلنگر داخل نخ نظرات */
+  .cm-item.nudge .cm-bub{border-color:color-mix(in srgb, var(--warn) 40%, var(--glass-line));}
+  
+  
+  
+  
+
+  /* تگ کردن افراد */
+  .cm-tag{flex:0 0 28px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:var(--field);border:none;font-family:var(--m);font-size:13.5px;transition:.15s;}
+  .cm-tag:hover{background:var(--sky-soft);}
+  .cm-tagbar{flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px;background:var(--field);border:1px solid var(--glass-line);}
+  .cm-tagbar[hidden]{display:none !important;}
+  .cm-tagcap{width:100%;margin-bottom:2px;}
+  /* نقطه‌های رنگی روی خانه‌های تقویم */
+  .tc-dots i.done{background:var(--ok);}
+  .tc-dots i.late{background:var(--alert);}
+  .tc-cell .tc-dots{margin-top:1px;}
+  
+  
+  /* تخصص یا نام قرارداد، کپسول کوچک هم‌قدِ نام پیمانکار */
+  
+  
+  
+  /* شمارندهٔ پیام روی عکس فرستنده */
+  /* بازهٔ بدون موعد: از روز ابلاغ تا امروز، با ته‌رنگ متفاوت */
+  .tc-cell.in-range.range-open{
+    background:color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border-color:color-mix(in srgb, var(--warn) 34%, var(--glass-line));
+  }
+  .tc-cell.in-range.range-open b{color:#7a5f22;font-weight:700;}
+  .tc-cell.range-now{
+    border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);
+  }
+  [data-theme="dark"] .tc-cell.in-range.range-open{background:rgba(169,130,47,.16);}
+  [data-theme="dark"] .tc-cell.in-range.range-open b{color:#e0b45f;}
+  /* نوار ابزار ابلاغ فعالیت */
+  .gen-tools{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    margin:0 0 10px;padding:8px 10px;border-radius:12px;
+    background:var(--field);border:1px solid var(--glass-line);
+  }
+  .gen-tg{
+    cursor:pointer;padding:6px 11px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--glass-line);
+    font-family:var(--f);font-size:11px;font-weight:600;color:var(--muted);
+    transition:.15s;
+  }
+  .gen-tg:hover{color:var(--ink);border-color:var(--sky);}
+  .gen-tg.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  .gen-tg.ghost{border-style:dashed;}
+  .gen-tools-n{
+    margin-inline-start:auto;font-family:var(--m);font-size:10.5px;color:var(--muted);
+  }
+  .gen-group .adm-acts .ico-btn[data-ghide]{opacity:.45;}
+  .gen-group:hover .adm-acts .ico-btn[data-ghide]{opacity:1;}
+  /* خلاصهٔ روزهای بازه، زیر فعالیتِ انتخاب‌شده در تقویم */
+  .range-sum{
+    display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px;
+  }
+  .rs-b{
+    display:inline-flex;flex-direction:column;gap:1px;
+    padding:5px 11px;border-radius:11px;
+    background:var(--field);border:1px solid var(--glass-line);
+  }
+  .rs-b u{text-decoration:none;font-size:10px;color:var(--muted);}
+  .rs-b b{font-family:var(--m);font-size:12.5px;font-weight:700;color:var(--ink);}
+  .rs-b.late{background:var(--alert-soft);border-color:var(--alert-line);}
+  .rs-b.late b{color:var(--alert);}
+  .rs-b.ok{background:var(--ok-soft);border-color:var(--ok-line);}
+  .rs-b.ok b{color:var(--ok);}
+  .rs-b.now{background:var(--sky-soft);border-color:var(--sky-line);}
+  .rs-b.now b{color:#2f6f8f;}
+  .rs-b.open{border-style:dashed;}
+  [data-theme="dark"] .rs-b{background:rgba(255,255,255,.05);}
+  [data-theme="dark"] .rs-b.late{background:rgba(190,90,70,.16);border-color:var(--alert-line);}
+  [data-theme="dark"] .rs-b.ok{background:rgba(63,122,82,.16);border-color:#2f4a39;}
+  [data-theme="dark"] .rs-b.now{background:rgba(127,180,208,.14);border-color:var(--glass-brd);}
+  /* کارت‌های آمار: فاصلهٔ کافی از سربرگ، بدون رفتن روی نوار چسبان */
+  #reportView .rule + .stats{margin-top:14px;}
+  #reportView .stats{
+    margin-bottom:18px;position:relative;z-index:1;
+    padding-top:3px;      /* حاشیهٔ رنگی بالای کارت‌ها بریده نشود */
+  }
+  #reportView .stat{overflow:visible;}
+  #secHr{scroll-margin-top:calc(var(--headH, 62px) + var(--tabsH, 56px) + 60px);}
+
+  /* ---------- شفافیت و درخشش بیشتر در نمای روز ---------- */
+  #reportView .stat,
+  #reportView .tcal,
+  #reportView .rv,
+  #reportView .sumpanel,
+  #reportView .rchart{
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 46%),
+      linear-gradient(120deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.6),
+      0 10px 26px -20px rgba(20,25,45,.5);
+  }
+  #reportView .stat{border-top-width:3px;}
+  [data-theme="dark"] #reportView .stat,
+  [data-theme="dark"] #reportView .tcal,
+  [data-theme="dark"] #reportView .rv,
+  [data-theme="dark"] #reportView .sumpanel,
+  [data-theme="dark"] #reportView .rchart{
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,0) 46%),
+      linear-gradient(120deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 40%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.09),
+      0 12px 30px -22px rgba(0,0,0,.85);
+  }
+  
+  /* دکمه‌های ویرایش و حذف روی هر نظر */
+  /* دکمه‌ها گوشهٔ بالای حباب می‌نشینند و هیچ‌وقت جابه‌جا نمی‌شوند */
+  .cm-bub{position:relative;}
+  .cm-tools{
+    position:absolute !important;top:6px;inset-inline-end:8px;z-index:5;
+    display:flex !important;flex-direction:row !important;
+    align-items:center;justify-content:flex-end;
+    gap:6px !important;width:auto !important;height:26px;
+    flex-wrap:nowrap !important;white-space:nowrap;
+    padding:0;margin:0;
+  }
+  .cm-hd{flex-wrap:nowrap;padding-inline-end:70px;}
+  .cm-hd .cm-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .cm-hd b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .cm-ic{position:static !important;float:none !important;flex:0 0 26px !important;width:26px !important;height:26px !important;min-width:26px;max-width:26px;margin:0 !important;padding:0 !important;display:inline-flex !important;cursor:pointer;border:1px solid var(--glass-line);opacity:.75;transition:.15s;box-sizing:border-box;}
+  .cm-ic svg{display:block;}
+  .cm-item:hover .cm-ic{opacity:1;}
+  .cm-ic:hover{background:var(--sky-soft);border-color:var(--sky);color:var(--ink);}
+  .cm-ic.rm:hover{background:var(--alert-soft);border-color:var(--alert);color:var(--alert);}
+  [data-theme="dark"] .cm-ic{background:rgba(255,255,255,.07);}
+  /* سربرگ بخش‌های اعلان با چند دکمه، مرتب و هم‌اندازه بماند */
+  #notifBody .rule{flex-wrap:wrap;row-gap:6px;}
+  #notifBody .rule h3{flex:0 0 auto;}
+  #notifBody .rule .mini{
+    height:26px;padding:0 10px;font-size:10.5px;border-radius:8px;
+    flex:0 0 auto;white-space:nowrap;line-height:26px;font-weight:600;
+  }
+  #notifBody .rule .n{flex:0 0 auto;margin-inline-start:auto;}
+
+  .gen-nudge-all{
+    height:26px;padding:0 10px;font-size:10.5px;border-radius:999px;
+    white-space:nowrap;font-weight:600;
+  }
+  .gen-group .adm-acts{gap:6px;align-items:center;}
+  /* حباب پیام در حال ارسال */
+  .chat-row.pending .bubble{opacity:.62;}
+  .b-sending{
+    font-family:var(--f);font-size:10px;color:var(--muted);
+  }
+  .chat-row.pending .bubble::after{
+    content:"";display:block;height:2px;margin-top:5px;border-radius:2px;
+    background:linear-gradient(90deg, transparent, var(--sky), transparent);
+    background-size:200% 100%;animation:sendGlow 1s linear infinite;
+  }
+  @keyframes sendGlow{from{background-position:200% 0;}to{background-position:-200% 0;}}
+  @media (prefers-reduced-motion:reduce){ .chat-row.pending .bubble::after{animation:none;} }
+  /* ---------- بخش اداری: هر دسته رنگ و نشان خودش ---------- */
+  :is(#adminView, .adm-host) #secAdmstatement{--sc:#2f6f8f;}
+  :is(#adminView, .adm-host) #secAdmcontract {--sc:#3f7a52;}
+  :is(#adminView, .adm-host) #secAdmminute   {--sc:var(--warn);}
+  :is(#adminView, .adm-host) #secAdmletter   {--sc:#2a8a86;}
+  :is(#adminView, .adm-host) #secAdmdesign   {--sc:#6d5bb5;}
+  :is(#adminView, .adm-host) #secAdmchore    {--sc:#6b7a8f;}
+
+  :is(#adminView, .adm-host) .adm-sec{margin-bottom:14px;}
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head{position:relative;padding-inline-start:16px;border:1px solid color-mix(in srgb, var(--sc, #888) 30%, var(--glass-line));}
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head::before{
+    content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;
+    width:4px;border-radius:0 4px 4px 0;background:var(--sc, #888);
+  }
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head h3{color:var(--ink);}
+  :is(#adminView, .adm-host) .adm-sec.open > .adm-sec-head{
+    border-bottom-left-radius:0;border-bottom-right-radius:0;
+    border-color:color-mix(in srgb, var(--sc, #888) 42%, var(--glass-line));
+  }
+
+  /* زیرشاخه‌ها همه داخل یک بستر یکپارچه */
+  :is(#adminView, .adm-host) .adm-sec.open > .adm-sec-body{border-radius:0 0 13px 13px;border:1px solid color-mix(in srgb, var(--sc, #888) 26%, var(--glass-line));border-top:none;}
+  :is(#adminView, .adm-host) .own-sec{
+    background:var(--surface);border:1px solid var(--glass-line);
+    border-radius:12px;margin-bottom:8px;overflow:hidden;
+  }
+
+
+
+  
+  [data-theme="dark"] :is(#adminView, .adm-host) .own-sec{background:rgba(255,255,255,.04);}
+
+  /* ---------- «ثبت … تازه» جمع‌وجورتر ---------- */
+  :is(#adminView, .adm-host) .rv.nf > .nf-toggle,
+  :is(#adminView, .adm-host) .gen-box > .nf-toggle,
+  :is(#adminView, .adm-host) .chore-box > .ch-toggle{
+    padding:7px 11px !important;line-height:1.4 !important;
+  }
+  :is(#adminView, .adm-host) .rv.nf > .nf-toggle b,
+  :is(#adminView, .adm-host) .gen-box > .nf-toggle b,
+  :is(#adminView, .adm-host) .chore-box > .ch-toggle b{
+    font-size:12.5px !important;font-weight:700 !important;
+  }
+  :is(#adminView, .adm-host) .nf-plus{width:20px;height:20px;flex:0 0 20px;font-size:12.5px;border-radius:6px;}
+  :is(#adminView, .adm-host) .nf-hint{font-size:10px;}
+  :is(#adminView, .adm-host) .rv.nf{margin-bottom:8px;}
+  /* ================= جریان یکپارچهٔ اعلان‌ها ================= */
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  .fz{
+    position:relative;display:flex;gap:10px;align-items:flex-start;
+    padding:11px 13px;border-radius:14px;margin-bottom:8px;
+    background:var(--surface);border:1px solid var(--glass-brd);
+    box-shadow:0 8px 20px -18px rgba(20,25,45,.5);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .fz::before{
+    content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;
+    width:3px;border-radius:14px 0 0 14px;background:transparent;
+  }
+  .fz.fresh::before{background:var(--fc, var(--sky));}
+  .fz.fresh{background:color-mix(in srgb, var(--fc, var(--sky)) 5%, var(--surface));}
+  .fz[data-goto-id]{cursor:default;}
+  .fz:hover{border-color:color-mix(in srgb, var(--fc, var(--sky)) 40%, var(--glass-brd));}
+
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  .fz-empty{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:34px 16px;text-align:center;color:var(--muted);
+  }
+  .fz-empty > span:first-child{display:inline-flex;opacity:.35;margin-bottom:4px;}
+  .fz-empty svg{width:34px;height:34px;}
+  .fz-empty b{font-size:13.5px;color:var(--ink);}
+  .fz-empty .s{font-size:11px;}
+
+  [data-theme="dark"] .fz{background:rgba(255,255,255,.04);}
+  [data-theme="dark"] .fz.fresh{background:color-mix(in srgb, var(--fc, var(--sky)) 12%, rgba(255,255,255,.04));}
+  @media(max-width:430px){
+    .fz{padding:10px 11px;border-radius:12px;}
+    
+    
+  }
+  .fz-sec-note{
+    font-size:10px;color:var(--muted);padding:1px 7px;border-radius:999px;
+    background:var(--field);border:1px solid var(--glass-line);white-space:nowrap;
+  }
+  @media(max-width:430px){ .fz-sec-note{display:none;} }
+  /* نشان کنار عنوان هر دستهٔ اداری */
+  .adm-sec-badge{
+    flex:0 0 30px;width:30px;height:30px;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--sc, #888) 16%, var(--surface));
+    border:1px solid color-mix(in srgb, var(--sc, #888) 34%, var(--glass-line));
+    color:var(--sc, var(--muted));
+  }
+  .adm-sec-badge svg{width:17px;height:17px;}
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head{gap:9px;}
+  .adm-sec.open .adm-sec-badge{
+    background:var(--sc, var(--muted));color:#fff;
+    border-color:var(--sc, var(--muted));
+  }
+  /* بدون شاخهٔ مسئول: زیرتیتر شمارهٔ سند خواناتر */
+  :is(#adminView, .adm-host) .zone-head.no-head{
+    margin:10px 0 7px;padding:5px 10px;border-radius:9px;
+    background:color-mix(in srgb, var(--sc, #888) 9%, var(--surface));
+    border:1px solid color-mix(in srgb, var(--sc, #888) 22%, var(--glass-line));
+  }
+  :is(#adminView, .adm-host) .zone-head.no-head:first-child{margin-top:0;}

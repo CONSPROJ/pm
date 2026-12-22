@@ -1,0 +1,614 @@
+  /* ==========================================================
+     ریدیزاین جاهای پر کردن داده — مرحلهٔ ۱: فرم ثبت گزارش
+     فیلدهای بلند و بزرگ، نوشتن را سنگین نشان می‌دادند. هدف این
+     است که فرم سبک به نظر برسد تا پر کردنش رغبت‌آورتر باشد.
+     ========================================================== */
+  :is(#panelWrite,#wsHost) .field label,
+  :is(#panelWrite,#wsHost) .edit-grid .field label{
+    font-size:10.5px;font-weight:500;color:var(--muted);
+    margin-bottom:4px;min-height:0;letter-spacing:-.1px;
+  }
+  :is(#panelWrite,#wsHost) .field input,
+  :is(#panelWrite,#wsHost) .field select,
+  :is(#panelWrite,#wsHost) .field textarea{
+    padding:9px 11px;border-radius:11px;
+    font-size:12.5px;line-height:1.7;
+    background:var(--field);border:1px solid var(--line);
+    transition:border-color .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+  /* فوکوس روشن ولی آرام: حاشیهٔ رنگی و یک حلقهٔ نرم، بدون پرش اندازه */
+  :is(#panelWrite,#wsHost) .field input:focus,
+  :is(#panelWrite,#wsHost) .field select:focus,
+  :is(#panelWrite,#wsHost) .field textarea:focus{
+    outline:none;background:var(--surface);
+    border-color:var(--sky);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--sky) 14%, transparent);
+  }
+  :is(#panelWrite,#wsHost) .field textarea{min-height:62px;resize:vertical;}
+  :is(#panelWrite,#wsHost) .field input::placeholder,
+  :is(#panelWrite,#wsHost) .field textarea::placeholder{
+    color:color-mix(in srgb, var(--muted) 80%, transparent);font-size:12.5px;
+  }
+
+  /* شبکهٔ فیلدها: فاصلهٔ کمتر، ستون‌های خودتنظیم */
+  :is(#panelWrite,#wsHost) .edit-grid{
+    grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+    gap:8px 9px;
+  }
+
+  /* کارت‌های فرم: قاب سبک‌تر و پدینگ کمتر */
+
+  /* دکمهٔ افزودن ردیف: کم‌حجم و روشن */
+
+  @media (max-width:560px){
+    :is(#panelWrite,#wsHost) .edit-grid{grid-template-columns:1fr 1fr;gap:7px;}
+    :is(#panelWrite,#wsHost) .field input,
+    :is(#panelWrite,#wsHost) .field select,
+    :is(#panelWrite,#wsHost) .field textarea{padding:8px 10px;font-size:12.5px;}
+  }
+
+  /* ==========================================================
+     یکدست کردن بخش‌های فرم ثبت گزارش
+     بخش پیمانکاران از .crew با «شیشهٔ پررنگ» ساخته می‌شد و بخش
+     موانع از .rv با پس‌زمینهٔ دیگری. نتیجه این بود که دو بخش
+     پشت سر هم دو روشنی متفاوت داشتند. حالا هر سه یک سطح دارند.
+     ========================================================== */
+  :is(#panelWrite,#wsHost) .crew,
+  :is(#panelWrite,#wsHost) .rv,
+  :is(#panelWrite,#wsHost) .card-issue{
+    background:var(--field);
+    background-image:none;
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:12px 13px;
+    margin-bottom:8px;
+  }
+  :is(#panelWrite,#wsHost) .crew:focus-within,
+  :is(#panelWrite,#wsHost) .rv:focus-within{
+    border-color:color-mix(in srgb, var(--sky) 45%, var(--line));
+    background:var(--surface);
+  }
+  [data-theme="dark"] :is(#panelWrite,#wsHost) .crew,
+  [data-theme="dark"] :is(#panelWrite,#wsHost) .rv,
+  [data-theme="dark"] :is(#panelWrite,#wsHost) .card-issue{
+    background:#23272e;border-color:#343a43;
+  }
+
+  /* ====== نشان هر بخش، کنار شمارهٔ آن ====== */
+  .block-head{display:flex;align-items:center;gap:9px;}
+  .sec-ic{
+    display:flex;align-items:center;justify-content:center;
+    width:26px;height:26px;flex:0 0 26px;border-radius:9px;
+    background:color-mix(in srgb, var(--sky) 12%, var(--field));
+    color:var(--sky);
+  }
+  .sec-ic svg{width:15px;height:15px;}
+  .block-head .tag.c3 ~ h2{}
+  /* رنگ نشان با رنگ شمارهٔ همان بخش می‌خواند */
+  .block-head:has(.tag.c3) .sec-ic{
+    background:color-mix(in srgb, var(--alert) 12%, var(--field));color:var(--alert);
+  }
+  .block-head:has(.tag.c4) .sec-ic{
+    background:color-mix(in srgb, var(--sky) 14%, var(--field));color:var(--sky);
+  }
+
+  /* ====== نشان‌های وضعیت به‌جای اموجی ====== */
+  .st .st-dot{display:inline-block;margin-inline-end:5px;vertical-align:middle;}
+  
+  
+  
+
+  /* ==========================================================
+     چیدمان بخش اداری روی موبایل — حالت بسته
+     کپسول‌ها و عنوان در یک ردیف فشرده می‌شدند و خوانده نمی‌شدند.
+     حالا عنوان خط خودش را دارد و کپسول‌ها زیرش می‌نشینند.
+     ========================================================== */
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .rv .top{
+      display:flex;flex-wrap:wrap;align-items:flex-start;
+      gap:6px;row-gap:7px;
+    }
+    /* عنوان تمام عرض را می‌گیرد تا وسطش نشکند */
+    :is(#adminView, .adm-host) .rv .top > b{
+      flex:1 1 100%;font-size:13.5px;line-height:1.65;
+      margin-bottom:1px;
+    }
+    :is(#adminView, .adm-host) .rv .top > .ava{order:-1;}
+    :is(#adminView, .adm-host) .chip-set{
+      flex:1 1 100%;display:flex;flex-wrap:wrap;gap:5px;row-gap:5px;
+    }
+    :is(#adminView, .adm-host) .stat-chip{line-height:1.4;}
+    :is(#adminView, .adm-host) .kv{font-size:11px;}
+    :is(#adminView, .adm-host) .row-act{flex:1 1 100%;justify-content:flex-end;}
+    /* فاصلهٔ بیشتر بین کارت‌ها تا مرز هر مورد روشن باشد */
+    :is(#adminView, .adm-host) .rv{padding:12px 12px;margin-bottom:9px;}
+  }
+
+  /* ====== عنوان پنجره‌های بخش اداری ====== */
+  :is(#adminView, .adm-host) .rule h3,
+  :is(#adminView, .adm-host) .adm-sec-head h3{
+    font-size:13.5px;font-weight:700;letter-spacing:-.2px;
+  }
+  :is(#adminView, .adm-host) .nf-toggle b{font-size:12.5px;font-weight:600;}
+  :is(#adminView, .adm-host) .adm-sec-head{padding:11px 13px;}
+  :is(#adminView, .adm-host) .adm-sec-head .n{font-size:11px;padding:2px 8px;}
+
+  /* ====== دکمه‌های تنظیمات پروفایل ====== */
+  #profileBody .user-grid .mini,
+  #profileBody .row-act .mini,
+  #profileBody .pf-acts .mini,
+  #profileBody .rv .mini{
+    padding:6px 12px;border-radius:10px;
+    font-size:11px;font-weight:500;letter-spacing:-.1px;
+  }
+  #profileBody .send{
+    padding:9px 18px;border-radius:11px;font-size:12.5px;font-weight:600;
+  }
+  #profileBody .rv .top b{font-size:12.5px;}
+  
+  #profileBody select, #profileBody input{
+    padding:8px 10px;border-radius:10px;font-size:12.5px;
+  }
+
+  /* نشان هشدار روی پنجره و تب فعالیت‌های پروفایل */
+  
+  
+  .pf-tab-warn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+    background:var(--alert);color:#fff;
+    font-family:var(--m);font-size:10px;font-weight:700;
+  }
+  .subsec.pfs{margin:7px 0;}
+  .subsec.pfs > .subsec-head,
+  .subsec.pfk > .subsec-head{display:flex;align-items:center;gap:7px;}
+  .subsec.pfs > .subsec-head .n,
+  .subsec.pfk > .subsec-head .n{margin-inline-start:auto;}
+  .subsec.pfs > .subsec-head .ss-ico svg,
+  .subsec.pfk > .subsec-head .ss-ico svg{width:14px;height:14px;}
+  /* زیرپنجره‌های نوع فعالیت */
+  .subsec.pfk{margin:6px 0;}
+  .subsec.pfk > .subsec-head b{font-size:12.5px;font-weight:600;}
+  .subsec.pfk > .subsec-head .ss-ar{font-size:10px;color:var(--muted);}
+  .subsec.pfk > .subsec-body{display:none;padding:2px 9px 8px;}
+  .subsec.pfk.open > .subsec-body{display:block;}
+
+  /* ==========================================================
+     فرم ثبت گزارش: شماره‌ها حذف، بخش اول جمع‌وجور
+     نشان‌های هر بخش کار شماره را می‌کنند، پس عدد فقط جا می‌گرفت.
+     ========================================================== */
+  :is(#panelWrite,#wsHost) .block-head .tag{display:none;}
+
+  /* بخش «مشخصات» فقط دو فیلد دارد و نباید ارتفاع یک بخش کامل بگیرد */
+  :is(#panelWrite,#wsHost) #secMeta,
+  :is(#panelWrite,#wsHost) .block:first-of-type{padding:11px 13px;}
+  :is(#panelWrite,#wsHost) .block:first-of-type .block-head{margin-bottom:9px;}
+  :is(#panelWrite,#wsHost) .block:first-of-type .block-head h2{font-size:var(--t-head);}
+  :is(#panelWrite,#wsHost) .block:first-of-type .sec-ic{
+    width:22px;height:22px;flex:0 0 22px;border-radius:7px;
+  }
+  :is(#panelWrite,#wsHost) .block:first-of-type .sec-ic svg{width:13px;height:13px;}
+  :is(#panelWrite,#wsHost) .g2{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  }
+  /* بخش «مشخصات» هم از همان مقیاس مشترک استفاده می‌کند */
+  :is(#panelWrite,#wsHost) .block:first-of-type .field label{font-size:var(--t-label);margin-bottom:var(--gap-1);}
+  :is(#panelWrite,#wsHost) .block:first-of-type .field input,
+  :is(#panelWrite,#wsHost) .block:first-of-type .field select{padding:9px 11px;font-size:var(--t-body);}
+  @media (max-width:430px){
+    :is(#panelWrite,#wsHost) .g2{grid-template-columns:1fr;gap:7px;}
+  }
+
+  /* ====== کپسول‌های گزارش در پنل مدیریتی ====== */
+  .mg-links{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 14px;}
+  .mg-cap{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:8px 13px;border-radius:999px;cursor:pointer;
+    background:var(--field);border:1px solid var(--line);
+    font-family:var(--f);font-size:12.5px;font-weight:600;color:var(--ink);
+    transition:border-color .14s ease, background .14s ease;
+  }
+  .mg-cap:hover{
+    border-color:color-mix(in srgb, var(--sky) 45%, var(--line));
+    background:color-mix(in srgb, var(--sky) 7%, var(--field));
+  }
+  .mg-cap .mgc-ic{
+    display:flex;align-items:center;justify-content:center;
+    width:16px;height:16px;flex:0 0 16px;color:var(--sky);
+  }
+  .mg-cap .mgc-ic svg{width:100%;height:100%;}
+  @media (max-width:430px){
+    .mg-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+    .mg-cap{justify-content:center;padding:9px 8px;font-size:11px;}
+  }
+
+  /* ====== تب فعالیت‌ها: جمع‌وجورتر ====== */
+  #profileBody .tcal.pfp > .tcal-toggle b{font-size:12.5px;}
+  #profileBody .tcal.pfp .tt-n{font-size:10.5px;}
+  #profileBody .subsec.pfs > .subsec-head{padding:8px 10px;}
+  #profileBody .subsec.pfs > .subsec-head b{font-size:12.5px;font-weight:500;}
+  #profileBody .subsec.pfs > .subsec-body{padding:2px 9px 8px;}
+  #profileBody .line .top{gap:6px;row-gap:4px;}
+  #profileBody .line .top > b{font-size:12.5px;line-height:1.6;}
+  #profileBody .line .act{font-size:11px;}
+
+  /* ====== تنظیمات ادمین: هر بخش یک پنجرهٔ تاشو ====== */
+  #profileBody .rule{
+    display:flex;align-items:center;gap:8px;
+    margin:14px 0 7px;padding:0;border:none;background:none;
+  }
+  #profileBody .rule h3{margin:0;}
+  #profileBody .rule.danger h3{color:var(--alert);}
+  #profileBody .rule::after{
+    content:"";flex:1 1 auto;height:1px;background:var(--line);
+  }
+
+  /* بخش‌های تخت داخل پنجرهٔ فعالیت‌های پروفایل */
+  
+  
+  
+  
+  
+  
+  
+
+  /* ====== بخش مشخصات فرم گزارش: هر سه فیلد در یک ردیف ======
+     فیلد «تهیه‌کننده» بیرون از شبکه بود و خط خودش را می‌گرفت؛ داخل
+     شبکه آمد. عرض‌ها به اندازهٔ محتوایشان وزن دارند: تاریخ باریک،
+     پروژه و تهیه‌کننده پهن‌تر. */
+  :is(#panelWrite,#wsHost) .block:first-of-type .g2{
+    display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;
+  }
+  :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field{min-width:0;}
+  :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field:nth-child(1){flex:1 1 120px;}
+  :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field:nth-child(2){flex:1.4 1 150px;}
+  :is(#panelWrite,#wsHost) .block:first-of-type .g2 > #fieldEngineer{flex:1.4 1 150px;}
+  /* پیام‌های زیر فیلد تاریخ، ارتفاع ردیف را نکشند */
+  :is(#panelWrite,#wsHost) #dateLong{margin-top:3px;}
+  :is(#panelWrite,#wsHost) #dateNote{font-size:10px;margin-top:2px;}
+  @media (max-width:620px){
+    :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field:nth-child(1){flex:1 1 46%;}
+    :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field:nth-child(2){flex:1 1 46%;}
+    :is(#panelWrite,#wsHost) .block:first-of-type .g2 > #fieldEngineer{flex:1 1 100%;}
+  }
+  @media (max-width:380px){
+    :is(#panelWrite,#wsHost) .block:first-of-type .g2 > .field{flex:1 1 100%;}
+  }
+
+  /* ==========================================================
+     نمودار گردش بررسی — نوار پیوسته با راهنمای رنگی بالای آن
+     ========================================================== */
+  .rv-flow{--t-start:#6b7a8f; --t-rev:#2f6f8f; --t-ok:#3f7a52;
+           --t-pay:#2f7a4f;  --t-bad:#b4453a;}
+
+  /* راهنما: نام مرحله و عدد، هم‌رنگ قطعهٔ خودش */
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+
+  /* نوار: یک تکه، بدون فاصله، گوشه‌ها فقط در دو سر */
+  /* نوار گردش: مسیر با قاب مشخص است، پس ابتدا و انتهایش معلوم
+     می‌شود — حتی وقتی قطعه‌ها کم‌رنگ‌اند یا مسیر کوتاه است. ارتفاع
+     از ۵ به ۸ رفت تا کشیده به نظر نرسد. */
+  
+  /* سرِ مسیر و پایانش با دو نشانهٔ کوچک مشخص می‌شوند */
+  
+  
+  
+  
+  /* جداکنندهٔ نازک بین قطعه‌ها، تا مرز مرحله‌ها دیده شود */
+  
+  
+  
+  
+  
+  
+  /* مرحلهٔ باز راه‌راه، تا با مرحلهٔ بسته اشتباه نشود */
+  
+
+  /* ====== کارت بازشده تمام‌عرض ======
+     ستون کناری ۶۴ پیکسل پدینگ چپ می‌گیرد. در حالت بسته لازم است،
+     ولی محتوای «جزئیات بیشتر» زیر آن ستون است و نباید آن فضا را
+     خالی بگذارد. */
+  /* حاشیهٔ منفی برداشته شد: محتوای بازشده داخل ستون خودش می‌ماند و
+     با ستون شناورِ نشان‌ها برخورد نمی‌کند. */
+  .rv.has-rail .adm-more{margin-top:8px;}
+
+  /* ==========================================================
+     کارت اداری — چیدمان چهارسطری
+       ۱) عکس + عنوان + سه‌نقطه
+       ۲) شناسه، متن ساده با نقطه‌چین
+       ۳) وضعیت، تنها عناصر رنگی و کلیک‌پذیر
+       ۴) زمان، متن با رنگ فقط روی مقدار بحرانی
+     ========================================================== */
+  :is(#adminView, .adm-host) .rv.adm-k,
+  #panelView .rv.adm-k{
+    display:block;position:relative;padding:12px 14px;min-height:0;
+    max-width:100%;overflow:hidden;
+  }
+  :is(#adminView, .adm-host) .rv.adm-k > *,
+  #panelView .rv.adm-k > *{min-width:0;max-width:100%;}
+
+  :is(#adminView, .adm-host) .adm-head,
+  #panelView .adm-head{
+    display:flex;align-items:center;flex-wrap:nowrap;gap:9px;
+  }
+  :is(#adminView, .adm-host) .adm-head > .ava.rail,
+  #panelView .adm-head > .ava.rail{
+    width:34px;height:34px;font-size:11px;
+  }
+  :is(#adminView, .adm-host) .adm-titlewrap,
+  #panelView .adm-titlewrap{flex:1 1 auto;min-width:0;display:block;}
+  :is(#adminView, .adm-host) .adm-title,
+  #panelView .adm-title{
+    margin:0;padding-bottom:0;border-bottom:none;
+    font-size:13.5px;font-weight:700;line-height:1.55;letter-spacing:-.25px;
+  }
+  :is(#adminView, .adm-host) .adm-acts,
+  #panelView .adm-acts{
+    flex:0 0 auto;margin-inline-start:auto;position:relative;
+    display:flex;align-items:center;gap:3px;
+  }
+
+  /* ردیف شناسه: یک خط، وزن یکسان، جداکنندهٔ نقطه‌ای ظریف.
+     مبلغ ته خط و تنها عنصر رنگی، چون تنها عددی است که روی تصمیم
+     اثر می‌گذارد. */
+  :is(#adminView, .adm-host) .adm-meta,
+  #panelView .adm-meta{
+    display:flex;flex-wrap:wrap;align-items:baseline;
+    gap:0 9px;margin-top:6px;
+    font-size:11px;line-height:1.9;color:var(--muted);
+  }
+  /* جداکننده: یک نقطهٔ کوچک، نه کاراکتر متنی */
+  :is(#adminView, .adm-host) .adm-meta > i,
+  #panelView .adm-meta > i{
+    width:3px;height:3px;border-radius:999px;
+    background:currentColor;opacity:.35;align-self:center;
+  }
+  :is(#adminView, .adm-host) .adm-meta .mi-k,
+  #panelView .adm-meta .mi-k{color:var(--muted);}
+  :is(#adminView, .adm-host) .adm-meta .mi-k b,
+  #panelView .adm-meta .mi-k b{
+    font-family:var(--m);font-weight:600;color:var(--ink);
+    margin-inline-start:2px;
+  }
+  :is(#adminView, .adm-host) .adm-meta .mi-p,
+  #panelView .adm-meta .mi-p{
+    background:none;border:none;padding:0;cursor:pointer;
+    font-family:var(--f);font-size:11px;font-weight:500;color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px dotted color-mix(in srgb, var(--ink) 32%, transparent);
+  }
+  :is(#adminView, .adm-host) .adm-meta .mi-p:hover,
+  #panelView .adm-meta .mi-p:hover{
+    color:var(--sky);border-bottom-color:var(--sky);
+  }
+  
+  
+  /* مبلغ ته خط */
+  :is(#adminView, .adm-host) .adm-meta .mi-a,
+  #panelView .adm-meta .mi-a{
+    display:inline-flex;align-items:baseline;gap:3px;
+    font-family:var(--m);font-size:11px;font-weight:700;color:var(--ink);
+  }
+  /* تاریخ سند: ته خط، هم‌رنگ متن کمکی */
+  :is(#adminView, .adm-host) .adm-meta .mi-t,
+  #panelView .adm-meta .mi-t{
+    margin-inline-start:auto;font-family:var(--m);font-size:10.5px;
+    color:var(--muted);
+  }
+  :is(#adminView, .adm-host) .adm-meta .mi-a u,
+  #panelView .adm-meta .mi-a u{
+    text-decoration:none;font-family:var(--f);font-size:10px;color:var(--muted);
+  }
+
+  :is(#adminView, .adm-host) .adm-tags,
+  #panelView .adm-tags{margin-top:9px;min-width:0;max-width:100%;}
+  :is(#adminView, .adm-host) .adm-tags .chip-set,
+  #panelView .adm-tags .chip-set{display:flex;flex-wrap:wrap;gap:6px;}
+  :is(#adminView, .adm-host) .stat-chip,
+  #panelView .stat-chip{white-space:nowrap;}
+
+  /* سطر زمان: کپسول رنگی. رنگ معنا دارد و نه تزئین:
+     سبز سالم، زرد نزدیک به حد، قرمز از حد گذشته، خاکستری تمام‌شده. */
+  :is(#adminView, .adm-host) .adm-times,
+  #panelView .adm-times{
+    display:flex;flex-wrap:wrap;gap:6px;
+    margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm,
+  #panelView .adm-times .tm{
+    display:inline-flex;align-items:center;gap:5px;
+    height:26px;padding:0 10px;border-radius:8px;box-sizing:border-box;
+    background:var(--field);border:1px solid var(--line);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm u,
+  #panelView .adm-times .tm u{
+    text-decoration:none;font-size:8.5px;color:var(--muted);letter-spacing:.2px;
+  }
+  :is(#adminView, .adm-host) .adm-times .tm b,
+  #panelView .adm-times .tm b{
+    font-family:var(--m);font-size:10.5px;font-weight:600;color:var(--ink);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm.ok,
+  #panelView .adm-times .tm.ok{
+    background:color-mix(in srgb, var(--ok) 9%, transparent);
+    border-color:color-mix(in srgb, var(--ok) 26%, transparent);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm.ok b,
+  #panelView .adm-times .tm.ok b{color:var(--ok);}
+  :is(#adminView, .adm-host) .adm-times .tm.warn,
+  #panelView .adm-times .tm.warn{
+    background:color-mix(in srgb, var(--warn) 13%, transparent);
+    border-color:color-mix(in srgb, var(--warn) 32%, transparent);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm.warn b,
+  #panelView .adm-times .tm.warn b{color:#b8901f;}
+  :is(#adminView, .adm-host) .adm-times .tm.bad,
+  #panelView .adm-times .tm.bad{
+    background:color-mix(in srgb, var(--alert) 11%, transparent);
+    border-color:color-mix(in srgb, var(--alert) 30%, transparent);
+  }
+  :is(#adminView, .adm-host) .adm-times .tm.bad b,
+  #panelView .adm-times .tm.bad b{color:var(--alert);}
+  /* مرحلهٔ بسته: خنثی، چون تمام شده و عددش فقط سابقه است */
+  :is(#adminView, .adm-host) .adm-times .tm.done,
+  #panelView .adm-times .tm.done{opacity:.75;}
+
+  :is(#adminView, .adm-host) .rv.adm-k .adm-toggle,
+  #panelView .rv.adm-k .adm-toggle{
+    justify-content:center;
+    font-size:11px;
+  }
+  :is(#adminView, .adm-host) .rv.adm-k .cm-bar,
+  #panelView .rv.adm-k .cm-bar{min-width:0;max-width:100%;}
+  :is(#adminView, .adm-host) .rv.adm-k .cm-bar .cm-act,
+  #panelView .rv.adm-k .cm-bar .cm-act{
+    flex:1 1 0;min-width:0;justify-content:center;
+    white-space:nowrap;position:relative;overflow:visible;
+  }
+
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .rv.adm-k, #panelView .rv.adm-k{padding:11px 12px;}
+    :is(#adminView, .adm-host) .adm-head, #panelView .adm-head{gap:8px;}
+    :is(#adminView, .adm-host) .adm-head > .ava.rail,
+    #panelView .adm-head > .ava.rail{width:30px;height:30px;}
+    :is(#adminView, .adm-host) .adm-title, #panelView .adm-title{font-size:12.5px;}
+    :is(#adminView, .adm-host) .adm-meta, #panelView .adm-meta{font-size:10.5px;gap:0 7px;}
+    :is(#adminView, .adm-host) .adm-meta .mi-p, #panelView .adm-meta .mi-p{font-size:10.5px;}
+    :is(#adminView, .adm-host) .adm-meta .mi-a, #panelView .adm-meta .mi-a{font-size:11px;}
+    :is(#adminView, .adm-host) .adm-times, #panelView .adm-times{gap:5px;}
+    :is(#adminView, .adm-host) .adm-times .tm,
+    #panelView .adm-times .tm{height:24px;padding:0 8px;}
+    :is(#adminView, .adm-host) .adm-times .tm b,
+    #panelView .adm-times .tm b{font-size:10px;}
+    :is(#adminView, .adm-host) .rv.adm-k .cm-bar .cm-act,
+    #panelView .rv.adm-k .cm-bar .cm-act{padding:5px 6px;font-size:10.5px;gap:4px;}
+  }
+
+  /* ==========================================================
+     هم‌ترازی شناسه با وضعیت، و رنگ دایره‌های زمان
+     ========================================================== */
+  /* سربرگ یک خط می‌ماند: عکس، عنوان، و سه‌نقطه. دکمه‌ها دیگر پایین
+     نمی‌افتند چون چیزی برای پیچیدن نیست. */
+  :is(#adminView, .adm-host) .adm-head{flex-wrap:nowrap;align-items:flex-start;}
+  :is(#adminView, .adm-host) .adm-acts{flex:0 0 auto;margin-inline-start:auto;position:relative;}
+
+  /* بخش شناسه: فرزند مستقیم کارت، تمام‌عرض و هم‌تراز با وضعیت */
+  :is(#adminView, .adm-host) .adm-ids .tag-row{margin-bottom:0;}
+
+  /* منوی سه‌نقطه */
+  
+  
+  :is(#adminView, .adm-host) .adm-acts .acts-more svg{width:16px;height:16px;}
+  :is(#adminView, .adm-host) .adm-acts.open .acts-more{color:var(--sky);}
+
+  /* دایره‌های زمان: همان رنگ‌بندی همیشگی برنامه برگشت */
+  :is(#adminView, .adm-host) .card-meters .age-badge.mid{border-color:var(--warn);}
+  :is(#adminView, .adm-host) .card-meters .age-badge.mid b{color:var(--warn);}
+  :is(#adminView, .adm-host) .card-meters .age-badge.warm{border-color:var(--warn);}
+  :is(#adminView, .adm-host) .card-meters .age-badge.warm b{color:var(--warn);}
+  :is(#adminView, .adm-host) .card-meters .age-badge.hot{
+    border-color:var(--alert);background:var(--alert-soft);
+  }
+  :is(#adminView, .adm-host) .card-meters .age-badge.hot b{color:var(--alert);}
+
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .adm-ids{margin-top:10px;}
+  }
+
+  /* کپسول مبلغ در حالت بسته */
+  
+
+  /* ==========================================================
+     کارت مطالبات — قابل ارائه به کارفرما
+     سلسله‌مراتب: عدد مطالبات بزرگ، مدت عدم پرداخت، نوار پیشرفت،
+     جزئیات. رنگ از مدت می‌آید نه از مبلغ: بالای ۳۰ روز نارنجی،
+     بالای ۶۰ روز قرمز.
+     ========================================================== */
+  .recv-card{
+    border:1px solid var(--line);border-radius:16px;
+    padding:14px 15px;margin:4px 0 12px;background:var(--field);
+  }
+  .recv-card.settled{
+    background:color-mix(in srgb, var(--ok) 7%, var(--field));
+    border-color:color-mix(in srgb, var(--ok) 24%, var(--line));
+  }
+  .recv-card.warm{
+    background:color-mix(in srgb, var(--warn) 8%, var(--field));
+    border-color:color-mix(in srgb, var(--warn) 26%, var(--line));
+  }
+  .recv-card.hot{
+    background:color-mix(in srgb, var(--alert) 8%, var(--field));
+    border-color:color-mix(in srgb, var(--alert) 30%, var(--line));
+  }
+
+  .recv-head{display:flex;flex-direction:column;gap:2px;margin-bottom:11px;}
+  .rh-cap{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.4px;}
+  .rh-amt{
+    font-family:var(--m);font-size:24px;font-weight:700;
+    line-height:1.15;letter-spacing:-.5px;color:var(--ink);
+    display:flex;align-items:baseline;gap:5px;
+  }
+  .rh-amt u{
+    text-decoration:none;font-family:var(--f);font-size:11px;
+    font-weight:500;color:var(--muted);
+  }
+  .recv-card.settled .rh-amt{color:var(--ok);}
+  .recv-card.warm .rh-amt{color:var(--warn);}
+  .recv-card.hot .rh-amt{color:var(--alert);}
+
+  /* مدت عدم پرداخت — عددی که به کارفرما نشان می‌دهید */
+  .recv-age{
+    display:flex;align-items:baseline;gap:7px;
+    padding:8px 11px;margin-bottom:11px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--line);
+  }
+  .ra-n{font-family:var(--m);font-size:19px;font-weight:700;line-height:1;}
+  .ra-t{font-size:10.5px;color:var(--muted);line-height:1.6;}
+  .recv-card.warm .ra-n{color:var(--warn);}
+  .recv-card.hot .ra-n{color:var(--alert);}
+
+  .recv-bar{
+    height:6px;border-radius:999px;overflow:hidden;
+    background:color-mix(in srgb, var(--ink) 10%, transparent);
+    margin-bottom:9px;
+  }
+  .recv-bar i{display:block;height:100%;background:var(--ok);border-radius:999px;}
+
+  .recv-legend,
+  .recv-foot{display:flex;flex-wrap:wrap;gap:6px 18px;}
+  .recv-legend{margin-bottom:10px;}
+  .recv-foot{
+    padding-top:10px;border-top:1px dashed var(--line);
+  }
+  .recv-legend span,
+  .recv-foot span{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .recv-legend u, .recv-foot u{
+    text-decoration:none;font-size:10px;color:var(--muted);letter-spacing:.2px;
+  }
+  .recv-legend b, .recv-foot b{
+    font-family:var(--m);font-size:12.5px;font-weight:600;
+    overflow-wrap:anywhere;
+  }
+  .recv-legend em{
+    font-style:normal;font-family:var(--f);font-size:10px;color:var(--muted);
+  }
+  @media (max-width:560px){
+    .recv-card{padding:12px 13px;}
+    .rh-amt{font-size:21px;}
+    .ra-n{font-size:17px;}
+    .recv-legend, .recv-foot{gap:6px 14px;}
+    .recv-legend b, .recv-foot b{font-size:11px;}
+  }
+

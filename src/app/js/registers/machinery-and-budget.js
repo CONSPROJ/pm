@@ -1,0 +1,264 @@
+  /* ====== ماشین‌آلات ======
+     «ماشین‌آلات»: فهرست دستگاه‌ها (کد، نام، نوع، مالک، پلاک، نرخ ساعتی، دورهٔ سرویس)
+     «کارکرد ماشین»: سوابق کارکرد (work)، خرابی (down) و سرویس/تعمیر (svc)
+     از این‌ها: ساعت کارکرد، آمادگی به کار، هزینه و موعد سرویس هر دستگاه. */
+  const MC_KIND = 'ماشین‌آلات', MCL_KIND = 'کارکرد ماشین';
+  const MC_TYPES = ['تاورکرین','بالابر','لودر','بیل مکانیکی','بابکت','پمپ بتن','میکسر','جرثقیل','کمپرسی','دیزل ژنراتور','کمپرسور باد','ویبراتور','پیکور','سایر'];
+  const MC_LT = {work:{t:'کارکرد', c:'ok'}, down:{t:'خرابی', c:'out'}, svc:{t:'سرویس و تعمیر', c:'adj'}};
+  const mc = {t: 0, busy: null, items: [], logs: [], tab: 'list', q: '', draft: null, saving: false, open: ''};
+  const mcCanM = () => { try{ return canAny('mc.manage'); }catch(e){ return false; } };
+  const mcCanL = () => { try{ return mcCanM() || can('mc.log'); }catch(e){ return false; } };
+  async function mcLoad(force){
+    if(!force && mc.t && Date.now() - mc.t < 30000) return mc;
+    if(mc.busy) return mc.busy;
+    mc.busy = (async () => { try{ const A = await ndLoadKinds([MC_KIND, MCL_KIND]);
+      mc.items = A.filter(o => o.__k === MC_KIND).map(o => Object.assign(o, {c: String(o.c || o.__t)}));
+      mc.logs = A.filter(o => o.__k === MCL_KIND).map(o => Object.assign(o, {no: String(o.no || o.__t)})); mc.t = Date.now(); }catch(e){} mc.busy = null; return mc; })();
+    return mc.busy;
+  }
+  const mcItem = c => mc.items.find(i => i.c === c) || null;
+  function mcStat(i, mon){
+    const L = mc.logs.filter(l => l.m === i.c), inM = l => !mon || toEn(l.date || '').slice(0, 7) === mon;
+    const work = L.filter(l => l.t === 'work' && inM(l)).reduce((a, l) => a + whNum(l.h), 0), down = L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + whNum(l.h), 0);
+    const svcCost = L.filter(l => l.t === 'svc' && inM(l)).reduce((a, l) => a + whNum(l.cost), 0) + L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + whNum(l.cost), 0);
+    const lastSvc = L.filter(l => l.t === 'svc').slice(-1)[0];
+    const sinceSvc = L.filter(l => l.t === 'work' && (!lastSvc || dayKey(l.date) >= dayKey(lastSvc.date))).reduce((a, l) => a + whNum(l.h), 0);
+    const avail = work + down ? Math.round(100 * work / (work + down)) : null;
+    const due = i.svc > 0 ? sinceSvc >= i.svc ? 'late' : sinceSvc >= i.svc * .85 ? 'soon' : '' : '';
+    const openDown = L.filter(l => l.t === 'down' && !l.fixed).length;
+    return {work, down, avail, cost: work * whNum(i.rate) + svcCost, svcCost, sinceSvc, due, lastSvc, openDown, last: L.slice(-1)[0]};
+  }
+  const mcMon = () => toEn(todayShamsi()).slice(0, 7);
+  function mcListHtml(){
+    const q = arcNorm(mc.q), mon = mcMon();
+    const L = mc.items.filter(i => !i.off && (!q || arcNorm([i.c, i.n, i.type, i.owner, i.plate].join(' ')).indexOf(q) !== -1));
+    const S = mc.items.filter(i => !i.off).map(i => mcStat(i, mon));
+    const tw = S.reduce((a, s) => a + s.work, 0), td = S.reduce((a, s) => a + s.down, 0);
+    const k = whKpi;
+    return '<div class="wh-kpis">' + k(toFa(mc.items.filter(i => !i.off).length), 'دستگاه فعال') + k(toFa(Math.round(tw)), 'ساعت کارکرد این ماه', '') + k(tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', 'آمادگی به کار', td ? toFa(Math.round(td)) + ' ساعت خرابی' : '', td ? 'warn' : '')
+      + k(toFa(S.filter(s => s.due).length + S.filter(s => s.openDown).length), 'نیاز به توجه', 'سرویس یا خرابی باز', S.some(s => s.due === 'late' || s.openDown) ? 'bad' : '') + '</div>'
+      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-mcq placeholder="نام، کد، نوع، پلاک…" value="' + esc(mc.q) + '"></label>' + (mcCanM() ? '<button type="button" class="wh-pb" data-mcnew="1">' + WH_I.plus + 'دستگاه تازه</button>' : '') + '</div>'
+      + (mc.draft && mc.draft.kind === 'item' ? mcItemFormHtml() : '')
+      + (L.length ? '<div class="mc-grid">' + L.map(i => { const s = mcStat(i, mon);
+          return '<div class="mc-card' + (s.openDown ? ' down' : s.due === 'late' ? ' late' : '') + '"><div class="mc-h"><span class="mc-ic">' + HM_I.mc + '</span><span class="mc-t"><b>' + esc(i.n) + '</b><small><span dir="ltr">' + esc(i.c) + '</span> · ' + esc(i.type || '') + (i.owner ? ' · ' + esc(i.owner) : '') + '</small></span>'
+            + (s.openDown ? '<span class="wh-chip out">خراب</span>' : s.due === 'late' ? '<span class="wh-chip out">سرویس عقب</span>' : s.due === 'soon' ? '<span class="wh-chip warn">سرویس نزدیک</span>' : '<span class="wh-chip ok">آماده</span>') + '</div>'
+            + '<div class="mc-s"><span><b>' + toFa(Math.round(s.work)) + '</b><u>ساعت کار ماه</u></span><span><b>' + (s.avail == null ? '—' : toFa(s.avail) + '٪') + '</b><u>آمادگی</u></span><span><b>' + esc(arToman(s.cost)) + '</b><u>هزینهٔ ماه (تومان)</u></span></div>'
+            + (i.svc ? '<div class="mc-bar" title="از آخرین سرویس"><i style="width:' + Math.min(100, Math.round(100 * s.sinceSvc / i.svc)) + '%"></i></div><div class="mc-bt">' + toFa(Math.round(s.sinceSvc)) + ' از ' + toFa(i.svc) + ' ساعت تا سرویس' + (s.lastSvc ? ' · آخرین سرویس ' + toFa(s.lastSvc.date) : '') + '</div>' : '')
+            + '<div class="wh-mvf">' + (mcCanL() ? '<button type="button" class="dz-b pri" data-mclog="work|' + esc(i.c) + '">کارکرد</button><button type="button" class="dz-b" data-mclog="down|' + esc(i.c) + '">خرابی</button><button type="button" class="dz-b" data-mclog="svc|' + esc(i.c) + '">سرویس</button>' : '')
+            + '<button type="button" class="wh-mini" data-mchist="' + esc(i.c) + '">سوابق</button>' + (mcCanM() ? '<button type="button" class="wh-mini" data-mcedit="' + esc(i.c) + '">ویرایش</button>' : '') + '</div>'
+            + (mc.open === i.c ? mcHistHtml(i.c) : '') + '</div>'; }).join('') + '</div>'
+        : '<div class="arc-none"><b>' + (mc.items.length ? 'دستگاهی با این عبارت نیست' : 'هنوز دستگاهی تعریف نشده') + '</b><small>' + (mcCanM() ? 'با «دستگاه تازه» ماشین‌آلات کارگاه را تعریف کنید.' : '') + '</small></div>');
+  }
+  function mcHistHtml(c){
+    const L = mc.logs.filter(l => !c || l.m === c).slice().reverse().slice(0, 60);
+    if(!L.length) return '<div class="pc-none">هنوز سابقه‌ای ثبت نشده.</div>';
+    return '<div class="mc-hist">' + L.map(l => { const i = mcItem(l.m) || {};
+      return '<div class="mc-hr"><span class="wh-chip ' + (MC_LT[l.t] || {}).c + '">' + (MC_LT[l.t] || {}).t + '</span><span class="atb-d">' + esc(toFa(l.date || '')) + '</span>' + (c ? '' : '<b>' + esc(i.n || l.m) + '</b>')
+        + (l.h ? '<span>' + toFa(l.h) + ' ساعت</span>' : '') + (l.cost ? '<span>' + esc(tmn(l.cost)) + '</span>' : '') + (l.op ? '<span>' + esc(l.op) + '</span>' : '') + (l.fl || l.act ? '<span>' + esc([l.fl, l.act].filter(Boolean).join(' · ')) + '</span>' : '')
+        + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + (l.t === 'down' ? (l.fixed ? '<em class="ok">رفع شد ' + esc(toFa(l.fixed)) + '</em>' : (mcCanL() ? '<button type="button" class="wh-mini" data-mcfix="' + esc(l.id) + '">رفع شد</button>' : '<em class="bad">باز</em>')) : '') + '</div>'; }).join('') + '</div>';
+  }
+  function mcItemFormHtml(){
+    const D = mc.draft;
+    return '<div class="wh-form wh-if"><div class="wh-fh"><b>' + (D.edit ? 'ویرایش دستگاه' : 'دستگاه تازه') + '</b><button type="button" class="wh-x" data-mccancel="1">' + WH_I.x + '</button></div><div class="wh-g">'
+      + '<label class="te-f"><u>نام</u><input type="text" data-mci="n" value="' + esc(D.n || '') + '" placeholder="مثلاً تاورکرین شمالی"></label>'
+      + '<label class="te-f"><u>نوع</u><input type="text" data-mci="type" data-list="mcTypeList" autocomplete="off" value="' + esc(D.type || '') + '"></label>'
+      + '<label class="te-f"><u>مالک</u><input type="text" data-mci="owner" data-list="contractorList" autocomplete="off" value="' + esc(D.owner || '') + '" placeholder="خودی یا نام پیمانکار"></label>'
+      + '<label class="te-f"><u>پلاک / شمارهٔ سریال</u><input type="text" data-mci="plate" value="' + esc(D.plate || '') + '"></label>'
+      + '<label class="te-f"><u>نرخ ساعتی (ریال)</u><input type="text" data-mci="rate" inputmode="numeric" class="money-in" value="' + esc(D.rate ? toFa(Number(D.rate).toLocaleString('en-US')) : '') + '"></label>'
+      + '<label class="te-f"><u>سرویس هر چند ساعت</u><input type="text" data-mci="svc" inputmode="numeric" value="' + esc(D.svc ? toFa(D.svc) : '') + '" placeholder="مثلاً ۲۵۰"></label>'
+      + '</div><div class="wh-foot">' + (D.edit ? '<button type="button" class="mini" data-mcoff="1">' + (D.off ? 'فعال کردن' : 'کنار گذاشتن دستگاه') + '</button>' : '') + '<button type="button" class="send rf-go" data-mcsaveitem="1">ذخیره</button></div>'
+      + '<datalist id="mcTypeList">' + MC_TYPES.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist></div>';
+  }
+  function mcLogFormHtml(){
+    const D = mc.draft, i = mcItem(D.m) || {};
+    return '<div class="wh-form"><div class="wh-fh"><b>' + (MC_LT[D.t] || MC_LT.work).t + ' · ' + esc(i.n || '') + '</b><span class="wh-fno" dir="ltr">' + esc(D.m || '') + '</span></div>'
+      + '<div class="wh-seg">' + Object.keys(MC_LT).map(k => '<button type="button" data-mclt="' + k + '" class="' + (D.t === k ? 'on' : '') + '">' + MC_LT[k].t + '</button>').join('') + '</div>'
+      + '<div class="wh-g"><label class="te-f"><u>دستگاه</u><select data-mcf="m">' + mc.items.filter(x => !x.off).map(x => '<option value="' + esc(x.c) + '"' + (x.c === D.m ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '</select></label>'
+      + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-mcf="date" inputmode="numeric" value="' + esc(toFa(D.date || '')) + '"></label>'
+      + (D.t !== 'svc' ? '<label class="te-f"><u>' + (D.t === 'down' ? 'ساعت توقف' : 'ساعت کارکرد') + '</u><input type="text" data-mcf="h" inputmode="decimal" value="' + esc(D.h ? toFa(D.h) : '') + '"></label>' : '')
+      + (D.t === 'work' ? '<label class="te-f"><u>اپراتور</u><input type="text" data-mcf="op" value="' + esc(D.op || '') + '"></label><label class="te-f"><u>طبقه / محل</u><input type="text" data-mcf="fl" data-list="qcFloorList" autocomplete="off" value="' + esc(D.fl || '') + '"></label><label class="te-f"><u>فعالیت</u><input type="text" data-mcf="act" value="' + esc(D.act || '') + '"></label>' : '')
+      + (D.t !== 'work' ? '<label class="te-f"><u>هزینه (ریال)</u><input type="text" data-mcf="cost" inputmode="numeric" class="money-in" value="' + esc(D.cost ? toFa(Number(D.cost).toLocaleString('en-US')) : '') + '"></label>' : '')
+      + '</div><label class="te-f"><u>' + (D.t === 'down' ? 'شرح خرابی' : D.t === 'svc' ? 'کارهای انجام‌شده' : 'توضیح') + '</u><textarea data-mcf="note" rows="2">' + esc(D.note || '') + '</textarea></label>'
+      + '<div class="wh-foot"><button type="button" class="mini" data-mccancel="1">انصراف</button><button type="button" class="send rf-go" data-mcsavelog="1"' + (mc.saving ? ' disabled' : '') + '>' + (mc.saving ? 'در حال ثبت…' : 'ثبت') + '</button></div></div>';
+  }
+  async function mcRender(){
+    const body = document.getElementById('mcBody'); if(!body) return;
+    if(!mc.t) body.innerHTML = '<div class="empty">در حال دریافت…</div>';
+    await mcLoad();
+    try{ qcLists(); }catch(e){}
+    const side = document.getElementById('mcSide'); if(side){ const n = mc.items.filter(i => !i.off).length, bad = mc.items.filter(i => !i.off).map(i => mcStat(i)).filter(s => s.openDown || s.due === 'late').length; side.innerHTML = toFa(n) + ' دستگاه' + (bad ? ' · <b class="prc-hotlbl">' + toFa(bad) + ' نیاز به توجه</b>' : ''); }
+    const tabs = document.getElementById('mcTabs');
+    if(tabs) tabs.innerHTML = '<button type="button" class="kcap sm' + (mc.tab === 'list' ? ' on' : '') + '" data-mctab="list">دستگاه‌ها</button><button type="button" class="kcap sm' + (mc.tab === 'hist' ? ' on' : '') + '" data-mctab="hist">همهٔ سوابق</button>' + ((function(){ try{ return regCan('reg.mnt') && !(window.wsCan && window.wsCan('mnt')); }catch(e){ return false; } })() ? '<button type="button" class="kcap sm" data-mcmnt="1">سرویس و تعمیرات</button>' : '');
+    body.innerHTML = '<div class="wh-in">' + (mc.draft && mc.draft.kind === 'log' ? mcLogFormHtml() : mc.tab === 'hist' ? mcHistHtml('') : mcListHtml()) + '</div>';
+  }
+  window.mcRender = mcRender;
+  window.mcVisible = () => mcCanL() || (function(){ try{ return can('rep.mc'); }catch(e){ return false; } })();
+  window.mcSetTab = t => { mc.draft = null; mc.tab = t === 'hist' ? 'hist' : 'list'; if(t === 'log'){ setTimeout(() => { mcLoad().then(() => { const i = mc.items.find(x => !x.off); if(i){ mc.draft = {kind: 'log', t: 'work', m: i.c, date: todayShamsi()}; mcRender(); } }); }, 0); } };
+  function mcRead(){
+    const host = document.getElementById('mcArea'); if(!host || !mc.draft) return; const D = mc.draft;
+    host.querySelectorAll('[data-mci]').forEach(i => { const k = i.dataset.mci; D[k] = (k === 'rate' || k === 'svc') ? rialIn(i.value) : i.value.trim(); });
+    host.querySelectorAll('[data-mcf]').forEach(i => { const k = i.dataset.mcf; D[k] = k === 'date' ? (normDate(i.value) || '') : k === 'h' ? whNum(i.value) : k === 'cost' ? rialIn(i.value) : i.value.trim(); });
+  }
+  document.addEventListener('click', async e => {
+    const host = document.getElementById('mcArea'); if(!host || !host.contains(e.target)) return;
+    const t = e.target;
+    const tb = t.closest('[data-mctab]'); if(tb){ mc.tab = tb.dataset.mctab; mc.draft = null; mcRender(); return; }
+    if(t.closest('[data-mcnew]')){ mc.draft = {kind: 'item'}; mcRender(); return; }
+    const ed = t.closest('[data-mcedit]'); if(ed){ const i = mcItem(ed.dataset.mcedit); if(i){ mc.draft = Object.assign({kind: 'item', edit: i.id}, i); mcRender(); } return; }
+    if(t.closest('[data-mccancel]')){ mc.draft = null; mcRender(); return; }
+    const hi = t.closest('[data-mchist]'); if(hi){ mc.open = mc.open === hi.dataset.mchist ? '' : hi.dataset.mchist; mcRender(); return; }
+    const lg = t.closest('[data-mclog]'); if(lg){ const [ty, c] = lg.dataset.mclog.split('|'); mc.draft = {kind: 'log', t: ty, m: c, date: todayShamsi()}; mcRender(); try{ host.scrollIntoView({block: 'start', behavior: 'smooth'}); }catch(err){} return; }
+    const lt = t.closest('[data-mclt]'); if(lt){ mcRead(); mc.draft.t = lt.dataset.mclt; mcRender(); return; }
+    if(t.closest('[data-mcoff]')){ mcRead(); mc.draft.off = !mc.draft.off; }
+    if(t.closest('[data-mcsaveitem]') || t.closest('[data-mcoff]')){
+      mcRead(); const D = mc.draft; if(!D.n){ showDialog('warn', 'دستگاه', 'نام دستگاه را بنویسید.'); return; }
+      try{ await mcLoad(true);
+        const o = {n: D.n, type: D.type || '', owner: D.owner || '', plate: D.plate || '', rate: D.rate || 0, svc: D.svc || 0, off: !!D.off};
+        if(D.edit){ const i = mc.items.find(x => x.id === D.edit); o.c = i.c; await whPatch(i.id, o); Object.assign(i, o); }
+        else { o.c = whNextNo('MC', mc.items.map(i => ({no: i.c}))); const id = await ndPost(ndRow(MC_KIND, o.c, o)); mc.items.push(Object.assign({id}, o)); }
+        mc.draft = null; mcRender(); try{ shrToast('ذخیره شد'); }catch(err){} }catch(err){ showDialog('err', 'ذخیره نشد', friendlyErr(err)); }
+      return; }
+    if(t.closest('[data-mcsavelog]')){
+      mcRead(); const D = mc.draft;
+      if(D.t !== 'svc' && !(D.h > 0)){ showDialog('warn', 'ساعت', 'ساعت را بنویسید.'); return; }
+      if(D.h > 24){ showDialog('warn', 'ساعت', 'ساعت یک روز بیش از ۲۴ نمی‌شود.'); return; }
+      mc.saving = true; mcRender();
+      try{ await mcLoad(true);
+        const no = whNextNo('ML', mc.logs);
+        const o = whPack({no, t: D.t, m: D.m, date: D.date || todayShamsi(), h: D.h || 0, op: D.op, fl: D.fl, act: D.act, cost: D.cost || 0, note: D.note, proj: whProj()}, ['no','t','m','date','h','op','fl','act','cost','note','proj']);
+        await ndPost(ndRow(MCL_KIND, no, o));
+        if(D.t === 'down'){ const i = mcItem(D.m) || {}; await ndNotify('ماشین‌آلات', ndWho('mc.manage'), 'خرابی ' + (i.n || D.m), (D.note || '') + (D.h ? '\n' + D.h + ' ساعت توقف' : ''), no); }
+        mc.draft = null; mc.saving = false; await mcLoad(true); mcRender(); try{ shrToast('ثبت شد'); }catch(err){} }
+      catch(err){ mc.saving = false; mcRender(); showDialog('err', 'ثبت نشد', friendlyErr(err)); }
+      return; }
+    const fx = t.closest('[data-mcfix]'); if(fx){ const l = mc.logs.find(x => x.id === fx.dataset.mcfix); if(!l) return; l.fixed = todayShamsi();
+      const o = {}; ['no','t','m','date','h','op','fl','act','cost','note','proj','fixed'].forEach(k => { if(l[k] != null && l[k] !== '') o[k] = l[k]; });
+      try{ await whPatch(l.id, o); mcRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
+  });
+  let mcQT = 0;
+  document.addEventListener('input', e => {
+    if(!e.target.matches || !e.target.matches('#mcArea [data-mcq]')) return;
+    clearTimeout(mcQT); const v = e.target.value;
+    mcQT = setTimeout(() => { mc.q = v; mcRender().then(() => { const i = document.querySelector('#mcArea [data-mcq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }); }, 220);
+  });
+  async function mcReportHtml(){
+    await mcLoad(true);
+    if(!mc.items.length) return '<div class="pc"><div class="empty">هنوز دستگاهی تعریف نشده.</div></div>';
+    const mon = mcMon(), I = mc.items.filter(i => !i.off), S = I.map(i => ({i, m: mcStat(i, mon), a: mcStat(i)}));
+    const kpi = pcKpi;
+    const tw = S.reduce((a, s) => a + s.m.work, 0), td = S.reduce((a, s) => a + s.m.down, 0), cost = S.reduce((a, s) => a + s.m.cost, 0);
+    return '<div class="pc"><div class="pc-head"><div><b>گزارش ماشین‌آلات</b><small>' + toFa(I.length) + ' دستگاه · ماه ' + esc(toFa(mon)) + '</small></div><button type="button" class="mini" data-mccsv="1">' + GT_I.dn + 'خروجی اکسل</button></div>'
+      + '<div class="pc-kpis">' + kpi('ساعت کارکرد ماه', toFa(Math.round(tw)), '') + kpi('ساعت خرابی ماه', toFa(Math.round(td)), '', td ? 'warn' : 'ok') + kpi('آمادگی به کار', tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', '')
+      + kpi('هزینهٔ ماه', arToman(cost), 'تومان') + kpi('سرویس عقب‌افتاده', toFa(S.filter(s => s.a.due === 'late').length), '', S.some(s => s.a.due === 'late') ? 'bad' : 'ok') + kpi('خرابی باز', toFa(S.filter(s => s.a.openDown).length), '', S.some(s => s.a.openDown) ? 'bad' : 'ok') + '</div>'
+      + '<section class="pc-sec"><h4>به تفکیک دستگاه (این ماه)</h4><div class="pc-tw"><table class="pc-t"><thead><tr><th>دستگاه</th><th>کار</th><th>خرابی</th><th>آمادگی</th><th>هزینه (تومان)</th><th>سرویس</th></tr></thead><tbody>'
+      + S.map(({i, m, a}) => '<tr><td><b>' + esc(i.n) + '</b><small>' + esc(i.type || '') + '</small></td><td>' + toFa(Math.round(m.work)) + '</td><td class="' + (m.down ? 'warn' : '') + '">' + toFa(Math.round(m.down)) + '</td><td>' + (m.avail == null ? '—' : toFa(m.avail) + '٪') + '</td><td>' + esc(arToman(m.cost)) + '</td><td class="' + (a.due === 'late' ? 'bad' : a.due === 'soon' ? 'warn' : '') + '">' + (i.svc ? toFa(Math.round(a.sinceSvc)) + '/' + toFa(i.svc) : '—') + '</td></tr>').join('')
+      + '</tbody></table></div></section>'
+      + '<section class="pc-sec"><h4>ساعت کارکرد ماه</h4>' + pcBars(S.map(s => ({k: s.i.n, v: Math.round(s.m.work), n: 0})).sort((a, b) => b.v - a.v), 'ساعت', 'کارکردی ثبت نشده.') + '</section></div>';
+  }
+  document.addEventListener('click', e => {
+    if(!(e.target.closest && e.target.closest('[data-mccsv]'))) return;
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const A = [['شماره','نوع','تاریخ','کد دستگاه','دستگاه','ساعت','هزینه (ریال)','اپراتور','محل','فعالیت','توضیح','رفع خرابی'].map(q).join(',')]
+      .concat(mc.logs.map(l => [l.no, (MC_LT[l.t] || {}).t, toEn(l.date || ''), l.m, (mcItem(l.m) || {}).n || '', l.h || '', l.cost || '', l.op, l.fl, l.act, l.note, toEn(l.fixed || '')].map(q).join(',')));
+    gtDownload('ماشین‌آلات-' + toEn(todayShamsi()).replace(/\//g, '-') + '.csv', '﻿' + A.join('\r\n'), 'text/csv;charset=utf-8');
+  });
+
+  /* ====== بودجه و جریان نقدی ======
+     بودجه (خطوط بودجه و پیش‌بینی ماهانه) در یک رکورد «بودجه پروژه»؛ تعهد از
+     قراردادها و تغییرات تأییدشده، پرداخت از صورت وضعیت‌ها و قسط‌هایشان. */
+  const BUD_KIND = 'بودجه پروژه';
+  const bud = {t: 0, doc: null, id: '', edit: false};
+  const budCan = () => { try{ return canAny('bud.manage'); }catch(e){ return false; } };
+  async function budLoad(force){
+    if(!force && bud.t && Date.now() - bud.t < 30000) return bud;
+    try{ const A = await ndLoadKinds([BUD_KIND]); const last = A[A.length - 1]; bud.doc = last ? {lines: last.lines || [], fc: last.fc || {}, total: last.total || 0} : {lines: [], fc: {}, total: 0}; bud.id = last ? last.id : ''; bud.t = Date.now(); }catch(e){ bud.doc = bud.doc || {lines: [], fc: {}}; }
+    return bud;
+  }
+  const faMonAdd = (ym, n) => { let [y, m] = ym.split('/').map(Number); m += n; while(m > 12){ m -= 12; y++; } while(m < 1){ m += 12; y--; } return y + '/' + String(m).padStart(2, '0'); };
+  const FA_MON = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const faMonName = ym => { const [y, m] = ym.split('/').map(Number); return (FA_MON[m - 1] || '') + ' ' + toFa(String(y).slice(2)); };
+  function cfData(){
+    const st = stLive((adminAll || []).filter(x => x.kind === 'statement').map(x => x.row));
+    const ct = (adminAll || []).filter(x => x.kind === 'contract').map(x => x.row);
+    const pays = new Map(); let paid = 0, unpaid = 0;
+    st.forEach(r => {
+      const L = payLogOf(r), p = paidOf(r); paid += p;
+      if(L.length) L.forEach(e => { const k = toEn(normDate(e.date) || '').slice(0, 7); if(k) pays.set(k, (pays.get(k) || 0) + amtNum(e.amount)); });
+      else if(p > 0){ const d = toEn(normDate(payLastDate(r)) || normDate(faDateOf(pick(r,AD.date))) || '').slice(0, 7); if(d) pays.set(d, (pays.get(d) || 0) + p); }
+      if(!isPaid(r)) unpaid += Math.max(0, amtNum(pick(r,AD.sAmount)) - p);
+    });
+    const contracts = ct.reduce((a, r) => a + amtNum(pick(r,AD.cAmount)), 0);
+    let coSum = 0; try{ coSum = co.list.filter(x => x.t !== 'ec' && coOk(x)).reduce((a, x) => a + coAmt(x), 0); }catch(e){}
+    const paidBy = new Map(); st.forEach(r => { const p0 = String(pick(r,AD.sParty) || '').trim(); if(p0) paidBy.set(p0, (paidBy.get(p0) || 0) + paidOf(r)); });
+    return {pays, paid, unpaid, contracts, coSum, committed: contracts + coSum, paidBy};
+  }
+  function cfSvg(M){
+    const W = 640, H = 220, pl = 46, pr = 10, pt = 14, pb = 34, n = M.length;
+    const mx = Math.max(1, ...M.map(m => Math.max(m.a, m.f))), cum = []; let c = 0; M.forEach(m => { c += m.a + m.f; cum.push(c); });
+    const mxC = Math.max(1, c), bw = (W - pl - pr) / n;
+    const y = v => pt + (H - pt - pb) * (1 - v / mx), yc = v => pt + (H - pt - pb) * (1 - v / mxC);
+    let g = '';
+    for(let i = 0; i <= 4; i++){ const v = mx * i / 4, yy = y(v); g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" class="cf-g"/><text x="' + (pl - 6) + '" y="' + (yy + 3) + '" class="cf-yl">' + esc(arToman(v)) + '</text>'; }
+    M.forEach((m, i) => { const x = pl + i * bw + bw * .18, w = bw * .64;
+      if(m.a) g += '<rect x="' + x + '" y="' + y(m.a) + '" width="' + w + '" height="' + (H - pb - y(m.a)) + '" rx="3" class="cf-a"><title>' + esc(faMonName(m.k) + ' — پرداخت ' + tmn(m.a)) + '</title></rect>';
+      if(m.f) g += '<rect x="' + x + '" y="' + y(m.f) + '" width="' + w + '" height="' + (H - pb - y(m.f)) + '" rx="3" class="cf-f"><title>' + esc(faMonName(m.k) + ' — پیش‌بینی ' + tmn(m.f)) + '</title></rect>';
+      g += '<text x="' + (x + w / 2) + '" y="' + (H - pb + 15) + '" class="cf-xl' + (m.now ? ' now' : '') + '">' + esc(faMonName(m.k)) + '</text>'; });
+    g += '<polyline class="cf-c" points="' + cum.map((v, i) => (pl + i * bw + bw / 2) + ',' + yc(v)).join(' ') + '"/>';
+    return '<div class="cf-ch"><svg viewBox="0 0 ' + W + ' ' + H + '" dir="ltr" preserveAspectRatio="xMidYMid meet">' + g + '</svg><div class="cf-lg"><span><i class="a"></i>پرداخت واقعی</span><span><i class="f"></i>پیش‌بینی</span><span><i class="c"></i>تجمعی</span></div></div>';
+  }
+  async function cfReportHtml(){
+    try{ if(!(adminAll || []).length) await deckPrime(); }catch(e){}
+    await Promise.all([budLoad(true), coLoad().catch(() => null)]);
+    const D = cfData(), B = bud.doc || {lines: [], fc: {}};
+    const bTot = B.lines.reduce((a, l) => a + (+l.amt || 0), 0) || B.total || 0;
+    const now = toEn(todayShamsi()).slice(0, 7);
+    /* ۱۲ ماه گذشته + ۶ ماه آینده؛ پیش‌بینی: عدد دستی، وگرنه بدهی صورت وضعیت‌ها در ماه آینده و باقی تعهد پخش در ۶ ماه */
+    const restCommit = Math.max(0, D.committed - D.paid - D.unpaid);
+    const M = [];
+    for(let i = -11; i <= 6; i++){ const k = faMonAdd(now, i); const auto = i < 1 ? 0 : (i === 1 ? D.unpaid : 0) + restCommit / 6;
+      M.push({k, a: i <= 0 ? (D.pays.get(k) || 0) : 0, f: i >= 1 ? (B.fc[k] != null && B.fc[k] !== '' ? +B.fc[k] : Math.round(auto)) : 0, now: i === 0, fut: i >= 1}); }
+    const first = M.findIndex(m => m.a || m.f); const MM = first > 0 ? M.slice(Math.min(first, 6)) : M;
+    const kpi = pcKpi;
+    const use = bTot ? Math.round(100 * D.committed / bTot) : null;
+    const next3 = M.filter(m => m.fut).slice(0, 3).reduce((a, m) => a + m.f, 0);
+    return '<div class="pc"><div class="pc-head"><div><b>بودجه و جریان نقدی</b><small>مبالغ به تومان · از قراردادها، صورت وضعیت‌ها، پرداخت‌ها و تغییرات</small></div>' + (budCan() ? '<button type="button" class="mini" data-budedit="1">ویرایش بودجه و پیش‌بینی</button>' : '') + '</div>'
+      + '<div class="pc-kpis">' + kpi('بودجهٔ کل', bTot ? arToman(bTot) : '—', bTot ? '' : 'هنوز تعیین نشده') + kpi('تعهد (قرارداد + تغییرات)', arToman(D.committed), use == null ? '' : toFa(use) + '٪ بودجه', use != null && use > 100 ? 'bad' : use > 90 ? 'warn' : '')
+      + kpi('پرداخت‌شده', arToman(D.paid), bTot ? toFa(Math.round(100 * D.paid / bTot)) + '٪ بودجه' : '') + kpi('بدهی صورت وضعیت‌ها', arToman(D.unpaid), 'پرداخت‌نشده', D.unpaid ? 'warn' : 'ok')
+      + kpi('نیاز نقدی ۳ ماه آینده', arToman(next3), 'پیش‌بینی', '') + kpi('باقی‌ماندهٔ بودجه', bTot ? arToman(bTot - D.committed) : '—', bTot && bTot < D.committed ? 'کسری' : '', bTot && bTot < D.committed ? 'bad' : 'ok') + '</div>'
+      + (bud.edit ? cfEditHtml(M) : '')
+      + '<section class="pc-sec"><h4>جریان نقدی ماهانه</h4>' + cfSvg(MM) + '</section>'
+      + (B.lines.length ? '<section class="pc-sec"><h4>خطوط بودجه</h4><div class="pc-tw"><table class="pc-t"><thead><tr><th>خط</th><th>بودجه</th><th>پرداخت‌شده</th><th>مصرف</th></tr></thead><tbody>'
+          + B.lines.map(l => { let p = 0; if(l.ctr) D.paidBy.forEach((v, k) => { if(qcSame(k, l.ctr)) p += v; }); const u = +l.amt ? Math.round(100 * p / +l.amt) : null;
+              return '<tr><td><b>' + esc(l.n || '') + '</b>' + (l.ctr ? '<small>' + esc(l.ctr) + '</small>' : '') + '</td><td>' + esc(arToman(+l.amt || 0)) + '</td><td>' + (l.ctr ? esc(arToman(p)) : '—') + '</td><td class="' + (u > 100 ? 'bad' : u > 85 ? 'warn' : '') + '">' + (u == null || !l.ctr ? '—' : '<span class="cf-u"><i style="width:' + Math.min(100, u) + '%"></i></span>' + toFa(u) + '٪') + '</td></tr>'; }).join('')
+          + '</tbody></table></div></section>' : (budCan() ? '<div class="pc-none">با «ویرایش بودجه و پیش‌بینی» خطوط بودجه (مثلاً به ازای هر پیمانکار یا رشته) را بنویسید تا مصرف هر خط دیده شود.</div>' : ''))
+      + '</div>';
+  }
+  function cfEditHtml(M){
+    const B = bud.doc;
+    return '<section class="pc-sec cf-ed"><h4>ویرایش بودجه</h4><div class="cf-lines">' + (B.lines.length ? B.lines : [{}]).map((l, i) => '<div class="cf-l" data-cfl="' + i + '"><input type="text" class="cf-n" value="' + esc(l.n || '') + '" placeholder="خط بودجه (مثلاً سازه)"><input type="text" class="cf-c2" data-list="contractorList" autocomplete="off" value="' + esc(l.ctr || '') + '" placeholder="پیمانکار مربوط (اختیاری)"><input type="text" class="cf-a2 money-in" inputmode="numeric" value="' + esc(l.amt ? toFa(Number(l.amt).toLocaleString('en-US')) : '') + '" placeholder="مبلغ (ریال)"><button type="button" class="wh-x" data-cflrm="' + i + '">' + WH_I.x + '</button></div>').join('')
+      + '<button type="button" class="prf-add" data-cfladd="1">' + WH_I.plus + 'خط دیگر</button></div>'
+      + '<h4>پیش‌بینی پرداخت ماه‌های آینده <small>خالی = برآورد خودکار</small></h4><div class="cf-fc">' + M.filter(m => m.fut).map(m => '<label><u>' + esc(faMonName(m.k)) + '</u><input type="text" class="money-in" inputmode="numeric" data-cffc="' + esc(m.k) + '" value="' + esc(B.fc[m.k] != null && B.fc[m.k] !== '' ? toFa(Number(B.fc[m.k]).toLocaleString('en-US')) : '') + '" placeholder="' + esc(toFa(Math.round(m.f).toLocaleString('en-US'))) + '"></label>').join('') + '</div>'
+      + '<div class="wh-foot"><button type="button" class="mini" data-budedit="0">انصراف</button><button type="button" class="send rf-go" data-budsave="1">ذخیرهٔ بودجه</button></div></section>';
+  }
+  function cfReadEdit(box){
+    const B = bud.doc;
+    B.lines = Array.from(box.querySelectorAll('.cf-l')).map(r => ({n: r.querySelector('.cf-n').value.trim(), ctr: r.querySelector('.cf-c2').value.trim(), amt: rialIn(r.querySelector('.cf-a2').value)})).filter(l => l.n || l.amt);
+    box.querySelectorAll('[data-cffc]').forEach(i => { const v = i.value.trim(); if(v) B.fc[i.dataset.cffc] = rialIn(v); else delete B.fc[i.dataset.cffc]; });
+  }
+  document.addEventListener('click', async e => {
+    const t = e.target; if(!t.closest) return;
+    const be = t.closest('[data-budedit]'), host = t.closest('.pc');
+    const repaint = async () => {  if(host && host.parentElement){ const p = host.parentElement; p.innerHTML = await cfReportHtml(); } };
+    if(be){ bud.edit = be.dataset.budedit === '1'; await repaint(); return; }
+    const box = t.closest('.cf-ed'); if(!box) return;
+    if(t.closest('[data-cfladd]')){ cfReadEdit(box); bud.doc.lines.push({}); await repaint(); return; }
+    const rm = t.closest('[data-cflrm]'); if(rm){ cfReadEdit(box); bud.doc.lines.splice(+rm.dataset.cflrm, 1); await repaint(); return; }
+    if(t.closest('[data-budsave]')){
+      cfReadEdit(box);
+      try{ const o = {lines: bud.doc.lines, fc: bud.doc.fc, total: bud.doc.lines.reduce((a, l) => a + (l.amt || 0), 0), by: activeUserName(), d: todayShamsi()};
+        if(bud.id) await whPatch(bud.id, o); else bud.id = await ndPost(ndRow(BUD_KIND, 'BUDGET', o));
+        bud.edit = false; bud.t = 0; await repaint(); try{ shrToast('بودجه ذخیره شد'); }catch(err){} }
+      catch(err){ showDialog('err', 'ذخیره نشد', friendlyErr(err)); }
+    }
+  });
+

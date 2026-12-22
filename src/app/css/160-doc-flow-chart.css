@@ -1,0 +1,657 @@
+  /* ==========================================================
+     نمودار گردش بررسی از قاب کارت بیرون نزند
+     علت: نوار و راهنما فرزندِ .adm-more هستند و آن هم پدینگ و قاب
+     خودش را دارد. بدون min-width:0 روی کل زنجیره، قطعه‌های نوار
+     عرض را می‌کشیدند و از کارت بیرون می‌زدند — روی دسکتاپ بیشتر،
+     چون کارت پهن‌تر است و قطعه‌ها فرصت کشیدن بیشتری دارند.
+     ========================================================== */
+  :is(#adminView, .adm-host) .adm-more,
+  #panelView .adm-more{min-width:0;max-width:100%;overflow:hidden;}
+
+  :is(#adminView, .adm-host) .rv-flow,
+  #panelView .rv-flow,
+  .rp-flow .rv-flow{
+    min-width:0;max-width:100%;box-sizing:border-box;
+    padding-inline:0;overflow:hidden;
+  }
+
+  /* ظرف نوار: هر چه داخلش است در همین عرض بماند */
+  
+  
+  /* قطعه‌ها فقط سهم نسبی خودشان را بگیرند و هیچ کف عرضی نداشته باشند */
+  
+
+  /* راهنما و فهرست زیر نمودار هم در قاب بمانند */
+  
+  
+  
+  
+
+  /* عکس افراد داخل نظرِ ابلاغ */
+  .cm-assign{
+    display:flex;flex-wrap:wrap;gap:6px 10px;
+    margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+  }
+  .cm-as{display:inline-flex;align-items:center;gap:5px;}
+  .cm-as .ava{width:20px;height:20px;font-size:8.5px;}
+  .cm-as u{text-decoration:none;font-size:11px;color:var(--ink);}
+
+  /* ==========================================================
+     کارت نیروی انسانی — حالت بسته و باز
+     در حالت بسته یک سطر گویا: نام، قرارداد، حضور، نفر-روز، مالی.
+     در حالت باز، بخش‌ها با سربرگ روشن و بدنهٔ تاشو.
+     ========================================================== */
+  #reportView .hr-card.crit{
+    border-color:color-mix(in srgb, var(--alert) 30%, var(--line));
+  }
+
+  /* سربرگ: یک سطر، قابل کلیک */
+  /* سربرگ یک سطر می‌ماند: خلاصه هم در همان سطر می‌نشیند نه سطر دوم.
+     پیچیدن به سطر دوم ارتفاع هر کارت را دو برابر می‌کرد. */
+  #reportView .hr-head{
+    display:flex;align-items:center;flex-wrap:nowrap;gap:7px;
+    padding:8px 12px;cursor:pointer;min-width:0;
+  }
+  
+  
+  
+  
+  
+  
+  
+  
+  #reportView .hr-ar{
+    flex:0 0 auto;font-size:10px;color:var(--muted);
+    transition:transform .16s ease;
+  }
+  #reportView .hr-card.open > .hr-head .hr-ar{transform:rotate(180deg);}
+
+  /* خلاصه: در همان سطر، فشرده، و اگر جا نشد افقی اسکرول */
+  
+  
+  #reportView .hs{display:inline-flex;align-items:baseline;gap:4px;flex:0 0 auto;border-radius:7px;background:var(--field);border:1px solid var(--line);}
+  #reportView .hs u{
+    text-decoration:none;font-size:8.5px;color:var(--muted);letter-spacing:.1px;
+  }
+  #reportView .hs b{font-family:var(--m);font-size:10.5px;font-weight:700;}
+  #reportView .hs.zero{opacity:.5;}
+  #reportView .hs.bad{
+    background:color-mix(in srgb, var(--alert) 10%, transparent);
+    border-color:color-mix(in srgb, var(--alert) 28%, transparent);
+  }
+  #reportView .hs.bad b{color:var(--alert);}
+  #reportView .hs.ok{
+    background:color-mix(in srgb, var(--ok) 9%, transparent);
+    border-color:color-mix(in srgb, var(--ok) 26%, transparent);
+  }
+  #reportView .hs.ok b{color:var(--ok);}
+
+  /* بدنه فقط در حالت باز */
+  #reportView .hr-split{display:none;}
+  #reportView .hr-card.open > .hr-split{display:block;}
+
+  /* بخش‌های داخلی: سربرگ روشن، بدنهٔ تاشو */
+  #reportView .hr-col{padding:9px 12px;border-top:1px solid var(--line);}
+  #reportView .hr-col:first-child{border-top:none;}
+  #reportView .hr-col > .hc-head{
+    display:flex;align-items:center;gap:8px;width:100%;
+    background:none;border:none;cursor:pointer;padding:0;
+    font-family:var(--f);color:var(--ink);
+  }
+  #reportView .hr-col > .hc-head b{font-size:12.5px;font-weight:700;}
+  #reportView .hr-col > .hc-head > svg{width:15px;height:15px;opacity:.7;flex:0 0 15px;}
+  #reportView .hc-ar{
+    flex:0 0 auto;font-size:10px;color:var(--muted);
+    transition:transform .16s ease;
+  }
+  #reportView .hr-col.open > .hc-head .hc-ar{transform:rotate(180deg);}
+  
+  
+
+  @media (max-width:560px){
+    #reportView .hr-head{padding:7px 10px;gap:6px;}
+    
+    
+    #reportView .hr-col{padding:9px 10px;}
+    #reportView .hs b{font-size:10px;}
+    #reportView .hs u{font-size:8px;}
+       /* روی گوشی جا نمی‌شود */
+  }
+
+  /* ====== کپسول‌های نوع مانع ====== */
+  
+  
+  
+  /* بزرگ‌تر و لمس‌پذیرتر: اپراتور روی گوشی و با دست‌کش هم باید
+     بتواند دقیق بزند. */
+  /* اندازهٔ میانه: از نسخهٔ اول بزرگ‌تر تا لمسش راحت باشد، از نسخهٔ
+     دوم کوچک‌تر تا ردیف فعالیت را نبلعد. */
+  .blk{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    padding:5px 11px;border-radius:999px;min-height:28px;
+    background:none;border:1px dashed var(--line);
+    font-family:var(--f);font-size:11px;font-weight:500;color:var(--muted);
+    transition:border-color .14s ease, background .14s ease, color .14s ease;
+  }
+  .blk svg{width:13px;height:13px;flex:0 0 13px;opacity:.7;}
+  .blk u{text-decoration:none;}
+  .blk:hover{border-color:var(--muted);color:var(--ink);}
+  /* مانعِ ثبت‌شده: خط‌چین به خط پر تبدیل می‌شود و رنگ می‌گیرد */
+  .blk.on{
+    border-style:solid;
+    background:color-mix(in srgb, var(--alert) 11%, transparent);
+    border-color:color-mix(in srgb, var(--alert) 32%, transparent);
+    color:var(--alert);font-weight:600;
+  }
+  .blk.on svg{opacity:1;}
+  @media (max-width:560px){
+    .blk{padding:5px 10px;font-size:10.5px;min-height:28px;gap:5px;}
+    .blk svg{width:12px;height:12px;flex:0 0 12px;}
+    
+  }
+
+  /* ==========================================================
+     فعالیت‌ها — کارت به‌جای ردیف
+     هر فعالیت یک کارت مستقل با قاب و فاصله می‌شود، مثل بخش اداری.
+     خط جداکنندهٔ نازک بین ردیف‌ها کافی نبود: با چهار سطر محتوا در
+     هر ردیف، معلوم نبود کجا یکی تمام می‌شود و بعدی شروع.
+     ========================================================== */
+  #taskView .line,
+  #profileBody .line{
+    position:relative;min-width:0;max-width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:11px 13px;
+    margin-bottom:8px;
+    border-inline-start:3px solid var(--line);
+  }
+  #taskView .line:last-child,
+  #profileBody .line:last-child{margin-bottom:2px;}
+
+  /* نوار رنگی کنار کارت، بر اساس وضعیت — با یک نگاه معلوم است
+     کدام فعالیت باز است، کدام تمام شده، کدام عقب افتاده. */
+  #taskView .line:has(.st.done),
+  #profileBody .line:has(.st.done){border-inline-start-color:var(--ok);}
+  #taskView .line:has(.st.doing),
+  #profileBody .line:has(.st.doing){border-inline-start-color:var(--sky);}
+  #taskView .line:has(.st.todo),
+  #profileBody .line:has(.st.todo){border-inline-start-color:var(--alert);}
+
+  /* ۱) سطر عنوان */
+  #taskView .line > .top,
+  #profileBody .line > .top{
+    display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-width:0;
+  }
+  #taskView .line > .top > b,
+  #profileBody .line > .top > b{
+    flex:1 1 auto;min-width:0;
+    font-size:13.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;
+    color:var(--ink);overflow-wrap:anywhere;
+  }
+  #taskView .line .st-cell,
+  #profileBody .line .st-cell{flex:0 0 auto;}
+  #taskView .line .row-act,
+  #profileBody .line .row-act{flex:0 0 auto;}
+
+  /* ۲) شناسه: متن با نقطهٔ جداکننده */
+  #taskView .task-meta,
+  #profileBody .task-meta{
+    display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;
+    margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.9;
+  }
+  #taskView .task-meta > i,
+  #profileBody .task-meta > i{
+    width:3px;height:3px;border-radius:999px;
+    background:currentColor;opacity:.35;align-self:center;
+  }
+  #taskView .task-meta .ti-k,
+  #profileBody .task-meta .ti-k{color:var(--ink);font-weight:600;}
+  #taskView .task-meta .ti-w,
+  #profileBody .task-meta .ti-w{color:var(--sky);}
+
+  /* ۳) زمان‌ها، با خط جداکننده از محتوای بالا */
+  #taskView .task-times,
+  #profileBody .task-times{
+    display:flex;flex-wrap:wrap;gap:3px 16px;
+    margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft);
+  }
+  #taskView .task-times span,
+  #profileBody .task-times span{
+    display:inline-flex;align-items:baseline;gap:5px;min-width:0;
+  }
+  #taskView .task-times u,
+  #profileBody .task-times u{
+    text-decoration:none;font-size:10px;color:var(--muted);letter-spacing:.2px;
+  }
+  #taskView .task-times b,
+  #profileBody .task-times b{
+    font-family:var(--m);font-size:10.5px;font-weight:600;color:var(--ink);
+  }
+  #taskView .task-times span.warn b,
+  #profileBody .task-times span.warn b{color:var(--warn);}
+  #taskView .task-times span.bad b,
+  #profileBody .task-times span.bad b{color:var(--alert);}
+
+  /* ۴) در انتظار تأیید و متن مانع */
+  #taskView .task-wait,
+  #profileBody .task-wait{
+    display:flex;align-items:center;gap:7px;margin-top:7px;
+  }
+  #taskView .task-blk-txt,
+  #profileBody .task-blk-txt{
+    margin-top:6px;font-size:10.5px;line-height:1.8;color:var(--alert);
+  }
+
+  /* نشان سن، داخل کارت و کنار عنوان */
+  #taskView .line .line-rail,
+  #profileBody .line .line-rail{
+    float:inline-start;margin-inline-end:9px;margin-top:1px;
+  }
+
+  /* نوار پایین کارت */
+
+  @media (max-width:560px){
+    #taskView .line, #profileBody .line{padding:10px 11px;margin-bottom:7px;}
+    #taskView .line > .top > b,
+    #profileBody .line > .top > b{font-size:12.5px;}
+    #taskView .task-meta, #profileBody .task-meta{font-size:10px;gap:0 7px;}
+    #taskView .task-times, #profileBody .task-times{gap:3px 12px;}
+  }
+
+  /* ==========================================================
+     کپسول‌های وضعیت: هم‌ارتفاع و جمع‌تر
+     کپسول بررسی داخلی عکس مسئولین و کپسول رسیدگی دایرهٔ روز را در
+     خود دارند، پس از بقیه بلندتر می‌شدند. ارتفاع ثابت و اجزای
+     داخلی کوچک‌تر، ردیف را صاف می‌کند.
+     ========================================================== */
+  :is(#adminView, .adm-host) .adm-tags .chip-set,
+  #panelView .adm-tags .chip-set{align-items:center;}
+
+  /* ارتفاع ثابت فقط برای کپسول‌های وضعیت. منوی انتخاب جای همین
+     کپسول‌ها می‌نشیند و اگر این قاعده به آن هم بخورد، له می‌شود و
+     نام و عکس داخل هر گزینه به سطر بعد می‌افتند. */
+  :is(#adminView, .adm-host) .adm-tags .chip-set > *:not(.fast-menu),
+  #panelView .adm-tags .chip-set > *:not(.fast-menu){
+    height:26px;box-sizing:border-box;
+    display:inline-flex;align-items:center;
+  }
+
+  /* منوی انتخاب مسئولین بررسی */
+  :is(#adminView, .adm-host) .adm-tags .fast-menu,
+  #panelView .adm-tags .fast-menu{
+    height:auto;flex:1 1 100%;
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  }
+  :is(#adminView, .adm-host) .rvw-menu .rvw-p,
+  #panelView .rvw-menu .rvw-p{
+    height:28px;padding:0 10px 0 6px;
+    display:inline-flex;align-items:center;gap:6px;
+    white-space:nowrap;flex:0 0 auto;
+  }
+  :is(#adminView, .adm-host) .rvw-menu .rvw-p b,
+  #panelView .rvw-menu .rvw-p b{
+    font-size:10.5px;font-weight:500;white-space:nowrap;
+  }
+  :is(#adminView, .adm-host) .rvw-menu .rvw-p .ava.xs,
+  #panelView .rvw-menu .rvw-p .ava.xs{
+    width:20px;height:20px;font-size:8.5px;
+  }
+  :is(#adminView, .adm-host) .rvw-menu .mini.go,
+  #panelView .rvw-menu .mini.go{height:28px;padding:0 12px;font-size:11px;}
+  :is(#adminView, .adm-host) .rvw-menu .ico-btn,
+  #panelView .rvw-menu .ico-btn{width:28px;height:28px;}
+  :is(#adminView, .adm-host) .stat-chip,
+  #panelView .stat-chip{
+    padding:0 9px;border-radius:8px;font-size:10.5px;gap:5px;
+  }
+  :is(#adminView, .adm-host) .stat-chip u,
+  #panelView .stat-chip u{font-size:8.5px;opacity:.7;}
+  :is(#adminView, .adm-host) .stat-chip b,
+  #panelView .stat-chip b{font-size:10.5px;font-weight:600;}
+  :is(#adminView, .adm-host) .stat-chip .dt,
+  #panelView .stat-chip .dt{width:6px;height:6px;}
+  :is(#adminView, .adm-host) .stat-chip::after,
+  #panelView .stat-chip::after{font-size:10px;}
+
+  /* اجزای داخل کپسول بررسی داخلی */
+  :is(#adminView, .adm-host) .rvw-chip .rvw-ava,
+  #panelView .rvw-chip .rvw-ava{padding-block-start:0;}
+  :is(#adminView, .adm-host) .rvw-chip .ava.xs,
+  #panelView .rvw-chip .ava.xs{
+    width:17px;height:17px;font-size:7.5px;
+  }
+  :is(#adminView, .adm-host) .rvw-chip .ava.rv-done::after,
+  #panelView .rvw-chip .ava.rv-done::after{
+    width:9px;height:9px;font-size:6.5px;inset-block-start:-3px;
+  }
+  :is(#adminView, .adm-host) .rvw-days,
+  #panelView .rvw-days{
+    min-width:16px;height:16px;font-size:10px;margin-inline-start:4px;
+  }
+  :is(#adminView, .adm-host) .rvw-days u,
+  #panelView .rvw-days u{font-size:7px;}
+  :is(#adminView, .adm-host) .rvw-did,
+  #panelView .rvw-did{
+    height:26px;padding:0 9px;font-size:10px;
+    display:inline-flex;align-items:center;
+  }
+
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .adm-tags .chip-set > *:not(.fast-menu),
+    #panelView .adm-tags .chip-set > *:not(.fast-menu){height:24px;}
+    :is(#adminView, .adm-host) .rvw-menu .rvw-p,
+    #panelView .rvw-menu .rvw-p{height:26px;padding:0 9px 0 5px;}
+    :is(#adminView, .adm-host) .rvw-menu .rvw-p .ava.xs,
+    #panelView .rvw-menu .rvw-p .ava.xs{width:18px;height:18px;}
+    :is(#adminView, .adm-host) .stat-chip, #panelView .stat-chip{padding:0 8px;font-size:10px;}
+    :is(#adminView, .adm-host) .rvw-chip .ava.xs,
+    #panelView .rvw-chip .ava.xs{width:15px;height:15px;}
+  }
+
+  /* ==========================================================
+     صورتجلسه، هم‌زبان با بقیهٔ کارت‌های اداری
+     عنوانش قاب و پس‌زمینهٔ مخصوص خودش داشت و شرح بند هم کادر جدا،
+     پس بین چهار نوع سند، این یکی بیگانه به نظر می‌رسید.
+     ========================================================== */
+  :is(#adminView, .adm-host) .adm-minute .adm-title,
+  #panelView .adm-minute .adm-title{
+    padding:0;border:none;background:none;border-radius:0;
+    color:var(--ink);
+    font-size:13.5px;font-weight:700;line-height:1.55;letter-spacing:-.25px;
+  }
+  [data-theme="dark"] :is(#adminView, .adm-host) .adm-minute .adm-title,
+  [data-theme="dark"] #panelView .adm-minute .adm-title{
+    background:none;color:var(--ink);
+  }
+
+  /* شرح بند: متن ساده با شمارهٔ ریز، نه کادر جدا */
+  :is(#adminView, .adm-host) .adm-minute .band-txt,
+  #panelView .adm-minute .band-txt{
+    display:flex;align-items:baseline;gap:7px;
+    margin-top:8px;padding:0;border:none;background:none;
+    font-size:11px;line-height:1.9;color:var(--muted);
+  }
+  :is(#adminView, .adm-host) .adm-minute .band-txt .bn,
+  #panelView .adm-minute .band-txt .bn{
+    flex:0 0 auto;width:auto;height:auto;padding:1px 6px;
+    border-radius:6px;background:var(--field);border:1px solid var(--line);
+    font-family:var(--m);font-size:10px;font-weight:600;color:var(--muted);
+  }
+
+  /* فهرست بندها در جزئیات، هم‌شکل بقیه */
+  :is(#adminView, .adm-host) .adm-minute .band-line .bt,
+  #panelView .adm-minute .band-line .bt{font-size:11px;line-height:1.85;}
+
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .adm-minute .adm-title,
+    #panelView .adm-minute .adm-title{font-size:12.5px;}
+    :is(#adminView, .adm-host) .adm-minute .band-txt,
+    #panelView .adm-minute .band-txt{font-size:11px;}
+  }
+
+  /* ==========================================================
+     نوار نظرات، تلنگر و اشتراک — مینیمال
+     سه دکمهٔ پر با قاب و پس‌زمینه، هم‌وزن خودِ اطلاعات کارت بودند.
+     اینها کارهای جانبی‌اند: به شکل پیوند متنی درمی‌آیند و فقط با
+     اشاره قاب می‌گیرند.
+     ========================================================== */
+  :is(#adminView, .adm-host) .rv.adm-k .cm-bar,
+  #panelView .rv.adm-k .cm-bar{
+    display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-between;
+    margin-top:8px;padding-top:7px;
+    border-top:1px solid var(--line-soft);
+  }
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act,
+  #panelView .rv.adm-k .cm-act{
+    flex:1 1 0;min-width:0;justify-content:center;
+    gap:5px;padding:5px 6px;border-radius:8px;
+    background:none;border:1px solid transparent;
+    font-size:10.5px;font-weight:500;color:var(--muted);
+    position:relative;overflow:visible;white-space:nowrap;
+  }
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act svg,
+  #panelView .rv.adm-k .cm-act svg{width:13px;height:13px;opacity:.7;}
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act:hover,
+  #panelView .rv.adm-k .cm-act:hover{
+    color:var(--ink);background:var(--field);
+    border-color:var(--line);
+  }
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act:hover svg,
+  #panelView .rv.adm-k .cm-act:hover svg{opacity:1;}
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act.on,
+  #panelView .rv.adm-k .cm-act.on{
+    background:color-mix(in srgb, var(--sky) 10%, transparent);
+    border-color:color-mix(in srgb, var(--sky) 28%, transparent);
+    color:var(--sky);
+  }
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act.on svg,
+  #panelView .rv.adm-k .cm-act.on svg{opacity:1;}
+
+  /* شمارندهٔ نظرها در جریان متن می‌ماند، نه شناور روی نشان.
+     شناور بودن باعث می‌شد روی خودِ آیکون بیفتد و هر دو ناخوانا شوند. */
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act .cm-n,
+  #panelView .rv.adm-k .cm-act .cm-n,
+  #taskView .line .cm-act .cm-n,
+  #profileBody .line .cm-act .cm-n{
+    position:static;margin-inline-start:1px;
+    min-width:0;height:auto;padding:0;border-radius:0;
+    background:none;box-shadow:none;
+    font-family:var(--m);font-size:10px;font-weight:700;color:var(--sky);
+  }
+  /* پرانتز دور عدد، تا از متن دکمه جدا دیده شود بدون قاب */
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act .cm-n::before,
+  #panelView .rv.adm-k .cm-act .cm-n::before,
+  #taskView .line .cm-act .cm-n::before,
+  #profileBody .line .cm-act .cm-n::before{content:"(";opacity:.55;}
+  :is(#adminView, .adm-host) .rv.adm-k .cm-act .cm-n::after,
+  #panelView .rv.adm-k .cm-act .cm-n::after,
+  #taskView .line .cm-act .cm-n::after,
+  #profileBody .line .cm-act .cm-n::after{content:")";opacity:.55;}
+
+  /* همان نوار مینیمال در لیست فعالیت‌ها و پروفایل */
+  #taskView .line .cm-bar,
+  #profileBody .line .cm-bar{
+    display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-between;
+    margin-top:8px;padding-top:7px;border-top:1px solid var(--line-soft);
+  }
+  #taskView .line .cm-act,
+  #profileBody .line .cm-act{
+    flex:1 1 0;min-width:0;justify-content:center;
+    gap:5px;padding:5px 6px;border-radius:8px;
+    background:none;border:1px solid transparent;
+    font-size:10.5px;font-weight:500;color:var(--muted);
+    white-space:nowrap;
+  }
+  #taskView .line .cm-act svg,
+  #profileBody .line .cm-act svg{width:13px;height:13px;opacity:.7;}
+  #taskView .line .cm-act:hover,
+  #profileBody .line .cm-act:hover{
+    color:var(--ink);background:var(--field);border-color:var(--line);
+  }
+  #taskView .line .cm-act:hover svg,
+  #profileBody .line .cm-act:hover svg{opacity:1;}
+  #taskView .line .cm-act.on,
+  #profileBody .line .cm-act.on{
+    background:color-mix(in srgb, var(--sky) 10%, transparent);
+    border-color:color-mix(in srgb, var(--sky) 28%, transparent);
+    color:var(--sky);
+  }
+  #taskView .line .cm-act.on svg,
+  #profileBody .line .cm-act.on svg{opacity:1;}
+
+  @media (max-width:560px){
+    :is(#adminView, .adm-host) .rv.adm-k .cm-act,
+    #panelView .rv.adm-k .cm-act,
+    #taskView .line .cm-act,
+    #profileBody .line .cm-act{font-size:10px;padding:5px 4px;gap:4px;}
+    :is(#adminView, .adm-host) .rv.adm-k .cm-act svg,
+    #panelView .rv.adm-k .cm-act svg,
+    #taskView .line .cm-act svg,
+    #profileBody .line .cm-act svg{width:12px;height:12px;}
+  }
+
+  /* ====== تقویم گزارش‌های سابق ======
+     اندازه‌ها از تقویم خودِ برنامه گرفته شده تا بیگانه نباشد. */
+  .prev-cal{
+    margin:8px 0 10px;padding:8px 9px;
+    border-radius:12px;background:var(--field);border:1px solid var(--line);
+  }
+  .pc-head{margin-bottom:6px;}
+  .pc-nav{
+    width:22px;height:22px;border-radius:7px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--line);
+    font-size:12.5px;color:var(--muted);
+  }
+  .pc-nav:hover{color:var(--ink);border-color:var(--sky);}
+  .pc-wd, .pc-grid{
+    display:grid;grid-template-columns:repeat(7, 1fr);gap:2px;
+  }
+  .pc-wd{margin-bottom:3px;}
+  .pc-wd span{text-align:center;font-size:8.5px;color:var(--muted);opacity:.75;}
+  .pc-x{display:block;}
+  .pc-d{
+    /* خانهٔ تقویم مربع می‌ماند */
+    height:auto;aspect-ratio:1/1;max-height:34px;border-radius:8px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:none;border:1px solid transparent;
+    font-family:var(--f);font-size:10.5px;color:var(--muted);
+  }
+  .pc-d:disabled{opacity:.28;cursor:default;}
+  .pc-d.has{
+    background:color-mix(in srgb, var(--sky) 12%, transparent);
+    border-color:color-mix(in srgb, var(--sky) 26%, transparent);
+    color:var(--sky);font-weight:700;
+  }
+  .pc-d.has:hover{background:color-mix(in srgb, var(--sky) 22%, transparent);}
+  .pc-d.on{background:var(--sky-btn,var(--sky));border-color:var(--sky);color:#fff;}
+  @media (max-width:560px){
+    .prev-cal{padding:7px 8px;}
+    .pc-d{height:24px;font-size:10px;}
+  }
+
+  /* ====== جست‌وجو: آیکن داخل کادر، ضربدر پاک‌کردن ====== */
+  .sd-row{position:relative;}
+  .sd-ic{
+    position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);
+    display:inline-flex;color:var(--muted);pointer-events:none;
+  }
+  .sd-ic svg{width:15px;height:15px;}
+  .sd-row .sd-in{padding-inline-start:34px !important;padding-inline-end:36px !important;}
+  .sd-row:focus-within .sd-ic{color:var(--sky);}
+  .sd-row .sd-in:focus{box-shadow:0 0 0 3px var(--sky-soft);outline:none;}
+  .sd-clear{
+    position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;border:none;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--field);color:var(--muted);font-size:12.5px;line-height:1;
+  }
+  .sd-clear[hidden]{display:none;}
+  .sd-clear:hover{background:var(--alert-soft);color:var(--alert);}
+  .empty.search-empty{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;}
+  .empty.search-empty b{font-size:12.5px;color:var(--ink);font-weight:600;}
+  .empty.search-empty span{font-size:12.5px;color:var(--muted);}
+
+  /* ====== تگ کردن در نظرات ====== */
+  .cm-tagbar{display:block;max-height:none;overflow:visible;animation:cmIn .18s ease;}
+  .cm-taghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .cm-taghead .cm-tagcap{width:auto;margin:0;}
+  .cm-tagn{font-size:10.5px;color:var(--sky);font-weight:700;}
+  .cm-tagclose{
+    margin-inline-start:auto;width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--surface);color:var(--muted);font-size:11px;
+  }
+  .cm-tagclose:hover{color:var(--ink);}
+  .cm-tagq{
+    width:100%;box-sizing:border-box;height:36px;padding:0 12px;margin-bottom:8px;
+    border-radius:10px;border:1.5px solid var(--line);background:var(--surface);
+    font-family:var(--f);font-size:12.5px;color:var(--ink);outline:none;
+  }
+  .cm-tagq:focus{border-color:var(--sky);box-shadow:0 0 0 3px var(--sky-soft);}
+  .cm-tagpeople{
+    display:flex;flex-wrap:wrap;gap:6px;max-height:176px;overflow:auto;
+    overscroll-behavior:contain;padding:1px;
+  }
+  .cm-tagpeople .nd-p{min-height:32px;}
+  .cm-tagx{font-style:normal;font-size:11px;margin-inline-start:2px;}
+  .cm-tagnone{font-size:12.5px;color:var(--muted);padding:6px 2px;}
+  [data-theme="dark"] .cm-tagq{background:#1b1f26;border-color:#414954;}
+  @media (max-width:600px){
+    .cm-tagpeople{max-height:210px;}
+    .cm-tagpeople .nd-p{min-height:36px;font-size:12.5px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .cm-tagbar{animation:none;} }
+
+  /* ================= لایهٔ نهایی رابط کاربری =================
+     هدف: خوانایی، دکمه‌های قابل لمس، بدون پرش و بزرگ‌نمایی ناخواسته */
+  html{-webkit-text-size-adjust:100%;}
+  button,a,.tab,.nd-p,.pc-item,.combo-item{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  ::selection{background:var(--sky-soft);color:var(--ink);}
+
+  /* برچسب‌ها کمی درشت‌تر و پررنگ‌تر */
+  label{font-size:12.5px;color:color-mix(in srgb, var(--ink) 58%, var(--muted));}
+  .toolbar.filterbox label{font-size:11px;}
+  input::placeholder,textarea::placeholder{color:#9aa1a8;}
+  [data-theme="dark"] input::placeholder,[data-theme="dark"] textarea::placeholder{color:#7f858d;}
+
+  /* شمارهٔ ردیف فرم */
+  .crew-no,.issue-no{
+    font-family:var(--f);letter-spacing:0;direction:rtl;font-size:11px;font-weight:600;
+    padding:2px 10px;border-radius:999px;
+  }
+  .crew{transition:border-color .15s, box-shadow .15s;}
+  .crew:focus-within{border-color:color-mix(in srgb, var(--sky) 45%, var(--line));
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--sky) 10%, transparent);}
+
+  /* کادرهای چندخطی: خودشان بزرگ می‌شوند */
+  textarea{resize:vertical;}
+  .crew textarea,.issue textarea{overflow-y:hidden;}
+
+  /* بازخورد لمس */
+  .send:active,.add:active,.mini:active,.dock-btn:active,.fd-toggle:active,.tcal-toggle:active{transform:scale(.98);}
+  .mini[disabled],.add[disabled]{opacity:.55;cursor:default;}
+
+  /* حالت خالی و خطا */
+  .empty.load-fail::before,.empty.search-empty::before{display:none;}
+  .empty.load-fail{padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+  .empty.load-fail b{color:var(--ink);font-size:13.5px;font-weight:600;}
+  .empty.load-fail span{font-size:12.5px;color:var(--muted);max-width:42ch;}
+  .empty.load-fail .mini{margin-top:6px;padding:7px 18px;font-size:12.5px;}
+
+  /* نوار اینترنت */
+  .net-bar{
+    position:fixed;inset-inline:12px;top:calc(8px + env(safe-area-inset-top, 0px));z-index:120;
+    max-width:520px;margin-inline:auto;padding:9px 14px;border-radius:12px;
+    background:#3b3f46;color:#fff;font-size:12.5px;font-weight:500;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .net-bar.ok{background:var(--ok);}
+  .net-bar[hidden]{display:none;}
+
+  /* گوشی و تبلت: متن نوشته‌شده هم‌اندازهٔ بقیهٔ برنامه است.
+     مرورگر آیفون فقط در لحظهٔ فوکوس تصمیم می‌گیرد صفحه را بزرگ‌نمایی
+     کند یا نه؛ پس همان لحظه اندازه به ۱۶ می‌رود و بعد از خروج از
+     کادر، متن دوباره ریز و یکدست می‌شود. */
+  @media (hover:none) and (pointer:coarse){
+    input[type=text],input[type=number],input[type=search],input[type=tel],input[type=password],
+    input:not([type]),textarea,select{font-size:var(--t-body) !important;}
+    input[type=text]:focus,input[type=number]:focus,input[type=search]:focus,
+    input[type=tel]:focus,input[type=password]:focus,
+    input:not([type]):focus,textarea:focus,select:focus{font-size:16px !important;}
+    .mini{min-height:34px;padding-inline:13px;}
+    .rm{width:34px;height:34px;}
+    .issue .rm,.machine-row .rm{flex-basis:34px;}
+    .mini:hover,.add:hover,.fd-toggle:hover{background:inherit;}
+  }
+
+  /* نوار اسکرول ظریف روی دسکتاپ */
+  @media (hover:hover){
+    *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--muted) 40%, transparent) transparent;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;scroll-behavior:auto !important;}
+  }
+

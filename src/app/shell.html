@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="tabs-pending">
+<head>
+<script src="lib/hlp.js" data-inline></script>
+<script>
+<!--#include js/boot/low-fx.js | حالت سبک گوشی‌های ضعیف-->
+</script>
+<style>
+/* ۸۶۹: داخل لایه — «!important» یک لایه بر همهٔ «!important»های بی‌لایه می‌چربد، پس قاعده‌های پرویژگی بلور را هم واقعاً خاموش می‌کند */
+@layer lowfx{ html.lowfx *, html.lowfx *::before, html.lowfx *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;} }
+</style>
+<script>
+<!--#include js/boot/webkit-guards.js | وصلهٔ سافاری-->
+</script>
+<script>
+<!--#include js/boot/old-versions.js | نسخه‌های قبلی سایت-->
+</script>
+<script>
+<!--#include js/boot/project-storage.js | حافظهٔ جدا برای هر پروژه-->
+</script>
+<script>
+<!--#include js/boot/rules.js | قوانین سامانه-->
+</script>
+<script>
+<!--#include js/boot/english-ui.js | نسخهٔ انگلیسی-->
+</script>
+
+<script>
+<!--#include js/boot/fast-has.js | جایگزین سریع :has-->
+</script>
+<meta charset="UTF-8">
+<meta name="pm-build" content="20261222035626">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d4a61" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<!-- آیکون تب: همان لوگوی سربرگ (ساختمان روی آبی). داخل همین فایل است تا
+     اگر فقط index.html بارگذاری شد هم دیده شود. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a85a9'/%3E%3Cstop offset='1' stop-color='%23173c50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round' transform='translate(1 1.2) scale(.93)'%3E%3Cpath d='M11 27V7.5A1.5 1.5 0 0 1 12.5 6h7A1.5 1.5 0 0 1 21 7.5V27'/%3E%3Cpath d='M21 27V13h3.5A1.5 1.5 0 0 1 26 14.5V27'/%3E%3Cpath d='M11 27V17H7.5A1.5 1.5 0 0 0 6 18.5V27'/%3E%3C/g%3E%3C/svg%3E">
+<!-- افزودن به صفحهٔ اصلی: آیفون فقط PNG می‌پذیرد، پس پوشهٔ icons باید
+     کنار index.html بارگذاری شود -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سامانه پروژه">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="سامانه پروژه">
+<title>سامانهٔ پروژه</title>
+<!-- قلم‌ها از خود سایت (نه گوگل): در ایران گوگل‌فونت کند یا بسته است و صفحه تا رسیدنش سفید می‌ماند -->
+<link rel="preload" href="lib/fonts/vazirmatn-33.0.3-wght.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Vazirmatn";src:url(lib/fonts/vazirmatn-33.0.3-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
+@font-face{font-family:"DM Mono";src:url(lib/fonts/dm-mono-5.2.5-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"DM Mono";src:url(lib/fonts/dm-mono-5.2.5-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F;}</style>
+<style>html.fw body{opacity:0;} html.fw-in body{transition:opacity .22s ease;}.dt-b{display:grid;gap:8px;grid-column:1/-1}.dt-b>u small{font-weight:500;color:var(--muted)}.dt-b>u,.dt-card u,.dt-strip>u{text-decoration:none;font-size:12px;color:var(--muted);font-weight:600}
+<!--#include css/010-start-screen-and-home.css | شروع، خانهٔ دسکتاپ و ستون کناری-->
+</style>
+<script>
+<!--#include js/boot/font-wait.js | انتظار قلم-->
+</script>
+<script>
+<!--#include js/boot/lazy-excel.js | بارگذاری تنبل اکسل-->
+</script>
+<style>
+<!--#include css/020-base-and-header.css | پایه و سربرگ-->
+<!--#include css/030-form-basics.css | فرم‌ها و پنل مدیریت-->
+<!--#include css/040-minutes-and-design-docs.css | صورتجلسه و اسناد طراحی-->
+<!--#include css/050-attachments.css | پیوست‌ها-->
+<!--#include css/060-docs-list-and-flow.css | فهرست و گردش اسناد-->
+<!--#include css/070-gantt-units-letters.css | گانت، واحد، صندوق نامه-->
+<!--#include css/080-docs-card.css | کارت سند-->
+<!--#include css/090-range-charts.css | نمودارهای بازه و گوشی-->
+<!--#include css/100-print.css | چاپ-->
+<!--#include css/110-notifications.css | اعلان‌ها-->
+<!--#include css/120-tasks-levels.css | پنجره‌ها و سطح‌های فعالیت-->
+<!--#include css/130-login-and-doc-form.css | ورود و فرم سند-->
+<!--#include css/140-entry-forms.css | بازطراحی فرم‌های ثبت-->
+<!--#include css/150-finance-report.css | گزارش مالی و اداری-->
+<!--#include css/160-doc-flow-chart.css | نمودار گردش و کپسول‌ها-->
+<!--#include css/170-tasks-list.css | لیست فعالیت-->
+<!--#include css/180-manpower-and-issues.css | نیروی انسانی و موانع-->
+<!--#include css/190-design-tokens.css | توکن‌های طراحی-->
+<!--#include css/200-activity-cards.css | کارت‌های فعالیت-->
+<!--#include css/210-comments-and-general-tasks.css | نظرها و فعالیت عمومی-->
+<!--#include css/220-report-types.css | انواع گزارش-->
+<!--#include css/230-labor-report.css | گزارش کارگری-->
+<!--#include css/240-controls-and-login.css | کنترل‌ها و صفحهٔ ورود-->
+<!--#include css/250-labor-forms.css | فرم‌های کارگری-->
+<!--#include css/260-tasks-v2-and-tour.css | فعالیت v2 و معرفی-->
+<!--#include css/270-finance-v2.css | مالی v2-->
+<!--#include css/280-messages-v2.css | پیام‌ها v2-->
+<!--#include css/290-manpower-and-contractor-card.css | نیرو و کارت پیمانکار-->
+<!--#include css/300-docs-and-deck-v2.css | اسناد و کارت‌ها v2-->
+<!--#include css/310-charts-v2.css | نمودارها v2-->
+<!--#include css/320-ledger-and-home.css | نوار دفتری و خانه-->
+<!--#include css/330-floor-picker.css | انتخاب طبقه-->
+<!--#include css/340-command-bar.css | نوار فرمان-->
+<!--#include css/350-contractors-and-calendar.css | پروندهٔ پیمانکار و تقویم-->
+<!--#include css/360-assign-and-presentation.css | ابلاغ و ارائه-->
+<!--#include css/370-search.css | جست‌وجو-->
+<!--#include css/380-review-sheet.css | برگهٔ گردش-->
+<!--#include css/390-chat-and-pickers.css | گفتگو و انتخابگرها-->
+<!--#include css/400-unify-layer.css | لایهٔ یکپارچه‌سازی-->
+<!--#include css/410-contact-and-projects.css | کارت تماس و پروژه‌ها-->
+<!--#include css/420-section-pages.css | صفحهٔ بخش‌ها-->
+<!--#include css/430-warehouse-quality-help.css | انبار، کیفیت، راهنما-->
+<!--#include css/440-manpower-dashboard.css | داشبورد نیرو-->
+<!--#include css/450-gantt-desktop.css | گانت دسکتاپ-->
+<!--#include css/460-sidebar-and-home-top.css | ستون کناری و بالای خانه-->
+<!--#include css/470-estimate-and-labor.css | متره و کارگران-->
+<!--#include css/480-design-system-v1.css | سامانهٔ طراحی v1-->
+<!--#include css/490-person-card.css | کارت اشخاص-->
+<!--#include css/500-lookahead-and-skeleton.css | سه‌هفته‌ای و اسکلت بارگذاری-->
+<!--#include css/510-new-doc-form.css | فرم سند تازه-->
+<!--#include css/520-admin-console-and-archive.css | کنسول و آرشیو-->
+<!--#include css/530-docs-bar.css | نوار اسناد-->
+<!--#include css/540-home-today.css | کارهای امروز من-->
+</style>
+<script>
+<!--#include js/boot/desktop-mode.js | حالت دسکتاپ-->
+</script>
+<script>
+<!--#include js/boot/auto-update.js | به‌روزرسانی خودکار-->
+</script>
+<script>
+<!--#include js/boot/early-ui.js | آماده‌سازی زودهنگام رابط-->
+</script>
+<style id="ui2css">
+<!--#include css/535-ui2-header.css | ظاهر تازهٔ سربرگ (ui2)-->
+</style>
+<style id="ctxcss">
+<!--#include css/550-charts-and-settings.css | نمودار نفرات، اعلان و تنظیمات-->
+<!--#include css/560-party-cards.css | کارت طرف‌ها-->
+<!--#include css/570-data-matching.css | تطبیق داده‌ها-->
+<!--#include css/580-activity-card-and-print.css | کارت فعالیت و چاپ-->
+<!--#include css/590-party-card-range.css | کارت اشخاص: بازه و شاخص‌ها-->
+<!--#include css/600-attendance-and-hse.css | حضور پرسنل و HSE-->
+<!--#include css/610-attachments-and-manpower.css | پیوست و کارت نیرو-->
+<!--#include css/620-buttons-and-entry-forms.css | دکمه‌ها و فرم‌های ثبت-->
+<!--#include css/630-qr-and-letters.css | QR و نامه‌ها-->
+<!--#include css/640-workbench-headers.css | سربرگ بخش‌های میز کار-->
+<!--#include css/650-project-overview.css | نمای پروژه و پیمانکار-->
+<!--#include css/660-theme-and-mobile-drawer.css | تم و کشوی گوشی-->
+<!--#include css/670-party-tabs-and-chat.css | زبانهٔ پرونده و گفت‌وگو-->
+</style>
+</head>
+<body class="wpick-idle">
+<!-- پردهٔ آغاز: از همان لحظهٔ اول (پیش از ساخته شدن صفحه) دیده می‌شود تا صفحهٔ خالی، نام موقت پروژه و پرش اعداد
+     دیده نشوند؛ وقتی خانه (یا هر صفحهٔ دیگر، یا صفحهٔ ورود) واقعاً آماده شد، نرم کنار می‌رود. حداکثر ۷ ثانیه. -->
+<div id="pmBoot" aria-hidden="true"><div class="pmb-c"><svg class="pmb-ic" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="pmbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a85a9"/><stop offset="1" stop-color="#173c50"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#pmbG)"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.2) scale(.93)"><path d="M11 27V7.5A1.5 1.5 0 0 1 12.5 6h7A1.5 1.5 0 0 1 21 7.5V27"/><path d="M21 27V13h3.5A1.5 1.5 0 0 1 26 14.5V27"/><path d="M11 27V17H7.5A1.5 1.5 0 0 0 6 18.5V27"/></g></svg><b id="pmbN"></b><small>سامانهٔ پروژه</small><i class="pmb-bar"><i></i></i></div></div>
+<style>
+<!--#include css/900-boot-screen.css | پردهٔ آغاز-->
+</style>
+<script>
+<!--#include js/boot/boot-screen.js | پردهٔ آغاز-->
+</script>
+<!--#include html/page.html | اسکلت صفحه-->
+<!--#include html/dialogs.html | پنجره‌ها-->
+<script>
+<!--#include js/core/icons-and-config.js | آیکن مشترک، پیکربندی، گزارش خطا-->
+<!--#include js/auth/session.js | کاربر جاری، قفل ورود، نگهبان نشست-->
+<!--#include js/auth/password.js | رمز عبور-->
+<!--#include js/people/employment-periods.js | دورهٔ همکاری پرسنل-->
+<!--#include js/access/levels.js | سطوح دسترسی و کلیدهای can-->
+<!--#include js/access/role-model.js | دسترسی «نقش × بخش»-->
+<!--#include js/access/roles-page.js | صفحهٔ نقش‌ها و دسترسی-->
+<!--#include js/core/calendar.js | تقویم شمسی و تعطیلات-->
+<!--#include js/notifications/nudges.js | اعلان‌ها و تلنگر-->
+<!--#include js/notifications/engine.js | موتور یکپارچهٔ اعلان‌ها-->
+<!--#include js/comments/comments.js | نظرها و یادآور-->
+<!--#include js/ui/floor-picker.js | انتخاب طبقه-->
+<!--#include js/ui/share.js | اشتراک‌گذاری-->
+<!--#include js/chat/messages.js | پیام‌ها-->
+<!--#include js/chat/groups.js | گفت‌وگو: گروه‌ها و آنلاین-->
+<!--#include js/tasks/excel.js | لایهٔ پنجره‌ها و اکسل فعالیت‌ها-->
+<!--#include js/search/spotlight.js | جست‌وجوی سراسری-->
+<!--#include js/contractors/name-matching.js | تطبیق نام پیمانکار با طرف قرارداد-->
+<!--#include js/contractors/contact-card.js | اطلاعات و کارت تماس-->
+<!--#include js/contractors/contracts-file.js | پروندهٔ قراردادها و صورت وضعیت‌ها-->
+<!--#include js/contracts/pricing-and-amendments.js | اتمام، جدول بها، الحاقیه، تعدیل-->
+<!--#include js/contractors/disciplines.js | دیسیپلین‌ها و تخصص‌ها-->
+<!--#include js/contractors/phonebook.js | دفترچهٔ تماس-->
+<!--#include js/data/matching.js | ابزارهای تطبیق و اصلاح نام و محل-->
+<!--#include js/contractors/new-and-rename.js | پیمانکار تازه، نام اصلی، یکسان‌سازی-->
+<!--#include js/org/access-center.js | مرکز دسترسی-->
+<!--#include js/org/structure.js | سازمان پروژه و وراثت چارت-->
+<!--#include js/org/invites-and-identity.js | دعوت‌ها، هویت یکتا، ورود به پروژه-->
+<!--#include js/org/positions.js | سمت‌ها و کتابخانهٔ سمت‌ها-->
+<!--#include js/org/chart.js | چارت سازمانی-->
+<!--#include js/contractors/parties.js | پیمانکار و طرف قرارداد-->
+<!--#include js/reports/critical-items.js | موارد بحرانی-->
+<!--#include js/admin/user-log-and-panel.js | لاگ کاربران و پنل ادمین-->
+<!--#include js/profile/settings.js | پروفایل و تنظیمات شخصی-->
+<!--#include js/admin/data-center.js | مرکز داده و نام‌ها-->
+<!--#include js/people/duty-and-leave.js | گزارش‌دهندگان موظف و مرخصی-->
+<!--#include js/inbox/inbox.js | کارتابل-->
+<!--#include js/tasks/assign.js | ابلاغ-->
+<!--#include js/inbox/person-inbox.js | کارتابل شخص-->
+<!--#include js/reports/presentation.js | ارائهٔ تمام‌صفحه و خلاصهٔ دوره‌ای-->
+<!--#include js/profile/profile-page.js | صفحهٔ پروفایل-->
+<!--#include js/ui/dialogs.js | پنجرهٔ پیام و دکمهٔ بازگشت-->
+<!--#include js/ui/header-and-prefs.js | سربرگ، حالت روز و شب-->
+<!--#include js/core/utils.js | ابزارهای عمومی و تاریخ-->
+<!--#include js/ui/tabs-and-motion.js | تب‌ها و حرکت-->
+<!--#include js/help/onboarding.js | راهنمای ورود اول و معرفی-->
+<!--#include js/workbench/modules.js | میز کار: فهرست بخش‌ها و قوانین-->
+<!--#include js/workbench/desk-page.js | میز کار: صفحه-->
+<!--#include js/admin/console.js | کنسول مدیریت-->
+<!--#include js/ui/jump-bar.js | نوار پرش-->
+<!--#include js/docs/landing-pages.js | صفحهٔ آغاز اسناد و گزارش‌ها-->
+<!--#include js/ui/auto-grid.js | چیدمان خودکار دسکتاپ-->
+<!--#include js/site-report/contractor-rows.js | ردیف‌های فرم پیمانکاران-->
+<!--#include js/docs/review-stages.js | گردش بررسی: مهر مرحله‌ها-->
+<!--#include js/site-report/draft-and-issues.js | پیش‌نویس، دونات، مشکلات-->
+<!--#include js/org/external-accounts.js | حساب‌های بیرونی-->
+<!--#include js/ui/palette.js | پالت رنگ-->
+<!--#include js/access/project-access.js | دسترسی‌های پروژه-->
+<!--#include js/org/team-portal.js | پرتال تیم و سازمان-->
+<!--#include js/media/avatar-crop.js | بارگذاری و برش عکس-->
+<!--#include js/reports/loading.js | خواندن گزارش‌ها، نام مستعار-->
+<!--#include js/reports/building-view.js | نمای ساختمان-->
+<!--#include js/reports/range-charts.js | نمودارهای بازه-->
+<!--#include js/reports/manpower.js | حضور پیمانکاران و نیروی انسانی-->
+<!--#include js/contractors/profile-card.js | موانع مرتبط و کارت پیمانکار-->
+<!--#include js/reports/range-summary.js | خلاصهٔ بازه و نبض دوره-->
+<!--#include js/reports/daily.js | گزارش روزانه-->
+<!--#include js/reports/finance.js | گزارش مالی و اداری-->
+<!--#include js/labor/labor-report.js | گزارش نیروی کارگری-->
+<!--#include js/reports/manpower-balance.js | تراز نیرو-->
+<!--#include js/site-report/submit.js | ارسال گزارش-->
+<!--#include js/ui/pickers.js | انتخابگرها و کشویی‌ها-->
+<!--#include js/site-report/review-and-mine.js | بازبینی و ثبت‌شده‌های من-->
+<!--#include js/reports/periods.js | به‌روزرسانی زنده و گزارش زمانی-->
+<!--#include js/core/database.js | لایهٔ پایگاه‌داده و حالت آفلاین-->
+<!--#include js/admin/db-editor.js | ویرایشگر پایگاه داده-->
+<!--#include js/core/bundle-sync.js | دریافت فقط بخش‌های تغییرکرده-->
+<!--#include js/admin/recycle-bin.js | سطل بازیافت-->
+<!--#include js/docs/long-lists.js | فهرست‌های بلند اسناد-->
+<!--#include js/site-report/previous-days.js | روزهای قبل و تقویم گزارش‌ها-->
+<!--#include js/docs/data.js | موارد اداری و کدینگ نامه-->
+<!--#include js/docs/quick-list.js | فهرست سریع-->
+<!--#include js/docs/internal-review.js | بررسی داخلی، موعد، رد و اصلاح-->
+<!--#include js/docs/review-flow.js | برگهٔ گردش رسیدگی-->
+<!--#include js/docs/flow-timeline.js | خط زمانی گردش-->
+<!--#include js/docs/flow-edit.js | ویرایش مسیر گردش-->
+<!--#include js/ui/progress.js | نوار پیشرفت و نمودار مقایسه‌ای-->
+<!--#include js/docs/coding.js | کدینگ اسناد-->
+<!--#include js/docs/card-and-edit.js | کارت سند و فرم ویرایش-->
+<!--#include js/files/attachments.js | پیوست‌ها-->
+<!--#include js/admin/security-and-history.js | امنیت، پشتیبان، سابقهٔ تغییرات-->
+<!--#include js/files/storage.js | محل آپلود و فضای ابری-->
+<!--#include js/files/upload-engine.js | موتور آپلود-->
+<!--#include js/files/viewer.js | نمایشگر فایل و چاپ-->
+<!--#include js/files/annotations.js | یادداشت روی PDF و عکس-->
+<!--#include js/org/client-portal.js | پورتال کارفرما و پیمانکار-->
+<!--#include js/docs/attachments-on-card.js | پیوست‌های کارت سند-->
+<!--#include js/docs/new-form.js | فرم‌های ثبت سند-->
+<!--#include js/docs/labels-and-related.js | برچسب، اسناد مرتبط، ثبت تکراری-->
+<!--#include js/tasks/general.js | فعالیت عمومی-->
+<!--#include js/docs/categories-and-archive.js | سنجاق، دسته‌ها، آرشیو-->
+<!--#include js/docs/hub.js | صفحهٔ اسناد-->
+<!--#include js/docs/list-render.js | ساخت فهرست اسناد-->
+<!--#include js/docs/export.js | خروجی اسناد-->
+<!--#include js/docs/register-table.js | حفظ حالت و نمای جدولی-->
+<!--#include js/docs/finance-payments.js | گزارش مالی و پرداخت قسطی-->
+<!--#include js/docs/design-docs.js | اسناد طراحی-->
+<!--#include js/docs/minutes.js | صورتجلسه: مسئول انجام و پیگیری-->
+<!--#include js/procurement/purchases.js | تدارکات-->
+<!--#include js/hse/hse.js | ایمنی و HSE-->
+<!--#include js/procurement/report.js | گزارش تدارکاتی-->
+<!--#include js/reports/claims-delay.js | مطالبات و تطویل-->
+<!--#include js/reports/management-summary.js | خلاصهٔ مدیریتی و نمودار رسیدگی-->
+<!--#include js/tasks/list-core.js | لیست فعالیت و موانع-->
+<!--#include js/tasks/progress.js | درصد تکمیل-->
+<!--#include js/tasks/calendar.js | تقویم فعالیت‌ها-->
+<!--#include js/tasks/list-views.js | نمای فهرستی، رشته، ویرایش-->
+<!--#include js/tasks/levels-and-floors.js | سطح‌ها و پروندهٔ طبقه-->
+<!--#include js/tasks/gantt.js | برنامهٔ اجرا-->
+<!--#include js/tasks/resources.js | منابع و کنترل پروژه-->
+<!--#include js/warehouse/warehouse.js | انبار-->
+<!--#include js/quality/quality.js | امضا و کنترل کیفیت-->
+<!--#include js/core/offline-queue.js | پیش‌نویس خودکار و ارسال آفلاین-->
+<!--#include js/contracts/change-orders.js | تغییرات و ادعاها-->
+<!--#include js/spaces/spaces.js | فضاهای پروژه-->
+<!--#include js/attendance/attendance.js | ساعت و حضور پرسنل-->
+<!--#include js/attendance/qr.js | ورود و خروج با QR-->
+<!--#include js/estimate/estimate.js | متره و برآورد-->
+<!--#include js/spaces/unit-card.js | تیپ واحد و کارت واحد-->
+<!--#include js/excel/hub.js | اکسل یکپارچه-->
+<!--#include js/spaces/interactive-plan.js | نقشهٔ تعاملی و تحویل واحد-->
+<!--#include js/registers/site-registers.js | دفترهای کارگاهی-->
+<!--#include js/inbox/approvals.js | کارتابل تأیید-->
+<!--#include js/registers/mdr-weather-forecast.js | MDR، هوا، پیش‌بینی، بتن-->
+<!--#include js/data/location-matching.js | تطبیق محل‌ها-->
+<!--#include js/letters/letters.js | مکاتبات و ترانسمیتال-->
+<!--#include js/site-report/location-fields.js | محل در گزارش روزانه-->
+<!--#include js/registers/machinery-and-budget.js | ماشین‌آلات و بودجه-->
+<!--#include js/media/progress-gallery.js | گالری پیشرفت-->
+<!--#include js/core/session-security.js | خروج خودکار و پشتیبان ابری-->
+<!--#include js/tasks/table-and-render.js | جدول و ساخت فعالیت‌ها-->
+<!--#include js/tasks/filters.js | فیلترهای فعالیت-->
+<!--#include js/reports/pdf-and-text.js | خروجی PDF و متن گزارش-->
+<!--#include js/labor/core.js | بخش کارگری-->
+<!--#include js/labor/worker-rows.js | ردیف کارگر و کارکرد-->
+<!--#include js/labor/manage.js | انتقال مصالح و مدیریت کارگران-->
+<!--#include js/labor/save.js | هماهنگی و ثبت-->
+<!--#include js/labor/export.js | PDF و اکسل کارگری-->
+<!--#include js/labor/events.js | رویدادهای کارگری-->
+<!--#include js/excel/report-import.js | ورود گزارش از اکسل-->
+<!--#include js/core/start.js | شروع برنامه-->
+<!--#include js/tasks/deck.js | کارت‌های فعالیت-->
+<!--#include js/tasks/deck-changes.js | زمان و آخرین تغییرات کارت‌ها-->
+<!--#include js/tasks/deck-window.js | پنجرهٔ کارت‌ها-->
+<!--#include js/site-report/auto-fill.js | پر شدن خودکار پیمانکار و تخصص-->
+<!--#include js/home/home.js | خانه: داده و برگهٔ «+»-->
+<!--#include js/home/tiles-and-team.js | خانه: کاشی‌ها و تیم من-->
+<!--#include js/help/guide.js | راهنمای کامل-->
+<!--#include js/home/today.js | کارهای امروز من-->
+<!--#include js/home/dashboard.js | داشبورد خانه-->
+<!--#include js/reports/weekly-client.js | گزارش هفتگی کارفرما و جلسه-->
+<!--#include js/home/layout.js | چیدمان خانه-->
+<!--#include js/ui/sidebar.js | ستون کناری-->
+<!--#include js/core/history.js | دکمهٔ برگشت و تاریخچه-->
+<!--#include js/projects/projects.js | چند پروژه-->
+<!--#include js/projects/intro-report.js | معرفی پروژه-->
+<!--#include js/reports/export-center.js | مرکز گزارش و خروجی-->
+</script>
+<script>
+<!--#include js/ui/design-system.js | رفتارهای سامانهٔ طراحی-->
+</script>
+</body>
+</html>

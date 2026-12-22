@@ -1,0 +1,846 @@
+  /* ---------- آرام‌تر کردن چشم: کم‌کردن هم‌زمانیِ نشانه‌ها ---------- */
+  /* نوار رنگی کنار کارت‌ها نازک‌تر */
+  #panelTasks #taskView .line{border-inline-start-width:2px !important;}
+  .rv.adm-k:has(.nudge-flag.hot){border-inline-start-width:2px !important;}
+  .eng.has-alert{border-inline-start-width:2px !important;}
+  /* ته‌رنگ سرتیتر کارت شخص ملایم‌تر، تا صفحه راه‌راه نشود */
+  #panelTasks #taskView .eng > .eng-head,
+  #panelView .eng > .eng-head,
+  #reportView .hr-card > .hr-head{
+    background:color-mix(in srgb, var(--sky) 7%, var(--surface)) !important;
+  }
+  /* جداکننده‌های داخل کارت‌ها نازک و کم‌رنگ */
+  .line .cm-bar, .band-list, .adm-grp-body, .subsec + .subsec{border-color:var(--line-soft);}
+  /* فاصلهٔ نفس‌کشیدن بین بخش‌ها کمی بیشتر، داخل کارت‌ها کمی کمتر */
+  :is(#panelWrite,#wsHost) .block, #panelView .block, #panelTasks .block, #panelAdmin .block{margin-bottom:12px;}
+  #panelTasks #taskView .eng{margin-bottom:8px;}
+  /* کپسول‌های بی‌معنا خاکستری بمانند؛ رنگ فقط برای وضعیت و هشدار */
+  #panelTasks .tt-n, #panelView .tt-n, #panelAdmin .n, #panelView .n{
+    background:var(--surface);color:var(--muted);border-color:var(--line);
+  }
+
+  /* برگهٔ فعالیت در حالت شب: همان سطح و بی‌براقیِ بقیه */
+  [data-theme="dark"] #panelTasks #taskView .eng,
+  [data-theme="dark"] #panelTasks #taskView .line,
+  [data-theme="dark"] #panelTasks #taskView .tcal.tpanel,
+  [data-theme="dark"] #panelTasks #taskView .tbl-wrap,
+  [data-theme="dark"] #panelTasks #taskCal .tcal{
+    background-color:var(--surface) !important;
+    border-color:var(--line-dark) !important;
+    box-shadow:0 10px 26px -22px rgba(0,0,0,.9) !important;
+  }
+  [data-theme="dark"] #panelTasks #taskView .stat{
+    background-color:var(--surface-2) !important;
+    border-color:var(--line-dark) !important;
+    box-shadow:none !important;
+  }
+  [data-theme="dark"] #panelTasks #taskView .stat:nth-child(1){border-top-color:var(--muted) !important;}
+  [data-theme="dark"] #panelTasks #taskView .stat:nth-child(2){border-top-color:var(--ok) !important;}
+  [data-theme="dark"] #panelTasks #taskView .stat:nth-child(3){border-top-color:var(--sky) !important;}
+  [data-theme="dark"] #panelTasks #taskView .stat:nth-child(4){border-top-color:var(--alert) !important;}
+  [data-theme="dark"] #panelTasks #taskView .eng > .eng-head{
+    border-bottom-color:var(--line-dark) !important;
+  }
+  [data-theme="dark"] #panelTasks #taskView .subsec + .subsec,
+  [data-theme="dark"] #panelTasks #taskView .line .cm-bar,
+  [data-theme="dark"] :is(#adminView, .adm-host) .adm-grp-body,
+  [data-theme="dark"] :is(#adminView, .adm-host) .adm-grp > .adm-grp-head{
+    border-color:var(--line-dark) !important;
+  }
+  /* در حالت شب هم جلوهٔ درخشش روی هیچ کارتی نماند */
+  [data-theme="dark"] .rv::after,
+  [data-theme="dark"] .eng::after,
+  [data-theme="dark"] .rv.adm-k::after{display:none !important;}
+  /* در حالت روز هم: لایهٔ تابش با mix-blend screen روی متن می‌افتاد و
+     نیمهٔ بالای کارت (مثلاً گزارش هر نفر در گزارش روزانه) کمرنگ می‌شد */
+  .eng::after, .rv.adm-k::after{display:none !important;}
+
+  /* کارت بستهٔ نیروی انسانی: هم‌ارتفاع کارت‌های سطح ۲ (حدود ۵۴) */
+  #reportView .hr-card > .hr-head{padding:7px 11px !important;row-gap:2px;}
+  #reportView .hr-head .hs,
+  #reportView .hr-head .hr-no{height:20px;padding:0 7px;}
+  
+  
+  #reportView .hr-card{margin-bottom:8px;}
+
+  /* پنل تطبیق نام: کارنامهٔ هر نام و انتخاب با جست‌وجو */
+  .mt-facts{
+    display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 2px;
+  }
+  .mt-facts span{
+    display:inline-flex;align-items:center;height:var(--h-chip);padding:0 8px;border-radius:var(--r-chip);
+    background:var(--field);color:var(--muted);font-size:var(--t-chip);white-space:nowrap;
+  }
+  
+  
+  
+  .mt-pick{width:100%;}
+  
+  
+
+  /* ================================================================
+     بخش اداری — کارت دو حالته
+     بسته: یک سطر خلاصه (نوع و شمارهٔ سند، طرف، مبلغ، وضعیت، هشدار موعد)
+     باز:  همان کارت کامل قبلی
+     ================================================================ */
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-head{gap:7px;margin:0;align-items:center;}
+  :is(#adminView, .adm-host) .rv.adm-k .adm-title{font-size:12.5px;font-weight:700;line-height:1.6;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;}
+  :is(#adminView, .adm-host) .rv.adm-k .ava.rail{width:26px;height:26px;font-size:10px;}
+  :is(#adminView, .adm-host) .adm-exp .ax{font-size:10px;color:var(--muted);}
+
+  /* سطر خلاصه */
+  :is(#adminView, .adm-host) .adm-line{
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:6px;
+    font-size:var(--t-chip);color:var(--muted);
+  }
+  :is(#adminView, .adm-host) .adm-line .mi-k{
+    background:var(--field);color:var(--ink);height:var(--h-chip);padding:0 8px;border-radius:var(--r-chip);
+    display:inline-flex;align-items:center;gap:4px;font-weight:600;
+  }
+  :is(#adminView, .adm-host) .adm-line .cl-p{
+    color:var(--ink);font-weight:500;max-width:46%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  :is(#adminView, .adm-host) .adm-line .cl-a{color:var(--ink);font-weight:700;}
+  :is(#adminView, .adm-host) .adm-line .cl-st{
+    display:inline-flex;align-items:center;gap:5px;height:var(--h-chip);padding:0 8px;
+    border-radius:var(--r-chip);background:var(--field);color:var(--muted);font-weight:600;
+  }
+  :is(#adminView, .adm-host) .adm-line .cl-st i{width:6px;height:6px;border-radius:999px;background:currentColor;}
+  :is(#adminView, .adm-host) .adm-line .cl-st.ok{background:var(--ok-soft);color:var(--ok);}
+  :is(#adminView, .adm-host) .adm-line .cl-st.info,
+  :is(#adminView, .adm-host) .adm-line .cl-st.st-info{background:var(--sky-soft);color:var(--sky);}
+  :is(#adminView, .adm-host) .adm-line .cl-st.warn,
+  :is(#adminView, .adm-host) .adm-line .cl-st.st-warn{background:var(--warn-soft);color:var(--warn);}
+  :is(#adminView, .adm-host) .adm-line .cl-st.bad,
+  :is(#adminView, .adm-host) .adm-line .cl-st.st-bad{background:var(--alert-soft);color:var(--alert);}
+  :is(#adminView, .adm-host) .adm-line .cl-due{
+    display:inline-flex;align-items:center;height:var(--h-chip);padding:0 8px;border-radius:var(--r-chip);
+    background:var(--alert-soft);color:var(--alert);font-weight:700;
+  }
+  /* حالت باز: خلاصه جمع می‌شود و بدنه باز */
+  :is(#adminView, .adm-host) .rv.adm-k.open > .adm-body{margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft);}
+  
+  :is(#adminView, .adm-host) .rv.adm-k.open .adm-title{-webkit-line-clamp:unset;display:block;}
+  :is(#adminView, .adm-host) .rv.adm-k .adm-body{cursor:auto;}
+  :is(#adminView, .adm-host) .rv.adm-k:hover{border-color:color-mix(in srgb, var(--ink) 18%, var(--line));}
+  /* در حالت بسته دکمه‌های ویرایش و حذف پنهان‌اند تا سطر تمیز بماند */
+  /* ویرایش و حذف در حالت بسته هم در دسترس‌اند (قبلاً پنهان بودند و
+     به نظر می‌رسید کار نمی‌کنند) */
+  
+  /* فهرست: فاصلهٔ کم بین سطرها */
+
+  /* حالت بسته: نوار نظرات پایین سطر خلاصه می‌ماند */
+  :is(#adminView, .adm-host) .rv.adm-k > .cm-bar{margin-top:8px;padding-top:7px;}
+  :is(#adminView, .adm-host) .rv.adm-k{display:flex;flex-direction:column;}
+  /* عرض یکدست: هیچ لایه‌ای کارت را تنگ‌تر نکند */
+  /* عرض یکدست: هیچ لایه‌ای کارت را تنگ‌تر نمی‌کند */
+  :is(#adminView, .adm-host) .adm-grp-body{padding-inline:0;}
+  :is(#adminView, .adm-host) .adm-list-grid{margin:0;padding:0;}
+  :is(#adminView, .adm-host) .rv.adm-k{width:100%;box-sizing:border-box;margin-inline:0;}
+  :is(#adminView, .adm-host) .adm-sec-body{padding-inline:9px;}
+  :is(#adminView, .adm-host) .adm-sec-body > *{margin-inline:0;}
+  :is(#adminView, .adm-host) .adm-grp{margin-inline:0;}
+  :is(#adminView, .adm-host) .adm-grp-body > .adm-list-grid{padding:0;}
+  @media(max-width:520px){ :is(#adminView, .adm-host) .adm-sec-body{padding-inline:7px;} }
+
+  /* ---------- کارت‌های فعالیت ---------- */
+  .dk-head b{font-weight:700;}
+  .dk-pos{font-size:var(--t-chip);color:var(--muted);}
+  .dk-head .x{margin-inline-start:auto;}
+  .dk-dots{display:flex;flex-wrap:wrap;}
+  .dk-dots i{width:18px;border-radius:999px;background:var(--line);cursor:pointer;}
+  .dk-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;}
+  .dk-track::-webkit-scrollbar{display:none;}
+  .dk-card{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;display:flex;flex-direction:column;}
+  
+  
+  
+  
+  
+  .dk-title{
+    margin:0;font-size:15px;font-weight:700;line-height:1.7;color:var(--ink);
+  }
+  .dk-text{
+    margin:0;font-size:var(--t-body);line-height:2;color:var(--muted);
+    max-height:40vh;overflow:auto;
+  }
+  
+  
+  
+  .dk-acts{display:flex;gap:7px;flex-wrap:wrap;}
+  
+  
+  .dk-foot .mini:last-child{margin-inline-start:auto;}
+  @media(max-width:520px){
+    .dk-title{font-size:13.5px;}
+  }
+
+  /* ---------- کارت‌های فعالیت: تمام‌صفحه و مدرن ---------- */
+  .modal.dk-modal{display:flex;flex-direction:column;overflow:hidden;}
+  .dk-head b{letter-spacing:-.2px;}
+  /* نوار پیشرفت استوری‌مانند */
+  .dk-dots{gap:4px;padding:0 16px 6px;}
+  .dk-dots i{flex:1 1 0;height:3px;background:color-mix(in srgb, var(--ink) 12%, transparent);}
+  .dk-dots i.on{background:var(--ink);}
+  .dk-dots i.hot{background:color-mix(in srgb, var(--alert) 40%, transparent);}
+  .dk-dots i.on.hot{background:var(--alert);}
+  .dk-track{padding:0;align-items:stretch;}
+  .dk-card{justify-content:flex-start;border-inline-start:none !important;}
+  .dk-card .dk-text{color:var(--ink);max-height:none;overflow:visible;flex:0 0 auto;min-height:auto;}
+  .dk-card.hot .dk-title{color:var(--ink);}
+  
+  
+  /* دکمه‌های تغییر وضعیت */
+  
+  .dk-sbtn{
+    flex:1 1 auto;min-height:40px;padding:0 14px;border-radius:12px;cursor:pointer;
+    font-family:var(--f);font-size:12.5px;font-weight:700;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  }
+  .dk-sbtn.done{background:var(--ok-soft);border-color:transparent;color:var(--ok);}
+  .dk-sbtn.doing{background:var(--sky-soft);border-color:transparent;color:var(--sky);}
+  .dk-sbtn.todo{background:var(--alert-soft);border-color:transparent;color:var(--alert);}
+  .dk-sbtn.ok{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .dk-sbtn:active{transform:scale(.98);}
+  /* کادر نظر */
+  .dk-cm{display:flex;align-items:flex-end;}
+  .dk-cmin{flex:1 1 auto;resize:none;border:1px solid var(--line);background:var(--surface);font-family:var(--f);color:var(--ink);}
+  .dk-send{flex:0 0 auto;border:none;cursor:pointer;background:var(--ink);color:var(--surface);font-family:var(--f);font-weight:700;}
+  .dk-send.ok{background:var(--ok);}
+  .dk-foot{background:color-mix(in srgb, var(--surface) 90%, transparent);}
+  .dk-foot .mini{min-height:38px;}
+  @media(max-width:520px){
+    .modal.dk-modal{align-self:stretch;}
+  }
+  
+
+  /* ورود نرم کارت‌ها */
+  @keyframes dkIn{from{opacity:0;transform:translateY(8px) scale(.99);}to{opacity:1;transform:none;}}
+  
+  /* عنوان بزرگ و فاصلهٔ نفس‌گیر، بدنه پایین‌چین */
+  
+  .dk-acts{margin-top:2px;}
+  .dk-acts .mini{min-height:38px;}
+  
+
+  /* ---------- کارت‌های فعالیت: پنجره‌ای، پرمحتوا ---------- */
+  .dk-bg{padding:14px;align-items:center;justify-content:center;background:rgba(10,12,16,.55);}
+  .modal.dk-modal{height:auto;max-height:88vh;}
+  .dk-head b{font-size:13.5px;}
+  .dk-track{flex:1 1 auto;min-height:0;}
+  .dk-card{min-height:0;overflow-y:auto;cursor:default;}
+  .dk-card .dk-text{line-height:2;opacity:.75;}
+  
+
+  /* وضعیت فعلی */
+  .dk-stats{display:flex;flex-wrap:wrap;gap:6px;}
+  
+  
+  
+   
+   
+   
+   
+
+  /* آخرین نظرها */
+  .dk-cmlist{display:flex;flex-direction:column;border-radius:12px;}
+  .dk-cmlist.empty{font-size:11px;color:var(--muted);}
+  .dk-cmrow{display:flex;}
+  .dk-cmrow b{display:block;}
+  .dk-cmrow span{display:block;}
+
+  .dk-bottom{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-top:4px;}
+  /* کارت فعالیت v3: خلوت‌تر، باز کردن بالا، تغییر وضعیت بی‌واسطه */
+  
+  
+  /* سربرگ تازهٔ کارت: کپسول دسته › نوع، نشان سطح با نبض، آیکن رفتن */
+  
+  
+   
+  
+  
+  
+  
+  
+    
+  @keyframes dkPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);}80%,100%{box-shadow:0 0 0 7px transparent;}}
+  
+  
+  
+  .dk-card:not(.dk-x) .dk-xbody{display:none;}
+  .dk-card:not(.dk-x) .dk-adm :is(.adm-tags, .adm-more, .adm-toggle, .adm-times){display:none !important;}
+  .dk-xbody{display:flex;flex-direction:column;gap:9px;animation:dkxIn .28s ease both;}
+  @keyframes dkxIn{from{opacity:0;transform:translateY(-4px);}}
+  .dk-xbtn{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:12px;border:1px dashed var(--line);
+    background:transparent;color:var(--muted);font:700 11.5px var(--f);cursor:pointer;}
+  .dk-xbtn svg{width:14px;height:14px;transition:transform .25s;}
+  .dk-xbtn:hover{color:var(--ink);border-style:solid;}
+  .dk-card.dk-x .dk-xbtn svg{transform:rotate(180deg);}
+  .dk-card.dk-x .dk-xbtn{background:var(--field);border-style:solid;}
+  .dk-edit2{border-radius:14px;}
+  .dk-edit2 .dk-ehead{min-height:42px;gap:8px;}
+  .dk-edit2 .dk-eic svg{width:12px;height:12px;}
+  .dk-esum{display:flex;gap:4px;min-width:0;overflow:hidden;margin-inline-start:auto;}
+  .dk-esum i{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted);white-space:nowrap;}
+  .dk-edit2 .dk-esum + .dk-ear{margin-inline-start:4px;}
+  .dk-edit2 .dk-ebody{gap:7px;}
+  
+   
+  
+  
+  
+  .dk-seg2{flex-direction:row !important;align-items:center;gap:8px !important;}
+  .dk-seg2 .dk-gcap{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--muted);min-width:62px;}
+  .dk-seg2 .dk-gbtns{flex:1;display:flex;flex-wrap:nowrap !important;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px;}
+  .dk-seg2 .dk-sbtn{flex:0 0 auto;min-height:30px !important;padding:0 11px !important;border-radius:99px !important;font-size:11px !important;white-space:nowrap;
+    background:var(--surface) !important;border:1px solid var(--line) !important;color:var(--muted) !important;}
+  [data-theme="dark"] .dk-seg2 .dk-sbtn{background:rgba(255,255,255,.05) !important;border-color:rgba(255,255,255,.1) !important;}
+  .dk-seg2 .dk-sbtn.on.done{background:var(--ok) !important;border-color:var(--ok) !important;color:#fff !important;}
+  .dk-seg2 .dk-sbtn.on.info{background:var(--sky-btn,var(--sky)) !important;border-color:var(--sky) !important;color:#fff !important;}
+  .dk-seg2 .dk-sbtn.on.bad{background:var(--alert) !important;border-color:var(--alert) !important;color:#fff !important;}
+  
+  .dk-card .dk-cm textarea{border-radius:12px;}
+  .dk-cmlist.empty{display:none;}
+
+  
+  
+  
+  @media(max-width:520px){
+    .dk-bg{padding:8px;}
+    .modal.dk-modal{max-height:92vh;}
+  }
+
+  /* ---------- انیمیشن چیده‌شدن اجزای کارت ---------- */
+  @keyframes dkItem{
+    from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(2px);}
+    to{opacity:1;transform:none;filter:none;}
+  }
+  @media (prefers-reduced-motion:reduce){ .dk-card > *{animation:none !important;} }
+  .dk-card{animation:none;}
+
+  /* ---------- شدت بحران ---------- */
+  
+  
+  
+  
+  
+  
+  
+  
+   
+  
+  
+   
+  
+   
+  
+  
+  
+
+  /* ---------- عنوان پررنگ‌تر ---------- */
+  .dk-card.fin{border-color:color-mix(in srgb, var(--ok) 45%, var(--line));}
+  
+  
+  .dk-card .dk-title{color:var(--ink);}
+  
+
+  /* ---------- گروه‌های وضعیت ---------- */
+  .dk-grow{display:flex;flex-direction:column;}
+  .dk-gcap{font-size:10px;font-weight:700;color:var(--muted);}
+  .dk-gbtns{display:flex;flex-wrap:wrap;gap:5px;}
+  .dk-gbtns .dk-sbtn{
+    flex:0 1 auto;min-height:30px;padding:0 11px;border-radius:999px;
+    font-size:11px;font-weight:600;background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  }
+  .dk-gbtns .dk-sbtn.done.on{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .dk-gbtns .dk-sbtn.info.on{background:var(--sky-btn,var(--sky));border-color:var(--sky);color:#fff;}
+  .dk-gbtns .dk-sbtn.bad.on{background:var(--alert);border-color:var(--alert);color:#fff;}
+  .dk-gbtns .dk-sbtn.on{font-weight:700;}
+  .dk-gbtns .dk-sbtn:hover{color:var(--ink);}
+
+  /* ---------- مسئول: درشت‌تر ---------- */
+  
+  
+
+  /* ---------- نوار نظر: جمع‌تر، با تگ و تلنگر ---------- */
+  .dk-cm{gap:5px;}
+  .dk-cmin{min-height:32px;max-height:88px;padding:7px 10px;font-size:11px;border-radius:10px;}
+  .dk-ic{
+    flex:0 0 auto;width:32px;height:32px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12.5px;line-height:1;
+  }
+  .dk-ic:hover{color:var(--ink);}
+  .dk-send{min-height:32px;padding:0 13px;border-radius:10px;font-size:11px;}
+  .dk-tagbar{
+    display:flex;flex-wrap:wrap;gap:5px;max-height:104px;overflow:auto;
+    padding:7px;border-radius:10px;background:var(--field);
+  }
+  .dk-tagbar[hidden]{display:none;}
+  .dk-tg{
+    display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 3px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);cursor:pointer;
+    font-family:var(--f);font-size:10.5px;color:var(--ink);
+  }
+  .dk-tg .ava{width:18px;height:18px;font-size:8px;}
+  .dk-tg.on{background:var(--sky-soft);border-color:transparent;color:var(--sky);}
+
+  /* ---------- نظرها ---------- */
+  .dk-cmmore{margin-top:2px;cursor:pointer;font-family:var(--f);font-size:10.5px;font-weight:700;}
+  .dk-cmlist.all{overflow:auto;}
+
+  /* بازگشت کارت اداری به حالت قبلی: همیشه کامل، بدون جمع‌شدن */
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-body{display:block !important;margin-top:8px;padding-top:0;border-top:none;}
+  :is(#adminView, .adm-host) .rv.adm-k > .adm-line{display:none !important;}
+  :is(#adminView, .adm-host) .rv.adm-k .adm-exp{display:none !important;}
+  :is(#adminView, .adm-host) .rv.adm-k{cursor:auto;padding:11px 12px;}
+  :is(#adminView, .adm-host) .rv.adm-k .adm-title{-webkit-line-clamp:unset;display:block;}
+  
+
+  /* عرض همهٔ تقویم‌ها محدود و وسط‌چین، تا روی صفحهٔ پهن کشیده نشوند */
+  .pc-wd, .pc-grid, .tc-grid, .tc-wd{margin-inline:auto;}
+  .tc-cell, .tc-d{aspect-ratio:1/1;height:auto;min-height:0;max-height:52px;}
+  
+
+  /* گروه وضعیت بسته/باز */
+  
+  
+  
+  
+  .dk-gbtns[hidden]{display:none;}
+  .dk-grow{gap:6px;}
+
+  /* مدت‌زمان‌ها */
+  
+  
+  
+  
+   
+   
+   
+
+  /* ---------- فهرست عمودی کارت‌ها ---------- */
+  .dk-list{display:none;flex-direction:column;gap:7px;padding:4px 14px 12px;overflow-y:auto;flex:1 1 auto;}
+  .dk-bg.list-mode .dk-list{display:flex;}
+  .dk-bg.list-mode .dk-track,
+  .dk-bg.list-mode .dk-dots,
+  .dk-bg.list-mode .dk-back,
+  .dk-bg.list-mode [data-dk-prev],
+  .dk-bg.list-mode [data-dk-next]{display:none;}
+  .dk-bg:not(.list-mode) .dk-list{display:none;}
+  @keyframes dkRow{
+    from{opacity:0;transform:translateY(14px) scale(.985);}
+    to{opacity:1;transform:none;}
+  }
+  .dk-row{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:start;cursor:pointer;
+    padding:10px 11px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+    font-family:var(--f);animation:dkRow .5s cubic-bezier(.22,.7,.2,1) both;
+  }
+  .dk-row:hover{border-color:color-mix(in srgb, var(--ink) 20%, var(--line));}
+  .dk-rdot{width:8px;height:8px;flex:0 0 8px;border-radius:999px;background:var(--muted);}
+  .dk-row.hot .dk-rdot{background:var(--alert);}
+  .dk-row.warm .dk-rdot{background:var(--warn);}
+  .dk-row.hot{border-inline-start:3px solid var(--alert);}
+  .dk-row.warm{border-inline-start:3px solid var(--warn);}
+  .dk-rbody{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto;}
+  .dk-rtop{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .dk-rkind{font-size:10px;color:var(--muted);}
+  .dk-rlvl{
+    height:18px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;
+    background:var(--alert-soft);color:var(--alert);font-size:10px;font-weight:700;
+  }
+  .dk-rlvl.warm{background:var(--warn-soft);color:var(--warn);}
+  .dk-rwho{font-size:10px;color:var(--muted);}
+  .dk-rtitle{
+    font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.6;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .dk-rtext{
+    font-size:10.5px;color:var(--muted);line-height:1.7;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .dk-rdays{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;}
+  .dk-rdays b{font-size:15px;font-weight:800;line-height:1;color:var(--alert);}
+  .dk-row.warm .dk-rdays b{color:var(--warn);}
+  .dk-row.calm .dk-rdays b{color:var(--sky);}
+  .dk-rdays u{text-decoration:none;font-size:8.5px;color:var(--muted);}
+  .dk-rgo{
+    flex:0 0 auto;height:26px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;
+    background:var(--ink);color:var(--surface);font-size:10.5px;font-weight:700;
+  }
+  .dk-empty{padding:26px 14px;text-align:center;font-size:12.5px;color:var(--muted);}
+
+  /* ---------- عنوان با نوار رنگی ---------- */
+  
+  
+  
+  
+  .dk-card .dk-title{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.6;}
+
+  /* ---------- زمان‌ها: حلقه ---------- */
+  .dk-rings{display:flex;flex-wrap:wrap;}
+  .dk-ring{position:relative;display:flex;flex-direction:column;align-items:center;}
+  .dk-ring svg{transform:rotate(-90deg);}
+  .dk-ring circle{fill:none;stroke-linecap:round;}
+  .dk-ring circle.bg{stroke:color-mix(in srgb, var(--ink) 8%, transparent);}
+  .dk-ring circle.fg{stroke:var(--muted);transition:stroke-dashoffset .6s ease;}
+  .dk-ring .dk-rnum{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);}
+  .dk-ring .dk-rlab{margin-top:3px;color:var(--muted);text-align:center;line-height:1.5;}
+  .dk-ring.calm circle.fg{stroke:var(--sky);} .dk-ring.calm .dk-rnum{color:var(--sky);}
+  .dk-ring.ok circle.fg{stroke:var(--ok);} .dk-ring.ok .dk-rnum{color:var(--ok);}
+  .dk-ring.warn circle.fg{stroke:var(--warn);} .dk-ring.warn .dk-rnum{color:var(--warn);}
+  .dk-ring.bad circle.fg{stroke:var(--alert);} .dk-ring.bad .dk-rnum{color:var(--alert);}
+
+  /* ---------- پنجرهٔ ثبت تغییرات ---------- */
+  .dk-edit{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);}
+  .dk-ehead{
+    display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 11px;
+    background:var(--field);border:none;cursor:pointer;font-family:var(--f);color:var(--ink);
+  }
+  .dk-ehead .dk-eic{
+    width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+    background:var(--ink);color:var(--surface);font-size:11px;
+  }
+  .dk-ehead .dk-etx{font-size:12.5px;font-weight:700;}
+  .dk-ehead .dk-ear{margin-inline-start:auto;font-size:10px;color:var(--muted);}
+  .dk-ebody{display:flex;flex-direction:column;gap:8px;padding:10px 11px 11px;}
+  .dk-ebody[hidden]{display:none;}
+  .dk-sbtn.big{flex:1 1 100%;min-height:42px;font-size:12.5px;}
+
+  /* ---------- نظرها: حباب شیک ---------- */
+  .dk-cmlist{background:none;border:none;padding:0;gap:6px;}
+  .dk-cmcap{font-size:10px;font-weight:700;color:var(--muted);}
+  .dk-cmrow{
+    align-items:flex-start;gap:8px;padding:8px 10px;border-radius:14px;
+    background:color-mix(in srgb, var(--ink) 3.5%, var(--surface));
+  }
+  .dk-cmrow .ava{width:24px;height:24px;font-size:10px;margin-top:0;}
+  .dk-cmrow b{font-size:11px;font-weight:700;color:var(--ink);}
+  .dk-cmrow span{font-size:11px;line-height:1.95;color:var(--ink);opacity:.8;}
+  .dk-cmlist.empty{
+    background:color-mix(in srgb, var(--ink) 3%, var(--surface));border-radius:12px;padding:10px 12px;
+  }
+  .dk-cmmore{
+    align-self:flex-start;height:26px;padding:0 11px;border-radius:999px;
+    background:var(--sky-soft);color:var(--sky);border:none;
+  }
+
+  /* ---------- سطر انتخاب‌شده در فهرست ---------- */
+  .dk-row.sel{border-color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent);}
+  .dk-bg:not(.list-mode) .dk-open{display:none;}
+
+  /* حلقه‌های زمان: وسط‌چین و بزرگ‌تر */
+  .dk-rings{justify-content:center;gap:14px;padding:2px 0 2px;}
+  .dk-ring{width:70px;}
+  .dk-ring svg{width:56px;height:56px;}
+  .dk-ring circle{stroke-width:5.5;}
+  .dk-ring .dk-rnum{height:56px;font-size:17px;}
+  .dk-ring .dk-rlab{font-size:10px;}
+
+  /* یک خط اطلاعات */
+  .dk-info{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;
+    font-size:11px;color:var(--muted);
+  }
+  .dk-info .dot{width:3px;height:3px;border-radius:999px;background:currentColor;opacity:.5;}
+  .dk-info .dk-i1{font-size:12.5px;font-weight:700;color:var(--ink);background:none;border:none;padding:0;font-family:var(--f);}
+  .dk-info .dk-i1.link{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;color:var(--sky);}
+  .dk-info .dk-amt{font-weight:700;color:var(--ink);}
+  .dk-info .dk-amt u{text-decoration:none;font-size:10px;color:var(--muted);margin-inline-start:3px;}
+  .dk-info .dk-ok{color:var(--ok);font-weight:700;}
+  .dk-info .dk-bad{color:var(--alert);font-weight:700;}
+
+  /* بررسی: عکس و نام افراد */
+  .dk-rv{
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px;justify-content:center;
+    padding:8px 10px;border-radius:14px;background:color-mix(in srgb, var(--sky) 7%, var(--surface));
+  }
+  .dk-rvcap{font-size:10.5px;font-weight:700;color:var(--sky);}
+  .dk-rvp{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
+  .dk-rvn{
+    display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 3px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);font-size:10.5px;color:var(--ink);
+  }
+  .dk-rvn .ava{width:19px;height:19px;font-size:8px;}
+  .dk-rvn.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok);}
+  .dk-rvn i{font-style:normal;font-size:10px;}
+
+  /* عنوان و متن وسط‌چین‌تر */
+  .dk-card .dk-text{text-align:center;}
+  
+  .dk-card .dk-title{text-align:center;}
+  
+
+  /* سرتیتر دسته‌ها در فهرست کارت‌ها */
+  .dk-ghd{
+    display:flex;align-items:center;gap:8px;padding:10px 2px 2px;
+    animation:dkRow .5s cubic-bezier(.22,.7,.2,1) both;
+  }
+  .dk-ghd b{font-size:12.5px;font-weight:800;color:var(--ink);}
+  .dk-ghd .dk-ghn{
+    height:19px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;
+    background:var(--field);color:var(--muted);font-size:10px;font-weight:600;
+  }
+  .dk-ghd .dk-ghh{
+    height:19px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;
+    background:var(--alert-soft);color:var(--alert);font-size:10px;font-weight:700;
+  }
+  .dk-ghd + .dk-row{margin-top:2px;}
+
+  /* ---------- سه دسته ---------- */
+  .dk-cats{display:none;flex-direction:column;gap:9px;padding:8px 14px 14px;overflow-y:auto;flex:1 1 auto;}
+  .dk-bg.cats-mode .dk-cats{display:flex;}
+  .dk-bg.cats-mode .dk-tabs,
+  .dk-bg.cats-mode .dk-dots,
+  .dk-bg.cats-mode .dk-track,
+  .dk-bg.cats-mode .dk-list,
+  .dk-bg.cats-mode .dk-open,
+  .dk-bg.cats-mode .dk-back,
+  .dk-bg.cats-mode .dk-cats-btn,
+  .dk-bg.cats-mode [data-dk-cats],
+  .dk-bg.cats-mode [data-dk-prev],
+  .dk-bg.cats-mode [data-dk-next]{display:none;}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+   
+   
+  
+  
+  
+  
+  
+  
+  
+
+  /* ---------- تب دسته‌ها بالای کارت‌ها ---------- */
+  .dk-tabs{display:none;overflow-x:auto;scrollbar-width:none;}
+  .dk-tabs::-webkit-scrollbar{display:none;}
+  .dk-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-family:var(--f);font-size:10.5px;font-weight:700;color:var(--muted);}
+  .dk-tab span{
+    height:16px;min-width:16px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;
+    justify-content:center;background:var(--field);font-size:10px;
+  }
+  .dk-tab.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  .dk-tab.on span{background:rgba(255,255,255,.22);}
+  .dk-tab.empty{opacity:.5;}
+  .dk-bg.list-mode .dk-open{display:inline-flex;}
+
+  /* عکس مسئولان روی کارت اجرایی */
+  .dk-ppl{display:inline-flex;flex-wrap:wrap;gap:5px;}
+  .dk-p1{
+    display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 3px;border-radius:999px;
+    background:var(--field);font-size:11px;font-weight:600;color:var(--ink);
+  }
+  .dk-p1 .ava{width:22px;height:22px;font-size:8.5px;}
+
+  /* موانع */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  .dk-blktxt{
+    flex:1 1 auto;min-height:32px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);padding:0 10px;font-family:var(--f);font-size:11px;color:var(--ink);
+  }
+  .dk-send.sm{min-height:32px;padding:0 12px;font-size:11px;}
+
+  /* سرتیتر هر شخص در فهرست ادمین */
+  .dk-phd{
+    display:flex;align-items:center;gap:7px;padding:10px 2px 3px;
+    animation:dkRow .5s cubic-bezier(.22,.7,.2,1) both;
+  }
+  .dk-phd .ava{width:24px;height:24px;font-size:10px;}
+  .dk-phd b{font-size:12.5px;font-weight:800;color:var(--ink);}
+  .dk-rrole{
+    height:18px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;
+    background:var(--sky-soft);color:var(--sky);font-size:10px;font-weight:700;
+  }
+
+  /* کارت‌های آماده‌نشده: قالب سبک تا کشیدن روان بماند */
+  .dk-card{content-visibility:auto;contain-intrinsic-size:420px;}
+  .dk-card.holder{justify-content:center;align-items:center;}
+  .dk-skel{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:24px 10px;}
+  .dk-skel b{font-size:13.5px;font-weight:700;color:var(--ink);}
+  .dk-skel span{font-size:11px;color:var(--muted);}
+  .dk-track{scroll-behavior:smooth;}
+
+  /* پنجرهٔ نظرات کارت اداری زیر خودِ کارت باز شود */
+
+  /* نشان شدت به‌جای شمارنده */
+  
+  
+  
+
+  /* بج دسته‌ها و انتخاب افراد */
+  .dk-tabs{gap:7px;padding:6px 14px 8px;}
+  .dk-tab{height:30px;padding:0 13px;}
+  
+  .dk-pchip{
+    display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 3px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);cursor:pointer;
+    font-family:var(--f);font-size:10px;color:var(--muted);
+  }
+  .dk-pchip .ava{width:18px;height:18px;font-size:7.5px;}
+  .dk-pchip.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+  .dk-bg.list-mode .dk-cardsbtn{display:inline-flex;}
+  .dk-bg:not(.list-mode) .dk-cardsbtn{display:none;}
+  .dk-bg.cats-mode .dk-cardsbtn{display:none;}
+  /* دکمهٔ کارت‌ها کنار دکمهٔ حالت شب */
+  .app-head .deck-btn{margin-inline-start:2px;}
+
+  /* ---------- پنل من ---------- */
+  .pf-links{display:flex;flex-direction:column;gap:8px;}
+  .pf-link{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:start;cursor:pointer;
+    padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+    font-family:var(--f);
+  }
+  .pf-link:hover{border-color:color-mix(in srgb, var(--ink) 20%, var(--line));}
+  .pf-link .pl-ic{
+    width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:inline-flex;
+    align-items:center;justify-content:center;background:var(--sky-soft);color:var(--sky);
+  }
+  .pf-link .pl-ic svg{width:17px;height:17px;}
+  .pf-link .pl-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
+  .pf-link .pl-tx b{font-size:12.5px;font-weight:700;color:var(--ink);}
+  .pf-link .pl-tx span{font-size:10.5px;color:var(--muted);}
+  .pf-link .pl-ar{font-size:17px;color:var(--muted);}
+
+  /* ---------- تقویم‌های پروفایل و فعالیت: ابعاد مرتب ---------- */
+  #profileBody .tc-grid, #profileBody .tc-wd,
+  #panelTasks .tc-grid, #panelTasks .tc-wd{margin-inline:auto;}
+  #profileBody .tcal, #panelTasks #taskCal .tcal{padding:11px 12px;}
+  #profileBody .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+  
+
+  /* نوار برگه‌ها روی صفحهٔ پهن: دکمه‌ها عرض را پر می‌کنند، نه اینکه
+     گوشهٔ راستِ یک نوار خالی جمع شوند */
+  /* نوار برگه‌ها روی صفحهٔ پهن: هم‌اندازهٔ بقیهٔ برنامه — نه ریز، نه درشت */
+  @media(min-width:700px){
+    .tabs{gap:8px;padding:7px 10px;justify-content:stretch;}
+    .tabs button{
+      flex:1 1 0;max-width:none;min-height:40px;justify-content:center;gap:7px;
+      font-size:12.5px;font-weight:600;
+    }
+    .tabs button svg{width:16px;height:16px;}
+    .tabs button .tb-lbl, .tabs button span:last-child{font-size:12.5px;font-weight:600;}
+  }
+
+  /* کپسول‌های انتخاب ماه */
+  .month-caps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;}
+  .month-caps .mcap{font-size:10.5px;padding:0 10px;height:26px;}
+
+  /* انتخاب تخصص در تطبیق دستی */
+  .mt-sk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;}
+  .mt-sk.empty{font-size:10px;color:var(--muted);}
+  .mt-skcap{font-size:10px;color:var(--muted);font-weight:600;}
+  .mt-skc{
+    height:24px;padding:0 9px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    font-family:var(--f);font-size:10px;
+  }
+  .mt-skc.on{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700;}
+
+  /* ================================================================
+     تقویم فعالیت‌ها — بازچینش خانه‌ها
+     اندازه‌های قبلی با تغییر مقیاس فونت و نسبت ۱:۱ به‌هم ریخته بود:
+     عدد روز کنار می‌افتاد، عکس‌ها از خانه بیرون می‌زدند و کپسول «+N»
+     روی مرز می‌نشست. حالا هر خانه سه ردیف منظم دارد:
+       عدد روز · عکس‌ها · نقطه‌های وضعیت
+     ================================================================ */
+  
+  #panelTasks .tc-cell, #profileBody .tc-cell,
+  .tc-cell{
+    aspect-ratio:auto !important;
+    min-height:58px !important;max-height:none !important;
+    display:grid !important;grid-template-rows:14px auto auto auto;
+    align-content:center;justify-items:center;gap:2px;
+    padding:4px 3px !important;overflow:hidden;
+  }
+  .tc-cell > b{grid-row:2;}
+  .tc-cell > .tc-faces{grid-row:3;}
+  .tc-cell > .tc-dots{grid-row:4;}
+  .tc-cell > b{
+    font-family:var(--f) !important;font-size:12.5px;font-weight:700;line-height:1;
+    color:var(--ink);letter-spacing:0;
+  }
+  /* شمارندهٔ گوشه: کپسول کوچک، نه متن معلق روی لبه */
+  /* شمارندهٔ تعداد موعد: ردیف خودش در بالای خانه، نه روی عدد روز */
+  .tc-cell > u{
+    position:static;grid-row:1;justify-self:end;align-self:start;
+    min-width:15px;height:14px;padding:0 4px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--field);border:1px solid var(--line);
+    font-family:var(--f);font-size:8px;font-weight:700;color:var(--muted);
+    line-height:1;margin:0;
+  }
+  /* عکس‌ها: حداکثر دو تا، جمع و جدا از عدد */
+  .tc-faces{gap:2px;max-width:100%;overflow:hidden;}
+  .tc-faces .ava:nth-child(n+3){display:none;}
+  .tc-faces em{padding:0 3px;}
+  .tc-dots{gap:3px;min-height:6px;}
+  @media(min-width:700px){
+    .tc-cell{min-height:64px !important;}
+    .tc-cell > b{font-size:12.5px;}
+  }
+  [data-theme="dark"] .tc-cell > u{background:var(--surface);border-color:var(--line);}
+
+  /* ردیف نام روزها باید همان شبکهٔ خانه‌ها را داشته باشد؛ با اندازه‌های
+     جدید، ستون‌هایش با روزها هم‌تراز نبود. */
+  .tc-wd, .tc-grid{display:grid !important;grid-template-columns:repeat(7, minmax(0,1fr)) !important;gap:5px !important;margin-inline:auto;}
+  
+  
+  
+
+  /* فعالیت عمومی: هم‌شکل بقیهٔ بخش‌های اداری */
+  :is(#adminView, .adm-host) .gen-group{background:var(--surface);border:1px solid var(--glass-line);}
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm{display:flex !important;align-items:center;margin:0 0 8px;padding:0 !important;background:none !important;border:none !important;}
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm b{color:var(--ink) !important;}
+  
+  
+  :is(#adminView, .adm-host) .gen-row-item .who{color:var(--ink);min-width:0;}
+  :is(#adminView, .adm-host) .gen-row-item .t{color:var(--ok);}
+  :is(#adminView, .adm-host) .gen-row-item .t.no{color:var(--alert);}
+  :is(#adminView, .adm-host) .gen-row-item .mark{border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border:none;cursor:pointer;}
+  :is(#adminView, .adm-host) .gen-row-item .mark.ok{background:var(--ok-soft);color:var(--ok);}
+  :is(#adminView, .adm-host) .gen-row-item .mark.no{background:var(--alert-soft);color:var(--alert);}
+
+  /* ردیف نام روزها در تقویم فعالیت‌ها (jc-week) با همان شبکهٔ خانه‌ها */
+  .jc-week{display:grid !important;grid-template-columns:repeat(7, minmax(0,1fr)) !important;gap:5px !important;margin:0 auto 5px;}
+  .jc-week span{
+    display:flex;align-items:center;justify-content:center;min-width:0;
+    font-family:var(--f);font-size:10px;font-weight:600;color:var(--muted);
+  }
+  @media(min-width:700px){
+    .jc-week span{font-size:10.5px;}
+  }
+
+  /* حلقهٔ «از ابلاغ» در گوشهٔ کارت فعالیت عمومی می‌نشیند تا عنوان
+     در یک خط جا شود */
+  :is(#adminView, .adm-host) .gen-group{position:relative;}
+  
+  /* عنوان یک سطر کامل می‌گیرد؛ کپسول‌ها و دکمه‌ها سطر بعد */
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm{flex-wrap:wrap;}
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm b{
+    flex:1 1 100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  }
+  :is(#adminView, .adm-host) .gen-group > .zone-head.sm::after{display:none !important;}
+

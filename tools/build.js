@@ -68,7 +68,7 @@ function deadPruner(html){
   let outHtml = parts.join('');
   /* توضیح‌های HTML (به‌جز شرطی) */
   outHtml = outHtml.replace(/<!--(?!\[if)[\s\S]*?-->/g, '');
-  /* نشانهٔ «ساخته‌شده»: این فایل را ویرایش نکنید؛ منبع src/index.html است */
+  /* نشانهٔ «ساخته‌شده»: این فایل را ویرایش نکنید؛ منبع src/app/ است */
   outHtml = outHtml.replace(/^(<!doctype html>)/i, '$1<!-- built from src/index.html — edit the source, then tools/build.sh -->');
   fs.writeFileSync(out, outHtml);
   const kb = n => Math.round(n / 1024);

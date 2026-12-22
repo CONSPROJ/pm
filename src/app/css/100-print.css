@@ -1,0 +1,196 @@
+  /* ---------- خروجی PDF (چاپ) ---------- */
+  #printArea{display:none;}
+  @media print{
+    @page{size:A4;margin:13mm 12mm;}
+    /* فرم مصالح روی A5 افقی چاپ می‌شود */
+    @page mat{size:A5 landscape;margin:8mm 9mm;}
+    #printArea section.mat-form{page:mat;break-after:avoid;page-break-after:avoid;}
+    #printArea section.mat-form > *:last-child{margin-bottom:0;}
+    /* خروجی بخش اداری: A4 افقی، هر دسته از صفحهٔ تازه */
+    @page admx{size:A4 landscape;margin:9mm 8mm;}
+    #printArea section.adm-xp{page:admx;}
+    #printArea section.adm-xp + section.adm-xp{break-before:page;page-break-before:always;}
+    #printArea .adm-xp h2{font-size:12pt;margin:4px 0 6px;font-weight:800;}
+    #printArea .adm-xp h2 small{font-size:8.5pt;font-weight:500;color:#555;}
+    #printArea .adm-xt{width:100%;border-collapse:collapse;font-size:6.8pt;line-height:1.5;}
+    #printArea .adm-xt th, #printArea .adm-xt td{border:1px solid #999;padding:2px 3px;text-align:right;vertical-align:top;}
+    #printArea .adm-xt th{background:#e9ecf1;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    #printArea .adm-xt tbody tr:nth-child(even) td{background:#f6f7f9;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    #printArea .adm-xt td.n{text-align:center;white-space:nowrap;}
+    #printArea .adm-xt tr{break-inside:avoid;}
+    #printArea .adm-xt thead{display:table-header-group;}
+    #printArea .adm-xe{font-size:9pt;color:#555;}
+    html,body{background:#fff !important;background-image:none !important;}
+    *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}
+    body > *:not(#printArea){display:none !important;}
+    #printArea{display:block;color:#000;font-family:'Vazirmatn',sans-serif;}
+    .pr-head{display:flex;align-items:flex-start;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;}
+    .pr-logo{width:34px;height:34px;flex:0 0 34px;}
+    .pr-logo svg{width:34px;height:34px;}
+    .pr-head h1{font-size:15pt;margin:0 0 2px;font-weight:800;}
+    .pr-head .sub{font-size:9pt;color:#444;}
+    .pr-id{margin-inline-start:auto;font-size:9pt;border:1px solid #999;padding:6px 9px;line-height:1.75;min-width:44mm;}
+    .pr-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:6px;}
+    .pr-meta div{border:1px solid #bbb;padding:5px 8px;font-size:8.5pt;color:#444;}
+    .pr-meta b{display:block;font-size:11pt;color:#000;font-weight:600;}
+    h2.pr-t{font-size:11pt;margin:15px 0 6px;border-bottom:1px solid #000;padding-bottom:3px;}
+    table.pr{width:100%;border-collapse:collapse;font-size:9pt;table-layout:fixed;}
+    table.pr td{word-wrap:break-word;overflow-wrap:break-word;}
+    table.pr th,table.pr td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:right;}
+    table.pr th{background:#ededed;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    table.pr tfoot td{background:#f5f5f5;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    table.pr td.c,table.pr th.c{text-align:center;width:15mm;}
+    table.pr td.idx,table.pr th.idx{text-align:center;width:9mm;}
+    .pr-note{font-size:8pt;color:#555;margin-top:3mm;}
+
+    /* ---------- فرم درخواست مصالح، هم‌شکل نسخهٔ کاغذی ---------- */
+    .mat-form{font-size:9pt;}
+    .mat-form .mp-t1{text-align:center;font-size:11pt;font-weight:700;margin-bottom:1mm;}
+    .mat-form .mp-t2{text-align:center;font-size:10pt;font-weight:700;margin-bottom:3mm;}
+    .mat-form table{width:100%;border-collapse:collapse;}
+    .mat-form table th, .mat-form table td{
+      border:1px solid #000;padding:1.6mm 2mm;font-size:8.5pt;
+      text-align:right;vertical-align:middle;
+    }
+    
+    
+    .mat-form .mp thead th{
+      background:#e8e8e8;font-weight:700;text-align:center;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .mat-form .mp td.c{text-align:center;}
+    .mat-form .mp tbody td{height:7mm;}
+    
+    .mat-form .mp tfoot td{height:16mm;vertical-align:top;}
+    
+    
+    /* فرم خانه‌ای (بدون جدول). خطوط را فاصلهٔ شبکه می‌کشد، نه حاشیهٔ
+       هر خانه — اینطور بی‌توجه به جای خانه‌ها، همیشه منظم می‌افتد. */
+    .mat-form .mf-head, .mat-form .mf-row{
+      display:grid;gap:.3mm;background:#000;border:.3mm solid #000;
+      margin-bottom:2.5mm;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .mat-form .mf-head, .mat-form .mf-row{grid-template-columns:repeat(6,1fr);}
+    .mat-form .mf-f.half{grid-column:span 3;}
+    .mat-form .mf-f{
+      background:#fff;padding:1.4mm 2mm;min-height:9mm;grid-column:span 2;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .mat-form .mf-f.wide{grid-column:1 / -1;}
+    .mat-form .mf-f > span{display:block;font-size:7pt;color:#555;margin-bottom:.6mm;}
+    .mat-form .mf-f > b{font-size:9.5pt;font-weight:700;}
+    
+    
+    
+    
+    
+    
+    .mat-form .mp-note{margin-top:2.5mm;font-size:7.5pt;color:#333;}
+    /* دو فرم مصالح در هر A4؛ هر فرم نیم برگ و امضایش داخل همان نیم */
+    @page matp{size:A4;margin:8mm 10mm;}
+    #printArea section.matp{page:matp;display:flex;flex-direction:column;}
+    #printArea section.matp + section.matp{break-before:page;page-break-before:always;}
+    .mat-form.mf2{height:136mm;box-sizing:border-box;padding:0 .6mm;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid;page-break-inside:avoid;}
+    .mat-form.mf2 .mf-head, .mat-form.mf2 .mf-row{margin-bottom:2mm;}
+    .mat-form.mf2 .pr-sign.mf2-sign{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:auto;}
+    .mat-form.mf2 .pr-sign .ps-box{height:20mm;}
+    .mf2-cut{border-top:1px dashed #999;margin:3mm 0;}
+    .mat-form .mp-face{display:inline-flex;align-items:center;gap:2mm;}
+    .mat-form .mp-face img, .mat-form .mp-face i.ph{
+      width:8mm;height:8mm;border-radius:50%;object-fit:cover;
+      border:1px solid #bbb;background:#f2f2f2;display:inline-block;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .mat-form .mp-face i.ph{
+      font-style:normal;text-align:center;line-height:8mm;font-size:6pt;color:#666;
+    }
+    .mat-form .mp-face b{font-size:8.5pt;font-weight:700;}
+    table.pr tr.pr-none-row td{color:#666;background:#fafafa;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    /* جدول کارگری پرسطر است: ریزتر و جمع‌تر تا در A4 جا شود */
+    table.pr.wrk{font-size:8pt;}
+    table.pr.wrk th, table.pr.wrk td{padding:2.5px 4px;line-height:1.55;vertical-align:middle;}
+    table.pr.wrk td.idx, table.pr.wrk th.idx{width:7mm;}
+    table.pr.wrk tr{page-break-inside:avoid;}
+    table.pr.wrk td.c, table.pr.wrk th.c{font-family:inherit;white-space:nowrap;}
+    /* نام کارگر و نشان وضعیت زیرش */
+    table.pr.wrk td.pr-nm{font-weight:600;}
+    table.pr.wrk td.pr-nm u.pr-tag{
+      display:block;text-decoration:none;font-size:6.8pt;font-weight:400;color:#a33;
+    }
+    table.pr.wrk td.pr-nm u.pr-tag.pr-chg{color:#7a5300;font-size:6.3pt;line-height:1.45;}
+    /* مسئول: عکس کوچک کنار نام */
+    table.pr.wrk td.pr-who{white-space:nowrap;}
+    table.pr.wrk td.pr-who .pw-ava{
+      width:6mm;height:6mm;border-radius:50%;object-fit:cover;
+      border:1px solid #ccc;vertical-align:middle;margin-inline-end:1.5mm;
+      display:inline-block;background:#f0f0f0;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    table.pr.wrk td.pr-who .pw-ava.ph{
+      text-align:center;line-height:6mm;font-size:5.5pt;color:#666;
+    }
+    table.pr.wrk td.pr-who .pw-nm{
+      display:inline-block;vertical-align:middle;font-size:7.2pt;
+      max-width:23mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .pr-signwrap{margin-top:8mm;page-break-inside:avoid;}
+    .pr-signttl{font-size:9.5pt;font-weight:700;margin-bottom:3mm;
+      border-bottom:1px solid #000;padding-bottom:2mm;}
+    .pr-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;}
+    .pr-sign .ps-box{
+      border:1px solid #999;border-radius:2px;padding:2.5mm 3mm 2mm;
+      height:28mm;box-sizing:border-box;overflow:hidden;
+      display:grid;grid-template-rows:auto 1fr;gap:0;
+    }
+    .pr-sign .ps-box > *{border:0 !important;}
+    .pr-sign .ps-top{display:flex;align-items:center;gap:2.5mm;min-width:0;}
+    .pr-sign .ps-ava{
+      width:11mm;height:11mm;border-radius:50%;object-fit:cover;
+      flex:0 0 11mm;box-sizing:border-box;
+      border:1px solid #bbb !important;background:#f2f2f2;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .pr-sign .ps-ava.ph{
+      display:inline-flex;align-items:center;justify-content:center;font-size:8pt;color:#666;
+    }
+    .pr-sign .ps-nm{display:flex;flex-direction:column;line-height:1.45;min-width:0;flex:1 1 auto;}
+    .pr-sign .ps-nm b{font-size:8.5pt;font-weight:700;color:#000;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .pr-sign .ps-nm u{text-decoration:none;font-size:7pt;color:#555;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .pr-sign .ps-line{
+      display:block;align-self:end;border-top:1px dotted #999 !important;
+      padding-top:1mm;font-size:7pt;color:#888;
+    }
+    thead{display:table-header-group;}
+    tfoot{display:table-row-group;}
+    tr{break-inside:avoid;}
+    .pr-iss-row{display:flex;gap:7px;font-size:9.5pt;line-height:1.9;padding:1px 0;break-inside:avoid;}
+    .pr-iss-row .n{min-width:9mm;font-weight:600;}
+    .pr-iss-row .who{color:#555;font-size:8.5pt;}
+    .pr-eng{font-size:10pt;font-weight:700;margin:8px 0 4px;border-bottom:1px solid #ccc;padding-bottom:2px;}
+    .pr-none{font-size:9.5pt;color:#555;border:1px dashed #bbb;padding:7px 9px;}
+    .pr-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;break-inside:avoid;}
+    .pr-charts .b{border:1px solid #bbb;padding:8px 10px;}
+    .pr-charts h4{margin:0 0 6px;font-size:9.5pt;}
+    .pr-charts svg{max-width:42mm;}
+    .pr-bars .cbar{display:flex;align-items:center;gap:6px;font-size:9pt;padding:2px 0;break-inside:avoid;}
+    .pr-bars .cbar .nm{flex:0 0 32mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .pr-bars .cbar .tr{flex:1;display:flex;flex-direction:column;gap:1.5px;}
+    .pr-bars .cbar .tr i{display:block;background:#666 !important;height:3mm;border-radius:2mm;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .pr-bars .cbar .tr i.p{height:1.6mm;background:#bbb !important;}
+    .pr-bars .cbar b{min-width:8mm;text-align:left;}
+    .pr-bars .cbar .dl{min-width:10mm;text-align:left;}
+    .pr-bars .cbar-legend{font-size:8pt;color:#555;margin-bottom:3px;}
+    #printArea .lg-row{font-size:8.5pt;padding:2px 0;}
+    #printArea svg circle,#printArea .lg-row .d{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .pr-sign.simple{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;break-inside:avoid;}
+    .pr-sign.simple > div{border:1px solid #999;height:23mm;padding:5px 8px;font-size:8.5pt;color:#444;}
+    .pr-foot{margin-top:10px;padding-top:5px;border-top:1px solid #ccc;font-size:8pt;color:#555;display:flex;justify-content:space-between;}
+  }
+
+
+

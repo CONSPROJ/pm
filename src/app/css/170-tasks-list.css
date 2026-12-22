@@ -1,0 +1,424 @@
+  /* ================================================================
+     لیست فعالیت — هم‌خانواده با بقیهٔ صفحات
+     مقیاس تایپ و کپسول‌ها از برگهٔ «گزارش‌ها» گرفته شده:
+       سرتیتر پنجره ۱۳ · نام شخص ۱۳٫۵ · عنوان فعالیت ۱۳ · متن فرعی ۱۱
+       کپسول ۱۰٫۵ با ارتفاع ۲۰ و حاشیهٔ نازک
+     روی گوشی همه نیم تا یک پیکسل کوچک‌تر، مثل بقیهٔ برنامه.
+     ================================================================ */
+  #panelTasks{
+    --tk-paper:var(--surface);
+    --tk-sunk:var(--field);
+    --tk-line:var(--line);
+    --tk-line-2:var(--line-soft);
+    --tk-sub:var(--muted);
+    --tk-warn:var(--warn); --tk-warn-bg:var(--warn-soft); --tk-warn-brd:var(--warn-line);
+    --tk-t-head:12.5px; --tk-t-name:12.5px; --tk-t-title:12.5px; --tk-t-body:var(--t-body);
+    --tk-t-small:var(--t-small); --tk-t-chip:var(--t-chip); --tk-chip-h:var(--h-chip);
+  }
+  @media(max-width:640px){
+    #panelTasks{
+      --tk-t-head:12.5px; --tk-t-name:12px; --tk-t-title:12px; --tk-t-body:11.5px;
+      --tk-t-small:var(--t-small); --tk-t-chip:var(--t-chip); --tk-chip-h:var(--h-chip);
+    }
+  }
+
+  /* فونت: همان Vazirmatn بقیهٔ برنامه؛ ارقام بدون فاصلهٔ حروف */
+  #panelTasks .tt-n, #panelTasks .meta, #panelTasks .n, #panelTasks .sec-count,
+  #panelTasks .task-times, #panelTasks .task-times *, #panelTasks .due-ring b,
+  #panelTasks .stat b, #panelTasks table.tl td{
+    font-family:var(--f) !important;letter-spacing:0 !important;
+  }
+
+  /* ---------- کپسول پایه (مثل .pill برگهٔ گزارش‌ها) ---------- */
+  #panelTasks #taskView .tt-n,
+  #panelTasks #taskView .subsec-head .n,
+  #panelTasks #taskView .zone-head .n,
+  #panelTasks #taskCal .tt-n{
+    display:inline-flex;align-items:center;height:var(--tk-chip-h);padding:0 8px;border-radius:999px;
+    font-size:var(--tk-t-chip);font-weight:500;line-height:1;white-space:nowrap;
+    background:var(--surface);color:var(--muted);border:1px solid var(--line);
+  }
+  #panelTasks #taskView .sec-alert,
+  #panelTasks #taskView .sec-count{flex-basis:20px;font-size:10px;}
+
+  /* ---------- پنجره‌های بیرونی ---------- */
+  #panelTasks #taskView .tcal.tpanel{background:var(--tk-paper) !important;border:1px solid var(--glass-line) !important;border-radius:16px;margin-bottom:10px;}
+  #panelTasks #taskView .tcal.tpanel > .tcal-toggle{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;background:none !important;border:none !important;}
+  #panelTasks #taskView .tcal.tpanel.open > .tcal-toggle{padding-bottom:0;border-bottom:none !important;}
+  #panelTasks #taskView .tcal.tpanel.open > .tcal-body{border-top:1px solid var(--line-soft);margin-top:11px;padding-top:11px;}
+  #panelTasks #taskView .tcal-toggle .tt-ico{display:inline-flex;align-items:center;background:none;color:var(--sky);}
+  #panelTasks #taskView .donep .tt-ico{color:var(--ok);}
+  #panelTasks #taskView .tcal-toggle .tt-ico svg{width:17px;height:17px;}
+  #panelTasks #taskView .tcal-toggle > b{
+    font-size:var(--tk-t-head);font-weight:700;color:var(--ink);
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  #panelTasks #taskView .tcal-toggle .tt-n{margin-inline-start:auto;}
+  #panelTasks #taskView .tcal-toggle .sec-alert-wrap{order:3;margin:0;}
+  #panelTasks #taskView .tcal-toggle .tt-arrow{order:4;font-size:10px;color:var(--muted);margin:0;}
+  #panelTasks #taskView .tcal.tpanel > .tcal-body{background:none;}
+
+  #panelTasks #taskFiltersHost{flex-direction:column;margin-bottom:12px;}
+  #panelTasks #taskFiltersHost .toolbar.filterbox,
+  #panelTasks #taskFiltersHost .fdrawer{margin:0;}
+
+  /* ---------- آمار (همان کارت‌های آمار گزارش‌ها) ---------- */
+  #panelTasks #taskView .stats{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px !important;
+  }
+  @media(max-width:520px){ #panelTasks #taskView .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;} }
+  #panelTasks #taskView .stat{
+    background:var(--surface) !important;border:1px solid var(--glass-line) !important;border-top:3px solid var(--line) !important;
+    text-align:start;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 12px 28px -22px rgba(20,25,45,.5) !important;
+  }
+  #panelTasks #taskView .stat:nth-child(1){border-top-color:var(--ink) !important;}
+  #panelTasks #taskView .stat:nth-child(2){border-top-color:var(--ok) !important;}
+  #panelTasks #taskView .stat:nth-child(3){border-top-color:var(--sky) !important;}
+  #panelTasks #taskView .stat:nth-child(4){border-top-color:var(--alert) !important;}
+  #panelTasks #taskView .stat span{display:block;font-size:10px;font-weight:400;color:var(--muted);}
+  #panelTasks #taskView .stat b{display:block;line-height:1.5;color:var(--ink);}
+
+  /* ---------- کارت شخص (سرتیتر آبی کم‌رنگ، مثل کارت گزارش‌دهنده) ---------- */
+  #panelTasks #taskView .eng{background:var(--surface) !important;border:1px solid var(--glass-line) !important;border-radius:14px;box-shadow:0 10px 24px -22px rgba(20,25,45,.5) !important;}
+  #panelTasks #taskView .eng.has-alert{border-inline-start:3px solid var(--alert) !important;}
+  #panelTasks #taskView .eng > .eng-head{
+    display:grid;align-items:center;column-gap:9px;row-gap:1px;
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"ava name alert ar" "ava meta alert ar";
+    min-height:0;padding:7px 12px;text-align:start;
+    background:var(--sky-soft) !important;border:none !important;
+    border-bottom:1px solid transparent !important;box-shadow:none !important;
+  }
+  [data-theme="dark"] #panelTasks #taskView .eng > .eng-head{background:rgba(127,180,208,.10) !important;}
+  #panelTasks #taskView .eng.open > .eng-head{border-bottom-color:var(--sky-line) !important;}
+  [data-theme="dark"] #panelTasks #taskView .eng.open > .eng-head{border-bottom-color:var(--glass-brd) !important;}
+  #panelTasks #taskView .eng-head .ava{grid-area:ava;width:28px;height:28px;font-size:10.5px;}
+  #panelTasks #taskView .eng-head > b{
+    grid-area:name;align-self:end;justify-self:start;
+    font-size:var(--tk-t-name);font-weight:700;line-height:1.5;color:var(--sky) !important;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  #panelTasks #taskView .eng-head .meta{
+    grid-area:meta;align-self:start;justify-self:start;margin:0;padding:0;height:auto;border:none;background:none;
+    font-size:var(--tk-t-small);font-weight:400;color:var(--muted);line-height:1.5;
+  }
+  #panelTasks #taskView .eng-head .sec-alert-wrap{grid-area:alert;margin:0;}
+  #panelTasks #taskView .eng-head .eng-ar{grid-area:ar;font-size:10px;color:var(--muted);margin:0;}
+  #panelTasks #taskView .eng > .eng-body{padding:4px 12px 12px;background:none !important;}
+  @media(max-width:520px){
+    #panelTasks #taskView .eng > .eng-head{padding:8px 11px;column-gap:8px;}
+    #panelTasks #taskView .eng > .eng-body{padding:2px 9px 10px;}
+  }
+
+  /* ---------- زیربخش: فقط سرتیتر ---------- */
+  #panelTasks #taskView .subsec{
+    background:none !important;border:none !important;border-radius:0;box-shadow:none !important;margin:4px 0 0;padding:0;
+  }
+  #panelTasks #taskView .subsec + .subsec{border-top:1px solid var(--line-soft) !important;margin-top:6px;}
+  #panelTasks #taskView .subsec::before,
+  #panelTasks #taskView .subsec > .subsec-head::before{display:none !important;}
+  #panelTasks #taskView .subsec > .subsec-head{display:flex;align-items:center;gap:7px;padding:5px 0;background:none !important;border:none !important;box-shadow:none !important;margin:0;}
+  #panelTasks #taskView .subsec-head .ss-ico{color:var(--muted) !important;}
+  #panelTasks #taskView .subsec.open > .subsec-head .ss-ico{color:var(--sky) !important;}
+  #panelTasks #taskView .subsec-head .ss-ico svg{width:15px;height:15px;}
+  #panelTasks #taskView .subsec-head > b{font-size:12.5px;font-weight:700;color:var(--ink) !important;}
+  #panelTasks #taskView .subsec-head .n{margin-inline-start:auto;}
+  #panelTasks #taskView .subsec-head .sec-alert-wrap{order:3;margin:0;}
+  #panelTasks #taskView .subsec-head .ss-ar{order:4;font-size:10px;color:var(--muted);}
+  #panelTasks #taskView .subsec > .subsec-body{padding:0 0 4px;background:none !important;border:none !important;}
+
+  /* طبقه: همان سرتیتر برگهٔ گزارش‌ها (نوار آبی + خط) — فقط کپسول شمارش یکسان می‌شود */
+  #panelTasks #taskView .zone-head,
+  #panelTasks #taskView .zone-head.sm{
+    display:flex !important;margin:12px 0 7px;padding:0 !important;
+    background:none !important;border:none !important;border-radius:0 !important;box-shadow:none !important;
+  }
+  #panelTasks #taskView .zone-head b{font-size:12.5px;font-weight:600;color:var(--ink) !important;}
+  #panelTasks #taskView .zone-head::after{content:"" !important;display:block !important;order:2;flex:1 1 auto;height:1px;background:var(--line) !important;}
+  #panelTasks #taskView .zone-head b::before{display:inline-block !important;}
+
+  /* ---------- کارت فعالیت ---------- */
+  #panelTasks #taskView .line{
+    --st:var(--line);
+    position:relative;background:var(--surface) !important;
+    border:1px solid var(--line) !important;border-inline-start:3px solid var(--st) !important;
+    border-radius:12px;padding:10px 12px 8px !important;margin:0 0 7px;
+    box-shadow:none !important;font-size:var(--tk-t-body);
+  }
+  #panelTasks #taskView .line:has(.st.done){--st:var(--ok);}
+  #panelTasks #taskView .line:has(.st.doing){--st:var(--sky);}
+  #panelTasks #taskView .line:has(.st.todo){--st:var(--alert);}
+  #panelTasks #taskView .line > .top{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;margin:0 0 5px;}
+  #panelTasks #taskView .line > .top > b{flex:1 1 100%;font-weight:700;line-height:1.65;color:var(--ink);overflow-wrap:anywhere;}
+  #panelTasks #taskView .line > .top .st-cell{order:2;}
+  #panelTasks #taskView .line > .top .nudge-flag{order:3;width:20px;height:20px;flex:0 0 20px;}
+  @media(min-width:700px){
+    #panelTasks #taskView .line > .top{flex-wrap:nowrap;}
+    #panelTasks #taskView .line > .top > b{flex:1 1 auto;}
+  }
+
+  /* دایرهٔ موعد در گوشه */
+  #panelTasks #taskView .line.has-age > .line-rail{position:absolute;top:10px;left:10px;float:none;margin:0;grid-row:auto;}
+  #panelTasks #taskView .line.has-age > .top{padding-left:46px;min-height:36px;}
+  #panelTasks #taskView .line-rail > .badge-wrap{display:flex;flex-direction:column;align-items:center;gap:1px;}
+  #panelTasks #taskView .line-rail u{text-decoration:none;font-size:10px;color:var(--muted);}
+  #panelTasks #taskView .line-rail .due-ring,
+  #panelTasks #taskView .line-rail .due-ring svg{width:36px;height:36px;}
+  #panelTasks #taskView .due-ring b{font-size:12.5px;}
+  #panelTasks #taskView .due-ring i{font-size:7.5px;}
+  @media(max-width:520px){
+    #panelTasks #taskView .line-rail u{display:none;}
+    #panelTasks #taskView .line.has-age > .top{padding-left:42px;}
+    #panelTasks #taskView .line-rail .due-ring,
+    #panelTasks #taskView .line-rail .due-ring svg{width:34px;height:34px;}
+  }
+
+  /* کپسول وضعیت: همان اندازهٔ .st کل برنامه */
+  #panelTasks #taskView .st{
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;
+    font-size:var(--tk-t-small);font-weight:600;line-height:1;border:1px solid transparent;
+  }
+  #panelTasks #taskView .st .st-dot{border-radius:50%;box-shadow:none;}
+
+  /* اطلاعات: طرف عملیات، محل، مسئول */
+  #panelTasks #taskView .task-meta{
+    display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;margin:0 0 6px;
+    font-size:var(--tk-t-small);color:var(--muted);
+  }
+  #panelTasks #taskView .task-meta i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;}
+  #panelTasks #taskView .task-meta .ti-k{
+    height:var(--tk-chip-h);padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;
+    background:#e6e6e8;color:var(--ink);font-weight:500;font-size:var(--tk-t-chip);
+  }
+  [data-theme="dark"] #panelTasks #taskView .task-meta .ti-k{background:#33363b;}
+  #panelTasks #taskView .task-meta .ti-w{color:var(--sky);font-weight:500;}
+
+  /* موعد و فاصله از ابلاغ */
+  #panelTasks #taskView .task-times{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding:0;border:none;background:none;}
+  #panelTasks #taskView .task-times > span{
+    display:inline-flex;align-items:center;gap:5px;height:var(--tk-chip-h);padding:0 8px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);font-size:var(--tk-t-chip);
+  }
+  #panelTasks #taskView .task-times u{text-decoration:none;color:var(--muted);font-weight:400;}
+  #panelTasks #taskView .task-times b{font-weight:600;color:var(--ink);}
+  #panelTasks #taskView .task-times > span.bad{background:var(--alert-soft);border-color:color-mix(in srgb, var(--alert) 22%, transparent);}
+  #panelTasks #taskView .task-times > span.bad u,
+  #panelTasks #taskView .task-times > span.bad b{color:var(--alert);}
+  #panelTasks #taskView .task-times > span.warn,
+  #panelTasks #taskView .task-times > span.warm{background:var(--tk-warn-bg);border-color:var(--tk-warn-brd);}
+  #panelTasks #taskView .task-times > span.warn b,
+  #panelTasks #taskView .task-times > span.warm b{color:var(--tk-warn);}
+
+  /* نوع مشکل */
+  
+  
+  
+  #panelTasks #taskView .line .blk{
+    display:inline-flex;align-items:center;gap:4px;height:var(--tk-chip-h);padding:0 8px;border-radius:999px;
+    background:var(--surface);border:1px dashed var(--line);color:var(--muted);
+    font-size:var(--tk-t-chip);font-weight:500;cursor:pointer;
+  }
+  #panelTasks #taskView .line .blk svg{width:11px;height:11px;opacity:.7;}
+  #panelTasks #taskView .line .blk u{text-decoration:none;}
+  #panelTasks #taskView .line .blk.on{
+    background:var(--tk-warn-bg);border:1px solid var(--tk-warn-brd);color:var(--tk-warn);font-weight:600;
+  }
+  #panelTasks #taskView .line .blk.on svg{opacity:1;}
+
+  /* متن مانع */
+  #panelTasks #taskView .task-blk-txt{
+    font-size:var(--tk-t-small);line-height:1.85;color:var(--alert);
+    background:none;border:none;border-radius:0;padding:0;margin:0 0 6px;
+  }
+  #panelTasks #taskView .st-btns{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 2px;}
+
+  /* نوار نظرات / تلنگر / اشتراک */
+  #panelTasks #taskView .line .cm-bar{
+    display:flex;gap:4px;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--line-soft);background:none;
+  }
+  #panelTasks #taskView .line .cm-act{font-size:var(--tk-t-chip);}
+
+  /* ---------- جدول فعالیت‌های یک نفر ---------- */
+  #panelTasks #taskView .tbl-wrap{
+    background:var(--surface) !important;border:1px solid var(--glass-line) !important;border-radius:14px;overflow-x:auto;
+    box-shadow:0 10px 24px -22px rgba(20,25,45,.5) !important;
+  }
+  #panelTasks #taskView table.tl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
+  #panelTasks #taskView table.tl thead th{
+    position:static;background:var(--field) !important;color:var(--muted);
+    font-size:10.5px;font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  #panelTasks #taskView table.tl td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;background:none !important;color:var(--ink);}
+  #panelTasks #taskView table.tl tbody tr:last-child td{border-bottom:none;}
+  #panelTasks #taskView table.tl tbody tr:hover td{background:var(--field) !important;}
+  #panelTasks #taskView table.tl tr.late,
+  #panelTasks #taskView table.tl tr.late td{background:none !important;}
+  #panelTasks #taskView table.tl tr > td:first-child{border-inline-start:3px solid transparent;}
+  #panelTasks #taskView table.tl tr.late > td:first-child{border-inline-start-color:var(--alert);}
+  #panelTasks #taskView table.tl td.ttl{font-weight:700;font-size:12.5px;line-height:1.6;min-width:150px;}
+  #panelTasks #taskView table.tl td.c{text-align:center;white-space:nowrap;}
+  #panelTasks #taskView table.tl td span.blk{
+    display:inline-flex;align-items:center;height:18px;padding:0 7px;margin-top:3px;border-radius:999px;border:none;
+    background:var(--alert-soft);color:var(--alert);font-size:10px !important;font-weight:600;
+  }
+  #panelTasks #taskView table.tl td.blk{
+    display:table-cell;height:auto;border:none;border-bottom:1px solid var(--line-soft);border-radius:0;
+    padding:9px 10px;color:var(--ink);font-size:11px;font-weight:400;min-width:120px;white-space:normal;
+  }
+  #panelTasks #taskView table.tl td.blk .mini{position:static;display:inline-flex;margin-top:5px !important;white-space:nowrap;}
+
+  /* ================================================================
+     بخش اداری — زیرپنجره‌های وضعیت ابلاغ و کارت صورتجلسه
+     ================================================================ */
+  #panelAdmin .n, #panelAdmin .gn, #panelAdmin .zone-head b, #panelAdmin .zone-head .n,
+  #panelAdmin .stat-chip, #panelAdmin .stat-chip *, #panelAdmin .tm, #panelAdmin .tm *,
+  #panelAdmin .adm-meta, #panelAdmin .adm-meta *, #panelAdmin .bn, #panelAdmin .b-date,
+  #panelAdmin .b-st, #panelAdmin .kv b{
+    font-family:var(--f) !important;letter-spacing:0 !important;
+  }
+
+  .adm-grp{
+    margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    overflow:hidden;
+  }
+  .adm-grp{--gc:var(--muted);}
+  .adm-grp.g-warn{--gc:#b8901f;}
+  .adm-grp.g-info{--gc:var(--sky);}
+  .adm-grp.g-ok{--gc:var(--ok);}
+  .adm-grp.g-bad{--gc:var(--alert);}
+  .adm-grp-head{display:flex;gap:8px;width:100%;background:none;border:none;cursor:pointer;text-align:start;font-family:var(--f);color:var(--ink);}
+  .adm-grp-head:hover{background:var(--field);}
+  .adm-grp-head .gd{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--gc);}
+  .adm-grp.g-off .adm-grp-head .gd{background:none;border:1.5px solid var(--muted);}
+  .adm-grp-head b{font-size:12.5px;font-weight:700;}
+  .adm-grp-head .gn{
+    display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;
+    font-size:10.5px;font-weight:600;color:var(--gc);
+    background:color-mix(in srgb, var(--gc) 12%, var(--surface));
+  }
+  .adm-grp.g-off .adm-grp-head .gn{color:var(--muted);background:var(--field);}
+  .adm-grp-head .grp-ar{font-size:10px;color:var(--muted);}
+  .adm-grp-body{display:none;padding:4px 10px 10px;border-top:1px solid var(--line-soft);}
+  .adm-grp.open > .adm-grp-body{display:block;}
+  /* زیرپنجرهٔ وضعیت بررسی داخل هر وضعیت ابلاغ: سبک‌تر و تو رفته */
+  .adm-grp.adm-sub{margin:8px 0 0;border-radius:12px;background:var(--surface);}
+  .adm-grp.adm-sub > .adm-grp-head{min-height:40px !important;padding:6px 10px !important;}
+  .adm-grp.adm-sub > .adm-grp-head b{font-size:12.5px !important;}
+  .adm-grp.adm-sub > .adm-grp-body{padding:2px 6px 8px;}
+  .adm-grp.open > .adm-grp-head{box-shadow:inset 3px 0 0 var(--gc);}
+  .adm-grp-body > .adm-list-grid:first-child,
+  .adm-grp-body > .zone-head:first-child{margin-top:8px;}
+  .adm-grp-body > .rv.adm-minute:first-child{margin-top:8px;}
+  @media(max-width:520px){ .adm-grp-body{padding:2px 7px 8px;} }
+  [data-theme="dark"] .adm-grp{background:rgba(255,255,255,.02);}
+
+  /* ====== رنگِ دسته در نمای فهرست سریع ======
+     سرتیتر و سطرهای هر دسته ته‌رنگ خودِ همان دسته را می‌گیرند تا با
+     یک نگاه معلوم باشد هر سطر زیر کدام وضعیت ابلاغ نشسته است. */
+  .adm-grp:has(.adm-fast) > .adm-grp-head{
+    background:color-mix(in srgb, var(--gc) 9%, var(--surface));
+  }
+  .adm-grp:has(.adm-fast) > .adm-grp-body{
+    background:color-mix(in srgb, var(--gc) 4%, var(--surface));
+  }
+  .adm-grp .adm-fast .afr{
+    background:color-mix(in srgb, var(--gc) 6%, var(--surface));
+    border-color:color-mix(in srgb, var(--gc) 22%, var(--line));
+  }
+  .adm-grp .adm-fast .afr:hover{
+    border-color:color-mix(in srgb, var(--gc) 45%, var(--line));
+  }
+  .adm-grp .adm-fast .afr.hot{
+    background:color-mix(in srgb, var(--alert) 7%, var(--surface));
+    border-color:color-mix(in srgb, var(--alert) 30%, var(--line));
+  }
+  .adm-grp .adm-fast .afr.open{
+    background:color-mix(in srgb, var(--gc) 14%, var(--surface));
+    border-color:color-mix(in srgb, var(--gc) 45%, var(--line));
+  }
+  .adm-grp .afr-body{
+    background:color-mix(in srgb, var(--gc) 4%, var(--surface));
+    border-radius:0 0 14px 14px;
+  }
+
+  /* ---------- کارت صورتجلسه ---------- */
+  
+  
+  
+  
+  
+  .adm-minute .band-line.mb > .mb-det{grid-column:1 / -1;min-width:0;margin-top:8px;}
+  .adm-minute .band-line.mb > .mb-det[hidden]{display:none;}
+  .adm-minute .band-line.mb > .mb-det .cm-bar{margin-top:6px;}
+  :is(#adminView, .adm-host) .adm-minute .adm-tags,
+  #panelView .adm-minute .adm-tags{display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+  
+  
+
+  :is(#adminView, .adm-host) .adm-minute .band-list,
+  #panelView .adm-minute .band-list{margin-top:10px;padding-top:2px;border-top:1px solid var(--line);}
+
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb,
+  #panelView .adm-minute .band-line.mb{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:9px;align-items:start;
+    padding:9px 0;margin:0;border:none;border-bottom:1px solid var(--line-soft);background:none;
+    flex-wrap:nowrap;
+  }
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb:last-child,
+  #panelView .adm-minute .band-line.mb:last-child{border-bottom:none;padding-bottom:2px;}
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb .bn,
+  #panelView .adm-minute .band-line.mb .bn{
+    width:22px;height:22px;min-width:22px;margin-top:1px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--field);border:1px solid var(--line);color:var(--muted);
+    font-size:11px;font-weight:700;padding:0;
+  }
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb.is-done .bn,
+  #panelView .adm-minute .band-line.mb.is-done .bn{background:var(--ok-soft);border-color:transparent;color:var(--ok);}
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb.is-late .bn,
+  #panelView .adm-minute .band-line.mb.is-late .bn{background:var(--alert-soft);border-color:transparent;color:var(--alert);}
+  .adm-minute .band-line.mb .bb{min-width:0;}
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb .bt,
+  #panelView .adm-minute .band-line.mb .bt{
+    font-size:12.5px;line-height:1.85;color:var(--ink);min-width:0;flex:none;overflow-wrap:anywhere;
+  }
+  .adm-minute .band-line.mb.is-done .bt{color:var(--muted);}
+  .adm-minute .band-line.mb .bm{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;}
+  .adm-minute .band-line.mb .bm > span{
+    display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 8px;border-radius:999px;
+    font-size:10.5px;font-weight:500;white-space:nowrap;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  }
+  .adm-minute .band-line.mb .b-cat svg{width:11px;height:11px;}
+  .adm-minute .band-line.mb .b-date u{text-decoration:none;opacity:.8;}
+  .adm-minute .band-line.mb .b-st.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok);font-weight:600;}
+  .adm-minute .band-line.mb .b-st.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn);font-weight:600;}
+  .adm-minute .band-line.mb .b-st.bad{background:var(--alert-soft);border-color:transparent;color:var(--alert);font-weight:600;}
+  [data-theme="dark"] .adm-minute .band-line.mb .b-st.warn{background:rgba(192,122,46,.16);border-color:var(--warn-line);color:var(--warn);}
+  .adm-minute .band-line.mb .bm > .bo{padding:0 8px 0 2px;color:var(--ink);}
+  .adm-minute .band-line.mb .bo .ava{width:17px;height:17px;font-size:7.5px;}
+  
+  :is(#adminView, .adm-host) .adm-minute .band-line.mb .adm-acts,
+  #panelView .adm-minute .band-line.mb .adm-acts{display:flex;align-items:center;gap:3px;margin:0;}
+  @media(max-width:520px){
+    :is(#adminView, .adm-host) .adm-minute .band-line.mb,
+    #panelView .adm-minute .band-line.mb{grid-template-columns:auto minmax(0,1fr);row-gap:4px;}
+    :is(#adminView, .adm-host) .adm-minute .band-line.mb .adm-acts,
+    #panelView .adm-minute .band-line.mb .adm-acts{grid-column:2;justify-content:flex-end;}
+    :is(#adminView, .adm-host) .adm-minute .band-line.mb .bt,
+    #panelView .adm-minute .band-line.mb .bt{font-size:12.5px;}
+  }
+
+  /* تابش مورب روی کارت‌های اداری روی نوار پیشرفت و چیپ‌ها لکهٔ سفید می‌انداخت */
+  
+
+  .adm-grp-head .g-alert{
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    min-width:20px;height:20px;padding:0 6px;border-radius:999px;cursor:pointer;
+    background:var(--alert-soft);color:var(--alert);font-size:10.5px;font-weight:700;
+    border:1px solid color-mix(in srgb, var(--alert) 30%, transparent);
+  }
+  .adm-grp-head .g-alert::before{content:"!";font-weight:800;}
+  .adm-grp.has-alert:not(.open) > .adm-grp-head{box-shadow:inset 3px 0 0 var(--alert);}
+

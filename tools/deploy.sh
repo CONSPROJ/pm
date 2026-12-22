@@ -2,10 +2,10 @@
 # انتشار: شمارهٔ ساخت را به‌روز می‌کند، سینتکس اسکریپت اصلی را می‌سنجد، کامیت و پوش می‌کند.
 # استفاده: tools/deploy.sh "پیام کامیت"
 set -e
-# منبع برنامه src/index.html است؛ index.html ریشه ساخته می‌شود (tools/build.sh) و همان منتشر می‌شود.
+# منبع برنامه src/app/ است؛ index.html ریشه ساخته می‌شود (tools/build.sh) و همان منتشر می‌شود.
 cd "$(dirname "$0")/.."
 B=$(date -u +%Y%m%d%H%M%S)
-sed -i "s/<meta name=\"pm-build\" content=\"[0-9]*\">/<meta name=\"pm-build\" content=\"$B\">/" src/index.html
+sed -i "s/<meta name=\"pm-build\" content=\"[0-9]*\">/<meta name=\"pm-build\" content=\"$B\">/" src/app/shell.html
 # ساخت نسخهٔ انتشار از منبع (کوچک‌سازی JS و CSS)
 tools/build.sh
 echo "$B" > build.txt
