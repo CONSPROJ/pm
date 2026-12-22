@@ -32,8 +32,8 @@
     'بالابری و جرثقیل': ['گواهی جرثقیل و اپراتور معتبر است', 'سیم بکسل و قلاب بازدید شد', 'محدودهٔ زیر بار بسته شد', 'علامت‌دهنده تعیین شد']
   };
   const HOV_CHK = ['درب‌ها و یراق‌آلات', 'پنجره‌ها و شیشه', 'کاشی، سرامیک و کف', 'رنگ و سطوح دیوار و سقف', 'شیرآلات و لوازم بهداشتی', 'کلید، پریز و روشنایی', 'تابلو برق و فیوزها', 'آیفون و تلفن', 'کابینت و کمد', 'گرمایش و سرمایش', 'کنتورها (آب، برق، گاز)', 'نظافت نهایی', 'کلیدها و کارت‌ها تحویل شد'];
-  const regFloors = () => (typeof BUILDING !== 'undefined' ? BUILDING : []).map(f => [f.key, floorLabel(f.key)]);
-  const regUnits = () => (typeof BUILDING !== 'undefined' ? BUILDING : []).flatMap(f => (f.units || []).map(u => [String(u), spUnitLb(u) + ' · ' + floorLabel(f.key)]));
+  const regFloors = () => BUILDING.map(f => [f.key, floorLabel(f.key)]);
+  const regUnits = () => BUILDING.flatMap(f => (f.units || []).map(u => [String(u), spUnitLb(u) + ' · ' + floorLabel(f.key)]));
   const REGS = {
     ptw: {kind: 'مجوز کار', t: 'مجوز کار', sub: 'کار در ارتفاع، گرم، حفاری، فضای بسته، برق و بالابری — درخواست، تأیید HSE و بستن', c: '#c4553f', pre: 'PTW',
       f: [{k: 'type', t: 'نوع کار', type: 'sel', opts: () => Object.keys(PTW_CHK), req: 1}, {k: 'fl', t: 'طبقه', type: 'floor', req: 1}, {k: 'z', t: 'محل دقیق', type: 'text'}, {k: 'ctr', t: 'پیمانکار', type: 'ctr', req: 1},

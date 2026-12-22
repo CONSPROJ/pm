@@ -73,8 +73,6 @@
   const TX_F = {title:'عنوان', owner1:'مسئول ۱', owner2:'مسئول ۲', side:'پیمانکار', floor:'طبقه', position:'محل کارکرد', status:'وضعیت',
     pct:'درصد', start:'تاریخ ابلاغ', due:'موعد اتمام', doneAt:'تاریخ تکمیل', blk:'موانع'};
   const TX_ST = {done:'انجام شده', doing:'در حال اجرا', todo:'انجام نشده', none:'بدون وضعیت'};
-  const txNorm = v => toEn(String(v == null ? '' : v)).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[‌ٔ]/g, ' ').replace(/\s+/g, ' ').trim();
-  const txKey = v => txNorm(v).toLowerCase().replace(/ç/g, 'c').replace(/[\s\-_.]/g, '');
   /* فقط فعالیت‌های اجرایی (نه دفتر فنی، نه فعالیت عمومی و کار اداری) */
   async function txRows(){
     let rows = (tasksAll || []).filter(r => !r.__adm && pick(r,T.id));
@@ -90,21 +88,6 @@
     try{ await loadTaskBlockers(); }catch(e){}
     try{ await probeTaskDoneCol(); }catch(e){}
     try{ await probeTaskFloorCol(); }catch(e){}
-  }
-  /* «۵»، «طبقه ۵»، «همکف»، «GF»، «B4»، «b-4»، «منفی ۲»، «پنت‌هاوس» … → کلید طبقه */
-  function txFloorKey(v){
-    const s = txNorm(v).replace(/\s/g, '');
-    if(!s) return '';
-    if(/چند|همه|کل/.test(s)) return '*';
-    const m = s.match(/(?:منفی|زیرزمین|^-|(?:^|[^a-z])b[-_.]?)(\d{1,2})(?!\d)/i);
-    if(m) return BUILDING.some(f => f.key === 'B' + (+m[1])) ? 'B' + (+m[1]) : null;
-    if(/همکف|^gf$|^0$/i.test(s)) return 'GF';
-    if(/هلی/.test(s)) return 'HELIPAD';
-    if(/پنت/.test(s)){ const f = BUILDING.find(x => /پنت/.test(x.label)); return f ? f.key : ((typeof phFloorKey === 'function' && phFloorKey()) || null); }
-    if(/فنی|mech/i.test(s)){ const f = BUILDING.find(x => /فنی/.test(x.label)); return f ? f.key : null; }
-    const n = s.match(/^(?:طبقه|l|f)?(\d{1,2})$/i);
-    if(n && BUILDING.some(f => f.key === String(+n[1]))) return String(+n[1]);
-    return null;   // نامعتبر
   }
   /* محل کارکرد به همان شکلی که در گزارش روزانه ثبت می‌شود */
   function txZoneList(){

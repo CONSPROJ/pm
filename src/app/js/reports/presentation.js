@@ -113,7 +113,6 @@
   /* پراکندگی نیرو در طبقات در نمایش: طبقه‌ها از زیرزمین تا بام، هر طبقه نواری به نسبت
      نفرات که از پایین به بالا یکی‌یکی روشن می‌شود؛ پرکارترین طبقه می‌درخشد */
   function rsBldSlide(rows){
-    if(typeof BUILDING === 'undefined' || typeof floorKeysOf !== 'function') return null;
     const per = new Map(); let tot = 0, mapped = 0;
     (rows || []).forEach(r => {
       const m = ktMen(r); if(!m) return; tot += m;

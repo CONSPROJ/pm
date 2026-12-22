@@ -275,33 +275,6 @@
   const ltrUnread = r => { const id = String(pick(r, AD.id) || ''); if(!id) return false; const mine = ltrDirOf(r) === 'دریافتی' || ltrCcMine(r); return mine && !ltrSeenSet().has(id); };
   window.ltrUnread = ltrUnread;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.afr[data-afrkind="letter"][data-afr]'); if(!b) return; const S0 = ltrSeenSet(); if(!S0.has(b.dataset.afr)){ S0.add(b.dataset.afr); ltrSeenStore(); b.classList.remove('unread'); } }, true);
-  function ltrMailRow(r){
-    const id = String(pick(r,AD.id) || ''), dir = ltrDirOf(r), inn = ltrIsIn(r), cc = ltrCcOf(r), un = ltrUnread(r);
-    const party = admParty('letter', r) || '', no = pick(r,AD.lNo) || '', subj = pick(r,AD.lSubject) || 'بدون موضوع';
-    const dt = normDate(String(pick(r,AD.lDate) || pick(r,AD.date) || '')) || '';
-    const due = dueTracked(r) ? pick(r,AD.due) : ''; const dd = daysSince(due);
-    let hot = false; try{ hot = admCardHot('letter', r); }catch(e){}
-    const own = pick(r, AD_OWNER.letter) || '';
-    const att = String(pick(r,AD.link) || '').split(/\n+/).filter(x => x.trim()).length;
-    const ccChip = cc.length ? '<span class="lmr-cc" title="رونوشت: ' + esc(cc.join('، ')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a4 4 0 017.5-2M16 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
-      + esc(cc.slice(0, 2).map(x => ccParse(x).label).join('، ')) + (cc.length > 2 ? ' <b>+' + toFa(cc.length - 2) + '</b>' : '') + '</span>' : '';
-    const dueChip = (dd != null && !(admDoneState('letter', r).cls === 'ok' && dir === 'ارسالی'))
-      ? '<span class="lmr-due' + (dd > 0 ? ' late' : dd >= -NEAR_DUE_DAYS ? ' near' : '') + '">' + (dd > 0 ? 'پاسخ ' + faDur(dd) + ' دیر' : dd === 0 ? 'پاسخ امروز' : 'پاسخ تا ' + faDur(-dd)) + '</span>' : '';
-    return '<button type="button" class="afr lmr' + (un ? ' unread' : '') + (hot ? ' hot' : '') + (inn ? ' lin' : '') + '" data-afr="' + esc(id) + '" data-id="' + esc(id) + '" data-afrkind="letter">'
-      + '<span class="lmr-av">' + (party ? '<span class="ava ctr-ava afr-pav" data-pav="' + esc(party) + '" aria-hidden="true">' + ctrAvaIn(party) + '</span>' : '<span class="lmr-av0"></span>')
-      +   '<i class="lmr-dir ' + (dir === 'دریافتی' ? 'in' : 'out') + '" title="' + dir + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir === 'دریافتی' ? 'M17 7L7 17M7 9v8h8' : 'M7 17L17 7M9 7h8v8') + '"/></svg></i></span>'
-      + '<span class="lmr-m">'
-      +   '<span class="lmr-l1"><b class="lmr-p">' + (dir === 'دریافتی' ? '<small>از</small> ' : '<small>به</small> ') + esc(party || 'بدون طرف') + '</b>'
-      +     (no ? '<u class="lmr-no" dir="ltr">' + esc(noFa ? noFa(no) : toFa(no)) + '</u>' : '') + '<span class="lmr-dt">' + (dt ? esc(toFa(dt)) : '') + '</span></span>'
-      +   '<span class="lmr-s">' + (un ? '<i class="lmr-new"></i>' : '') + esc(subj) + '</span>'
-      +   '<span class="lmr-l3"><em class="lmr-sc ' + (inn ? 'in' : 'ex') + '">' + (inn ? 'درون‌سازمانی' : 'برون‌سازمانی') + '</em>' + ccChip
-      +     (att ? '<span class="lmr-at" title="پیوست"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.1-8.1a3.3 3.3 0 014.7 4.7l-8.1 8.1a1.7 1.7 0 01-2.4-2.4l7.4-7.4"/></svg>' + toFa(att) + '</span>' : '')
-      +     dueChip + (own ? '<span class="lmr-own">' + esc(own) + '</span>' : '') + '</span>'
-      + '</span>'
-      + '<i class="lmr-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></i>'
-      + '</button>';
-  }
-  window.ltrMailRow = ltrMailRow;
   function admFastRow(kind, r){
     const id = String(pick(r,AD.id) || '');
     const no = (kind === 'statement') ? pick(r,AD.sNo)

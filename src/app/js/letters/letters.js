@@ -328,7 +328,7 @@
   window.poiFull = x => { x = String(x || ''); const e = window.POI_EN[x]; return e && x.indexOf(e) === -1 ? x.replace(/\s*\(.*\)$/, '') + ' (' + e + ')' : x; };
   const TR_POI = {'برای بررسی و اظهارنظر': 'در حال بررسی', 'برای تأیید': 'نزد مشاور/کارفرما', 'برای اطلاع': 'در حال بررسی', 'برای اجرا (IFC)': 'برای اجرا', 'چون‌ساخت (As-built)': 'چون‌ساخت (ازبیلت)'};
   const trNo = () => { try{ return window.dcBuild ? window.dcBuild('trn', {NO: String(trNoN())}) : ''; }catch(e){ return ''; } };
-  const TR_EN = window.DC_EN, POI_EN = {'برای بررسی و اظهارنظر': 'For Review & Comment', 'برای تأیید': 'For Approval', 'برای اطلاع': 'For Information', 'برای اجرا (IFC)': 'Issued for Construction', 'چون‌ساخت (As-built)': 'As-built Record'};
+  const POI_EN = {'برای بررسی و اظهارنظر': 'For Review & Comment', 'برای تأیید': 'For Approval', 'برای اطلاع': 'For Information', 'برای اجرا (IFC)': 'Issued for Construction', 'چون‌ساخت (As-built)': 'As-built Record'};
   const enL = (fa, en) => esc(fa) + (en ? '<em class="en" dir="ltr">' + esc(en) + '</em>' : '');
   function trCodeHtml(d){ return window.dcDesignFieldHtml ? window.dcDesignFieldHtml(d && d.code ? {'شماره مدرک': d.code} : {}, {own: 1, rev: d && d.rev}) : ''; }
   function trDocHtml(i, party, poi, d){ d = d || {};

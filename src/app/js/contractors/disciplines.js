@@ -1,7 +1,7 @@
   /* ====== دیسیپلین‌ها ======
      یک فهرست برای همه: رشتهٔ فعالیت‌ها، رشتهٔ افراد، دیسیپلین پرونده‌های پیمانکار
      و رشتهٔ اسناد طراحی. تغییر نام یا یکی کردن، همهٔ این‌ها را با هم عوض می‌کند. */
-  let discData = null, discBusy = false, discOpen = '';
+  let discData = null, discOpen = '';
   function discUsage(){
     const m = new Map();
     const g = n => { n = String(n == null ? '' : n).trim(); if(!n) return null; let o = m.get(n); if(!o){ o = {n, t: 0, c: 0, p: 0, d: 0}; m.set(n, o); } return o; };
@@ -57,7 +57,7 @@
      همهٔ تخصص‌ها از گزارش‌های روزانه، پرونده‌های پیمانکار و فهرست پروژه، با شمار
      کاربرد. تخصص‌های شبیه (تکراری) پیشنهاد می‌شوند تا یکی شوند. تغییر نام یا
      یکی کردن، گزارش‌ها، پرونده‌ها، فهرست کشویی و تفکیک پیمانکارها را با هم عوض می‌کند. */
-  let skOpen = '', skBusy = false, skQ = '';
+  let skOpen = '', skQ = '';
   const skSel = new Set();
   function skUsage(){
     const m = new Map();

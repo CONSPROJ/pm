@@ -15,7 +15,6 @@
      مسیر قدیمیِ خواندن هش از جدول کاربران حذف شده است. */
   const PW_MIN = pmRule('pwMin', 8);
   const USER_EPOCH_KEY = 'siteLogM.userEpoch.v1';
-  const IDLE_LOGOUT_DAYS = pmRule('idleDays', 60);
   async function supaRpc(fn, args){
     return await supaFetch('rpc/' + fn, {
       method:'POST', prefer:'return=representation', body: args || {}

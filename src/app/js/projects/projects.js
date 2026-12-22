@@ -294,10 +294,7 @@
     /* فهرست محل: از طبقات و واحدهای همین پروژه (و فضاهای تعریف‌شده)، نه مقدار ثابت */
     setTimeout(() => { try{ const dl = document.getElementById('zoneList'); if(!dl) return; const have = new Set(Array.from(dl.options).map(o => o.value)), add = v => { v = String(v || '').trim(); if(v && !have.has(v)){ have.add(v); const o = document.createElement('option'); o.value = v; dl.appendChild(o); } };
       BUILDING.forEach(f => { add(f.label || f.key); (f.units || []).forEach(add); }); try{ (window.spZonesAll ? window.spZonesAll() : []).forEach(add); }catch(e){} }catch(e){} }, 50);
-    BUILDING.length = 0; F.forEach(f => BUILDING.push({key: String(f.key), label: f.label || String(f.key), units: (f.units || []).slice(), blk: f.blk || undefined, kind: f.kind || undefined}));
-    FACADE_KEYS.length = 0;
-    if(Array.isArray(p.fac) && p.fac.length) p.fac.forEach(k => FACADE_KEYS.push(String(k)));
-    else F.forEach(f => { if(!f.kind || f.kind === 'tech') FACADE_KEYS.push(String(f.key)); });
+    setBuilding(F, p.fac);
     /* نام پروژه در سربرگ، فرم‌ها و صفحهٔ ورود */
     const nm = p.name || 'پروژه';
     /* صفحهٔ ورود نام هیچ پروژه‌ای را نشان نمی‌دهد (پیش از ورود معلوم نیست کاربر عضو کدام پروژه است) */
@@ -521,7 +518,7 @@
   /* ---- فرم اطلاعات ---- */
   /* از طبقات و فضاها: تعداد طبقه، زیرزمین، واحد و تیپ‌ها */
   function pjAuto(){
-    const F = (typeof BUILDING !== 'undefined' ? BUILDING : []);
+    const F = BUILDING;
     const dn = F.filter(f => /^B\d+$/i.test(f.key)).length, up = F.filter(f => /^\d+$/.test(f.key)).length + (F.some(f => f.key === 'GF') ? 1 : 0);
     const units = F.reduce((t, f) => t + (f.units || []).length, 0);
     let types = ''; try{ const T = new Map(); sp.units.forEach(o => { const t = (o && (o.ty || o.tp)) || ''; if(t) T.set(t, (T.get(t) || 0) + 1); }); types = Array.from(T.entries()).sort((a, b) => b[1] - a[1]).map(([t, n]) => t + ' (' + toFa(n) + ')').join('، '); }catch(e){}

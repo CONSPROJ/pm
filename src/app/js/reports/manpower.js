@@ -735,7 +735,7 @@
                       const mn = menOf(r) || 0, dk = dayKey(pick(r,F.date)); K.forEach(k => { if(!M.has(k)) M.set(k, {men: 0, days: new Set()}); const x = M.get(k); x.men += mn; if(dk) x.days.add(dk); }); });
                     if(!M.size) return '';
                     const L = Array.from(M.entries()).sort((a, b) => b[1].men - a[1].men), mx = L[0][1].men || 1;
-                    const lbl = k => { const f = (typeof BUILDING !== 'undefined' ? BUILDING : []).find(x => x.key === k); return f ? f.label : k; };
+                    const lbl = k => { const f = BUILDING.find(x => x.key === k); return f ? f.label : k; };
                     return '<div class="rc-title">به تفکیک طبقه <small>' + toFa(L.length) + ' طبقه</small></div><div class="hr-fls">' + L.slice(0, 12).map(([k, x]) => '<div class="hrf" style="--p:' + Math.max(6, Math.round(x.men / mx * 100)) + '%"><b>' + esc(lbl(k)) + '</b><span>' + toFa(x.men) + ' نفر-روز · ' + toFa(x.days.size) + ' روز</span><i></i></div>').join('') + '</div>'; }catch(e){ return ''; } })()
                 + (o.byZone.size
                     ? '<div class="rc-title">فعالیت‌ها به تفکیک محل</div><div class="hr-zones">'

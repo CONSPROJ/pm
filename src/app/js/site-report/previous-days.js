@@ -168,7 +168,7 @@
 
   /* ====== پنجرهٔ گزارش روز قبل ====== */
   const prevModal = document.getElementById('prevModal');
-  let prevRows = [], prevDate = '', prevOffered = '', prevModalIssues = [];
+  let prevRows = [], prevDate = '', prevModalIssues = [];
 
   function closePrevModal(){ prevModal.hidden = true; }
   document.getElementById('prevModalX').addEventListener('click', closePrevModal);

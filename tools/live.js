@@ -27,5 +27,8 @@ module.exports=function(html){
  const P=[...pre].filter(x=>x.length>=2),S=[...suf].filter(x=>x.length>=2&&x.startsWith('-')||x.length>=3);
  const attrs=new Set();lit.forEach(s=>{const t=s.replace(/\[\s*data-[^\]]*\]/g,' ');for(const m of t.matchAll(/data-([a-z0-9-]+)/g))attrs.add(m[1])});
  const camel=x=>x.replace(/-([a-z0-9])/g,(m,c)=>c.toUpperCase());
- const one1=[...pre].filter(x=>x.length===1);const viaPre=t=>P.some(p=>t.startsWith(p)&&t!==p)||one1.some(p=>t[0]===p&&(/^\d+$/.test(t.slice(1))||t.length<=3)),viaSuf=t=>S.some(p=>p.startsWith('-')&&t.endsWith(p));
+ /* 'tn-' + x هر دنباله‌ای می‌گیرد؛ ولی 'h3' + x فقط وقتی h3-pj می‌سازد که '-pj' (یا سرِ آن) جایی در کد نوشته شده باشد */
+ const dash=new Set();lit.forEach(s=>{for(const m of s.matchAll(/(?:^|[^\w-])(-[\w-]*)/g))dash.add(m[1])});
+ const joins=(p,r)=>/[-_]$/.test(p)||/^\d/.test(r)||(r[0]==='-'?[...dash].some(d=>d===r||d.length>1&&r.startsWith(d)):made.has(r.split('-')[0]));
+ const one1=[...pre].filter(x=>x.length===1);const viaPre=t=>P.some(p=>t.startsWith(p)&&t!==p&&joins(p,t.slice(p.length)))||one1.some(p=>t[0]===p&&(/^\d+$/.test(t.slice(1))||t.length<=3)),viaSuf=t=>S.some(p=>p.startsWith('-')&&t.endsWith(p));
  return{name:t=>made.has(t)||viaPre(t)||viaSuf(t),attr:t=>!t.startsWith('data-')||made.has(t.slice(5))||attrs.has(t.slice(5))||ds.has(camel(t.slice(5)))||keys.has(camel(t.slice(5)))||P.some(p=>p.length>5&&p.startsWith('data-')&&t.startsWith(p)),made,sel,pre:P,suf:S,attrs}};

@@ -295,7 +295,6 @@
     let raf = 0; const kick = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ scan(); }catch(e){} }); };
     const go = () => { scan(); new MutationObserver(recs => { if(window.moSkip(recs)) return; if(window.moQuiet(recs)) window.moLater(kick); else kick(); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-    window.ftScan = scan;
   })();
   /* ۸۵۶: نوار فرمان یکپارچه — کارهای هر بخش در «⋯»؛ هر گزینه همان دکمهٔ اصلی را می‌زند، پس رفتار و دسترسی‌ها دست نمی‌خورد */
   (function(){
@@ -710,7 +709,7 @@
     const kick = window.moThrottle(scan, 250);
     const go = () => { scan(); new MutationObserver(recs => { if(window.moSkip(recs)) return; if(window.moQuiet(recs)) window.moLater(kick); else kick(); }).observe(document.body, {childList: true, subtree: true}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-    window.cbScan = scan; window.cbClose = close;
+ 
   })();
   /* ۸۵۳: موتور دکمهٔ ثبت یکدست — بدون دست زدن به متن یا رویداد دکمه‌ها؛ فقط برچسب data-sb/data-sbf/data-sbx */
   (function(){
@@ -765,7 +764,6 @@
       const b = last; b.dataset.sbs = 'done'; clearTimeout(b.__sbt);
       b.__sbt = setTimeout(() => { if(b.dataset.sbs === 'done') delete b.dataset.sbs; }, 1800);
     };
-    window.sbScan = scan;
   })();
 
   (function(){

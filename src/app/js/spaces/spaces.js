@@ -103,7 +103,7 @@
   const spCanE = () => { try{ return canAny('sp.edit'); }catch(e){ return false; } };
   const spCanS = () => { try{ return canAny('sp.sale'); }catch(e){ return false; } };
   /* فضاها و واحدها: فقط طبقه‌ها (نه ردیف «کل بلوک»)؛ با انتخاب بلوک فقط همان بلوک */
-  const spFloors = () => { const B = (typeof BUILDING !== 'undefined' ? BUILDING : []).filter(f => f.kind !== 'blk'); const k = window.__spCtx ? (window.__spBlk || '') : ''; return k ? B.filter(f => f.blk === k) : B; };
+  const spFloors = () => { const B = BUILDING.filter(f => f.kind !== 'blk'); const k = window.__spCtx ? (window.__spBlk || '') : ''; return k ? B.filter(f => f.blk === k) : B; };
   window.spBlkBar = () => { const L = window.pjBlocks ? window.pjBlocks() : []; const ed = (function(){ try{ return spCanE(); }catch(e){ return false; } })();
     const mg = ed ? '<button type="button" class="sp-blkm" data-spblkmgr="1" title="کد، نام، کاربری و تعداد طبقات هر ساختمان">' + (L.length ? 'ویرایش بلوک‌ها' : '+ تعریف ساختمان‌ها و بلوک‌ها') + '</button>' : '';
     if(!L.length) return ed ? '<div class="sp-blkb sp-blk0"><span class="sp-blkt">ساختمان‌ها و بلوک‌ها</span><small>تک‌ساختمان — اگر پروژه چند بلوک، برج، ویلا یا هتل دارد، هر کدام را تعریف کنید تا طبقات و فضاهایش جدا باشد و کدش در کدینگ اسناد بیاید.</small>' + mg + '</div>' : '';

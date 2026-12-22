@@ -80,6 +80,18 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
     [[true, '۱۴۰۵/۰۲/۰۲', true], [false, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۱/۱۰', false], [true, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۱/۱۰', false], [true, '۱۴۰۵/۰۲/۰۱', false]]);
   eq('پیش‌نیاز حذف‌شده', [K.tkDepState(t('x', G), {id: 'zz', t: 'FS'}, f).ok, K.tkDepState(t('x', G), {id: 'zz', t: 'FS'}, f).p], [true, null]);
   const g = {1: {deps: [{id: '2'}]}, 2: {deps: [{id: '3'}]}, 3: {deps: [{id: '2'}]}}, h = id => g[id]; eq('حلقهٔ پیش‌نیاز', [K.tkHasCycle(3, [{id: '1'}], h), K.tkHasCycle(9, [{id: '1'}], h), K.tkHasCycle(1, [{id: '1'}], h)], [true, false, true]); }
+/* طبقه و محل */
+{ const F = await lib('floor'), fl = (key, label, units, x) => Object.assign({key, label, units: units || []}, x);
+  F.setBuilding([fl('HELIPAD', 'هلی‌پد', [], {kind: 'roof'}), fl('MZ', 'طبقهٔ فنی', [], {kind: 'tech'}), fl('6', 'طبقهٔ ۶', ['601', '602']), fl('5', 'طبقهٔ ۵', ['501']), fl('4', 'طبقهٔ ۴'), fl('GF', 'همکف', [], {kind: 'gf'}), fl('B1', 'منفی ۱', [], {kind: 'park'}), fl('B2', 'منفی ۲', [], {kind: 'park'})]);
+  eq('نما فقط طبقه‌های اصلی', F.FACADE_KEYS, ['MZ', '6', '5', '4']);
+  eq('طبقه از متن محل', ['طبقه ۵', 'طبقۀ پنجم', 'ط۵', '۵ لابی', 'واحد ۵۰۱', '602', 'B2', 'منفی ۲', 'زیرزمین اول', 'لابی همکف', 'GF', 'اتاق ۲', '', 'پنت‌هاوس', 'طبقهٔ ۶ · راهرو', 'طبقهٔ ۵، طبقهٔ ۴ · راهرو'].map(F.floorKeysOf), [['5'], ['5'], ['5'], ['5'], ['5'], ['6'], ['B2'], ['B2'], ['B1'], ['GF'], ['GF'], [], [], ['6'], ['6'], ['5', '4']]);
+  eq('چند طبقه', ['طبقه ۴ تا ۶', 'منفی ۲ تا منفی ۱', 'نمای شمالی', 'طبقهٔ ۴ · لابی؛ طبقهٔ ۶ · ۶۰۱'].map(F.floorKeysOf), [['4', '5', '6'], ['B1', 'B2'], ['MZ', '6', '5', '4'], ['4', '6']]);
+  eq('متن خانهٔ طبقه', ['۴ تا ۶', '5، GF', 'همه', '', 'مریخ', '۴ و ۵'].map(F.taskFloorParse), [['4', '5', '6'], ['5', 'GF'], ['ALL'], [], null, ['4', '5']]);
+  const r = (f, p) => ({'طبقه': f, 'موقعیت': p}); eq('طبقهٔ فعالیت', [F.taskFloorText(r('5', '')), F.taskFloorText(r('ALL', '')), F.taskFloorCell(r('ALL', '')), F.taskFloorCell(r('5,GF', '')), F.taskFloorText(r('', 'طبقه ۴'))], ['طبقهٔ ۵', 'چند طبقه', 'کل ساختمان', '5، GF', 'طبقهٔ ۴']);
+  eq('محل تکراری', [F.taskPlaceText(r('5', 'طبقه ۵')), F.taskPlaceText(r('5', 'لابی'))], ['', 'لابی']);
+  F.setFloorHooks({override: z => z === 'انباری' ? ['B2'] : null, canon: z => z === 'پاگرد' ? 'طبقه ۴' : z, pent: u => u === '501'}); eq('طبقهٔ دستی، نام اصلی و پنت‌هاوس', ['انباری', 'پاگرد', 'پنت‌هاوس'].map(F.floorKeysOf), [['B2'], ['4'], ['5']]);
+  F.setBuilding([fl('V1:*', 'ویلا ۱ — کل', [], {blk: 'V1', kind: 'blk'}), fl('V1:2', 'ویلا ۱ · طبقهٔ ۲', [], {blk: 'V1'}), fl('V12:*', 'ویلا ۱۲ — کل', [], {blk: 'V12', kind: 'blk'}), fl('V12:2', 'ویلا ۱۲ · طبقهٔ ۲', [], {blk: 'V12'})], ['V1:*']); F.setFloorHooks({blocks: () => [{c: 'V1', n: 'ویلا ۱'}, {c: 'V12', n: 'ویلا ۱۲'}]});
+  eq('چند بلوک', ['ویلا ۱۲ طبقه ۲', 'ویلا ۱', 'V12:2', 'v1:طبقه ۹'].map(F.floorKeysOf), [['V12:2'], ['V1:*'], ['V12:2'], ['V1:*']]); eq('نمای تعیین‌شده', F.FACADE_KEYS, ['V1:*']); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

@@ -464,11 +464,6 @@
   };
   window.hseGoRep = () => { hrp.init = 0; hrp.ctr = ''; hrp.type = 'all'; try{ switchTab('view'); }catch(e){} setTimeout(() => { const k = document.querySelector('#viewKindCaps [data-kind="hse"]'); if(k){ k.hidden = false; k.click(); } }, 250); };
   window.hseCtrSlot = name => '<div class="hse-ctr" data-hsectr="' + esc(name) + '"></div>';
-  /* آمار HSE یک پیمانکار برای نمای کلی: رخدادها، اقدام‌های باز، روزهای بی‌حادثه */
-  window.hseCtrStat = async nm => { try{ await hseLoad(); }catch(e){ return null; }
-    const k = nameKey(nm), L = hseState.list.filter(r => nameKey(r.ctr || '') === k || (r.fine && r.fine.on && r.fine.target === 'پیمانکار' && nameKey(r.fine.name || '') === k)).sort((a, b) => hseD(b.date).localeCompare(hseD(a.date)));
-    const inc = L.filter(r => r.type === 'inc'); let free = null; if(inc.length){ try{ free = daysSince(inc[0].date); }catch(e){} }
-    return {n: L.length, inc: inc.length, open: L.filter(hseActOpen).length, late: L.filter(r => hseActOpen(r) && hseActLate(r)).length, free}; };
   window.hseCtrFill = async function(){
     const slots = Array.from(document.querySelectorAll('[data-hsectr]:not([data-done])')); if(!slots.length) return;
     try{ await hseLoad(); }catch(e){ return; }

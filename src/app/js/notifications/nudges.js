@@ -406,7 +406,6 @@
     try{ feedShown(buildFeed()).forEach(x => { if(x && !x.seen && x.fid) S.add(String(x.fid)); }); }catch(e){ return; }
     try{ localStorage.setItem(BELL_ACK_K(), JSON.stringify(Array.from(S).slice(-1500))); }catch(e){}
   }
-  window.bellAckReset = () => { bellAckSet = null; };
   let bellSettled = false, bellMissDone = false, bellBootVal = null, bellBootT = 0, bellBootTimer = 0;
   function settleBell(){ bellMissDone = true; try{ refreshBell(); }catch(e){} }
   setTimeout(() => { bellSettled = true; try{ refreshBell(); }catch(e){} }, 12000);

@@ -265,65 +265,6 @@
   window.addEventListener('resize', () => { const p = document.getElementById('slPop'), a = document.activeElement; if(p && a && p.contains(a)) return; slPopClose(); });
   /* نام طبقه‌ها با عوض شدن پروژه تازه می‌شود */
   window.slRefreshAll = () => document.querySelectorAll('.sl-row').forEach(row => { const s = row.querySelector('.sl-fb span'); if(s) s.innerHTML = slFloorBtnText(slFsOf(row)); });
-  /* ---- انتخاب محل در فرم‌ها: طبقه ← محل ← محل جزء ----
-     کنار هر «محل کارکرد» دکمهٔ کوچکی است که این پنجره را باز می‌کند. مقدار
-     ذخیره‌شده همان متن قبلی است: واحد با شماره‌اش، محل دیگر با
-     «نام طبقه · محل»، و فقط طبقه با نام طبقه؛ محل جزء در ستون خودش. */
-  function spZoneValue(fk, l1){
-    const f = spFloors().find(x => x.key === fk); if(!f) return l1 || '';
-    if(!l1) return f.label;
-    return (f.units || []).indexOf(l1) !== -1 ? l1 : f.label + ' · ' + l1;
-  }
-  window.spZoneValue = spZoneValue;
-  const spk = {bg: null, zi: null, si: null, f: '', z: ''};
-  function spPickPaint(){
-    const sh = spk.bg && spk.bg.querySelector('.spk-b'); if(!sh) return;
-    const F = spFloors(), f = F.find(x => x.key === spk.f);
-    let h = '<div class="spk-st"><u>۱</u><b>طبقه</b></div><div class="spk-fs">' + F.map(x => { const nm = /^\d+$/.test(x.key) && /طبقه/.test(x.label) ? '' : x.label; return '<button type="button" data-spkf="' + esc(x.key) + '" class="' + (x.key === spk.f ? 'on' : '') + '" title="' + esc(x.label) + '"><b dir="ltr">' + esc(/^\d+$/.test(x.key) ? toFa(x.key) : x.key) + '</b>' + (nm && nm !== x.key ? '<small>' + esc(nm) + '</small>' : '') + '</button>'; }).join('') + '</div>';
-    if(f){
-      const L1 = spL1(f.key);
-      h += '<div class="spk-st"><u>۲</u><b>محل</b><small>' + ((f.units || []).length ? 'واحد یا محل دیگر طبقه' : 'اختیاری') + '</small></div>'
-        + '<div class="spk-zs"><button type="button" data-spkz="" class="' + (!spk.z ? 'on' : '') + '">کل طبقه</button>' + L1.map(o => '<button type="button" data-spkz="' + esc(o.v) + '" class="' + (o.v === spk.z ? 'on' : '') + (o.unit ? ' u' : '') + '">' + esc(o.unit ? toFa(o.v) : o.t) + '</button>').join('') + '</div>';
-      if(spk.z && (f.units || []).indexOf(spk.z) !== -1){
-        h += '<div class="spk-st"><u>۳</u><b>محل جزء</b><small>اختیاری</small></div><div class="spk-zs">' + spPartsOf(spk.z).map(p => '<button type="button" data-spks="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>';
-      }
-    }
-    sh.innerHTML = h;
-    const ok = spk.bg.querySelector('[data-spkok]'); if(ok){ ok.disabled = !spk.f; ok.textContent = spk.f ? 'انتخاب: ' + toFa(spZoneValue(spk.f, spk.z)) : 'یک طبقه انتخاب کنید'; }
-  }
-  function spPickClose(){ if(spk.bg){ spk.bg.remove(); spk.bg = null; } document.documentElement.classList.remove('hc-open'); }
-  function spPickSet(sub){
-    if(spk.zi){ spk.zi.value = spZoneValue(spk.f, spk.z); spk.zi.dispatchEvent(new Event('input', {bubbles: true})); spk.zi.dispatchEvent(new Event('change', {bubbles: true})); }
-    if(spk.si && sub != null){ spk.si.value = sub; spk.si.dispatchEvent(new Event('input', {bubbles: true})); spk.si.dispatchEvent(new Event('change', {bubbles: true})); }
-    spPickClose();
-  }
-  function spPickOpen(zi, si){
-    spPickClose();
-    spk.zi = zi; spk.si = si; spk.z = '';
-    const cur = String((zi && zi.value) || '').trim();
-    let fk = ''; try{ fk = (floorKeysOf(cur) || [])[0] || ''; }catch(e){}
-    spk.f = fk;
-    if(cur && fk){ const f = spFloors().find(x => x.key === fk); if(f){ if((f.units || []).indexOf(toEn(cur)) !== -1) spk.z = toEn(cur); else { const i = cur.indexOf(' · '); if(i > 0) spk.z = cur.slice(i + 3).trim(); } } }
-    const bg = document.createElement('div'); bg.className = 'hc-bg spk-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true');
-    bg.innerHTML = '<div class="hc-sh spk"><div class="spk-h"><b>محل کار</b><small>طبقه، سپس واحد یا محل، سپس محل جزء</small><button type="button" class="sp-x" data-spkx aria-label="بستن">×</button></div>'
-      + '<div class="spk-b"></div><div class="spk-f"><button type="button" class="send rf-go" data-spkok>انتخاب</button></div></div>';
-    document.body.appendChild(bg); spk.bg = bg; document.documentElement.classList.add('hc-open');
-    spPickPaint(); requestAnimationFrame(() => bg.classList.add('in'));
-  }
-  window.spPickOpen = spPickOpen;
-  document.addEventListener('click', e => {
-    if(!spk.bg || !spk.bg.contains(e.target)) return;
-    const t = e.target;
-    if(t === spk.bg || t.closest('[data-spkx]')){ spPickClose(); return; }
-    const f = t.closest('[data-spkf]'); if(f){ spk.f = f.dataset.spkf; spk.z = ''; spPickPaint(); try{ const st = spk.bg.querySelectorAll('.spk-st')[1]; if(st) st.scrollIntoView({block: 'start', behavior: 'smooth'}); }catch(err){} return; }
-    const z = t.closest('[data-spkz]'); if(z){ spk.z = z.dataset.spkz;
-      const fl = spFloors().find(x => x.key === spk.f);
-      if(!spk.z || !(fl && (fl.units || []).indexOf(spk.z) !== -1)){ spPickSet(''); return; }
-      spPickPaint(); return; }
-    const s2 = t.closest('[data-spks]'); if(s2){ spPickSet(s2.dataset.spks); return; }
-    if(t.closest('[data-spkok]') && spk.f){ const keep = spk.z && spk.si && spPartsOf(spk.z).indexOf(spk.si.value) !== -1; spPickSet(keep ? null : ''); }
-  });
-  /* دکمهٔ «طبقه/واحد» کنار هر محل کارکرد */
   window.coGo = no => { co.tab = 'list'; co.f = 'all'; co.ty = ''; co.q = no || ''; window.wpickSetMode && window.wpickSetMode('co'); };
   function coRead(){
     const host = document.getElementById('coArea'); if(!host || !co.draft) return; const D = co.draft;

@@ -1,13 +1,4 @@
-  /* ====== نوار پروژه در خانه ====== */
-  function pjBarHtml(){
-    const p = pjCur(), inv = pjInvites().length, n = pjMine().length;
-    return '<button type="button" class="pj-bar h3-a" style="--i:0" data-pjopen="1">' + pjCoverHtml(p, 'pj-bav')
-      + '<span class="pj-btx"><small>پروژه' + (n > 1 ? ' · ' + toFa(n) + ' پروژه' : '') + '</small><b>' + esc(p.name || '') + '</b></span>'
-      + (p.status ? '<span class="pj-bst">' + esc(p.status) + '</span>' : '')
-      + (inv ? '<span class="pj-bin">' + toFa(inv) + ' دعوت</span>' : '')
-      + '<span class="pj-bch">' + PJ_I.go.replace('M15 6l-6 6 6 6', 'M6 9l6 6 6-6') + '</span></button>';
-  }
-  window.pjBarHtml = pjBarHtml;
+  
   document.addEventListener('click', e => {
     const o = e.target.closest && e.target.closest('[data-pjopen], #navProject, #brandProject');
     if(!o) return; e.stopPropagation(); e.preventDefault(); pjOpen('list');

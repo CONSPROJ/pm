@@ -124,69 +124,6 @@
     return parts.map(x => { try{ return ctrCanonLoose(x) || x; }catch(e){ return x; } });
   }
 
-  /* ====== طبقهٔ فعالیت، جدا از محل کارکرد ======
-     ستون «طبقه» (کلیدها با ویرگول: B4، GF، 5، 3,4,5 یا ALL) اگر پر باشد ملاک است؛
-     وگرنه طبقه مثل گزارش روزانه از روی «محل کارکرد» تشخیص داده می‌شود.
-     طبقه و محل هیچ‌وقت در یک متن ترکیب نمی‌شوند. */
-  const floorLabel = k => (BUILDING.find(f => f.key === k) || {}).label || ('طبقهٔ ' + toFa(k));
-  const floorCode = k => (/^\d+$/.test(k) || /^B\d+$/.test(k) || k === 'GF') ? k : floorLabel(k);
-  /* متن آزاد → کلیدهای طبقه؛ null یعنی نامعتبر */
-  function taskFloorParse(v){
-    const s = txNorm(v);
-    if(!s) return [];
-    if(/^all$|چند|همه|کل/i.test(s)) return ['ALL'];
-    const L = BUILDING.slice().reverse().map(f => f.key);
-    const out = [];
-    for(const p of s.split(/\s*[,،/|+]\s*|\s+و\s+/).filter(Boolean)){
-      const rg = p.match(/^(.+?)\s*(?:تا|الی|to|~)\s*(.+)$/i) || p.match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
-      if(rg){
-        const a = txFloorKey(rg[1]), b = txFloorKey(rg[2]);
-        let i = L.indexOf(a), j = L.indexOf(b);
-        if(i === -1 || j === -1) return null;
-        if(i > j){ const t = i; i = j; j = t; }
-        out.push(...L.slice(i, j + 1));
-        continue;
-      }
-      const k = txFloorKey(p);
-      if(k === null) return null;
-      if(k === '*') return ['ALL'];
-      if(k) out.push(k);
-    }
-    return Array.from(new Set(out));
-  }
-  const taskFloorRaw = r => String(pick(r,T.floor) || '').trim();
-  function taskFloorKeysOf(r){
-    const ex = taskFloorRaw(r);
-    if(ex){
-      const ks = ex.split(/[,،]/).map(x => x.trim()).filter(Boolean);
-      if(ks.indexOf('ALL') !== -1) return FACADE_KEYS.slice();
-      const ok = ks.filter(k => BUILDING.some(f => f.key === k));
-      if(ok.length) return ok;
-    }
-    return floorKeysOf(pick(r,T.pos));
-  }
-  function taskFloorText(r){
-    const ks = taskFloorKeysOf(r);
-    if(!ks.length) return '';
-    if(ks.length > 3) return 'چند طبقه';
-    return ks.map(floorLabel).join('، ');
-  }
-  /* برای اکسل: کد کوتاه، مثل محل‌های گزارش روزانه */
-  function taskFloorCell(r){
-    const ks = taskFloorKeysOf(r);
-    if(!ks.length) return '';
-    if(ks.length >= FACADE_KEYS.length) return 'کل ساختمان';
-    return ks.map(floorCode).join('، ');
-  }
-  /* محل کارکرد برای نمایش؛ اگر فقط همان طبقه را تکرار می‌کند، نشان داده نمی‌شود */
-  function taskPlaceText(r){
-    const ps = String(pick(r,T.pos) || '').trim();
-    if(!ps) return '';
-    const ks = taskFloorKeysOf(r);
-    const k = txKey(ps);
-    if(ks.length === 1 && (k === txKey(ks[0]) || k === txKey(floorLabel(ks[0])) || k === txKey('طبقه ' + ks[0]))) return '';
-    return ps;
-  }
   const FLR_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0118.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
   const FLR_BLD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>';
   /* نشان‌های طبقه و محل برای سطر و کارت فعالیت */

@@ -167,7 +167,6 @@
   document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('[data-ogdcq]'); if(!q) return; const v = q.value.trim(), box = q.closest('.og-subt');
     box.querySelectorAll('[data-ogdq]').forEach(c => { c.hidden = !!v && c.dataset.ogdq.indexOf(v) === -1; });
     box.querySelectorAll('.og-dcg').forEach(g => { g.hidden = !!v && !g.querySelector('[data-ogdq]:not([hidden])'); }); });
-  window.__ogDbg = () => og;
   function ogLoad(lists){
     og.pos.clear(); og.per.clear(); ogDescC = null;
     const kv = v => { const x = String(v), i = x.indexOf('¦'); return i < 1 ? null : [x.slice(0, i), x.slice(i + 1)]; };

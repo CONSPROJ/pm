@@ -189,7 +189,6 @@
     addEventListener('pagehide', () => { if(opened) send('close', '', true); });
     document.addEventListener('click', () => { clearTimeout(tick.__t); tick.__t = setTimeout(tick, 1500); }, true);
     setTimeout(() => { tick(); arm(); }, 4000);
-    window.pmPresenceSid = () => sid;
     window.pmPresenceEnd = () => { if(opened) send('close', '', true); opened = false; lastSec = '';
       /* کاربر بعدی روی همین زبانه نشست تازه می‌گیرد */
       const a = new Uint8Array(12); try{ crypto.getRandomValues(a); }catch(e){ for(let i = 0; i < 12; i++) a[i] = Math.random() * 256; }

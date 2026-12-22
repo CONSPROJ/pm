@@ -454,10 +454,6 @@
     });
   }
   window.qcCtrFill = qcCtrFill;
-  /* آمار کیفیت یک پیمانکار برای نمای کلی: بازرسی‌ها، درصد پذیرش، NCR باز */
-  window.qcCtrStat = async nm => { try{ await qcLoad(); }catch(e){ return null; }
-    const I = qc.irs.filter(r => qcSame(r.ctr, nm) && r.st !== QC_ST.cancel), NC = qc.ncrs.filter(n => qcSame(n.ctr, nm)), done = I.filter(r => r.insp);
-    return {n: I.length, pass: done.length ? Math.round(100 * done.filter(r => r.st === QC_ST.ok).length / done.length) : null, open: NC.filter(n => n.st !== 'بسته').map(n => ({t: String(n.desc || '').split('\n')[0].slice(0, 70), no: n.no}))}; };
 
   /* ---- گزارش کیفیت ---- */
   async function qcReportHtml(){
