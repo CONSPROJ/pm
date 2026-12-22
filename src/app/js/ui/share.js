@@ -660,8 +660,11 @@
     /* ۸۶۶ — دکمه‌های دانلود/بارگذاری/چاپ بیرون از ⋯ (فرم‌ها، ردیف‌ها، پنجره‌ها): برچسب data-io تا همه‌جا یک شکل باشند؛ متن و رویداد دست نمی‌خورد */
     const IO_RX = /^(?:[+↓↑]\s*)?(دانلود|بارگذاری|آپلود|انتخاب فایل|از فایل‌های قبلی|خروجی\s*(?:PDF|Excel|اکسل|CSV)|چاپ|ورود از)/i;
     const IO_NO = '.cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .rvh-a, .wmh-a, .fd-toggle, .up-box > .up-drop';
+    /* پیش‌فیلتر ارزان: innerText چیدمان را اندازه می‌گیرد؛ دکمه‌ای که هیچ‌کدام از واژه‌های IO_RX را ندارد و برچسب هم ندارد، به آن نمی‌رسد */
+    const IO_PRE = /دانلود|بارگذاری|آپلود|فایل|خروجی|چاپ|ورود/;
     function ioScan(){
       document.querySelectorAll('button, a.btn, a[download], label.mini').forEach(b => { if(b.dataset.io === '0') return;
+        if(!b.dataset.io && !b.hasAttribute('download') && !IO_PRE.test(b.textContent) && !IO_PRE.test(b.title) && !IO_PRE.test(b.getAttribute('aria-label') || '')) return;
         /* کاری که به ⋯ رفته (data-mx) پنهان می‌ماند و برچسب نمی‌گیرد */
         if(b.closest(IO_NO) || b.type === 'submit' || b.closest('[data-mx="1"]')){ if(b.dataset.io){ delete b.dataset.io; delete b.dataset.iol; } return; }
         const t = (b.innerText || b.textContent || '').replace(/\s+/g, ' ').trim(), tt = (b.title || b.getAttribute('aria-label') || '').trim();

@@ -56,7 +56,7 @@ const FORM = {
       const save = async () => { if(kind !== 'report') return need(await click(SAVE), 'دکمهٔ ثبت نیست');
         await p.evaluate(() => document.querySelector('#panelWrite form, form').requestSubmit());
         /* گزارش روزانه پیش از ثبت می‌پرسد: گزارش جدا، بازبینی، یادآوری کپی */
-        const posts = () => S.log.filter(x => x.t === t && x.m === 'POST').length; for(let i = 0, n = posts(); i < 15 && posts() === n; i++) await yes('^(ثبت به‌عنوان گزارش جداگانه|ثبت بدون کپی|ثبت نهایی|ثبت گزارش|ثبت کن|ثبت|ادامه|بله.*)$', 900); };
+        const posts = () => S.log.filter(x => x.t === t && x.m === 'POST').length; for(let i = 0, n = posts(); i < 15 && posts() === n; i++) await yes('^(ثبت به‌عنوان گزارش جداگانه|ثبت بدون کپی|ثبت نهایی|ثبت گزارش|ثبت کن|ثبت|ادامه|بله.*)$', 900).then(() => p.waitForTimeout(300)); /* سایت تا ۰٫۸ ثانیه کلیک دوباره را نادیده می‌گیرد */ };
       S.fail(t); await p.evaluate(() => { window.__toasts = []; setInterval(() => { const x = document.querySelector('#shrToast.on'); const v = x && x.textContent; if(v && !window.__toasts.includes(v)) window.__toasts.push(v); }, 80); }); await save();
       need(await srv(() => S.log.some(x => x.t === t && x.m === 'POST')), 'ثبت به سرور نرسید؛ پیام: ' + (await dialogs()));
       let dl = ''; for(let i = 0; i < 40 && !/نشد|خطا|اجازه|دسترسی|ناموفق/.test(dl); i++){ await p.waitForTimeout(250); dl = await dialogs(); }
@@ -92,7 +92,7 @@ const FORM = {
       if(kind === 'task'){ console.log((errs.length ? '✗ ' : '✓ ') + 'task:', steps.join('، '), errs.join(' | ')); bad += errs.length; return; }
       await open(); await goList(); await openCard();
       if(kind === 'hse') await click('[data-hsdel="' + id + '"]');
-      else need(await click(box + ' [data-del]'), 'دکمهٔ حذف نیست');
+      else { let hit = false; for(let i = 0; i < 20 && !hit; i++){ hit = await click(box + ' [data-del]'); if(!hit){ await p.waitForTimeout(400); await openCard(); } } need(hit, 'دکمهٔ حذف نیست'); } /* فهرست ممکن است همان لحظه از نو ساخته شود */
       await yes('^(حذف|بله|تأیید)'); need(await srv(() => !rows(tag).length, 8000), 'حذف به سرور نرسید؛ پیام: ' + (await dialogs()));
       await p.waitForTimeout(1000); if(rest() !== other) errs.push('حذف ردیف‌های دیگر را هم عوض کرد'); steps.push('حذف');
     }catch(e){ errs.push(e.message.split('\n')[0]); if(process.env.SHOT) await p.screenshot({path: process.env.SHOT + '/crud-' + kind + '-bad.png'}); }
