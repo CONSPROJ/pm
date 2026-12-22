@@ -74,7 +74,6 @@
   };
   var W2 = {'کنید':'','انتخاب':'select','کردن':'','شود':'','چاپ':'print','دانلود':'download','فعلی':'current','نما':'view','ترتیب':'order','اصلی':'main','اصلاح':'edit','جریان':'progress','عقب':'behind','برابر':'against','نگاه':'glance','آیندهٔ':'upcoming','آمادگی':'readiness','هرکدام':'each','شش':'six','اخیر':'recent','کد':'code','ساده':'simple','پیام':'message','بنویسید':'write','داخل':'inside','گروه':'group','موارد':'items','تفکیک':'breakdown','مرحلهٔ':'stage','جهت':'direction','وارونه':'reverse','پیش‌فرض':'default','خودکار':'auto','دیسیپلین':'discipline','به‌روز':'updated','کنترل':'control','شمار':'count','طول':'length','نوار':'bar','راهنما':'guide','برگه':'sheets','کوتاه':'short','لطفاً':'please','مشخص':'specify','وضعیت':'status','کاری':'what','باید':'must','بند':'item','مشکل':'issue','بعدی':'next','شروع':'start','چه':'what','کسی':'who','اسلاید':'slides','عنوان':'title','شماره':'number','مهندس':'Eng.','بزنید':'tap','وارد':'enter','پیمانی':'lump-sum','امانی':'cost-plus','نمونهٔ':'sample','جناب':'','سرکار':'','نفر':'people'};
   for(var k3 in W2) W[k3] = W2[k3];
-  var WRE = /[؀-ۿ‌]+/g;
   /* ترجمهٔ کلمه‌ای فقط وقتی همهٔ کلمه‌های یک تکهٔ فارسی معنا دارند؛ وگرنه آن تکه (اسم شخص، شرکت، قلم…) دست‌نخورده می‌ماند تا «بتن ready تهران» ساخته نشود */
   var RUN = /[؀-ۿ‌]+(?: +[؀-ۿ‌]+)*/g;
   var MON = {'فروردین':'Farvardin','اردیبهشت':'Ordibehesht','خرداد':'Khordad','تیر':'Tir','مرداد':'Mordad','شهریور':'Shahrivar','مهر':'Mehr','آبان':'Aban','آذر':'Azar','دی':'Dey','بهمن':'Bahman','اسفند':'Esfand'};

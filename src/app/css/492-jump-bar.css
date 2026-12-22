@@ -1,0 +1,88 @@
+  /* ====== نوار پرش v3: کپسول شناور، نشانگر کشسان، نشان شمار، پیشرفت خواندن ====== */
+  :lift .jump-bar.seg{
+    --jb-bg:color-mix(in srgb, var(--surface) 94%, transparent);
+    display:flex !important;align-items:center;gap:2px !important;
+    padding:5px !important;margin-block:6px 12px !important;
+    background:var(--jb-bg) !important;
+    border:1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+    border-radius:var(--r-pill) !important;
+    box-shadow:var(--sh-1) !important;
+    transition:box-shadow .3s ease, border-color .3s ease, background-color .3s ease;
+    scroll-padding-inline:28px;
+  }
+  /* چسبیده: کمی برجسته‌تر و با خط پیشرفت خواندن، داخل همان کپسول */
+  :lift .jump-bar.seg.stuck{
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--sky) 55%, var(--ok)), var(--sky)) no-repeat right 24px bottom 2px / calc(var(--jp) * (100% - 48px)) 2px,
+      var(--surface) !important;
+    border-color:color-mix(in srgb, var(--sky) 22%, var(--line)) !important;
+    box-shadow:0 10px 26px -16px rgba(15,23,32,.4), 0 0 0 6px var(--canvas), 0 10px 0 6px var(--canvas), 0 -12px 0 6px var(--canvas) !important;
+  }
+  :lift .jump-bar.seg > .mini{
+    min-height:34px !important;height:34px;padding:0 14px !important;gap:6px;
+    display:inline-flex !important;align-items:center;
+    font-size:var(--fs-12-5) !important;font-weight:650 !important;letter-spacing:0;
+    color:var(--muted) !important;background:transparent !important;border:0 !important;border-radius:var(--r-pill) !important;
+    
+    -webkit-tap-highlight-color:transparent;
+  }
+  :lift .jump-bar.seg > .mini .jlbl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  :lift .jump-bar.seg > .mini:hover:not(.on){color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 4%, transparent) !important;}
+  :lift .jump-bar.seg > .mini:active{transform:scale(.94);}
+  :lift .jump-bar.seg > .mini.on{color:#fff !important;font-weight:800 !important;}
+  :lift .jump-bar.seg > .mini:focus-visible{outline:2px solid var(--sky);outline-offset:2px;}
+  /* نشانگر: کپسول پر با گرادیان، فنری؛ هنگام جابه‌جایی کش می‌آید */
+  :lift .jump-bar.seg > .seg-ind{
+    border-radius:var(--r-pill) !important;
+    background:linear-gradient(135deg, color-mix(in srgb, var(--sky) 88%, #fff), var(--sky-deep, var(--sky))) !important;
+    box-shadow:0 6px 14px -6px color-mix(in srgb, var(--sky) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.22) !important;
+    
+  }
+  
+  
+  
+  /* نشان شمار */
+  :lift .jump-bar.seg .jb-n{
+    font-style:normal;text-decoration:none;display:inline-grid;place-items:center;
+    min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:var(--r-pill);
+    font-size:var(--fs-10-5);font-weight:800;line-height:1;opacity:1 !important;margin:0 !important;
+    background:color-mix(in srgb, var(--ink) 7%, transparent);color:var(--muted);
+    
+  }
+  :lift .jump-bar.seg > .mini.on .jb-n{background:rgba(255,255,255,.24);color:#fff;}
+  /* جداکنندهٔ زیربخش‌ها و کپسول‌های زیربخش */
+  :lift .jump-bar.seg > .jb-sep{flex:0 0 1px;align-self:center;height:18px;margin:0 6px;background:var(--line);border-radius:1px;}
+  :lift .jump-bar.seg > .mini.jb-sub{font-weight:600 !important;font-size:var(--fs-12) !important;padding:0 12px !important;}
+  /* لبه‌های محو، هم‌رنگ کپسول */
+  :lift .jump-bar.seg::before{background:linear-gradient(to left, var(--surface), transparent) !important;border-radius:var(--r-pill) 0 0 var(--r-pill);}
+  :lift .jump-bar.seg::after{background:linear-gradient(to right, var(--surface), transparent) !important;border-radius:0 var(--r-pill) var(--r-pill) 0;}
+  /* ورود: پلکانی با فنر */
+  @keyframes jbIn3{0%{opacity:0;transform:translateY(8px) scale(.9);filter:blur(2px);}60%{opacity:1;filter:none;}100%{opacity:1;transform:none;}}
+  
+  @keyframes jbBarIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+  
+  /* گوشی: کپسول از لبه فاصله می‌گیرد */
+  @media(max-width:760px){
+    :lift .jump-bar.seg{margin-inline:0 !important;padding:4px !important;}
+    :lift .jump-bar.seg > .mini{height:34px;padding:0 13px !important;}
+  }
+  /* دسکتاپ: کپسول به اندازهٔ محتوا، وسط */
+  @media(min-width:1180px){
+    :lift .jump-bar.seg{width:fit-content;max-width:100%;margin-inline:auto !important;}
+    :lift .jump-bar.seg > .mini{border-bottom:0 !important;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    
+    :lift .jump-bar.seg:not(.seg-ready){animation:none !important;}
+  }
+
+  /* گزارش‌ها روی دسکتاپ هم همان کپسول */
+  @media(min-width:1180px){
+    :lift #reportView > #jumpBar.jump-bar.seg{padding:5px !important;margin:0 auto 16px !important;border:1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;border-radius:var(--r-pill) !important;background:var(--surface) !important;width:fit-content;max-width:100%;}
+    :lift #reportView > #jumpBar.jump-bar.seg.stuck{background:linear-gradient(90deg, color-mix(in srgb, var(--sky) 55%, var(--ok)), var(--sky)) no-repeat right 24px bottom 2px / calc(var(--jp) * (100% - 48px)) 2px, var(--surface) !important;}
+    :lift #reportView > #jumpBar.jump-bar.seg > .seg-ind{display:block !important;}
+    :lift #reportView > #jumpBar.jump-bar.seg > .mini{height:34px !important;border:0 !important;border-radius:var(--r-pill) !important;color:var(--muted) !important;font-weight:650 !important;}
+    :lift #reportView > #jumpBar.jump-bar.seg > .mini.on{color:#fff !important;font-weight:800 !important;}
+    :lift #reportView > #jumpBar.jump-bar.seg > .mini:hover:not(.on){color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 4%, transparent) !important;}
+  }
+

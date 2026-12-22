@@ -21,7 +21,7 @@ module.exports=function(html){
  const head=v=>{const m=/^([\w-]+)/.exec(v);if(m)suf.add(m[1])};
  const noStyle=html.replace(/<style[^>]*>[\s\S]*?<\/style>/g,'');
  const outside=noStyle.replace(/<script([^>]*)>([\s\S]*?)<\/script>/g,(a,at,b)=>{if(b.trim()&&!/type="(?!text\/javascript)/.test(at))parse(b);return ' '}).replace(/<!--[\s\S]*?-->/g,'');
- lit.push(outside);parse(fs.readFileSync(R+'src/i18n-en.js','utf8'));parse(fs.readFileSync(R+'lib/hlp.js','utf8'));['cad-core.js','cad-render.js'].forEach(f=>{try{parse(fs.readFileSync(R+'lib/'+f,'utf8'))}catch(e){lit.push(fs.readFileSync(R+'lib/'+f,'utf8'))}});
+ lit.push(outside);parse(fs.readFileSync(R+'lib/hlp.js','utf8'));['cad-core.js','cad-render.js'].forEach(f=>{try{parse(fs.readFileSync(R+'lib/'+f,'utf8'))}catch(e){lit.push(fs.readFileSync(R+'lib/'+f,'utf8'))}});
  const made=new Set(keys),sel=new Set();
  lit.forEach(s=>{for(const m of s.matchAll(/([.#]?)([A-Za-z_][\w-]*)/g)){(m[1]?sel:made).add(m[2])}});
  const P=[...pre].filter(x=>x.length>=2),S=[...suf].filter(x=>x.length>=2&&x.startsWith('-')||x.length>=3);

@@ -41,7 +41,7 @@ module.exports = function(html){
       for(const k in n) if(k !== 'type' && k !== 'start' && k !== 'end' && !(k === 'key' && !n.computed && n.key.type === 'Identifier')) w(n[k]); }; w(ast); };
   const noStyle = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, ''), outside = noStyle.replace(/<script([^>]*)>([\s\S]*?)<\/script>/g, (a, at, b) => { if(b.trim() && !/type="(?!text\/javascript)/.test(at)) parse(b); return ' '; }).replace(/<!--[\s\S]*?-->/g, '');
   /* متن فارسی و انگلیسی بیرون از تگ‌ها مهم نیست */
-  text(outside.replace(/>[^<]*</g, '><')); ['src/i18n-en.js', 'lib/hlp.js', 'lib/cad-core.js', 'lib/cad-render.js'].forEach(f => parse(fs.readFileSync(R + f, 'utf8')));
+  text(outside.replace(/>[^<]*</g, '><')); ['lib/hlp.js', 'lib/cad-core.js', 'lib/cad-render.js'].forEach(f => parse(fs.readFileSync(R + f, 'utf8')));
   const P = [...pre], S = [...suf].filter(x => x[0] === '-' || x[0] === '_'), dyn = t => P.some(p => t.startsWith(p) && t !== p && (p.length > 1 || /^\d+$/.test(t.slice(1)) || t.length <= 3)) || S.some(x => t.endsWith(x));
   const F = new Map(); occ.forEach((co, k) => { const n = k.slice(1); if(!co.size || dyn(n)) return; const good = [...co].filter(b => b !== k && (/^[.#]/.test(b) ? !gone.has(b.slice(1)) : true)); if(good.length) F.set(k, new Set(good)); });
   return F;
