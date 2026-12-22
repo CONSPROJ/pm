@@ -48,4 +48,6 @@ const SCENES = [
   ['new-doc', () => { switchTab('admin'); admSetCat('contract'); const x = document.createElement('button'); x.dataset.admquick = 'contract'; document.body.appendChild(x); x.click(); x.remove(); }, '.af'],
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
-module.exports = SCENES;
+/* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */
+const CLOSE = "{ const m = document.getElementById('acM'); if(m) m.remove(); document.documentElement.classList.remove('ac-open'); }";
+module.exports = SCENES.map(([n, f, ...r]) => [n, new Function(CLOSE + ' return (' + f + ')();'), ...r]);

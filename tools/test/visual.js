@@ -1,7 +1,7 @@
 /* مقایسهٔ تصویری: هر صحنه در نسخهٔ منتشرشدهٔ فعلی (آخرین کامیت، از v/) و نسخهٔ تازه (index.html) هم‌زمان عکس گرفته و پیکسل‌به‌پیکسل سنجیده می‌شود.
    عکس مبنا در مخزن نگه داشته نمی‌شود؛ مبنا همان چیزی است که کاربران الان می‌بینند.
    node tools/test/visual.js [پوشهٔ خروجی] [desktop-light,desktop-dark,phone-light,phone-dark] [صحنه‌ها]
-   REF=فایل.html مبنای دیگر · NEW=فایل.html نسخهٔ دیگر. خروج ۱ = تفاوت دیده شد (عکس قبل/بعد/تفاوت در پوشهٔ خروجی). */
+   TRY=1 وقتی تغییر ظاهر عمدی است و فقط عکس‌ها لازم است (سریع‌تر) · REF=فایل.html مبنای دیگر · NEW=فایل.html نسخهٔ دیگر. خروج ۱ = تفاوت دیده شد (عکس قبل/بعد/تفاوت در پوشهٔ خروجی). */
 const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const { chromium, devices } = require('playwright'), { install } = require('./mock.js'), SCENES = require('./scenes.js');
 const ROOT = path.join(__dirname, '../..'), [, , OUT = '/tmp/pm-visual', MODES = 'desktop-light,desktop-dark,phone-light,phone-dark', ONLY = ''] = process.argv, TOL = +(process.env.TOL || 8);
@@ -36,7 +36,7 @@ const DIFF = async ([a, b, tol]) => { const im = s => new Promise((y, n) => { co
     const clean = p => p.evaluate(() => { document.querySelectorAll('.shr-toast, .toast, .pm-toast, #toast, [class*="toast"], #a2hsModal').forEach(x => { x.style.setProperty('display', 'none', 'important'); }); ['bellCount', 'deckCount'].forEach(i => { const n = document.getElementById(i); if(n) n.style.setProperty('display', 'none', 'important'); }); });
     for(const [name, go] of L){ await Promise.all(pages.map(p => p.evaluate(go).catch(() => {}))); await pages[0].waitForTimeout(1600);
       await Promise.all(pages.map(clean));
-      let r, A, B; for(let i = 0; i < 4; i++){ [A, B] = await Promise.all(pages.map(shot)); if(A.equals(B)){ r = {n: 0}; break; }
+      let r, A, B; for(let i = 0; i < +(process.env.TRY || 4); i++){ [A, B] = await Promise.all(pages.map(shot)); if(A.equals(B)){ r = {n: 0}; break; }
         r = await lab.evaluate(DIFF, [A.toString('base64'), B.toString('base64'), TOL]); if(r.n <= 3){ r.n = 0; break; } /* تا ۳ پیکسل: لرزش لبهٔ حروف */ await pages[0].waitForTimeout(900); await Promise.all(pages.map(clean)); }
       seen++; if(r.n){ bad++; const f = path.join(OUT, M + '-' + name); fs.writeFileSync(f + '-1.png', A); fs.writeFileSync(f + '-2.png', B); fs.writeFileSync(f + '-diff.png', Buffer.from(r.png, 'base64')); console.log('≠ ' + M + ' ' + name + ': ' + r.n + ' پیکسل، قاب ' + r.box.join('،')); }
       await Promise.all(pages.map(p => p.evaluate(() => { document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { m.hidden = true; }); window.scrollTo(0, 0); }))); }
