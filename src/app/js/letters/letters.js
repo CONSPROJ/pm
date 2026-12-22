@@ -938,7 +938,7 @@
         await ibSave(n);
         if(o.by && nameKey(o.by) !== nameKey(me)) ibNotify(o.by, 'دریافتی‌ها: تأیید شد', 'موردی که فرستاده بودید تأیید و ثبت شد.', o.id);
         ntCc('notif.ibres', 'تأیید شد: ' + (o.no || IB_T[o.t] || ''), (o.party || o.by || '') + ' — ' + (o.ti || IB_T[o.t] || '') + ' تأیید شد.', [o.by]);
-        try{ if(typeof invalidateAdmin === 'function') invalidateAdmin(); }catch(err){}
+        clearNetCache();
         ibRender();
       }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); ok.disabled = false; }
       finally{ ib.busy = false; }

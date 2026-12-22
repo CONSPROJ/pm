@@ -36,7 +36,7 @@ const FORM = {
     const dialogs = () => p.evaluate(() => [...document.querySelectorAll('.modal-bg:not([hidden])')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 220)).join(' | '));
     /* پنجرهٔ پرسش را با دکمهٔ تأییدش جواب می‌دهد */
     const yes = async (re, ms) => until(r => { const m = [...document.querySelectorAll('.modal-bg:not([hidden])')].filter(x => x.getClientRects().length).pop(); const q = m && [...m.querySelectorAll('button')].find(x => new RegExp(r).test(x.textContent.trim())); if(q) q.click(); return !!q; }, re, ms || 5000);
-    const goList = async id => { await p.evaluate(k => { if(k === 'task'){ switchTab('tasks'); wsSet('tasks'); } else if(k === 'hse'){ switchTab('tasks'); wsSet('hse'); } else if(k !== 'report'){ switchTab('admin'); admSetCat(k); } }, kind); await p.waitForTimeout(2500); };
+    let day = ''; const goList = async id => { await p.evaluate(([k, day]) => { if(k === 'task'){ switchTab('tasks'); wsSet('tasks'); } else if(k === 'hse'){ switchTab('tasks'); wsSet('hse'); } else if(k === 'report'){ switchTab('write'); if(day) loadMine('', day); } else { switchTab('admin'); admSetCat(k); } }, [kind, day]); await p.waitForTimeout(2500); };
     try{
       /* ۱) ثبت */
       await open(); const n0 = tables[t].length;
@@ -69,13 +69,12 @@ const FORM = {
       steps.push('رد سرور');
       need(await srv(() => rows(tag).length), 'ثبت به سرور نرسید؛ پیام: ' + (await dialogs()));
       const made = rows(tag); if(made.length !== 1) errs.push('ثبت ' + made.length + ' ردیف ساخت (باید ۱)');
-      const id = String(made[0].id); steps.push('ثبت'); if(process.env.V) console.log(kind, JSON.stringify(made[0]).slice(0, 700));
+      const id = String(made[0].id); day = made[0].date_fa || ''; steps.push('ثبت'); if(process.env.V) console.log(kind, JSON.stringify(made[0]).slice(0, 700));
       await p.waitForTimeout(1500); if(tables[t].length !== n0 + 1 && kind !== 'hse') errs.push('شمار ردیف‌ها درست نیست');
-      if(kind === 'report'){ console.log((errs.length ? '✗ ' : '✓ ') + 'report:', steps.join('، '), errs.join(' | ')); bad += errs.length; return; }
       /* ۲) بازخوانی و ویرایش */
       const rest = () => JSON.stringify(tables[t].filter(r => String(r.id) !== id && (kind !== 'hse' || r.kind === 'گزارش HSE'))); const other = rest();
       await open(); await goList();
-      const box = '[data-scope="admin"][data-id="' + id + '"]';
+      const box = '[data-scope="' + (kind === 'report' ? 'mine' : 'admin') + '"][data-id="' + id + '"]';
       const openCard = async () => { need(await until(([k, id, box, tg]) => { /* کارت فعالیت زیر گروه فرد پنهان است؛ همان دکمهٔ «ویرایش» کارت ساخته می‌شود. فرم با دادهٔ خوانده‌شده از سرور پر می‌شود، پس بازخوانی را هم می‌سنجد */
         if(k === 'task'){ if(!document.querySelector('[data-tkedit="' + id + '"]')){ const x = document.createElement('button'); x.dataset.tkedit = id; document.body.appendChild(x); } return true; } if(k === 'hse') return !!document.querySelector('[data-hsedit="' + id + '"]');
         const e = document.querySelector(box + ' [data-edit]'); if(e && e.getClientRects().length) return true;

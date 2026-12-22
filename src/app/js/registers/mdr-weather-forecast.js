@@ -528,7 +528,7 @@
           if(p != null && p !== cur) await pgSave(s, fk, loc, p);
           await spwSave(s, fk, loc, o);
           spw.ed = s + '¦' + loc; spwRepaint();
-          try{ window.pgRepaintAll && window.pgRepaintAll(); }catch(err){}
+          try{ pgRe(); }catch(err){}
         }catch(err){ sv.disabled = false; sv.textContent = 'ثبت'; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       })();
       return;

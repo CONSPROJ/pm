@@ -40,7 +40,15 @@ module.exports = {M, owner, outside};
 /* قرارداد ماژول‌ها: فقط به import خودش و امکانات خود JS وابسته باشد (نه صفحه، نه برنامه)، نامش جای دیگری دوباره ساخته نشود
    و کسی آن را از window نخواند */
 const JS = new Set('Object Array String Number Boolean Math Date JSON Map Set WeakMap WeakSet RegExp Intl parseInt parseFloat isNaN isFinite undefined NaN Infinity Symbol Error TypeError Promise encodeURIComponent decodeURIComponent'.split(' '));
-function check(){ const err = []; Object.keys(EXPORTS).forEach(f => { const m = M.find(x => 'js/' + x.f === f), im = new Set([...fs.readFileSync(path.join(A, f), 'utf8').matchAll(/^import \{([^}]+)\}/gm)].flatMap(x => x[1].split(',').map(y => y.trim())));
+/* آنچه مرورگر یا کتابخانه‌های جدا (lib/) می‌سازند. هر نام دیگری که خوانده شود ولی هیچ فایلی آن را نسازد، خطاست:
+   چنین نامی یا دکمه را بی‌صدا از کار می‌اندازد (ReferenceError) یا پشت typeof / window.x هیچ‌وقت اجرا نمی‌شود */
+const WEB = new Set(('window document navigator location history localStorage sessionStorage indexedDB caches crypto performance console fetch alert confirm prompt open atob btoa Function '
+  + 'setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame requestIdleCallback getComputedStyle createImageBitmap addEventListener removeEventListener dispatchEvent '
+  + 'scrollTo scrollBy scrollX scrollY innerWidth innerHeight devicePixelRatio visualViewport isSecureContext CSS Element Node NodeFilter Event CustomEvent MouseEvent DOMParser File FileReader Blob URL URLSearchParams Response Image Audio AudioContext webkitAudioContext '
+  + 'AbortController MediaRecorder BarcodeDetector Notification Storage HTMLInputElement HTMLSelectElement MutationObserver IntersectionObserver ResizeObserver TextEncoder TextDecoder Uint8Array XMLHttpRequest XLSX jspdf jsQR qrcode pdfjsLib').split(' '));
+function check(){ const err = []; const made = new Set(M.flatMap(m => [...m.free].filter(([, u]) => u.some(y => y.w === 'w')).map(([x]) => x)));
+  M.forEach(m => m.free.forEach((u, x) => { if(!owner.has(x) && !made.has(x) && !JS.has(x) && !WEB.has(x)) err.push(m.f + ':' + u[0].line + ' «' + x + '» هیچ‌جا ساخته نشده'); }));
+  Object.keys(EXPORTS).forEach(f => { const m = M.find(x => 'js/' + x.f === f), im = new Set([...fs.readFileSync(path.join(A, f), 'utf8').matchAll(/^import \{([^}]+)\}/gm)].flatMap(x => x[1].split(',').map(y => y.trim())));
     m.free.forEach((u, x) => { if(!JS.has(x) && !im.has(x) && !EXPORTS[f].includes(x)) err.push(f + ':' + u[0].line + ' به «' + x + '» وابسته است که import نشده'); }); im.forEach(x => { if(!m.free.has(x)) err.push(f + ' «' + x + '» را import کرده ولی لازم ندارد'); });
     EXPORTS[f].forEach(x => { owner.get(x).filter(o => o !== m).forEach(o => err.push(o.f + ' نام «' + x + '» ماژول ' + f + ' را دوباره می‌سازد'));
       Object.keys(TXT).forEach(g => TXT[g].forEach((t, i) => { if(t.includes('window.' + x) && new RegExp('window\\.' + x + '\\b').test(t)) err.push(g + ':' + (i + 1) + ' «window.' + x + '» — نام ماژول روی window نیست؛ خود ' + x + ' را بنویسید'); })); }); });

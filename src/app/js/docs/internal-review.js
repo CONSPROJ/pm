@@ -282,7 +282,7 @@
       await supaFetch('tasks?id=eq.' + encodeURIComponent(id), {method: 'PATCH', body: {due_date: o.due || null}});
       try{ setCell(r, 'موعد اتمام', o.due || ''); }catch(e){ r['موعد اتمام'] = o.due || ''; }
       clearNetCache(); try{ applyTaskFilters(); }catch(e){}
-      try{ if(window.deckRefresh) window.deckRefresh(); }catch(e){}
+      try{ window.deckRefill && window.deckRefill(); }catch(e){}
       return;
     }
     const values = {};

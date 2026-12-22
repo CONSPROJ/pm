@@ -99,7 +99,7 @@
     min: {o: ['fld', 'eng', 'pln', 'fin', 'hr', 'qhs', 'res', 'prj', 'ana', 'etc'], h: ['qhs', 'res', 'ana', 'prj', 'etc']}};
   const wslKey = () => { let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.wsLay.' + pj + '.' + nameKey(activeUserName() || ''); };
   const wslGet = () => { try{ const v = JSON.parse(localStorage.getItem(wslKey()) || 'null'); if(v && Array.isArray(v.o)) return v; }catch(e){} return null; };
-  const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbRefresh && window.sbRefresh(); }catch(e){} };
+  const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} };
   window.wsLayPreset = (k, force) => { if(!force && wslGet()) return; const P = WSL_P[k] || WSL_P.mgr; wslSet({p: k, o: P.o.slice(), h: P.h.slice(), ih: []}); };
   /* دسته‌ها به ترتیب و بدون پنهان‌ها؛ بخش پنهان */
   const wsGrpList = () => { const v = wslGet(); if(!v) return WS_GRP; const H = new Set(v.h || []), o = v.o.concat(WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1)); return o.map(k => WS_GRP.find(g => g.k === k)).filter(g => g && !H.has(g.k)); };
@@ -192,7 +192,7 @@
       const pj = (function(){ try{ return pjHdrId(); }catch(e){ return 'p1'; } })(); try{ localStorage.setItem('siteLogM.rules.' + pj, JSON.stringify(o)); }catch(e){}
       /* قانون‌های تازهٔ سرور همین حالا اعمال می‌شوند */
       try{ const R = window.__pmRules, before = JSON.stringify(R); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, o);
-        if(JSON.stringify(R) !== before){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbRefresh && window.sbRefresh(); }catch(e){} } }catch(e){}
+        if(JSON.stringify(R) !== before){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} } }catch(e){}
       try{ window.palApply && window.palApply(); }catch(e){}
       return o; }catch(e){ return null; } }
   setTimeout(rulesLoad, 4000);
@@ -301,7 +301,7 @@
   window.rxToggleHtml = () => { const r = rxMe(); if(!rxCanFull(r)) return ''; const n = window.rxHiddenN(), f = rxFull(); if(!n && !f) return '';
     return '<div class="rx-sw" role="group" aria-label="نمای میز کار" title="' + (f ? 'همهٔ بخش‌هایی که اجازه دارید' : toFa(n) + ' بخش کم‌کاربرد برای «' + (RX_ROLES.find(x => x[0] === r) || [])[1] + '» پنهان است') + '"><button type="button" class="' + (f ? '' : 'on') + '" data-rxfull="0">نمای ساده</button><button type="button" class="' + (f ? 'on' : '') + '" data-rxfull="1">نمای کامل' + (!f && n ? ' <i>+' + toFa(n) + '</i>' : '') + '</button></div>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rxfull]'); if(!b) return; e.preventDefault(); e.stopPropagation(); try{ b.dataset.rxfull === '1' ? localStorage.setItem(rxFullK(), '1') : localStorage.removeItem(rxFullK()); }catch(er){}
-    try{ window.wsRefresh && window.wsRefresh(); }catch(er){} try{ wsPaint(); }catch(er){} try{ window.sbRefresh && window.sbRefresh(); }catch(er){} try{ shrToast(b.dataset.rxfull === '1' ? 'نمای کامل: همهٔ بخش‌هایی که اجازه دارید' : 'نمای ساده: فقط بخش‌های پرکاربرد نقش شما'); }catch(er){} }, true);
+    try{ window.wsRefresh && window.wsRefresh(); }catch(er){} try{ wsPaint(); }catch(er){} try{ window.sbBuild && window.sbBuild(); }catch(er){} try{ shrToast(b.dataset.rxfull === '1' ? 'نمای کامل: همهٔ بخش‌هایی که اجازه دارید' : 'نمای ساده: فقط بخش‌های پرکاربرد نقش شما'); }catch(er){} }, true);
   /* ویرایشگر «تجربهٔ نقش‌ها» (کنسول مدیریت ← پروژه و قوانین) */
   const RX_E = ['site', 'core', 'cons', 'ctr', 'emp'];
   window.rxOpen = function(r0){ let cur = r0 || 'site'; const st = {};

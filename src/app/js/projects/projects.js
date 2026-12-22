@@ -293,7 +293,7 @@
     setTimeout(() => { try{ window.slRefreshAll && window.slRefreshAll(); }catch(e){} }, 0);
     /* فهرست محل: از طبقات و واحدهای همین پروژه (و فضاهای تعریف‌شده)، نه مقدار ثابت */
     setTimeout(() => { try{ const dl = document.getElementById('zoneList'); if(!dl) return; const have = new Set(Array.from(dl.options).map(o => o.value)), add = v => { v = String(v || '').trim(); if(v && !have.has(v)){ have.add(v); const o = document.createElement('option'); o.value = v; dl.appendChild(o); } };
-      BUILDING.forEach(f => { add(f.label || f.key); (f.units || []).forEach(add); }); try{ (window.spZonesAll ? window.spZonesAll() : []).forEach(add); }catch(e){} }catch(e){} }, 50);
+      BUILDING.forEach(f => { add(f.label || f.key); (f.units || []).forEach(add); }); }catch(e){} }, 50);
     setBuilding(F, p.fac);
     /* نام پروژه در سربرگ، فرم‌ها و صفحهٔ ورود */
     const nm = p.name || 'پروژه';
@@ -1074,7 +1074,7 @@
   };
   async function pjSaveBtn(b, fn, okMsg){
     if(pjSt.busy) return false; pjSt.busy = true; const t0 = b ? b.innerHTML : ''; if(b){ b.disabled = true; b.textContent = 'در حال ذخیره…'; }
-    try{ await fn(); try{ if(typeof toast === 'function') toast(okMsg); }catch(e){} if(b){ b.innerHTML = PJ_I.ok + 'ذخیره شد'; setTimeout(() => { if(b.isConnected){ b.disabled = false; b.innerHTML = t0; } }, 1400); } return true; }
+    try{ await fn(); if(okMsg) shrToast(okMsg); if(b){ b.innerHTML = PJ_I.ok + 'ذخیره شد'; setTimeout(() => { if(b.isConnected){ b.disabled = false; b.innerHTML = t0; } }, 1400); } return true; }
     catch(err){ if(b){ b.disabled = false; b.innerHTML = t0; } showDialog('err', 'ذخیره نشد', friendlyErr(err)); return false; }
     finally{ pjSt.busy = false; }
   }

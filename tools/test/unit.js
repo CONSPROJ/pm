@@ -123,6 +123,24 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
   eq('دریافتی هر ماه', ['1405/02/31', '1405/03/01', '۱۴۰۵/۰۸/۰۱'].map(d => W.wrkPayAt(w, d)), [100, 200, 300]);
   eq('دستمزد', W.wrkWage(new Map([['1405/02/01', {st: 'ok', o: 0}], ['1405/02/02', {st: 'off', o: 0}], ['1405/03/01', {st: 'disc', o: 4.5}]]), d => W.wrkPayAt(w, d)), 400);
   const ib = '۱۲۰۱۲۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰'; eq('شبا و بانک', [W.wfIbanOk(W.wfIban(ib)), W.wfBank(ib), W.wfIbanOk('IR12'), W.wfMonth('1405-8')], [true, 'ملت', false, '1405/08']); }
+/* قرارداد: مبلغ، اتمام و جریمه مستقیم در کارت، هشدار و گزارش می‌آید */
+{ const C = await lib('contract'), P = await lib('price'), T = await lib('statement'), D = await lib('date');
+  const c = (id, no, add, amt, end) => ({'شناسه': id, id, 'شماره قرارداد': no, 'شماره الحاقیه': add, 'مبلغ قرارداد (ریال)': amt, 'مبلغ قرارداد': amt, 'تاریخ اتمام قرارداد': end}), ago = n => D.faAddDays(D.todayShamsi(), -n);
+  const m = c(1, 'c - 12', '', '1,000,000,000', ago(40)), a1 = c(2, 'C-12', 'الحاقیهٔ ۱', '200,000,000', ago(10)), a2 = c(3, 'C-12', '2', '100,000,000', ''), solo = c(4, 'C-7', '', '500,000,000', D.faAddDays(D.todayShamsi(), 20)), L = [m, a1, a2, solo];
+  C.setContractHooks({rows: () => L, live: () => L}); C.amdMeta.set('C-12#A2', {sign: -1});
+  eq('کلید و شمارهٔ الحاقیه', [C.cctNoK(m), C.cctAddV(m), C.cctAddV(a1), C.cendKey(solo)], ['C-12', 0, 1, 'C-7']);
+  eq('مبلغ با الحاقیهٔ کاهشی', C.ctTotalAmt(m), {base: 1e9, add: 1e8, total: 11e8, n: 2, last: 2, self: 0});
+  eq('اتمام مؤثر', [C.cctEndOf(m).end === ago(10), C.cctEndOf(m).by], [true, 1]);
+  const s = () => { const x = C.ctrEndState(m); return x && [x.over, x.rate, x.pen, x.level]; };
+  eq('جریمه با نرخ پیش‌فرض', s(), [10, 11e5, 11e6, 'hot']); C.cendCfg.set('C-12', {rate: 5e6}); eq('نرخ قرارداد', s(), [10, 5e6, 5e7, 'hot']);
+  C.amdMeta.set('C-12#A1', {rate: 7e6, advP: 0, adv: 3e8}); eq('نرخ الحاقیه مقدم است', s(), [10, 7e6, 7e7, 'hot']); eq('مؤثر پیش از الحاقیهٔ ۱', [C.amdEffOf('C-12', 1), C.amdEffOf('C-12').advP], [{}, 0]);
+  C.cendCfg.set('C-12', {done: true}); eq('تکمیل‌شده جریمه ندارد', s().slice(2), [0, '']); eq('نزدیک اتمام', [C.ctrEndState(solo).left, C.ctrEndState(solo).level, C.ctrEndState(solo).pen], [20, 'warm', 0]);
+  eq('ردیف مؤثر، آخرین الحاقیه', [C.ctEffRow(m) === a2, C.ctrEndState(a1), C.ctEffRow(solo) === solo], [true, null, true]);
+  P.cbh.set('C-12', [{c: '1', n: 'دیوار', p: 100, q: 5}, {n: 'کف', p: ''}]); P.cbh.set('C-12#A2', [{c: '۱', n: 'دیوار', p: 150}, {c: '3', n: 'سقف', p: 70}]); C.amdMeta.set('C-12#A1', {adj: 10});
+  eq('جدول بهای مؤثر', P.cbhEff('C-12').map(x => [x.p, x.src, x.was]), [[150, 2, 110], ['', 0, null], [70, 2, null]]); eq('پیش از الحاقیهٔ ۲', P.cbhBefore('C-12', 2).map(x => x.p), [110, '']);
+  eq('تعدیل', [P.cbhAdjP('۱,۰۰۰', -5), P.cbhAdjP('', 5), P.cbhPct('۱۲٪')], [950, '', 12]);
+  eq('خالص صورت وضعیت', T.sfCalc({cum: 1000, prev: 400, ret: 10, ded: [{a: 40}], adv: 300, advP: 30}), {period: 600, ret: 60, ded: 40, adv: 180, advBase: 600, used: 120, partMissing: false, advRem: 0, net: 320});
+  eq('درصد استهلاک خودکار', [T.sfAdvRate(3e8, 11e8), T.sfAdvRate(3e8, 0), T.sfAdvRate(0, 5), T.sfAdvRate(3e8, {total: 11e8})], [27.27, 0, 0, 0]); eq('شمارهٔ صورت وضعیت', [T.sfNo('شماره ۷'), T.sfNo('')], [7, NaN]); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

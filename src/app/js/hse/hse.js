@@ -207,7 +207,7 @@
     + '.hse-pr .ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;} .hse-pr .ph figure{margin:0;break-inside:avoid;page-break-inside:avoid;} .hse-pr .ph img{display:block;width:100%;height:210px;object-fit:contain;background:#f4f5f7;border-radius:6px;border:1px solid #ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .hse-pr .ph figcaption{font-size:9.5px;color:#555;margin-top:3px;line-height:1.6;} .hse-pr .ph .nx{display:grid;place-items:center;height:210px;border:1px dashed #bbb;border-radius:6px;color:#888;}'
     + '.hse-pr .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;} .hse-pr .sg div{border-top:1px solid #999;padding-top:6px;text-align:center;color:#555;min-height:46px;}'
     + '.hse-pr tr{break-inside:avoid;page-break-inside:avoid;} .hse-pr small{display:block;color:#666;} .hse-pr .bad{color:#c0392b;font-weight:700;} .hse-pr .foot{margin-top:14px;color:#888;font-size:9.5px;}';
-  const hseProj = () => { let p = ''; try{ const pj = (typeof pjCur === 'function' && pjCur()) || {}; p = pj.name || pj.title || ''; }catch(e){} if(p) return String(p).trim(); try{ p = (window.projectName && window.projectName()) || (document.querySelector('.brand-sub, .sb-proj b, .pj-name') || {}).textContent || ''; }catch(e){} return String(p || '').trim(); };
+  const hseProj = () => { let p = ''; try{ const pj = (typeof pjCur === 'function' && pjCur()) || {}; p = pj.name || pj.title || ''; }catch(e){} if(p) return String(p).trim(); try{ p = (document.querySelector('.brand-sub, .sb-proj b, .pj-name') || {}).textContent || ''; }catch(e){} return String(p || '').trim(); };
   /* عکس‌های HSE خصوصی‌اند (s3:…)؛ چاپ نشانی خام را می‌گذاشت و عکس شکسته چاپ می‌شد. حالا هر عکس پیش از چاپ گرفته،
      کوچک (حداکثر ۱۴۰۰px) و درون‌خطی می‌شود — در چاپ مستقیم و PDF آیفون هر دو درست است */
   const hsePrBlobUrl = b => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); });
@@ -400,7 +400,7 @@
     if(PH.length){ hsePrBusy = true; try{ shrToast('آماده‌سازی ' + toFa(PH.length) + ' عکس برای چاپ…'); }catch(e){}
       try{ const U = await Promise.all(PH.map(x => hsePrImg(x.a).catch(() => ''))); PH = PH.map((x, i) => Object.assign({}, x, {u: U[i]})).filter(x => x.u); }catch(e){ PH = []; } hsePrBusy = false; }
     const phHtml = PH.length ? '<h2>عکس‌ها (' + toFa(PH.length) + ')</h2><div class="pg">' + PH.map(({u, a, r}) => '<figure><img src="' + esc(u) + '" alt=""><figcaption><b>' + esc(toFa(r.date || '')) + ' · ' + esc(toFa(r.code || '')) + ' · ' + esc(hseTypeT(r.type)) + '</b><span>' + esc(a.note || r.desc || '') + '</span><small>' + esc([r.ctr || 'بدون پیمانکار', r.zone || ''].filter(Boolean).join(' · ')) + '</small></figcaption></figure>').join('') + '</div>' : '';
-    let proj = ''; try{ proj = (window.projectName && window.projectName()) || document.querySelector('.brand-sub, .sb-proj b, .pj-name')?.textContent || ''; }catch(e){}
+    const proj = hseProj();
     const td = v => '<td>' + v + '</td>';
     const html = '<section class="hse-pr"><style>'
       + '.hse-pr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'

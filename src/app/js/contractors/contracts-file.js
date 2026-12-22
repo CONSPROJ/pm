@@ -830,43 +830,6 @@
      تاریخ همین‌جا اصلاح می‌شود. قراردادی که برای دو نفر است، هر دو طرف را می‌گیرد و در
      پروندهٔ هر دو پیمانکار دیده می‌شود. */
   const cct = {q: '', open: '', neu: false};
-  /* قرارداد اصلی و الحاقیه‌هایش: یک گروه با همان شمارهٔ قرارداد.
-     تاریخ اتمام مؤثر = دیرترین تاریخ اتمام میان اصل و الحاقیه‌ها (تمدید با الحاقیه). */
-  const cctNoK = r => toEn(String(pick(r, AD.cNo) || '')).replace(/\s+/g, '').toUpperCase();
-  const cctAddV = r => +(toEn(String(pick(r, AD.cAdd) || '')).match(/\d+/) || [0])[0] || (String(pick(r, AD.cAdd) || '').trim() ? 1 : 0);
-  /* گروه یک قرارداد (اصل + الحاقیه‌ها) از نمایهٔ یک‌باره؛ پیش‌تر برای هر کارت و هر شمارش کل قراردادها دوباره پیمایش می‌شد
-     (با صدها قرارداد، باز کردن قراردادها، شمار سربرگ و اعلان‌ها کند می‌شد). نمایه تا پایان همین کار جاوااسکریپت معتبر است. */
-  let cctIx = null;
-  const cctIxReset = () => { cctIx = null; };
-  function cctGrp(r, all){
-    const k = cctNoK(r); if(!k) return [r];
-    const live = (typeof adminAll !== 'undefined' && adminAll) || null;
-    if(!cctIx || (all ? cctIx.all !== all : (cctIx.all || cctIx.live !== live))){
-      const src = all || cctRows(), m = new Map();
-      src.forEach(x => { const kk = cctNoK(x); if(!kk) return; const g = m.get(kk); if(g) g.push(x); else m.set(kk, [x]); });
-      if(!cctIx) setTimeout(cctIxReset, 0);
-      cctIx = {all: all || null, live, m};
-    }
-    return cctIx.m.get(k) || [];
-  }
-  function cctEndOf(r, all){
-    const k = cctNoK(r), own = normDate(String(cEndRaw(r) || '')) || '';
-    const grp = k ? cctGrp(r, all) : [r];
-    const main = grp.find(x => !cctAddV(x)) || r;
-    const base = normDate(String(cEndRaw(main) || '')) || '';
-    let end = base, by = 0;
-    grp.forEach(x => { const e = normDate(String(cEndRaw(x) || '')) || ''; if(e && (!end || faToDate(e) > faToDate(end))){ end = e; by = cctAddV(x); } });
-    return {own, base, end, by, n: grp.filter(x => cctAddV(x)).length};
-  }
-  window.cctEndOf = cctEndOf;
-  /* مبلغ مؤثر قرارداد: مبلغ اصلی + مبلغ افزایشی همهٔ الحاقیه‌ها (مبلغِ ردیف الحاقیه = افزایش) */
-  function ctTotalAmt(r, all){
-    const k = cctNoK(r); const grp = k ? cctGrp(r, all) : [r];
-    const main = grp.find(x => !cctAddV(x)) || r;
-    const base = moneyNum(pick(main, AD.cAmount)) || 0, add = grp.filter(x => cctAddV(x)).reduce((t, x) => t + (moneyNum(pick(x, AD.cAmount)) || 0) * amdSign(x), 0);
-    return {base, add, total: base + add, n: grp.filter(x => cctAddV(x)).length, last: grp.reduce((m, x) => Math.max(m, cctAddV(x)), 0), self: cctAddV(r)};
-  }
-  window.ctTotalAmt = ctTotalAmt;
   /* الحاقیه‌های یک قرارداد اصلی، تازه‌ترین اول (برای فایل قابل دانلود ردیف اصلی و گروه‌بندی) */
   window.ctAddRows = r => { try{ if(!r || cctAddV(r)) return []; const k = cctNoK(r); if(!k) return [];
     return cctGrp(r).filter(x => cctAddV(x)).sort((a, b) => cctAddV(b) - cctAddV(a)); }catch(e){ return []; } };

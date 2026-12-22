@@ -841,7 +841,7 @@
       await supaFetch(q, {method:'PATCH', body:{contractor: to}});
       if(note) note.textContent = '✓ ' + toFa(n) + ' ردیف به «' + to + '» تغییر کرد.';
       try{ mtAllRows = null; if(typeof mtLoadAllNames === 'function') mtLoadAllNames(); }catch(err){}
-      try{ if(typeof invalidateCaches === 'function') invalidateCaches(); }catch(err){}
+      clearNetCache();
       showDialog('ok','تغییر نام انجام شد', toFa(n) + ' ردیف به‌روز شد.');
     }catch(err){
       showDialog('warn','تغییر نام انجام نشد', friendlyErr(err));

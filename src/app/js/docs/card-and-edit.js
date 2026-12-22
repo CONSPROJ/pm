@@ -54,8 +54,8 @@
     }else if(kind === 'contract'){
       if(pick(r,AD.cAdd)) rows.push(row('الحاقیه', 'شمارهٔ ' + esc(toFa(pick(r,AD.cAdd)))));
       rows.push(row('تاریخ شروع', esc(faDate(pick(r,AD.cStart)))));
-      try{ const E = window.cctEndOf(r); if(E.end) rows.push(row('تاریخ اتمام', esc(toFa(E.end)) + (E.end !== E.own && E.by ? ' <small>(تمدید با الحاقیه ' + toFa(E.by) + ')</small>' : ''))); }catch(e){}
-      try{ const S = window.ctrEndState(r);
+      try{ const E = cctEndOf(r); if(E.end) rows.push(row('تاریخ اتمام', esc(toFa(E.end)) + (E.end !== E.own && E.by ? ' <small>(تمدید با الحاقیه ' + toFa(E.by) + ')</small>' : ''))); }catch(e){}
+      try{ const S = ctrEndState(r);
         if(S && S.done) rows.push(row('وضعیت کار', 'تکمیل‌شده' + (S.doneAt ? ' — ' + esc(toFa(S.doneAt)) : ''), 'ok'));
         else if(S && S.over) rows.push(row('جریمهٔ تأخیر', esc(toFa(S.over)) + ' روز × ' + esc(arToman(S.rate)) + ' = <b>' + esc(arToman(S.pen)) + ' تومان</b>' + (S.rateSet ? '' : ' <small>(نرخ پیش‌فرض: یک‌هزارم مبلغ)</small>'), 'bad'));
         else if(S && S.level) rows.push(row('تا اتمام', esc(toFa(S.left)) + ' روز', S.level === 'hot' ? 'bad' : 'warn')); }catch(e){}
@@ -125,7 +125,7 @@
         title: pick(r,AD.cTitle) || 'قرارداد',
         rows: (pick(r,AD.cAdd) ? kv('الحاقیه', 'شمارهٔ ' + toFa(pick(r,AD.cAdd)), 'ok') : '')
             + kv('تاریخ شروع', faDate(pick(r,AD.cStart)))
-            + (function(){ try{ const E = window.cctEndOf(r); return E.end ? kv('تاریخ اتمام', toFa(E.end) + (E.end !== E.own && E.by ? ' (الحاقیه ' + toFa(E.by) + ')' : '')) : ''; }catch(e){ return ''; } })(),
+            + (function(){ try{ const E = cctEndOf(r); return E.end ? kv('تاریخ اتمام', toFa(E.end) + (E.end !== E.own && E.by ? ' (الحاقیه ' + toFa(E.by) + ')' : '')) : ''; }catch(e){ return ''; } })(),
         note: pick(r,AD.cSubject)
       }),
       minute: () => {
@@ -210,7 +210,7 @@
                   : '<span class="adm-crit"><i>بحرانی</i>' + (kind === 'design' ? '' : esc(admCardAlert(kind, r))) + '</span>')
               : '')
       /* قرارداد منقضی: یک‌بار «تکمیل شد / انقضا اعلام شد» و دیگر هشدار نمی‌دهد (جریمه هم بسته می‌شود) */
-      +     (function(){ if(kind !== 'contract') return ''; try{ const S = window.ctrEndState && window.ctrEndState(r); if(!S || S.done || !S.over || !canEditAdm(kind, r)) return '';
+      +     (function(){ if(kind !== 'contract') return ''; try{ const S = ctrEndState(r); if(!S || S.done || !S.over || !canEditAdm(kind, r)) return '';
               return '<button type="button" class="adm-endack" data-ctendack="' + esc(id) + '" title="کار تمام شده یا انقضا مهم نیست؛ هشدار و جریمه بسته می‌شود">اعلام تکمیل</button>'; }catch(e){ return ''; } })()
       +   '</div>'
       +   '<div class="adm-acts">'
@@ -600,6 +600,9 @@
   /* کمترین چیزی که هر سند تازه لازم دارد تا در فهرست قابل شناسایی باشد */
   const AF_REQ = {statement: ['a-sName'], contract: ['a-cTitle'], minute: ['a-mSubject'], letter: ['a-lSubject'], design: ['a-dTitle']};
   window.AF_REQ = AF_REQ;
+  /* فرم ثبت سند ممکن است پیش از رسیدن دسترسی‌ها ساخته شود؛ permLoad پس از رسیدنشان این راهنما را در فرم‌های ساخته‌شده تازه می‌کند */
+  const afPathHint = () => can('adm.path') ? 'ارسال به بررسی داخلی، یا ثبت سند قدیمی، تأییدشده یا بسته‌شده' : 'ارسال مستقیم به بررسی داخلی و انتخاب مسئولین';
+  function afPathHintSync(){ const t = afPathHint(); document.querySelectorAll('.afr-more small').forEach(x => { if(x.textContent !== t) x.textContent = t; }); }
   function admEditHtml(kind, r, id){
     /* الحاقیه همان سند قرارداد است — همان فرم کامل (گردش، ابلاغ، رسیدگی، پیوست، محل، کد سند)؛
        تغییرات خاص الحاقیه (زمان، مبلغ، جدول بها، پیش‌پرداخت، جریمه) از دکمهٔ داخل همین فرم */
@@ -743,7 +746,7 @@
           /* ثبت تازه در مرحلهٔ بالاتر (سند قدیمی یا بسته) فقط با اجازهٔ «ویرایش مسیر گردش اسناد»؛ بقیه از «در حال تنظیم» شروع می‌کنند */
           /* مرحلهٔ شروع برای کنترل پرش (بدون «ویرایش مسیر گردش اسناد» فقط «بررسی داخلی» یک قدم جلوتر مجاز است) */
           .replace('<div class="field af-chips afr afr-fold"', '<div class="field af-chips afr afr-fold" data-afr0="' + RV_DRAFT + '"')
-          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>' + (can('adm.path') ? 'ارسال به بررسی داخلی، یا ثبت سند قدیمی، تأییدشده یا بسته‌شده' : 'ارسال مستقیم به بررسی داخلی و انتخاب مسئولین') + '</small></span></button><div class="afr-path"')
+          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>' + afPathHint() + '</small></span></button><div class="afr-path"')
           /* مسئولین بررسی داخلی همین‌جا؛ با انتخاب مرحلهٔ «بررسی داخلی» فعال می‌شود */
           + reviewersField([], RV_DRAFT), 'one')
       : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r), String(pick(r,AD.review) || '')), 'one');

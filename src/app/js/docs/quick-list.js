@@ -325,7 +325,7 @@
     }
     /* قرارداد گذشته از تاریخ اتمام (با الحاقیه‌های تمدید) و هنوز «اعلام تکمیل» نشده: ستون وضعیت «منقضی» */
     let ctExp = null;
-    if(kind === 'contract'){ try{ const S = window.ctrEndState && window.ctrEndState(r); if(S && S.over > 0 && !S.done && !admFinishedCt(r)) ctExp = S; }catch(e){} }
+    if(kind === 'contract'){ try{ const S = ctrEndState(r); if(S && S.over > 0 && !S.done && !admFinishedCt(r)) ctExp = S; }catch(e){} }
     if(ctExp && (!review || review === 'تایید شده' || review === RV_PAID || /^تأیید/.test(review))){ stTxt = 'منقضی · ' + toFa(ctExp.over) + ' روز'; stCls = 'rv-bad'; }
     /* سند طراحی: وضعیت خودِ مدرک و این‌که الان دست کیست و چند روز */
     if(kind === 'design'){
@@ -356,7 +356,7 @@
             /* نشان‌های فهرست: ویرایش جاری سند طراحی، الحاقیهٔ قرارداد، قرارداد منقضی */
             if(kind === 'design'){ const R = dsRevsOf(r), c = R[R.length - 1]; return '<em class="afr-tg rvn" title="ویرایش جاری">Rev ' + esc(toFa(String((c && c.rev) || pick(r,AD.dRev) || '0'))) + (R.length > 1 ? '<small>/' + toFa(R.length) + '</small>' : '') + '</em>'; }
             if(kind === 'contract' && pick(r,AD.cAdd)) return '<em class="afr-tg ad">الحاقیه ' + esc(toFa(pick(r,AD.cAdd))) + '</em>';
-            if(kind === 'contract'){ try{ const T = window.ctTotalAmt(r), E = window.cctEndOf(r); const bits = []; if(T.n && T.add) bits.push('مبلغ با الحاقیه‌ها ' + arToman(T.total) + ' تومان'); if(E && E.by && E.end) bits.push('اتمام ' + toFa(E.end)); /* شمارهٔ آخرین الحاقیه روی ردیف اصل قرارداد */ const lt = !T.self && T.last ? '<em class="afr-tg adn" title="' + toFa(T.n) + ' الحاقیه ثبت شده">آخرین الحاقیه: ' + toFa(T.last) + '</em>' : ''; if(bits.length || lt) return lt + (bits.length ? '<em class="afr-tg ad" title="' + toFa(T.n) + ' الحاقیه">' + esc(bits.join(' · ')) + '</em>' : ''); }catch(e){} }
+            if(kind === 'contract'){ try{ const T = ctTotalAmt(r), E = cctEndOf(r); const bits = []; if(T.n && T.add) bits.push('مبلغ با الحاقیه‌ها ' + arToman(T.total) + ' تومان'); if(E && E.by && E.end) bits.push('اتمام ' + toFa(E.end)); /* شمارهٔ آخرین الحاقیه روی ردیف اصل قرارداد */ const lt = !T.self && T.last ? '<em class="afr-tg adn" title="' + toFa(T.n) + ' الحاقیه ثبت شده">آخرین الحاقیه: ' + toFa(T.last) + '</em>' : ''; if(bits.length || lt) return lt + (bits.length ? '<em class="afr-tg ad" title="' + toFa(T.n) + ' الحاقیه">' + esc(bits.join(' · ')) + '</em>' : ''); }catch(e){} }
             if(kind === 'statement' && !isPaid(r)){ try{ stqEnsure(); }catch(e){} const q = stqOf(r); if(q && q.over) return '<em class="afr-tg stq" title="مبلغ درخواستی ' + esc(rcMoney(q.claim)) + ' تومان؛ متره‌شده ' + esc(rcMoney(q.meas)) + ' تومان">بیش از متره ' + esc(toFa(q.pct)) + '٪</em>'; }
             /* «منقضی» در عنوان حذف شد؛ فقط ستون وضعیت آن را نشان می‌دهد */
 

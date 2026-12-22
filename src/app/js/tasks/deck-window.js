@@ -868,7 +868,7 @@
           pb.disabled = true;
           const ok = await sendAction({action:'update', target:'statement', id:id, values: vals});
           pb.disabled = false;
-          if(ok){ deckDone(pb, 'تسویه شد'); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ deckDone(pb, 'تسویه شد'); }
           else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;
@@ -883,7 +883,7 @@
           const ok = await sendAction({action:'update', target:'minute', id:id,
             values:{'انجام شده':'true', 'تاریخ انجام': todayShamsi()}});
           bb.disabled = false;
-          if(ok){ deckDone(bb, 'انجام شد'); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ deckDone(bb, 'انجام شد'); }
           else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;
@@ -1003,7 +1003,6 @@
           row['rvDone'] = next.join('|');
           tk.classList.toggle('on', !on);
           const chip = tk.closest('.dk-rvn'); if(chip) chip.classList.toggle('ok', !on);
-          if(typeof invalidateAdmin === 'function') invalidateAdmin();
         }else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         return;
       }
@@ -1020,7 +1019,7 @@
         if(!names.some(n => nameKey(n) === nameKey(me2))) names.push(me2);
         const html0 = rfd.innerHTML; rfd.disabled = true; rfd.textContent = '…';
         const ok = await window.rvSaveDone(kind, id, row, names);
-        if(ok){ row['rvDone'] = names.join('|'); deckDone(rfd, 'ثبت شد'); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+        if(ok){ row['rvDone'] = names.join('|'); deckDone(rfd, 'ثبت شد'); }
         else { rfd.disabled = false; rfd.innerHTML = html0; }
         return;
       }
@@ -1042,7 +1041,7 @@
           const ok = useRv ? await window.rvSaveDone(kind, id, row, names)
             : await sendAction({action:'update', target:kind, id:id, values:{'rvDone': names.join('|')}});
           rd.disabled = false;
-          if(ok){ row['rvDone'] = names.join('|'); deckDone(rd, 'ثبت شد'); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ row['rvDone'] = names.join('|'); deckDone(rd, 'ثبت شد'); }
           else if(!useRv) showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;
@@ -1065,7 +1064,7 @@
           const ok = await sendAction({action:'update', target:kind, id:id, values: vals2, __rjHint: hint});
           if(ok && hint && cmIn) cmIn.value = '';
           rb.disabled = false;
-          if(ok){ deckDone(rb, 'ثبت شد'); dkMarkOn(rb); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ deckDone(rb, 'ثبت شد'); dkMarkOn(rb); }
           else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;
@@ -1087,7 +1086,7 @@
           p2.disabled = true;
           const ok = await sendAction({action:'update', target:'statement', id:id, values: vals});
           p2.disabled = false;
-          if(ok){ deckDone(p2, 'ثبت شد'); dkMarkOn(p2); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ deckDone(p2, 'ثبت شد'); dkMarkOn(p2); }
           else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;
@@ -1193,7 +1192,7 @@
           const ok = await sendAction({action:'update', target:kind, id:id,
             values:{'وضعیت ابلاغ': nb.dataset.v, 'تاریخ ارسال': todayShamsi()}});
           nb.disabled = false;
-          if(ok){ deckDone(nb, 'ثبت شد'); if(typeof invalidateAdmin === 'function') invalidateAdmin(); }
+          if(ok){ deckDone(nb, 'ثبت شد'); }
           else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
         }
         return;

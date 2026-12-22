@@ -350,7 +350,7 @@
       });
       permUserMap = m3;
     }catch(e){}
-    setTimeout(() => { try{ xlSync(); }catch(e){} }, 0);
+    setTimeout(() => { try{ xlSync(); }catch(e){} try{ afPathHintSync(); }catch(e){} }, 0);
     try{
       const raw = (lists && lists[PERM_KIND]) || [];
       const m = {};

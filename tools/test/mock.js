@@ -90,7 +90,8 @@ st.forEach((x, i) => { if(i % 3 === 0) x.link = att(i, 'صورت-وضعیت'); }
 ct.forEach((x, i) => { if(i % 2 === 0) x.link = att(i, 'قرارداد'); });
 lt.forEach((x, i) => { if(i % 9 === 0) x.link = att(i, 'نامه'); });
 const prevDay = addDays(T0, -1);
-const dayOf = d => ({rows: activities.filter(r => r.date_fa === d), prev_rows: activities.filter(r => r.date_fa === addDays(d, -1)), issues: issues.filter(r => r.date_fa === d), machines: []});
+/* سایت تاریخ گزارش را با رقم فارسی ثبت می‌کند و ردیف‌های ساختگی رقم لاتین دارند */
+const dayOf = d0 => { const d = toEn(d0), on = (L, x) => L.filter(r => toEn(r.date_fa) === x); return {rows: on(activities, d), prev_rows: on(activities, addDays(d, -1)), issues: on(issues, d), machines: []}; };
 function json(route, body, status){ return route.fulfill({status: status || 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(body)}); }
 /* MOCK_888=1: عکس گزارش روزانه، املاهای نادرست فضا با تطبیق ثبت‌شده، و بندهای صورتجلسهٔ خودم و همکاران (نزدیک موعد و عقب) */
 if(process.env.MOCK_888){

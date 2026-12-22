@@ -466,7 +466,7 @@
     if(go){ const s = pp.querySelector('[data-ppsec="' + go.dataset.ppgo + '"]'); if(s){ s.scrollIntoView({behavior: 'smooth', block: 'start'}); s.classList.remove('pp-fl2'); void s.offsetWidth; s.classList.add('pp-fl2'); }
       pp.querySelectorAll('.pp-nav [data-ppgo]').forEach(b => b.classList.toggle('on', b.dataset.ppgo === go.dataset.ppgo)); return; }
     const dc = e.target.closest('[data-ppdoc]');
-    if(dc){ const [k, id] = dc.dataset.ppdoc.split('|'); try{ if(window.admOpenById) window.admOpenById(k, id); else if(typeof openAdminCard === 'function') openAdminCard(k, id); }catch(e2){} }
+    if(dc){ const [k, id] = dc.dataset.ppdoc.split('|'); if(id) try{ if(!(window.deckOpenAt && window.deckOpenAt(k, id))) gotoAdminItem(k, id); }catch(e2){} }
   });
 
   async function openContractorProfile(name){

@@ -204,7 +204,7 @@
     const st = stLive(rcRows('statement'));
     const key = v => toEn(String(v || '')).replace(/\s+/g, '');
     const byNo = new Map(); st.forEach(r => { const k = key(pick(r,AD.sCno)); if(!k) return; const o = byNo.get(k) || {a: 0, p: 0}; o.a += moneyNum(pick(r,AD.sAmount)); o.p += paidOf(r); byNo.set(k, o); });
-    const rows = cts.map(r => { let c = moneyNum(pick(r,AD.cAmount)); try{ c = window.ctTotalAmt(r).total || c; }catch(e){} const s = byNo.get(key(pick(r,AD.cNo))) || {a: 0, p: 0}; let end = rcDk(pick(r,AD.cEnd)); try{ const E = window.cctEndOf(r); if(E && E.end) end = rcDk(E.end); }catch(e){}
+    const rows = cts.map(r => { let c = moneyNum(pick(r,AD.cAmount)); try{ c = ctTotalAmt(r).total || c; }catch(e){} const s = byNo.get(key(pick(r,AD.cNo))) || {a: 0, p: 0}; let end = rcDk(pick(r,AD.cEnd)); try{ const E = cctEndOf(r); if(E && E.end) end = rcDk(E.end); }catch(e){}
       const left = end ? -daysSince(end) : null;
       return [String(pick(r,AD.cParty) || ''), String(pick(r,AD.cTitle) || ''), toFa(String(pick(r,AD.cNo) || '')), String(pick(r,AD.cType) || ''), toFa(rcDk(pick(r,AD.cStart))), end ? toFa(end) : '', left == null ? '' : (left < 0 ? 'منقضی ' + toFa(-left) + ' روز' : toFa(left) + ' روز مانده'), c, s.a, s.p, c ? toFa(Math.round(s.a / c * 100)) + '٪' : '']; });
     const S = i => rows.reduce((t, r) => t + (+r[i] || 0), 0);
@@ -659,7 +659,7 @@
     /* پای ستون: کارت کاربر + تنظیمات + جمع کردن ستون، همه در یک نوار */
     if(!ft.querySelector('.sbf-set')){ const g = document.createElement('button'); g.type = 'button'; g.className = 'sbf-set'; g.title = 'تنظیمات و پروفایل'; g.setAttribute('aria-label', 'تنظیمات');
       g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
-      g.addEventListener('click', e => { e.stopPropagation(); try{ if(window.openSettingsPage) return window.openSettingsPage(); }catch(er){} const w = document.getElementById('whoChip'); if(w) w.click(); });
+      g.addEventListener('click', e => { e.stopPropagation(); const w = document.getElementById('whoChip'); if(w) w.click(); });
       ft.appendChild(g); }
     const sync = () => { try{ const me = activeUserName(); const av = ft.querySelector('.sbf-av'); const h = avatarHtml(me, 'sm', true);
         if(av.__h !== h){ av.__h = h; av.innerHTML = h; }

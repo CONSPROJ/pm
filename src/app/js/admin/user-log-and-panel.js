@@ -718,7 +718,7 @@
               if(!String(u.role || '').trim()) miss.push('تعیین سمت');
               if(u.pass && u.pass !== 'own') miss.push('تغییر رمز موقت');
               try{ if(!avatarOf(u.n)) miss.push('عکس پروفایل'); }catch(e){}
-              try{ if(window.pjMine && typeof pjMemberOf === 'function' && !pjMemberOf(u.n)) miss.push('عضویت پروژه'); }catch(e){}
+              try{ if(PJ.cur !== 'p1' && (pjMemOf(PJ.cur, u.n) || {}).state !== PJ_ST_ON) miss.push('عضویت پروژه'); }catch(e){}
               return {u, miss}; }).filter(x => x.miss.length && (x.miss.indexOf('تعیین سمت') !== -1 || x.miss.indexOf('تغییر رمز موقت') !== -1));
             if(!L.length) return '';
             return '<div class="um-sec warn"><b>حساب‌های تازه · کارهای مانده</b><u>' + toFa(L.length) + '</u></div><div class="um-todo">'

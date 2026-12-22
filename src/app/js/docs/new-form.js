@@ -185,11 +185,11 @@
   function ctpList(q){
     const st = new Map();
     (typeof adminAll !== 'undefined' ? adminAll : []).forEach(x => { if(x.kind !== 'statement') return;
-      const k = window.sfCKey(pick(x.row, AD.sCno), pick(x.row, AD.sName)); if(!k) return;
+      const k = sfCKey(pick(x.row, AD.sCno), pick(x.row, AD.sName)); if(!k) return;
       const m = toEn(String(pick(x.row, AD.sNo) || '')).match(/\d+/), n = m ? +m[0] : 0;
       const o = st.get(k) || {c: 0, mx: 0}; o.c++; if(n > o.mx) o.mx = n; st.set(k, o); });
     const toks = normName(q).split(' ').filter(Boolean);
-    return ctIndex().map(c => Object.assign({}, c, {st: st.get(window.sfCKey(c.n, c.s)) || {c: 0, mx: 0}}))
+    return ctIndex().map(c => Object.assign({}, c, {st: st.get(sfCKey(c.n, c.s)) || {c: 0, mx: 0}}))
       .filter(c => { if(!toks.length) return true; const h = [c.n, c.s, c.p].map(ctpKey).join('|'); return toks.every(t => h.indexOf(t) !== -1); })
       .sort((a, b) => (b.src === 'قرارداد') - (a.src === 'قرارداد') || b.st.c - a.st.c || String(a.n).localeCompare(String(b.n), 'fa', {numeric: true}));
   }
@@ -387,14 +387,12 @@
   const CADV_BL = {'': 'از مبلغ قرارداد', s: 'از جمع جدول تأمین', i: 'از جمع جدول اجرا'};
   const CADV_PL = {'': 'از ناخالص هر صورت وضعیت', s: 'از ناخالص بخش تأمین هر صورت وضعیت', i: 'از ناخالص بخش اجرای هر صورت وضعیت'};
   const SF_C = new Map(), SF_S = new Map();
-  const sfCKey = (no, name) => normName(toEn(String(no || '').trim() || String(name || '').trim()));
-  const sfNo = v => { const m = toEn(String(v || '')).match(/\d+/); return m ? +m[0] : NaN; };
   function sfLoad(lists){
     SF_C.clear(); SF_S.clear();
     ((lists && lists[SF_C_KIND]) || []).forEach(v => { const s0 = String(v), i = s0.indexOf('¦'); if(i < 1) return; try{ SF_C.set(s0.slice(0, i), JSON.parse(s0.slice(i + 1)) || {}); }catch(e){} });
     ((lists && lists[SF_S_KIND]) || []).forEach(v => { const p = String(v).split('¦'); if(p.length < 3) return; try{ SF_S.set(p[0] + '¦' + p[1], JSON.parse(p.slice(2).join('¦')) || {}); }catch(e){} });
   }
-  window.sfLoad = sfLoad; window.sfCKey = sfCKey;
+  window.sfLoad = sfLoad;
   async function sfSaveRow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
   /* شمارهٔ قرارداد عوض شد: شرایط قرارداد و مبالغ صورت وضعیت‌هایش به کلید تازه (اول نوشتن، بعد پاک کردن) */
   window.sfKeyMove = async (oldCk, newCk) => {
@@ -411,7 +409,7 @@
   /* مبلغ مؤثر قرارداد (با الحاقیه‌ها) از روی کلید صورت وضعیت */
   function sfCtAmt(ck){ if(!ck) return 0; let r0 = null;
     (adminAll || []).some(a => { if(a.kind !== 'contract' || !a.row || cctAddV(a.row)) return false; if(sfCKey(pick(a.row, AD.cNo), pick(a.row, AD.cTitle)) !== ck) return false; r0 = a.row; return true; });
-    return r0 ? (ctTotalAmt(r0) || 0) : 0; }
+    return r0 ? ctTotalAmt(r0).total : 0; }
   function sfAdvUsed(ck, no){ let t = 0; SF_S.forEach((o, k) => { const i = k.lastIndexOf('¦'); if(k.slice(0, i) !== ck) return; const n = +k.slice(i + 1); if(isFinite(no) && n >= no) return; t += +o.advD || 0; }); return t; }
   /* صورت وضعیت قبلیِ همان قرارداد: بزرگ‌ترین شمارهٔ کمتر از این شماره */
   function sfPrev(ck, no, selfId){
@@ -423,22 +421,6 @@
     const f = SF_S.get(ck + '¦' + best.n) || {};
     return {n: best.n, cum: f.cum != null ? +f.cum : null, cumP: f.cumP != null && f.cumP !== '' ? +f.cumP : null, r: best.r};
   }
-  function sfCalc(o){
-    const period = Math.max(0, (+o.cum || 0) - (+o.prev || 0));
-    const ret = Math.round(period * (+o.ret || 0) / 100);
-    const ded = (o.ded || []).reduce((t, d) => t + (+d.a || 0), 0);
-    /* استهلاک پیش‌پرداخت (۸۸۷): بر پایهٔ تجمعی — تا این صورت وضعیت روی هم «درصد × ناخالص تجمعی» و هرگز بیش از کل پیش‌پرداخت.
-       استهلاک‌های قبلی از صورت وضعیت‌های ثبت‌شده خوانده می‌شود؛ اگر ثبت نشده، از ناخالص تجمعی قبلی برآورد می‌شود (تا با جاافتادن سابقه، بیش از کل کم نشود) */
-    const A = Math.max(0, +o.adv || 0), P = +o.advP || 0;
-    /* پیش‌پرداخت فقط بر یک بخش (تأمین/اجرا): پایهٔ استهلاک پیشرفت همان بخش است */
-    const cumB = o.on ? (+o.cumP || 0) : (+o.cum || 0), prevB = o.on ? (+o.prevP || 0) : (+o.prev || 0);
-    const advBase = Math.max(0, cumB - prevB);
-    const used = Math.min(A, +o.advUsed > 0 ? +o.advUsed : Math.round(Math.max(0, prevB) * P / 100));
-    const advRem = Math.max(0, A - used);
-    const adv = (A > 0 && P > 0) ? Math.max(0, Math.min(Math.min(A, Math.round(cumB * P / 100)) - used, advRem, advBase)) : 0;
-    return {period, ret, ded, adv, advBase, used, partMissing: !!(o.on && !+o.cumP), advRem: advRem - adv, net: Math.max(0, period - ret - ded - adv)};
-  }
-  window.sfCalc = sfCalc;
   function sfRetFieldHtml(r){
     const ck = sfCKey(pick(r,AD.cNo), pick(r,AD.cTitle)), v = sfRetOf(ck);
     return '<div class="field" style="margin-bottom:8px;"><label>حسن انجام کار (٪) <small style="color:var(--muted);font-weight:500">از ناخالص هر صورت وضعیت کم می‌شود</small></label>'
@@ -495,7 +477,9 @@
     const pt = box.querySelector('.sf-part:not([hidden])'), on = pt ? pt.dataset.on || '' : '';
     /* درصد استهلاک خالی: همان نسبت پیش‌پرداخت به مبلغ قرارداد (روال معمول)، تا پیش‌پرداخت با پایان کار کامل مستهلک شود */
     let advP = pct('.a-sfAdvP'); const adv0 = n('.a-sfAdv'); box.__advAuto = 0;
-    if(!advP && adv0 > 0 && !on){ try{ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), ct = sfCtAmt(ck); if(ct > adv0){ advP = Math.round(adv0 / ct * 10000) / 100; box.__advAuto = advP; } }catch(e){} }
+    /* صورت وضعیتی که قبلاً بی استهلاک ثبت شده دست نمی‌خورد؛ وگرنه باز و ذخیره کردنش مبلغ ثبت‌شده را عوض می‌کرد */
+    if(!advP && adv0 > 0 && !on){ try{ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), old = SF_S.get(ck + '¦' + sfNo((af.querySelector('.a-sNo') || {}).value));
+      if(!old || old.advP) box.__advAuto = advP = sfAdvRate(adv0, sfCtAmt(ck)); }catch(e){} }
     return Object.assign(on ? {on, cumP: n('.a-sfCumP'), prevP: n('.a-sfPrevP')} : {}, {adv: adv0, advP, advUsed,
       cum: n('.a-sfCum'), prev: n('.a-sfPrev'), ret: parseFloat(toEn((box.querySelector('.a-sfRet') || {}).value || '').replace(/[^\d.]/g, '')) || 0,
       ded: Array.from(box.querySelectorAll('.sf-d')).map(d => ({t: d.querySelector('.sf-dt').value.trim(), a: moneyNum(d.querySelector('.sf-da').value)})).filter(d => d.t || d.a)});

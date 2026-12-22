@@ -3,9 +3,9 @@
      بعد از اتمام، اگر الحاقیهٔ تمدید ثبت نشده و کار «تکمیل‌شده» زده نشده، به ازای هر روز جریمه حساب می‌شود.
      نرخ روزانه برای هر قرارداد قابل تعیین است؛ اگر نباشد، پیش‌فرض یک‌هزارم مبلغ قرارداد در روز.
      تنظیم هر قرارداد در lists (kind = CEND_KIND) به شکل «کلید¦JSON» ذخیره می‌شود. */
-  const CEND_KIND = 'اتمام قرارداد', CEND_NEAR = 30, CEND_HOT = 15, CEND_DEF_RATE = 0.001;
-  const cendCfg = (() => { const m = new Map(); try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.cend') || '{}')).forEach(([k, v]) => m.set(k, v)); }catch(e){} return m; })();
-  const cendKey = r => cctNoK(r) || ('#' + String(pick(r, AD.id) || ''));
+  const CEND_KIND = 'اتمام قرارداد';
+  try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.cend') || '{}')).forEach(([k, v]) => cendCfg.set(k, v)); }catch(e){}
+  setContractHooks({rows: () => cctRows(), live: () => (typeof adminAll !== 'undefined' && adminAll) || null, later: f => { setTimeout(f, 0); }});
   function cendStore(){ try{ localStorage.setItem('siteLogM.cend', JSON.stringify(Object.fromEntries(cendCfg))); }catch(e){} }
   async function cendLoad(){
     if(BACKEND !== 'supabase') return;
@@ -40,7 +40,7 @@
   const cbhTyOf = v => { const t = String(v == null ? '' : v).trim(); return /تأمین|تامین|مصالح|خرید|supply|material/i.test(t) ? 's' : /اجرا|نصب|دستمزد|install|labou?r|work/i.test(t) ? 'i' : ''; };
   window.cbhTypeSum = (box, t) => { try{ return cbhRead(box).filter(x => x.t === t).reduce((a, x) => a + (cbhMoney(x.p) || 0) * (cbhMoney(x.q) || 0), 0); }catch(e){ return 0; } };
   window.cbhTypeSumKey = (key, t) => { try{ return cbhEff(key).filter(x => x.t === t).reduce((a, x) => a + (cbhMoney(x.p) || 0) * (cbhMoney(x.q) || 0), 0); }catch(e){ return 0; } };
-  const cbh = (() => { const m = new Map(); try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.cbh') || '{}')).forEach(([k, v]) => { if(Array.isArray(v)) m.set(k, v); }); }catch(e){} return m; })();
+  try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.cbh') || '{}')).forEach(([k, v]) => { if(Array.isArray(v)) cbh.set(k, v); }); }catch(e){}
   let cbhLd = null;
   function cbhLoad(force){
     if(cbhLd && !force) return cbhLd;
@@ -65,17 +65,14 @@
     return cbhEff(cendKey(r)).map(x => Object.assign({c: x.c, n: x.n, u: x.u, p: x.p, q: x.q}, x.t ? {t: x.t} : {}));
   }
   window.cbhOf = cbhOf; window.cbhLoad = cbhLoad;
-  const cbhMoney = v => { const n = parseFloat(toEn(String(v == null ? '' : v)).replace(/[,٬\s]/g, '')); return isFinite(n) ? n : 0; };
   /* ====== الحاقیهٔ قرارداد ======
      الحاقیه یک ردیف قرارداد با همان شماره و «شمارهٔ الحاقیه» است. هر الحاقیه می‌تواند یک یا چند چیز را عوض کند:
        زمان  ← تاریخ اتمام همان ردیف (اتمام مؤثر = دیرترین)، مبلغ ← مبلغ همان ردیف (افزایش یا کاهش؛ علامت در مشخصات)،
        جدول بها ← جدول خودش با کلید «کلید قرارداد#A<شماره>» (ردیف هم‌کد جایگزین بها، ردیف تازه افزوده).
      مشخصات (نوع تغییرها، افزایش/کاهش، شرح) در lists با kind = AMD_KIND به شکل «کلید#A<n>¦JSON». */
   const AMD_KIND = 'الحاقیهٔ قرارداد';
-  const amdMeta = (() => { const m = new Map(); try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.amd') || '{}')).forEach(([k, v]) => m.set(k, v)); }catch(e){} return m; })();
-  const amdKey = r => cendKey(r) + '#A' + cctAddV(r);
+  try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.amd') || '{}')).forEach(([k, v]) => amdMeta.set(k, v)); }catch(e){}
   window.amdSignOf = r => amdSign(r);
-  function amdSign(r){ try{ const o = amdMeta.get(amdKey(r)); return o && +o.sign === -1 ? -1 : 1; }catch(e){ return 1; } }
   let amdLd = null;
   function amdLoad(){
     if(amdLd) return amdLd;
@@ -95,55 +92,10 @@
     try{ localStorage.setItem('siteLogM.amd', JSON.stringify(Object.fromEntries(amdMeta))); }catch(e){}
   }
   setTimeout(() => { amdLoad(); try{ cbhLoad(); }catch(e){} }, 2600);
-  const amdRowKey = x => x.c ? 'c:' + toEn(String(x.c)).trim() : 'n:' + String(x.n || '').replace(/\s+/g, ' ').trim();
-  /* همان ردیف: همان کد (یا شرح)، و اگر هر دو نوع دارند (تأمین/اجرا) همان نوع؛ ردیف بی‌نوعِ قدیمی با ردیف نوع‌دار هم‌کد یکی است */
-  const amdRowSame = (a, b) => amdRowKey(a) === amdRowKey(b) && (!a.t || !b.t || a.t === b.t);
-  /* جدول بهای مؤثر: اصل + الحاقیه‌ها به ترتیب؛ هر ردیف منبعش (src: ۰ = اصل) و بهای قبلی‌اش (was) را دارد */
-  /* شماره‌های الحاقیه‌ای که روی جدول اثر دارند (جدول خودش یا تعدیل درصدی)، به ترتیب */
-  function amdTblNs(key){
-    const S = new Set();
-    Array.from(cbh.keys()).forEach(k => { if(k.indexOf(key + '#A') === 0) S.add(+(k.slice(key.length + 2)) || 0); });
-    Array.from(amdMeta.keys()).forEach(k => { if(k.indexOf(key + '#A') === 0 && +((amdMeta.get(k) || {}).adj)) S.add(+(k.slice(key.length + 2)) || 0); });
-    return Array.from(S).filter(Boolean).sort((a, b) => a - b);
-  }
-  /* اعمال یک الحاقیه روی جدول: اول تعدیل درصدی همهٔ بهاها، بعد ردیف‌های خودش (هم‌کد = بهای تازه، بقیه افزوده) */
-  function amdApply(out, key, n, mark){
-    const k = key + '#A' + n, adj = +((amdMeta.get(k) || {}).adj) || 0;
-    if(adj) out.forEach((y, i) => { if(y.p !== '' && y.p != null) out[i] = Object.assign({}, y, mark ? {was: y.p, src: n, adj} : {}, {p: cbhAdjP(y.p, adj)}); });
-    (cbh.get(k) || []).forEach(x => {
-      const i = out.findIndex(y => amdRowSame(y, x));
-      if(i !== -1) out[i] = Object.assign({}, out[i], {n: x.n || out[i].n, u: x.u || out[i].u, p: x.p !== '' && x.p != null ? x.p : out[i].p}, x.q !== '' && x.q != null ? {q: x.q} : {}, mark ? {src: n, was: out[i].was != null && out[i].src === n ? out[i].was : out[i].p, adj: 0} : {});
-      else out.push(Object.assign({}, x, mark ? {src: n, neu: 1} : {}));
-    });
-    return out;
-  }
-  /* جدول بهای مؤثر: اصل + الحاقیه‌ها به ترتیب؛ هر ردیف منبعش (src: ۰ = اصل) و بهای قبلی‌اش (was) را دارد */
-  function cbhEff(key){
-    const out = (cbh.get(key) || []).map(x => Object.assign({}, x, {src: 0}));
-    amdTblNs(key).forEach(n => amdApply(out, key, n, true));
-    return out;
-  }
-  window.cbhEff = cbhEff;
-  /* پیش‌پرداخت و جریمهٔ مؤثر — آخرین الحاقیه‌ای که آن را عوض کرده (پیش از الحاقیهٔ beforeN اگر داده شود) */
-  function amdEffOf(key, beforeN){
-    const out = {};
-    Array.from(amdMeta.keys()).filter(k => k.indexOf(key + '#A') === 0).map(k => +k.slice(key.length + 2) || 0).filter(n => n && (!beforeN || n < beforeN)).sort((a, b) => a - b)
-      .forEach(n => { const o = amdMeta.get(key + '#A' + n) || {};
-        if(o.advP != null && o.advP !== '' && isFinite(+o.advP)){ out.advP = +o.advP; out.advPBy = n; }
-        if(+o.adv){ out.adv = +o.adv; out.advBy = n; }
-        if(+o.rate){ out.rate = +o.rate; out.rateBy = n; } });
-    return out;
-  }
-  window.amdEffOf = amdEffOf;
   window.amdAdvOfCk = ck => { try{ const m = cctRows().find(x => !cctAddV(x) && normName(toEn(String(pick(x, AD.cNo) || '').trim() || String(pick(x, AD.cTitle) || '').trim())) === ck); return m ? amdEffOf(cendKey(m)) : null; }catch(e){ return null; } };
   const amdDays = (a, b) => { try{ const A = faToDate(a), B = faToDate(b); return A && B ? Math.round((B - A) / 864e5) : null; }catch(e){ return null; } };
   const amdTm = v => { try{ return arToman(v); }catch(e){ return toFa(Math.round((+v || 0) / 10).toLocaleString('en-US')); } };
   /* جدول بها پیش از الحاقیهٔ n (برای «بهای قبلی» هر ردیف تغییرکرده) */
-  function cbhBefore(key, n){
-    const out = (cbh.get(key) || []).map(x => Object.assign({}, x));
-    amdTblNs(key).filter(m => m < n).forEach(m => amdApply(out, key, m, false));
-    return out;
-  }
   /* جزئیات هر الحاقیه — هر تغییر با «از ← به» */
   function amdDetail(x, grp, main){
     const n = cctAddV(x), key = cendKey(main), o = amdMeta.get(key + '#A' + n) || {};
@@ -336,7 +288,7 @@
     const eff = AE.n ? cbhBefore(mkey, AE.n) : cbhEff(mkey);
     const EF = amdEffOf(mkey, AE.n || 0), SF0 = (function(){ try{ return SF_C.get(normName(toEn(String(pick(main, AD.cNo) || '').trim() || String(pick(main, AD.cTitle) || '').trim()))) || {}; }catch(e){ return {}; } })();
     const advP0 = EF.advP != null ? EF.advP : (SF0.advP != null ? +SF0.advP : null), adv0 = EF.adv || +SF0.adv || 0;
-    const rate0 = (function(){ try{ return EF.rate || +((cendCfg.get(mkey) || {}).rate) || Math.round((T.total || 0) * 10 * CEND_DEF_RATE) || 0; }catch(e){ return 0; } })();
+    const rate0 = (function(){ try{ return EF.rate || +((cendCfg.get(mkey) || {}).rate) || Math.round((T.total || 0) * CEND_DEF_RATE) || 0; }catch(e){ return 0; } })();
     const m = amdShell(AE.n ? 'ویرایش الحاقیهٔ ' + toFa(AE.n) : 'الحاقیهٔ تازه', toFa(pick(main, AD.cNo) || '') + ' — ' + (pick(main, AD.cTitle) || 'قرارداد') + (pick(main, AD.cParty) ? ' · ' + pick(main, AD.cParty) : ''));
     const tg = (k, t, d, ic) => '<button type="button" class="amd-tg" data-amdt="' + k + '" aria-pressed="false"><span class="amd-tgi">' + ic + '</span><span><b>' + t + '</b><small>' + d + '</small></span><i class="amd-ck"></i></button>';
     const pre = AE.n ? 'پیش از این الحاقیه' : 'فعلی';
@@ -656,7 +608,7 @@
     const sameNo = oK === nK, sameT = normName(String(o.t || '')) === normName(String(n.t || ''));
     if(sameNo && (oK || sameT)) return;
     await ctKeyMove(oK || ('#' + id), nK || ('#' + id));
-    try{ if(window.sfKeyMove) await window.sfKeyMove(window.sfCKey(o.no, o.t), window.sfCKey(n.no, n.t)); }catch(e){}
+    try{ if(window.sfKeyMove) await window.sfKeyMove(sfCKey(o.no, o.t), sfCKey(n.no, n.t)); }catch(e){}
     /* ردیف‌های همان قرارداد: الحاقیه‌ها و صورت وضعیت‌ها */
     const ups = [];
     (adminAll || []).forEach(a => { const r = a.row; if(!r || (a.kind === 'contract' && String(pick(r, AD.id) || '') === String(id))) return;
@@ -780,10 +732,6 @@
     sw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg>',
     dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19h14"/></svg>'};
-  const cbhPct = v => { const n = parseFloat(toEn(String(v || '')).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : NaN; };
-  /* بها بعد از تعدیل: گرد به ریال */
-  const cbhAdjP = (p, pct) => p === '' || p == null ? p : Math.round(cbhMoney(p) * (1 + pct / 100));
-  window.cbhAdjP = cbhAdjP;
   /* SheetJS معمولی (خواندن) و نسخهٔ قالب‌دار xlsx-js-style (فقط ساختن فرم) — جدا از هم؛ نسخهٔ قالب‌دار در دامنهٔ خودش بارگذاری می‌شود تا XLSX سایت عوض نشود */
   function xlBase(){ return window.XLSX ? Promise.resolve(window.XLSX) : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = no; document.head.appendChild(sc); }); }
   let xlStyled = null;
@@ -931,27 +879,6 @@
     catch(err){ showDialog('err', 'فایل خوانده نشد', friendlyErr(err)); }
   });
   setTimeout(() => { cbhLoad(); }, 3200);
-  /* وضعیت اتمام یک قرارداد (فقط ردیف اصلی؛ الحاقیه‌ها جزو همان گروه‌اند) */
-  function ctrEndState(r, all){
-    if(!r) return null;
-    /* ۸۸۶: در فهرست و شمارش اسناد، قرارداد الحاقیه‌دار با آخرین الحاقیه‌اش (ردیف مؤثر) نماینده می‌شود؛
-       همان ردیف وضعیت اتمام کل گروه را می‌گیرد تا قرارداد عقب‌افتاده در «نیاز به توجه» و بحرانی‌ها دیده شود. الحاقیه‌های قدیمی‌تر نه. */
-    if(cctAddV(r)){ if(ctEffRow(r) !== r) return null; r = cctGrp(r, all).find(x => !cctAddV(x)); if(!r) return null; }
-    let E; try{ E = cctEndOf(r, all); }catch(e){ return null; }
-    if(!E || !E.end) return null;
-    const k = cendKey(r), cfg = cendCfg.get(k) || {};
-    const grp = cctNoK(r) ? cctGrp(r, all) : [r];
-    const amt = grp.reduce((t, x) => t + (moneyNum(pick(x, AD.cAmount)) || 0) * (cctAddV(x) ? amdSign(x) : 1), 0);
-    let efR = 0; try{ efR = amdEffOf(k).rate || 0; }catch(e){}
-    const rate = efR || +cfg.rate || Math.round(amt * CEND_DEF_RATE);
-    const d = daysSince(E.end);
-    if(d == null) return null;
-    const over = d > 0 ? d : 0, left = d <= 0 ? -d : null;
-    const level = cfg.done ? '' : over ? 'hot' : left <= CEND_HOT ? 'hot' : left <= CEND_NEAR ? 'warm' : '';
-    return {k, end: E.end, by: E.by, over, left, done: !!cfg.done, doneAt: cfg.doneAt || '', rate, rateSet: !!+cfg.rate, amt,
-      pen: cfg.done ? 0 : over * rate, level};
-  }
-  window.ctrEndState = ctrEndState;
   document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-ctendack]'); if(!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -963,24 +890,6 @@
     try{ shrToast('قرارداد تکمیل‌شده اعلام شد'); }catch(err){}
     try{ applyAdminFilters(); }catch(err){}
   }, true);
-  /* متن کوتاه برای کارت و اعلان */
-  function ctrEndMsg(S){
-    if(!S || S.done || !S.level) return '';
-    if(S.over) return toFa(S.over) + ' روز از اتمام قرارداد گذشته' + (S.pen ? ' · جریمهٔ تأخیر ' + arToman(S.pen) + ' تومان' : '');
-    return S.left === 0 ? 'قرارداد امروز تمام می‌شود' : toFa(S.left) + ' روز تا اتمام قرارداد';
-  }
-  window.ctrEndMsg = ctrEndMsg;
-  /* «ردیف مؤثر» قرارداد برای ترتیب، فیلتر، گروه‌بندی و «تمام‌شده‌ها ته فهرست»: آخرین الحاقیهٔ همان شماره.
-     قرارداد الحاقیه‌دار با تاریخ و وضعیت جاری‌اش (آخرین الحاقیه) سنجیده می‌شود، نه با اصل قدیمی‌اش؛
-     همهٔ اعضای یک گروه یک ردیف مؤثر دارند تا با هم بمانند. نمایش هر ردیف دست نمی‌خورد. */
-  let ctEffMap = null;
-  function ctEffRow(r){
-    let nk = ''; try{ nk = cctNoK(r); }catch(e){} if(!nk) return r;
-    if(!ctEffMap){ ctEffMap = new Map(); setTimeout(() => { ctEffMap = null; }, 0);
-      try{ cctRows().forEach(x => { const k = cctNoK(x), v = cctAddV(x); if(!k || !v) return; const c = ctEffMap.get(k);
-        if(!c || v > cctAddV(c) || (v === cctAddV(c) && (+toEn(String(pick(x,AD.id) || '')) || 0) > (+toEn(String(pick(c,AD.id) || '')) || 0))) ctEffMap.set(k, x); }); }catch(e){} }
-    return ctEffMap.get(nk) || r;
-  }
   window.admEff = (kind, r) => (kind === 'contract' && r ? ctEffRow(r) : r);
   /* شمارش اسناد: قرارداد و الحاقیه‌هایش یک سند حساب می‌شوند (با وضعیت آخرین الحاقیه)؛ بقیهٔ اسناد همان */
   window.admColl = L => { const seen = new Set(), out = [];

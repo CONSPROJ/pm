@@ -322,8 +322,8 @@
       }
       const owner = pick(rowMap.get(id, target) || {}, F.engineer);
       const me = meNow();
-      if(lv === 1){ /* ادمین محدودیتی ندارد */ }
-      else if(owner && me && owner !== me){
+      if(can('rep.editAny')){ /* «ویرایش گزارش روزانهٔ دیگران» */ }
+      else if(owner && me && nameKey(owner) !== nameKey(me)){
         showDialog('warn','اجازهٔ ویرایش ندارید','این گزارش را ' + owner + ' ثبت کرده و فقط خودش می‌تواند ویرایش یا حذفش کند.');
         return;
       }

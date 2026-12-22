@@ -30,7 +30,7 @@
 
   /* موعد و هشدار (lib/due): مهلت‌ها از «مرکز قوانین»، و آنچه از برنامه لازم دارد */
   setDueRules(pmRule);
-  setDueHooks({muted: id => alertOffSet().has(String(id)), contractEnd: r => window.ctrEndState(r), contractMsg: S => window.ctrEndMsg(S)});
+  setDueHooks({muted: id => alertOffSet().has(String(id)), contractEnd: r => ctrEndState(r), contractMsg: S => ctrEndMsg(S)});
 
   // ساخت فهرست هشدارها از داده‌های اداری
   function buildAlerts(A){
@@ -167,7 +167,7 @@
     /* اتمام قرارداد: نزدیک اتمام یا گذشته از آن (با جریمهٔ تأخیر) */
     const endSeen = new Set();
     (A.contracts || []).forEach(r => {
-      let S = null; try{ S = window.ctrEndState(r, A.contracts); }catch(e){}
+      let S = null; try{ S = ctrEndState(r, A.contracts); }catch(e){}
       if(!S || !S.level) return;
       const who = pick(r, AD_OWNER.contract);
       if(!mine(who) && !mgrView) return;
@@ -175,7 +175,7 @@
       out.push({level: S.level, kind:'contract', id: pick(r,AD.id), who,
         stage: 'اتمام قرارداد', stageDays: S.over || 0,
         title: ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''),
-        note: window.ctrEndMsg(S) + (S.over ? ' — الحاقیهٔ تمدید ثبت نشده' : '')});
+        note: ctrEndMsg(S) + (S.over ? ' — الحاقیهٔ تمدید ثبت نشده' : '')});
     });
     (A.contracts || []).forEach(r => {
       if(endSeen.has(String(pick(r,AD.id)))) return;
@@ -303,7 +303,7 @@
     out.forEach(x => {
       if(x.kind !== 'contract' || x.level !== 'hot') return;
       const r = (A.contracts || []).find(y => String(pick(y,AD.id)) === String(x.id));
-      let S = null; try{ S = r && window.ctrEndState(r, A.contracts); }catch(e){}
+      let S = null; try{ S = r && ctrEndState(r, A.contracts); }catch(e){}
       if(!S) x.level = 'warm';
     });
     return out.sort((a,b) => (a.level === b.level) ? 0 : (a.level === 'hot' ? -1 : 1));
