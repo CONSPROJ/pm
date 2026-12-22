@@ -291,7 +291,7 @@
     }
     function scan(){ const ac = document.getElementById('admCats');
       if(ac && ac.dataset.ft && !ac.matches('#adminView.dvh-on > #admCats')){ delete ac.dataset.ft; delete ac.dataset.ftl; delete ac.dataset.ftr; delete ac.dataset.ftend; document.querySelectorAll('[data-ftb]').forEach(x => { if(x.__ftOf === ac) delete x.dataset.ftb; }); }
-      document.querySelectorAll(SEL).forEach(bar => { if(bar.offsetParent) mark(bar); }); document.querySelectorAll(SEL2).forEach(bar => { if(bar.offsetParent || (bar.dataset.ft1 && bar.parentElement && bar.parentElement.offsetParent)) mark2(bar); }); }
+      qsLive(SEL).forEach(bar => { if(bar.offsetParent) mark(bar); }); qsLive(SEL2).forEach(bar => { if(bar.offsetParent || (bar.dataset.ft1 && bar.parentElement && bar.parentElement.offsetParent)) mark2(bar); }); }
     let raf = 0; const kick = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ scan(); }catch(e){} }); };
     const go = () => { scan(); new MutationObserver(recs => { if(window.moSkip(recs)) return; if(window.moQuiet(recs)) window.moLater(kick); else kick(); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
@@ -311,11 +311,11 @@
     /* سوییچ نما (فهرستی/کارتی، روزانه/ساعتی، شبکه/طبقه/زمان، …) — کنترل تکه‌ای یکتا: data-ui="seg" */
     const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .ibm-seg, .cwk-sw, .hdb2-vs, .dk-seg, .dk-seg2, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .rc-per, .ax-sw, .pc-seg';
     function tagChips(){
-      document.querySelectorAll(SEG_ROWS).forEach(r => { if(r.dataset.ui !== 'seg' && r.dataset.ui !== 'chips') r.dataset.ui = 'seg'; });
+      qsLive(SEG_ROWS).forEach(r => { if(r.dataset.ui !== 'seg' && r.dataset.ui !== 'chips') r.dataset.ui = 'seg'; });
       document.querySelectorAll('[data-ui="seg"] > button').forEach(b => { const ns = Array.from(b.children).filter(c => c.matches('em, i, u, b, small, .n') && NUM.test(c.textContent || '') && (c.textContent || '').trim()); const n = ns[ns.length - 1]; if(n && !n.hasAttribute('data-cn')) n.setAttribute('data-cn', ''); });
-      document.querySelectorAll(CHIP_ROWS).forEach(r => { if(r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
-      document.querySelectorAll(STATS_ROWS).forEach(r => { if(r.dataset.ui !== 'stats') r.dataset.ui = 'stats'; });
-      document.querySelectorAll(CHIP_KIDS).forEach(b => { const r = b.parentElement; if(r && r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
+      qsLive(CHIP_ROWS).forEach(r => { if(r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
+      qsLive(STATS_ROWS).forEach(r => { if(r.dataset.ui !== 'stats') r.dataset.ui = 'stats'; });
+      qsLive(CHIP_KIDS).forEach(b => { const r = b.parentElement; if(r && r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
       /* شمار هر کپسول (آخرین em/i/u/b عددی) نشانهٔ data-cn می‌گیرد تا همه‌جا بعد از نام بنشیند؛ صفرِ غیرفعال کم‌رنگ می‌شود */
       document.querySelectorAll('[data-ui="chips"] > button').forEach(b => {
         const ns = Array.from(b.children).filter(c => c.matches('em, i, u, b, small, .n') && NUM.test(c.textContent || '') && (c.textContent || '').trim());
@@ -564,7 +564,7 @@
     }
     function ufScan(){
       const H = new Map();
-      document.querySelectorAll(UF_CHIPS + ',' + UF_VIEW + ',' + UF_SORT).forEach(r => {
+      qsLive(UF_CHIPS + ',' + UF_VIEW + ',' + UF_SORT).forEach(r => {
         const view = r.matches(UF_VIEW), sort = r.matches(UF_SORT), pe = (sort ? sortEl(r) : r).parentElement;
         if(!pe || !shown(pe) || r.closest(UF_NO)) return;
         const h = hostOf(sort ? sortEl(r) : r);
@@ -732,7 +732,7 @@
       return 'gen';
     }
     function scan(){
-      document.querySelectorAll(SEL).forEach(b => {
+      qsLive(SEL).forEach(b => {
         if(b.dataset.sb || b.tagName !== 'BUTTON') return;
         const t = b.textContent || '';
         if(!TX.test(t) || NO.test(t)) return;

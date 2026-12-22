@@ -57,13 +57,14 @@
     try{ window.popCacheClear && window.popCacheClear(); }catch(e){}
   }
   window.engListSync = engListSync;
+  const FA_CMP = new Intl.Collator('fa').compare; /* همان ترتیب localeCompare(b, 'fa')، بی‌ساختن دوبارهٔ جدول ترتیب */
   function listNames(){
     // فهرست ورود فقط از کاربران تأییدشدهٔ پایگاه‌داده ساخته می‌شود
     if(peopleRows && peopleRows.length){
       return peopleRows
         .filter(p => p.name && !p.pending && p.active !== false && !(typeof staffGone === 'function' && staffGone(p.name)))
         .map(p => p.name)
-        .sort((a,b) => a.localeCompare(b,'fa'));
+        .sort(FA_CMP);
     }
     const dl = document.getElementById('engineerList');
     return dl ? Array.from(dl.options).map(o => o.value).filter(Boolean) : [];

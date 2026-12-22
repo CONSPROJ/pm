@@ -547,7 +547,7 @@
   function exact(row, faKey){
     if(!row || typeof row !== 'object') return '';
     const nk = normKey(faKey);
-    const k = Object.keys(row).find(x => normKey(x) === nk);
+    const k = Object.prototype.hasOwnProperty.call(row, faKey) ? faKey : Object.keys(row).find(x => normKey(x) === nk);
     const v = (k === undefined) ? '' : row[k];
     return (v == null) ? '' : String(v).trim();
   }

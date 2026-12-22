@@ -149,7 +149,7 @@
       if(sw > cw + 6){ const x = Math.abs(e.scrollLeft); s0 = x > 4; e0 = x + cw < sw - 4; }
       if(e.classList.contains('hs-s') !== s0) e.classList.toggle('hs-s', s0);
       if(e.classList.contains('hs-e') !== e0) e.classList.toggle('hs-e', e0); };
-    const scan = () => { if(document.hidden) return; document.querySelectorAll(SEL).forEach(e => { if(e.offsetParent || e.getClientRects().length) upd(e); }); };
+    const scan = () => { if(document.hidden) return; qsLive(SEL).forEach(e => { if(e.offsetParent || e.getClientRects().length) upd(e); }); };
     document.addEventListener('scroll', ev => { const t = ev.target; if(t && t.matches && t.matches(SEL)) upd(t); }, {capture: true, passive: true});
     window.addEventListener('resize', () => setTimeout(scan, 120));
     setInterval(scan, 1500); setTimeout(scan, 1200);

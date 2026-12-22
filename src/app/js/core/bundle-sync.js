@@ -73,6 +73,9 @@
         body:{p_date: dateFa || '', p_prev: prevFa || ''}
       });
       photosApply(d, await phP);
+      /* اگر وسط همین دریافت، ثبت یا تازه‌سازی حافظهٔ سنگین را پاک کرده، بستهٔ بی‌اسناد ساخته نشود: از نو کامل خوانده می‌شود
+         (پیش‌تر فهرست اسناد گاهی «دریافت اطلاعات انجام نشد» می‌ماند) */
+      if(!heavyCache.data) return supaBundle0(dateFa, prevFa);
       const mapd = (t, arr) => (arr || []).filter(x => t !== 'tasks' || !window.coTaskSpaceOk || window.coTaskSpaceOk(x)).map(r => fromSupa(t, r));
       return Object.assign({}, heavyCache.data, {
         day: {rows: mapd('activities', d.rows), issues: mapd('issues', d.issues),

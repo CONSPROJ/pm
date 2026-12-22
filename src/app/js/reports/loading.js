@@ -96,10 +96,11 @@
   const pick = (row, keys) => {
     if(!row || typeof row !== 'object') return '';
     if(!keys) return '';               // کلید نامعتبر، به‌جای خطا مقدار خالی
-    let kk = pickKeys(row);
+    let kk = pickKeys(row), NK = PICK_NK.get(keys);
+    if(!NK || NK.length !== keys.length){ NK = Array.from(keys, normKey); if(typeof keys === 'object') PICK_NK.set(keys, NK); }
     const exactHit = () => {
-      for(const k of keys){
-        const ok = kk.map[normKey(k)];
+      for(let i = 0; i < NK.length; i++){
+        const ok = kk.map[NK[i]];
         if(ok === undefined) continue;
         const v = row[ok];
         if(v != null && String(v).trim() !== '') return String(v).trim();
@@ -113,7 +114,7 @@
     if(keys.some(k => Object.prototype.hasOwnProperty.call(row, k) && kk.map[normKey(k)] === undefined)){ kk = pickKeys(row, true); hit = exactHit(); if(hit != null) return hit; }
     /* ستون دقیقاً هست ولی خالی است → خالی برمی‌گردد.؛ «تاریخ اقدام»ِ پاک‌شده
        «تاریخ صورتجلسه» را نشان می‌داد و با ذخیرهٔ فرم دوباره نوشته می‌شد (موعدِ پاک‌نشدنی) */
-    if(keys.some(k => kk.map[normKey(k)] !== undefined)) return '';
+    if(NK.some(k => kk.map[k] !== undefined)) return '';
     // ۲) تطابق تقریبی: اگر نام ستون در شیت کمی فرق داشته باشد
     /* سرعت: ستون‌های نامزد تطابق تقریبی برای هر «مجموعهٔ ستون‌ها × کلیدها» یک بار حساب می‌شود */
     if(!kk.sig) kk.sig = Object.keys(kk.map).join('\u0001');
@@ -127,7 +128,7 @@
     for(const c of cand){ const v = row[c]; if(v != null && String(v).trim() !== '') return String(v).trim(); }
     return '';
   };
-  const PICK_FZ = new WeakMap();
+  const PICK_FZ = new WeakMap(), PICK_NK = new WeakMap(); /* نام‌های نرمال‌شدهٔ هر فهرست کلید، یک بار */
 
   // گزارش‌دهندگان اصلی که هر روز باید گزارش بدهند. ادمین در پنل مدیریت
   // فهرست را عوض می‌کند و برای روزهای خاص «رفع ایراد» می‌زند.
