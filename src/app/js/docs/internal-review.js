@@ -17,19 +17,6 @@
       + 'title="' + esc(name + (done ? ' — انجام داده' : '')) + '">'
       + body + '</span>';
   }
-  // نام مسئولینی که سهم خودشان را انجام‌شده اعلام کرده‌اند
-  function reviewersDoneOf(r){
-    return new Set(String(pick(r,AD.rvDone) || '').split('|')
-      .map(x => nameKey(x.trim())).filter(Boolean));
-  }
-  /* یک نام فقط یک بار. ستون مسئولین بررسی گاهی یک نفر را دوبار
-     دارد («الف|الف») و همان باعث می‌شد عکس و اسم دو بار بیفتد. */
-  function reviewersOf(r){
-    const seen = new Set(), out = [];
-    String(pick(r,AD.rvWho) || '').split('|').map(x => x.trim()).filter(Boolean)
-      .forEach(n => { const k = nameKey(n); if(!seen.has(k)){ seen.add(k); out.push(n); } });
-    return out;
-  }
 
   /* ====== زنجیرهٔ تأیید داخلی (تنظیم ادمین) ======
      وقتی همهٔ مسئولین بررسی داخلی (مهندسان) تأیید کردند، مورد مستقیم
@@ -56,17 +43,6 @@
     try{ clearNetCache(); }catch(e){}
   }
   const rvStepLabel = s => (s && (s.label || roleOf(s.name) || s.name)) || '';
-  /* پلهٔ فعلی: ۰ یعنی مسئولین بررسی (مهندسان)، ۱ به بعد پله‌های زنجیره.
-     ورود دوباره به بررسی داخلی یا رد، از پلهٔ صفر شروع می‌کند. */
-  function rvLevelOf(r){
-    let lvl = 0;
-    stageLogOf(r).forEach(e => {
-      if(!e) return;
-      if(e.type === 'rv-start') lvl = +e.lvl || 0;
-      else if(!e.type && (e.to === 'بررسی داخلی' || /^رد/.test(String(e.to || '')))) lvl = 0;
-    });
-    return lvl;
-  }
   function rvLevelLabel(r){
     const lvl = rvLevelOf(r);
     if(!lvl) return '';
@@ -526,7 +502,6 @@
      «ارسال دوباره» هم تاریخ و شرح اصلاحات را می‌گیرد. همه در همان
      تاریخچهٔ مراحل (stage_log) کنار ورودِ «رد …» می‌نشیند: rj و rs.
      دفتر ردها (rjListOf) از همان تاریخچه ساخته می‌شود. */
-  const RJ_SIDE = {'رد داخلی':'i', 'رد پیمانکار':'p', 'رد کارفرما':'c'};
   const RJ_BACK = {'رد داخلی':'بررسی داخلی', 'رد پیمانکار':'بررسی پیمانکار', 'رد کارفرما':'بررسی کارفرما'};
   const RJ_SIDE_T = {i:'داخلی', p:'پیمانکار', c:'کارفرما'};
   const RJ_CATS = ['مغایرت مقادیر و مبالغ', 'مدارک و پیوست ناقص', 'اشکال فنی', 'مغایرت با قرارداد', 'فهرست بها و قیمت', 'فرم، امضا و مهر', 'سایر'];
@@ -536,49 +511,6 @@
   window.RJ_CANCELS = [RJ_CANCEL, RS_CANCEL];
   const rjEn = v => normDate(v) || '';
   const rjCmp = (a, b) => { const x = faToDate(a), y = faToDate(b); return (x && y) ? (x - y) : 0; };
-
-  /* دفتر ردها: هر رد با تاریخ، ردکننده، علت، اصلاح‌کننده، مهلت و پایانش */
-  function rjListOf(r){
-    const lg = stageLogOf(r), out = [];
-    let open = null;
-    lg.forEach(e => {
-      if(!e || e.t === 'notify') return;
-      if(open && (e.type === 'rv-start' || (!e.type && e.to && e.to !== open.st))){
-        const d = e.date || '';
-        open.res = {d, by: e.by || '', note: (e.rs && e.rs.note) || '', to: e.to || 'بررسی داخلی'};
-        open.fixDays = (open.d && d) ? faDiff(open.d, d) : null;
-        open.lateBy = (open.due && d) ? faDiff(open.due, d) : null;
-        open = null;
-      }
-      if(!e.type && RJ_SIDE[e.to]){
-        const j = e.rj || {};
-        open = {st: e.to, side: RJ_SIDE[e.to], d: e.date || '', by: e.by || '', why: j.why || '', cats: j.cats || [],
-                fix: j.fix || '', due: j.due || '', ref: j.ref || '', from: e.from || ''};
-        out.push(open);
-      }
-    });
-    let cur = ''; try{ cur = String(effectiveReview(r) || ''); }catch(e){ cur = String(pick(r, AD.review) || ''); }
-    if(open && cur !== open.st){ open.res = {d: '', by: '', note: '', to: cur}; open.fixDays = null; open = null; }
-    if(!open && RJ_SIDE[cur]){
-      /* ردی که پیش از این سامانه (بی‌تاریخچه) ثبت شده */
-      out.push({st: cur, side: RJ_SIDE[cur], d: '', by: '', why: '', cats: [], fix: '', due: '', ref: '', legacy: true});
-    }
-    out.forEach((x, i) => {
-      x.n = i + 1;
-      if(!x.res){ x.live = true; x.days = x.d ? daysSince(x.d) : null; x.left = x.due ? -daysSince(x.due) : null; }
-    });
-    return out;
-  }
-  window.rjListOf = rjListOf;
-  /* ردِ باز (سند الان رد شده است) */
-  function rjOpenOf(r){ const L = rjListOf(r); const x = L[L.length - 1]; return x && x.live ? x : null; }
-  window.rjOpenOf = rjOpenOf;
-  /* تاریخ آخرین ورود به یک مرحله (برای شمارش روزهای مرحلهٔ جاری پس از ارسال دوباره) */
-  function rvLastEnter(r, st){
-    const lg = stageLogOf(r);
-    for(let i = lg.length - 1; i >= 0; i--){ const e = lg[i]; if(e && !e.type && e.t !== 'notify' && e.to === st && e.date) return e.date; }
-    return '';
-  }
 
   let rjS = null;
   function rjModal(){
@@ -909,7 +841,4 @@
     }
     if(typeof invalidateNudges === 'function') invalidateNudges();
   }
-
-
-
 

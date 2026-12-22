@@ -1,80 +1,5 @@
-  /* ====== گزارش‌های مالی اداری ====== */
-
-  /* مبلغ پرداختی واقعی: اگر ثبت شده همان؛ اگر فقط وضعیت «پرداخت شده»
-     خورده و مبلغ خالی مانده، کل مبلغ صورت وضعیت. */
-  function paidOf(r){
-    if(r && ST_PX && ST_PX.has(r)) return ST_PX.get(r);
-    const raw = moneyNum(pick(r,AD.sPaid));
-    if(raw > 0) return raw;
-    const st = String(pick(r,AD.sPayStatus) || '');
-    if(/پرداخت شده/.test(st)) return moneyNum(pick(r,AD.sAmount));
-    return 0;
-  }
-  /* صورت وضعیت‌های «زنده» برای جمع مبالغ: از نسخه‌های اصلاحی (Rev) یک صورت وضعیت
-     فقط آخرین نسخه می‌ماند و ردیف‌های تکراریِ عیناً یکسان یک بار. پرداختِ
-     ثبت‌شده روی نسخهٔ قبلی به آخرین نسخه می‌رسد. */
-  var ST_PX = new WeakMap(), ST_PL = new WeakMap();
-  /* قسط‌های پرداخت یک صورت وضعیت زنده، با قسط‌های نسخه‌های قبلی‌اش */
-  function payLogLive(r){ return (r && ST_PL.has(r)) ? ST_PL.get(r) : payLogOf(r); }
-  function stLive(rows){
-    rows = rows || [];
-    const rv = row => +(toEn(String(pick(row,AD.sRev) || '')).match(/\d+/) || [0])[0];
-    const keyOf = row => { const no = toEn(String(pick(row,AD.sNo) || '')).replace(/\s+/g, ''); if(!no) return '';
-      let p0 = ''; try{ p0 = normName(ctrCanon(String(pick(row,AD.sParty) || pick(row,AD.sName) || ''))); }catch(e){ p0 = String(pick(row,AD.sParty) || ''); }
-      return p0 + '|' + toEn(String(pick(row,AD.sCno) || pick(row,AD.sName) || '')).replace(/\s+/g, '') + '|' + no; };
-    const G = new Map(), out = [];
-    rows.forEach(row => { const k = keyOf(row); if(!k){ out.push(row); return; } if(!G.has(k)){ G.set(k, []); out.push(k); } G.get(k).push(row); });
-    const res = out.map(x => {
-      if(typeof x !== 'string') return x;
-      const L = G.get(x);
-      if(L.length < 2) return L[0];
-      const revd = L.some(y => rv(y) > 0);
-      const same = L.every(y => moneyNum(pick(y,AD.sAmount)) === moneyNum(pick(L[0],AD.sAmount)));
-      if(!revd && !same) return L;
-      const top = L.slice().sort((a, b) => rv(b) - rv(a) || String(pick(b,AD.time) || '').localeCompare(String(pick(a,AD.time) || '')))[0];
-      const pMax = Math.max.apply(null, L.map(y => { ST_PX.delete(y); return paidOf(y); }));
-      /* قسط‌های پرداخت همهٔ نسخه‌ها با تاریخ خودشان (بی تکرار) تا نمودار پرداخت تاریخ واقعی را داشته باشد */
-      const seen = new Set(), PL = [];
-      L.forEach(y => { let q = []; try{ q = payLogOf(y) || []; }catch(e){} q.forEach(e => { const k = moneyNum(e.amount) + '|' + toEn(normDate(e.date) || String(e.date || '')); if(!seen.has(k)){ seen.add(k); PL.push(e); } }); });
-      if(PL.length) ST_PL.set(top, PL); else ST_PL.delete(top);
-      if(pMax > paidOf(top)) ST_PX.set(top, Math.min(pMax, moneyNum(pick(top,AD.sAmount)) || pMax));
-      return top;
-    }).flat();
-    return res;
-  }
-  function isPaid(r){
-    if(r && ST_PX && ST_PX.has(r) && !pick(r,AD.sPayStatus)){ const a = moneyNum(pick(r,AD.sAmount)); return a > 0 && ST_PX.get(r) >= a; }
-    const st = pick(r,AD.sPayStatus);
-    if(st) return /پرداخت شده/.test(st);
-    /* بدون وضعیت پرداخت، فقط وقتی «تسویه‌شده» حساب می‌شود که هم مبلغِ
-       پرداختی ثبت شده باشد و هم تاریخ پرداخت. */
-    const amount = moneyNum(pick(r,AD.sAmount));
-    const paid = moneyNum(pick(r,AD.sPaid));
-    const when = String(pick(r,AD.sPayDate) || '').trim();
-    return amount > 0 && paid >= amount && !!when;
-  }
-
-  /* ====== پرداخت‌های قسطی ======
-     هر پرداخت (مبلغ، تاریخ، ثبت‌کننده) یک ردیف {type:'pay'} در همان
-     تاریخچهٔ مراحل (stage_log) است؛ ستون تازه‌ای لازم ندارد. «مبلغ
-     پرداختی» جمع قسط‌هاست و وقتی به مبلغ صورت وضعیت برسد (یا کاربر
-     «تسویهٔ نهایی» را بزند) سند «پرداخت شده» یعنی تسویه می‌شود. */
-  function payLogOf(r){
-    return stageLogOf(r).filter(e => e && e.type === 'pay' && moneyNum(e.amount) > 0);
-  }
-  function payLogSum(r){ return payLogOf(r).reduce((t, e) => t + moneyNum(e.amount), 0); }
-  /* تاریخ واقعیِ آخرین پرداخت: آخرین قسط، وگرنه «تاریخ پرداخت»، وگرنه
-     تاریخ ورود به مرحلهٔ «پرداخت شده» در تاریخچه */
-  function payLastDate(r){
-    let best = '';
-    payLogOf(r).forEach(e => { if(e.date && dayKey(e.date) > dayKey(best || '0/0/0')) best = e.date; });
-    if(best) return best;
-    const pd = String(pick(r,AD.sPayDate) || '').trim();
-    if(pd) return pd;
-    const lg = stageLogOf(r);
-    for(let q = lg.length - 1; q >= 0; q--){ if(lg[q] && !lg[q].type && lg[q].to === RV_PAID && lg[q].date) return lg[q].date; }
-    return '';
-  }
+  /* صورت وضعیت‌های زنده، با نام اصلی پیمانکارها */
+  const stLive = rows => liveStatements(rows, ctrCanon);
   function admRowById(id, kind){
     id = String(id || '');
     if(kind && kind !== 'task'){
@@ -89,20 +14,6 @@
     return null;
   }
 
-  const dsIsFinal = st => !!DS_CODE[st];
-  function dsRevsOf(r){
-    let v = null;
-    for(const k of ['ویرایش‌ها','revs']){ if(r && r[k] != null && r[k] !== ''){ v = r[k]; break; } }
-    if(typeof v === 'string'){ try{ v = JSON.parse(v); }catch(e){ v = null; } }
-    const tag = o => { try{ Object.defineProperty(o, '__r', {value: r, enumerable: false, configurable: true, writable: true}); }catch(e){} return o; };
-    if(Array.isArray(v) && v.length) return v.map(x => tag(Object.assign({log: []}, x, {log: Array.isArray(x.log) ? x.log : []})));
-    /* سند قدیمی بدون تاریخچه: یک ویرایش از روی ستون‌های فعلی */
-    const d0 = faDateOf(exact(r,'تاریخ ارسال') || pick(r,AD.date) || '') || '';
-    const st = String(exact(r,'وضعیت مدرک') || '');
-    const log = [{st:'دریافت', d: d0}];
-    if(st) log.push({st, d: ''});
-    return [tag({rev: String(pick(r,AD.dRev) || '0'), date: d0, log, legacy: true})];
-  }
   function dsInitRevs(x){
     const d = faDateOf(x.sentDate || '') || todayShamsi();
     const log = [{st:'دریافت', d, by: activeUserName()}];
@@ -111,36 +22,12 @@
     if(x.side){ const L = log[log.length - 1]; L.side = x.side; if(x.at) L.at = x.at; }
     return [{rev: String(x.revision || '0'), date: d, by: activeUserName(), note: x.note || '', log}];
   }
-  /* حذف (del = شمارهٔ ردیف) یا ترتیب تازه (order = آرایهٔ ردیف‌ها از قدیمی به تازه)؛ آخری ویرایش جاری می‌شود */
-  function dsRevOp(revs, del, order){
-    let R = revs.slice();
-    if(del != null && del !== ''){ const i = +del; if(i >= 0 && i < R.length && R.length > 1) R.splice(i, 1); }
-    if(order != null && order !== ''){ let O = order; try{ if(typeof O === 'string') O = JSON.parse(O); }catch(e){ O = null; }
-      if(Array.isArray(O) && O.length === R.length && new Set(O).size === R.length && O.every(i => R[+i])) R = O.map(i => R[+i]); }
-    R.forEach((x, i) => { if(i < R.length - 1) x.sup = true; else delete x.sup; });
-    return R;
-  }
-  /* ستون‌های سند بعد از حذف/جابه‌جایی: شماره، وضعیت و فایل ویرایش جاری */
-  function dsRevOpValues(r, del, order){
-    const R = dsRevOp(dsRevsOf(r).map(x => Object.assign({}, x, {log: (x.log || []).slice()})), del, order);
-    const c = R[R.length - 1] || {}; const L = (c.log || []).filter(x => x && x.st);
-    const v = {'ویرایش': String(c.rev || '0'), 'وضعیت مدرک': (L[L.length - 1] || {}).st || pick(r,AD.dStatus) || '', 'لینک': String(c.link || '')};
-    if(del != null) v.__dsDel = String(del); if(order != null) v.__dsOrder = JSON.stringify(order);
-    return v;
-  }
   async function dsRevSend(id, del, order){
     const r = admRowById(id, 'design'); if(!r) return false;
     const ok = await sendAction({action:'update', target:'design', id, values: dsRevOpValues(r, del, order)});
     if(!ok){ showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return false; }
     try{ window.__admMarkEdited && window.__admMarkEdited('design', id); }catch(e){}
     clearNetCache(); setTimeout(loadAdmin, 300); return true;
-  }
-  function dsNextRev(cur){
-    const c = toEn(String(cur || '').trim());
-    if(/^\d+$/.test(c)) return String(+c + 1);
-    if(/^[A-Y]$/i.test(c)) return String.fromCharCode(c.toUpperCase().charCodeAt(0) + 1);
-    const m = c.match(/^(.*?)(\d+)$/); if(m) return m[1] + (+m[2] + 1);
-    return c ? c + '-1' : '1';
   }
   /* مقدار تازهٔ revs بعد از یک تغییر */
   function dsApply(before, values){
@@ -212,40 +99,4 @@
       cur.log.push(e1);
     }
     return revs.slice(-40);
-  }
-  /* مدت هر مرحله در یک ویرایش */
-  function dsSegs(rev, isCur){
-    const L = rev.log.filter(x => x && x.st);
-    const out = [];
-    for(let i = 0; i < L.length; i++){
-      const a = L[i], b = L[i + 1];
-      const end = b ? b.d : ((isCur && !rev.sup && !dsIsFinal(a.st)) ? todayShamsi() : '');
-      const d = (a.d && end) ? faDiff(a.d, end) : null;
-      out.push({st: a.st, from: a.d, to: end, days: d != null && d >= 0 ? d : null, open: !b && !!end, by: a.by, note: a.note});
-    }
-    return out;
-  }
-  const dsTone = st => DS_CODE[st] === 'A' || DS_CODE[st] === 'IFC' ? 'ok' : DS_CODE[st] === 'B' ? 'warn'
-                     : (DS_CODE[st] === 'C' || DS_CODE[st] === 'D') ? 'bad' : st === 'نزد مشاور/کارفرما' ? 'ext' : 'info';
-  /* فاصلهٔ ارسال مجدد: از آخرین پاسخِ ویرایش قبل تا دریافت این ویرایش (زمانی که طراح صرف اصلاح کرده) */
-  function dsGapDays(revs, i){
-    if(!i || !revs[i - 1]) return null;
-    const pv = (revs[i - 1].log || []).filter(x => x && x.d), cu = (revs[i].log || []).filter(x => x && x.d);
-    if(!pv.length || !cu.length) return null;
-    const g = faDiff(pv[pv.length - 1].d, cu[0].d);
-    return g != null && g >= 0 ? g : null;
-  }
-  /* جمع‌بندی زمان‌ها: بررسی (نزد ما/مشاور/کارفرما) در برابر اصلاح و ارسال مجدد (نزد طراح) */
-  function dsTimeSummary(revs){
-    let rv = 0, gp = 0, nR = 0, nG = 0, mxG = 0;
-    revs.forEach((r, i) => { const c = dsCycleDays(r, i === revs.length - 1); if(c != null){ rv += c; nR++; } const g = dsGapDays(revs, i); if(g != null){ gp += g; nG++; if(g > mxG) mxG = g; } });
-    return {rv, gp, nR, nG, avgR: nR ? Math.round(rv / nR) : null, avgG: nG ? Math.round(gp / nG) : null, mxG};
-  }
-  function dsCycleDays(rev, isCur){
-    const L = rev.log.filter(x => x && x.d);
-    if(!L.length) return null;
-    const lastFinal = rev.log.slice().reverse().find(x => dsIsFinal(x.st) && x.d);
-    const end = lastFinal ? lastFinal.d : ((isCur && !rev.sup) ? todayShamsi() : (L[L.length - 1].d));
-    const d = faDiff(L[0].d, end);
-    return d != null && d >= 0 ? d : null;
   }

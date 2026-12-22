@@ -15,7 +15,6 @@
     });
   })();
 
-
   // ---------- پنل مدیریت کاربران (فقط ادمین) ----------
   const ROLE_LIST = ['مدیریت پروژه','سرپرست کارگاه','سرپرست مشاعات','مهندس اجرا',
                      'کارشناس HSE','مدیر HSE','مدیریت کارگران',
@@ -26,12 +25,6 @@
      «آقای احمدی» / «شرکت ساختمانی احمدی» / «احمدی». اینجا نام‌ها را
      ساده می‌کنیم، نزدیک‌ترین کاندیداها را پیدا می‌کنیم و تصمیم نهایی
      را ادمین می‌گیرد. تصمیم‌ها ذخیره می‌شوند و دوباره پرسیده نمی‌شوند. */
-
-  const NAME_NOISE = [
-    'شرکت','مهندسی','مهندسین','گروه','پیمانکاری','پیمانکار','تعاونی','موسسه','مؤسسه',
-    'سهامی','خاص','عام','بازرگانی','ساختمانی','عمرانی','صنعتی','تولیدی','خدمات','خدماتی',
-    'آقای','اقای','جناب','خانم','مهندس','استاد','حاج','حاجی','برادران','اولاد','و','شرکای'
-  ];
 
   // نتیجهٔ ساده‌سازی نام‌ها کش می‌شود؛ در گزارش‌های بزرگ هزاران بار صدا زده می‌شود
   /* بیشینه بدون گستراندنِ آرایه — روی فهرست‌های بزرگ هم امن است */
@@ -65,7 +58,6 @@
     }catch(e){}
   });
 
-  const NORM_CACHE = new Map();
   /* ====== نمای جدول کامل ======
      هر جدول (اسناد، انبار، پایگاه‌داده، برآورد متره…) تمام‌صفحه باز می‌شود: سرستون چسبان، جست‌وجوی
      ردیف‌ها و همان ویرایش درجا (عنصر جابه‌جا نمی‌شود، پس همهٔ دکمه‌ها و ورودی‌ها کار می‌کنند). */
@@ -106,70 +98,6 @@
     let t = ''; try{ const sec = el.closest('.block, .wh-in, .ctd, section, .panel'); const h = sec && sec.querySelector('h2, h3, h4, .sp-sh, .rc-title'); t = h ? h.textContent.trim().slice(0, 60) : ''; }catch(err){}
     fullTableOpen(el, t || 'جدول');
   }, true);
-  function normName(v){
-    const key = String(v == null ? '' : v);
-    const hit = NORM_CACHE.get(key);
-    if(hit !== undefined) return hit;
-    let out = normNameRaw(key);
-    if(NORM_ALIAS.size && NORM_ALIAS.has(out)) out = NORM_ALIAS.get(out);
-    if(NORM_CACHE.size > 4000) NORM_CACHE.clear();
-    NORM_CACHE.set(key, out);
-    return out;
-  }
-  function normNameRaw(key){
-    let x = toEn(key);
-    x = x.replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ۀ|ة/g,'ه')
-         .replace(/[\u200c\u200f\u200e]/g,' ')
-         .replace(/[^\u0600-\u06FF\w\s]/g,' ')
-         .replace(/\s+/g,' ').trim().toLowerCase();
-    const words = x.split(' ').filter(w => w && NAME_NOISE.indexOf(w) === -1);
-    /* نام شرکتی که همه‌اش کلمه‌های عمومی است (مثل «خدمات ساختمانی») خالی نشود */
-    return words.join(' ').trim() || x;
-  }
-  const nameTokens = v => normName(v).split(' ').filter(Boolean);
-
-  // فاصلهٔ لِوِنشتاین ساده
-  function editDist(a, b){
-    if(a === b) return 0;
-    const m = a.length, n = b.length;
-    if(!m) return n; if(!n) return m;
-    let prev = Array.from({length:n+1}, (_, i) => i);
-    for(let i = 1; i <= m; i++){
-      const cur = [i];
-      for(let j = 1; j <= n; j++){
-        cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
-                          prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
-      }
-      prev = cur;
-    }
-    return prev[n];
-  }
-
-  /* شباهت دو نام بین ۰ تا ۱ (با حافظه: کارت پیمانکار هر بار صدها مقایسه می‌کرد) */
-  const NSIM_C = new Map(); setInterval(() => NSIM_C.clear(), 120000);
-  function nameSim(a, b){ const k = a + '\u0001' + b; let v = NSIM_C.get(k); if(v === undefined){ v = nameSim0(a, b); if(NSIM_C.size > 60000) NSIM_C.clear(); NSIM_C.set(k, v); } return v; }
-  function nameSim0(a, b){
-    const na = normName(a), nb = normName(b);
-    if(!na || !nb) return 0;
-    if(na === nb) return 1;
-
-    const ta = nameTokens(a), tb = nameTokens(b);
-    // اگر یکی زیرمجموعهٔ دیگری باشد («احمدی» داخل «ساختمانی احمدی»)
-    const small = ta.length <= tb.length ? ta : tb;
-    const big   = ta.length <= tb.length ? tb : ta;
-    const covered = small.filter(w => big.indexOf(w) !== -1).length;
-    if(small.length && covered === small.length) return 0.92;
-
-    // اشتراک واژه‌ها
-    const shared = ta.filter(w => tb.indexOf(w) !== -1).length;
-    const jac = shared / (new Set(ta.concat(tb)).size || 1);
-
-    // شباهت نویسه‌ای
-    const d = editDist(na, nb);
-    const lev = 1 - d / Math.max(na.length, nb.length);
-
-    return Math.max(jac, lev * 0.95);
-  }
 
   /* ---- حافظهٔ تصمیم‌ها ----
      تصمیم‌ها هم در مرورگر و هم روی سرور (جدول fehrest ها) نگه داشته می‌شوند،

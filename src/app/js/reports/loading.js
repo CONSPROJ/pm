@@ -111,28 +111,17 @@
      برمی‌گردانند؛ پس هر دو نام با همان کاربری و همان پرونده کار می‌کنند. */
   const ALIAS_KIND = 'نام مستعار';
   const ALIAS_SEP = '⇢';
-  const NAME_ALIAS = new Map();      // کلید خام نام مستعار → {n: نام اصلی، k: کلید خام اصلی}
-  const NORM_ALIAS = new Map();      // normName خام مستعار → normName خام اصلی
   let aliasPairs = [];               // [{a, b}]
   function aliasLoad(lists){
     const raw = (lists && lists[ALIAS_KIND]) || [];
     aliasPairs = raw.map(v => { const p = String(v).split(ALIAS_SEP); return {a: (p[0] || '').trim(), b: (p[1] || '').trim()}; })
       .filter(x => x.a && x.b);
-    aliasRebuild();
-  }
-  function aliasRebuild(){
-    NAME_ALIAS.clear(); NORM_ALIAS.clear();
-    try{ NORM_CACHE.clear(); }catch(e){}
-    aliasPairs.forEach(x => {
-      NAME_ALIAS.set(nameKeyRaw(x.a), {n: x.b, k: nameKeyRaw(x.b)});
-      try{ NORM_ALIAS.set(normNameRaw(x.a), normNameRaw(x.b)); }catch(e){}
-    });
-    try{ NORM_CACHE.clear(); }catch(e){}
+    setAliases(aliasPairs);
   }
   async function aliasSave(){
     await listsDel(ALIAS_KIND).catch(() => {});
     if(aliasPairs.length) await listsPut(aliasPairs.map(x => ({kind: ALIAS_KIND, value: x.a + ALIAS_SEP + x.b})), 'merge');
-    aliasRebuild();
+    setAliases(aliasPairs);
     clearNetCache();
   }
   /* اتصال دو نام به یک نفر (نام مستعار) — برای تطبیق حساب‌ها و افراد ثبت‌شده؛ هیچ رکوردی بازنویسی نمی‌شود */
@@ -142,30 +131,6 @@
     aliasPairs.push({a: from, b: root}); await aliasSave(); };
   window.idUnalias = async a => { aliasPairs = aliasPairs.filter(x => nameKeyRaw(x.a) !== nameKeyRaw(a)); await aliasSave(); };
   window.idAliasList = () => aliasPairs.slice();
-  function canonicalName(n){
-    const hit = NAME_ALIAS.get(nameKeyRaw(n));
-    return hit ? hit.n : n;
-  }
-  function nameKey(n){
-    const x = nameKeyRaw(n);
-    const al = NAME_ALIAS.size ? NAME_ALIAS.get(x) : null;
-    return al ? al.k : x;
-  }
-  const NKR_C = new Map();
-  function nameKeyRaw(n){
-    const c = NKR_C.get(n); if(c !== undefined) return c;
-    const r = nameKeyRaw0(n); if(NKR_C.size > 20000) NKR_C.clear(); NKR_C.set(n, r); return r;
-  }
-  function nameKeyRaw0(n){
-    let x = String(n || '')
-      .replace(/[\u200c\u200e\u200f\s]/g, '')
-      .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
-    // «آقای مهندس علی فلانی» هم باید با «علی فلانی» یکی شود
-    let before;
-    do{ before = x; x = x.replace(/^(آقای|خانم|مهندس|جناب|سرکار|دکتر)/, ''); }
-    while(x !== before);
-    return x;
-  }
   function pastDeadline(faDate){
     const p = toEn(faDate).replace(/[^0-9]+/g,'/').split('/').filter(Boolean);
     if(p.length !== 3) return false;

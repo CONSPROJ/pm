@@ -3,7 +3,7 @@
    ۲) اعلان پوشیده‌شده: همان سلکتور، همان @media/@supports، و قاعده‌ای بعدتر در همان بلوک <style> همان ویژگی را
       با اولویت برابر یا بیشتر (!important) دوباره می‌نویسد ← اعلان قبلی هیچ‌وقت برنده نمی‌شود.
       (مقدارهایی که شاید پشتیبانی نشوند — dvh، color-mix، -webkit- و… — جایگزین مطمئن حساب نمی‌شوند و قبلی می‌ماند)
-   ۳) قاعده و @media خالی‌شده.
+   ۳) قاعده و @media خالی‌شده، و سلکتوری از یک فهرست که مرده یا همیشه بازنده است.
    اجرا: node tools/cssclean.js src/index.html [--dry]، بعد node tools/parts.js import src/index.html */
 const fs = require('fs'), path = require('path');
 const csstree = require(path.join(__dirname, 'node_modules', 'css-tree'));
@@ -17,7 +17,12 @@ const extend = st => { if(!st) return null; return {combs: st.combs, comps: st.c
 const RISKY = /dvh|svh|lvh|dvw|svw|lvw|color-mix|light-dark|oklch|oklab|lab\(|lch\(|-webkit-|-moz-|env\(|cqw|cqh|cqi|anchor|round\(|mod\(|rem\(|:has|text-wrap|field-sizing|interpolate-size|calc-size|@/;
 const norm = s => s.replace(/\s+/g, ' ').replace(/\s*([>+~,])\s*/g, '$1').trim();
 
-const stat = {dead: 0, over: 0, empty: 0};
+const stat = {dead: 0, over: 0, empty: 0, sel: 0};
+/* مقدار «شاید پشتیبانی نشود» فقط وقتی جایگزین مطمئن است که خود مقدار قبلی هم همان امکان را بخواهد */
+const risks = v => new Set(v.match(new RegExp('-(?:webkit|moz)-[\\w-]+|' + RISKY.source, 'g')) || []);
+/* سلکتوری که مرورگر نشناسد کل قاعده‌اش را از کار می‌اندازد؛ چنین قاعده‌ای فقط قاعده‌ای با همان نیاز را می‌پوشاند */
+const selRisk = t => new Set(t.match(/:has|::?-(?:webkit|moz|ms)-[\w-]+|::?view-transition[\w-]*|:popover-open|:user-\w+|:open\b|::(?:part|backdrop|marker|file-selector-button|details-content|highlight)|&/g) || []);
+const inside = (a, b) => { for(const t of a) if(!b.has(t)) return false; return true; };
 /* ویژگی سلکتور (a,b,c) — :is/:not/:has بیشینهٔ آرگومان‌ها، :where صفر */
 function spec(sel){ let a = 0, b = 0, c = 0;
   csstree.walk(sel, {enter(n){
@@ -61,7 +66,9 @@ function struct(sel){
         if(real.length === 1 && !real[0].children.toArray().some(x => x.type === 'Combinator')){ real[0].children.forEach(x => addSimple(x, cur)); return; }
         if(!real.length) return; } }
     if(n.type === 'PseudoClassSelector' && /^not$/i.test(n.name) && n.children){ const L = n.children.first; if(L && L.type === 'SelectorList' && L.children.toArray().every(DUMMY)) return; }
-    cur.toks.add(csstree.generate(n));
+    const g = csstree.generate(n); cur.toks.add(g);
+    if(n.type === 'PseudoClassSelector' && /^(is|matches|where)$/i.test(n.name) && !ALT.has(g)){ const L = n.children && n.children.first, S = L && L.type === 'SelectorList' ? L.children.toArray().filter(x => !DUMMY(x)) : [];
+      const T = S.map(x => struct(x)); if(S.length > 1 && T.every(x => x && x.comps.length === 1 && !x.comps[0].pe && x.comps[0].toks.size)) ALT.set(g, T.map(x => x.comps[0].toks)); }
   };
   sel.children.forEach(n => { if(bad) return;
     if(n.type === 'Combinator'){ if(n.name !== ' ' && n.name !== '>'){ bad = true; return; } combs.push(n.name); comps.push({toks: new Set(), pe: ''}); return; }
@@ -69,7 +76,13 @@ function struct(sel){
   if(bad || comps.some((c, i) => i < comps.length - 1 && c.pe)) return null;
   return {comps, combs};
 }
-const sub = (a, b) => { for(const t of a) if(!b.has(t)) return false; return true; };
+/* «:is(.a,.b)» یک توکن است؛ ALT گزینه‌هایش را نگه می‌دارد: .a آن را برقرار می‌کند، و خودش وقتی پوشیده است که همهٔ گزینه‌هایش پوشیده باشند */
+const ALT = new Map();
+const sub = (a, b) => { for(const t of a) if(!b.has(t)){ const L = ALT.get(t); if(!L || !L.some(x => sub(x, b))) return false; } return true; };
+function variants(st){ if(!st) return []; let V = [st];
+  st.comps.forEach((c, i) => c.toks.forEach(t => { const L = ALT.get(t); if(!L || V.length * L.length > 60) return;
+    V = V.flatMap(v => L.map(alt => ({combs: v.combs, comps: v.comps.map((q, k) => k === i ? {pe: q.pe, toks: new Set([...q.toks, ...alt])} : q)}))); }));
+  return V.map(extend); }
 /* آیا هر عنصری که s1 می‌گیرد، s2 هم می‌گیرد؟ */
 function covers(s2, s1){
   const A = s2.comps.slice(), C = s2.combs.slice(), B = s1.comps, D = s1.combs;
@@ -87,6 +100,10 @@ function declRange(css, d){ let a = d.loc.start.offset, b = d.loc.end.offset; wh
 
 const re = /<style(\s[^>]*)?>([\s\S]*?)<\/style>/g; let m; const blocks = [];
 while((m = re.exec(html))){ blocks.push({start: m.index, end: re.lastIndex, head: m[0].slice(0, m[0].indexOf('>') + 1), css: m[2]}); }
+/* جزءهایی که هر کوتاه‌نویس بازنشانی می‌کند */
+const SIDES = ['top', 'right', 'bottom', 'left'], PARTS = {margin: SIDES.map(x => 'margin-' + x), padding: SIDES.map(x => 'padding-' + x), 'border-radius': ['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(x => 'border-' + x + '-radius')};
+Object.assign(PARTS, {background: ['color', 'image', 'position', 'size', 'repeat', 'origin', 'clip', 'attachment'].map(x => 'background-' + x), inset: SIDES, overflow: ['overflow-x', 'overflow-y'], flex: ['flex-grow', 'flex-shrink', 'flex-basis'], transition: ['property', 'duration', 'delay', 'timing-function'].map(x => 'transition-' + x)});
+const LONG = p => PARTS[p] || [];
 let order = 0; const R = []; const byCanon = new Map(), byTok = new Map();
 blocks.forEach((B, bi) => {
   const css = B.css; let ast; try{ ast = csstree.parse(css, {positions: true, parseValue: false, parseAtrulePrelude: false, parseCustomProperty: false}); }catch(e){ B.skip = true; return; }
@@ -95,23 +112,23 @@ blocks.forEach((B, bi) => {
     if(n.type === 'Atrule'){ kf = kf || /keyframes|font-face|page|property|counter-style/i.test(n.name); chain = chain.concat(['@' + n.name + ' ' + (n.prelude ? css.slice(n.prelude.loc.start.offset, n.prelude.loc.end.offset).replace(/\s+/g, ' ').trim() : '')]); }
     if(n.type === 'Rule' && !kf && n.prelude && n.prelude.type === 'SelectorList' && n.loc){
       const sels = n.prelude.children.toArray();
-      const rec = {B, node: n, chain, order: order++, sels: [], decls: [], nested: false};
+      const rec = {B, node: n, chain, order: order++, risk: selRisk(css.slice(n.prelude.loc.start.offset, n.prelude.loc.end.offset)), sels: [], decls: [], nested: false};
       /* سلکتور مرده (tools/live.js) */
-      const dead = sels.length && sels.every(sel => { let d = false; csstree.walk(sel, {enter(x){ if(d) return;
+      const deadSel = sels.map(sel => { let d = false; csstree.walk(sel, {enter(x){ if(d) return;
         if(x.type === 'PseudoClassSelector' && /^(is|where|not|has|host|nth-child|nth-last-child)$/.test(x.name)) return csstree.walk.skip;
         if((x.type === 'ClassSelector' || x.type === 'IdSelector') && !alive(x.name)) d = true; if(x.type === 'AttributeSelector' && !LIVE.attr(x.name.name)) d = true; }}); return d; });
-      if(dead){ B.cuts.push([n.loc.start.offset, n.loc.end.offset]); stat.dead++; return; }
-      rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel), st: struct(sel)}));
-      rec.sels.forEach(x => { x.st1 = extend(x.st); });
-      n.block.children.forEach(d => { if(d.type === 'Declaration'){ const v = css.slice(d.loc.start.offset, d.loc.end.offset); rec.decls.push({d, p: d.property.toLowerCase(), imp: !!d.important, safe: !RISKY.test(v)}); } else rec.nested = true; });
-      R.push(rec); rec.sels.forEach((x, i) => { if(!byCanon.has(x.c)) byCanon.set(x.c, []); byCanon.get(x.c).push({rec, i});
-        if(x.st){ const subj = x.st.comps[x.st.comps.length - 1]; subj.toks.forEach(t => { if(!byTok.has(t)) byTok.set(t, []); byTok.get(t).push({rec, i}); }); } });
+      if(sels.length && deadSel.every(Boolean)){ B.cuts.push([n.loc.start.offset, n.loc.end.offset]); stat.dead++; return; }
+      rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel), st: struct(sel), at: [sel.loc.start.offset, sel.loc.end.offset], n: 0}));
+      rec.sels.forEach((x, i) => { x.V = variants(x.st); x.dead = deadSel[i]; });
+      n.block.children.forEach(d => { if(d.type === 'Declaration'){ const v = css.slice(d.loc.start.offset, d.loc.end.offset); rec.decls.push({d, p: d.property.toLowerCase(), imp: !!d.important, risk: risks(v)}); } else rec.nested = true; });
+      R.push(rec); const props = new Set(rec.decls.flatMap(y => [y.p, ...LONG(y.p)]));
+      if(!rec.nested) rec.sels.forEach((x, i) => { const o = {rec, i}, put = (M, k) => props.forEach(p => { const q = k + '\u0001' + p; let L = M.get(q); if(!L) M.set(q, L = []); if(L[L.length - 1] !== o) L.push(o); });
+        put(byCanon, x.c); if(x.st){ const go = T => T.forEach(t => { put(byTok, t); const L = ALT.get(t); if(L) L.forEach(go); }); go(x.st.comps[x.st.comps.length - 1].toks); } });
       if(rec.nested) n.block.children.forEach(c => { if(c.type !== 'Declaration') walk(c, chain.concat(['R ' + css.slice(n.prelude.loc.start.offset, n.prelude.loc.end.offset)]), kf); });
       return; }
     if(n.children && n.children.forEach) n.children.forEach(c => walk(c, chain, kf)); if(n.block) walk(n.block, chain, kf); })(ast, [], false);
 });
-/* margin بعدی margin-top قبلی را هم می‌پوشاند (فقط کوتاه‌نویس‌هایی که همهٔ اجزا را بازنشانی می‌کنند) */
-const isShort = (s, l) => ({margin: /^margin-(top|right|bottom|left)$/, padding: /^padding-(top|right|bottom|left)$/, 'border-radius': /^border-(top|bottom)-(left|right)-radius$/, background: /^background-(color|image|position|size|repeat|origin|clip|attachment)$/, inset: /^(top|right|bottom|left)$/, overflow: /^overflow-[xy]$/, flex: /^flex-(grow|shrink|basis)$/, transition: /^transition-(property|duration|delay|timing-function)$/}[s] || /^$/).test(l);
+const isShort = (s, l) => !!PARTS[s] && PARTS[s].includes(l);
 /* شرط‌ها: بازهٔ عرض صفحه (min/max-width) جدا، بقیه عین متن. «همیشه برقرار» یعنی بقیهٔ شرط‌های r2 در r1 هم هست و بازه‌اش بازهٔ r1 را می‌پوشاند؛
    دو قاعدهٔ گوشی و دسکتاپ هم می‌توانند با هم بپوشانند (فاصلهٔ بین ۷۵۹ و ۷۶۰ خالی حساب می‌شود، چون عرض با بزرگ‌نمایی اعشاری است) */
 const COND = new Map();
@@ -126,22 +143,28 @@ const spans = (L, c) => { let at = c.lo; for(let go = true; go;){ go = false; fo
 const cutRule = new Map();
 R.forEach(r1 => {
   if(r1.nested) return;
-  let removed = 0; const memo = new Map();
+  const c1 = cond(r1.chain), memo = new Map(), live = new Set(r1.sels.map((x, i) => i).filter(i => !r1.sels[i].dead));
+  const hit = (s1, vi, o) => { const k = vi + '|' + o.rec.order + '|' + o.i; let m = s1.memo || (s1.memo = new Map()), v = m.get(k); if(v === undefined){ const s2 = o.rec.sels[o.i]; v = !!s2.st && covers(s2.st, s1.V[vi]); m.set(k, v); } return v; };
+  /* آیا اعلان x برای هر عنصری که سلکتور s1 می‌گیرد، در همهٔ عرض‌ها بازنده است؟ (V: گزینه‌های :is باز شده، هر کدام جدا) */
+  const loses = (s1, x) => { const q = '\u0001' + x.p;
+    const wins = o => { const r2 = o.rec; if(r2 === r1) return null; const c2 = cond(r2.chain); if(!restIn(c2, c1) || c2.hi <= c1.lo && c2.hi !== c1.hi || c2.lo >= c1.hi && c2.lo !== c1.lo) return null;
+      if(!inside(r2.risk, r1.risk)) return null; const ys = r2.decls.filter(y => y.p === x.p || isShort(y.p, x.p)); if(!ys.length || !ys.every(y => inside(y.risk, x.risk))) return null;
+      const y = ys[ys.length - 1]; if(x.imp && !y.imp) return null; if(!(y.imp && !x.imp)){ const c = cmp(r2.sels[o.i].s, s1.s); if(!(c > 0 || (c === 0 && r2.order > r1.order))) return null; } return c2; };
+    const base = (byCanon.get(s1.c + q) || []).map(wins).filter(Boolean); if(spans(base, c1)) return true;
+    return s1.V.length > 0 && s1.V.every((v, vi) => { const win = base.slice(), seen = new Set();
+      for(const t of v.comps[v.comps.length - 1].toks) for(const o of byTok.get(t + q) || []){ if(seen.has(o)) continue; seen.add(o); const c2 = wins(o); if(c2 && hit(s1, vi, o)){ win.push(c2); if(spans(win, c1)) return true; } } return false; }); };
+  let removed = 0; const lost = r1.sels.map(() => 0);
   r1.decls.forEach(x => {
     /* اگر همین ویژگی بعدتر در همین قاعده آمده، این اعلان fallback است؛ دست نمی‌خورد */
-    const dupLocal = r1.decls.filter(y => y.p === x.p).length > 1; if(dupLocal) return;
-    const cands = s1 => { if(memo.has(s1)) return memo.get(s1); const L = (byCanon.get(s1.c) || []).slice(); if(s1.st){ const seen = new Set(); s1.st1.comps[s1.st1.comps.length - 1].toks.forEach(t => (byTok.get(t) || []).forEach(o => { if(!seen.has(o)){ seen.add(o); if(o.rec.sels[o.i].st && covers(o.rec.sels[o.i].st, s1.st1)) L.push(o); } })); } memo.set(s1, L); return L; };
-    const c1 = cond(r1.chain);
-    const covered = r1.sels.every(s1 => { const win = []; for(const {rec: r2, i} of cands(s1)){
-      if(r2 === r1 || r2.nested) continue; const c2 = cond(r2.chain); if(!restIn(c2, c1) || c2.hi <= c1.lo && c2.hi !== c1.hi || c2.lo >= c1.hi && c2.lo !== c1.lo) continue;
-      const ys = r2.decls.filter(y => y.p === x.p || isShort(y.p, x.p)); if(!ys.length || !ys.every(y => y.safe)) continue;
-      const y = ys[ys.length - 1]; if(x.imp && !y.imp) continue;
-      if(!(y.imp && !x.imp)){ const c = cmp(r2.sels[i].s, s1.s); if(!(c > 0 || (c === 0 && r2.order > r1.order))) continue; }
-      win.push(c2); } return spans(win, c1); });
-    if(covered){ r1.B.cuts.push(declRange(r1.B.css, x.d)); stat.over++; removed++;
-      if(process.env.CSS_EXPLAIN){ const s1 = r1.sels[0]; const o = cands(s1).find(({rec: r2, i}) => r2 !== r1 && r2.decls.some(y => y.p === x.p)); if(o) console.log('-', x.p, '|', r1.B.css.slice(r1.node.prelude.loc.start.offset, r1.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 120), ' ==BY== ', o.rec.B.css.slice(o.rec.node.prelude.loc.start.offset, o.rec.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 150)); } }
+    if(r1.decls.filter(y => y.p === x.p).length > 1) return;
+    const L = r1.sels.map((s1, i) => !live.has(i) || loses(s1, x));
+    if(L.every(Boolean)){ r1.B.cuts.push(declRange(r1.B.css, x.d)); stat.over++; removed++; if(process.env.CSS_EXPLAIN) console.log('-', x.p, '|', r1.B.css.slice(r1.node.prelude.loc.start.offset, r1.node.prelude.loc.end.offset)); }
+    L.forEach((v, i) => { if(v) lost[i]++; });
   });
-  if(removed && removed === r1.decls.length){ r1.B.cuts.push([r1.node.loc.start.offset, r1.node.loc.end.offset]); stat.empty++; }
+  if(removed && removed === r1.decls.length){ r1.B.cuts.push([r1.node.loc.start.offset, r1.node.loc.end.offset]); stat.empty++; return; }
+  /* سلکتوری از یک فهرست که هرگز ساخته نمی‌شود یا همهٔ اعلان‌هایش بازنده‌اند، از فهرست بیرون می‌رود */
+  const drop = r1.sels.map((x, i) => x.dead || (r1.decls.length > 0 && lost[i] === r1.decls.length)); if(!drop.some(Boolean) || drop.every(Boolean)) return;
+  const end = drop.lastIndexOf(false); drop.forEach((d, i) => { if(!d) return; stat.sel++; const a = r1.sels; r1.B.cuts.push(i < end ? [a[i].at[0], a[i + 1].at[0]] : [a[i - 1].at[1], a[i].at[1]]); if(process.env.CSS_EXPLAIN) console.log('~', a[i].dead ? 'مرده' : 'بازنده', r1.B.css.slice(...a[i].at)); });
 });
 let out = '', last = 0;
 blocks.forEach(B => { out += html.slice(last, B.start); last = B.end; let css = B.css;
@@ -150,5 +173,5 @@ blocks.forEach(B => { out += html.slice(last, B.start); last = B.end; let css = 
     for(let k = 0; k < 3; k++) css = css.replace(/@(media|supports|container)[^{};]*\{\s*\}/g, () => { stat.empty++; return ''; }); }
   out += B.head + css + '</style>'; });
 out += html.slice(last);
-console.log('dead rules', stat.dead, '| shadowed decls', stat.over, '| emptied rules/at-rules', stat.empty, '|', Math.round(html.length / 1024), '→', Math.round(out.length / 1024), 'KB');
+console.log('dead rules', stat.dead, '| shadowed decls', stat.over, '| emptied rules/at-rules', stat.empty, '| selectors', stat.sel, '|', Math.round(html.length / 1024), '→', Math.round(out.length / 1024), 'KB');
 if(!DRY) fs.writeFileSync(src, out);

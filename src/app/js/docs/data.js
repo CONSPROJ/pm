@@ -36,37 +36,6 @@
   };
 
   /* ====== موارد اداری ====== */
-  const AD = {
-    id:['شناسه'], rid:['شناسه گزارش'], time:['زمان ثبت'], date:['تاریخ'],
-    project:['پروژه'], eng:['مهندس'],
-    sName:['نام قرارداد'], sParty:['طرف قرارداد'], sCno:['شماره قرارداد'],
-    sType:['نوع صورت وضعیت'],
-    sNo:['شماره صورت وضعیت'], sAmount:['مبلغ صورت وضعیت'], sPaid:['مبلغ پرداختی'],
-    sDate:['تاریخ ارسال'], sNotify:['نوع ابلاغ'], sNote:['توضیحات'],
-    sPayStatus:['وضعیت پرداخت'], sPayDate:['تاریخ پرداخت'], sRev:['ویرایش صورت وضعیت'],
-    cTitle:['عنوان قرارداد'], cNo:['شماره قرارداد'], cParty:['طرف قرارداد'],
-    cSubject:['موضوع قرارداد'], cAmount:['مبلغ قرارداد'], cPaid:['مبلغ پرداختی'],
-    cDate:['تاریخ ارسال'], cNotify:['وضعیت ابلاغ'], cStart:['تاریخ شروع قرارداد'],
-    cAdd:['شماره الحاقیه'], cEnd:['تاریخ اتمام قرارداد'], cType:['نوع قرارداد'],
-    hist:['تاریخچهٔ ارسال'], review:['وضعیت رسیدگی'], mTeam:['تیم انجام'],
-    rvWho:['rvWho'], rvDone:['rvDone'],
-    rvIS:['rvISent'], rvIO:['rvIOk'],
-    rvPS:['rvPSent'],    rvPO:['rvPOk'],
-    rvCS:['rvCSent'],     rvCO:['rvCOk'],
-    rvID:['rvIDays'], rvPD:['rvPDays'],
-    rvCD:['rvCDays'], rvTD:['rvTotalDays'], rvLog:['rvStageLog'],
-    mMeet:['تاریخ صورتجلسه'], mDone:['انجام شده'], mDoneDate:['تاریخ تکمیل'],
-    mNotify:['وضعیت ابلاغ'],
-    mId:['شناسه جلسه'], mSubject:['موضوع صورتجلسه'], mOwner:['مسئول'], mFollow:['مسئول پیگیری'],
-    mDate:['تاریخ اقدام'], mIdx:['ردیف بند'], mText:['شرح بند'], mCat:['نوع بند'],
-    lSubject:['موضوع نامه'], lNo:['شماره نامه'], lParty:['طرف مقابل'],
-    lDate:['تاریخ ارسال'], lNotify:['وضعیت ابلاغ'],
-    dTitle:['عنوان مدرک'], dNo:['شماره مدرک'], dDisc:['رشته'], dRev:['ویرایش'], dParty:['طراح'],
-    dType:['نوع سند'], dOrigin:['مبدأ'], dFloor:['طبقه'], dZone:['محل کارکرد'],
-    dDate:['تاریخ ارسال'], dStatus:['وضعیت مدرک'], dNotify:['وضعیت ابلاغ'], dNote:['توضیحات'],
-    due:['موعد اتمام'],
-    link:['لینک']
-  };
   const ST_TYPES = ['موقت', 'مستقل', 'قطعی'];
   /* فاکتور: سندی در دستهٔ قراردادها که شمارهٔ خودِ فروشنده را دارد؛ در «آخرین شماره» حساب نمی‌شود.
      سندهای قدیمی که «فاکتور» در عنوانشان آمده هم فاکتورند. */
@@ -303,14 +272,8 @@
   const DESIGN_STATES = ['در حال بررسی','نزد مشاور/کارفرما','نیاز به اصلاح','تأیید مشروط','تأیید شده','رد شده','برای اجرا','کنسل شده'];
   /* کد نتیجهٔ بررسی، مثل کنترل مدارک: A تأیید، B تأیید با ملاحظات، C اصلاح و ارسال مجدد، D رد */
   window.ST_EN = {'دریافت': 'Received', 'در حال بررسی': 'Under Review', 'نزد مشاور/کارفرما': 'With Consultant / Client', 'نیاز به اصلاح': 'Revise & Resubmit', 'تأیید مشروط': 'Approved with Comments', 'تأیید شده': 'Approved', 'رد شده': 'Rejected', 'برای اجرا': 'For Construction', 'کنسل شده': 'Cancelled', 'تأیید و ثبت شد': 'Accepted', 'رد شد': 'Rejected', 'در صف بررسی': 'In Review Queue'};
-  const DS_CODE = {'تأیید شده':'A','تأیید مشروط':'B','نیاز به اصلاح':'C','رد شده':'D','برای اجرا':'IFC'};
   /* پیشرفت هر مدرک بر اساس وضعیتش، به روش کنترل مدارک (DCC): از تهیه تا «برای اجرا» */
   const DS_PCT = {'کنسل شده':100, '':10, 'در حال بررسی':30, 'نزد مشاور/کارفرما':50, 'رد شده':35, 'نیاز به اصلاح':60, 'تأیید مشروط':80, 'تأیید شده':90, 'برای اجرا':100};
-  /* ۷۷۴ سرعت: وضعیت سند از روی همان متن ویرایش‌ها حفظ می‌شود */
-  const DSST = new WeakMap();
-  function dsStOf(r){ if(!r || typeof r !== 'object') return dsStOf0(r); const raw = String(r['ویرایش‌ها'] == null ? '' : typeof r['ویرایش‌ها'] === 'object' ? '\u0000o' : r['ویرایش‌ها']) + '\u0001' + String(r.revs == null ? '' : typeof r.revs === 'object' ? '\u0000o' : r.revs), st0 = pick(r, AD.dStatus);
-    const c = DSST.get(r); if(raw.indexOf('\u0000o') >= 0) return dsStOf0(r); if(c && c.raw === raw && c.st0 === st0) return c.v; const v = dsStOf0(r); DSST.set(r, {raw, st0, v}); return v; }
-  function dsStOf0(r){ try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); return L.length ? L[L.length - 1].st : String(pick(r,AD.dStatus) || ''); }catch(e){ return String(pick(r,AD.dStatus) || ''); } }
   /* درصدهای پیشرفت (WBS) از «مدیریت سامانه ← درصدهای پیشرفت» (قانون pct.نوع)؛ پیش‌فرض همین جدول‌ها */
   window.pctOv = (base, kind) => { let o = null; try{ const v = window.pmRule ? window.pmRule('pct.' + kind, '') : ''; o = v ? (typeof v === 'string' ? JSON.parse(v) : v) : null; }catch(e){} return o && typeof o === 'object' ? Object.assign({}, base, o) : base; };
   window.pctSkip = kind => { try{ const v = window.pmRule ? window.pmRule('pct.skip.' + kind, '') : ''; return new Set(String(v || '').split('|').filter(Boolean)); }catch(e){ return new Set(); } };
@@ -411,27 +374,10 @@
     return (!!writer && writer === me) || (!!owner && owner === me);
   }
 
-  function admSentDate(kind, r){
-    if(kind === 'statement') return pick(r,AD.sDate);
-    if(kind === 'contract')  return pick(r,AD.cDate);
-    if(kind === 'letter')    return pick(r,AD.lDate);
-    if(kind === 'design')    return exact(r,'تاریخ ارسال');
-    /* صورتجلسه: تاریخ خودِ جلسه */
-    return pick(r,AD.mMeet) || pick(r,AD.mDate) || exact(r,'تاریخ') || '';
-  }
   const NOTIFY_ORDER = ['برون‌سازمانی','درون‌سازمانی','در حال تنظیم','Hold',''];
   function notifyRank(v){
     const i = NOTIFY_ORDER.indexOf(v || '');
     return i === -1 ? NOTIFY_ORDER.length : i;
-  }
-  // آخرین تاریخ هر مورد: تاریخ ارسال، وگرنه تاریخ ثبت
-  function latestDateOf(kind, r){
-    let best = null;
-    [admSentDate(kind, r), pick(r,AD.date)].filter(Boolean).forEach(v => {
-      const d = faToDate(v);
-      if(d && (!best || d > best)) best = d;
-    });
-    return best;
   }
   // در همهٔ بخش‌های اداری، تازه‌ترین تاریخ بالا می‌آید
   // شمارهٔ قرارداد را برای مقایسه به عدد تبدیل می‌کند: RA-1405-416 → 1405416
@@ -578,60 +524,4 @@
       t.textContent = open ? 'بستن جزئیات ▴' : 'جزئیات بیشتر ▾';
     }
   });
-
-  function admParty(kind, r){
-    if(kind === 'statement') return pick(r,AD.sParty);
-    if(kind === 'contract')  return pick(r,AD.cParty);
-    if(kind === 'letter')    return pick(r,AD.lParty);
-    if(kind === 'design')    return pick(r,AD.dParty);
-    return pick(r,AD.mOwner);
-  }
-  function admNotify(kind, r){
-    /* صورت وضعیت و قرارداد: اگر مرحلهٔ رسیدگی دارد، نوع ابلاغ از همان
-       می‌آید تا موارد قدیمی هم بدون ویرایش درست نشان داده شوند */
-    if(kind === 'statement' || kind === 'contract'){
-      let rv = '';
-      try{ rv = String(effectiveReview(r) || ''); }catch(e){ rv = String(pick(r,AD.review) || ''); }
-      if(NOTIFY_BY_REVIEW[rv]) return NOTIFY_BY_REVIEW[rv];
-    }
-    if(kind === 'statement') return pick(r,AD.sNotify);
-    if(kind === 'contract')  return pick(r,AD.cNotify);
-    if(kind === 'letter')    return pick(r,AD.lNotify);
-    if(kind === 'minute')    return pick(r,AD.mNotify);
-    if(kind === 'design')    return exact(r,'وضعیت ابلاغ');
-    return '';
-  }
-
-  // وضعیت انجام هر مورد اداری
-  /* صورتجلسهٔ بی‌بند (فقط حاضران/موضوع) یک سطر خالی می‌گیرد تا در فهرست بماند؛ این سطر کار نیست و هیچ‌جا «باز» حساب نمی‌شود.
-     همهٔ سنجش‌های «بند انجام شده» از همین تابع می‌گذرند. */
-  function mnIsRecord(r){ try{ return !String(pick(r,AD.mText) || '').trim() && !String(pick(r,AD.mOwner) || '').trim(); }catch(e){ return false; } }
-  function mnDone(r){ try{ const v = pick(r,AD.mDone); return String(v) === 'true' || v === true || mnIsRecord(r); }catch(e){ return false; } }
-  window.mnDone = mnDone; window.mnIsRecord = mnIsRecord;
-  function admDoneState(kind, r){
-    if(kind === 'design'){
-      const ds = exact(r,'وضعیت مدرک');
-      if(ds === 'تأیید شده' || ds === 'برای اجرا') return {label: ds, cls:'ok'};
-      if(ds === 'نیاز به اصلاح') return {label: ds, cls:'warn'};
-      if(ds) return {label: ds, cls:'warn'};
-    }
-    if(admCancelled(r)) return {label:'کنسل شده', cls:'ok'};
-    if(kind === 'statement')
-      return isPaid(r)
-        ? {label:'تسویه شده', cls:'ok'}
-        : {label:'در انتظار پرداخت', cls:'warn'};
-    /* قراردادِ در گردش: نوع ابلاغ از مرحلهٔ رسیدگی می‌آید و نشانهٔ پایان
-       نیست؛ فقط تأیید نهایی کارش را تمام می‌کند. */
-    if(kind === 'contract'){
-      const rv = String(effectiveReview(r) || '');
-      if(rv) return (rv === 'تایید شده' || rv === RV_PAID)
-        ? {label: rv === RV_PAID ? 'پرداخت شده' : 'تأیید شده', cls:'ok'}
-        : {label: rv, cls:'warn'};
-    }
-    const n = admNotify(kind, r);
-    if(n === 'برون‌سازمانی' || n === 'درون‌سازمانی') return {label:'ابلاغ شده', cls:'ok'};
-    if(n === 'در حال تنظیم') return {label:'در حال تنظیم', cls:'warn'};
-    if(n === 'Hold') return {label:'متوقف', cls:'warn'};
-    return {label:'بدون وضعیت', cls:''};
-  }
 

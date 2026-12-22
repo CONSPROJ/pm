@@ -46,7 +46,7 @@
     /* نام‌های نزدیک به هم، از یک نوع؛ جفت‌هایی که «جدا هستند» خورده‌اند یا
        مستعارند کنار می‌روند */
     const links = loadLinks();
-    const names = Array.from(m.keys()).filter(n => !NAME_ALIAS.has(nameKeyRaw(n)));
+    const names = Array.from(m.keys()).filter(n => !isAlias(n));
     const out = [];
     for(let i = 0; i < names.length && out.length < 60; i++){
       for(let j = i + 1; j < names.length && out.length < 60; j++){
@@ -393,7 +393,7 @@
       const from = al.dataset.dcal || al.dataset.dcsal, to = targetOf(al);
       if(!to){ showDialog('warn','نام مقصد لازم است','نام اصلی را در کادر بنویسید یا از فهرست انتخاب کنید.'); return; }
       if(nameKeyRaw(to) === nameKeyRaw(from)){ showDialog('warn','همان نام است','نام مقصد با همین نام یکی است.'); return; }
-      if(NAME_ALIAS.has(nameKeyRaw(to))){ showDialog('warn','مقصد خودش مستعار است','«' + to + '» نام مستعارِ «' + canonicalName(to) + '» است؛ نام اصلی را انتخاب کنید.'); return; }
+      if(isAlias(to)){ showDialog('warn','مقصد خودش مستعار است','«' + to + '» نام مستعارِ «' + canonicalName(to) + '» است؛ نام اصلی را انتخاب کنید.'); return; }
       const ok = await askConfirm('نام مستعار', '«' + from + '» نام مستعارِ «' + to + '» شود؟\n\nهر دو نام یکی حساب می‌شوند، با هر دو می‌شود وارد شد و رکوردی تغییر نمی‌کند. هر وقت بخواهید برمی‌گردد.', 'ثبت نام مستعار');
       if(!ok) return;
       /* مستعارهای نام قدیمی هم به نام اصلی تازه وصل می‌شوند */

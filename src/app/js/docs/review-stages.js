@@ -12,147 +12,10 @@
     'پرداخت شده'    : 'تاریخ پرداخت'
   };
 
-  // لاگ مرحله‌ها ممکن است رشتهٔ JSON یا آرایه باشد
-  function stageLogOf(r){
-    /* مقدار خام خوانده می‌شود، نه با pick: pick همه‌چیز را به متن تبدیل
-       می‌کند و آرایه‌ای که از پایگاه‌داده (jsonb) می‌آید به
-       «[object Object]» تبدیل و تاریخچه گم می‌شد — همان دلیلِ صفر شدن
-       نمودار بعد از تعویض افراد. */
-    if(!r || typeof r !== 'object') return [];
-    let v = null;
-    for(const k of (AD.rvLog || [])){
-      if(r[k] != null && r[k] !== ''){ v = r[k]; break; }
-    }
-    if(v == null){
-      const alt = ['stage_log','rvStageLog','تاریخچهٔ مراحل'];
-      for(const k of alt){ if(r[k] != null && r[k] !== ''){ v = r[k]; break; } }
-    }
-    if(typeof v === 'string'){ try{ v = JSON.parse(v || '[]'); }catch(e){ v = []; } }
-    return Array.isArray(v) ? v : [];
-  }
-
-  /* ====== دورهای بررسی داخلی ======
-     هر بار که مسئولین بررسی عوض می‌شوند (نه صرفاً کسی اضافه شود، بلکه
-     کار از دست گروه قبلی به گروه تازه برود)، دورِ قبلی با افراد،
-     تأییدها و بازهٔ تاریخش در تاریخچهٔ مراحل (stage_log) بسته و
-     نگه داشته می‌شود و دور تازه از امروز شروع می‌شود. دورِ جاری همچنان
-     در ستون‌های rvWho/rvDone/rvISent است. */
-  function reviewRoundsOf(r){
-    const closed = stageLogOf(r).filter(e => e && e.type === 'rv-round')
-      .map(e => ({n: e.n, who: e.who || [], done: e.done || [], from: e.from || '', to: e.to || '',
-                  days: (e.days != null ? e.days : faDiff(e.from, e.to)), open: false, step: e.step || ''}));
-    const cur = (typeof reviewersOf === 'function') ? reviewersOf(r) : [];
-    const out = closed.slice();
-    if(cur.length){
-      const doneSet = (typeof reviewersDoneOf === 'function') ? reviewersDoneOf(r) : new Set();
-      let from = pick(r,AD.rvIS) || pick(r,['rvISent']) || '', step = '';
-      const lg = stageLogOf(r);
-      for(let q = lg.length - 1; q >= 0; q--){
-        if(lg[q] && lg[q].type === 'rv-start' && lg[q].date){ from = lg[q].date; step = (+lg[q].lvl ? lg[q].step || '' : ''); break; }
-      }
-      const to   = pick(r,['rvIOk']) || '';
-      out.push({n: closed.length + 1, who: cur,
-        done: cur.filter(n => doneSet.has(nameKey(n))),
-        from: from, to: to, days: faDiff(from, to || todayShamsi()), open: !to, step: step});
-    }
-    return out;
-  }
-  /* «رد» واقعی است یا بعدش دور تازهٔ بررسی شروع شده؟
-     اگر بعد از آخرین رد، شروعِ دوری تازه یا ورود دوباره به بررسی داخلی
-     ثبت شده، مورد در بررسی داخلی است، نه رد شده. */
-  function effectiveReview(r){
-    const st = String(pick(r,AD.review) || '');
-    // صورت وضعیت یا قراردادِ پرداخت‌شده، در مرحلهٔ «پرداخت شده» است
-    if(r && typeof r === 'object' && st !== RV_PAID){
-      const isSt0 = Object.prototype.hasOwnProperty.call(r, 'نوع ابلاغ');
-      if(exact(r, 'وضعیت پرداخت') === RV_PAID || (isSt0 && !exact(r, 'وضعیت پرداخت') && isPaid(r)))
-        return RV_PAID;
-    }
-    /* ردیف قدیمیِ صورت وضعیت یا قرارداد که «در حال تنظیم» را در ستون
-       ابلاغ دارد و رسیدگی ندارد، همان مرحلهٔ تنظیم حساب می‌شود */
-    if(!st && r && typeof r === 'object'){
-      const isSt = Object.prototype.hasOwnProperty.call(r, 'نوع ابلاغ');
-      const isCt = Object.prototype.hasOwnProperty.call(r, 'عنوان قرارداد');
-      if((isSt && exact(r, 'نوع ابلاغ') === RV_DRAFT) || (isCt && exact(r, 'وضعیت ابلاغ') === RV_DRAFT))
-        return RV_DRAFT;
-    }
-    if(!/^رد/.test(st)) return st;
-    const lg = stageLogOf(r);
-    let rejAt = -1, restartAt = -1, rejDate = '';
-    lg.forEach((e, i) => {
-      if(!e) return;
-      if(e.to && /^رد/.test(e.to)){ rejAt = i; rejDate = e.date || rejDate; }
-      if(e.type === 'rv-start' || e.type === 'rv-round' || e.to === 'بررسی داخلی') restartAt = i;
-    });
-    // ۱) بعد از آخرین رد، دور تازه یا ورود دوباره به بررسی ثبت شده
-    if(restartAt > rejAt && restartAt !== -1) return 'بررسی داخلی';
-    // ۲) تاریخ ورود به بررسی داخلی بعد از تاریخ رد است
-    const iS = pick(r,['rvISent']);
-    if(rejDate && iS){
-      const a = faToDate(iS), b = faToDate(rejDate);
-      if(a && b && a.getTime() > b.getTime()) return 'بررسی داخلی';
-    }
-    // ۳) رد در تاریخچه ثبت نشده، ولی بررسی‌کنندگانِ باز و تأییدهای تازه دارد:
-    //    یعنی بعد از رد، کار دوباره دستِ گروه بررسی رفته است.
-    if(rejAt === -1){
-      const revs = (typeof reviewersOf === 'function') ? reviewersOf(r) : [];
-      const done = (typeof reviewersDoneOf === 'function') ? reviewersDoneOf(r) : new Set();
-      if(revs.length && done.size > 0 && done.size < revs.length) return 'بررسی داخلی';
-    }
-    return st;
-  }
-
   /* مقادیر اضافه‌ای که همراه تغییر وضعیت رسیدگی ذخیره می‌شوند.
      فقط برای صورت وضعیت و قرارداد؛ نامه و صورتجلسه این گردش را ندارند. */
   /* when: تاریخ دلخواه. خالی یعنی امروز. برای اصلاح موارد قدیمی لازم
      است، وگرنه هر تغییر وضعیتی به امروز مهر می‌خورد. */
-  /* ====== اثرهای جانبی تغییر مرحلهٔ رسیدگی ======
-     تغییر یک مرحله، چند چیز دیگر را هم بی‌معنا می‌کند:
-       رفتن به «بررسی کارفرما» یا «تایید شده» → دیگر درون‌سازمانی نیست
-         و بررسی داخلی هم تمام شده است.
-       برگشت به «بررسی داخلی» → تأییدهای داخلی از نو.
-     این مقدارها همراه خودِ مرحله ذخیره می‌شوند. */
-  const RV_OUTSIDE = ['بررسی کارفرما','رد کارفرما','تایید شده','پرداخت شده'];
-  const NOTIFY_BY_REVIEW = {
-    'در حال تنظیم':'درون‌سازمانی',
-    'بررسی داخلی':'درون‌سازمانی', 'تأیید داخلی':'درون‌سازمانی', 'رد داخلی':'درون‌سازمانی',
-    'بررسی پیمانکار':'برون‌سازمانی', 'تأیید پیمانکار':'برون‌سازمانی', 'رد پیمانکار':'برون‌سازمانی',
-    'بررسی کارفرما':'برون‌سازمانی', 'رد کارفرما':'برون‌سازمانی', 'تایید شده':'برون‌سازمانی',
-    'پرداخت شده':'برون‌سازمانی'
-  };
-  function stageSideValues(kind, row, v){
-    const out = {};
-    if(!row || (kind !== 'statement' && kind !== 'contract')) return out;
-    const notifyField = (kind === 'statement') ? 'نوع ابلاغ' : 'وضعیت ابلاغ';
-    const cur = String(pick(row, kind === 'statement' ? AD.sNotify : AD.cNotify) || '');
-    const rev = (typeof reviewersOf === 'function') ? reviewersOf(row) : [];
-    /* نوع ابلاغ کاملاً از مرحلهٔ رسیدگی می‌آید: مرحله‌های داخلی
-       درون‌سازمانی، و پیمانکار و کارفرما و تأیید نهایی برون‌سازمانی. */
-    const want = NOTIFY_BY_REVIEW[v];
-    if(want && cur !== want) out[notifyField] = want;
-    // پرداخت: رفتن به «پرداخت شده» ثبتش می‌کند و برگشت از آن، پاکش
-    const payNow = String(exact(row, 'وضعیت پرداخت') || '');
-    if(v === RV_PAID){
-      if(payNow !== RV_PAID) out['وضعیت پرداخت'] = RV_PAID;
-      if(kind === 'statement' && !String(pick(row,AD.sPayDate) || '').trim()) out['تاریخ پرداخت'] = todayShamsi();
-      if(kind === 'statement' && !moneyNum(pick(row,AD.sPaid)) && moneyNum(pick(row,AD.sAmount)))
-        out['مبلغ پرداختی'] = String(moneyNum(pick(row,AD.sAmount)));
-    }else if(v && payNow === RV_PAID){
-      out['وضعیت پرداخت'] = 'پرداخت نشده';
-      out['تاریخ پرداخت'] = '';
-    }
-    if(RV_OUTSIDE.indexOf(v) !== -1){
-      if(rev.length) out['rvDone'] = rev.join('|');       // بررسی داخلی تمام شد
-    }else if(v === 'تأیید داخلی'){
-      if(rev.length) out['rvDone'] = rev.join('|');
-    }else if(v === 'بررسی داخلی'){
-      out['rvDone'] = '';                                  // تأییدها از نو
-    }else if(v === 'رد داخلی'){
-      out['rvDone'] = '';
-    }
-    return out;
-  }
-
   function reviewStamp(kind, r, newVal, when){
     if(kind !== 'statement' && kind !== 'contract') return {};
     const today = normDate(when) || todayShamsi();
@@ -223,29 +86,6 @@
     return out;
   }
 
-  // مدت رسیدگی: فاصلهٔ آخرین تغییر وضعیت ابلاغ تا تغییر بعدی (یا تا امروز)
-  /* کل مسیر رسیدگی: از اولین ارسال تا تأیید نهایی یا پرداخت؛ و اگر
-     هنوز هیچ‌کدام نشده، تا امروز.
-     منطق قبلی فاصلهٔ دو ارسال آخر را می‌گرفت و چون تاریخچهٔ ارسال
-     معمولاً یک ردیف دارد، آن دو تاریخ یکی می‌شدند و همه‌جا صفر
-     درمی‌آمد. */
-  function reviewSpan(kind, r){
-    const ex = k => (typeof exact === 'function') ? exact(r, k) : '';
-    /* شروع، تاریخ ورود به بررسی داخلی است — یعنی لحظه‌ای که رسیدگی
-       واقعاً آغاز می‌شود. اگر ثبت نشده باشد، از تاریخچهٔ جابه‌جایی‌ها
-       خوانده می‌شود و در نهایت به تاریخ ارسال برمی‌گردد. */
-    const start = ex('rvISent')
-      || ((typeof rvStartOf === 'function') ? rvStartOf(r, 'rvIS') : '')
-      || ex('تاریخ ارسال') || ex('تاریخ') || admSentDate(kind, r);
-    if(!start) return null;
-    const done = ex('تاریخ پرداخت') || ex('rvCOk') || ex('rvPOk') || ex('rvIOk');
-    if(done){
-      const d = faDiff(start, done);
-      if(d != null) return {days: Math.max(0, d), closed:true};
-    }
-    const dl = daysSince(start);
-    return dl == null ? null : {days: dl, closed:false};
-  }
   const NOTIFY_STATES = ['درون‌سازمانی', 'برون‌سازمانی', 'در حال تنظیم', 'Hold'];
   /* «Hold» در پایگاه‌داده همان می‌ماند تا ردیف‌های موجود نشکنند؛ فقط
      برچسبی که کاربر می‌بیند «بن‌بست» است. تغییر خودِ مقدار، مهاجرت

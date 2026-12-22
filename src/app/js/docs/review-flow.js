@@ -533,36 +533,3 @@
     return false;
   }
 
-  /* نقاط زمانیِ شناخته‌شدهٔ یک مورد، از دو منبع:
-       ۱) ستون‌های تاریخِ هر مرحله — برای موارد قدیمی که تاریخچه ندارند
-       ۲) تاریخچهٔ جابه‌جایی‌ها — برای هر تغییری که در برنامه انجام شده
-     هر دو با هم جمع و بر اساس تاریخ مرتب می‌شوند. تکراری‌ها (یک تاریخ
-     و یک وضعیت) یک بار می‌آیند. اینطوری نمودار برای هر موردی که
-     تاریخی دارد پر است، و با هر تغییر تازه دقیق‌تر می‌شود. */
-  function rvPoints(kind, r){
-    const pts = [];
-    const add = (date, label, by) => {
-      if(!date || !label) return;
-      pts.push({date: date, label: String(label), by: by || ''});
-    };
-
-    add(exact(r,'تاریخ ارسال') || exact(r,'تاریخ'), 'ثبت اولیه', exact(r,'مهندس'));
-    add(exact(r,'rvISent'), 'بررسی داخلی');
-    add(exact(r,'rvIOk'),   'تأیید داخلی');
-    add(exact(r,'rvPSent'), 'بررسی پیمانکار');
-    add(exact(r,'rvPOk'),   'تأیید پیمانکار');
-    add(exact(r,'rvCSent'), 'بررسی کارفرما');
-    add(exact(r,'rvCOk'),   'تایید شده');
-    // پرداخت فقط وقتی قطعه می‌گیرد که واقعاً تاریخ پرداخت داشته باشد
-    add(exact(r,'تاریخ پرداخت'), 'پرداخت شده');
-
-    stageLogOf(r).forEach(x => { if(x && x.to && x.date) add(x.date, x.to, x.by); });
-
-    const seen = new Set();
-    return pts.filter(x => {
-      const k = dayKey(x.date) + '|' + x.label;
-      if(!dayKey(x.date) || seen.has(k)) return false;
-      seen.add(k); return true;
-    }).sort((x, y) => String(dayKey(x.date)).localeCompare(String(dayKey(y.date))));
-  }
-
