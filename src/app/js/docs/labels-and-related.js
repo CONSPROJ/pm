@@ -314,9 +314,10 @@
     const bar = document.getElementById('admPendingBar');
     if(bar) bar.innerHTML = admPendingBar();
   }
+  /* true = موارد تازهٔ صف روی سرور نشستند؛ با false فرم ثبت خالی نمی‌شود تا نوشتهٔ کاربر گم نشود */
   async function commitAdmin(){
     const items = Array.from(pendingAdmin.entries());
-    if(!items.length && !pendingNewAdmin.length) return;
+    if(!items.length && !pendingNewAdmin.length) return true;
     const btn = document.getElementById('admSaveAll');
     if(btn){
       btn.disabled = true;
@@ -326,7 +327,7 @@
     // نوار بلافاصله بسته می‌شود تا منتظر پایان ارسال نماند
     const bar0 = document.getElementById('admPendingBar');
     if(bar0) bar0.innerHTML = '';
-    let failed = 0;
+    let failed = 0, failedNew = 0;
 
     // موارد تازه
     const newDocs = [];
@@ -342,7 +343,7 @@
       payload[key] = [rec.item];
       if(rec.learn && rec.learn.length) payload.listPairs = rec.learn;
       const r = await post(payload);
-      if(r.state === 'failed') failed++;
+      if(r.state === 'failed'){ failed++; failedNew++; if(r.detail) lastServerError = r.detail; }
       else if(r.created && r.created.length){
         newDocs.push(r.created[0]);
         try{ if(rec.dt) await dtSave(dtKey(r.created[0].kind || rec.kind, r.created[0].id), rec.dt); }catch(e){}
@@ -364,7 +365,9 @@
       else if(!ch.del){ try{ window.__admMarkEdited && window.__admMarkEdited(ch.target, id); }catch(e){} }
     }
     pendingAdmin.clear();
-    if(failed) showDialog('err','ثبت ناقص',
+    if(failedNew && failedNew === failed) showDialog('err','ثبت نشد',
+      (lastServerError || 'اتصال را بررسی کنید.') + ' — نوشته‌های شما در فرم مانده است؛ دوباره «ثبت» را بزنید.');
+    else if(failed) showDialog('err','ثبت ناقص',
       (lastServerError || 'بعضی تغییرات ثبت نشد') + ' — ' + toFa(failed) + ' مورد ناموفق بود.');
     else if(!newDocs.length) showDialog('ok','ثبت شد','همهٔ تغییرات دفتر فنی با موفقیت ثبت شدند.');
     lastServerError = '';
@@ -379,7 +382,8 @@
         try{ window.__admMarkEdited && window.__admMarkEdited(nd.kind, nd.id); }catch(e){}
         try{ await gotoAdminItem(nd.kind, nd.id); }catch(e){}
       }, 400);
-    }else setTimeout(loadAdmin, 600);
+    }else if(!failedNew) setTimeout(loadAdmin, 600);
+    return !failedNew;
   }
   let adminLoaded = false;
   const admUserName = () => document.getElementById('admOwner').value.trim();
@@ -421,7 +425,9 @@
   }
   window.admDupAsk = admDupAsk;
   async function saveNewAdmin(host, saveBtn){
+    if(host.__saving) return;
     const kind = host.dataset.newKind;
+    const next = host.dataset.afnext === '1'; delete host.dataset.afnext;
     if(window.afReqCheck && !window.afReqCheck(host)) return;
     const v = admValues(kind, host);
     
@@ -493,7 +499,9 @@
       || (item.items && item.items.length);
     if(!filled){ showDialog('warn','فرم خالی است','اول فیلدهای این مورد را پر کنید.'); return; }
     /* قرارداد یا نامهٔ تکراری */
-    if(!(await admDupAsk(kind, item))) return;
+    host.__saving = true;   // کلیک دوباره تا پایان همین ثبت، سند تکراری نسازد
+    let go = false; try{ go = await admDupAsk(kind, item); }catch(e){ console.error(e); go = true; }
+    if(!go){ host.__saving = false; return; }
 
     // مقادیر تازه برای فراخوانی بعدی ذخیره می‌شوند
     const learn = [];
@@ -528,26 +536,20 @@
       dl.appendChild(o);
     });
 
-    // به صف تغییرات اضافه می‌شود و با «ثبت تغییرات» نهایی می‌گردد
+    /* همین حالا ثبت می‌شود. تا سرور تأیید نکند نه «ثبت شد» گفته می‌شود و نه فرم و پیش‌نویس خالی می‌شوند */
     const dtB = host.querySelector('.dt');
     pendingNewAdmin.push({kind, item, owner: admUserName(), learn, dt: dtB ? dtRead(dtB) : null});
-    refreshAdmPending();
+    host.classList.add('busy');
+    let okN = false;
+    try{ okN = await commitAdmin(); }
+    catch(e){ console.error(e); pendingNewAdmin.length = 0; showDialog('err', 'ثبت نشد', friendlyErr(e)); }
+    finally{ host.__saving = false; host.classList.remove('busy'); }
+    if(!okN) return;
 
-    const listBox = document.getElementById('admList-' + kind);
-    if(listBox){
-      const card = document.createElement('div');
-      card.className = 'rv adm-k adm-' + kind + ' task-changed';
-      const title = item.contractName || item.title || item.subject || KIND_LABEL[kind];
-      card.innerHTML = '<div class="top"><span class="pill kind">'+KIND_LABEL[kind]+'</span>'
-        + '<b>'+esc(title)+'</b>'
-        + '<span class="pill" style="background:var(--alert-soft);color:var(--alert);">ثبت‌نشده</span></div>';
-      listBox.prepend(card);
-    }
     // فرم ثابت هر دسته خالی می‌شود، فرم‌های موقت حذف
     try{ window.afDraftClear && window.afDraftClear(kind); }catch(e){}
     if(host.dataset.persist === '1'){
       /* «ثبت و بعدی» — فرم باز می‌ماند و فیلدهای مشترک (قرارداد، طرف، مسئول…) برای مورد بعدی می‌مانند */
-      const next = host.dataset.afnext === '1'; delete host.dataset.afnext;
       const keep = next && window.afKeepRead ? window.afKeepRead(host, kind) : null;
       host.innerHTML = newFormHead(kind)
         + '<div class="nf-body">'
@@ -566,11 +568,6 @@
     }
     const nb = document.getElementById('admNewBox');
     if(nb) nb.innerHTML = '';
-
-    // مورد تازه بی‌درنگ ثبت می‌شود؛ دیگر لازم نیست جداگانه
-    // «ثبت تغییرات» را هم بزنید. ویرایش‌های درجا مثل قبل در صف می‌مانند.
-    /* همیشه همین حالا ثبت می‌شود */
-    try{ await commitAdmin(); }catch(e){}
   }
 
   /* ثبت پرداخت صورت وضعیت از دکمهٔ کارت: مستقیم همان پنجرهٔ «ثبت پرداخت» (مبلغ، تاریخ واریز، تسویه) باز می‌شود.
