@@ -75,7 +75,8 @@ const SCENES = require('./scenes.js');
 (async () => {
   const b = await chromium.launch(); let bad = 0;
   const THEMES = (process.env.OV_THEMES || 'light,dark').split(',');
-  for(const dev of ['phone', 'desktop']) for(const th of THEMES){
+  /* چهار حالت (گوشی/دسکتاپ × روشن/تیره) از هم جدا هستند و هم‌زمان سنجیده می‌شوند */
+  await Promise.all(['phone', 'desktop'].flatMap(dev => THEMES.map(async th => {
     const ctx = await b.newContext(Object.assign(dev === 'phone' ? devices['iPhone 13'] : {viewport: {width: 1440, height: 900}}, {colorScheme: th}));
     /* یک بار بارگذاری برای هر حالت؛ صحنه‌ها پشت سر هم، بعد از هر صحنه پنجره‌های باز بسته می‌شوند */
     const p = await ctx.newPage(); await install(p);
@@ -98,6 +99,6 @@ const SCENES = require('./scenes.js');
         document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { m.hidden = true; }); window.scrollTo(0, 0); });
     }
     await ctx.close();
-  }
+  })));
   await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -31,6 +31,7 @@ T=$(mktemp -d)
 # بزرگ‌ترین اسکریپت درون‌خطی همان اسکریپت اصلی است (به جایگاهش وابسته نیست)
 python3 -c "import re,sys;s=open('index.html').read();b=re.findall(r'<script>([\s\S]*?)</script>',s);open(sys.argv[1],'w').write(max(b,key=len))" "$T/main.js"
 node --check "$T/main.js"
+for f in $(grep -oE 'assets/[A-Za-z0-9._-]+' index.html | sort -u); do [ -s "$f" ] || { echo "فایل $f ساخته نشده"; exit 1; }; case "$f" in *.js) node --check "$f";; esac; done
 # اسکریپت‌های کوچک‌تر هم سینتکس‌شان سنجیده شود
 python3 -c "import re,sys;s=open('index.html').read();b=re.findall(r'<script>([\s\S]*?)</script>',s);[open(sys.argv[1]+'/s%d.js'%i,'w').write(x) for i,x in enumerate(b)]" "$T"
 for f in "$T"/s*.js; do node --check "$f"; done

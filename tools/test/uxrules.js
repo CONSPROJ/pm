@@ -101,9 +101,11 @@ function audit(){
 
 (async () => {
   const b = await chromium.launch(); const res = {}; const errs = [];
+  let lim0 = {}; try{ lim0 = JSON.parse(fs.readFileSync(BASE, 'utf8')); }catch(e){}
+  const over = (key, r) => Object.keys(r.c).some(k => r.c[k] > ((lim0[key] || {})[k] || 0));
   for(const [uk, who, non] of USERS){
     process.env.WHO = who; if(non) process.env.NONADMIN = '1'; else delete process.env.NONADMIN;
-    for(const dev of ['desktop', 'phone']){
+    await Promise.all(['desktop', 'phone'].map(async dev => {
       const ctx = await b.newContext(dev === 'phone' ? devices['iPhone 13'] : {viewport: {width: 1440, height: 900}});
       const p = await ctx.newPage(); p.on('pageerror', e => errs.push(uk + '/' + dev + ': ' + e.message)); await install(p);
       await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
@@ -112,12 +114,14 @@ function audit(){
       for(const [n, f] of SCENES){
         try{ await p.evaluate(f); }catch(e){ continue; }
         await p.waitForTimeout(1400);
-        const r = await p.evaluate(audit);
-        res[uk + '/' + dev + '/' + n] = r;
+        let r = await p.evaluate(audit); const key = uk + '/' + dev + '/' + n;
+        /* صفحهٔ در حال بار شدن (متن «در حال…»، نوارهایی که هنوز یکی نشده‌اند) تخلف نیست؛ تا ۸ ثانیه فرصت آرام گرفتن دارد. تخلف ماندگار می‌ماند */
+        for(let i = 0; i < 16 && over(key, r); i++){ await p.waitForTimeout(500); r = await p.evaluate(audit); }
+        res[key] = r;
         await p.evaluate(() => { document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { if(m.id) m.hidden = true; }); document.querySelectorAll('.fx-bg').forEach(x => x.remove()); });
       }
       await ctx.close();
-    }
+    }));
   }
   await b.close();
   const tot = {}; Object.values(res).forEach(r => Object.keys(r.c).forEach(k => tot[k] = (tot[k] || 0) + r.c[k]));

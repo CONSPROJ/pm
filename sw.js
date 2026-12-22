@@ -3,11 +3,34 @@
    و هم‌زمان نسخهٔ تازه از شبکه گرفته و جایگزین می‌شود (برای بار بعد). وقتی نسخهٔ تازه‌ای
    منتشر شده، خود صفحه با «?v=…» دوباره باز می‌شود و آن درخواست همیشه از شبکه می‌آید.
    هیچ داده‌ای (درخواست‌های سرور، فایل‌ها) ذخیره نمی‌شود. */
-const PAGE_CACHE = 'pm-page-v2';   /* ۷۸۸ */
+const PAGE_CACHE = 'pm-page-v3';
+/* فایل‌های جدای برنامه (assets/app-<هش>.js و style-<هش>.css): نامشان با محتوا عوض می‌شود، پس همیشه اول از حافظه.
+   صفحه فقط وقتی نگه داشته می‌شود که همهٔ فایل‌هایش هم رسیده باشند، تا بی‌اینترنت نیمه‌کاره باز نشود. */
+const ASSET_CACHE = 'pm-asset-v1', assetInfl = new Map();
+const assetsOf = txt => Array.from(new Set(txt.match(/assets\/[\w.-]+-[0-9a-f]{12}\.(?:js|css)/g) || [])).map(x => new URL(x, self.registration.scope).href);
+async function assetGet(url){
+  const c = await caches.open(ASSET_CACHE), hit = await c.match(url); if(hit) return hit;
+  /* صفحه و نگه‌دارندهٔ صفحه هم‌زمان همان فایل را می‌خواهند؛ یک بار دانلود می‌شود */
+  let p = assetInfl.get(url);
+  if(!p){ p = fetch(url).then(async r => { if(!r.ok) throw new Error('asset ' + r.status); try{ await c.put(url, r.clone()); }catch(e){} return r; }); assetInfl.set(url, p);
+    const done = () => assetInfl.delete(url); p.then(done, done); }
+  return (await p).clone();
+}
+async function assetsKeep(urls, oldUrls){
+  await Promise.all(urls.map(assetGet));
+  const c = await caches.open(ASSET_CACHE), keep = new Set(urls.concat(oldUrls));
+  await Promise.all((await c.keys()).filter(k => !keep.has(k.url)).map(k => c.delete(k)));
+  return (await Promise.all(urls.map(u => c.match(u)))).every(Boolean);
+}
+self.addEventListener('fetch', e => {
+  if(e.request.method !== 'GET') return; let u; try{ u = new URL(e.request.url); }catch(err){ return; }
+  if(u.origin !== self.location.origin || !/\/assets\/[\w.-]+-[0-9a-f]{12}\.(js|css)$/.test(u.pathname) || !u.href.startsWith(self.registration.scope)) return;
+  e.respondWith(assetGet(u.origin + u.pathname));
+});
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const ks = await caches.keys();
-  await Promise.all(ks.filter(k => (k.startsWith('pm-page-') && k !== PAGE_CACHE) || (k.startsWith('pm-static-') && k !== STATIC_CACHE)).map(k => caches.delete(k)));
+  await Promise.all(ks.filter(k => (k.startsWith('pm-page-') && k !== PAGE_CACHE) || (k.startsWith('pm-static-') && k !== STATIC_CACHE) || (k.startsWith('pm-asset-') && k !== ASSET_CACHE)).map(k => caches.delete(k)));
   await self.clients.claim();
 })()));
 
@@ -50,8 +73,10 @@ self.addEventListener('fetch', e => {
     const res = await fetch(req, {cache: 'no-cache'});
     /* پاسخ همان لحظه (جریانی) برمی‌گردد؛ ذخیره در حافظه در پس‌زمینه */
     if(res && res.ok && res.type === 'basic'){ const c1 = res.clone(), c2 = res.clone();
-      e.waitUntil((async () => { try{ const c = await caches.open(PAGE_CACHE); await c.put(key, c1);
-        const txt = await c2.text(); const m = /<meta name="pm-build" content="(\d+)"/.exec(txt.slice(0, 120000)); if(m) await c.put(bkey, new Response(m[1])); }catch(err){} })()); }
+      e.waitUntil((async () => { try{ const c = await caches.open(PAGE_CACHE), txt = await c2.text();
+        const was = await c.match(key), old = was ? assetsOf(await was.text()) : [];
+        if(!(await assetsKeep(assetsOf(txt), old))) return;
+        await c.put(key, c1); const m = /<meta name="pm-build" content="(\d+)"/.exec(txt.slice(0, 120000)); if(m) await c.put(bkey, new Response(m[1])); }catch(err){} })()); }
     return res;
   };
   /* صفحهٔ چند مگابایتی تازه حداکثر ms منتظر می‌ماند؛ بعد نسخهٔ نگه‌داشته باز می‌شود و دانلود در پس‌زمینه برای بار بعد ادامه دارد */

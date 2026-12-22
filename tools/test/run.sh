@@ -9,8 +9,18 @@ PORT=${PORT:-8799}
 python3 -m http.server "$PORT" >/dev/null 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
-node tools/test/smoke.js "http://localhost:$PORT/index.html"
-# هیچ متنی روی متن دیگر نیفتد (گوشی و دسکتاپ، روشن و تیره)؛ برخورد = توقف انتشار
-node tools/test/overlap.js "http://localhost:$PORT/index.html"
-# قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…)؛ هیچ قاعده‌ای از خط مبنا بدتر نشود
-node tools/test/uxrules.js "http://localhost:$PORT/index.html" --gate
+U="http://localhost:$PORT/index.html"
+OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
+# پنج آزمون؛ شکست هر کدام = توقف انتشار. سه‌تای اول هم‌زمان؛ crud و overlap خودشان چند صفحهٔ موازی دارند و تنها
+# اجرا می‌شوند (همه با هم، پردازنده را پر می‌کند و خطای دروغین «هنوز بار نشده» می‌دهد)
+# smoke: همهٔ بخش‌ها بی‌خطا باز شوند · crud: ثبت، ویرایش، حذف و رد سرور از روی خود فرم‌ها
+# offline: فایل‌های جدا، حالت بی‌اینترنت، نسخهٔ تازه و بایگانی
+# overlap: هیچ متنی روی متن دیگر نیفتد (گوشی و دسکتاپ، روشن و تیره)
+# uxrules: قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…) از خط مبنا بدتر نشود
+run(){ local n=$1; shift; if node "tools/test/$n.js" "$U" "$@" >"$OUT/$n" 2>&1; then echo ok >"$OUT/$n.rc"; else echo bad >"$OUT/$n.rc"; fi; }
+run smoke & A=$!; run offline & B=$!; run uxrules --gate & C=$!; wait $A $B $C
+run crud
+run overlap
+FAIL=0
+for n in smoke crud offline overlap uxrules; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+exit $FAIL
