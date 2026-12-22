@@ -500,9 +500,6 @@
   /* کارکرد بازه‌ای — بازهٔ آزاد (از/تا)، ترک کار و شروع کار در بازه، قاعدهٔ جمعه (تعیین ادمین: کار جمعه، مثلاً ۸ تا ۱۳، یک روز کامل ۸ ساعته) */
   let wrkHrsFrom = '', wrkHrsTo = '';
   const wrkFriFull = () => { try{ return !!(window.__pmRules || {}).wrkFriFull; }catch(e){ return false; } };
-  /* ساعتِ حساب‌شدهٔ یک روز: جمعهٔ کاری با قاعدهٔ جمعه دست‌کم ۸ ساعت */
-  function wrkDayCount(d, h){ h = +h || 0; if(h > 0 && wrkFriFull() && isFridayFa(d)) return Math.max(h, 8); return h; }
-  window.wrkDayCount = wrkDayCount;
   function wrkRangeDays(){ const to = normDate(wrkHrsTo) || wrkDateVal(); let from = normDate(wrkHrsFrom); if(!from){ let c = to; for(let i = 0; i < 29; i++) c = faMinusDay(c); from = c; }
     if(faCmp(from, to) > 0){ const t0 = from; from = to; wrkHrsTo = t0; }
     const out = []; let c = normDate(wrkHrsTo) || to; for(let i = 0; i < 186 && c && faCmp(c, from) >= 0; i++){ out.push(c); c = faMinusDay(c); } return out.reverse(); }

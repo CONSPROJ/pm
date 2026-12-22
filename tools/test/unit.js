@@ -108,6 +108,21 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
   Object.assign(R0, {bellWarnDays: 2, admHotDays: 4, 'sla.a.تأیید داخلی.q': true}); D.setDueRules((k, d) => k in R0 ? R0[k] : d);
   eq('قوانین تغییرکرده', [2, 3, 5].map(n => lv('statement', st('در حال تنظیم', {'تاریخ ارسال': ago(n)}))).concat(lv('statement', at('تأیید داخلی', 90))), ['', 'warm', 'hot', '']);
   D.setDueHooks({muted: id => id === '7'}); eq('هشدار بسته‌شده', lv('statement', st('', {'موعد اتمام': ago(9)})), ''); }
+/* کارگری: این حساب‌ها مستقیم روی لیست حقوق اثر دارند */
+{ const W = await lib('labor'), FR = '1405/08/01', SAT = '1405/08/02';   /* جمعه و شنبه */
+  eq('ساعت نوشته‌شده', ['17', '730', '7.5', '7/30', '۸:۱۵', '24', '25', '8:70', 'الف', ''].map(W.wrkNormTime), ['17:00', '07:30', '07:30', '07:30', '08:15', '00:00', '', '', '', '']);
+  eq('مدت و نوبت شب', [['08:00', '17:00'], ['20:00', '08:00'], ['08:00', '08:00'], ['', '17:00']].map(x => W.wrkHours(...x)), [9, 12, 24, null]);
+  eq('کسر ناهار به اندازهٔ همپوشانی', [['08:00', '17:00'], ['08:00', '12:30'], ['13:00', '17:00'], ['20:00', '08:00']].map(x => W.wrkDayHours(...x)), [8, 4, 4, 12]);
+  W.setLunch(12, 0); eq('بی‌ناهار', W.wrkDayHours('08:00', '17:00'), 9); W.setLunch(12, 1);
+  eq('اضافه‌کاری دو بازه', [W.wrkOtH({t1: '17:00', t2: '19:00', t3: '21:00', t4: '23:30'}), W.wrkOtH({t3: '21:00', t4: '22:00'}), W.wrkOtH({})], [4.5, 1, null]);
+  eq('ساعت پیش‌فرض', [W.wrkDefTimes(FR, {}), W.wrkDefTimes(SAT, {}), W.wrkDefTimes(SAT, {role: 'نگهبان شب'})], [['08:00', '13:00'], ['08:00', '17:00'], ['20:00', '08:00']]);
+  eq('جمعه بی‌قاعده', W.wrkDayCount(FR, 4), 4); W.setLaborHooks({friFull: () => true}); eq('جمعه با قاعده', [W.wrkDayCount(FR, 4), W.wrkDayCount(FR, 0), W.wrkDayCount(SAT, 4)], [8, 0, 4]);
+  const w = {role: 'کارگر', pay: 100, ph: [{m: '1405/03', p: 200}, {m: '1405/08', p: 300}], periods: W.wrkNormPeriods([{from: '1405/06/01', to: '', role: 'بنا'}, {from: '1405/01/01', to: '1405/03/31'}])};
+  eq('دورهٔ حضور', ['1404/12/29', '1405/01/01', '1405/03/31', '1405/04/01', '1405/06/01'].map(d => W.wrkOnDay(w, d)), [false, true, true, false, true]); eq('هنوز هست', W.wrkIsHere(w), true);
+  eq('سمت هر دوره', ['1405/02/01', '1405/07/01'].map(d => W.wrkRole(w, d)), ['کارگر', 'بنا']);
+  eq('دریافتی هر ماه', ['1405/02/31', '1405/03/01', '۱۴۰۵/۰۸/۰۱'].map(d => W.wrkPayAt(w, d)), [100, 200, 300]);
+  eq('دستمزد', W.wrkWage(new Map([['1405/02/01', {st: 'ok', o: 0}], ['1405/02/02', {st: 'off', o: 0}], ['1405/03/01', {st: 'disc', o: 4.5}]]), d => W.wrkPayAt(w, d)), 400);
+  const ib = '۱۲۰۱۲۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰'; eq('شبا و بانک', [W.wfIbanOk(W.wfIban(ib)), W.wfBank(ib), W.wfIbanOk('IR12'), W.wfMonth('1405-8')], [true, 'ملت', false, '1405/08']); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

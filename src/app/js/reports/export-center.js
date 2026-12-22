@@ -960,7 +960,7 @@
   document.addEventListener('input', e => { const t = e.target; if(!t || !t.matches || !t.matches('#wrkBody .wm-pay')) return; const f = t.closest('.wm3-f'), h = f && f.querySelector('[data-wmtm]'); if(!h) return;
     const v = Number(toEn(t.value).replace(/[^\d]/g, '')) || 0; h.textContent = v ? '≈ ' + arToman(v) + ' تومان' : ''; });
   document.addEventListener('input', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('wm-iban')) return; const lb = t.closest('label'), em = lb && lb.querySelector('.wm-bank');
-    if(em){ const b = window.wfBank ? window.wfBank(t.value) : ''; em.textContent = b ? 'بانک ' + b : ''; } });
+    if(em){ const b = wfBank(t.value); em.textContent = b ? 'بانک ' + b : ''; } });
 
   /* فرم‌های ثبت روی دسکتاپ: فیلدها در .fx-main و شرح/پیوست/دکمه‌ها در .fx-side (بی تغییر منطق؛ فقط جابه‌جایی گره‌ها) */
   (function(){

@@ -120,7 +120,7 @@
     });
     ot.forEach(r => {
       const g = grab(r);
-      const h = (wrkHours(r.t_start, r.t_end) || 0) + (window.wrkOtX ? window.wrkOtX(r) : 0);
+      const h = (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r);
       g.otHrs += h;
       const d0 = g.byDay.get(r.date_fa) || {h:0, o:0, st:''};
       d0.o += h;
@@ -137,11 +137,7 @@
       const w = workerOf(g.code);
       const p2 = w ? wrkPayAt(w, endFa) : payOf(g.code);
       g.pay = p2;
-      /* دستمزد: هر روز حضور × دریافتی همان روز (با تغییرهای «از ماهِ … به بعد»)، به‌علاوهٔ
-         اضافه کاری به نسبت ساعت (پایهٔ ۹ ساعت کار روزانه). */
-      let wg = 0;
-      g.byDay.forEach((d0, day) => { const pd = w ? wrkPayAt(w, day) : p2; if(!pd) return; if(d0.st !== 'off') wg += pd; wg += (pd / 9) * (d0.o || 0); });
-      g.wage = Math.round(wg);
+      g.wage = wrkWage(g.byDay, day => w ? wrkPayAt(w, day) : p2);
     });
 
     const tDays = rows.reduce((t, x) => t + x.days, 0);

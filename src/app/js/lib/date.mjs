@@ -238,3 +238,9 @@ export function faDur(days){
   const y = Math.max(1, Math.floor((d + 15) / 365.25)), m = Math.max(0, Math.min(11, Math.round((d - y * 365.25) / 30.44)));
   return toFa(y) + ' سال' + (m >= 1 ? ' و ' + toFa(m) + ' ماه' : '');
 }
+/* کدام تاریخ جلوتر است: منفی، صفر یا مثبت (صفر وقتی یکی نامعتبر باشد) */
+export const faCmp = (a2, b2) => {
+  const x = faParts(a2), y = faParts(b2);
+  if(!x || !y) return 0;
+  return (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]);
+};
