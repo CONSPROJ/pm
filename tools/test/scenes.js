@@ -23,7 +23,9 @@ const SCENES = [
   ['ctc-new', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('[data-cdxnew="1"]'); b && b.click(); }, 700); }, '#ctcModal'],
   /* کنسول مدیریت و قابلیت‌های هر نفر */
   ['ac-docs', () => { window.acOpen('docs'); }, '#acM'],
-  ['ac-feat', () => { window.acOpen('acc'); setTimeout(() => { const b = document.querySelector('#acM [data-acrun="feat"]'); b && b.click(); setTimeout(() => { const p = document.querySelector('[data-pcp]'); p && p.click(); }, 900); }, 400); }, '.pp-mods'],
+  ['ac-acc', () => { window.accOpenAt({pos: 'سرپرست کارگاه'}); setTimeout(() => { const b = document.querySelector('[data-axsopen="tasks"]'); b && b.click(); }, 400); }, '#acM'],
+  ['ac-sec', () => { window.accOpenAt({}); setTimeout(() => { const b = document.querySelector('[data-axstab="sec"]'); b && b.click(); }, 300); }, '#acM'],
+  ['ac-ppl', () => { window.accOpenAt({ppl: 1}); }, '#acM'],
   /* ۶۴۳–بخش‌های مرکز پرونده‌ها */
   ['hub-list', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('.phb-n [data-cdxtab="list"]'); b && b.click(); }, 700); }, '.phb-tbl'],
   ['hub-fin', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('.phb-n [data-cdxtab="fin"]'); b && b.click(); }, 700); }, '.phb-fsum'],

@@ -52,6 +52,23 @@ eq('مسئولین تکراری', RV.reviewersOf({rvWho: 'الف|آقای الف
 { const r = {'وضعیت رسیدگی': 'رد کارفرما', rvStageLog: [{to: 'رد داخلی', date: '1405/01/01', rj: {why: 'نقص'}}, {to: 'بررسی داخلی', date: '1405/01/04'}, {to: 'رد کارفرما', date: D.faAddDays(T0, -2)}]}, L = RV.rjListOf(r); eq('دفتر ردها', [L.length, L[0].fixDays, L[0].why, !!L[0].live, RV.rjOpenOf(r).days, RV.reviewStageDays(r)], [2, 3, 'نقص', false, 2, 2]); }
 eq('بازهٔ بررسی', [RV.reviewSpan('statement', {rvISent: '1405/01/01', rvCOk: '1405/01/11'}), RV.reviewSpan('statement', {rvISent: T0})], [{days: 10, closed: true}, {days: 0, closed: false}]); eq('اثر پرداخت', RV.stageSideValues('statement', {'مبلغ صورت وضعیت': '50', rvWho: 'الف'}, 'پرداخت شده'), {'نوع ابلاغ': 'برون‌سازمانی', 'وضعیت پرداخت': 'پرداخت شده', 'تاریخ پرداخت': T0, 'مبلغ پرداختی': '50', rvDone: 'الف'}); eq('اثر روی نامه', RV.stageSideValues('letter', {}, 'پرداخت شده'), {});
 eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأیید شده'}).cls, RV.admDoneState('contract', {'وضعیت رسیدگی': 'بررسی کارفرما'}).cls, RV.admDoneState('letter', {'وضعیت ابلاغ': 'برون‌سازمانی'}).label, RV.admCancelled({'وضعیت مدرک': 'کنسل شده'})], ['ok', 'warn', 'ابلاغ شده', true]); eq('بند صورتجلسه', [RV.mnDone({'شرح بند': 'کار', 'انجام شده': 'false'}), RV.mnDone({'شرح بند': 'کار', 'انجام شده': true}), RV.mnDone({'شرح بند': ''})], [false, true, true]);
+/* دسترسی سمت‌محور */
+{ const X = await lib('access'), M = {a1: 'docs:1', a2: 'docs:2', a3: 'docs:3', b2: 'hse:2', z: 'base'}, C = X.secCaps(M, 'docs'), h = (...L) => k => L.includes(k);
+  const P = [{n: 'مدیر', up: ''}, {n: 'دفتر فنی', up: 'مدیر'}, {n: 'دفتر فنی کارفرما', up: ''}, {n: 'کارشناس', up: 'دفتر فنی', mu: {hse: 'ایمنی'}}, {n: 'ایمنی', up: 'مدیر', mu: {docs: ''}}, {n: 'یتیم', up: 'نیست', mu: {docs: 'حذف‌شده'}}], ix = X.posIndex(P);
+  eq('درجهٔ بخش', [h(), h('a1'), h('a1', 'a2', 'a3'), h('a1', 'a3')].map(f => X.secDegree(C, f)).map(o => [o.d, o.on, o.x]), [[0, 0, false], [1, 1, false], [3, 3, false], [1, 2, true]]);
+  eq('بخش بی‌مشاهده', [X.secDegree(X.secCaps(M, 'hse'), h()).d, X.secDegree(X.secCaps(M, 'hse'), h('b2')).d, X.capSec(M, 'z'), X.capsUpTo(C, 2)], [0, 2, null, ['a1', 'a2']]);
+  eq('بالادست', [X.secUp(ix, 'کارشناس', 'docs'), X.secUp(ix, 'کارشناس', 'hse'), X.secUp(ix, 'ایمنی', 'docs'), X.secUp(ix, 'یتیم', 'docs'), X.upChain(ix, 'کارشناس', 'hse')], ['دفتر فنی', 'ایمنی', '', '', ['ایمنی', 'مدیر']]);
+  eq('پایین‌دست', [X.downMap(ix, 'docs').get('مدیر'), X.downMap(ix, 'hse').get('ایمنی'), X.downMap(ix, 'hse').get('دفتر فنی')], [['دفتر فنی', 'کارشناس'], ['کارشناس'], []]);
+  eq('حلقه', [X.upLoops(ix, 'مدیر', 'کارشناس', 'docs'), X.upLoops(ix, 'دفتر فنی', 'کارشناس', 'hse'), X.upLoops(ix, 'مدیر', 'مدیر', ''), X.upLoops(ix, 'مدیر', '', '')], [true, false, true, false]);
+  eq('بالادست جدای بخش', [X.secAbove(ix, 'ایمنی', 'کارشناس', 'hse'), X.secAbove(ix, 'مدیر', 'کارشناس', 'hse'), X.secAbove(ix, 'دفتر فنی', 'کارشناس', 'docs'), X.secAbove(ix, 'کارشناس', 'ایمنی', 'hse')], [true, true, false, false]);
+  /* حلقهٔ خراب در داده برنامه را گیر نمی‌اندازد */
+  const lp = X.posIndex([{n: 'الف', up: 'ب'}, {n: 'ب', up: 'الف'}]); eq('حلقه در داده', [X.upChain(lp, 'الف', ''), X.downMap(lp, '').get('الف'), X.secAbove(lp, 'ج', 'الف', 'docs')], [['ب'], ['ب'], false]);
+  /* گرفتن دسترسی «دفتر فنی» نباید از سمت هم‌نامِ کارفرما چیزی کم یا به او چیزی اضافه کند */
+  const R = {a1: ['دفتر فنی'], a2: ['فنی'], a3: []}, L = k => R[k];
+  eq('برداشتن بی‌اثر جانبی', X.planLists(ix, 'دفتر فنی', 'docs', C, [], L), [['a1', ['دفتر فنی کارفرما']]]);
+  const ms = X.posIndex(P.map(p => p.n === 'دفتر فنی' ? Object.assign({ms: ['docs']}, p) : p));
+  eq('سمت تنظیم‌شده فقط با نام کامل', [X.roleHit(ms, 'دفتر فنی', ['فنی'], 'docs'), X.roleHit(ms, 'دفتر فنی کارفرما', ['دفتر فنی'], 'docs'), X.roleHit(ms, 'دفتر فنی کارفرما', ['دفتر فنی'], 'hse'), X.roleHit(ms, 'دفتر فنی', ['دفتر فنی'], 'docs')], ['', '', 'دفتر فنی', 'دفتر فنی']);
+  eq('دادن درجه', X.planLists(ix, 'کارشناس', 'docs', C, ['a1', 'a2'], L), [['a1', ['دفتر فنی', 'کارشناس']], ['a2', ['فنی', 'کارشناس']]]); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

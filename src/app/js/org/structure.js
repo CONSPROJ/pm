@@ -202,20 +202,21 @@
   /* ====== وراثت از زیرمجموعه ======
      مثل سامانه‌های بزرگ مدیریت پروژه: سمت بالادست هر کاری را که زیردستانش مجازند، خودش هم می‌تواند (نظارت و جایگزینی).
      برای هر سمت با «inh: false» خاموش می‌شود. زیرمجموعه = همهٔ سمت‌هایی که با «زیر نظر سمت» به این سمت می‌رسند. */
+  /* نمایهٔ سمت‌ها و پایین‌دست‌های هر بخش؛ با هر تغییر سمت‌ها «ogDescC = null» می‌شود و با تازه شدن سمت‌های استفاده‌شده از نو ساخته */
   let ogDescC = null;
-  function ogDescOf(n){
-    if(!ogDescC){ ogDescC = new Map(); const L = ogPositions(), kids = new Map();
-      L.forEach(x => { if(x.up){ if(!kids.has(x.up)) kids.set(x.up, []); kids.get(x.up).push(x.n); } });
-      const walk = (r, out, seen) => (kids.get(r) || []).forEach(c => { if(seen.has(c)) return; seen.add(c); out.push(c); walk(c, out, seen); });
-      L.forEach(x => { const out = []; walk(x.n, out, new Set([x.n])); ogDescC.set(x.n, out); }); }
-    return ogDescC.get(n) || [];
+  function ogDescCur(){ const u = ogUsedRoles(); if(!ogDescC || ogDescC.u !== u) ogDescC = {u, ix: posIndex(ogPositions()), m: new Map()}; return ogDescC; }
+  const ogIx = () => ogDescCur().ix;
+  function ogDescOf(n, m){
+    const c = ogDescCur(), k = m || ''; if(!c.m.has(k)) c.m.set(k, downMap(c.ix, k));
+    return c.m.get(k).get(n) || [];
   }
   const ogInhOn = x => !!x && x.inh !== false;
   /* اگر یکی از سمت‌های زیرمجموعهٔ سمتِ این نفر اجازهٔ k را دارد، نام آن سمت؛ وگرنه null */
   function permInhFrom(rl, k){
     const R = permRolesOf(k); if(!R.length) return null;
-    for(const x of ogPositions()){ if(!x.n || rl.indexOf(x.n) === -1 || !ogInhOn(x)) continue;
-      const d = ogDescOf(x.n).find(c => R.indexOf(c) !== -1); if(d) return d; }
+    const c = capSec(ACC_CAP, k), m = c ? c.m : '', ix = ogIx(), set = posIsSet(ix, rl, m);
+    for(const x of ix.values()){ if(!x.n || (set || posIsSet(ix, x.n, m) ? rl !== x.n : rl.indexOf(x.n) === -1) || !ogInhOn(x)) continue;
+      const d = ogDescOf(x.n, m).find(c => R.indexOf(c) !== -1); if(d) return d; }
     return null;
   }
   window.permInhFrom = permInhFrom;

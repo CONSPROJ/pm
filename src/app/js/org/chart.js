@@ -574,7 +574,7 @@
       { const on = parseInt(toEn(v('o')), 10); if(!isNaN(on)) o.o = on; }
       const base = OG_DEF.find(d => d.n === n); if(!base) o.tpl = (og.pos.get(old) || {}).tpl || [];
       sv.disabled = true;
-      try{ if(old && old !== n && !OG_DEF.some(d => d.n === old)){ await ogSaveRow(OG_POS_KIND, old, null); og.pos.delete(old); }
+      try{ if(old && old !== n && !OG_DEF.some(d => d.n === old)){ await ogSaveRow(OG_POS_KIND, old, null); og.pos.delete(old); await permPosRenamed(old, n); }
         await ogSaveRow(OG_POS_KIND, n, o); og.pos.set(n, o); og.sel = n; og.ed = ''; ogDescC = null;
         /* سمت تازه: اجازه‌ها از سمت مشابه رونوشت می‌شود */
         if(cpFrom && cpFrom !== n){ const ks = PERM_CAPS.map(c => c.k).filter(k => permRolesOf(k).indexOf(cpFrom) !== -1 && permRolesOf(k).indexOf(n) === -1);
@@ -604,7 +604,6 @@
       catch(err){ pv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
     if(t.closest('[data-ogprint]')){ try{ window.print(); }catch(err){} return; }
   });
-  function permPanelHtml(){ return accPanelHtml(); }
   function permPanelHtml0(){
     /* فقط ادمین سامانه می‌تواند دسترسی‌ها را عوض کند، وگرنه هر کس با
        اجازهٔ «مدیریت کاربران» می‌توانست اجازهٔ خودش را بالا ببرد. */
@@ -779,7 +778,7 @@
     const pane = document.querySelector('[data-umpane="perm"]');
     if(!pane) return;
     const sc = pane.closest('.pg-body, .modal, [data-umpane]') || pane, st = sc.scrollTop, ls = pane.querySelector('.pp-ls, .rla-lsb'), lst = ls ? ls.scrollTop : 0, q = pane.querySelector('[data-ppq]'), qv = q ? q.value : '';
-    pane.innerHTML = permPanelHtml();
+    pane.innerHTML = accPanelHtml();
     sc.scrollTop = st; const ls2 = pane.querySelector('.pp-ls, .rla-lsb'); if(ls2){ ls2.scrollTop = lst; const on = ls2.querySelector('.pp-it.on, .rla-it.on'); if(on && !lst) ls2.scrollTop = Math.max(0, on.offsetTop - ls2.offsetTop - 60); }
     const q2 = pane.querySelector('[data-ppq]'); if(q2 && qv){ q2.value = qv; q2.dispatchEvent(new Event('input', {bubbles: true})); }
   }

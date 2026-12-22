@@ -25,10 +25,10 @@
     const has = k => { try{ return canUser(n, k); }catch(e){ return false; } };
     const grp = new Map(); PERM_CAPS.forEach(c => { if(fx[c.k] != null) return; if(!grp.has(c.g)) grp.set(c.g, []); grp.get(c.g).push(c); });
     const opts = Array.from(grp.entries()).map(([g, L]) => '<optgroup label="' + esc(g) + '">' + L.map(c => '<option value="' + esc(c.k) + '">' + esc(c.t) + (has(c.k) ? ' (دارد)' : '') + '</option>').join('') + '</optgroup>').join('');
-    return '<div class="rla-ft"><div class="rla-fth"><b>ویژگی‌های جداگانه</b><small>یک کار مشخص را بی‌آنکه نقش عوض شود به همین نفر بدهید یا از او بگیرید</small></div>'
+    return '<div class="rla-ft"><div class="rla-fth"><b>ویژگی‌های جداگانه</b><small>یک کار مشخص را بی‌آنکه سمتش عوض شود به همین نفر بدهید یا از او بگیرید</small></div>'
       + (fk.length ? '<div class="rla-fl">' + fk.map(k => '<span class="rla-fc ' + (fx[k] ? 'on' : 'off') + '"><i>' + (fx[k] ? 'داده شده' : 'گرفته شده') + '</i><b>' + esc(axCapT(k)) + '</b>'
-          + (ed ? '<button type="button" data-axfdel="' + esc(k) + '" title="برگشت به نقش" aria-label="برگشت به نقش">' + AX_I.reset + '</button>' : '') + '</span>').join('') + '</div>'
-        : '<p class="rla-fe">ویژگی جداگانه‌ای ندارد؛ همه‌چیز از نقش و بخش‌ها می‌آید.</p>')
+          + (ed ? '<button type="button" data-axfdel="' + esc(k) + '" title="برگشت به سمت" aria-label="برگشت به سمت">' + AX_I.reset + '</button>' : '') + '</span>').join('') + '</div>'
+        : '<p class="rla-fe">ویژگی جداگانه‌ای ندارد؛ همه‌چیز از سمتش می‌آید.</p>')
       + (ed ? '<div class="rla-fa"><select data-axfk aria-label="ویژگی"><option value="">انتخاب ویژگی…</option>' + opts + '</select>'
           + '<button type="button" class="rla-btn" data-axfset="1">' + AX_I.plus + 'بده</button><button type="button" class="rla-btn bad" data-axfset="0">بگیر</button></div>' : '')
       + '</div>';
@@ -264,6 +264,11 @@
       + '<div class="rla-body">' + body + '</div></div>';
   }
   /* ---------- رویدادها ---------- */
+  /* دادن، گرفتن یا برداشتن یک ویژگی جداگانه برای نفر n؛ run(کار، متن سابقه، پیام) */
+  function axFeatClick(x, n, run){ if(!axFeatEd(n)) return;
+    if(x.matches('[data-axfdel]')){ const k = x.dataset.axfdel; run(async () => { await permUserSave(n, k, null); accTouch(); }, 'ویژگی «' + axCapT(k) + '» برای «' + n + '» به سمتش برگشت', 'به سمتش برگشت'); return; }
+    const sl = x.closest('.rla-fa').querySelector('[data-axfk]'), k = sl ? sl.value : '', v = x.dataset.axfset === '1'; if(!k){ shrToast('اول ویژگی را انتخاب کنید'); return; }
+    run(async () => { await permUserSave(n, k, v); accTouch(); }, 'ویژگی «' + axCapT(k) + '» ' + (v ? 'به «' + n + '» داده شد' : 'از «' + n + '» گرفته شد'), v ? 'ویژگی داده شد' : 'ویژگی گرفته شد'); }
   function axPaint(){ try{ permRepaint(); }catch(e){} }
   async function axRun(fn, okMsg){ if(accUi.busy) return; accUi.busy = true; try{ await fn(); if(okMsg) shrToast(okMsg); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); }finally{ accUi.busy = false; axPaint(); } }
   const axRoleObj = k => { const s = acc.roles.get(k) || {}; const r = accRole(k) || {}; return Object.assign({}, s, {t: r.t, d: r.d || '', side: r.side || 'pm', co: r.co ? 1 : 0, lv: Object.assign({}, r.lv || {})}); };
@@ -278,11 +283,7 @@
     if(g('[data-axrv]')){ accUi.review = true; axPaint(); return; }
     if(g('[data-axrvx]')){ accUi.review = false; axPaint(); return; }
     if(!axCanEdit()) return;
-    if((x = g('[data-axfdel]'))){ const n = accUi.sel, k = x.dataset.axfdel; if(!axFeatEd(n)) return;
-      axRun(async () => { await permUserSave(n, k, null); accTouch(); accLog('ویژگی «' + axCapT(k) + '» برای «' + n + '» به نقش برگشت'); }, 'به نقش برگشت'); return; }
-    if((x = g('[data-axfset]'))){ const n = accUi.sel, sl = x.closest('.rla-fa').querySelector('[data-axfk]'), k = sl ? sl.value : '', v = x.dataset.axfset === '1';
-      if(!k){ shrToast('اول ویژگی را انتخاب کنید'); return; } if(!axFeatEd(n)) return;
-      axRun(async () => { await permUserSave(n, k, v); accTouch(); accLog('ویژگی «' + axCapT(k) + '» ' + (v ? 'به «' + n + '» داده شد' : 'از «' + n + '» گرفته شد')); }, v ? 'ویژگی داده شد' : 'ویژگی گرفته شد'); return; }
+    if((x = g('[data-axfdel], [data-axfset]'))){ axFeatClick(x, accUi.sel, (fn, log, msg) => axRun(async () => { await fn(); accLog(log); }, msg)); return; }
     if(g('[data-axon]')){ axRun(async () => { await accActivate(true); accUi.review = false; }, 'مدل تازهٔ دسترسی فعال شد'); return; }
     if(g('[data-axoff]')){ (async () => { if(!(await askConfirm('برگشت به مدل قبلی', 'دسترسی‌ها دوباره از مرکز قبلی (سطح، سمت و استثناها) خوانده می‌شود. تنظیم‌های مدل تازه می‌ماند.', 'برگشت'))) return; axRun(() => accActivate(false), 'مدل قبلی برگشت'); })(); return; }
     if((x = g('[data-axpm]'))){ const n = accUi.sel, m = x.dataset.axpm, v = +x.dataset.axv; const p = accProfile(n), cur = Object.assign({}, acc.usr.get(nameKey(n)) || {}); const ov = Object.assign({}, cur.ov || {});
@@ -377,10 +378,11 @@
     clearNetCache();
   }
   async function permRoleSave(k, roles){
-    permRoleMap = permRoleMap || {};
-    permRoleMap[k] = roles.slice();
+    const row = R => ({kind: PERM_ROLE_KIND, value: permKeyW(k) + '=' + R.join('|')}), old = permRoleMap && permRoleMap[k];
     try{ await listsDel(PERM_ROLE_KIND, {like: permKeyW(k) + '=*'}); }catch(e){}
-    await listsPut([{kind: PERM_ROLE_KIND, value: permKeyW(k) + '=' + roles.join('|')}], 'merge');
+    /* ثبت نشد: ردیف قبلی برمی‌گردد تا اجازه بی‌صدا به پیش‌فرض نیفتد */
+    try{ await listsPut([row(roles)], 'merge'); }catch(e){ if(old) await listsPut([row(old)], 'merge').catch(() => {}); throw e; }
+    permRoleMap = permRoleMap || {}; permRoleMap[k] = roles.slice();
     clearNetCache();
   }
   /* استثنای فردی: true مجاز، false ممنوع، null برداشتن استثنا */

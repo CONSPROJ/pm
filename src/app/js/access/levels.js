@@ -372,13 +372,23 @@
   const canAny = (...ks) => isAdminUser() || ks.some(k => can(k));
   /* موتور واحد تصمیم — «can» (کاربر فعلی) و «canUser» (هر شخص) هر دو از همین می‌گذرند تا قاعده‌ها یک جا باشند.
      ترتیب: سطح ۱ ← استثنای فردی ← سمت ← سمت‌های زیرمجموعه ← (حالت سمت‌محور) ← سطح */
+  /* سهم «سمت» از تصمیم: خود سمت، بعد پایین‌دست‌هایش در همان بخش. اگر دسترسی سمت در آن بخش صریح تنظیم شده باشد
+     (صفحهٔ «دسترسی‌ها») همین‌جا تمام است و الگوی پایه دخالت نمی‌کند؛ وگرنه null یعنی سمت حرفی ندارد */
+  function permPosTrace(rl, L, k){
+    if(!rl) return null;
+    const c = capSec(ACC_CAP, k), m = c ? c.m : '', ix = ogIx(), set = posIsSet(ix, rl, m);
+    const hit = roleHit(ix, rl, permRolesOf(k), m), ih = hit ? null : permInhFrom(rl, k);
+    if(set && L === 4 && c.n > 1 && (hit || ih)) return {on: false, by: 'view'};
+    if(hit) return {on: true, by: 'role', v: hit};
+    if(ih) return {on: true, by: 'inh', v: ih};
+    return set ? {on: false, by: 'pos'} : null;
+  }
   function permTrace(name, L, k){
     if(L === 1) return {on: true, by: 'lv1'};
     if(name){
       const ov = permUserOf(name, k); if(ov != null) return {on: ov, by: 'ov'};
       let rl = ''; try{ rl = String(roleOf(name) || ''); }catch(e){}
-      const hit = rl && permRolesOf(k).find(r => r && rl.indexOf(r) !== -1); if(hit) return {on: true, by: 'role', v: hit};
-      if(rl){ let ih = null; try{ ih = permInhFrom(rl, k); }catch(e){} if(ih) return {on: true, by: 'inh', v: ih}; }
+      const t = permPosTrace(rl, L, k); if(t) return t;
       if(permLvBlocked(name, k)) return {on: false, by: 'pos'};
     }
     return {on: permLevelsOf(k).indexOf(L) !== -1, by: 'lv', v: L};

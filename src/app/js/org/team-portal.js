@@ -137,7 +137,7 @@
     let dz = false; try{ dz = !!window.pjIsDesign(); }catch(e){} if(dz) return true;
     const rl = String((function(){ try{ return roleOf(me) || ''; }catch(e){ return ''; } })());
     /* «طراح بودن» از اجازهٔ «میز طراحی» (سمت‌های پیش‌فرضش از کنسول قابل تغییر)، نه متن سخت‌کد */
-    try{ const ov = permUserOf(me, 'ds.desk'); if(ov != null) return ov; if(rl && permRolesOf('ds.desk').some(r => r && rl.indexOf(r) !== -1)) return true; }catch(e){}
+    try{ const ov = permUserOf(me, 'ds.desk'); if(ov != null) return ov; { const t = permPosTrace(rl, 3, 'ds.desk'); if(t && t.by === 'role') return true; } }catch(e){}
     let D = []; try{ window.discCatalog().forEach(([m, sub]) => { D.push(m); sub.forEach(x => D.push(x)); }); }catch(e){} return D.some(d => rl.indexOf(d) !== -1); };
   /* میز طراحی: بلوک‌ها قابل انتخاب برای هر نفر (siteLogM.dsDesk): وضعیت، نقشه‌های اخیر، پیشرفت رشته‌ها، میان‌برها */
   const DSD_B = [['kpi', 'وضعیت نقشه‌های من'], ['recent', 'نقشه‌های اخیر من'], ['disc', 'پیشرفت رشته‌ها'], ['links', 'میان‌برها']];

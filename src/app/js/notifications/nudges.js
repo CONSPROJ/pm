@@ -796,10 +796,13 @@
       while(n && g++ < 8){ const B = window.ogBoss ? window.ogBoss(n) : null; if(!B || B.t !== 'p') return false; if(nameKey(B.n) === mk) return true; n = B.n; } }catch(e){}
     return false;
   }
-  function dueCanSet(holders){
+  function dueCanSet(holders, sec){
     try{ if(can('due.set')) return true; }catch(e){}
     const me = activeUserName();
-    return (holders || []).some(h => h && nameKey(h) !== nameKey(me) && ogAbove(me, h));
+    return (holders || []).some(h => h && nameKey(h) !== nameKey(me) && (ogAbove(me, h) || ogSecAbove(me, h, sec)));
+  }
+  /* بالادستی که فقط برای یک بخش تعیین شده (صفحهٔ «دسترسی‌ها») */
+  function ogSecAbove(me, who, sec){ if(!sec) return false; try{ const a = ogRoleOf(me), b = ogRoleOf(who); return !!a && !!b && secAbove(ogIx(), a, b, sec); }catch(e){ return false; }
   }
   window.stageDueOf = stageDueOf; window.dueCanSet = dueCanSet; window.dueLeftTxt = dueLeftTxt; window.stageDueEntry = stageDueEntry;
   function admCardHot(kind, r){

@@ -562,8 +562,8 @@
     
     const PASS_T = {own:'رمز شخصی', init:'رمز موقت (باید عوض شود)', none:'بدون رمز'};
     const isAdm = isAdminUser();
-    if((umState.tab === 'perm' || umState.tab === 'db' || umState.tab === 'up' || umState.tab === 'sec') && !isAdm) umState.tab = 'users';
-    if(isAdm && (umState.tab === 'match' || umState.tab === 'db')) umState.tab = 'users';
+    if((umState.tab === 'db' || umState.tab === 'up' || umState.tab === 'sec') && !isAdm) umState.tab = 'users';
+    if(isAdm && (umState.tab === 'match' || umState.tab === 'perm' || umState.tab === 'db')) umState.tab = 'users';
     /* امنیت، محل آپلود و زنجیرهٔ تأیید بخش‌های جدای «مدیریت سامانه» در میز کارند */
     if(umState.tab === 'up' || umState.tab === 'chain' || umState.tab === 'sec') umState.tab = 'users';
 
@@ -596,8 +596,6 @@
     const tabs = '<div class="hr-tabs um-tabs" role="tablist">'
       + '<button type="button" data-umtab="users"' + (umState.tab === 'users' ? ' class="on"' : '') + '>'
       +   UM_I.users + 'کاربران' + (pend.length ? '<i class="bad">' + toFa(pend.length) + '</i>' : '<i>' + toFa(U.length) + '</i>') + '</button>'
-      + (isAdm ? '<button type="button" data-umtab="perm"' + (umState.tab === 'perm' ? ' class="on"' : '') + '>'
-      +   UM_I.perm + 'دسترسی‌ها</button>' : '')
       /* تطبیق نام‌ها و پایگاه داده به زبانهٔ «داده و نام‌ها» رفتند */
       /* تطبیق فقط در «مرکز پرونده‌ها ← تطبیق و اصلاح داده‌ها» */
       + '</div>';
@@ -730,7 +728,6 @@
       +   '<div class="um-list" id="umList">' + U.map(rowHtml).join('') + '</div>'
       +   '<div class="um-none" id="umNone" hidden>کاربری با این جست‌وجو پیدا نشد.</div>'
       + '</div>'
-      + (isAdm ? '<div class="um-pane' + (umState.tab === 'perm' ? ' on' : '') + '" data-umpane="perm">' + permPanelHtml() + '</div>' : '')
       + (!isAdm ? '<div class="um-pane' + (umState.tab === 'match' ? ' on' : '') + '" data-umpane="match">' + ctrPanelHtml() + '</div>' : '')
       + '</div>';
     umApplyFilter(box);
@@ -777,8 +774,7 @@
       if(ls){ const row = ls.closest('.um-row'), lv = row && row.querySelector('.u-level'); if(lv){ lv.value = ls.dataset.ulvsug; lv.dispatchEvent(new Event('change', {bubbles: true})); } ls.parentElement.innerHTML = ''; return; }
       /* از کارت کاربر به دسترسی‌های همان نفر یا همان سمت */
       const upm = e.target.closest('[data-umperm], [data-umpos]');
-      if(upm){ try{ if(upm.dataset.umperm){ pcState.tab = 'us'; pcState.who = upm.dataset.umperm; pcState.q = ''; } else { pcState.tab = 'rl'; pcState.rlv = ''; og.sel = upm.dataset.umpos; } }catch(er){}
-        const tb = box.querySelector('[data-umtab="perm"]'); if(tb){ tb.click(); try{ permRepaint(); }catch(er){} const pn = box.querySelector('[data-umpane="perm"]'); if(pn) pn.scrollIntoView({block: 'start'}); } return; }
+      if(upm){ window.accOpenAt(upm.dataset.umperm ? {who: upm.dataset.umperm} : {pos: upm.dataset.umpos}); return; }
       const ut = e.target.closest('[data-umtab]');
       if(ut){
         umState.tab = ut.dataset.umtab;

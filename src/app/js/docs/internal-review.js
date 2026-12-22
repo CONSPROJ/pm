@@ -169,7 +169,7 @@
   function dueCanFor(kind, r){
     if(!r) return false;
     if(kind === 'task'){ if(r.__adm || r.__admKind) return false; try{ if(canEditTask()) return true; }catch(e){} }
-    return dueCanSet(dueHolders(kind, r));
+    return dueCanSet(dueHolders(kind, r), {task: 'tasks', statement: 'fin', contract: 'fin', design: 'design'}[kind] || 'docs');
   }
   window.dueCanFor = dueCanFor;
   /* دکمهٔ کوچک موعد (نوار کارت و نمودار گردش): تاریخ و روزهای مانده با رنگ؛ برای مدیر بالادست دکمه، برای بقیه فقط نمایش */

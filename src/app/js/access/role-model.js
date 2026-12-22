@@ -262,8 +262,7 @@
   function accLegacyPosCaps(pos){ const out = new Set(); let explicit = false, tier = 3; try{ tier = posTierOf(pos) || 3; }catch(e){}
     let cat = false; try{ cat = ogPositions().some(x => x.n && pos.indexOf(x.n) !== -1); }catch(e){}
     Object.keys(ACC_CAP).forEach(k => { let hit = false;
-      try{ if(permRolesOf(k).some(r => r && pos.indexOf(r) !== -1)) hit = true; }catch(e){}
-      if(!hit){ try{ if(permInhFrom(pos, k)) hit = true; }catch(e){} }
+      try{ const t = permPosTrace(pos, tier, k); if(t && t.on) hit = true; }catch(e){}
       if(hit){ explicit = true; out.add(k); return; }
       const blocked = permPosMode() && !permIsBase(k) && cat; if(!blocked && permLevelsOf(k).indexOf(tier) !== -1) out.add(k); });
     return {caps: out, explicit, tier}; }

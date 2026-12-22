@@ -1,0 +1,37 @@
+/* آزمون دسترسی سمت‌محور از روی خود صفحه: درجه ← ردیف سرور ← اثر روی فرد ← بازخوانی ← بالادست بخش ← برگشت به پیش‌فرض ← رد سرور.
+   استفاده: node tools/test/access.js http://localhost:PORT/index.html   خروج غیرصفر = خراب */
+const { chromium } = require('playwright'); const { install, tables } = require('./mock.js');
+const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'امور قراردادی', WHO = 'آقای بهرام نیک‌پور', UP = 'سرپرست کارگاه', BOSS = 'آقای یزدانی', MANY = 'مهندس اجرا';
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({viewport: {width: 1440, height: 900}})).newPage(); let n = 0, bad = 0, reject = false;
+  const ok = (name, v) => { n++; if(!v){ bad++; console.log('✗ ' + name); } };
+  p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); await install(p);
+  await p.route(/rest\/v1\/lists/, r => reject && r.request().method() === 'POST' ? r.fulfill({status: 403, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: '{"code":"42501","message":"row-level security"}'}) : r.fallback());
+  await p.addInitScript(() => { localStorage.setItem('siteLogM.user.v1', 'آقای کاوه رستمی'); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
+    const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return String(k).indexOf('siteLogM.tour.v1:') === 0 ? '1' : g.call(this, k); }; });
+  const open = async () => { await p.goto(URL_); await p.waitForFunction(() => typeof window.accOpenAt === 'function' && window.__listsSrv && listNames().length > 3, null, {timeout: 30000}); await p.evaluate(x => window.accOpenAt({pos: x}), POS); await p.waitForSelector('[data-axs] .axs-seg'); };
+  const idle = () => p.waitForFunction(() => !axs.busy, null, {timeout: 15000});
+  const seg = async (pos, m, d) => { await p.click(`[data-axsd="${d}"][data-n="${pos}"][data-m="${m}"]`); await idle(); };
+  const has = (who, k) => p.evaluate(([w, k]) => canUser(w, k), [who, k]), all = () => p.evaluate(() => JSON.stringify(accPeople().map(x => [roleOf(x), PERM_CAPS.map(c => canUser(x, c.k) ? 1 : 0).join('')])));
+  const rows = k => tables.lists.filter(r => r.kind === k).map(r => r.value);
+  await open(); const before = JSON.parse(await all());
+  ok('در شروع QC مدیریت ندارد', !(await has(WHO, 'qc.manage')));
+  await seg(POS, 'qc', 3); ok('درجهٔ مدیریت اثر کرد', await has(WHO, 'qc.manage'));
+  ok('فهرست اجازه روی سرور', rows('دسترسی نقش').some(v => v.startsWith('qc.manage=') && v.split('=')[1].split('|').includes(POS)));
+  ok('ردیف سمت روی سرور', rows('سمت سازمانی').some(v => v.startsWith(POS + '¦') && JSON.parse(v.split('¦')[1]).ms.includes('qc')));
+  await seg(POS, 'qc', 1); ok('درجهٔ مشاهده', await has(WHO, 'rep.qc') && !(await has(WHO, 'qc.manage')) && !(await has(WHO, 'qc.request')));
+  await seg(POS, 'docs', 0); ok('ندارد، حتی از الگوی پایه', !(await has(WHO, 'tab.admin')) && !(await has(WHO, 'write.adm')));
+  const same = async nm => { const now = JSON.parse(await all()); return before.every((x, i) => x[0] === nm || (x[0] === 'مدیریت پروژه') || x[1] === now[i][1]); };
+  ok('سمت‌های دیگر دست نخوردند', await same(POS));
+  await seg(POS, 'qc', 3); await p.selectOption(`[data-axsup="qc"][data-n="${POS}"]`, UP); await idle();
+  ok('بالادست بخش اجازهٔ پایین‌دست را دارد', await has(BOSS, 'qc.manage')); ok('فقط در همان بخش', await p.evaluate(([a, b]) => ogSecAbove(a, b, 'qc') && !ogSecAbove(a, b, 'docs'), [BOSS, WHO]));
+  ok('حلقه در فهرست نیست', await p.evaluate(([u, x]) => { const d = document.createElement('div'); d.innerHTML = axsUpSel(u, 'qc'); return ![...d.querySelectorAll('option')].some(o => o.value === x); }, [UP, POS]));
+  await open(); ok('پس از بازخوانی می‌ماند', await has(WHO, 'qc.manage') && await has(BOSS, 'qc.manage') && !(await has(WHO, 'tab.admin')));
+  await p.click('[data-axstab="sec"]'); await p.click('[data-axssec="qc"]'); ok('درخت بخش', await p.evaluate(([u, x]) => { const L = [...document.querySelectorAll('.axs-r.t')].map(r => [r.querySelector('b').textContent, +r.style.getPropertyValue('--dp')]), a = L.find(r => r[0] === u), c = L.find(r => r[0] === x); return !!a && !!c && c[1] === a[1] + 1; }, [UP, POS]));
+  /* رد سرور: پیام خطا می‌آید و دسترسی در صفحه هم عوض نمی‌شود */
+  reject = true; const b0 = await all(); await seg(MANY, 'qc', 3); ok('رد سرور', (await all()) === b0 && await p.evaluate(() => [...document.querySelectorAll('.modal-bg:not([hidden])')].some(x => x.offsetParent !== null || x.getClientRects().length)));
+  reject = false; await open(); await p.selectOption(`[data-axsup="qc"][data-n="${POS}"]`, '*'); await idle();
+  for(const m of ['qc', 'docs']){ await p.click(`[data-axsopen="${m}"]`); await p.click(`[data-axsreset="${m}"]`); await idle(); }
+  const end = JSON.parse(await all()); ok('برگشت به پیش‌فرض', JSON.stringify(end) === JSON.stringify(before));
+  console.log('access: ' + n + ' آزمون، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error('✗ ' + e.message.split('\n')[0]); process.exit(1); });

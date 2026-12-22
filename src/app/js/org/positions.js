@@ -4,7 +4,7 @@
     const r = permTraceUser(name, k), on = r.on;
     const T = {adm: 'ادمین سامانه', off: 'این بخش در این پروژه خاموش است', co: 'الگوی دسترسی تیم «' + r.v + '»', lv1: 'مدیر سامانهٔ پروژه',
       ov: on ? 'ویژگی جداگانه: داده شده' : 'ویژگی جداگانه: گرفته شده', role: 'از سمت «' + r.v + '»', inh: 'از زیرمجموعه: سمت «' + r.v + '»',
-      pos: 'حالت سمت‌محور: سمتش این اجازه را ندارد',
+      pos: 'سمتش این اجازه را ندارد', view: 'نوع دسترسی‌اش «فقط مشاهده» است',
       lv: r.v === 4 ? 'فقط مشاهده' : on ? 'از الگوی پایهٔ سمت («' + (LEVEL_SHORT[r.v] || r.v) + '»)' : 'سمتش این اجازه را ندارد'};
     if(r.by === 'acc'){ const t = r.t, P = t.P || {}, rt = (P.R && P.R.t) || '';
       if(t.by === 'exp') return {on: false, t: 'دسترسی این نفر به پایان رسیده'};
@@ -26,8 +26,10 @@
     return {emp: 6, cons: 6, own: 9, ctr: 8}[x.side || 'pm'] || 3;
   }
   function ogTplFull(x){
-    const L = ogTypLv(x), set = new Set((x.tpl || []).filter(k => PERM_CAPS.some(c => c.k === k)));
-    PERM_CAPS.forEach(c => { if(permIsBase(c.k)) return; try{ if(permLevelsOf(c.k).indexOf(L) !== -1) set.add(c.k); }catch(e){} });
+    /* بخشی که دسترسی‌اش برای این سمت صریح تنظیم شده، قالب آن را عوض نمی‌کند */
+    const ix = ogIx(), free = k => !posIsSet(ix, x.n, (capSec(ACC_CAP, k) || {}).m);
+    const L = ogTypLv(x), set = new Set((x.tpl || []).filter(k => free(k) && PERM_CAPS.some(c => c.k === k)));
+    PERM_CAPS.forEach(c => { if(permIsBase(c.k) || !free(c.k)) return; try{ if(permLevelsOf(c.k).indexOf(L) !== -1) set.add(c.k); }catch(e){} });
     return Array.from(set);
   }
   function ogTplMissing(){ return ogPositions().filter(x => ogTplFull(x).some(k => permRolesOf(k).indexOf(x.n) === -1)); }
@@ -260,11 +262,10 @@
   const tmRepaint = () => { document.querySelectorAll('.tms').forEach(el => { el.outerHTML = window.tmHtml(); }); };
   const tmReloadOg = () => { ogDescC = null; try{ ogLoad({[OG_POS_KIND]: Array.from(og.pos.entries()).map(([k, x]) => k + '¦' + JSON.stringify(x)), [OG_PER_KIND]: Array.from(og.per.values()).map(x => x.n + '¦' + JSON.stringify({side: x.side, up: x.up, fl: x.fl}))}); }catch(e){} try{ permRepaint(); }catch(e){} };
   async function tmSave(n, patch){ const isDef = OG_DEF.some(d => d.n === n), prev = og.pos.get(n) || {};
-    const o = Object.assign({}, prev, patch); if(!isDef && !o.tpl) o.tpl = []; if(!o.tier) o.tier = tierGuess(n, o.side || 'pm');
-    if((o.side || 'pm') !== 'cons') delete o.us;
+    const o = Object.assign({}, prev, patch); if(!isDef && !o.tpl) o.tpl = []; const side = o.side || (ogPos(n) || {}).side || 'pm'; if(!o.tier) o.tier = tierGuess(n, side);
+    if(side !== 'cons') delete o.us;
     await ogSaveRow(OG_POS_KIND, n, o); og.pos.set(n, o); }
-  window.tmPermOpen = pos => { try{ pcState.tab = 'rl'; pcState.rlv = ''; og.sel = pos; og.ed = ''; }catch(e){}
-    try{ window.acOpen('acc'); const m = document.getElementById('acM'); if(m){ const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.axgo = 'perm'; m.appendChild(b); b.click(); b.remove(); } }catch(e){} };
+  window.tmPermOpen = pos => window.accOpenAt({pos});
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest || !t.closest('.tms')) return;
     let adm = false; try{ adm = isAdminUser(); }catch(er){}
@@ -297,7 +298,7 @@
       { let k = patch.up, g = 0; while(k && g++ < 40){ if(k === n || k === old){ showDialog('warn', 'سلسله‌مراتب', '«' + patch.up + '» زیرمجموعهٔ همین سمت است؛ نمی‌تواند بالادستش باشد.'); return; } const y = ogPositions().find(z => z.n === k); k = y ? y.up : ''; } }
       sv.disabled = true;
       try{ if(n !== old){ const o0 = Object.assign({}, og.pos.get(old) || {}); await ogSaveRow(OG_POS_KIND, old, null); og.pos.delete(old); og.pos.set(n, o0);
-          for(const y of ogPositions().filter(z => z.up === old)) await tmSave(y.n, {up: n}); }
+          for(const y of ogPositions().filter(z => z.up === old)) await tmSave(y.n, {up: n}); await permPosRenamed(old, n); }
         await tmSave(n, patch); tm.ed = n; tm.side = patch.side; tmReloadOg(); tmRepaint(); try{ shrToast('سمت «' + n + '» ذخیره شد'); }catch(er){} }
       catch(err){ sv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
     const of = t.closest('[data-tmoff]'); if(of){ const n = of.dataset.tmoff, x = ogPositions().find(y => y.n === n) || {}; of.disabled = true;
