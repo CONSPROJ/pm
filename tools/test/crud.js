@@ -56,7 +56,7 @@ const FORM = {
       const save = async () => { if(kind !== 'report') return need(await click(SAVE), 'دکمهٔ ثبت نیست');
         await p.evaluate(() => document.querySelector('#panelWrite form, form').requestSubmit());
         /* گزارش روزانه پیش از ثبت می‌پرسد: گزارش جدا، بازبینی، یادآوری کپی */
-        for(let i = 0, n = S.log.length; i < 12 && S.log.length === n; i++) await yes('^(ثبت به‌عنوان گزارش جداگانه|ثبت بدون کپی|ثبت نهایی|ثبت گزارش|ثبت کن|ثبت|ادامه|بله.*)$', 900); };
+        const posts = () => S.log.filter(x => x.t === t && x.m === 'POST').length; for(let i = 0, n = posts(); i < 15 && posts() === n; i++) await yes('^(ثبت به‌عنوان گزارش جداگانه|ثبت بدون کپی|ثبت نهایی|ثبت گزارش|ثبت کن|ثبت|ادامه|بله.*)$', 900); };
       S.fail(t); await p.evaluate(() => { window.__toasts = []; setInterval(() => { const x = document.querySelector('#shrToast.on'); const v = x && x.textContent; if(v && !window.__toasts.includes(v)) window.__toasts.push(v); }, 80); }); await save();
       need(await srv(() => S.log.some(x => x.t === t && x.m === 'POST')), 'ثبت به سرور نرسید؛ پیام: ' + (await dialogs()));
       let dl = ''; for(let i = 0; i < 40 && !/نشد|خطا|اجازه|دسترسی|ناموفق/.test(dl); i++){ await p.waitForTimeout(250); dl = await dialogs(); }
