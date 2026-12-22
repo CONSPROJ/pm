@@ -388,7 +388,6 @@
   function feedPrefSave(p){ feedPrefC = p; feedPrefKey = FEED_PREF_K(); try{ localStorage.setItem(feedPrefKey, JSON.stringify(p)); }catch(e){} }
   /* دستهٔ نمایشی هر اعلان: نیاز به اقدام / گفتگو / کارگاه / بحرانی */
   const feedGrpOf = x => x.hse ? 'site' : (x.dcat || x.cat) === 'critical' ? 'crit' : ({due:'act', nudge:'act', mention:'talk', comment:'talk', missing:'site', done:'site'})[x.dcat || x.cat] || 'act';
-  const FEED_GRP = [['act', 'نیاز به اقدام'], ['talk', 'گفتگو'], ['site', 'کارگاه']];
   const feedGrpOff = x => { const g = feedGrpOf(x); return g !== 'act' && feedPrefs().off.indexOf(g) !== -1; };
   const feedShown = feed => (feed || []).filter(x =>
     x && FEED_CATS.indexOf(x.dcat || x.cat) !== -1 && !feedIsMuted(x) && !feedGrpOff(x));

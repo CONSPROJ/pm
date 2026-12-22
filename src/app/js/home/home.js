@@ -536,7 +536,3 @@
   }
 
   const hmSkel = n => '<div class="hm-skel">' + Array.from({length: n || 3}, () => '<i></i>').join('') + '</div>';
-  function hmGreeting(){
-    const h = new Date().getHours();
-    return h < 5 ? 'شب بخیر' : h < 12 ? 'صبح بخیر' : h < 17 ? 'روز بخیر' : h < 21 ? 'عصر بخیر' : 'شب بخیر';
-  }

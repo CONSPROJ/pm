@@ -24,24 +24,6 @@
   }
 
   /* برچسب‌های محور افقی: با مکان دقیق درصدی، بدون بریدگی */
-  function axisTicksHtml(n, xPct, label, cls){
-    // حداکثر حدود ۱۰ برچسب روی نسخهٔ وب و ۵ تا روی موبایل (کلاس t2 با CSS پنهان می‌شود)
-    const want = 10;
-    const step = Math.max(1, Math.ceil(n / want));
-    let out = '', k = 0;
-    for(let i2 = 0; i2 < n; i2++){
-      if(i2 % step !== 0 && i2 !== n - 1) continue;
-      // اگر برچسب آخر خیلی به قبلی نزدیک شد، حذفش می‌کنیم تا روی هم نیفتند
-      if(i2 === n - 1 && step > 1 && ((n - 1) % step) !== 0 && ((n - 1) % step) < step / 2) continue;
-      const x = xPct(i2);
-      const pos = x > 88 ? 'translateX(-100%)' : (x < 12 ? 'translateX(0)' : 'translateX(-50%)');
-      out += '<span class="' + (k % 2 ? 't2' : '') + '" '
-        + 'style="left:' + x.toFixed(2) + '%;transform:' + pos + '">'
-        + label(i2) + '</span>';
-      k++;
-    }
-    return '<div class="' + (cls || 'lc-x') + '">' + out + '</div>';
-  }
 
 
   /* نمودار خطی v2: مجموع، امانی و پیمانی با منحنی نرم، خط میانگین

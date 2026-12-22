@@ -495,7 +495,6 @@
   /* یک عکس برای سربرگ همهٔ صفحه‌ها (خانه، میز کار، اسناد، گزارش‌ها). ۸۸۸: تازه‌ترین عکس کارگاه (گزارش روزانه یا گالری پیشرفت)
      با شرح خودش (پیمانکار و فعالیت، محل، تاریخ)؛ اگر عکسی ثبت نشده، عکس جلد پروژه. انتخاب روی دستگاه می‌ماند تا بار بعد بی‌درنگ همان بیاید. */
   const HERO_K = () => pjLs('siteLogM.heroPick.v1');
-  const heroKey = a => a && (a.key || a.url || a.full) || '';
   const heroCap = x => x ? [x.t && x.t !== 'تصویر پروژه' ? x.t : '', x.fl, x.d ? (faDateLong(x.d) || toFa(x.d)) : ''].filter(Boolean).join(' · ') : '';
   function h3HeroPick(pj){
     pj = pj || {}; let G = null; try{ G = window.glHeroPics ? window.glHeroPics() : null; }catch(e){}
@@ -558,7 +557,6 @@
       + (pjN > 1 ? '<div class="tq-ac"><button type="button" class="tq-hb ic" data-pjsw="1" aria-haspopup="true" title="تعویض پروژه · ' + toFa(pjN) + ' پروژه" aria-label="تعویض پروژه">' + SW + '</button></div>' : '')
       + '</div>';
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tqgal]'); if(!b) return; e.preventDefault(); e.stopPropagation(); try{ window.arcOpenTab('gallery'); }catch(er){} }, true);
   function h3DeskTop(work, tk, day, dDate, adm, prc){
     const me = activeUserName();
     let nm = ''; try{ nm = welcomeName() || me; }catch(e){ nm = me; }
@@ -632,4 +630,3 @@
       else if(t === 'view'){ switchTab('view'); setTimeout(() => { const v = document.querySelector('#viewKindCaps [data-kind="' + k + '"]'); if(v) v.click(); }, 60); }
     }catch(er){}
     try{ window.scrollTo({top: 0}); }catch(er){} }, true);
-  function HM_DESK(){ try{ return window.matchMedia('(min-width:1180px)').matches; }catch(e){ return false; } }

@@ -833,8 +833,6 @@
   }
   document.addEventListener('input', e => { if(!(e.target && e.target.matches && e.target.matches('[data-ibq]'))) return; ib.q = e.target.value; clearTimeout(ibRender.__t); ibRender.__t = setTimeout(ibRender, 180); });
   window.ibRender = ibRender;
-  document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('[data-ntq]'); if(!q) return; const v = q.value.trim(), b = q.closest('.nt2-s');
-    b.querySelectorAll('.nt2-sd').forEach(g => { let n = 0; g.querySelectorAll('.pc-chip').forEach(c => { const ok = !v || c.textContent.indexOf(v) !== -1; c.hidden = !ok; if(ok) n++; }); g.hidden = !n; if(v && n) g.open = true; }); });
   /* رونوشت برای همهٔ کسانی که اعلان cap را دارند (از دسترسی‌ها ← اعلان‌ها)، بجز فرستنده و گیرندگان اصلی */
   function ntCc(cap, title, msg, skip){ try{ const me = activeUserName(), S = new Set([me].concat(skip || []).filter(Boolean).map(nameKey));
       (peopleRows || []).filter(p => p && p.name && !p.pending && p.active !== false && !S.has(nameKey(p.name))).forEach(p => { let ok = false; try{ ok = canUser(p.name, cap); }catch(e){} if(ok) ibNotify(p.name, title, msg); }); }catch(e){} }

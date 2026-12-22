@@ -501,7 +501,7 @@
     const tro = t.closest('[data-arctrn]'); if(tro){ e.preventDefault(); try{ window.ibTrOpen(tro.dataset.arctrn); }catch(er){} return; }
     const fg = t.closest('[data-arcfg]'); if(fg){ e.preventDefault(); arc.fg = fg.dataset.arcfg; arcRender(); return; }
     const v = t.closest('[data-arcv]'); if(v){ e.preventDefault(); arc.v = v.dataset.arcv; try{ localStorage.setItem('siteLogM.arcView', arc.v); }catch(er){} arcRender(); } });
-  document.addEventListener('change', e => { const t = e.target; if(t && t.matches && t.matches('#arcBody [data-arcso]')){ arc.so = t.value; arc.n = 60; arcRender(); } if(t && t.matches && t.matches('#arcBody [data-arcty]')){ arc.t = t.value; arc.n = 60; arcRender(); } });
+  document.addEventListener('change', e => { const t = e.target; if(t && t.matches && t.matches('#arcBody [data-arcso]')){ arc.so = t.value; arc.n = 60; arcRender(); } });
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest || !t.closest('#arcBody')) return;
     const tb = t.closest('[data-arctab]'); if(tb){ arc.tab = tb.dataset.arctab; arc.q = ''; arc.n = 60; arcRender(); if(arc.tab === 'trn') try{ window.ibFresh && window.ibFresh().then(() => { if(arc.tab === 'trn') arcRender(); }); }catch(er){} return; }

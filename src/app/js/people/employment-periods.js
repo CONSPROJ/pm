@@ -198,7 +198,6 @@
       if(td && !td.textContent) td.textContent = faDateLong(todayShamsi()) || toFa(todayShamsi());
     }catch(e){}
     try{
-      const he = document.getElementById('authHello'); if(he) he.hidden = !!name;
       const sb = document.getElementById('authSearchBox');
       if(sb && name) sb.hidden = true;
       const ld = document.querySelector('#userModal .auth-lead'); if(ld) ld.hidden = !!name;

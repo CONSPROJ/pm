@@ -954,9 +954,6 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-attv]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const v = b.dataset.attv; try{ localStorage.setItem('siteLogM.attv', v); }catch(er){} document.querySelectorAll('.att-wrap').forEach(w => { if(w.querySelector('[data-attv="' + v + '"]')) w.dataset.v = v; }); }, true);
 
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-b2all]'); if(!b) return; e.preventDefault();
-    const w = b.parentElement && b.parentElement.querySelector('.bld2'); if(!w) return; const all = w.classList.toggle('only-on');
-    b.firstChild.textContent = all ? 'همهٔ طبقات ' : 'فقط طبقه‌های فعال '; });
 
   /* منوی اکسل مدیریت کارگران: با انتخاب یا کلیک بیرون بسته می‌شود */
   document.addEventListener('click', e => { document.querySelectorAll('#wrkBody .wm3-xl[open]').forEach(d => { if(!d.contains(e.target) || e.target.closest('.wm3-xm button')) setTimeout(() => d.removeAttribute('open'), 0); }); });

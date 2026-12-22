@@ -35,7 +35,6 @@
   }
   const axModT = sk => { const m = accSkM(sk), t = (ACC_MODULES.find(x => x[0] === m) || [])[1] || m; return accSkO(sk) === 'pm' ? t : t + ' · ' + accOrgT(accSkO(sk)); };
   const axCapT = k => { const c = PERM_CAPS.find(x => x.k === k); return c ? c.t : k; };
-  const axCoT = {cons: 'مشاور / طراح', emp: 'کارفرما', ctr: 'پیمانکار', own: 'مالک'};
   function axSeg(attr, id, cur, base){
     return '<span class="rla-seg" role="radiogroup">' + ACC_LV_T.map((t, i) => '<button type="button" role="radio" aria-checked="' + (cur === i) + '" class="l' + i + (cur === i ? ' on' : '') + (base === i && cur !== i ? ' bs' : '') + '" data-' + attr + '="' + esc(id) + '" data-axv="' + i + '"' + (axCanEdit() ? '' : ' disabled') + '>' + t + '</button>').join('') + '</span>';
   }

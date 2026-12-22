@@ -427,7 +427,6 @@
         .then(u => { o.url = u; o.st = 'ok'; el.classList.add('ok'); em.textContent = 'بارگذاری شد'; try{ upLog([u], 'contract'); }catch(e){} })
         .catch(er => { o.st = 'bad'; el.classList.add('bad'); em.textContent = String(er && er.message || 'بارگذاری نشد').slice(0, 60); });
     });
-    B.addEventListener('change', e => { const fi = e.target.closest && e.target.closest('[data-amdfile]'); if(!fi) return; upAdd(fi.files); fi.value = ''; });
     { const z = B.querySelector('.amd-up'); if(z){
       z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
       z.addEventListener('dragleave', () => z.classList.remove('drag'));
@@ -504,7 +503,6 @@
       const tb = t.closest('[data-amdt]');
       if(tb){ const k = tb.dataset.amdt, on = !sel.has(k); on ? sel.add(k) : sel.delete(k); tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on);
         const p = B.querySelector('[data-amdp="' + k + '"]'); if(p){ p.hidden = !on; if(on){ if(k === 'b'){ bFill(); bCalc(); } const f = p.querySelector('input:not(.date-in)'); if(f) setTimeout(() => f.focus(), 30); } } return; }
-      const nv = t.closest('[data-amdsv]'); if(nv){ nv.parentNode.querySelectorAll('[data-amdsv]').forEach(x => x.classList.toggle('on', x === nv)); return; }
       const sg = t.closest('[data-amdsg]'); if(sg){ sign = +sg.dataset.amdsg; B.querySelectorAll('[data-amdsg]').forEach(x => x.classList.toggle('on', x === sg)); hint(); return; }
       const bn = t.closest('[data-amdbnew]'); if(bn){ const ty = bn.dataset.amdbnew === 's' ? 's' : 'i', box = bRows(ty); if(!box) return; box.insertAdjacentHTML('beforeend', brow({t: ty}, null)); bCalc(); const L = box.querySelectorAll('.amd-br [data-b="n"]'); if(L.length) L[L.length - 1].focus(); return; }
       if(t.closest('[data-amdbrm]')){ t.closest('.amd-br').remove(); bCalc(); return; }
@@ -1062,12 +1060,6 @@
       return {main: rs[0], adds: rs.slice(1).reverse(), all};
     });
   }
-  function cctReadParties(ed){
-    const P = Array.from(ed.querySelectorAll('.cct-p')).map(x => x.firstChild.textContent.trim()).filter(Boolean);
-    const extra = String((ed.querySelector('.cct-pin') || {}).value || '').trim();
-    if(extra) P.push(extra);
-    return Array.from(new Set(P));
-  }
   function cctAddParty(inp){
     const v = String(inp.value || '').trim(); if(!v) return;
     const box = inp.closest('.cct-ps');
@@ -1120,59 +1112,5 @@
       ctcRepaint(); try{ applyAdminFilters(); }catch(err){}
       showDialog('ok', 'ذخیره شد', 'قرارداد ذخیره شد و در دفتر فنی هم به‌روز است.');
       return;
-    }
-    const sv = t.closest('[data-cctsave]');
-    if(sv){
-      const ed = sv.closest('.cct-ed'), id = ed.dataset.cctid;
-      const g = k => String((ed.querySelector('[data-cck="' + k + '"]') || {}).value || '').trim();
-      const P = cctReadParties(ed);
-      if(!g('no') && !g('t')){ showDialog('warn', 'فرم خالی است', 'دست‌کم شماره یا عنوان قرارداد را بنویسید.'); return; }
-      const vals = {'شماره قرارداد': g('no'), 'عنوان قرارداد': g('t'), 'طرف قرارداد': P.join('، '), 'مبلغ قرارداد': toEn(g('amt')).replace(/[^\d]/g, ''), 'تاریخ شروع قرارداد': normDate(g('d')) || g('d'), 'شماره الحاقیه': g('add'), 'مبلغ پرداختی': toEn(g('paid')).replace(/[^\d]/g, '')};
-      { const r0 = id ? cctRows().find(x => String(pick(x, AD.id)) === id) : null, ne = normDate(g('end')) || g('end'), oe = r0 ? (normDate(String(cEndRaw(r0) || '')) || String(cEndRaw(r0) || '')) : '';
-        if(ne !== oe) vals['تاریخ اتمام قرارداد'] = ne; }
-      const rOld = id ? cctRows().find(x => String(pick(x, AD.id)) === id) : null;
-      const ctO = rOld ? {no: String(pick(rOld, AD.cNo) || ''), t: String(pick(rOld, AD.cTitle) || '')} : null;
-      { const tk = window.ctNoTaken(id, ctO ? ctO.no : '', g('no'));
-        if(tk){ showDialog('warn', 'شمارهٔ قرارداد تکراری است', 'شمارهٔ «' + toFa(g('no')) + '» مال قرارداد «' + (pick(tk, AD.cTitle) || '') + '» است. شمارهٔ دیگری بنویسید؛ برای جابه‌جا کردن شمارهٔ دو قرارداد، اول یکی را به شمارهٔ موقت ببرید.'); return; } }
-      sv.disabled = true;
-      /* حسن انجام کار و پیش‌پرداخت — همان ذخیرهٔ فرم دفتر فنی؛ در ویرایش با کلید شمارهٔ ذخیره‌شده */
-      try{ const ri = ed.querySelector('.a-cRet'); if(ri){ const ck = ctO ? sfCKey(ctO.no, ctO.t) : sfCKey(g('no'), g('t')); const v = parseFloat(toEn(ri.value).replace(/[^\d.]/g, ''));
-          const av = moneyNum((ed.querySelector('.a-cAdv') || {}).value || ''), apv = parseFloat(toEn((ed.querySelector('.a-cAdvP') || {}).value || '').replace(/[^\d.]/g, ''));
-          if(ck){ const base = Object.assign({}, SF_C.get(ck) || {}); if(isFinite(v)) base.ret = v; else delete base.ret; if(av) base.adv = av; else delete base.adv; if(isFinite(apv)) base.advP = apv; else delete base.advP;
-            { const pd = moneyNum((ed.querySelector('.a-cAdvPd') || {}).value || ''); if(pd) base.advPd = pd; else delete base.advPd; }
-            { const on = (ed.querySelector('.a-cAdvOn:checked') || {}).value || ''; if(on) base.advOn = on; else delete base.advOn; }
-            const o2 = Object.keys(base).length ? base : null; if(o2) SF_C.set(ck, o2); else SF_C.delete(ck); await sfSaveRow(SF_C_KIND, ck, o2).catch(() => {}); } } }catch(e){}
-      /* تکمیل کار و نرخ جریمه (جدا از ستون‌های قرارداد) */
-      { const dn = ed.querySelector('[data-cck="done"]');
-        if(dn && id){ const r0 = cctRows().find(x => String(pick(x, AD.id)) === id);
-          if(r0){ const k = cendKey(r0), old = cendCfg.get(k) || {}, rate = +toEn(g('rate')).replace(/[^\d]/g, '') || 0;
-            const o = {done: dn.checked, doneAt: dn.checked ? (old.doneAt || todayShamsi()) : '', rate};
-            if(!!old.done !== o.done || (+old.rate || 0) !== rate){ try{ await cendSave(k, o); }catch(err){ sv.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(err)); return; } } } } }
-      if(id && !Object.keys(vals).some(k => { const r0 = cctRows().find(x => String(pick(x, AD.id)) === id); return r0 && String(pick(r0, [k]) || '') !== String(vals[k] || ''); })){
-        sv.disabled = false; cct.open = ''; ctcRepaint(); try{ applyAdminFilters(); }catch(err){} showDialog('ok', 'ذخیره شد', 'تنظیم اتمام قرارداد ذخیره شد.'); return;
-      }
-      let ok;
-      if(id) ok = await sendAction({action:'update', target:'contract', id, values: vals});
-      else{
-        /* همان مسیر ثبت دفتر فنی */
-        try{
-          const r0 = await post({type:'admin', date: todayShamsi(), project: (document.getElementById('projectName') || {}).value || '', engineer: activeUserName(),
-            contracts: [{title: vals['عنوان قرارداد'], number: vals['شماره قرارداد'], party: vals['طرف قرارداد'], amount: vals['مبلغ قرارداد'], startDate: vals['تاریخ شروع قرارداد'], endDate: vals['تاریخ اتمام قرارداد'] || '', addendum: vals['شماره الحاقیه'], owner: activeUserName()}]});
-          ok = r0 && r0.state !== 'failed';
-        }catch(err){ ok = false; }
-      }
-      sv.disabled = false;
-      if(!ok){ showDialog('err', 'ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError = ''; return; }
-      if(id && ctO) try{ await window.ctRenameApply(id, ctO, {no: String(vals['شماره قرارداد'] || ''), t: String(vals['عنوان قرارداد'] || '')}); }catch(err){}
-      if(id){ const r = cctRows().find(x => String(pick(x, AD.id)) === id); if(r) Object.keys(vals).forEach(k => { try{ setCell(r, k, vals[k]); }catch(err){} }); }
-      try{ P.forEach(p1 => mergeIntoList('contractPartyList', [p1])); }catch(err){}
-      cct.open = ''; cct.neu = false;
-      try{ clearNetCache(); ctrInvalidate(); }catch(err){}
-      if(!id){ try{ await loadAdmin(); }catch(err){}
-        /* قرارداد تازه: نرخ جریمه ذخیره و همان قرارداد باز می‌شود تا جدول بها اضافه شود */
-        try{ const nr = cctRows().find(x => String(pick(x, AD.cNo) || '') === String(vals['شماره قرارداد'] || '') && String(pick(x, AD.cTitle) || '') === String(vals['عنوان قرارداد'] || ''));
-          if(nr){ const rate = +toEn(g('rate')).replace(/[^\d]/g, '') || 0; if(rate) await cendSave(cendKey(nr), {done: false, doneAt: '', rate}).catch(() => {}); cct.open = String(pick(nr, AD.id) || ''); } }catch(err){} }
-      ctcRepaint();
-      showDialog('ok', 'ذخیره شد', 'قرارداد ذخیره شد' + (P.length > 1 ? ' و برای ' + toFa(P.length) + ' طرف ثبت شد.' : '.'));
     }
   }, true);

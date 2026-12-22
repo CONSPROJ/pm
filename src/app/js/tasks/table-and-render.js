@@ -645,10 +645,6 @@
       void doneCount;
     }
 
-    const dBox = document.getElementById('taskDoneInner');
-    if(dBox) dBox.innerHTML = doneList.length
-      ? renderPersonGroups(doneList)
-      : '<div class="empty">فعالیت تکمیل‌شده‌ای نیست.</div>';
 
     const fr = document.getElementById('taskFocusReset');
     if(fr) fr.addEventListener('click', resetTaskView);
@@ -676,9 +672,6 @@
     restoreFocus(keep);
   }
 
-  const DONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="12" cy="12" r="9"/><path d="M8.2 12.3l2.5 2.5 5.1-5.4"/></svg>';
 
   let tasksAll = [];
 

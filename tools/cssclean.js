@@ -1,28 +1,16 @@
-/* پاک‌سازی CSS منبع (src/index.html) — فقط چیزهایی که هرگز اثری ندارند حذف می‌شوند:
-   ۱) قاعدهٔ مرده: همهٔ سلکتورهایش کلاس/شناسه‌ای می‌خواهند که هیچ‌جای کد غیر CSS نیامده (همان منطق build.js)
+/* پاک‌سازی CSS منبع — فقط چیزهایی که هرگز اثری ندارند حذف می‌شوند:
+   ۱) قاعدهٔ مرده: همهٔ سلکتورهایش کلاس/شناسه‌ای می‌خواهند که هیچ‌جای کد «ساخته» نمی‌شود (tools/live.js)
    ۲) اعلان پوشیده‌شده: همان سلکتور، همان @media/@supports، و قاعده‌ای بعدتر در همان بلوک <style> همان ویژگی را
       با اولویت برابر یا بیشتر (!important) دوباره می‌نویسد ← اعلان قبلی هیچ‌وقت برنده نمی‌شود.
       (مقدارهایی که شاید پشتیبانی نشوند — dvh، color-mix، -webkit- و… — جایگزین مطمئن حساب نمی‌شوند و قبلی می‌ماند)
    ۳) قاعده و @media خالی‌شده.
-   اجرا: node tools/cssclean.js src/index.html [--dry] */
+   اجرا: node tools/cssclean.js src/index.html [--dry]، بعد node tools/parts.js import src/index.html */
 const fs = require('fs'), path = require('path');
 const csstree = require(path.join(__dirname, 'node_modules', 'css-tree'));
 const [,, src, flag] = process.argv; const DRY = flag === '--dry';
 let html = fs.readFileSync(src, 'utf8');
 
-function aliveFn(html){
-  let code = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, ' ');
-  try{ code += fs.readFileSync(path.join(path.dirname(src), 'i18n-en.js'), 'utf8'); }catch(e){}
-  (html.match(/<script[^>]*\bsrc="([^"]+)"[^>]*data-inline/g) || []).forEach(t => { const f = /src="([^"]+)"/.exec(t)[1]; try{ code += fs.readFileSync(path.join(path.dirname(src), '..', f), 'utf8'); }catch(e){} });
-  const words = new Set(code.match(/[A-Za-z_][A-Za-z0-9_-]*/g) || []);
-  const pre = new Set();
-  (code.match(/['"`]([A-Za-z_][A-Za-z0-9_-]*)['"`]?\s*(\+|\$\{)/g) || []).forEach(x => { const k = /['"`]([A-Za-z_][A-Za-z0-9_-]*)/.exec(x); if(k && k[1].length >= 2) pre.add(k[1]); });
-  (code.match(/([A-Za-z_][A-Za-z0-9_-]*)\$\{/g) || []).forEach(x => { const k = x.slice(0, -2); if(k.length >= 2) pre.add(k); });
-  (code.match(/([A-Za-z_][A-Za-z0-9_-]*-)['"`]\s*(\+|\$\{)/g) || []).forEach(x => { const k = /([A-Za-z_][A-Za-z0-9_-]*-)/.exec(x); if(k && k[1].length >= 3) pre.add(k[1]); });
-  const P = Array.from(pre);
-  return t => words.has(t) || P.some(p => t.startsWith(p));
-}
-const alive = aliveFn(html);
+const LIVE = require('./live.js')(html), alive = LIVE.name;
 const RISKY = /dvh|svh|lvh|dvw|svw|lvw|color-mix|light-dark|oklch|oklab|lab\(|lch\(|-webkit-|-moz-|env\(|cqw|cqh|cqi|anchor|round\(|mod\(|rem\(|:has|text-wrap|field-sizing|interpolate-size|calc-size|@/;
 const norm = s => s.replace(/\s+/g, ' ').replace(/\s*([>+~,])\s*/g, '$1').trim();
 
@@ -105,10 +93,10 @@ blocks.forEach((B, bi) => {
     if(n.type === 'Rule' && !kf && n.prelude && n.prelude.type === 'SelectorList' && n.loc){
       const sels = n.prelude.children.toArray();
       const rec = {B, node: n, chain, order: order++, sels: [], decls: [], nested: false};
-      /* سلکتور مرده (همان منطق build.js) */
+      /* سلکتور مرده (tools/live.js) */
       const dead = sels.length && sels.every(sel => { let d = false; csstree.walk(sel, {enter(x){ if(d) return;
         if(x.type === 'PseudoClassSelector' && /^(is|where|not|has|host|nth-child|nth-last-child)$/.test(x.name)) return csstree.walk.skip;
-        if((x.type === 'ClassSelector' || x.type === 'IdSelector') && !alive(x.name)) d = true; }}); return d; });
+        if((x.type === 'ClassSelector' || x.type === 'IdSelector') && !alive(x.name)) d = true; if(x.type === 'AttributeSelector' && !LIVE.attr(x.name.name)) d = true; }}); return d; });
       if(dead){ B.cuts.push([n.loc.start.offset, n.loc.end.offset]); stat.dead++; return; }
       rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel), st: struct(sel)}));
       n.block.children.forEach(d => { if(d.type === 'Declaration'){ const v = css.slice(d.loc.start.offset, d.loc.end.offset); rec.decls.push({d, p: d.property.toLowerCase(), imp: !!d.important, safe: !RISKY.test(v)}); } else rec.nested = true; });
@@ -118,6 +106,8 @@ blocks.forEach((B, bi) => {
       return; }
     if(n.children && n.children.forEach) n.children.forEach(c => walk(c, chain, kf)); if(n.block) walk(n.block, chain, kf); })(ast, [], false);
 });
+/* margin بعدی margin-top قبلی را هم می‌پوشاند (فقط کوتاه‌نویس‌هایی که همهٔ اجزا را بازنشانی می‌کنند) */
+const isShort = (s, l) => ({margin: /^margin-(top|right|bottom|left)$/, padding: /^padding-(top|right|bottom|left)$/, 'border-radius': /^border-(top|bottom)-(left|right)-radius$/, background: /^background-(color|image|position|size|repeat|origin|clip|attachment)$/, inset: /^(top|right|bottom|left)$/, overflow: /^overflow-[xy]$/, flex: /^flex-(grow|shrink|basis)$/, transition: /^transition-(property|duration|delay|timing-function)$/}[s] || /^$/).test(l);
 const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
 /* اعلان d از قاعدهٔ r1 مرده است اگر برای «هر» سلکتور r1، قاعدهٔ دیگری با سلکتور هم‌ارز، در شرایطی که همیشه با r1 برقرار است،
    همان ویژگی را با مقدار امن بنویسد و برنده شود (important بالاتر، یا ویژگی بیشتر، یا برابر و بعدتر) */
@@ -131,7 +121,7 @@ R.forEach(r1 => {
     const cands = s1 => { const L = (byCanon.get(s1.c) || []).slice(); if(s1.st){ const seen = new Set(); s1.st.comps[s1.st.comps.length - 1].toks.forEach(t => (byTok.get(t) || []).forEach(o => { if(!seen.has(o)){ seen.add(o); if(o.rec.sels[o.i].st && covers(o.rec.sels[o.i].st, s1.st)) L.push(o); } })); } return L; };
     const covered = r1.sels.every(s1 => cands(s1).some(({rec: r2, i}) => {
       if(r2 === r1 || r2.nested || !isPrefix(r2.chain, r1.chain)) return false;
-      const ys = r2.decls.filter(y => y.p === x.p); if(!ys.length || !ys.every(y => y.safe)) return false;
+      const ys = r2.decls.filter(y => y.p === x.p || isShort(y.p, x.p)); if(!ys.length || !ys.every(y => y.safe)) return false;
       const y = ys[ys.length - 1];
       if(x.imp && !y.imp) return false; if(y.imp && !x.imp) return true;
       const c = cmp(r2.sels[i].s, s1.s); return c > 0 || (c === 0 && r2.order > r1.order); }));

@@ -367,7 +367,7 @@
     const u = permUserMap[nameKey(name)];
     return (u && Object.prototype.hasOwnProperty.call(u, k)) ? u[k] : null;
   }
-  const canPerm = (k, l) => can(k, l);   // برای جاهایی که «can» متغیر محلی است
+  // برای جاهایی که «can» متغیر محلی است
   /* «ادمین یا یکی از این اجازه‌ها» — به‌جای الگوی تکراری isAdminUser() || can(…) */
   const canAny = (...ks) => isAdminUser() || ks.some(k => can(k));
   /* موتور واحد تصمیم — «can» (کاربر فعلی) و «canUser» (هر شخص) هر دو از همین می‌گذرند تا قاعده‌ها یک جا باشند.

@@ -360,13 +360,6 @@
       try{ await mrAlias(ma.dataset.mrapply, to); await zmSaveAlias(); const r = ma.closest('.mr-ur'); if(r) r.classList.add('done'); setTimeout(() => spRender(), 240); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       return;
     }
-    const fs = t.closest('[data-mrfset]'); if(fs){
-      const r = fs.closest('.mr-ur'), z = r.dataset.mrz, f = r.querySelector('.mr-fsel').value; if(!f) return;
-      const ks = f === 'ALL' ? spFloors().map(x => x.key).join(',') : f;
-      zmFloorPairs = zmFloorPairs.filter(x => zmKey(x.z) !== zmKey(z)).concat([{z, f: ks}]);
-      try{ await zmSaveFloor(); r.classList.add('done'); setTimeout(() => spRender(), 220); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
-      return;
-    }
     const pk = t.closest('[data-mtpick]'); if(pk){ const r = pk.closest('.mt-r'), f = r.querySelector('.mt-f'), l = r.querySelector('.mt-l'); f.value = pk.dataset.mtpick; l.value = /^\d+$/.test(pk.dataset.mtpl) ? toFa(pk.dataset.mtpl) : pk.dataset.mtpl; l.setAttribute('data-list', slL1List([f.value || 'ALL'])); r.querySelectorAll('.mt-alt').forEach(x => x.classList.toggle('on', x === pk)); return; }
     const bk = t.closest('[data-mtbulk]'); if(bk){
       const L = (mt.rows || []).filter(x => x.n > 0 && !mtMatchOf(x.z).ok).map(x => [x.z, mtSuggest(x.z)]).filter(([, g]) => g && g.sc >= 0.85);
@@ -394,14 +387,5 @@
       const z = dl.dataset.mtdel; zmAliasPairs = zmAliasPairs.filter(x => zmKey(x.a) !== zmKey(z));
       try{ await zmSaveAlias(); spRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       return;
-    }
-    const sk = t.closest('[data-mtskok]'); if(sk){
-      const r = sk.closest('.mt-r'), from = r.dataset.mtsk, to = r.querySelector('.mt-l').value.replace(/\s+/g, ' ').trim();
-      if(!to || normName(to) === normName(from)) return;
-      if(!(await askConfirm('ادغام تخصص', '«' + from + '» همه‌جا (گزارش‌ها و پرونده‌ها) با «' + to + '» جایگزین می‌شود.', 'ادغام'))) return;
-      sk.disabled = true; sk.textContent = '…';
-      try{ const ok = await skRename(from, to, true); if(ok === false) throw new Error(lastServerError || 'انجام نشد');
-        mt.sk = (mt.sk || []).filter(x => x.n !== from); r.classList.add('done'); r.innerHTML = '<span class="mt-z"><b>' + esc(from) + '</b></span><i class="mt-arw">←</i><b class="mt-tob">' + esc(to) + '</b><span class="mt-chk">✓</span>'; }
-      catch(err){ sk.disabled = false; sk.textContent = 'ادغام'; showDialog('err', 'انجام نشد', friendlyErr(err)); }
     }
   });

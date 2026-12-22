@@ -331,19 +331,6 @@
       document.querySelectorAll('#rmBox [data-rmd-q]').forEach(x => x.classList.toggle('on', x === q));
       return;
     }
-    const rpT = e.target.closest('#rmPanelToggle');
-    if(rpT){
-      const p = document.getElementById('rmPanel');
-      const op = p.classList.toggle('open');
-      p.querySelector('.tt-arrow').textContent = op ? '▴' : '▾';
-      return;
-    }
-    if(e.target.closest('#rmListToggle')){
-      const p = document.getElementById('rmListPanel');
-      const op = p.classList.toggle('open');
-      p.querySelector('.tt-arrow').textContent = op ? '▴' : '▾';
-      return;
-    }
     const del = e.target.closest('[data-rmd-del]');
     if(del){
       const okc = await askConfirm('حذف یادآور', 'این یادآور حذف شود؟', 'حذف کن');
@@ -353,36 +340,6 @@
       if(typeof invalidateNudges === 'function') invalidateNudges();
       renderRemindList();
       return;
-    }
-    if(e.target.closest('#rmSend')){
-      const btn = e.target.closest('#rmSend');
-      const me = activeUserName();
-      const text = (document.getElementById('rmText').value || '').trim();
-      const date = normDate(document.getElementById('rmDate').value || '');
-      const time = document.getElementById('rmTime').value || '08:00';
-      let to = Array.from(remindPicks);
-      if(!to.length) to = Array.from(document.querySelectorAll('#rmBox .nd-p.on')).map(x => x.dataset.rmdPick);
-      if(!to.length) to = [me];
-      if(!text){ showDialog('warn','متن خالی است','بنویسید یادآور دربارهٔ چیست.'); return; }
-      if(!date){ showDialog('warn','تاریخ نامعتبر','تاریخ را به شکل ۱۴۰۵/۰۶/۳۰ وارد کنید.'); return; }
-      const at = remindAt({[N.title[0]]: 'REMIND|' + date + '|' + time});
-      if(at && at.getTime() < Date.now() - 60000){
-        const go = await askConfirm('زمان گذشته است', 'این زمان گذشته؛ یادآور فوراً می‌رسد. ثبت شود؟', 'ثبت کن');
-        if(!go) return;
-      }
-      btn.disabled = true; btn.textContent = 'در حال ثبت…';
-      let failed = 0;
-      for(const w of to){
-        const ok = await nudgeTo(w, 'یادآور', 'REMIND|' + date + '|' + time, text, '', {from: me});
-        if(!ok) failed++;
-      }
-      btn.disabled = false; btn.textContent = 'ثبت یادآور';
-      if(failed){ showDialog('err','ثبت ناقص', lastServerError || 'بعضی یادآورها ثبت نشد.'); return; }
-      document.getElementById('rmText').value = '';
-      remindPicks.clear();
-      try{ msg('ok', 'یادآور برای ' + toFa(to.length) + ' نفر ثبت شد.'); }catch(err){}
-      if(typeof invalidateNudges === 'function') invalidateNudges();
-      renderRemindList();
     }
   });
 
@@ -1289,17 +1246,6 @@
     }
 
     // منوی سه‌نقطه
-    const mn = e.target.closest('[data-cm-menu]');
-    if(mn){
-      e.preventDefault(); e.stopPropagation();
-      const item0 = mn.closest('.cm-item');
-      const box2 = item0 ? item0.querySelector('.cm-menu') : null;
-      const wasOpen = box2 && !box2.hidden;
-      document.querySelectorAll('.cm-menu').forEach(m => { m.hidden = true; });
-      document.querySelectorAll('.cm-more.on').forEach(b2 => b2.classList.remove('on'));
-      if(box2 && !wasOpen){ box2.hidden = false; mn.classList.add('on'); }
-      return;
-    }
     if(!e.target.closest('.cm-menu')){
       document.querySelectorAll('.cm-menu').forEach(m => { m.hidden = true; });
       document.querySelectorAll('.cm-more.on').forEach(b2 => b2.classList.remove('on'));

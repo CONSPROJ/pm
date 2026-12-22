@@ -867,63 +867,6 @@
     root.querySelectorAll(':scope > .tks-p').forEach(p => p.classList.toggle('open', !was && p === pane));
     try{ t.scrollIntoView({inline:'nearest', block:'nearest', behavior:'smooth'}); }catch(err){}
   }, true);
-  function personSectionsHtml(items){
-    const isGeneral = r => String(pick(r,T.side) || '').trim() === GENERAL_SIDE;
-    const isChore = r => String(pick(r,T.side) || '').trim() === CHORE_SIDE;
-    const isMinute = r => r.__admKind === 'minute';
-    const isExec = r => !r.__adm || r.__exec === true;
-    const general = items.filter(isGeneral);
-    const chores  = items.filter(isChore);
-    const rest0 = items.filter(r => !isGeneral(r) && !isChore(r));
-    const minutes = rest0.filter(isMinute);
-    const rest = rest0.filter(r => !isMinute(r));
-    const exec = rest.filter(isExec);
-    const adm  = rest.filter(r => !isExec(r));
-
-    const secs = [
-      {list: general, label:'فعالیت ابلاغی', ico: SEC_ICON.general},
-      {list: chores,  label:'فعالیت عمومی',  ico: SEC_ICON.chore},
-      {list: exec,    label:'اجرایی',        ico: SEC_ICON.exec},
-      {list: minutes, label:'صورتجلسه',      ico: SEC_ICON.minute},
-      {list: adm,     label:'دفتر فنی',      ico: SEC_ICON.adm}
-    ].filter(x => x.list.length);
-
-    if(!secs.length) return tasksByPosHtml(items);
-
-    // هر نوع فعالیت، پنجرهٔ تاشوی خودش را دارد و پیش‌فرض بسته است
-    // حتی وقتی فقط یک نوع باشد، تا ساختار برای همه یکسان بماند
-    return secs.map(x => {
-      let done = 0;
-      x.list.forEach(r => { if(taskStatus(r).cls === 'done') done++; });
-      // چند مورد از این دسته هشدار دارند؟
-      let alerts = 0;
-      x.list.forEach(r => {
-        const st2 = taskStatus(r);
-        if(st2.cls === 'done') return;
-        if(criticalOf(pick(r,T.id) || r.__admId, pick(r,T.due), false,
-             {kind: r.__admKind || 'task', startRaw: pick(r,T.start), review: inReview(r)})) alerts++;
-      });
-
-      return '<div class="subsec' + (alerts ? ' has-alert' : '') + '">'
-        + '<button type="button" class="subsec-head">'
-        +   '<span class="ss-ico">' + x.ico + '</span>'
-        +   '<b>' + x.label + '</b>'
-        +   '<span class="n">' + toFa(x.list.length) + ' مورد'
-        +     (done ? ' · ' + toFa(done) + ' انجام‌شده' : '') + '</span>'
-        +   '<span class="ss-ar">▾</span>'
-        +   (alerts
-              ? '<span class="sec-alert-wrap">'
-                + '<span class="sec-alert" data-secjump="1" '
-                +   'title="' + toFa(alerts) + ' مورد نیازمند پیگیری">'
-                +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-                +   'stroke-width="2.2" stroke-linecap="round">'
-                +   '<path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></span>'
-                + '<span class="sec-count">' + toFa(alerts) + '</span></span>'
-              : '')
-        + '</button>'
-        + '<div class="subsec-body">' + tasksByPosHtml(x.list) + '</div></div>';
-    }).join('');
-  }
 
   // هر بخش (اجرایی، صورتجلسه، اداری) داخل پنجرهٔ تاشو و پیش‌فرض بسته
 
@@ -941,26 +884,4 @@
   }
 
   // گروه‌بندی بر اساس نام افراد — برای هر دو پنجرهٔ باز و تکمیل‌شده
-  function renderPersonGroups(list, idPrefix){
-    const pre = idPrefix || 'doneP';
-    const people = new Map();
-    const push = (p, r) => {
-      if(!people.has(p)) people.set(p, []);
-      people.get(p).push(r);
-    };
-    (list || []).forEach(r => {
-      const who = [pick(r,T.m1), pick(r,T.m2)].filter(Boolean);
-      if(who.length) who.forEach(p => push(p, r));
-      else push('بدون مسئول', r);
-    });
-    const sp = taskPeopleSplit(people);
-    return tkLevelsHtml(sp, people, (p, i) => {
-        const items = people.get(p);
-        return '<div class="eng foldable" id="'+pre+i+'">'
-          + '<button type="button" class="eng-head">' + avatarHtml(p) + personName(p)
-          + '<span class="meta">' + toFa(items.length) + ' مورد</span>'
-          + '<span class="eng-ar">▾</span></button>'
-          + '<div class="eng-body">' + personSectionsHtml(items) + '</div></div>';
-      }, pre);
-  }
 

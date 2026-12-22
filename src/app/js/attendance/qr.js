@@ -120,7 +120,7 @@
     m.innerHTML = '<div class="axq-r ' + kind + '" role="alertdialog" aria-live="assertive"><span class="axq-ri">' + (kind === 'run' ? '<i class="axq-sp"></i>' : kind === 'ok' || kind === 'out' ? AXQ_I.ok : AXQ_I.bad) + '</span><b>' + esc(title) + '</b>' + (sub ? '<small>' + sub + '</small>' : '')
       + (kind === 'run' ? '' : '<span class="axq-ra">' + (extra || '') + '<button type="button" class="axq-rb" data-axqrx="1">باشه</button></span>') + '</div>';
     document.body.appendChild(m);
-    m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-axqrx]')){ m.remove(); return; } const g = e.target.closest('[data-axqgo]'); if(g){ m.remove(); try{ window.wsOpen ? window.wsOpen('att') : null; }catch(er){} } });
+    m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-axqrx]')){ m.remove(); return; } });
     return m;
   }
   const AXQ_GAP = 15;   /* دقیقه: اسکن دوباره در این فاصله «تکراری» است */

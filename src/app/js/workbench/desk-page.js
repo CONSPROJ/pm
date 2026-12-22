@@ -8,13 +8,6 @@
       return attThumb(a) || ''; }catch(e){ return ''; }
   }
   /* آخرین عکس‌های کارگاه (گالری و گزارش روزانه، اگر خوانده شده‌اند) و تصاویر پروژه؛ نقشه نه */
-  function wsHeroPics(){
-    const out = [], seen = new Set();
-    const push = (a, cap) => { if(!a || out.length >= 4) return; const u = a.key || a.url || ''; if(!u || seen.has(u)) return; const h = wsImgFull(a); if(!h) return; seen.add(u); out.push({h, cap: cap || ''}); };
-    try{ (window.glPhotosNow ? window.glPhotosNow() : []).filter(x => x.src === 'pg' || x.src === 'rep').slice(0, 8).forEach(x => push(x.a, [x.t, x.fl, x.d ? (faDateLong(x.d) || toFa(x.d)) : ''].filter(Boolean).join(' · '))); }catch(e){}
-    try{ const pj = pjCur() || {}; (pj.images || []).forEach((u, i) => { const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return; let a = null; try{ a = attachList(u)[0]; }catch(e){} push(a, ''); }); }catch(e){}
-    return out;
-  }
   /* بی‌عکس: طرح خطی ساختمان و جرثقیل روی رنگ پروژه */
   const WS_HERO_ART = '<svg viewBox="0 0 420 260" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M40 250h340"/><path d="M90 250V96h150v154"/><path d="M90 96h150M90 127h150M90 158h150M90 189h150M90 220h150"/><path d="M115 96v154M140 96v154M165 96v154M190 96v154M215 96v154" opacity=".55"/><path d="M90 96V74M115 96V80M140 96V74M165 96V80M190 96V74M215 96V80M240 96V74" opacity=".7"/><path d="M290 250V40"/><path d="M290 40H120M290 40h70"/><path d="M290 22l-170 18M290 22l70 18M290 22v18"/><path d="M290 70l12-30M290 100l12-30M290 130l12-30M290 160l12-30M290 190l12-30M290 220l12-30" opacity=".5"/><rect x="338" y="40" width="20" height="13"/><path d="M168 40v62"/><rect x="160" y="102" width="16" height="9"/></svg>';
   /* عنوان بالای میز کار: نام پروژه (بی سلام و نام شخص) */
@@ -280,11 +273,6 @@
     rep: ['گزارش‌ها فقط‌خواندنی‌اند و از داده‌هایی که ثبت شده ساخته می‌شوند.', 'بازهٔ زمانی هر گزارش را بالای همان گزارش انتخاب کنید.', 'خروجی PDF و اکسل داخل هر گزارش است.']
   };
   window.PG_TIPS = PG_TIPS;
-  function wsHeroHtml(qrow, L, pins){
-    const M = new Map((L || []).map(x => [x.k, x]));
-    const top = pageHeroTop('w:', new Set(M.keys()), (pins || []).concat(['tasks', 'crew', 'wrk', 'apv', 'prc', 'ctr']));
-    return pageHeroHtml({key: 'desk', section: 'میز کار', tips: PG_TIPS.desk, chips: top.map(k => ({attr: 'data-ws="' + k + '"', ic: M.get(k).ic() || '', t: M.get(k).t})), tail: qrow});
-  }
   /* کنسول مدیریت: وضعیت سامانه در یک نگاه — کاربران، پشتیبان، ورود ناموفق، خطاهای برنامه و نسخهٔ سایت */
   function wsAdmHead(){
     let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return '';

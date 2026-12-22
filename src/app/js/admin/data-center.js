@@ -34,7 +34,6 @@
     dcNames = m;
     return m;
   }
-  const DC_T = {person:'فرد', ctr:'پیمانکار', party:'طرف قرارداد', alias:'مستعار'};
   const DC_I = {
     names:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.7-3.4 3.2-5.2 6-5.2s5.3 1.8 6 5.2"/><path d="M16 11h5M18.5 8.5v5"/></svg>',
     link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
@@ -253,7 +252,6 @@
     const t = e.target;
     const f = t.closest('[data-zmf]'); if(f){ zmState.f = f.dataset.zmf; return renderDataCenter(); }
     const rr = t.closest('[data-zmrow]'); if(rr){ zmState.open = zmState.open === rr.dataset.zmrow ? '' : rr.dataset.zmrow; return renderDataCenter(); }
-    if(t.closest('[data-zmreload]')){ zmState.rows = null; return renderDataCenter(); }
     const al = t.closest('[data-zmal]');
     if(al){
       const to = String((al.closest('.dc-act').querySelector('.zm-in') || {}).value || '').trim();
@@ -366,13 +364,13 @@
         if(e.target.id === 'zmQ'){
           zmState.q = e.target.value;
           clearTimeout(box.__zt);
-          box.__zt = setTimeout(() => { renderDataCenter().then(() => { const i = document.getElementById('zmQ'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250);
+          box.__zt = setTimeout(() => { renderDataCenter().then(() => { }); }, 250);
           return;
         }
         if(e.target.id !== 'dcQ') return;
         dcState.q = e.target.value;
         clearTimeout(box.__qt);
-        box.__qt = setTimeout(() => { renderDataCenter().then(() => { const i = document.getElementById('dcQ'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250);
+        box.__qt = setTimeout(() => { renderDataCenter().then(() => { }); }, 250);
       });
       box.addEventListener('click', dcClick);
     }

@@ -177,11 +177,6 @@
     if(io) io.value = O ? toFa(O) : ''; if(is) is.value = S ? toFa(S) : '';
     try{ totals(); saveDraft(); }catch(err){}
   }, true);
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-rwseq]'); if(!b) return;
-    const el = b.closest('.crew'); delete el.dataset.spl; const bx = el.querySelector('.rw-split'); if(bx) bx.dataset.k = '';
-    crewPaint(el); try{ saveDraft(); }catch(err){}
-  });
 
   /* ====== عکس هر ردیف گزارش ======
      هر ردیف پیمانکار و هر مشکل می‌تواند چند عکس داشته باشد. عکس پیش از آپلود
@@ -523,11 +518,6 @@
      داده می‌شود؛ پیش از آن سند هنوز دست خودمان است و پرداخت معنا
      ندارد. اگر از قبل وضعیتی ثبت شده باشد، همیشه دیده می‌شود. */
   /* نشان واحد پول برای کپسول مبلغ */
-  const MONEY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    + 'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
-    + '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/>'
-    + '<circle cx="12" cy="12" r="2.6"/>'
-    + '<path d="M6 9.5v5M18 9.5v5"/></svg>';
 
   const PAY_PART = 'پرداخت جزئی';
   const PAY_STATES = ['پرداخت نشده','در حال پرداخت','پرداخت شده'];

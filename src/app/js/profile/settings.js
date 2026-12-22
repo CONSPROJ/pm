@@ -266,7 +266,7 @@
     msgs:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1120.5 12z"/></svg>'
   };
 
-  const PF_LV_NAME = LEVEL_SHORT;   /* نام سطح‌ها فقط از LEVEL_DEF */
+  /* نام سطح‌ها فقط از LEVEL_DEF */
   const PF_I = {
     cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
     msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1120.5 12z"/></svg>',
@@ -344,13 +344,6 @@
     const v = b.dataset.ui2p, H = document.documentElement; H.classList.toggle('ui2', v !== '0'); if(v !== '0') H.dataset.ui2p = v; else delete H.dataset.ui2p;
     try{ localStorage.setItem('siteLogM.themeUi2', v); }catch(er){}
     b.parentElement.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); }, true);
-  document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-ui2def]'); if(!b) return; e.preventDefault(); e.stopPropagation(); if(!isAdminUser()) return;
-    const H = document.documentElement, v = H.classList.contains('ui2') ? (H.dataset.ui2p || 'b') : '0'; b.disabled = true;
-    try{ const L = await fxList(RULES_K, true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}); cur.ui2Def = v;
-      await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.assign(window.__pmRules, cur);
-      try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(er){}
-      shrToast('ظاهر فعلی پیش‌فرض این پروژه شد'); try{ b.closest('.st2-line, .st-line, div').querySelectorAll('[data-ui2p]').forEach(x => x.classList.toggle('def', x.dataset.ui2p === v)); }catch(er){} }
-    catch(err){ showDialog('err', 'ذخیره نشد', friendlyErr(err)); } b.disabled = false; }, true);
   function stSeg(key, cur, opts){
     return '<span class="st2-seg" role="radiogroup">' + opts.map(([v, t]) =>
       '<button type="button" role="radio" aria-checked="' + (String(cur) === String(v)) + '" class="' + (String(cur) === String(v) ? 'on' : '')

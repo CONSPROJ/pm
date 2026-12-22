@@ -225,7 +225,7 @@
   }
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-ctctog]');
-    document.querySelectorAll('.ctc-mini.open').forEach(m => { if(!t || m !== t.parentElement){ m.classList.remove('open'); const b = m.querySelector('[data-ctctog]'); if(b) b.setAttribute('aria-expanded', 'false'); } });
+    document.querySelectorAll('.ctc-mini.open').forEach(m => { if(!t || m !== t.parentElement){ m.classList.remove('open'); } });
     if(!t) return;
     e.preventDefault(); e.stopPropagation();
     const m = t.parentElement, on = m.classList.toggle('open');

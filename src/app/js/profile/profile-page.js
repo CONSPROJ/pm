@@ -488,7 +488,7 @@
         scTo(document.getElementById('mgGen'));
       }else if(go === 'rem'){
         const rp = document.getElementById('rmPanel');
-        if(rp && !rp.classList.contains('open')){ const t2 = document.getElementById('rmPanelToggle'); if(t2) t2.click(); }
+        if(rp && !rp.classList.contains('open')){ }
         scTo(document.getElementById('mgRem'));
       }else if(go === 'crit'){
         scTo(document.getElementById('mgCrit'));
@@ -518,7 +518,6 @@
     if(document.getElementById('rmListBody')) renderRemindList();
 
     // کادر ابلاغ فعالیت در پروفایل
-    if(document.getElementById('genBoxProfile')) wireGeneralBox('genBoxProfile');
     if(document.getElementById('genListBodyPf')){
       loadGeneralList('genListBodyPf');
 
@@ -591,13 +590,6 @@
     if(me && (canAny('users.manage'))
        && document.getElementById('adminPanel')) renderAdminPanel();
 
-    const ulT = document.getElementById('userLogToggle');
-    if(ulT) ulT.addEventListener('click', () => {
-      const box = document.getElementById('userLog');
-      const open = box.classList.toggle('open');
-      ulT.querySelector('.tt-arrow').textContent = open ? '▴' : '▾';
-      if(open) renderUserLog();      // فقط در اولین باز شدن خوانده می‌شود
-    });
 
     const lo = document.getElementById('pfLogout');
     if(lo) lo.addEventListener('click', () => {
@@ -650,18 +642,6 @@
       openMessages(b4.dataset.openChat);
     }));
 
-    const pfChat = document.getElementById('pfChat');
-    if(pfChat){
-      pfChat.scrollTop = pfChat.scrollHeight;
-      pfChat.addEventListener('click', async e => {
-        const b3 = e.target.closest('[data-nread]');
-        if(!b3) return;
-        b3.disabled = true;
-        await sendAction({action:'nudgeRead', id: b3.dataset.nread});
-        clearNetCache();
-        renderProfile();
-      });
-    }
 
     const nm = document.getElementById('pfName');
     /* «نام نمایشی» پیش‌تر صفحهٔ ورود را باز می‌کرد. حالا: مدیر کاربران

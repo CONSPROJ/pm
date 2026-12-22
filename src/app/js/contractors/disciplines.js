@@ -2,13 +2,6 @@
      یک فهرست برای همه: رشتهٔ فعالیت‌ها، رشتهٔ افراد، دیسیپلین پرونده‌های پیمانکار
      و رشتهٔ اسناد طراحی. تغییر نام یا یکی کردن، همهٔ این‌ها را با هم عوض می‌کند. */
   let discData = null, discBusy = false, discOpen = '';
-  async function discEnsure(force){
-    if((discData && !force) || discBusy) return;
-    discBusy = true;
-    try{ const b = await fetchBundle(normDate(dateInput.value) || todayShamsi()); discData = {tasks: (b && b.tasks) || [], designs: (b && b.admin && b.admin.designs) || []}; }catch(e){ discData = {tasks: [], designs: []}; }
-    discBusy = false;
-    try{ ctcRepaint(); }catch(e){}
-  }
   function discUsage(){
     const m = new Map();
     const g = n => { n = String(n == null ? '' : n).trim(); if(!n) return null; let o = m.get(n); if(!o){ o = {n, t: 0, c: 0, p: 0, d: 0}; m.set(n, o); } return o; };
@@ -49,13 +42,7 @@
   }
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest || !t.closest('.dsc2')) return;
-    const au = t.closest('[data-discauto]'); if(au){ au.disabled = true; au.textContent = 'در حال بررسی همه…'; daDone = false; await daRun(true); await discEnsure(true); ctcRepaint(); return; }
     const op = t.closest('[data-discop]'); if(op){ discOpen = discOpen === op.dataset.discop ? '' : op.dataset.discop; ctcRepaint(); return; }
-    const ad = t.closest('[data-discadd]');
-    if(ad){ const i = t.closest('.dsc2').querySelector('.dsc2-in'), v = String(i.value || '').replace(/\s+/g, ' ').trim(); if(!v) return;
-      if(discUsage().some(x => x.n === v)){ showDialog('warn', 'از قبل هست', '«' + v + '» در فهرست هست.'); return; }
-      ad.disabled = true; try{ await kxListAdd(TK_CAT_KIND, v); tkCatHidden.delete(v); try{ await kxListDel(TK_CAT_HIDE, v); }catch(err){} tkCatList.push(v); clearNetCache(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
-      ctcRepaint(); return; }
     const rn = t.closest('[data-discren]');
     if(rn){ const v = rn.closest('.dsc2-ed').querySelector('.dsc2-nn').value; rn.disabled = true; await discRename(rn.dataset.discren, v); ctcRepaint(); return; }
     const dl = t.closest('[data-discdel]');
@@ -65,7 +52,7 @@
       tkCatHidden.add(n); try{ await kxListAdd(TK_CAT_HIDE, n); }catch(err){}
       tkCatList = tkCatList.filter(x => x !== n); discOpen = ''; clearNetCache(); ctcRepaint(); }
   }, true);
-  document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('dsc2-in')){ e.preventDefault(); const b = e.target.closest('.dsc2').querySelector('[data-discadd]'); if(b) b.click(); } });
+  document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('dsc2-in')){ e.preventDefault(); } });
   /* ====== تخصص‌ها ======
      همهٔ تخصص‌ها از گزارش‌های روزانه، پرونده‌های پیمانکار و فهرست پروژه، با شمار
      کاربرد. تخصص‌های شبیه (تکراری) پیشنهاد می‌شوند تا یکی شوند. تغییر نام یا

@@ -557,8 +557,6 @@
     else if(t.matches('[data-wshdwhyin]')) wsh.dwhy = t.value;
     else if(t.matches('[data-wsht]')){ if(t.dataset.wsht === '1') wsh.t1 = t.value; else wsh.t2 = t.value; }
     else return;
-    if(t.matches('[data-wshwhyin], [data-wshewhyin], [data-wshdwhyin]'))
-      t.parentElement.querySelectorAll('.wsh-c.on').forEach(x => x.classList.remove('on'));
   });
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;

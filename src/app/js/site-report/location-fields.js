@@ -324,13 +324,6 @@
     if(t.closest('[data-spkok]') && spk.f){ const keep = spk.z && spk.si && spPartsOf(spk.z).indexOf(spk.si.value) !== -1; spPickSet(keep ? null : ''); }
   });
   /* دکمهٔ «طبقه/واحد» کنار هر محل کارکرد */
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-sppick]'); if(!b) return;
-    e.preventDefault();
-    const box = b.closest('.crew-grid, .issue-meta, .rw-body, .field-row, form') || document;
-    const zi = box.querySelector('.c-zone, .m-zone, .i-zone'), si = box.querySelector('.c-sub, .m-sub');
-    if(zi) spPickOpen(zi, si);
-  });
   window.coGo = no => { co.tab = 'list'; co.f = 'all'; co.ty = ''; co.q = no || ''; window.wpickSetMode && window.wpickSetMode('co'); };
   function coRead(){
     const host = document.getElementById('coArea'); if(!host || !co.draft) return; const D = co.draft;

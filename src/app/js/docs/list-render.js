@@ -31,12 +31,6 @@
     return dsDone(st) ? 'ok' : (st === 'نیاز به اصلاح' || st === 'رد شده') ? 'bad' : st === 'نزد مشاور/کارفرما' ? 'ext' : 'info';
   }
   document.addEventListener('click', e => {
-    const gp = e.target.closest && e.target.closest('[data-dsgrpp]');
-    if(gp){
-      dsGrpPerson = !dsGrpPerson; try{ localStorage.setItem(pjLs('siteLogM.dsGrpP'), dsGrpPerson ? '1' : ''); }catch(err){}
-      try{ applyAdminFilters(); }catch(err){}
-      return;
-    }
     const g = e.target.closest && e.target.closest('[data-dsgrp]');
     if(g){
       dsGrpMode = g.dataset.dsgrp; try{ localStorage.setItem(pjLs('siteLogM.dsGrp2'), dsGrpMode); }catch(err){}

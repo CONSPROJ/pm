@@ -991,8 +991,8 @@
       try{ if(k === 'sp'){ switchTab('tasks'); window.wsSet('sp'); } else if(k === 'vnd'){ switchTab('tasks'); window.wsSet('vnd'); } else if(k === 'kpi') window.wsFire('fxgo', 'sc'); else if(k === 'chart') window.ogDeskOpen(); else if(k === 'disc') window.discOpen(); }catch(er){} return; }
     const g = e.target.closest && e.target.closest('[data-phgo], [data-phjump], [data-phdup]'); if(!g || !g.closest('#ctDir, .ctd-host')) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if(g.dataset.phjump){ const el = document.getElementById('phbKx'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
-    if(g.dataset.phdup){ ctdState.tab = 'match'; try{ kxState.tab = 'sug'; kxState.open = ''; }catch(er){} ctcRepaint(); setTimeout(() => { const el = document.getElementById('phbKx'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60); return; }
+    if(g.dataset.phjump){ return; }
+    if(g.dataset.phdup){ ctdState.tab = 'match'; try{ kxState.tab = 'sug'; kxState.open = ''; }catch(er){} ctcRepaint(); setTimeout(() => { }, 60); return; }
     const v = g.dataset.phgo;
     if(v === 'staff'){ ctdState.tab = 'staff'; }
     else if(v.indexOf('ty:') === 0){ ctdState.tab = 'list'; ctdState.ty = v.slice(3); ctdState.f = 'all'; }

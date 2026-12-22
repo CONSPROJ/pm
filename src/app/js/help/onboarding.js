@@ -44,33 +44,6 @@
     tourWelcome();
   }
 
-  const TOUR_HERO = '<svg viewBox="0 0 420 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
-    + '<defs><linearGradient id="twG" x1="0" y1="0" x2="0" y2="1">'
-    +   '<stop offset="0" stop-color="#fff" stop-opacity=".28"/>'
-    +   '<stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>'
-    + '<circle cx="330" cy="46" r="22" fill="#fff" opacity=".18"/>'
-    + '<circle cx="330" cy="46" r="12" fill="#fff" opacity=".35"/>'
-    + '<g>'
-    +   '<rect class="bld" x="40"  y="78" width="46" height="72" rx="4" fill="url(#twG)"/>'
-    +   '<rect class="bld" x="96"  y="48" width="58" height="102" rx="4" fill="url(#twG)"/>'
-    +   '<rect class="bld" x="164" y="66" width="40" height="84" rx="4" fill="url(#twG)"/>'
-    +   '<rect class="bld" x="214" y="30" width="64" height="120" rx="4" fill="url(#twG)"/>'
-    +   '<rect class="bld" x="288" y="88" width="50" height="62" rx="4" fill="url(#twG)"/>'
-    + '</g>'
-    + '<g fill="#fff" opacity=".55">'
-    +   '<rect x="106" y="60" width="8" height="8" rx="1.5"/><rect x="122" y="60" width="8" height="8" rx="1.5"/>'
-    +   '<rect x="138" y="60" width="8" height="8" rx="1.5"/><rect x="106" y="78" width="8" height="8" rx="1.5"/>'
-    +   '<rect x="138" y="78" width="8" height="8" rx="1.5"/><rect x="226" y="44" width="9" height="9" rx="1.5"/>'
-    +   '<rect x="242" y="44" width="9" height="9" rx="1.5"/><rect x="258" y="44" width="9" height="9" rx="1.5"/>'
-    +   '<rect x="226" y="64" width="9" height="9" rx="1.5"/><rect x="258" y="64" width="9" height="9" rx="1.5"/>'
-    +   '<rect x="242" y="84" width="9" height="9" rx="1.5"/>'
-    + '</g>'
-    + '<g class="crane" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85">'
-    +   '<path d="M372 150V26"/><path d="M340 30h78"/><path d="M372 26l-14 8M372 26l14 8"/>'
-    +   '<path d="M408 30v26" stroke-width="1.6"/><rect x="402" y="56" width="12" height="9" rx="1.5" fill="#fff" stroke="none"/>'
-    + '</g>'
-    + '<path d="M0 149.5h420" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>'
-    + '</svg>';
 
 
   /* ================= معرفی متحرک سامانه =================

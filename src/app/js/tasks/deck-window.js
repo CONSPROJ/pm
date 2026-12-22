@@ -766,7 +766,6 @@
     bg.addEventListener('click', async e => {
       if(e.target === bg){ closeDeck(); return; }
       if(e.target.closest('[data-dk-close]')){ closeDeck(); return; }
-      if(e.target.closest('[data-dk-branchback]')){ deckBranch = ''; deckShowCats(); return; }
       const dhb = e.target.closest('[data-dh-b]');
       if(dhb){ deckHubB = dhb.dataset.dhB; deckShowCats(true); const bx = document.querySelector('#deckCats .dh-box'); if(bx){ bx.classList.remove('dh-fade'); void bx.offsetWidth; bx.classList.add('dh-fade'); } return; }
       const dw = e.target.closest('[data-dh-who]');
@@ -946,16 +945,6 @@
           if(ar) ar.textContent = bd.hidden ? '▾' : '▴';
           /* باز شدن پایین کارت زیر نوار پایین گم می‌شد: بدنه در دید آورده می‌شود */
           if(!bd.hidden) requestAnimationFrame(() => { try{ bd.scrollIntoView({block:'nearest', behavior:'auto'}); }catch(err){} });
-        }
-        return;
-      }
-      const gh = e.target.closest('[data-dk-gopen]');
-      if(gh){
-        const box = gh.parentElement.querySelector('.dk-gbtns');
-        if(box){
-          box.hidden = !box.hidden;
-          const ar = gh.querySelector('.dk-gar');
-          if(ar) ar.textContent = box.hidden ? '▾' : '▴';
         }
         return;
       }
