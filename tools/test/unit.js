@@ -92,6 +92,22 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
   F.setFloorHooks({override: z => z === 'انباری' ? ['B2'] : null, canon: z => z === 'پاگرد' ? 'طبقه ۴' : z, pent: u => u === '501'}); eq('طبقهٔ دستی، نام اصلی و پنت‌هاوس', ['انباری', 'پاگرد', 'پنت‌هاوس'].map(F.floorKeysOf), [['B2'], ['4'], ['5']]);
   F.setBuilding([fl('V1:*', 'ویلا ۱ — کل', [], {blk: 'V1', kind: 'blk'}), fl('V1:2', 'ویلا ۱ · طبقهٔ ۲', [], {blk: 'V1'}), fl('V12:*', 'ویلا ۱۲ — کل', [], {blk: 'V12', kind: 'blk'}), fl('V12:2', 'ویلا ۱۲ · طبقهٔ ۲', [], {blk: 'V12'})], ['V1:*']); F.setFloorHooks({blocks: () => [{c: 'V1', n: 'ویلا ۱'}, {c: 'V12', n: 'ویلا ۱۲'}]});
   eq('چند بلوک', ['ویلا ۱۲ طبقه ۲', 'ویلا ۱', 'V12:2', 'v1:طبقه ۹'].map(F.floorKeysOf), [['V12:2'], ['V1:*'], ['V12:2'], ['V1:*']]); eq('نمای تعیین‌شده', F.FACADE_KEYS, ['V1:*']); }
+/* موعد و هشدار اسناد */
+{ const D = await lib('due'), dt = await lib('date'), ago = n => dt.faAddDays(dt.todayShamsi(), -n), R0 = {};
+  D.setDueRules((k, d) => k in R0 ? R0[k] : d);
+  const st = (rv, x, log) => Object.assign({'شناسه': '7', 'وضعیت رسیدگی': rv, 'مبلغ صورت وضعیت': '1000', rvStageLog: log || []}, x), at = (to, n) => st(to, {}, [{from: 'x', to, date: ago(n)}]);
+  const lv = (k, r) => (D.admCardHot(k, r) ? 'hot' : D.admCardAlert(k, r) ? 'warm' : '');
+  eq('در حال تنظیم: هشدار بعد از ۵، بحرانی بعد از ۱۵ روز', [5, 6, 15, 16].map(n => lv('statement', st('در حال تنظیم', {'تاریخ ارسال': ago(n)}))), ['', 'warm', 'warm', 'hot']);
+  eq('موعد سند', [4, 3, 0, -1].map(n => lv('statement', st('', {'موعد اتمام': ago(-n)}))), ['', 'warm', 'warm', 'hot']);
+  eq('مهلت مرحله', [3, 4, 7, 8].map(n => lv('statement', at('تأیید داخلی', n))), ['', 'warm', 'warm', 'hot']);
+  eq('نزد کارفرما', [2, 3, 7, 8].map(n => lv('statement', at('بررسی کارفرما', n))), ['', 'warm', 'warm', 'hot']);
+  eq('موعد تعیین‌شده جای مهلت مرحله را می‌گیرد', [9, 1, -1].map(n => lv('statement', st('تأیید داخلی', {}, [{to: 'تأیید داخلی', date: ago(20)}, {type: 'due', st: 'تأیید داخلی', due: ago(-n)}]))), ['', 'warm', 'hot']);
+  eq('سند بسته هشدار ندارد', [lv('statement', st('پرداخت شده', {'تاریخ ارسال': ago(90)})), lv('statement', at('کنسل شده', 90)), lv('letter', {'شناسه': '1', 'وضعیت ابلاغ': 'برون‌سازمانی', 'موعد اتمام': ago(9)})], ['', '', '']);
+  eq('موعد مرحله از مهلت استاندارد', (o => [o.src, o.left, o.st])(D.stageDueOf('statement', at('تأیید داخلی', 2))), ['sla', 5, 'تأیید داخلی']);
+  eq('متن مانده', [-2, 0, 1, 3].map(D.dueLeftTxt), ['۲ روز گذشته', 'امروز', 'فردا', '۳ روز مانده']);
+  Object.assign(R0, {bellWarnDays: 2, admHotDays: 4, 'sla.a.تأیید داخلی.q': true}); D.setDueRules((k, d) => k in R0 ? R0[k] : d);
+  eq('قوانین تغییرکرده', [2, 3, 5].map(n => lv('statement', st('در حال تنظیم', {'تاریخ ارسال': ago(n)}))).concat(lv('statement', at('تأیید داخلی', 90))), ['', 'warm', 'hot', '']);
+  D.setDueHooks({muted: id => id === '7'}); eq('هشدار بسته‌شده', lv('statement', st('', {'موعد اتمام': ago(9)})), ''); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

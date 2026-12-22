@@ -82,7 +82,7 @@
     if(d == null) return '';
     if(d > 0) return toFa(d) + ' روز دیرکرد';
     if(d === 0) return 'موعد امروز';
-    if(d >= -NEAR_DUE_DAYS) return faDur(-d) + ' مانده';
+    if(d >= -DUE_LIM.near) return faDur(-d) + ' مانده';
     return '';
   }
   let deckHubB = '';

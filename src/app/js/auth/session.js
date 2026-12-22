@@ -93,13 +93,14 @@
     try{ openUserModal(); }catch(e){}
     if(msg) setTimeout(() => { try{ showDialog('warn','دوباره وارد شوید', msg); }catch(e){} }, 300);
   }
+  const idleDaysOf = v => v >= 1 ? Math.min(60, v) : 60;
   async function sessionGuard(){
     if(!currentUser || typeof BACKEND === 'undefined' || BACKEND !== 'supabase') return;
     try{
       const last = +(localStorage.getItem('siteLogM.userSeen.v1') || 0);
-      /* دستگاهی که رمز ذخیره کرده هم هر روز باز می‌شود؛ فقط بعد از ۶۰ روز بی‌استفادگی دوباره رمز خواسته می‌شود
+      /* دستگاهی که رمز ذخیره کرده هم هر روز باز می‌شود؛ فقط بعد از چند روز بی‌استفادگی دوباره رمز خواسته می‌شود (قانون idleDays: ۱ تا ۶۰؛ خالی یا نامعتبر یعنی ۶۰)
          (نشست سرور هم با هر استفاده تمدید می‌شود: session_sliding.sql) */
-      if(last && Date.now() - last > 60 * 86400000){
+      if(last && Date.now() - last > idleDaysOf(pmRule('idleDays', 60)) * 86400000){
         forceLogout('مدتی از سامانه استفاده نشده بود؛ برای امنیت، دوباره وارد شوید.');
         return;
       }
@@ -199,7 +200,7 @@
   setInterval(sessionGuard, 5 * 60000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) sessionGuard(); });
 
-  function applyUser(name){
+  function applyUser(name, back){
     setTimeout(() => { try{ xlSync(); }catch(e){} }, 0);
     const vaPrev = window.__realUser ? currentUser : '';
     if(currentUser && String(name || '').trim() !== currentUser) try{ window.pmPresenceEnd && window.pmPresenceEnd(); }catch(e){}
@@ -214,8 +215,9 @@
       window.pmTok('');
     }
     try{ currentUser ? localStorage.setItem(USER_KEY, window.__realUser || currentUser) : localStorage.removeItem(USER_KEY); }catch(e){}
-    /* زمان آخرین استفاده از همین ورود شروع می‌شود */
-    try{ if(currentUser) localStorage.setItem('siteLogM.userSeen.v1', String(Date.now())); }catch(e){}
+    /* زمان آخرین استفاده از همین ورود شروع می‌شود؛ back یعنی برگشتِ کاربرِ ذخیره‌شده در شروع صفحه، نه ورود،
+       وگرنه sessionGuard همیشه زمان تازه می‌دید و خروج خودکار هیچ‌وقت عمل نمی‌کرد */
+    try{ if(currentUser && !back) localStorage.setItem('siteLogM.userSeen.v1', String(Date.now())); }catch(e){}
     if(currentUser){ clearTimeout(applyUser.__ps); applyUser.__ps = setTimeout(() => { try{ if(window.pushSync) window.pushSync(); }catch(e){} }, 5000); }
 
     const eng = document.getElementById('engineerName');

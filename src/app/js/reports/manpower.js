@@ -1281,7 +1281,7 @@
           const end = nx ? nx.d : (open ? todayShamsi() : '');
           const dd = (y.d && end) ? faDiff(y.d, end) : null;
           out.push({row: x.row, id: pick(x.row,AD.id), t: pick(x.row,AD.dTitle) || 'سند طراحی', no: pick(x.row,AD.dNo) || '', rev: rv.rev, st: y.st,
-            days: dd != null && dd >= 0 ? dd : null, open, res: nx && DS_CODE[nx.st] ? DS_CODE[nx.st] : '', lim: DS_STAGE_LIM[y.st]});
+            days: dd != null && dd >= 0 ? dd : null, open, res: nx && DS_CODE[nx.st] ? DS_CODE[nx.st] : '', lim: DUE_LIM.d[y.st]});
         });
       });
     });

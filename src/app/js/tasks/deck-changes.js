@@ -85,7 +85,7 @@
         /* ۸۸۴: تعیین یا برداشتن موعد یک مرحله */
         if(e.type === 'due'){
           add({date: e.date, kind: kind, id: id, title: docTitle(kind, r), cat: 'rv',
-               what: e.due ? 'موعد «' + (window.dueStT ? window.dueStT(kind, e.st) : e.st) + '» ' + (taskDate(e.due) || toFa(e.due)) + ' تعیین شد' + (e.note ? ' — ' + e.note : '') : 'موعد «' + e.st + '» برداشته شد',
+               what: e.due ? 'موعد «' + dueStT(kind, e.st) + '» ' + (taskDate(e.due) || toFa(e.due)) + ' تعیین شد' + (e.note ? ' — ' + e.note : '') : 'موعد «' + e.st + '» برداشته شد',
                tone: 'info', by: e.by || ''});
           return;
         }
@@ -126,7 +126,7 @@
       /* منتظر پرداخت: تأیید کارفرما گرفته و هنوز تسویه نشده (با پرداخت‌های جزئی و مانده) */
       if(kind === 'statement' && (rvNow === 'تایید شده' || /در حال پرداخت/.test(String(pick(r,AD.sPayStatus) || '')))){
         let dW = null; try{ dW = admStageDays(r); }catch(e){}
-        const L2 = ADM_STAGE_LIM['تایید شده'] || [15, 30];
+        const L2 = DUE_LIM.a['تایید شده'] || [15, 30];
         const amt = moneyNum(pick(r,AD.sAmount)); let pd = 0; try{ pd = payLogSum(r) || moneyNum(pick(r,AD.sPaid)); }catch(e){}
         out.push({date:'', ago:-0.55, kind, id, title: docTitle(kind, r), cat:'wpay',
           what: (dW != null ? toFa(dW) + ' روز از تأیید کارفرما' : 'تأیید کارفرما') + ' — '
@@ -148,7 +148,7 @@
         const dE = rvEmployerDays(r);
         out.push({date:'', ago: -0.5, kind: kind, id: id, title: docTitle(kind, r), cat: 'emp',
           what: dE != null ? ('نزد کارفرما — ' + toFa(dE) + ' روز') : 'نزد کارفرما',
-          tone: (dE != null && dE > EMP_HOT_DAYS) ? 'bad' : 'emp', by: '', live: true, sortKey: -(dE || 0)});
+          tone: (dE != null && dE > DUE_LIM.emp) ? 'bad' : 'emp', by: '', live: true, sortKey: -(dE || 0)});
       }else if(rvNow === 'بررسی داخلی'){
         const dI = rvInternalDays(r);
         const revs = reviewersOf(r), dn = reviewersDoneOf(r);
@@ -156,7 +156,7 @@
         out.push({date:'', ago: -0.5, kind: kind, id: id, title: docTitle(kind, r), cat: 'rv',
           what: rvNow + (pend.length ? ' — نزد ' + pend.join('، ') : '')
             + (dI != null ? ' — ' + toFa(dI) + ' روز' : ''),
-          tone: ((dI != null && dI > RV_HOT_DAYS) || (rvInternalTotalDays(r) || 0) > RV_TOTAL_HOT_DAYS) ? 'bad' : 'info', by: '', live: true, sortKey: -(dI || 0)});
+          tone: ((dI != null && dI > DUE_LIM.rv) || (rvInternalTotalDays(r) || 0) > DUE_LIM.rvTotal) ? 'bad' : 'info', by: '', live: true, sortKey: -(dI || 0)});
       }
       /* بن‌بست: وضعیتِ فعلی است، نه یک رویداد؛ همیشه در خبرها می‌ماند */
       const nt = String(admNotify(kind, r) || '');

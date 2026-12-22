@@ -133,11 +133,8 @@
      مرحله و کسی که کار دست اوست، موعد فعلی و منبعش (تعیین‌شده / مهلت استاندارد / مهلت اصلاح)، انتخاب مرحله (جاری یا بعدی)،
      میان‌بُر روز، تاریخ، توضیح برای مسئول؛ ثبت در تاریخچه و اعلان به مسئول. */
   const DUE_FLOW = ['در حال تنظیم', 'بررسی داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'تأیید پیمانکار', 'بررسی کارفرما', 'تایید شده'];
-  const DUE_ST_T = {'در حال تنظیم': 'تنظیم سند', 'بررسی داخلی': 'بررسی داخلی', 'تأیید داخلی': 'ارسال پس از تأیید داخلی', 'بررسی پیمانکار': 'بررسی و امضای پیمانکار',
-    'تأیید پیمانکار': 'ارسال به کارفرما', 'بررسی کارفرما': 'بررسی کارفرما', 'تایید شده': 'پرداخت', 'رد داخلی': 'اصلاح پس از رد داخلی', 'رد پیمانکار': 'اصلاح پس از رد پیمانکار', 'رد کارفرما': 'اصلاح پس از رد کارفرما'};
-  const dueStT = (kind, st) => kind === 'contract' && st === 'تایید شده' ? 'ابلاغ' : (DUE_ST_T[st] || st || 'انجام');
   const DUE_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v3l2 1.2"/></svg>';
-  window.DUE_I = DUE_I; window.dueStT = dueStT;
+  window.DUE_I = DUE_I;
   /* کار الان دست کیست (برای اجازهٔ سرپرست و اعلان) */
   function dueHolders(kind, r){
     const strip = n => String(n || '').trim();
@@ -189,7 +186,7 @@
     if(dueClosed(kind, r)) return '';
     const D = dueNowOf(kind, r), ok = dueCanFor(kind, r);
     if(!D && !ok) return '';
-    const tone = !D ? 'none' : D.left == null ? 'mut' : D.left < 0 ? 'late' : D.left <= NEAR_DUE_DAYS ? 'warn' : 'ok';
+    const tone = !D ? 'none' : D.left == null ? 'mut' : D.left < 0 ? 'late' : D.left <= DUE_LIM.near ? 'warn' : 'ok';
     const tt = D ? ('موعد ' + dueStT(kind, D.st) + ': ' + toFa(D.due) + (D.src === 'sla' ? ' (مهلت استاندارد)' : D.src === 'fix' ? ' (مهلت اصلاح)' : D.by ? ' · ' + D.by : '')) : 'موعدی برای این مرحله تعیین نشده';
     const inner = '<i>' + DUE_I + '</i>' + (D ? '<span><b>' + esc(taskDate(D.due) || toFa(D.due)) + '</b>' + (D.left != null ? '<u>' + esc(dueLeftTxt(D.left)) + '</u>' : '') + '</span>' : '<span><b>تعیین موعد</b></span>')
       + (D && D.src === 'sla' ? '<em>استاندارد</em>' : '');
@@ -224,7 +221,7 @@
       +   '<div class="dsm-now">'
       +     (staged ? '<div><small>مرحلهٔ جاری</small><b>' + esc(cur) + '</b>' + (days != null ? '<u>' + toFa(days) + ' روز در این مرحله</u>' : '') + '</div>' : '')
       +     '<div><small>کار دست</small><b>' + esc(H.length ? H.slice(0, 3).join('، ') : '—') + '</b></div>'
-      +     '<div class="dsm-cur"><small>موعد فعلی</small>' + (D0 ? '<b class="t-' + (D0.left != null && D0.left < 0 ? 'late' : D0.left != null && D0.left <= NEAR_DUE_DAYS ? 'warn' : 'ok') + '">' + esc(taskDate(D0.due) || toFa(D0.due)) + (D0.left != null ? ' · ' + esc(dueLeftTxt(D0.left)) : '') + '</b><u>' + esc(srcT(D0)) + (D0.note ? ' — «' + esc(D0.note) + '»' : '') + '</u>' : '<b>ندارد</b>') + '</div>'
+      +     '<div class="dsm-cur"><small>موعد فعلی</small>' + (D0 ? '<b class="t-' + (D0.left != null && D0.left < 0 ? 'late' : D0.left != null && D0.left <= DUE_LIM.near ? 'warn' : 'ok') + '">' + esc(taskDate(D0.due) || toFa(D0.due)) + (D0.left != null ? ' · ' + esc(dueLeftTxt(D0.left)) : '') + '</b><u>' + esc(srcT(D0)) + (D0.note ? ' — «' + esc(D0.note) + '»' : '') + '</u>' : '<b>ندارد</b>') + '</div>'
       +   '</div>'
       +   (ST.length > 1 ? '<div class="dsm-f"><label>موعد برای کدام مرحله</label><div class="dsm-st" role="radiogroup">' + ST.map((x, i) => '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-dsmst="' + esc(x) + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(dueStT(kind, x)) + (i === 0 ? '<small>جاری</small>' : '') + '</button>').join('') + '</div></div>' : '')
       +   '<div class="dsm-f"><label for="dsmDate">موعد</label><div class="dsm-q">' + QK.map(q => '<button type="button" data-dsmq="' + q[0] + '">' + q[1] + '</button>').join('') + '</div>'

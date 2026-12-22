@@ -69,7 +69,7 @@
       let d = daysSince(due);
       if(d == null && kind && kind !== 'task' && kind !== 'minute'){
         const rv = rvInternalDays(row);
-        if(rv != null) d = rv - (typeof RV_HOT_DAYS === 'number' ? RV_HOT_DAYS : 7);
+        if(rv != null) d = rv - DUE_LIM.rv;
       }
       return d;
     }catch(e){ return null; }
@@ -87,7 +87,7 @@
               : (dueTracked(row) ? pick(row,AD.due) : '');
     const d = daysSince(due);
     if(d != null && d > 0) return 'hot';
-    if(d != null && d >= -NEAR_DUE_DAYS) return 'warm';
+    if(d != null && d >= -DUE_LIM.near) return 'warm';
     return 'calm';
   }
   const ADM_DECK_DAYS = pmRule('deckDays', 45);      // قدیمی‌تر از این، در کارت‌ها نمی‌آید
@@ -149,9 +149,9 @@
       const ageDays = daysSince(admSentDate(kind, row));
       if(!hotOne && ageDays != null && ageDays > ADM_DECK_DAYS) return;
       out.push({cat:'due', grp:'adm',
-        level: (empDays != null && empDays > EMP_HOT_DAYS) ? 'hot' : deckLevelFor(kind, row),
+        level: (empDays != null && empDays > DUE_LIM.emp) ? 'hot' : deckLevelFor(kind, row),
         role: (empDays != null ? 'نزد کارفرما' : role),
-        side: (empDays != null && empDays > EMP_HOT_DAYS) ? 'employer' : '',
+        side: (empDays != null && empDays > DUE_LIM.emp) ? 'employer' : '',
         who: (empDays != null ? 'کارفرما' : (owner || '')),
         whos: (empDays != null ? ['کارفرما'] : [owner].concat(revs2).filter(Boolean)),
         title: title.trim(), text: String(note || '').slice(0, 140),

@@ -40,7 +40,7 @@
     if(!ok){ if(box) box.classList.remove('busy'); showDialog('err', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
     try{ const by = String(pick(r, AD.eng) || ''), tm = extParty.get(nameKey(by)) || ''; const to = new Set([by].concat(tm ? coMembers(tm).map(u => (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u) : []).filter(Boolean));
       for(const n of to) await nudgeTo(n, 'design', (pick(r, AD.dNo) || pick(r, AD.dTitle) || 'نقشه') + ' — ' + st, note || (st === 'تأیید شده' ? 'نقشه تأیید و برای همهٔ تیم‌ها منتشر شد.' : ''), id).catch(() => {}); }catch(er){}
-    try{ if(window.ntCc && !(window.slaQuiet && window.slaQuiet('d', st))) window.ntCc('notif.ds', 'نقشه ' + st + ': ' + (pick(r, AD.dNo) || pick(r, AD.dTitle) || ''), (pick(r, AD.dParty) || '') + ' — ' + (pick(r, AD.dTitle) || '') + ' ' + st + '.', [String(pick(r, AD.eng) || '')]); }catch(er){}
+    try{ if(window.ntCc && !slaQuiet('d', st)) window.ntCc('notif.ds', 'نقشه ' + st + ': ' + (pick(r, AD.dNo) || pick(r, AD.dTitle) || ''), (pick(r, AD.dParty) || '') + ' — ' + (pick(r, AD.dTitle) || '') + ' ' + st + '.', [String(pick(r, AD.eng) || '')]); }catch(er){}
     try{ Object.assign(r, {'وضعیت مدرک': st}); }catch(er){}
     if(box){ box.classList.remove('busy'); box.classList.add('done'); const a = box.querySelector('.dq-act'); if(a) a.innerHTML = '<i class="dq-dn">' + esc(st) + ' ✓</i>'; }
     try{ shrToast(st === 'تأیید شده' ? 'تأیید شد و برای همه منتشر شد' : 'ثبت شد و به طراح خبر داده شد'); }catch(er){} try{ clearNetCache(); setTimeout(loadAdmin, 400); }catch(er){} }, true);

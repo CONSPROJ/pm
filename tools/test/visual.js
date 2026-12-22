@@ -34,7 +34,9 @@ const DIFF = async ([a, b, tol]) => { const im = s => new Promise((y, n) => { co
     const shot = p => p.screenshot({animations: 'disabled', caret: 'hide'});
     /* چیزهای گذرا که زمانشان به رسیدن داده بند است: پیام کوتاه و شمارنده‌های سربرگ */
     const clean = p => p.evaluate(() => { document.querySelectorAll('.shr-toast, .toast, .pm-toast, #toast, [class*="toast"], #a2hsModal').forEach(x => { x.style.setProperty('display', 'none', 'important'); }); ['bellCount', 'deckCount'].forEach(i => { const n = document.getElementById(i); if(n) n.style.setProperty('display', 'none', 'important'); }); });
-    for(const [name, go] of L){ await Promise.all(pages.map(p => p.evaluate(go).catch(() => {}))); await pages[0].waitForTimeout(1600);
+    for(const [name, go] of L){ /* دکمهٔ «بازگشت» پنجره فقط تا ۲٫۵ ثانیه پس از آخرین کلیک در پنجرهٔ قبلی می‌آید (core/history.js)؛ بی این مکث به سرعت اجرا بند می‌شد */
+      if(name === 'deck') await pages[0].waitForTimeout(2600);
+      await Promise.all(pages.map(p => p.evaluate(go).catch(() => {}))); await pages[0].waitForTimeout(1600);
       await Promise.all(pages.map(clean));
       let r, A, B; for(let i = 0; i < +(process.env.TRY || 4); i++){ [A, B] = await Promise.all(pages.map(shot)); if(A.equals(B)){ r = {n: 0}; break; }
         r = await lab.evaluate(DIFF, [A.toString('base64'), B.toString('base64'), TOL]); if(r.n <= 3){ r.n = 0; break; } /* تا ۳ پیکسل: لرزش لبهٔ حروف */ await pages[0].waitForTimeout(900); await Promise.all(pages.map(clean)); }

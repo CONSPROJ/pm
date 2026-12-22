@@ -473,7 +473,7 @@
         const row = r.__admRow, revs = dsRevsOf(row), cur = revs[revs.length - 1];
         const L = (cur.log || []).filter(x => x && x.st), dst = L.length ? L[L.length - 1].st : (pick(row,AD.dStatus) || '');
         const hn = dsHolderNow(row), tone = dst ? dsTone(dst) : 'info';
-        const lim = hn ? DS_STAGE_LIM[hn.st] : null, dT = (lim && hn && hn.days != null) ? (hn.days > lim[1] ? 'bad' : hn.days > lim[0] ? 'warn' : '') : '';
+        const lim = hn ? DUE_LIM.d[hn.st] : null, dT = (lim && hn && hn.days != null) ? (hn.days > lim[1] ? 'bad' : hn.days > lim[0] ? 'warn' : '') : '';
         const b2 = ['<span class="ti-k">سند طراحی</span>'];
         if(pick(row,AD.dNo)) b2.push('<span dir="ltr">' + esc(pick(row,AD.dNo)) + '</span>');
         b2.push('<span dir="ltr">Rev ' + esc(cur.rev) + '</span>');

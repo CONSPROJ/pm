@@ -22,7 +22,7 @@
       try{ clearNetCache(); }catch(e){} if(!viewDate.__user) viewDate.value = d; }); }
 
   // ورود کاربر: نام ثبت‌شده اعمال می‌شود، وگرنه پنجرهٔ انتخاب باز می‌شود
-  applyUser(currentUser);
+  applyUser(currentUser, true);
   if(!currentUser) setTimeout(openUserModal, 300);
   if(SHEET_URL){ const a = document.getElementById('sheetLink'); a.href = SHEET_URL; a.style.display = 'inline-flex'; }
 

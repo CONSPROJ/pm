@@ -298,7 +298,7 @@
     const due = (kind === 'minute') ? pick(r,AD.mDate)
               : (dueTracked(r) ? pick(r,AD.due) : '');
     const dd = daysSince(due);
-    const warm = !hot && dd != null && dd >= -NEAR_DUE_DAYS && dd <= 0;
+    const warm = !hot && dd != null && dd >= -DUE_LIM.near && dd <= 0;
     const cls = (done.cls === 'ok' && !hot) ? 'done' : (hot ? 'hot' : (warm ? 'warm' : ''));
 
     /* عدد سمت چپ: اگر موعدی در جریان است، فاصله تا موعد؛ وگرنه

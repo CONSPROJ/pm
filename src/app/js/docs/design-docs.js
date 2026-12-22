@@ -170,7 +170,7 @@
         ln.w = (g != null && g >= 0) ? g : 1.2;
         if(g != null && g >= 0){
           ln.em = toFa(g) + ' روز' + (x.isToday ? ' تاکنون' : '');
-          const lim = DS_STAGE_LIM[prev.st];
+          const lim = DUE_LIM.d[prev.st];
           if(lim) ln.tone = g > lim[1] ? 'bad' : (g > lim[0] ? 'warn' : '');
         }
         items.push(ln);
@@ -215,7 +215,7 @@
   /* ====== نمودار گردش سند طراحی v2 ======
      هر ویرایش یک ردیف؛ هر مرحله یک کارت کوچک (وضعیت، تاریخ، نزد چه کسی) و
      بین مرحله‌ها رابطی با روزهای ماندن در آن مرحله — قرمز اگر از سقف مجاز
-     (`DS_STAGE_LIM`) گذشته؛ مرحلهٔ باز «تاکنون N روز» و تپنده است. */
+     (`DUE_LIM.d`) گذشته؛ مرحلهٔ باز «تاکنون N روز» و تپنده است. */
 
   /* ====== CRS — جدول رسیدگی به نظرات بررسی هر سند طراحی ======
      هر نظر مشاور/کارفرما/مدیریت پروژه یک ردیف: ویرایشی که در آن داده شد، متن، پاسخ طراح و وضعیت (باز، پاسخ داده، بسته).
@@ -296,7 +296,7 @@
       const segs = dsSegs(rv, isCur);
       const steps = L.map((x, i) => {
         const sd = dsSideOf(dsSideAt(x, r)), done = dsDone(x.st), code = DS_CODE[x.st];
-        const sg = segs[i] || {}, lim = (DS_STAGE_LIM[x.st] || [])[1], over = sg.days != null && lim && sg.days > lim;
+        const sg = segs[i] || {}, lim = (DUE_LIM.d[x.st] || [])[1], over = sg.days != null && lim && sg.days > lim;
         const who = done ? '' : (function(){ try{ return dsHolderShort(x, r); }catch(e){ return ''; } })();
         const card = '<div class="df2-st t-' + dsTone(x.st) + (done ? ' done' : '') + (sg.open ? ' live' : '') + '" title="' + esc([x.st, x.d ? toFa(faDate(x.d) || x.d) : '', x.by ? 'ثبت: ' + x.by : '', x.note || ''].filter(Boolean).join(' · ')) + '">'
           + '<b>' + (code ? '<em>' + code + '</em>' : '') + esc(x.st) + '</b>'
@@ -392,7 +392,7 @@
     const hn = dsHolderNow(r);
     const cap = (hn ? 'نزد ' + hn.txt + ' · ' : '') + (lane >= 0 ? 'مرحلهٔ ' + DSB_SEG[lane] : 'گردش سند');
     const days = hn && hn.days != null ? hn.days : null;
-    const lim = hn ? DS_STAGE_LIM[hn.st] : null;
+    const lim = hn ? DUE_LIM.d[hn.st] : null;
     const lateD = days != null && lim && days > lim[1];
     const nx = dsNextOf(st);
     const main = '<span class="rfb-track">' + segs + '</span>'
@@ -420,7 +420,7 @@
     const code = DS_CODE[st] ? '<b class="dz-code" dir="ltr">' + DS_CODE[st] + '</b>' : '';
     let main = '', days = null, dCap = '', dTone = '', side = 'done';
     if(hn){
-      const lim = DS_STAGE_LIM[hn.st];
+      const lim = DUE_LIM.d[hn.st];
       dTone = (lim && hn.days != null) ? (hn.days > lim[1] ? 'bad' : hn.days > lim[0] ? 'warn' : '') : '';
       side = hn.side;
       const who = 'نزد <span class="dz-hw">' + dsHolderLink(hn.side, hn.at, hn.txt) + '</span>';
