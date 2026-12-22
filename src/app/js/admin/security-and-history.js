@@ -244,6 +244,9 @@
       const docOk = await probe(() => supaFetch('rpc/pm_can', {method: 'POST', body: {k: 'doc.read', def_lv: [1], def_roles: []}}));
       h += docOk ? bkRow(true, 'دسترسی سند به سند در سرور اعمال می‌شود', 'صورت وضعیت و قرارداد فقط برای کسانی که اجازه دارند از سرور فرستاده می‌شود.')
         : bkRow(false, 'دسترسی سند به سند فقط در مرورگر است', 'security_docs.sql را اجرا کنید تا سرور هم آن را اعمال کند (پیش از آن پشتیبان بگیرید).');
+      const posOk = await probe(() => supaFetch('rpc/pm_pos_admin', {method: 'POST', body: {}}));
+      h += posOk ? bkRow(true, 'صفحهٔ «دسترسی‌ها» روی سرور هم اعمال می‌شود', 'درجهٔ هر سمت و بالادستِ هر بخش را سرور هم می‌شناسد.')
+        : bkRow(false, 'درجهٔ سمت‌ها و بالادست‌ها فقط در مرورگر است', 'access_positions.sql را اجرا کنید تا سرور هم از صفحهٔ «دسترسی‌ها» پیروی کند.');
       try{ const S = (window.pmSecState && window.pmSecState()) || {}; const ago = S.bk && S.bk.d ? daysSince(S.bk.d) : null;
         h += ago == null ? bkRow(false, 'هنوز پشتیبانی ثبت نشده', 'از همین صفحه «دانلود پشتیبان» بزنید و فایل را بیرون از سرور نگه دارید.')
           : bkRow(ago <= 1, 'آخرین پشتیبان ' + (ago === 0 ? 'امروز' : toFa(ago) + ' روز پیش'), ago > 1 ? 'دست‌کم هر روز یک پشتیبان بگیرید.' : '');

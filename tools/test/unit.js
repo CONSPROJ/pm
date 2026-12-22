@@ -69,6 +69,17 @@ eq('پایان کار', [RV.admDoneState('design', {'وضعیت مدرک': 'تأ
   const ms = X.posIndex(P.map(p => p.n === 'دفتر فنی' ? Object.assign({ms: ['docs']}, p) : p));
   eq('سمت تنظیم‌شده فقط با نام کامل', [X.roleHit(ms, 'دفتر فنی', ['فنی'], 'docs'), X.roleHit(ms, 'دفتر فنی کارفرما', ['دفتر فنی'], 'docs'), X.roleHit(ms, 'دفتر فنی کارفرما', ['دفتر فنی'], 'hse'), X.roleHit(ms, 'دفتر فنی', ['دفتر فنی'], 'docs')], ['', '', 'دفتر فنی', 'دفتر فنی']);
   eq('دادن درجه', X.planLists(ix, 'کارشناس', 'docs', C, ['a1', 'a2'], L), [['a1', ['دفتر فنی', 'کارشناس']], ['a2', ['فنی', 'کارشناس']]]); }
+/* فعالیت */
+{ const K = await lib('task'), t = (id, st, x) => Object.assign({'شناسه': id}, st ? {[st]: '۱'} : {}, x), D = 'انجام شده', G = 'در حال اجرا';
+  eq('وضعیت', [t(1, D), t(1, G), t(1, 'انجام نشده'), t(1), {'انجام شده': 'بله', 'در حال اجرا': 1}].map(r => K.taskStatus(r).cls), ['done', 'doing', 'todo', 'none', 'done']);
+  eq('بله/خیر', ['1', '۱', true, 'YES', ' بله ', 0, '', null, 'خیر'].map(K.isOne), [true, true, true, true, true, false, false, false, false]);
+  eq('نوع مانع', [K.blockersOf({'نوع مانع': 'طراحی | متریال|'}), K.blockersOf({})], [['طراحی', 'متریال'], []]);
+  eq('پیش‌نیازها', [K.tkDepsOf({'پیش‌نیازها': '[{"id":5,"t":"XX","lag":"2"},{"t":"SS"}]'}), K.tkDepsOf({deps: 'خراب'}), K.tkDepsOf(null)], [[{id: '5', t: 'FS', lag: 2}], [], []]);
+  const all = {a: t('a', D, {'تاریخ تکمیل': '1405/01/30'}), b: t('b', '', {'موعد اتمام': '۱۴۰۵/۰۲/۰۱', 'تاریخ ابلاغ': '1405/01/10'})}, f = id => all[id], S = (me, id, ty, lag) => { const x = K.tkDepState(me, {id, t: ty, lag: lag || 0}, f); return [x.ok, x.earliest, x.ready]; };
+  eq('وضعیت پیش‌نیاز', [S(t('x', G), 'a', 'FS', 3), S(t('x', G), 'b', 'FS'), S(t('x', G), 'b', 'SS'), S(t('x', G), 'b', 'FF'), S(t('x', D), 'b', 'FF'), S(t('x', D), 'b', 'SF'), S(t('x'), 'b', 'FS')],
+    [[true, '۱۴۰۵/۰۲/۰۲', true], [false, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۱/۱۰', false], [true, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۲/۰۱', false], [false, '۱۴۰۵/۰۱/۱۰', false], [true, '۱۴۰۵/۰۲/۰۱', false]]);
+  eq('پیش‌نیاز حذف‌شده', [K.tkDepState(t('x', G), {id: 'zz', t: 'FS'}, f).ok, K.tkDepState(t('x', G), {id: 'zz', t: 'FS'}, f).p], [true, null]);
+  const g = {1: {deps: [{id: '2'}]}, 2: {deps: [{id: '3'}]}, 3: {deps: [{id: '2'}]}}, h = id => g[id]; eq('حلقهٔ پیش‌نیاز', [K.tkHasCycle(3, [{id: '1'}], h), K.tkHasCycle(9, [{id: '1'}], h), K.tkHasCycle(1, [{id: '1'}], h)], [true, false, true]); }
 /* اسناد طراحی */
 { const r = {revs: JSON.stringify([{rev: '0', date: '1405/01/01', log: [{st: 'دریافت', d: '1405/01/01'}, {st: 'نیاز به اصلاح', d: '1405/01/05'}]}, {rev: '1', date: '1405/01/12', log: [{st: 'دریافت', d: '1405/01/12'}, {st: 'تأیید شده', d: '1405/01/15'}]}])}, V = DS.dsRevsOf(r), t = DS.dsTimeSummary(V); eq('ویرایش‌ها', [DS.dsStOf(r), DS.dsTone(DS.dsStOf(r)), t.rv, t.gp, t.nG], ['تأیید شده', 'ok', 7, 7, 1]); eq('حذف ویرایش', DS.dsRevOpValues(r, 1, null)['وضعیت مدرک'], 'نیاز به اصلاح'); eq('آخرین ویرایش حذف نمی‌شود', DS.dsRevOp([V[0]], 0, null).length, 1); }
 eq('ویرایش بعدی', ['0', '۹', 'A', 'R1', '', 'x'].map(DS.dsNextRev), ['1', '10', 'B', 'R2', '1', 'Y']);

@@ -1,47 +1,7 @@
   /* ====== لیست فعالیت ====== */
-  const T = {
-    by:['ابلاغ‌کننده','created_by'],
-    approved:['تأیید شده','approved'],
-    title:['عنوان فعالیت','عنوان','فعالیت'],
-    m1:['مسئول 1','مسئول ۱','مسئول1'],
-    m2:['مسئول 2','مسئول ۲','مسئول2'],
-    side:['طرف عملیات','طرف'],
-    bkind:['نوع مانع'],
-    pos:['موقعیت','محل'],
-    floor:['طبقه'],
-    cat:['رشته'],
-    id:['شناسه','id'],
-    done:['انجام شده'],
-    todo:['انجام نشده'],
-    doing:['در حال اجرا'],
-    start:['تاریخ ابلاغ'],
-    due:['موعد اتمام'],
-    blockers:['موانع فعلی','موانع']
-  };
   let lastTasks = null;
 
-  function isOne(v){
-    const t = toEn(String(v == null ? '' : v)).trim().toLowerCase();
-    return t === '1' || t === 'true' || t === 'yes' || t === '✓' || t === 'بله';
-  }
-  const ST = {
-    done:  {label:'انجام شده'},
-    doing: {label:'در حال اجرا'},
-    todo:  {label:'انجام نشده'},
-    none:  {label:'بدون وضعیت'}
-  };
-  function taskStatus(r){
-    if(isOne(pick(r,T.done)))  return Object.assign({cls:'done'},  ST.done);
-    if(isOne(pick(r,T.doing))) return Object.assign({cls:'doing'}, ST.doing);
-    if(isOne(pick(r,T.todo)))  return Object.assign({cls:'todo'},  ST.todo);
-    return Object.assign({cls:'none'}, ST.none);
-  }
   // دکمهٔ وضعیت؛ با کلیک، چهار گزینه باز می‌شود
-  /* ====== نوع مانع ======
-     سه دسته که مانع‌های واقعی کارگاه را پوشش می‌دهند. چندتایی است،
-     چون یک فعالیت می‌تواند هم منتظر نقشه باشد هم منتظر متریال.
-     مقدارها با | ذخیره می‌شوند، مثل ستون مسئولین بررسی. */
-  const BLOCKERS = ['طراحی','متریال','قراردادی','پیمانکار'];
   const BLOCK_ICO = {
     'طراحی':   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5L9 6l5 9 2.5-4 3.5 8.5z"/><path d="M3 20.5h18"/></svg>',
     'متریال':  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L12 4l8.5 4.5v7L12 20l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v7"/></svg>',

@@ -208,38 +208,7 @@
   window.daRun = daRun; window.daGuess = daGuess;
   const canEditTask = () => { try{ return canAny('task.edit', 'adm.editAny'); }catch(e){ return false; } };
   const canAddTask = () => { try{ return canAny('task.add'); }catch(e){ return false; } };
-  const TK_DEP_T = {FS:'پایان به شروع', SS:'شروع به شروع', FF:'پایان به پایان', SF:'شروع به پایان'};
-  function tkDepsOf(r){
-    if(!r) return [];
-    let v = null;
-    for(const k of ['پیش‌نیازها','deps']){ if(r[k] != null && r[k] !== ''){ v = r[k]; break; } }
-    if(typeof v === 'string'){ try{ v = JSON.parse(v); }catch(e){ v = []; } }
-    return Array.isArray(v) ? v.filter(d => d && d.id).map(d => ({id: String(d.id), t: TK_DEP_T[d.t] ? d.t : 'FS', lag: +d.lag || 0})) : [];
-  }
-  /* تاریخ شروع واقعی: تاریخ ابلاغ اگر کار شروع شده یا تمام است */
-  function tkStarted(r){ try{ const c = taskStatus(r).cls; return c === 'doing' || c === 'done'; }catch(e){ return false; } }
-  function tkFinished(r){ try{ return taskStatus(r).cls === 'done'; }catch(e){ return false; } }
-  function tkDoneDate(r){ return faDateOf(pick(r,['تاریخ تکمیل']) || '') || ''; }
-  function tkAddDays(fa, n){ const d = faToDate(fa); if(!d) return ''; d.setDate(d.getDate() + n); const [y, m, dd] = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()); return y + '/' + String(m).padStart(2,'0') + '/' + String(dd).padStart(2,'0'); }
-  /* وضعیت هر پیش‌نیاز: آیا رعایت شده؟ */
-  function tkDepState(r, d){
-    const p = taskById(d.id);
-    if(!p) return {p: null, ok: true, why: 'فعالیت پیش‌نیاز پیدا نشد'};
-    const meStart = tkStarted(r), meDone = tkFinished(r);
-    let ok = true, why = '';
-    if(d.t === 'FS' && meStart && !tkFinished(p)){ ok = false; why = 'این کار شروع شده ولی پیش‌نیازش هنوز تمام نشده'; }
-    if(d.t === 'SS' && meStart && !tkStarted(p)){ ok = false; why = 'این کار شروع شده ولی پیش‌نیازش هنوز شروع نشده'; }
-    if(d.t === 'FF' && meDone && !tkFinished(p)){ ok = false; why = 'این کار تمام شده ولی پیش‌نیازش هنوز تمام نشده'; }
-    if(d.t === 'SF' && meDone && !tkStarted(p)){ ok = false; why = 'این کار تمام شده ولی پیش‌نیازش هنوز شروع نشده'; }
-    /* زودترین زمان مجاز */
-    let earliest = '';
-    const base = (d.t === 'FS' || d.t === 'FF') ? (tkFinished(p) ? tkDoneDate(p) || '' : faDateOf(pick(p,T.due)) || '')
-                                               : (faDateOf(pick(p,T.start)) || '');
-    if(base) earliest = d.lag ? tkAddDays(base, d.lag) : base;
-    const ready = (d.t === 'FS' || d.t === 'FF') ? tkFinished(p) : tkStarted(p);
-    return {p, ok, why, earliest, ready};
-  }
-  function tkDepViolations(r){ return tkDepsOf(r).map(d => tkDepState(r, d)).filter(x => x.p && !x.ok); }
+  const tkDepViolations = r => tkDepsOf(r).map(d => tkDepState(r, d, taskById)).filter(x => x.p && !x.ok);
   function tkSuccessorsOf(id){
     id = String(id);
     return (typeof tasksAll !== 'undefined' ? tasksAll : []).filter(t => !t.__adm && tkDepsOf(t).some(d => d.id === id));
@@ -312,7 +281,7 @@
       + '<span class="tkd-st st-' + taskStatus(t).cls + '"></span><b>' + esc(pick(t,T.title) || 'بدون عنوان') + '</b><u>' + lbl + '</u></button>';
     return '<div class="tkd">'
       + (deps.length ? '<div class="tkd-row"><span class="tkd-h">پیش‌نیاز</span><span class="tkd-l">' + deps.map(d => {
-          const x = tkDepState(r, d);
+          const x = tkDepState(r, d, taskById);
           if(!x.p) return '<span class="tkd-i miss">' + esc(x.why) + '</span>';
           const lbl = d.t + (d.lag ? ' ' + (d.lag > 0 ? '+' : '−') + toFa(Math.abs(d.lag)) + ' روز' : '');
           return chip(x.p, lbl, x.ok ? (x.ready ? 'ok' : 'wait') : 'bad',
@@ -419,17 +388,6 @@
     teCatPaint(); if(exec) teDepsPaint();
     m.hidden = false;
   }
-  /* پیش‌نیاز حلقه‌ای (الف ← ب ← الف) ساخته نشود */
-  function tkHasCycle(id, deps){
-    const seen = new Set(); const stack = deps.map(d => d.id);
-    while(stack.length){
-      const x = stack.pop();
-      if(x === String(id)) return true;
-      if(seen.has(x)) continue; seen.add(x);
-      const t = taskById(x); if(t) tkDepsOf(t).forEach(d => stack.push(d.id));
-    }
-    return false;
-  }
   async function teSave(){
     const S = teS, m = teModal(); if(!S || S.busy) return;
     const q = c => m.querySelector('.' + c);
@@ -442,7 +400,7 @@
     if(due && faToDate(due) < faToDate(start)){ showDialog('warn','موعد نادرست','موعد اتمام پیش از تاریخ ابلاغ است.'); return; }
     if(m.querySelector('.te-deps')) teReadDeps();
     const deps = S.deps.filter(d => d.id);
-    if(!S.isNew && tkHasCycle(S.id, deps)){ showDialog('warn','پیوستگی حلقه‌ای','این پیش‌نیازها حلقه می‌سازند (فعالیتی به خودش برمی‌گردد). یکی را بردارید.'); return; }
+    if(!S.isNew && tkHasCycle(S.id, deps, taskById)){ showDialog('warn','پیوستگی حلقه‌ای','این پیش‌نیازها حلقه می‌سازند (فعالیتی به خودش برمی‌گردد). یکی را بردارید.'); return; }
     if(!q('te-m1').value){ needField(q('te-m1'), 'مسئول فعالیت را انتخاب کنید'); return; }
     const body = {title, owner1: q('te-m1').value || null, owner2: (q('te-m2').value || '') || null, start_date: start, due_date: due || null};
     if(q('te-ctr')){ let c = String(q('te-ctr').value || '').trim(); try{ c = c ? (canonicalName(c) || c) : ''; }catch(e){} body.side = c || EXEC_SIDE; }

@@ -1,6 +1,6 @@
 /* آزمون دسترسی سمت‌محور از روی خود صفحه: درجه ← ردیف سرور ← اثر روی فرد ← بازخوانی ← بالادست بخش ← برگشت به پیش‌فرض ← رد سرور.
    استفاده: node tools/test/access.js http://localhost:PORT/index.html   خروج غیرصفر = خراب */
-const { chromium } = require('playwright'); const { install, tables } = require('./mock.js');
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'); const { install, tables } = require('./mock.js');
 const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'امور قراردادی', WHO = 'آقای بهرام نیک‌پور', UP = 'سرپرست کارگاه', BOSS = 'آقای یزدانی', MANY = 'مهندس اجرا';
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({viewport: {width: 1440, height: 900}})).newPage(); let n = 0, bad = 0, reject = false;
@@ -14,7 +14,14 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   const seg = async (pos, m, d) => { await p.click(`[data-axsd="${d}"][data-n="${pos}"][data-m="${m}"]`); await idle(); };
   const has = (who, k) => p.evaluate(([w, k]) => canUser(w, k), [who, k]), all = () => p.evaluate(() => JSON.stringify(accPeople().map(x => [roleOf(x), PERM_CAPS.map(c => canUser(x, c.k) ? 1 : 0).join('')])));
   const rows = k => tables.lists.filter(r => r.kind === k).map(r => r.value);
-  await open(); const before = JSON.parse(await all());
+  await open();
+  /* پیش‌فرض‌های برنامه در فایل سرور (access_positions.sql) همین‌ها باشد؛ بازسازی: WRITE=1 */
+  { const F = path.join(__dirname, '../../access_positions.sql'), sql = fs.readFileSync(F, 'utf8'), D = await p.evaluate(() => { const o = {caps: {}, roles: PERM_ROLE_DEF, def: {}, lib: {}};
+      PERM_CAPS.forEach(c => { const x = capSec(ACC_CAP, c.k); if(x) o.caps[c.k] = x.m + ':' + x.n; }); OG_DEF.forEach(d => { if(!(d.n in o.def)) o.def[d.n] = d.up || ''; });
+      OG_LIB.forEach(([, L]) => L.forEach(([n, , , up]) => { if(!(n in o.def) && !(n in o.lib)) o.lib[n] = up || ''; })); return o; });
+    const txt = "--DATA\n'" + JSON.stringify(D).replace(/'/g, "''") + "'\n--END", re = /--DATA\n[\s\S]*?\n--END/;
+    if(process.env.WRITE) fs.writeFileSync(F, sql.replace(re, () => txt)); else ok('پیش‌فرض‌های access_positions.sql تازه است (WRITE=1 node tools/test/access.js URL)', re.exec(sql)[0] === txt); }
+  const before = JSON.parse(await all());
   ok('در شروع QC مدیریت ندارد', !(await has(WHO, 'qc.manage')));
   await seg(POS, 'qc', 3); ok('درجهٔ مدیریت اثر کرد', await has(WHO, 'qc.manage'));
   ok('فهرست اجازه روی سرور', rows('دسترسی نقش').some(v => v.startsWith('qc.manage=') && v.split('=')[1].split('|').includes(POS)));

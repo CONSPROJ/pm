@@ -123,11 +123,6 @@
     }
   }, true);
 
-  function blockersOf(r){
-    return String(pick(r,T.bkind) || '').split('|')
-      .map(x => x.trim()).filter(Boolean);
-  }
-
   function statusCell(r){
     const st = taskStatus(r);
 
@@ -179,10 +174,6 @@
           + '</button>').join('')
       + '</span>';
   }
-  function taskDue(r){
-    return faToDate(pick(r,T.due));
-  }
-
   function taskStats(list){
     let nDone = 0, nDoing = 0, nTodo = 0, nNone = 0;
     list.forEach(r => {
