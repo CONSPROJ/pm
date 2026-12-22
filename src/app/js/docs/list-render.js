@@ -467,18 +467,18 @@
       /* نمای جدولی: هر گروه یک جدول رجیستر */
       if(admView === 'table'){
         /* رجیستر: یک جدول واحد برای کل دسته، به همان ترتیب انتخابی */
-        box.innerHTML = admTableHtml(k, rows);
+        admSetHtml(box, admTableHtml(k, rows));
         return;
       }
       // صورتجلسه: هر جلسه یک پنجره، بندها داخلش
       if(k === 'minute'){
         if(grp === 'none'){
-          box.innerHTML = '<div class="adm-fast">' + rows.map(row => admFastRow('minute', row)).join('') + '</div>';
+          admSetHtml(box, '<div class="adm-fast">' + rows.map(row => admFastRow('minute', row)).join('') + '</div>');
           return;
         }
         if(admView === 'fast'){
           /* هر جلسه یک کارت با خلاصه و پیشرفت؛ بندها زیرش به ترتیب ردیف */
-          box.innerHTML = admGroupsHtml('minute', rows, items => '<div class="adm-fast">' + items.map(row => admFastRow('minute', row)).join('') + '</div>');
+          admSetHtml(box, admGroupsHtml('minute', rows, items => '<div class="adm-fast">' + items.map(row => admFastRow('minute', row)).join('') + '</div>'));
           return;
         }
         const byMeet = new Map();
@@ -487,7 +487,7 @@
           if(!byMeet.has(mid)) byMeet.set(mid, []);
           byMeet.get(mid).push(row);
         });
-        box.innerHTML = Array.from(byMeet.values()).map(items => minuteCard(items)).join('');
+        admSetHtml(box, Array.from(byMeet.values()).map(items => minuteCard(items)).join(''));
         return;
       }
 

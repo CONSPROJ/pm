@@ -220,9 +220,9 @@
         return '<div class="rg-it' + (op ? ' open' : '') + '"><button type="button" class="rg-row" data-rgop="' + esc(x.id) + '"><span class="rg-no"' + (x.o.code ? ' dir="ltr" title="' + esc(x.o.code) + '"' : '') + '>' + esc(x.o.code || toFa(x.o.no || '')) + '</span><span class="rg-tx"><b>' + esc(x.o.item || x.o.desc || (x.o.u ? spUnitLb(x.o.u) : '') || R.t) + '</b><small>' + esc(R.line(x.o)) + '</small>' + (w ? '<em class="rg-w">' + esc(w) + '</em>' : '') + '</span><span class="rg-st ' + st[2] + '">' + st[1] + '</span></button>'
           + (op ? regDetail(x) : '') + '</div>'; }).join('') + '</div>'
       : '<div class="fx-e">' + (all.length ? 'با این فیلتر موردی نیست.' : 'هنوز موردی ثبت نشده.') + '</div>';
-    if(RG.k === 'dly'){ if(!RG.wxEl || RG.wxEl.__m !== m){ RG.wxEl = document.createElement('div'); RG.wxEl.className = 'rg-wx'; RG.wxEl.__m = m; RG.wxEl.innerHTML = '<div class="fx-wait">در حال دریافت هوا…</div>'; if(window.wxOpen) window.wxOpen('wk', RG.wxEl); }
+    if(RG.k === 'dly'){ if(!RG.wxEl || RG.wxEl.__m !== m){ RG.wxEl = document.createElement('div'); RG.wxEl.className = 'rg-wx'; RG.wxEl.dataset.uikeep = '1'; RG.wxEl.__m = m; RG.wxEl.innerHTML = '<div class="fx-wait">در حال دریافت هوا…</div>'; if(window.wxOpen) window.wxOpen('wk', RG.wxEl); }
       h = '<h4 class="rg-wxh">رویدادهای تأخیر</h4>' + h; }
-    B.innerHTML = h; if(RG.k === 'dly' && RG.wxEl) B.insertBefore(RG.wxEl, B.firstChild); fxImgFill(B); regPads(B);
+    uiView(B, h); if(RG.k === 'dly' && RG.wxEl && B.firstChild !== RG.wxEl) B.insertBefore(RG.wxEl, B.firstChild); fxImgFill(B); regPads(B);
   }
   function regDetail(x){
     const R = REGS[RG.k], o = x.o, nx = (R.next[o.st] || []).filter(s => R.may(s));

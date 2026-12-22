@@ -201,7 +201,7 @@
     const m = fxModal('rulesM', 'قوانین و مهلت‌های سامانه', 'هر قاعدهٔ ثابت سامانه این‌جا قابل تغییر است؛ برای همهٔ کاربران این پروژه اعمال می‌شود. «پیش‌فرض» مقدار اولیهٔ سامانه است.', '<div class="fx-wait">در حال دریافت…</div>', true);
     const cur = Object.assign({}, (await rulesLoad()) || window.__pmRules || {});
     const B = m.querySelector('.fx-bd');
-    const paint = () => { B.innerHTML = (only ? '<div class="crit-how"><b>یک سند کی «بحرانی» می‌شود؟</b><ol><li>موعد اتمامش گذشته باشد (تا وقتی در «در حال تنظیم» است).</li><li>بیش از مهلت مرحلهٔ فعلی گردش در همان مرحله مانده باشد (جدول پایین: هشدار، بعد بحرانی).</li><li>در «بررسی داخلی» یا «نزد کارفرما» بیش از سقف خودش مانده باشد.</li><li>صورت وضعیت یا قرارداد بیش از سقف خودش «در حال تنظیم» مانده باشد.</li></ol><small>تمام‌شده‌ها، لغوشده‌ها و نامه‌های برون‌سازمانی هیچ‌وقت بحرانی نمی‌شوند. هر عدد این‌جا برای همهٔ کاربران همین پروژه است.</small></div>' : '') + RULE_DEFS.filter(([g]) => !only || g === only).map(([g, L]) => '<section class="rl-g"><h4>' + g + '</h4>' + L.map(([k, t, d, h, u]) => { const v = cur[k], ch = v !== undefined && v !== '' && String(v) !== String(d);
+    const paint = () => { uiView(B, (only ? '<div class="crit-how"><b>یک سند کی «بحرانی» می‌شود؟</b><ol><li>موعد اتمامش گذشته باشد (تا وقتی در «در حال تنظیم» است).</li><li>بیش از مهلت مرحلهٔ فعلی گردش در همان مرحله مانده باشد (جدول پایین: هشدار، بعد بحرانی).</li><li>در «بررسی داخلی» یا «نزد کارفرما» بیش از سقف خودش مانده باشد.</li><li>صورت وضعیت یا قرارداد بیش از سقف خودش «در حال تنظیم» مانده باشد.</li></ol><small>تمام‌شده‌ها، لغوشده‌ها و نامه‌های برون‌سازمانی هیچ‌وقت بحرانی نمی‌شوند. هر عدد این‌جا برای همهٔ کاربران همین پروژه است.</small></div>' : '') + RULE_DEFS.filter(([g]) => !only || g === only).map(([g, L]) => '<section class="rl-g"><h4>' + g + '</h4>' + L.map(([k, t, d, h, u]) => { const v = cur[k], ch = v !== undefined && v !== '' && String(v) !== String(d);
         return '<div class="rl-r' + (ch ? ' ch' : '') + '"><span class="rl-t"><b>' + t + '</b>' + (h ? '<small>' + h + '</small>' : '') + '</span>'
           + (typeof d === 'boolean' ? '<label class="rl-sw"><input type="checkbox" data-rlk="' + k + '"' + ((v === undefined ? d : (v === true || v === 'true')) ? ' checked' : '') + '><i></i></label>'
              : '<span class="rl-v"><input type="text" inputmode="numeric" data-rlk="' + k + '" value="' + esc(toFa(v === undefined || v === '' ? d : v)) + '">' + (u ? '<u>' + u + '</u>' : '') + '</span>')
@@ -212,7 +212,7 @@
             + Object.keys(S[p]).map(st => { const qk = 'sla.' + p + '.' + st + '.q', q = cur[qk] === true || cur[qk] === 'true';
                 return '<div class="sla-r' + (q ? ' q' : '') + '"><span>' + esc(st) + '</span>' + inp('sla.' + p + '.' + st + '.w', S[p][st][0]) + inp('sla.' + p + '.' + st + '.h', S[p][st][1])
                   + '<label class="rl-sw" title="نه هشدار، نه بحرانی، نه اعلان"><input type="checkbox" data-rlk="' + esc(qk) + '"' + (q ? ' checked' : '') + '><i></i></label></div>'; }).join('') + '</div>').join('') + '</div></section>'; })())
-      + '<div class="rl-f"><small>تغییرها پس از ذخیره با تازه شدن صفحه برای همه اعمال می‌شود.</small><button type="button" class="mini go" data-rlsave="1">ذخیره</button></div>'; };
+      + '<div class="rl-f"><small>تغییرها پس از ذخیره با تازه شدن صفحه برای همه اعمال می‌شود.</small><button type="button" class="mini go" data-rlsave="1">ذخیره</button></div>'); };
     paint();
     B.onchange = e => { const i = e.target.closest('[data-rlk]'); if(!i) return; const k = i.dataset.rlk; cur[k] = i.type === 'checkbox' ? i.checked : (+toEn(i.value) || 0); paint(); };
     B.onclick = async e => { const r = e.target.closest('[data-rlreset]'); if(r){ delete cur[r.dataset.rlreset]; paint(); return; }
@@ -232,7 +232,7 @@
     const PH = MOD_PH;
     const USES = ['مسکونی', 'تجاری', 'اداری', 'مختلط', 'هتل', 'درمانی', 'آموزشی', 'صنعتی', 'زیرساخت'];
     const paint = () => {
-      B.innerHTML = '<div class="mod-ph"><div><u>مرحلهٔ پروژه</u><span>' + PH.map(([k, t]) => '<button type="button" class="mini' + (st.phase === k ? ' go' : '') + '" data-modph="' + k + '">' + t + '</button>').join('') + '</span></div>'
+      uiView(B, '<div class="mod-ph"><div><u>مرحلهٔ پروژه</u><span>' + PH.map(([k, t]) => '<button type="button" class="mini' + (st.phase === k ? ' go' : '') + '" data-modph="' + k + '">' + t + '</button>').join('') + '</span></div>'
         + '<div><u>کاربری</u><span>' + USES.map(u => '<button type="button" class="mini' + (st.use === u ? ' go' : '') + '" data-moduse="' + u + '">' + u + '</button>').join('') + '</span></div>'
         + '<small>با انتخاب مرحله، بخش‌های مناسب همان مرحله روشن و بقیه خاموش پیشنهاد می‌شوند؛ پیش از ذخیره هر کدام را می‌توانید عوض کنید.</small></div>'
         + '<div class="mod-top"><b>' + toFa(all.length - all.filter(x => off.has(x.k)).length) + ' از ' + toFa(all.length) + ' بخش روشن</b><span><button type="button" class="mini" data-modslim="1" title="بخش‌های تخصصی که در این پروژه هیچ داده‌ای ندارند خاموش می‌شوند؛ داده‌ای پاک نمی‌شود">ساده‌سازی</button><button type="button" class="mini" data-modall="1">همه روشن</button></span></div>'
@@ -241,7 +241,7 @@
             + G.map(x => { const fx = MOD_FIXED.indexOf(x.k) !== -1, on = !off.has(x.k);
               return '<label class="mod-r' + (on ? ' on' : '') + (fx ? ' fx' : '') + '" style="--c:' + x.c + '"><span class="mod-ri">' + (x.ic ? x.ic() : '') + '</span><span class="mod-rt"><b>' + x.t + (MOD_OPT.indexOf(x.k) !== -1 ? '<em class="mod-opt">تخصصی</em>' : '') + '</b><small>' + esc(fx ? 'همیشه روشن' : x.s || '') + '</small></span>'
                 + '<input type="checkbox" data-modk="' + x.k + '"' + (on ? ' checked' : '') + (fx ? ' disabled' : '') + '><i class="mod-sw" aria-hidden="true"></i></label>'; }).join('') + '</section>'; }).join('')
-        + '<div class="mod-f"><small>تغییر برای همهٔ کاربران این پروژه اعمال می‌شود.</small><button type="button" class="mini go" data-modsave="1">ذخیره</button></div>';
+        + '<div class="mod-f"><small>تغییر برای همهٔ کاربران این پروژه اعمال می‌شود.</small><button type="button" class="mini go" data-modsave="1">ذخیره</button></div>');
     };
     paint();
     B.onchange = e => { const c = e.target.closest('[data-modk]'); if(!c) return; c.checked ? off.delete(c.dataset.modk) : off.add(c.dataset.modk); paint(); };
@@ -317,7 +317,7 @@
         + WS_GRP.map(g => { const L = mods.filter(x => (WS_GOF[x.k] || 'etc') === g.k); if(!L.length) return ''; return '<div class="rx-g"><h5 style="--c:' + g.c + '">' + g.t + '</h5><div class="rx-gl">' + L.map(x => '<label class="rx-m' + (S.m.has(x.k) ? ' on' : '') + '"><input type="checkbox" data-rxm="' + x.k + '"' + (S.m.has(x.k) ? ' checked' : '') + '><span><b>' + esc(x.t) + '</b><small>' + esc(x.s || '') + '</small></span></label>').join('') + '</div></div>'; }).join('') + '</div>'
         + '<div class="rx-f"><button type="button" class="mini" data-rxdef="1">برگشت به پیش‌فرض</button><button type="button" class="rx-save" data-rxsave="1">ذخیرهٔ «' + R[1] + '»</button></div></div>'; };
     const m = fxModal('rxM', 'تجربهٔ نقش‌ها', 'هر نقش فقط بخش‌های پرکاربرد خودش را می‌بیند تا سامانه برایش ساده و روشن باشد. این تنظیم دسترسی نیست: دسترسی‌ها مثل قبل از «دسترسی‌های پروژه» می‌آید و این‌جا فقط آنچه دیده می‌شود کم می‌شود.', '<div class="rx-host">' + paint() + '</div>', true);
-    m.classList.add('rx-page'); const B = m.querySelector('.rx-host'); const re = () => { B.innerHTML = paint(); };
+    m.classList.add('rx-page'); const B = m.querySelector('.rx-host'); const re = () => { uiView(B, paint()); };
     B.addEventListener('change', e => { const c = e.target.closest('[data-rxm]'); if(c){ const S = load(cur); c.checked ? S.m.add(c.dataset.rxm) : S.m.delete(c.dataset.rxm); c.closest('.rx-m').classList.toggle('on', c.checked); const sm = B.querySelector('.rx-mh small'); if(sm) sm.firstChild.textContent = toFa(S.m.size) + ' بخش روشن · «فعالیت‌ها» و «کارتابل تأیید» همیشه هست · دسترسی هر نفر سر جایش است: بخشی که اجازه‌اش را ندارد روشن هم دیده نمی‌شود.' + (rxCanFull(cur) ? ' این نقش کلید «نمای کامل» دارد.' : ' تیم‌های بیرونی نمای کامل ندارند.'); } });
     B.addEventListener('input', e => { if(e.target.matches('[data-rxpos]')) load(cur).pos = e.target.value; });
     B.addEventListener('click', async e => { const t = e.target;

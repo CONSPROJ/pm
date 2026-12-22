@@ -77,10 +77,10 @@
     const off = dashOffSet(); let mine = null; try{ mine = JSON.parse(localStorage.getItem(dashUk()) || 'null'); }catch(e){}
     const m = fxModal('dashM', 'نمودارهای داشبورد', 'انتخاب کنید در «نمای پروژه» چه ببینید.' + (isA ? ' به‌عنوان ادمین می‌توانید همین را پیش‌فرض همهٔ کاربران پروژه کنید.' : ''), '', false);
     const B = m.querySelector('.fx-bd');
-    const paint = () => { B.innerHTML = ['کاشی', 'نمودار'].map(g => '<section class="dsh-g"><h4>' + (g === 'کاشی' ? 'کاشی‌های بالا' : 'نمودارها') + '</h4>'
+    const paint = () => { uiView(B, ['کاشی', 'نمودار'].map(g => '<section class="dsh-g"><h4>' + (g === 'کاشی' ? 'کاشی‌های بالا' : 'نمودارها') + '</h4>'
         + DASH_W.filter(w => w[2] === g).map(([k, t]) => '<label class="dsh-r' + (off.has(k) ? '' : ' on') + '"><span>' + t + '</span><input type="checkbox" data-dshk="' + k + '"' + (off.has(k) ? '' : ' checked') + '><i class="dsh-sw" aria-hidden="true"></i></label>').join('') + '</section>').join('')
       + '<div class="dsh-f">' + (mine ? '<button type="button" class="mini" data-dshreset="1">بازگشت به پیش‌فرض پروژه</button>' : '<small>' + (DASH.def && DASH.def.length ? 'اکنون پیش‌فرض ادمین را می‌بینید' : '') + '</small>') + '<span>'
-      + (isA ? '<button type="button" class="mini" data-dshall="1">ذخیره برای همهٔ کاربران</button>' : '') + '<button type="button" class="mini go" data-dshsave="1">ذخیره</button></span></div>'; };
+      + (isA ? '<button type="button" class="mini" data-dshall="1">ذخیره برای همهٔ کاربران</button>' : '') + '<button type="button" class="mini go" data-dshsave="1">ذخیره</button></span></div>'); };
     paint();
     B.onchange = e => { const c = e.target.closest('[data-dshk]'); if(!c) return; c.checked ? off.delete(c.dataset.dshk) : off.add(c.dataset.dshk); paint(); };
     B.onclick = async e => {

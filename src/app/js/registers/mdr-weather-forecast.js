@@ -48,7 +48,7 @@
     const nIss = L.filter(x => x.a).length, nOk = L.filter(x => x.pct === 100).length, nLate = L.filter(x => mdrDl(x.pIssue, x.a && x.a.first) > 0 || mdrDl(x.pAppr, x.a && x.a.apv) > 0).length;
     const kp = (l, v, c) => '<span class="' + (c || '') + '"><u>' + l + '</u><b>' + v + '</b></span>';
     const di = (id, f, v) => canW ? '<input type="text" class="date-in mdr-in" data-mdr="' + esc(id) + '§' + f + '" value="' + esc(v ? toFa(v) : '') + '" placeholder="—">' : esc(v ? toFa(v) : '—');
-    B.innerHTML = '<div class="mdr-kpi">' + kp('مدرک در MDR', toFa(L.length)) + kp('پیشرفت وزنی', toFa(prog) + '٪', 'pr') + kp('ارسال‌شده', toFa(nIss) + ' از ' + toFa(L.length)) + kp('تأییدشده', toFa(nOk)) + kp('عقب از برنامه', toFa(nLate), nLate ? 'bad' : '') + '</div>'
+    uiView(B, '<div class="mdr-kpi">' + kp('مدرک در MDR', toFa(L.length)) + kp('پیشرفت وزنی', toFa(prog) + '٪', 'pr') + kp('ارسال‌شده', toFa(nIss) + ' از ' + toFa(L.length)) + kp('تأییدشده', toFa(nOk)) + kp('عقب از برنامه', toFa(nLate), nLate ? 'bad' : '') + '</div>'
       + (L.length ? mdrScurve(L) : '')
       + '<div class="mdr-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-mdrq placeholder="کد، عنوان، طراح…" value="' + esc(MDR.q) + '"></label>'
       + '<span class="mdr-ch mdr-f">' + [['', 'همه'], ['late', 'عقب از برنامه'], ['no', 'ارسال‌نشده'], ['run', 'در گردش'], ['ok', 'تأییدشده']].map(([k, t]) => '<button type="button" class="' + (MDR.st === k ? 'on' : '') + '" data-mdrst="' + k + '">' + t + '</button>').join('') + '</span>'
@@ -64,7 +64,7 @@
                 + '<td class="' + (dl > 14 ? 'bad' : dl > 0 ? 'warn' : '') + '">' + (dl > 0 ? toFa(dl) + ' روز' : '—') + '</td>'
                 + '<td><span class="mdr-pb"><i style="width:' + x.pct + '%"></i></span>' + toFa(x.pct) + '٪</td>'
                 + (canW ? '<td><button type="button" class="mdr-x" data-mdrdel="' + esc(x.id) + '" title="حذف از MDR">×</button></td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>'
-        : '<div class="arc-none"><b>' + (L.length ? 'مدرکی با این فیلتر نیست' : 'MDR هنوز خالی است') + '</b><small>' + (canW ? 'فهرست مدارک برنامه‌ریزی‌شده را از اکسل بچسبانید، یا اسناد طراحی موجود را اضافه کنید و تاریخ‌های برنامه را بگذارید.' : '') + '</small></div>');
+        : '<div class="arc-none"><b>' + (L.length ? 'مدرکی با این فیلتر نیست' : 'MDR هنوز خالی است') + '</b><small>' + (canW ? 'فهرست مدارک برنامه‌ریزی‌شده را از اکسل بچسبانید، یا اسناد طراحی موجود را اضافه کنید و تاریخ‌های برنامه را بگذارید.' : '') + '</small></div>'));
   }
   async function mdrOpen(){
     const m = fxModal('mdrM', 'MDR — فهرست اصلی مدارک طراحی', 'برنامه در برابر واقعی برای هر مدرک؛ وضعیت واقعی خودکار از اسناد طراحی', '<div class="fx-wait">در حال دریافت…</div>', true);

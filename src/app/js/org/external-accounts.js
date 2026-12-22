@@ -162,7 +162,7 @@
     B.addEventListener('change', async e => { const c = e.target.closest('[data-dnk]'); if(!c) return; c.disabled = true;
       try{ await docNewSet(c.dataset.dnk, c.dataset.dnt, c.checked); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); c.checked = !c.checked; } c.disabled = false; });
     B.addEventListener('click', async e => { const va = e.target.closest('[data-vago]'); if(va){ e.stopPropagation(); window.viewAsStart(va.dataset.vago); return; } const b = e.target.closest('[data-dvk]'); if(!b || b.classList.contains('on')) return; b.closest('.dv-seg').querySelectorAll('button').forEach(x => x.disabled = true);
-      try{ await docVisSet(b.dataset.dvk, b.dataset.dvt, b.dataset.dvv); B.innerHTML = paint(); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); B.innerHTML = paint(); } }); };
+      try{ await docVisSet(b.dataset.dvk, b.dataset.dvt, b.dataset.dvv); uiView(B, paint()); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); B.innerHTML = paint(); } }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-critopen]')){ e.preventDefault(); e.stopPropagation(); window.rulesOpen('اسناد و هشدارها'); } }, true);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-dvopen]')){ e.preventDefault(); e.stopPropagation(); window.dvOpen(); } }, true);
   /* اجازه‌های هر نوع تیم: تنظیم ادمین (قانون coCaps.نوع = فهرست کلیدها)، وگرنه پیش‌فرض محدود */

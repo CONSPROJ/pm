@@ -645,7 +645,7 @@
        سر جایش می‌ماند و انتخاب و جست‌وجو هم از دست نمی‌رود */
     if(box.__pp !== html){
       const st = box.scrollTop;
-      box.innerHTML = html;
+      uiPaint(box, html);
       box.__pp = html;
       box.scrollTop = st;
     }

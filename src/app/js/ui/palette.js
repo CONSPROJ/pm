@@ -105,10 +105,10 @@
     const m = fxModal('corM', 'دسترسی تیم‌های بیرونی', 'محدودیت‌های طراحان، مشاوران، کارفرما و پیمانکاران بیرونی؛ برای هر پروژه جدا', paint(), true), B = m.querySelector('.fx-bd');
     B.onchange = async e => { const c = e.target.closest('[data-cormgr]'); if(!c) return; c.disabled = true; try{ await window.coMgrSet(c.dataset.cormgr, c.checked); shrToast(c.checked ? c.dataset.cormgr + ' سرپرست تیم شد' : 'برداشته شد'); }catch(er){ c.checked = !c.checked; showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ c.disabled = false; } };
     B.onclick = async e => {
-      const t = e.target.closest('[data-cort]'); if(t){ tab = t.dataset.cort; B.innerHTML = paint(); return; }
-      const sc = e.target.closest('[data-corsec]'); if(sc){ sec = sc.dataset.corsec; B.innerHTML = paint(); return; }
-      if(e.target.closest('[data-cordef]')){ await coRuleSet(sec === 'in' ? {['coSpMgr.' + tab]: null, ['coSpMem.' + tab]: null} : {['coCaps.' + tab]: null, ['coDraft.' + tab]: null}); B.innerHTML = paint(); shrToast('به پیش‌فرض برگشت'); return; }
-      const u = e.target.closest('[data-corunl]'); if(u){ if(!(await askConfirm('برداشتن اتصال', u.dataset.corunl + ' دیگر محدود به تیم نیست و مثل تیم اصلی دسترسی می‌گیرد.', 'برداشتن'))) return; await window.extSaveParty(u.dataset.corunl, ''); B.innerHTML = paint(); return; }
+      const t = e.target.closest('[data-cort]'); if(t){ tab = t.dataset.cort; uiView(B, paint()); return; }
+      const sc = e.target.closest('[data-corsec]'); if(sc){ sec = sc.dataset.corsec; uiView(B, paint()); return; }
+      if(e.target.closest('[data-cordef]')){ await coRuleSet(sec === 'in' ? {['coSpMgr.' + tab]: null, ['coSpMem.' + tab]: null} : {['coCaps.' + tab]: null, ['coDraft.' + tab]: null}); uiView(B, paint()); shrToast('به پیش‌فرض برگشت'); return; }
+      const u = e.target.closest('[data-corunl]'); if(u){ if(!(await askConfirm('برداشتن اتصال', u.dataset.corunl + ' دیگر محدود به تیم نیست و مثل تیم اصلی دسترسی می‌گیرد.', 'برداشتن'))) return; await window.extSaveParty(u.dataset.corunl, ''); uiView(B, paint()); return; }
       const sy = e.target.closest('[data-corsys]'); if(sy){ const g = r => Array.from(B.querySelectorAll('[data-corin="' + r + '"]:checked')).map(x => x.dataset.k).join(',');
         const patch = sec === 'in' ? {['coSpMgr.' + tab]: g('mgr'), ['coSpMem.' + tab]: g('mem')} : {['coCaps.' + tab]: Array.from(B.querySelectorAll('[data-corcap]:checked')).map(x => x.dataset.corcap).join(','), ['coDraft.' + tab]: B.querySelector('[data-cordraft]').checked ? '1' : '0'};
         if(!(await askConfirm('پیش‌فرض همهٔ پروژه‌ها', 'این تنظیم برای همهٔ پروژه‌هایی که خودشان تنظیم جدا ندارند اعمال می‌شود.', 'ثبت'))) return;

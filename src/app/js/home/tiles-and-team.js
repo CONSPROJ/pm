@@ -78,9 +78,9 @@
     let sel = htSel(mobile);
     const m = fxModal('heroPickM', 'کاشی‌های بالای خانه', 'تا ' + toFa(mx) + ' کاشی برای ' + (mobile ? 'گوشی' : 'رایانه') + ' انتخاب کنید؛ فقط کاشی‌هایی که اجازه‌اش را دارید دیده می‌شوند. برای همین پروژه ذخیره می‌شود.');
     const B = m.querySelector('.fx-bd');
-    const paint = () => { B.innerHTML = '<section class="dsh-g">' + HT_ALL.filter(([k]) => htOk(k)).map(([k, t]) => { const i = sel.indexOf(k);
+    const paint = () => { uiView(B, '<section class="dsh-g">' + HT_ALL.filter(([k]) => htOk(k)).map(([k, t]) => { const i = sel.indexOf(k);
         return '<label class="dsh-r' + (i !== -1 ? ' on' : '') + '"><span>' + (i !== -1 ? '<em class="ht-n">' + toFa(i + 1) + '</em>' : '') + t + '</span><input type="checkbox" data-htk="' + k + '"' + (i !== -1 ? ' checked' : '') + (i === -1 && sel.length >= mx ? ' disabled' : '') + '><i class="dsh-sw" aria-hidden="true"></i></label>'; }).join('') + '</section>'
-      + '<div class="dsh-f"><button type="button" class="mini" data-htreset="1">پیش‌فرض نقش من</button><span><button type="button" class="mini go" data-htsave="1">ذخیره</button></span></div>'; };
+      + '<div class="dsh-f"><button type="button" class="mini" data-htreset="1">پیش‌فرض نقش من</button><span><button type="button" class="mini go" data-htsave="1">ذخیره</button></span></div>'); };
     paint();
     B.onchange = e => { const c = e.target.closest('[data-htk]'); if(!c) return; const k = c.dataset.htk; sel = c.checked ? sel.concat([k]).slice(0, mx) : sel.filter(x => x !== k); paint(); };
     B.onclick = e => {

@@ -582,7 +582,7 @@
       }
       return h + '</div>'; };
     const M = fxModal('discM', 'رشته‌ها و نشان‌ها', 'آیکون و رنگ هر رشته، و رشتهٔ هر پیمانکار', paint(), true);
-    const B = M.querySelector('.fx-bd'); const re = () => { B.innerHTML = paint(); if(focus){ const hl = B.querySelector('.dsc-c.hl'); if(hl) hl.scrollIntoView({block:'center'}); } };
+    const B = M.querySelector('.fx-bd'); const re = () => { uiView(B, paint()); if(focus){ const hl = B.querySelector('.dsc-c.hl'); if(hl) hl.scrollIntoView({block:'center'}); } };
     re();
     B.addEventListener('input', e => { const r = e.target.closest('[data-dsci]'); if(r){ const x = L[+r.dataset.dsci]; if(e.target.classList.contains('dsc-n')) x.t = e.target.value; if(e.target.classList.contains('dsc-k')) x.k = e.target.value; }
       if(e.target.matches('[data-dscq]')){ q = e.target.value.trim(); const c = e.target.selectionStart; re(); const i = B.querySelector('[data-dscq]'); if(i){ i.focus(); try{ i.setSelectionRange(c, c); }catch(er){} } } });

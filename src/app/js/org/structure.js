@@ -56,7 +56,7 @@
     const B = m.querySelector('.fx-bd'), read = () => { B.querySelectorAll('[data-olvi]').forEach(r => { const i = +r.dataset.olvi, x = L[i]; if(!x) return;
         x.n = r.querySelector('[data-olvk="n"]').value.trim(); x.d = r.querySelector('[data-olvk="d"]').value.trim(); x.lim = +toEn(r.querySelector('[data-olvk="lim"]').value).replace(/[^\d]/g, '') || 0;
         r.querySelectorAll('[data-olvf]').forEach(c => { x[c.dataset.olvf] = c.checked ? 1 : 0; }); }); };
-    const paint = () => { B.innerHTML = body(); };
+    const paint = () => { uiView(B, body()); };
     B.addEventListener('click', async e => {
       if(e.target.closest('[data-olvadd]')){ read(); L.push({n: '', d: '', lim: 0, ap: 0, br: 0, rp: 0}); paint(); const t = B.querySelectorAll('.olv-t'); if(t.length) t[t.length - 1].focus(); return; }
       const dl = e.target.closest('[data-olvdel]'); if(dl){ read(); L.splice(+dl.dataset.olvdel, 1); paint(); return; }

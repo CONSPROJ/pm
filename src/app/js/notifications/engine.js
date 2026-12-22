@@ -569,7 +569,7 @@
     if(body.__h === html) return;
     const sc = [body, body.parentElement].filter(Boolean).map(el => [el, el.scrollTop]);
     const first = !body.__h;
-    body.innerHTML = html;
+    if(first) body.innerHTML = html; else uiView(body, html);
     body.__h = html;
     body.classList.toggle('fz-calm', !first);
     sc.forEach(([el, t]) => { if(t) el.scrollTop = t; });
