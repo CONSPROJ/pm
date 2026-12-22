@@ -2,12 +2,6 @@
      بالای صفحه یک داشبورد: شاخص‌های کلیدی، نمودار پرداخت، مطالبات
      هر پیمانکار، گلوگاه رسیدگی و موعدها. پایین‌تر هر نوع سند یک
      فهرست فشرده دارد که با لمس هر سطر، کارت کاملش باز می‌شود. */
-  function arMoneyHtml(n){
-    const t = arMoneyShort(n); const i = t.lastIndexOf(' ');
-    return i > 0 ? t.slice(0, i) + '<em>' + t.slice(i + 1) + '</em>' : t;
-  }
-  // مبلغ ریالی، کوتاه‌شده به تومان (برای گزارش مالی)
-  const arToman = n => arMoneyShort((n || 0) / 10);
   const CF_I = {
     design:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V8l6-4 6 4v12"/><path d="M10 20v-5h4v5"/><path d="M9 10h6"/></svg>',
     contract:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 16c1.2-1.6 2.2-1.6 3 0s1.8 1.6 3 0"/></svg>',
@@ -25,12 +19,12 @@
     let noDate = 0;
     stAll.forEach(r => {
       const sd = admSentDate('statement', r), d0 = faToDate(sd);
-      const a = amtNum(pick(r,AD.sAmount)), p = paidOf(r), no = pick(r,AD.sNo), pty = pick(r,AD.sParty) || pick(r,AD.sName) || '';
+      const a = moneyNum(pick(r,AD.sAmount)), p = paidOf(r), no = pick(r,AD.sNo), pty = pick(r,AD.sParty) || pick(r,AD.sName) || '';
       const lbl0 = 'ص.و ' + (no ? toFa(no) : '') + (pty ? ' — ' + pty : '');
       if(d0 && a) ev.push({t: d0.getTime(), a, p: 0, s: sd, n: lbl0});
-      let L = []; try{ L = (payLogLive(r) || []).filter(e => amtNum(e.amount) > 0); }catch(e){}
+      let L = []; try{ L = (payLogLive(r) || []).filter(e => moneyNum(e.amount) > 0); }catch(e){}
       let acc = 0;
-      L.forEach(e => { const dd = faToDate(normDate(e.date) || e.date); const v = amtNum(e.amount); if(dd){ ev.push({t: dd.getTime(), a: 0, p: v, s: e.date, n: lbl0}); acc += v; } });
+      L.forEach(e => { const dd = faToDate(normDate(e.date) || e.date); const v = moneyNum(e.amount); if(dd){ ev.push({t: dd.getTime(), a: 0, p: v, s: e.date, n: lbl0}); acc += v; } });
       const rest = Math.max(0, p - acc);
       if(rest > 0){ const pdS = pick(r,AD.sPayDate); let pd = faToDate(pdS), est = false, ds = pdS;
         /* بی تاریخ پرداخت: تاریخ ورود به مرحلهٔ «پرداخت شده» در تاریخچهٔ گردش، وگرنه تاریخ ارسال (تقریبی) */
@@ -120,13 +114,6 @@
   });
   document.addEventListener('mouseout', e => { const pl = e.target.closest && e.target.closest('.cf-plot[data-cftip]'); if(!pl || (e.relatedTarget && pl.contains(e.relatedTarget))) return;
     const xh = pl.querySelector('.cf-xh'), tp = pl.querySelector('.cf-tip'); if(xh) xh.hidden = true; if(tp) tp.hidden = true; });
-  function arMoneyShort(n){
-    n = Math.round(n || 0);
-    const cut = (v, u) => { let t = v.toFixed(v >= 100 ? 0 : 1).replace(/\.0$/, ''); return toFa(t) + ' ' + u; };
-    if(n >= 1e9) return cut(n / 1e9, 'میلیارد');
-    if(n >= 1e6) return cut(n / 1e6, 'میلیون');
-    return toFa(n.toLocaleString('en-US'));
-  }
   const AR_I = {
     money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
     paid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>',
@@ -150,7 +137,7 @@
             : (k === 'contract') ? (pick(r,AD.cTitle) || 'قرارداد')
             : (k === 'letter') ? (pick(r,AD.lSubject) || 'نامه')
             : mnTitleOf(r);
-    return (k === 'design' ? 'سند' : KIND_LABEL[k]) + (no ? ' ' + window.noFa(no) : '') + ' — ' + t;
+    return (k === 'design' ? 'سند' : KIND_LABEL[k]) + (no ? ' ' + noFa(no) : '') + ' — ' + t;
   }
 
   const arCards = new Map();
@@ -192,7 +179,7 @@
       try{ if(rangeMode && rangeMode !== 'day'){ const DS = rangeDates(dateLabel, rangeMode); if(DS && DS.length){ rFrom = DS[0]; const ks = new Set(DS.map(dayKey)); rIn = d => ks.has(dayKey(d || '')); } } }catch(e){}
       window.__cfFrom = rFrom || '';
       let rAmt = 0, rPaid = 0, rN = 0;
-      if(rIn) st.forEach(r => { if(rIn(admSentDate('statement', r))){ rAmt += moneyNum(pick(r,AD.sAmount)); rN++; } const L = payLogOf(r); if(L.length) L.forEach(e2 => { if(rIn(e2.date)) rPaid += amtNum(e2.amount); }); else if(isPaid(r) && rIn(payLastDate(r))) rPaid += paidOf(r); });
+      if(rIn) st.forEach(r => { if(rIn(admSentDate('statement', r))){ rAmt += moneyNum(pick(r,AD.sAmount)); rN++; } const L = payLogOf(r); if(L.length) L.forEach(e2 => { if(rIn(e2.date)) rPaid += moneyNum(e2.amount); }); else if(isPaid(r) && rIn(payLastDate(r))) rPaid += paidOf(r); });
       h += head(AR_I.money, 'گزارش مالی', (rFrom ? 'بازهٔ ' + rangeName() + ' از ' + esc(toFa(rFrom)) + ' · ' : '') + toFa(st.length) + ' صورت وضعیت · ' + toFa((a.contracts || []).length) + ' قرارداد')
         + '<div class="arx-ks">' + kpi('مبلغ صورت وضعیت‌ها', esc(arToman(amt)), 'تومان')
         + kpi('پرداخت‌شده', esc(arToman(paid)), toFa(pct) + '٪ از کل', 'ok')
@@ -202,12 +189,12 @@
         + '<div class="arx-bar" title="' + toFa(pct) + '٪ پرداخت شده"><i style="width:' + pct + '%"></i></div></div>';
       /* ---- آخرین پرداخت‌ها ---- */
       const pays = [];
-      st.forEach(r => { const L = payLogOf(r); if(L.length) L.forEach(e => pays.push({r, d: e.date, a: amtNum(e.amount)}));
+      st.forEach(r => { const L = payLogOf(r); if(L.length) L.forEach(e => pays.push({r, d: e.date, a: moneyNum(e.amount)}));
         else if(isPaid(r)){ const d = payLastDate(r); if(d) pays.push({r, d, a: paidOf(r)}); } });
       pays.sort((x, y) => String(dayKey(y.d)).localeCompare(String(dayKey(x.d))));
       if(rIn){ const p2 = pays.filter(x => rIn(x.d)); pays.length = 0; p2.forEach(x => pays.push(x)); }
       const payH = pays.slice(0, 9).map(x => '<button type="button" class="arx-r" data-goto-kind="statement" data-goto-id="' + esc(String(pick(x.r,AD.id) || '')) + '">'
-        + '<span class="arx-rt"><b>' + esc(pick(x.r,AD.sParty) || pick(x.r,AD.sName) || 'صورت وضعیت') + '</b><small>صورت وضعیت ' + esc(toFa(pick(x.r,AD.sNo) || '')) + ' · ' + esc(toFa(admDate(x.d) || x.d)) + '</small></span>'
+        + '<span class="arx-rt"><b>' + esc(pick(x.r,AD.sParty) || pick(x.r,AD.sName) || 'صورت وضعیت') + '</b><small>صورت وضعیت ' + esc(toFa(pick(x.r,AD.sNo) || '')) + ' · ' + esc(toFa(faDate(x.d) || x.d)) + '</small></span>'
         + '<span class="arx-rv ok">' + esc(arToman(x.a)) + ' <u>تومان</u></span></button>').join('');
       let ptd = ''; try{ const t0 = paidTodayHtml(a.statements, dateLabel); if(t0.indexOf('class="ptd"') !== -1) ptd = t0; }catch(e){}
       try{ h += adminChartsHtml(Object.assign({}, a, {statements: st}), 'fin'); }catch(e){}
@@ -236,7 +223,7 @@
         const d = c || q || i; if(!d) return; ap.push({k, r, d, t: c ? 'تأیید کارفرما' : q ? 'تأیید پیمانکار' : 'تأیید داخلی'}); }));
       ap.sort((x, y) => String(dayKey(y.d)).localeCompare(String(dayKey(x.d))));
       const apH = ap.slice(0, 8).map(x => '<button type="button" class="arx-r" data-goto-kind="' + x.k + '" data-goto-id="' + esc(String(pick(x.r,AD.id) || '')) + '">'
-        + '<span class="arx-rt"><b>' + esc(arTitleOf(x.k, x.r)) + '</b><small>' + esc(KIND_LABEL[x.k] || '') + ' · ' + esc(toFa(admDate(x.d) || x.d)) + '</small></span>'
+        + '<span class="arx-rt"><b>' + esc(arTitleOf(x.k, x.r)) + '</b><small>' + esc(KIND_LABEL[x.k] || '') + ' · ' + esc(toFa(faDate(x.d) || x.d)) + '</small></span>'
         + '<span class="arx-rv ok">' + x.t + '</span></button>').join('');
       const lastOf = (k, L) => sortAdmin(k, L || []).slice().sort((x, y) => String(dayKey(admSentDate(k, y) || pick(y,AD.date) || '')).localeCompare(String(dayKey(admSentDate(k, x) || pick(x,AD.date) || '')))).slice(0, 6).map(r => row(k, r)).join('');
       try{ h += adminChartsHtml(a, 'dcc'); }catch(e){}

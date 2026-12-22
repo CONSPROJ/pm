@@ -300,7 +300,7 @@
             const done = isPaid(r), rv = String(effectiveReview(r) || '') || 'ثبت اولیه';
             const cls = done ? 'ok' : (atClientNow(r) ? 'cl' : 'in');
             return '<div class="rs-st ' + cls + '" style="--j:' + j + '"><span class="rs-stn"><b>' + esc(pick(r,AD.sParty) || pick(r,AD.sName) || '—') + '</b>'
-              + '<small>' + (pick(r,AD.sNo) ? 'شمارهٔ ' + esc(toFa(pick(r,AD.sNo))) + ' · ' : '') + esc(admDate(admSentDate('statement', r) || pick(r,AD.date) || '') || '') + '</small></span>'
+              + '<small>' + (pick(r,AD.sNo) ? 'شمارهٔ ' + esc(toFa(pick(r,AD.sNo))) + ' · ' : '') + esc(faDate(admSentDate('statement', r) || pick(r,AD.date) || '') || '') + '</small></span>'
               + '<span class="rs-sta"><b>' + esc(arToman(rr)) + '</b><i>' + esc(done ? 'پرداخت شده' : rv) + '</i></span></div>';
           }).join('') + '</div>';
         })()});

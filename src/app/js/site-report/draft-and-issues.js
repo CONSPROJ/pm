@@ -163,41 +163,6 @@
     return p.length ? ' (' + p.join('، ') + ')' : '';
   }
 
-  // «2026-08-30 17:23:04» → «۱۴۰۵/۰۶/۰۸»
-  // زمان ثبت را به وقت تهران تبدیل می‌کند
-  function stampParts(stamp){
-    const t = String(stamp || '');
-    if(!t) return null;
-    // اگر ISO با منطقهٔ زمانی است، به وقت تهران تبدیل می‌شود
-    if(/T/.test(t) || /Z$/.test(t) || /[+-]\d{2}:\d{2}$/.test(t)){
-      const d = new Date(t);
-      if(isNaN(d)) return null;
-      try{
-        const f = new Intl.DateTimeFormat('en-CA', {
-          timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit',
-          hour:'2-digit', minute:'2-digit', hour12:false
-        }).formatToParts(d).reduce((a,x) => (a[x.type] = x.value, a), {});
-        return {y:+f.year, m:+f.month, d:+f.day, hh:f.hour, mm:f.minute};
-      }catch(e){
-        return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate(),
-                hh:String(d.getHours()).padStart(2,'0'), mm:String(d.getMinutes()).padStart(2,'0')};
-      }
-    }
-    const m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
-    if(!m) return null;
-    return {y:+m[1], m:+m[2], d:+m[3], hh:m[4] ? String(m[4]).padStart(2,'0') : '', mm:m[5] || ''};
-  }
-
-  function stampFa(stamp){
-    const p = stampParts(stamp);
-    if(!p) return '';
-    try{
-      const j = g2j(p.y, p.m, p.d);
-      const pad = x => String(x).padStart(2,'0');
-      return toFa(j[0] + '/' + pad(j[1]) + '/' + pad(j[2]));
-    }catch(e){ return ''; }
-  }
-
   // «2026-08-30 17:23:04» → «۱۷:۲۳»
   /* زمان اعلان با روز: «امروز ۱۴:۲۰»، «دیروز ۹:۰۵»، «۲۸ مهر · ۱۴:۲۰» (سال دیگر: با سال) */
   /* تاریخ رویداد داخل متن اعلان (اولین «در YYYY/MM/DD») و برچسب کوتاهش (امروز/دیروز/۱۱ مهر) */
@@ -258,8 +223,6 @@
 
     return '<div class="cbar-legend">میلهٔ پررنگ: امروز · میلهٔ کم‌رنگ: روز قبل · ستون آخر: تغییر</div>' + body;
   }
-
-
 
   /* ====== عکس پروفایل گزارش‌دهندگان ====== */
   const AVA_KEY = 'siteLogM.avatars.v1';

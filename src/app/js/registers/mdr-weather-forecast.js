@@ -383,8 +383,8 @@
     else if(cfg.s && P.p > 0){ const el = faDiff(cfg.s, t0); if(el > 0){ rate = P.p / el; rsrc = 'میانگین از شروع پروژه'; } }
     const left = rate ? Math.ceil((100 - P.p) / rate) : null, fin = left != null ? normDate(faAddDays(toFa(t0), left)) : '';
     const late = fin && cfg.e ? faDiff(cfg.e, fin) : null;
-    let ct = 0, st = 0, paid = 0; try{ (adminAll || []).forEach(a => { if(!a || !a.row) return; if(a.kind === 'contract' && !admCancelled(a.row)) ct += amtNum(pick(a.row,AD.cAmount)); });
-      stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { st += amtNum(pick(r,AD.sAmount)); paid += paidOf(r); }); }catch(e){}
+    let ct = 0, st = 0, paid = 0; try{ (adminAll || []).forEach(a => { if(!a || !a.row) return; if(a.kind === 'contract' && !admCancelled(a.row)) ct += moneyNum(pick(a.row,AD.cAmount)); });
+      stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { st += moneyNum(pick(r,AD.sAmount)); paid += paidOf(r); }); }catch(e){}
     const bac = +cfg.b || ct, eac = P.p > 1 ? st / (P.p / 100) : null;
     return {cfg, P, H, rate, rsrc, left, fin, late, ct, st, paid, bac, eac, var: eac != null && bac ? eac - bac : null};
   }
@@ -406,7 +406,7 @@
   }
   function fxFcClick(){}
   async function fxFcChange(e){ const i = e.target; if(!i.matches('[data-fxfc]')) return; const L = fxC.get(FX_FC) || [], cfg = Object.assign({}, (L.find(x => x.id === 'cfg') || {}).o || {});
-    const k = i.dataset.fxfc; if(k === 'b'){ const n = amtNum(toEn(i.value).replace(/[,٬\s]/g, '')); if(n) cfg.b = n; else delete cfg.b; } else { const d = normDate(i.value); if(d) cfg[k] = d; else delete cfg[k]; }
+    const k = i.dataset.fxfc; if(k === 'b'){ const n = moneyNum(toEn(i.value).replace(/[,٬\s]/g, '')); if(n) cfg.b = n; else delete cfg.b; } else { const d = normDate(i.value); if(d) cfg[k] = d; else delete cfg[k]; }
     try{ await fxPut(FX_FC, 'cfg', cfg); fxFcPaint(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } }
 
   /* ---------- ۴) امتیاز عملکرد پیمانکاران (۳۰ روز اخیر) ----------

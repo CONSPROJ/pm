@@ -230,7 +230,7 @@
     const lbl = KIND_LABEL[kind] || '';
     const no = kind === 'statement' ? pick(before,AD.sNo) : pick(before,AD.cNo);
     const party = kind === 'statement' ? pick(before,AD.sParty) : (pick(before,AD.cTitle) || pick(before,AD.cParty));
-    const docT = lbl + (no ? ' ' + window.noFa(no) : '') + (party ? ' — ' + party : '');
+    const docT = lbl + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : '');
     const amt = payIn ? payIn.amount : (kind === 'statement' ? moneyNum(values['مبلغ پرداختی'] || pick(before,AD.sAmount)) : 0);
     const fullAmt = kind === 'statement' ? moneyNum(values['مبلغ صورت وضعیت'] || pick(before,AD.sAmount)) : 0;
     const totalPaid = moneyNum(values['مبلغ پرداختی'] || 0);

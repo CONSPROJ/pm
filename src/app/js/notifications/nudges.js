@@ -702,7 +702,7 @@
   const ADM_STAGE_LIM = slaOf('a');
   /* متن هر مرحله به زبان کار، نه «X روز در مرحلهٔ …»؛ صورت وضعیتِ تأییدشده یعنی منتظر پرداخت (با پرداخت‌های جزئی) */
   function admPayPart(r){
-    try{ const a = moneyNum(pick(r,AD.sAmount)), p0 = payLogSum(r) || amtNum(pick(r,AD.sPaid)); if(p0 > 0 && a > 0 && p0 < a) return '؛ ' + arToman(p0) + ' از ' + arToman(a) + ' تومان پرداخت شده'; }catch(e){}
+    try{ const a = moneyNum(pick(r,AD.sAmount)), p0 = payLogSum(r) || moneyNum(pick(r,AD.sPaid)); if(p0 > 0 && a > 0 && p0 < a) return '؛ ' + arToman(p0) + ' از ' + arToman(a) + ' تومان پرداخت شده'; }catch(e){}
     return '';
   }
   function admStageNote(kind, st, dl, r){

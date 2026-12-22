@@ -31,8 +31,8 @@
     const tmn = n => toFa(Math.round(n / 10).toLocaleString('en-US'));
     // ۱) خلاصهٔ مالی
     if(kind === 'statement' || kind === 'contract'){
-      const amt = amtNum(pick(r, kind === 'statement' ? AD.sAmount : AD.cAmount));
-      const paid = kind === 'statement' ? paidOf(r) : amtNum(pick(r,AD.cPaid));
+      const amt = moneyNum(pick(r, kind === 'statement' ? AD.sAmount : AD.cAmount));
+      const paid = kind === 'statement' ? paidOf(r) : moneyNum(pick(r,AD.cPaid));
       if(amt > 0){
         const pc = Math.max(0, Math.min(100, Math.round(paid / amt * 100)));
         out.push('<div class="am2-fin">'
@@ -50,10 +50,10 @@
     { const dc = dcOfRow(kind, r); if(dc) rows.push(row('کد سند', '<code class="dc-c" dir="ltr">' + esc(dc) + '</code>')); }
     if(kind === 'statement'){
       rows.push(row('شمارهٔ قرارداد', esc(toFa(pick(r,AD.sCno) || ''))));
-      if(isPaid(r)) rows.push(row('تاریخ پرداخت', esc(admDate(pick(r,AD.sPayDate))), 'ok'));
+      if(isPaid(r)) rows.push(row('تاریخ پرداخت', esc(faDate(pick(r,AD.sPayDate))), 'ok'));
     }else if(kind === 'contract'){
       if(pick(r,AD.cAdd)) rows.push(row('الحاقیه', 'شمارهٔ ' + esc(toFa(pick(r,AD.cAdd)))));
-      rows.push(row('تاریخ شروع', esc(admDate(pick(r,AD.cStart)))));
+      rows.push(row('تاریخ شروع', esc(faDate(pick(r,AD.cStart)))));
       try{ const E = window.cctEndOf(r); if(E.end) rows.push(row('تاریخ اتمام', esc(toFa(E.end)) + (E.end !== E.own && E.by ? ' <small>(تمدید با الحاقیه ' + toFa(E.by) + ')</small>' : ''))); }catch(e){}
       try{ const S = window.ctrEndState(r);
         if(S && S.done) rows.push(row('وضعیت کار', 'تکمیل‌شده' + (S.doneAt ? ' — ' + esc(toFa(S.doneAt)) : ''), 'ok'));
@@ -68,7 +68,7 @@
       });
       if(o.dueRaw && kind !== 'letter'){
         const dl = daysSince(o.dueRaw), left = dl == null ? null : -dl;
-        rows.push(row('موعد اتمام', esc(admDate(o.dueRaw)) + (left != null ? ' <small>' + (left >= 0 ? faDur(left) + ' مانده' : faDur(-left) + ' گذشته') + '</small>' : ''), left != null && left < 0 ? 'warn' : ''));
+        rows.push(row('موعد اتمام', esc(faDate(o.dueRaw)) + (left != null ? ' <small>' + (left >= 0 ? faDur(left) + ' مانده' : faDur(-left) + ' گذشته') + '</small>' : ''), left != null && left < 0 ? 'warn' : ''));
       }
     }
     if(o.owner) rows.push(row('مسئول پرونده', esc(o.owner)));
@@ -94,7 +94,7 @@
     if(pick(r,AD.hist)){
       const H = String(pick(r,AD.hist)).split('،').map(x => x.trim()).filter(Boolean);
       out.push('<div class="am2-sec"><div class="am2-t">سابقهٔ به‌روزرسانی</div><div class="am2-hist">'
-        + H.map((x, i) => '<span' + (i === H.length - 1 ? ' class="last"' : '') + '>' + esc(admDate(x)) + '</span>').join('<i></i>') + '</div></div>');
+        + H.map((x, i) => '<span' + (i === H.length - 1 ? ' class="last"' : '') + '>' + esc(faDate(x)) + '</span>').join('<i></i>') + '</div></div>');
     }
     return out.length ? out.join('') : '<div class="am2-empty">جزئیات دیگری ثبت نشده است.</div>';
   }
@@ -118,13 +118,13 @@
       statement: () => ({
         title: pick(r,AD.sName) || 'صورت وضعیت',
         rows: kv('شمارهٔ قرارداد', pick(r,AD.sCno))
-            + (isPaid(r) ? kv('تاریخ پرداخت', admDate(pick(r,AD.sPayDate)), 'ok') : ''),
+            + (isPaid(r) ? kv('تاریخ پرداخت', faDate(pick(r,AD.sPayDate)), 'ok') : ''),
         note: pick(r,AD.sNote)
       }),
       contract: () => ({
         title: pick(r,AD.cTitle) || 'قرارداد',
         rows: (pick(r,AD.cAdd) ? kv('الحاقیه', 'شمارهٔ ' + toFa(pick(r,AD.cAdd)), 'ok') : '')
-            + kv('تاریخ شروع', admDate(pick(r,AD.cStart)))
+            + kv('تاریخ شروع', faDate(pick(r,AD.cStart)))
             + (function(){ try{ const E = window.cctEndOf(r); return E.end ? kv('تاریخ اتمام', toFa(E.end) + (E.end !== E.own && E.by ? ' (الحاقیه ' + toFa(E.by) + ')' : '')) : ''; }catch(e){ return ''; } })(),
         note: pick(r,AD.cSubject)
       }),
@@ -133,8 +133,8 @@
         const left = dl == null ? null : -dl;
         return {
           title: mnTitleOf(r, 140),
-          rows: kv('تاریخ صورتجلسه', admDate(pick(r,AD.mMeet)))
-              + kv('تاریخ اقدام', admDate(pick(r,AD.mDate)))
+          rows: kv('تاریخ صورتجلسه', faDate(pick(r,AD.mMeet)))
+              + kv('تاریخ اقدام', faDate(pick(r,AD.mDate)))
               + (left == null ? '' : kv('مانده تا اقدام',
                   left >= 0 ? (toFa(left) + ' روز') : (faDur(Math.abs(left)) + ' گذشته'),
                   left >= 0 ? '' : 'warn'))
@@ -145,7 +145,7 @@
       },
       letter: () => ({
         title: pick(r,AD.lSubject) || 'نامه',
-        rows: kv('تاریخ ابلاغ', pick(r,AD.lDate) ? admDate(pick(r,AD.lDate)) : ''),
+        rows: kv('تاریخ ابلاغ', pick(r,AD.lDate) ? faDate(pick(r,AD.lDate)) : ''),
         note: ''
       }),
       design: () => ({
@@ -154,7 +154,7 @@
             + kv('رشته', pick(r,AD.dDisc))
 
             + kv('طراح / مشاور', pick(r,AD.dParty))
-            + kv('تاریخ دریافت', exact(r,'تاریخ ارسال') ? admDate(exact(r,'تاریخ ارسال')) : '')
+            + kv('تاریخ دریافت', exact(r,'تاریخ ارسال') ? faDate(exact(r,'تاریخ ارسال')) : '')
             + kv('وضعیت مدرک', exact(r,'وضعیت مدرک')),
         note: exact(r,'توضیحات')
       })
@@ -283,7 +283,7 @@
           if(kind === 'statement' && isPaid(r))
             bits.push('<span class="cl-st ok"><i></i>تسویه</span>');
           else if(kind === 'statement' && exact(r,'وضعیت پرداخت') === PAY_PART){
-            const a3 = amtNum(pick(r,AD.sAmount));
+            const a3 = moneyNum(pick(r,AD.sAmount));
             bits.push('<span class="cl-st warn"><i></i>پرداخت جزئی' + (a3 ? ' ' + toFa(Math.min(99, Math.round(paidOf(r) / a3 * 100))) + '٪' : '') + '</span>');
           }
           const d2 = daysSince(dueRaw);
@@ -325,7 +325,7 @@
           const dt = (kind === 'minute')
             ? (pick(r,AD.mMeet) || pick(r,AD.date))
             : (admSentDate(kind, r) || pick(r,AD.date));
-          if(dt) bits.push('<span class="mi-t">' + esc(admDate(dt)) + '</span>');
+          if(dt) bits.push('<span class="mi-t">' + esc(faDate(dt)) + '</span>');
           /* فایل سند ته همین خط، کوچک؛ دیگر در سربرگ ردیف جدا نمی‌سازد */
           const fdl = (id && kind !== 'minute' && kind !== 'design') ? admDlBtnHtml(kind, r, 'mi-dl') : '';
           /* «قابل مشاهده برای» و «اشتراک با…» در ستون مشخصات، همیشه پیدا */
@@ -393,7 +393,7 @@
             const left = dl == null ? null : -dl;
             const tone = left == null ? 'flat'
               : (left < 0 ? 'bad' : (left <= 3 ? 'warn' : 'ok'));
-            t.push(cap('موعد', esc(admDate(dueRaw))
+            t.push(cap('موعد', esc(faDate(dueRaw))
               + (left != null && left < 0
                   ? ' · ' + faDur(Math.abs(left)) + ' گذشته'
                   : (left != null && left <= 3 ? ' · ' + faDur(left) + ' مانده' : '')),
@@ -613,13 +613,13 @@
               + (list ? ' data-list="'+list+'" autocomplete="off"' : '') + '>') + '</div>';
     // فیلد تاریخ: برای مورد تازه، پیش‌فرض تاریخ صفحهٔ ثبت گزارش
     const fd = (cls, lbl, val) =>
-      f(cls, lbl, (isNewItem && !val) ? defDate : admDate(val))
+      f(cls, lbl, (isNewItem && !val) ? defDate : faDate(val))
         .replace('class="'+cls+'"', 'class="'+cls+' date-in"');
     // فیلد مبلغ با جداکنندهٔ سه‌رقمی
     const fm = (cls, lbl, val) =>
       '<div class="field" style="margin-bottom:8px;"><label>'+lbl+'</label>'
-      + '<input type="text" inputmode="numeric" class="'+cls+' money-in" value="'+esc(moneyView(val))+'">'
-      + '<small class="af-tm">' + (moneyNum2(val) ? 'معادل ' + esc(arToman(moneyNum2(val))) + ' تومان' : '') + '</small></div>';
+      + '<input type="text" inputmode="numeric" class="'+cls+' money-in" value="'+esc(moneyFa(val))+'">'
+      + '<small class="af-tm">' + (moneyNum(val) ? 'معادل ' + esc(arToman(moneyNum(val))) + ' تومان' : '') + '</small></div>';
     // مسئول: کشویی فهرست تهیه‌کنندگان
     const fo = (cls, lbl, val) =>
       '<div class="field" style="margin-bottom:8px;"><label>'+lbl+'</label>'
@@ -812,7 +812,7 @@
             + (window.cbhHtml ? window.cbhHtml(pick(r,AD.id) ? r : {__new: 1}) : ''), 'af-pen'))
         + sec('cal', 'زمان‌بندی و مسئول',
             fd('a-cStart', pick(r,AD.cAdd) ? 'تاریخ الحاقیه' : 'تاریخ شروع قرارداد', pick(r,AD.cAdd) ? (function(){ try{ const k = cctNoK(r), grp = cctRows().filter(x => cctNoK(x) === k), main = grp.find(x => !cctAddV(x)); return main ? (amdDetail(r, grp, main).date || pick(r,AD.cStart)) : pick(r,AD.cStart); }catch(e){ return pick(r,AD.cStart); } })() : pick(r,AD.cStart))
-          + f('a-cEnd', pick(r,AD.cAdd) ? 'تاریخ اتمام جدید (اگر تمدید دارد)' : 'تاریخ اتمام قرارداد', admDate(cEndRaw(r)) || '').replace('class="a-cEnd"', 'class="a-cEnd date-in" placeholder="بدون تاریخ" data-orig="' + esc(admDate(cEndRaw(r)) || '') + '"')
+          + f('a-cEnd', pick(r,AD.cAdd) ? 'تاریخ اتمام جدید (اگر تمدید دارد)' : 'تاریخ اتمام قرارداد', faDate(cEndRaw(r)) || '').replace('class="a-cEnd"', 'class="a-cEnd date-in" placeholder="بدون تاریخ" data-orig="' + esc(faDate(cEndRaw(r)) || '') + '"')
           + fd('a-cDate','تاریخ ابلاغ', pick(r,AD.cDate))
           + (dueFormOk() ? fdue('a-due','موعد پیگیری', pick(r,AD.due)) : '')
           + fo('a-owner','مسئول', pick(r,AD_OWNER.contract)))

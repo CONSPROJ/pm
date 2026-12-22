@@ -9,13 +9,13 @@
   function ctrAllContracts(){
     return ctrDocRows().filter(x => x.kind === 'contract').map(x => { const r = x.row;
       return {k:'c', id: String(pick(r, AD.id) || ''), no: String(pick(r, AD.cNo) || '').trim(), t: String(pick(r, AD.cTitle) || '').trim(),
-        p: ctrRawParty(r), amt: moneyNum2(pick(r, AD.cAmount)), d: ctrFd(pick(r, AD.cStart) || pick(r, AD.cDate)), add: String(pick(r, AD.cAdd) || '').trim()}; });
+        p: ctrRawParty(r), amt: moneyNum(pick(r, AD.cAmount)), d: ctrFd(pick(r, AD.cStart) || pick(r, AD.cDate)), add: String(pick(r, AD.cAdd) || '').trim()}; });
   }
   function ctrAllStatements(){
     return ctrDocRows().filter(x => x.kind === 'statement').map(x => { const r = x.row; let paid = 0, done = false;
       try{ paid = paidOf(r); done = isPaid(r); }catch(e){}
       return {k:'s', id: String(pick(r, AD.id) || ''), no: String(pick(r, AD.sNo) || '').trim(), cno: String(pick(r, AD.sCno) || '').trim(), cname: String(pick(r, AD.sName) || '').trim(),
-        p: ctrRawParty(r), type: String(pick(r, AD.sType) || '').trim(), amt: moneyNum2(pick(r, AD.sAmount)), paid, done, d: ctrFd(pick(r, AD.sDate))}; });
+        p: ctrRawParty(r), type: String(pick(r, AD.sType) || '').trim(), amt: moneyNum(pick(r, AD.sAmount)), paid, done, d: ctrFd(pick(r, AD.sDate))}; });
   }
   const ctrCtTxt = ct => [ct.no, ct.t].filter(Boolean).join(' — ');
   /* املای واقعیِ طرف قرارداد در سند (پیش از جایگزینی با نام اصلی) — برای «نام قراردادی» */
@@ -79,14 +79,13 @@
     tot.rest = Math.max(tot.billed - tot.paid, 0);
     return {list, orph: orphL, sug, tot, parties, names};
   }
-  const ctdkMoney = n => n ? toFa(Math.round(n / 10).toLocaleString('en-US')) : '—';
   const ctdkPct = (a, b) => b ? Math.max(0, Math.min(100, a / b * 100)) : 0;
   function ctdkStHtml(s){
     const st = s.done ? ['ok', 'تسویه شده'] : s.paid ? ['part', 'پرداخت ' + toFa(Math.round(ctdkPct(s.paid, s.amt))) + '٪'] : ['wait', 'پرداخت نشده'];
     return '<button type="button" class="ctdk-s ' + st[0] + '" data-ctdkgo="statement" data-id="' + esc(s.id) + '"' + (s.id ? '' : ' disabled') + ' title="باز کردن این صورت وضعیت در دفتر فنی">'
       + '<b>' + (s.no ? 'شمارهٔ ' + esc(toFa(s.no)) : 'بی‌شماره') + '</b>'
       + '<span>' + esc([s.type, s.d].filter(Boolean).join(' · ')) + '</span>'
-      + '<em>' + ctdkMoney(s.amt) + '</em><i>' + st[1] + '</i></button>';
+      + '<em>' + tomanOrDash(s.amt) + '</em><i>' + st[1] + '</i></button>';
   }
   /* کارت یک قرارداد با صورت وضعیت‌ها و پرداخت‌هایش؛ همان در کارت پیمانکار و در خود سند قرارداد (دفتر فنی) */
   function ctdkCardHtml(o, nm, ed){
@@ -102,7 +101,7 @@
         +   (ct.id ? '<button type="button" class="ctdk-go" data-ctdkgo="contract" data-id="' + esc(ct.id) + '" title="باز کردن این قرارداد در دفتر فنی">' + CTX_I.open + '</button>' : '')
         +   (ed && o.src !== 'auto' ? '<button type="button" class="ctdk-x" data-ctdkdel="' + esc(o.txt) + '" title="برداشتن از این پیمانکار"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '')
         + '</div>'
-        + (o.src === 'ext' && !o.stm.length ? '' : '<div class="ctdk-m"><span><u>مبلغ قرارداد</u><b>' + ctdkMoney(ct.amt) + '</b></span><span><u>صورت وضعیت‌ها</u><b>' + ctdkMoney(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + ctdkMoney(paid) + '</b></span></div>'
+        + (o.src === 'ext' && !o.stm.length ? '' : '<div class="ctdk-m"><span><u>مبلغ قرارداد</u><b>' + tomanOrDash(ct.amt) + '</b></span><span><u>صورت وضعیت‌ها</u><b>' + tomanOrDash(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + tomanOrDash(paid) + '</b></span></div>'
         +   (base ? '<div class="ctdk-bar" title="صورت‌شده ' + toFa(Math.round(ctdkPct(billed, base))) + '٪ · پرداخت‌شده ' + toFa(Math.round(ctdkPct(paid, base))) + '٪"><i class="b" style="width:' + ctdkPct(billed, base).toFixed(1) + '%"></i><i class="p" style="width:' + ctdkPct(paid, base).toFixed(1) + '%"></i></div>' : ''))
         + (o.stm.length ? '<details class="ctdk-sl" data-k="' + esc(ct.id || o.txt) + '"><summary>' + toFa(o.stm.length) + ' صورت وضعیت</summary><div class="ctdk-sv">' + o.stm.map(ctdkStHtml).join('') + '</div></details>'
           : '<div class="ctdk-nos">صورت وضعیتی با شمارهٔ این قرارداد ثبت نشده</div>')
@@ -129,7 +128,7 @@
       + (window.ptlBtnHtml ? window.ptlBtnHtml(name, 'ctdk-ptl') : '')
       + (can('write.adm') && (!window.docNewOk || window.docNewOk('contract')) ? '<button type="button" class="ctdk-new" data-ctdknew="1">+ قرارداد تازه</button>' : '') + '</div>'
       + '<input type="hidden" data-ctk="ct" value="' + esc((man || []).join(' | ')) + '">'
-      + (empty ? '' : '<div class="ctdk-k"><span><b>' + toFa(T.nc) + '</b><u>قرارداد</u></span><span><b>' + ctdkMoney(T.amt) + '</b><u>جمع قراردادها</u></span><span><b>' + toFa(T.ns) + '</b><u>صورت وضعیت</u></span><span class="ok"><b>' + ctdkMoney(T.paid) + '</b><u>پرداخت‌شده</u></span><span class="' + (T.rest ? 'warn' : '') + '"><b>' + ctdkMoney(T.rest) + '</b><u>مانده</u></span></div>')
+      + (empty ? '' : '<div class="ctdk-k"><span><b>' + toFa(T.nc) + '</b><u>قرارداد</u></span><span><b>' + tomanOrDash(T.amt) + '</b><u>جمع قراردادها</u></span><span><b>' + toFa(T.ns) + '</b><u>صورت وضعیت</u></span><span class="ok"><b>' + tomanOrDash(T.paid) + '</b><u>پرداخت‌شده</u></span><span class="' + (T.rest ? 'warn' : '') + '"><b>' + tomanOrDash(T.rest) + '</b><u>مانده</u></span></div>')
       + (empty ? '<div class="ctdk-empty">' + (loading ? '<i class="ctdk-spin"></i>در حال خواندن قراردادها و صورت وضعیت‌های دفتر فنی…' : 'قرارداد یا صورت وضعیتی به نام این پیمانکار پیدا نشد.' + (ed ? ' اگر به نام دیگری ثبت شده، از پیشنهادهای زیر یکی کنید یا از جست‌وجو اضافه کنید.' : '')) + '</div>' : '')
       + D.list.map(card).join('')
       + (D.orph.length ? '<div class="ctdk-or"><div class="ctx-sh"><b>صورت وضعیت‌های بدون قرارداد</b><small>شمارهٔ قرارداد این صورت وضعیت‌ها در قراردادهای بالا نیست</small></div>'
@@ -153,7 +152,7 @@
     rows.forEach(x => { x.sim = 0; D.names.forEach(n => { try{ x.sim = Math.max(x.sim, nameSim(n, x.p)); }catch(e){} }); });
     if(qq) rows = rows.filter(x => toEn((x.no + ' ' + x.t + ' ' + x.p).toLowerCase()).indexOf(qq) !== -1);
     rows.sort((a, b) => b.sim - a.sim);
-    const out = rows.slice(0, 8).map(x => '<button type="button" class="ctdk-r" data-ctdkpick="' + esc(ctrCtTxt(x)) + '"><span class="ctdk-no">' + esc(x.no ? toFa(x.no) : '—') + '</span><span class="ctdk-ct"><b>' + esc(x.t || 'بی‌عنوان') + '</b><small>' + esc([x.p, x.amt ? ctdkMoney(x.amt) + ' تومان' : ''].filter(Boolean).join(' · ')) + (x.sim >= 0.6 ? '<i class="ctm-s w">نام شبیه</i>' : '') + '</small></span><em>+ افزودن</em></button>').join('')
+    const out = rows.slice(0, 8).map(x => '<button type="button" class="ctdk-r" data-ctdkpick="' + esc(ctrCtTxt(x)) + '"><span class="ctdk-no">' + esc(x.no ? toFa(x.no) : '—') + '</span><span class="ctdk-ct"><b>' + esc(x.t || 'بی‌عنوان') + '</b><small>' + esc([x.p, x.amt ? tomanOrDash(x.amt) + ' تومان' : ''].filter(Boolean).join(' · ')) + (x.sim >= 0.6 ? '<i class="ctm-s w">نام شبیه</i>' : '') + '</small></span><em>+ افزودن</em></button>').join('')
       + (qq ? '<button type="button" class="ctdk-r free" data-ctdkpick="' + esc(String(q).trim()) + '"><span class="ctdk-no">+</span><span class="ctdk-ct"><b>«' + esc(String(q).trim()) + '»</b><small>قراردادی که در دفتر فنی ثبت نشده؛ به همین شکل نگه داشته می‌شود</small></span></button>' : '');
     return out || '<div class="ctm-none">' + (all.length ? 'همهٔ قراردادهای دفتر فنی برای این پیمانکار افزوده شده‌اند' : 'قراردادی در دفتر فنی ثبت نشده') + '</div>';
   }
@@ -864,7 +863,7 @@
   function ctTotalAmt(r, all){
     const k = cctNoK(r); const grp = k ? cctGrp(r, all) : [r];
     const main = grp.find(x => !cctAddV(x)) || r;
-    const base = moneyNum2(pick(main, AD.cAmount)) || 0, add = grp.filter(x => cctAddV(x)).reduce((t, x) => t + (moneyNum2(pick(x, AD.cAmount)) || 0) * amdSign(x), 0);
+    const base = moneyNum(pick(main, AD.cAmount)) || 0, add = grp.filter(x => cctAddV(x)).reduce((t, x) => t + (moneyNum(pick(x, AD.cAmount)) || 0) * amdSign(x), 0);
     return {base, add, total: base + add, n: grp.filter(x => cctAddV(x)).length, last: grp.reduce((m, x) => Math.max(m, cctAddV(x)), 0), self: cctAddV(r)};
   }
   window.ctTotalAmt = ctTotalAmt;

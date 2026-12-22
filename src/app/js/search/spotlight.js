@@ -208,14 +208,14 @@
             }catch(e){}
           }
           add({type:'doc', id: kind + ':' + id, kind, rid: id,
-            title: (KIND_FA[kind] || '') + (no ? ' ' + window.noFa(no) : '') + ' — ' + (String(tf(r) || '').trim() || 'بی‌عنوان'),
+            title: (KIND_FA[kind] || '') + (no ? ' ' + noFa(no) : '') + ' — ' + (String(tf(r) || '').trim() || 'بی‌عنوان'),
             sub: kind === 'design' ? dsSub || party : [party, st].filter(Boolean).join(' · '),
             extra: [no, toEn(no), kind === 'statement' ? pick(r,AD.sCno) : '', kind === 'contract' ? pick(r,AD.cSubject) : ''].concat(dx).filter(Boolean).join(' '),
             ic: SP_I[KIND_IC[kind]], badge: kind === 'design' ? dsSt : st, r, party, no,
             run: () => gotoAdminItem(kind, id)});
           /* فایل‌های هر سند (برای سند طراحی: فایل‌های همهٔ ویرایش‌ها) */
           try{
-            const dTitle = (KIND_FA[kind] || '') + (no ? ' ' + window.noFa(no) : '') + ' — ' + (String(tf(r) || '').trim() || 'بی‌عنوان');
+            const dTitle = (KIND_FA[kind] || '') + (no ? ' ' + noFa(no) : '') + ' — ' + (String(tf(r) || '').trim() || 'بی‌عنوان');
             const sets = [];
             if(kind === 'design'){ const revs = dsRevsOf(r); revs.forEach((rv, ri) => { const t = dsRevFiles(r, revs, ri); if(t) sets.push(['Rev ' + rv.rev, t]); }); }
             else if(pick(r,AD.link)) sets.push(['', pick(r,AD.link)]);
@@ -542,7 +542,7 @@
     const KIND_DATE = {statement:'sDate', contract:'cDate', letter:'lDate', minute:'mMeet', design:'dDate'};
     const KIND_AMT = {statement:'sAmount', contract:'cAmount'};
     function pvFact(k, v, cls){ v = String(v == null ? '' : v).trim(); return v ? '<div class="sp-pf' + (cls ? ' ' + cls : '') + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>' : ''; }
-    function pvMoney(v){ try{ const n = moneyNum2(v); return n ? toFa(n.toLocaleString('en-US')) + ' ریال' : ''; }catch(e){ return ''; } }
+    function pvMoney(v){ try{ const n = moneyNum(v); return n ? toFa(n.toLocaleString('en-US')) + ' ریال' : ''; }catch(e){ return ''; } }
     function pvDate(v){ v = String(v || '').trim(); return v ? toFa(v) : ''; }
     function pvOpenTasks(name){
       try{ const n0 = norm(name); if(!n0) return 0; let c = 0;
@@ -556,7 +556,7 @@
       const r = o.r;
       if(o.type === 'doc' && r){
         const k = o.kind;
-        facts += pvFact('نوع', KIND_FA[k]) + pvFact('شماره', o.no ? window.noFa(o.no) : '') + pvFact(k === 'design' ? 'طراح' : 'طرف', o.party)
+        facts += pvFact('نوع', KIND_FA[k]) + pvFact('شماره', o.no ? noFa(o.no) : '') + pvFact(k === 'design' ? 'طراح' : 'طرف', o.party)
           + pvFact('تاریخ', pvDate(pick(r, AD[KIND_DATE[k]] || []))) ;
         if(KIND_AMT[k]) facts += pvFact('مبلغ', pvMoney(pick(r, AD[KIND_AMT[k]]))) + pvFact('پرداختی', pvMoney(pick(r, k === 'statement' ? AD.sPaid : AD.cPaid)));
         if(k === 'contract') facts += pvFact('شروع', pvDate(pick(r, AD.cStart))) + pvFact('پایان', pvDate(pick(r, AD.cEnd)));

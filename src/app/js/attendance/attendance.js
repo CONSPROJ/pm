@@ -119,7 +119,6 @@
   const axAdd = (d, n) => axN(faAddDays(toFa(axN(d)), n));
   const axLong = d => { const p = faParts(axN(d)); return p ? AX_WD[axWd(d)] + ' ' + toFa(p[2]) + ' ' + AX_MN[p[1] - 1] + ' ' + toFa(p[0]) : ''; };
   const attYm = d => { const p = faParts(axN(d)) || [0, 0, 0]; return p[0] + '/' + String(p[1]).padStart(2, '0'); };
-  const axMonthDays = (y, m) => m <= 6 ? 31 : m <= 11 ? 30 : (function(){ try{ const g = j2g(y, 12, 30), j = g2j(g[0], g[1], g[2]); return j[1] === 12 && j[2] === 30 ? 30 : 29; }catch(e){ return 29; } })();
   async function attLoadMonth(ym){
     if(atn.ld.has(ym)) return;
     if(BACKEND !== 'supabase'){ atn.ld.add(ym); return; }
@@ -361,7 +360,7 @@
   };
   /* ---- گزارش (بخش گزارش‌ها) ---- */
   function axMonthHtml(d){
-    const p = faParts(axN(d)) || [1400, 1, 1], y = p[0], m = p[1], nd = axMonthDays(y, m), ym = y + '/' + String(m).padStart(2, '0'), T = axToday();
+    const p = faParts(axN(d)) || [1400, 1, 1], y = p[0], m = p[1], nd = jMonthDays(y, m), ym = y + '/' + String(m).padStart(2, '0'), T = axToday();
     const L = axStaff().filter(x => (!atn.unit || String(x.u || '') === atn.unit) && (!atn.q || (x.n + ' ' + (x.r || '') + ' ' + (x.u || '')).indexOf(atn.q) !== -1));
     const days = Array.from({length: nd}, (_, i) => ym + '/' + String(i + 1).padStart(2, '0'));
     const S = L.map(x => { const s = {pr: 0, late: 0, lateM: 0, lv: 0, ms: 0, ab: 0, mins: 0, ot: 0, cells: []};
@@ -398,7 +397,7 @@
     const L = axStaff().filter(x => (!atn.unit || String(x.u || '') === atn.unit) && (!atn.q || (x.n + ' ' + (x.r || '')).indexOf(atn.q) !== -1));
     if(!mon){ rows.push(['نام', 'سمت', 'واحد', 'کد', 'شیفت', 'ورود', 'خروج', 'کارکرد (دقیقه)', 'تأخیر (دقیقه)', 'اضافه‌کار (دقیقه)', 'وضعیت', 'یادداشت', 'ثبت‌کننده']);
       L.forEach(x => { const c = axCalc(x.n, atn.day); rows.push([x.n, x.r || '', x.u || '', x.c || '', c.sh.n, c.r.i || '', c.r.o || '', c.dur || '', c.late || '', c.ot || '', c.st.t, c.r.n || '', c.r.b || '']); }); }
-    else{ const p = faParts(axN(atn.day)), nd = axMonthDays(p[0], p[1]), ym = p[0] + '/' + String(p[1]).padStart(2, '0'), T = axToday();
+    else{ const p = faParts(axN(atn.day)), nd = jMonthDays(p[0], p[1]), ym = p[0] + '/' + String(p[1]).padStart(2, '0'), T = axToday();
       rows.push(['نام', 'سمت', 'واحد'].concat(Array.from({length: nd}, (_, i) => String(i + 1))).concat(['حضور', 'تأخیر', 'مرخصی', 'مأموریت', 'غیبت', 'کارکرد (ساعت)', 'اضافه‌کار (ساعت)']));
       L.forEach(x => { let pr = 0, lt = 0, lv = 0, ms = 0, ab = 0, mn = 0, ot = 0; const cs = [];
         for(let i = 1; i <= nd; i++){ const dd = ym + '/' + String(i).padStart(2, '0'); if(dd > T){ cs.push(''); continue; } const c = axCalc(x.n, dd), k = c.st.c;

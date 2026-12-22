@@ -35,13 +35,6 @@
     return d;
   }
   function remindDue(r){ const d = remindAt(r); return !!d && d.getTime() <= Date.now(); }
-  function faAddDays(fa, n){
-    const d = faToDate(fa); if(!d) return fa;
-    d.setDate(d.getDate() + n);
-    const j = g2j(d.getFullYear(), d.getMonth()+1, d.getDate());
-    const pad = x => String(x).padStart(2,'0');
-    return toFa(j[0] + '/' + pad(j[1]) + '/' + pad(j[2]));
-  }
   const remindPicks = new Set();
   /* ====== یادآور v2 ======
      متن (با موضوع‌های آماده)، گیرنده‌ها (پیش‌فرض خودم)، زمان با

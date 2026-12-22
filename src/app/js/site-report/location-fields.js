@@ -363,7 +363,7 @@
       else if(k === 'ok'){
         const a = prompt('مبلغ تأییدشده (ریال؛ برای کاهش با منفی):', String(x.amt || 0)); if(a == null) return;
         const dd = prompt('روز تمدید تأییدشده:', String(x.days || 0)); if(dd == null) return;
-        const amt = Math.round(parseFloat(toEn(a).replace(/[^\d.\-]/g, '')) || 0), days = Math.round(whNum(dd));
+        const amt = Math.round(parseFloat(toEn(a).replace(/[^\d.\-]/g, '')) || 0), days = Math.round(moneyNum(dd));
         st = (amt === (x.amt || 0) && days === (x.days || 0)) ? 'تأیید شد' : 'تأیید جزئی';
         x.appr = {by: activeUserName(), d: todayShamsi(), amt, days}; note = st === 'تأیید جزئی' ? 'تأیید ' + tmn(amt) + (days ? ' و ' + days + ' روز' : '') : '';
       }

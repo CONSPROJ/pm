@@ -97,7 +97,7 @@
   function rfTitle(kind, r){
     const no = kind === 'statement' ? pick(r,AD.sNo) : pick(r,AD.cNo);
     const who = kind === 'statement' ? pick(r,AD.sParty) : (pick(r,AD.cTitle) || pick(r,AD.cParty));
-    return (KIND_LABEL[kind] || '') + (no ? ' ' + window.noFa(no) : '') + (who ? ' — ' + who : '');
+    return (KIND_LABEL[kind] || '') + (no ? ' ' + noFa(no) : '') + (who ? ' — ' + who : '');
   }
   function rfToneOf(v){ if(v === RV_CANCEL) return 'mu'; return REVIEW_BAD.indexOf(v) !== -1 ? 'bad' : REVIEW_OK.indexOf(v) !== -1 ? 'ok' : v ? 'go' : ''; }
   function rfListHtml(){
@@ -493,8 +493,8 @@
            می‌دید. حالا «پرداخت شده» یعنی کل مبلغ (مگر بیشتر ثبت شده
            باشد) و «پرداخت نشده» یعنی صفر. «در حال پرداخت» دست نمی‌خورد. */
         if(kind === 'statement' && rowNow){
-          const amtAll = amtNum(pick(rowNow,AD.sAmount));
-          const paidNow = amtNum(pick(rowNow,AD.sPaid));
+          const amtAll = moneyNum(pick(rowNow,AD.sAmount));
+          const paidNow = moneyNum(pick(rowNow,AD.sPaid));
           if(val === 'پرداخت شده' && amtAll > 0 && paidNow < amtAll) values['مبلغ پرداختی'] = String(amtAll);
           if(val === 'پرداخت نشده') values['مبلغ پرداختی'] = '';
         }
@@ -533,25 +533,12 @@
     return false;
   }
 
-
   /* نقاط زمانیِ شناخته‌شدهٔ یک مورد، از دو منبع:
        ۱) ستون‌های تاریخِ هر مرحله — برای موارد قدیمی که تاریخچه ندارند
        ۲) تاریخچهٔ جابه‌جایی‌ها — برای هر تغییری که در برنامه انجام شده
      هر دو با هم جمع و بر اساس تاریخ مرتب می‌شوند. تکراری‌ها (یک تاریخ
      و یک وضعیت) یک بار می‌آیند. اینطوری نمودار برای هر موردی که
      تاریخی دارد پر است، و با هر تغییر تازه دقیق‌تر می‌شود. */
-  /* pick در نبودِ نام دقیق، تطابق تقریبی می‌کند. «تاریخ» زیرمجموعهٔ
-     «تاریخ پرداخت» است، پس برای موردی که پرداخت نشده، تاریخ خودِ مورد
-     برمی‌گشت و نمودار یک قطعهٔ «پرداخت شده» جعلی می‌ساخت. اینجا فقط
-     تطابق دقیق قبول است. */
-  function exact(row, faKey){
-    if(!row || typeof row !== 'object') return '';
-    const nk = normKey(faKey);
-    const k = Object.prototype.hasOwnProperty.call(row, faKey) ? faKey : Object.keys(row).find(x => normKey(x) === nk);
-    const v = (k === undefined) ? '' : row[k];
-    return (v == null) ? '' : String(v).trim();
-  }
-
   function rvPoints(kind, r){
     const pts = [];
     const add = (date, label, by) => {
@@ -578,5 +565,4 @@
       seen.add(k); return true;
     }).sort((x, y) => String(dayKey(x.date)).localeCompare(String(dayKey(y.date))));
   }
-
 

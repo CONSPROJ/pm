@@ -323,7 +323,7 @@
   function hdbDebt(){
     let A = []; try{ A = (adminAll || []).filter(a => a.kind === 'statement' && a.row && !admCancelled(a.row)); }catch(e){ return ''; }
     if(!A.length) return '';
-    const M = new Map(); A.forEach(a => { const r = a.row, p = String(pick(r,AD.sParty) || '').trim() || 'بی‌طرف'; const amt = amtNum(pick(r,AD.sAmount)) || 0, pd = Math.min(amt, paidOf(r) || 0); const o = M.get(p) || {p, a: 0, d: 0}; o.a += amt; o.d += pd; M.set(p, o); });
+    const M = new Map(); A.forEach(a => { const r = a.row, p = String(pick(r,AD.sParty) || '').trim() || 'بی‌طرف'; const amt = moneyNum(pick(r,AD.sAmount)) || 0, pd = Math.min(amt, paidOf(r) || 0); const o = M.get(p) || {p, a: 0, d: 0}; o.a += amt; o.d += pd; M.set(p, o); });
     const L = Array.from(M.values()).filter(o => o.a > 0 && !isAmani(o.p)).sort((x, y) => (y.a - y.d) - (x.a - x.d)).slice(0, 5); if(!L.length) return '';
     const max = Math.max(...L.map(o => o.a)), totA = L.reduce((t, o) => t + o.a, 0), totD = L.reduce((t, o) => t + o.d, 0);
     return '<div class="hdb-p" data-rcopen="1"><div class="hdb-h"><div><u>مطالبات پیمانکاران</u><b>' + esc(arToman(totA - totD)) + ' <small>تومان مانده</small></b></div>'

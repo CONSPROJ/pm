@@ -636,23 +636,6 @@
      یک روز قبلش بسته می‌شود. گزارش هر تاریخ، فهرستِ همان تاریخ را
      می‌بیند — پس گزارش‌های قدیمی با فهرست قدیمی می‌مانند. */
 
-  /* یک روز عقب‌تر، شمسی */
-  const FMD_C = new Map();
-  function faMinusDay(fa){
-    const c = FMD_C.get(fa); if(c !== undefined) return c;
-    const r = faMinusDay0(fa); if(FMD_C.size > 5000) FMD_C.clear(); FMD_C.set(fa, r); return r;
-  }
-  function faMinusDay0(fa){
-    const pp = faParts(fa);
-    if(!pp) return '';
-    try{
-      const g = j2g(pp[0], pp[1], pp[2]);
-      const d = new Date(g[0], g[1] - 1, g[2] - 1);
-      const j = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      const q = x => String(x).padStart(2,'0');
-      return toFa(j[0] + '/' + q(j[1]) + '/' + q(j[2]));
-    }catch(e){ return ''; }
-  }
   const faCmp = (a2, b2) => {
     const x = faParts(a2), y = faParts(b2);
     if(!x || !y) return 0;
@@ -661,7 +644,6 @@
 
   let wrkTableOk = true;      // جدول workers در پایگاه‌داده هست؟
   let wrkDbErr = '';          // آخرین خطای واقعی پایگاه‌داده، برای نشان دادن
-
 
   /* ====== بررسی دسترسی ======
      به‌جای حدس زدن، چهار کار واقعی روی جدول انجام می‌دهد و می‌گوید

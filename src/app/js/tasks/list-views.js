@@ -317,7 +317,7 @@
           const lbl = d.t + (d.lag ? ' ' + (d.lag > 0 ? '+' : '−') + toFa(Math.abs(d.lag)) + ' روز' : '');
           return chip(x.p, lbl, x.ok ? (x.ready ? 'ok' : 'wait') : 'bad',
             TK_DEP_T[d.t] + (d.lag ? ' با ' + toFa(Math.abs(d.lag)) + ' روز ' + (d.lag > 0 ? 'فاصله' : 'هم‌پوشانی') : '')
-            + (x.earliest ? ' — زودترین زمان: ' + toFa(admDate(x.earliest)) : '') + (x.why ? ' — ' + x.why : ''));
+            + (x.earliest ? ' — زودترین زمان: ' + toFa(faDate(x.earliest)) : '') + (x.why ? ' — ' + x.why : ''));
         }).join('') + '</span></div>' : '')
       + (succ.length ? '<div class="tkd-row"><span class="tkd-h">بعدی‌ها</span><span class="tkd-l">' + succ.map(t => {
           const d = tkDepsOf(t).find(z => z.id === String(id));

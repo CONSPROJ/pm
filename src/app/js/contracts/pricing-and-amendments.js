@@ -150,9 +150,9 @@
     const endOf = y => normDate(String(cEndRaw(y) || '')) || '';
     let prevEnd = endOf(main); grp.filter(y => cctAddV(y) && cctAddV(y) < n).forEach(y => { const e2 = endOf(y); if(e2 && (!prevEnd || faToDate(e2) > faToDate(prevEnd))) prevEnd = e2; });
     const end = endOf(x);
-    const amtOf = y => (moneyNum2(pick(y, AD.cAmount)) || 0) * (cctAddV(y) ? amdSign(y) : 1);
+    const amtOf = y => (moneyNum(pick(y, AD.cAmount)) || 0) * (cctAddV(y) ? amdSign(y) : 1);
     const before = amtOf(main) + grp.filter(y => cctAddV(y) && cctAddV(y) < n).reduce((t, y) => t + amtOf(y), 0);
-    const amt = moneyNum2(pick(x, AD.cAmount)) || 0, sg = amdSign(x);
+    const amt = moneyNum(pick(x, AD.cAmount)) || 0, sg = amdSign(x);
     const prevT = cbhBefore(key, n), rows = (cbh.get(key + '#A' + n) || []).map(r => { const p = prevT.find(y => amdRowSame(y, r)); return Object.assign({}, r, {was: p ? p.p : null, neu: !p}); });
     return {n, date: (function(){ const rs = normDate(String(pick(x, AD.cStart) || '')) || '', ms = normDate(String(pick(main, AD.cStart) || '')) || '';
         return rs && rs !== ms ? rs : (normDate(String(o.d || '')) || rs || normDate(String(pick(x, AD.cDate) || '')) || ''); })(), note: o.note || '', id: String(pick(x, AD.id) || ''),
@@ -485,13 +485,13 @@
         + '<span class="' + (dif > 0 ? 'up' : dif < 0 ? 'dn' : '') + '"><u>اثر این الحاقیه</u><b dir="ltr">' + (dif > 0 ? '+' : dif < 0 ? '−' : '') + fmR(Math.abs(dif)) + ' ریال</b><small>' + (nd ? toFa(nd) + ' ردیف تغییرکرده یا تازه' : 'بدون تغییر') + (tot0 && dif ? ' · ' + (dif > 0 ? '+' : '−') + toFa(Math.abs(Math.round(dif / tot0 * 1000) / 10)) + '٪' : '') + '</small></span>'; };
     /* درصد پیش‌پرداخت ⇄ مبلغ (بر پایهٔ مبلغ مؤثر پس از این الحاقیه) */
     B.addEventListener('input', e => { const t = e.target; if(!t || !t.dataset) return; const k = t.dataset.amd; if(k !== 'advR' && k !== 'adv' && k !== 'amt') return;
-      const base = (T.total || 0) + (sel.has('m') ? sign * (moneyNum2(g('amt')) || 0) : 0), fR = B.querySelector('[data-amd="advR"]'), fA = B.querySelector('[data-amd="adv"]'); if(!fR || !fA || !base) return;
+      const base = (T.total || 0) + (sel.has('m') ? sign * (moneyNum(g('amt')) || 0) : 0), fR = B.querySelector('[data-amd="advR"]'), fA = B.querySelector('[data-amd="adv"]'); if(!fR || !fA || !base) return;
       if(k === 'advR' || (k === 'amt' && fR.value.trim())){ const r = parseFloat(toEn(fR.value).replace(/[^\d.]/g, '')); fA.value = isFinite(r) ? toFa(Math.round(base * r / 100).toLocaleString('en-US')) : ''; }
-      else if(k === 'adv'){ const a = moneyNum2(fA.value) || 0; fR.value = a ? toFa(Math.round(a / base * 10000) / 100) : ''; } });
+      else if(k === 'adv'){ const a = moneyNum(fA.value) || 0; fR.value = a ? toFa(Math.round(a / base * 10000) / 100) : ''; } });
     const hint = () => { bCalc();
       const ht = B.querySelector('[data-amdh="t"]'), e2 = normDate(toEn(g('end')));
       if(ht) ht.textContent = e2 && E.end ? (() => { const d = amdDays(E.end, e2); return 'از ' + toFa(E.end) + ' به ' + toFa(e2) + (d ? ' · ' + (d > 0 ? toFa(d) + ' روز تمدید' : toFa(-d) + ' روز کوتاه‌تر') : ''); })() : (E.end ? 'اتمام ' + pre + ' ' + toFa(E.end) : '');
-      const hm = B.querySelector('[data-amdh="m"]'), a = moneyNum2(g('amt')) || 0;
+      const hm = B.querySelector('[data-amdh="m"]'), a = moneyNum(g('amt')) || 0;
       const T0 = T.total;
       if(hm) hm.textContent = a ? 'مبلغ مؤثر: ' + amdTm(T0) + ' ← ' + amdTm(T0 + sign * a) + ' تومان' : '';
       const hb = B.querySelector('[data-amdh="b"]'), pj = cbhPct(g('adj'));
@@ -516,15 +516,15 @@
       if(!no){ bad('شمارهٔ الحاقیه را بنویسید.', fld('no')); return; }
       if(grp.some(x => cctAddV(x) === no && String(pick(x, AD.id)) !== String(AE.id || ''))){ bad('الحاقیهٔ ' + toFa(no) + ' برای این قرارداد قبلاً ثبت شده است.', fld('no')); return; }
       if(!sel.size){ bad('دست‌کم یکی از تغییرها (زمان، مبلغ، جدول بها، پیش‌پرداخت یا جریمه) را انتخاب کنید.', B.querySelector('.amd-tgs')); return; }
-      const advP = sel.has('a') && g('advP') !== '' ? parseFloat(toEn(g('advP')).replace(/[^\d.]/g, '')) : NaN, advA = sel.has('a') ? (moneyNum2(g('adv')) || 0) : 0;
+      const advP = sel.has('a') && g('advP') !== '' ? parseFloat(toEn(g('advP')).replace(/[^\d.]/g, '')) : NaN, advA = sel.has('a') ? (moneyNum(g('adv')) || 0) : 0;
       if(sel.has('a') && advA && advA < 1000){ bad('مبلغ پیش‌پرداخت خیلی کم است؛ اگر درصد است، در «درصد پیش‌پرداخت» بنویسید.', fld('adv')); return; }
       if(sel.has('a') && !isFinite(advP) && !advA){ bad('درصد استهلاک یا مبلغ تازهٔ پیش‌پرداخت را بنویسید.', fld('advP')); return; }
       if(sel.has('a') && isFinite(advP) && (advP < 0 || advP > 100)){ bad('درصد پیش‌پرداخت باید بین ۰ و ۱۰۰ باشد.', fld('advP')); return; }
-      const rate = sel.has('j') ? (moneyNum2(g('rate')) || 0) : 0;
+      const rate = sel.has('j') ? (moneyNum(g('rate')) || 0) : 0;
       if(sel.has('j') && !rate){ bad('نرخ روزانهٔ تازهٔ جریمه را بنویسید.', fld('rate')); return; }
       const end = sel.has('t') ? normDate(toEn(g('end'))) : '';
       if(sel.has('t') && !end){ bad('تاریخ اتمام جدید را بنویسید (مثل ۱۴۰۵/۱۲/۲۹).', fld('end')); return; }
-      const amt = sel.has('m') ? (moneyNum2(g('amt')) || 0) : 0;
+      const amt = sel.has('m') ? (moneyNum(g('amt')) || 0) : 0;
       if(sel.has('m') && !amt){ bad('مبلغ ' + (sign < 0 ? 'کاهش' : 'افزایش') + ' را بنویسید.', fld('amt')); return; }
       if(ups.some(o => o.st === 'up') || B.querySelector('.amd-af .up-it.busy')){ bad('صبر کنید تا بارگذاری فایل تمام شود.', B.querySelector('.amd-af .up-field') || B.querySelector('.amd-up')); return; }
       if(B.querySelector('.amd-af .up-it.fail')){ bad('یکی از فایل‌ها بارگذاری نشد؛ آن را بردارید یا دوباره انتخاب کنید.', B.querySelector('.amd-af .up-it.fail')); return; }
@@ -620,7 +620,7 @@
   /* جریمهٔ تأخیر و تکمیل کار — یک مؤلفه برای «مرکز پرونده‌ها» (attr=data-cck) و فرم دفتر فنی (attr=data-cend) */
   function cendBlockHtml(r, attr){
     const id = String(pick(r, AD.id) || ''), cfg = id ? (cendCfg.get(cendKey(r)) || {}) : {}, S = id ? ctrEndState(r) : null;
-    const amt = S ? S.amt : moneyNum2(pick(r, AD.cAmount));
+    const amt = S ? S.amt : moneyNum(pick(r, AD.cAmount));
     return '<div class="cct-pen">'
       + (id ? '<label class="cct-dn"><input type="checkbox" ' + attr + '="done"' + (cfg.done ? ' checked' : '') + '><span>کار این قرارداد تکمیل شده است <small>(جریمهٔ تأخیر حساب نمی‌شود)</small></span></label>' : '')
       + '<label class="ctc-f"><span>جریمهٔ تأخیر روزانه (ریال)</span><input type="text" ' + attr + '="rate" value="' + esc(cfg.rate ? String(cfg.rate) : '') + '" inputmode="numeric" class="money-in" autocomplete="off" placeholder="' + (amt ? 'پیش‌فرض: ' + toFa(Math.round(amt * CEND_DEF_RATE).toLocaleString('en')) + ' — یک‌هزارم مبلغ قرارداد' : 'خالی = یک‌هزارم مبلغ قرارداد') + '"></label>'
@@ -941,7 +941,7 @@
     if(!E || !E.end) return null;
     const k = cendKey(r), cfg = cendCfg.get(k) || {};
     const grp = cctNoK(r) ? cctGrp(r, all) : [r];
-    const amt = grp.reduce((t, x) => t + (moneyNum2(pick(x, AD.cAmount)) || 0) * (cctAddV(x) ? amdSign(x) : 1), 0);
+    const amt = grp.reduce((t, x) => t + (moneyNum(pick(x, AD.cAmount)) || 0) * (cctAddV(x) ? amdSign(x) : 1), 0);
     let efR = 0; try{ efR = amdEffOf(k).rate || 0; }catch(e){}
     const rate = efR || +cfg.rate || Math.round(amt * CEND_DEF_RATE);
     const d = daysSince(E.end);
@@ -1023,7 +1023,7 @@
       + '<div class="cct-l">' + (rows.length ? cctGroups(rows).map(G => {
           const one = (r, sub) => {
             const id = String(pick(r, AD.id) || ''), P = ctrPartySplit(ctrRawParty(r)), op = cct.open === id;
-            const amt = moneyNum2(pick(r, AD.cAmount)), ad = pick(r, AD.cAdd), en = normDate(String(cEndRaw(r) || ''));
+            const amt = moneyNum(pick(r, AD.cAmount)), ad = pick(r, AD.cAdd), en = normDate(String(cEndRaw(r) || ''));
             return '<div class="cct-r' + (op ? ' op' : '') + (sub ? ' sub' : '') + '">'
               + '<button type="button" class="cct-h" data-cctop="' + esc(id) + '">' + (sub ? '<span class="cct-no ad">الحاقیه ' + esc(toFa(ad)) + '</span>' : '<span class="cct-no">' + esc(toFa(pick(r, AD.cNo) || '—')) + '</span>')
               + '<span class="cct-t"><b>' + esc(pick(r, AD.cTitle) || 'بی‌عنوان') + (!sub && ad ? ' <i>الحاقیه ' + esc(toFa(ad)) + '</i>' : '') + '</b>'

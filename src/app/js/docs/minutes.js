@@ -4,7 +4,7 @@
     const me = activeUserName();
     if(!follower) return;
     const msg = 'شما مسئول پیگیری این بند صورتجلسه هستید: «' + (text || '') + '»'
-      + (owner ? '\nمسئول انجام: ' + owner : '') + (due ? '\nموعد اقدام: ' + toFa(admDate(due) || due) : '') + '\nثبت: ' + me;
+      + (owner ? '\nمسئول انجام: ' + owner : '') + (due ? '\nموعد اقدام: ' + toFa(faDate(due) || due) : '') + '\nثبت: ' + me;
     try{ await nudgeTo(follower, 'minute', (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), msg, id, {raw: 1, from: me}); }catch(e){}
   }
   /* مسئول انجام بند هم اعلان می‌گیرد (پیش‌تر فقط مسئول پیگیری) */
@@ -12,7 +12,7 @@
     const me = activeUserName();
     if(!owner || nameKey(owner) === nameKey(me)) return;
     const msg = me + ' ' + ADM_OWN_MSG + '\nبند صورتجلسه: «' + (text || '') + '»'
-      + (follower ? '\nمسئول پیگیری: ' + follower : '') + (due ? '\nموعد اقدام: ' + toFa(admDate(due) || due) : '');
+      + (follower ? '\nمسئول پیگیری: ' + follower : '') + (due ? '\nموعد اقدام: ' + toFa(faDate(due) || due) : '');
     try{ await nudgeTo(owner, 'minute', (subject || 'صورتجلسه') + (text ? ' — ' + String(text).slice(0, 60) : ''), msg, id, {raw: 1, from: me}); }catch(e){}
   }
   async function mnNotifyFollowers(created, item){

@@ -54,11 +54,6 @@
   // تغییرها ابتدا محلی ثبت می‌شوند و با دکمهٔ «ثبت تغییرات» یکجا ارسال می‌شوند
   const pendingTasks = new Map();
 
-  function setCell(r, header, value){
-    const nk = normKey(header);
-    const target = Object.keys(r).find(k => normKey(k) === nk) || header;
-    r[target] = value;
-  }
   /* هیچ رندر دوباره‌ای در کار نیست. تغییر فقط در همان ردیف اعمال
      می‌شود و نوار «ثبت تغییرات» به‌روز می‌گردد. ردیف تا زمانی که
      «ثبت تغییرات» زده نشود سر جای خودش می‌ماند — حتی اگر انجام‌شده
@@ -200,7 +195,6 @@
   /* ====== اعلان تکمیل فعالیت به سطح ۱ و ۲ ======
      فقط وقتی فعالیت تازه انجام‌شده اعلام می‌شود، نه در هر ذخیره. */
   const doneQueue = new Set();
-
 
   const DONE_KIND = 'تکمیل';   // دستهٔ جدا در اعلان‌ها، نه تلنگر
 
@@ -612,7 +606,6 @@
         +   '<div id="taskInner"></div>'
         + '</div></div>';
 
-
       // نوار انتخاب مسئول، فیلتر و جست‌وجو فقط یک بار به داخل پنجره می‌روند
       host = document.getElementById('taskFiltersHost');
       TASK_BARS.forEach(id => {
@@ -645,7 +638,6 @@
       void doneCount;
     }
 
-
     const fr = document.getElementById('taskFocusReset');
     if(fr) fr.addEventListener('click', resetTaskView);
 
@@ -671,7 +663,6 @@
     refreshMutedBar();
     restoreFocus(keep);
   }
-
 
   let tasksAll = [];
 

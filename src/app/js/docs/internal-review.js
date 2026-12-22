@@ -369,7 +369,7 @@
       /* در ردِ باز، به‌جای تیک بررسی‌کننده‌ها: اصلاح‌کننده و مهلت */
       const lf = rjO.left;
       ppl = '<span class="rfb-ppl rfb-fix">' + (rjO.fix ? '<span class="rfb-av">' + rvAva(rjO.fix) + '</span>' : '')
-        + (rjO.due ? '<span class="rfb-due' + (lf < 0 ? ' late' : lf <= 1 ? ' warn' : '') + '" title="مهلت اصلاح ' + esc(toFa(admDate(rjO.due))) + '">'
+        + (rjO.due ? '<span class="rfb-due' + (lf < 0 ? ' late' : lf <= 1 ? ' warn' : '') + '" title="مهلت اصلاح ' + esc(toFa(faDate(rjO.due))) + '">'
           + (lf < 0 ? toFa(-lf) + ' روز از مهلت گذشته' : lf === 0 ? 'مهلت امروز' : toFa(lf) + ' روز تا مهلت') + '</span>' : '') + '</span>';
     }else if(st === 'بررسی داخلی'){
       const who = reviewersOf(r), dn = reviewersDoneOf(r);
@@ -625,7 +625,7 @@
     const S = rjS, d = rjEn(S.date), today = todayShamsi();
     if(!d || !faToDate(d)) return 'تاریخ را درست وارد کنید (مثل ' + toFa(today) + ')';
     if(rjCmp(d, today) > 0) return 'تاریخ نمی‌تواند بعد از امروز باشد';
-    if(S.min && rjCmp(d, S.min) < 0) return (S.mode === 'rs' ? 'ارسال دوباره نمی‌تواند پیش از تاریخ رد (' : 'رد نمی‌تواند پیش از ورود به این مرحله (') + toFa(admDate(S.min)) + ') باشد';
+    if(S.min && rjCmp(d, S.min) < 0) return (S.mode === 'rs' ? 'ارسال دوباره نمی‌تواند پیش از تاریخ رد (' : 'رد نمی‌تواند پیش از ورود به این مرحله (') + toFa(faDate(S.min)) + ') باشد';
     if(S.mode === 'rj'){
       if(S.why.trim().length < 4 && !S.cats.length) return 'علت رد را انتخاب کنید یا شرح بندهای اصلاحی را بنویسید';
       if(S.why.trim().length < 4) return 'شرح بندهای اصلاحی را بنویسید تا اصلاح‌کننده بداند چه کند';
@@ -655,12 +655,12 @@
       if(fd != null && fd >= 0) bits.push('مدت اصلاح <b>' + (fd ? toFa(fd) + ' روز' : 'همان روز') + '</b>');
       if(lt != null) bits.push(lt > 0 ? '<b class="bad">' + toFa(lt) + ' روز دیرتر از مهلت</b>' : '<b class="ok">در مهلت</b>');
     }else{
-      if(d) bits.push('رد در <b>' + esc(toFa(admDate(d))) + '</b>');
+      if(d) bits.push('رد در <b>' + esc(toFa(faDate(d))) + '</b>');
       if(S.fix) bits.push('اصلاح: <b>' + esc(S.fix) + '</b>');
-      if(S.dueN && d) bits.push('مهلت تا <b>' + esc(toFa(admDate(normDate(faAddDays(d, S.dueN))))) + '</b>');
+      if(S.dueN && d) bits.push('مهلت تا <b>' + esc(toFa(faDate(normDate(faAddDays(d, S.dueN))))) + '</b>');
     }
     const due = S.box.querySelector('.rj-duet');
-    if(due) due.textContent = (S.dueN && d) ? 'تا ' + toFa(admDate(normDate(faAddDays(d, S.dueN)))) : 'بدون مهلت';
+    if(due) due.textContent = (S.dueN && d) ? 'تا ' + toFa(faDate(normDate(faAddDays(d, S.dueN)))) : 'بدون مهلت';
     const e2 = err || '';
     box.innerHTML = '<div class="rf-sum">' + (bits.length ? bits.join('<i></i>') : '<span>—</span>') + (e2 ? '<span class="rf-warn">' + esc(e2) + '</span>' : '') + '</div>'
       + '<div class="rf-btns"><button type="button" class="mini" data-rjclose="1">انصراف</button>'
@@ -674,14 +674,14 @@
       + '<button type="button" class="tx-x" data-rjclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>';
     const dateSec = '<div class="rj-row"><label class="rj-f"><u>' + (S.mode === 'rj' ? 'تاریخ رد' : 'تاریخ ارسال دوباره') + '</u>'
       + '<input type="text" id="rjDate" class="date-in" inputmode="numeric" value="' + esc(toFa(S.date)) + '" autocomplete="off">'
-      + '<small>' + (S.min ? 'از ' + esc(toFa(admDate(S.min))) + ' تا امروز' : 'تا امروز') + '</small></label>'
+      + '<small>' + (S.min ? 'از ' + esc(toFa(faDate(S.min))) + ' تا امروز' : 'تا امروز') + '</small></label>'
       + (S.mode === 'rj' && S.side !== 'i' ? '<label class="rj-f"><u>شمارهٔ نامه یا مرجع</u><input type="text" id="rjRef" value="' + esc(S.ref) + '" placeholder="مثلاً ۱۴۰۵/ص/۲۳۱" autocomplete="off"><small>نامه‌ای که ' + (S.side === 'p' ? 'پیمانکار' : 'کارفرما') + ' با آن رد کرده</small></label>' : '')
       + '</div>';
     let body;
     if(S.mode === 'rs'){
       const R = S.rj || {};
       body = '<div class="rj-was"><span class="rj-tag">رد ' + toFa(R.n || 1) + ' · ' + RJ_SIDE_T[R.side || 'i'] + '</span>'
-        + '<span>' + (R.d ? esc(toFa(admDate(R.d))) : 'تاریخ ثبت نشده') + (R.by ? ' · ' + esc(R.by) : '') + (R.due ? ' · مهلت ' + esc(toFa(admDate(R.due))) : '') + '</span>'
+        + '<span>' + (R.d ? esc(toFa(faDate(R.d))) : 'تاریخ ثبت نشده') + (R.by ? ' · ' + esc(R.by) : '') + (R.due ? ' · مهلت ' + esc(toFa(faDate(R.due))) : '') + '</span>'
         + (R.why ? '<p>' + esc(R.why) + '</p>' : '') + (R.cats && R.cats.length ? '<span class="rj-cs">' + R.cats.map(c => '<i>' + esc(c) + '</i>').join('') + '</span>' : '') + '</div>'
         + dateSec
         + '<label class="rj-f rj-wide"><u>اصلاحات انجام‌شده</u><textarea id="rjNote" rows="3" placeholder="چه چیزهایی اصلاح شد؟ (برای بررسی‌کننده و سابقهٔ سند)">' + esc(S.note) + '</textarea></label>';
@@ -761,7 +761,7 @@
       + (ans.cats && ans.cats.length ? ' — ' + ans.cats.join('، ') : '')
       + (ans.why ? ': ' + ans.why : '')
       + (ans.fix ? ' — اصلاح: ' + ans.fix : '')
-      + (ans.due ? ' — مهلت تا ' + toFa(admDate(ans.due)) : '');
+      + (ans.due ? ' — مهلت تا ' + toFa(faDate(ans.due)) : '');
     const own = String(pick(row, AD_OWNER[kind] || AD_OWNER.statement) || '').trim();
     const to = [];
     [ans.fix, own].forEach(n => { if(n && nameKey(n) !== nameKey(me) && !to.some(x => nameKey(x) === nameKey(n))) to.push(n); });
@@ -802,13 +802,13 @@
           + (x.due ? (over ? ' · <b>' + toFa(-x.left) + ' روز از مهلت گذشته</b>' : x.left === 0 ? ' · مهلت امروز' : ' · ' + toFa(x.left) + ' روز تا مهلت') : '');
       }else if(x.res && x.res.d){
         tone = (x.lateBy != null && x.lateBy > 0) ? 'warn' : 'ok';
-        st = (x.res.to === RJ_BACK[x.st] || /^بررسی/.test(x.res.to) ? 'دوباره فرستاده شد ' : esc(x.res.to) + ' ') + esc(toFa(admDate(x.res.d)))
+        st = (x.res.to === RJ_BACK[x.st] || /^بررسی/.test(x.res.to) ? 'دوباره فرستاده شد ' : esc(x.res.to) + ' ') + esc(toFa(faDate(x.res.d)))
           + (x.fixDays != null && x.fixDays >= 0 ? ' · اصلاح در ' + (x.fixDays ? toFa(x.fixDays) + ' روز' : 'همان روز') : '')
           + (x.lateBy != null && x.lateBy > 0 ? ' · ' + toFa(x.lateBy) + ' روز دیرتر از مهلت' : x.due ? ' · در مهلت' : '')
           + (x.res.by ? ' · ' + esc(x.res.by) : '');
       }else{ tone = 'mu'; st = 'بسته شد' + (x.res && x.res.to ? ' (' + esc(x.res.to) + ')' : ''); }
       return '<li class="rjr-i t-' + tone + '"><span class="rjr-n"><b>' + toFa(x.n) + '</b><small>' + RJ_SIDE_T[x.side] + '</small></span>'
-        + '<div class="rjr-b"><div class="rjr-t"><span class="rjr-d">' + (x.d ? esc(toFa(admDate(x.d))) : 'تاریخ ثبت نشده') + '</span>'
+        + '<div class="rjr-b"><div class="rjr-t"><span class="rjr-d">' + (x.d ? esc(toFa(faDate(x.d))) : 'تاریخ ثبت نشده') + '</span>'
         + (x.by ? '<span class="rjr-by">' + avatarHtml(x.by, '', true) + esc(x.by) + '</span>' : '')
         + (x.ref ? '<span class="rjr-ref">نامهٔ <bdi>' + esc(x.ref) + '</bdi></span>' : '') + '</div>'
         + (x.cats && x.cats.length ? '<div class="rjr-cs">' + x.cats.map(c => '<i>' + esc(c) + '</i>').join('') + '</div>' : '')

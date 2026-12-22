@@ -6,7 +6,7 @@
      ساخته می‌شود (در پنجرهٔ چاپ «ذخیره به PDF» را بزنید). */
   const ADM_XCOLS = (function(){
     const g = k => r => exact(r, k);
-    const money = k => r => moneyNum2(exact(r, k)) || '';
+    const money = k => r => moneyNum(exact(r, k)) || '';
     const rounds = r => { try{ return reviewRoundsOf(r).length || ''; }catch(e){ return ''; } };
     const rvWho = r => { try{ return reviewersOf(r).join('، '); }catch(e){ return ''; } };
     const rv = r => { try{ return effectiveReview(r) || ''; }catch(e){ return exact(r, 'وضعیت رسیدگی'); } };

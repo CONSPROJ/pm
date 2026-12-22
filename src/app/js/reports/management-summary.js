@@ -63,7 +63,7 @@
       +   '<div class="rx-c"><div class="rx-ch">پیش رو<small>موعد تا ' + (ahead === 7 ? 'هفتهٔ آینده' : 'سی روز آینده') + '</small><i>' + toFa(next.length) + '</i></div>'
       +     (next.length ? next.slice(0, 5).map(tRow).join('') : '<div class="hr-note">کاری با موعد نزدیک نیست.</div>') + '</div>'
       +   (done.length ? '<div class="rx-c"><div class="rx-ch">تمام‌شده در دوره<i>' + toFa(done.length) + '</i></div>'
-      +     done.slice(0, 5).map(r => '<button type="button" class="rx-t ok" data-rxtask="' + esc(pick(r,T.id) || '') + '"><b>' + esc(pick(r,T.title) || 'فعالیت') + '</b><small>' + esc(toFa(admDate(taskDoneDate(r)) || '')) + (pick(r,T.m1) ? ' · ' + esc(pick(r,T.m1)) : '') + '</small></button>').join('') + '</div>' : '')
+      +     done.slice(0, 5).map(r => '<button type="button" class="rx-t ok" data-rxtask="' + esc(pick(r,T.id) || '') + '"><b>' + esc(pick(r,T.title) || 'فعالیت') + '</b><small>' + esc(toFa(faDate(taskDoneDate(r)) || '')) + (pick(r,T.m1) ? ' · ' + esc(pick(r,T.m1)) : '') + '</small></button>').join('') + '</div>' : '')
       + '</div></section>';
   }
   document.addEventListener('click', e => {
@@ -78,7 +78,7 @@
     const inR = (kd, r) => { try{ const x = admSentDate(kd, r); return x && dk.has(dayKey(x)); }catch(e){ return false; } };
     const cnt = (kd, L) => (L || []).filter(r => inR(kd, r)).length;
     const payAmt = r => { const pl = payLogOf(r);
-      if(pl.length) return pl.filter(e => dk.has(dayKey(e.date || ''))).reduce((t, e) => t + amtNum(e.amount), 0);
+      if(pl.length) return pl.filter(e => dk.has(dayKey(e.date || ''))).reduce((t, e) => t + moneyNum(e.amount), 0);
       const x = payLastDate(r); return (x && dk.has(dayKey(x)) && isPaid(r)) ? (paidOf(r) || moneyNum(pick(r,AD.sAmount)) || 0) : 0; };
     const paidL = (a.statements || []).filter(r => payAmt(r) > 0), paid = paidL.reduce((t, r) => t + payAmt(r), 0);
     const k = rxKpi;
@@ -104,7 +104,7 @@
     /* مبلغِ همان روز: جمع قسط‌های آن روز؛ برای سند قدیمی بدون قسط، کل پرداختی */
     const dayAmt = r => {
       const pl = payLogOf(r);
-      if(pl.length) return pl.filter(e => dayKey(e.date || '') === dayKey(day)).reduce((t, e) => t + amtNum(e.amount), 0);
+      if(pl.length) return pl.filter(e => dayKey(e.date || '') === dayKey(day)).reduce((t, e) => t + moneyNum(e.amount), 0);
       const d = payLastDate(r);
       return (d && dayKey(d) === dayKey(day) && isPaid(r)) ? (paidOf(r) || moneyNum(pick(r,AD.sAmount)) || 0) : 0;
     };

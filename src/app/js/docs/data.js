@@ -379,28 +379,6 @@
     design:    DESIGN_ICON_SVG
   };
 
-  // مبلغ‌ها با جداکنندهٔ سه‌رقمی
-  function moneyNum2(v){
-    const n = parseFloat(toEn(String(v || '')).replace(/[^\d.\-]/g, ''));
-    return isNaN(n) ? 0 : n;
-  }
-  function moneyView(v){
-    const n = moneyNum2(v);
-    return n ? toFa(n.toLocaleString('en-US')) : '';
-  }
-  /* مبلغ ریالی به شکل کوتاه تومانی برای نوار: {v:'۱۸۵', u:'میلیون ت'} */
-  function moneyShort(v){
-    const r = moneyNum2(v); if(!r) return null;
-    const t = r / 10;
-    if(t >= 1e9) return {v: toFa((Math.round(t / 1e8) / 10).toString()), u:'میلیارد'};
-    if(t >= 1e6) return {v: toFa(Math.round(t / 1e6).toLocaleString('en-US')), u:'میلیون'};
-    return {v: toFa(Math.round(t).toLocaleString('en-US')), u:'تومان'};
-  }
-  function moneyFa(v){
-    const n = moneyNum2(v);
-    return n ? toFa(n.toLocaleString('en-US')) : '';
-  }
-
   // ورودی مبلغ همان لحظه قالب می‌گیرد
   document.addEventListener('input', e => {
     const t = e.target;
@@ -432,7 +410,6 @@
     const owner  = nameKey(pick(r, AD_OWNER[kind] || ['مسئول']) || '');
     return (!!writer && writer === me) || (!!owner && owner === me);
   }
-
 
   function admSentDate(kind, r){
     if(kind === 'statement') return pick(r,AD.sDate);

@@ -12,7 +12,7 @@
     const inW = d => { const x = d ? dk(d) : ''; return x && x >= D[0] && x <= D[D.length - 1]; };
     const kinds = ['statement', 'contract', 'letter', 'minute', 'design'];
     const docs = kinds.map(k => { const L = (adminAll || []).filter(a => a && a.kind === k && a.row && inW(admSentDate(k, a.row) || pick(a.row, AD.date))); return {k, t: KIND_LABEL[k] || k, n: L.length, L}; });
-    let stAmt = 0, stDue = 0; try{ stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { const a = amtNum(pick(r,AD.sAmount)); stDue += Math.max(0, a - paidOf(r)); if(inW(admSentDate('statement', r))) stAmt += a; }); }catch(e){}
+    let stAmt = 0, stDue = 0; try{ stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { const a = moneyNum(pick(r,AD.sAmount)); stDue += Math.max(0, a - paidOf(r)); if(inW(admSentDate('statement', r))) stAmt += a; }); }catch(e){}
     let tk = null; try{ tk = homeTaskStats(); }catch(e){}
     const iss = (R.issues || []).map(x => ({t: String(pick(x, ['شرح مانع','متن','text']) || x.text || ''), d: normDate(pick(x, ['تاریخ','date_fa']) || x.date_fa || '') || '', z: x.zone || pick(x, ['محل','zone']) || ''})).filter(x => x.t);
     const pj = (function(){ try{ return pjCur(); }catch(e){ return {}; } })();
@@ -72,7 +72,7 @@
       else if(dd <= 7) add('موعد این هفته', pick(r,T.title) || '', pick(r,T.m1) || '', dd ? toFa(dd) + ' روز مانده' : 'امروز', 60 - dd); }); }catch(e){}
     try{ (adminAll || []).filter(a => a && a.kind === 'design' && a.row).forEach(a => { const h = dsHolderNow(a.row); if(!h || (h.side !== 'cons' && h.side !== 'emp') || !(h.days > 7)) return;
       add('مدارک منتظر مشاور/کارفرما', 'پیگیری مدرک ' + (pick(a.row,AD.dNo) ? toFa(pick(a.row,AD.dNo)) + ' ' : '') + '«' + (pick(a.row,AD.dTitle) || '') + '»', h.txt || '', toFa(h.days) + ' روز نزد ' + (h.side === 'emp' ? 'کارفرما' : 'مشاور'), 50 + h.days); }); }catch(e){}
-    try{ stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { const amt = amtNum(pick(r,AD.sAmount)); if(!amt || paidOf(r) >= amt) return; const d = admSentDate('statement', r); const n = d ? daysSince(d) : null; if(n == null || n < 30) return;
+    try{ stLive((adminAll || []).filter(a => a && a.kind === 'statement' && a.row).map(a => a.row)).forEach(r => { const amt = moneyNum(pick(r,AD.sAmount)); if(!amt || paidOf(r) >= amt) return; const d = admSentDate('statement', r); const n = d ? daysSince(d) : null; if(n == null || n < 30) return;
       add('مالی', 'تعیین تکلیف صورت وضعیت ' + (pick(r,AD.sNo) ? toFa(pick(r,AD.sNo)) + ' ' : '') + '«' + (pick(r,AD.sName) || '') + '»', pick(r,AD.sParty) || '', toFa(n) + ' روز · مانده ' + arToman(amt - paidOf(r)) + ' تومان', 40 + Math.min(40, n / 4)); }); }catch(e){}
     try{ (adminAll || []).filter(a => a && a.kind === 'contract' && a.row).forEach(a => { const r = a.row; if(admCancelled(r) || admFinishedCt(r)) return; const E = window.ctrEndState ? window.ctrEndState(r) : null; if(!E || !E.end || E.done) return;
       const left = faDiff(t0, E.end); if(left == null || left > 30) return; add('قراردادها', (left < 0 ? 'تعیین تکلیف قرارداد منقضی ' : 'تمدید یا اتمام قرارداد ') + '«' + (pick(r,AD.cTitle) || '') + '»', pick(r,AD.cParty) || '', left < 0 ? toFa(-left) + ' روز از اتمام گذشته' : toFa(left) + ' روز مانده', 45 + (30 - left)); }); }catch(e){}

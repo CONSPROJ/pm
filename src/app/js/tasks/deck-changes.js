@@ -113,12 +113,12 @@
         pl.forEach(e => { if(dayKey(e.date || '') >= dayKey(last.date || '')) last = e; });
         const fin = isPaid(r);
         add({date: last.date, kind: kind, id: id, title: docTitle(kind, r), cat: 'pay',
-             what: (fin ? 'تسویه شد ' : 'پرداخت جزئی ') + toFa(admDate(last.date) || last.date) + ' — ' + arToman(amtNum(last.amount)) + ' تومان'
-               + (pl.length > 1 || !fin ? ' · جمع ' + arToman(paidOf(r)) + (amtNum(pick(r,AD.sAmount)) ? ' از ' + arToman(amtNum(pick(r,AD.sAmount))) : '') : ''),
+             what: (fin ? 'تسویه شد ' : 'پرداخت جزئی ') + toFa(faDate(last.date) || last.date) + ' — ' + arToman(moneyNum(last.amount)) + ' تومان'
+               + (pl.length > 1 || !fin ? ' · جمع ' + arToman(paidOf(r)) + (moneyNum(pick(r,AD.sAmount)) ? ' از ' + arToman(moneyNum(pick(r,AD.sAmount))) : '') : ''),
              tone: 'ok', by: last.by || ''});
       }else if(kind === 'statement' && isPaid(r) && payLastDate(r))
         add({date: payLastDate(r), kind: kind, id: id, title: docTitle(kind, r), cat: 'pay',
-             what: 'پرداخت شد ' + toFa(admDate(payLastDate(r)) || '') + (amtNum(pick(r,AD.sAmount)) ? ' — ' + arToman(amtNum(pick(r,AD.sAmount))) + ' تومان' : ''),
+             what: 'پرداخت شد ' + toFa(faDate(payLastDate(r)) || '') + (moneyNum(pick(r,AD.sAmount)) ? ' — ' + arToman(moneyNum(pick(r,AD.sAmount))) + ' تومان' : ''),
              tone: 'ok', by: ''});
       /* وضعیت‌های جاری: فقط پروندهٔ باز */
       if(closed) return;
@@ -127,7 +127,7 @@
       if(kind === 'statement' && (rvNow === 'تایید شده' || /در حال پرداخت/.test(String(pick(r,AD.sPayStatus) || '')))){
         let dW = null; try{ dW = admStageDays(r); }catch(e){}
         const L2 = ADM_STAGE_LIM['تایید شده'] || [15, 30];
-        const amt = moneyNum(pick(r,AD.sAmount)); let pd = 0; try{ pd = payLogSum(r) || amtNum(pick(r,AD.sPaid)); }catch(e){}
+        const amt = moneyNum(pick(r,AD.sAmount)); let pd = 0; try{ pd = payLogSum(r) || moneyNum(pick(r,AD.sPaid)); }catch(e){}
         out.push({date:'', ago:-0.55, kind, id, title: docTitle(kind, r), cat:'wpay',
           what: (dW != null ? toFa(dW) + ' روز از تأیید کارفرما' : 'تأیید کارفرما') + ' — '
             + (amt ? (pd > 0 ? 'مانده ' + arToman(Math.max(0, amt - pd)) + ' از ' + arToman(amt) + ' تومان' : arToman(amt) + ' تومان پرداخت نشده') : 'هنوز پرداخت نشده'),
@@ -379,10 +379,10 @@
       if(party) bits.push('<button type="button" class="dk-i1 link" data-hrprof="' + esc(party) + '">'
         + esc(party) + '</button>');
       const dt = (kind === 'minute') ? pick(row,AD.mMeet) : admSentDate(kind, row);
-      if(dt) bits.push('<span>' + esc(admDate(dt)) + '</span>');
+      if(dt) bits.push('<span>' + esc(faDate(dt)) + '</span>');
       const amt = (kind === 'statement') ? pick(row,AD.sAmount)
                 : (kind === 'contract') ? pick(row,AD.cAmount) : '';
-      if(amt && amtNum(amt) > 0) bits.push('<span class="dk-amt">' + moneyFa(amt) + '<u>ریال</u></span>');
+      if(amt && moneyNum(amt) > 0) bits.push('<span class="dk-amt">' + moneyFa(amt) + '<u>ریال</u></span>');
       if(kind === 'statement'){
         const pv = String(pick(row,AD.sPayStatus) || '');
         if(pv) bits.push('<span class="' + (isPaid(row) ? 'dk-ok' : 'dk-bad') + '">' + esc(pv) + '</span>');
@@ -455,7 +455,7 @@
     let mnFull = '';
     if(row.__admKind === 'minute' && row.__admRow){ try{ const mr = row.__admRow, sj = String(pick(mr,AD.mSubject) || '').trim(), ix = pick(mr,AD.mIdx), mt = pick(mr,AD.mMeet), fo = pick(mr,AD.mFollow);
       bits.length = 0; bits.push('<span class="mi-k" data-l="صورتجلسه"><b>' + esc(sj || '—') + '</b></span>');
-      if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(admDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
+      if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(faDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
       if(owner) bits.push('<span class="mi-p" data-l="مسئول انجام">' + esc(owner) + '</span>');
       if(fo) bits.push('<span class="mi-p" data-l="مسئول پیگیری">' + esc(fo) + '</span>');
       if(due) bits.push('<span class="mi-t" data-l="موعد اقدام">' + esc(taskDate(due)) + '</span>');
@@ -496,10 +496,10 @@
     if(kind === 'minute'){ try{ const mr = (row && (row.__admRow || row)) || {};
       const sj = String(pick(mr,AD.mSubject) || '').trim(), ix = pick(mr,AD.mIdx), mt = pick(mr,AD.mMeet), ow = pick(mr,AD.mOwner), fo = pick(mr,AD.mFollow), du = pick(mr,AD.mDate);
       if(sj || ow){ bits = ['<span class="mi-k" data-l="صورتجلسه"><b>' + esc(sj || '—') + '</b></span>'];
-        if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(admDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
+        if(ix || mt) bits.push('<span class="mi-t" data-l="بند">' + [ix ? 'بند ' + toFa(ix) : '', mt ? 'جلسهٔ ' + toFa(faDate(mt) || mt) : ''].filter(Boolean).map(esc).join(' · ') + '</span>');
         if(ow) bits.push('<span class="mi-p" data-l="مسئول انجام">' + esc(ow) + '</span>');
         if(fo) bits.push('<span class="mi-p" data-l="مسئول پیگیری">' + esc(fo) + '</span>');
-        if(du) bits.push('<span class="mi-t" data-l="موعد اقدام">' + esc(toFa(admDate(du) || du)) + '</span>'); }
+        if(du) bits.push('<span class="mi-t" data-l="موعد اقدام">' + esc(toFa(faDate(du) || du)) + '</span>'); }
       const tx = String(pick(mr,AD.mText) || '').trim(); if(tx && tx !== String(x.title || '').trim()) mnFull = tx; }catch(e){} }
     const owner = deckWhosOf(x)[0] || '';
     const tl = deckTimesHtml(x, kind, row);

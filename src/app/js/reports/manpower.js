@@ -297,7 +297,7 @@
       let a2 = 0, p2 = 0;
       stLive(list('statements').filter(r => sameEntity(admParty('statement', r), nm)))
         .forEach(r => {
-          a2 += amtNum(pick(r,AD.sAmount));
+          a2 += moneyNum(pick(r,AD.sAmount));
           p2 += paidOf(r);
         });
       return a2 - p2;
@@ -420,7 +420,7 @@
       let amt = 0, paid = 0, payDate = '';
       stLive(list('statements').filter(r => sameEntity(admParty('statement', r), name)))
         .forEach(r => {
-          amt  += amtNum(pick(r,AD.sAmount));
+          amt  += moneyNum(pick(r,AD.sAmount));
           const pv = paidOf(r);
           paid += pv;
           const pd = pick(r,AD.sPayDate);
@@ -437,7 +437,7 @@
       let oldestOpen = '', openCount = 0;
       stLive(list('statements').filter(r => sameEntity(admParty('statement', r), name)))
         .forEach(r => {
-          const a2 = amtNum(pick(r,AD.sAmount));
+          const a2 = moneyNum(pick(r,AD.sAmount));
           const p2 = paidOf(r);
           if(a2 - p2 <= 0) return;
           openCount++;
@@ -666,7 +666,7 @@
                   const actHtml = act.length ? '<div class="rc-sub">از لیست فعالیت</div>' + act.map(it => {
                       const tr = taskById(it.task);
                       return '<div class="hri-r act' + (it.open ? ' open' : ' done') + '"><i></i><span>' + esc(it.text || '—') + '</span>'
-                        + '<small>' + esc(toFa(admDate(faDateOf(it.date)) || '')) + (it.skill ? ' · ' + esc(it.skill) : '')
+                        + '<small>' + esc(toFa(faDate(faDateOf(it.date)) || '')) + (it.skill ? ' · ' + esc(it.skill) : '')
                         + (tr ? ' · ' + esc(pick(tr,T.title) || '') : '') + ' · ' + (it.open ? 'باز' : 'رفع شده') + '</small></div>';
                     }).join('') : '';
                   /* بدنهٔ موانع (همان قبلی، بدون پنجرهٔ تاشو) */
@@ -788,7 +788,7 @@
                         return '<div class="cwi' + (g.n > 1 ? ' rep' : '') + (i >= 10 ? ' more' : '') + '">'
                           + '<span class="cwi-d">' + (g.n > 1 ? '<b>' + toFa(g.n) + '</b><u>بار</u>' : '<i></i>') + '</span>'
                           + '<span class="cwi-t"><b>' + esc(String(pick(r,I.text) || '—')) + '</b>'
-                          + '<small>' + [g.n > 1 ? issSpan(g) : toFa(admDate(g.last) || g.last || ''), z, w].filter(Boolean).map(esc).join(' · ') + '</small></span></div>'; }).join('')
+                          + '<small>' + [g.n > 1 ? issSpan(g) : toFa(faDate(g.last) || g.last || ''), z, w].filter(Boolean).map(esc).join(' · ') + '</small></span></div>'; }).join('')
                       + (G.length > 10 ? '<button type="button" class="hri-all" data-cwiall="1">نمایش همهٔ ' + toFa(G.length) + ' مانع</button>' : '') + '</div>'
                       : '<div class="hr-note">در این بازه مانعی برای این پیمانکار ثبت نشده است. ✓</div>';
                     return '<div class="cwk" data-cwk="d"><div class="cwk-sw" role="tablist">'
@@ -799,7 +799,7 @@
             let docsPane = '';   /* پروندهٔ اسناد در زبانهٔ جدای «اسناد» */
             const finPane = (() => {
               const stAll = docs[1].all, ctAll = docs[0].all;
-              const cAmt = ctAll.reduce((t, r) => t + amtNum(pick(r,AD.cAmount)), 0);
+              const cAmt = ctAll.reduce((t, r) => t + moneyNum(pick(r,AD.cAmount)), 0);
               let h = '';
               if(amt){
                 const tone = due <= 0 ? 'ok' : (dueDays != null && dueDays > 60 ? 'bad' : (dueDays != null && dueDays > 30 ? 'warn' : 'open'));
@@ -812,11 +812,11 @@
                   +   '<b>' + esc(arToman(due > 0 ? due : amt)) + ' <em>تومان</em></b>'
                   +   (due > 0
                         ? '<span class="cf-chip">' + (dueDays != null ? toFa(dueDays) + ' روز از ارسال قدیمی‌ترین سند باز به کارفرما' : toFa(openCount) + ' سند در انتظار پرداخت') + '</span>'
-                        : (payDate ? '<span class="cf-chip">آخرین پرداخت ' + esc(admDate(payDate)) + '</span>' : ''))
+                        : (payDate ? '<span class="cf-chip">آخرین پرداخت ' + esc(faDate(payDate)) + '</span>' : ''))
                   + '</span></div>'
                   + '<div class="cf-kpis">'
                   +   '<span><u>کل صورت‌وضعیت‌ها</u><b>' + esc(arToman(amt)) + '</b><small>' + toFa(stAll.length) + ' سند</small></span>'
-                  +   '<span class="ok"><u>پرداخت‌شده</u><b>' + esc(arToman(paid)) + '</b><small>' + (payDate ? 'آخرین: ' + esc(admDate(payDate)) : '—') + '</small></span>'
+                  +   '<span class="ok"><u>پرداخت‌شده</u><b>' + esc(arToman(paid)) + '</b><small>' + (payDate ? 'آخرین: ' + esc(faDate(payDate)) : '—') + '</small></span>'
                   /* «مانده» همان عدد بزرگ بالاست؛ به‌جایش شمار صورت‌وضعیت‌های باز */
                   +   '<span class="' + (openCount ? 'bad' : 'ok') + '"><u>صورت‌وضعیت باز</u><b>' + (openCount ? toFa(openCount) + ' سند' : '—') + '</b><small>' + (openCount ? 'منتظر پرداخت' : 'همه تسویه') + '</small></span>'
                   + '</div>';
@@ -831,7 +831,7 @@
               if(openCount){
                 const B = [{t:'تا ۳۰ روز', v:0, n:0, c:'a'}, {t:'۳۱ تا ۶۰ روز', v:0, n:0, c:'b'}, {t:'بیش از ۶۰ روز', v:0, n:0, c:'c'}, {t:'هنوز نزد کارفرما نرفته', v:0, n:0, c:'n'}];
                 stAll.forEach(r => {
-                  const rest = amtNum(pick(r,AD.sAmount)) - paidOf(r);
+                  const rest = moneyNum(pick(r,AD.sAmount)) - paidOf(r);
                   if(rest <= 0) return;
                   const d0 = (typeof clientStart === 'function') ? clientStart(r) : '';
                   const g = d0 ? daysSince(d0) : null;
@@ -849,18 +849,18 @@
               if(stAll.length){
                 const row = r => {
                   const no = pick(r,AD.sNo), dt = admSentDate('statement', r);
-                  const a3 = amtNum(pick(r,AD.sAmount)), p3 = paidOf(r), rest = a3 - p3, ago = daysSince(dt);
+                  const a3 = moneyNum(pick(r,AD.sAmount)), p3 = paidOf(r), rest = a3 - p3, ago = daysSince(dt);
                   const cls = !a3 ? '' : (rest <= 0 ? 'ok' : (p3 > 0 ? 'half' : 'bad'));
                   const pp = a3 ? Math.min(100, Math.round(p3 / a3 * 100)) : 0;
                   const rv = isPaid(r) ? 'پرداخت شده' : String(effectiveReview(r) || '');
                   /* کارت صورت وضعیت نو: شماره و وضعیت پرداخت بالا، مبلغ درشت، نوار باریک، پرداخت/باقی و مرحله و تاریخ پایین */
                   const chip = !a3 ? '' : rest <= 0 ? 'پرداخت شد' : (p3 > 0 ? 'پرداخت ناقص' : 'پرداخت نشده');
                   return '<button type="button" class="cf-st cfs2 ' + cls + '" data-goto-kind="statement" data-goto-id="' + esc(String(pick(r,AD.id) || '')) + '">'
-                    + '<span class="cfs-h"><span class="cfs-no">ص.و ' + (no ? esc(window.noFa(no)) : '—') + '</span>' + (chip ? '<span class="cfs-chip">' + chip + '</span>' : '') + '</span>'
+                    + '<span class="cfs-h"><span class="cfs-no">ص.و ' + (no ? esc(noFa(no)) : '—') + '</span>' + (chip ? '<span class="cfs-chip">' + chip + '</span>' : '') + '</span>'
                     + (a3 ? '<span class="cfs-amt"><b>' + esc(arToman(a3)) + '</b> <u>تومان</u></span>' : '<span class="cfs-amt none">مبلغ ثبت نشده</span>')
                     + '<span class="cfs-bar"><i style="width:' + pp + '%"></i></span>'
                     + '<span class="cfs-f"><span>' + (!a3 ? '—' : toFa(pp) + '٪ پرداخت' + (rest > 0 ? ' · باقی ' + esc(arToman(rest)) : '')) + '</span>'
-                    +   '<small>' + (rv ? esc(rv) + ' · ' : '') + (dt ? esc(admDate(dt)) : '—') + (ago != null ? ' · ' + toFa(ago) + ' روز' : '') + '</small></span>'
+                    +   '<small>' + (rv ? esc(rv) + ' · ' : '') + (dt ? esc(faDate(dt)) : '—') + (ago != null ? ' · ' + toFa(ago) + ' روز' : '') + '</small></span>'
                     + '</button>';
                 };
                 h += '<div class="rc-title">صورت وضعیت‌ها<span class="n">' + toFa(stAll.length) + '</span></div>'
@@ -1320,7 +1320,7 @@
         + ' class="cfd k-' + x.kd + (x.cnt ? '' : ' zero') + '">'
         + '<span class="cfd-ic">' + (CF_I[x.kd] || '') + '</span>'
         + '<span class="cfd-tx"><b>' + toFa(x.cnt) + '<u>' + x.lb + '</u></b>'
-        + '<small>' + (x.cnt ? ((x.no ? 'آخرین ' + esc(toFa(x.no)) + ' · ' : '') + (x.d0 ? esc(admDate(x.d0)) : '')) : 'ثبت نشده') + '</small></span>'
+        + '<small>' + (x.cnt ? ((x.no ? 'آخرین ' + esc(toFa(x.no)) + ' · ' : '') + (x.d0 ? esc(faDate(x.d0)) : '')) : 'ثبت نشده') + '</small></span>'
         + (x.al ? '<em class="cfd-al" title="نیازمند پیگیری">' + toFa(x.al) + '</em>' : '')
         + '</' + (x.cnt ? 'button' : 'span') + '>').join('') + '</div>'
       + docs.filter(x => x.cnt).map(x => {
@@ -1331,7 +1331,7 @@
               /* کل سطر می‌برد به همان سند (با همان کارت کامل دفتر فنی)؛ دکمهٔ دانلود جدا عمل می‌کند */
               return '<div class="cfdl-r"' + (id ? ' role="button" tabindex="0" data-goto-kind="' + x.kd + '" data-goto-id="' + esc(id) + '" title="باز کردن در دفتر فنی"' : '') + '>'
                 + '<span class="cfdl-ic k-' + x.kd + '">' + (CF_I[x.kd] || '') + '</span>'
-                + '<span class="cfdl-t"><b>' + esc(t) + '</b><small>' + esc(d ? toFa(admDate(d)) : '') + '</small></span>'
+                + '<span class="cfdl-t"><b>' + esc(t) + '</b><small>' + esc(d ? toFa(faDate(d)) : '') + '</small></span>'
                 + '<span class="cfdl-dls">' + admDlBtnHtml(x.kd, r, 'cfdl-dl') + '</span>'
                 + (id ? '<span class="cfdl-go" aria-hidden="true">‹</span>' : '')
                 + '</div>';
@@ -1380,7 +1380,7 @@
         return '<button type="button" class="cff k-' + kd + (tk && tk !== kd ? ' k-' + tk : '') + (sub ? ' cff-sub' : '') + (vis > 6 ? ' cff-x' : '') + '" data-goto-kind="' + kd + '" data-goto-id="' + esc(String(pick(r,AD.id) || '')) + '" title="' + esc(arTitleOf(kd, r)) + '">'
           + '<span class="cff-ic">' + (sub ? '<i class="cff-an">' + toFa(T.an) + '</i>' : (CF_I[kd] || '')) + '</span>'
           + '<span class="cff-tx"><b>' + esc(T.t) + '</b>'
-          +   '<small>' + (T.no && !sub ? '<em class="cff-no" dir="ltr">' + esc(toFa(T.no)) + '</em>' : '') + (d ? esc(admDate(d)) : 'بدون تاریخ') + (ago != null ? ' · ' + faDur(ago) + ' پیش' : '') + '</small></span>'
+          +   '<small>' + (T.no && !sub ? '<em class="cff-no" dir="ltr">' + esc(toFa(T.no)) + '</em>' : '') + (d ? esc(faDate(d)) : 'بدون تاریخ') + (ago != null ? ' · ' + faDur(ago) + ' پیش' : '') + '</small></span>'
           + '<span class="cff-st' + (scl ? ' ' + scl : '') + '">' + esc(stx) + '</span>'
           + admDlBtnHtml(kd, r, 'cff-dl')
           + (al ? '<i class="cff-al" title="نیازمند پیگیری"></i>' : '')

@@ -570,7 +570,7 @@
           .sort((a2, b2) => noVal(b2[0]) - noVal(a2[0]))
           .map(([no, list2]) =>
             '<div class="zone-head sm no-head">'
-            + '<b>' + (no === 'بدون شماره' ? 'بدون شماره' : (label + ' ' + esc(window.noFa(no)))) + '</b>'
+            + '<b>' + (no === 'بدون شماره' ? 'بدون شماره' : (label + ' ' + esc(noFa(no)))) + '</b>'
             + '<span class="n">' + toFa(list2.length) + ' مورد</span></div>'
             + '<div class="adm-list-grid">'
             + list2.map(row => admCard(k, row, true)).join('') + '</div>').join('');

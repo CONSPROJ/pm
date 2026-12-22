@@ -15,7 +15,7 @@
   function dtTitle(k, r){
     const no = k === 'statement' ? pick(r,AD.sNo) : k === 'contract' ? pick(r,AD.cNo) : k === 'letter' ? pick(r,AD.lNo) : k === 'design' ? pick(r,AD.dNo) : '';
     const t = k === 'statement' ? pick(r,AD.sName) : k === 'contract' ? pick(r,AD.cTitle) : k === 'letter' ? pick(r,AD.lSubject) : k === 'design' ? pick(r,AD.dTitle) : pick(r,AD.mSubject);
-    return (t || KIND_ONE(k)) + (no ? ' · ' + window.noFa(no) : '');
+    return (t || KIND_ONE(k)) + (no ? ' · ' + noFa(no) : '');
   }
   const dtRow = key => { const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1); const r = (adminAll || []).find(a => a.kind === k && String(pick(a.row,AD.id)) === id); return r ? {k, id, r: r.row} : null; };
   /* ارجاع‌های برگشتی: اسنادی که به این سند ارجاع داده‌اند */
@@ -224,25 +224,25 @@
     if(x.kind === 'statement'){
       add('نام', x.name); add('شماره', x.number); add('شمارهٔ قرارداد', x.contractNo);
       add('طرف قرارداد', x.party); add('مبلغ', moneyFa(x.amount));
-      add('پرداختی', moneyFa(x.paid)); add('تاریخ ابلاغ', x.sentDate && admDate(x.sentDate));
-      add('موعد', x.dueDate && admDate(x.dueDate)); add('مسئول', x.owner);
+      add('پرداختی', moneyFa(x.paid)); add('تاریخ ابلاغ', x.sentDate && faDate(x.sentDate));
+      add('موعد', x.dueDate && faDate(x.dueDate)); add('مسئول', x.owner);
     }else if(x.kind === 'contract'){
       add('عنوان', x.title); add('شماره', x.number); add('طرف قرارداد', x.party);
-      add('مبلغ', moneyFa(x.amount)); add('شروع', x.startDate && admDate(x.startDate));
-      add('تاریخ ابلاغ', x.sentDate && admDate(x.sentDate)); add('مسئول', x.owner);
+      add('مبلغ', moneyFa(x.amount)); add('شروع', x.startDate && faDate(x.startDate));
+      add('تاریخ ابلاغ', x.sentDate && faDate(x.sentDate)); add('مسئول', x.owner);
     }else if(x.kind === 'minute'){
-      add('موضوع', x.subject); add('تاریخ جلسه', x.meetDate && admDate(x.meetDate));
+      add('موضوع', x.subject); add('تاریخ جلسه', x.meetDate && faDate(x.meetDate));
       add('نوع بند', x.category); add('مسئول', x.owner);
       if(x.items && x.items.length) add('بندها', toFa(x.items.length) + ' بند');
     }else if(x.kind === 'design'){
       add('عنوان', x.title); add('شماره', x.number); add('رشته', x.discipline);
       add('ویرایش', x.revision); add('طراح', x.party); add('وضعیت', x.status);
       add('نوع', x.docType); add('از طرف', x.origin);
-      add('تاریخ دریافت', x.sentDate && admDate(x.sentDate)); add('مسئول', x.owner);
+      add('تاریخ دریافت', x.sentDate && faDate(x.sentDate)); add('مسئول', x.owner);
     }else{
       add('موضوع', x.subject); add('شماره', x.number); add('طرف مقابل', x.party);
-      add('تاریخ ابلاغ', x.sentDate && admDate(x.sentDate));
-      add('موعد', x.dueDate && admDate(x.dueDate)); add('مسئول', x.owner);
+      add('تاریخ ابلاغ', x.sentDate && faDate(x.sentDate));
+      add('موعد', x.dueDate && faDate(x.dueDate)); add('مسئول', x.owner);
     }
     return '<div class="pv-item new">'
       + '<div class="pv-top"><span class="pv-tag new">تازه</span>'

@@ -11,7 +11,7 @@
         const dn = reviewersDoneOf(r); if(dn instanceof Set && dn.has(mk)) return;
         const no = pick(r, AD[ADM_NO_KEYS[a.kind]] || []) || '', party = admParty(a.kind, r) || '';
         let dl = null; try{ dl = daysSince(rvStartOf(r, 'rvIS')); }catch(e){}
-        R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + window.noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party}); });
+        R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party}); });
       R.sort((x, y) => y.d - x.d); add('doc', 'بررسی داخلی اسناد', (typeof KIND_ICON !== 'undefined' && KIND_ICON.statement) || '', R); }catch(e){}
     try{ if(wrkFineApprover()){ const F = (wrkPending || []).filter(isFineAny);
       add('fine', 'جریمه‌ها', TD_I.warn, F.map(c => ({t: String((c.payload && (c.payload.name || c.payload.who || c.payload.title)) || c.title || c.who || 'جریمه'), s: String(c.date || c.date_fa || ''), go: () => h3Open('kart', 'fine', 'جریمه‌ها')}))); } }catch(e){}

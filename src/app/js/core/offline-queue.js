@@ -108,12 +108,12 @@
       return Object.assign({id: String(pick(r,N.id)), by: pick(r,N.from) || '', at: pick(r,N.time) || '', __k: pick(r,N.kind), __t: pick(r,N.title) || ''}, o); }).filter(Boolean);
   }
   const ndRow = (kind, no, o, to) => ({date_fa: o.date || todayShamsi(), from_name: activeUserName(), to_name: to || 'پروژه', kind, item_id: no, title: no, message: JSON.stringify(o), seen: true});
-  const rialIn = v => Math.round(whNum(v));
+  const rialIn = v => Math.round(moneyNum(v));
   const tmn = n => arToman(Math.abs(n || 0)) + ' تومان';
   const ndWho = usersWithPerm;
   const ndNotify = (kind, names, title, msg, ref) => nudgeMany(names, kind, title, msg, ref, {raw: 1});
   function ndContractList(){
-    const L = []; try{ (adminAll || []).forEach(x => { if(x.kind !== 'contract') return; const r = x.row; const t = [pick(r,AD.cNo) ? 'قرارداد ' + pick(r,AD.cNo) : '', pick(r,AD.cTitle) || ''].filter(Boolean).join(' — '); if(t) L.push({t, p: String(pick(r,AD.cParty) || ''), amt: amtNum(pick(r,AD.cAmount))}); }); }catch(e){}
+    const L = []; try{ (adminAll || []).forEach(x => { if(x.kind !== 'contract') return; const r = x.row; const t = [pick(r,AD.cNo) ? 'قرارداد ' + pick(r,AD.cNo) : '', pick(r,AD.cTitle) || ''].filter(Boolean).join(' — '); if(t) L.push({t, p: String(pick(r,AD.cParty) || ''), amt: moneyNum(pick(r,AD.cAmount))}); }); }catch(e){}
     return L;
   }
 

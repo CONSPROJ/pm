@@ -361,7 +361,7 @@
     if(!t || !t.classList || !t.classList.contains('money-in')) return;
     const tm = t.parentElement && t.parentElement.querySelector('.af-tm');
     if(!tm) return;
-    const n = moneyNum2(t.value);
+    const n = moneyNum(t.value);
     tm.textContent = n ? 'معادل ' + arToman(n) + ' تومان' : '';
   });
 
@@ -445,8 +445,8 @@
       + '<input type="text" inputmode="decimal" class="a-cRet" value="' + esc(v != null ? toFa(v) : '') + '" placeholder="مثلاً ۱۰"></div>'
       + (function(){ const o0 = SF_C.get(ck) || {}, A = {adv: +o0.adv || 0, p: o0.advP != null ? +o0.advP : null, pd: +o0.advPd || 0, on: CADV_ON[o0.advOn] ? o0.advOn : ''};
         const kk = (window.cendKeyOfNo && window.cendKeyOfNo(pick(r, AD.cNo))) || ('#' + String(pick(r, AD.id) || ''));
-        const amt = A.on ? (window.cbhTypeSumKey ? window.cbhTypeSumKey(kk, A.on) : 0) : (moneyNum2(pick(r, AD.cAmount)) || 0), nm = 'cadvOn' + Math.random().toString(36).slice(2, 8);
-        const rr = A.adv && amt ? Math.round(A.adv / amt * 10000) / 100 : null, mv = v => v ? moneyView(String(Math.round(v))) : '';
+        const amt = A.on ? (window.cbhTypeSumKey ? window.cbhTypeSumKey(kk, A.on) : 0) : (moneyNum(pick(r, AD.cAmount)) || 0), nm = 'cadvOn' + Math.random().toString(36).slice(2, 8);
+        const rr = A.adv && amt ? Math.round(A.adv / amt * 10000) / 100 : null, mv = v => v ? moneyFa(String(Math.round(v))) : '';
         /* پیش‌پرداخت — درصد ← مبلغ خودکار (قابل ویرایش)، استهلاک، و مبلغ واقعاً پرداخت‌شده که می‌تواند فرق کند */
         return '<div class="field cadv"><div class="cadv-h"><b>پیش‌پرداخت</b><small>اختیاری — درصد را بزنید، مبلغ خودکار حساب می‌شود</small></div>'
           + '<div class="cadv-on" role="radiogroup" aria-label="پیش‌پرداخت بر"><span>پیش‌پرداخت بر</span>' + Object.keys(CADV_ON).map(k => '<label><input type="radio" class="a-cAdvOn" name="' + nm + '" value="' + k + '"' + (A.on === k ? ' checked' : '') + '><span>' + CADV_ON[k] + '</span></label>').join('') + '</div>'
@@ -460,7 +460,7 @@
   function sfFormHtml(r){
     const ck = sfCKey(pick(r,AD.sCno), pick(r,AD.sName)), no = sfNo(pick(r,AD.sNo)), f = (ck && isFinite(no) && SF_S.get(ck + '¦' + no)) || {};
     const pv = sfPrev(ck, no, pick(r,AD.id)), ret = f.ret != null ? f.ret : (sfRetOf(ck) != null ? sfRetOf(ck) : '');
-    const mv = v => v != null && v !== '' ? moneyView(String(v)) : '';
+    const mv = v => v != null && v !== '' ? moneyFa(String(v)) : '';
     const ded = (f.ded && f.ded.length ? f.ded : []);
     return '<div class="sf" data-sf="1">'
       + '<div class="sf-h"><b>محاسبهٔ مبلغ</b><small>مبلغ تجمعی را وارد کنید؛ ناخالص این دوره، حسن انجام کار و خالص خودکار حساب می‌شود</small></div>'
@@ -471,7 +471,7 @@
       + '</div>'
       + (function(){ const A = sfAdvOf(ck), adv = f.adv != null ? f.adv : A.adv, ap = f.advP != null ? f.advP : A.p;
           return '<div class="sf-g sf-adv">'
-            + '<label><u>مبلغ پیش‌پرداخت <em class="sf-adv-src">' + (A.adv ? 'طبق قرارداد' : 'در قرارداد ثبت نشده') + '</em></u><input type="text" inputmode="numeric" class="a-sfAdv money-in" value="' + esc(adv ? moneyView(String(adv)) : '') + '" placeholder="ریال"></label>'
+            + '<label><u>مبلغ پیش‌پرداخت <em class="sf-adv-src">' + (A.adv ? 'طبق قرارداد' : 'در قرارداد ثبت نشده') + '</em></u><input type="text" inputmode="numeric" class="a-sfAdv money-in" value="' + esc(adv ? moneyFa(String(adv)) : '') + '" placeholder="ریال"></label>'
             + '<label><u>استهلاک پیش‌پرداخت (٪) <em class="sf-adv-rem"></em></u><input type="text" inputmode="decimal" class="a-sfAdvP" value="' + esc(ap != null && ap !== '' ? toFa(ap) : '') + '" placeholder="مثلاً ۷۰"></label>'
             + sfPartHtml(A.on, f, pv) + '</div>'; })()
       + '<div class="sf-ds"><u>کسورات خاص</u><div class="sf-dl">' + ded.map(d => '<div class="sf-d"><input type="text" class="sf-dt" value="' + esc(d.t || '') + '" placeholder="عنوان، مثلاً بیمه"><input type="text" inputmode="numeric" class="sf-da money-in" value="' + esc(mv(d.a)) + '" placeholder="ریال"><button type="button" class="sp-x" data-sfdrm="1" aria-label="حذف">×</button></div>').join('') + '</div>'
@@ -480,11 +480,11 @@
   }
   /* پیش‌پرداخت فقط بر تأمین یا اجرا: ناخالص تجمعی همان بخش (و تجمعی همان بخش در صورت وضعیت قبلی) */
   function sfPartPrev(pv){ return pv ? (pv.cumP != null ? pv.cumP : '') : 0; }
-  function sfPartNote(pv){ return pv ? (pv.cumP != null ? 'قبلی ' + moneyView(String(pv.cumP)) : 'در صورت وضعیت قبلی ثبت نشده') : 'اولین صورت وضعیت'; }
+  function sfPartNote(pv){ return pv ? (pv.cumP != null ? 'قبلی ' + moneyFa(String(pv.cumP)) : 'در صورت وضعیت قبلی ثبت نشده') : 'اولین صورت وضعیت'; }
   function sfPartHtml(on, f, pv){
     const pp = f && f.prevP != null && f.prevP !== '' ? f.prevP : sfPartPrev(pv);
     return '<label class="sf-part" data-on="' + (on || '') + '"' + (on ? '' : ' hidden') + '><u>ناخالص تجمعی بخش <b class="sf-pn">' + (CBH_TY_FA[on] || '') + '</b> تا این صورت وضعیت <em class="sf-pp">' + sfPartNote(pv) + '</em></u>'
-      + '<input type="text" inputmode="numeric" class="a-sfCumP money-in" value="' + esc(f && f.cumP ? moneyView(String(f.cumP)) : '') + '" placeholder="ریال">'
+      + '<input type="text" inputmode="numeric" class="a-sfCumP money-in" value="' + esc(f && f.cumP ? moneyFa(String(f.cumP)) : '') + '" placeholder="ریال">'
       + '<input type="hidden" class="a-sfPrevP" value="' + esc(pp === '' ? '' : String(pp)) + '"></label>';
   }
   function sfRead(box){
@@ -502,10 +502,10 @@
   }
   function sfPaint(box){
     const o = sfRead(box), c = sfCalc(o), af = box.closest('.af') || box.parentElement, out = box.querySelector('.sf-out');
-    const row = (t, v, cls) => '<div class="' + (cls || '') + '"><span>' + t + '</span><b>' + (v ? moneyView(String(v)) : '۰') + '</b><small>' + (v ? arToman(v) + ' تومان' : '') + '</small></div>';
+    const row = (t, v, cls) => '<div class="' + (cls || '') + '"><span>' + t + '</span><b>' + (v ? moneyFa(String(v)) : '۰') + '</b><small>' + (v ? arToman(v) + ' تومان' : '') + '</small></div>';
     if(out) out.innerHTML = o.cum ? row('ناخالص این دوره', c.period) + row('حسن انجام کار (' + toFa(o.ret || 0) + '٪)', c.ret, 'neg') + (c.adv ? row('استهلاک پیش‌پرداخت (' + toFa(o.advP || 0) + '٪' + (box.__advAuto ? ' نسبت پیش‌پرداخت به قرارداد' : '') + (o.on ? ' از بخش ' + CBH_TY_FA[o.on] : '') + ')', c.adv, 'neg') : (o.adv && o.advP && c.partMissing ? '<p class="sf-hint">برای استهلاک پیش‌پرداخت، ناخالص تجمعی بخش ' + CBH_TY_FA[o.on] + ' را وارد کنید.</p>' : '')) + (c.ded ? row('کسورات', c.ded, 'neg') : '') + row('خالص قابل پرداخت', c.net, 'net') : '<p class="sf-hint">با وارد کردن ناخالص تجمعی، خالص قابل پرداخت حساب و در «مبلغ قابل پرداخت» گذاشته می‌شود.</p>';
     { const em = box.querySelector('.sf-adv-rem'); if(em) em.textContent = o.adv ? 'ماندهٔ پیش‌پرداخت ' + arToman(Math.max(0, o.adv - (c.used || 0))) + ' تومان' + (o.cum ? ' · بعد از این ' + arToman(c.advRem) : '') : ''; }
-    if(o.cum && af){ const a = af.querySelector('.a-sAmount'); if(a && !a.__userEdit){ a.value = moneyView(String(c.net)); a.__sf = true; a.dispatchEvent(new Event('input', {bubbles: true})); a.__sf = false; } }
+    if(o.cum && af){ const a = af.querySelector('.a-sAmount'); if(a && !a.__userEdit){ a.value = moneyFa(String(c.net)); a.__sf = true; a.dispatchEvent(new Event('input', {bubbles: true})); a.__sf = false; } }
   }
   document.addEventListener('input', e => {
     const t = e.target; if(!t || !t.closest) return;
@@ -513,7 +513,7 @@
     if(t.matches && t.matches('.a-sAmount') && !t.__sf) t.__userEdit = !!t.value;
     if(t.matches && t.matches('.a-sCno, .a-sName, .a-sNo')){ const af = t.closest('.af'), bx = af && af.querySelector('.sf'); if(bx){ const ck = sfCKey((af.querySelector('.a-sCno') || {}).value, (af.querySelector('.a-sName') || {}).value), no = sfNo((af.querySelector('.a-sNo') || {}).value);
       const pv = sfPrev(ck, no, ''); const pi = bx.querySelector('.a-sfPrev'), em = bx.querySelector('.sf-pv'); if(em) em.textContent = pv ? 'شمارهٔ ' + toFa(pv.n) + (pv.cum == null ? ' (تجمعی ثبت نشده)' : '') : 'اولین صورت وضعیت';
-      if(pi && !pi.__user) pi.value = pv && pv.cum != null ? moneyView(String(pv.cum)) : (pv ? '' : '۰'); const ri = bx.querySelector('.a-sfRet'); if(ri && !ri.value && sfRetOf(ck) != null) ri.value = toFa(sfRetOf(ck)); { const A = sfAdvOf(ck), ai = bx.querySelector('.a-sfAdv'), pi2 = bx.querySelector('.a-sfAdvP'), se = bx.querySelector('.sf-adv-src'); if(ai && !ai.value && A.adv) ai.value = moneyView(String(A.adv)); if(pi2 && !pi2.value && A.p != null) pi2.value = toFa(A.p); if(se) se.textContent = A.adv ? 'طبق قرارداد' : 'در قرارداد ثبت نشده';
+      if(pi && !pi.__user) pi.value = pv && pv.cum != null ? moneyFa(String(pv.cum)) : (pv ? '' : '۰'); const ri = bx.querySelector('.a-sfRet'); if(ri && !ri.value && sfRetOf(ck) != null) ri.value = toFa(sfRetOf(ck)); { const A = sfAdvOf(ck), ai = bx.querySelector('.a-sfAdv'), pi2 = bx.querySelector('.a-sfAdvP'), se = bx.querySelector('.sf-adv-src'); if(ai && !ai.value && A.adv) ai.value = moneyFa(String(A.adv)); if(pi2 && !pi2.value && A.p != null) pi2.value = toFa(A.p); if(se) se.textContent = A.adv ? 'طبق قرارداد' : 'در قرارداد ثبت نشده';
         const pt = bx.querySelector('.sf-part'); if(pt){ pt.dataset.on = A.on; pt.hidden = !A.on; const pn = pt.querySelector('.sf-pn'), pe = pt.querySelector('.sf-pp'), pp = pt.querySelector('.a-sfPrevP');
           if(pn) pn.textContent = CBH_TY_FA[A.on] || ''; if(pe) pe.textContent = sfPartNote(pv); if(pp){ const v = sfPartPrev(pv); pp.value = v === '' ? '' : String(v); } }
         sfPaint(bx); } const rl = ri && ri.parentElement.querySelector('u em'); if(rl) rl.textContent = sfRetOf(ck) != null ? 'طبق قرارداد' : 'در قرارداد ثبت نشده'; sfPaint(bx); } }
@@ -547,7 +547,7 @@
     const on = (box.querySelector('.a-cAdvOn:checked') || {}).value || '', cb = on ? root.querySelector('.cbh') : null;
     const amt = on ? (cb && window.cbhTypeSum ? window.cbhTypeSum(cb, on) : 0) : num(amtEl && amtEl.value), R = q('.a-cAdvR'), A = q('.a-cAdv'), P = q('.a-cAdvP'), D = q('.a-cAdvPd');
     { const bl = q('.cadv-bl'), pl = q('.cadv-pl'); if(bl) bl.textContent = CADV_BL[on] + (on && !amt ? ' (جدول ' + CBH_TY_FA[on] + ' خالی است)' : ''); if(pl) pl.textContent = CADV_PL[on]; }
-    if(src0 === 'r' || (src0 === 'amt' && pct(R.value) != null)){ const r = pct(R.value); if(r != null && amt){ A.value = moneyView(String(Math.round(amt * r / 100))); } else if(src0 === 'r' && !String(R.value).trim()) A.value = ''; }
+    if(src0 === 'r' || (src0 === 'amt' && pct(R.value) != null)){ const r = pct(R.value); if(r != null && amt){ A.value = moneyFa(String(Math.round(amt * r / 100))); } else if(src0 === 'r' && !String(R.value).trim()) A.value = ''; }
     if(src0 === 'a'){ const a = num(A.value); R.value = a && amt ? toFa(Math.round(a / amt * 10000) / 100) : ''; }
     const tm = (el) => { const s = el && el.parentNode.querySelector('.af-tm'); if(s){ const v = num(el.value); s.textContent = v ? 'معادل ' + arToman(v) + ' تومان' : ''; } };
     tm(A); tm(D);

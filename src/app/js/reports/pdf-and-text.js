@@ -689,18 +689,18 @@
                       pick(r,AD.sAmount) && 'مبلغ ' + moneyFa(pick(r,AD.sAmount)),
                       paidOf(r) && 'پرداختی ' + moneyFa(paidOf(r)),
                       isPaid(r) ? 'پرداخت شده' : 'پرداخت‌نشده',
-                      admDate(pick(r,AD.sDate)), dlTxt].filter(Boolean).join(' — ');
+                      faDate(pick(r,AD.sDate)), dlTxt].filter(Boolean).join(' — ');
             }else if(k === 'contract'){
               line = [pick(r,AD.cTitle), pick(r,AD.cNo) && 'شماره ' + pick(r,AD.cNo), pick(r,AD.cParty),
                       pick(r,AD.cAmount) && 'مبلغ ' + moneyFa(pick(r,AD.cAmount)),
                       pick(r,AD.cPaid) && 'پرداختی ' + moneyFa(pick(r,AD.cPaid)),
-                      admDate(pick(r,AD.cDate)), dlTxt].filter(Boolean).join(' — ');
+                      faDate(pick(r,AD.cDate)), dlTxt].filter(Boolean).join(' — ');
             }else if(k === 'minute'){
               line = [pick(r,AD.mSubject), pick(r,AD.mText), pick(r,AD.mOwner) && 'مسئول ' + pick(r,AD.mOwner),
-                      admDate(pick(r,AD.mDate))].filter(Boolean).join(' — ');
+                      faDate(pick(r,AD.mDate))].filter(Boolean).join(' — ');
             }else{
               line = [pick(r,AD.lSubject), pick(r,AD.lNo) && 'شماره ' + pick(r,AD.lNo), pick(r,AD.lParty),
-                      admDate(pick(r,AD.lDate)), dlTxt].filter(Boolean).join(' — ');
+                      faDate(pick(r,AD.lDate)), dlTxt].filter(Boolean).join(' — ');
             }
             return '<div class="pr-iss-row"><span class="n">'+toFa(i+1)+'.</span><span>'+esc(line)+'</span></div>';
           }).join('');

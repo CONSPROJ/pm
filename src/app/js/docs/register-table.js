@@ -466,7 +466,7 @@
   function atbReviewTone(v){ v = String(v || ''); return /تایید|تأیید|پرداخت/.test(v) ? 'ok' : /رد|اصلاح/.test(v) ? 'bad' : v ? 'run' : ''; }
   const atbTx = v => v ? esc(toFa(String(v))) : '<span class="atb-mute">—</span>';
   const atbDate = v => { const d = faDateOf(v); return d ? '<span class="atb-d">' + esc(toFa(d)) + '</span>' : '<span class="atb-mute">—</span>'; };
-  function atbMoney(v){ const n = moneyNum2(v); return n ? '<span class="atb-m">' + esc(arToman(n)) + '</span>' : '<span class="atb-mute">—</span>'; }
+  function atbMoney(v){ const n = moneyNum(v); return n ? '<span class="atb-m">' + esc(arToman(n)) + '</span>' : '<span class="atb-mute">—</span>'; }
   function atbWho(n){ n = String(n || '').trim(); return n ? '<span class="atb-who">' + avatarHtml(n, 'tiny', true) + '<span>' + esc(n) + '</span></span>' : '<span class="atb-mute">—</span>'; }
   function atbDue(k, r){
     const d = faDateOf(exact(r, 'موعد اتمام') || pick(r, AD.mDate) || '');
@@ -478,7 +478,7 @@
   }
   function atbAge(r){ const d = daysSince(exact(r, 'تاریخ ارسال')); return d == null ? '<span class="atb-mute">—</span>' : '<span class="atb-age' + (d > 30 ? ' hot' : '') + '">' + toFa(d) + '<small>روز</small></span>'; }
   function atbFiles(r){ let n = 0; try{ n = attachList(pick(r, AD.link)).length; }catch(e){} return n ? '<span class="atb-f">' + ATB_I.clip + toFa(n) + '</span>' : '<span class="atb-mute">—</span>'; }
-  function atbNo(v, sub){ return '<b class="atb-no"' + (/[A-Za-z]/.test(String(v || '')) ? ' dir="ltr"' : '') + '>' + (v ? esc(window.noFa(v)) : '<span class="atb-mute">بدون شماره</span>') + '</b>' + (sub ? '<small class="atb-sub">' + sub + '</small>' : ''); }
+  function atbNo(v, sub){ return '<b class="atb-no"' + (/[A-Za-z]/.test(String(v || '')) ? ' dir="ltr"' : '') + '>' + (v ? esc(noFa(v)) : '<span class="atb-mute">بدون شماره</span>') + '</b>' + (sub ? '<small class="atb-sub">' + sub + '</small>' : ''); }
   function atbTitle(t, sub){ return '<span class="atb-t"><b>' + (t ? esc(String(t)) : '<span class="atb-mute">—</span>') + '</b>' + (sub ? '<small>' + esc(String(sub)) + '</small>' : '') + '</span>'; }
   const atbRv = r => { try{ return String(effectiveReview(r) || ''); }catch(e){ return String(exact(r, 'وضعیت رسیدگی') || ''); } };
   const ATB_COLS = {
@@ -559,7 +559,7 @@
     /* جمع مبلغ‌ها برای صورت وضعیت و قرارداد */
     let foot = '';
     if(k === 'statement' || k === 'contract'){
-      const sum = key => rows.reduce((a, r) => a + moneyNum2(exact(r, key)), 0);
+      const sum = key => rows.reduce((a, r) => a + moneyNum(exact(r, key)), 0);
       const A = k === 'statement' ? sum('مبلغ صورت وضعیت') : sum('مبلغ قرارداد'), P = sum('مبلغ پرداختی');
       foot = '<tfoot><tr><td class="atb-i"></td>' + C.map((c, j) => '<td class="' + (c[2] || '') + '">' + (j === 0 ? '<b>جمع ' + toFa(rows.length) + ' مورد</b>'
         : c[0] === 'مبلغ' ? (A ? '<b class="atb-m">' + esc(arToman(A)) + '</b>' : '') : c[0] === 'پرداختی' ? (P ? '<b class="atb-m">' + esc(arToman(P)) + '</b>' : '') : '') + '</td>').join('') + '</tr></tfoot>';
@@ -588,7 +588,7 @@
     if(tr.dataset.busy) return;
     const kind = tr.dataset.atbadd, v = {};
     tr.querySelectorAll('[data-qk]').forEach(i => { let x = String(i.value || '').trim(); if(!x) return;
-      if(i.dataset.qt === 'money') x = String(amtNum(toEn(x).replace(/[,٬\s]/g, '')));
+      if(i.dataset.qt === 'money') x = String(moneyNum(toEn(x).replace(/[,٬\s]/g, '')));
       if(i.dataset.qt === 'date') x = normDate(x) || toEn(x);
       v[i.dataset.qk] = x; });
     if(!Object.keys(v).length){ const f = tr.querySelector('[data-qk]'); if(f) f.focus(); return; }
@@ -644,7 +644,7 @@
     const row = hit ? hit.row : (rowMap.get(id, k) || null); if(!row) return;
     if(!canEditAdm(k, row)){ showDialog('warn', 'اجازهٔ ویرایش ندارید', 'فقط ادمین، تهیه‌کننده و مسئول این سند می‌توانند آن را ویرایش کنند.'); return; }
     const [key, type, extra] = spec, old = String(exact(row, key) || '');
-    const shown = type === 'money' ? (old ? toFa(amtNum(old).toLocaleString('en')) : '') : (type === 'date' ? toFa(faDateOf(old) || old) : old);
+    const shown = type === 'money' ? (old ? toFa(moneyNum(old).toLocaleString('en')) : '') : (type === 'date' ? toFa(faDateOf(old) || old) : old);
     const keep = td.innerHTML;
     td.classList.add('atb-editing');
     if(type === 'sel'){
@@ -659,7 +659,7 @@
       if(done) return; done = true;
       try{ if(typeof closePop === 'function') closePop(); }catch(e){}
       let v = inp.value.trim();
-      if(type === 'money') v = v ? String(amtNum(toEn(v).replace(/[,٬\s]/g, ''))) : '';
+      if(type === 'money') v = v ? String(moneyNum(toEn(v).replace(/[,٬\s]/g, ''))) : '';
       if(type === 'date') v = v ? (normDate(v) || toEn(v)) : '';
       if(!save || v === old || (type === 'date' && v === faDateOf(old))){ td.classList.remove('atb-editing'); td.innerHTML = keep; return; }
       td.classList.add('atb-saving');
@@ -736,7 +736,7 @@
     ['status', 'وضعیت', (k, r) => { const v = allStatus(k, r); return atbChip(v, v === 'باز' ? 'run' : atbReviewTone(v)); }, (k, r) => allStatus(k, r)],
     ['owner', 'مسئول', (k, r) => atbWho(k === 'minute' ? (pick(r,AD.mFollow) || pick(r,AD.mOwner)) : exact(r, 'مسئول')), (k, r) => String(k === 'minute' ? (pick(r,AD.mFollow) || pick(r,AD.mOwner) || '') : (exact(r, 'مسئول') || ''))],
     ['due', 'موعد', (k, r) => atbDue(k, r), (k, r) => toEn(allDue(r))],
-    ['amount', 'مبلغ', (k, r) => allAmountKey(k) ? atbMoney(exact(r, allAmountKey(k))) : '<span class="atb-mute">—</span>', (k, r) => allAmountKey(k) ? moneyNum2(exact(r, allAmountKey(k))) : -1, 'num'],
+    ['amount', 'مبلغ', (k, r) => allAmountKey(k) ? atbMoney(exact(r, allAmountKey(k))) : '<span class="atb-mute">—</span>', (k, r) => allAmountKey(k) ? moneyNum(exact(r, allAmountKey(k))) : -1, 'num'],
     ['files', 'پیوست', (k, r) => atbFiles(r), (k, r) => { try{ return attachList(pick(r, AD.link)).length; }catch(e){ return 0; } }]
   ];
   const ALL_GRP = [['', 'بدون گروه'], ['kind', 'نوع سند'], ['party', 'طرف / طراح'], ['owner', 'مسئول'], ['notify', 'وضعیت ابلاغ'], ['status', 'وضعیت']];

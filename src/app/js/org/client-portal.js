@@ -15,7 +15,6 @@
     rest: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   const ptlSvg = svgIcA19;
-  const ptlMoney = n => n ? toFa(Math.round(n / 10).toLocaleString('en-US')) : '—';
   /* مبلغ کوتاه برای کاشی‌ها: ۱۳٫۹ میلیارد تومان (ریال ← تومان) */
   const ptlShort = n => { const t = Math.round((n || 0) / 10); if(!t) return '—'; const f = (v, u) => toFa(String(+v.toFixed(v >= 100 ? 0 : 1))).replace('.', '٫') + '<small class="u">' + u + '</small>';
     return t >= 1e9 ? f(t / 1e9, 'میلیارد تومان') : t >= 1e6 ? f(t / 1e6, 'میلیون تومان') : toFa(t.toLocaleString('en-US')) + '<small class="u">تومان</small>'; };
@@ -57,14 +56,14 @@
     return '<button type="button" class="ptl-st ' + st[0] + '" data-ptlgo="statement" data-id="' + esc(s.id) + '"' + (s.id ? '' : ' disabled') + '>'
       + '<span class="n">' + (s.no ? esc(toFa(s.no)) : '—') + '</span>'
       + '<span class="t"><b>' + esc(s.cname || 'صورت وضعیت') + '</b><small>' + esc([s.type, s.d].filter(Boolean).join(' · ')) + '</small></span>'
-      + '<span class="a"><b>' + ptlMoney(s.amt) + '</b><small>' + (s.paid ? 'پرداخت ' + ptlMoney(s.paid) : '') + '</small></span><i>' + esc(st[1]) + '</i></button>';
+      + '<span class="a"><b>' + tomanOrDash(s.amt) + '</b><small>' + (s.paid ? 'پرداخت ' + tomanOrDash(s.paid) : '') + '</small></span><i>' + esc(st[1]) + '</i></button>';
   }
   function ptlCtRow(o){
     const ct = o.ct, billed = o.stm.reduce((t, s) => t + s.amt, 0), paid = o.stm.reduce((t, s) => t + s.paid, 0), base = ct.amt || billed;
     return '<div class="ptl-ct"><div class="ptl-cth"><span class="no">' + esc(ct.no ? toFa(ct.no) : '—') + '</span><span class="t"><b>' + esc(ct.t || 'بی‌عنوان') + '</b><small>'
       + esc([ct.d, ct.add ? 'الحاقیه ' + toFa(ct.add) : '', o.stm.length ? toFa(o.stm.length) + ' صورت وضعیت' : ''].filter(Boolean).join(' · ')) + '</small></span>'
       + (ct.id ? '<button type="button" class="ptl-go" data-ptlgo="contract" data-id="' + esc(ct.id) + '" aria-label="باز کردن قرارداد">' + ptlSvg('<path d="M15 6l-6 6 6 6"/>') + '</button>' : '') + '</div>'
-      + '<div class="ptl-cm"><span><u>مبلغ</u><b>' + ptlMoney(ct.amt) + '</b></span><span><u>صورت‌شده</u><b>' + ptlMoney(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + ptlMoney(paid) + '</b></span></div>'
+      + '<div class="ptl-cm"><span><u>مبلغ</u><b>' + tomanOrDash(ct.amt) + '</b></span><span><u>صورت‌شده</u><b>' + tomanOrDash(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + tomanOrDash(paid) + '</b></span></div>'
       + (base ? '<div class="ptl-bar" title="صورت‌شده ' + toFa(Math.round(ptlPct(billed, base))) + '٪ · پرداخت‌شده ' + toFa(Math.round(ptlPct(paid, base))) + '٪"><i class="b" style="width:' + ptlPct(billed, base).toFixed(1) + '%"></i><i class="p" style="width:' + ptlPct(paid, base).toFixed(1) + '%"></i></div>' : '')
       + '</div>';
   }

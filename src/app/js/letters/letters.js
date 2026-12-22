@@ -280,7 +280,7 @@
     return n;
   };
   const ibMoney = v => { const n = parseFloat(toEn(String(v || '')).replace(/[,٬\s]/g, '')); return isFinite(n) && n > 0 ? n : 0; };
-  const ibVal = (o, k) => k === 'poi' ? window.poiFull(o.poi) : k === 'no' ? window.noFa(String(o.no || '')) : k === 'amt' ? (ibMoney(o.amt) ? toFa(ibMoney(o.amt).toLocaleString('en-US')) + ' ریال' : '') : k === 'd' ? toFa(o.d || '') : String(o[k] || '');
+  const ibVal = (o, k) => k === 'poi' ? window.poiFull(o.poi) : k === 'no' ? noFa(String(o.no || '')) : k === 'amt' ? (ibMoney(o.amt) ? toFa(ibMoney(o.amt).toLocaleString('en-US')) + ' ریال' : '') : k === 'd' ? toFa(o.d || '') : String(o[k] || '');
   function ibFieldsHtml(o, ed, only){
     return IB_F.filter(f => (!only || only.indexOf(f[0]) !== -1) && (!f[3] || f[3].indexOf(o.t) !== -1) && !(o.docs && ['disc', 'dtype', 'rev'].indexOf(f[0]) !== -1)).map(([k, lb, ty, kk, opts]) => {
       if(ty === 'sel'){ const v0 = String(o[k] || (k === 'poi' ? IB_POI[0] : ''));
@@ -750,7 +750,7 @@
     const kv = ibFieldsHtml(o, false, ['poi', 'due', 'cn', 'amt'].concat(o.t === 'design' && !o.docs ? ['disc', 'dtype', 'rev'] : []));
     return '<div class="ibx-pane ibm-read" data-ibbox="' + esc(o.id) + '">'
       + '<div class="ibm-rh"><button type="button" class="ibx-back" data-ibback="1" aria-label="بازگشت">›</button><span class="ibx-ki k-' + esc(o.t) + '">' + (IB_TI[o.t] || '') + '</span>'
-      +   '<div class="ibm-rt"><b>' + esc(o.ti || '(بدون عنوان)') + '</b><small><i class="ib-k k-' + esc(o.t) + '">' + esc(IB_T[o.t] || '') + '</i>' + (code ? '<code dir="ltr">' + esc(code) + '</code>' : o.no ? '<span dir="ltr">' + esc(window.noFa(o.no)) + '</span>' : '') + '<span class="ib-st t-' + st[1] + '">' + st[0] + '</span></small></div></div>'
+      +   '<div class="ibm-rt"><b>' + esc(o.ti || '(بدون عنوان)') + '</b><small><i class="ib-k k-' + esc(o.t) + '">' + esc(IB_T[o.t] || '') + '</i>' + (code ? '<code dir="ltr">' + esc(code) + '</code>' : o.no ? '<span dir="ltr">' + esc(noFa(o.no)) + '</span>' : '') + '<span class="ib-st t-' + st[1] + '">' + st[0] + '</span></small></div></div>'
       + '<div class="ibx-from">' + rvAva(o.by || '?') + '<div><b>' + esc(o.by || '—') + '</b><small>' + esc([o.party && o.party !== o.by ? o.party : '', o.to ? 'به ' + o.to : 'به صف بررسی دفتر فنی', ibAt(o)].filter(Boolean).join(' · ')) + '</small></div>'
       +   (ibMoney(o.amt) ? '<span class="ibx-amt"><u>مبلغ</u><b>' + esc(toFa(ibMoney(o.amt).toLocaleString('en-US'))) + '</b><small>ریال</small></span>' : '') + '</div>'
       + ibSteps(o)

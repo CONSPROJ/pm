@@ -13,7 +13,6 @@
   const WH_GROUPS = ['مصالح ساختمانی','آهن‌آلات','تأسیسات مکانیکی','تأسیسات الکتریکال','ابزار','ایمنی و حفاظت','مصرفی','نازک‌کاری','سایر'];
   const WH_UNITS = ['عدد','شاخه','کیلوگرم','تن','متر','مترمربع','مترمکعب','کیسه','بسته','دستگاه','لیتر','رول','جفت','سرویس'];
   const wh = {t: 0, busy: null, items: [], moves: [], reqs: [], tab: '', q: '', g: '', f: 'all', draft: null, open: ''};
-  const whNum = v => { const n = parseFloat(toEn(String(v == null ? '' : v)).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; };
   const whFmt = n => { n = Math.round((+n || 0) * 100) / 100; return toFa(String(n)); };
   const whProj = () => ((document.getElementById('brandProject') || {}).textContent || '').trim();
   const whMgr = () => { try{ return canAny('wh.manage'); }catch(e){ return false; } };
@@ -35,7 +34,7 @@
           const r = fromSupa('nudges', x), k = pick(r,N.kind);
           let o = {}; try{ o = JSON.parse(pick(r,N.msg) || '{}') || {}; }catch(e){ return; }
           const base = {id: String(pick(r,N.id)), by: pick(r,N.from) || '', at: pick(r,N.time) || ''};
-          if(k === WH_ITEM_KIND) I.push(Object.assign(base, {c: String(o.c || pick(r,N.title) || ''), n: o.n || '', u: o.u || 'عدد', g: o.g || 'سایر', min: whNum(o.min), loc: o.loc || '', off: !!o.off}));
+          if(k === WH_ITEM_KIND) I.push(Object.assign(base, {c: String(o.c || pick(r,N.title) || ''), n: o.n || '', u: o.u || 'عدد', g: o.g || 'سایر', min: moneyNum(o.min), loc: o.loc || '', off: !!o.off}));
           else if(k === WH_MOVE_KIND) M.push(Object.assign(base, o, {no: String(o.no || pick(r,N.title) || ''), lines: Array.isArray(o.lines) ? o.lines : []}));
           else if(k === WH_REQ_KIND) R.push(Object.assign(base, o, {no: String(o.no || pick(r,N.title) || ''), lines: Array.isArray(o.lines) ? o.lines : [], st: o.st || 'در انتظار تأیید'}));
         });
@@ -59,13 +58,13 @@
   }
   const whItem = c => wh.items.find(i => i.c === c) || null;
   const whItemByName = n => { n = String(n || '').trim(); if(!n) return null; const k = arcNorm(n); return wh.items.find(i => arcNorm(i.n) === k || arcNorm(i.c) === k || arcNorm(i.n + ' — ' + i.c) === k) || null; };
-  function whStock(c){ let s = 0; wh.moves.forEach(m => { const T = WH_T[m.t]; if(!T) return; m.lines.forEach(l => { if(l.c === c) s += T.s * whNum(l.q); }); }); return Math.round(s * 1000) / 1000; }
+  function whStock(c){ let s = 0; wh.moves.forEach(m => { const T = WH_T[m.t]; if(!T) return; m.lines.forEach(l => { if(l.c === c) s += T.s * moneyNum(l.q); }); }); return Math.round(s * 1000) / 1000; }
   function whLastMove(c){ for(let i = wh.moves.length - 1; i >= 0; i--){ if(wh.moves[i].lines.some(l => l.c === c)) return wh.moves[i]; } return null; }
   /* امانت‌های باز: هر امانت تا برگشت کامل اقلامش باز است */
   function whLoansOpen(){
     return wh.moves.filter(m => m.t === 'loan').map(m => {
-      const back = {}; wh.moves.filter(r => r.t === 'ret' && r.ref === m.no).forEach(r => r.lines.forEach(l => { back[l.c] = (back[l.c] || 0) + whNum(l.q); }));
-      const left = m.lines.map(l => ({c: l.c, q: Math.max(0, whNum(l.q) - (back[l.c] || 0))})).filter(l => l.q > 0);
+      const back = {}; wh.moves.filter(r => r.t === 'ret' && r.ref === m.no).forEach(r => r.lines.forEach(l => { back[l.c] = (back[l.c] || 0) + moneyNum(l.q); }));
+      const left = m.lines.map(l => ({c: l.c, q: Math.max(0, moneyNum(l.q) - (back[l.c] || 0))})).filter(l => l.q > 0);
       return {m, left};
     }).filter(x => x.left.length);
   }
@@ -141,7 +140,7 @@
   /* کاردکس: همهٔ گردش‌های یک کالا با مانده */
   function whKardexHtml(i){
     let bal = 0;
-    const R = wh.moves.filter(m => m.lines.some(l => l.c === i.c)).map(m => { const q = m.lines.filter(l => l.c === i.c).reduce((a, l) => a + whNum(l.q), 0) * (WH_T[m.t] ? WH_T[m.t].s : 0); bal += q; return {m, q, bal}; });
+    const R = wh.moves.filter(m => m.lines.some(l => l.c === i.c)).map(m => { const q = m.lines.filter(l => l.c === i.c).reduce((a, l) => a + moneyNum(l.q), 0) * (WH_T[m.t] ? WH_T[m.t].s : 0); bal += q; return {m, q, bal}; });
     if(!R.length) return '<div class="wh-kx"><div class="pc-none">هنوز گردشی برای این کالا ثبت نشده.</div></div>';
     return '<div class="wh-kx"><div class="wh-kxh"><b>کاردکس ' + esc(i.n) + '</b><small>' + toFa(R.length) + ' سند</small></div><table class="wh-kt"><thead><tr><th>تاریخ</th><th>سند</th><th>شرح</th><th class="num">ورود</th><th class="num">خروج</th><th class="num">مانده</th></tr></thead><tbody>'
       + R.slice().reverse().slice(0, 60).map(({m, q, bal}) => '<tr><td class="atb-d">' + esc(toFa(m.date || '')) + '</td><td><span class="wh-chip ' + WH_T[m.t].c + '">' + WH_T[m.t].t + '</span> <span dir="ltr" class="wh-no">' + esc(m.no) + '</span></td>'
@@ -171,7 +170,7 @@
   }
   function whReadLines(host){
     return Array.from(host.querySelectorAll('.wh-ln')).map(rw => {
-      const raw = rw.querySelector('.wh-li').value.trim(), q = whNum(rw.querySelector('.wh-lq').value);
+      const raw = rw.querySelector('.wh-li').value.trim(), q = moneyNum(rw.querySelector('.wh-lq').value);
       const m = raw.match(/—\s*([^—]+)$/); const it = (m && whItem(m[1].trim())) || whItemByName(raw);
       return it ? {c: it.c, q} : {d: raw, q};
     });
@@ -243,8 +242,8 @@
     host.querySelectorAll('[data-whf]').forEach(i => { const k = i.dataset.whf; if(i.type === 'checkbox') D[k] = i.checked; else D[k] = k === 'date' || k === 'due' ? (normDate(i.value) || '') : i.value.trim(); });
     host.querySelectorAll('[data-whu]').forEach(i => { D.use[i.dataset.whu] = i.value.trim(); });
     if(host.querySelector('.wh-ln')) D.lines = whReadLines(host);
-    host.querySelectorAll('[data-whpr]').forEach(c => { const k = c.dataset.whpr; D.pick = D.pick || {}; D.pick[k] = D.pick[k] || {}; D.pick[k].on = c.checked; const qi = host.querySelector('[data-whprq="' + CSS.escape(k) + '"]'); if(qi) D.pick[k].q = whNum(qi.value); });
-    if(D.kind === 'item') host.querySelectorAll('[data-whi]').forEach(i => { D[i.dataset.whi] = i.dataset.whi === 'min' ? whNum(i.value) : i.value.trim(); });
+    host.querySelectorAll('[data-whpr]').forEach(c => { const k = c.dataset.whpr; D.pick = D.pick || {}; D.pick[k] = D.pick[k] || {}; D.pick[k].on = c.checked; const qi = host.querySelector('[data-whprq="' + CSS.escape(k) + '"]'); if(qi) D.pick[k].q = moneyNum(qi.value); });
+    if(D.kind === 'item') host.querySelectorAll('[data-whi]').forEach(i => { D[i.dataset.whi] = i.dataset.whi === 'min' ? moneyNum(i.value) : i.value.trim(); });
   }
   async function whEnsureItem(name, unit){
     const hit = whItemByName(name); if(hit) return hit;
@@ -282,7 +281,7 @@
     const tone = r.st === 'تحویل شد' ? 'ok' : r.st === 'رد شد' ? 'bad' : r.st === 'تأیید شد' ? 'run' : 'warn';
     const pend = r.st === 'در انتظار تأیید', appr = r.st === 'تأیید شد';
     return '<div class="wh-mv"><div class="wh-mvh"><span class="wh-chip ' + tone + '">' + esc(r.st) + '</span><b dir="ltr">' + esc(r.no) + '</b><span class="atb-d">' + esc(toFa(r.date || '')) + '</span><span class="wh-mvw">' + esc(r.for || r.by) + (r.for && nameKey(r.for) !== nameKey(r.by) ? ' · درخواست ' + esc(r.by) : '') + '</span></div>'
-      + '<div class="wh-mvl">' + r.lines.map(l => { const it = whItem(l.c); const s = it ? whStock(it.c) : null; return '<span>' + esc(it ? it.n : (l.d || '')) + ' ' + whFmt(l.q) + ' ' + esc((it && it.u) || l.u || '') + (s != null && (pend || appr) ? ' <small class="' + (s < whNum(l.q) ? 'bad' : '') + '">(موجودی ' + whFmt(s) + ')</small>' : '') + '</span>'; }).join('') + '</div>'
+      + '<div class="wh-mvl">' + r.lines.map(l => { const it = whItem(l.c); const s = it ? whStock(it.c) : null; return '<span>' + esc(it ? it.n : (l.d || '')) + ' ' + whFmt(l.q) + ' ' + esc((it && it.u) || l.u || '') + (s != null && (pend || appr) ? ' <small class="' + (s < moneyNum(l.q) ? 'bad' : '') + '">(موجودی ' + whFmt(s) + ')</small>' : '') + '</span>'; }).join('') + '</div>'
       + '<div class="wh-mvf">' + (r.use && (r.use.fl || r.use.act) ? '<small>' + esc([r.use.fl, r.use.act].filter(Boolean).join(' · ')) + '</small>' : '') + (r.note ? '<small>' + esc(r.note) + '</small>' : '')
       + (r.appr ? '<em class="ok">' + (r.st === 'رد شد' ? 'رد: ' : 'تأیید: ') + esc(r.appr.by || '') + '</em>' : '') + (r.iss ? '<em class="ok">حواله <span dir="ltr">' + esc(r.iss) + '</span></em>' : '')
       + (pend && whCanAppr() ? '<button type="button" class="dz-b pri" data-whappr="' + esc(r.id) + '">تأیید</button><button type="button" class="dz-b dng" data-whrej="' + esc(r.id) + '">رد</button>' : '')
@@ -421,7 +420,7 @@
     const cnt = t.closest('[data-whcount]');
     if(cnt){ const i = whItem(cnt.dataset.whcount); if(!i) return; const s = whStock(i.c);
       const v = prompt('انبارگردانی «' + i.n + '»\nموجودی سامانه: ' + whFmt(s) + ' ' + i.u + '\nموجودی شمرده‌شده را بنویسید:', ''); if(v == null || String(v).trim() === '') return;
-      const real = whNum(v), diff = Math.round((real - s) * 1000) / 1000; if(!diff){ shrToast('موجودی درست است'); return; }
+      const real = moneyNum(v), diff = Math.round((real - s) * 1000) / 1000; if(!diff){ shrToast('موجودی درست است'); return; }
       try{ await whLoad(true); const no = whNextNo('AD', wh.moves); await whPost(WH_MOVE_KIND, no, whPack({no, t: 'adj', date: todayShamsi(), lines: [{c: i.c, q: diff}], note: 'انبارگردانی: شمارش ' + whFmt(real) + '، سامانه ' + whFmt(s), proj: whProj()}, WH_MOVE_KEYS));
         await whLoad(true); whRender(); showDialog('ok', 'اصلاح شد', 'سند ' + no + ': ' + (diff > 0 ? 'اضافه ' : 'کسری ') + whFmt(Math.abs(diff)) + ' ' + i.u + ' ثبت شد.'); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       return; }
@@ -481,7 +480,7 @@
       const same = v => ctrSame(v, nm);
       const M = wh.moves.filter(m => (m.t === 'out' || m.t === 'loan' || m.t === 'ret') && (same(m.to) || same(m.from)));
       if(!M.length) return '';
-      const sum = new Map(); M.forEach(m => m.lines.forEach(l => { const s = m.t === 'ret' ? -1 : 1; sum.set(l.c, (sum.get(l.c) || 0) + s * whNum(l.q)); }));
+      const sum = new Map(); M.forEach(m => m.lines.forEach(l => { const s = m.t === 'ret' ? -1 : 1; sum.set(l.c, (sum.get(l.c) || 0) + s * moneyNum(l.q)); }));
       const loans = whLoansOpen().filter(x => same(x.m.to));
       return '<div class="pf-view"><div class="pf-vh"><b>مصالح تحویلی از انبار</b><small>' + toFa(M.length) + ' سند' + (loans.length ? ' · ' + toFa(loans.length) + ' امانت باز' : '') + '</small></div>'
         + Array.from(sum.entries()).filter(([, q]) => q).map(([c, q]) => { const it = whItem(c); return '<div class="pf-vr"><span class="pf-va"><b>' + esc(it ? it.n : c) + '</b><small dir="ltr">' + esc(c) + '</small></span><span class="pf-vc"></span><span class="pf-vq"><b>' + whFmt(q) + '</b> ' + esc((it && it.u) || '') + '</span></div>'; }).join('')

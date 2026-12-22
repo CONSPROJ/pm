@@ -6,15 +6,6 @@
   let tpCache = new Map();                 // شناسهٔ فعالیت ← [{p, by, date, at}]
   const tpOf = id => tpCache.get(String(id)) || [];
   const tpNow = id => { const a = tpOf(id); return a.length ? a[a.length - 1] : null; };
-  /* تاریخ شمسی از هر شکلی: ۱۴۰۵/۰۶/۱۰، 2026-09-01، 2026-09-01T08:00 */
-  function faDateOf(v){
-    const s0 = toEn(String(v || '')).trim();
-    const m = s0.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if(m && +m[1] > 1700){
-      try{ const j = g2j(+m[1], +m[2], +m[3]); return j[0] + '/' + String(j[1]).padStart(2,'0') + '/' + String(j[2]).padStart(2,'0'); }catch(e){}
-    }
-    return normDate(v) || '';
-  }
   /* روز تکمیل: ستون «تاریخ تکمیل»، وگرنه روزی که درصد ۱۰۰ ثبت شد */
   function taskDoneDate(r){
     const v = faDateOf(pick(r, ['تاریخ تکمیل']));
@@ -150,7 +141,7 @@
         return '<button type="button" class="st ' + st.cls + ' st-btn" '
           + 'data-admdone="'+esc(r.__admId)+'" data-cur="'+(st.cls === 'done' ? '1' : '0')+'">'
           + '<span class="st-dot"></span>' + st.label
-          + (r.__doneDate ? ' · ' + esc(admDate(r.__doneDate)) : '') + '</button>';
+          + (r.__doneDate ? ' · ' + esc(faDate(r.__doneDate)) : '') + '</button>';
       return '<button type="button" class="st ' + st.cls + ' st-btn" '
         + 'data-admpick="'+esc(r.__admId)+'" data-admkind="'+esc(r.__admKind)+'" '
         + 'data-amount="'+esc(r.__amount || '')+'"'
@@ -187,12 +178,6 @@
           + '<span class="stp-tx"><b>' + ST[c].label + '</b><small>' + ST_HINT[c] + '</small></span>'
           + '</button>').join('')
       + '</span>';
-  }
-  // تاریخ ستون ممکن است شمسی یا میلادی باشد؛ خروجی همیشه شمسی است
-  function taskDate(v){
-    const t = String(v == null ? '' : v).trim();
-    if(!t) return '';
-    return faDate(t);
   }
   function taskDue(r){
     return faToDate(pick(r,T.due));

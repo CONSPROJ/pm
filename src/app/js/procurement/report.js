@@ -68,7 +68,7 @@
     m.addEventListener('input', e => {
       if(!pyS) return;
       if(e.target.id === 'pyAmt'){
-        const n = moneyNum2(e.target.value);
+        const n = moneyNum(e.target.value);
         pyS.val = n; pyS.finTouched = false;
         const caret = e.target.value.length - e.target.selectionStart;
         e.target.value = n ? toFa(Number(n).toLocaleString('en-US')) : '';
@@ -105,8 +105,8 @@
   }
   function pyAsk(id, row, when){
     return new Promise(res => {
-      const amount = amtNum(pick(row,AD.sAmount));
-      const prev = payLogSum(row) || (exact(row,'وضعیت پرداخت') === PAY_PART ? amtNum(pick(row,AD.sPaid)) : 0);
+      const amount = moneyNum(pick(row,AD.sAmount));
+      const prev = payLogSum(row) || (exact(row,'وضعیت پرداخت') === PAY_PART ? moneyNum(pick(row,AD.sPaid)) : 0);
       const rest = Math.max(amount - prev, 0);
       pyS = {res, amount, prev, val: rest, fin: true, finTouched: false};
       const m = pyModal(), box = m.querySelector('.py');
@@ -118,7 +118,7 @@
         + '<div class="py-kpi"><div><small>مبلغ صورت وضعیت</small><b>' + (amount ? esc(arToman(amount)) : '—') + '</b><u>تومان</u></div>'
         +   '<div><small>پرداخت‌شده تا امروز</small><b>' + esc(arToman(prev) || '۰') + '</b><u>تومان</u></div>'
         +   '<div class="rest"><small>مانده</small><b>' + esc(arToman(rest) || '۰') + '</b><u>تومان</u></div></div>'
-        + (L.length ? '<div class="py-hist"><h4>پرداخت‌های قبلی</h4>' + L.map((e, k) => '<div class="py-row"><i>' + toFa(k + 1) + '</i><span>' + esc(toFa(admDate(e.date) || e.date)) + '</span><b>' + esc(arToman(amtNum(e.amount))) + ' تومان</b><small>' + esc(e.by || '') + '</small></div>').join('') + '</div>' : '')
+        + (L.length ? '<div class="py-hist"><h4>پرداخت‌های قبلی</h4>' + L.map((e, k) => '<div class="py-row"><i>' + toFa(k + 1) + '</i><span>' + esc(toFa(faDate(e.date) || e.date)) + '</span><b>' + esc(arToman(moneyNum(e.amount))) + ' تومان</b><small>' + esc(e.by || '') + '</small></div>').join('') + '</div>' : '')
         + '<div class="py-in"><label class="field"><span>مبلغ این پرداخت (ریال)</span><input type="text" id="pyAmt" inputmode="numeric" autocomplete="off" dir="ltr" value="' + (rest ? toFa(Number(rest).toLocaleString('en-US')) : '') + '"><em class="py-tm"></em></label>'
         +   '<label class="field"><span>تاریخ واریز</span><input type="text" id="pyDate" class="date-in" inputmode="text" dir="ltr" value="' + esc(toFa(normDate(when) || todayShamsi())) + '" placeholder="۱۴۰۵/۰۷/۱۱"></label></div>'
         + (rest ? '<div class="py-q"><button type="button" data-pyq="all">کل مانده</button><button type="button" data-pyq="50">۵۰٪</button><button type="button" data-pyq="25">۲۵٪</button></div>' : '')
@@ -135,7 +135,7 @@
      تسویه نشده، تغییر مرحله به «پرداخت شده» کنار گذاشته می‌شود و فقط
      «پرداخت جزئی» و جمع مبلغ ثبت می‌شود. */
   function pyApply(row, values, ans){
-    const prev = payLogSum(row) || (exact(row,'وضعیت پرداخت') === PAY_PART ? amtNum(pick(row,AD.sPaid)) : 0);
+    const prev = payLogSum(row) || (exact(row,'وضعیت پرداخت') === PAY_PART ? moneyNum(pick(row,AD.sPaid)) : 0);
     const total = prev + ans.amount;
     const entry = {type:'pay', amount: ans.amount, date: ans.date, by: activeUserName(), final: !!ans.fin};
     let out = Object.assign({}, values);
@@ -162,7 +162,7 @@
   function pyeRow(e, i){
     return '<div class="pye-r" data-by="' + esc((e && e.by) || '') + '"><span class="pye-n">' + toFa(i + 1) + '</span>'
       + '<label class="pye-f1"><small>تاریخ واریز</small><input type="text" class="date-in pye-d" inputmode="text" dir="ltr" value="' + esc(e && e.date ? toFa(normDate(e.date) || e.date) : '') + '" placeholder="تاریخ را بنویسید"></label>'
-      + '<label class="pye-f1"><small>مبلغ (ریال)</small><input type="text" class="pye-a money-in" inputmode="numeric" dir="ltr" value="' + esc(e && amtNum(e.amount) ? toFa(Number(amtNum(e.amount)).toLocaleString('en-US')) : '') + '"></label>'
+      + '<label class="pye-f1"><small>مبلغ (ریال)</small><input type="text" class="pye-a money-in" inputmode="numeric" dir="ltr" value="' + esc(e && moneyNum(e.amount) ? toFa(Number(moneyNum(e.amount)).toLocaleString('en-US')) : '') + '"></label>'
       + '<label class="pye-fin"><input type="checkbox" class="pye-f"' + (e && e.final ? ' checked' : '') + '><span>تسویه</span></label>'
       + '<button type="button" class="pye-del" data-pyedel aria-label="حذف این پرداخت" title="حذف این پرداخت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></button></div>';
   }
@@ -170,8 +170,8 @@
     let L = []; try{ L = payLogOf(r) || []; }catch(e){}
     let base = []; try{ base = stageLogOf(r) || []; }catch(e){}
     /* پرداخت قدیمی بی‌تاریخچه (فقط مبلغ و تاریخ روی خود سند): یک ردیف */
-    if(!L.length && amtNum(pick(r,AD.sPaid)) > 0) L = [{type: 'pay', amount: amtNum(pick(r,AD.sPaid)), date: pick(r,AD.sPayDate) || '', final: /پرداخت شده/.test(String(pick(r,AD.sPayStatus) || ''))}];
-    return '<div class="pye" data-log="' + esc(JSON.stringify(base)) + '" data-amt="' + esc(String(amtNum(pick(r,AD.sAmount)) || '')) + '">'
+    if(!L.length && moneyNum(pick(r,AD.sPaid)) > 0) L = [{type: 'pay', amount: moneyNum(pick(r,AD.sPaid)), date: pick(r,AD.sPayDate) || '', final: /پرداخت شده/.test(String(pick(r,AD.sPayStatus) || ''))}];
+    return '<div class="pye" data-log="' + esc(JSON.stringify(base)) + '" data-amt="' + esc(String(moneyNum(pick(r,AD.sAmount)) || '')) + '">'
       + '<div class="pye-l">' + (L.length ? L.map(pyeRow).join('') : '') + '</div>'
       + '<div class="pye-ft"><button type="button" class="mini" data-pyeadd>+ افزودن پرداخت</button><small>با ثبت فرم، جمع پرداخت‌ها، تاریخ آخرین پرداخت و وضعیت پرداخت از همین فهرست حساب می‌شود.</small></div></div>';
   }
@@ -180,7 +180,7 @@
     let base = []; try{ base = JSON.parse(pe.dataset.log || '[]') || []; }catch(e){}
     const rows = Array.from(pe.querySelectorAll('.pye-r')).map(x => ({type: 'pay', amount: moneyNum((x.querySelector('.pye-a') || {}).value || ''), date: normDate(toEn((x.querySelector('.pye-d') || {}).value || '')) || '',
       by: x.dataset.by || activeUserName(), final: !!(x.querySelector('.pye-f') || {}).checked})).filter(x => x.amount > 0); /* پرداخت قدیمی بی‌تاریخ هم می‌ماند */
-    const sig = L => JSON.stringify(L.map(e => [amtNum(e.amount), toEn(normDate(e.date) || String(e.date || '')), !!e.final]));
+    const sig = L => JSON.stringify(L.map(e => [moneyNum(e.amount), toEn(normDate(e.date) || String(e.date || '')), !!e.final]));
     const old = base.filter(e => e && e.type === 'pay');
     const edited = pe.dataset.touched === '1';
     /* دست‌نخورده: ستون‌های خود سند (از جمله «مبلغ پرداختی» که شاید همین حالا در فرم عوض شده) معتبرند */
@@ -201,7 +201,7 @@
   function pyeSum(pe){
     const host = pe && pe.closest('.af, .adm-edit'); const out = host && host.querySelector('.a-sPaid[data-pysum]'); if(!out) return;
     const tot = Array.from(pe.querySelectorAll('.pye-r .pye-a')).reduce((t, x) => t + (moneyNum(x.value || '') || 0), 0);
-    out.value = tot ? moneyView(String(tot)) : '';
+    out.value = tot ? moneyFa(String(tot)) : '';
   }
   document.addEventListener('input', e => { const pe = e.target.closest && e.target.closest('.pye'); if(!pe) return; pe.dataset.touched = '1';
     if(e.target.classList.contains('pye-a')){ const n = moneyNum(e.target.value); e.target.value = n ? toFa(Number(n).toLocaleString('en-US')) : ''; }
@@ -212,14 +212,14 @@
     if(kind !== 'statement') return '';
     const L = payLogOf(r), st = String(exact(r,'وضعیت پرداخت') || '');
     if(!L.length && st !== PAY_PART) return '';
-    const amount = amtNum(pick(r,AD.sAmount)), paid = paidOf(r), fin = isPaid(r);
+    const amount = moneyNum(pick(r,AD.sAmount)), paid = paidOf(r), fin = isPaid(r);
     const pct = amount > 0 ? Math.min(100, Math.round(paid / amount * 100)) : 100;
     /* فشرده: تسویه با یک پرداخت = یک سطر؛ چند قسط = سطر خلاصه + فهرست تاشو */
-    const rows = L.slice().reverse().map(e => '<div class="pyb-r"><span>' + esc(toFa(admDate(e.date) || e.date)) + '</span><b>' + esc(arToman(amtNum(e.amount))) + ' تومان</b>'
+    const rows = L.slice().reverse().map(e => '<div class="pyb-r"><span>' + esc(toFa(faDate(e.date) || e.date)) + '</span><b>' + esc(arToman(moneyNum(e.amount))) + ' تومان</b>'
           + (e.final ? '<em>تسویه</em>' : '') + '<small>' + esc(e.by || '') + '</small></div>').join('');
     const last = L[L.length - 1];
     if(fin && L.length <= 1)
-      return '<div class="pyb fin one"><i class="pyb-ok">✓</i><b>تسویه شد</b><span>' + esc(arToman(paid)) + ' تومان' + (last && last.date ? ' · ' + esc(toFa(admDate(last.date) || last.date)) : '') + '</span>'
+      return '<div class="pyb fin one"><i class="pyb-ok">✓</i><b>تسویه شد</b><span>' + esc(arToman(paid)) + ' تومان' + (last && last.date ? ' · ' + esc(toFa(faDate(last.date) || last.date)) : '') + '</span>'
         + (last && last.by ? '<small>' + esc(last.by) + '</small>' : '') + '</div>';
     return '<div class="pyb' + (fin ? ' fin' : '') + '">'
       + '<div class="pyb-h"><b>' + (fin ? 'تسویه شد' : 'پرداخت جزئی') + '</b>'

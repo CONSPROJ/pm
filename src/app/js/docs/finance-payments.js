@@ -1,44 +1,13 @@
   /* ====== گزارش‌های مالی اداری ====== */
-  const moneyNum = v => {
-    const n = parseFloat(toEn(String(v || '')).replace(/[^\d.\-]/g, ''));
-    return isNaN(n) ? 0 : n;
-  };
-  // گزارش مالی به تومان است؛ مبالغ ثبت‌شده ریالی‌اند
-  const money = n => toFa(Math.round(n / 10).toLocaleString('en-US')) + ' تومان';
 
-  // «1405-05-21 00:00:00» یا «۱۴۰۵/۰۵/۲۱» → «۱۴۰۵/۰۵/۲۱»
-  function admDate(v){
-    return faDate(v);
-  }
-
-  function faToDate(fa){
-    const j = faParts(fa);
-    if(!j) return null;
-    try{ const g = j2g(j[0], j[1], j[2]); return new Date(g[0], g[1]-1, g[2]); }
-    catch(e){ return null; }
-  }
-  function daysSince(fa){
-    const d = faToDate(fa);
-    if(!d) return null;
-    const today = new Date(); today.setHours(0,0,0,0);
-    return Math.round((today - d) / 86400000);
-  }
-
-  /* عدد مبلغ، با ویرگول هزارگان و رقم فارسی. «+toEn('1,000')» صفر
-     برمی‌گرداند و مبلغ‌های ویرگول‌دار در گزارش نیروی انسانی صفر حساب می‌شدند. */
-  function amtNum(v){
-    const t = toEn(String(v == null ? '' : v)).replace(/[^\d.\-]/g, '');
-    const n = parseFloat(t);
-    return isFinite(n) ? n : 0;
-  }
   /* مبلغ پرداختی واقعی: اگر ثبت شده همان؛ اگر فقط وضعیت «پرداخت شده»
      خورده و مبلغ خالی مانده، کل مبلغ صورت وضعیت. */
   function paidOf(r){
     if(r && ST_PX && ST_PX.has(r)) return ST_PX.get(r);
-    const raw = amtNum(pick(r,AD.sPaid));
+    const raw = moneyNum(pick(r,AD.sPaid));
     if(raw > 0) return raw;
     const st = String(pick(r,AD.sPayStatus) || '');
-    if(/پرداخت شده/.test(st)) return amtNum(pick(r,AD.sAmount));
+    if(/پرداخت شده/.test(st)) return moneyNum(pick(r,AD.sAmount));
     return 0;
   }
   /* صورت وضعیت‌های «زنده» برای جمع مبالغ: از نسخه‌های اصلاحی (Rev) یک صورت وضعیت
@@ -66,7 +35,7 @@
       const pMax = Math.max.apply(null, L.map(y => { ST_PX.delete(y); return paidOf(y); }));
       /* قسط‌های پرداخت همهٔ نسخه‌ها با تاریخ خودشان (بی تکرار) تا نمودار پرداخت تاریخ واقعی را داشته باشد */
       const seen = new Set(), PL = [];
-      L.forEach(y => { let q = []; try{ q = payLogOf(y) || []; }catch(e){} q.forEach(e => { const k = amtNum(e.amount) + '|' + toEn(normDate(e.date) || String(e.date || '')); if(!seen.has(k)){ seen.add(k); PL.push(e); } }); });
+      L.forEach(y => { let q = []; try{ q = payLogOf(y) || []; }catch(e){} q.forEach(e => { const k = moneyNum(e.amount) + '|' + toEn(normDate(e.date) || String(e.date || '')); if(!seen.has(k)){ seen.add(k); PL.push(e); } }); });
       if(PL.length) ST_PL.set(top, PL); else ST_PL.delete(top);
       if(pMax > paidOf(top)) ST_PX.set(top, Math.min(pMax, moneyNum(pick(top,AD.sAmount)) || pMax));
       return top;
@@ -80,7 +49,7 @@
     /* بدون وضعیت پرداخت، فقط وقتی «تسویه‌شده» حساب می‌شود که هم مبلغِ
        پرداختی ثبت شده باشد و هم تاریخ پرداخت. */
     const amount = moneyNum(pick(r,AD.sAmount));
-    const paid = amtNum(pick(r,AD.sPaid));
+    const paid = moneyNum(pick(r,AD.sPaid));
     const when = String(pick(r,AD.sPayDate) || '').trim();
     return amount > 0 && paid >= amount && !!when;
   }
@@ -91,9 +60,9 @@
      پرداختی» جمع قسط‌هاست و وقتی به مبلغ صورت وضعیت برسد (یا کاربر
      «تسویهٔ نهایی» را بزند) سند «پرداخت شده» یعنی تسویه می‌شود. */
   function payLogOf(r){
-    return stageLogOf(r).filter(e => e && e.type === 'pay' && amtNum(e.amount) > 0);
+    return stageLogOf(r).filter(e => e && e.type === 'pay' && moneyNum(e.amount) > 0);
   }
-  function payLogSum(r){ return payLogOf(r).reduce((t, e) => t + amtNum(e.amount), 0); }
+  function payLogSum(r){ return payLogOf(r).reduce((t, e) => t + moneyNum(e.amount), 0); }
   /* تاریخ واقعیِ آخرین پرداخت: آخرین قسط، وگرنه «تاریخ پرداخت»، وگرنه
      تاریخ ورود به مرحلهٔ «پرداخت شده» در تاریخچه */
   function payLastDate(r){
@@ -119,7 +88,6 @@
     try{ const d = deckIndex.get(id); if(d && d.row) return d.row; }catch(e){}
     return null;
   }
-
 
   const dsIsFinal = st => !!DS_CODE[st];
   function dsRevsOf(r){

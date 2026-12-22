@@ -19,14 +19,14 @@
   const mcItem = c => mc.items.find(i => i.c === c) || null;
   function mcStat(i, mon){
     const L = mc.logs.filter(l => l.m === i.c), inM = l => !mon || toEn(l.date || '').slice(0, 7) === mon;
-    const work = L.filter(l => l.t === 'work' && inM(l)).reduce((a, l) => a + whNum(l.h), 0), down = L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + whNum(l.h), 0);
-    const svcCost = L.filter(l => l.t === 'svc' && inM(l)).reduce((a, l) => a + whNum(l.cost), 0) + L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + whNum(l.cost), 0);
+    const work = L.filter(l => l.t === 'work' && inM(l)).reduce((a, l) => a + moneyNum(l.h), 0), down = L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + moneyNum(l.h), 0);
+    const svcCost = L.filter(l => l.t === 'svc' && inM(l)).reduce((a, l) => a + moneyNum(l.cost), 0) + L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + moneyNum(l.cost), 0);
     const lastSvc = L.filter(l => l.t === 'svc').slice(-1)[0];
-    const sinceSvc = L.filter(l => l.t === 'work' && (!lastSvc || dayKey(l.date) >= dayKey(lastSvc.date))).reduce((a, l) => a + whNum(l.h), 0);
+    const sinceSvc = L.filter(l => l.t === 'work' && (!lastSvc || dayKey(l.date) >= dayKey(lastSvc.date))).reduce((a, l) => a + moneyNum(l.h), 0);
     const avail = work + down ? Math.round(100 * work / (work + down)) : null;
     const due = i.svc > 0 ? sinceSvc >= i.svc ? 'late' : sinceSvc >= i.svc * .85 ? 'soon' : '' : '';
     const openDown = L.filter(l => l.t === 'down' && !l.fixed).length;
-    return {work, down, avail, cost: work * whNum(i.rate) + svcCost, svcCost, sinceSvc, due, lastSvc, openDown, last: L.slice(-1)[0]};
+    return {work, down, avail, cost: work * moneyNum(i.rate) + svcCost, svcCost, sinceSvc, due, lastSvc, openDown, last: L.slice(-1)[0]};
   }
   const mcMon = () => toEn(todayShamsi()).slice(0, 7);
   function mcListHtml(){
@@ -97,7 +97,7 @@
   function mcRead(){
     const host = document.getElementById('mcArea'); if(!host || !mc.draft) return; const D = mc.draft;
     host.querySelectorAll('[data-mci]').forEach(i => { const k = i.dataset.mci; D[k] = (k === 'rate' || k === 'svc') ? rialIn(i.value) : i.value.trim(); });
-    host.querySelectorAll('[data-mcf]').forEach(i => { const k = i.dataset.mcf; D[k] = k === 'date' ? (normDate(i.value) || '') : k === 'h' ? whNum(i.value) : k === 'cost' ? rialIn(i.value) : i.value.trim(); });
+    host.querySelectorAll('[data-mcf]').forEach(i => { const k = i.dataset.mcf; D[k] = k === 'date' ? (normDate(i.value) || '') : k === 'h' ? moneyNum(i.value) : k === 'cost' ? rialIn(i.value) : i.value.trim(); });
   }
   document.addEventListener('click', async e => {
     const host = document.getElementById('mcArea'); if(!host || !host.contains(e.target)) return;
@@ -183,11 +183,11 @@
     const pays = new Map(); let paid = 0, unpaid = 0;
     st.forEach(r => {
       const L = payLogOf(r), p = paidOf(r); paid += p;
-      if(L.length) L.forEach(e => { const k = toEn(normDate(e.date) || '').slice(0, 7); if(k) pays.set(k, (pays.get(k) || 0) + amtNum(e.amount)); });
+      if(L.length) L.forEach(e => { const k = toEn(normDate(e.date) || '').slice(0, 7); if(k) pays.set(k, (pays.get(k) || 0) + moneyNum(e.amount)); });
       else if(p > 0){ const d = toEn(normDate(payLastDate(r)) || normDate(faDateOf(pick(r,AD.date))) || '').slice(0, 7); if(d) pays.set(d, (pays.get(d) || 0) + p); }
-      if(!isPaid(r)) unpaid += Math.max(0, amtNum(pick(r,AD.sAmount)) - p);
+      if(!isPaid(r)) unpaid += Math.max(0, moneyNum(pick(r,AD.sAmount)) - p);
     });
-    const contracts = ct.reduce((a, r) => a + amtNum(pick(r,AD.cAmount)), 0);
+    const contracts = ct.reduce((a, r) => a + moneyNum(pick(r,AD.cAmount)), 0);
     let coSum = 0; try{ coSum = co.list.filter(x => x.t !== 'ec' && coOk(x)).reduce((a, x) => a + coAmt(x), 0); }catch(e){}
     const paidBy = new Map(); st.forEach(r => { const p0 = String(pick(r,AD.sParty) || '').trim(); if(p0) paidBy.set(p0, (paidBy.get(p0) || 0) + paidOf(r)); });
     return {pays, paid, unpaid, contracts, coSum, committed: contracts + coSum, paidBy};

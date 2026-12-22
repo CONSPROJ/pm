@@ -162,8 +162,8 @@
           + (it.skill ? '<span class="tb-sk">' + esc(it.skill) + '</span>' : '') + '</div>' : '')
       + (function(){
           const sp = tbSpanOf(it), dd = faDiff(sp.start, sp.end || todayShamsi());
-          return '<div class="tb-dates"><span><u>بروز مشکل</u>' + toFa(admDate(sp.start) || '—') + '</span>'
-            + '<span><u>رفع</u>' + (sp.end ? toFa(admDate(sp.end)) : 'هنوز باز') + '</span>'
+          return '<div class="tb-dates"><span><u>بروز مشکل</u>' + toFa(faDate(sp.start) || '—') + '</span>'
+            + '<span><u>رفع</u>' + (sp.end ? toFa(faDate(sp.end)) : 'هنوز باز') + '</span>'
             + (dd != null ? '<span><u>مدت</u>' + toFa(dd) + ' روز</span>' : '') + '</div>';
         })()
       + '<div class="tb-meta"><span>ثبت در سامانه: ' + esc(it.by || '—') + ' · ' + (function(){ try{ const d = stampFa(it.at); if(d) return tbWhen({date: d, at: it.at}); }catch(e){} return tbWhen(it); })() + '</span>'
@@ -231,8 +231,8 @@
       + '<div class="tbi-t">' + esc(it.text || '—') + '</div>'
       + (it.ctr || it.skill ? '<div class="tbi-c"><u>پیمانکار مرتبط</u><b>' + esc(it.ctr || '—') + '</b>' + (it.skill ? '<span>' + esc(it.skill) + '</span>' : '') + '</div>' : '')
       + '<div class="tbi-g">'
-      +   '<span title="' + esc(toFa(admDate(sp.start) || '')) + '"><u>بروز</u>' + (toFa(admDate(sp.start)).slice(5) || '—') + '<small>' + esc(it.by || '') + '</small></span>'
-      +   '<span title="' + esc(sp.end ? toFa(admDate(sp.end)) : '') + '"><u>رفع</u>' + (sp.end ? toFa(admDate(sp.end)).slice(5) : 'هنوز باز') + '<small>' + esc(res && !it.open ? (res.by || '') : '') + '</small></span>'
+      +   '<span title="' + esc(toFa(faDate(sp.start) || '')) + '"><u>بروز</u>' + (toFa(faDate(sp.start)).slice(5) || '—') + '<small>' + esc(it.by || '') + '</small></span>'
+      +   '<span title="' + esc(sp.end ? toFa(faDate(sp.end)) : '') + '"><u>رفع</u>' + (sp.end ? toFa(faDate(sp.end)).slice(5) : 'هنوز باز') + '<small>' + esc(res && !it.open ? (res.by || '') : '') + '</small></span>'
       +   '<span><u>مدت</u>' + (days != null ? faDur(days) : '—') + (it.open ? '<small>تا امروز</small>' : '') + '</span>'
       + '</div>'
       + (res && !it.open && res.note ? '<div class="tbi-n">چطور رفع شد: ' + esc(res.note) + '</div>' : '')

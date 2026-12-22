@@ -54,7 +54,7 @@
   .wx-tabs{display:flex;gap:4px;margin:0 0 12px;padding:3px;border-radius:var(--r-12);background:var(--field, rgba(0,0,0,.05));width:max-content;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch;}
   .rg-wx{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line, rgba(0,0,0,.08));} .wxn{unicode-bidi:isolate;direction:ltr;display:inline-block;} .rg-wxh{margin:0 0 10px;font-size:var(--fs-13);font-weight:800;color:var(--ink);} .wx-tabs::-webkit-scrollbar{display:none;}
   .wx-tabs button{all:unset;flex:none;display:inline-block;cursor:pointer;padding:7px 14px;border-radius:var(--r-10);font-size:var(--fs-12-5);font-weight:700;color:var(--muted);white-space:nowrap;line-height:1.4;} .wx-tabs button.on{background:var(--surface, #fff);color:var(--ink);box-shadow:var(--sh-1);}
-  :is(html,#z0) :is(body,#z1) .wx-tabs{height:44px !important;min-height:44px !important;max-height:none !important;flex:none !important;flex-wrap:nowrap !important;} :is(html,#z0) :is(body,#z1) .wx-tabs > button{height:auto !important;height:38px !important;min-height:0 !important;max-height:38px !important;box-sizing:border-box !important;padding:7px 14px !important;font-size:var(--fs-12-5) !important;line-height:1.4 !important;display:inline-flex !important;align-items:center;width:auto !important;overflow:visible !important;} :is(html,#z0) :is(body,#z1) .wx-tabs > button.on{background:var(--surface) !important;color:var(--ink) !important;}
+  :lift .wx-tabs{height:44px !important;min-height:44px !important;max-height:none !important;flex:none !important;flex-wrap:nowrap !important;} :lift .wx-tabs > button{height:auto !important;height:38px !important;min-height:0 !important;max-height:38px !important;box-sizing:border-box !important;padding:7px 14px !important;font-size:var(--fs-12-5) !important;line-height:1.4 !important;display:inline-flex !important;align-items:center;width:auto !important;overflow:visible !important;} :lift .wx-tabs > button.on{background:var(--surface) !important;color:var(--ink) !important;}
   .wx-days.sm{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr));} .wx-days.sm .wx-d em{display:none;} .wx-d u s{text-decoration:none;color:var(--muted);font-weight:600;font-size:var(--fs-11);margin-inline-start:5px;}
   .wx-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-12-5);} .wx-tbl th{text-align:start;font-size:var(--fs-11);color:var(--muted);font-weight:700;padding:7px 8px;border-bottom:1px solid var(--line, var(--gray-92));} .wx-tbl td{padding:6px 8px;border-bottom:1px solid var(--line2, var(--gray-95));} .wx-tbl .bad{color:var(--red-45);font-weight:800;} .wx-tbl small{color:var(--muted);}
   .wx-ic{display:inline-flex;vertical-align:middle;color:var(--amber-62b);margin-inline-end:5px;} .wx-ic svg{width:16px;height:16px;}
@@ -98,8 +98,8 @@
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-k::before{content:"Doc" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #deckModal .dk-adm > .rv.adm-k > .adm-body > .adm-meta > .mi-k::before{content:"Doc" !important;}}
   /* برچسب اختصاصی هر خط (مثلاً بند صورتجلسه: «مسئول انجام»، «مسئول پیگیری») — همهٔ اندازه‌ها */
-  :is(html,#z0) :is(body,#z1) #deckModal#deckModal .adm-k .adm-meta > [data-l][data-l]::before,
-  :is(html,#z0) :is(body,#z1) .adm-k .adm-meta > [data-l][data-l]::before{content:attr(data-l) !important;}
+  :lift #deckModal#deckModal .adm-k .adm-meta > [data-l][data-l]::before,
+  :lift .adm-k .adm-meta > [data-l][data-l]::before{content:attr(data-l) !important;}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-st::before{content:"Type" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #deckModal .dk-adm > .rv.adm-k > .adm-body > .adm-meta > .mi-st::before{content:"Type" !important;}}
   @media (min-width:1180px){html.lang-en :is(body,#z1) #adminView .afr-body > .adm-list-grid > .rv.adm-k > .adm-body > .adm-meta > .mi-p::before{content:"Party" !important;}}
@@ -203,11 +203,11 @@
 
   /* نوار پرش: دسکتاپ با صفحه بالا می‌رود (ستون کناری راهبری را دارد)؛ گوشی با پایین رفتن کنار می‌رود و با بالا آمدن برمی‌گردد */
   @media(min-width:1180px){
-    :is(html,#z0) :is(body,#z1) .jump-bar.seg, :is(html,#z0) :is(body,#z1) #reportView > #jumpBar.jump-bar.seg{position:sticky !important;top:calc(var(--hdh, 64px) + 10px) !important;z-index:40 !important;}
-    :is(html,#z0) :is(body,#z1) .jump-bar.seg.stuck{box-shadow:var(--sh-1) !important;}
+    :lift .jump-bar.seg, :lift #reportView > #jumpBar.jump-bar.seg{position:sticky !important;top:calc(var(--hdh, 64px) + 10px) !important;z-index:40 !important;}
+    :lift .jump-bar.seg.stuck{box-shadow:var(--sh-1) !important;}
   }
   @media(max-width:1179px){
-    :is(html,#z0) :is(body,#z1) .jump-bar.seg{transition:transform .28s cubic-bezier(.3,.7,.2,1), opacity .22s ease, box-shadow .3s ease, border-color .3s ease, background-color .3s ease !important;}
+    :lift .jump-bar.seg{transition:transform .28s cubic-bezier(.3,.7,.2,1), opacity .22s ease, box-shadow .3s ease, border-color .3s ease, background-color .3s ease !important;}
 
   }
   /* اسناد طراحی «تفکیک طراح»: سرتیتر هر طراح روی دسکتاپ هم دیده شود (برای بقیهٔ اسناد پنهان است چون طرف ستون خودش را دارد) */
@@ -225,44 +225,44 @@
   
   
   
-  :is(html,#z0) :is(body,#z1) #tabBar#tabBar .sb-foot{gap:6px;}
+  :lift #tabBar#tabBar .sb-foot{gap:6px;}
 
   /* ====== حرکت یکدست ======
      یک منحنی و دو مدت برای کل سایت: --ez (خروج نرم، بی‌فنر) و ۱۸۰/۲۸۰ms */
   :root{--ez:cubic-bezier(.2,.8,.2,1);--ez-in:cubic-bezier(.4,0,1,1);--d1:.18s;--d2:.28s;}
   /* نوار پرش: نشانگر یک‌باره و نرم می‌لغزد */
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg > .seg-ind, :is(html,#z0) :is(body,#z1) .jump-bar.seg > .seg-ind.ind-str{transition:transform var(--d2) var(--ez), width var(--d2) var(--ez), opacity var(--d1) ease !important;will-change:transform;}
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg > .mini{transition:color var(--d1) ease, background-color var(--d1) ease, transform var(--d1) var(--ez) !important;}
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg .jb-n{transition:background-color var(--d1) ease, color var(--d1) ease;}
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg > .mini.on .jb-n{transform:none;}
+  :lift .jump-bar.seg > .seg-ind, :lift .jump-bar.seg > .seg-ind.ind-str{transition:transform var(--d2) var(--ez), width var(--d2) var(--ez), opacity var(--d1) ease !important;will-change:transform;}
+  :lift .jump-bar.seg > .mini{transition:color var(--d1) ease, background-color var(--d1) ease, transform var(--d1) var(--ez) !important;}
+  :lift .jump-bar.seg .jb-n{transition:background-color var(--d1) ease, color var(--d1) ease;}
+  :lift .jump-bar.seg > .mini.on .jb-n{transform:none;}
   @keyframes jbIn4{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg > .mini.jb-in{animation:jbIn4 var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--si, 0), 6) * 25ms) !important;}
-  :is(html,#z0) :is(body,#z1) .jump-bar.seg:not(.seg-ready){animation:jbBarIn var(--d2) var(--ez) both;}
+  :lift .jump-bar.seg > .mini.jb-in{animation:jbIn4 var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--si, 0), 6) * 25ms) !important;}
+  :lift .jump-bar.seg:not(.seg-ready){animation:jbBarIn var(--d2) var(--ez) both;}
   /* بقیهٔ کنترل‌های تکه‌ای هم همان حرکت */
   .seg > .seg-ind{transition:transform var(--d2) var(--ez), width var(--d2) var(--ez), height var(--d2) var(--ez), opacity var(--d1) ease !important;}
 
   /* ورود نماها: یک حرکت برای همه (تب، بخش اسناد، ماژول و فهرست میز کار، گزارش) */
   @keyframes uiIn{from{opacity:0;transform:translate3d(0,6px,0);}to{opacity:1;transform:none;}}
-  :is(html,#z0) :is(body,#z1) :is(.panel.pane-in, .panel.pane-in.pane-r, .vw-in, #wsHost.wp-in, .wp-in){animation:uiIn var(--d2) var(--ez) backwards !important;} /* backwards نه both — تبدیلِ ماندگار پس از پایان، پدر را قاب fixed می‌کرد (کشوی ویرایش کارگر وسط صفحه گیر می‌کرد) */
+  :lift :is(.panel.pane-in, .panel.pane-in.pane-r, .vw-in, #wsHost.wp-in, .wp-in){animation:uiIn var(--d2) var(--ez) backwards !important;} /* backwards نه both — تبدیلِ ماندگار پس از پایان، پدر را قاب fixed می‌کرد (کشوی ویرایش کارگر وسط صفحه گیر می‌کرد) */
   /* فهرست‌هایی که ردیف‌ها پلکانی می‌آیند، خود ظرف حرکت نمی‌کند */
-  :is(html,#z0) :is(body,#z1) :is(#wsList, #admCats, .ws-cg).wp-in{animation:none !important;}
+  :lift :is(#wsList, #admCats, .ws-cg).wp-in{animation:none !important;}
   /* ماژول میز کار فقط یک محو کوتاه، بی جابه‌جایی؛ بخش داخلی (whArea، qcArea…) حرکت جدا ندارد — دو حرکت روی هم پرش و چشمک می‌ساخت */
   @keyframes uiFade{from{opacity:0;transform:translate3d(0,6px,0);}to{opacity:1;transform:none;}}
-  :is(html,#z0) :is(body,#z1) #wsHost.wp-in{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
+  :lift #wsHost.wp-in{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
   /* بخش‌هایی که صفحهٔ کامل می‌شوند همان ورود را دارند؛ پس‌زمینهٔ تیرهٔ پنجره هرگز دیده نمی‌شود */
-  :is(html,#z0) :is(body,#z1) .modal-bg.fx-page{animation:none !important;}
-  :is(html,#z0) :is(body,#z1) .modal-bg.fx-page.fx-pg-in > .modal{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
-  :is(html,#z0) :is(body,#z1) #wsHost :is(.wp-in, .vw-in){animation:none !important;}
-  :is(html,#z0) :is(body,#z1) :is(#wsList.wp-in .ws-row, .ws-cg.wp-in .ws-row, #admCats.wp-in > .acat){animation:uiIn var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--i, 0), 8) * 18ms) !important;}
-  :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n){animation-delay:0ms !important;}
-  :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n+2){animation-delay:18ms !important;} :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n+3){animation-delay:36ms !important;} :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n+4){animation-delay:54ms !important;} :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n+5){animation-delay:72ms !important;} :is(html,#z0) :is(body,#z1) #admCats.wp-in > .acat:nth-child(n+6){animation-delay:90ms !important;}
-  @media (prefers-reduced-motion: reduce){ :is(html,#z0) :is(body,#z1) :is(.panel.pane-in, .vw-in, .wp-in, .wp-in .ws-row, .wp-in > .acat){animation:none !important;} }
+  :lift .modal-bg.fx-page{animation:none !important;}
+  :lift .modal-bg.fx-page.fx-pg-in > .modal{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
+  :lift #wsHost :is(.wp-in, .vw-in){animation:none !important;}
+  :lift :is(#wsList.wp-in .ws-row, .ws-cg.wp-in .ws-row, #admCats.wp-in > .acat){animation:uiIn var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--i, 0), 8) * 18ms) !important;}
+  :lift #admCats.wp-in > .acat:nth-child(n){animation-delay:0ms !important;}
+  :lift #admCats.wp-in > .acat:nth-child(n+2){animation-delay:18ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+3){animation-delay:36ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+4){animation-delay:54ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+5){animation-delay:72ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+6){animation-delay:90ms !important;}
+  @media (prefers-reduced-motion: reduce){ :lift :is(.panel.pane-in, .vw-in, .wp-in, .wp-in .ws-row, .wp-in > .acat){animation:none !important;} }
   html.rm :is(.panel.pane-in, .vw-in, .wp-in, .wp-in .ws-row, .wp-in > .acat){animation:none !important;}
 
   /* ====== دکمهٔ بستن یکدست (همهٔ ×ها) ======
      هر دکمه‌ای با aria-label «بستن» (به‌جز چند مورد خاص: نمایشگر عکس روی زمینهٔ تیره، برچسب کوچک، دکمهٔ متنی)
      یک شکل می‌گیرد: مربع گرد ۳۴px، قاب نازک، علامت × یکسان */
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close){
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close){
     width:34px !important;height:34px !important;min-width:34px !important;min-height:0 !important;padding:0 !important;
     display:inline-grid !important;place-items:center !important;flex:none !important;
     border-radius:var(--r-10) !important;border:1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
@@ -271,39 +271,39 @@
     cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:background-color var(--d1) ease, color var(--d1) ease, border-color var(--d1) ease, transform var(--d1) var(--ez) !important;
   }
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close) > *{display:none !important;}
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close)::before{
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close) > *{display:none !important;}
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close)::before{
     content:'' !important;display:block !important;position:absolute !important;inset:0 !important;width:16px !important;height:16px !important;margin:auto !important;border:0 !important;border-radius:0 !important;opacity:1 !important;transform:none !important;
     background:currentColor !important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/16px 16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/16px 16px no-repeat;
   }
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close)::after{display:none !important;content:none !important;}
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):hover{color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 6%, var(--surface)) !important;border-color:color-mix(in srgb, var(--ink) 16%, var(--line)) !important;}
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):active{transform:scale(.92);}
-  :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):focus-visible{outline:2px solid var(--sky) !important;outline-offset:2px;}
-  @media(max-width:760px){ :is(html,#z0) :is(body,#z1) button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close){width:36px !important;height:36px !important;min-width:36px !important;} :is(html,#z0) :is(body,#z1) .ov-back{width:36px !important;height:36px !important;border-radius:var(--r-10) !important;} }
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close)::after{display:none !important;content:none !important;}
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):hover{color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 6%, var(--surface)) !important;border-color:color-mix(in srgb, var(--ink) 16%, var(--line)) !important;}
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):active{transform:scale(.92);}
+  :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close):focus-visible{outline:2px solid var(--sky) !important;outline-offset:2px;}
+  @media(max-width:760px){ :lift button[aria-label="بستن"]:not(.fv-b, .um-phx, .cm-tagclose, .ft-x, .gt-tx, .sp-close){width:36px !important;height:36px !important;min-width:36px !important;} :lift .ov-back{width:36px !important;height:36px !important;border-radius:var(--r-10) !important;} }
 
   /* ====== دکمهٔ بازگشت یکدست ======
      کپسول با فلش و نوشته؛ همه‌جا یک شکل (میز کار، اسناد، صندوق، پروژه، جست‌وجو، صف پیام…) */
-  :is(html,#z0) :is(body,#z1) :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back){
+  :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back){
     all:unset;box-sizing:border-box;cursor:pointer;flex:none;
     display:inline-flex !important;align-items:center;gap:4px;height:34px !important;min-height:0 !important;padding:0 12px 0 10px !important;
     border-radius:var(--r-pill) !important;background:var(--surface) !important;border:1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;box-shadow:none !important;
     font:600 var(--fs-12-5)/1 var(--f) !important;color:var(--muted) !important;white-space:nowrap;-webkit-tap-highlight-color:transparent;
     transition:background-color var(--d1) ease, color var(--d1) ease, border-color var(--d1) ease, transform var(--d1) var(--ez);
   }
-  :is(html,#z0) :is(body,#z1) :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back) svg{width:15px !important;height:15px !important;flex:none;}
-  :is(html,#z0) :is(body,#z1) :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):hover{color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 5%, var(--surface)) !important;border-color:color-mix(in srgb, var(--ink) 16%, var(--line)) !important;}
-  :is(html,#z0) :is(body,#z1) :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):active{transform:scale(.95);}
-  :is(html,#z0) :is(body,#z1) :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):focus-visible{outline:2px solid var(--sky);outline-offset:2px;}
+  :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back) svg{width:15px !important;height:15px !important;flex:none;}
+  :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):hover{color:var(--ink) !important;background:color-mix(in srgb, var(--ink) 5%, var(--surface)) !important;border-color:color-mix(in srgb, var(--ink) 16%, var(--line)) !important;}
+  :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):active{transform:scale(.95);}
+  :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):focus-visible{outline:2px solid var(--sky);outline-offset:2px;}
   /* دسکتاپ: داخل هر بخش میز کار دکمهٔ بازگشت به فهرست میز کار دیده شود */
   @media(min-width:1180px){
-    :is(html,#z0) :is(body,#z1) #panelTasks > #wsBar{display:flex !important;align-items:center;gap:14px;}
-    :is(html,#z0) :is(body,#z1) #panelTasks > #wsBar > .ws-back{display:inline-flex !important;order:-1;}
-    :is(html,#z0) :is(body,#z1) #panelTasks:not(.ws-mod) > #wsBar > .ws-back{display:none !important;}
+    :lift #panelTasks > #wsBar{display:flex !important;align-items:center;gap:14px;}
+    :lift #panelTasks > #wsBar > .ws-back{display:inline-flex !important;order:-1;}
+    :lift #panelTasks:not(.ws-mod) > #wsBar > .ws-back{display:none !important;}
   }
 
   /* جست‌وجو و فیلتر اسناد زیر ردیف بخش‌ها */
-  :is(html,#z0) :is(body,#z1) #adminView > .block.adm-srch{display:flex;flex-direction:column;margin:0 0 12px !important;}
+  :lift #adminView > .block.adm-srch{display:flex;flex-direction:column;margin:0 0 12px !important;}
 
   /* مرکز داده و تطبیق */
   .dc-hub .dc-health{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:8px;margin:12px 0 14px;}
@@ -377,15 +377,15 @@
   /* استودیو (دسکتاپ): نام بخش فقط یک بار — در مسیر سربرگ («میز کار › ایمنی…»)؛ «میز کار» در مسیر، دکمهٔ بازگشت است.
      سرتیتر بزرگ و دکمهٔ بازگشت داخل صفحه (که همان را تکرار می‌کرد) پنهان؛ فقط دکمه‌های کار (اکسل، + ثبت) می‌مانند */
   @media(min-width:1180px){
-    :is(html,#z0) :is(body,#z1) #pageTitle.has-crumb .pt-tx{pointer-events:auto;cursor:pointer;border-radius:var(--r-8);transition:color var(--d1) ease, background-color var(--d1) ease;padding:2px 6px;margin:-2px -6px;}
-    :is(html,#z0) :is(body,#z1) #pageTitle.has-crumb .pt-tx:hover{color:var(--sky);background:color-mix(in srgb, var(--sky) 8%, transparent);}
-    :is(html,#z0) :is(body,#z1) #pageTitle.has-crumb .pt-tx::before{content:'‹';display:none;}
-    :is(html,#z0) :is(body,#z1) #panelTasks.ws-mod > #wsBar > .ws-back, :is(html,#z0) :is(body,#z1) #panelTasks.ws-mod > #wsBar .ws-bt{display:none !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks.ws-mod > #wsBar{justify-content:flex-end;min-height:0 !important;padding:0 !important;margin:0 0 -4px !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks.ws-mod > #wsBar:not(:has(button:not(.ws-back))){display:none !important;}
-    :is(html,#z0) :is(body,#z1) #admBar > .ws-back, :is(html,#z0) :is(body,#z1) #admBar > .ws-bt{display:none !important;}
-    :is(html,#z0) :is(body,#z1) #admBar{justify-content:flex-end;min-height:0 !important;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;}
-    :is(html,#z0) :is(body,#z1) #admBar:not(:has(.ws-badd)){display:none !important;}
+    :lift #pageTitle.has-crumb .pt-tx{pointer-events:auto;cursor:pointer;border-radius:var(--r-8);transition:color var(--d1) ease, background-color var(--d1) ease;padding:2px 6px;margin:-2px -6px;}
+    :lift #pageTitle.has-crumb .pt-tx:hover{color:var(--sky);background:color-mix(in srgb, var(--sky) 8%, transparent);}
+    :lift #pageTitle.has-crumb .pt-tx::before{content:'‹';display:none;}
+    :lift #panelTasks.ws-mod > #wsBar > .ws-back, :lift #panelTasks.ws-mod > #wsBar .ws-bt{display:none !important;}
+    :lift #panelTasks.ws-mod > #wsBar{justify-content:flex-end;min-height:0 !important;padding:0 !important;margin:0 0 -4px !important;}
+    :lift #panelTasks.ws-mod > #wsBar:not(:has(button:not(.ws-back))){display:none !important;}
+    :lift #admBar > .ws-back, :lift #admBar > .ws-bt{display:none !important;}
+    :lift #admBar{justify-content:flex-end;min-height:0 !important;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;}
+    :lift #admBar:not(:has(.ws-badd)){display:none !important;}
   }
 
   /* ====== میز کار: زبانه‌های کارتی و سرتیتر دسته‌ها ======
@@ -418,12 +418,12 @@
   
   
   
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-gh.ws-gt{font-size:var(--fs-15) !important;font-weight:800 !important;color:var(--ink) !important;padding:0 4px 10px !important;margin:0 !important;border:0 !important;background:none !important;}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-gh.ws-gt{font-size:var(--fs-15) !important;font-weight:800 !important;color:var(--ink) !important;padding:0 4px 10px !important;margin:0 !important;border:0 !important;background:none !important;}
   
 
   @media(min-width:1180px){
     
-    :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-column:1 / -1 !important;}
+    :lift #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-column:1 / -1 !important;}
   }
 
   
@@ -444,19 +444,19 @@
 
   @media(min-width:1180px){
     
-    :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-row:1 !important;justify-self:end !important;align-self:center !important;width:min(360px, 34%) !important;margin:0 0 22px !important;}
-    :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks.ws-home #wsList#wsList:not(.ws-segd) > .ws-q{justify-self:stretch !important;width:auto !important;}
+    :lift #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-row:1 !important;justify-self:end !important;align-self:center !important;width:min(360px, 34%) !important;margin:0 0 22px !important;}
+    :lift #panelTasks#panelTasks.ws-home #wsList#wsList:not(.ws-segd) > .ws-q{justify-self:stretch !important;width:auto !important;}
   }
 
   /* «منتظر اقدام شما»: یک کارت کم‌رنگ بالای میز کار، فقط وقتی کاری هست */
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att{margin:0 0 26px;padding:14px;border-radius:var(--r-18);border:1px solid color-mix(in srgb, var(--alert, var(--red-45)) 22%, var(--line));background:color-mix(in srgb, var(--alert, var(--red-45)) 3%, var(--surface));}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;} :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att-h b{font-size:var(--fs-14);font-weight:800;color:var(--ink);} :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att-h small{font-size:var(--fs-11-5);color:var(--muted);}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att-l{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:8px;}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-14);background:var(--surface);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);transition:border-color var(--d1) ease, transform var(--d1) var(--ez);}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc:hover{border-color:color-mix(in srgb, var(--c) 45%, var(--line));transform:translateY(-1px);}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc > i{width:34px;height:34px;border-radius:var(--r-10);display:grid;place-items:center;background:color-mix(in srgb, var(--c) 13%, var(--surface));color:var(--c);} :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc > i svg{width:18px;height:18px;}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc > span{display:flex;flex-direction:column;gap:2px;min-width:0;} :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc b{font-size:var(--fs-12-5);font-weight:800;color:var(--ink);}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc small{font-size:var(--fs-11);color:var(--alert, var(--red-45));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-attc > em{font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:var(--r-pill);display:grid;place-items:center;font-size:var(--fs-11);font-weight:800;background:var(--alert, var(--red-45));color:#fff;}
-  @media(max-width:760px){ :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att{padding:12px;margin:0 0 18px;} :is(html,#z0) :is(body,#z1) #panelTasks#panelTasks #wsList#wsList .ws-att-l{grid-template-columns:1fr;} }
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-att{margin:0 0 26px;padding:14px;border-radius:var(--r-18);border:1px solid color-mix(in srgb, var(--alert, var(--red-45)) 22%, var(--line));background:color-mix(in srgb, var(--alert, var(--red-45)) 3%, var(--surface));}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-att-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;} :lift #panelTasks#panelTasks #wsList#wsList .ws-att-h b{font-size:var(--fs-14);font-weight:800;color:var(--ink);} :lift #panelTasks#panelTasks #wsList#wsList .ws-att-h small{font-size:var(--fs-11-5);color:var(--muted);}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-att-l{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:8px;}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-14);background:var(--surface);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);transition:border-color var(--d1) ease, transform var(--d1) var(--ez);}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc:hover{border-color:color-mix(in srgb, var(--c) 45%, var(--line));transform:translateY(-1px);}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc > i{width:34px;height:34px;border-radius:var(--r-10);display:grid;place-items:center;background:color-mix(in srgb, var(--c) 13%, var(--surface));color:var(--c);} :lift #panelTasks#panelTasks #wsList#wsList .ws-attc > i svg{width:18px;height:18px;}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc > span{display:flex;flex-direction:column;gap:2px;min-width:0;} :lift #panelTasks#panelTasks #wsList#wsList .ws-attc b{font-size:var(--fs-12-5);font-weight:800;color:var(--ink);}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc small{font-size:var(--fs-11);color:var(--alert, var(--red-45));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :lift #panelTasks#panelTasks #wsList#wsList .ws-attc > em{font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:var(--r-pill);display:grid;place-items:center;font-size:var(--fs-11);font-weight:800;background:var(--alert, var(--red-45));color:#fff;}
+  @media(max-width:760px){ :lift #panelTasks#panelTasks #wsList#wsList .ws-att{padding:12px;margin:0 0 18px;} :lift #panelTasks#panelTasks #wsList#wsList .ws-att-l{grid-template-columns:1fr;} }
 

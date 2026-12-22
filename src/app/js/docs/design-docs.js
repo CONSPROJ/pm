@@ -82,7 +82,7 @@
         +   '<div class="dz2-top">'
         +     (drg ? '<span class="dzl-grip" aria-hidden="true" title="برای جابه‌جایی بکشید">⋮⋮</span>' : '')
         +     '<bdi class="dz2-rv" dir="ltr">Rev ' + esc(rv.rev) + '</bdi>' + st
-        +     (dt ? '<span class="dz2-dt">' + esc(toFa(admDate(dt))) + '</span>' : '')
+        +     (dt ? '<span class="dz2-dt">' + esc(toFa(faDate(dt))) + '</span>' : '')
         +     '<span class="dz2-sp"></span>' + chBtn + upBtn
         +   '</div>'
         +   (note ? '<div class="dz2-dsc">' + esc(note) + '</div>' : ((editable && id) ? '<button type="button" class="dz2-dsc add" data-dsfiles="' + esc(id) + '" data-dsri="' + ri + '">+ افزودن شرح</button>' : ''))
@@ -298,9 +298,9 @@
         const sd = dsSideOf(dsSideAt(x, r)), done = dsDone(x.st), code = DS_CODE[x.st];
         const sg = segs[i] || {}, lim = (DS_STAGE_LIM[x.st] || [])[1], over = sg.days != null && lim && sg.days > lim;
         const who = done ? '' : (function(){ try{ return dsHolderShort(x, r); }catch(e){ return ''; } })();
-        const card = '<div class="df2-st t-' + dsTone(x.st) + (done ? ' done' : '') + (sg.open ? ' live' : '') + '" title="' + esc([x.st, x.d ? toFa(admDate(x.d) || x.d) : '', x.by ? 'ثبت: ' + x.by : '', x.note || ''].filter(Boolean).join(' · ')) + '">'
+        const card = '<div class="df2-st t-' + dsTone(x.st) + (done ? ' done' : '') + (sg.open ? ' live' : '') + '" title="' + esc([x.st, x.d ? toFa(faDate(x.d) || x.d) : '', x.by ? 'ثبت: ' + x.by : '', x.note || ''].filter(Boolean).join(' · ')) + '">'
           + '<b>' + (code ? '<em>' + code + '</em>' : '') + esc(x.st) + '</b>'
-          + '<small>' + esc(x.d ? toFa(admDate(x.d) || x.d) : '—') + '</small>'
+          + '<small>' + esc(x.d ? toFa(faDate(x.d) || x.d) : '—') + '</small>'
           + (who && sd ? '<span class="df2-who s-' + sd.c + '"><i></i>' + esc(who) + '</span>' : '') + '</div>';
         const link = (i < L.length - 1 || sg.open) ? '<div class="df2-ln' + (over ? ' over' : '') + (sg.open ? ' open' : '') + (sd ? ' s-' + sd.c : '') + '"><span>' + (sg.days != null ? (sg.open ? 'تاکنون ' : '') + toFa(sg.days) + ' روز' : '') + (over ? ' <u>مهلت ' + toFa(lim) + '</u>' : '') + '</span></div>' : '';
         return card + link;
@@ -360,7 +360,7 @@
       if(pick(r,AD.dFloor)){ const fl = pick(r,AD.dFloor); add('طبقه', '<button type="button" class="dz-lk" data-flr="' + esc(fl) + '">' + esc(fl === 'ALL' ? 'کل ساختمان' : (floorLabel(fl) || fl)) + '</button>'); }
       add('محل جزء', esc(pick(r,AD.dZone) || ''));
       const dueRaw = pick(r,AD.due);
-      if(dueRaw){ const dl = daysSince(dueRaw), late = dl != null && dl > 0 && !dsDone(st); add('موعد', '<span class="' + (late ? 'dz-late' : '') + '">' + esc(toFa(admDate(dueRaw))) + '</span>' + (late ? '<small class="dz-late">' + faDur(dl) + ' گذشته</small>' : '')); }
+      if(dueRaw){ const dl = daysSince(dueRaw), late = dl != null && dl > 0 && !dsDone(st); add('موعد', '<span class="' + (late ? 'dz-late' : '') + '">' + esc(toFa(faDate(dueRaw))) + '</span>' + (late ? '<small class="dz-late">' + faDur(dl) + ' گذشته</small>' : '')); }
       if(tot != null && tot >= 0) add('از دریافت اول', faDur(tot));
       if(owner) add('مسئول پرونده', esc(owner));
       return '<div class="dz-moreb">'
@@ -371,7 +371,7 @@
             + '</div></div>'
         + (old.length ? '<div class="dz-hist-old">'
             + old.map(rv => {
-                return '<div class="dz-ov"><span class="dz-ovt">Rev ' + esc(toFa(rv.rev)) + (rv.date ? ' · ' + esc(toFa(admDate(rv.date))) : '') + '</span>'
+                return '<div class="dz-ov"><span class="dz-ovt">Rev ' + esc(toFa(rv.rev)) + (rv.date ? ' · ' + esc(toFa(faDate(rv.date))) : '') + '</span>'
                   + dsFlowHtml(rv, false) + '</div>' + (rv.note ? '<p class="dz-note"><u>یادداشت Rev ' + esc(rv.rev) + '</u>' + esc(rv.note) + '</p>' : ''); }).join('')
             + '</div>' : '')
         + '</div>')
@@ -447,7 +447,7 @@
     if(pick(r,AD.dFloor)){ const fl = pick(r,AD.dFloor); add('طبقه', '<button type="button" class="dz-lk" data-flr="' + esc(fl) + '">' + esc(fl === 'ALL' ? 'کل ساختمان' : (floorLabel(fl) || fl)) + '</button>'); }
     add('محل جزء', esc(pick(r,AD.dZone) || ''));
     const dueRaw = pick(r,AD.due);
-    if(dueRaw){ const dl = daysSince(dueRaw), late = dl != null && dl > 0 && !dsDone(st); add('موعد', '<span class="' + (late ? 'dz-late' : '') + '">' + esc(toFa(admDate(dueRaw))) + '</span>' + (late ? '<small class="dz-late">' + faDur(dl) + ' گذشته</small>' : '')); }
+    if(dueRaw){ const dl = daysSince(dueRaw), late = dl != null && dl > 0 && !dsDone(st); add('موعد', '<span class="' + (late ? 'dz-late' : '') + '">' + esc(toFa(faDate(dueRaw))) + '</span>' + (late ? '<small class="dz-late">' + faDur(dl) + ' گذشته</small>' : '')); }
     if(tot != null) add('از دریافت اول', faDur(tot));
     if(revs.length > 1) add('ویرایش‌ها', toFa(revs.length) + ' ویرایش');
     if(pick(r,AD.link)){ try{ add('پیوست', attachChipsHtml(pick(r,AD.link), 3)); }catch(e){} }

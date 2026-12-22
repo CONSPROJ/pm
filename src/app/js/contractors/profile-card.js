@@ -18,7 +18,7 @@
   }
   window.issGroup = issGroup;
   /* مانع تکراری: چند بار و «از کی تا کی» */
-  const issSpan = g => { const a = toFa(admDate(g.first) || g.first || ''), b = toFa(admDate(g.last) || g.last || '');
+  const issSpan = g => { const a = toFa(faDate(g.first) || g.first || ''), b = toFa(faDate(g.last) || g.last || '');
     return (!a || a === b) ? (a ? 'در ' + a : '') : 'از ' + a + ' تا ' + b; };
   const issRepHtml = g => g.n > 1 ? ' · <b class="hri-rep">' + toFa(g.n) + ' بار · ' + esc(issSpan(g)) + '</b>' : '';
   window.issSpan = issSpan;
@@ -61,10 +61,10 @@
     const nOpen = act.filter(x => x.open).length;
     const row = (cls, tx, sub, attr) => '<div class="hri-r ' + cls + '"' + (attr || '') + '><i></i><span>' + esc(tx || '—') + '</span><small>' + sub + '</small></div>';
     const actH = act.slice(0, 20).map(it => { const tr = taskById(it.task);
-      return row('act' + (it.open ? ' open' : ' done') + (tr ? ' go' : ''), it.text, esc(toFa(admDate(faDateOf(it.date)) || '')) + (it.kind ? ' · ' + esc(it.kind) : '') + (tr ? ' · ' + esc(pick(tr,T.title) || '') : '') + ' · ' + (it.open ? 'باز' : 'رفع شده'),
+      return row('act' + (it.open ? ' open' : ' done') + (tr ? ' go' : ''), it.text, esc(toFa(faDate(faDateOf(it.date)) || '')) + (it.kind ? ' · ' + esc(it.kind) : '') + (tr ? ' · ' + esc(pick(tr,T.title) || '') : '') + ' · ' + (it.open ? 'باز' : 'رفع شده'),
         tr ? ' role="button" tabindex="0" data-ptbtask="' + esc(it.task) + '"' : ''); }).join('');
     const issG = issGroup(iss, x => x.text, x => x.date_fa, x => x.zone);
-    const issH = issG.slice(0, 30).map((g, i) => { const x = g.r; return row((i >= 6 ? 'more' : '') + (g.n > 1 ? ' rep' : ''), x.text, esc(toFa(admDate(x.date_fa) || x.date_fa || '')) + (x.zone ? ' · ' + esc(x.zone) : '') + (x.engineer ? ' · ' + esc(x.engineer) : '') + issRepHtml(g)); }).join('');
+    const issH = issG.slice(0, 30).map((g, i) => { const x = g.r; return row((i >= 6 ? 'more' : '') + (g.n > 1 ? ' rep' : ''), x.text, esc(toFa(faDate(x.date_fa) || x.date_fa || '')) + (x.zone ? ' · ' + esc(x.zone) : '') + (x.engineer ? ' · ' + esc(x.engineer) : '') + issRepHtml(g)); }).join('');
     box.innerHTML = '<div class="rc-title">موانع مرتبط<span class="n' + (nOpen ? ' bad' : '') + '">' + toFa(act.length + issG.length) + '</span></div>'
       + (!act.length && !iss.length ? '<div class="hr-note">در شش ماه اخیر مانعی مربوط به «' + esc(name) + '» ثبت نشده است. ✓</div>'
         : '<div class="hr-iss">'
@@ -343,7 +343,7 @@
       let dd = null; try{ dd = rvEmployerDays(a.row); }catch(e){}
       now.push({kind: a.kind, row: a.row, id: pick(a.row,AD.id), open: true, days: dd, lim: [7, 14],
         t: a.kind === 'statement' ? 'صورت وضعیت ' + (pick(a.row,AD.sNo) ? toFa(pick(a.row,AD.sNo)) + ' — ' : '') + (pick(a.row,AD.sParty) || pick(a.row,AD.sName) || '') : (pick(a.row,AD.cTitle) || 'قرارداد') + (pick(a.row,AD.cParty) ? ' — ' + pick(a.row,AD.cParty) : ''),
-        amt: a.kind === 'statement' ? (function(){ try{ return moneyNum2(pick(a.row, AD.sAmount)); }catch(e){ return 0; } })() : 0}); }); }catch(e){} }
+        amt: a.kind === 'statement' ? (function(){ try{ return moneyNum(pick(a.row, AD.sAmount)); }catch(e){ return 0; } })() : 0}); }); }catch(e){} }
     now.forEach(x => { x.tone = tone(x); });
     now.sort((p, q) => (q.days || 0) - (p.days || 0));
     const done = S.filter(x => !x.open && x.days != null);

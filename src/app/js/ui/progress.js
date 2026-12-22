@@ -130,7 +130,7 @@
         (hit.tbs = hit.tbs || []).push({id: it.id, kind: it.kind || '', open: !!it.open, pos, d: sp.start,
           c: TB_COLOR[it.kind] || 'var(--alert)',
           tip: (it.kind ? it.kind + ': ' : '') + (it.text || '') + (it.ctr ? ' — گیرِ ' + it.ctr + (it.skill ? ' (' + it.skill + ')' : '') : '')
-            + ' — بروز ' + toFa(admDate(sp.start)) + (sp.end ? ' · رفع ' + toFa(admDate(sp.end)) : ' · هنوز باز')});
+            + ' — بروز ' + toFa(faDate(sp.start)) + (sp.end ? ' · رفع ' + toFa(faDate(sp.end)) : ' · هنوز باز')});
       });
     }catch(e){}
 
@@ -248,7 +248,7 @@
         ? (pick(r,AD.sName) || pick(r,AD.sParty) || '')
         : (pick(r,AD.cTitle) || '');
       const rv = String(effectiveReview(r) || '');
-      return {segs, total, rv, label: (no ? window.noFa(no) + ' — ' : '') + nm};
+      return {segs, total, rv, label: (no ? noFa(no) + ' — ' : '') + nm};
     }).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
 
     if(rows.length < 2) return '';

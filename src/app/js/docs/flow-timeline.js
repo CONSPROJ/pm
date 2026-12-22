@@ -99,7 +99,7 @@
         + (x.note ? '<span class="ms-lnote">' + x.note + '</span>' : '')
         /* زیر هر دور، بازهٔ تاریخش (ماه/روز) */
         + (x.round && (x.from || x.to) && !x.hideRdt
-            ? '<span class="ms-rdt" title="' + esc((admDate(x.from || '') || '') + (x.to ? ' تا ' + admDate(x.to) : '')) + '">' + esc(admDate(x.from || x.to || '').slice(5)) + '</span>'
+            ? '<span class="ms-rdt" title="' + esc((faDate(x.from || '') || '') + (x.to ? ' تا ' + faDate(x.to) : '')) + '">' + esc(faDate(x.from || x.to || '').slice(5)) + '</span>'
             : '')
         /* ردِ دوری که عکس افراد دارد: نشانِ کوچک روی گوشهٔ همان عکس‌ها؛
            داخل برچسب، از تکهٔ خط بیرون می‌زد و روی نقطهٔ قبلی می‌افتاد */
@@ -107,13 +107,13 @@
         + (x.tbs || []).map(tb => '<button type="button" class="ms-tb' + (tb.open ? ' open' : ' done') + '" data-tblbar="' + esc(tb.id) + '" '
             + 'style="--c:' + tb.c + ';inset-inline-start:' + tb.pos.toFixed(1) + '%" title="' + esc(tb.tip) + '" aria-label="' + esc(tb.tip) + '">'
             + (BLOCK_ICO[tb.kind] || '!') + '</button>'
-            + (tb.d ? '<span class="ms-tbd' + (tb.open ? '' : ' done') + ((tb.pos < 30 || tb.pos > 70) ? ' up' : '') + '" style="--c:' + tb.c + ';inset-inline-start:' + tb.pos.toFixed(1) + '%">' + esc(toFa(admDate(tb.d)).slice(5)) + '</span>' : '')).join('')
+            + (tb.d ? '<span class="ms-tbd' + (tb.open ? '' : ' done') + ((tb.pos < 30 || tb.pos > 70) ? ' up' : '') + '" style="--c:' + tb.c + ';inset-inline-start:' + tb.pos.toFixed(1) + '%">' + esc(toFa(faDate(tb.d)).slice(5)) + '</span>' : '')).join('')
         /* هر رد در لحظهٔ خودش روی خط، با تاریخش؛ ردکننده‌ای که عکسش روی همین دور است
            نشانش روی عکس خودش است و اینجا فقط تاریخ می‌آید */
         + (x.rejs || []).map(rj => {
             const onAva = x.who && rj.by && x.who.some(n => nameKey(n) === nameKey(rj.by));
             return (onAva ? '' : '<span class="ms-rej" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">✕</span>')
-              + (rj.d ? '<span class="ms-rejd' + ((rj.pos < 30 || rj.pos > 70) ? ' up' : '') + '" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">رد' + (rj.n ? ' ' + toFa(rj.n) : '') + ' · ' + esc(toFa(admDate(rj.d)).slice(5)) + '</span>' : '');
+              + (rj.d ? '<span class="ms-rejd' + ((rj.pos < 30 || rj.pos > 70) ? ' up' : '') + '" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">رد' + (rj.n ? ' ' + toFa(rj.n) : '') + ' · ' + esc(toFa(faDate(rj.d)).slice(5)) + '</span>' : '');
           }).join('')
         + '</span>';
     };
@@ -145,7 +145,7 @@
     const ptHtml = x => {
       const i = n++;
       /* «امروز» هم تاریخ خودش را دارد؛ وضعیت فعلی زیرش کوچک می‌آید */
-      const dt = x.d ? admDate(x.d) : (x.isToday ? admDate(todayShamsi()) : '');
+      const dt = x.d ? faDate(x.d) : (x.isToday ? faDate(todayShamsi()) : '');
       if(x.isToday && x.txt && !x.sub) x = Object.assign({}, x, {sub: esc(x.txt)});
       return '<span class="ms-pt ms-' + x.k + (x.now ? ' now' : '') + (x.rej ? ' rej' : '')
         + (x.ahead ? ' ahead' : '') + (x.ghost ? ' ghost' : '') + (x.last ? ' last' : '')
@@ -410,7 +410,7 @@
     const seen = {};
     pts.forEach(x => {
       if(x.k === 'n') return;
-      if(x.rej){ x.t = x.rejT; x.note = x.rejT + ' — ' + admDate(x.d) + (x.by ? ' · ' + x.by : '') + (x.why ? ' — ' + x.why : ''); return; }
+      if(x.rej){ x.t = x.rejT; x.note = x.rejT + ' — ' + faDate(x.d) + (x.by ? ' · ' + x.by : '') + (x.why ? ' — ' + x.why : ''); return; }
       seen[x.k] = (seen[x.k] || 0) + 1;
       const again = seen[x.k] > 1;
       /* بازگشت با نشان «↩» کنار نام مرحله مشخص می‌شود (برچسب کوتاه می‌ماند) */
@@ -529,7 +529,7 @@
         if(diff != null && diff <= 0){
           /* زودتر یا سر موعد: نشانش همان‌جا که کار واقعاً تمام شد (لحظهٔ رفتن به مرحلهٔ بعد)،
              نه در تاریخ موعد که بعد از همه‌چیز و ته نمودار می‌افتاد */
-          leave.dueSub = '<span class="ms-dok" title="موعد تنظیم ' + esc(admDate(dueRaw)) + (diff < 0 ? ' — ' + toFa(-diff) + ' روز زودتر از موعد' : ' — سر موعد') + '">'
+          leave.dueSub = '<span class="ms-dok" title="موعد تنظیم ' + esc(faDate(dueRaw)) + (diff < 0 ? ' — ' + toFa(-diff) + ' روز زودتر از موعد' : ' — سر موعد') + '">'
             + (diff < 0 ? toFa(-diff) + ' روز زودتر ✓' : 'سر موعد ✓') + '</span>';
         }else{
           let at = pts.findIndex((x, i) => i > 0 && (x.ghost || (!x.d || faToDate(x.d) > dT)));
@@ -549,7 +549,7 @@
         if(bad){ let ro = null; try{ ro = rjOpenOf(r); }catch(e){}
           /* ردِ فعلی با تاریخ خودش و اصلاح‌کننده، نه فقط نام وضعیت */
           /* ردِ پیمانکار/کارفرما خودش نقطه است و نام و تاریخش را دارد؛ تکرار نمی‌شود */
-          x.sub = x.t === rv ? '' : esc(rv) + (ro && ro.d ? ' <bdi>' + esc(toFa(admDate(ro.d)).slice(5)) + '</bdi>' : ''); }
+          x.sub = x.t === rv ? '' : esc(rv) + (ro && ro.d ? ' <bdi>' + esc(toFa(faDate(ro.d)).slice(5)) + '</bdi>' : ''); }
         else if(!x.d && !x.txt && !x.isToday) x.txt = 'اکنون';
       }
       if(i === reached && finished) x.last = true;
@@ -655,7 +655,7 @@
     /* شمارهٔ هر رد (به ترتیب کل ردها) و علتش در راهنمای نشان */
     const rjAll = stageLogOf(r).filter(e => e && !e.type && REJ_K[e.to]);
     const rjNo = e => rjAll.indexOf(e) + 1;
-    const rjTip = e => 'رد ' + toFa(rjNo(e)) + ' — ' + e.to + (e.date ? ' — ' + admDate(e.date) : '') + (e.by ? ' · ' + e.by : '')
+    const rjTip = e => 'رد ' + toFa(rjNo(e)) + ' — ' + e.to + (e.date ? ' — ' + faDate(e.date) : '') + (e.by ? ' · ' + e.by : '')
       + (e.rj && e.rj.why ? '\n' + e.rj.why : '') + (e.rj && e.rj.fix ? '\nاصلاح: ' + e.rj.fix : '');
     const rejs = rjAll.filter(e => !(REJ_PT[e.to] && ok(e.date)))
       .map(e => ({k: REJ_K[e.to], d: e.date || '', t: e.to, by: e.by || e.who || '', tip0: rjTip(e), n: rjNo(e)}));

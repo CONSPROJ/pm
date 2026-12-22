@@ -11,6 +11,9 @@ const [,, src, flag] = process.argv; const DRY = flag === '--dry';
 let html = fs.readFileSync(src, 'utf8');
 
 const LIVE = require('./live.js')(html), alive = LIVE.name;
+/* حقیقت‌های ثابت‌شده از کد: هر عنصرِ .A همان .B و همان تگ هم هست (tools/facts.js) */
+const FACTS = require('./facts.js')(html);
+const extend = st => { if(!st) return null; return {combs: st.combs, comps: st.comps.map(c => { const t = new Set(c.toks); c.toks.forEach(x => { const f = FACTS.get(x); if(f) f.forEach(y => t.add(y)); }); return {toks: t, pe: c.pe}; })}; };
 const RISKY = /dvh|svh|lvh|dvw|svw|lvw|color-mix|light-dark|oklch|oklab|lab\(|lch\(|-webkit-|-moz-|env\(|cqw|cqh|cqi|anchor|round\(|mod\(|rem\(|:has|text-wrap|field-sizing|interpolate-size|calc-size|@/;
 const norm = s => s.replace(/\s+/g, ' ').replace(/\s*([>+~,])\s*/g, '$1').trim();
 
@@ -99,6 +102,7 @@ blocks.forEach((B, bi) => {
         if((x.type === 'ClassSelector' || x.type === 'IdSelector') && !alive(x.name)) d = true; if(x.type === 'AttributeSelector' && !LIVE.attr(x.name.name)) d = true; }}); return d; });
       if(dead){ B.cuts.push([n.loc.start.offset, n.loc.end.offset]); stat.dead++; return; }
       rec.sels = sels.map(sel => ({c: canon(css.slice(sel.loc.start.offset, sel.loc.end.offset)), s: spec(sel), st: struct(sel)}));
+      rec.sels.forEach(x => { x.st1 = extend(x.st); });
       n.block.children.forEach(d => { if(d.type === 'Declaration'){ const v = css.slice(d.loc.start.offset, d.loc.end.offset); rec.decls.push({d, p: d.property.toLowerCase(), imp: !!d.important, safe: !RISKY.test(v)}); } else rec.nested = true; });
       R.push(rec); rec.sels.forEach((x, i) => { if(!byCanon.has(x.c)) byCanon.set(x.c, []); byCanon.get(x.c).push({rec, i});
         if(x.st){ const subj = x.st.comps[x.st.comps.length - 1]; subj.toks.forEach(t => { if(!byTok.has(t)) byTok.set(t, []); byTok.get(t).push({rec, i}); }); } });
@@ -108,23 +112,32 @@ blocks.forEach((B, bi) => {
 });
 /* margin بعدی margin-top قبلی را هم می‌پوشاند (فقط کوتاه‌نویس‌هایی که همهٔ اجزا را بازنشانی می‌کنند) */
 const isShort = (s, l) => ({margin: /^margin-(top|right|bottom|left)$/, padding: /^padding-(top|right|bottom|left)$/, 'border-radius': /^border-(top|bottom)-(left|right)-radius$/, background: /^background-(color|image|position|size|repeat|origin|clip|attachment)$/, inset: /^(top|right|bottom|left)$/, overflow: /^overflow-[xy]$/, flex: /^flex-(grow|shrink|basis)$/, transition: /^transition-(property|duration|delay|timing-function)$/}[s] || /^$/).test(l);
-const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
+/* شرط‌ها: بازهٔ عرض صفحه (min/max-width) جدا، بقیه عین متن. «همیشه برقرار» یعنی بقیهٔ شرط‌های r2 در r1 هم هست و بازه‌اش بازهٔ r1 را می‌پوشاند؛
+   دو قاعدهٔ گوشی و دسکتاپ هم می‌توانند با هم بپوشانند (فاصلهٔ بین ۷۵۹ و ۷۶۰ خالی حساب می‌شود، چون عرض با بزرگ‌نمایی اعشاری است) */
+const COND = new Map();
+function cond(chain){ const k = chain.join('\u0001'); let c = COND.get(k); if(c) return c; c = {lo: 0, hi: Infinity, rest: new Set()};
+  chain.forEach(x => { const mq = /^@media (.*)$/.exec(x), parts = mq && !mq[1].includes(',') ? mq[1].split(/\s+and\s+/i) : null; if(!parts){ c.rest.add(x); return; }
+    parts.forEach(q => { const w = /^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/.exec(q.trim()); if(!w) c.rest.add(q.trim().replace(/\s+/g, '')); else if(w[1] === 'min') c.lo = Math.max(c.lo, +w[2]); else c.hi = Math.min(c.hi, +w[2]); }); });
+  COND.set(k, c); return c; }
+const restIn = (a, b) => { for(const t of a.rest) if(!b.rest.has(t)) return false; return true; };
+const spans = (L, c) => { let at = c.lo; for(let go = true; go;){ go = false; for(const i of L) if(i.lo <= at && i.hi > at){ at = i.hi; go = true; } if(at >= c.hi) return true; } return L.some(i => i.lo <= c.lo && i.hi >= c.hi); };
 /* اعلان d از قاعدهٔ r1 مرده است اگر برای «هر» سلکتور r1، قاعدهٔ دیگری با سلکتور هم‌ارز، در شرایطی که همیشه با r1 برقرار است،
    همان ویژگی را با مقدار امن بنویسد و برنده شود (important بالاتر، یا ویژگی بیشتر، یا برابر و بعدتر) */
 const cutRule = new Map();
 R.forEach(r1 => {
   if(r1.nested) return;
-  let removed = 0;
+  let removed = 0; const memo = new Map();
   r1.decls.forEach(x => {
     /* اگر همین ویژگی بعدتر در همین قاعده آمده، این اعلان fallback است؛ دست نمی‌خورد */
     const dupLocal = r1.decls.filter(y => y.p === x.p).length > 1; if(dupLocal) return;
-    const cands = s1 => { const L = (byCanon.get(s1.c) || []).slice(); if(s1.st){ const seen = new Set(); s1.st.comps[s1.st.comps.length - 1].toks.forEach(t => (byTok.get(t) || []).forEach(o => { if(!seen.has(o)){ seen.add(o); if(o.rec.sels[o.i].st && covers(o.rec.sels[o.i].st, s1.st)) L.push(o); } })); } return L; };
-    const covered = r1.sels.every(s1 => cands(s1).some(({rec: r2, i}) => {
-      if(r2 === r1 || r2.nested || !isPrefix(r2.chain, r1.chain)) return false;
-      const ys = r2.decls.filter(y => y.p === x.p || isShort(y.p, x.p)); if(!ys.length || !ys.every(y => y.safe)) return false;
-      const y = ys[ys.length - 1];
-      if(x.imp && !y.imp) return false; if(y.imp && !x.imp) return true;
-      const c = cmp(r2.sels[i].s, s1.s); return c > 0 || (c === 0 && r2.order > r1.order); }));
+    const cands = s1 => { if(memo.has(s1)) return memo.get(s1); const L = (byCanon.get(s1.c) || []).slice(); if(s1.st){ const seen = new Set(); s1.st1.comps[s1.st1.comps.length - 1].toks.forEach(t => (byTok.get(t) || []).forEach(o => { if(!seen.has(o)){ seen.add(o); if(o.rec.sels[o.i].st && covers(o.rec.sels[o.i].st, s1.st1)) L.push(o); } })); } memo.set(s1, L); return L; };
+    const c1 = cond(r1.chain);
+    const covered = r1.sels.every(s1 => { const win = []; for(const {rec: r2, i} of cands(s1)){
+      if(r2 === r1 || r2.nested) continue; const c2 = cond(r2.chain); if(!restIn(c2, c1) || c2.hi <= c1.lo && c2.hi !== c1.hi || c2.lo >= c1.hi && c2.lo !== c1.lo) continue;
+      const ys = r2.decls.filter(y => y.p === x.p || isShort(y.p, x.p)); if(!ys.length || !ys.every(y => y.safe)) continue;
+      const y = ys[ys.length - 1]; if(x.imp && !y.imp) continue;
+      if(!(y.imp && !x.imp)){ const c = cmp(r2.sels[i].s, s1.s); if(!(c > 0 || (c === 0 && r2.order > r1.order))) continue; }
+      win.push(c2); } return spans(win, c1); });
     if(covered){ r1.B.cuts.push(declRange(r1.B.css, x.d)); stat.over++; removed++;
       if(process.env.CSS_EXPLAIN){ const s1 = r1.sels[0]; const o = cands(s1).find(({rec: r2, i}) => r2 !== r1 && r2.decls.some(y => y.p === x.p)); if(o) console.log('-', x.p, '|', r1.B.css.slice(r1.node.prelude.loc.start.offset, r1.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 120), ' ==BY== ', o.rec.B.css.slice(o.rec.node.prelude.loc.start.offset, o.rec.node.prelude.loc.end.offset).replace(/\s+/g, ' ').slice(0, 150)); } }
   });

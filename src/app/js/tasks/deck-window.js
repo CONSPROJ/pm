@@ -622,7 +622,7 @@
     if(!id || id === 'general') return false;
     try{ if(KIND_LABEL[kind] && window.sbRecent){ const r = admRowById(id, kind); if(r){ const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k2 => exact(r, k2)).find(Boolean) || '';
       const no = exact(r, 'شماره صورت وضعیت') || exact(r, 'شماره قرارداد') || exact(r, 'شماره نامه') || exact(r, 'شماره مدرک') || '';
-      window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + window.noFa(no) + ' — ' : '') + (t || window.noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
+      window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + noFa(no) + ' — ' : '') + (t || noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
     let items = [];
     try{ deckReindex(); items = deckBuild() || []; }catch(e){ return false; }
     const meta = new Map(DECK_GROUPS.map(z => [z.g, z]));
@@ -864,7 +864,7 @@
         if(id){
           const row = (adminAll || []).map(a => a.row).find(r => String(pick(r,AD.id)) === String(id));
           const vals = {'وضعیت پرداخت':'پرداخت شده', 'تاریخ پرداخت': todayShamsi()};
-          if(row && amtNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(amtNum(pick(row,AD.sAmount)));
+          if(row && moneyNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(moneyNum(pick(row,AD.sAmount)));
           pb.disabled = true;
           const ok = await sendAction({action:'update', target:'statement', id:id, values: vals});
           pb.disabled = false;
@@ -1081,7 +1081,7 @@
           const vals = {'وضعیت پرداخت': v};
           if(v === 'پرداخت شده'){
             vals['تاریخ پرداخت'] = todayShamsi();
-            if(row && amtNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(amtNum(pick(row,AD.sAmount)));
+            if(row && moneyNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(moneyNum(pick(row,AD.sAmount)));
           }
           if(v === 'پرداخت نشده'){ vals['تاریخ پرداخت'] = ''; vals['مبلغ پرداختی'] = ''; }
           p2.disabled = true;

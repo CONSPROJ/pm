@@ -1,29 +1,4 @@
   /* ====== مشکلات روز قبل ====== */
-  function j2g(jy, jm, jd){
-    var gy = (jy > 979) ? 1600 : 621;
-    jy -= (jy > 979) ? 979 : 0;
-    var days = (365*jy) + (Math.floor(jy/33)*8) + Math.floor(((jy%33)+3)/4) + 78 + jd
-      + ((jm < 7) ? (jm-1)*31 : ((jm-7)*30) + 186);
-    gy += 400*Math.floor(days/146097); days %= 146097;
-    if(days > 36524){ gy += 100*Math.floor(--days/36524); days %= 36524; if(days >= 365) days++; }
-    gy += 4*Math.floor(days/1461); days %= 1461;
-    if(days > 365){ gy += Math.floor((days-1)/365); days = (days-1)%365; }
-    var gd = days + 1;
-    var ml = [0,31,((gy%4===0 && gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];
-    var gm;
-    for(gm = 0; gm < 13 && gd > ml[gm]; gm++) gd -= ml[gm];
-    return [gy, gm, gd];
-  }
-  function prevDay(faDate){
-    const p = toEn(faDate).replace(/[^0-9]+/g,'/').split('/').filter(Boolean);
-    if(p.length !== 3) return null;
-    const g = j2g(+p[0], +p[1], +p[2]);
-    const dt = new Date(g[0], g[1]-1, g[2]);
-    dt.setDate(dt.getDate() - 1);
-    const j = g2j(dt.getFullYear(), dt.getMonth()+1, dt.getDate());
-    const pad = x => String(x).padStart(2,'0');
-    return toFa(j[0] + '/' + pad(j[1]) + '/' + pad(j[2]));
-  }
 
   // افزودن یک مشکل (با محل و پیمانکارش) به فرم امروز
   function addIssuesToForm(list){

@@ -1,11 +1,14 @@
 /* نقشهٔ وابستگی فایل‌های src/app/js: هر فایل چه نامی می‌سازد، چه کسی بیرون از آن به آن دست می‌زند و سطح بالایش چه کاری همان لحظه انجام می‌دهد.
+   node tools/deps.js check         ماژول‌های js/lib وابستگی پنهان نداشته باشند (در آزمون‌ها اجرا می‌شود)
    node tools/deps.js               جدول همهٔ فایل‌ها (برای پیدا کردن نامزد بارگذاری تنبل یا ماژول)
    node tools/deps.js admin/db-editor.js [فایل دیگر …]   جزئیات یک گروه: نام‌های خواسته‌شده از بیرون و جای هر کدام */
 const fs = require('fs'), path = require('path'), acorn = require(path.join(__dirname, 'node_modules/acorn')), A = path.join(__dirname, '../src/app');
 const list = [...fs.readFileSync(path.join(A, 'shell.html'), 'utf8').matchAll(/#include js\/([^ ]+)/g)].map(m => m[1]);
 const PAT = (n, out) => { if(!n) return; if(n.type === 'Identifier') out.push(n.name); else if(n.type === 'ObjectPattern') n.properties.forEach(p => PAT(p.value || p.argument, out)); else if(n.type === 'ArrayPattern') n.elements.forEach(e => PAT(e, out)); else if(n.type === 'AssignmentPattern') PAT(n.left, out); else if(n.type === 'RestElement') PAT(n.argument, out); };
+/* متن هر فایل همان است که در برنامه می‌نشیند (ماژول‌های lib پس از تبدیل) */
+const {layout, EXPORTS} = require('./parts.js'), TXT = {}; layout().rows.forEach(r => { (TXT[r.f] = TXT[r.f] || []).push(r.t); });
 function scan(f){
-  const src = fs.readFileSync(path.join(A, 'js', f), 'utf8'), ast = acorn.parse(src, {ecmaVersion: 'latest', locations: true, allowReturnOutsideFunction: true}), decl = new Set(), free = new Map(), wset = new Set(), effects = [];
+  const src = TXT['js/' + f].join('\n'), ast = acorn.parse(src, {ecmaVersion: 'latest', locations: true, allowReturnOutsideFunction: true}), decl = new Set(), free = new Map(), wset = new Set(), effects = [];
   const fnScope = (n, S) => { const o = []; n.params.forEach(p => PAT(p, o)); if(n.type === 'FunctionExpression' && n.id) o.push(n.id.name); o.push('arguments'); return [...S, new Set(o)]; };
   const hoist = (b, s, top) => { const v = n => { if(!n || typeof n !== 'object') return; if(Array.isArray(n)) return n.forEach(v); if(/Function/.test(n.type || '')){ return; } if(n.type === 'VariableDeclaration' && n.kind === 'var') n.declarations.forEach(d => { const o = []; PAT(d.id, o); o.forEach(x => s.add(x)); }); for(const k in n) if(k !== 'loc') v(n[k]); }; v(b); };
   const block = (b, s) => b.forEach(n => { if(n.type === 'VariableDeclaration') n.declarations.forEach(d => { const o = []; PAT(d.id, o); o.forEach(x => s.add(x)); }); else if((n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') && n.id) s.add(n.id.name); });
@@ -34,6 +37,14 @@ function scan(f){
 const M = list.map(scan), owner = new Map(); M.forEach(m => m.own.forEach(x => { if(!owner.has(x)) owner.set(x, []); owner.get(x).push(m); }));
 const outside = g => { const O = []; const names = new Set(g.flatMap(m => [...m.own])); M.forEach(m => { if(g.includes(m)) return; m.free.forEach((u, x) => { if(names.has(x) && !owner.get(x).some(o => !g.includes(o) && o === m)) u.forEach(y => O.push({x, f: m.f, ...y})); }); }); return O; };
 module.exports = {M, owner, outside};
+/* قرارداد ماژول‌ها: فقط به import خودش و امکانات خود JS وابسته باشد (نه صفحه، نه برنامه)، نامش جای دیگری دوباره ساخته نشود
+   و کسی آن را از window نخواند */
+const JS = new Set('Object Array String Number Boolean Math Date JSON Map Set WeakMap WeakSet RegExp Intl parseInt parseFloat isNaN isFinite undefined NaN Infinity Symbol Error TypeError Promise encodeURIComponent decodeURIComponent'.split(' '));
+function check(){ const err = []; Object.keys(EXPORTS).forEach(f => { const m = M.find(x => 'js/' + x.f === f), im = new Set([...fs.readFileSync(path.join(A, f), 'utf8').matchAll(/^import \{([^}]+)\}/gm)].flatMap(x => x[1].split(',').map(y => y.trim())));
+    m.free.forEach((u, x) => { if(!JS.has(x) && !im.has(x) && !EXPORTS[f].includes(x)) err.push(f + ':' + u[0].line + ' به «' + x + '» وابسته است که import نشده'); }); im.forEach(x => { if(!m.free.has(x)) err.push(f + ' «' + x + '» را import کرده ولی لازم ندارد'); });
+    EXPORTS[f].forEach(x => { owner.get(x).filter(o => o !== m).forEach(o => err.push(o.f + ' نام «' + x + '» ماژول ' + f + ' را دوباره می‌سازد'));
+      Object.keys(TXT).forEach(g => TXT[g].forEach((t, i) => { if(t.includes('window.' + x) && new RegExp('window\\.' + x + '\\b').test(t)) err.push(g + ':' + (i + 1) + ' «window.' + x + '» — نام ماژول روی window نیست؛ خود ' + x + ' را بنویسید'); })); }); });
+  if(err.length){ console.log(err.join('\n')); process.exit(1); } console.log('deps: ' + Object.keys(EXPORTS).length + ' ماژول، ' + Object.values(EXPORTS).flat().length + ' نام، بی‌وابستگی پنهان'); }
 if(require.main === module){ const a = process.argv.slice(2);
-  if(a.length){ const g = M.filter(m => a.includes(m.f)); console.log('گروه', g.map(m => m.f).join(' '), (g.reduce((s, m) => s + m.size, 0) >> 10) + 'KB'); const O = {}; outside(g).forEach(u => (O[u.x] = O[u.x] || []).push(u.f + ':' + u.line + (u.top ? '(!)' : ''))); Object.entries(O).forEach(([x, s]) => console.log('  ' + x + ' ← ' + s.join(' '))); g.forEach(m => m.effects.forEach(e => console.log('  اثر ' + m.f + ':' + e))); }
+  if(a[0] === 'check') check(); else if(a.length){ const g = M.filter(m => a.includes(m.f)); console.log('گروه', g.map(m => m.f).join(' '), (g.reduce((s, m) => s + m.size, 0) >> 10) + 'KB'); const O = {}; outside(g).forEach(u => (O[u.x] = O[u.x] || []).push(u.f + ':' + u.line + (u.top ? '(!)' : ''))); Object.entries(O).forEach(([x, s]) => console.log('  ' + x + ' ← ' + s.join(' '))); g.forEach(m => m.effects.forEach(e => console.log('  اثر ' + m.f + ':' + e))); }
   else M.map(m => { const O = outside([m]); return [m.size >> 10, new Set(O.map(o => o.x)).size, O.filter(o => o.top).length, m.effects.length, m.f]; }).sort((x, y) => x[1] - y[1]).forEach(r => console.log(r[0] + 'KB', 'نام‌خواسته ' + r[1], 'در شروع ' + r[2], 'اثر ' + r[3], r[4])); }

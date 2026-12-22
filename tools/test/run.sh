@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")/../.."
 # اگر منبع از نسخهٔ ساخته‌شده تازه‌تر است، اول ساخته شود؛ وگرنه آزمون روی نسخهٔ قبلی اجرا می‌شود و خطای تازه دیده نمی‌شود
 node tools/tokens.js check
+node tools/deps.js check
 node tools/test/unit.js
 node tools/parts.js join
 [ index.html -nt src/index.html ] || tools/build.sh >/dev/null

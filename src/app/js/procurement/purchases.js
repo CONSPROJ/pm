@@ -214,7 +214,7 @@
           const hotN = r.items.filter(it => prHot(r, it)).length;
           return '<div class="prc-card' + (hotN ? ' hot' : '') + (openN(r) ? '' : ' closed') + '">'
             + '<div class="prc-h"><span class="prc-code">' + esc(toFa(r.code)) + '</span><div class="prc-t"><b>' + esc(r.unit || 'درخواست خرید') + (r.requester ? ' · ' + esc(r.requester) : '') + (r.by && r.requester && nameKey(r.by) !== nameKey(r.requester) ? '<em class="prc-by" title="کسی که در سامانه ثبت کرد">ثبت: ' + esc(r.by) + '</em>' : '') + '</b>'
-            +   '<small>' + esc(toFa(admDate(r.date) || r.date)) + ' · ' + toFa(r.items.length) + ' قلم · ' + toFa(openN(r)) + ' باز' + (hotN ? ' · <em>' + toFa(hotN) + ' بحرانی</em>' : '') + '</small></div>'
+            +   '<small>' + esc(toFa(faDate(r.date) || r.date)) + ' · ' + toFa(r.items.length) + ' قلم · ' + toFa(openN(r)) + ' باز' + (hotN ? ' · <em>' + toFa(hotN) + ' بحرانی</em>' : '') + '</small></div>'
             +   (canEd ? '<button type="button" class="prc-ph" data-pred="' + esc(r.id) + '" title="ویرایش درخواست (کد، تاریخ، اقلام…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/></svg></button><button type="button" class="prc-ph" data-prph="' + esc(r.id) + '" title="افزودن عکس یا پیوست">' + UP_I.cam + '</button>' : '') + '</div>'
             + (r.note ? '<div class="prc-note">' + esc(r.note) + '</div>' : '')
             + (attachList(r.files).length ? '<div class="prc-files">' + filePillsHtml(r.files, {max: 6, cls: 'sm'}) + '</div>' : '')
