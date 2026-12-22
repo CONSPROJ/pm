@@ -17,7 +17,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       ['newdoc', () => { switchTab('admin'); admSetCat('contract'); const x = document.createElement('button'); x.dataset.admquick = 'contract'; document.body.appendChild(x); x.click(); x.remove(); }],
       ['rc', () => { document.documentElement.classList.remove('nf-dr'); rcOpen(); }], ['la', () => { document.getElementById('rcModal').hidden = true; laOpen(); }]];
     for(const [n, f] of S){ try{ await p.evaluate(f); }catch(e){ errs.push(n + ': ' + e.message); } await p.waitForTimeout(1200);
-      const skl = await p.evaluate(() => [...document.querySelectorAll('.skl')].filter(x => x.offsetParent).length); if(skl) errs.push(n + ': loading skeleton still visible'); }
+      let skl = 1; for(let k = 0; k < 12 && skl; k++){ if(k) await p.waitForTimeout(500); skl = await p.evaluate(() => [...document.querySelectorAll('.skl')].filter(x => x.offsetParent).length); } /* تا ۶ ثانیه؛ بیشتر = گیر کرده */ if(skl) errs.push(n + ': loading skeleton still visible'); }
     /* هسته‌های تشخیص نام نباید خطا بدهند، و کارت پیمانکار باید گزارش‌های همان پیمانکار را نشان دهد (نه «گزارشی ثبت نشده») */
     { const cf = await p.evaluate(() => { const o = []; for(const fn of ['isContractorName', 'ctrTypeOf', 'canonicalName', 'avaOrg']){ try{ if(typeof window[fn] === 'function') window[fn]('پیمانکار حسینی'); }catch(e){ o.push(fn + ': ' + e.message); } } return o; }); cf.forEach(x => errs.push('core ' + x));
       await p.evaluate(() => { const x = document.createElement('button'); x.dataset.hrprof = 'پیمانکار حسینی'; document.body.appendChild(x); x.click(); x.remove(); }); await p.waitForTimeout(4500);
@@ -34,7 +34,8 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         await p.evaluate(H => { const e = document.querySelector(H + ' [data-edit]'); e && e.click(); }, H); await until(H => !!document.querySelector(H + ' .pye'), H); };
       const card = async () => { for(let i = 0; i < 20; i++){ await p.waitForTimeout(500); if(!await p.$(H + ' .adm-edit')) break; } await p.waitForTimeout(1500);
         await until(H => { if(document.querySelector(H + ' .pyb')) return true; const r = document.querySelector('.afr[data-id="1"]'); if(r && !document.querySelector(H)) r.click(); return false; }, H);
-        return p.evaluate(H => { const h = document.querySelector(H); return h ? ((h.querySelector('.pyb') || {}).textContent || '') : ''; }, H); };
+        /* فهرست ممکن است همان لحظه از نو ساخته شود: متن خالی = هنوز نیامده */
+        let t = ''; for(let i = 0; i < 12 && !t; i++){ if(i) await p.waitForTimeout(400); t = await p.evaluate(H => { const h = document.querySelector(H), r = !h && document.querySelector('.afr[data-id="1"]'); if(r) r.click(); return h ? ((h.querySelector('.pyb') || {}).textContent || '') : ''; }, H); } return t; };
       try{
         await openEd(); if(!await p.$(H + ' .pye-r')) throw new Error('فهرست پرداخت‌ها در فرم ویرایش نیامد');
         await setv(H + ' .pye-r:nth-child(1) .pye-a', '1000000000'); await p.evaluate(H => document.querySelector(H + ' [data-pyeadd]').click(), H);

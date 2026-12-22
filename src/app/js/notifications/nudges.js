@@ -420,7 +420,7 @@
       if(v !== bellBootVal){ bellBootVal = v; bellBootT = Date.now(); }
       clearTimeout(bellBootTimer);
       bellBootTimer = setTimeout(() => {
-        if(bellMissDone && Date.now() - bellBootT >= 2000) bellSettled = true;
+        if(bellMissDone && notifAt && Date.now() - bellBootT >= 2000) bellSettled = true; /* notifAt: هشدارها هم رسیده باشند، وگرنه عدد ناقص است */
         try{ refreshBell(); }catch(e){}
       }, 2100);
       return;
@@ -917,7 +917,7 @@
       + 'stroke-linecap="round"><path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></button>';
   }
 
-  let notifAt = 0;
+  let notifAt = 0, notifTry = 0;
   async function loadNotif(force){
     /* تا ۴۵ ثانیه بعد از بار قبل، دوباره از سرور خوانده نمی‌شود (سرعت + مصرف کمتر Supabase) */
     if(!force && notifAt && Date.now() - notifAt < 45000) return;
@@ -926,7 +926,6 @@
       const cmP = loadComments(false).catch(() => null);
       const [b, allN] = await Promise.all([fetchBundle(normDate(dateInput.value) || todayShamsi()), loadAllNudges(force), loadFeedReads().catch(() => {})]);
       try{ await mergeReviewCols(b.admin); }catch(e){}
-      notifAt = Date.now(); window.__notifAt = notifAt;
       notifCache.items = buildAlerts(b.admin);
       notifCache.nudges = myNudges(allN);
       // نظرها و پاسخ‌هایی که به من مربوط‌اند
@@ -960,8 +959,13 @@
         notifCritical = criticalList(
           (b.tasks || []).concat(adminAsTasks(b.admin) || []), canAny('alert.all') ? {includeExec: true, all: true} : {});
       }catch(e){ notifCritical = []; }
+      /* فقط بار کامل «تازه» حساب می‌شود؛ بار ناموفق جلوی تلاش بعدی را نمی‌گیرد */
+      notifAt = Date.now(); window.__notifAt = notifAt; notifTry = 0;
       refreshBell();
-    }catch(e){}
+    }catch(e){
+      console.warn('loadNotif', e && e.message);
+      if(!notifAt && notifTry < 3){ notifTry++; setTimeout(() => { loadNotif(false); }, 4000 * notifTry); }
+    }
   }
 
   let feedCache = [];
