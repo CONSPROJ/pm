@@ -92,6 +92,15 @@ lt.forEach((x, i) => { if(i % 9 === 0) x.link = att(i, 'نامه'); });
 const prevDay = addDays(T0, -1);
 const dayOf = d => ({rows: activities.filter(r => r.date_fa === d), prev_rows: activities.filter(r => r.date_fa === addDays(d, -1)), issues: issues.filter(r => r.date_fa === d), machines: []});
 function json(route, body, status){ return route.fulfill({status: status || 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(body)}); }
+/* MOCK_888=1: عکس گزارش روزانه، املاهای نادرست فضا با تطبیق ثبت‌شده، و بندهای صورتجلسهٔ خودم و همکاران (نزدیک موعد و عقب) */
+if(process.env.MOCK_888){
+  const svg = c => 'https://example.com/ph/' + c + '.jpg';
+  activities.slice(0, 3).forEach((r, i) => { r.photos = svg('rep' + i); r.zone = ['طبقه 5 · لابي شمالی', 'لابي', 'طبقه ۷'][i]; });
+  lists.push({kind: 'فضای طبقه', value: 'ALL¦لابی شمالی،راهروی اصلی'}, {kind: 'محل مستعار', value: 'لابي¦طبقهٔ ۱ · لابی شمالی'});
+  activities.slice(3, 9).forEach(r => { r.zone = 'طبقه 3 راهروي  اصلي'; });
+  [['آقای کاوه رستمی، آقای آرش صدری', -2, 'تحویل نقشهٔ کارگاهی نما'], ['صدری', -9, 'ارسال برنامهٔ هفتگی'], ['نیک‌پور', 3, 'اصلاح صورت مقادیر'], ['تأسیسات نوین', -20, 'تأمین داکت طبقه ۵'], ['آقای کاوه رستمی', 2, 'پاسخ به مشاور دربارهٔ دیتیل بام']]
+    .forEach(([o, d, t], i) => mn.unshift({id: 'z' + i, meeting_id: 'Z', created_at: '2026-10-01T08:00:00+00:00', date_fa: addDays(T0, -10), project: 'رویال آدرس رزیدنس', engineer: ENG[0], subject: 'جلسهٔ کارفرما', meet_date: addDays(T0, -10), category: 'اقدام', owner: o, action_date: addDays(T0, d), idx: String(i + 1), text: t, notify: 'درون‌سازمانی', done: false}));
+}
 async function install(page){
   /* دو پیمانکار هم عکس دارند (عکس غیرمربع) تا عکس پیمانکاران در نمودارها و فهرست‌ها هم سنجیده شود */
   await page.addInitScript(() => { try{ const u = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="130"><rect width="90" height="130" fill="#a75"/><circle cx="45" cy="50" r="22" fill="#fdb"/></svg>');
