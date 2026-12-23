@@ -60,7 +60,7 @@
     const P = supaBundle0(dateFa, prevFa); supaBundle.__hp = P;
     try{ return await P; }finally{ if(supaBundle.__hp === P) supaBundle.__hp = null; }
   }
-  async function supaBundle0(dateFa, prevFa){
+  async function supaBundle0(dateFa, prevFa, again){
     const fresh = heavyCache.data && (Date.now() - heavyCache.t) < HEAVY_TTL;
 
     // اگر بخش سنگین تازه است، فقط دادهٔ روز خوانده می‌شود
@@ -84,7 +84,7 @@
       });
     }
 
-    const phP = photosStart([dateFa, prevFa]);
+    const w0 = SUPA_W, phP = photosStart([dateFa, prevFa]);
     let j = null;
     try{ j = await b3Fetch(dateFa, prevFa); }catch(e){ j = null; }
     if(!j) j = await supaFetch('rpc/bundle2', {
@@ -106,6 +106,8 @@
       }catch(e){ LTR_DIR_COL = false; }
     }
     const map = (t, arr) => (arr || []).filter(x => t !== 'tasks' || !window.coTaskSpaceOk || window.coTaskSpaceOk(x)).map(r => fromSupa(t, r));
+    /* وسط این دریافت چیزی ذخیره شد: این بسته آن را ندارد؛ از نو خوانده می‌شود (حداکثر دو بار) */
+    if(SUPA_W !== w0 && (again || 0) < 2) return supaBundle0(dateFa, prevFa, (again || 0) + 1);
     const lists = {};
     (j.lists || []).forEach(x => {
       if(!lists[x.kind]) lists[x.kind] = [];
@@ -126,6 +128,7 @@
       try{ rvChainLoad(lists); }catch(e2){}
       try{ zmLoad(lists); }catch(e2){}
       try{ window.scdLoad(lists); }catch(e2){}
+      try{ window.askLoad(lists); }catch(e2){}
       try{ window.ltrMetaLoad && window.ltrMetaLoad(lists); }catch(e2){}
       try{ window.ctBaseLoad && window.ctBaseLoad(lists); }catch(e2){}
       try{ window.chatGroupsLoad && window.chatGroupsLoad(lists); }catch(e2){}

@@ -12,7 +12,7 @@
 
   /* وضعیت پنل کاربران؛ بیرون از تابع تا بعد از هر ذخیره و رندر دوباره
      تب، جست‌وجو و ردیف‌های باز همان‌طور بمانند. */
-  const umState = {tab:'users', q:'', f:'all', add:false, open:new Set()};
+  const umState = {tab:'users', q:'', f:'all', open:new Set()};
   /* نام و نام خانوادگی جدا: عنوان (آقای/خانم/مهندس…) + نام + نام خانوادگی؛
      همان رشتهٔ کامل ذخیره می‌شود تا با همهٔ رکوردهای قبلی سازگار بماند */
   const UM_TITLES = ['آقای', 'خانم', 'آقای مهندس', 'خانم مهندس', 'مهندس', 'دکتر', ''];
@@ -105,8 +105,6 @@
     /* یک گزینهٔ سطح دسترسی. جدا نوشته شد چون ساختنش وسط رشتهٔ طولانی
        یک‌بار به «+ +» و مقدار NaN ختم شده بود. */
     
-    /* ادمین می‌تواند خودش کاربر بسازد، بی‌آنکه طرف درخواست حساب بدهد.
-       برای کاربر تازه رمز موقت ساخته می‌شود. */
     /* ====== مدیریت کاربران v2 ======
        سه بخش جدا (کاربران، دسترسی‌ها، تطبیق نام‌ها) تا فهرست بلند نشود.
        هر کاربر یک ردیف جمع‌وجور است که با کلیک باز می‌شود. کلاس‌ها و
@@ -171,7 +169,7 @@
       +   '<span class="um-htx"><b>کاربران و دسترسی</b>'
       +   '<small>' + toFa(U.length) + ' کاربر<i class="um-dot"></i>' + toFa(nAct) + ' فعال'
       +     (pend.length ? '<i class="um-dot"></i><em>' + toFa(pend.length) + ' درخواست تازه</em>' : '') + '</small></span>'
-      +   '<button type="button" class="um-addbtn" id="umAddBtn" aria-expanded="' + (umState.add ? 'true' : 'false') + '">'
+      +   '<button type="button" class="um-addbtn" id="umAddBtn">'
       +     UM_I.plus + '<span>کاربر تازه</span></button>'
       + '</div>'
       + '<div class="um-kpis">'
@@ -199,26 +197,6 @@
       /* تطبیق فقط در «مرکز پرونده‌ها ← تطبیق و اصلاح داده‌ها» */
       + '</div>';
 
-    /* ادمین می‌تواند خودش کاربر بسازد، بی‌آنکه طرف درخواست حساب بدهد.
-       برای کاربر تازه یک رمز موقت تصادفی ساخته و فقط یک بار به ادمین نشان داده می‌شود. */
-    const addForm = '<div class="um-new u-new"' + (umState.add ? '' : ' hidden') + '>'
-      + '<div class="um-new-h"><b>افزودن کاربر تازه</b><small>یک رمز موقت ساخته می‌شود که فقط همان لحظه به شما نشان داده می‌شود؛ کاربر بار اول عوضش می‌کند.</small></div>'
-      + '<div class="um-grid">'
-      +   '<div class="um-nameset um-f-name">'
-      +     '<div class="field um-f um-f-ttl"><label>عنوان</label><select class="u-ttl">' + UM_TITLES.map(t => '<option value="' + esc(t) + '">' + esc(t || 'بدون عنوان') + '</option>').join('') + '</select></div>'
-      +     '<div class="field um-f"><label>نام</label><input type="text" class="u-fn" autocomplete="off" placeholder="مثلاً رضا"></div>'
-      +     '<div class="field um-f"><label>نام خانوادگی</label><input type="text" class="u-ln" autocomplete="off" placeholder="مثلاً مرادی"></div>'
-      +     '<input type="hidden" id="unName" class="u-name">'
-      +   '</div>'
-      +   '<div class="field um-f"><label for="unRole">سمت</label>' + roleSel('', 'unRole').replace(' class="u-role"', '') + '</div>'
-      +   '<div class="field um-f"><label for="unLvl">نوع دسترسی</label>' + lvlSel(3, 'unLvl', false, true).replace(' class="u-level"', '') + '</div>'
-      + '</div>'
-      + '<div class="um-new-f">'
-      +   '<span class="lvl-now" id="unNote"></span>'
-      +   '<button type="button" class="mini" id="umAddCancel">انصراف</button>'
-      +   '<button type="button" class="mini go" id="unAdd">' + UM_I.plus + 'افزودن کاربر</button>'
-      + '</div></div>';
-
     const pendHtml = pend.length ? '<div class="um-sec warn"><b>در انتظار تأیید</b><u>' + toFa(pend.length) + '</u></div>'
       + pend.map(p =>
           '<div class="um-row um-pend is-open" data-user-row="' + esc(p.name) + '">'
@@ -226,11 +204,8 @@
           +   '<span class="um-nm"><b>' + esc(p.name) + '</b><small>' + esc(p.role || 'بدون سمت') + '</small></span>'
           +   '<span class="um-chip warn">درخواست تازه</span></div>'
           + (window.idPendHtml ? window.idPendHtml(p.name) : '')
-          + '<div class="um-b"><div class="um-grid">'
-          +   '<div class="field um-f"><label>سمت</label>' + roleSel(p.role || '') + '</div>'
-          +   '<div class="field um-f"><label>نوع دسترسی</label>' + lvlSel(3, '', false, true) + '</div>'
-          + '</div><div class="um-acts">'
-          +   '<button type="button" class="mini go" data-u-approve="' + esc(p.name) + '">' + UM_I.save + 'تأیید و فعال‌سازی</button>'
+          + '<div class="um-b"><div class="um-acts">'
+          +   '<button type="button" class="mini go" data-u-approve="' + esc(p.name) + '">' + UM_I.save + 'بررسی و تأیید</button>'
           +   '<button type="button" class="mini danger um-push" data-u-reject="' + esc(p.name) + '">رد درخواست</button>'
           + '</div></div></div>').join('') : '';
 
@@ -311,7 +286,7 @@
 
     box.innerHTML = '<div class="um2">' + hero + tabs
       + '<div class="um-pane' + (umState.tab === 'users' ? ' on' : '') + '" data-umpane="users">'
-      +   addForm + pendHtml + (function(){
+      +   pendHtml + (function(){
             /* حساب تازه تا وقتی کارهای مانده‌اش (سمت، عکس، تغییر رمز موقت، عضویت پروژه) انجام نشده در این صف می‌ماند */
             const L = U.filter(u => !u.ct && u.active && !isAdminName(u.n)).map(u => { const miss = [];
               if(!String(u.role || '').trim()) miss.push('تعیین سمت');
@@ -402,57 +377,6 @@
         row.classList.toggle('is-open', on);
         uh.setAttribute('aria-expanded', on ? 'true' : 'false');
         if(on) umState.open.add(k); else umState.open.delete(k);
-        return;
-      }
-      if(e.target.closest('#umAddBtn, #umAddCancel')){
-        umState.add = e.target.closest('#umAddCancel') ? false : !umState.add;
-        const fm = box.querySelector('.um-new');
-        const ab = box.querySelector('#umAddBtn');
-        if(fm) fm.hidden = !umState.add;
-        if(ab) ab.setAttribute('aria-expanded', umState.add ? 'true' : 'false');
-        if(umState.add){
-          if(umState.tab !== 'users'){
-            const tb = box.querySelector('[data-umtab="users"]'); if(tb) tb.click();
-          }
-          const nm = box.querySelector('#unName'); if(nm) nm.focus();
-        }
-        return;
-      }
-      // افزودن کاربر تازه توسط ادمین
-      if(e.target.closest('#unAdd')){
-        const bt = e.target.closest('#unAdd');
-        const nm = String((document.getElementById('unName') || {}).value || '').trim();
-        const rl = String((document.getElementById('unRole') || {}).value || '').trim();
-        const lvSel = document.getElementById('unLvl'), lv = lvSel ? window.accLvOf(lvSel) : 3;
-        if(lvSel && /^x:/.test(lvSel.value)){ const pk = lvSel.closest('.lv-selw') && lvSel.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(!pk || !pk.value || pk.value === '__new'){ showDialog('warn', 'تیم بیرونی', 'تیم بیرونی این شخص را انتخاب کنید.'); return; } }
-        const note = document.getElementById('unNote');
-        if(nm.length < 3){
-          if(note){ note.style.color = 'var(--alert)'; note.textContent = 'نام کامل را بنویسید.'; }
-          return;
-        }
-        if(peopleRows.some(p => nameKey(p.name) === nameKey(nm))){
-          if(note){ note.style.color = 'var(--alert)'; note.textContent = 'این نام از قبل هست.'; }
-          return;
-        }
-        bt.disabled = true;
-        try{
-          await savePerson(nm, {role: rl || null, pending:false, active:true, must_change:true});
-          try{ await savePerson(nm, {level: lv}); }catch(e2){}
-          try{ if(lvSel) await window.accApply(nm, lvSel); }catch(e2){ showDialog('warn', 'تیم بیرونی', friendlyErr(e2)); }
-          const dl = document.getElementById('engineerList');
-          if(dl && !Array.from(dl.options).some(o => o.value === nm)){
-            const o = document.createElement('option'); o.value = nm; dl.appendChild(o);
-          }
-          clearNetCache();
-          umState.add = false;
-          umState.open.add(nameKey(nm));
-          await loadPeople();
-          await renderAdminPanel();
-          await pmShowTempPass(nm, 'کاربر ساخته شد');
-        }catch(err){
-          showDialog('err','ساخته نشد', friendlyErr(err));
-        }
-        bt.disabled = false;
         return;
       }
       // تصمیم ادمین دربارهٔ تطبیق نام‌ها
@@ -753,21 +677,7 @@
           await savePerson(name, {active: next});
           showDialog('ok','انجام شد', name + (next ? ' فعال شد.' : ' غیرفعال شد.'));
         }
-        if(app){
-          const rowEl = app.closest('[data-user-row]');
-          const rl2 = rowEl ? String((rowEl.querySelector('.u-role') || {}).value || '').trim() : '';
-          const lvS = rowEl ? rowEl.querySelector('.u-level') : null, lv2 = lvS ? window.accLvOf(lvS) : NaN;
-          try{ if(lvS) await window.accApply(name, lvS); }catch(ea){ showDialog('warn', 'تیم بیرونی', friendlyErr(ea)); return; }
-          await savePerson(name, {pending:false, active:true, must_change:false,
-            role: rl2 || null});
-          if(lv2 >= 1 && lv2 <= 6){ try{ await savePerson(name, {level: lv2}); }catch(e3){} }
-          // نام تازه به فهرست ورود هم اضافه شود
-          const dl = document.getElementById('engineerList');
-          if(dl && !Array.from(dl.options).some(o => o.value === name)){
-            const o = document.createElement('option'); o.value = name; dl.appendChild(o);
-          }
-          showDialog('ok','تأیید شد', name + ' فعال شد و با رمزی که هنگام درخواست گذاشته وارد می‌شود. اگر رمزش را ندارد، «بازنشانی رمز» را بزنید تا رمز موقت بگیرد.');
-        }
+        if(app){ window.invHubOpen('new', '', {src: 'pend', n: name}); return; }
         if(rej){
           if(confirm('درخواست ' + name + ' رد شود؟')){
             await supaFetch('people?name=eq.' + encodeURIComponent(name), {method:'DELETE'});

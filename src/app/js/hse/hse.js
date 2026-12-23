@@ -365,7 +365,7 @@
   window.hseRepRender = async function(){
     let R = document.getElementById('hseRep');
     if(!R){ const pv = document.getElementById('reportView'); if(!pv) return; R = document.createElement('div'); R.id = 'hseRep'; pv.parentNode.insertBefore(R, pv); }
-    if(!hseRepCan()){ R.innerHTML = '<div class="hr-w"><div class="hr-emp"><b>دسترسی ندارید</b><small>این گزارش برای مسئولان ایمنی و مدیریت است.</small></div></div>'; return; }
+    if(!hseRepCan()){ R.innerHTML = '<div class="hr-w"><div class="hr-emp"><b>دسترسی ندارید</b><small>این گزارش برای مسئولان ایمنی و مدیریت است.</small><button type="button" class="mini" data-myacc="hse">درخواست دسترسی</button></div></div>'; return; }
     if(!hrp.init){ hrp.init = 1; const T = toEn(todayShamsi()); hrp.from = T.slice(0, 8) + '01'; hrp.to = T; }
     if(!R.firstChild) R.innerHTML = '<div class="hr-w"><div class="hr-emp">در حال دریافت…</div></div>';
     await hseLoad();

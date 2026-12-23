@@ -15,6 +15,10 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   const has = (who, k) => p.evaluate(([w, k]) => canUser(w, k), [who, k]), all = () => p.evaluate(() => JSON.stringify(accPeople().map(x => [roleOf(x), PERM_CAPS.map(c => canUser(x, c.k) ? 1 : 0).join('')])));
   const rows = k => tables.lists.filter(r => r.kind === k).map(r => r.value);
   await open();
+  /* راه‌اندازی یک‌بارهٔ چارت (الگوی سمت‌ها) چند ثانیه پس از اولین ورود مدیر اجرا می‌شود؛ تا تمام نشده «پیش از تغییر» معنی ندارد */
+  for(let i = 0; i < 60 && !rows('قوانین سامانه').some(v => v.includes('"tplVer"')); i++) await p.waitForTimeout(500); await open();
+  /* همین سمت در چارت پایین‌دست دارد (کارشناس قراردادها)؛ ارث‌بری‌اش خاموش می‌شود تا فقط درجهٔ خودش سنجیده شود */
+  await p.click('.axs-d label:has-text("پایین‌دست‌هایش")'); await idle();
   /* پیش‌فرض‌های برنامه در فایل سرور (access_positions.sql) همین‌ها باشد؛ بازسازی: WRITE=1 */
   { const F = path.join(__dirname, '../../access_positions.sql'), sql = fs.readFileSync(F, 'utf8'), D = await p.evaluate(() => { const o = {caps: {}, roles: PERM_ROLE_DEF, def: {}, lib: {}};
       PERM_CAPS.forEach(c => { const x = capSec(ACC_CAP, c.k); if(x) o.caps[c.k] = x.m + ':' + x.n; }); OG_DEF.forEach(d => { if(!(d.n in o.def)) o.def[d.n] = d.up || ''; });
@@ -39,7 +43,8 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   reject = true; const b0 = await all(); await seg(MANY, 'qc', 3); ok('رد سرور', (await all()) === b0 && await p.evaluate(() => [...document.querySelectorAll('.modal-bg:not([hidden])')].some(x => x.offsetParent !== null || x.getClientRects().length)));
   reject = false; await open(); await p.selectOption(`[data-axsup="qc"][data-n="${POS}"]`, '*'); await idle();
   for(const m of ['qc', 'docs']){ await p.click(`[data-axsopen="${m}"]`); await p.click(`[data-axsreset="${m}"]`); await idle(); }
-  const end = JSON.parse(await all()); ok('برگشت به پیش‌فرض', JSON.stringify(end) === JSON.stringify(before));
+  const end = JSON.parse(await all()); ok('برگشت به پیش‌فرض: بقیه دست نخوردند', before.every((x, i) => x[0] === POS || x[1] === end[i][1]));
+  ok('برگشت به پیش‌فرض: تنظیم صریح برداشته شد', !rows('سمت سازمانی').some(v => v.startsWith(POS + '¦') && (JSON.parse(v.split('¦')[1]).ms || []).length) && await has(WHO, 'tab.admin') && !(await has(WHO, 'qc.manage')));
   /* نقش طرف‌های پروژه: انتخاب، اثر بر همان حساب، برگشت بی‌اثر */
   const EX = await p.evaluate(() => accPeople().find(x => !isAdminName(x))), mine = k => p.evaluate(([w, k]) => { extParty.set(nameKey(w), 'شرکت آزمون'); coTeamT.set('شرکت آزمون', 'emp'); return canUser(w, k); }, [EX, k]);
   const role = async k => { await p.click(`[data-axprole="${k}"]`); await p.click('#confirmModal:not([hidden]) button:text-is("ثبت"), .modal-bg:not([hidden]) button:text-is("ثبت")'); await idle(); };
@@ -56,5 +61,18 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   ok('محرمانه: فقط انتخاب‌شده', await sees(D.pick) && !(await sees(D.other)) && rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦') && v.includes(D.pick)));
   ok('کارت سند تازه شد', await p.evaluate(() => document.querySelector('#scT').innerText.includes('محرمانه، فقط برای')));
   await p.click('#scT [data-scd]'); await p.click('[data-scdoff]'); await p.click('button:text-is("برداشتن"):visible'); await p.waitForSelector('#scdM', {state: 'detached'}); ok('برداشتن محرمانه', await sees(D.other) && !rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦')));
+  /* عضویت: درخواست حساب بدون انتخاب دسترسی تأیید نمی‌شود؛ عضو تیم بیرونی فقط با تیمش؛ معرفی نماینده؛ درخواست دسترسی */
+  tables.people.push({name: 'آقای پویا کریمی', role: 'مشاور معماری', level: 3, pending: true, active: false}); const CO = 'مهندسین مشاور پارس طرح', SARA = 'خانم سارا بهرامی', ASK = 'آقای آرش صدری';
+  tables.lists.push({kind: 'پیشنهاد عضو', value: SARA + '¦' + JSON.stringify({by: 'آقای یزدانی', rel: 'org', org: CO, ot: 'cons', rl: 'طراح'}), project_id: 'p1'});
+  const ps = n => tables.people.find(x => x.name === n) || {}, ext = n => p.evaluate(x => extPartyOf(x), n), form = () => p.waitForFunction(() => document.querySelector('#invHubM .ivx-rq')), list = () => p.waitForFunction(() => document.querySelector('#invHubM') && !document.querySelector('#invHubM .ivx-rq, #invHubM [data-ivsend]'));
+  await p.evaluate(() => invHubOpen('req')); await p.click('[data-ivacc]'); await form(); ok('دسترسی از پیش انتخاب نشده', await p.inputValue('[data-ivl]') === ''); await p.click('[data-ivsend]'); ok('بی‌انتخاب تأیید نمی‌شود', ps('آقای پویا کریمی').pending === true);
+  await p.selectOption('[data-ivl]', 'x:cons'); await p.click('[data-ivsend]'); ok('تیم بیرونی بی‌نام تیم نمی‌شود', ps('آقای پویا کریمی').pending === true); await p.evaluate(() => { document.getElementById('msgModal').hidden = true; });
+  await p.selectOption('.acx-co', CO); await p.click('[data-ivsend]'); await list(); ok('تأیید با تیم', ps('آقای پویا کریمی').pending === false && ps('آقای پویا کریمی').active === true && await ext('آقای پویا کریمی') === CO);
+  await p.click('[data-onbok]'); await form(); ok('معرفی نماینده: تیم آماده است', await p.inputValue('[data-ivl]') === 'x:cons' && await p.inputValue('.acx-co') === CO); await p.click('[data-ivsend]'); await list();
+  ok('معرفی‌شده عضو شد', ps(SARA).active === true && await ext(SARA) === CO && !rows('پیشنهاد عضو').some(v => v.startsWith(SARA)));
+  const was = await p.evaluate(([n]) => [canUser(n, 'doc.contract'), canUser(n, 'co.approve'), JSON.stringify(accPeople().filter(x => x !== n).map(x => PERM_CAPS.map(c => +canUser(x, c.k)).join('')))], [ASK]);
+  await p.evaluate(async n => { await askPut(n, 'fin', {d: 1, w: 'پیگیری', at: ''}); document.querySelectorAll('.modal-bg.fx-bg').forEach(m => m.remove()); await invHubOpen('req'); }, ASK); await p.click('[data-askok]'); await p.waitForFunction(() => !askCount());
+  const now = await p.evaluate(([n]) => [canUser(n, 'doc.contract'), canUser(n, 'co.approve'), JSON.stringify(accPeople().filter(x => x !== n).map(x => PERM_CAPS.map(c => +canUser(x, c.k)).join('')))], [ASK]);
+  ok('درخواست دسترسی: فقط همان درجه، فقط همان نفر', !was[0] && now[0] && now[1] === was[1] && now[2] === was[2] && !rows('درخواست دسترسی').length);
   console.log('access: ' + n + ' آزمون، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('✗ ' + String(e.stack || e).slice(0, 900)); process.exit(1); });

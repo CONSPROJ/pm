@@ -55,6 +55,7 @@
     bg.setAttribute('data-dtype', type || 'err');
     document.getElementById('msgModalIcon').textContent = type === 'ok' ? '✓' : (type === 'warn' ? '!' : '✕');
     document.getElementById('msgModalText').textContent = text || '';
+    document.getElementById('msgModalAcc').hidden = !/^(دسترسی|اجازه) ندارید/.test(title || '');
     bg.hidden = false;
   }
   /* پنجرهٔ تأیید — به‌جای confirm مرورگر که در برخی مرورگرها بی‌اثر است */

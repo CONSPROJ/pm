@@ -17,6 +17,7 @@ const SCENES = [
   ['hub-loc', () => { window.dcOpen('loc'); }, '.phb-m'],
   ['hub-disc', () => { window.dcOpen('disc'); }, '.phb-m'],
   ['member-add', () => { window.invHubOpen('new'); }, '#invHubM'],
+  ['my-access', () => { window.myAccOpen('fin'); }, '#myaM'],
   ['ac-prj', () => { window.acOpen('prj'); }, '#acM'],
   /* فرم پرونده (مشخصات، تماس و بانکی، اسناد عمومی) و پروندهٔ تازه */
   ['ctc-names', () => { ctcOpen('تأسیسات نوین'); }, '#ctcModal'],

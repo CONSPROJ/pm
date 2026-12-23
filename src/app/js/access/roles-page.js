@@ -381,11 +381,10 @@
   }
   /* استثنای فردی: true مجاز، false ممنوع، null برداشتن استثنا */
   async function permUserSave(name, k, val){
-    const nk = nameKey(name);
-    permUserMap[nk] = permUserMap[nk] || {};
     const pre = name + '¦' + permKeyW(k) + '=';
     await listsSwap(PERM_USER_KIND, pre, val == null ? [] : [pre + (val ? '1' : '0')]);
-    if(val == null) delete permUserMap[nk][k]; else permUserMap[nk][k] = !!val;
+    /* نقشه پس از ذخیره گرفته می‌شود: وسط ذخیره ممکن است بازخوانی، آن را از نو ساخته باشد */
+    const nk = nameKey(name), u = permUserMap[nk] = permUserMap[nk] || {}; if(val == null) delete u[k]; else u[k] = !!val;
     clearNetCache();
   }
   /* جدول دوم «پیش‌فرض پیشنهادی» (PERM_PRESET) حذف شد؛ پیش‌فرض فقط def خود هر اجازه در PERM_CAPS است (یک منبع) */

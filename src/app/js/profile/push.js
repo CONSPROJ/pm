@@ -183,6 +183,7 @@
         row('pfTour', PF_I.help, 'راهنمای برنامه', 'معرفی بخش‌ها و راهنمای گام‌به‌گام')
       + ((() => { let M = []; try{ M = window.accSecMgrOf ? window.accSecMgrOf(activeUserName()) : []; }catch(e){} return M.length ? row('pfSecTeam', PF_I.shield, 'تیم بخش‌های من', 'مدیر ' + toFa(M.length) + ' بخش هستید؛ افراد هر سمت را تعیین کنید') : ''; })())
       + (!appInstalled() ? row('pfInstall', A2HS_ICON, 'افزودن به صفحهٔ اصلی', 'سامانه مثل یک برنامه روی گوشی باز می‌شود') : '')
+      + row('pfAcc', PF_I.user, 'دسترسی من', 'در هر بخش چه کاری می‌توانید بکنید؛ درخواست دسترسی')
       + row('pfSwitch', PF_I.swap, 'تغییر کاربر', 'ورود با نام دیگری روی همین دستگاه')
       + row('pfLogoutAll', PF_I.out, 'خروج از همهٔ دستگاه‌ها', 'همهٔ نشست‌های دیگر شما بسته می‌شود')
       + row('pfLogout', PF_I.out, 'خروج از حساب', 'نام شما از این دستگاه پاک می‌شود', 'danger'));

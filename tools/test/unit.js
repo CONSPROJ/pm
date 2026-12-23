@@ -176,10 +176,14 @@ eq('مبلغ منفی کوتاه می‌شود', (await lib('money')).arMoneySho
   const now = {}, set = o => { Object.keys(o).forEach(k => { if(o[k] == null) delete now[k]; else now[k] = o[k]; }); return X.partyMatch(k => now[k], DEF, r => P(r.k)); };
   eq('شناختن نقش', ['lead', 'partner', 'watch', 'min', 'std'].map(k => set(P(k))), ['lead', 'partner', 'watch', 'min', 'std']); eq('سفارشی', set({'docVis.contract.emp': 'none'}), ''); eq('اسناد محرمانه جدا از نقش', X.partyMatch(k => k === 'coCaps.emp' ? 'b1,d1,doc.secret' : '', DEF, r => P(r.k)), 'std'); eq('برگشت', set({'docVis.contract.emp': null}), 'std');
   eq('مقدار ذخیره', [X.ruleOrNull('own', 'own', ''), X.ruleOrNull('own', 'own', 'all'), X.ruleOrNull('all', 'own', ''), X.ruleOrNull(null, 'own', 'x')], [null, 'own', 'all', null]); }
-const heavyRace = async () => { const B = read('core/bundle-sync.js'), i = B.indexOf('  async function supaBundle0('), j = B.indexOf('    const phP = photosStart([dateFa, prevFa]);\n    let j = null;'), head = B.slice(i, j);
-  const run = async clear => { const q = {window: {}, Date, HEAVY_TTL: 1e6, heavyCache: {t: Date.now(), data: {admin: 'اسناد'}}, photosStart: async () => 0, photosApply(){}, fromSupa: (t, r) => r, supaFetch: async () => ({}), d3Fetch: async () => { if(clear) q.heavyCache = {t: 0, data: null}; return {rows: [], issues: [], machines: []}; }};
+const heavyRace = async () => { const B = read('core/bundle-sync.js'), i = B.indexOf('  async function supaBundle0('), j = B.indexOf('    const w0 = SUPA_W, phP'), head = B.slice(i, j);
+  const run = async clear => { const q = {window: {}, Date, SUPA_W: 0, HEAVY_TTL: 1e6, heavyCache: {t: Date.now(), data: {admin: 'اسناد'}}, photosStart: async () => 0, photosApply(){}, fromSupa: (t, r) => r, supaFetch: async () => ({}), d3Fetch: async () => { if(clear) q.heavyCache = {t: 0, data: null}; return {rows: [], issues: [], machines: []}; }};
     vm.createContext(q); vm.runInContext(head + "return {admin: 'از نو'}; }", q); return (await q.supaBundle0('', '')).admin; };
-  eq('بستهٔ روز از حافظه', await run(false), 'اسناد'); eq('پاک شدن حافظه وسط دریافت', await run(true), 'از نو'); };
+  eq('بستهٔ روز از حافظه', await run(false), 'اسناد'); eq('پاک شدن حافظه وسط دریافت', await run(true), 'از نو');
+  /* ذخیره وسط دریافت: نسخهٔ قدیمی کنار می‌رود و بسته از نو خوانده می‌شود؛ ذخیرهٔ پشت سر هم هم بی‌پایان نمی‌چرخد */
+  const re = B.slice(B.indexOf('    if(SUPA_W !== w0'), B.indexOf('\n', B.indexOf('    if(SUPA_W !== w0'))), big = async saves => { let n = 0; const q = {window: {}, Date, SUPA_W: 0, HEAVY_TTL: 1, heavyCache: {t: 0, data: null}, photosStart: async () => 0, b3Fetch: async () => { if(n++ < saves) q.SUPA_W++; return n; }};
+    vm.createContext(q); vm.runInContext(head + 'const w0 = SUPA_W; const j = await b3Fetch();\n' + re + '\nreturn j; }', q); return q.supaBundle0('', ''); };
+  eq('ذخیره وسط دریافت', [await big(0), await big(1), await big(9)], [1, 2, 3]); };
 /* ذخیرهٔ امن تنظیم‌ها (listsSwap) و ثبت یک‌پارچهٔ گزارش روزانه، با سروری که وسط کار خطا می‌دهد */
 const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf('  function listsQ('), z = D.indexOf('  async function supaFetch(path, opts){');
   const B = read('core/bundle-sync.js'), a2 = B.indexOf('  const RPT_T = '), z2 = B.indexOf('  // ثبت گزارش یا موارد اداری در Supabase');

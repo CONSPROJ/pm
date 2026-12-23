@@ -1,27 +1,34 @@
   /* ====== دعوت‌ها و درخواست‌ها — یک‌جا برای هر چیزی که منتظر تأیید یا دعوت است ======
-     درخواست حساب (از صفحهٔ ورود)، دعوت‌های فرستاده‌شدهٔ همین پروژه، دعوت عضو تازه، درخواست جایگاه چارت، افراد پیشنهادی و جایگاه‌های منتظر حساب. */
+     درخواست حساب (از صفحهٔ ورود)، دعوت‌های فرستاده‌شدهٔ همین پروژه، دعوت عضو تازه، درخواست جایگاه چارت، درخواست دسترسی، افراد پیشنهادی و جایگاه‌های منتظر حساب.
+     پذیرش هر عضو تازه، از هر راهی، با همان یک فرم است و تأییدکننده طرف، تیم و سمت را همان‌جا تعیین می‌کند (هیچ دسترسی‌ای خودکار داده نمی‌شود). */
   function invPid(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } }
-  window.invHubCount = () => { let n = 0; try{ n += (window.__peopleAll || []).filter(p => p.pending).length; }catch(e){} try{ n += og.req ? og.req.size : 0; n += og.prop ? og.prop.size : 0; n += ogSlotMatches().length; }catch(e){} return n; };
+  window.invHubCount = () => { let n = 0; try{ n += (window.__peopleAll || []).filter(p => p.pending).length; }catch(e){} try{ n += og.req ? og.req.size : 0; n += og.prop ? og.prop.size : 0; n += ogSlotMatches().length; }catch(e){} try{ n += window.askCount(); }catch(e){} return n; };
   /* pid: پروژه‌ای که عضو به آن اضافه می‌شود (خالی = پروژهٔ فعلی). کسی که فقط «ویرایش پروژه» دارد، حساب موجود را دعوت می‌کند */
-  window.invHubOpen = async function(tab, pid0){
+  /* rq: پذیرش یک درخواست در همان فرم: {src: 'pend' (درخواست حساب) یا 'prop' (پیشنهاد عضو), n: نام} */
+  window.invHubOpen = async function(tab, pid0, rq){
     const full = ogCanEdit(), P = () => pid0 || invPid(), pjN = () => (PJ.all.get(P()) || {}).name || '';
     if(!full && !(pid0 && canAny('pj.edit'))) return;
     try{ await Promise.all([ogReqLoad(true), onbLoad(true), loadPeople(true)]); }catch(e){}
-    const st = {tab: tab || 'req', addMode: full ? 'new' : 'old'};
+    const st = {tab: tab || 'req', addMode: full ? 'new' : 'old', rq: null}, hasAcc = n => (window.__peopleAll || []).find(p => !p.pending && nameKey(p.name) === nameKey(n));
+    const rqSet = (src, n) => { const p = (window.__peopleAll || []).find(x => x.pending && nameKey(x.name) === nameKey(n)), q = og.prop && og.prop.get(nameKey(n)); if(src === 'pend' ? !p : !q) return;
+      const a = src === 'prop' ? hasAcc(n) : null; st.tab = 'new';
+      st.rq = src === 'pend' ? {src, n: p.name, rl: p.role || '', d: 'درخواست حساب از صفحهٔ ورود' + (p.role ? ' · سمتی که خودش نوشته: ' + p.role : '')}
+        : {src, n: a ? a.name : q.n, q, acc: !!a, rl: q.rl || (a && ogRoleOf(a.name)) || '', mob: q.mob || '', org: q.org || '', ot: q.ot || '', d: ['پیشنهاد ' + (q.by || ''), q.org ? 'عضو تیم «' + q.org + '»' : ONB_REL[q.rel] || '', a ? 'حساب دارد' : 'حساب ندارد', q.mob ? toFa(q.mob) : ''].filter(Boolean).join(' · ')}; };
+    if(rq) rqSet(rq.src, rq.n);
     const m = fxModal('invHubM', 'دعوت‌ها و درخواست‌ها', 'هر چیزی که منتظر تأیید شماست یا دعوتش رفته؛ حساب برای همهٔ پروژه‌ها یکی است و پروژه فقط عضویت می‌دهد.', '', true);
     const B = m.querySelector('.fx-bd');
     const paint = () => {
       try{ if(pjSt.v === 'mem' && document.querySelector('#pjModal:not([hidden]) #pjBody')) pjPaint(); }catch(e){}   // فهرست اعضای پشت همین پنجره هم تازه می‌شود
       const pid = P(), pend = (window.__peopleAll || []).filter(p => p.pending), mem = window.pjMembersOf ? window.pjMembersOf(pid) : [], invs = mem.filter(x => x.state === 'دعوت');
-      const nReq = pend.length + (og.req ? og.req.size : 0) + (og.prop ? og.prop.size : 0) + ogSlotMatches().length;
+      const nReq = window.invHubCount();
       const tabs = [['req', 'منتظر تأیید', nReq], ['inv', 'دعوت‌های فرستاده‌شده', invs.length], ['new', 'افزودن عضو', 0]].slice(full ? 0 : 1);
       let h = '<div class="ivh-tabs">' + tabs.map(([k, t, n]) => '<button type="button" class="' + (st.tab === k ? 'on' : '') + '" data-ivtab="' + k + '">' + t + (n ? '<u>' + toFa(n) + '</u>' : '') + '</button>').join('') + '</div>';
       if(st.tab === 'req'){
-        h += pend.length ? '<div class="ogq"><div class="ogq-h"><b>درخواست حساب</b><span>' + toFa(pend.length) + '</span><small>از صفحهٔ ورود؛ با تأیید، حساب فعال می‌شود' + (pid !== 'p1' ? ' و به همین پروژه دعوت می‌شود' : '') + '. دسترسی از روی سمت تعیین می‌شود.</small></div>'
+        h += pend.length ? '<div class="ogq"><div class="ogq-h"><b>درخواست حساب</b><span>' + toFa(pend.length) + '</span><small>از صفحهٔ ورود؛ هنگام تأیید، تیم، سمت و دسترسی را تعیین می‌کنید.' + (pid !== 'p1' ? ' و به همین پروژه دعوت می‌شود' : '') + '. دسترسی از روی سمت تعیین می‌شود.</small></div>'
           + pend.map(p => '<div class="ogq-r">' + avatarHtml(p.name, 'sm', true) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.role || 'بدون سمت') + '</small>' + (window.idPendHtml ? window.idPendHtml(p.name) : '') + '</span>'
-            + '<button type="button" class="dz-b pri" data-ivacc="' + esc(p.name) + '">تأیید</button><button type="button" class="dz-b" data-ivrej="' + esc(p.name) + '">رد</button></div>').join('') + '</div>' : '';
-        h += ogReqListHtml() + onbPropHtml();
-        if(!nReq) h += '<div class="ivh-empty"><b>چیزی منتظر تأیید نیست</b><small>درخواست‌های حساب، جایگاه چارت و افراد پیشنهادی این‌جا می‌آیند.</small></div>';
+            + '<button type="button" class="dz-b pri" data-ivacc="' + esc(p.name) + '">بررسی و تأیید</button><button type="button" class="dz-b" data-ivrej="' + esc(p.name) + '">رد</button></div>').join('') + '</div>' : '';
+        h += ogReqListHtml() + window.askListHtml() + onbPropHtml();
+        if(!nReq) h += '<div class="ivh-empty"><b>چیزی منتظر تأیید نیست</b><small>درخواست‌های حساب، دسترسی، جایگاه چارت و افراد پیشنهادی این‌جا می‌آیند.</small></div>';
       }else if(st.tab === 'inv'){
         let isA = false; try{ isA = isAdminUser(); }catch(e){}
         /* مدیر می‌تواند دعوت‌ها را خودش تأیید کند (عضو فعال بی‌انتظار پذیرش) */
@@ -36,26 +43,29 @@
         /* افزودن عضو در یک قدم (مثل سامانه‌های بزرگ): نام → نوع دسترسی و تیم → سمت. حساب نداشت؟ همین‌جا ساخته می‌شود و رمز موقت یک بار نشان داده می‌شود.
            پروژهٔ اصلی: عضو مستقیم؛ پروژهٔ دیگر: حساب تازه عضو مستقیم، حساب موجود دعوت می‌گیرد */
         /* افزودن عضو: دو حالت «شخص تازه» (مشخصات کامل و الزامی) و «حساب موجود»؛ بعد «دسترسی در این پروژه» */
-        const isAdm = (function(){ try{ return isAdminUser(); }catch(e){ return false; } })(), mode = st.addMode || 'new';
+        const isAdm = (function(){ try{ return isAdminUser(); }catch(e){ return false; } })(), mode = st.addMode || 'new', R = st.rq;
         const F = (k, t, req, inner, wide) => '<label class="ivf' + (wide === 1 ? ' w' : wide === 2 ? ' s2' : '') + '"><u>' + t + (req ? ' <i>*</i>' : '') + '</u>' + inner + '</label>';
         const inp = (k, ph, type) => '<input data-ivf="' + k + '" type="' + (type || 'text') + '" placeholder="' + ph + '" autocomplete="off"' + (type === 'tel' ? ' dir="ltr" inputmode="tel"' : type === 'email' ? ' dir="ltr"' : '') + '>';
         h += '<div class="ivh-new ivx">'
-          + '<div class="ivx-seg"' + (full ? '' : ' hidden') + '><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
-          + '<section class="ivx-s"><h5>مشخصات</h5><div class="ivx-g">'
+          + (R ? '<div class="ivx-rq">' + avatarHtml(R.n, 'md', true) + '<span><b>' + esc(R.n) + '</b><small>' + esc(R.d) + '</small></span><button type="button" class="mini" data-ivback="1">برگشت به فهرست</button></div>' : '<div class="ivx-seg"' + (full ? '' : ' hidden') + '><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
+          +   '<section class="ivx-s"><h5>مشخصات</h5><div class="ivx-g">'
           + (mode === 'new'
               ? F('ttl', 'عنوان', 0, '<select data-ivf="ttl">' + UM_TITLES.map(t => '<option value="' + esc(t) + '">' + esc(t || 'بدون عنوان') + '</option>').join('') + '</select>', 2)
                 + F('fn', 'نام', 1, inp('fn', 'مثلاً رضا'), 2) + F('ln', 'نام خانوادگی', 1, inp('ln', 'مثلاً مرادی'), 2)
                 + F('mob', 'تلفن همراه', 1, inp('mob', '۰۹۱۲ …', 'tel')) + F('mail', 'ایمیل', 0, inp('mail', 'name@example.com', 'email'))
                 + F('org', 'شرکت یا سازمان', 0, inp('org', 'برای تیم بیرونی خودکار از نام تیم')) + F('disc', 'رشته / تخصص', 0, '<select data-ivf="disc"><option value="">—</option>' + ONB_DISC.map(d => '<option>' + esc(d) + '</option>').join('') + '</select>')
               : F('n', 'حساب', 1, '<input data-ivn="1" list="ivhAcc" placeholder="جست‌وجوی نام حساب…" autocomplete="off"><datalist id="ivhAcc">' + A.map(a => '<option value="' + esc(a) + '">').join('') + '</datalist>', 1))
-          + '</div></section>'
+          + '</div></section>')
           + '<section class="ivx-s"><h5>دسترسی در این پروژه</h5><div class="ivx-g">'
-          + F('acc', 'نوع دسترسی', 1, '<span class="lv-selw"><select data-ivl="1">' + window.lvOptGroups(3, true) + '</select><button type="button" class="lv-help" data-lvguide="1">؟</button></span>', 1)
-          + F('rl', 'سمت', 0, '<input data-ivr="1" list="ivhPos" placeholder="انتخاب از سمت‌های پروژه…" autocomplete="off"><datalist id="ivhPos">' + pos.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>', 1)
-          + '</div>' + (pid !== 'p1' && isAdm ? '<label class="ivh-auto"><input type="checkbox" data-ivauto="1" checked><span>عضویت مستقیم، بی‌نیاز به پذیرش دعوت</span></label>' : '') + '</section>'
-          + '<div class="ivh-na"><small>' + (mode === 'new' ? 'حساب ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود؛ شخص بار اول رمزش را عوض می‌کند.' : pid === 'p1' ? 'سمت و دسترسی همین حساب به‌روز می‌شود.' : 'حساب موجود به این پروژه اضافه می‌شود.') + '</small><button type="button" class="mini go" data-ivsend="1">' + (mode === 'new' ? 'ساخت حساب و افزودن' : 'افزودن') + '</button></div></div>';
+          + F('acc', 'نوع دسترسی', 1, '<span class="lv-selw"><select data-ivl="1">' + (R && !R.acc ? '<option value="">— انتخاب کنید —</option>' : '') + (pid === invPid() ? window.lvOptGroups(R && R.acc ? levelOf(R.n) : 3, R && R.acc ? R.n : true) : window.lvOptGroups(3)) + '</select><button type="button" class="lv-help" data-lvguide="1">؟</button></span>', 1)
+          + F('rl', 'سمت', 0, '<input data-ivr="1" list="ivhPos" value="' + esc(R ? R.rl : '') + '" placeholder="انتخاب از سمت‌های پروژه…" autocomplete="off"><datalist id="ivhPos">' + pos.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>', 1)
+          + '</div>' + (pid !== invPid() ? '<small class="ivx-n">برای عضو تیم بیرونی (مشاور، پیمانکار، کارفرما)، اول وارد همان پروژه شوید تا تیمش را انتخاب کنید.</small>' : '') + (pid !== 'p1' && isAdm && (!R || R.acc) ? '<label class="ivh-auto"><input type="checkbox" data-ivauto="1" checked><span>عضویت مستقیم، بی‌نیاز به پذیرش دعوت</span></label>' : '') + '</section>'
+          + '<div class="ivh-na"><small>' + (R && R.src === 'pend' ? 'شخص با رمزی که خودش گذاشته وارد می‌شود و فقط همین دسترسی را می‌گیرد.' : mode === 'new' && !(R && R.acc) ? 'حساب ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود؛ شخص بار اول رمزش را عوض می‌کند.' : pid === 'p1' ? 'سمت و دسترسی همین حساب به‌روز می‌شود.' : 'حساب موجود به این پروژه اضافه می‌شود.') + '</small><button type="button" class="mini go" data-ivsend="1">' + (R ? 'تأیید عضویت' : mode === 'new' ? 'ساخت حساب و افزودن' : 'افزودن') + '</button></div></div>';
       }
       B.innerHTML = h;
+      /* پذیرش درخواست: نوع دسترسی را مدیر انتخاب می‌کند؛ اگر نمایندهٔ یک تیم معرفی کرده، همان تیم آماده است */
+      if(st.tab === 'new' && st.rq && !st.rq.acc){ const R = st.rq, s = B.querySelector('[data-ivl]'); s.value = R.org && s.querySelector('option[value="x:' + R.ot + '"]') ? 'x:' + R.ot : '';
+        if(s.value){ s.dispatchEvent(new Event('change', {bubbles: true})); const c = B.querySelector('.acx-co'); if(c){ if(!Array.from(c.options).some(o => o.value === R.org)) c.lastElementChild.insertAdjacentHTML('beforebegin', '<option>' + esc(R.org) + '</option>'); c.value = R.org; } } }
     };
     paint();
     /* نام موجود است یا حساب تازه؟ */
@@ -63,13 +73,9 @@
       const hit = v && A.find(a => nameKey(a) === nameKey(v)); h.textContent = !v ? '' : hit ? 'حساب موجود' + (P() === 'p1' ? '؛ سمت و دسترسی‌اش به‌روز می‌شود' : '؛ به این پروژه دعوت می‌شود') : 'حساب تازه ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود'; h.classList.toggle('new', !!v && !hit); });
     B.addEventListener('click', async e => {
       const t = e.target;
-      const tb = t.closest('[data-ivtab]'); if(tb){ st.tab = tb.dataset.ivtab; paint(); return; }
-      const ac = t.closest('[data-ivacc]'); if(ac){ const n = ac.dataset.ivacc, p = (window.__peopleAll || []).find(x => nameKey(x.name) === nameKey(n)) || {}; ac.disabled = true;
-        try{ const L = 3; await savePerson(n, {pending: false, active: true, must_change: false}); try{ await savePerson(n, {level: L}); }catch(er){}
-          /* پروژهٔ غیراصلی: تأیید درخواست یعنی عضو فعال همین پروژه */
-          if(P() !== 'p1' && window.pjMemSet) await window.pjMemSet(P(), n, {role: p.role || '', level: L, state: 'فعال'});
-          try{ clearNetCache(); }catch(er){}
-          await loadPeople(true); try{ shrToast(n + ' تأیید شد'); }catch(er){} paint(); }catch(er){ ac.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
+      const tb = t.closest('[data-ivtab]'); if(tb || t.closest('[data-ivback]')){ st.tab = tb ? tb.dataset.ivtab : 'req'; st.rq = null; paint(); return; }
+      const ac = t.closest('[data-ivacc]'); if(ac){ rqSet('pend', ac.dataset.ivacc); paint(); return; }
+      const ak = t.closest('[data-askok], [data-askno]'); if(ak){ ak.disabled = true; try{ await window.askAnswer(ak.dataset.n, ak.dataset.m, 'askok' in ak.dataset); shrToast('askok' in ak.dataset ? 'دسترسی داده شد' : 'درخواست رد شد'); paint(); }catch(er){ ak.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
       const rj = t.closest('[data-ivrej]'); if(rj){ const n = rj.dataset.ivrej; if(!(await askConfirm('رد درخواست', 'درخواست حساب «' + n + '» رد و حذف شود؟', 'رد'))) return;
         try{ await supaFetch('people?name=eq.' + encodeURIComponent(n) + '&pending=eq.true', {method: 'DELETE'}); await loadPeople(true); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
       const ac2 = t.closest('[data-ivact], [data-ivactall]'); if(ac2){ ac2.disabled = true; const pid = P(), L = ac2.dataset.ivact ? [ac2.dataset.ivact] : (window.pjMembersOf ? window.pjMembersOf(pid) : []).filter(x => x.state === 'دعوت').map(x => x.name);
@@ -79,35 +85,37 @@
       const cn = t.closest('[data-ivcancel]'); if(cn){ const n = cn.dataset.ivcancel; if(!(await askConfirm('لغو دعوت', 'دعوت «' + n + '» لغو شود؟', 'لغو دعوت'))) return; try{ await window.pjMemDel(P(), n); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
       const md = t.closest('[data-ivmode]'); if(md){ st.addMode = md.dataset.ivmode; paint(); return; }
       const sd = t.closest('[data-ivsend]'); if(sd){ const A = window.listNamesAll ? window.listNamesAll() : [], fv = k => String((B.querySelector('[data-ivf="' + k + '"]') || {}).value || '').trim().replace(/\s+/g, ' ');
-        const newMode = (st.addMode || 'new') === 'new';
-        let n0 = newMode ? [fv('ttl'), fv('fn'), fv('ln')].filter(Boolean).join(' ') : String((B.querySelector('[data-ivn]') || {}).value || '').trim().replace(/\s+/g, ' ');
-        let n = A.find(a => nameKey(a) === nameKey(n0)); const isNew = newMode;
+        const R = st.rq, pend = !!R && R.src === 'pend', newMode = !R && (st.addMode || 'new') === 'new';
+        let n0 = R ? R.n : newMode ? [fv('ttl'), fv('fn'), fv('ln')].filter(Boolean).join(' ') : String((B.querySelector('[data-ivn]') || {}).value || '').trim().replace(/\s+/g, ' ');
+        let n = A.find(a => nameKey(a) === nameKey(n0)); const isNew = newMode || (!!R && !pend && !n), fresh = isNew || pend;
         if(newMode){
           if(!fv('fn')){ try{ needField(B.querySelector('[data-ivf="fn"]'), 'نام را بنویسید'); }catch(er){} return; }
           if(!fv('ln')){ try{ needField(B.querySelector('[data-ivf="ln"]'), 'نام خانوادگی را بنویسید'); }catch(er){} return; }
           const mob = toEn(fv('mob')).replace(/[\s-]/g, ''); if(!/^(\+98|0098|0)?9\d{9}$/.test(mob)){ try{ needField(B.querySelector('[data-ivf="mob"]'), 'شمارهٔ همراه درست نیست (مثلاً ۰۹۱۲۳۴۵۶۷۸۹)'); }catch(er){} return; }
           if(fv('mail') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fv('mail'))){ try{ needField(B.querySelector('[data-ivf="mail"]'), 'ایمیل درست نیست'); }catch(er){} return; }
           if(n){ showDialog('warn', 'این نام هست', '«' + n + '» از قبل حساب دارد؛ از «حساب موجود» انتخابش کنید.'); return; }
-        } else if(!n){ try{ needField(B.querySelector('[data-ivn]'), 'حساب را از فهرست انتخاب کنید'); }catch(er){} return; }
-        const rl = String((B.querySelector('[data-ivr]') || {}).value || '').trim(), lvS = B.querySelector('[data-ivl]'), L = lvS ? window.accLvOf(lvS) : 3, pid = P(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
+        } else if(!R && !n){ try{ needField(B.querySelector('[data-ivn]'), 'حساب را از فهرست انتخاب کنید'); }catch(er){} return; }
+        const rl = String((B.querySelector('[data-ivr]') || {}).value || '').trim(), lvS = B.querySelector('[data-ivl]'), L = lvS && lvS.value ? window.accLvOf(lvS) : 3, pid = P(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
+        if(lvS && !lvS.value){ needField(lvS, 'نوع دسترسی این شخص را انتخاب کنید'); return; }
         if(lvS && /^x:/.test(lvS.value)){ const pk = lvS.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(!pk || !pk.value || pk.value === '__new'){ showDialog('warn', 'تیم بیرونی', 'تیم بیرونی این شخص را انتخاب کنید.'); return; } }
         sd.disabled = true;
         try{
-          if(isNew){ n = n0; await savePerson(n, {pending: false, active: true, must_change: true}); if(pid !== 'p1') try{ await window.p1xSet(n, true); }catch(er){}
+          if(fresh){ n = n0; await savePerson(n, {pending: false, active: true, must_change: !pend}); if(pid !== 'p1') try{ await window.p1xSet(n, true); }catch(er){}
             /* پروندهٔ عضو (همان که فرم خوش‌آمد پر می‌کند): از همین‌جا پیش‌پر می‌شود */
             try{ let org = fv('org'); if(!org && lvS && /^x:/.test(lvS.value)){ const pk = lvS.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(pk && pk.value && pk.value !== '__new') org = pk.value; }
-              const prf = {mob: toEn(fv('mob')).replace(/[\s-]/g, ''), mail: fv('mail'), org, disc: fv('disc'), by: activeUserName(), at: todayShamsi()}; Object.keys(prf).forEach(k => { if(!prf[k]) delete prf[k]; });
+              if(R && !org && og.prf && og.prf.has(nameKey(n))) throw 0; const prf = {mob: toEn(fv('mob') || (R && R.mob) || '').replace(/[\s-]/g, ''), mail: fv('mail'), org, disc: fv('disc'), by: activeUserName(), at: todayShamsi()}; Object.keys(prf).forEach(k => { if(!prf[k]) delete prf[k]; });
               await ogSaveRowNow(ONB_PRF, n, prf); (og.prf = og.prf || new Map()).set(nameKey(n), Object.assign({n}, prf)); }catch(er){} }
-          if(pid === 'p1' && full){ if(!isNew) try{ await window.p1xSet(n, false); }catch(er){} await savePerson(n, {role: rl || null}); try{ await savePerson(n, {level: L}); }catch(e2){} }
-          else if(isNew) await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
+          if(pid === 'p1' && full){ if(!fresh) try{ await window.p1xSet(n, false); }catch(er){} await savePerson(n, {role: rl || null}); try{ await savePerson(n, {level: L}); }catch(e2){} }
+          else if(fresh) await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
           else if((B.querySelector('[data-ivauto]') || {}).checked){ await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
             await nudgeTo(n, 'دعوت پروژه', 'به پروژهٔ «' + pjN() + '» اضافه شدید', (rl ? 'با سمت ' + rl + '. ' : '') + 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
           else { await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'دعوت'});
             await nudgeTo(n, 'دعوت پروژه', 'دعوت به پروژهٔ «' + pjN() + '»', (rl ? 'با سمت ' + rl + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', pid).catch(() => {}); }
           if(lvS && here) await window.accApply(n, lvS);
+          if(R && R.q) await onbDone(R.q, n, true);
           try{ clearNetCache(); await loadPeople(true); }catch(e2){}
-          if(isNew) await pmShowTempPass(n, 'عضو تازه ساخته شد'); else shrToast(pid === 'p1' ? n + ' به‌روز شد' : (B.querySelector('[data-ivauto]') || {}).checked ? n + ' عضو پروژه شد' : 'دعوت برای ' + n + ' رفت');
-          st.tab = (pid !== 'p1' && !isNew) ? 'inv' : 'new'; paint(); }
+          if(isNew) await pmShowTempPass(n, 'عضو تازه ساخته شد'); else shrToast(pend ? n + ' تأیید شد و می‌تواند وارد شود' : pid === 'p1' ? n + ' به‌روز شد' : (B.querySelector('[data-ivauto]') || {}).checked ? n + ' عضو پروژه شد' : 'دعوت برای ' + n + ' رفت');
+          st.tab = R ? 'req' : (pid !== 'p1' && !isNew) ? 'inv' : 'new'; st.rq = null; paint(); }
         catch(er){ sd.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
       /* تأیید/رد جایگاه و پیشنهادها با همان کنترل‌های سراسری؛ بعدش فهرست تازه شود */
       if(t.closest('[data-ogqok], [data-ogqno], [data-onbok], [data-onbno], [data-ogslot]')) setTimeout(paint, 900);
@@ -195,7 +203,7 @@
     try{
       if(s0){ if(!(await askConfirm('یکی کردن', 'درخواست «' + from + '» حذف شود و این نام، نام دیگرِ حساب «' + to + '» شود؟\nشخص با حساب «' + to + '» وارد می‌شود.', 'یکی کن'))) return;
         b.disabled = true; await window.idAlias(from, to); await supaFetch('people?name=eq.' + encodeURIComponent(from) + '&pending=eq.true', {method: 'DELETE'}); try{ shrToast('یکی شد؛ «' + from + '» → «' + to + '»'); }catch(er){} }
-      else{ b.disabled = true; const row = b.closest('[data-user-row]'), ap = row && row.querySelector('[data-u-approve]'); await window.idAlias(to, from); if(ap) ap.click(); try{ shrToast('«' + to + '» به حساب «' + from + '» وصل شد'); }catch(er){} }
+      else{ b.disabled = true; await window.idAlias(to, from); window.invHubOpen('new', '', {src: 'pend', n: from}); try{ shrToast('«' + to + '» به حساب «' + from + '» وصل شد'); }catch(er){} }
       try{ await loadPeople(true); }catch(er){} try{ window.renderAdminPanel && window.renderAdminPanel(); }catch(er){}
     }catch(err){ b.disabled = false; showDialog('err', 'انجام نشد', friendlyErr(err)); }
   }, true);
@@ -261,7 +269,7 @@
     return '<div class="prfi ' + (cls || '') + '"><div class="prfi-h"><b>اطلاعات تکمیلی</b><small>ثبت‌شده توسط خود فرد</small></div><dl>' + R.map(([k, v]) => '<div><dt>' + k + '</dt><dd' + (k === 'ایمیل' || k === 'تلفن همراه' ? ' dir="ltr"' : '') + '>' + esc(v) + '</dd></div>').join('') + '</dl></div>'; };
   window.onbPrfOf = n => { try{ if(!og.prf) onbLoad().then(() => { try{ if(document.getElementById('pfPrf')) renderProfile(); }catch(e){}
       try{ document.querySelectorAll('[data-prfi]').forEach(el => { const h = window.prfInfoHtml(el.dataset.prfi, el.dataset.prfc); if(h && h.indexOf('data-prfi') < 0) el.outerHTML = h; else el.remove(); }); }catch(e){} }); return og.prf ? og.prf.get(nameKey(n)) || null : null; }catch(e){ return null; } };
-  const ONB_REL = {sub: 'زیردست', peer: 'هم‌تراز'};
+  const ONB_REL = {sub: 'زیردست', peer: 'هم‌تراز', org: 'عضو تیم'};
   function onbSlotHtml(){
     if(!ogCanEdit()) return ''; let L = []; try{ L = window.ogSlotMatches ? window.ogSlotMatches() : []; }catch(e){} if(!L.length) return '';
     return '<div class="ogq"><div class="ogq-h"><b>جایگاه‌های چارت منتظر حساب</b><span>' + toFa(L.length) + '</span><small>این افراد پیش از ساختن حساب در چارت آمده‌اند و حسابی با نام مشابه پیدا شد؛ با «اتصال»، جایگاه و سمت به همان حساب داده می‌شود.</small></div>'
@@ -275,12 +283,12 @@
   function onbPropHtml(){
     const SL = onbSlotHtml();
     if(!og.prop || !og.prop.size || !ogCanEdit()) return SL;
-    return SL + '<div class="ogq"><div class="ogq-h"><b>افراد پیشنهادی</b><span>' + toFa(og.prop.size) + '</span><small>اعضا نفرات تیمشان را پیشنهاد داده‌اند؛ با تأیید، برای همان حساب (یا حساب تازه) دعوت‌نامهٔ این پروژه می‌رود و جایگاهش در چارت آماده می‌شود.</small></div>'
+    return SL + '<div class="ogq"><div class="ogq-h"><b>افراد پیشنهادی</b><span>' + toFa(og.prop.size) + '</span><small>اعضا و نمایندهٔ تیم‌ها این نفرات را معرفی کرده‌اند؛ هنگام تأیید، تیم، سمت و دسترسی هر نفر را تعیین می‌کنید.</small></div>'
       + Array.from(og.prop.values()).map(q => { let M = []; try{ M = idMatch(q.n, 70).filter(x => x.src.has('acc') && x.sc < 100); }catch(e){}
         const has = (window.__peopleAll || []).some(p => nameKey(p.name) === nameKey(q.n) && !p.pending);
-        return '<div class="ogq-r">' + avatarHtml(q.n, 'sm', true) + '<span><b>' + esc(q.n) + '</b><small>' + esc([ONB_REL[q.rel] || '', q.by ? 'پیشنهاد ' + q.by : '', q.rl || '', q.mob || '', has ? 'حساب دارد' : 'حساب ندارد'].filter(Boolean).join(' · ')) + '</small>'
+        return '<div class="ogq-r">' + avatarHtml(q.n, 'sm', true) + '<span><b>' + esc(q.n) + '</b><small>' + esc([q.org ? 'عضو تیم «' + q.org + '»' : ONB_REL[q.rel] || '', q.by ? 'پیشنهاد ' + q.by : '', q.rl || '', q.mob || '', has ? 'حساب دارد' : 'حساب ندارد'].filter(Boolean).join(' · ')) + '</small>'
           + (M.length ? '<small class="idm-w">شاید همان: ' + M.map(x => '<button type="button" class="lnk" data-onbas="' + esc(q.n) + '" data-onbto="' + esc(x.n) + '">' + esc(x.n) + '</button>').join('، ') + '</small>' : '') + '</span>'
-          + '<button type="button" class="dz-b pri" data-onbok="' + esc(q.n) + '">تأیید و دعوت</button><button type="button" class="dz-b" data-onbno="' + esc(q.n) + '">رد</button></div>'; }).join('') + '</div>';
+          + '<button type="button" class="dz-b pri" data-onbok="' + esc(q.n) + '">بررسی و تأیید</button><button type="button" class="dz-b" data-onbno="' + esc(q.n) + '">رد</button></div>'; }).join('') + '</div>';
   }
   window.onbPropHtml = onbPropHtml;
   document.addEventListener('click', async e => {
@@ -288,26 +296,23 @@
     if(as){ e.preventDefault(); e.stopPropagation(); const q = og.prop && og.prop.get(nameKey(as.dataset.onbas)); if(!q) return; const to = as.dataset.onbto;
       try{ await ogSaveRow(ONB_PROP, q.n, null); og.prop.delete(nameKey(q.n)); const q2 = Object.assign({}, q, {n: to}); delete q2.n; await ogSaveRow(ONB_PROP, to, q2); og.prop.set(nameKey(to), Object.assign({n: to}, q2)); ogRepaintChart(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
     const ok = e.target.closest && e.target.closest('[data-onbok]'), no = e.target.closest && e.target.closest('[data-onbno]'); if(!ok && !no) return;
-    e.preventDefault(); e.stopPropagation(); const b = ok || no, n = b.dataset.onbok || b.dataset.onbno, q = og.prop && og.prop.get(nameKey(n)); if(!q) return; b.disabled = true;
-    try{
-      if(ok){
-        const has = (window.__peopleAll || []).some(p => nameKey(p.name) === nameKey(n) && !p.pending);
-        if(!has){ await savePerson(n, {role: q.rl || null, active: true, pending: false, must_change: true}); }
-        /* جایگاه: زیردستِ پیشنهاددهنده، یا هم‌ترازش (زیر همان سرپرست) */
-        let up = '';
-        if(q.rel === 'sub') up = q.by || '';
-        else{ try{ const bo = ogBoss(q.by); up = bo ? (bo.t === 'p' ? bo.n : (bo.t === 'e' ? 'e:' + normName(bo.n) : (bo.t === 'g' ? 'g:' + bo.k : ''))) : ''; }catch(er){} }
-        const o = {side: q.side || (og.per.get(nameKey(q.by)) || {}).side || '', up, fl: []};
-        await ogSaveRow(OG_PER_KIND, n, o); og.per.set(nameKey(n), Object.assign({n}, o));
-        { let pid = 'p1'; try{ pid = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(er){} if(pid !== 'p1' && window.pjMemSet) await window.pjMemSet(pid, n, {role: q.rl || '', level: 3, state: 'فعال'}); }
-        if(!has) showDialog('ok', 'حساب ساخته و دعوت شد', '«' + n + '» حساب تازه گرفت و دعوت‌نامهٔ این پروژه برایش رفت. از «کاربران» برایش رمز موقت بسازید (بازنشانی رمز) و به خودش بدهید؛ بعد از ورود، دعوت را می‌پذیرد و فرم تکمیل اطلاعاتش باز می‌شود.');
-        try{ await loadPeople(true); }catch(er){}
-      }
-      await ogSaveRow(ONB_PROP, n, null); og.prop.delete(nameKey(n));
-      try{ if(q.by) await nudgeTo(q.by, 'تلنگر', ok ? 'پیشنهاد شما تأیید شد' : 'پیشنهاد شما رد شد', n + (ok ? ' به پروژه دعوت شد.' : ' به پروژه اضافه نشد.')); }catch(er){}
-      try{ shrToast(ok ? n + ' دعوت شد' : 'پیشنهاد رد شد'); }catch(er){} ogRepaintChart(); try{ homeRender(); }catch(er){}
-    }catch(err){ b.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
+    e.preventDefault(); e.stopPropagation(); const n = (ok || no).dataset.onbok || (ok || no).dataset.onbno, q = og.prop && og.prop.get(nameKey(n)); if(!q) return;
+    if(ok){ window.invHubOpen('new', '', {src: 'prop', n}); return; }
+    no.disabled = true; try{ await onbDone(q, n, false); shrToast('پیشنهاد رد شد'); }catch(err){ no.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
   }, true);
+  /* بستن یک پیشنهاد: پس از پذیرش، جایگاه چارت آماده می‌شود (زیردستِ پیشنهاددهنده یا کنارش؛ عضو تیم بیرونی جایگاهش از تیمش می‌آید) */
+  async function onbDone(q, n, ok){
+    if(ok && q.rel !== 'org'){ let up = '';
+      if(q.rel === 'sub') up = q.by || '';
+      else{ try{ const bo = ogBoss(q.by); up = bo ? (bo.t === 'p' ? bo.n : (bo.t === 'e' ? 'e:' + normName(bo.n) : (bo.t === 'g' ? 'g:' + bo.k : ''))) : ''; }catch(er){} }
+      const o = {side: q.side || (og.per.get(nameKey(q.by)) || {}).side || '', up, fl: []}; await ogSaveRow(OG_PER_KIND, n, o); og.per.set(nameKey(n), Object.assign({n}, o)); }
+    await ogSaveRow(ONB_PROP, q.n, null); og.prop.delete(nameKey(q.n));
+    if(q.by) try{ await nudgeTo(q.by, 'تلنگر', ok ? 'پیشنهاد شما تأیید شد' : 'پیشنهاد شما رد شد', n + (ok ? ' عضو پروژه شد.' : ' به پروژه اضافه نشد.')); }catch(er){}
+    ogRepaintChart(); try{ homeRender(); }catch(er){}
+  }
+  /* معرفی عضو تازه از فضای سازمان: مدیر پروژه تأیید می‌کند و حساب می‌سازد */
+  window.onbPropose = async (n, q) => { const o = Object.assign({by: activeUserName(), at: todayShamsi()}, q); await onbLoad(); await ogSaveRowNow(ONB_PROP, n, o); og.prop.set(nameKey(n), Object.assign({n}, o));
+    for(const a of (window.pjAdminsCur ? window.pjAdminsCur() : [])) if(nameKey(a) !== nameKey(o.by)) await nudgeTo(a, 'تلنگر', 'عضو تازه منتظر تأیید است', o.by + '، «' + n + '» را معرفی کرد.', '', {from: o.by}).catch(() => {}); };
 
   /* ---- فرم تکمیل اطلاعات (اولین ورود به پروژه) ---- */
   const ONB_DEG = ['دیپلم', 'کاردانی', 'کارشناسی', 'کارشناسی ارشد', 'دکتری'];

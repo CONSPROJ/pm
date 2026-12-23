@@ -333,7 +333,7 @@
   window.attRender = async function(){
     const A0 = document.getElementById('attArea'); if(!A0) return;
     const A = document.getElementById('attBody') || A0, TB = document.getElementById('attTabs'), HD = document.getElementById('attHead');
-    if(!window.attCanAny()){ if(HD) HD.hidden = true; A.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>ثبت ورود و خروج برای دارندگان اجازهٔ «ثبت ورود و خروج» است (مثلاً نگهبانی).</small></div></div>'; return; }
+    if(!window.attCanAny()){ if(HD) HD.hidden = true; A.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>ثبت ورود و خروج برای دارندگان اجازهٔ «ثبت ورود و خروج» است (مثلاً نگهبانی).</small><button type="button" class="mini" data-myacc="crew">درخواست دسترسی</button></div></div>'; return; }
     if(!atn.rd) atn.rd = axToday();
     if(!A.firstChild) A.innerHTML = '<div class="ax-ld">در حال دریافت…</div>';
     try{ await Promise.all([attLoadCfg(), attLoadMonth(attYm(atn.rd)), attLoadMonth(attYm(axToday()))]); }catch(e){}
@@ -377,7 +377,7 @@
   window.attRepRender = async function(){
     let R = document.getElementById('atnRep');
     if(!R){ const pv = document.getElementById('reportView'); if(!pv) return; R = document.createElement('div'); R.id = 'atnRep'; pv.parentNode.insertBefore(R, pv); }
-    if(!attCanV()){ R.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>برای دیدن این گزارش اجازهٔ «دیدن گزارش ورود و خروج» لازم است.</small></div></div>'; return; }
+    if(!attCanV()){ R.innerHTML = '<div class="ax-w"><div class="ax-emp">' + AXI.clock + '<b>دسترسی ندارید</b><small>برای دیدن این گزارش اجازهٔ «دیدن گزارش ورود و خروج» لازم است.</small><button type="button" class="mini" data-myacc="crew">درخواست دسترسی</button></div></div>'; return; }
     if(!atn.day) atn.day = axToday();
     if(!R.firstChild) R.innerHTML = '<div class="ax-ld">در حال دریافت…</div>';
     try{ await Promise.all([attLoadCfg(), attLoadMonth(attYm(atn.day))]); }catch(e){}

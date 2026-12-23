@@ -384,10 +384,13 @@
       throw er;
     }
     const txt = await res.text();
+    if(!isGet) SUPA_W++;
     if(isGet){ ofcPut(dk, txt); if(OFC.used && navigator.onLine){ OFC.used = false; OFC.at = 0; setTimeout(ofcBack, 0); } }
     if(o.__text) return txt;
     return txt ? JSON.parse(txt) : null;
   }
+  /* شمارندهٔ نوشتن‌های تمام‌شده: خواندنی که پیش از یک ذخیره شروع شده، نباید نسخهٔ قدیمی را روی تغییر تازه بنشاند */
+  var SUPA_W = 0;
   var SUPA_INFL = new Map(), SUPA_RC = new Map();   // درخواست‌های در جریان، و حافظهٔ ۳ ثانیه‌ای خواندن‌های یکسان (با هر نوشتن پاک می‌شود)
   /* ====== حالت آفلاین — نسخهٔ ذخیرهٔ خواندن‌ها ======
      هر خواندن موفق از سرور (GET و تابع‌های فقط‌خواندنی) در IndexedDB همین دستگاه نگه داشته می‌شود (برای هر کاربر جدا).
