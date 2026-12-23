@@ -1,51 +1,8 @@
   /* ====== ارسال ====== */
-  async function post(payload, timeoutMs){
+  async function post(payload){
     clearNetCache();
-    if(BACKEND === 'supabase') return await supaPost(payload);
-    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const timer = setTimeout(() => { if(ctrl) ctrl.abort(); }, timeoutMs || 25000);
-    try{
-      const res = await fetch(SCRIPT_URL, {
-        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
-      });
-      if(!res.ok) return {state:'failed', detail:'کد ' + res.status};
-      let data = null;
-      try{ data = await res.json(); }catch(e){}
-      if(data && data.ok === false) return {state:'failed', detail: data.error || 'سرور درخواست را رد کرد'};
-      if(data && data.ok === true && typeof data.added === 'number' && data.added === 0)
-        return {state:'failed', detail:'هیچ ردیفی در فایل ثبت نشد'};
-      return {state:'confirmed'};
-    }catch(err){
-      // اگر پاسخ نیامد، یک ارسال بدون انتظارِ پاسخ انجام و سپس بررسی می‌شود
-      try{
-        fetch(SCRIPT_URL, {method:'POST', mode:'no-cors',
-          headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
-        return {state:'sent'};
-      }catch(e){ return {state:'failed', detail:'اتصال برقرار نشد'}; }
-    }finally{
-      clearTimeout(timer);
-    }
+    return await supaPost(payload);
   }
-  async function verify(payload, tries){
-    const n = tries || 3;
-    for(let i = 0; i < n; i++){
-      clearNetCache();
-      const ok = await verifyOnce(payload);
-      if(ok) return true;
-      await new Promise(r => setTimeout(r, 1500));
-    }
-    return false;
-  }
-  async function verifyOnce(payload){
-    try{
-      const day = await fetchDay(payload.date);
-      const f = payload.contractors[0] || {};
-      if(f.name) return day.rows.some(r => pick(r,F.engineer) === payload.engineer && pick(r,F.contractor) === f.name);
-      return day.issues.concat(day.machines).some(r => pick(r,F.engineer) === payload.engineer);
-    }catch(e){ return false; }
-  }
-
   // پیش از ثبت گزارش روزانه، یادآوری کپی متن
   let submitConfirmed = false;
   const cfModal = document.getElementById('confirmModal');
@@ -77,10 +34,10 @@
      در فرم باز کند و اصلاح کند؛ با ثبت، گزارش تازه جای قبلی می‌نشیند. */
   let editReplace = null;     // {date, eng, ids:{activities:[], issues:[], machines:[]}}
   let dupOkKey = '';          // «جدا ثبت شود» برای این روز و این نفر انتخاب شده
-  async function existingReport(d, eng, proj){
+  async function existingReport(d, eng, proj, strict){
     if(!d || !eng) return null;
     let day = null;
-    try{ clearNetCache(); day = await fetchDay(d); }catch(e){ return null; }
+    try{ await rptHalfClean(); clearNetCache(); day = await fetchDay(d); }catch(e){ if(strict) throw e; return null; }
     const mine = r => !r.__balance && nameKey(pick(r,F.engineer) || '') === nameKey(eng)
       && (!proj || !pick(r,F.project) || String(pick(r,F.project)).trim() === String(proj).trim());
     const ex = {rows: (day.rows || []).filter(mine), issues: (day.issues || []).filter(mine), machines: (day.machines || []).filter(mine)};
@@ -138,7 +95,7 @@
     clearTimeout(dupT);
     dupT = setTimeout(async () => {
       const nb = document.getElementById('dupNote');
-      if(!nb || reportType() === 'admin'){ if(nb) nb.hidden = true; return; }
+      if(!nb) return;
       editBannerSync();
       if(editReplace) return;
       const d = normDate(dateInput.value), eng = document.getElementById('engineerName').value.trim() || activeUserName();
@@ -293,20 +250,7 @@
       needField(document.getElementById(!raw.project ? 'projectName' : 'engineerName') || document.getElementById('secW1'), miss.join(' و ') + ' را تکمیل کنید');
       return;
     }
-    const isAdmin = raw.type === 'admin';
-    const adm = collectAdmin();
-    const admCount = adm.statements.filter(x => x.contractName || x.number || x.amount).length
-      + adm.contracts.filter(x => x.title || x.number).length
-      + adm.minutes.filter(x => x.subject || x.items.length).length
-      + adm.letters.filter(x => x.subject || x.number).length;
-
-    if(isAdmin){
-      if(!admCount){
-        msg('err','موردی وارد نشده است.');
-        showDialog('warn','گزارش خالی است','حداقل یک مورد در بخش‌های گزارش اداری وارد کنید.');
-        return;
-      }
-    }else if(!contractors.length && !issues.length && !machines.length){
+    if(!contractors.length && !issues.length && !machines.length){
       msg('err','گزارش خالی است.');
       showDialog('warn','گزارش خالی است','حداقل یک پیمانکار، یک مشکل یا یک مورد ماشین‌آلات وارد کنید.');
       scrollToSection(document.getElementById('secW2'));
@@ -315,14 +259,16 @@
 
     /* گزارش تکراری: اگر همین نفر برای همین روز گزارش دارد و در حال
        ویرایش همان نیست، اول پرسیده می‌شود. */
-    if(!isAdmin && !submitConfirmed){
+    if(!submitConfirmed){
       const k = d + '|' + nameKey(raw.engineer);
       const editing = editReplace && editReplace.date === d && nameKey(editReplace.eng) === nameKey(raw.engineer);
       if(!editing && dupOkKey !== k){
         if(dupChecking) return;
         dupChecking = true;
         let ex = null;
-        try{ ex = await existingReport(d, raw.engineer, raw.project); }finally{ dupChecking = false; }
+        try{ ex = await existingReport(d, raw.engineer, raw.project, true); }
+        catch(err){ msg('err', 'گزارش ثبت نشد.'); showDialog('err', 'گزارش ثبت نشد', 'گزارش‌های قبلی همین روز خوانده نشد، پس برای جلوگیری از ثبت دوباره چیزی فرستاده نشد. نوشته‌های شما در فرم می‌ماند.\n' + friendlyErr(err)); return; }
+        finally{ dupChecking = false; }
         if(ex){
           const ch = await askChoice('برای این روز گزارش ثبت کرده‌اید',
             'گزارش ' + toFa(d) + ' شما قبلاً ثبت شده است (' + exSummary(ex) + '). می‌خواهید همان گزارش را ویرایش کنید؟',
@@ -343,17 +289,14 @@
 
     // همه‌چیز درست است؛ حالا یادآوری کپی متن پیش از ثبت
     // (فقط برای گزارش روزانه، و فقط یک بار)
-    if(!isAdmin && !submitConfirmed){
+    if(!submitConfirmed){
       if(cfModal.hidden) cfModal.hidden = false;
       return;
     }
     submitConfirmed = false;
     submitting = true;
 
-    const payload = isAdmin ? {
-      type:'admin', date:d, project:raw.project, engineer:raw.engineer,
-      statements: adm.statements, contracts: adm.contracts, minutes: adm.minutes, letters: adm.letters
-    } : {
+    const payload = {
       type:'daily',
       date:d, project:raw.project, engineer:raw.engineer, contractors, issues, machines,
       machineNames: (raw.machines || []).map(m => m.name).filter(Boolean),
@@ -361,7 +304,7 @@
       totalOstad: contractors.reduce((s,c) => s+num(c.ostad),0),
       totalShagerd: contractors.reduce((s,c) => s+num(c.shagerd),0)
     };
-    if(!isAdmin) payload.totalWorkers = payload.totalOstad + payload.totalShagerd;
+    payload.totalWorkers = payload.totalOstad + payload.totalShagerd;
 
     submitBtn.disabled = true;
     const sTx = submitBtn.querySelector('.db-tx');
@@ -372,7 +315,6 @@
     try{
       r = await post(payload);
       ok = r.state === 'confirmed';
-      if(r.state === 'sent') ok = await verify(payload);
     }catch(err){
       r = {state:'failed', detail: friendlyErr(err)};
     }finally{
@@ -385,8 +327,8 @@
     if(ok){
       const mm = document.getElementById('chatModal');
       if(mm) mm.hidden = true;
-      const wasEdit = !isAdmin && !!(editReplace && editReplace.date === d && nameKey(editReplace.eng) === nameKey(payload.engineer));
-      const delOk = isAdmin ? true : await finishEditReplace(d, payload.engineer);
+      const wasEdit = !!(editReplace && editReplace.date === d && nameKey(editReplace.eng) === nameKey(payload.engineer));
+      const delOk = await finishEditReplace(d, payload.engineer);
       dupOkKey = '';
       { const nb = document.getElementById('dupNote'); if(nb){ nb.hidden = true; nb.innerHTML = ''; } }
       msg('ok', wasEdit ? 'گزارش ویرایش شد.' : 'گزارش ثبت شد.');
@@ -396,9 +338,9 @@
       else{ const cN = new Set(contractors.map(c => String(c.name || '').trim()).filter(Boolean));
         repDonePop({title: wasEdit ? 'گزارش ویرایش شد' : 'گزارش ثبت شد',
           sub: wasEdit ? 'گزارش ' + toFa(d) + ' با نسخهٔ اصلاح‌شده جایگزین شد.' : 'گزارش روزانهٔ ' + toFa(d) + (raw.project ? ' — ' + raw.project : '') + ' ثبت شد.',
-          stats: isAdmin ? [] : [[cN.size, 'پیمانکار', 'sky'], [payload.totalOstad + payload.totalShagerd, 'نفر نیرو', 'ok'], [issues.length, 'مانع', 'bad'], [(raw.machines || []).filter(m => m && m.name).length, 'ماشین‌آلات', 'warn']],
+          stats: [[cN.size, 'پیمانکار', 'sky'], [payload.totalOstad + payload.totalShagerd, 'نفر نیرو', 'ok'], [issues.length, 'مانع', 'bad'], [(raw.machines || []).filter(m => m && m.name).length, 'ماشین‌آلات', 'warn']],
           list: Array.from(cN), by: payload.engineer,
-          viewLabel: isAdmin ? '' : 'دیدن ثبت‌شده‌ها',
+          viewLabel: 'دیدن ثبت‌شده‌ها',
           onView: () => { const b = document.getElementById('mineBlock'); if(b && !b.hidden) b.scrollIntoView({behavior: 'smooth', block: 'start'}); }}); }
       remember('projectList', [payload.project]);
       remember('engineerList', [payload.engineer]);
@@ -410,21 +352,15 @@
       setTimeout(syncLists, 1200);
       mineEng = payload.engineer;
       mineDate = d;
-      if(!isAdmin) showJustSent(payload);
+      showJustSent(payload);
       resetForm(false);
       dateInput.value = d;
       viewDate.value = d;
       refreshDateLong();
-      if(!isAdmin) setTimeout(() => loadMine(payload.engineer, d), 500);
-      if(!isAdmin && lastDate === d) setTimeout(loadReports, 1500);
+      setTimeout(() => loadMine(payload.engineer, d), 500);
+      if(lastDate === d) setTimeout(loadReports, 1500);
       // اعلان «گزارش ثبت‌نشده» همین حالا بررسی و پاک می‌شود
-      if(!isAdmin) setTimeout(() => { try{ checkMissingReports(); }catch(e){} }, 1200);
-    }else if(r.state === 'sent'){
-      mineEng = payload.engineer; mineDate = d;
-      if(!isAdmin) showJustSent(payload);
-      msg('warn','گزارش ارسال شد اما ثبت آن تأیید نشد.');
-      showDialog('warn','تأیید نشد',
-        'گزارش ارسال شد ولی ثبت آن تأیید نشد. اطلاعات فرم پاک نشده است؛ با دکمهٔ به‌روزرسانی بررسی کنید.');
+      setTimeout(() => { try{ checkMissingReports(); }catch(e){} }, 1200);
     }else{
       msg('err','ارسال انجام نشد.');
       showDialog('err','ثبت انجام نشد',

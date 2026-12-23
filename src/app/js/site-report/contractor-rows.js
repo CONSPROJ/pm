@@ -70,7 +70,7 @@
     const hit = rwSugCache.get(k); if(hit && Date.now() - hit.t < 10 * 60 * 1000) return hit.v;
     let L = [];
     try{ L = (allRows || []).filter(r => sameEntity(pick(r,F.contractor) || '', name)).map(r => ({a: pick(r,F.activity), s: pick(r,F.skill), d: pick(r,F.date)})); }catch(e){}
-    if(L.length < 4 && BACKEND === 'supabase'){
+    if(L.length < 4){
       try{ const rw = await supaFetch('activities?select=activity,skill,date_fa&contractor=eq.' + encodeURIComponent(name) + '&activity=not.is.null&order=id.desc&limit=60') || [];
         L = L.concat(rw.map(x => ({a: x.activity, s: x.skill, d: x.date_fa}))); }catch(e){}
     }
@@ -102,12 +102,10 @@
     btn.disabled = true;
     try{
       let rows = [];
-      if(BACKEND === 'supabase'){
-        const last = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(me) + '&date_fa=lt.' + encodeURIComponent(d0) + '&order=date_fa.desc&limit=1') || [];
-        const ld = last[0] && last[0].date_fa;
-        if(ld) rows = await supaFetch('activities?select=contractor,skill,ostad,shagerd,zone,subzone,activity&engineer=eq.' + encodeURIComponent(me) + '&date_fa=eq.' + encodeURIComponent(ld) + '&order=id.asc&limit=200') || [];
-        rows.ld = ld;
-      }
+      const last = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(me) + '&date_fa=lt.' + encodeURIComponent(d0) + '&order=date_fa.desc&limit=1') || [];
+      const ld = last[0] && last[0].date_fa;
+      if(ld) rows = await supaFetch('activities?select=contractor,skill,ostad,shagerd,zone,subzone,activity&engineer=eq.' + encodeURIComponent(me) + '&date_fa=eq.' + encodeURIComponent(ld) + '&order=id.asc&limit=200') || [];
+      rows.ld = ld;
       rows = (rows || []).filter(x => x.contractor && !isAmani(x.contractor));
       if(!rows.length){ showDialog('warn', 'گزارش قبلی پیدا نشد', 'پیش از این تاریخ گزارشی از شما ثبت نشده است.'); return; }
       /* ردیف‌های خالی فعلی کنار می‌روند؛ ردیف‌های پرشده می‌مانند */

@@ -119,12 +119,8 @@
   }
   const mqSave = recSave;
   async function mqSaveMany(kind, ids){
-    for(let i = 0; i < ids.length; i += 150){
-      const P = ids.slice(i, i + 150);
-      await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&or=(' + P.map(id => 'value.like.' + encodeURIComponent(String(id).replace(/[*%_,()]/g, '') + '¦*')).join(',') + ')', {method: 'DELETE'}).catch(() => {});
-      const M = mqMap(kind), body = P.filter(id => M.has(id)).map(id => ({kind, value: id + '¦' + JSON.stringify(M.get(id))}));
-      if(body.length) await listsPut(body, 'merge');
-    }
+    const M = mqMap(kind);
+    await listsSwap(kind, ids.map(id => id + '¦'), ids.filter(id => M.has(id)).map(id => id + '¦' + JSON.stringify(M.get(id))));
     try{ clearNetCache(); }catch(e){}
   }
   /* ذخیرهٔ خودکار: چند تغییر پشت سر هم یک بار */

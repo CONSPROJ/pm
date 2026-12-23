@@ -529,7 +529,6 @@
       rows: async () => (adminAll || []).filter(a => a && a.kind === kind && a.row).map(a => { const o = {}; XL_DOC[kind].forEach(c => { o[c.t] = exact(a.row, c.t) || ''; });
         if(kind === 'statement' || kind === 'contract') o['وضعیت'] = exact(a.row, 'وضعیت رسیدگی') || ''; if(kind === 'minute'){ o['موضوع جلسه'] = pick(a.row, AD.mSubject) || ''; o['تاریخ جلسه'] = pick(a.row, AD.mMeet) || ''; } return o; }),
       save: async (R, prog) => {
-        const key = {statement:'statements', contract:'contracts', minute:'minutes', letter:'letters', design:'designs'}[kind];
         const me = activeUserName() || ''; let ok = 0, fail = 0; const created = [];
         let items = [];
         if(kind === 'minute'){
@@ -543,9 +542,8 @@
         for(let i = 0; i < items.length; i += 40){
           const part = items.slice(i, i + 40), cnt = kind === 'minute' ? part.reduce((s, g) => s + g.n, 0) : part.length;
           if(kind === 'minute') part.forEach(g => delete g.n);
-          const payload = {type: 'admin', date: todayShamsi(), project: (document.getElementById('projectName') || {}).value || '', engineer: me}; payload[key] = part;
-          const r = await post(payload); if(r && r.state !== 'failed') ok += cnt; else fail += cnt; done += cnt; prog(Math.min(total, done), total);
-          (r && r.created || []).forEach(c => created.push(c));
+          const r = await docCreate(kind, part, {by: me}); if(r.ok) ok += cnt; else fail += cnt; done += cnt; prog(Math.min(total, done), total);
+          created.push(...r.created);
         }
         return {ok, fail, created}; },
       after: () => { setTimeout(() => { try{ loadAdmin(); }catch(e){} }, 400); }

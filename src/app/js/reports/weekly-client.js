@@ -106,10 +106,8 @@
       if(!(await askConfirm('ثبت صورتجلسه', toFa(items.length) + ' بند' + (due ? ' با موعد اقدام ' + toFa(due) : ' بدون موعد') + ' در صورتجلسهٔ «جلسهٔ هماهنگی هفتگی» ثبت شود؟ مسئول هر بند پیگیری را می‌بیند.', 'ثبت'))) return;
       sv.disabled = true; sv.textContent = 'در حال ثبت…';
       const me = activeUserName() || '';
-      const payload = {type: 'admin', date: t0, project: (document.getElementById('projectName') || {}).value || '', engineer: me,
-        minutes: [{subject: 'جلسهٔ هماهنگی هفتگی ' + toFa(t0), meetDate: t0, category: 'اجرایی', owner: me, actionDate: due, items}]};
-      const r = await post(payload);
-      if(r && r.state !== 'failed'){ m.remove(); try{ clearNetCache(); }catch(er){} try{ shrToast('صورتجلسه با ' + toFa(items.length) + ' بند ثبت شد'); }catch(er){} setTimeout(() => { try{ loadAdmin(); }catch(er){} }, 400); }
+      const r = await docCreate('minute', [{subject: 'جلسهٔ هماهنگی هفتگی ' + toFa(t0), meetDate: t0, category: 'اجرایی', owner: me, actionDate: due, items}], {date: t0, by: me});
+      if(r.ok){ m.remove(); try{ clearNetCache(); }catch(er){} try{ shrToast('صورتجلسه با ' + toFa(items.length) + ' بند ثبت شد'); }catch(er){} setTimeout(() => { try{ loadAdmin(); }catch(er){} }, 400); }
       else { sv.disabled = false; sv.textContent = 'ثبت صورتجلسه'; showDialog('warn', 'ثبت نشد', lastServerError || 'اتصال برقرار نشد؛ دوباره تلاش کنید.'); } });
   }
   window.mtgOpen = mtgOpen;

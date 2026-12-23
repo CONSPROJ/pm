@@ -175,7 +175,7 @@
   /* درخواست هم‌زمان برای همان روز یکی می‌شود */
   const bundleBusy = new Map();
   function fetchBundle(d){
-    const key = (BACKEND === 'supabase' ? 'sb:' : 'gs:') + (d || 'all');
+    const key = 'sb:' + (d || 'all');
     if(bundleCache.key === key && bundleCache.data && (Date.now() - bundleCache.t) < NET_TTL) return Promise.resolve(bundleCache.data);
     if(bundleBusy.has(key)) return bundleBusy.get(key);
     const p = fetchBundle0(d); bundleBusy.set(key, p);
@@ -183,49 +183,23 @@
     return p;
   }
   async function fetchBundle0(d){
-    const key = (BACKEND === 'supabase' ? 'sb:' : 'gs:') + (d || 'all');
+    const key = 'sb:' + (d || 'all');
     if(bundleCache.key === key && bundleCache.data && (Date.now() - bundleCache.t) < NET_TTL)
       return bundleCache.data;
-    if(BACKEND === 'supabase'){
-      const sb = await supaBundle(d || '', d ? (prevDay(d) || '') : '');
-      bundleCache = {key, data: sb, t: Date.now()};
-      window.__pmData = window.__pmData || Date.now();   /* پردهٔ آغاز: دادهٔ پروژه رسید */
-      if(sb.avatars && Object.keys(sb.avatars).length) avatars = sb.avatars;
-      try{ applyLinkLists(sb.lists); }catch(e){}
-      try{ ctrCanonBundle(sb); }catch(e){}
-      try{ window.coScopeBundle && window.coScopeBundle(sb); }catch(e){}
-      return sb;
-    }
-    const j = await getJSON(SCRIPT_URL + '?bundle=1' + (d ? '&date=' + encodeURIComponent(d) : ''));
-    const data = {
-      day: (j && j.day) ? j.day : {rows:[], issues:[], machines:[]},
-      admin: (j && j.admin) ? j.admin : {statements:[], contracts:[], minutes:[], letters:[], designs:[]},
-      tasks: Array.isArray(j && j.tasks) ? j.tasks : [],
-      lists: (j && j.lists) || null,
-      avatars: (j && j.avatars) || null
-    };
-    bundleCache = {key, data, t: Date.now()};
-    if(data.avatars && typeof data.avatars === 'object') avatars = data.avatars;
-    window.__pmData = window.__pmData || Date.now();
-    try{ applyLinkLists(data.lists); }catch(e){}
-    try{ ctrCanonBundle(data); }catch(e){}
-    try{ window.coScopeBundle && window.coScopeBundle(data); }catch(e){}
-    return data;
+    const sb = await supaBundle(d || '', d ? (prevDay(d) || '') : '');
+    bundleCache = {key, data: sb, t: Date.now()};
+    window.__pmData = window.__pmData || Date.now();   /* پردهٔ آغاز: دادهٔ پروژه رسید */
+    if(sb.avatars && Object.keys(sb.avatars).length) avatars = sb.avatars;
+    try{ applyLinkLists(sb.lists); }catch(e){}
+    try{ ctrCanonBundle(sb); }catch(e){}
+    try{ window.coScopeBundle && window.coScopeBundle(sb); }catch(e){}
+    return sb;
   }
   function clearBundle(){ bundleCache = {key:'', data:null, t:0}; rangeMemo.clear(); rangeCache = {key:'', rows:[], issues:[], machines:[]}; try{ hrCardMemo.clear(); }catch(e){} }
 
   async function fetchDay(d){
-    if(BACKEND === 'supabase'){
-      const b = await fetchBundle(d);
-      return b.day || {rows:[], issues:[], machines:[]};
-    }
-    const j = await getJSON(SCRIPT_URL + '?date=' + encodeURIComponent(d));
-    if(Array.isArray(j)) return legacySplit(j);
-    return {
-      rows: Array.isArray(j.rows) ? j.rows : [],
-      issues: Array.isArray(j.issues) ? j.issues : [],
-      machines: Array.isArray(j.machines) ? j.machines : []
-    };
+    const b = await fetchBundle(d);
+    return b.day || {rows:[], issues:[], machines:[]};
   }
   // سازگاری با داده‌های ثبت‌شده در ساختار قدیمی
   function legacySplit(rows){

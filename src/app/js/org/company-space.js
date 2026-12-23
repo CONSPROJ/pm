@@ -22,8 +22,7 @@
     ? listsDel(kind, {eq: value}, 1)
     : supaFetchRaw('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind, value, project_id: '*'}]});
   const orgMemVal = m => [m.o, m.u, m.r || '', m.a ? '1' : '0'].join('¦');
-  async function orgMemSet(o, u, r, a){ const old = org.mem.find(m => m.o === o && nameKey(m.u) === nameKey(u)); if(old) await orgW(ORGM_K, old.raw, true);
-    const m = {o, u, r: r || '', a: !!a}; m.raw = orgMemVal(m); await orgW(ORGM_K, m.raw); org.mem = org.mem.filter(x => x !== old).concat([m]); }
+  async function orgMemSet(o, u, r, a){ const old = org.mem.find(m => m.o === o && nameKey(m.u) === nameKey(u)); const m = {o, u, r: r || '', a: !!a}; m.raw = orgMemVal(m); await listsMove(ORGM_K, old && old.raw, m.raw, {raw: 1, row: {project_id: '*'}}); org.mem = org.mem.filter(x => x !== old).concat([m]); }
   async function orgMemDel(o, u){ const old = org.mem.find(m => m.o === o && nameKey(m.u) === nameKey(u)); if(!old) return; if(old.a && orgMembers(o).filter(m => m.a).length <= 1) throw new Error('سازمان دست‌کم یک ادمین لازم دارد.'); await orgW(ORGM_K, old.raw, true); org.mem = org.mem.filter(x => x !== old); }
   /* ساخت سازمان از یک تیم بیرونی: اعضای وصل‌شده در همین پروژه + سرپرستان تیم (ادمین) */
   window.orgCreate = async (name, type) => { name = String(name || '').trim(); if(!name) return; if(!org.list.has(name)){ const o = {n: name, t: type || coTypeOf(name), by: activeUserName(), at: todayShamsi()}; await orgW(ORG_K, name + '¦' + JSON.stringify(o)); org.list.set(name, o); }
@@ -186,8 +185,7 @@
   const extIsExt = () => { try{ const L = rawLevel(); return L === 4 || L === 6 || L === 8 || L === 9; }catch(e){ return false; } };
   window.extIsExt = extIsExt;
   async function extSave(user, party, type){
-    await recDel(EXT_KIND, String(user)).catch(() => {});
-    if(party) await kxListAdd(EXT_KIND, user + '¦' + party + (type ? '¦' + type : '')); if(party && type) coTeamT.set(party, type);
+    await listsSwap(EXT_KIND, user + '¦', party ? [user + '¦' + party + (type ? '¦' + type : '')] : []); if(party && type) coTeamT.set(party, type);
     if(party) extParty.set(nameKey(user), party); else extParty.delete(nameKey(user));
     try{ clearNetCache(); }catch(e){}
   }
@@ -214,7 +212,7 @@
   async function sugDecide(key, st, note){
     const o = sugList.find(x => x.key === key); if(!o) return;
     const n = Object.assign({}, o, {st, dec: activeUserName(), decAt: todayShamsi(), note: note || ''}); delete n.key; delete n.raw;
-    await listsDel(SUG_KIND, {like: key + '¦*'});
+    await recDel(SUG_KIND, key);
     await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(n));
     Object.assign(o, n, {raw: key + '¦' + JSON.stringify(n)});
   }

@@ -213,7 +213,7 @@
 
   let rvMergedAt = 0;
   async function mergeReviewCols(a, force){
-    if(rvColsOff || typeof BACKEND === 'undefined' || BACKEND !== 'supabase') return;
+    if(rvColsOff) return;
     // بیش از یک بار در هر بازهٔ کش دوباره گرفته نمی‌شود
     if(!force && rvMergedAt && (Date.now() - rvMergedAt) < HEAVY_TTL) return;
     try{

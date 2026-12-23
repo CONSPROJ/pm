@@ -36,9 +36,10 @@
   function rvPid(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } }
   async function rvChainSave(steps){
     const clean = (steps || []).filter(s => s && String(s.name || '').trim()).map(s => ({name: String(s.name).trim(), label: String(s.label || '').trim()}));
-    const pid = rvPid(), scope = pid === 'p1' ? '&value=not.like.' + encodeURIComponent('*"pj":*') : '&value=like.' + encodeURIComponent('*"pj":"' + pid + '"*');
-    try{ await supaFetch('lists?kind=eq.' + encodeURIComponent(RVC_KIND) + scope, {method:'DELETE'}); }catch(e){}
-    if(clean.length) await listsPut([{kind: RVC_KIND, value: JSON.stringify(pid === 'p1' ? {steps: clean} : {steps: clean, pj: pid})}], 'merge');
+    const pid = rvPid(), v = JSON.stringify(pid === 'p1' ? {steps: clean} : {steps: clean, pj: pid});
+    const rows = await supaFetch(listsQ(RVC_KIND) + '&select=value', {__net: true}) || [];
+    if(clean.length) await listsPut([{kind: RVC_KIND, value: v}], 'ignore');
+    for(const r of rows){ let o = null; try{ o = JSON.parse(r.value); }catch(e){} if(o && (o.pj || 'p1') === pid && (r.value !== v || !clean.length)) await listsDel(RVC_KIND, {eq: r.value}); }
     rvChain = {steps: clean};
     try{ clearNetCache(); }catch(e){}
   }

@@ -337,8 +337,7 @@
     if(!(await askConfirm('پیش‌فرض برای همه', 'نمای فعلی شما — نوع نما، ترتیب و گروه‌بندی در اسناد، فعالیت‌ها و برنامهٔ اجرا — برای همه پیش‌فرض شود؟ هر کس بعداً می‌تواند برای خودش عوضش کند.', 'ذخیره برای همه'))) return;
     const d = {ts: Date.now(), by: activeUserName() || '', v: vdSnap()};
     try{
-      await listsDel(VD_KIND).catch(() => {});
-      await listsPut([{kind: VD_KIND, value: JSON.stringify(d)}], 'merge');
+      await listsSwap(VD_KIND, null, [JSON.stringify(d)]);
       try{ localStorage.setItem(VD_LS, JSON.stringify(d)); localStorage.setItem(VD_AP, String(d.ts)); }catch(e){}
       try{ clearNetCache(); }catch(e){}
       try{ shrToast('نمای پیش‌فرض برای همه ذخیره شد'); }catch(e){}
@@ -593,15 +592,12 @@
       v[i.dataset.qk] = x; });
     if(!Object.keys(v).length){ const f = tr.querySelector('[data-qk]'); if(f) f.focus(); return; }
     const item = atbQuickItem(kind, v); if(!item) return;
-    const key = {statement:'statements', contract:'contracts', minute:'minutes', letter:'letters', design:'designs'}[kind];
     const me = (document.getElementById('admOwner') || {}).value || currentUser || '';
     if(!item.owner) item.owner = me;
-    const payload = {type:'admin', date: todayShamsi(), project: (document.getElementById('projectName') || {}).value || '', engineer: me};
-    payload[key] = [item];
     tr.dataset.busy = '1'; tr.classList.add('saving');
-    const r = await post(payload);
+    const r = await docCreate(kind, [item], {by: me});
     delete tr.dataset.busy; tr.classList.remove('saving');
-    if(r && r.state !== 'failed'){
+    if(r.ok){
       tr.querySelectorAll('[data-qk]').forEach(i => { i.value = ''; });
       try{ shrToast('سطر ثبت شد'); }catch(e){}
       try{ clearNetCache(); }catch(e){}

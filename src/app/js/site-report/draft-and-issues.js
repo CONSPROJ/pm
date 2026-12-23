@@ -25,13 +25,13 @@
       zone: el.querySelector('.m-zone').value.trim(),
       sub:  el.querySelector('.m-sub').value.trim()
     }));
-    return Object.assign({
-      type: reportType(),
+    return {
+      type: 'daily',
       date: dateInput.value,
       project: document.getElementById('projectName').value.trim(),
       engineer: (document.getElementById('engineerName').value.trim() || activeUserName()),
       contractors, issues, machines
-    }, collectAdmin());
+    };
   }
   let t = null;
   function saveNow(){

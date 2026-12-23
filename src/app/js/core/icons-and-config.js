@@ -85,6 +85,7 @@
   }
 
   /* ====== پیکربندی ====== */
+  /* فقط برای آپلود پیوست در درایو (وقتی فضای ذخیره «گوگل درایو» است) */
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzrmfQBiKZUI8XPSIIF5d3TXR9iI_AK8IMWDtWEeznorPWpJN07NMUhmsfBy4cOivcarw/exec";
 
   // لینک فایل گوگل‌شیت / پوشهٔ درایو — آدرس را داخل گیومه بگذارید تا دکمهٔ پایین صفحه فعال شود

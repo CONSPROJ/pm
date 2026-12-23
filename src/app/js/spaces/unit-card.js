@@ -77,14 +77,10 @@
   async function spApplyType(n, units){
     const T = spTypes.get(n) || {};
     const rows = [];
-    for(let i = 0; i < units.length; i += 8){
-      await Promise.all(units.slice(i, i + 8).map(async u => {
-        await recDel(SP_UNIT_KIND, String(u)).catch(() => {});
-        if(sp.parts.has(u)){ await recDel(SP_PART_KIND, String(u)).catch(() => {}); sp.parts.delete(u); }
-      }));
-    }
     units.forEach(u => { const o = Object.assign({}, sp.units.get(u) || {}, {tp: n}); if(T.ty) o.ty = T.ty; if(T.area) o.area = T.area; sp.units.set(u, o); rows.push({kind: SP_UNIT_KIND, value: u + '¦' + JSON.stringify(o)}); });
-    for(let i = 0; i < rows.length; i += 100) await listsPut(rows.slice(i, i + 100), 'merge');
+    const pre = units.map(u => u + '¦'), parts = units.filter(u => sp.parts.has(u));
+    await listsSwap(SP_UNIT_KIND, pre, rows.map(x => x.value));
+    if(parts.length){ await listsSwap(SP_PART_KIND, parts.map(u => u + '¦'), []); parts.forEach(u => sp.parts.delete(u)); }
     try{ clearNetCache(); }catch(e){}
     try{ spLists(); }catch(e){}
   }
@@ -220,12 +216,9 @@
   const spwCanE = () => { try{ return pgCanE() || spCanE(); }catch(e){ return false; } };
   async function spwSave(s, f, l, o){
     const k = pgKey(s, f, l);
-    await recDel(SPW_KIND, k).catch(() => {});
     const v = {}; ['c','q','u','b','e','n'].forEach(x => { if(o[x]) v[x] = o[x]; }); if(o.r && o.r.length) v.r = o.r;
-    if(Object.keys(v).length){
-      await recPut(SPW_KIND, k, v, 'merge');
-      spw.m.set(k, v);
-    }else spw.m.delete(k);
+    const on = Object.keys(v).length > 0; await recSave(SPW_KIND, k, on ? v : null);
+    if(on) spw.m.set(k, v); else spw.m.delete(k);
     try{ clearNetCache(); }catch(e){}
   }
   const spwN = v => { const n = parseFloat(toEn(String(v == null ? '' : v)).replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };

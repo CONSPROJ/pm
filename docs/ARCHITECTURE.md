@@ -43,7 +43,8 @@
 |---|---|
 | کشیدن دوبارهٔ فهرست یا کارت | `uiPaint(box, html)` / `uiView(box, html)` در `ui/repaint.js` — نه `innerHTML` |
 | اجازه | `can(k)` / `canAny(...)` / `canUser(name, k)` — هیچ تصمیم دسترسی با نام نقش یا نام شخص گرفته نمی‌شود |
-| داده‌های جانبی (`lists`) | `listsPut` / `listsDel` / `recPut` / `recDel` / `recSave` |
+| داده‌های جانبی (`lists`) | جایگزینی: `recSave` / `listsSwap` / `listsMove` (هرگز «حذف، بعد درج» دستی) · افزودن و حذف: `listsPut` / `listsDel` / `recDel` |
+| سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |
 | اعلان | `nudgeTo(to, kind, title, msg, itemId, opt)` / `nudgeMany(names, …)` |
 | آیکون خطی | `svgIc(path, width)` |
 | بازسنجی دوره‌ای رابط (نشان‌ها، دکمه‌ها) | `uiSync(fn, ms, {lazy})` — نه `setInterval`؛ با کلیک، تغییر زبانه و برگشت به برنامه هم اجرا می‌شود و وقتی زبانه پنهان است نه |

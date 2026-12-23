@@ -132,8 +132,7 @@
   }
   async function leaveWrite(o, old){
     const val = JSON.stringify(Object.assign({}, o, {raw: undefined}));
-    if(old) await listsDel(LEAVE_KIND, {eq: old});
-    await listsPut([{kind: LEAVE_KIND, value: val}], 'merge');
+    await listsMove(LEAVE_KIND, old, val);
     clearNetCache();
     o.raw = val;
     const i = leaveRows.findIndex(x => x.id === o.id);

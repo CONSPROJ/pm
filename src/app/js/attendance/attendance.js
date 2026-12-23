@@ -121,13 +121,12 @@
   const attYm = d => { const p = faParts(axN(d)) || [0, 0, 0]; return p[0] + '/' + String(p[1]).padStart(2, '0'); };
   async function attLoadMonth(ym){
     if(atn.ld.has(ym)) return;
-    if(BACKEND !== 'supabase'){ atn.ld.add(ym); return; }
     const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent(ym + '/*') + '&select=value&limit=20000');
     (r || []).forEach(x => { const v = String(x.value || ''), i = v.indexOf('¦'); if(i < 1) return; try{ atn.m.set(v.slice(0, i), JSON.parse(v.slice(i + 1))); }catch(e){} });
     atn.ld.add(ym); atn.fc = null;
   }
   async function attLoadCfg(){
-    if(atn.cfgLd || BACKEND !== 'supabase') return; atn.cfgLd = true;
+    if(atn.cfgLd) return; atn.cfgLd = true;
     try{ const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('cfg¦*') + '&select=value&limit=5');
       const v = String(((r || []).find(x => String(x && x.value || '').indexOf('cfg¦') === 0) || {}).value || ''); if(v) atn.cfg = Object.assign(atn.cfg, JSON.parse(v.slice(v.indexOf('¦') + 1))); }catch(e){}
     try{ const r2 = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('ppl¦*') + '&select=value&limit=5');
@@ -136,10 +135,7 @@
   async function attSave(k, o){
     /* تنظیمات همیشه کامل نوشته می‌شود */
     if(k === 'cfg' && o) o = Object.assign({}, atn.cfg, o);
-    if(BACKEND === 'supabase'){
-      await recDel(ATN_KIND, k);
-      if(o) await kxListAdd(ATN_KIND, k + '¦' + JSON.stringify(o));
-    }
+    await recSave(ATN_KIND, k, o);
     if(k === 'cfg'){ if(o) atn.cfg = Object.assign(atn.cfg, o); return; }
     if(k === 'ppl'){ atn.ppl = o || []; return; }
     if(o) atn.m.set(k, o); else atn.m.delete(k);

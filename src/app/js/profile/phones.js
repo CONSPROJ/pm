@@ -18,11 +18,10 @@
     return o.sh || a || nameKey(n) === nameKey(activeUserName()) ? o.p : ''; }
   window.sphShown = sphShown;
   async function sphSave(n, o){
-    await recDel(SPH_KIND, String(n)).catch(() => {});
     if(o){ const c = {}; ['p','ok','sh','pend','by'].forEach(k => { if(o[k]) c[k] = o[k]; });
-      await recPut(SPH_KIND, n, c, 'ignore');
+      await recSave(SPH_KIND, n, c);
       c.n = n; sph.set(nameKey(n), c); }
-    else sph.delete(nameKey(n));
+    else{ await recSave(SPH_KIND, n, null); sph.delete(nameKey(n)); }
     try{ localStorage.setItem('siteLogM.sph.v1', JSON.stringify(Array.from(sph.values()))); }catch(e){}
     try{ clearNetCache(); }catch(e){}
   }

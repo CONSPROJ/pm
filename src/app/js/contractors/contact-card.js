@@ -85,12 +85,9 @@
     if(o.iban){ const ib = toEn(String(o.iban)).toUpperCase().replace(/[^\dA-Z]/g, ''); clean.iban = /^IR/.test(ib) ? ib : 'IR' + ib; } if(o.bank) clean.bank = String(o.bank).trim().slice(0, 40); if(o.hol) clean.hol = String(o.hol).trim().slice(0, 80);
     if(Array.isArray(o.pf) && o.pf.length) clean.pf = o.pf.slice(0, 60);
     const old = ctrContactOf(canon);
-    if(old && old.name){
-      await recDel(CTR_CONTACT_KIND, old.name).catch(() => {});
-      ctrContacts.delete(normName(old.name));
-    }
+    await listsSwap(CTR_CONTACT_KIND, [canon + '¦'].concat(old && old.name ? [old.name + '¦'] : []), Object.keys(clean).length ? [canon + '¦' + JSON.stringify(clean)] : []);
+    if(old && old.name) ctrContacts.delete(normName(old.name));
     if(Object.keys(clean).length){
-      await recPut(CTR_CONTACT_KIND, canon, clean, 'ignore');
       clean.name = canon; ctrContacts.set(normName(canon), clean);
     }
     try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(e){}

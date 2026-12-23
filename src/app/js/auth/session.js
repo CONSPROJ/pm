@@ -95,7 +95,7 @@
   }
   const idleDaysOf = v => v >= 1 ? Math.min(60, v) : 60;
   async function sessionGuard(){
-    if(!currentUser || typeof BACKEND === 'undefined' || BACKEND !== 'supabase') return;
+    if(!currentUser) return;
     try{
       const last = +(localStorage.getItem('siteLogM.userSeen.v1') || 0);
       /* دستگاهی که رمز ذخیره کرده هم هر روز باز می‌شود؛ فقط بعد از چند روز بی‌استفادگی دوباره رمز خواسته می‌شود (قانون idleDays: ۱ تا ۶۰؛ خالی یا نامعتبر یعنی ۶۰)

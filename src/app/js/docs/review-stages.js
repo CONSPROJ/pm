@@ -100,8 +100,6 @@
     'در حال تنظیم':'st-warn', 'Hold':'st-bad'
   };
   function notifyCls(v){ return NOTIFY_CLS[v] || ''; }
-  const reportType = () => 'daily';
-  const collectAdmin = () => ({statements:[], contracts:[], minutes:[], letters:[]});
 
   /* شمارندهٔ کنار عنوان هر بخش: بدون باز کردن بخش هم معلوم است
      چه چیزی پر شده. «پر» یعنی فیلد کلیدی آن ردیف نوشته شده باشد. */

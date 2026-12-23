@@ -193,6 +193,21 @@
     return map('tasks', arr);
   }
 
+  /* گزارش روزانه سه جدول دارد. اگر وسط کار قطع شود، بخش ثبت‌شده با شناسهٔ همان گزارش برداشته می‌شود تا ثبت دوباره
+     ردیف تکراری نسازد؛ اگر همان لحظه نشد، شناسه می‌ماند و پیش از بررسی و ثبت بعدی پاک می‌شود. */
+  const RPT_T = ['activities', 'issues', 'machines'], RPT_HALF = 'siteLogM.rptHalf.v1';
+  const rptHalf = () => { try{ return JSON.parse(localStorage.getItem(RPT_HALF) || '[]') || []; }catch(e){ return []; } };
+  function rptHalfSet(L){ try{ if(L.length) localStorage.setItem(RPT_HALF, JSON.stringify(L)); else localStorage.removeItem(RPT_HALF); }catch(e){} }
+  async function rptUndo(id, tables){ for(const t of tables) await supaFetch(t + '?report_id=eq.' + encodeURIComponent(id), {method:'DELETE'}); }
+  async function rptHalfClean(){ const pj = pjHdrId();
+    for(const x of rptHalf().filter(x => x.pj === pj)){ await rptUndo(x.id, x.t); rptHalfSet(rptHalf().filter(y => y.id !== x.id)); } }
+  async function rptInsert(id, sets){
+    await rptHalfClean();
+    const tried = [];
+    try{ for(const t of RPT_T) if(sets[t].length){ tried.push(t); await supaFetch(t, {method:'POST', body: sets[t]}); } }
+    catch(e){ rptHalfSet(rptHalf().concat({id, pj: pjHdrId(), t: tried})); await rptHalfClean().catch(() => {}); throw e; }
+  }
+
   // ثبت گزارش یا موارد اداری در Supabase
   async function supaPost(payload){
     try{
@@ -253,10 +268,14 @@
         /* شناسهٔ ردیف‌های تازه برگردانده می‌شود تا بعد از ثبت، همان مورد باز شود */
         const T2K = {statements:'statement', contracts:'contract', minutes:'minute', letters:'letter', designs:'design'};
         const created = [];
-        for(const t of Object.keys(byTable)){
-          const made = await supaFetch(t, {method:'POST', body: byTable[t], prefer:'return=representation'});
-          (Array.isArray(made) ? made : []).forEach(x => { if(x && x.id != null) created.push({kind: T2K[t], id: String(x.id)}); });
-        }
+        try{
+          for(const t of Object.keys(byTable)){
+            const made = await supaFetch(t, {method:'POST', body: byTable[t], prefer:'return=representation'});
+            (Array.isArray(made) ? made : []).forEach(x => { if(x && x.id != null) created.push({kind: T2K[t], id: String(x.id), t}); });
+          }
+        }catch(e){   /* چند نوع با هم: اگر یکی ثبت نشد، قبلی‌ها هم برداشته می‌شوند تا تکرار ثبت، نسخهٔ دوم نسازد */
+          for(const x of created) await supaFetch(x.t + '?id=eq.' + encodeURIComponent(x.id), {method:'DELETE'}).catch(() => {});
+          throw e; }
         await supaLearn(payload.listPairs);
         return {state:'confirmed', created};
       }
@@ -274,9 +293,7 @@
       const mac = (payload.machines || []).map(m => Object.assign({}, base, {
         name:m.name, zone:m.zone, subzone:m.sub
       }));
-      if(acts.length) await supaFetch('activities', {method:'POST', body: acts});
-      if(iss.length)  await supaFetch('issues',     {method:'POST', body: iss});
-      if(mac.length)  await supaFetch('machines',   {method:'POST', body: mac});
+      await rptInsert(reportId, {activities: acts, issues: iss, machines: mac});
 
       const pairs = [];
       (payload.contractors || []).forEach(c => {

@@ -38,7 +38,7 @@
   /* ---- آنلاین ---- */
   const PRS = {map: new Map(), ok: null};
   async function presTick(ping){
-    if(PRS.ok === false || BACKEND !== 'supabase' || !activeUserName()) return;
+    if(PRS.ok === false || !activeUserName()) return;
     try{
       const r = await supaFetch('rpc/pm_presence', {method: 'POST', body: {p_ping: ping !== false}});
       PRS.ok = true; PRS.map = new Map((Array.isArray(r) ? r : []).map(x => [nameKey(x.n), Date.parse(x.t) || 0]));

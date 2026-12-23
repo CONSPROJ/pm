@@ -4,8 +4,7 @@
   function secLoad(lists){ const v = ((lists && lists[SEC_KIND]) || []).slice(-1)[0] || ''; sec.raw = v; try{ const o = JSON.parse(v || '{}'); sec.idle = Math.max(0, +o.idle || 0); sec.autoBk = !!o.autoBk; }catch(e){ sec.idle = 0; sec.autoBk = false; } secBox(); try{ bkCloudPaint(); }catch(e){} }
   async function secSave(patch){
     const o = Object.assign({idle: sec.idle, autoBk: !!sec.autoBk}, patch, {by: activeUserName(), d: todayShamsi()}), raw = JSON.stringify(o);
-    if(sec.raw) await listsDel(SEC_KIND);
-    await supaFetch('lists', {method:'POST', body:[{kind: SEC_KIND, value: raw}]});
+    await listsSwap(SEC_KIND, null, [raw]);
     sec.raw = raw; sec.idle = o.idle; sec.autoBk = o.autoBk; try{ clearNetCache(); }catch(err){}
   }
   const SEC_ACT = 'siteLogM.lastAct';

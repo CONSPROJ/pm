@@ -14,8 +14,7 @@
     storageOff = upCfg.mode === 'drive';
   }
   async function upCfgSave(cfg){
-    try{ await listsDel(UP_KIND); }catch(e){}
-    await listsPut([{kind: UP_KIND, value: JSON.stringify(cfg)}], 'merge');
+    await listsSwap(UP_KIND, null, [JSON.stringify(cfg)]);
     upCfg = Object.assign({}, UP_DEF, cfg);
     storageOff = upCfg.mode === 'drive';
     try{ clearNetCache(); }catch(e){}

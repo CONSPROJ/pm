@@ -268,23 +268,7 @@
     if(obj && ['nudge','nudgeRead','update','delete'].indexOf(obj.action) !== -1
        && typeof invalidateNudges === 'function') invalidateNudges();
     clearNetCache();
-    if(BACKEND === 'supabase') return await supaAction(obj);
-    try{
-      const res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(obj)});
-      if(!res.ok) return false;
-      let data = null;
-      try{ data = await res.json(); }catch(e){}
-      if(data && data.ok === false){
-        lastServerError = data.error || 'سرور درخواست را رد کرد.';
-        return false;
-      }
-      return true;
-    }catch(err){
-      try{
-        await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(obj)});
-        return true;
-      }catch(e){ return false; }
-    }
+    return await supaAction(obj);
   }
   let lastServerError = '';
 
@@ -432,11 +416,12 @@
         let okA = false;
         try{ okA = await sendAction({action:'update', target: target, id: id, values: vals}); }
         catch(er){ console.error(er); lastServerError = (typeof friendlyErr === 'function' ? friendlyErr(er) : '') || String(er && er.message || er); }
-        if(okA && lmeta && target === 'letter') try{ await window.ltrMetaSave(id, lmeta, rowMap.get(id, 'letter')); }catch(e){}
-        if(okA && dloc != null) try{ await window.docLocSave(target, id, dloc); }catch(e){}
-        if(okA && cbhv && !cbhv.isNew && target === 'contract' && cbhv.k && cbhv.k !== '__new') try{ await window.cbhSaveKey(cbhv.k, cbhv.rows); }catch(e){}
-        if(okA && cend && r1) try{ await window.cendSaveFrom(window.cendKeyOfNo(ctO.no) || ('#' + id), cend); }catch(e){}
-        if(okA && r1) try{ await window.ctRenameApply(id, ctO, ctN); }catch(e){}
+        if(okA) await docSide([
+          [lmeta && target === 'letter', 'مشخصات نامه (رونوشت و دامنه)', () => window.ltrMetaSave(id, lmeta, rowMap.get(id, 'letter'))],
+          [dloc != null, 'محل بایگانی', () => window.docLocSave(target, id, dloc)],
+          [cbhv && !cbhv.isNew && target === 'contract' && cbhv.k && cbhv.k !== '__new', 'جدول بها', () => window.cbhSaveKey(cbhv.k, cbhv.rows)],
+          [cend && r1, 'جریمهٔ تأخیر قرارداد', () => window.cendSaveFrom(window.cendKeyOfNo(ctO.no) || ('#' + id), cend)],
+          [r1, 'جابه‌جایی شماره یا عنوان قرارداد', () => window.ctRenameApply(id, ctO, ctN)]]);
         host.classList.remove('busy');
         if(!okA){
           showDialog('err','ذخیره نشد', lastServerError || 'اتصال را بررسی کنید.');

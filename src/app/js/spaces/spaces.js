@@ -12,11 +12,10 @@
   const SP_USE = ['مسکونی', 'پذیرایی و نشیمن', 'خواب', 'سرویس و حمام', 'آشپزخانه', 'تراس و بالکن', 'تجاری', 'اداری', 'مشاعات', 'تأسیسات', 'انبار', 'پارکینگ', 'فضای سبز'];
   const spPP = k => (sp.pp && sp.pp.get(k)) || {};
   async function spPPSave(k, o){
-    await recDel(SP_PP_KIND, k).catch(() => {});
     const v = {}; if(o.a) v.a = o.a; if(o.u) v.u = o.u; if(o.n) v.n = o.n;
     /* از نقشه: مساحت سقف، محیط، نام فایل نقشه و داشتن تصویر — فرم مساحت آن‌ها را پاک نمی‌کند */
     const prev = spPP(k); ['c', 'pr', 'f', 'im', 'w', 'cn'].forEach(x => { const val = o[x] != null ? o[x] : prev[x]; if(val) v[x] = val; });
-    if(Object.keys(v).length) await recPut(SP_PP_KIND, k, v, 'merge');
+    await recSave(SP_PP_KIND, k, Object.keys(v).length ? v : null);
     if(!sp.pp) sp.pp = new Map();
     if(Object.keys(v).length) sp.pp.set(k, v); else sp.pp.delete(k);
     try{ clearNetCache(); }catch(e){}
@@ -165,14 +164,10 @@
   window.unitsOfOwner = unitsOfOwner;
   const SP_ALL_K = 'ALL';
   async function spSaveRow(kind, key, val){
-    if(key === '*'){
-      key = SP_ALL_K;
-      const old = (sp.leg && sp.leg[kind]) || [];
-      for(const raw of old) await listsDel(kind, {eq: raw}).catch(() => {});
-      if(sp.leg) sp.leg[kind] = [];
-    }
-    await recDel(kind, String(key)).catch(() => {});
-    if(val != null) await listsPut([{kind, value: key + '¦' + val}], 'merge');
+    const leg = key === '*' ? (sp.leg && sp.leg[kind]) || [] : []; if(key === '*') key = SP_ALL_K;
+    await listsSwap(kind, key + '¦', val != null ? [key + '¦' + val] : []);
+    for(const raw of leg) await listsDel(kind, {eq: raw}).catch(() => {});
+    if(leg.length) sp.leg[kind] = [];
     try{ clearNetCache(); }catch(e){}
   }
   /* ---- نمایش ---- */
@@ -586,20 +581,16 @@
   const pgBar = (p, cls) => '<span class="pg-bar' + (cls ? ' ' + cls : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></span><b class="pg-n">' + toFa(Math.round(p)) + '٪</b>';
   async function pgSave(s, f, l, p){
     const k = pgKey(s, f, l);
-    await recDel(PG_KIND, k).catch(() => {});
-    if(p == null){ pg.v.delete(k); }
-    else{
-      const o = {p, d: todayShamsi(), by: activeUserName()};
-      await recPut(PG_KIND, k, o, 'merge');
-      pg.v.set(k, o);
-    }
+    const o = p == null ? null : {p, d: todayShamsi(), by: activeUserName()};
+    await recSave(PG_KIND, k, o);
+    if(o) pg.v.set(k, o); else pg.v.delete(k);
     try{ clearNetCache(); }catch(e){}
   }
   async function pgSaveA(c, s, fl){
     const k = c + '¦' + s;
-    await recDel(PGA_KIND, k).catch(() => {});
+    await recSave(PGA_KIND, k, fl ? {f: fl} : null);
     pg.a = pg.a.filter(x => !(normName(x.c) === normName(c) && x.s === s));
-    if(fl){ await recPut(PGA_KIND, k, {f: fl}, 'merge'); pg.a.push({c, s, f: fl}); }
+    if(fl) pg.a.push({c, s, f: fl});
     try{ clearNetCache(); }catch(e){}
   }
   /* تغییر نام یا یکی کردن تخصص: درصدها و محدوده‌ها هم به نام تازه می‌روند */
@@ -610,8 +601,8 @@
       if(!Array.isArray(rows)) continue;
       const si = kind === PG_KIND ? 0 : 1, put = [], del = [];
       rows.forEach(rw => { const a = String(rw.value).split('¦'); if(a.length > si && normName(a[si]) === kO){ del.push(rw.value); a[si] = newN; put.push({kind, value: a.join('¦')}); } });
-      for(const v of del){ try{ await listsDel(kind, {eq: v}); }catch(e){} }
-      if(put.length){ try{ await listsPut(put, 'merge'); }catch(e){} }
+      if(put.length){ try{ await listsPut(put, 'ignore'); }catch(e){ continue; } }
+      const keep = new Set(put.map(x => x.value)); for(const v of del){ if(!keep.has(v)) try{ await listsDel(kind, {eq: v}); }catch(e){} }
     }
     const V = new Map(); pg.v.forEach((o, k) => { const a = k.split('¦'); if(normName(a[0]) === kO) a[0] = newN; V.set(a.join('¦'), o); }); pg.v = V;
     pg.a.forEach(x => { if(normName(x.s) === kO) x.s = newN; });

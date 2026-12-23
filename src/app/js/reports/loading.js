@@ -80,8 +80,7 @@
   window.rptSetReq = async L => { REQUIRED_REPORTERS.splice(0, REQUIRED_REPORTERS.length, ...L); await rptCfgSave(); };
   async function rptCfgSave(){
     rptCfg.req = REQUIRED_REPORTERS.slice();
-    try{ await listsDel(RPT_KIND); }catch(e){}
-    await listsPut([{kind: RPT_KIND, value: JSON.stringify(rptCfg)}], 'merge');
+    await listsSwap(RPT_KIND, null, [JSON.stringify(rptCfg)]);
     clearNetCache();
   }
   /* وظیفهٔ هر گزارش‌دهنده: گزارش روزانه (با ساعت مهلت)، گزارش کارگری (مجموع روز، با ساعت
@@ -119,8 +118,7 @@
     setAliases(aliasPairs);
   }
   async function aliasSave(){
-    await listsDel(ALIAS_KIND).catch(() => {});
-    if(aliasPairs.length) await listsPut(aliasPairs.map(x => ({kind: ALIAS_KIND, value: x.a + ALIAS_SEP + x.b})), 'merge');
+    await listsSwap(ALIAS_KIND, null, aliasPairs.map(x => x.a + ALIAS_SEP + x.b));
     setAliases(aliasPairs);
     clearNetCache();
   }

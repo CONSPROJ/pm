@@ -1,16 +1,6 @@
-  /* ====== لایهٔ پایگاه‌داده: گوگل‌شیت یا Supabase ====== */
+  /* ====== لایهٔ پایگاه‌داده (Supabase) ====== */
   const SUPA_URL = 'https://paqevdgkufdafskhgnxq.supabase.co';
   const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhcWV2ZGdrdWZkYWZza2hnbnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgyNTYwNjYsImV4cCI6MjEwMzgzMjA2Nn0.vNvsKdqEkxhAAKdxqhzePeGZm5PPLrVXFiTyjTmvl24';
-
-  // 'gas' = گوگل‌شیت (پیش‌فرض) | 'supabase' = پایگاه‌دادهٔ تازه
-  let BACKEND = 'supabase';
-  try{ BACKEND = localStorage.getItem('siteLogM.backend.v1') || 'supabase'; }catch(e){}
-  function setBackend(b){
-    BACKEND = b;
-    try{ localStorage.setItem('siteLogM.backend.v1', b); }catch(e){}
-    if(typeof clearNetCache === 'function') clearNetCache();
-  }
-  window.setBackend = setBackend;   // برای جابه‌جایی دستی از کنسول
 
   const SUPA_TABLE = {
     activity:'activities', issue:'issues', machine:'machines',
@@ -262,11 +252,49 @@
   function listsQ(kind, f){ return 'lists?kind=eq.' + encodeURIComponent(kind) + (f && f.eq != null ? '&value=eq.' + encodeURIComponent(f.eq) : f && f.like != null ? '&value=like.' + encodeURIComponent(f.like) : ''); }
   function listsDel(kind, f, raw){ return (raw ? supaFetchRaw : supaFetch)(listsQ(kind, f), {method: 'DELETE'}); }
   function listsPut(rows, mode, raw){ return (raw ? supaFetchRaw : supaFetch)('lists?on_conflict=kind,value', {method: 'POST', headers: {'Prefer': 'resolution=' + (mode === 'ignore' ? 'ignore' : 'merge') + '-duplicates'}, body: rows}); }
+  /* جایگزینی امن: اول نسخهٔ تازه ثبت می‌شود، بعد نسخه‌های قبلی پاک می‌شوند. ثبت نشد = هیچ چیز پاک نشده.
+     own: پیشوند رکورد («کلید¦»)، فهرستی از پیشوندها، یا null برای همهٔ ردیف‌های این نوع · values: مقدارهای تازه (خالی = فقط حذف)
+     o.raw درخواست بی‌نشانگر، o.row ستون‌های اضافهٔ ردیف (مثل project_id). ذخیره‌های پشت سر هم یک رکورد به نوبت می‌روند. */
+  const LSW_Q = new Map();
+  function listsSwap(kind, own, values, o){
+    const k = kind + '\u0001' + (Array.isArray(own) ? '' : own || ''), run = () => listsSwapNow(kind, own, values, o || {});
+    const p = (LSW_Q.get(k) || Promise.resolve()).then(run, run); LSW_Q.set(k, p);
+    const end = () => { if(LSW_Q.get(k) === p) LSW_Q.delete(k); }; p.then(end, end); return p;
+  }
+  const lswLike = s => String(s).replace(/[*%\\]/g, '_');
+  /* ردیف‌های قبلی که باید پاک شوند (own دقیق سنجیده می‌شود، نه با الگوی سرور) */
+  function lswOld(rows, own, want){
+    const P = own == null ? null : new Set([].concat(own)), pre = v => { const i = v.indexOf('¦'); return i > 0 && P.has(v.slice(0, i + 1)); };
+    const L = Array.from(new Set((rows || []).map(r => String(r && r.value != null ? r.value : '')))).filter(v => v && !want.has(v));
+    return !P ? L : L.filter(v => pre(v) || Array.from(P.size > 3 ? [] : P).some(x => v.startsWith(x)));
+  }
+  /* نشانی حذف یک ردیف. رکورد بلند در نشانی جا نمی‌شود؛ با تکه‌ای از خودش پیدا می‌شود که در هیچ ردیف ماندنی نیست */
+  function lswCut(v, keep){
+    if(encodeURIComponent(v).length <= 3000) return {eq: v};
+    const head = v.slice(0, Math.min(v.indexOf('¦') + 1, 60)), K = Array.from(keep).filter(x => x.length > head.length);
+    for(let i = head.length; i < v.length; i += 60){
+      const seg = v.slice(i, i + 120); if(/[*%_\\]/.test(seg + head) || seg.length < 20) continue;
+      if(!K.some(x => x.startsWith(head) && x.indexOf(seg, head.length) !== -1)) return {like: head + '*' + seg + '*'};
+    }
+    return {eq: v};
+  }
+  async function listsSwapNow(kind, own, values, o){
+    const f = o.raw ? supaFetchRaw : supaFetch, want = new Set((values || []).map(String));
+    const rows = await f(listsQ(kind, typeof own === 'string' ? {like: lswLike(own) + '*'} : null) + '&select=value&order=value.asc&limit=50000', {__net: true});
+    const old = lswOld(rows, own, want), gone = new Set(old), keep = new Set(want); (rows || []).forEach(r => { if(!gone.has(String(r.value))) keep.add(String(r.value)); });
+    const body = Array.from(want).map(value => Object.assign({kind, value}, o.row || {}));
+    for(let i = 0; i < body.length; i += 200) await listsPut(body.slice(i, i + 200), 'ignore', o.raw);
+    for(let i = 0; i < old.length; i += 8) await Promise.all(old.slice(i, i + 8).map(v => listsDel(kind, lswCut(v, keep), o.raw)));
+  }
+  /* جایگزینی یک ردیف مشخص با ردیف تازه (value تهی = فقط حذف) */
+  async function listsMove(kind, old, value, o){ o = o || {};
+    if(value != null) await listsPut([Object.assign({kind, value}, o.row || {})], 'ignore', o.raw);
+    if(old != null && old !== '' && old !== value) await listsDel(kind, {eq: old}, o.raw); }
   /* رکوردهای «کلید¦JSON» در یک نوع از lists (الگوی رایج تنظیم‌های هر بخش) */
   function recPut(kind, key, obj, mode, raw){ return listsPut([{kind, value: key + '¦' + JSON.stringify(obj)}], mode, raw); }
-  function recDel(kind, key, raw){ return listsDel(kind, {like: String(key).replace(/[*%]/g, '') + '¦*'}, raw); }
-  /* جایگزینی یک رکورد: حذف نسخهٔ قبلی و درج تازه (obj تهی = فقط حذف) */
-  async function recSave(kind, key, obj){ await recDel(kind, key).catch(() => {}); if(obj != null && obj !== false && obj !== '') await recPut(kind, key, obj, 'merge'); }
+  function recDel(kind, key){ return listsSwap(kind, key + '¦', []); }
+  /* جایگزینی یک رکورد (obj تهی = فقط حذف) */
+  function recSave(kind, key, obj){ return listsSwap(kind, key + '¦', obj != null && obj !== false && obj !== '' ? [key + '¦' + JSON.stringify(obj)] : []); }
   async function supaFetch(path, opts){
     if(maintBlocks(path, opts)) throw new Error('سایت در حالت نگهداری است و فعلاً ثبت و ویرایش ممکن نیست. ' + ((maint && maint.msg) || ''));
     /* فضای شرکت: کار تازه با برچسب شرکت ثبت می‌شود؛ خواندن کارها فقط کارهای فضای فعلی را برمی‌گرداند */
@@ -313,9 +341,9 @@
     if(!isGet && window.__realUser && !/^rpc\/(pm_whoami|session_epoch|pm_file_urls?|s3_|pm_s3)/.test(path)) throw new Error('حالت «مشاهده به‌جای کاربر» فقط برای دیدن است؛ ثبت، ویرایش و حذف انجام نمی‌شود.');
     const dk = isGet ? path + '|' + pjHdrId() + '|' + (o.prefer || '') + '|' + JSON.stringify(o.headers || {}) + (isReadRpc ? '|' + JSON.stringify(o.body || {}) : '') : '';
     if(!isGet) SUPA_RC.clear();
-    if(isGet && !o.__noDedupe){ const c = SUPA_RC.get(dk); if(c && Date.now() - c.t < 3000) return c.v ? JSON.parse(c.v) : null; }
-    if(isGet && !o.__noDedupe && SUPA_INFL.has(dk)){ const t0 = await SUPA_INFL.get(dk); return t0 ? JSON.parse(t0) : null; }
-    if(isGet && !o.__noDedupe){ const pr = supaFetchRaw(path, Object.assign({}, o, {__noDedupe: true, __text: true})); SUPA_INFL.set(dk, pr); try{ const t1 = await pr; SUPA_RC.set(dk, {t: Date.now(), v: t1}); if(SUPA_RC.size > 80) SUPA_RC.delete(SUPA_RC.keys().next().value); return t1 ? JSON.parse(t1) : null; }finally{ SUPA_INFL.delete(dk); } }
+    if(isGet && !o.__noDedupe && !o.__net){ const c = SUPA_RC.get(dk); if(c && Date.now() - c.t < 3000) return c.v ? JSON.parse(c.v) : null; }
+    if(isGet && !o.__noDedupe && !o.__net && SUPA_INFL.has(dk)){ const t0 = await SUPA_INFL.get(dk); return t0 ? JSON.parse(t0) : null; }
+    if(isGet && !o.__noDedupe && !o.__net){ const pr = supaFetchRaw(path, Object.assign({}, o, {__noDedupe: true, __text: true})); SUPA_INFL.set(dk, pr); try{ const t1 = await pr; SUPA_RC.set(dk, {t: Date.now(), v: t1}); if(SUPA_RC.size > 80) SUPA_RC.delete(SUPA_RC.keys().next().value); return t1 ? JSON.parse(t1) : null; }finally{ SUPA_INFL.delete(dk); } }
     const ac = (isGet && typeof AbortController === 'function') ? new AbortController() : null;
     const tmo = ac ? setTimeout(() => { try{ ac.abort(); }catch(e){} }, 30000) : 0;
     let res;
@@ -331,7 +359,7 @@
       }, (window.pmTok && window.pmTok()) ? {'x-pm-token': window.pmTok()} : {}, o.headers || {}),
       body: o.body ? JSON.stringify(o.body) : undefined
     }); }
-    catch(e){ if(isGet && ofcNetErr(e)){ const c = await ofcGet(dk); if(c && c.v != null){ ofcUsed(c.t || Date.now()); return o.__text ? c.v : (c.v ? JSON.parse(c.v) : null); } }
+    catch(e){ if(isGet && !o.__net && ofcNetErr(e)){ const c = await ofcGet(dk); if(c && c.v != null){ ofcUsed(c.t || Date.now()); return o.__text ? c.v : (c.v ? JSON.parse(c.v) : null); } }
       if(e && e.name === 'AbortError'){ const er = new Error('پاسخ پایگاه‌داده بیش از ۳۰ ثانیه طول کشید؛ اتصال را بررسی کنید و دوباره امتحان کنید.'); er.status = 0; er.raw = true; throw er; } throw e; }
     finally{ clearTimeout(tmo); }
     if(!res.ok){

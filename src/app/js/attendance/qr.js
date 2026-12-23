@@ -34,8 +34,7 @@
     setTimeout(() => window.print(), 60);
   }
   async function axqPutNet(o){
-    await listsDel(ATN_KIND, {like: 'qr¦*'});
-    await kxListAdd(ATN_KIND, 'qr¦' + JSON.stringify(o));
+    await recSave(ATN_KIND, 'qr', o);
   }
   async function axqGetNet(){
     const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(ATN_KIND) + '&value=like.' + encodeURIComponent('qr¦*') + '&select=value');

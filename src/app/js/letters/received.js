@@ -82,15 +82,14 @@
     const o = ib.list.find(x => x.id === b.dataset.ibdel); if(!o) return;
     if(!await askConfirm('حذف «' + (o.ti || o.no || 'این مورد') + '»؟', 'از مکاتبات همهٔ کاربران حذف می‌شود و برنمی‌گردد.' + (o.made ? ' سندی که از آن در «اسناد» ثبت شده حذف نمی‌شود.' : ''), 'حذف')) return;
     b.disabled = true;
-    try{ await listsDel(IB_KIND, {like: o.id + '¦*'});
+    try{ await recDel(IB_KIND, o.id);
       ib.list = ib.list.filter(x => x.id !== o.id);
       for(const x of ib.list.filter(y => y.next === o.id || y.prev === o.id)){ const y = Object.assign({}, x); if(y.next === o.id) delete y.next; if(y.prev === o.id) delete y.prev; await ibSave(y).catch(() => {}); }
       try{ clearNetCache(); }catch(er){} try{ ibBadge(); }catch(er){} ib.open = ''; ibRender(); try{ shrToast('حذف شد'); }catch(er){} }
     catch(err){ b.disabled = false; showDialog('err', 'حذف نشد', friendlyErr(err)); } });
   async function ibSave(o){
     const v = Object.assign({}, o); delete v.id;
-    await listsDel(IB_KIND, {like: o.id + '¦*'}).catch(() => {});
-    await recPut(IB_KIND, o.id, v, 'merge');
+    await recSave(IB_KIND, o.id, v);
     const k = ib.list.findIndex(x => x.id === o.id); if(k === -1) ib.list.unshift(o); else ib.list[k] = o;
     try{ ibBadge(); }catch(e){}
     try{ clearNetCache(); }catch(e){}

@@ -57,8 +57,8 @@
   async function psAttFill(name){
     const el = document.querySelector('.ps-hm[data-pshm="' + CSS.escape(name) + '"]'); if(!el) return;
     const today = todayShamsi(), start = faAddDays(today, -83), got = new Set();
-    try{ if(BACKEND === 'supabase'){ const r = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(name) + '&date_fa=gte.' + encodeURIComponent(toEn(start)) + '&order=date_fa.desc&limit=3000', {prefer: 'return=representation'});
-        (r || []).forEach(x => { const k = dayKey(x.date_fa); if(k) got.add(k); }); } }catch(e){}
+    try{ const r = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(name) + '&date_fa=gte.' + encodeURIComponent(toEn(start)) + '&order=date_fa.desc&limit=3000', {prefer: 'return=representation'});
+      (r || []).forEach(x => { const k = dayKey(x.date_fa); if(k) got.add(k); }); }catch(e){}
     try{ (allRows || []).forEach(r => { if(nameKey(pick(r, F.engineer) || '') === nameKey(name)){ const k = dayKey(pick(r, F.date)); if(k) got.add(k); } }); }catch(e){}
     const el2 = document.querySelector('.ps-hm[data-pshm="' + CSS.escape(name) + '"]'); if(!el2) return;
     const days = []; for(let i = 83; i >= 0; i--){ const d = faAddDays(today, -i), k = dayKey(d), dt = faToDate(d); let lv = false; try{ lv = leaveOnDay(normDate(d) || d, name); }catch(e){} days.push({d, k, fri: dt && dt.getDay() === 5, rep: got.has(k), lv}); }
@@ -96,7 +96,7 @@
       ? chip('ok', KT_I.rep, 'گزارش امروز: ' + toFa(myRows.length) + ' ردیف، ' + toFa(men) + ' نفر', 'rep')
       : chip(ago != null && ago > 2 ? 'bad' : 'warn', KT_I.rep, lastRep ? 'آخرین گزارش ' + (ago === 1 ? 'دیروز' : faDur(ago) + ' پیش') : 'گزارش امروز ثبت نشده', 'rep').replace('<button ', '<button data-pklast="' + esc(name) + '" ');
     /* تاریخ آخرین گزارش از خود پایگاه داده (نه فقط داده‌های بازشده) */
-    if(!myRows.length && ktIsReporter(name) && BACKEND === 'supabase') setTimeout(async () => {
+    if(!myRows.length && ktIsReporter(name)) setTimeout(async () => {
       try{
         const r = await supaFetch('activities?select=date_fa&engineer=eq.' + encodeURIComponent(name) + '&order=date_fa.desc&limit=1', {prefer:'return=representation'});
         const d = r && r[0] && normDate(r[0].date_fa);

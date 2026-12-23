@@ -485,8 +485,18 @@
          نسخه‌بندی جداگانه لازم نیست. */
       const rows = (c.payload && c.payload.rows) || [];
       if(rows.length){
-        await supaFetch('workers?id=not.is.null', {method:'DELETE'});
-        await wrkWrite('workers', {method:'POST'}, rows);
+        /* اول افراد تازه ثبت می‌شوند، بعد افراد موجود (با همان کد) به‌روز، و آخر کسانی که در فایل نیستند برداشته می‌شوند؛
+           قطع شدن وسط کار فهرست را خالی نمی‌کند و تکرار همان فایل کار را کامل می‌کند. */
+        const old = await supaFetch('workers?select=id,code,join_date,left_date&order=id.asc&limit=20000', {__net: true}) || [], by = new Map();
+        old.forEach(w => { const k = String(w.code || ''); if(k && !by.has(k)) by.set(k, w); });
+        const used = new Set(), add = [], upd = [];
+        rows.forEach(r => { const w = by.get(String(r.code || '')); if(!w || used.has(w.id)){ add.push(r); return; }
+          used.add(w.id); const same = (w.join_date || '') === (r.join_date || '') && (w.left_date || '') === (r.left_date || '');
+          upd.push([w.id, same ? r : Object.assign({}, r, {periods: null})]); });
+        if(add.length) await wrkWrite('workers', {method:'POST'}, add);
+        for(let i = 0; i < upd.length; i += 8) await Promise.all(upd.slice(i, i + 8).map(([id, r]) => wrkWrite('workers?id=eq.' + encodeURIComponent(id), {method:'PATCH'}, r)));
+        const del = old.filter(w => !used.has(w.id)).map(w => encodeURIComponent(w.id));
+        for(let i = 0; i < del.length; i += 40) await supaFetch('workers?id=in.(' + del.slice(i, i + 40).join(',') + ')', {method:'DELETE'});
         wrkMissNote();
       }
     }

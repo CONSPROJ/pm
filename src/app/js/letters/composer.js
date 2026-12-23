@@ -167,20 +167,19 @@
   function ibDiff(a, b){ const ch = {}; IB_F.map(f => f[0]).concat(['files']).forEach(k => { const x = String(a[k] || ''), y = String(b[k] || ''); if(x !== y) ch[k] = [x, y]; });
     const ra = (a.refs || []).map(r => r.t).join('، '), rb = (b.refs || []).map(r => r.t).join('، '); if(b.refs && ra !== rb) ch.refs = [ra, rb]; return ch; }
   async function ibApprove(o){
-    const p = {type: 'admin', date: todayShamsi(), project: (document.getElementById('projectName') || {}).value || '', engineer: activeUserName()};
+    let k = '', L = null;
     const note = [o.desc, 'از «دریافتی‌ها» — فرستنده: ' + (o.by || '')].filter(Boolean).join('\n');
-    if(o.t === 'statement') p.statements = [{contractName: o.cn || '', party: o.party || o.by, number: o.no || '', amount: o.amt || '', sentDate: o.d || todayShamsi(), notify: '', review: 'بررسی داخلی', owner: activeUserName(), link: o.files || '', note}];
-    else if(o.t === 'contract') p.contracts = [{title: o.ti || '', number: o.no || '', party: o.party || o.by, subject: o.desc || '', amount: o.amt || '', sentDate: o.d || todayShamsi(), notify: '', review: 'بررسی داخلی', owner: activeUserName(), link: o.files || ''}];
-    else if(o.t === 'design' && o.docs && o.docs.length) p.designs = o.docs.map(d => ({title: d.ti || '', number: d.code || '', discipline: d.disc || '', revision: d.rev || '0', party: o.party || o.by, sentDate: o.d || todayShamsi(), status: ((d.rv === 'A' || d.rv === 'B') && window.dcFinEmp && window.dcFinEmp()) ? 'نزد مشاور/کارفرما' : ((trRvOf(d.rv) || [])[1] || TR_POI[o.poi] || 'در حال بررسی'), notify: '', dueDate: o.due || '', owner: activeUserName(), floor: d.floor || '', zone: d.zone || '',
-      link: [d.files, d.src].filter(Boolean).join('\n'), note: [o.no ? 'ترانسمیتال ' + o.no : '', o.poi ? 'هدف ارسال (Purpose of Issue): ' + window.poiFull(o.poi) : '', d.rv ? 'نتیجهٔ بررسی' + ((d.rv === 'A' || d.rv === 'B') && window.dcFinEmp && window.dcFinEmp() ? ' داخلی (تأیید نهایی با کارفرما)' : '') + ': ' + d.rv + ' — ' + ((trRvOf(d.rv) || [])[1] || '') : '', d.cm ? 'نظر بررسی (CRS):\n' + d.cm : '', d.src ? 'فایل منبع پیوست است' : '', note].filter(Boolean).join('\n'), docType: d.dtype || ''}));
-    else if(o.t === 'design') p.designs = [{title: o.ti || '', number: o.no || '', discipline: o.disc || '', revision: o.rev || '0', party: o.party || o.by, sentDate: o.d || todayShamsi(), status: 'دریافت', notify: '', dueDate: o.due || '', owner: activeUserName(), link: o.files || '', note: [o.poi ? 'هدف ارسال (Purpose of Issue): ' + window.poiFull(o.poi) : '', note].filter(Boolean).join('\n'), docType: o.dtype || ''}];
-    else if(o.t === 'letter') p.letters = [{subject: o.ti || '', number: o.no || '', party: o.party || o.by, sentDate: o.d || todayShamsi(), notify: '', owner: activeUserName(), link: o.files || '', direction: 'دریافتی', note}];
+    if(o.t === 'statement') { k = 'statement'; L = [{contractName: o.cn || '', party: o.party || o.by, number: o.no || '', amount: o.amt || '', sentDate: o.d || todayShamsi(), notify: '', review: 'بررسی داخلی', owner: activeUserName(), link: o.files || '', note}]; }
+    else if(o.t === 'contract') { k = 'contract'; L = [{title: o.ti || '', number: o.no || '', party: o.party || o.by, subject: o.desc || '', amount: o.amt || '', sentDate: o.d || todayShamsi(), notify: '', review: 'بررسی داخلی', owner: activeUserName(), link: o.files || ''}]; }
+    else if(o.t === 'design' && o.docs && o.docs.length) { k = 'design'; L = o.docs.map(d => ({title: d.ti || '', number: d.code || '', discipline: d.disc || '', revision: d.rev || '0', party: o.party || o.by, sentDate: o.d || todayShamsi(), status: ((d.rv === 'A' || d.rv === 'B') && window.dcFinEmp && window.dcFinEmp()) ? 'نزد مشاور/کارفرما' : ((trRvOf(d.rv) || [])[1] || TR_POI[o.poi] || 'در حال بررسی'), notify: '', dueDate: o.due || '', owner: activeUserName(), floor: d.floor || '', zone: d.zone || '',
+      link: [d.files, d.src].filter(Boolean).join('\n'), note: [o.no ? 'ترانسمیتال ' + o.no : '', o.poi ? 'هدف ارسال (Purpose of Issue): ' + window.poiFull(o.poi) : '', d.rv ? 'نتیجهٔ بررسی' + ((d.rv === 'A' || d.rv === 'B') && window.dcFinEmp && window.dcFinEmp() ? ' داخلی (تأیید نهایی با کارفرما)' : '') + ': ' + d.rv + ' — ' + ((trRvOf(d.rv) || [])[1] || '') : '', d.cm ? 'نظر بررسی (CRS):\n' + d.cm : '', d.src ? 'فایل منبع پیوست است' : '', note].filter(Boolean).join('\n'), docType: d.dtype || ''})); }
+    else if(o.t === 'design') { k = 'design'; L = [{title: o.ti || '', number: o.no || '', discipline: o.disc || '', revision: o.rev || '0', party: o.party || o.by, sentDate: o.d || todayShamsi(), status: 'دریافت', notify: '', dueDate: o.due || '', owner: activeUserName(), link: o.files || '', note: [o.poi ? 'هدف ارسال (Purpose of Issue): ' + window.poiFull(o.poi) : '', note].filter(Boolean).join('\n'), docType: o.dtype || ''}]; }
+    else if(o.t === 'letter') { k = 'letter'; L = [{subject: o.ti || '', number: o.no || '', party: o.party || o.by, sentDate: o.d || todayShamsi(), notify: '', owner: activeUserName(), link: o.files || '', direction: 'دریافتی', note}]; }
     else return {};
     /* هشدار قرارداد یا نامهٔ تکراری پیش از ثبت در اسناد */
-    if(window.admDupAsk && (p.contracts || p.letters)){ const k0 = p.contracts ? 'contract' : 'letter'; if(!(await window.admDupAsk(k0, (p.contracts || p.letters)[0]))) throw new Error('ثبت لغو شد: ' + (k0 === 'contract' ? 'قرارداد' : 'نامه') + ' تکراری'); }
-    const r = await post(p);
-    if(!r || r.state === 'failed') throw new Error(lastServerError || 'ثبت نشد');
-    const c = (r.created || [])[0];
+    if(window.admDupAsk && (k === 'contract' || k === 'letter') && !(await window.admDupAsk(k, L[0]))) throw new Error('ثبت لغو شد: ' + (k === 'contract' ? 'قرارداد' : 'نامه') + ' تکراری');
+    const r = await docCreate(k, L); if(!r.ok) throw new Error(r.detail || 'ثبت نشد');
+    const c = r.created[0];
     return c ? {kind: c.kind, id: c.id} : {kind: o.t, id: ''};
   }
   document.addEventListener('click', async e => {

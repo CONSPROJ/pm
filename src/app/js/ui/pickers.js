@@ -452,37 +452,21 @@
   }
   async function syncLists(){
     try{
-      if(BACKEND === 'supabase'){
-        const b = await fetchBundle(normDate(dateInput.value) || todayShamsi());
-        const jj = b.lists || {};
-        mergeIntoList('contractorList', jj['پیمانکار']);
-        mergeIntoList('skillList',      jj['تخصص']);
-        mergeIntoList('zoneList',       jj['محل کارکرد']);
-        mergeIntoList('subList',        jj['موقعیت جزء']);
-        mergeIntoList('machineList',    jj['ماشین‌آلات']);
-        mergeIntoList('contractNoList', jj['شماره قرارداد']);
-        mergeIntoList('contractPartyList', jj['طرف قرارداد']);
-        mergeIntoList('contractSubjectList', jj['موضوع قرارداد']);
-        mergeIntoList('contractSubjectList', jj['موضوع نامه']);
-        mergeIntoList('contractSubjectList', jj['موضوع صورتجلسه']);
-        // فهرست کاربران فقط از جدول افراد می‌آید، نه از داده‌های ثبت‌شده
-        mergeIntoList('projectList',    (jj['پروژه'] || []).map(v => { const t = String(v || ''), i = t.indexOf('\u00a6'); if(i < 0) return t; try{ return (JSON.parse(t.slice(i + 1)) || {}).name || ''; }catch(e){ return ''; } }));
-        return;
-      }
-      const j = await getJSON(SCRIPT_URL + '?lists=1');
-      if(!j) return;
-      mergeIntoList('projectList', j['پروژه']);
-      mergeIntoList('engineerList', j['تهیه‌کننده']);
-      mergeIntoList('contractorList', j['پیمانکار']);
-      mergeIntoList('skillList', j['تخصص']);
-      mergeIntoList('zoneList', j['محل کارکرد']);
-      mergeIntoList('subList', j['موقعیت جزء']);
-      mergeIntoList('machineList', j['ماشین‌آلات']);
-      mergeIntoList('contractNoList', j['شماره قرارداد']);
-      mergeIntoList('contractPartyList', j['طرف قرارداد']);
-      mergeIntoList('contractSubjectList', j['موضوع قرارداد']);
-      mergeIntoList('contractSubjectList', j['موضوع نامه']);
-      mergeIntoList('contractSubjectList', j['موضوع صورتجلسه']);
+      const b = await fetchBundle(normDate(dateInput.value) || todayShamsi());
+      const jj = b.lists || {};
+      mergeIntoList('contractorList', jj['پیمانکار']);
+      mergeIntoList('skillList',      jj['تخصص']);
+      mergeIntoList('zoneList',       jj['محل کارکرد']);
+      mergeIntoList('subList',        jj['موقعیت جزء']);
+      mergeIntoList('machineList',    jj['ماشین‌آلات']);
+      mergeIntoList('contractNoList', jj['شماره قرارداد']);
+      mergeIntoList('contractPartyList', jj['طرف قرارداد']);
+      mergeIntoList('contractSubjectList', jj['موضوع قرارداد']);
+      mergeIntoList('contractSubjectList', jj['موضوع نامه']);
+      mergeIntoList('contractSubjectList', jj['موضوع صورتجلسه']);
+      // فهرست کاربران فقط از جدول افراد می‌آید، نه از داده‌های ثبت‌شده
+      mergeIntoList('projectList',    (jj['پروژه'] || []).map(v => { const t = String(v || ''), i = t.indexOf('\u00a6'); if(i < 0) return t; try{ return (JSON.parse(t.slice(i + 1)) || {}).name || ''; }catch(e){ return ''; } }));
+      return;
     }catch(e){}
   }
   setTimeout(syncLists, 600);

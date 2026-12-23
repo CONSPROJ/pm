@@ -9,7 +9,6 @@
   const rvcMap = (() => { const m = new Map(); try{ Object.entries(JSON.parse(localStorage.getItem('siteLogM.rvc') || '{}')).forEach(([k, v]) => m.set(k, v)); }catch(e){} return m; })();
   const rvcKey = (kind, id) => kind + ':' + String(id || '');
   async function rvcLoad(){
-    if(BACKEND !== 'supabase') return;
     try{ const rows = await supaFetch('lists?kind=eq.' + encodeURIComponent(RVP_KIND) + '&select=value&limit=5000') || [];
       rvcMap.clear(); rows.forEach(x => { const v = String(x.value || ''), i = v.indexOf('¦'); if(i < 1) return; try{ rvcMap.set(v.slice(0, i), JSON.parse(v.slice(i + 1))); }catch(e){} });
       try{ localStorage.setItem('siteLogM.rvc', JSON.stringify(Object.fromEntries(rvcMap))); }catch(e){} }catch(e){}
@@ -21,10 +20,7 @@
   }
   async function rvCtrSet(kind, id, on){
     const k = rvcKey(kind, id);
-    if(BACKEND === 'supabase'){
-      await listsDel(RVP_KIND, {like: k + '¦*'});
-      if(!on) await kxListAdd(RVP_KIND, k + '¦' + JSON.stringify({nc: 1}));
-    }
+    await recSave(RVP_KIND, k, on ? null : {nc: 1});
     if(on) rvcMap.delete(k); else rvcMap.set(k, {nc: 1});
     try{ localStorage.setItem('siteLogM.rvc', JSON.stringify(Object.fromEntries(rvcMap))); }catch(e){}
   }

@@ -8,7 +8,6 @@
   setContractHooks({rows: () => cctRows(), live: () => (typeof adminAll !== 'undefined' && adminAll) || null, later: f => { setTimeout(f, 0); }});
   function cendStore(){ try{ localStorage.setItem('siteLogM.cend', JSON.stringify(Object.fromEntries(cendCfg))); }catch(e){} }
   async function cendLoad(){
-    if(BACKEND !== 'supabase') return;
     try{
       const rows = await supaFetch('lists?kind=eq.' + encodeURIComponent(CEND_KIND) + '&select=value&limit=2000') || [];
       cendCfg.clear();
@@ -17,10 +16,7 @@
     }catch(e){}
   }
   async function cendSave(k, o){
-    if(BACKEND === 'supabase'){
-      await listsDel(CEND_KIND, {like: k + '¦*'});
-      if(o && (o.done || o.rate)) await kxListAdd(CEND_KIND, k + '¦' + JSON.stringify(o));
-    }
+    await recSave(CEND_KIND, k, o && (o.done || o.rate) ? o : null);
     if(o && (o.done || o.rate)) cendCfg.set(k, o); else cendCfg.delete(k);
     cendStore();
   }
@@ -44,7 +40,6 @@
   let cbhLd = null;
   function cbhLoad(force){
     if(cbhLd && !force) return cbhLd;
-    if(BACKEND !== 'supabase') return (cbhLd = Promise.resolve());
     return (cbhLd = supaFetch('lists?kind=eq.' + encodeURIComponent(CBH_KIND) + '&select=value&limit=5000').then(rows => {
       cbh.clear();
       (rows || []).forEach(x => { const v = String(x.value || ''), i = v.indexOf('¦'); if(i < 1) return; try{ const L = JSON.parse(v.slice(i + 1)); if(Array.isArray(L)) cbh.set(v.slice(0, i), L); }catch(e){} });
@@ -53,8 +48,7 @@
   }
   async function cbhSave(k, L){
     L = (L || []).filter(x => x && (x.n || x.c));
-    await recDel(CBH_KIND, k);
-    if(L.length) await kxListAdd(CBH_KIND, k + '¦' + JSON.stringify(L));
+    await recSave(CBH_KIND, k, L.length ? L : null);
     if(L.length) cbh.set(k, L); else cbh.delete(k);
     try{ localStorage.setItem('siteLogM.cbh', JSON.stringify(Object.fromEntries(cbh))); }catch(e){}
   }

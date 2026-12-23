@@ -5,12 +5,31 @@
     CT_BASE = ((lists && lists[CT_BASE_K]) || []).map(v => { const t = String(v || ''), k = t.indexOf('\u00a6'); if(k < 1) return null; let o = {}; try{ o = JSON.parse(t.slice(k + 1)) || {}; }catch(e){} return {n: t.slice(0, k).trim(), p: String(o.p || ''), s: String(o.s || '')}; }).filter(Boolean);
     try{ mergeIntoList('contractNoList', CT_BASE.map(x => x.n)); mergeIntoList('contractPartyList', CT_BASE.map(x => x.p)); mergeIntoList('contractSubjectList', CT_BASE.map(x => x.s)); }catch(e){}
   };
+  /* ساخت سند تازه: تنها راه ثبت سند از همهٔ فرم‌ها، اکسل، دریافتی‌ها و الحاقیه.
+     kind: statement | contract | minute | letter | design · o: {date, by, learn}. خروجی {ok, created:[{kind,id}], detail}؛ علت خطا در lastServerError هم هست. */
+  const DOC_PL = {statement: 'statements', contract: 'contracts', minute: 'minutes', letter: 'letters', design: 'designs'};
+  async function docCreate(kind, items, o){ o = o || {};
+    const p = {type: 'admin', date: o.date || todayShamsi(), project: String((document.getElementById('projectName') || {}).value || '').trim(), engineer: o.by || activeUserName() || ''};
+    p[DOC_PL[kind]] = items; if(o.learn && o.learn.length) p.listPairs = o.learn;
+    let r; try{ r = await post(p); }catch(e){ r = {state: 'failed', detail: friendlyErr(e), error: String(e && e.message || e || '')}; }
+    const ok = !!r && r.state !== 'failed';
+    if(!ok){ lastServerError = (r && r.detail) || ''; window.__lastSrvRaw = String((r && r.error) || ''); }
+    return {ok, created: (ok && r.created) || [], detail: ok ? '' : (r && r.detail) || ''};
+  }
+  /* اطلاعات کناری سند (محل بایگانی، جدول بها، حاضران، …) جدا از خود سند ذخیره می‌شود. هر کدام نشد، بقیه انجام می‌شود و کاربر خبردار می‌شود.
+     jobs: [[شرط, نام, تابع]] */
+  async function docSide(jobs){
+    const miss = []; let why = '';
+    for(const [on, nm, f] of jobs){ if(!on) continue; try{ await f(); }catch(e){ console.error(e); miss.push(nm); why = why || friendlyErr(e); } }
+    if(miss.length) showDialog('warn', 'بخشی ذخیره نشد', 'خود سند ثبت شد، ولی این‌ها ذخیره نشد: ' + miss.join('، ') + '. سند را ویرایش و دوباره ذخیره کنید.' + (why ? '\n' + why : ''));
+    return !miss.length;
+  }
   /* انتقال یک‌بارهٔ داده‌های اولیهٔ پروژهٔ اصلی به پایگاه‌داده.
      فقط مدیر سامانه، فقط پروژهٔ اصلی، فقط وقتی نشانِ «انتقال دادهٔ اولیه» نیست؛ هر چه در سرور هست دست نمی‌خورد.
      داده در lib/seed-p1.json است و بعد از انتقال دیگر خوانده نمی‌شود. */
   const SEED_MARK = 'انتقال دادهٔ اولیه';
   window.seedP1Run = async lists => {
-    if(window.seedP1Run.__on || window.seedP1Run.__done || BACKEND !== 'supabase' || !lists) return;
+    if(window.seedP1Run.__on || window.seedP1Run.__done || !lists) return;
     let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){}
     if(pj !== 'p1' || (lists[SEED_MARK] || []).length) return;
     try{ if(!isAdminUser()) return; }catch(e){ return; }
@@ -65,7 +84,7 @@
   let ltrTpl = (function(){ try{ const v = JSON.parse(localStorage.getItem('siteLogM.ltrTpl') || 'null'); if(v && v.t) return v; }catch(e){} return Object.assign({}, LTR_TPL_DEF); })();
   let ltrTplLoaded = false;
   async function ltrTplLoad(){
-    if(ltrTplLoaded || BACKEND !== 'supabase') return ltrTpl;
+    if(ltrTplLoaded) return ltrTpl;
     try{
       const rows = await supaFetch('lists?kind=eq.' + encodeURIComponent(LTR_TPL_KIND) + '&select=value&limit=5', {prefer:'return=representation'}) || [];
       const v = rows.length ? JSON.parse(rows[rows.length - 1].value) : null;
@@ -75,9 +94,7 @@
     return ltrTpl;
   }
   async function ltrTplSave(v){
-    const old = await supaFetch('lists?kind=eq.' + encodeURIComponent(LTR_TPL_KIND) + '&select=value', {prefer:'return=representation'}).catch(() => []) || [];
-    for(const o of old){ try{ await kxListDel(LTR_TPL_KIND, o.value); }catch(e){} }
-    await kxListAdd(LTR_TPL_KIND, JSON.stringify(v));
+    await listsSwap(LTR_TPL_KIND, null, [JSON.stringify(v)]);
     ltrTpl = v; ltrTplLoaded = true;
     try{ localStorage.setItem('siteLogM.ltrTpl', JSON.stringify(v)); }catch(e){}
   }
@@ -173,8 +190,7 @@
   const docLocOf = (kind, r) => DOC_LOC.get(kind + ':' + String(pick(r,AD.id) || '')) || '';
   window.docLocOf = docLocOf;
   async function docLocSave(kind, id, v){ id = String(id || ''); if(!id) return; const k = kind + ':' + id; v = String(v || '').trim(); if((DOC_LOC.get(k) || '') === v) return;
-    await listsDel(DOC_LOC_KIND, {like: k + '¦*'}).catch(() => {});
-    if(v){ await listsPut([{kind: DOC_LOC_KIND, value: k + '¦' + v}], 'merge'); DOC_LOC.set(k, v); } else DOC_LOC.delete(k);
+    await listsSwap(DOC_LOC_KIND, k + '¦', v ? [k + '¦' + v] : []); if(v) DOC_LOC.set(k, v); else DOC_LOC.delete(k);
     try{ clearNetCache(); }catch(e){} }
   window.docLocSave = docLocSave;
   function docLocSecHtml(kind, r){ const cur = r && pick(r,AD.id) ? docLocOf(kind, r) : '', zi = cur.indexOf(' › '), l1 = zi > 0 ? cur.slice(0, zi) : cur, sub = zi > 0 ? cur.slice(zi + 3) : '', uid = 'dl' + Math.random().toString(36).slice(2, 8);
@@ -220,9 +236,7 @@
   async function ltrMetaSave(id, m, row){ id = String(id || ''); if(!id) return;
     const old = LTR_META.get(id) || {}, cc = Array.from(new Set((m.cc || []).map(x => String(x).trim()).filter(Boolean)));
     const nv = {sc: m.sc === 'in' ? 'in' : 'ex', team: m.sc === 'in' ? (old.team || ltrTeamOf(activeUserName())) : '', cc};
-    await listsDel(LTR_META_KIND, {like: id + '¦*'}).catch(() => {});
-    if(nv.sc === 'in' || cc.length){ await recPut(LTR_META_KIND, id, nv, 'merge'); LTR_META.set(id, nv); }
-    else LTR_META.delete(id);
+    const on = nv.sc === 'in' || cc.length > 0; await recSave(LTR_META_KIND, id, on ? nv : null); if(on) LTR_META.set(id, nv); else LTR_META.delete(id);
     /* رونوشتِ تازه: اعلان به همان شخص */
     const was = new Set((old.cc || []).map(nameKey)), me = nameKey(activeUserName() || '');
     let ttl = 'نامه'; try{ if(row) ttl = 'نامه ' + (pick(row,AD.lNo) ? toFa(pick(row,AD.lNo)) + ' — ' : '') + (pick(row,AD.lSubject) || ''); }catch(e){}

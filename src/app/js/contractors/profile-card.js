@@ -42,12 +42,10 @@
     const kws = roleKw.concat(Array.from(names).map(n => String(n).replace(/^(آقای|خانم|مهندس|دکتر|شرکت)\s+/, '')).filter(n => n.length > 2));
     const from = normDate(faAddDays(toFa(todayShamsi()), -180)) || '';
     let iss = [];
-    if(BACKEND === 'supabase'){
-      const inl = '(' + Array.from(names).map(n => '"' + String(n).replace(/["\\]/g, '') + '"').join(',') + ')';
-      const ors = kws.slice(0, 6).map(k => 'text.ilike.*' + String(k).replace(/[(),]/g, '') + '*');
-      const q = 'select=id,date_fa,text,zone,party,engineer&date_fa=gte.' + encodeURIComponent(from) + '&order=date_fa.desc&limit=200&or=' + encodeURIComponent('(party.in.' + inl + (ors.length ? ',' + ors.join(',') : '') + ')');
-      try{ iss = await supaFetch('issues?' + q) || []; }catch(e){ iss = []; }
-    }
+    const inl = '(' + Array.from(names).map(n => '"' + String(n).replace(/["\\]/g, '') + '"').join(',') + ')';
+    const ors = kws.slice(0, 6).map(k => 'text.ilike.*' + String(k).replace(/[(),]/g, '') + '*');
+    const q = 'select=id,date_fa,text,zone,party,engineer&date_fa=gte.' + encodeURIComponent(from) + '&order=date_fa.desc&limit=200&or=' + encodeURIComponent('(party.in.' + inl + (ors.length ? ',' + ors.join(',') : '') + ')');
+    try{ iss = await supaFetch('issues?' + q) || []; }catch(e){ iss = []; }
     const act = [];
     try{ await loadTaskBlockers(); }catch(e){}
     const kwN = kws.map(k => String(k).split('*').map(x => normName(x)).filter(Boolean)).filter(x => x.length);

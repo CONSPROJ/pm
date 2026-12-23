@@ -34,46 +34,41 @@
     const me = activeUserName(), ck = me + '|' + (function(){ try{ return pjHdrId() || ''; }catch(e){ return ''; } })();
     if(nudgeCache.who && nudgeCache.who !== ck){ rows = []; mx = ''; full = 0; }
     try{
-      if(BACKEND === 'supabase'){
-        const notData = '&kind=not.in.(' + encodeURIComponent(NUDGE_DATA_KINDS.map(k => '"' + k + '"').join(',')) + ')';
-        const cols = NUDGE_COLS + (NUDGE_UPD ? ',updated_at' : '');
-        const fullDue = !mx || !rows || !rows.length || nudgeCache.who !== ck || Date.now() - full > (NUDGE_UPD ? 10 : 3) * 60000;
-        if(!fullDue){
-          /* فقط آنچه بعد از آخرین دریافت آمده یا عوض شده */
-          const since = encodeURIComponent(mx);
-          const dq = NUDGE_UPD ? '&or=' + encodeURIComponent('(created_at.gt."' + mx + '",updated_at.gt."' + mx + '")') : '&created_at=gt.' + since;
-          const raw = await supaFetch('nudges?select=' + cols + notData + dq + '&order=created_at.desc&limit=500');
-          if(raw && raw.length){
-            const fresh = raw.map(x => fromSupa('nudges', x)), ids = new Set(fresh.map(r => String(pick(r,N.id))));
-            rows = fresh.concat((rows || []).filter(r => !ids.has(String(pick(r,N.id)))));
-            mx = nudgeMx(raw, mx);
-          }
-        }else{
-          /* ردیف‌های داده‌ای (انبار، کیفیت، بودجه، کاور پروفایل…) لودر خودشان را دارند؛
-             کاور پروفایل عکس base64 است و هر ۲۵ ثانیه دانلود و پردازشش گوشی را هنگ می‌کرد */
-          let raw;
-          try{ raw = await supaFetch('nudges?select=' + NUDGE_COLS + (NUDGE_UPD !== false ? ',updated_at' : '') + notData + '&order=created_at.desc&limit=600'); if(NUDGE_UPD == null) NUDGE_UPD = true; }
-          catch(er){ if(NUDGE_UPD == null && er && (er.status === 400 || /42703|updated_at/.test(String(er.message)))){ NUDGE_UPD = false; raw = await supaFetch('nudges?select=' + NUDGE_COLS + notData + '&order=created_at.desc&limit=600'); } else throw er; }
-          rows = (raw || []).map(x => fromSupa('nudges', x));
-          let mx2 = nudgeMx(raw, '');
-          /* پیام‌های خودِ کاربر جدا گرفته می‌شوند: پیش‌تر ردیف‌های سیستمی (آپلود، نقص
-             گزارش، نظر…) جای پیام‌ها را در ۶۰۰ ردیف آخر می‌گرفتند و پیام‌ها گم می‌شدند */
-          try{
-            if(me){
-              const qv = v => '"' + String(v).replace(/"/g, '') + '"';
-              const orq = '(to_name.eq.' + qv(me) + ',from_name.eq.' + qv(me) + ',to_name.eq.' + qv(PUBLIC_ROOM) + ',to_name.like.' + qv('گروه:*') + ')';
-              const rawM = await supaFetch('nudges?select=' + NUDGE_COLS + (NUDGE_UPD ? ',updated_at' : '') + '&kind=eq.' + encodeURIComponent(MSG_KIND)
-                + '&or=' + encodeURIComponent(orq) + '&order=created_at.desc&limit=1500');
-              const seen = new Set(rows.map(r => String(pick(r,N.id))));
-              (rawM || []).forEach(x => { const r = fromSupa('nudges', x); if(!seen.has(String(pick(r,N.id)))){ seen.add(String(pick(r,N.id))); rows.push(r); } });
-              mx2 = nudgeMx(rawM, mx2);
-            }
-          }catch(e){}
-          mx = mx2; full = Date.now();
+      const notData = '&kind=not.in.(' + encodeURIComponent(NUDGE_DATA_KINDS.map(k => '"' + k + '"').join(',')) + ')';
+      const cols = NUDGE_COLS + (NUDGE_UPD ? ',updated_at' : '');
+      const fullDue = !mx || !rows || !rows.length || nudgeCache.who !== ck || Date.now() - full > (NUDGE_UPD ? 10 : 3) * 60000;
+      if(!fullDue){
+        /* فقط آنچه بعد از آخرین دریافت آمده یا عوض شده */
+        const since = encodeURIComponent(mx);
+        const dq = NUDGE_UPD ? '&or=' + encodeURIComponent('(created_at.gt."' + mx + '",updated_at.gt."' + mx + '")') : '&created_at=gt.' + since;
+        const raw = await supaFetch('nudges?select=' + cols + notData + dq + '&order=created_at.desc&limit=500');
+        if(raw && raw.length){
+          const fresh = raw.map(x => fromSupa('nudges', x)), ids = new Set(fresh.map(r => String(pick(r,N.id))));
+          rows = fresh.concat((rows || []).filter(r => !ids.has(String(pick(r,N.id)))));
+          mx = nudgeMx(raw, mx);
         }
       }else{
-        const b = await fetchBundle(normDate(dateInput.value) || todayShamsi());
-        rows = b.nudges || [];
+        /* ردیف‌های داده‌ای (انبار، کیفیت، بودجه، کاور پروفایل…) لودر خودشان را دارند؛
+           کاور پروفایل عکس base64 است و هر ۲۵ ثانیه دانلود و پردازشش گوشی را هنگ می‌کرد */
+        let raw;
+        try{ raw = await supaFetch('nudges?select=' + NUDGE_COLS + (NUDGE_UPD !== false ? ',updated_at' : '') + notData + '&order=created_at.desc&limit=600'); if(NUDGE_UPD == null) NUDGE_UPD = true; }
+        catch(er){ if(NUDGE_UPD == null && er && (er.status === 400 || /42703|updated_at/.test(String(er.message)))){ NUDGE_UPD = false; raw = await supaFetch('nudges?select=' + NUDGE_COLS + notData + '&order=created_at.desc&limit=600'); } else throw er; }
+        rows = (raw || []).map(x => fromSupa('nudges', x));
+        let mx2 = nudgeMx(raw, '');
+        /* پیام‌های خودِ کاربر جدا گرفته می‌شوند: پیش‌تر ردیف‌های سیستمی (آپلود، نقص
+           گزارش، نظر…) جای پیام‌ها را در ۶۰۰ ردیف آخر می‌گرفتند و پیام‌ها گم می‌شدند */
+        try{
+          if(me){
+            const qv = v => '"' + String(v).replace(/"/g, '') + '"';
+            const orq = '(to_name.eq.' + qv(me) + ',from_name.eq.' + qv(me) + ',to_name.eq.' + qv(PUBLIC_ROOM) + ',to_name.like.' + qv('گروه:*') + ')';
+            const rawM = await supaFetch('nudges?select=' + NUDGE_COLS + (NUDGE_UPD ? ',updated_at' : '') + '&kind=eq.' + encodeURIComponent(MSG_KIND)
+              + '&or=' + encodeURIComponent(orq) + '&order=created_at.desc&limit=1500');
+            const seen = new Set(rows.map(r => String(pick(r,N.id))));
+            (rawM || []).forEach(x => { const r = fromSupa('nudges', x); if(!seen.has(String(pick(r,N.id)))){ seen.add(String(pick(r,N.id))); rows.push(r); } });
+            mx2 = nudgeMx(rawM, mx2);
+          }
+        }catch(e){}
+        mx = mx2; full = Date.now();
       }
     }catch(e){}
     nudgeCache = {t: Date.now(), rows: rows, mx, full, who: ck};

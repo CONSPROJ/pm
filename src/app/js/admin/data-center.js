@@ -139,8 +139,7 @@
   async function zmSaveKind(kind, rows){
     if(!zmSrv[kind]){
       /* نوع‌هایی که فهرست سرورشان اینجا نگه داشته نمی‌شود: مثل قبل کل فهرست بازنویسی می‌شود */
-      await listsDel(kind).catch(() => {});
-      if(rows.length) await listsPut(Array.from(new Set(rows)).map(v => ({kind, value: v})), 'merge');
+      await listsSwap(kind, null, rows);
       try{ clearNetCache(); }catch(e){} return;
     }
     const want = new Set(rows.map(String)), had = zmSrv[kind];

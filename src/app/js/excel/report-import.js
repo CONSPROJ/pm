@@ -211,18 +211,20 @@
     if(btn) btn.disabled = true;
     const list = xlsParsed.payloads;
     let done = 0, fail = 0;
-    const failed = [];
+    const failed = [], left = [];
     for(let i = 0; i < list.length; i++){
       if(prog) prog.textContent = 'در حال ثبت ' + toFa(i + 1) + ' از ' + toFa(list.length) + '…';
       try{
         const r = await post(list[i]);
-        if(r && (r.state === 'confirmed' || r.state === 'sent')) done++;
-        else { fail++; failed.push(list[i].date + ' — ' + list[i].engineer); }
-      }catch(e){ fail++; failed.push(list[i].date + ' — ' + list[i].engineer); }
+        if(r && r.state === 'confirmed') done++;
+        else { fail++; left.push(list[i]); failed.push(list[i].date + ' — ' + list[i].engineer); }
+      }catch(e){ fail++; left.push(list[i]); failed.push(list[i].date + ' — ' + list[i].engineer); }
     }
     clearNetCache();
     if(prog) prog.textContent = '';
-    if(btn){ btn.disabled = false; btn.textContent = 'ثبت دوبارهٔ همین فایل'; }
+    /* بار بعد فقط گزارش‌های ثبت‌نشده فرستاده می‌شود تا بقیه دو بار ثبت نشوند */
+    xlsParsed.payloads = left;
+    if(btn){ btn.disabled = !fail; btn.textContent = fail ? 'ثبت ' + toFa(fail) + ' گزارش باقی‌مانده' : 'همه ثبت شد'; }
     showDialog(fail ? 'warn' : 'ok', fail ? 'ثبت با خطا' : 'ثبت شد',
       toFa(done) + ' گزارش ثبت شد'
       + (fail ? '، ' + toFa(fail) + ' گزارش ثبت نشد:\n' + failed.slice(0,6).join('\n') : '.'));

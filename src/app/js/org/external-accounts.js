@@ -56,8 +56,7 @@
     const cnt = Array.from(extParty.values()).filter(p => p === co).length;
     if(!(await askConfirm('نوع تیم', 'نوع تیم «' + co + '» «' + T[side] + '» شود؟' + (cnt > 1 ? ' (برای هر ' + toFa(cnt) + ' عضوش)' : '') + ' دسترسی اعضا از قواعد همین نوع می‌آید.', 'تغییر نوع'))) return 'cancel';
     await window.coTeamTypeSet(co, side); try{ shrToast('تیم «' + co + '»: ' + T[side]); }catch(e){} return 'ok'; };
-  window.coMgrSet = async (u, on) => { await recDel(CO_MGR_KIND, String(u)).catch(() => {});
-    if(on) await kxListAdd(CO_MGR_KIND, u + '¦' + (extParty.get(nameKey(u)) || '')); on ? coMgr.add(nameKey(u)) : coMgr.delete(nameKey(u)); };
+  window.coMgrSet = async (u, on) => { await listsSwap(CO_MGR_KIND, u + '¦', on ? [u + '¦' + (extParty.get(nameKey(u)) || '')] : []); on ? coMgr.add(nameKey(u)) : coMgr.delete(nameKey(u)); };
   /* اجازه‌ها در فضای تیم: سرپرست تیم مثل مدیر روی تیم خودش؛ عضو فقط کارهای خودش */
   const CO_SP_MGR = /^(tab\.tasks|task\.(add|edit|general|approve)|deck\.(all|manager)|alert\.all|remind\.use|write\.editOwn|leave\.approve|org\.team|mgr\.critical)$/;
   const CO_SP_MEM = /^(tab\.tasks|task\.add|remind\.use|write\.editOwn)$/;
@@ -172,7 +171,6 @@
   /* پیش‌فرض همهٔ پروژه‌ها (فقط مدیر اصلی): ردیف sys در «قوانین سامانه» با project_id='*' */
   async function sysRuleSet(patch){ if(!isRootUser()) throw new Error('فقط مدیر اصلی سامانه.');
     const L = await fxList('قوانین سامانه', true); const y = (L || []).find(r => r.id === 'sys'); const cur = Object.assign({}, (y && y.o && y.o.v) || {}, patch); Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
-    await listsDel('قوانین سامانه', {like: 'sys¦*'}).catch(() => {});
-    await supaFetch('lists', {method: 'POST', body: [{kind: 'قوانین سامانه', value: 'sys¦' + JSON.stringify({v: cur, by: activeUserName(), at: Date.now()}), project_id: '*'}]});
+    await listsSwap('قوانین سامانه', 'sys¦', ['sys¦' + JSON.stringify({v: cur, by: activeUserName(), at: Date.now()})], {row: {project_id: '*'}});
     try{ const S = window.__pmSysRules; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, cur); localStorage.setItem('siteLogM.rules.sys', JSON.stringify(cur)); }catch(e){} }
   window.sysRuleSet = sysRuleSet;

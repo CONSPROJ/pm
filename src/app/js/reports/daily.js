@@ -13,9 +13,7 @@
     if(!M){
       M = new Map(days.map(x => [x, {o: 0, s: 0, n: 0}]));
       let rows = null;
-      if(BACKEND === 'supabase'){
-        try{ rows = await supaFetch('activities?select=date_fa,contractor,ostad,shagerd&date_fa=gte.' + encodeURIComponent(days[0]) + '&date_fa=lte.' + encodeURIComponent(d) + '&limit=20000', {prefer:'return=representation'}); }catch(e){ rows = null; }
-      }
+      try{ rows = await supaFetch('activities?select=date_fa,contractor,ostad,shagerd&date_fa=gte.' + encodeURIComponent(days[0]) + '&date_fa=lte.' + encodeURIComponent(d) + '&limit=20000', {prefer:'return=representation'}); }catch(e){ rows = null; }
       /* هر روز: نیروی پیمانکاری (o) و امانی (s) — نه استادکار و شاگرد */
       const addM = (k, c, n) => { const o = M.get(k); if(!o || !n) return; if(isAmani(c)) o.s += n; else o.o += n; o.n++; };
       if(Array.isArray(rows)) rows.forEach(x => addM(normDate(x.date_fa || ''), x.contractor, (+x.ostad || 0) + (+x.shagerd || 0)));

@@ -196,8 +196,8 @@
     if(flrCache.has(key)) return flrCache.get(key);
     /* روزانه: همان گزارش روزی که در «گزارش روزانه» دیده می‌شود */
     let hot = false;
-    try{ hot = n === 1 && bundleCache.key === (BACKEND === 'supabase' ? 'sb:' : 'gs:') + endFa && !!bundleCache.data; }catch(e){}
-    if(hot || (n === 1 && BACKEND !== 'supabase')){
+    try{ hot = n === 1 && bundleCache.key === 'sb:' + endFa && !!bundleCache.data; }catch(e){}
+    if(hot){
       const b = await fetchBundle(endFa);
       const v = {dates: [endFa], rows: (b && b.day && b.day.rows) || [], issues: (b && b.day && b.day.issues) || [], mapped: true};
       flrCache.set(key, v);

@@ -124,8 +124,10 @@ async function install(page){
     /* lists: ثبت و حذف در حافظهٔ همین آزمون می‌ماند (مثل سرور واقعی، تا بازخوانی قانون‌ها/تنظیمات مقدار ذخیره‌شده را برگرداند) */
     if(path.startsWith('lists')){
       if(req.method() === 'POST' && Array.isArray(body)){ body.forEach(x => { if(x && x.kind != null && !lists.some(r => r.kind === x.kind && r.value === x.value)) lists.push({kind: x.kind, value: x.value}); }); return json(route, body); }
-      if(req.method() === 'DELETE'){ const k = url.match(/kind=eq\.([^&]+)/), v = url.match(/value=like\.([^&]+)/), ve = url.match(/value=eq\.([^&]+)/);
-        if(k){ for(let i = lists.length - 1; i >= 0; i--){ const r = lists[i]; if(r.kind !== k[1]) continue; if(v){ const pre = v[1].replace(/\*$/, ''); if(String(r.value).indexOf(pre) !== 0) continue; } if(ve && r.value !== ve[1]) continue; lists.splice(i, 1); } }
+      if(req.method() === 'DELETE'){ const q = new URL(req.url()).searchParams, k = (q.get('kind') || '').replace(/^eq\./, ''), v = q.get('value') || '';
+        const like = p => new RegExp('^' + p.split('').map(c => c === '*' || c === '%' ? '[\\s\\S]*' : c === '_' ? '[\\s\\S]' : c.replace(/[.+?^${}()|[\]\\]/, '\\$&')).join('') + '$');
+        const hit = !v ? () => true : v.startsWith('eq.') ? x => x === v.slice(3) : v.startsWith('neq.') ? x => x !== v.slice(4) : v.startsWith('like.') ? (r => x => r.test(x))(like(v.slice(5))) : () => false;
+        if(k) for(let i = lists.length - 1; i >= 0; i--) if(lists[i].kind === k && hit(String(lists[i].value))) lists.splice(i, 1);
         return json(route, []); }
     }
     /* پیام‌ها در حافظهٔ همین آزمون (ثبت، ویرایش، خواندن) */

@@ -114,14 +114,6 @@
   setTimeout(async () => {
     await loadAvatars();
     refreshWhoChip();
-    // اگر در پایگاه‌دادهٔ تازه عکسی نیست، یک بار از گوگل‌شیت منتقل می‌شود
-    try{
-      const done = localStorage.getItem('siteLogM.avaMigrated.v1');
-      if(BACKEND === 'supabase' && !done && Object.keys(avatars).length === 0){
-        await migrateAvatars();
-        localStorage.setItem('siteLogM.avaMigrated.v1', '1');
-      }
-    }catch(e){}
   }, 400);
   setTimeout(() => { loadNotif(); loadMessages(); }, 2500);
   // تازه‌سازی شمارنده‌ها با refreshBadges انجام می‌شود (هر ۹۰ ثانیه)

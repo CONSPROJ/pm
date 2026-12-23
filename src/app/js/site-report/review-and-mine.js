@@ -34,45 +34,6 @@
         zone: el.querySelector('.m-zone').value.trim(),
         sub:  el.querySelector('.m-sub').value.trim()}))
       .filter(x => x.name);
-    if(reportType() === 'admin'){
-      const a = collectAdmin();
-      const cards = []
-        .concat(a.statements.filter(x => x.contractName || x.number || x.amount).map(x =>
-          '<div class="rv"><div class="top"><span class="pill kind">صورت وضعیت</span>'
-          + '<b>'+esc(x.contractName || '—')+'</b>'
-          + (x.number ? '<span class="pill">شماره '+esc(x.number)+'</span>' : '')
-          + (x.amount ? '<span class="pill">'+esc(x.amount)+'</span>' : '')
-          + (x.party ? '<span class="pill sk">'+esc(x.party)+'</span>' : '')
-          + (x.notify ? '<span class="pill z">'+esc(x.notify)+'</span>' : '')
-          + '</div>'+(x.note ? '<div class="act">'+esc(x.note)+'</div>' : '')+'</div>'))
-        .concat(a.contracts.filter(x => x.title || x.number).map(x =>
-          '<div class="rv"><div class="top"><span class="pill kind">قرارداد</span>'
-          + '<b>'+esc(x.title || '—')+'</b>'
-          + (x.number ? '<span class="pill">شماره '+esc(x.number)+'</span>' : '')
-          + (x.party ? '<span class="pill sk">'+esc(x.party)+'</span>' : '')
-          + (x.notify ? '<span class="pill z">'+esc(x.notify)+'</span>' : '')
-          + '</div>'+(x.subject ? '<div class="act">'+esc(x.subject)+'</div>' : '')+'</div>'))
-        .concat(a.minutes.filter(x => x.subject || x.items.length).map(x =>
-          '<div class="rv"><div class="top"><span class="pill kind">صورتجلسه</span>'
-          + '<b>'+esc(x.subject || '—')+'</b>'
-          + (x.owner ? '<span class="pill sk">'+esc(x.owner)+'</span>' : '')
-          + (x.actionDate ? '<span class="pill">'+esc(x.actionDate)+'</span>' : '')
-          + '</div>'
-          + x.items.map((t,i) => '<div class="iss-line">'+toFa(i+1)+') '+esc(t)+'</div>').join('')
-          + '</div>'))
-        .concat(a.letters.filter(x => x.subject || x.number).map(x =>
-          '<div class="rv"><div class="top"><span class="pill kind">نامه</span>'
-          + '<b>'+esc(x.subject || '—')+'</b>'
-          + (x.number ? '<span class="pill">شماره '+esc(x.number)+'</span>' : '')
-          + (x.sentDate ? '<span class="pill">'+esc(x.sentDate)+'</span>' : '')
-          + (x.notify ? '<span class="pill z">'+esc(x.notify)+'</span>' : '')
-          + '</div></div>'));
-      if(!cards.length){ block.hidden = true; body.innerHTML = ''; return; }
-      block.hidden = false;
-      meta.textContent = toFa(cards.length) + ' مورد اداری';
-      body.innerHTML = cards.join('');
-      return;
-    }
     if(!items.length && !iss.length && !mach.length){
       block.hidden = true; body.innerHTML = '';
       if(typeof rebuildWriteJump === 'function') rebuildWriteJump();
@@ -174,19 +135,8 @@
   };
 
   // خروجی همیشه {rows, issues, machines} است؛ پاسخ قدیمیِ آرایه‌ای هم پشتیبانی می‌شود
-  // کش کوتاه‌مدت مرورگر تا رفت‌وبرگشت‌های تکراری حذف شود
-  const netCache = new Map();
-  const NET_TTL = 180000;   // ۳ دقیقه؛ با هر نوشتن پاک می‌شود
-  async function getJSON(url){
-    const hit = netCache.get(url);
-    if(hit && Date.now() - hit.t < NET_TTL) return hit.v;
-    const res = await fetch(url, {cache:'no-store'});
-    const v = await res.json();
-    netCache.set(url, {t: Date.now(), v});
-    return v;
-  }
+  const NET_TTL = 180000;   // حافظهٔ بستهٔ روز: ۳ دقیقه؛ با هر نوشتن پاک می‌شود
   function clearNetCache(){
-    netCache.clear();
     if(typeof clearBundle === 'function') clearBundle();
     if(typeof heavyCache !== 'undefined') heavyCache = {t:0, data:null};
     try{ window.popCacheClear && window.popCacheClear(); }catch(e){}

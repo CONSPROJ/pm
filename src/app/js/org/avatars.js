@@ -34,7 +34,6 @@
   ptyApply();
   window.ptyColors = () => Object.assign({}, ptyCol);
   async function ptyLoad(){
-    if(BACKEND !== 'supabase') return;
     try{ const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(PTY_KIND) + '&select=value&limit=1');
       const v = String((r && r[0] && r[0].value) || ''), i = v.indexOf('¦'); const o = i > 0 ? JSON.parse(v.slice(i + 1)) : {};
       ptyCol = Object.assign({}, PTY_DEF, o); try{ localStorage.setItem('siteLogM.ptyCol', JSON.stringify(o)); }catch(e){} ptyApply(); }catch(e){}
@@ -63,7 +62,7 @@
       sv.disabled = true;
       const o = {}; Object.keys(PTY_DEF).forEach(k => { if(ptyOk(cur[k]) && cur[k].toLowerCase() !== PTY_DEF[k]) o[k] = cur[k].toLowerCase(); });
       try{
-        if(BACKEND === 'supabase'){ await listsDel(PTY_KIND); if(Object.keys(o).length) await kxListAdd(PTY_KIND, 'cfg¦' + JSON.stringify(o)); }
+        await listsSwap(PTY_KIND, null, Object.keys(o).length ? ['cfg¦' + JSON.stringify(o)] : []);
         ptyCol = Object.assign({}, PTY_DEF, o); try{ localStorage.setItem('siteLogM.ptyCol', JSON.stringify(o)); }catch(er){} ptyApply();
         m.remove(); try{ shrToast('رنگ طرف‌ها ثبت شد'); }catch(er){}
       }catch(err){ sv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
@@ -106,25 +105,6 @@
     return '<'+t+' class="person" data-person="'+esc(name)+'" role="button" tabindex="0">'+esc(name)+'</'+t+'>' + roleTagHtml(name);
   }
 
-  // انتقال یک‌بارهٔ عکس‌های پروفایل از گوگل‌شیت به پایگاه‌دادهٔ تازه
-  async function migrateAvatars(){
-    try{
-      const res = await fetch(SCRIPT_URL + '?avatars=1', {cache:'no-store'});
-      const j = await res.json();
-      const rows = Object.keys(j || {}).filter(n => j[n])
-        .map(n => ({name:n, avatar_url:j[n], role:(typeof roleOf === 'function' ? roleOf(n) : null)}));
-      if(!rows.length) return 'عکسی برای انتقال نبود.';
-      await supaFetch('people?on_conflict=name', {
-        method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: rows
-      });
-      avatars = j;
-      try{ localStorage.setItem(AVA_KEY, JSON.stringify(avatars)); }catch(e){}
-      refreshWhoChip();
-      return toFa(rows.length) + ' عکس منتقل شد.';
-    }catch(e){ return 'انتقال انجام نشد: ' + friendlyErr(e); }
-  }
-  window.migrateAvatars = migrateAvatars;
-
   /* انتقال یک‌بارهٔ عکس کاربران (base64 در جدول افراد) به فضای ابری؛ فقط مدیر سامانه، یکی‌یکی. */
   let pplMig = false;
   async function peopleAvaMigrate(){
@@ -149,23 +129,14 @@
   }
   async function loadAvatars(){
     try{
-      if(BACKEND === 'supabase'){
-        const rows = await supaFetch('people?select=name,avatar_url', {prefer:'return=representation'});
-        const map = {};
-        (rows || []).forEach(p => { if(p.avatar_url) map[p.name] = p.avatar_url; });
-        if(Object.keys(map).length){
-          avatars = map;
-          try{ localStorage.setItem(AVA_KEY, JSON.stringify(avatars)); }catch(e){}
-          refreshWhoChip();
-          if(Object.values(map).some(v => /^data:/.test(String(v)))) setTimeout(peopleAvaMigrate, 9000);
-        }
-        return;
-      }
-      const j = await getJSON(SCRIPT_URL + '?avatars=1');
-      if(j && typeof j === 'object'){
-        avatars = j;
+      const rows = await supaFetch('people?select=name,avatar_url', {prefer:'return=representation'});
+      const map = {};
+      (rows || []).forEach(p => { if(p.avatar_url) map[p.name] = p.avatar_url; });
+      if(Object.keys(map).length){
+        avatars = map;
         try{ localStorage.setItem(AVA_KEY, JSON.stringify(avatars)); }catch(e){}
         refreshWhoChip();
+        if(Object.values(map).some(v => /^data:/.test(String(v)))) setTimeout(peopleAvaMigrate, 9000);
       }
     }catch(e){}
   }

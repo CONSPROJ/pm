@@ -102,9 +102,7 @@
   /* ---- ذخیره ---- */
   async function pjSaveReg(p){
     const o = Object.assign({}, p); const id = o.id; delete o.id;
-    const v = id + PJ_SEP + JSON.stringify(o);
-    await listsDel(PJ_KIND, {like: id + PJ_SEP + '*'});
-    await supaFetch('lists', {method:'POST', body:[{kind: PJ_KIND, value: v}]});
+    await listsSwap(PJ_KIND, id + PJ_SEP, [id + PJ_SEP + JSON.stringify(o)]);
     PJ.all.set(id, Object.assign({}, o, {id}));
     pjCacheWrite(); if(id === PJ.cur) pjApply();
   }
@@ -120,8 +118,7 @@
     if(ch) await pjSaveReg(o);
   };
   async function pjSaveMem(m, old){
-    if(old) await listsDel(PJM_KIND, {eq: old.raw});
-    if(m){ const v = pjMemVal(m); await supaFetch('lists', {method:'POST', body:[{kind: PJM_KIND, value: v}]}); m.raw = v; }
+    const v = m ? pjMemVal(m) : null; await listsMove(PJM_KIND, old && old.raw, v); if(m) m.raw = v;
     PJ.mem = PJ.mem.filter(x => x !== old && !(m && x.pid === m.pid && nameKey(x.name) === nameKey(m.name)));
     if(m) PJ.mem.push(m);
     pjCacheWrite();

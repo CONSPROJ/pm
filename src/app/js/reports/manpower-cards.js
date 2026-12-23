@@ -119,7 +119,7 @@
     const names = new Set([name]);
     try{ aliasesOf(name).forEach(a => names.add(a)); }catch(e){}
     try{ const c = ctrCanon(name); names.add(c); (ctrBuild().members.get(normName(c)) || []).forEach(n => names.add(n)); }catch(e){}
-    if(BACKEND !== 'supabase' || names.size > 40) return fetchRange(d, mode);
+    if(names.size > 40) return fetchRange(d, mode);
     const inl = '(' + Array.from(names).filter(Boolean).map(n => '"' + String(n).replace(/["\\]/g, '') + '"').join(',') + ')';
     const q = 'date_fa=gte.' + encodeURIComponent(dates[0]) + '&date_fa=lte.' + encodeURIComponent(dates[dates.length - 1]) + '&select=*&order=id.asc&limit=5000';
     let rw, is;

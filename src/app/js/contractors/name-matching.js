@@ -229,18 +229,17 @@
   const linkValue = (a, b, same) => String(a) + LK_SEP + String(b) + LK_SEP + (same ? '1' : '0');
 
   async function pushLinkToServer(a, b, same){
-    if(BACKEND !== 'supabase') return;
     try{
+      const v = linkValue(a, b, same);
+      await listsPut([{kind: LINK_LIST_KIND, value: v}], 'ignore');
       // تصمیم قبلی همین جفت پاک می‌شود تا دو ردیف متضاد نماند
-      await removeLinkFromServer(a, b);
-      await listsPut([{kind: LINK_LIST_KIND, value: linkValue(a, b, same)}], 'ignore');
+      await removeLinkFromServer(a, b, v);
     }catch(e){}
   }
-  async function removeLinkFromServer(a, b){
-    if(BACKEND !== 'supabase') return;
+  async function removeLinkFromServer(a, b, keep){
     for(const v of [linkValue(a, b, true), linkValue(a, b, false),
                     linkValue(b, a, true), linkValue(b, a, false)]){
-      try{
+      if(v !== keep) try{
         await listsDel(LINK_LIST_KIND, {eq: v});
       }catch(e){}
     }
@@ -299,7 +298,6 @@
     pendingOps.push({t:'split', name:String(name), skill:String(skill), on: !!on});
   }
   async function pushSplitToServer(name, skill, on){
-    if(BACKEND !== 'supabase') return;
     const v = String(name) + LK_SEP + String(skill);
     if(on){
       await listsPut([{kind: SPLIT_LIST_KIND, value: v}], 'ignore');

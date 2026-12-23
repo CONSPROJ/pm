@@ -149,4 +149,26 @@ const heavyRace = async () => { const B = read('core/bundle-sync.js'), i = B.ind
   const run = async clear => { const q = {window: {}, Date, HEAVY_TTL: 1e6, heavyCache: {t: Date.now(), data: {admin: 'اسناد'}}, photosStart: async () => 0, photosApply(){}, fromSupa: (t, r) => r, supaFetch: async () => ({}), d3Fetch: async () => { if(clear) q.heavyCache = {t: 0, data: null}; return {rows: [], issues: [], machines: []}; }};
     vm.createContext(q); vm.runInContext(head + "return {admin: 'از نو'}; }", q); return (await q.supaBundle0('', '')).admin; };
   eq('بستهٔ روز از حافظه', await run(false), 'اسناد'); eq('پاک شدن حافظه وسط دریافت', await run(true), 'از نو'); };
-heavyRace().then(() => { console.log('unit: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0); }).catch(e => { console.log(e); process.exit(1); }); })().catch(e => { console.log(e); process.exit(1); });
+/* ذخیرهٔ امن تنظیم‌ها (listsSwap) و ثبت یک‌پارچهٔ گزارش روزانه، با سروری که وسط کار خطا می‌دهد */
+const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf('  function listsQ('), z = D.indexOf('  async function supaFetch(path, opts){');
+  const B = read('core/bundle-sync.js'), a2 = B.indexOf('  const RPT_T = '), z2 = B.indexOf('  // ثبت گزارش یا موارد اداری در Supabase');
+  const st = {lists: [], activities: [], issues: [], machines: []}, log = []; let fail = () => false; const ls = {};
+  const like = p => new RegExp('^' + p.split('').map(c => c === '*' ? '[^]*' : c === '_' ? '[^]' : c.replace(/[.+?^${}()|[\]\\]/, '\\$&')).join('') + '$');
+  const q = {window: {}, Map, Set, Array, JSON, Promise, console, encodeURIComponent, pjHdrId: () => 'p1', localStorage: {getItem: k => k in ls ? ls[k] : null, setItem: (k, v) => { ls[k] = v; }, removeItem: k => { delete ls[k]; }},
+    supaFetch: async (u, o) => { const m = (o && o.method) || 'GET', U = new URL('http://x/' + u), t = U.pathname.slice(1), P = U.searchParams; log.push(m + ' ' + t); if(u.length > 6000) throw new Error('414'); if(fail(m, t)) throw new Error('قطع');
+      const ok = r => [...P].every(([k, v]) => ['select', 'order', 'limit', 'on_conflict'].includes(k) || (v.startsWith('eq.') ? r[k] === v.slice(3) : like(v.slice(5)).test(r[k])));
+      if(m === 'GET') return st[t].filter(ok); if(m === 'DELETE'){ st[t] = st[t].filter(r => !ok(r)); return null; }
+      o.body.forEach(b => { if(t !== 'lists' || !st.lists.some(r => r.kind === b.kind && r.value === b.value)) st[t].push(b); }); return null; }};
+  q.supaFetchRaw = q.supaFetch; vm.createContext(q); vm.runInContext(D.slice(a, z) + B.slice(a2, z2) + 'Object.assign(window, {recSave, recDel, listsSwap, listsMove, rptInsert, rptHalf});', q); const W = q.window;
+  const vals = k => st.lists.filter(r => r.kind === k).map(r => r.value), bad = async p => { try{ await p; return false; }catch(e){ return true; } };
+  await W.recSave('ک', 'a_b', {n: 1}); await W.recSave('ک', 'aXb', {n: 2}); await W.recSave('ک', 'a_b', {n: 3}); eq('ذخیرهٔ رکورد به رکورد هم‌شکل دست نمی‌زند', vals('ک'), ['aXb¦{"n":2}', 'a_b¦{"n":3}']);
+  fail = m => m === 'POST'; eq('ثبت نشد، قبلی می‌ماند', [await bad(W.recSave('ک', 'a_b', {n: 4})), vals('ک').length, vals('ک').includes('a_b¦{"n":3}')], [true, 2, true]);
+  fail = m => m === 'DELETE'; eq('پاک نشد، بی‌صدا نمی‌ماند', await bad(W.recSave('ک', 'a_b', {n: 4})), true); fail = () => false; await W.recSave('ک', 'a_b', {n: 4}); eq('تکرار، نسخهٔ اضافه را جمع می‌کند', vals('ک'), ['aXb¦{"n":2}', 'a_b¦{"n":4}']);
+  await Promise.all([1, 2, 3, 4].map(n => W.recSave('ک', 'هم', {n}))); eq('ذخیرهٔ پشت سر هم', vals('ک').filter(v => v.startsWith('هم')), ['هم¦{"n":4}']);
+  const L = n => Array.from({length: 120}, (_, i) => ({c: String(i), n: 'ردیف بهای شمارهٔ ' + i, p: i === 60 ? n : i})); await W.recSave('ب', 'C1', L(1)); await W.recSave('ب', 'C2', L(1)); await W.recSave('ب', 'C1', L(2)); eq('رکورد خیلی بلند', vals('ب').map(v => v.slice(0, 2) + JSON.parse(v.slice(3))[60].p), ['C21', 'C12']);
+  await W.recDel('ک', 'a_b'); await W.listsSwap('ک', null, ['x']); eq('جایگزینی همهٔ یک نوع', vals('ک'), ['x']); await W.listsMove('ک', 'x', 'y'); eq('جابه‌جایی یک ردیف', vals('ک'), ['y']);
+  const S = id => ({activities: [{report_id: id}], issues: [{report_id: id}], machines: []}), cnt = () => [st.activities.length, st.issues.length, W.rptHalf().length];
+  fail = (m, t) => m === 'POST' && t === 'issues'; eq('گزارش نیمه‌کاره برداشته می‌شود', [await bad(W.rptInsert('r1', S('r1'))), ...cnt()], [true, 0, 0, 0]);
+  fail = (m, t) => t === 'issues' || m === 'DELETE'; await bad(W.rptInsert('r2', S('r2'))); eq('قطع کامل: شناسه می‌ماند', cnt(), [1, 0, 1]);
+  fail = () => false; await W.rptInsert('r3', S('r3')); eq('ثبت دوباره تکراری نمی‌سازد', [...cnt(), st.activities[0].report_id], [1, 1, 0, 'r3']); };
+heavyRace().then(safeSave).then(() => { console.log('unit: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0); }).catch(e => { console.log(e); process.exit(1); }); })().catch(e => { console.log(e); process.exit(1); });

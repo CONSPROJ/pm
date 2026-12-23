@@ -588,9 +588,9 @@
           /* اطلاعات تماس هم زیر نام تازه می‌رود */
           if(oldC && oldC.name){
             const cp = Object.assign({}, oldC); delete cp.name;
-            await recDel(CTR_CONTACT_KIND, oldC.name).catch(() => {});
-            ctrContacts.delete(normName(oldC.name));
             await ctrContactSave(to, cp);
+            if(oldC.name !== to) await recDel(CTR_CONTACT_KIND, oldC.name).catch(() => {});
+            if(normName(oldC.name) !== normName(to)) ctrContacts.delete(normName(oldC.name));
           }
           try{ await kxSetPrimary(to); }catch(err){}
           ctdState.open = normName(to);

@@ -371,17 +371,11 @@
     const pos = levels.filter(L => L > 0);
     permMap[k] = pos.concat(PERM_NEW.filter(L => pos.indexOf(L) === -1).map(L => -L)).sort((a, b) => a - b);
     const v = permKeyW(k) + '=' + permMap[k].join(',');
-    try{
-      await listsDel(PERM_KIND, {like: permKeyW(k) + '=*'});
-    }catch(e){}
-    await listsPut([{kind: PERM_KIND, value: v}], 'merge');
+    await listsSwap(PERM_KIND, permKeyW(k) + '=', [v]);
     clearNetCache();
   }
   async function permRoleSave(k, roles){
-    const row = R => ({kind: PERM_ROLE_KIND, value: permKeyW(k) + '=' + R.join('|')}), old = permRoleMap && permRoleMap[k];
-    try{ await listsDel(PERM_ROLE_KIND, {like: permKeyW(k) + '=*'}); }catch(e){}
-    /* ثبت نشد: ردیف قبلی برمی‌گردد تا اجازه بی‌صدا به پیش‌فرض نیفتد */
-    try{ await listsPut([row(roles)], 'merge'); }catch(e){ if(old) await listsPut([row(old)], 'merge').catch(() => {}); throw e; }
+    await listsSwap(PERM_ROLE_KIND, permKeyW(k) + '=', [permKeyW(k) + '=' + roles.join('|')]);
     permRoleMap = permRoleMap || {}; permRoleMap[k] = roles.slice();
     clearNetCache();
   }
@@ -389,12 +383,9 @@
   async function permUserSave(name, k, val){
     const nk = nameKey(name);
     permUserMap[nk] = permUserMap[nk] || {};
-    try{ await listsDel(PERM_USER_KIND, {like: name + '¦' + permKeyW(k) + '=*'}); }catch(e){}
-    if(val == null){ delete permUserMap[nk][k]; }
-    else{
-      permUserMap[nk][k] = !!val;
-      await listsPut([{kind: PERM_USER_KIND, value: name + '¦' + permKeyW(k) + '=' + (val ? '1' : '0')}], 'merge');
-    }
+    const pre = name + '¦' + permKeyW(k) + '=';
+    await listsSwap(PERM_USER_KIND, pre, val == null ? [] : [pre + (val ? '1' : '0')]);
+    if(val == null) delete permUserMap[nk][k]; else permUserMap[nk][k] = !!val;
     clearNetCache();
   }
   /* جدول دوم «پیش‌فرض پیشنهادی» (PERM_PRESET) حذف شد؛ پیش‌فرض فقط def خود هر اجازه در PERM_CAPS است (یک منبع) */

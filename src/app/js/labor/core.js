@@ -646,7 +646,6 @@
   function wfApply(w){ const o = wf.m.get(wfKeyOf(w)) || {}; w.iban = o.iban || ''; w.holder = o.holder || ''; w.payMode = o.pm || ''; w.cash = +o.cash || 0; w.ph = Array.isArray(o.ph) ? o.ph.filter(x => x && x.m && +x.p > 0).sort((a, b) => String(a.m).localeCompare(String(b.m))) : []; }
   async function wfSave(w, o){
     const k = wfKeyOf(w); if(!k) return;
-    await recDel(WF_KIND, k).catch(() => {});
     const v = {iban: o.iban || '', ph: (o.ph || []).filter(x => x && x.m && +x.p > 0)};
     /* صاحب حساب، نحوهٔ پرداخت (بانکی/نقدی/هر دو) و مبلغ نقدی آخر هر ماه؛ اگر داده نشده، همان قبلی می‌ماند */
     const old = wf.m.get(k) || {};
@@ -654,7 +653,7 @@
     v.pm = o.pm != null ? String(o.pm || '') : (old.pm || '');
     v.cash = o.cash != null ? (+o.cash || 0) : (+old.cash || 0);
     if(!v.holder) delete v.holder; if(!v.pm) delete v.pm; if(!v.cash) delete v.cash;
-    if(v.iban || v.ph.length || v.holder || v.pm || v.cash) await recPut(WF_KIND, k, v, 'merge');
+    await recSave(WF_KIND, k, v.iban || v.ph.length || v.holder || v.pm || v.cash ? v : null);
     wf.m.set(k, v); wfApply(w);
     try{ clearNetCache(); }catch(e){}
   }

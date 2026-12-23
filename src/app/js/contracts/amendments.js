@@ -9,7 +9,6 @@
   let amdLd = null;
   function amdLoad(){
     if(amdLd) return amdLd;
-    if(BACKEND !== 'supabase') return (amdLd = Promise.resolve());
     return (amdLd = supaFetch('lists?kind=eq.' + encodeURIComponent(AMD_KIND) + '&select=value&limit=3000').then(rows => {
       amdMeta.clear();
       (rows || []).forEach(x => { const v = String(x.value || ''), i = v.indexOf('¦'); if(i < 1) return; try{ amdMeta.set(v.slice(0, i), JSON.parse(v.slice(i + 1))); }catch(e){} });
@@ -17,10 +16,7 @@
     }).catch(() => {}));
   }
   async function amdSave(k, o){
-    if(BACKEND === 'supabase'){
-      await recDel(AMD_KIND, k);
-      if(o) await kxListAdd(AMD_KIND, k + '¦' + JSON.stringify(o));
-    }
+    await recSave(AMD_KIND, k, o);
     if(o) amdMeta.set(k, o); else amdMeta.delete(k);
     try{ localStorage.setItem('siteLogM.amd', JSON.stringify(Object.fromEntries(amdMeta))); }catch(e){}
   }
@@ -432,22 +428,18 @@
         try{ ok = await sendAction({action: 'update', target: 'contract', id: AE.id, values: vals}); }catch(err){ ok = false; }
         if(ok) try{ Object.keys(vals).forEach(k2 => setCell(AE.row, k2, vals[k2])); }catch(e2){}
         if(!ok){ sv.disabled = false; sv.textContent = 'ذخیرهٔ الحاقیه'; bad(lastServerError || 'ذخیره نشد؛ اتصال را بررسی کنید.'); lastServerError = ''; return; }
-      }else try{
-        const r1 = await post({type: 'admin', date: dt, project: (document.getElementById('projectName') || {}).value || '', engineer: activeUserName(),
-          contracts: [{title: pick(main, AD.cTitle) || '', number: pick(main, AD.cNo) || '', party: pick(main, AD.cParty) || '', amount: amt ? String(amt) : '', startDate: dt, sentDate: normDate(toEn(g('sent'))) || dt, dueDate: normDate(toEn(g('due'))) || '', notify: segV('ntf') || 'درون‌سازمانی', review: segV('rv') || 'بررسی داخلی', endDate: end || '', addendum: String(no), owner: g('own') || pick(main, AD_OWNER.contract) || activeUserName(), subject: g('note') || '', link: links}]});
-        ok = r1 && r1.state !== 'failed';
-        if(!ok && r1 && r1.error) window.__lastSrvRaw = String(r1.error);
-      }catch(err){ ok = false; window.__lastSrvRaw = String(err && err.message || err || ''); }
+      }else ok = (await docCreate('contract', [{title: pick(main, AD.cTitle) || '', number: pick(main, AD.cNo) || '', party: pick(main, AD.cParty) || '', amount: amt ? String(amt) : '', startDate: dt, sentDate: normDate(toEn(g('sent'))) || dt, dueDate: normDate(toEn(g('due'))) || '', notify: segV('ntf') || 'درون‌سازمانی', review: segV('rv') || 'بررسی داخلی', endDate: end || '', addendum: String(no), owner: g('own') || pick(main, AD_OWNER.contract) || activeUserName(), subject: g('note') || '', link: links}], {date: dt})).ok;
       /* پیام واقعی سرور؛ ستون «شمارهٔ الحاقیه» در پایگاه‌داده نیست = فایل contracts_addendum.sql */
       if(!ok){ sv.disabled = false; sv.textContent = 'ثبت الحاقیه'; const raw = String(window.__lastSrvRaw || '');
         const colMiss = /addendum_no|end_date|42703|PGRST204|schema cache/i.test(raw);
         showDialog('err', 'ثبت نشد', colMiss ? 'ستون «شمارهٔ الحاقیه» هنوز در پایگاه‌داده ساخته نشده؛ فایل contracts_addendum.sql را یک بار در Supabase اجرا کنید.' : (lastServerError || 'اتصال را بررسی کنید.') + (raw ? '\n\nپیام سرور: ' + raw.slice(0, 300) : ''));
         lastServerError = ''; window.__lastSrvRaw = ''; return; }
       const key = cendKey(main) + '#A' + no;
-      if(AE.n && AE.n !== no){ const k0 = cendKey(main) + '#A' + AE.n; try{ await amdSave(k0, null); }catch(e2){} try{ if(cbh.has(k0)) await cbhSave(k0, []); }catch(e2){} }
-      try{ await amdSave(key, Object.assign({t: Array.from(sel), sign: sel.has('m') ? sign : 1, d: dt, note: g('note')}, isFinite(adj) && adj ? {adj} : {},
-        sel.has('a') && isFinite(advP) ? {advP} : {}, advA ? {adv: advA} : {}, rate ? {rate} : {})); }catch(e2){}
-      if(rows.length || (AE.n && cbh.has(key))){ try{ await cbhSave(key, rows); }catch(e2){ showDialog('warn', 'جدول بها ذخیره نشد', friendlyErr(e2)); } }
+      const k0 = AE.n && AE.n !== no ? cendKey(main) + '#A' + AE.n : '';
+      await docSide([[1, 'شرایط الحاقیه', () => amdSave(key, Object.assign({t: Array.from(sel), sign: sel.has('m') ? sign : 1, d: dt, note: g('note')}, isFinite(adj) && adj ? {adj} : {},
+        sel.has('a') && isFinite(advP) ? {advP} : {}, advA ? {adv: advA} : {}, rate ? {rate} : {}))],
+        [rows.length || (AE.n && cbh.has(key)), 'جدول بها', () => cbhSave(key, rows)],
+        [k0, 'برداشتن شمارهٔ قبلی الحاقیه', async () => { await amdSave(k0, null); if(cbh.has(k0)) await cbhSave(k0, []); }]]);
       m.close();
       try{ if(typeof opts.onSaved === 'function') opts.onSaved(); }catch(e2){}
       try{ clearNetCache(); ctrInvalidate(); }catch(e2){}
@@ -488,7 +480,7 @@
     dl.disabled = true;
     const ok = await sendAction({action: 'delete', id: id, target: 'contract'});
     if(!ok){ dl.disabled = false; showDialog('err', 'حذف نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError = ''; return false; }
-    try{ await amdSave(key, null); }catch(er){} try{ if(cbh.has(key)) await cbhSave(key, []); }catch(er){}
+    await amdSave(key, null).catch(() => {}); if(cbh.has(key)) await cbhSave(key, []).catch(() => {});
     try{ clearNetCache(); ctrInvalidate(); await loadAdmin(); applyAdminFilters(); window.deckRefill && window.deckRefill(); }catch(er){}
     try{ shrToast('الحاقیهٔ ' + toFa(n) + ' حذف شد'); }catch(er){}
     return true;

@@ -218,11 +218,8 @@
     try{
       /* ردیف‌های قبلیِ همین نام‌ها پاک و همه با یک درخواست نوشته می‌شوند */
       const olds = items.map(x => ctrContactOf(x.canon)).filter(c => c && c.name);
-      for(let i = 0; i < olds.length; i += 8)
-        await Promise.all(olds.slice(i, i + 8).map(c => recDel(CTR_CONTACT_KIND, c.name).catch(() => { fail++; })));
       const body = items.map(x => { const cl = {}; Object.keys(x.o).forEach(k => { const v = x.o[k]; if(Array.isArray(v) ? v.length : v) cl[k] = v; }); x.clean = cl; return {kind: CTR_CONTACT_KIND, value: x.canon + '\u00a6' + JSON.stringify(cl)}; });
-      for(let i = 0; i < body.length; i += 200)
-        await listsPut(body.slice(i, i + 200), 'ignore');
+      await listsSwap(CTR_CONTACT_KIND, olds.map(c => c.name + '¦'), body.map(x => x.value));
       olds.forEach(c => ctrContacts.delete(normName(c.name)));
       items.forEach(x => ctrContacts.set(normName(x.canon), Object.assign({}, x.clean, {name: x.canon})));
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(e){}

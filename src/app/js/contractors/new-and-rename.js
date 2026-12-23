@@ -249,7 +249,6 @@
       try{ ctrCanonRows(allRows, memo); ctrCanonRows(allIssues, memo); ctrCanonRows(lastIssues, memo); }catch(e){}
       try{ ctrCanonRows(rangeCache.rows, memo); ctrCanonRows(rangeCache.issues, memo); }catch(e){}
       try{ ctrCanonRows(tasksAll, memo); }catch(e){}
-      try{ netCache.clear(); }catch(e){}
       try{ ctdSugCache = {sig: '', v: null}; }catch(e){}
       /* تب‌های دیگر در بازدید بعدی از نو ساخته می‌شوند تا نام تازه را نشان دهند */
       try{ adminLoaded = false; }catch(e){}

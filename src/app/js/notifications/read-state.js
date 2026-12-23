@@ -34,7 +34,7 @@
   let feedSrvOff  = false;
 
   async function loadFeedReads(){
-    if(feedSrvOff || typeof BACKEND === 'undefined' || BACKEND !== 'supabase') return;
+    if(feedSrvOff) return;
     const me = activeUserName();
     if(!me) return;
     /* تا ۴۰۰۰ ردیف است؛ خوانده‌های خودِ کاربر همان لحظه در حافظه می‌نشیند، پس هر ۵ دقیقه کافی است */
@@ -48,7 +48,7 @@
   }
 
   function pushFeedReads(ids){
-    if(feedSrvOff || typeof BACKEND === 'undefined' || BACKEND !== 'supabase') return;
+    if(feedSrvOff) return;
     const me = activeUserName();
     if(!me) return;
     const fresh = (Array.isArray(ids) ? ids : [ids])

@@ -81,8 +81,7 @@
   try{ layoutApply(); }catch(e){}
   async function layDefSave(v){
     try{
-      await listsDel(LAY_KIND).catch(() => {});
-      await supaFetch('lists', {method:'POST', body:[{kind: LAY_KIND, value: v}]});
+      await listsSwap(LAY_KIND, null, [v]);
       try{ localStorage.setItem('siteLogM.layDef', v); }catch(e){}
       layoutApply();
       try{ shrToast('نمای پیش‌فرض برای همه ذخیره شد'); }catch(e){}

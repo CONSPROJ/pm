@@ -332,25 +332,17 @@
     // موارد تازه
     const newDocs = [];
     for(const rec of pendingNewAdmin.slice()){
-      const key = {statement:'statements', contract:'contracts', minute:'minutes', letter:'letters', design:'designs'}[rec.kind];
-      const payload = {
-        type:'admin',
-        /* تاریخ ثبت سند تازه همیشه امروز است */
-        date: todayShamsi(),
-        project: document.getElementById('projectName').value.trim(),
-        engineer: rec.owner || admUserName()
-      };
-      payload[key] = [rec.item];
-      if(rec.learn && rec.learn.length) payload.listPairs = rec.learn;
-      const r = await post(payload);
-      if(r.state === 'failed'){ failed++; failedNew++; if(r.detail) lastServerError = r.detail; }
-      else if(r.created && r.created.length){
+      const it = rec.item || {}, r = await docCreate(rec.kind, [rec.item], {by: rec.owner || admUserName(), learn: rec.learn});   // تاریخ ثبت سند تازه همیشه امروز است
+      if(!r.ok){ failed++; failedNew++; }
+      else if(r.created.length){
         newDocs.push(r.created[0]);
-        try{ if(rec.dt) await dtSave(dtKey(r.created[0].kind || rec.kind, r.created[0].id), rec.dt); }catch(e){}
-        try{ if(rec.kind === 'letter' && rec.item && rec.item.__lmeta) await window.ltrMetaSave(r.created[0].id, rec.item.__lmeta, null); }catch(e){}
-        try{ if(rec.item && rec.item.__dloc) await window.docLocSave(rec.kind, r.created[0].id, rec.item.__dloc); }catch(e){}
-        try{ if(rec.item && rec.item.__cend && rec.item.__cend.no) await window.cendSaveFrom(window.cendKeyOfNo(rec.item.__cend.no), rec.item.__cend); }catch(e){}
-        try{ if(rec.item && rec.item.__cbh && rec.item.__cbh.rows.length) await window.cbhSaveKey(window.cendKeyOfNo(rec.item.__cbh.no) || ('#' + r.created[0].id), rec.item.__cbh.rows); }catch(e){}
+        const id0 = r.created[0].id;
+        await docSide([
+          [rec.dt, 'تاریخ مراحل', () => dtSave(dtKey(r.created[0].kind || rec.kind, id0), rec.dt)],
+          [rec.kind === 'letter' && it.__lmeta, 'مشخصات نامه (رونوشت و دامنه)', () => window.ltrMetaSave(id0, it.__lmeta, null)],
+          [it.__dloc, 'محل بایگانی', () => window.docLocSave(rec.kind, id0, it.__dloc)],
+          [it.__cend && it.__cend.no, 'جریمهٔ تأخیر قرارداد', () => window.cendSaveFrom(window.cendKeyOfNo(it.__cend.no), it.__cend)],
+          [it.__cbh && it.__cbh.rows.length, 'جدول بها', () => window.cbhSaveKey(window.cendKeyOfNo(it.__cbh.no) || ('#' + id0), it.__cbh.rows)]]);
         try{ await admNewMilestones(r.created[0], rec.item); }catch(e){}
         try{ const k0 = r.created[0].kind || rec.kind; if(rec.item && k0 !== 'minute' && ['statement','contract','letter','design'].indexOf(k0) !== -1) await admOwnerNotify(k0, r.created[0].id, rec.item.owner, admItemTitle(k0, rec.item)); }catch(e){}
         try{ if(rec.item && rec.item.items) await mnNotifyFollowers(r.created.filter(c => c.kind === 'minute'), rec.item); }catch(e){}
@@ -451,7 +443,7 @@
           actionDate:v['تاریخ اقدام']}] : []), link:v['لینک']});
       /* صورتجلسهٔ بی‌بند هم یک سطر می‌گیرد تا بعد از ثبت در فهرست بماند */
       if(!item.items.length && String(item.subject || '').trim()) item.items = [{text: '', owner: '', follower: '', actionDate: ''}];
-      if(v.__att) try{ mnAttSave(item.subject, item.meetDate, v.__att); }catch(e){}
+      if(v.__att) mnAttSave(item.subject, item.meetDate, v.__att);
     }else if(kind === 'design'){
       Object.assign(item, {title:v['عنوان مدرک'], number:v['شماره مدرک'], discipline:v['رشته'],
         revision:v['ویرایش'], party:v['طراح'], sentDate:v['تاریخ ارسال'], status:v['وضعیت مدرک'],

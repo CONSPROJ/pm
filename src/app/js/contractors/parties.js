@@ -173,11 +173,9 @@
   const KX_KEY = 'siteLogM.kx.v1';
   const kxState = (() => { let t = 'sug'; try{ t = localStorage.getItem(KX_KEY) || 'sug'; }catch(e){} return {tab: t, q:'', f:'all', open:''}; })();
   async function kxListAdd(kind, value){
-    if(BACKEND !== 'supabase') return;
     await listsPut([{kind, value}], 'ignore');
   }
   async function kxListDel(kind, value){
-    if(BACKEND !== 'supabase') return;
     await listsDel(kind, {eq: value});
   }
   /* آمار هر املا: ردیف‌های گزارش (به تفکیک تخصص) و اسناد اداری */

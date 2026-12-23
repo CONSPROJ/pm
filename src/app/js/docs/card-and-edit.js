@@ -533,8 +533,7 @@
     const k = mnAttKey(subj, meet); if(!k || k === '|') return;
     const L = Array.from(new Set((names || []).map(x => String(x).trim()).filter(Boolean)));
     if(L.length) MN_ATT.set(k, L); else MN_ATT.delete(k);
-    try{ await recDel(MN_ATT_KIND, k); }catch(e){}
-    if(L.length) try{ await recPut(MN_ATT_KIND, k, L, 'merge'); }catch(e){}
+    try{ await recSave(MN_ATT_KIND, k, L.length ? L : null); }catch(e){ showDialog('warn', 'حاضران ثبت نشد', 'خود صورتجلسه تغییری نکرده؛ فهرست حاضران را دوباره ذخیره کنید. ' + friendlyErr(e)); }
     try{ clearNetCache(); }catch(e){}
   }
   window.mnAttSave = mnAttSave;
