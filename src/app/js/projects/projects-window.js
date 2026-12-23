@@ -9,6 +9,8 @@
     doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg>',
     plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>',
+    log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>',
     img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
     x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
@@ -155,6 +157,7 @@
     if(f.k === 'type' || f.k === 'status'){
       const G = f.k === 'type' ? PJ_TYPE_G.map(g => [g[0], '', g[1]]) : PJ_STATUS_G.map(g => [g[0] || 'سایر', g[1], g[2].map(x => [x[0], x[0]])]);
       const gi = G.findIndex(g => g[2].some(x => x[0] === val)), gk = f.k === 'status' ? (gi >= 0 ? G[gi][1] : (pjStPhase(val) ? (/^design/.test(pjStPhase(val)) ? 'design' : pjStPhase(val) === 'handover' ? 'handover' : 'build') : '')) : '';
+      if(f.k === 'status' && pjSt.v === 'info' && !pjCanPhase()) return '<div class="pj-fl pj-pk"><span>' + f.t + '</span><div class="pj-pkb lk' + (gk ? ' st-' + gk : '') + '"><b>' + esc(val || 'تعیین نشده') + '</b>' + PJ_I.lock + '</div><small class="pj-lkn">مرحله را فقط مدیر پروژه عوض می‌کند</small></div>';
       const steps = f.k === 'status' ? '<span class="pj-stp">' + [['design', 'طراحی'], ['build', 'اجرا'], ['handover', 'تحویل']].map(([k, t], n, A) => { const cur = A.findIndex(a => a[0] === gk); return '<i class="' + (k === gk ? 'on st-' + k : cur > n ? 'done' : '') + '">' + t + '</i>'; }).join('') + '</span>' : '';
       return '<div class="pj-fl pj-pk pj-pk-' + f.k + '"><span>' + f.t + '</span><input type="hidden" data-pjf="' + f.k + '" value="' + esc(val) + '">'
         + '<button type="button" class="pj-pkb' + (gk ? ' st-' + gk : '') + '" data-pjpkb="1" aria-haspopup="listbox"><b>' + esc(val || 'انتخاب کنید') + '</b>' + (gi >= 0 && f.k === 'type' ? '<small>' + esc(G[gi][0]) + '</small>' : '') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>' + steps

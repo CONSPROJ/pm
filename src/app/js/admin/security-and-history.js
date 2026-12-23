@@ -12,66 +12,8 @@
   };
   const BK_APP = 'site-pm-backup';
   const bkTables = () => { const out = []; try{ DBX_TABLES.forEach(g => g[1].forEach(([t, lb]) => out.push([t, lb]))); }catch(e){} return out; };
-  /* ====== ثبت خودکار خطاهای برنامه ======
-     هر خطای اجرایی (و promise ردشده) در گوشی/مرورگر کاربران با پیام، محل (۳ سطر اول stack)، بخش، نسخه و
-     دستگاه در nudges (نوع «خطای برنامه»، گیرنده «سامانه» تا در اعلان کسی نیاید) ثبت می‌شود؛ حداکثر ۵ در هر
-     بار باز شدن و هر پیام تکراری فقط یک بار در روز. ادمین در «امنیت و پشتیبان» می‌بیند. */
-  const ERR_KIND = 'خطای برنامه';
-  (function(){
-    let n = 0; const seen = new Set();
-    const send = (msg, stack) => {
-      try{
-        msg = String(msg || '').replace(/\s+/g, ' ').slice(0, 220); if(!msg || /ResizeObserver loop|Script error\.?$|NetworkError|Failed to fetch|Load failed|AbortError/i.test(msg)) return;
-        const key = msg.slice(0, 120); if(seen.has(key) || n >= 5) return; seen.add(key);
-        let day = {}; try{ day = JSON.parse(localStorage.getItem('siteLogM.errSent') || '{}'); }catch(e){}
-        const today = todayShamsi(); if(day.d !== today) day = {d: today, k: []}; if(day.k.indexOf(key) !== -1) return;
-        day.k.push(key); day.k = day.k.slice(-40); try{ localStorage.setItem('siteLogM.errSent', JSON.stringify(day)); }catch(e){}
-        n++;
-        const st = String(stack || '').split('\n').slice(0, 4).join(' | ').replace(/https?:\/\/[^\s)]+\//g, '').slice(0, 600);
-        const cur = (document.getElementById('tabBar') || {dataset:{}}).dataset.cur || '';
-        const where = [cur, (window.__vm && window.__vm.mode) || '', innerWidth + 'px'].filter(Boolean).join(' · ');
-        const build = (document.querySelector('meta[name="pm-build"]') || {}).content || '';
-        const ua = (navigator.userAgent || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 160);
-        let me = ''; try{ me = activeUserName() || ''; }catch(e){}
-        supaFetch('nudges', {method:'POST', body:[{date_fa: today, from_name: me || 'ناشناس', to_name: 'سامانه', kind: ERR_KIND, item_id: build || null,
-          title: msg, message: JSON.stringify({s: st, w: where, b: build, u: ua}), seen: true}]}).catch(() => {});
-      }catch(e){}
-    };
-    window.addEventListener('error', e => { if(e && e.message) send(e.message, e.error && e.error.stack || (e.filename ? e.filename + ':' + e.lineno + ':' + e.colno : '')); });
-    window.addEventListener('unhandledrejection', e => { const r = e && e.reason; if(!r) return; send((r && r.message) || String(r), r && r.stack); });
-    window.pmLogError = (m, st) => send(m, st);
-  })();
-  /* فهرست خطاها برای ادمین: گروه‌بندی بر اساس پیام، با شمار، کاربران، آخرین زمان و نسخه */
-  async function errLogPaint(){
-    const box = document.getElementById('errLogBox'); if(!box) return;
-    box.innerHTML = '<div class="bk-row"><i></i><span>در حال خواندن…</span></div>';
-    let R = [];
-    try{ R = await supaFetch('nudges?select=created_at,from_name,title,message,item_id&kind=eq.' + encodeURIComponent(ERR_KIND) + '&order=created_at.desc&limit=400') || []; }catch(e){ box.innerHTML = '<div class="bk-row bad"><i></i><span>خوانده نشد: ' + esc(friendlyErr(e)) + '</span></div>'; return; }
-    if(!R.length){ box.innerHTML = '<div class="bk-row ok"><i></i><span>خطایی ثبت نشده ✓</span></div>'; return; }
-    const G = new Map();
-    R.forEach(r => { const k = String(r.title || ''); if(!G.has(k)) G.set(k, {t: k, n: 0, who: new Set(), last: r.created_at, b: r.item_id || '', m: r.message}); const g = G.get(k); g.n++; if(r.from_name) g.who.add(r.from_name); });
-    const fmt = t => { try{ return toFa(new Date(t).toLocaleString('fa-IR', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'})); }catch(e){ return ''; } };
-    box.innerHTML = '<div class="el-sum">' + toFa(R.length) + ' مورد در ' + toFa(G.size) + ' خطای جدا (۴۰۰ مورد آخر)</div>'
-      + Array.from(G.values()).sort((a, b) => b.n - a.n).slice(0, 40).map(g => { let d = {}; try{ d = JSON.parse(g.m || '{}'); }catch(e){}
-        return '<details class="el-r"><summary><b dir="auto">' + esc(g.t) + '</b><span>' + toFa(g.n) + ' بار · ' + toFa(g.who.size) + ' نفر · آخرین ' + esc(fmt(g.last)) + '</span></summary>'
-          + '<div class="el-d"><div><u>کاربران</u> ' + esc(Array.from(g.who).slice(0, 8).join('، ')) + '</div><div><u>بخش</u> ' + esc(d.w || '—') + ' · <u>نسخه</u> ' + esc(toFa(g.b || '—')) + '</div>'
-          + '<div><u>دستگاه</u> <span dir="ltr">' + esc(d.u || '—') + '</span></div><pre dir="ltr">' + esc(d.s || '') + '</pre></div></details>'; }).join('');
-  }
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-errlog]')){ e.preventDefault(); errLogPaint(); } });
-  /* شمار خطاهای برنامه در ۷ روز اخیر، برای کنسول مدیریت (هر ۱۰ دقیقه یک بار) */
-  window.pmErrCount = function(){ const S = window.pmErrCount; if(S.busy || (S.at && Date.now() - S.at < 600000)) return S.v;
-    S.busy = true; const since = new Date(Date.now() - 7 * 86400000).toISOString();
-    supaFetch('nudges?select=from_name,title&kind=eq.' + encodeURIComponent(ERR_KIND) + '&created_at=gte.' + encodeURIComponent(since) + '&limit=500', {prefer: 'return=representation'})
-      .then(R => { R = R || []; S.v = {n: R.length, g: new Set(R.map(r => r.title)).size, u: new Set(R.map(r => r.from_name)).size}; })
-      .catch(() => { S.v = S.v || null; }).finally(() => { S.busy = false; S.at = Date.now(); try{ window.wsRefresh && window.wsRefresh(); }catch(e){} });
-    return S.v; };
   function bkPanelHtml(){
-    setTimeout(() => { try{ errLogPaint(); }catch(e){} }, 80);
     return '<div class="bk">'
-      + '<div class="bk-card"><div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span><b>خطاهای برنامه</b>'
-      +   '<small>خطاهایی که روی گوشی یا مرورگر کاربران رخ داده، خودکار ثبت می‌شود (بی متن پیام‌ها و اطلاعات خصوصی).</small></span>'
-      +   '<button type="button" class="mini" data-errlog="1">تازه‌سازی</button></div>'
-      +   '<div class="bk-st" id="errLogBox"></div></div>'
       + '<div class="bk-card" id="bkStatus"><div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span><b>وضعیت امنیت سرور</b>'
       +   '<small>نشان می‌دهد به‌روزرسانی‌های امنیتی پایگاه‌داده اجرا شده‌اند یا نه.</small></span>'
       +   '<button type="button" class="mini" data-bkcheck="1">بررسی وضعیت</button></div>'

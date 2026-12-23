@@ -98,11 +98,49 @@
     sec.querySelectorAll('.h3-qr').forEach(r => { const hit = !q || arcNorm(r.dataset.qs || '').indexOf(q) !== -1; r.classList.toggle('hit', !!q && hit); if(q && hit) n++; });
     const none = sec.querySelector('.h3-qnone'); if(none) none.hidden = !q || n > 0;
   });
+  /* ابزارهای پیگیری و ابزارهای مدیریت هر کس. خانه، میز کار و کنسول مدیریت هر سه همین‌جا، در همان لحظه می‌پرسند؛
+     فهرست مانده از رسم قبلی خانه پیش از رسیدن نقش کاربر خالی یا ناقص بود */
+  const h3Tool = (k, t, sub, ic, c, n, alert, attr) => ({k, t, sub, ic, c, n, alert, attr: attr || 'data-h3k="' + k + '"'});
+  function h3FolTools(){ const L = [], add = (...a) => L.push(h3Tool(...a));
+    /* «نیازمند توجه» و «اخبار» همان دسته‌های کارت‌های فعالیت‌اند؛ کاشی جدا تکراری بود */
+    let gen = false; try{ gen = canSendGeneral(); }catch(e){}
+    if(gen){ add('gen', 'ابلاغ', 'فعالیت، صورت وضعیت، قرارداد', PF_I.mega, 'hc-grn'); /* «تقویم موعدها» همان زبانهٔ «تقویم» فعالیت‌هاست؛ تکرار نمی‌شود */ }
+    else if(tabOk('tasks')) add('cal2', 'تقویم موعدها', 'موعدهای فعالیت‌ها', KT_I.cal, 'hc-ind', null, false, 'data-hm="cal"');
+    try{ if(canRemind()) add('rem', 'یادآورها', 'ثبت و فهرست', PF_I.log, 'hc-amb'); }catch(e){}
+    try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; add('fine', 'جریمه‌ها', nf ? 'منتظر تأیید شما' : 'جریمهٔ تازه‌ای نیست', TD_I.warn, 'hc-amb', nf || null, nf); } }catch(e){}
+    /* «پیام‌ها» دکمهٔ ثابت سربرگ است؛ در میز کار تکرار نمی‌شود */
+    /* گزارش‌های پروژه در ردیف «گزارش‌ها» هست */
+    if(hmCan('rep.hr')) add('ctr', 'پیمانکاران', 'جست‌وجو و پرونده', KT_I.ctr, 'hc-amb');
+    return L; }
+  function h3AdmTools(){ const L = [], add = (...a) => L.push(h3Tool(...a));
+    const isA = (function(){ try{ return isAdminUser(); }catch(e){ return false; } })();
+    const admU = isA || hmCan('users.manage'), ctT = hmCan('ctr.contact') || hmCan('rep.hr');
+    const so = (k, t) => 'data-h3s="' + k + '|' + t + '"';
+    if(admU) add('users', 'کاربران و دسترسی', 'افراد، نقش‌ها و دسترسی‌ها', HM_I.people, 'hc-sky', null, false, so('users', 'کاربران و دسترسی'));
+    if(ctT) add('ct', 'مرکز پرونده‌ها', 'طرف‌ها، پرسنل، قرارداد و مالی، تطبیق نام‌ها', KT_I.ctr, 'hc-grn', null, false, so('ct', 'مرکز پرونده‌ها'));
+    if(isA){ add('data', 'تطبیق و اصلاح داده‌ها', 'نام‌ها، محل‌ها و فضاها، رشته‌ها و تخصص‌ها — در مرکز پرونده‌ها', HM_I.doc, 'hc-amb', null, false, so('data', 'تطبیق و اصلاح داده‌ها'));
+             add('rpt', 'مسئولان ثبت روزانه', 'چه کسانی هر روز باید ثبت کنند', HM_I.clock, 'hc-ind', null, false, so('rpt', 'مسئولان ثبت روزانه'));
+             add('sec', 'امنیت و پشتیبان', 'وضعیت سرور، پشتیبان و ورودها', BK_I.shield, 'hc-red', null, false, so('sec', 'امنیت و پشتیبان'));
+             add('up', 'محل آپلود', 'جای ذخیرهٔ پیوست‌ها', UP_I.up, 'hc-sky', null, false, so('up', 'محل آپلود'));
+             add('chain', 'زنجیرهٔ تأیید', 'ترتیب بررسی داخلی', RVC_I, 'hc-grn', null, false, so('chain', 'زنجیرهٔ تأیید'));
+             add('mods', 'بخش‌های فعال پروژه', 'خاموش کردن بخش‌های بی‌استفاده برای همه', HM_I.doc, 'hc-amb', null, false, 'data-modbtn="1"');
+             add('dc', 'کدینگ اسناد', 'کد یکتای اسناد و نام فایل‌ها: پروژه، مرحله، تراز، دیسیپلین، نوع، شیت، ویرایش', HM_I.doc, 'hc-sky', null, false, 'data-dcopen="1"');
+             add('crit', 'قواعد بحرانی شدن اسناد', 'مهلت هر مرحله، نزدیک موعد، زنگوله؛ چه چیزی سند را زرد یا قرمز می‌کند', HM_I.clock || HM_I.doc, 'hc-red', null, false, 'data-critopen="1"');
+             add('drv', 'گردش تأیید نقشه‌ها', 'تأییدکنندهٔ نقشه‌های هر رشته و اینکه تأیید نهایی با تیم اصلی است یا کارفرما', HM_I.doc, 'hc-sky', null, false, 'data-drvopen="1"');
+             add('pct', 'درصدهای پیشرفت (WBS)', 'وزن هر مرحله در صورت وضعیت، قرارداد و اسناد طراحی؛ مرحله‌های بی‌استفاده در این پروژه', HM_I.doc, 'hc-sky', null, false, 'data-pctopen="1"');
+             add('rules', 'قوانین و مهلت‌ها', 'هر قاعدهٔ ثابت سامانه: مهلت‌ها، روزهای هشدار، ساعت گزارش', HM_I.clock || HM_I.doc, 'hc-vio', null, false, 'data-rulesbtn="1"'); }
+    /* نگهداری سایت: مدیر، و پشتیبان فنی که جز این‌ها چیزی از مدیریت نمی‌بیند (admin/upkeep.js) */
+    if(isA || isTechUser()){ add('errs', 'خطاهای برنامه', 'خطاهایی که برای کاربران رخ داده، با بخش و نسخه', TD_I.warn, 'hc-red');
+             add('maint', 'حالت نگهداری', 'سایت موقتاً برای همه فقط‌خواندنی (روز انتقال یا تعمیر)', ST2_I.ref, 'hc-amb');
+             add('ver', 'نسخه‌های سایت', 'برگشت به نسخهٔ قبل، برای خودتان یا همه', ST2_I.ref, 'hc-ind'); }
+    if(admU && hmCan('msg.broadcast')) add('bc', 'پیام گروهی', 'یک پیام برای همه', PF_I.mega, 'hc-vio', null, false, so('bc', 'پیام گروهی'));
+    if(admU) add('log', 'سابقهٔ فعالیت کاربران', 'ورودها و کارها', PF_I.log, 'hc-teal', null, false, so('log', 'سابقهٔ فعالیت کاربران'));
+    return L; }
   /* گروه‌های کاشی: «کارتابل من» بزرگ؛ بقیه کاشی‌های فشرده، هر گروه زیر یک سرتیتر */
   function h3Groups(work, tk){
     
     const G = {me: [], fol: [], prj: [], adm: []};
-    const add = (g, k, t, sub, ic, c, n, alert, attr) => G[g].push({k, t, sub, ic, c, n, alert, attr: attr || 'data-h3k="' + k + '"'});
+    const add = (g, ...a) => G[g].push(h3Tool(...a));
     add('me', 'mine', 'کارهای من', tk ? (tk.mineLate ? toFa(tk.mineLate) + ' مورد عقب از موعد' : tk.mine ? 'همه در موعد' : 'کار بازی ندارید') : 'در حال دریافت…', KT_I.mine, 'hc-ind', tk ? tk.mine : null, tk && tk.mineLate);
     /* کاشی‌های کاری هر کس بنا به کاربری‌اش: انبار، کیفیت، تدارکات */
     const go = (m, sub) => 'data-h3go="' + m + '|' + (sub || '') + '"';
@@ -137,36 +175,7 @@
     if(hmCan('write.daily')) add('me', 'rep', 'گزارش‌های من', 'گزارش روزانه و سابقه', KT_I.rep, 'hc-sky');
     let lw = 0, lm = 0; try{ lw = leaveWaiting().length; lm = leaveMine().filter(o => o.st === 'pending').length; }catch(e){}
     add('me', 'leave', 'مرخصی', lw ? 'منتظر تأیید شما' : lm ? 'درخواست در انتظار' : 'درخواست و پیگیری', LV_I.plane, 'hc-teal', lw || lm || null, lw);
-    /* «نیازمند توجه» و «اخبار» همان دسته‌های کارت‌های فعالیت‌اند؛ کاشی جدا تکراری بود */
-    let gen = false; try{ gen = canSendGeneral(); }catch(e){}
-    if(gen){ add('fol', 'gen', 'ابلاغ', 'فعالیت، صورت وضعیت، قرارداد', PF_I.mega, 'hc-grn'); /* «تقویم موعدها» همان زبانهٔ «تقویم» فعالیت‌هاست؛ تکرار نمی‌شود */ }
-    else if(tabOk('tasks')) add('fol', 'cal2', 'تقویم موعدها', 'موعدهای فعالیت‌ها', KT_I.cal, 'hc-ind', null, false, 'data-hm="cal"');
-    try{ if(canRemind()) add('fol', 'rem', 'یادآورها', 'ثبت و فهرست', PF_I.log, 'hc-amb'); }catch(e){}
-    try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; add('fol', 'fine', 'جریمه‌ها', nf ? 'منتظر تأیید شما' : 'جریمهٔ تازه‌ای نیست', TD_I.warn, 'hc-amb', nf || null, nf); } }catch(e){}
-    /* «پیام‌ها» دکمهٔ ثابت سربرگ است؛ در میز کار تکرار نمی‌شود */
-    /* گزارش‌های پروژه در ردیف «گزارش‌ها» هست */
-    if(hmCan('rep.hr')) add('fol', 'ctr', 'پیمانکاران', 'جست‌وجو و پرونده', KT_I.ctr, 'hc-amb');
-    /* مدیریت سامانه (قبلاً در تنظیمات پروفایل) */
-    const isA = (function(){ try{ return isAdminUser(); }catch(e){ return false; } })();
-    const admU = isA || hmCan('users.manage'), ctT = hmCan('ctr.contact') || hmCan('rep.hr');
-    const so = (k, t) => 'data-h3s="' + k + '|' + t + '"';
-    if(admU) add('adm', 'users', 'کاربران و دسترسی', 'افراد، نقش‌ها و دسترسی‌ها', HM_I.people, 'hc-sky', null, false, so('users', 'کاربران و دسترسی'));
-    if(ctT) add('adm', 'ct', 'مرکز پرونده‌ها', 'طرف‌ها، پرسنل، قرارداد و مالی، تطبیق نام‌ها', KT_I.ctr, 'hc-grn', null, false, so('ct', 'مرکز پرونده‌ها'));
-    if(isA){ add('adm', 'data', 'تطبیق و اصلاح داده‌ها', 'نام‌ها، محل‌ها و فضاها، رشته‌ها و تخصص‌ها — در مرکز پرونده‌ها', HM_I.doc, 'hc-amb', null, false, so('data', 'تطبیق و اصلاح داده‌ها'));
-             add('adm', 'rpt', 'مسئولان ثبت روزانه', 'چه کسانی هر روز باید ثبت کنند', HM_I.clock, 'hc-ind', null, false, so('rpt', 'مسئولان ثبت روزانه'));
-             add('adm', 'sec', 'امنیت و پشتیبان', 'وضعیت سرور، پشتیبان و ورودها', BK_I.shield, 'hc-red', null, false, so('sec', 'امنیت و پشتیبان'));
-             add('adm', 'up', 'محل آپلود', 'جای ذخیرهٔ پیوست‌ها', UP_I.up, 'hc-sky', null, false, so('up', 'محل آپلود'));
-             add('adm', 'chain', 'زنجیرهٔ تأیید', 'ترتیب بررسی داخلی', RVC_I, 'hc-grn', null, false, so('chain', 'زنجیرهٔ تأیید'));
-             add('adm', 'ver', 'نسخه‌های سایت', 'برگشت به نسخهٔ قبل، برای خودتان یا همه', ST2_I.ref, 'hc-ind', null, false, 'data-pmverbtn="1"');
-             add('adm', 'mods', 'بخش‌های فعال پروژه', 'خاموش کردن بخش‌های بی‌استفاده برای همه', HM_I.doc, 'hc-amb', null, false, 'data-modbtn="1"');
-             add('adm', 'maint', 'حالت نگهداری', 'سایت برای همه فقط‌خواندنی (روز انتقال یا تعمیرات)', ST2_I.ref, 'hc-amb', null, false, 'data-maintbtn="1"');
-             add('adm', 'dc', 'کدینگ اسناد', 'کد یکتای اسناد و نام فایل‌ها: پروژه، مرحله، تراز، دیسیپلین، نوع، شیت، ویرایش', HM_I.doc, 'hc-sky', null, false, 'data-dcopen="1"');
-             add('adm', 'crit', 'قواعد بحرانی شدن اسناد', 'مهلت هر مرحله، نزدیک موعد، زنگوله؛ چه چیزی سند را زرد یا قرمز می‌کند', HM_I.clock || HM_I.doc, 'hc-red', null, false, 'data-critopen="1"');
-             add('adm', 'drv', 'گردش تأیید نقشه‌ها', 'تأییدکنندهٔ نقشه‌های هر رشته و اینکه تأیید نهایی با تیم اصلی است یا کارفرما', HM_I.doc, 'hc-sky', null, false, 'data-drvopen="1"');
-             add('adm', 'pct', 'درصدهای پیشرفت (WBS)', 'وزن هر مرحله در صورت وضعیت، قرارداد و اسناد طراحی؛ مرحله‌های بی‌استفاده در این پروژه', HM_I.doc, 'hc-sky', null, false, 'data-pctopen="1"');
-             add('adm', 'rules', 'قوانین و مهلت‌ها', 'هر قاعدهٔ ثابت سامانه: مهلت‌ها، روزهای هشدار، ساعت گزارش', HM_I.clock || HM_I.doc, 'hc-vio', null, false, 'data-rulesbtn="1"'); }
-    if(admU && hmCan('msg.broadcast')) add('adm', 'bc', 'پیام گروهی', 'یک پیام برای همه', PF_I.mega, 'hc-vio', null, false, so('bc', 'پیام گروهی'));
-    if(admU) add('adm', 'log', 'سابقهٔ فعالیت کاربران', 'ورودها و کارها', PF_I.log, 'hc-teal', null, false, so('log', 'سابقهٔ فعالیت کاربران'));
+    G.fol = h3FolTools(); G.adm = h3AdmTools();
     /* فهرست‌های بلند فقط چند ردیف اول را نشان می‌دهند؛ بقیه با «همه» باز می‌شود */
     const H3M = window.__h3more || (window.__h3more = new Set());
     const capL = (items, n, key) => '<div class="h3-cs' + (H3M.has(key) ? ' all' : '') + (key === 'me' ? ' h3-a" style="--i:2.5' : '') + '" data-h3mk="' + key + '">'
@@ -176,7 +185,6 @@
       + '<span class="h3-ci">' + x.ic + '</span><span class="h3-cx"><b>' + esc(x.t) + '</b><small>' + x.sub + '</small></span>'
       + (x.n != null && x.n !== 0 ? '<span class="h3-cn">' + toFa(x.n) + '</span>' : '<span class="h3-cg">' + HM_I.go + '</span>') + '</button>';
     const grp = (cls, title, items, i, sub) => items.length ? '<section class="h3-sec ' + cls + ' h3-a" style="--i:' + i + '"><div class="h3-sh"><h3>' + title + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + capL(items, cls === 'h3-g-adm' ? 3 : 4, cls) + '</section>' : '';
-    window.__h3G = {fol: G.fol.slice(), adm: G.adm.slice()};
     /* خانه فقط موارد مهم پیگیری را نگه می‌دارد (ابلاغ، تقویم و هر چه منتظر است)؛
        بقیهٔ ابزارها و مدیریت سامانه در میز کار است */
     const folHome = G.fol.filter(x => x.n || x.alert || x.k === 'gen' || x.k === 'cal' || x.k === 'cal2' || x.k === 'rem');

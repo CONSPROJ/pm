@@ -123,7 +123,7 @@
       try{ sphLoad(lists); }catch(e2){}
       try{ ptyAvaLoad(lists); }catch(e2){}
       try{ extLoad(lists); }catch(e2){}
-      try{ window.rootsLoad(lists); }catch(e2){}
+      try{ window.sysRolesLoad(lists); }catch(e2){}
       try{ window.orgLoad(lists); }catch(e2){}
       try{ rvChainLoad(lists); }catch(e2){}
       try{ zmLoad(lists); }catch(e2){}

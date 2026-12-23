@@ -54,6 +54,7 @@ begin
   -- عضو یک طرف بیرونی که مدیر نقشش را در «طرف‌های پروژه» تعیین کرده: فقط همان فهرست (party_access.sql)
   if to_regprocedure('public._pm_party_can(text)') is not null then execute 'select public._pm_party_can($1)' into pc using k; if pc is not null then return pc; end if; end if;
   select a.rl, a.lv into rl, lv from public._pm_acc_me() a;
+  if p <> 'p1' and lv = 1 then return true; end if;   -- مدیر همین پروژه
   if coalesce(rl, '') = '' then return null; end if;
   kk := case when p = 'p1' then k else k || '@' || p end; nk := public._pm_acc_nk(me);
   select substr(value, length(kk) + 2) into raw from public.lists where kind = 'دسترسی نقش' and starts_with(value, kk || '=') order by id desc limit 1;

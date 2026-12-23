@@ -142,7 +142,7 @@
   }
   function pjParse(v){
     const s = String(v || ''), i = s.indexOf(PJ_SEP); if(i < 1) return null;
-    try{ const o = JSON.parse(s.slice(i + 1)); if(o && typeof o === 'object'){ o.id = s.slice(0, i); return o; } }catch(e){}
+    try{ const o = JSON.parse(s.slice(i + 1)); if(o && typeof o === 'object'){ o.id = s.slice(0, i); /* واگذاری مدیریت قبلاً تاریخ را به اشتباه در این خانه می‌نوشت */ if(/[\d۰-۹]/.test(o.ownerAt || '')) delete o.ownerAt; return o; } }catch(e){}
     return null;
   }
   function pjMemParse(v){

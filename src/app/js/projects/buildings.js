@@ -63,7 +63,7 @@
   function pjInfoHtml(){
     const p = pjSt.draft && pjSt.draft.id === pjSt.pid ? pjSt.draft : (pjSt.draft = JSON.parse(JSON.stringify(PJ.all.get(pjSt.pid) || pjDefault())));
     if(!p.country) p.country = 'ایران';
-    let h = '<div class="pj-form">' + pjPartyDL()
+    let h = '<div class="pj-form">' + pjPartyDL() + pjLogHtml(PJ.all.get(p.id))
       + '<div class="pj-logo">' + pjCoverHtml(p, 'pj-lg') + '<span class="pj-lgx"><b>عکس پروفایل پروژه</b><small>لوگو یا تصویر شاخص؛ در فهرست پروژه‌ها و سربرگ دیده می‌شود</small>'
       +   '<span class="pj-lgb"><label class="pj-lgu">' + PJ_I.img + (p.logo ? 'تغییر عکس' : 'انتخاب عکس') + '<input type="file" id="pjLogoIn" accept="image/*" hidden></label>' + (p.logo ? '<button type="button" data-pjlogorm="1">برداشتن</button>' : '') + '</span></span></div>';
     /* رنگ پروژه: انتخاب از پالت یا برداشت خودکار از عکس پروفایل پروژه */

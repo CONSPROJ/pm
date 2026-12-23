@@ -69,6 +69,8 @@
   }
   function pjInvites(){ const me = activeUserName(); return PJ.mem.filter(m => nameKey(m.name) === nameKey(me) && m.state === PJ_ST_INV && PJ.all.has(m.pid)); }
   const pjCanEdit = () => { try{ return canAny('pj.edit'); }catch(e){ return false; } };
+  /* مرحلهٔ پروژه بخش‌های سایت را برای همه عوض می‌کند؛ مدیر پروژه می‌تواند آن را فقط برای خودش نگه دارد (قانون پروژه pjPhaseBy؛ سرور: system_roles.sql) */
+  const pjCanPhase = () => { try{ return pjCanEdit() && (window.pmRule('pjPhaseBy', '') !== 'adm' || isAdminUser()); }catch(e){ return false; } };
   const pjCanNew = () => { try{ return canAny('pj.new'); }catch(e){ return false; } };
   /* سمت و سطح هر کس در پروژه‌ای غیر از پروژهٔ اصلی، از دعوتش می‌آید */
   /* عضو پروژهٔ فعلی؟ (پروژهٔ اصلی یا تا وقتی فهرست اعضا نرسیده: همه) */

@@ -43,6 +43,8 @@
 |---|---|
 | کشیدن دوبارهٔ فهرست یا کارت | `uiPaint(box, html)` / `uiView(box, html)` در `ui/repaint.js` — نه `innerHTML` |
 | اجازه | `can(k)` / `canAny(...)` / `canUser(name, k)` — هیچ تصمیم دسترسی با نام نقش یا نام شخص گرفته نمی‌شود |
+| نقش سامانه | `isRootUser()` (مدیر اصلی)، `isAdminUser()` (مدیر پروژه یا اصلی)، `isTechUser()` (پشتیبان فنی یا مدیر اصلی)؛ فقط برای کنسول مدیریت و نگهداری، نه برای کارهای پروژه. ابزارهای هر کس: `h3AdmTools()` |
+| تاریخچهٔ تغییر یک رکورد | `logChange(old, new, keys, who, at)` در `lib/change-log` |
 | داده‌های جانبی (`lists`) | جایگزینی: `recSave` / `listsSwap` / `listsMove` (هرگز «حذف، بعد درج» دستی) · افزودن و حذف: `listsPut` / `listsDel` / `recDel` |
 | سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |
 | اعلان | `nudgeTo(to, kind, title, msg, itemId, opt)` / `nudgeMany(names, …)` |

@@ -19,6 +19,11 @@ const SCENES = [
   ['member-add', () => { window.invHubOpen('new'); }, '#invHubM'],
   ['my-access', () => { window.myAccOpen('fin'); }, '#myaM'],
   ['ac-prj', () => { window.acOpen('prj'); }, '#acM'],
+  /* نقش‌های سامانه، نگهداری سایت، و تاریخچهٔ اطلاعات پروژه */
+  ['ac-all', () => { window.acOpen('all'); setTimeout(() => { const b = document.querySelector('.sys-rl'); b && b.scrollIntoView({block: 'center'}); }, 300); }, '#acM'],
+  ['maint', () => { window.maintOpen(); }, '#maintM'],
+  ['errs', () => { window.errLogOpen(); }, '#errM'],
+  ['pj-info', () => { pjOpen('info', PJ.cur); setTimeout(() => { const d = document.querySelector('.pj-log'); if(d) d.open = true; }, 400); }, '#pjBody'],
   /* فرم پرونده (مشخصات، تماس و بانکی، اسناد عمومی) و پروندهٔ تازه */
   ['ctc-names', () => { ctcOpen('تأسیسات نوین'); }, '#ctcModal'],
   ['ctc-contact', () => { ctcOpen('تأسیسات نوین'); setTimeout(() => { const b = document.querySelector('#ctcModal .ctx-nav [data-ctxjump="contact"]'); b && b.click(); }, 400); }, '#ctcModal'],

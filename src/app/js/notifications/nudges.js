@@ -1,22 +1,26 @@
   /* ====== اعلان‌ها و تلنگر ====== */
-  /* مدیران اصلی سامانه: فقط از سرور (lists «مدیر اصلی سامانه»، سراسری) و رونوشتش روی دستگاه — هیچ نامی در کد نیست */
-  const ROOT_K = 'مدیر اصلی سامانه';
-  const ADMIN_USERS = (function(){ try{ const c = JSON.parse(localStorage.getItem('siteLogM.roots') || 'null'); if(Array.isArray(c) && c.length) return c.map(String); }catch(e){} return []; })();
-  window.rootsLoad = lists => { const L = ((lists && lists[ROOT_K]) || []).map(v => String(v || '').trim()).filter(Boolean); if(!L.length) return;
-    ADMIN_USERS.length = 0; L.forEach(x => ADMIN_USERS.push(x)); try{ localStorage.setItem('siteLogM.roots', JSON.stringify(L)); }catch(e){} };
-  window.rootsList = () => ADMIN_USERS.slice();
-  window.rootSet = async (name, on) => { if(!isRootUser()) throw new Error('فقط مدیر اصلی سامانه.'); name = String(name || '').trim(); if(!name) return;
-    if(!on && ADMIN_USERS.length <= 1) throw new Error('دست‌کم یک مدیر اصلی لازم است.');
-    if(on) await supaFetch('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind: ROOT_K, value: name, project_id: '*'}]});
-    else await listsDel(ROOT_K, {eq: name});
-    const i = ADMIN_USERS.findIndex(x => nameKey(x) === nameKey(name)); if(on && i === -1) ADMIN_USERS.push(name); if(!on && i !== -1) ADMIN_USERS.splice(i, 1);
-    try{ localStorage.setItem('siteLogM.roots', JSON.stringify(ADMIN_USERS)); }catch(e){} };
+  /* نقش‌های سامانه (فهرست نام در lists، سراسری؛ رونوشت روی دستگاه، هیچ نامی در کد نیست):
+     root «مدیر اصلی»: همهٔ پروژه‌ها و تنظیمات · tech «پشتیبان فنی»: فقط ابزارهای نگهداری (خطاها، نسخه، حالت نگهداری)، بی‌هیچ دسترسی به اطلاعات پروژه‌ها.
+     «مدیر پروژه» نقش سوم است و در عضویت همان پروژه می‌آید (__pjAdm) */
+  const SYS_ROLE = {root: ['مدیر اصلی سامانه', 'siteLogM.roots'], tech: ['پشتیبان فنی سامانه', 'siteLogM.techs']};
+  const sysCached = r => { try{ const c = JSON.parse(localStorage.getItem(SYS_ROLE[r][1]) || 'null'); if(Array.isArray(c)) return c.map(String); }catch(e){} return []; };
+  const SYS_U = {root: sysCached('root'), tech: sysCached('tech')}, ADMIN_USERS = SYS_U.root;
+  const sysKeep = r => { try{ localStorage.setItem(SYS_ROLE[r][1], JSON.stringify(SYS_U[r])); }catch(e){} };
+  window.sysRolesLoad = lists => Object.keys(SYS_ROLE).forEach(r => { const L = ((lists && lists[SYS_ROLE[r][0]]) || []).map(v => String(v || '').trim()).filter(Boolean); if(r === 'root' && !L.length) return; SYS_U[r].splice(0, SYS_U[r].length, ...L); sysKeep(r); });
+  window.sysRoleList = r => SYS_U[r].slice();
+  window.sysRoleSet = async (r, name, on) => { if(!isRootUser()) throw new Error('فقط مدیر اصلی سامانه.'); name = String(name || '').trim(); if(!name) return; const L = SYS_U[r], i = L.findIndex(x => nameKey(x) === nameKey(name));
+    if(r === 'root' && !on && L.length <= 1) throw new Error('دست‌کم یک مدیر اصلی لازم است.');
+    if(on) await supaFetch('lists', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates'}, body: [{kind: SYS_ROLE[r][0], value: name, project_id: '*'}]});
+    else await listsDel(SYS_ROLE[r][0], {eq: name});
+    if(on && i === -1) L.push(name); if(!on && i !== -1) L.splice(i, 1); sysKeep(r); };
   const isAdminName = n => ADMIN_USERS.some(x => nameKey(x) === nameKey(n)) || (function(){ try{ return !!(window.__pjAdm && window.__pjAdm(n)); }catch(e){ return false; } })();
   const isAdminUser = () => isAdminName(activeUserName());
   /* مدیران اصلی (فهرست سرور) — بالاتر از هر ادمین دیگر؛ کسی جز خودش نمی‌تواند سطح یا اجازه‌هایش را عوض کند */
   const isRootName = n => !!n && ADMIN_USERS.some(x => nameKey(x) === nameKey(n));
   function isRootUser(){ try{ return isRootName(activeUserName()); }catch(e){ return false; } }
   window.isRootUser = isRootUser; window.isRootName = isRootName;
+  /* نگهداری کل سایت با مدیر اصلی یا پشتیبان فنی است */
+  const isTechUser = () => { try{ const me = nameKey(activeUserName()); return isRootUser() || SYS_U.tech.some(x => nameKey(x) === me); }catch(e){ return false; } };
   /* بعد از بار شدن کامل اسکریپت (یکسان‌سازی نام‌ها پایین‌تر تعریف شده) */
   setTimeout(() => { try{ if(window.__realUser && !isRootName(window.__realUser)){ sessionStorage.removeItem('siteLogM.viewAs'); location.reload(); } }catch(e){} }, 0);
 

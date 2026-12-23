@@ -1,11 +1,13 @@
-  /* ====== نسخه‌های قبلی سایت (فقط ادمین) ====== */
+  /* ====== نسخه‌های قبلی سایت (مدیر سامانه و پشتیبان فنی) ====== */
   const PMV_K = 'نسخهٔ سایت';
   const pmvTxt = b => { b = String(b || ''); if(b.length < 12) return b; try{ const d = new Date(Date.UTC(+b.slice(0,4), +b.slice(4,6) - 1, +b.slice(6,8), +b.slice(8,10), +b.slice(10,12))); return toFa(isoFa(d.toISOString().slice(0, 10))) + ' · ' + d.toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran'}); }catch(e){ return b; } };
   window.pmvTxt = pmvTxt;
   const pmvLS = (k, v) => { try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} };
   /* پین سراسری: بعد از ورود یک بار (و هر ۱۰ دقیقه) خوانده و رونوشتش نگه داشته می‌شود */
+  /* نسخهٔ گذاشته‌شده برای همه: از کل سامانه یا همین پروژه، هر کدام تازه‌تر است */
+  const pmvPin = async () => { const L = (await fxList(PMV_K, true) || []).filter(r => r.id === 'all' && r.o).map(r => r.o).sort((a, b) => (b.at || 0) - (a.at || 0)); return L[0] ? String(L[0].b || '') : ''; };
   async function pmvSync(){
-    try{ const L = await fxList(PMV_K, true); const x = (L || []).find(r => r.id === 'all'); const b = x && x.o && x.o.b ? String(x.o.b) : '';
+    try{ const b = await pmvPin();
       const old = (function(){ try{ return localStorage.getItem('siteLogM.pinAll') || ''; }catch(e){ return ''; } })();
       if(b !== old){ pmvLS('siteLogM.pinAll', b || null);
         let me = ''; try{ me = localStorage.getItem('siteLogM.pin') || ''; }catch(e){}
@@ -16,7 +18,7 @@
     const m = fxModal('pmvM', 'نسخه‌های قبلی سایت', 'اگر نسخهٔ تازه مشکلی داشت، یک نسخهٔ قبلی را باز کنید؛ داده‌ها همان است و فقط ظاهر و رفتار برنامه برمی‌گردد', '<div class="fx-wait">در حال دریافت…</div>', true);
     const B = m.querySelector('.fx-bd'); let L = [];
     try{ const r = await fetch(new URL('v/list.json', document.baseURI).href + '?t=' + Date.now(), {cache: 'no-store'}); if(r.ok) L = await r.json(); }catch(e){}
-    let all = ''; try{ const R = await fxList(PMV_K, true); const x = (R || []).find(q => q.id === 'all'); all = x && x.o ? String(x.o.b || '') : ''; }catch(e){}
+    let all = ''; try{ all = await pmvPin(); }catch(e){}
     const me = (function(){ try{ return localStorage.getItem('siteLogM.pin') || ''; }catch(e){ return ''; } })();
     const cur = window.__pmArch || String((document.querySelector('meta[name="pm-build"]') || {}).content || '');
     
@@ -33,7 +35,7 @@
         if(who === 'me'){ pmvLS('siteLogM.pin', b || 'latest'); window.__pmPinGo(b) || location.reload(); return; }
         if(b && !(await askConfirm('همه به نسخهٔ قبلی بروند؟', 'همهٔ کاربران از باز کردن بعدی، نسخهٔ ' + pmvTxt(b) + ' را می‌بینند تا وقتی آن را بردارید.', 'برای همه'))) return;
         bt.disabled = true;
-        try{ await fxPut(PMV_K, 'all', {b: b || '', by: activeUserName(), at: Date.now()}); }catch(e){ bt.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
+        try{ await opsPut(PMV_K, 'all', {b: b || ''}); }catch(e){ bt.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
         all = b || ''; pmvLS('siteLogM.pinAll', all || null); pmvLS('siteLogM.pin', null);
         if(!window.__pmPinGo(all)) paint(); }); };
     paint();

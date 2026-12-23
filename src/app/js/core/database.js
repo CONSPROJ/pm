@@ -223,27 +223,26 @@
     }
   }
   /* ====== حالت نگهداری ======
-     ادمین سایت را برای همه «فقط‌خواندنی» می‌کند (مثلاً روز انتقال به سرور تازه یا پشتیبان‌گیری بزرگ):
-     نوار هشدار برای همه، و ثبت/ویرایش/حذف برای غیرادمین‌ها پیش از رسیدن به سرور متوقف می‌شود.
-     lists «حالت نگهداری» شناسهٔ cfg: {on, msg, by, at}. خواندن هر ۶۰ ثانیه. */
+     سایت برای دیگران «فقط‌خواندنی» می‌شود (روز انتقال به سرور تازه یا پشتیبان‌گیری بزرگ): نوار هشدار برای همه، و ثبت/ویرایش/حذف پیش از
+     رسیدن به سرور متوقف می‌شود. مدیر اصلی و پشتیبان فنی برای همهٔ پروژه‌ها، مدیر پروژه فقط برای پروژهٔ خودش (پنجره‌اش: admin/upkeep.js).
+     lists «حالت نگهداری» شناسهٔ cfg: {on, msg, by, at, all}. خواندن هر ۶۰ ثانیه. */
   const MAINT_K = 'حالت نگهداری';
   let maint = (function(){ try{ return JSON.parse(localStorage.getItem('siteLogM.maint') || 'null'); }catch(e){ return null; } })();
-  const maintOn = () => !!(maint && maint.on);
-  const maintBlocks = (path, o) => { if(!maintOn() || !o || !o.method || o.method === 'GET') return false; try{ if(isAdminUser()) return false; }catch(e){}
-    return !/^(rpc\/(pm_whoami|session_epoch|pm_login|pm_logout)|feed_reads|nudges)/.test(String(path)); };
+  const maintOn = () => !!(maint && maint.on), maintMay = () => { try{ return isTechUser() || (!(maintOn() && maint.all) && isAdminUser()); }catch(e){ return false; } };
+  const maintBlocks = (path, o) => maintOn() && !!o && !!o.method && o.method !== 'GET' && !maintMay() && !/^(rpc\/(pm_whoami|session_epoch|pm_login|pm_logout)|feed_reads|nudges)/.test(String(path));
   function maintBanner(){
     let b = document.getElementById('maintBar');
     if(!maintOn()){ if(b) b.remove(); document.documentElement.classList.remove('maint'); return; }
     if(!b){ b = document.createElement('div'); b.id = 'maintBar'; b.setAttribute('role', 'status'); document.body.prepend(b); }
-    let adm = false; try{ adm = isAdminUser(); }catch(e){}
-    b.innerHTML = '<b>حالت نگهداری</b><span>' + esc(maint.msg || 'سایت موقتاً فقط‌خواندنی است؛ ثبت و ویرایش به‌زودی باز می‌شود.') + '</span>' + (adm ? '<button type="button" data-maintoff="1">پایان نگهداری</button>' : '');
+    b.innerHTML = '<b>حالت نگهداری</b><span>' + esc(maint.msg || 'سایت موقتاً فقط‌خواندنی است؛ ثبت و ویرایش به‌زودی باز می‌شود.') + '</span>' + (maintMay() ? '<button type="button" data-maintoff="1">پایان نگهداری</button>' : '');
     document.documentElement.classList.add('maint');
   }
-  async function maintLoad(){ try{ const L = await fxList(MAINT_K, true); const x = (L || []).find(r => r.id === 'cfg'); maint = x && x.o ? x.o : null; try{ localStorage.setItem('siteLogM.maint', JSON.stringify(maint)); }catch(e){} }catch(e){} maintBanner(); }
+  async function maintLoad(){ try{ const L = (await fxList(MAINT_K, true) || []).map(r => r.o).filter(o => o && o.on); maint = L.find(o => o.all) || L[0] || null; try{ localStorage.setItem('siteLogM.maint', JSON.stringify(maint)); }catch(e){} }catch(e){} maintBanner(); }
   setTimeout(() => { maintBanner(); maintLoad(); setInterval(maintLoad, 60000); }, 2500);
-  window.maintIsOn = maintOn;
-  window.maintSet = async function(on, msg){ let a = false; try{ a = isAdminUser(); }catch(e){} if(!a) return;
-    await fxPut(MAINT_K, 'cfg', on ? {on: true, msg: msg || '', by: activeUserName(), at: Date.now()} : {on: false, by: activeUserName(), at: Date.now()}); await maintLoad(); };
+  window.maintNow = () => maintOn() ? maint : null;
+  /* تنظیم‌های نگهداری: از مدیر اصلی و پشتیبان فنی برای همهٔ پروژه‌ها (project_id = *)، از مدیر پروژه برای همان پروژه */
+  const opsPut = (kind, id, o) => { const all = isTechUser(); return listsSwap(kind, id + '¦', [id + '¦' + JSON.stringify(Object.assign({by: activeUserName(), at: Date.now()}, o, all ? {all: true} : {}))], all ? {row: {project_id: '*'}} : {}); };
+  window.maintSet = async function(on, msg){ if(!maintMay()) return; await opsPut(MAINT_K, 'cfg', on ? {on: true, msg: msg || ''} : {on: false}); await maintLoad(); };
   document.addEventListener('click', async e => { if(e.target.closest && e.target.closest('[data-maintoff]')){ try{ await window.maintSet(false); shrToast('حالت نگهداری خاموش شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } } });
   /* درگاه واحد جدول «lists» (تنظیم‌ها و فهرست‌های کلید/مقدار). نوشتن و حذف فقط از این دو؛
      ساختن نشانی و سرآیندها یک جاست تا انتقال به API سرور فقط همین‌جا را عوض کند.

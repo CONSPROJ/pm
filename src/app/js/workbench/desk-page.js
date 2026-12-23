@@ -88,8 +88,8 @@
           GR2.push(sec({t: 'پیگیری و هماهنگی', c: '#2f8a5f', ic: WS_GI('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/>')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', wsToolC(x.c), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i)).join(''), F.length)); }
         wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
-        if(T.adm && T.adm.length){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
-          GR2.push(sec({t: 'مدیریت سامانه', c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, 'مدیریت سامانه', 'افراد، دسترسی، داده و امنیت', 0, false, ''), 1)); }
+        const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
+          GR2.push(sec({t: AT.t, c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, AT.t, esc(AT.d), 0, false, ''), 1)); }
       }
       const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
@@ -266,15 +266,14 @@
       tile('users', '', HM_I.people, toFa(users), 'کاربر', 'افراد، نقش‌ها و دسترسی'),
       tile('sec', ok, BK_I.shield, S.bk === undefined ? '…' : bkAgo == null ? 'هرگز' : bkAgo === 0 ? 'امروز' : toFa(bkAgo) + ' روز پیش', 'آخرین پشتیبان', ok === 'bad' ? 'پشتیبان بگیرید' : 'پشتیبان روزانه از همهٔ داده‌ها'),
       tile('sec', S.fail ? 'bad' : 'ok', HM_I.warn || BK_I.shield, toFa(S.fail || 0), 'ورود ناموفق', S.fail ? (S.lock ? toFa(S.lock) + ' حساب قفل شد' : '۲۴ ساعت اخیر') : '۲۴ ساعت اخیر؛ موردی نبود'),
-      tile('sec', E && E.n ? (E.g > 5 ? 'bad' : 'warn') : E ? 'ok' : '', HM_I.doc, E ? toFa(E.n) : '…', 'خطای برنامه', E ? (E.n ? toFa(E.g) + ' خطای جدا · ' + toFa(E.u) + ' نفر · ۷ روز' : '۷ روز اخیر؛ بدون خطا') : 'در حال خواندن'),
+      tile('errs', E && E.n ? (E.g > 5 ? 'bad' : 'warn') : E ? 'ok' : '', HM_I.doc, E ? toFa(E.n) : '…', 'خطای برنامه', E ? (E.n ? toFa(E.g) + ' خطای جدا · ' + toFa(E.u) + ' نفر · ۷ روز' : '۷ روز اخیر؛ بدون خطا') : 'در حال خواندن'),
       tile('ver', pinAll ? 'warn' : 'ok', ST2_I.ref, '<span style="font-size:14px">' + esc(window.pmvTxt ? window.pmvTxt(bld) : bTxt(bld)) + '</span>', 'نسخهٔ سایت', pinAll ? 'برای همه روی نسخهٔ قبلی گذاشته شده' : 'همه آخرین نسخه را می‌بینند')];
     return '<section class="wsa"><div class="wsa-h"><b>وضعیت سامانه</b><small>' + esc(faDateLong(todayShamsi()) || '') + '</small></div><div class="wsa-g">' + T.join('') + '</div></section>';
   }
   /* ابزارهای پیگیری و مدیریت سامانه (همان موارد خانه) */
   function wsTools(){
-    const G = window.__h3G; if(!G) return {};
     const hasCtr = wsOk(wsMod('ctr'));
-    const fol = (G.fol || []).filter(x => x.k !== 'ctr' && x.k !== 'wsTools'), adm = (G.adm || []).filter(x => !(hasCtr && x.k === 'ct') && x.k !== 'wsTools');
+    const fol = h3FolTools().filter(x => x.k !== 'ctr'), adm = h3AdmTools().filter(x => !(hasCtr && x.k === 'ct'));
     ws.tools = {fol, adm};
     return ws.tools;
   }

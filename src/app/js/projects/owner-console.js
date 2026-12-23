@@ -7,7 +7,7 @@
   /* واگذاری: شخص در آن پروژه مدیر کامل (سطح ۱) و «مسئول پروژه» ثبت می‌شود؛ اگر حساب دارد همان حساب، دعوت لازم نیست */
   window.pjHandover = async (pid, name, role, level) => { const p = PJ.all.get(pid); if(!p) throw new Error('پروژه پیدا نشد');
     if(pid !== 'p1') await window.pjMemSet(pid, name, {role: role || 'مدیر پروژه', level: level || 1, state: PJ_ST_ON});
-    const q = Object.assign({}, p, {owner: name, ownerAt: todayShamsi(), ownerBy: activeUserName()}); await pjSaveReg(q);
+    const q = Object.assign({}, p, {owner: name}); await pjSaveReg(q);
     try{ await nudgeTo(name, PJ_INV, 'مدیریت پروژهٔ «' + (p.name || '') + '» به شما سپرده شد', 'از «پروژه‌ها» وارد شوید.', pid); }catch(e){} };
   /* مدیر همان پروژه (عضو فعال با سطح ۱): داخل همان پروژه مثل مدیر سامانه کار می‌کند؛ مدیر اصلی همیشه */
   window.__pjAdm = n => { try{ if(!PJ || PJ.cur === 'p1' || !PJ.mem.length) return false; const m = pjMemOf(PJ.cur, n); return !!(m && m.state === PJ_ST_ON && m.level === 1); }catch(e){ return false; } };
@@ -102,11 +102,18 @@
     location.reload();
   }
   /* ---- ذخیره ---- */
+  /* خانه‌هایی که تغییرشان در تاریخچهٔ پروژه می‌آید: همهٔ فیلدهای فرم، مسئول، ساختمان و بخش‌های خاموش */
+  const PJ_LOG_T = Object.assign({owner: 'مسئول پروژه', floors: 'طبقات و بلوک‌ها', mods: 'بخش‌های خاموش'}, ...PJ_F.map(g => Object.fromEntries(g.f.map(f => [f.k, f.t]))));
+  const PJ_LOG = Object.keys(PJ_LOG_T).map(k => k === 'floors' ? [k, p => { const B = pjBlks(p), F = B.length ? B : p.floors || []; return F.length ? toFa(F.length) + (B.length ? ' بلوک' : ' طبقه، ' + toFa(F.reduce((n, f) => n + (f.units || []).length, 0)) + ' واحد') : ''; }]
+    : k === 'country' ? [k, p => p.country || 'ایران'] : k === 'mods' ? [k, p => PJ_MODS.filter(m => (p.mods || {})[m.k] === false).map(m => m.t)] : k);
   async function pjSaveReg(p){
-    const o = Object.assign({}, p); const id = o.id; delete o.id;
+    const o = Object.assign({}, p), id = o.id, me = activeUserName(), old = PJ.all.get(id); delete o.id;
+    if(old && !pjCanPhase()) o.status = old.status;     /* فرمی که پیش از رسیدن قفل مرحله باز شده بود */
+    if(me) o.hist = logChange(old, o, PJ_LOG, me, Date.now());
     await listsSwap(PJ_KIND, id + PJ_SEP, [id + PJ_SEP + JSON.stringify(o)]);
     PJ.all.set(id, Object.assign({}, o, {id}));
     pjCacheWrite(); if(id === PJ.cur) pjApply();
+    const lg = document.querySelector('#pjBody [data-pjlog="' + CSS.escape(id) + '"]'); if(lg) lg.outerHTML = pjLogHtml(PJ.all.get(id));
   }
   /* طبقات و مشخصات پروژهٔ اصلی از دادهٔ اولیه — فقط آنچه در سرور خالی است */
   window.pjSeedP1 = async D => {

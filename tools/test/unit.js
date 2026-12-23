@@ -168,6 +168,11 @@ eq('مبلغ منفی کوتاه می‌شود', (await lib('money')).arMoneySho
 { const X = await lib('text'); eq('ی و ک عربی', X.faFold('كريمي على'), 'کریمی علی'); eq('فاصلهٔ ویرایشی', [X.editDist('کریمی', 'کریمی'), X.editDist('', 'کر'), X.editDist('کریمی', 'کرمی'), X.editDist('سیمان', 'میلگرد', 2), X.editDist('سیمان', 'سیمن', 1)], [0, 2, 1, 3, 1]); }
 { const X = await lib('access'), C = [['a', 1], ['b', 2], ['c', 3], ['s', 4]], H = new Set(['a', 's']), h = k => H.has(k);
   eq('اجازهٔ جدا از درجه', [X.secDegree(C, h), X.secDegree(C, () => true).x, X.capsAt(C, 3, h), X.capsAt(C, 1, k => k === 'a'), X.capsAt(C, 0, h)], [{d: 1, on: 1, of: 3, x: false}, false, ['a', 'b', 'c', 's'], ['a'], []]); }
+{ const {logChange: L} = await lib('change-log'), o = {n: 'الف', a: ['یک', 'دو'], hist: [{t: 1, w: 'x', c: []}]}, K = ['n', 'a', 's', ['f', p => (p.fl || []).length || '']];
+  eq('تاریخچه: بی‌تغییر همان می‌ماند', L(o, {n: 'الف', a: 'یک، دو', s: ''}, K, 'من', 5), o.hist);
+  eq('تاریخچه: خانه‌های عوض‌شده', L(o, {n: 'ب', a: ['یک'], fl: [1, 2]}, K, 'من', 5), [{t: 5, w: 'من', c: [['n', 'الف', 'ب'], ['a', 'یک، دو', 'یک'], ['f', '', '2']]}, o.hist[0]]);
+  eq('تاریخچه: رکورد تازه و سقف', [L(null, {n: 'ب'}, K, 'من', 5), L({n: 'الف', hist: [1, 2, 3]}, {n: 'ب'}, K, 'من', 5, 3).length], [[{t: 5, w: 'من', c: []}], 3]);
+  const z = 'ط'.repeat(80), [h] = L({n: z + '۱'}, {n: z + '۲'}, K, 'من', 5); eq('تاریخچه: متن بلند کوتاه می‌شود', [h.c.length, h.c[0][1].length], [1, 59]); }
 { const X = await lib('party'), M = {b1: 'base', d1: 'docs:1', d2: 'docs:2', d3: 'docs:3', a2: 'admin:2', a3: 'admin:3', t1: 'tasks:1', t2: 'tasks:2'}, K = Object.keys(M), MO = ['docs', 'admin', 'tasks'], R = k => X.partyRoleOf(k), caps = k => X.partyCaps(R(k), M, MO, K, ['b1']);
   eq('نقش طرف: اجازه‌ها', [caps('lead'), caps('partner'), caps('watch'), caps('min'), caps('std')], [['b1', 'd1', 'd2', 'd3', 'a2', 't1', 't2'], ['b1', 'd1', 'd2', 't1', 't2'], ['b1', 'd1', 't1'], ['b1', 'd1', 't1'], null]);
   const DEF = k => k.startsWith('coCaps') ? 'b1,d1' : k.startsWith('coScope') || k.startsWith('docVis') ? 'own' : k === 'docNew.letter.emp' ? '1' : '0', P = (k, sys) => X.partyPatch(R(k), 'emp', caps(k), ['letter', 'contract'], DEF, sys || (() => ''));
