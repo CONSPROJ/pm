@@ -88,7 +88,7 @@
        نوار پیشرفت و مسئولان بندهای باز. داخلش بندها به ترتیب ردیف. */
     if(kind === 'minute'){
       const isDone = row => mnDone(row);
-      const mKey = row => String(pick(row,AD.mId) || '').trim() || (String(pick(row,AD.mSubject) || '') + '|' + String(pick(row,AD.mMeet) || ''));
+      const mKey = mnMeetKey;
       const by = new Map();
       rows.forEach(row => { const k = mKey(row); if(!by.has(k)) by.set(k, []); by.get(k).push(row); });
       const idxN = r0 => parseFloat(toEn(String(pick(r0,AD.mIdx) || '')).replace(/[^\d.]/g, '')) || 0;

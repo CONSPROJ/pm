@@ -67,6 +67,7 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   ok('محرمانه: فقط انتخاب‌شده', await sees(D.pick) && !(await sees(D.other)) && rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦') && v.includes(D.pick)));
   ok('کارت سند تازه شد', await p.evaluate(() => document.querySelector('#scT').innerText.includes('محرمانه، فقط برای')));
   await p.click('#scT [data-scd]'); await p.click('[data-scdoff]'); await p.click('button:text-is("برداشتن"):visible'); await p.waitForSelector('#scdM', {state: 'detached'}); ok('برداشتن محرمانه', await sees(D.other) && !rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦')));
+  await p.evaluate(([id, n]) => scdLoad({'سند محرمانه': ['contract:' + id + '¦' + JSON.stringify({see: [n]})]}), [D.id, D.pick]); ok('بستهٔ دیررسیده ثبت تازه را برنمی‌گرداند', await sees(D.other));
   /* عضویت: درخواست حساب بدون انتخاب دسترسی تأیید نمی‌شود؛ عضو تیم بیرونی فقط با تیمش؛ معرفی نماینده؛ درخواست دسترسی */
   tables.people.push({name: 'آقای پویا کریمی', role: 'مشاور معماری', level: 3, pending: true, active: false}); const CO = 'مهندسین مشاور پارس طرح', SARA = 'خانم سارا بهرامی', ASK = 'آقای آرش صدری';
   tables.lists.push({kind: 'پیشنهاد عضو', value: SARA + '¦' + JSON.stringify({by: 'آقای یزدانی', rel: 'org', org: CO, ot: 'cons', rl: 'طراح'}), project_id: 'p1'});

@@ -166,6 +166,12 @@
     const d = leaveDays(o);
     return (o.to && o.to !== o.from ? toFa(o.from) + ' تا ' + toFa(o.to) : toFa(o.from || '')) + ' · ' + toFa(d) + ' روز';
   }
+  /* آنچه برای تصمیم لازم است: این فرد امسال چند روز رفته و در همین روزها چه کس دیگری نیست */
+  function leaveCtx(o){
+    const yr = String(toEn(todayShamsi())).slice(0, 4), k = nameKey(o.who), a = String(toEn(o.from || '')), b = String(toEn(o.to || o.from || '')), d = leaveRows.filter(x => x.st === 'ok' && nameKey(x.who) === k && String(toEn(x.from || '')).slice(0, 4) === yr).reduce((n, x) => n + leaveDays(x), 0);
+    const W = Array.from(new Set(leaveRows.filter(x => x.st === 'ok' && nameKey(x.who) !== k && String(toEn(x.from || '')) <= b && String(toEn(x.to || x.from || '')) >= a).map(x => x.who)));
+    return (d ? toFa(d) + ' روز مرخصی در امسال' : 'امسال مرخصی نرفته') + (W.length ? ' · هم‌زمان نیست: ' + W.slice(0, 3).join('، ') + (W.length > 3 ? ' و ' + toFa(W.length - 3) + ' نفر دیگر' : '') : ' · در این روزها کس دیگری مرخصی نیست');
+  }
   function leaveCardHtml(o, mode){
     const st = LV_ST[o.st] || LV_ST.pending;
     return '<div class="lv-it s-' + st[1] + '" data-lvid="' + esc(o.id) + '">'
@@ -175,6 +181,7 @@
       +   '<b>' + (o.t === 'hour' ? 'مرخصی ساعتی' : 'مرخصی روزانه') + '</b>'
       +   '<small>' + leaveWhen(o) + '</small>'
       +   (o.why ? '<em>' + esc(o.why) + '</em>' : '')
+      +   (mode === 'approve' ? '<small>' + esc(leaveCtx(o)) + '</small>' : '')
       +   (o.by && o.st !== 'pending' && o.st !== 'cancel' ? '<u>' + (o.st === 'ok' ? 'تأیید: ' : 'رد: ') + esc(o.by) + (o.rn ? ' — ' + esc(o.rn) : '') + '</u>' : '')
       + '</span>'
       + '<span class="lv-side"><i class="lv-st ' + st[1] + '">' + st[0] + '</i>'
@@ -198,9 +205,9 @@
     let h = '<div class="lv-top">'
       + '<div class="lv-k"><b>' + toFa(usedD) + '</b><u>روز مرخصی امسال</u></div>'
       + '<div class="lv-k"><b>' + toFa(usedH) + '</b><u>مرخصی ساعتی امسال</u></div>'
-      + '<div class="lv-k' + (pend ? ' warn' : '') + '"><b>' + toFa(pend) + '</b><u>در انتظار تأیید</u></div>'
+      + '<div class="lv-k' + (pend ? ' warn' : '') + '"><b>' + toFa(pend) + '</b><u>درخواست من در انتظار</u></div>'
       + '</div>';
-    h += '<div class="lv-form">'
+    const form = '<div class="lv-form">'
       + '<div class="lv-fh">' + LV_I.plane + '<b>درخواست مرخصی تازه</b></div>'
       + '<div class="lv-seg" role="tablist">'
       +   '<button type="button" class="' + (lvState.t === 'day' ? 'on' : '') + '" data-lvt="day">' + LV_I.sun + 'روزانه</button>'
@@ -216,13 +223,15 @@
       + '<div class="field"><label for="lvWhy">توضیح (اختیاری)</label><textarea id="lvWhy" rows="2" placeholder="مثلاً کار شخصی، بیماری، …"></textarea></div>'
       + '<button type="button" class="lv-send" id="lvSend"' + (lvState.busy ? ' disabled' : '') + '>' + LV_I.plane + (lvState.busy ? 'در حال ارسال…' : 'ارسال برای تأیید') + '</button>'
       + '</div>';
+    /* کسی که درخواستی منتظر اوست، اول همان را می‌بیند؛ فرمِ خودش پایین‌تر می‌آید (روی کامپیوتر کنار هم‌اند) */
+    const first = apr && wait.length > 0; if(!first) h += form;
     if(apr) h += '<div class="lv-tabs">' + seg('mine', 'درخواست‌های من', 0) + seg('wait', 'در انتظار تأیید شما', wait.length) + seg('all', 'همهٔ مرخصی‌ها', 0) + '</div>';
     else h += '<div class="mg3-h">درخواست‌های من</div>';
     const list = lvState.view === 'wait' ? wait : lvState.view === 'all' ? leaveRows.filter(o => o.st !== 'cancel').slice(0, 60) : mine;
     const mode = lvState.view === 'wait' ? 'approve' : lvState.view === 'all' ? 'all' : 'mine';
     h += list.length ? '<div class="lv-list">' + list.map(o => leaveCardHtml(o, mode)).join('') + '</div>'
       : '<div class="pf2-empty">' + LV_I.sun + '<b>' + (mode === 'approve' ? 'درخواستی در انتظار تأیید نیست' : 'هنوز درخواستی ثبت نشده است') + '</b></div>';
-    return h;
+    return first ? h + form : h;
   }
   function leaveRepaint(){
     const host = document.getElementById('lvHost');

@@ -67,7 +67,7 @@
     {k:'kpi', inside:'vnd', t:'عملکرد پیمانکاران', s:'امتیاز ۳۰ روز اخیر از حضور، موعد، کیفیت، ایمنی و موانع', c:'#b0631c', ic:() => REG_I.kpi, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => regOpen('kpi')},
     {k:'fc', inside:'sch', t:'پیش‌بینی پایان کار', s:'روند پیشرفت و تاریخ و هزینهٔ تکمیل', c:'#2f6f9f', ic:() => HM_I.chart, ok:() => true, go:() => wsFire('fxgo', 'fc')},
     {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', c:'#1f7a4a', ic:() => HM_I.st, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
-    {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => HM_I.people, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('mtg')},
+    {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => REG_I.mtg, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => regOpen('mtg')},
     {k:'con', inside:'qc', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', c:'#5a6577', ic:() => REG_I.con, ok:() => true, go:() => regOpen('con')},
     {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', c:'#4f63b8', ic:() => WS_I.ctr, ok:() => { try{ return canAny('ctr.contact', 'rep.hr'); }catch(e){ return false; } }},
     {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', c:'#6d5bb5', ic:() => WS_GI('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="3.5"/>'), ok:() => false /* در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
@@ -429,6 +429,7 @@
         const toRecv = wh.moves.filter(m => (m.t === 'out' || m.t === 'loan') && !m.recv && nameKey(m.to) === me0).length;
         return toRecv ? {t: toFa(toRecv) + ' تحویل منتظر تأیید شما', n: toRecv, hot:true} : mine ? {t: toFa(mine) + ' درخواست در جریان', n: mine} : null; }
       if(k === 'iss') return issHint();
+      if(k === 'mtg') return mtgHint();
       if(k === 'qc'){ if(!qc.t) return null; const wait = qc.irs.filter(r => r.st === 'در انتظار بازرسی').length, ncr = qc.ncrs.filter(n => n.st !== 'بسته').length;
         const b = []; if(wait) b.push(toFa(wait) + ' بازرسی منتظر'); if(ncr) b.push(toFa(ncr) + ' NCR باز');
         return b.length ? {t: b.join('، '), n: wait + ncr, hot: !!wait} : {t:'بازرسی باز یا NCR نیست', ok:true}; }
@@ -453,6 +454,7 @@
     try{ if(vis('prc')) J.push(prcLoad()); }catch(e){}
     try{ if(vis('hse')) J.push(hseLoad()); }catch(e){}
     try{ if(vis('iss')) J.push(issLoad()); }catch(e){}
+    try{ if(vis('mtg')) J.push(fxList(MTG_K)); }catch(e){}
     Promise.all(J.map(p => Promise.resolve(p).catch(() => null))).then(() => { if(!ws.cur) wsPaint(); });
   }
   /* فرم «ثبت تازه» هر بخش، از همان فهرست ثبت‌های خانه */

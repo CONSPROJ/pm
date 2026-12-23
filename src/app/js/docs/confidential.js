@@ -2,7 +2,10 @@
      سند محرمانه را فقط این‌ها می‌بینند: مسئول، تهیه‌کننده، پیگیر و بررسی‌کنندهٔ همان سند؛ کسانی که نامشان برای همین سند انتخاب شده؛ و هر کس اجازهٔ «دیدن اسناد محرمانه» (doc.secret) دارد.
      ذخیره: lists «سند محرمانه» → «نوع:شناسه¦{see:[نام‌ها], by, at}»؛ صورتجلسه یک‌جا برای همهٔ بندهای همان جلسه. همین قاعده روی سرور: confidential_docs.sql */
   const SCD_K = 'سند محرمانه', SCD = new Map();
-  window.scdLoad = lists => { SCD.clear(); ((lists && lists[SCD_K]) || []).forEach(v => { const s = String(v), i = s.indexOf('¦'); if(i < 1) return; try{ SCD.set(s.slice(0, i), JSON.parse(s.slice(i + 1)) || {}); }catch(e){} }); };
+  const SCD_MY = new Map();
+  window.scdLoad = lists => { SCD.clear(); ((lists && lists[SCD_K]) || []).forEach(v => { const s = String(v), i = s.indexOf('¦'); if(i < 1) return; try{ SCD.set(s.slice(0, i), JSON.parse(s.slice(i + 1)) || {}); }catch(e){} });
+    /* بسته‌ای که پیش از ثبت همین کاربر درخواست شده و دیر رسیده، ثبت تازهٔ او را برنمی‌گرداند */
+    SCD_MY.forEach((v, k) => { if(Date.now() - v.at > 20000) SCD_MY.delete(k); else v.o ? SCD.set(k, v.o) : SCD.delete(k); }); };
   const scdKey = (kind, r) => { const id = String((kind === 'minute' && pick(r, AD.mId)) || pick(r, AD.id) || ''); return id ? kind + ':' + id : ''; };
   const scdOf = (kind, r) => SCD.size && r ? SCD.get(scdKey(kind, r)) || null : null;
   /* کسانی که کارشان با خود این سند است */
@@ -30,6 +33,6 @@
       if(off && !(await askConfirm('برداشتن محرمانه', 'این سند دوباره برای همهٔ کسانی که به این نوع سند دسترسی دارند دیده می‌شود.', 'برداشتن'))) return; x.disabled = true;
       const o = off ? null : {see: Array.from(m.querySelectorAll('input:checked:not(:disabled)')).map(i => i.value), by: activeUserName(), at: Date.now()};
       try{ await fxPut(SCD_K, key, o); }catch(er){ x.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(er)); return; }
-      o ? SCD.set(key, o) : SCD.delete(key); m.remove(); clearNetCache(); shrToast(off ? 'سند دیگر محرمانه نیست' : 'سند محرمانه شد');
+      SCD_MY.set(key, {o, at: Date.now()}); o ? SCD.set(key, o) : SCD.delete(key); m.remove(); clearNetCache(); shrToast(off ? 'سند دیگر محرمانه نیست' : 'سند محرمانه شد');
       if(o) o.see.filter(n => !pre.has(nameKey(n)) || !s).forEach(n => { try{ nudgeTo(n, kind, 'سندی محرمانه برای شما باز شد', (KIND_LABEL[kind] || 'سند') + ' در «اسناد» پروژه برای شما دیده می‌شود.', id); }catch(er){} });
       docShareRepaint(kind, r); applyAdminFilters(); }); }, true);

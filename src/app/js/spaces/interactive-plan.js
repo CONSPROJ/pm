@@ -37,7 +37,7 @@
   }
 
   /* صفحهٔ کامل = یک الگوی برگشت: دکمهٔ بستنِ سربرگ به «‹ بازگشت» در ابتدای سربرگ تبدیل می‌شود (همان کار را می‌کند) و در حالت پنجره‌ای برمی‌گردد */
-  const PG_X = '[data-fxx], [data-ogdx], #profileX, [data-lax], [data-rcx], [data-mtgx], [data-wkrx], .modal-head > .x, .modal-head > button.x, .fx-hd > .ico-btn, button[aria-label="بستن"]';
+  const PG_X = '[data-fxx], [data-ogdx], #profileX, [data-lax], [data-rcx], [data-wkrx], .modal-head > .x, .modal-head > button.x, .fx-hd > .ico-btn, button[aria-label="بستن"]';
   const PG_BACK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   window.pgBackOn = m => { try{ const hd = m.querySelector('.fx-hd, .modal-head, .rc-h, .la-h, .og-desk-h'); const x = hd && hd.querySelector(PG_X); if(!x || x.classList.contains('as-back')) return;
       x.__pgHtml = x.innerHTML; x.__pgNext = x.nextSibling; x.__pgPar = x.parentNode; x.classList.add('as-back'); x.innerHTML = PG_BACK_I + '<span>بازگشت</span>';

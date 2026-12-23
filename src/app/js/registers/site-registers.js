@@ -16,6 +16,8 @@
     rcn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6M12 20V9M17 20V4"/><path d="M4 7l4-3 4 3"/></svg>',
     kpi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/><path d="M4 20h16"/></svg>',
     mdr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v11H8z"/><path d="M16 3v4h4"/><path d="M4 7v14h12"/><path d="M11 11h6M11 14.500h4"/></svg>',
+    iss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg>',
+    mtg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3.3 2.6-5 5.5-5s5.1 1.7 5.5 5"/><path d="M15 5.5a3 3 0 010 5.5M17 14.3c2 .6 3.2 2.2 3.5 4.7"/></svg>',
     con: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>',
     hov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-5h5v5"/><path d="M15 3.5l2 2 3.5-3.5"/></svg>'
   };
@@ -159,6 +161,16 @@
     kpi: {t: 'عملکرد پیمانکاران', sub: '۳۰ روز اخیر، از روی حضور، موعد کارها، بازرسی، ایمنی و موانعی که ثبت شده', c: '#b0631c', pre: '',
       f: [{k: 'item', t: 'پیمانکار', type: 'text'}, {k: 'sc', t: 'امتیاز', type: 'num', x: 1}, {k: 'dn', t: 'روز حضور', type: 'num', x: 1}, {k: 'md', t: 'نفر-روز', type: 'num'}, {k: 'open', t: 'کار باز', type: 'num', x: 1}, {k: 'late', t: 'کار عقب', type: 'num', x: 1}, {k: 'insp', t: 'بازرسی', type: 'num', x: 1}, {k: 'ncr', t: 'NCR باز', type: 'num', x: 1}, {k: 'hse', t: 'مورد ایمنی', type: 'num', x: 1}, {k: 'blk', t: 'مانع باز', type: 'num', x: 1}, {k: 'ev', t: 'ارزیابی دوره‌ای (از ۵)', type: 'num'}],
       st: [['ok', '', 'ok']], next: {}, may: () => false, canNew: () => false, ro: 1, load: () => kpiLoad(), rows: () => kpiRows(), warn: () => '', empty: 'در ۳۰ روز اخیر گزارشی از پیمانکاران نیست؛ با ثبت گزارش روزانه این فهرست خودش پر می‌شود.'},
+    /* موردها در جای خودشان ثبت و بسته می‌شوند؛ این‌جا وضعیت (st) همان نوع مورد است (quality/issues.js) */
+    iss: {t: 'ایرادها و موانع', sub: 'مانع، ایراد تحویل، ایراد روی نقشه، NCR و ایمنی؛ هر چه باز مانده در یک فهرست', c: '#c4553f', pre: '',
+      f: [{k: 'item', t: 'شرح', type: 'text'}, {k: 'no', t: 'شماره یا نوع', type: 'text'}, {k: 'ctr', t: 'پیمانکار', type: 'ctr'}, {k: 'pl', t: 'محل', type: 'text'}, {k: 's', t: 'مربوط به', type: 'text'}, {k: 'date', t: 'تاریخ', type: 'date'}, {k: 'due', t: 'مهلت', type: 'date'}, {k: 'ag', t: 'روز باز بودن', type: 'num'}, {k: 'dly', t: 'تأخیر ثبت‌شده', type: 'text'}],
+      st: [['tb', 'مانع', 'off'], ['snag', 'ایراد تحویل', 'off'], ['pin', 'ایراد روی نقشه', 'off'], ['ncr', 'NCR', 'off'], ['hse', 'ایمنی', 'off']], next: {}, may: () => false, canNew: () => false, ro: 1, load: f => issLoad(f), bad: () => iss.bad || fxBad.has(FX_SNAG) || fxBad.has(FX_PIN), rows: () => issRegRows(), sort: () => 0, tools: () => issTools(), click: t => issClick(t),
+      warn: () => '', emptyT: 'مورد بازی نیست', empty: 'هر مانع، ایراد، NCR یا مورد ایمنی که باز باشد این‌جا دیده می‌شود.'},
+    mtg: {kind: MTG_K, t: 'جلسات', sub: 'دستور جلسه را با پیشنهاد سامانه آماده کنید، مصوبات قبلی را پیگیری کنید و صورتجلسه را همین‌جا ثبت کنید', c: '#6d5bb5', pre: 'MT',
+      f: [{k: 'item', t: 'موضوع جلسه', type: 'text', req: 1, w: 2, list: 'rgMtgList'}, {k: 'date', t: 'تاریخ', type: 'date', req: 1, x: 1}, {k: 'tm', t: 'ساعت', type: 'text', ph: () => '۱۰:۰۰', x: 1}, {k: 'pl', t: 'محل', type: 'text', list: 'rgMtgPl', x: 1}, {k: 'att', t: 'حاضران', type: 'att', x: 1}],
+      st: [['plan', 'در برنامه', 'warn'], ['open', 'مصوبهٔ باز دارد', 'warn'], ['done', 'همه انجام شد', 'ok']], next: {}, may: () => false, canNew: () => mtgCan(), edBy: () => mtgCan(), also: f => Promise.all([ctrEnsureDocs(), loadTaskBlockers(f)]), rows: () => mtgRows(), sort: mtgSort, click: t => mtgClick(t), pdf: x => mtgPrint(x),
+      warn: o => o.st === 'plan' && !(o.ag || []).length ? 'دستور جلسه خالی است' : '', blank: () => ({item: 'جلسهٔ هماهنگی هفتگی', ag: mtgStart()}), empty: 'جلسه را با تاریخ و حاضران ثبت کنید؛ مانع‌های باز و کارهای عقب خودشان در دستور جلسه می‌آیند.',
+      open: () => { const H = mtgHeld(); dlFill('rgMtgList', Array.from(new Set(['جلسهٔ هماهنگی هفتگی', 'جلسه با کارفرما', 'جلسهٔ فنی'].concat(H.map(x => x.o.item)))).slice(0, 60)); dlFill('rgMtgPl', Array.from(new Set(['دفتر کارگاه', 'دفتر مرکزی', 'آنلاین'].concat((fxC.get(MTG_K) || []).map(x => x.o.pl).filter(Boolean))))); }},
     mdr: {kind: MDR_K, t: 'فهرست مدارک طراحی (MDR)', sub: 'برنامهٔ ارسال و تأیید هر مدرک در برابر آنچه واقعاً رسیده؛ وضعیت خودکار از «اسناد طراحی» می‌آید', c: '#5a4cb0', pre: '',
       f: [{k: 'code', t: 'کد مدرک', type: 'text', req: 1}, {k: 'item', t: 'عنوان', type: 'text'}, {k: 'disc', t: 'رشته', type: 'text', list: 'rgMdrDisc'}, {k: 'party', t: 'طراح', type: 'ctr'}, {k: 'pIssue', t: 'برنامهٔ ارسال', type: 'date'}, {k: 'pAppr', t: 'برنامهٔ تأیید', type: 'date'}, {k: 'w', t: 'وزن', type: 'num', ph: () => '۱'},
         {k: 'first', t: 'ارسال واقعی', type: 'date', ro: 1}, {k: 'apv', t: 'تأیید واقعی', type: 'date', ro: 1}, {k: 'rev', t: 'ویرایش', type: 'num', ro: 1}, {k: 'rc', t: 'کد پاسخ', type: 'text', ro: 1}, {k: 'pct', t: 'پیشرفت (٪)', type: 'num', ro: 1}],
@@ -215,12 +227,13 @@
     if(F.type === 'floor') return '<label class="rg-f">' + lab + '<select ' + da + dis + '><option value="">انتخاب…</option>' + regFloors().map(([fk, fl]) => '<option value="' + esc(fk) + '"' + (fk === v ? ' selected' : '') + '>' + esc(fl) + '</option>').join('') + '</select></label>';
     if(F.type === 'unit') return '<label class="rg-f">' + lab + '<select ' + da + dis + '><option value="">انتخاب…</option>' + regUnits().map(([u, l]) => '<option value="' + esc(u) + '"' + (u === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></label>';
     if(F.type === 'area') return '<label class="rg-f w2">' + lab + '<textarea rows="2" ' + da + dis + '>' + esc(v) + '</textarea></label>';
+    if(F.type === 'att') return '<div class="rg-f w2 mn-att" data-rgatt="' + F.k + '">' + lab + mnAttPickerHtml(mnAttSplit(v)) + '</div>';
     if(F.type === 'bool') return '<label class="rg-f rg-bool"><input type="checkbox" ' + da + (v ? ' checked' : '') + dis + '><span>' + F.t + '</span></label>';
     if(F.type === 'checks'){ const L = F.opts(o); if(!L.length) return '<div class="rg-f w2 rg-chk">' + lab + '<small class="rg-h">اول نوع کار را انتخاب کنید.</small></div>';
       const C = v || {}; return '<div class="rg-f w2 rg-chk">' + lab + '<div class="rg-cl">' + L.map(x => '<label class="' + (C[x] ? 'on' : '') + '"><input type="checkbox" data-rgck="' + esc(x) + '"' + (C[x] ? ' checked' : '') + dis + '><i></i><span>' + esc(x) + '</span></label>').join('') + '</div></div>'; }
     if(F.type === 'photo') return '<div class="rg-f rg-ph">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + (ro ? '' : '<button type="button" class="mini" data-rgph="' + F.k + '">' + (v ? 'عوض کردن عکس' : '+ عکس') + '</button>') + '</div>';
     if(F.type === 'sign') return '<div class="rg-f rg-sg">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="" class="rg-sgi">' : (ro ? '<small class="rg-h">امضا نشده</small>' : '<canvas class="rg-pad" data-rgsg="' + F.k + '" width="520" height="160"></canvas><span class="rg-sgt"><button type="button" class="mini" data-rgsgc="' + F.k + '">پاک کردن</button><small>با انگشت یا موس امضا کنید</small></span>')) + '</div>';
-    const ty = F.type === 'num' ? 'inputmode="decimal"' + (F.ph && F.ph(o) ? ' placeholder="' + esc(F.ph(o)) + '"' : '') : F.type === 'date' ? 'placeholder="۱۴۰۵/۰۸/۱۵"' : '';
+    const ty = F.type === 'date' ? 'placeholder="۱۴۰۵/۰۸/۱۵"' : (F.type === 'num' ? 'inputmode="decimal"' : '') + (F.ph && F.ph(o) ? ' placeholder="' + esc(F.ph(o)) + '"' : '');
     const lst = F.type === 'ctr' ? ' list="contractorList"' : F.type === 'prc' ? ' list="rgPrList"' : F.list ? ' list="' + F.list + '"' : '';
     const inp = lab + '<input type="text" ' + da + ' ' + ty + lst + ' value="' + esc(F.type === 'date' || F.type === 'num' ? toFa(v) : v) + '"' + dis + '>';
     /* مهلت‌ها با یک لمس: فردا، سه روز، یک هفته، یک ماه */
@@ -232,6 +245,7 @@
     const R = REGS[RG.k];
     R.f.forEach(F => { if(F.type === 'checks'){ const C = {}; m.querySelectorAll('[data-rgck]').forEach(x => { if(x.checked) C[x.dataset.rgck] = 1; }); o[F.k] = C; return; }
       if(F.type === 'photo' || F.type === 'sign') return;
+      if(F.type === 'att'){ const w = m.querySelector('[data-rgatt="' + F.k + '"]'); if(w) o[F.k] = mnAttSplit(w.querySelector('.a-mAtt').value).concat(mnAttSplit(w.querySelector('.mna-in').value)).join('، '); return; }
       const el = m.querySelector('[data-rgf="' + F.k + '"]'); if(!el) return;
       if(F.type === 'docs'){ try{ o[F.k] = JSON.parse(el.value || '[]') || []; }catch(e){ o[F.k] = []; } return; }
       if(F.type === 'bool'){ o[F.k] = el.checked ? 1 : 0; return; }
@@ -306,7 +320,7 @@
       return [String(o.code || o.no || '')].concat(fs.map(f => { const v = o[f.k]; if(f.type === 'checks') return f.opts(o).filter(c => (v || {})[c]).join('، '); if((REG_FLOW[k].money || []).indexOf(f.k) !== -1) return (k === 'cc' ? ccVal(o)[f.k] : moneyNum(v)) || ''; return num(f) ? (v === '' || v == null ? '' : +toEn(v) || v) : f.type === 'floor' ? rgF(v) : f.type === 'unit' ? (v ? spUnitLb(v) : '') : f.type === 'bool' ? (v ? 'بله' : 'خیر') : f.type === 'date' ? toFa(v || '') : String(v == null ? '' : v); }), rgSt1(k, o.st)[1], o.by || '', toFa(l.d || ''), l.n || ''); }));
     return xlsSave(R.t + ' - ' + xlsDay(), [{name: R.t.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 30), aoa, head: 0, w: xlsWidths(aoa)}]); }
   function regPdf(id){
-    const R = REGS[RG.k], x = regList(RG.k).find(y => y.id === id); if(!x) return; const o = x.o;
+    const R = REGS[RG.k], x = regList(RG.k).find(y => y.id === id); if(!x) return; if(R.pdf){ R.pdf(x); return; } const o = x.o;
     const val = F => { const v = o[F.k]; if(F.type !== 'checks' && F.type !== 'photo' && F.type !== 'sign') return regVal(RG.k, F, o) || '—'; if(F.type === 'checks') return (F.opts(o) || []).map(c => ((v || {})[c] ? '☑\uFE0E ' : '☐ ') + c).join('\n'); return v ? '(ثبت شده)' : '—'; };
     rcPdf({title: R.t + ' ' + (o.code || toFa(o.no || '') || rgTitle(RG.k, o)), sub: [(R.st.find(s => s[0] === o.st) || [0, ''])[1], o.by ? 'ثبت: ' + o.by : '', (o.log || [])[0] ? toFa(o.log[0].d || '') : ''].filter(Boolean).join(' · '), kpi: [],
       tables: [{t: 'مشخصات', head: ['عنوان', 'مقدار'], rows: R.f.filter(F => F.type !== 'photo' && F.type !== 'sign' && F.type !== 'docs').map(F => [F.t, val(F)])},

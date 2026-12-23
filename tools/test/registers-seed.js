@@ -29,4 +29,8 @@ module.exports = M => { const L = M.tables.lists, KA = 'آقای کاوه رست
     .forEach(([code, title, disc, a, b], i) => put('MDR', code, {code, title, disc, party: i % 2 ? 'مشاور طرح نو' : 'دفتر معماری آوند', pIssue: fa(a), pAppr: fa(b), w: i % 3 + 1}));
   put('تطبیق مصرف', 'سیمان تیپ ۲|کیسه', {th: '900', al: '5', d: fa(-3), by: N}); put('تطبیق مصرف', 'میلگرد ۱۶|تن', {th: '10', al: '4', d: fa(-3), by: N});
   [[-90, 3], [-70, 6], [-50, 9], [-35, 11.5], [-21, 14], [-8, 18]].forEach(([d, p]) => put('پیش‌بینی پروژه', 'h:' + fa(d), {p})); put('پیش‌بینی پروژه', 'cfg', {s: fa(-110), e: fa(330)});
+  /* ایرادها: تحویل واحد، سنجاق روی نقشه و مانع فعالیت */
+  [['1601', 'رنگ دیوار پذیرایی لکه دارد', 'رنگ', A, 'open', -12, -2], ['1402', 'شیر سرویس مهمان چکه می‌کند', 'لوله‌کشی', C, 'fixed', -8, 3], ['1402', 'درب اتاق خواب بسته نمی‌شود', 'درب', H, 'open', -5, 6]].forEach(([u, t, cat, ctr, st, d, due], i) => put('ایراد تحویل', 'iz' + i, {u, t, cat, ctr, st, d: fa(d), due: fa(due), af: i === 1 ? 1 : 0}));
+  [['snag', 'ترک در کاشی راه‌پله', A, 'open', -20, 4, ''], ['hse', 'نردهٔ لبهٔ سقف کامل نیست', H, 'open', -3, -1, 'h'], ['snag', 'سوراخ داکت بزرگ‌تر از نقشه', C, 'fixed', -9, 0, '']].forEach(([t, n, who, st, d, due, pr], i) => put('عکس پیشرفت', 'ip' + i, {f: String(i + 2), x: .4, y: .5, t, n, who, st, d: fa(d), due: fa(due), pr, log: []}));
+  if(M.tables.nudges && M.tables.tasks) [['متریال', 'کاشی هنوز نرسیده', C, -14], ['طراحی', 'جزئیات اتصال نما منتظر پاسخ مشاور است', A, -33]].forEach(([title, message, ctr, d], i) => M.tables.nudges.push({id: 'tbz' + i, kind: 'مانع فعالیت', item_id: String(M.tables.tasks[i * 3].id), title, message: message + '\nپیمانکار: ' + ctr, from_name: N, to_name: N, date_fa: fa(d), created_at: iso(d), project_id: 'p1', seen: true}));
 };

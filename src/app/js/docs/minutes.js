@@ -24,6 +24,8 @@
     }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}
   }
+  /* بندهای یک جلسه یک کلید دارند: شناسهٔ جلسه، یا در داده‌های قدیمی موضوع و تاریخ */
+  const mnMeetKey = row => String(pick(row,AD.mId) || '').trim() || (String(pick(row,AD.mSubject) || '') + '|' + String(pick(row,AD.mMeet) || ''));
   /* نمودار گردش فقط برای بندی که موعد و مسئول انجام دارد */
   const mnHasFlow = r => !!(pick(r,AD.mDate) && pick(r,AD.mOwner));
 

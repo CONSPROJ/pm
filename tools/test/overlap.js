@@ -4,7 +4,7 @@
    استفاده: node tools/test/overlap.js http://localhost:PORT/index.html  — خروج غیرصفر یعنی برخورد پیدا شد یا صحنه‌ای باز نشد. */
 const { chromium, devices } = require('playwright'); const { install } = require('./mock.js'); require('./registers-seed.js')(require('./mock.js'));
 const URL = process.argv[2] || 'http://localhost:8799/index.html';
-const ONLY = process.argv[3] || '';
+const ONLY = process.argv[3] || '';   /* نام یک صحنه، یا آغاز نام چند صحنه با ستاره: progress* */
 
 /* داخل صفحه اجرا می‌شود */
 function detect(rootSel){
@@ -87,7 +87,7 @@ const SCENES = require('./scenes.js');
     /* OV_CSS: برای سنجیدن خود آزمون (خراب کردن عمدی) */
     if(process.env.OV_CSS) await p.addStyleTag({content: process.env.OV_CSS});
     for(const [name, fn, sel] of SCENES){
-      if(ONLY && name !== ONLY) continue;
+      if(ONLY && name !== ONLY && !(ONLY.endsWith('*') && name.startsWith(ONLY.slice(0, -1)))) continue;
       try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
       await p.waitForTimeout(2400);
       await p.evaluate(() => { document.getElementById('a2hsModal')?.remove(); document.querySelectorAll('.shr-toast').forEach(x => x.remove()); });
