@@ -62,7 +62,7 @@
     /* ابزارهای گزارش و تحلیل */
     {k:'rc', t:'گزارش جامع و مالی', s:'گزارش جامع، بدهکاری‌ها و جریان نقدی به PDF یا اکسل', c:'#c0392b', ic:() => HM_I.money, ok:() => !!(window.rcCanAny && rcCanAny()), go:() => wsFire('rcopen')},
     {k:'la', inside:'tasks', t:'برنامهٔ سه‌هفته‌ای', s:'کارهای ۲۱ روز آینده و آمادگی هرکدام', c:'#1f7a6a', ic:() => HM_I.task, ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('laopen')},
-    {k:'kpi', inside:'vnd', t:'KPI', s:'امتیاز حضور، ایمنی، کیفیت و موعد هر پیمانکار', c:'#b0631c', ic:() => HM_I.people, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('fxgo', 'sc')},
+    {k:'kpi', inside:'vnd', t:'KPI', s:'امتیاز خودکار حضور، موعد، موانع و حجم کار هر پیمانکار', c:'#b0631c', ic:() => HM_I.people, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('fxgo', 'sc')},
     {k:'fc', inside:'sch', t:'پیش‌بینی پایان کار', s:'روند پیشرفت و تاریخ و هزینهٔ تکمیل', c:'#2f6f9f', ic:() => HM_I.chart, ok:() => true, go:() => wsFire('fxgo', 'fc')},
     {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', c:'#1f7a4a', ic:() => HM_I.st, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
     {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => HM_I.people, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('mtg')},

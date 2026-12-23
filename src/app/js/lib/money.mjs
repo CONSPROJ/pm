@@ -21,7 +21,7 @@ export function moneyShort(v){
 }
 export const tomanOrDash = n => n ? toFa(Math.round(n / 10).toLocaleString('en-US')) : '—';
 export function arMoneyShort(n){
-  n = Math.round(n || 0);
+  n = Math.round(n || 0); if(n < 0) return '-' + arMoneyShort(-n);
   const cut = (v, u) => { let t = v.toFixed(v >= 100 ? 0 : 1).replace(/\.0$/, ''); return toFa(t) + ' ' + u; };
   if(n >= 1e9) return cut(n / 1e9, 'میلیارد');
   if(n >= 1e6) return cut(n / 1e6, 'میلیون');

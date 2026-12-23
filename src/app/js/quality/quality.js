@@ -91,7 +91,7 @@
   async function qcPost(kind, no, o){
     return ndPost({date_fa: o.date || todayShamsi(), from_name: activeUserName(), to_name: 'کنترل کیفیت', kind, item_id: no, title: no, message: JSON.stringify(o), seen: true});
   }
-  const QC_IR_KEYS = ['no','date','when','ctr','act','fl','loc','disc','tpl','tplN','note','files','st','insp','ncr','proj'];
+  const QC_IR_KEYS = ['no','date','when','ctr','act','fl','loc','disc','tpl','tplN','note','files','st','insp','ncr','itp','proj'];
   const QC_NCR_KEYS = ['no','date','ctr','fl','loc','disc','desc','sev','ir','due','fix','st','log','files','proj','close'];
   const qcTplAll = () => qc.tpls.filter(t => !t.off).concat(QC_BASE.filter(b => !qc.tpls.some(t => t.base === b.id)));
   const qcTpl = id => qcTplAll().find(t => t.id === id) || null;
@@ -207,7 +207,7 @@
     const okN = r.insp && Array.isArray(r.insp.res) ? r.insp.res.filter(x => x && x.v === 'ok').length : 0;
     return '<div class="wh-mv qc-r"><div class="wh-mvh"><span class="wh-chip ' + qcTone(r.st) + '">' + esc(r.st) + '</span><b dir="ltr">' + esc(r.no) + '</b><span class="atb-d">' + esc(toFa(r.when || r.date || '')) + '</span><span class="wh-mvw">' + esc(r.ctr || r.by) + '</span></div>'
       + '<div class="qc-t">' + esc(r.act || (t ? t.n : '') || 'بازرسی') + '</div>'
-      + '<div class="wh-mvl">' + [r.disc, r.fl, r.loc, t ? 'چک‌لیست ' + t.n : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + '</div>'
+      + '<div class="wh-mvl">' + [r.itp ? 'نقطهٔ ITP' : '', r.disc, r.fl, r.loc, t ? 'چک‌لیست ' + t.n : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + '</div>'
       + (r.note ? '<div class="qc-n">' + esc(r.note) + '</div>' : '') + qcFilesView(r.files)
       + (r.insp ? '<div class="qc-ir"><div class="qc-irh"><b>' + esc(r.insp.by || '') + '</b> · ' + esc(toFa(r.insp.d || '')) + (okN || nok ? ' · <span class="ok">' + toFa(okN) + ' مطابق</span>' + (nok ? ' · <span class="bad">' + toFa(nok) + ' نامطابق</span>' : '') : '') + '</div>'
           + (r.insp.note ? '<div class="qc-n">' + esc(r.insp.note) + '</div>' : '')
@@ -285,7 +285,7 @@
   window.qcRender = qcRender;
   window.qcVisible = () => qcCanReq() || qcCanInsp();
   window.qcSetTab = t => { qc.draft = null; qc.insp = null; qc.q = ''; qc.f = 'open'; qc.tab = t; };
-  window.qcGo = no => { qc.draft = null; qc.insp = null; qc.f = 'all'; qc.q = no || ''; qc.tab = /^NCR/.test(no || '') ? 'ncr' : 'ir'; window.wpickSetMode && window.wpickSetMode('qc'); };
+  window.qcGo = no => { qc.draft = null; qc.insp = null; qc.f = 'all'; qc.q = no || ''; qc.tab = /^NCR/.test(no || '') ? 'ncr' : 'ir'; switchTab('tasks'); window.wpickSetMode && window.wpickSetMode('qc'); };
   /* گواهی چاپی بازرسی با چک‌لیست، عکس هر بند و امضاها */
   async function qcPrintCert(r){
     const t = qcTpl(r.tpl), items = t ? t.items : [], I = r.insp || {}, res = I.res || [];
@@ -317,6 +317,21 @@
       const fl = box.querySelector('.qc-ph .a-link'); if(fl) I.files = fl.value.trim(); } }
   }
   const qcBusyUp = () => { const h = document.getElementById('qcArea'); return h && h.querySelector('.up-field.up-busy'); };
+  /* تنها راه ثبت درخواست بازرسی (فرم کیفیت، نقطهٔ ITP، بازرسی مجدد). نقطهٔ ITP پیوندخورده با درخواست و نتیجهٔ همین بازرسی جلو می‌رود. */
+  async function qcSaveIr(D){
+    await qcLoad(true); const no = whNextNo('IR', qc.irs), tt = qcTpl(D.tpl);
+    await qcPost(QC_IR_KIND, no, whPack({no, date: todayShamsi(), when: D.when, ctr: D.ctr, act: D.act, fl: D.fl, loc: D.loc, disc: D.disc, tpl: D.tpl, tplN: tt ? tt.n : '', note: D.note, files: D.files, itp: D.itp || '', st: QC_ST.wait, proj: whProj()}, QC_IR_KEYS));
+    if(D.itp) await qcItpSync(D.itp, 'req', no, 'درخواست بازرسی ' + no);
+    await qcNotify(qcWho('qc.inspect').concat(D.itp ? qcWho('reg.qc.ok') : []), 'درخواست بازرسی ' + no, (D.ctr ? D.ctr + ' · ' : '') + (D.act || (tt ? tt.n : '')) + (D.fl ? ' · ' + D.fl : '') + (D.when ? '\nزمان: ' + D.when : ''), no);
+    await qcLoad(true); return no;
+  }
+  async function qcItpSync(id, st, ir, n){
+    const x = (await fxList(REGS.itp.kind, true)).find(y => y.id === id); if(!x || (st !== 'req' && x.o.ir && x.o.ir !== ir)) return;
+    await fxPut(REGS.itp.kind, id, Object.assign({}, x.o, {st, ir}, {cm: st === 'fail' || st === 'pass' ? n : ''}, {log: (x.o.log || []).concat([{st, d: todayShamsi(), by: activeUserName(), n}])}));
+  }
+  /* بازرسی باز یک نقطهٔ ITP */
+  const qcItpIr = x => x.o.ir ? qc.irs.find(r => r.no === x.o.ir && r.st === QC_ST.wait) || null : null;
+  const qcItpResult = r => r.itp ? qcItpSync(r.itp, r.st === QC_ST.rej ? 'fail' : r.st === QC_ST.cancel ? 'plan' : 'pass', r.no, [r.no + ': ' + r.st, r.insp && r.st !== QC_ST.cancel ? r.insp.note : ''].filter(Boolean).join(' — ')).catch(() => showDialog('warn', 'ITP به‌روز نشد', 'نتیجهٔ ' + r.no + ' ثبت شد، ولی نقطهٔ ITP آن عوض نشد؛ در ITP دستی ثبت کنید.')) : null;
   async function qcSaveNcr(D){
     const no = whNextNo('NCR', qc.ncrs), me = activeUserName();
     const o = whPack({no, date: todayShamsi(), ctr: D.ctr, fl: D.fl, loc: D.loc, disc: D.disc, desc: D.desc, sev: D.sev || 'عمده', ir: D.ir || '', due: D.due, st: 'باز', log: [{st: 'باز', by: me, d: todayShamsi()}], files: D.files, proj: whProj()}, QC_NCR_KEYS);
@@ -357,11 +372,8 @@
       try{
         if(sa.dataset.qcsave === 'ir'){
           if(!D.ctr && !D.act){ needField(document.querySelector('#qcArea [data-qcf="ctr"]') || document.querySelector('#qcArea [data-qcf="act"]'), 'پیمانکار یا فعالیت را بنویسید'); return; }
-          qc.saving = true; qcRender(); await qcLoad(true);
-          const no = whNextNo('IR', qc.irs), tt = qcTpl(D.tpl);
-          await qcPost(QC_IR_KIND, no, whPack({no, date: todayShamsi(), when: D.when, ctr: D.ctr, act: D.act, fl: D.fl, loc: D.loc, disc: D.disc, tpl: D.tpl, tplN: tt ? tt.n : '', note: D.note, files: D.files, st: QC_ST.wait, proj: whProj()}, QC_IR_KEYS));
-          await qcNotify(qcWho('qc.inspect'), 'درخواست بازرسی ' + no, (D.ctr ? D.ctr + ' · ' : '') + (D.act || (tt ? tt.n : '')) + (D.fl ? ' · ' + D.fl : '') + (D.when ? '\nزمان: ' + D.when : ''), no);
-          qc.draft = null; qc.saving = false; await qcLoad(true); qc.tab = 'ir'; qc.f = 'open'; await qcRender();
+          qc.saving = true; qcRender(); const no = await qcSaveIr(D);
+          qc.draft = null; qc.saving = false; qc.tab = 'ir'; qc.f = 'open'; await qcRender();
           showDialog('ok', 'درخواست ثبت شد', 'درخواست بازرسی ' + no + ' برای بازرسان فرستاده شد.');
         }else{
           if(!D.desc){ needField(document.querySelector('#qcArea [data-qcf="desc"]'), 'شرح عدم انطباق را بنویسید'); return; }
@@ -395,7 +407,7 @@
       if(!(I.sg && I.sg.i)){ const sg = await window.sigPadAsk({title: 'امضای بازرس — ' + r.no, sub: 'نتیجهٔ «' + QC_ST[res] + '» با امضای شما ثبت می‌شود', name: activeUserName()}); if(!sg) return; I.sg = Object.assign(I.sg || {}, {i: sg}); }
       r.st = QC_ST[res]; r.insp = {by: activeUserName(), d: todayShamsi(), res: I.res.map(x => x ? Object.assign({v: x.v || '', n: x.n || ''}, (x.ph || []).length ? {ph: x.ph} : {}) : {v: ''}), note: I.note, files: I.files, sg: I.sg};
       try{
-        await whPatch(r.id, whPack(r, QC_IR_KEYS));
+        await whPatch(r.id, whPack(r, QC_IR_KEYS)); await qcItpResult(r);
         let ncrNo = '';
         if(res === 'rej' && I.mkncr){
           const desc = (items.length ? I.res.map((x, i) => x && x.v === 'nok' ? '• ' + items[i] + (x.n ? ' — ' + x.n : '') : '').filter(Boolean).join('\n') : '') + (I.note ? (nok ? '\n' : '') + I.note : '');
@@ -408,14 +420,14 @@
     }
     const cc = t.closest('[data-qccanc]');
     if(cc){ const r = qc.irs.find(x => x.id === cc.dataset.qccanc); if(!r) return; if(!(await askConfirm('لغو درخواست', 'درخواست بازرسی ' + r.no + ' لغو شود؟', 'لغو شود'))) return;
-      r.st = QC_ST.cancel; try{ await whPatch(r.id, whPack(r, QC_IR_KEYS)); qcRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
+      r.st = QC_ST.cancel; try{ await whPatch(r.id, whPack(r, QC_IR_KEYS)); await qcItpResult(r); qcRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
     const mn = t.closest('[data-qcmkncr]');
     if(mn){ const r = qc.irs.find(x => x.id === mn.dataset.qcmkncr); if(!r) return; const tt = qcTpl(r.tpl);
       const desc = r.insp && Array.isArray(r.insp.res) && tt ? r.insp.res.map((x, i) => x && x.v === 'nok' ? '• ' + tt.items[i] + (x.n ? ' — ' + x.n : '') : '').filter(Boolean).join('\n') : '';
       qc.draft = {kind: 'ncr', ctr: r.ctr, fl: r.fl, loc: r.loc, disc: r.disc, ir: r.no, sev: 'عمده', desc: desc || (r.insp && r.insp.note) || ''}; qc.tab = 'ncr'; qc.f = 'open'; qcRender(); return; }
     const re = t.closest('[data-qcre]');
     if(re){ const r = qc.irs.find(x => x.id === re.dataset.qcre); if(!r) return;
-      qc.draft = {kind: 'ir', date: todayShamsi(), when: todayShamsi(), ctr: r.ctr, act: r.act, fl: r.fl, loc: r.loc, disc: r.disc, tpl: r.tpl, note: 'بازرسی مجدد پس از رفع ایرادهای ' + r.no + (r.ncr ? ' (' + r.ncr + ')' : '')}; qc.tab = 'new'; qcRender(); return; }
+      qc.draft = {kind: 'ir', date: todayShamsi(), when: todayShamsi(), ctr: r.ctr, act: r.act, fl: r.fl, loc: r.loc, disc: r.disc, tpl: r.tpl, itp: r.itp || '', note: 'بازرسی مجدد پس از رفع ایرادهای ' + r.no + (r.ncr ? ' (' + r.ncr + ')' : '')}; qc.tab = 'new'; qcRender(); return; }
     const fx = t.closest('[data-qcfix], [data-qcclose], [data-qcreopen]');
     if(fx){ const id = fx.dataset.qcfix || fx.dataset.qcclose || fx.dataset.qcreopen, n = qc.ncrs.find(x => x.id === id); if(!n) return;
       const kind = fx.hasAttribute('data-qcfix') ? 'fix' : fx.hasAttribute('data-qcclose') ? 'close' : 'reopen';

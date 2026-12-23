@@ -96,10 +96,11 @@
         {k: 'pt', t: 'نوع نقطه', type: 'sel', opts: () => ['H — نقطهٔ توقف (بدون تأیید ادامه ممنوع)', 'W — نقطهٔ نظارت', 'R — بازبینی مدارک'], req: 1}, {k: 'stg', t: 'زمان بازرسی', type: 'sel', opts: () => ['قبل از اجرا', 'حین اجرا', 'پس از اجرا']},
         {k: 'date', t: 'تاریخ بازرسی', type: 'date'}, {k: 'crit', t: 'معیار پذیرش / استاندارد', type: 'area', w: 2}, {k: 'test', t: 'آزمون یا مدرک لازم', type: 'text', w: 2}, {k: 'ph', t: 'عکس', type: 'photo'}],
       st: [['plan', 'برنامه‌ریزی شده', 'off'], ['req', 'درخواست بازرسی', 'warn'], ['pass', 'قبول', 'ok'], ['fail', 'رد', 'bad']],
-      next: {plan: ['req'], req: ['pass', 'fail'], fail: ['req']}, may: st => st === 'req' ? regCan('reg.itp') : regCanQc(), ask: {fail: ['cm', 'علت رد و اصلاح لازم:']},
+      /* درخواست بازرسی در «کنترل کیفیت» ساخته می‌شود و نتیجه از همان بازرسی برمی‌گردد (quality: qcSaveIr) */
+      also: f => window.modIsOff('qc') ? null : qcLoad(f), next: {plan: ['req'], req: ['pass', 'fail'], fail: ['req']}, may: st => st === 'req' ? regCan('reg.itp') : regCanQc(), ask: {fail: ['cm', 'علت رد و اصلاح لازم:']},
       line: o => [o.pt ? o.pt.split(' — ')[0] : '', o.fl ? floorLabel(o.fl) : '', o.ctr, o.date ? toFa(o.date) : '', o.cm ? 'نظر: ' + o.cm : ''].filter(Boolean).join(' · '),
       warn: o => o.st === 'req' && /^H/.test(o.pt || '') ? 'نقطهٔ توقف: تا تأیید، کار ادامه پیدا نکند' : '', canNew: () => regCan('reg.itp'),
-      apv: {st: ['req'], ok: () => regCanQc(), s: o => [o.fl ? floorLabel(o.fl) : '', o.ctr].filter(Boolean).join(' · '), hot: o => /^H/.test(o.pt || '')}},
+      apv: {st: ['req'], ok: () => regCanQc(), skip: x => qcCanInsp() && !!qcItpIr(x), s: o => [o.fl ? floorLabel(o.fl) : '', o.ctr].filter(Boolean).join(' · '), hot: o => /^H/.test(o.pt || '')}},
     rsk: {sort: (a, b) => ((b.o.st === 'closed' ? -1 : regScore(b.o)) - (a.o.st === 'closed' ? -1 : regScore(a.o))), kind: 'ثبت ریسک', t: 'ثبت ریسک', sub: 'احتمال × اثر، مسئول، اقدام کاهشی و پیگیری؛ ریسک‌های بالا جدا دیده می‌شوند', c: '#b5523b', pre: 'RSK',
       f: [{k: 'item', t: 'شرح ریسک', type: 'text', req: 1, w: 2}, {k: 'cat', t: 'دسته', type: 'sel', opts: () => ['ایمنی', 'زمان', 'هزینه', 'کیفیت', 'قراردادی و حقوقی', 'تأمین مصالح', 'نیروی کار', 'محیطی و آب‌وهوا', 'فنی و طراحی'], req: 1},
         {k: 'p', t: 'احتمال (۱ تا ۵)', type: 'sel', opts: () => REG_15, req: 1}, {k: 'i', t: 'اثر (۱ تا ۵)', type: 'sel', opts: () => REG_15, req: 1}, {k: 'own', t: 'مسئول پیگیری', type: 'text', req: 1}, {k: 'due', t: 'تاریخ بازبینی', type: 'date'},
@@ -120,11 +121,13 @@
       apv: {st: ['claim'], ok: () => regCan('reg.dly.ok'), s: o => [o.cause, o.days ? toFa(o.days) + ' روز' : ''].filter(Boolean).join(' · ')}},
     cc: {sort: (a, b) => String(a.o.code || '').localeCompare(String(b.o.code || ''), 'fa', {numeric: true}), kind: 'کد هزینه', t: 'کدهای هزینه و بودجه', sub: 'ساختار هزینه (WBS هزینه)، بودجهٔ هر کد، تعهد قراردادها و هزینهٔ واقعی', c: '#8a6a1f', pre: 'CC',
       f: [{k: 'code', t: 'کد', type: 'text', req: 1}, {k: 'item', t: 'شرح', type: 'text', req: 1}, {k: 'grp', t: 'سرفصل', type: 'sel', opts: () => ['تجهیز و بالاسری', 'گود و فونداسیون', 'اسکلت', 'سفت‌کاری', 'تأسیسات مکانیکی', 'تأسیسات الکتریکال', 'نما', 'نازک‌کاری', 'محوطه', 'طراحی و نظارت', 'عوارض و مجوز', 'سایر'], req: 1},
-        {k: 'bud', t: 'بودجه (تومان)', type: 'num', req: 1}, {k: 'com', t: 'تعهد شده / قرارداد (تومان)', type: 'num'}, {k: 'act', t: 'هزینهٔ واقعی تاکنون (تومان)', type: 'num'}, {k: 'ctr', t: 'پیمانکار / تأمین‌کننده', type: 'ctr'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}],
+        {k: 'bud', t: 'بودجه (تومان)', type: 'num', req: 1}, {k: 'com', t: 'تعهد شده / قرارداد (تومان)', type: 'num', ph: o => ccPh(o, 'com')}, {k: 'act', t: 'هزینهٔ واقعی تاکنون (تومان)', type: 'num', ph: o => ccPh(o, 'act')}, {k: 'ctr', t: 'پیمانکار / تأمین‌کننده', type: 'ctr'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}],
       st: [['act', 'فعال', 'ok'], ['closed', 'بسته شد', 'off']], next: {act: ['closed'], closed: ['act']}, may: () => regCan('reg.cc'), edAny: 1,
-      line: o => { const b = +toEn(o.bud || 0) || 0, c = +toEn(o.com || 0) || 0, a = +toEn(o.act || 0) || 0; return [o.code, o.grp, 'بودجه ' + fmtMoney(b), c ? 'تعهد ' + fmtMoney(c) : '', a ? 'واقعی ' + fmtMoney(a) : '', b ? 'مانده ' + fmtMoney(b - Math.max(c, a)) : ''].filter(Boolean).join(' · '); },
-      warn: o => { const b = +toEn(o.bud || 0) || 0, c = +toEn(o.com || 0) || 0, a = +toEn(o.act || 0) || 0; return b && a > b ? 'هزینهٔ واقعی از بودجه گذشته' : b && c > b ? 'تعهد بیش از بودجه' : ''; }, canNew: () => regCan('reg.cc'),
-      sum: L => { const t = k => L.reduce((s, x) => s + (+toEn(x.o[k] || 0) || 0), 0), b = t('bud'); return b ? 'بودجه ' + fmtMoney(b) + ' · تعهد ' + fmtMoney(t('com')) + ' (' + toFa(Math.round(t('com') / b * 100)) + '٪) · واقعی ' + fmtMoney(t('act')) + ' (' + toFa(Math.round(t('act') / b * 100)) + '٪)' : ''; }},
+      /* تعهد و واقعی خالی از قرارداد و پرداخت‌های طرف همین کد می‌آید (machinery-and-budget: ccEff) */
+      also: () => ccLoad(), rows: norm => norm ? ccEff().map(x => ({id: x.id, o: Object.assign({}, x.o, {bud: x.v.bud, com: x.v.com, act: x.v.act})})) : fxC.get(REGS.cc.kind) || [],
+      line: o => { const {bud: b, com: c, act: a} = ccVal(o); return [o.code, o.grp, 'بودجه ' + fmtMoney(b), c ? 'تعهد ' + fmtMoney(c) : '', a ? 'واقعی ' + fmtMoney(a) : '', b ? 'مانده ' + fmtMoney(b - Math.max(c, a)) : ''].filter(Boolean).join(' · '); },
+      warn: o => { const {bud: b, com: c, act: a} = ccVal(o); return b && a > b ? 'هزینهٔ واقعی از بودجه گذشته' : b && c > b ? 'تعهد بیش از بودجه' : ''; }, canNew: () => regCan('reg.cc'),
+      sum: L => { const t = k => L.reduce((s, x) => s + ccVal(x.o)[k], 0), b = t('bud'); return b ? 'بودجه ' + fmtMoney(b) + ' · تعهد ' + fmtMoney(t('com')) + ' (' + toFa(Math.round(t('com') / b * 100)) + '٪) · واقعی ' + fmtMoney(t('act')) + ' (' + toFa(Math.round(t('act') / b * 100)) + '٪)' : ''; }},
     mnt: {kind: 'نگهداری ماشین‌آلات', t: 'نگهداری ماشین‌آلات', sub: 'سرویس دوره‌ای، تعمیر، بازرسی ایمنی و سررسید بعدی هر دستگاه', c: '#6b5b3e', pre: 'EQ',
       f: [{k: 'item', t: 'دستگاه', type: 'text', req: 1, list: 'rgMcList'}, {k: 'code', t: 'پلاک / کد دستگاه', type: 'text'}, {k: 'tp', t: 'نوع کار', type: 'sel', opts: () => ['سرویس دوره‌ای', 'تعمیر', 'بازرسی ایمنی', 'معاینهٔ فنی / گواهی', 'تعویض قطعه'], req: 1},
         {k: 'ctr', t: 'مالک / پیمانکار', type: 'ctr'}, {k: 'date', t: 'تاریخ انجام', type: 'date', req: 1}, {k: 'nx', t: 'سررسید بعدی', type: 'date'}, {k: 'hrs', t: 'کارکرد (ساعت / کیلومتر)', type: 'num'}, {k: 'cost', t: 'هزینه (تومان)', type: 'num'},
@@ -141,6 +144,8 @@
       st: [['ok', 'ثبت شد', 'ok']], next: {}, may: () => false,
       line: o => ['میانگین ' + toFa(regAvg(o).toFixed(1)) + ' از ۵', o.tp, o.per].filter(Boolean).join(' · '),
       warn: o => regAvg(o) < 2.5 ? 'عملکرد ضعیف' : '', canNew: () => regCan('reg.vnd'),
+      /* نمرهٔ پیشنهادی از داده‌های ثبت‌شده؛ فقط خانه‌های خالی پر می‌شوند و ارزیاب عوضشان می‌کند */
+      open: () => kpiLoad(), fill: (k, o) => { if(k !== 'item' || !o.item) return null; const h = kpiHint(o.item), v = {}; ['q', 't', 's'].forEach(f => { if(h[f]) v[f] = REG_15[h[f] - 1]; }); if(Object.keys(v).length) try{ shrToast('نمرهٔ خانه‌های خالی از داده‌های ۳۰ روز اخیر پیشنهاد شد؛ بازبینی کنید'); }catch(e){} return v; },
       sum: L => { const M = new Map(); L.forEach(x => { const k = x.o.item; if(!M.has(k)) M.set(k, []); M.get(k).push(regAvg(x.o)); }); const R = Array.from(M, ([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1]);
         return R.length ? 'رتبه: ' + R.slice(0, 5).map((r, i) => toFa(i + 1) + '. ' + r[0] + ' (' + toFa(r[1].toFixed(1)) + ')').join('  ') : ''; }}
   };
@@ -197,7 +202,7 @@
       const C = v || {}; return '<div class="rg-f w2 rg-chk">' + lab + '<div class="rg-cl">' + L.map(x => '<label class="' + (C[x] ? 'on' : '') + '"><input type="checkbox" data-rgck="' + esc(x) + '"' + (C[x] ? ' checked' : '') + dis + '><i></i><span>' + esc(x) + '</span></label>').join('') + '</div></div>'; }
     if(F.type === 'photo') return '<div class="rg-f rg-ph">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + (ro ? '' : '<button type="button" class="mini" data-rgph="' + F.k + '">' + (v ? 'عوض کردن عکس' : '+ عکس') + '</button>') + '</div>';
     if(F.type === 'sign') return '<div class="rg-f rg-sg">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="" class="rg-sgi">' : (ro ? '<small class="rg-h">امضا نشده</small>' : '<canvas class="rg-pad" data-rgsg="' + F.k + '" width="520" height="160"></canvas><span class="rg-sgt"><button type="button" class="mini" data-rgsgc="' + F.k + '">پاک کردن</button><small>با انگشت یا موس امضا کنید</small></span>')) + '</div>';
-    const ty = F.type === 'num' ? 'inputmode="decimal"' : F.type === 'date' ? 'placeholder="۱۴۰۵/۰۸/۱۵"' : '';
+    const ty = F.type === 'num' ? 'inputmode="decimal"' + (F.ph && F.ph(o) ? ' placeholder="' + esc(F.ph(o)) + '"' : '') : F.type === 'date' ? 'placeholder="۱۴۰۵/۰۸/۱۵"' : '';
     const lst = F.type === 'ctr' ? ' list="contractorList"' : F.type === 'prc' ? ' list="rgPrList"' : F.list ? ' list="' + F.list + '"' : '';
     return '<label class="rg-f' + (F.w === 2 ? ' w2' : '') + '">' + lab + '<input type="text" ' + da + ' ' + ty + lst + ' value="' + esc(F.type === 'date' ? toFa(v) : v) + '"' + dis + '></label>';
   }
@@ -234,10 +239,10 @@
     uiView(B, h); if(RG.k === 'dly' && RG.wxEl && B.firstChild !== RG.wxEl) B.insertBefore(RG.wxEl, B.firstChild); fxImgFill(B); regPads(B);
   }
   function regDetail(x){
-    const R = REGS[RG.k], o = x.o, whOn = RG.k === 'mrc' && !window.modIsOff('wh'), nx = (R.next[o.st] || []).filter(s => R.may(s) && !(whOn && s === 'wh') && !(/^M:/.test(x.id) && !(o.st === 'down' && s === 'done')));
+    const R = REGS[RG.k], o = x.o, whOn = RG.k === 'mrc' && !window.modIsOff('wh'), nx = (R.next[o.st] || []).filter(s => R.may(s) && !(whOn && s === 'wh') && !(/^M:/.test(x.id) && !(o.st === 'down' && s === 'done'))), ir = RG.k === 'itp' && qcCanInsp() && !window.modIsOff('qc') ? qcItpIr(x) : null;
     return '<div class="rg-dt"><div class="rg-grid ro">' + R.f.map(F => regFieldHtml(F, o, true)).join('') + '</div>'
       + '<div class="rg-log">' + (o.log || []).map(l => '<span>' + esc(toFa(l.d || '')) + ' · ' + esc(l.by || '') + ' · ' + esc((R.st.find(s => s[0] === l.st) || [0, l.st])[1]) + (l.n ? ' — ' + esc(l.n) : '') + '</span>').join('') + '</div>'
-      + '<div class="rg-acts">' + nx.map(s => { const S = R.st.find(y => y[0] === s); return '<button type="button" class="mini ' + (S[2] === 'bad' ? '' : 'go') + '" data-rgmv="' + esc(x.id) + '|' + s + '">' + S[1] + '</button>'; }).join('')
+      + '<div class="rg-acts">' + (ir ? '<button type="button" class="mini go" data-rgir="' + esc(ir.no) + '">بازرسی ' + esc(ir.no) + '</button>' : '') + (ir ? [] : nx).map(s => { const S = R.st.find(y => y[0] === s); return '<button type="button" class="mini ' + (S[2] === 'bad' ? '' : 'go') + '" data-rgmv="' + esc(x.id) + '|' + s + '">' + S[1] + '</button>'; }).join('')
       + (whOn && whMgr() && mrcReady(x, wh.moves) ? '<button type="button" class="mini go" data-rgwh="' + esc(x.id) + '">رسید انبار</button>' : '')
       + ((o.by === fxMe() || isAdminUser()) && (R.edAny || o.st === R.st[0][0]) ? '<button type="button" class="mini" data-rged="' + esc(x.id) + '">ویرایش</button>' : '')
       + '<button type="button" class="mini" data-rgpdf="' + esc(x.id) + '">PDF</button></div></div>';
@@ -277,6 +282,10 @@
     let note = '', ext = {}; const ak = R.ask && R.ask[st];
     if(ak){ const v = prompt(ak[1], x.o[ak[0]] || ''); if(v == null) { regPaint(); return; } note = v.trim(); if(note) ext[ak[0]] = note; if(ak[0] === 'ans' && !note){ showDialog('warn', 'پاسخ خالی است', 'متن پاسخ را بنویسید.'); regPaint(); return; } }
     else if(st === 'no' || st === 'rej' || st === 'cond'){ note = (prompt('علت / شرط (اختیاری):') || '').trim(); }
+    if(RG.k === 'itp' && !window.modIsOff('qc')){ const o = x.o;
+      try{ if(st === 'req'){ await qcSaveIr({itp: id, ctr: o.ctr, act: o.item, fl: o.fl ? floorLabel(o.fl) : '', loc: o.z, disc: '', when: o.date || todayShamsi(), tpl: (qcTplAll().find(t => matKey(o.item).indexOf(matKey(t.n)) !== -1) || {}).id || '', note: [o.pt, o.stg, o.crit ? 'معیار: ' + o.crit : '', o.test ? 'مدرک: ' + o.test : ''].filter(Boolean).join('\n')}); regPaint(); return; }
+        const r = qcItpIr(x); if(r){ r.st = QC_ST[st === 'pass' ? 'ok' : 'rej']; r.insp = {by: fxMe(), d: todayShamsi(), res: [], note}; await whPatch(r.id, whPack(r, QC_IR_KEYS)); }
+      }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(/^M:/.test(id)){ try{ await mcFix(id.slice(2)); regPaint(); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); } return; }
     const o = Object.assign({}, x.o, ext, {st, log: (x.o.log || []).concat([{st, d: todayShamsi(), by: fxMe(), n: note}])});
     try{ await fxPut(R.kind, id, o); regPaint(); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
@@ -302,6 +311,7 @@
     const mv = t.closest('[data-rgmv]'); if(mv){ const [id, s] = mv.dataset.rgmv.split('|'); mv.disabled = true; await regMove(id, s); return; }
     const ed = t.closest('[data-rged]'); if(ed){ const x = regList(RG.k).find(y => y.id === ed.dataset.rged); if(x){ RG.draft = Object.assign({__id: x.id}, x.o); regPaint(); m.querySelector('.fx-bd').scrollTop = 0; } return; }
     const pd = t.closest('[data-rgpdf]'); if(pd){ regPdf(pd.dataset.rgpdf); return; }
+    const qi = t.closest('[data-rgir]'); if(qi){ m.remove(); window.qcGo(qi.dataset.rgir); return; }
     const wb = t.closest('[data-rgwh]'); if(wb){ const x = regList('mrc').find(y => y.id === wb.dataset.rgwh); if(!x) return; m.remove();
       try{ await whReceive('mr|' + x.id, moneyNum(x.o.q), {date: x.o.date || todayShamsi(), from: x.o.sup || '', note: x.o.bill ? 'بارنامه ' + x.o.bill : ''}); }catch(er){ showDialog('err', 'انبار باز نشد', friendlyErr(er)); } return; }
   }

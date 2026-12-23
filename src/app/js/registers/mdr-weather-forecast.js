@@ -411,8 +411,8 @@
   /* ---------- ۴) امتیاز عملکرد پیمانکاران (۳۰ روز اخیر) ----------
      حضور ۴۰ امتیاز (روزهای حضور از روزهای کاری کارگاه) · به‌موقع بودن ۳۰ (فعالیت‌های عقب از موعد) ·
      موانع ۱۵ (موانع باز به نام او) · حجم کار ۱۵ (نفر-روز نسبت به بیشترین). */
-  async function fxScoresOpen(){
-    const m = fxModal('fxScM', 'KPI پیمانکاران', '۳۰ روز اخیر · حضور، به‌موقع بودن، موانع و حجم کار', '<div class="fx-wait">در حال محاسبه…</div>', true);
+  let kpiC = {n: 1, L: []};
+  async function kpiLoad(){
     let R = {dates: [], rows: []}; try{ R = await fetchRange(todayShamsi(), 'month'); }catch(e){}
     const days = new Set(), M = new Map(), g = c => { if(!M.has(c)) M.set(c, {c, d: new Set(), md: 0, late: 0, open: 0, blk: 0}); return M.get(c); };
     (R.rows || []).forEach(r => { const c = String(pick(r,F.contractor) || '').trim(); if(!c || isAmani(c)) return; const d = normDate(pick(r,F.date) || ''); if(!d) return; days.add(d); const o = g(c); o.d.add(d); o.md += (num(pick(r,F.ostad)) || 0) + (num(pick(r,F.shagerd)) || 0); });
@@ -420,12 +420,22 @@
     try{ (tasksAll || []).filter(r => r && !r.__adm && !r.__admKind).forEach(r => { const c = String(pick(r,T.side) || '').trim(); if(!c || !M.has(c)) return; if(taskStatus(r).cls === 'done') return; const o = M.get(c); o.open++; const d = taskDue(r); if(d && d < now) o.late++; }); }catch(e){}
     try{ if(typeof tbCache !== 'undefined' && tbCache && tbCache.items) tbCache.items.forEach(list => list.forEach(it => { if(!it.open || !it.ctr) return; const c = Array.from(M.keys()).find(k => sameEntity(k, it.ctr)); if(c) M.get(c).blk++; })); }catch(e){}
     const N = Math.max(1, days.size), mxMd = Math.max(1, ...Array.from(M.values()).map(o => o.md));
-    const L = Array.from(M.values()).map(o => { const att = o.d.size / N, ont = o.open ? 1 - o.late / o.open : 1, blk = Math.max(0, 1 - o.blk / 4), vol = o.md / mxMd;
-      const sc = Math.round(att * 40 + ont * 30 + blk * 15 + vol * 15); return Object.assign(o, {att, ont, sc}); }).sort((a, b) => b.sc - a.sc);
+    await Promise.all([qcLoad(), hseLoad(), fxList(REGS.vnd.kind).catch(() => [])].map(p => Promise.resolve(p).catch(() => null)));
+    kpiC = {n: N, L: Array.from(M.values()).map(o => { const att = o.d.size / N, ont = o.open ? 1 - o.late / o.open : 1, blk = Math.max(0, 1 - o.blk / 4), vol = o.md / mxMd;
+      const sc = Math.round(att * 40 + ont * 30 + blk * 15 + vol * 15); return Object.assign(o, {att, ont, sc}); }).sort((a, b) => b.sc - a.sc)}; return kpiC;
+  }
+  /* نمرهٔ پیشنهادی فرم «ارزیابی پیمانکاران» از بازرسی‌ها، NCR، موعد فعالیت‌ها، حضور و HSE ۳۰ روز اخیر */
+  function kpiHint(name){
+    const k = kpiC.L.find(o => qcSame(o.c, name)), rec = d => { const n = d ? daysSince(d) : null; return n != null && n <= 30; }, I = qc.irs.filter(r => r.insp && r.st !== QC_ST.cancel && qcSame(r.ctr, name) && rec(r.insp.d)), H = hseState.list.filter(r => qcSame(r.ctr, name) && rec(r.date));
+    return scoreHint({insp: I.length, pass: I.filter(r => r.st === QC_ST.ok).length + I.filter(r => r.st === QC_ST.cond).length * .5, ncr: qc.ncrs.filter(n => n.st !== 'بسته' && qcSame(n.ctr, name)).length, att: k ? k.att : null, ont: k && k.open ? k.ont : null, hse: hseState.t && (k || H.length) ? H.length : null, sev: H.filter(r => r.sev === 'high').length});
+  }
+  async function fxScoresOpen(){
+    const m = fxModal('fxScM', 'KPI پیمانکاران', '۳۰ روز اخیر · حضور، به‌موقع بودن، موانع و حجم کار', '<div class="fx-wait">در حال محاسبه…</div>', true);
+    const {n: N, L} = await kpiLoad(), ev = c => { const A = rgL('vnd').filter(o => qcSame(o.item, c)); return A.length ? toFa((A.reduce((t, o) => t + regAvg(o), 0) / A.length).toFixed(1)) + ' از ۵' : '—'; };
     const B = m.querySelector('.fx-bd'); if(!B) return;
     const tone = v => v >= 75 ? 'ok' : v >= 55 ? 'warn' : 'bad';
-    B.innerHTML = L.length ? '<table class="fxc-t"><thead><tr><th>#</th><th>پیمانکار</th><th>KPI</th><th>حضور</th><th>به‌موقع</th><th>موانع باز</th><th>نفر-روز</th></tr></thead><tbody>'
-        + L.map((o, i) => '<tr><td>' + toFa(i + 1) + '</td><td><button type="button" class="fxc-n" data-ktctr="' + esc(o.c) + '">' + esc(o.c) + '</button></td><td><span class="fxc-s ' + tone(o.sc) + '"><i style="width:' + o.sc + '%"></i><b>' + toFa(o.sc) + '</b></span></td><td>' + toFa(o.d.size) + '/' + toFa(N) + ' روز</td><td>' + (o.open ? toFa(o.open - o.late) + '/' + toFa(o.open) : '—') + '</td><td>' + (o.blk ? '<em class="bad">' + toFa(o.blk) + '</em>' : '۰') + '</td><td>' + toFa(o.md) + '</td></tr>').join('')
+    B.innerHTML = L.length ? '<table class="fxc-t"><thead><tr><th>#</th><th>پیمانکار</th><th>KPI</th><th>حضور</th><th>به‌موقع</th><th>موانع باز</th><th>نفر-روز</th><th>ارزیابی</th></tr></thead><tbody>'
+        + L.map((o, i) => '<tr><td>' + toFa(i + 1) + '</td><td><button type="button" class="fxc-n" data-ktctr="' + esc(o.c) + '">' + esc(o.c) + '</button></td><td><span class="fxc-s ' + tone(o.sc) + '"><i style="width:' + o.sc + '%"></i><b>' + toFa(o.sc) + '</b></span></td><td>' + toFa(o.d.size) + '/' + toFa(N) + ' روز</td><td>' + (o.open ? toFa(o.open - o.late) + '/' + toFa(o.open) : '—') + '</td><td>' + (o.blk ? '<em class="bad">' + toFa(o.blk) + '</em>' : '۰') + '</td><td>' + toFa(o.md) + '</td><td>' + ev(o.c) + '</td></tr>').join('')
         + '</tbody></table><small class="fxf-note">KPI از ۱۰۰: حضور ۴۰ (روزهای حضور از ' + toFa(N) + ' روز کاری کارگاه) · به‌موقع ۳۰ (فعالیت‌های باز سر موعد) · موانع ۱۵ (هر مانع باز به نام او کم می‌کند) · حجم کار ۱۵ (نفر-روز نسبت به پرکارترین). روی نام بزنید تا پروندهٔ پیمانکار باز شود.</small>'
       : '<div class="fx-empty"><b>در ۳۰ روز اخیر گزارشی از پیمانکاران نیست</b></div>';
     B.addEventListener('click', e => { const n = e.target.closest('[data-ktctr]'); if(n){ m.remove(); openContractorProfile(n.dataset.ktctr); } });

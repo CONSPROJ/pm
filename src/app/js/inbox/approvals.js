@@ -20,7 +20,8 @@
     try{ add('leave', 'مرخصی', LV_I.plane, leaveWaiting().map(o => ({w: String(o.who || ''), t: String(o.who || ''), s: [o.from, o.to].filter(Boolean).map(toFa).join(' تا '), go: () => { try{ lvState.view = 'wait'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }}))); }catch(e){}
     try{ if(regCanHse()) add('ptw', 'مجوز کار', REG_I.ptw, regList('ptw').filter(x => x.o.st === 'req').map(x => ({w: String(x.o.ctr || ''), t: [x.o.type, x.o.ctr].filter(Boolean).join(' · ') || 'مجوز کار', s: x.o.fl ? floorLabel(x.o.fl) : '', go: () => { regOpen('ptw').then(() => { RG.st = 'req'; regPaint(); }); }}))); }catch(e){}
     Object.keys(REGS).forEach(k => { const R = REGS[k], A = R.apv; if(!A) return; try{ if(!A.ok()) return;
-      add(k, R.t, REG_I[k] || '', regList(k).filter(x => A.st.indexOf(x.o.st) !== -1).map(x => ({t: [x.o.no ? toFa(x.o.no) : '', x.o.item].filter(Boolean).join(' · ') || R.t, s: A.s ? A.s(x.o) : '', hot: A.hot ? !!A.hot(x.o) : false, go: () => { regOpen(k).then(() => { RG.st = x.o.st; RG.open = x.id; regPaint(); }); }}))); }catch(e){} });
+      add(k, R.t, REG_I[k] || '', regList(k).filter(x => A.st.indexOf(x.o.st) !== -1 && !(A.skip && A.skip(x))).map(x => ({t: [x.o.no ? toFa(x.o.no) : '', x.o.item].filter(Boolean).join(' · ') || R.t, s: A.s ? A.s(x.o) : '', hot: A.hot ? !!A.hot(x.o) : false, go: () => { regOpen(k).then(() => { RG.st = x.o.st; RG.open = x.id; regPaint(); }); }}))); }catch(e){} });
+    try{ if(qcCanInsp() && !window.modIsOff('qc')) add('qc', 'درخواست بازرسی', REG_I.itp, qc.irs.filter(r => r.st === QC_ST.wait).map(r => ({t: [r.no, r.act].filter(Boolean).join(' · '), s: [r.fl, r.ctr].filter(Boolean).join(' · '), go: () => window.qcGo(r.no)}))); }catch(e){}
     try{ if(regCanQc()) add('mrc', 'کنترل ورود مصالح', REG_I.mrc, regList('mrc').filter(x => x.o.st === 'in' || x.o.st === 'cond').map(x => ({t: [x.o.item, x.o.q ? toFa(x.o.q) + ' ' + (x.o.u || '') : ''].filter(Boolean).join(' · ') || 'محموله', s: x.o.sup || '', go: () => { regOpen('mrc').then(() => { RG.st = x.o.st; regPaint(); }); }}))); }catch(e){}
     try{ if(typeof ogCanEdit === 'function' && ogCanEdit() && og.req && og.req.size) add('org', 'جایگاه در چارت', OG_PL_IC, Array.from(og.req.values()).map(q => ({t: String(q.n || q.name || ''), s: 'درخواست جایگاه', go: () => ogDeskOpen()}))); }catch(e){}
     try{ const h = wsHint('wh'); if(h && h.hot) add('wh', 'تحویل کالا از انبار', HM_I.wh, [{t: h.t, s: '', go: () => { switchTab('tasks'); wsSet('wh'); }}]); }catch(e){}
@@ -33,7 +34,7 @@
   let apvCache = [];
   async function apvOpen(){
     const m = fxModal('apvM', 'کارتابل تأیید', 'هر چیزی که منتظر بررسی یا تأیید شماست، یک‌جا', '<div class="fx-wait">در حال دریافت…</div>', true);
-    try{ const L = []; if(regCanHse()) L.push(fxList(REGS.ptw.kind, true)); if(regCanQc()) L.push(fxList(REGS.mrc.kind, true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
+    try{ const L = []; if(regCanHse()) L.push(fxList(REGS.ptw.kind, true)); if(regCanQc()) L.push(fxList(REGS.mrc.kind, true)); if(qcCanInsp()) L.push(qcLoad(true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
     const G = apvItems(); apvCache = [];
     const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
     uiView(B, '<div class="apv">'
