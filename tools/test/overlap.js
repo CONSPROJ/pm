@@ -2,7 +2,7 @@
    (Range.getClientRects) با بقیه سنجیده می‌شود. دو متنِ جدا که بیش از ۳px روی هم بیفتند = خطا (نام صفحه، دو متن، جای برخورد).
    متن‌های داخل آواتار، نشان‌های عمداً روی‌هم (نقطهٔ پیام، شمارنده روی آیکن)، پنهان و بریده‌شده نادیده‌اند.
    استفاده: node tools/test/overlap.js http://localhost:PORT/index.html  — خروج غیرصفر یعنی برخورد پیدا شد یا صحنه‌ای باز نشد. */
-const { chromium, devices } = require('playwright'); const { install } = require('./mock.js');
+const { chromium, devices } = require('playwright'); const { install } = require('./mock.js'); require('./registers-seed.js')(require('./mock.js'));
 const URL = process.argv[2] || 'http://localhost:8799/index.html';
 const ONLY = process.argv[3] || '';
 
@@ -91,7 +91,8 @@ const SCENES = require('./scenes.js');
       try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
       await p.waitForTimeout(2400);
       await p.evaluate(() => { document.getElementById('a2hsModal')?.remove(); document.querySelectorAll('.shr-toast').forEach(x => x.remove()); });
-      const r = await p.evaluate(detect, sel || '');
+      /* صحنهٔ بی‌متن یعنی هنوز دیده نمی‌شود (دستگاه کند یا پایین‌تر از قاب)؛ جلوی چشم می‌آید و کمی دیگر صبر می‌شود و اگر باز خالی بود خطاست، نه «سالم» */
+      let r = await p.evaluate(detect, sel || ''); for(let i = 0; i < 6 && !r.err && !r.n; i++){ await p.evaluate(q => { const e = q && document.querySelector(q); if(e) e.scrollIntoView({block: 'center', behavior: 'instant'}); }, sel || ''); await p.waitForTimeout(700); r = await p.evaluate(detect, sel || ''); } if(!r.err && !r.n) r.err = 'هیچ متنی دیده نشد';
       if(r.err){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' ' + r.err); }
       else if(r.hits.length){ bad += r.hits.length; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' (' + r.hits.length + ')'); r.hits.slice(0, 12).forEach(h => console.log('    ' + h)); }
       else console.log('✓ ' + dev + ' ' + th + ' ' + name + ' (' + r.n + ' متن)');

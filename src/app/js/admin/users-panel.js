@@ -615,7 +615,7 @@
           await loadPeople();
         }
         if(reset){
-          if(confirm('برای ' + name + ' یک رمز موقت تازه ساخته شود؟ رمز فعلی‌اش از کار می‌افتد.')){
+          if(await askForm('رمز موقت تازه', {sub: name, text: 'رمز فعلی‌اش همین حالا از کار می‌افتد و با رمز موقت وارد می‌شود.', kind: 'none', ok: 'ساختن رمز'})){
             const r = await authRpc('admin_reset_pass', {p_name: name});
             if(r && r.ok === true) pmTempDialog(name, r.temp, 'رمز بازنشانی شد');
             else showDialog('err','بازنشانی نشد', (r && r.reason === 'denied') ? 'نشست ادمین شما روی سرور شناخته نشد. یک بار خارج و دوباره وارد شوید.' : 'سرور پاسخ نداد. اگر به‌روزرسانی امنیتی پایگاه‌داده اجرا نشده، اول آن را اجرا کنید.');
@@ -629,13 +629,13 @@
         }
         if(app){ window.invHubOpen('new', '', {src: 'pend', n: name}); return; }
         if(rej){
-          if(confirm('درخواست ' + name + ' رد شود؟')){
+          if(await askConfirm('رد درخواست عضویت', 'درخواست ' + name + ' حذف می‌شود.', 'رد کن')){
             await supaFetch('people?name=eq.' + encodeURIComponent(name), {method:'DELETE'});
             showDialog('ok','رد شد','درخواست ' + name + ' حذف شد.');
           }
         }
         if(del){
-          if(confirm('کاربر ' + name + ' حذف شود؟ گزارش‌های ثبت‌شده‌اش باقی می‌مانند.')){
+          if(await askConfirm('حذف ' + name, 'دیگر نمی‌تواند وارد شود. گزارش‌های ثبت‌شده‌اش باقی می‌مانند.', 'حذف کاربر')){
             await supaFetch('people?name=eq.' + encodeURIComponent(name), {method:'DELETE'});
             const dl2 = document.getElementById('engineerList');
             if(dl2) Array.from(dl2.options).forEach(o => { if(o.value === name) o.remove(); });

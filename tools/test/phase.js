@@ -31,7 +31,7 @@ L.push({kind: 'دسترسی فرد', value: EDT + '¦pj.edit=1'}, {kind: 'مجو
   await p.click('#phM [data-phgo=""]'); await p.waitForTimeout(500); ok('انصراف چیزی ذخیره نمی‌کند و فرم می‌ماند', st() === D2 && !cfg() && await p.inputValue('[data-pjf="status"]') === 'اسکلت');
   await save(); await p.waitForSelector('#phM'); await p.click('#phM label:has([data-ph="on|mc"])'); await p.click('#phM [data-phgo="all"]');
   ok('وضعیت و مرحله با هم ذخیره شد', await until(() => st() === 'اسکلت' && cfg().phase === 'build'));
-  { const o = await offs(); ok('بخش‌ها همان شد که پذیرفته شد', ['crew', 'wrk', 'wh', 'ptw', 'rfi', 'smt'].every(k => !o.includes(k)) && ['mc', 'itp', 'hov', 'vnd'].every(k => o.includes(k))); }
+  ok('بخش‌ها همان شد که پذیرفته شد', await until(async () => { const o = await offs(); return ['crew', 'wrk', 'wh', 'ptw', 'rfi', 'smt'].every(k => !o.includes(k)) && ['mc', 'itp', 'hov', 'vnd'].every(k => o.includes(k)); }));
 
   /* همان مرحله، مرحلهٔ بی‌تغییر، فقط مرحله */
   await until(() => p.evaluate(() => !document.querySelector('[data-pjsave="info"]').disabled)); await pick('سفت‌کاری'); await save(); ok('در همان مرحله چیزی پرسیده نمی‌شود', await until(() => st() === 'سفت‌کاری') && await p.locator('#phM').count() === 0);

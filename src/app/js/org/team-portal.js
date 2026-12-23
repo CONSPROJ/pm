@@ -32,7 +32,7 @@
     return '<span class="dq-act">' + DQ_ACTS.map(([st, t, c]) => '<button type="button" class="dq-b ' + c + '" data-dqdo="' + esc(id) + '" data-st="' + esc(st) + '">' + t + '</button>').join('') + '</span>'; };
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dqdo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const id = b.dataset.dqdo, st = b.dataset.st, r = (typeof rowMap !== 'undefined' && rowMap.get(id, 'design')) || ((adminAll || []).find(a => a.kind === 'design' && String(pick(a.row, AD.id)) === String(id)) || {}).row; if(!r) return;
-    let note = ''; if(st !== 'تأیید شده'){ note = window.prompt('یادداشت برای ' + (pick(r, AD.dParty) || 'طراح') + ' (چه چیزی باید اصلاح شود؟):', ''); if(note === null) return; }
+    let note = ''; if(st !== 'تأیید شده'){ note = await askText(b.textContent.trim(), {sub: pick(r, AD.dNo) || pick(r, AD.dTitle) || '', label: 'یادداشت برای ' + (pick(r, AD.dParty) || 'طراح') + '؛ چه چیزی اصلاح شود؟', kind: 'area'}); if(note === null) return; }
     const box = b.closest('.dq-it'); if(box) box.classList.add('busy');
     const ok = await sendAction({action: 'update', target: 'design', id, values: {'وضعیت مدرک': st, __dsDate: todayShamsi(), __dsNote: note}});
     if(!ok){ if(box) box.classList.remove('busy'); showDialog('err', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }

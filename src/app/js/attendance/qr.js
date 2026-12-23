@@ -393,7 +393,7 @@
       if(!names.length) return;
       if(a === 'clr'){ let ok = false; try{ ok = await askConfirm('پاک‌کردن ثبت‌ها', 'ورود، خروج و وضعیت ' + toFa(names.length) + ' نفر در ' + toFa(axN(d)) + ' پاک شود؟', 'پاک شود'); }catch(er){} if(!ok) return; }
       let tm = attNow();
-      if((a === 'i' || a === 'o') && !td){ const v = window.prompt('ساعت ' + (a === 'i' ? 'ورود' : 'خروج') + ' برای ' + toFa(names.length) + ' نفر (مثلاً 08:00)', a === 'i' ? (axShifts()[0].s || '08:00') : (axShifts()[0].e || '17:00')); if(v == null) return; if(attMin(v) == null){ axErr(new Error('ساعت درست نیست')); return; } tm = toEn(v).trim().padStart(5, '0'); }
+      if((a === 'i' || a === 'o') && !td){ const v = await askText('ساعت ' + (a === 'i' ? 'ورود' : 'خروج'), {sub: toFa(names.length) + ' نفر · ' + toFa(axN(d)), label: 'ساعت', need: 1, v: a === 'i' ? (axShifts()[0].s || '08:00') : (axShifts()[0].e || '17:00'), test: x => attMin(x) == null ? 'ساعت را مثل ۰۸:۰۰ بنویسید.' : ''}); if(v == null) return; tm = toEn(v).trim().padStart(5, '0'); }
       atn.busy = true; bk.disabled = true; let n = 0;
       for(const nm of names){ const k = attKey(d, nm), r = atn.m.get(k) || {};
         try{

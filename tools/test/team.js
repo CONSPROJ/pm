@@ -34,12 +34,12 @@ add('سازمان', O + '¦' + JSON.stringify({n: O, t: 'cons', by: LEAD, at: '1
   T.team_docs.push({id: 'td1', created_at: '2026-12-01T08:00:00Z', co_space: O, project_id: 'p1', title: 'پلان طبقهٔ سوم', number: 'RAR-AR-L03-DR-A-309', discipline: 'معماری', doc_type: 'نقشه', revision: '0', party: O, status: 'پیش‌نویس', engineer: MEM, link: F, date_fa: '1405/09/01', co_log: JSON.stringify({L: [], src: ''})});
   await as(MEM); await org('docs'); await p.click('#orgM [data-cdf="all"]'); await row('دیتیل تیپ').click(); await p.waitForSelector('#orgM .cdz-rd');
   ok('عضو بایگانی تیم را می‌بیند ولی نمی‌فرستد', await p.locator('#orgM [data-cdact="sendto"], #orgM [data-cdact="send"]').count() === 0);
-  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="review"]'); await p.waitForSelector('#cdAskM'); await p.fill('#cdAskM [data-cdan]', 'اندازه‌ها کنترل شود'); await p.click('#cdAskM [data-cdaok]');
+  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="review"]'); await p.waitForSelector('#askM'); await p.fill('#askM [data-askv]', 'اندازه‌ها کنترل شود'); await p.click('#askM [type=submit]');
   ok('برای بازبینی رفت', await until(() => doc('پلان طبقهٔ سوم').status === 'بازبینی داخلی') && doc('پلان طبقهٔ سوم').owner === LEAD);
 
   /* سرپرست: اعلان، تأیید، ارسال رسمی */
   await as(LEAD); await org('docs'); ok('منتظر من', await p.locator('#orgM [data-cdf="me"].on').count() === 1 && await row('پلان طبقهٔ سوم').count() === 1);
-  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.click('#cdAskM [data-cdaok]'); ok('تأیید تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی'));
+  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.click('#askM [type=submit]'); ok('تأیید تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی'));
   await p.click('#orgM [data-cdact="send"]'); await p.waitForSelector('#trM .a-dTitle'); await p.waitForTimeout(500);
   ok('فرم ارسال پیش‌پر', await p.inputValue('#trM .a-dTitle') === 'پلان طبقهٔ سوم'); ok('پیش از دکمهٔ ارسال چیزی نرفته', !L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم')) && doc('پلان طبقهٔ سوم').status === 'تأیید داخلی');
 

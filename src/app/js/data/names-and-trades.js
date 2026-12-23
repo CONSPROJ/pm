@@ -304,7 +304,7 @@
     try{
       if(s1.dataset.cdxteamt){ const r = await window.coSideApply(n, s1.value); if(r === 'ok') try{ shrToast('نوع تیم ثبت شد'); }catch(er){} }
       else{ let v = s1.value;
-        if(v === '__new'){ v = String(window.prompt('نام تیم (مثلاً نام شرکت مشاور، کارفرما یا پیمانکار):', '') || '').trim(); if(!v){ ctcRepaint(); return; } }
+        if(v === '__new'){ v = await askText('تیم تازه', {label: 'نام تیم', ph: 'مثلاً نام شرکت مشاور، کارفرما یا پیمانکار', need: 1}); if(!v){ ctcRepaint(); return; } }
         const known = (function(){ try{ return (window.listNamesAll ? window.listNamesAll() : listNames()).some(u => window.extPartyOf(u) === v); }catch(er){ return false; } })();
         const t = !v ? '' : known ? window.coTypeOf(v) : ctdTypeOfParty(v);
         if(v) await window.extSaveParty(n, v, t); else await window.extSaveParty(n, '');

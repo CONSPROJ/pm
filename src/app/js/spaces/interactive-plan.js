@@ -260,7 +260,7 @@
       fxPin.open = pn.dataset.fxpin; fxqPinsPaint(); fxqSide(); if(pn.dataset.fxqfocus){ const p = fxqPins().find(x => x.id === fxPin.open); if(p) fxqFocus(p); } return; }
     const ss = t.closest('[data-fxqset]'); if(ss){ const p = fxqPins().find(x => x.id === fxPin.open); if(!p) return; const s = ss.dataset.fxqset, lb = (FXQ_ST.find(x => x[0] === s) || [])[1];
       let a = s === 'fixed' ? 'رفع شد' : s === 'ok' ? 'تأیید شد' : 'دوباره باز شد';
-      if(s === 'open' && fxqSt(p) !== 'open'){ const why = await cdAskSafe('برگشت به «باز»', 'چرا رفع ایراد پذیرفته نشد؟ (اختیاری)'); if(why === null) return; if(why) a += ' — ' + why; }
+      if(s === 'open' && fxqSt(p) !== 'open'){ const why = await askText('برگشت به «باز»', {label: 'چرا رفع ایراد پذیرفته نشد؟', why: ['ایراد هنوز هست', 'کیفیت کار پایین است', 'عکس کافی نیست']}); if(why === null) return; if(why) a += ' — ' + why; }
       const o = Object.assign({}, p.o, {st: s, log: fxqLog(p.o, a || lb, s)}); if(s === 'ok'){ o.okBy = fxMe(); o.okD = todayShamsi(); } if(s === 'fixed'){ o.fxBy = fxMe(); o.fxD = todayShamsi(); }
       if(await fxqSave(p, o)){ fxqRefresh(); } return; }
     const sh = t.closest('[data-fxpshot]'); if(sh){ const p = (fxC.get(FX_PIN) || []).find(x => x.id === sh.dataset.fxpshot); if(!p) return; const f = await fxPick('image/*'); if(!f) return;
@@ -270,7 +270,6 @@
         await fxPut(FX_PIN, p.id, o); fxqSide(); }catch(er){ sh.disabled = false; showDialog('err', 'بارگذاری نشد', friendlyErr(er)); } return; }
     const dl = t.closest('[data-fxpdel]'); if(dl){ if(!(await askConfirm('حذف سنجاق', 'این سنجاق با عکس‌ها و سابقه‌اش حذف شود؟', 'حذف'))) return; try{ await fxPut(FX_PIN, dl.dataset.fxpdel, null); fxPin.open = ''; fxqRefresh(); }catch(er){ showDialog('err', 'حذف نشد', friendlyErr(er)); } return; }
   }
-  async function cdAskSafe(title, q){ try{ if(typeof cdAsk === 'function'){ const r = await cdAsk(title, q); return r == null || r === false ? null : typeof r === 'object' ? String(r.note || '') : String(r); } }catch(e){} const r = window.prompt(q, ''); return r == null ? null : r; }
   let fxqQT = 0;
   function fxqInput(e){ const i = e.target; if(i.matches && i.matches('[data-fxqq]')){ fxPin.q = i.value.trim(); clearTimeout(fxqQT); fxqQT = setTimeout(() => { fxqPinsPaint(); fxqSide(); }, 160); } }
   async function fxqChange(e){

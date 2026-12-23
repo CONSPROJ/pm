@@ -58,7 +58,7 @@
   document.addEventListener('change', async e => {
     const sel = e.target.closest && e.target.closest('[data-cdxrsel]'); if(!sel) return;
     const n = sel.dataset.cdxrsel; let r = sel.value;
-    if(r === '__new'){ r = String(window.prompt('نام سمت تازه:', '') || '').trim(); if(!r){ ctcRepaint(); return; } }
+    if(r === '__new'){ r = await askText('سمت تازه', {label: 'نام سمت', need: 1}); if(!r){ ctcRepaint(); return; } }
     const row = sel.closest('.cdx-st'); sel.disabled = true; if(row) row.classList.add('cdx-saving');
     try{ await savePerson(n, {role: r || null}); try{ await loadPeople(true); }catch(e2){} try{ shrToast('سمت «' + n + '» ثبت شد'); }catch(e3){} ctcRepaint(); }
     catch(err){ sel.disabled = false; if(row) row.classList.remove('cdx-saving'); showDialog('err', 'ثبت نشد', friendlyErr(err)); }

@@ -97,8 +97,8 @@
     pn.addEventListener('input', sync);
     sync();
   })();
-  document.getElementById('clearDraft').addEventListener('click', () => {
-    if(!confirm('کل فرم و پیش‌نویس ذخیره‌شده پاک شود؟ این کار برگشت‌پذیر نیست.')) return; resetForm(false); msg('warn','فرم پاک شد.'); });
+  document.getElementById('clearDraft').addEventListener('click', async () => {
+    if(!await askConfirm('پاک کردن فرم', 'کل فرم و پیش‌نویس ذخیره‌شده پاک می‌شود و برنمی‌گردد.', 'پاک کن')) return; resetForm(false); msg('warn','فرم پاک شد.'); });
 
   function msg(type, html){ statusMsg.className = 'msg ' + type; statusMsg.innerHTML = html; }
 

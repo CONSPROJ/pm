@@ -610,6 +610,7 @@
       h3Open('kart', 'leave', 'مرخصی');
       return null;
     }
+    if(kind === REG_NOTE){ const [k, x] = String(id || '').split('|'); if(REGS[k]) window.regGo(k, x); return null; }
     if(kind === 'تغییرات' || kind === 'co'){ try{ switchTab('tasks'); window.coGo && window.coGo(String(id || '')); }catch(e){} return null; }
     if(kind === 'ماشین‌آلات' || kind === 'mc'){ try{ switchTab('tasks'); window.wpickSetMode && window.wpickSetMode('mc'); }catch(e){} return null; }
     if(kind === 'کنترل کیفیت' || kind === 'qc'){

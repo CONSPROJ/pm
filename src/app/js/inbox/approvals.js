@@ -2,6 +2,14 @@
      تنها منبع «منتظر من»: خانه (ستون «اقدام من»)، بالای میز کار، عدد کارتابل و پنجرهٔ کارتابل همه از همین فهرست می‌خوانند.
      بررسی داخلی اسناد (صورت وضعیت، قرارداد، نامه)، جریمه‌ها، مرخصی‌ها، مجوز کار (HSE)، ورود مصالح (QC)،
      درخواست‌های جایگاه چارت. هر ردیف همان جایی را باز می‌کند که تأیید/رد آن‌جا انجام می‌شود. */
+  /* موردهای باز دفترها پیش از آن‌که خود دفتر باز شود، تا «منتظر شما» از همان ورود درست باشد: یک درخواست، فقط وضعیت‌هایی که کار کسی مانده.
+     «_» در الگو جای هر نویسه است؛ وضعیت خود مورد پیش از "by" می‌آید و با وضعیت‌های سابقه اشتباه نمی‌شود. */
+  const RGP = new Map(); let rgpAt = 0;
+  async function apvWarm(){
+    if(Date.now() - rgpAt < 180000) return; const Q = [], K = Object.keys(REGS).filter(k => { const F = REG_FLOW[k], S = F.pend || F.act; try{ if(!S.length || window.modIsOff(k) || !((REGS[k].apv && REGS[k].apv.ok()) || REGS[k].canNew())) return false; }catch(e){ return false; }
+      Q.push('and(kind.eq."' + REGS[k].kind + '",or(' + S.map(s => 'value.like.*_st___' + s + '___by_*').join(',') + '))'); return true; }); if(!K.length) return; rgpAt = Date.now();
+    const r = await supaFetch('lists?select=kind,value&or=' + encodeURIComponent('(' + Q.join(',') + ')') + '&limit=1000', {prefer: 'return=representation'}) || [], M = new Map(K.map(k => [REGS[k].kind, k])); RGP.clear();
+    r.forEach(x => { const k = M.get(x.kind), v = String(x.value || ''), i = v.indexOf('¦'); if(!k || i < 1) return; try{ RGP.set(k, (RGP.get(k) || []).concat({id: v.slice(0, i), o: JSON.parse(v.slice(i + 1)) || {}})); }catch(e){} }); }
   function apvItems(){
     const me = activeUserName(), mk = nameKey(me), G = [];
     const add = (k, t, ic, rows) => { if(rows.length) G.push({k, t, ic, rows}); };
@@ -18,11 +26,11 @@
     try{ if(wrkFineApprover()){ const F = (wrkPending || []).filter(isFineAny);
       add('fine', 'جریمه‌ها', TD_I.warn, F.map(c => ({t: String((c.payload && (c.payload.name || c.payload.who || c.payload.title)) || c.title || c.who || 'جریمه'), s: String(c.date || c.date_fa || ''), go: () => h3Open('kart', 'fine', 'جریمه‌ها')}))); } }catch(e){}
     try{ add('leave', 'مرخصی', LV_I.plane, leaveWaiting().map(o => ({w: String(o.who || ''), t: String(o.who || ''), s: [o.from, o.to].filter(Boolean).map(toFa).join(' تا '), go: () => { try{ lvState.view = 'wait'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }}))); }catch(e){}
-    try{ if(regCanHse()) add('ptw', 'مجوز کار', REG_I.ptw, regList('ptw').filter(x => x.o.st === 'req').map(x => ({w: String(x.o.ctr || ''), t: [x.o.type, x.o.ctr].filter(Boolean).join(' · ') || 'مجوز کار', s: x.o.fl ? floorLabel(x.o.fl) : '', go: () => { regOpen('ptw').then(() => { RG.st = 'req'; regPaint(); }); }}))); }catch(e){}
-    Object.keys(REGS).forEach(k => { const R = REGS[k], A = R.apv; if(!A) return; try{ if(!A.ok()) return;
-      add(k, R.t, REG_I[k] || '', regList(k).filter(x => A.st.indexOf(x.o.st) !== -1 && !(A.skip && A.skip(x))).map(x => ({t: [x.o.no ? toFa(x.o.no) : '', x.o.item].filter(Boolean).join(' · ') || R.t, s: A.s ? A.s(x.o) : '', hot: A.hot ? !!A.hot(x.o) : false, go: () => { regOpen(k).then(() => { RG.st = x.o.st; RG.open = x.id; regPaint(); }); }}))); }catch(e){} });
+    /* دفترها: آنچه تصمیمش با این کاربر است (REGS.apv)، و آنچه خودش ثبت کرده و قدم بعدی‌اش با اوست (پاسخ آمده، رد شده، مهلتش گذشته) */
+    Object.keys(REGS).forEach(k => { const R = REGS[k], A = R.apv, F = REG_FLOW[k]; try{ const dec = !!A && A.ok(), me = nameKey(fxMe());
+      const X = (fxC.has(R.kind) ? regList(k) : RGP.get(k) || []).filter(x => (dec && A.st.indexOf(x.o.st) !== -1 && !(A.skip && A.skip(x))) || ((nameKey(x.o.by) === me || nameKey(x.o.own) === me) && (F.pend || F.act).indexOf(x.o.st) !== -1 && regEval(k, x).g === 'act'));
+      add(k, R.t, REG_I[k] || '', X.map(x => { const n = F.due(x.o) ? rgLate(F.due(x.o)) : null; return {w: String(x.o.ctr || ''), t: [x.o.no ? toFa(x.o.no) : '', rgTitle(k, x.o)].filter(Boolean).join(' · '), s: n > 0 ? toFa(n) + ' روز از مهلت گذشته' : (dec && A.s && A.s(x.o)) || rgSt1(k, x.o.st)[1], hot: n > 0 || !!(dec && A.hot && A.hot(x.o)), go: () => window.regGo(k, x.id)}; })); }catch(e){} });
     try{ if(qcCanInsp() && !window.modIsOff('qc')) add('qc', 'درخواست بازرسی', REG_I.itp, qc.irs.filter(r => r.st === QC_ST.wait).map(r => ({t: [r.no, r.act].filter(Boolean).join(' · '), s: [r.fl, r.ctr].filter(Boolean).join(' · '), go: () => window.qcGo(r.no)}))); }catch(e){}
-    try{ if(regCanQc()) add('mrc', 'کنترل ورود مصالح', REG_I.mrc, regList('mrc').filter(x => x.o.st === 'in' || x.o.st === 'cond').map(x => ({t: [x.o.item, x.o.q ? toFa(x.o.q) + ' ' + (x.o.u || '') : ''].filter(Boolean).join(' · ') || 'محموله', s: x.o.sup || '', go: () => { regOpen('mrc').then(() => { RG.st = x.o.st; regPaint(); }); }}))); }catch(e){}
     try{ if(unCanDo()) add('unit', 'درخواست مالک', REG_I.hov, sugList.filter(x => x.k === 'unit' && x.st === 'open').map(x => ({w: x.by, t: [spUnitLb(x.id), x.txt].filter(Boolean).join(' · '), s: x.hot ? 'فوری' : toFa(x.d || ''), hot: !!x.hot, go: () => fxSnagOpen(x.id)}))); }catch(e){}
     try{ if(typeof ogCanEdit === 'function' && ogCanEdit() && og.req && og.req.size) add('org', 'جایگاه در چارت', OG_PL_IC, Array.from(og.req.values()).map(q => ({t: String(q.n || q.name || ''), s: 'درخواست جایگاه', go: () => ogDeskOpen()}))); }catch(e){}
     try{ const h = wsHint('wh'); if(h && h.hot) add('wh', 'تحویل کالا از انبار', HM_I.wh, [{t: h.t, s: '', go: () => { switchTab('tasks'); wsSet('wh'); }}]); }catch(e){}
@@ -35,7 +43,7 @@
   let apvCache = [];
   async function apvOpen(){
     const m = fxModal('apvM', 'کارتابل تأیید', 'هر چیزی که منتظر بررسی یا تأیید شماست، یک‌جا', '<div class="fx-wait">در حال دریافت…</div>', true);
-    try{ const L = []; if(regCanHse()) L.push(fxList(REGS.ptw.kind, true)); if(regCanQc()) L.push(fxList(REGS.mrc.kind, true)); if(qcCanInsp()) L.push(qcLoad(true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
+    try{ const L = []; if(qcCanInsp()) L.push(qcLoad(true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
     const G = apvItems(); apvCache = [];
     const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
     uiView(B, '<div class="apv">'
@@ -66,18 +74,3 @@
       + (more ? '<button type="button" class="apx-more" data-apvopen="1">' + toFa(more) + ' مورد دیگر</button>' : '')
       + '</div></section>';
     return {n, sub: G.map(g => toFa(g.rows.length) + ' ' + g.t).slice(0, 2).join('، '), html}; };
-  async function regOpen(k){
-    const R = REGS[k]; if(!R) return; RG.k = k; RG.q = ''; RG.st = ''; RG.fl = ''; RG.open = ''; RG.draft = null; RG.wxEl = null;
-    const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rg-' + k);
-    if(!document.getElementById('rgPrList')){ const dl = document.createElement('datalist'); dl.id = 'rgPrList'; document.body.appendChild(dl); }
-    try{ await prcLoad(); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
-    await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
-    m.addEventListener('click', regClick);
-    m.addEventListener('change', e => { const s = e.target; if(s.matches('[data-rgfl]')){ RG.fl = s.value; regPaint(); return; } if(s.matches('[data-rgck]')){ s.closest('label').classList.toggle('on', s.checked); return; }
-      /* پر کردن خانه‌های خالی از روی انتخاب (کالا ← خرید، دستگاه ← کد)؛ آنچه کاربر نوشته عوض نمی‌شود */
-      if(RG.draft && R.fill && s.dataset.rgf){ const o = regRead(m, Object.assign({}, RG.draft)), v = R.fill(s.dataset.rgf, o); if(v) Object.keys(v).forEach(f => { const i = m.querySelector('[data-rgf="' + f + '"]'); if(i && v[f] && (!i.value.trim() || i === s || f === 'code')) i.value = f === 'q' ? toFa(v[f]) : v[f]; }); }
-      if(RG.draft && s.matches('[data-rgf="type"]')){ regRead(m, RG.draft); regPaint(); } });
-    let qt = 0; m.addEventListener('input', e => { if(!e.target.matches('[data-rgq]')) return; clearTimeout(qt); qt = setTimeout(() => { RG.q = e.target.value.trim(); const p = e.target.selectionStart; regPaint(); const i = m.querySelector('[data-rgq]'); if(i){ i.focus(); try{ i.setSelectionRange(p, p); }catch(er){} } }, 220); });
-    regPaint();
-  }
-  window.regOpen = regOpen;

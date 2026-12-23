@@ -320,7 +320,7 @@
       const id = cedit.dataset.edit;
       const row = (tasksAll || []).find(r => String(pick(r,T.id)) === String(id));
       if(!row) return;
-      const nv = prompt('عنوان تازه:', pick(row,T.title) || '');
+      const nv = await askText('ویرایش عنوان', {label: 'عنوان', v: pick(row,T.title) || '', need: 1, ok: 'ذخیره'});
       if(nv == null || !nv.trim()) return;
       try{
         await supaFetch('tasks?id=eq.' + encodeURIComponent(id),

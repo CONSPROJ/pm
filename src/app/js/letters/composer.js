@@ -264,7 +264,7 @@
     }
     const no = t.closest('[data-ibno]'); if(no){
       const o = ib.list.find(x => x.id === no.dataset.ibno); if(!o) return;
-      const why = (window.prompt('دلیل رد (برای فرستنده نوشته می‌شود):', '') || '').trim(); if(!why) return;
+      const why = await askText('رد', {label: 'دلیل (فرستنده آن را می‌بیند)', kind: 'area', need: 1, ok: 'رد', bad: 1}); if(!why) return;
       const me = activeUserName(), now = todayShamsi() + ' ' + new Date().toTimeString().slice(0, 5);
       ib.busy = true;
       try{ await ibSave(Object.assign({}, o, {st: 'no', why, rv: me, log: (o.log || []).concat([{by: me, at: now, note: 'رد شد: ' + why}]).slice(-80)}));

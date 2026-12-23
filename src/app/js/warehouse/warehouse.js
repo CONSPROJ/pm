@@ -451,7 +451,7 @@
     }
     const cnt = t.closest('[data-whcount]');
     if(cnt){ const i = whItem(cnt.dataset.whcount); if(!i) return; const s = whStock(i.c);
-      const v = prompt('انبارگردانی «' + i.n + '»\nموجودی سامانه: ' + whFmt(s) + ' ' + i.u + '\nموجودی شمرده‌شده را بنویسید:', ''); if(v == null || String(v).trim() === '') return;
+      const v = await askText('انبارگردانی «' + i.n + '»', {text: 'موجودی در سامانه: ' + whFmt(s) + ' ' + i.u, label: 'موجودی شمرده‌شده (' + i.u + ')', kind: 'num', need: 1, needT: 'مقداری که شمرده‌اید را بنویسید.'}); if(v == null) return;
       const real = moneyNum(v), diff = Math.round((real - s) * 1000) / 1000; if(!diff){ shrToast('موجودی درست است'); return; }
       try{ await whLoad(true); const no = whNextNo('AD', wh.moves); await whPost(WH_MOVE_KIND, no, whPack({no, t: 'adj', date: todayShamsi(), lines: [{c: i.c, q: diff}], note: 'انبارگردانی: شمارش ' + whFmt(real) + '، سامانه ' + whFmt(s), proj: whProj()}, WH_MOVE_KEYS));
         await whLoad(true); whRender(); showDialog('ok', 'اصلاح شد', 'سند ' + no + ': ' + (diff > 0 ? 'اضافه ' : 'کسری ') + whFmt(Math.abs(diff)) + ' ' + i.u + ' ثبت شد.'); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }
@@ -465,7 +465,7 @@
     const bq = t.closest('[data-whreqbuy]'); if(bq){ const r = wh.reqs.find(x => x.id === bq.dataset.whreqbuy); if(r){ await prcLoad(); whBuy('کمبود انبار برای درخواست ' + r.no, whShort(r)); } return; }
     const ap = t.closest('[data-whappr], [data-whrej]');
     if(ap){ const rej = ap.hasAttribute('data-whrej'); const r = wh.reqs.find(x => x.id === (rej ? ap.dataset.whrej : ap.dataset.whappr)); if(!r) return;
-      let why = ''; if(rej){ why = prompt('دلیل رد درخواست (اختیاری):', '') ; if(why == null) return; }
+      let why = ''; if(rej){ why = await askText('رد درخواست کالا', {sub: r.no, label: 'دلیل', why: ['موجودی نداریم', 'مقدار زیاد است', 'کالای جایگزین داریم'], ok: 'رد', bad: 1}); if(why == null) return; }
       r.st = rej ? 'رد شد' : 'تأیید شد'; r.appr = {by: activeUserName(), d: todayShamsi()}; if(why) r.rej = why;
       try{ await whPatch(r.id, whPack(r, WH_REQ_KEYS)); await whNotify(rej ? [r.by] : [r.by].concat(whWho('wh.manage')), 'درخواست ' + r.no + (rej ? ' رد شد' : ' تأیید شد'), rej ? ('درخواست کالای شما رد شد' + (why ? ': ' + why : '.')) : 'درخواست کالا تأیید شد و آمادهٔ صدور حواله است:\n' + whLinesTxt(r.lines), r.no); whRender(); }
       catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }

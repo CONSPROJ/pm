@@ -140,7 +140,7 @@
         ['rfi','فنی و مهندسی','RFI تازه','سؤال فنی از مشاور یا طراح'], ['smt','فنی و مهندسی','ارسال مدرک فنی','نقشهٔ کارگاهی، نمونه، کاتالوگ'], ['mrc','تدارکات و انبار','ورود مصالح','بارنامه و بازرسی بار رسیده'],
         ['mnt','تدارکات و انبار','سرویس یا تعمیر دستگاه','کار انجام‌شده و سررسید بعدی'], ['rsk','برنامه‌ریزی','ریسک تازه','احتمال، اثر و اقدام کاهشی'], ['hov','تحویل','تحویل واحد','چک‌لیست، کنتورها و امضای مالک'], ['cc','مالی و قرارداد','کد هزینه','بودجهٔ یک سرفصل'], ['vnd','مالی و قرارداد','ارزیابی پیمانکار','امتیاز کیفیت، زمان، ایمنی و همکاری']];
       RG0.forEach(([k, g, t, sd]) => { const R = REGS[k]; if(!R) return; try{ if(window.modIsOff && window.modIsOff(k)) return; }catch(e){} let ok = false; try{ ok = !!R.canNew(); }catch(e){} if(!ok) return;
-        L.push({g, k: 'reg-' + k, t, s: sd, ic: REG_I[k] || '', c: 'hc-ind', run: () => { regOpen(k).then(() => { try{ RG.draft = {date: todayShamsi(), from: todayShamsi()}; if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
+        L.push({g, k: 'reg-' + k, t, s: sd, ic: REG_I[k] || '', c: 'hc-ind', run: () => { regOpen(k).then(() => { try{ RG.draft = rgBlank(k); if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
     return L;
   }
   /* ====== نشانهٔ ادامه در ردیف‌های لغزان ======
@@ -409,6 +409,7 @@
       await Promise.all([
         deckPrime().catch(() => {}).then(() => homeSoon()),
         (tabOk('view') || hmCan('write.daily')) ? homeLoadDays().catch(() => {}).then(() => homeSoon()) : null,
+        apvWarm().catch(() => {}),
         hmCan('write.prc') ? prcLoad().catch(() => {}) : null
       ]);
       homeAt = Date.now();

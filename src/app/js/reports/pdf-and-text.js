@@ -8,7 +8,6 @@
     const write = o => { try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} };
     const save = (extra) => {
       if(!document.getElementById('adminView')) return;
-      const snap = admSnapshot();
       const prev = read() || {};
       /* اگر کاربر همان موردِ تغییرکرده را خودش بست، دیگر باز نشود */
       let last = prev.last || null;
@@ -16,7 +15,7 @@
         const fr = document.querySelector('#adminView [data-afr="' + CSS.escape(String(last.id)) + '"]');
         if(fr && !fr.classList.contains('open')) last = null;
       }
-      const secs = snap.open.filter(k => !document.querySelector('#adminView .rv[data-id="' + CSS.escape(k) + '"]'));
+      const secs = admOpenKeys().filter(k => !document.querySelector('#adminView .rv[data-id="' + CSS.escape(k) + '"]'));
       write(Object.assign({open: secs, rows: [], at: Date.now(), last}, extra || {}));
     };
     // آخرین موردی که دستش خورده
@@ -36,7 +35,7 @@
           /* فقط پنجره‌های بخش‌ها برمی‌گردند، نه کارت‌های باز */
           const secOnly = k => !!(document.getElementById(k)
             || document.querySelector('#adminView .nf[data-new-kind="' + CSS.escape(k) + '"]'));
-          try{ admRestore({open: (st.open || []).filter(secOnly)}); }catch(e){}
+          try{ admReopen((st.open || []).filter(secOnly)); }catch(e){}
           /* فقط همان موردی که تازه (۳۰ دقیقهٔ اخیر) تغییر کرده، و فقط یک
              بار باز می‌شود. */
           const fresh = st.last && st.last.id && Date.now() - (st.last.at || 0) < 30 * 60000;
@@ -80,10 +79,10 @@
 
   async function doLoadTasks(){
     const box = document.getElementById('taskView');
-    stashTaskFilters();   // وگرنه نوار مسئول و فیلترها با پاک شدن پنجره از بین می‌روند
     const btn = document.getElementById('loadTasks');
     if(btn) btn.disabled = true;
-    if(!document.getElementById('taskInner')) box.innerHTML = '<div class="empty">در حال دریافت فعالیت‌ها...</div>';
+    /* نوار مسئول و فیلترها فقط وقتی بیرون می‌آیند که پنجره پاک می‌شود؛ وگرنه تا پایان دریافت بالای فهرست می‌پریدند */
+    if(!document.getElementById('taskInner')){ stashTaskFilters(); box.innerHTML = '<div class="empty">در حال دریافت فعالیت‌ها...</div>'; }
     try{
       const [bundle] = await Promise.all([fetchBundle(normDate(dateInput.value) || todayShamsi()),
         loadTaskBlockers().catch(() => null)]);
@@ -838,7 +837,7 @@
       tx.textContent = ok ? 'کپی شد ✓' : 'کپی نشد';
       setTimeout(() => { tx.textContent = old; }, 2000);
     }
-    if(!ok) prompt('متن گزارش را از اینجا کپی کنید:', text);
+    if(!ok) askForm('متن گزارش', {text: 'مرورگر اجازهٔ کپی نداد؛ متن را از اینجا بردارید.', kind: 'area', v: text, ok: 'بستن'});
   }
 
   document.getElementById('copyFormBtn').addEventListener('click', e => {

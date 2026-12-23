@@ -431,8 +431,8 @@
     const fx = t.closest('[data-qcfix], [data-qcclose], [data-qcreopen]');
     if(fx){ const id = fx.dataset.qcfix || fx.dataset.qcclose || fx.dataset.qcreopen, n = qc.ncrs.find(x => x.id === id); if(!n) return;
       const kind = fx.hasAttribute('data-qcfix') ? 'fix' : fx.hasAttribute('data-qcclose') ? 'close' : 'reopen';
-      const txt = prompt(kind === 'fix' ? 'اقدام اصلاحی انجام‌شده را بنویسید:' : kind === 'close' ? 'نتیجهٔ بررسی و بستن (اختیاری):' : 'چرا اقدام اصلاحی کافی نبود؟', '');
-      if(txt == null || (kind !== 'close' && !txt.trim())) return;
+      const txt = await askText(kind === 'fix' ? 'ثبت اقدام اصلاحی' : kind === 'close' ? 'بستن عدم انطباق' : 'برگشت به باز', {sub: n.no, kind: 'area', need: kind !== 'close', label: kind === 'fix' ? 'چه کاری انجام شد؟' : kind === 'close' ? 'نتیجهٔ بررسی' : 'چرا اقدام اصلاحی کافی نبود؟', ok: kind === 'fix' ? 'ثبت' : kind === 'close' ? 'بستن' : 'برگرداندن'});
+      if(txt == null) return;
       const st = kind === 'fix' ? 'اقدام اصلاحی' : kind === 'close' ? 'بسته' : 'باز';
       n.st = st; n.log = n.log.concat([{st: kind === 'reopen' ? 'برگشت' : st, by: activeUserName(), d: todayShamsi(), n: txt.trim()}]);
       if(kind === 'fix') n.fix = txt.trim(); if(kind === 'close') n.close = todayShamsi();

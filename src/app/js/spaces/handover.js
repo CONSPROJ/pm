@@ -61,7 +61,7 @@
   const unTell = (who, t, msg) => { if(who && nameKey(who) !== nameKey(activeUserName())) nudgeTo(who, 'تلنگر', t, msg).catch(() => null); };
   /* برگهٔ تحویل همان واحد: باز شدن برگهٔ موجود، یا برگهٔ تازه با اطلاعات کارت واحد */
   async function unHovGo(u){ const x = unHov(u); await regOpen('hov'); if(x) RG.open = x.id; if(!x || x.o.st !== 'done') RG.draft = x ? Object.assign({__id: x.id}, x.o) : Object.assign({u, date: todayShamsi()}, unHovFill(u)); regPaint();
-    const el = document.querySelector('#regM ' + (RG.draft ? '.rg-form' : '.rg-it.open')); if(el) el.scrollIntoView({block: 'start'}); }
+    const el = document.querySelector('#regM ' + (RG.draft ? '.rg-form' : '.rv-pg')); if(el) el.scrollIntoView({block: 'start'}); }
   /* پذیرش درخواست: ایراد تازه، یا باز شدن دوبارهٔ همان ایراد وقتی مالک گفته هنوز درست نشده. شناسهٔ ثابت نمی‌گذارد تلاش دوباره دو ایراد بسازد */
   async function unAccept(q, ctr, due){
     const old = q.re && (fxC.get(FX_SNAG) || []).find(x => x.id === q.re), u = q.id, h = unHov(u);

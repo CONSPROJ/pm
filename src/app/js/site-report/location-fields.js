@@ -300,15 +300,14 @@
     if(ac){ const [k, id] = ac.dataset.coact.split('|'), x = co.list.find(y => y.id === id); if(!x) return;
       let note = '', st = '';
       if(k === 'rev'){ st = 'در بررسی'; }
-      else if(k === 'rej'){ note = prompt('دلیل رد:', ''); if(note == null) return; st = 'رد شد'; }
+      else if(k === 'rej'){ note = await askText('رد', {sub: x.no + ' · ' + x.title, label: 'دلیل', kind: 'area', need: 1, ok: 'رد', bad: 1}); if(note == null) return; st = 'رد شد'; }
       else if(k === 'ok'){
-        const a = prompt('مبلغ تأییدشده (ریال؛ برای کاهش با منفی):', String(x.amt || 0)); if(a == null) return;
-        const dd = prompt('روز تمدید تأییدشده:', String(x.days || 0)); if(dd == null) return;
-        const amt = Math.round(parseFloat(toEn(a).replace(/[^\d.\-]/g, '')) || 0), days = Math.round(moneyNum(dd));
+        const a = await askForm('تأیید', {sub: x.no + ' · ' + x.title, more: [{k: 'days', t: 'روز تمدید تأییدشده', kind: 'num', v: x.days || 0}], label: 'مبلغ تأییدشده (ریال؛ برای کاهش با منفی)', kind: 'num', v: x.amt || 0, need: 1, ok: 'تأیید'}); if(!a) return;
+        const amt = Math.round(parseFloat(a.v) || 0), days = Math.round(moneyNum(a.x.days));
         st = (amt === (x.amt || 0) && days === (x.days || 0)) ? 'تأیید شد' : 'تأیید جزئی';
         x.appr = {by: activeUserName(), d: todayShamsi(), amt, days}; note = st === 'تأیید جزئی' ? 'تأیید ' + tmn(amt) + (days ? ' و ' + days + ' روز' : '') : '';
       }
-      else if(k === 'app'){ const n = prompt('شمارهٔ صورت وضعیتی که این مورد در آن اعمال شد:', ''); if(n == null || !n.trim()) return; x.stNo = n.trim(); st = 'اعمال شد'; note = 'صورت وضعیت ' + n.trim(); }
+      else if(k === 'app'){ const n = await askText('اعمال در صورت وضعیت', {sub: x.no, label: 'شمارهٔ صورت وضعیت', need: 1}); if(!n) return; x.stNo = n.trim(); st = 'اعمال شد'; note = 'صورت وضعیت ' + n.trim(); }
       x.st = st; x.log = x.log.concat([{st, by: activeUserName(), d: todayShamsi(), n: note}]);
       try{ await whPatch(x.id, whPack(x, CO_KEYS)); await ndNotify(CO_NOTE, [x.by], x.no + ': ' + st, x.title + (note ? '\n' + note : ''), x.no); coRender(); }
       catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); }

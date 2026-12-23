@@ -100,17 +100,16 @@
   window.bkOpenEnc = async (obj) => {
     let pass = bkPassGet();
     for(let i = 0; i < 3; i++){
-      if(!pass) pass = prompt('این پشتیبان رمزگذاری شده است. رمز پشتیبان را وارد کنید:', '') || '';
+      if(!pass) pass = await askText('پشتیبان رمزدار', {text: i ? 'با این رمز باز نشد. دوباره بنویسید.' : 'این فایل با رمز ذخیره شده است.', label: 'رمز پشتیبان', kind: 'pass', need: 1, ok: 'باز کردن'}) || '';
       if(!pass) return null;
-      try{ return await bkDecrypt(obj, pass); }catch(e){ pass = ''; showDialog('warn', 'رمز نادرست', 'با این رمز باز نشد. دوباره امتحان کنید.'); }
+      try{ return await bkDecrypt(obj, pass); }catch(e){ pass = ''; }
     }
-    return null;
+    showDialog('warn', 'رمز نادرست', 'سه بار رمز نادرست بود. فایل باز نشد.'); return null;
   };
   async function bkPassSet(){
-    const p1 = prompt('رمز پشتیبان را تعیین کنید (دست‌کم ۸ نویسه).\nبدون این رمز فایل‌های پشتیبان باز نمی‌شوند؛ آن را جایی امن یادداشت کنید:', '');
+    const p1 = await askText('رمز پشتیبان', {text: 'فایل‌های پشتیبان بدون این رمز باز نمی‌شوند؛ آن را جایی امن یادداشت کنید.', label: 'رمز (دست‌کم ۸ نویسه)', kind: 'pass', auto: 'new-password', need: 1, ok: 'ادامه', test: v => v.length < 8 ? 'دست‌کم ۸ نویسه لازم است.' : ''});
     if(p1 == null) return false;
-    if(p1.length < 8){ showDialog('warn', 'رمز کوتاه است', 'رمز پشتیبان باید دست‌کم ۸ نویسه باشد.'); return false; }
-    const p2 = prompt('رمز پشتیبان را دوباره وارد کنید:', ''); if(p2 !== p1){ showDialog('warn', 'یکسان نیست', 'دو رمز یکی نبودند.'); return false; }
+    const p2 = await askText('رمز پشتیبان', {label: 'همان رمز، یک بار دیگر', kind: 'pass', auto: 'new-password', need: 1, test: v => v !== p1 ? 'دو رمز یکی نیستند.' : ''}); if(p2 == null) return false;
     try{ localStorage.setItem(BK_PASS_LS, p1); }catch(e){ showDialog('err', 'ذخیره نشد', 'حافظهٔ این مرورگر در دسترس نیست.'); return false; }
     return true;
   }

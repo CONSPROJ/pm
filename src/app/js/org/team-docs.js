@@ -138,13 +138,6 @@
       const mm = document.getElementById('cdEd'); if(mm) mm.remove(); CD.f = mode === 'ok' ? 'ok' : 'run'; if(TM.pj && TM.pj !== pj) TM.pj = pj;
       shrToast(mode === 'rev' ? 'برای بازبینی ' + rv + ' فرستاده شد' : mode === 'ok' ? 'تأیید تیم ثبت شد' : 'پیش‌نویس ذخیره شد'); if(document.getElementById('orgM')) tmPaint(); else window.orgOpen(co, 'docs'); }
     catch(er){ btn.disabled = false; sp.textContent = t0; showDialog('err', 'ذخیره نشد', friendlyErr(er)); } }
-  /* پنجرهٔ کوچک نظر/بازبین */
-  function cdAsk(title, sub, opt){ return new Promise(res => { const m = fxModal('cdAskM', title, '', '<div class="cdz-ask"><p>' + esc(sub || '') + '</p>' + (opt.sel ? '<label><u>' + esc(opt.selL || 'بازبین') + '</u><select data-cdas>' + opt.sel.map(n => '<option>' + esc(n) + '</option>').join('') + '</select></label>' : '')
-      + '<label><u>' + esc(opt.noteL || 'نظر') + (opt.need ? ' <i class="ib-req">*</i>' : ' (اختیاری)') + '</u><textarea data-cdan rows="4" placeholder="' + esc(opt.ph || '') + '"></textarea></label><div class="cdz-askb"><button type="button" data-cdano="1">انصراف</button><button type="button" class="pri" data-cdaok="1">' + esc(opt.ok || 'ثبت') + '</button></div></div>', false);
-    m.classList.add('cdz-askm'); let done = false; const fin = v => { if(done) return; done = true; m.remove(); res(v); };
-    m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-fxx]') || e.target.closest('[data-cdano]')) fin(null);
-      if(e.target.closest('[data-cdaok]')){ const n = String(m.querySelector('[data-cdan]').value || '').trim(); if(opt.need && !n) return needField(m.querySelector('[data-cdan]'), 'نظر را بنویسید تا تهیه‌کننده بداند چه چیزی اصلاح شود'); fin({note: n, sel: (m.querySelector('[data-cdas]') || {}).value || ''}); } });
-    setTimeout(() => { const t = m.querySelector(opt.sel ? '[data-cdas]' : '[data-cdan]'); if(t) t.focus(); }, 60); }); }
   const cdPatch = (r, patch, ev) => { const m = cdMeta(r); m.L = m.L.concat([Object.assign({by: activeUserName(), at: cdNow()}, ev)]); return tmPatch('docs', r, Object.assign({}, patch, {co_log: cdMetaStr(m)})); };
   /* ---- ارسال رسمی ----
      cdSend: مدارک همین پروژه در یک ترانسمیتال پیش‌پر. cdTo: هر مقصد؛ اگر سند مال آن پروژه نباشد رونوشتش ساخته می‌شود (یا رونوشت نفرستادهٔ قبلی)،
@@ -185,12 +178,12 @@
       if(a === 'send') return cdGo([r]); if(a === 'sendto') return cdPick([r]);
       if((a === 'review' || a === 'approve') && !r.link && !cdMeta(r).src) return showDialog('warn', 'فایل ندارد', 'اول فایل مدرک را پیوست کنید (ویرایش).');
       const RV = cdReviewers(co).all;
-      if(a === 'review' && RV.length){ const x = await cdAsk('فرستادن برای بازبینی', ti + ' برای کدام بازبین فرستاده شود؟', {sel: RV, noteL: 'یادداشت برای بازبین', ok: 'فرستادن'}); if(!x) return;
-        await cdPatch(r, {status: CD_S.rev, owner: x.sel}, {a: 'rev', to: x.sel, note: x.note}); tmNudge(x.sel, 'بازبینی مدرک تیم «' + co + '»', ti + ' از ' + me + ' منتظر بازبینی شماست.'); return done('برای بازبینی ' + x.sel + ' فرستاده شد'); }
-      if(a === 'approve' || a === 'review'){ const x = await cdAsk('تأیید تیم', ti + ' تأیید شود؟ پس از تأیید، سرپرست تیم می‌تواند آن را برای پروژه بفرستد.', {ok: 'تأیید'}); if(!x) return;
-        await cdPatch(r, {status: CD_S.ok}, {a: 'ok', note: x.note}); tmNudge(r.engineer, 'تأیید مدرک تیم «' + co + '»', ti + ' تأیید شد.'); return done('تأیید تیم ثبت شد'); }
-      if(a === 'back'){ const x = await cdAsk('برگشت با نظر', ti + ' برای اصلاح به ' + (r.engineer || 'تهیه‌کننده') + ' برگردد.', {need: 1, noteL: 'چه چیزی اصلاح شود؟', ph: 'مثلاً ابعاد محور ۳ با پلان سازه هماهنگ نیست', ok: 'برگشت'}); if(!x) return;
-        await cdPatch(r, {status: CD_S.back}, {a: 'back', note: x.note}); tmNudge(r.engineer, 'برگشت مدرک تیم «' + co + '»', ti + ' برای اصلاح برگشت خورد.'); return done('برگشت داده شد'); }
+      if(a === 'review' && RV.length){ const x = await askForm('فرستادن برای بازبینی', {sub: ti, more: [{k: 'rv', t: 'بازبین', opts: RV}], label: 'یادداشت برای بازبین', kind: 'area', ok: 'فرستادن'}); if(!x) return;
+        await cdPatch(r, {status: CD_S.rev, owner: x.x.rv}, {a: 'rev', to: x.x.rv, note: x.v}); tmNudge(x.x.rv, 'بازبینی مدرک تیم «' + co + '»', ti + ' از ' + me + ' منتظر بازبینی شماست.'); return done('برای بازبینی ' + x.x.rv + ' فرستاده شد'); }
+      if(a === 'approve' || a === 'review'){ const x = await askForm('تأیید تیم', {sub: ti, text: 'پس از تأیید، سرپرست تیم می‌تواند آن را برای پروژه بفرستد.', label: 'نظر', kind: 'area', ok: 'تأیید'}); if(!x) return;
+        await cdPatch(r, {status: CD_S.ok}, {a: 'ok', note: x.v}); tmNudge(r.engineer, 'تأیید مدرک تیم «' + co + '»', ti + ' تأیید شد.'); return done('تأیید تیم ثبت شد'); }
+      if(a === 'back'){ const x = await askForm('برگشت برای اصلاح', {sub: ti, text: 'به ' + (r.engineer || 'تهیه‌کننده') + ' برمی‌گردد.', need: 1, kind: 'area', label: 'چه چیزی اصلاح شود؟', needT: 'نظر را بنویسید تا تهیه‌کننده بداند چه چیزی اصلاح شود.', ph: 'مثلاً ابعاد محور ۳ با پلان سازه هماهنگ نیست', ok: 'برگشت'}); if(!x) return;
+        await cdPatch(r, {status: CD_S.back}, {a: 'back', note: x.v}); tmNudge(r.engineer, 'برگشت مدرک تیم «' + co + '»', ti + ' برای اصلاح برگشت خورد.'); return done('برگشت داده شد'); }
       if(a === 'pull'){ await cdPatch(r, {status: CD_S.draft, owner: null}, {a: 'edit', note: 'پس گرفته شد'}); return tmPaint(); }
       if(a === 'reopen'){ if(!(await askConfirm('باز کردن برای ویرایش', 'تأیید تیم برداشته می‌شود و مدرک دوباره پیش‌نویس می‌شود.', 'باز کن'))) return; await cdPatch(r, {status: CD_S.draft}, {a: 'edit', note: 'تأیید تیم برداشته شد'}); return tmPaint(); }
       if(a === 'redo'){ const rev = String((parseInt(toEn(String(r.revision || '0')), 10) || 0) + 1);

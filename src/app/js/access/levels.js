@@ -56,7 +56,7 @@
     pk.innerHTML = '<u>کدام تیم؟</u><select class="acx-co"><option value="">— انتخاب تیم —</option>' + L.map(c => '<option value="' + esc(c) + '"' + (c === cur[1] ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '<option value="__new">+ تیم تازه…</option></select>';
   }
   document.addEventListener('change', e => { const t = e.target; if(!t || t.tagName !== 'SELECT') return;
-    if(t.classList.contains('acx-co') && t.value === '__new'){ const n = String(window.prompt('نام تیم (مثلاً نام شرکت مشاور یا پیمانکار):', '') || '').trim(); if(!n){ t.value = ''; return; } const o = document.createElement('option'); o.value = n; o.textContent = n; o.dataset.acxNew = '1'; t.insertBefore(o, t.lastElementChild); t.value = n; return; }
+    if(t.classList.contains('acx-co') && t.value === '__new'){ t.value = ''; askText('تیم تازه', {label: 'نام تیم', ph: 'مثلاً نام شرکت مشاور یا پیمانکار', need: 1}).then(n => { if(!n || !t.isConnected) return; const o = document.createElement('option'); o.value = n; o.textContent = n; o.dataset.acxNew = '1'; t.insertBefore(o, t.lastElementChild); t.value = n; }); return; }
     if(t.querySelector('option[value^="x:"]')) accPickerSync(t); }, true);
   /* ثبت: نوع تیم بیرونی → اتصال به تیم (و نوع پروندهٔ تیم تازه)؛ تیم اصلی → برداشتن اتصال قبلی */
   window.accApply = async (who, sel) => {

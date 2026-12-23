@@ -302,6 +302,6 @@
     const c = t.closest('[data-lvcancel]'); if(c){ leaveCancel(c.dataset.lvcancel); return; }
     const k = t.closest('[data-lvok]'); if(k){ leaveDecide(k.dataset.lvok, true); return; }
     const r = t.closest('[data-lvno]');
-    if(r){ const note = prompt('دلیل رد (اختیاری):', ''); if(note === null) return; leaveDecide(r.dataset.lvno, false, note.trim()); }
+    if(r) askText('رد مرخصی', {label: 'دلیل', why: ['نیروی جایگزین نداریم', 'با کار دیگری تداخل دارد', 'اطلاعات کامل نیست'], ok: 'رد', bad: 1}).then(n => { if(n != null) leaveDecide(r.dataset.lvno, false, n); });
   });
 

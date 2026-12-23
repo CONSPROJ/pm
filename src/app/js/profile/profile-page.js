@@ -571,7 +571,7 @@
       const meName = activeUserName();
       const targets = listNames().filter(n => nameKey(n) !== nameKey(meName));
       if(!targets.length){ showDialog('warn','گیرنده‌ای نیست','فهرست کاربران خالی است.'); return; }
-      if(!confirm('این پیام برای ' + targets.length + ' نفر فرستاده شود؟')) return;
+      if(!await askForm('ارسال پیام گروهی', {text: 'این پیام برای ' + toFa(targets.length) + ' نفر فرستاده می‌شود.', kind: 'none', ok: 'ارسال'})) return;
       btn.disabled = true; btn.textContent = 'در حال ارسال…';
       let failed = 0;
       for(const t of targets){
@@ -592,8 +592,8 @@
 
 
     const lo = document.getElementById('pfLogout');
-    if(lo) lo.addEventListener('click', () => {
-      if(!confirm('از حساب خود خارج می‌شوید؟')) return;
+    if(lo) lo.addEventListener('click', async () => {
+      if(!await askConfirm('خروج از حساب', 'برای ورود دوباره رمز لازم است.', 'خروج')) return;
       try{ localStorage.removeItem('siteLogM.homeCache.v1'); }catch(e){}
       applyUser('');
       document.getElementById('profileModal').hidden = true;
@@ -602,7 +602,7 @@
 
     const la = document.getElementById('pfLogoutAll');
     if(la) la.addEventListener('click', async () => {
-      const pass = prompt('برای خروج از همهٔ دستگاه‌ها، رمز خود را وارد کنید:');
+      const pass = await askText('خروج از همهٔ دستگاه‌ها', {text: 'برای اطمینان، رمز ورود خود را بنویسید.', label: 'رمز', kind: 'pass', need: 1, ok: 'خروج از همه', bad: 1});
       if(!pass) return;
       const r = await authRpc('logout_all', {p_name: activeUserName(), p_hash: await sha256(toEn(pass))});
       if(r && r.ok === true){

@@ -16,6 +16,13 @@ const SCENES = [
   ['hub-match', () => { window.dcOpen('names'); }, '.phb-m'],
   ['hub-loc', () => { window.dcOpen('loc'); }, '.phb-m'],
   ['hub-disc', () => { window.dcOpen('disc'); }, '.phb-m'],
+  /* دفترها: فهرست با نمودار، برگهٔ یک مورد، فرم و پرسش کوتاه (داده: registers-seed.js) */
+  ['reg-rsk', () => { switchTab('tasks'); wsSet('rsk'); }, '#regM .rv-top'],
+  ['reg-cc', () => { switchTab('tasks'); wsSet('cc'); }, '#regM .rv-top'],
+  ['reg-smt', () => { switchTab('tasks'); wsSet('smt'); }, '#regM .rv-g'],
+  ['reg-one', () => { regOpen('ptw').then(() => document.querySelector('#regM .rg-row').click()); }, '#regM .rv-pg'],
+  ['reg-form', () => { regOpen('rsk').then(() => document.querySelector('#regM [data-rgnew]').click()); }, '#regM .rg-form'],
+  ['ask', () => { regOpen('ptw').then(() => { RG.open = regList('ptw').find(x => x.o.st === 'req').id; regPaint(); document.querySelector('#regM .rg-acts .go').click(); }); }, '#askM .ask'],
   ['member-add', () => { window.invHubOpen('new'); }, '#invHubM'],
   ['my-access', () => { window.myAccOpen('fin'); }, '#myaM'],
   ['ac-prj', () => { window.acOpen('prj'); }, '#acM'],

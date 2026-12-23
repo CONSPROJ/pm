@@ -308,7 +308,7 @@
           ZM_DIST.add(zmPairKey(A, B)); try{ clearNetCache(); }catch(e){}
         }else{
           let to = '';
-          if(t.closest('[data-mrren]')){ to = (window.prompt('نام درست برای هر دو:', A.length >= B.length ? A : B) || '').replace(/\s+/g, ' ').trim(); if(!to) return; await mrAlias(A, to); await mrAlias(B, to); }
+          if(t.closest('[data-mrren]')){ to = (await askText('یک نام برای هر دو', {text: '«' + A + '» و «' + B + '»', label: 'نام درست', v: A.length >= B.length ? A : B, need: 1}) || '').replace(/\s+/g, ' ').trim(); if(!to) return; await mrAlias(A, to); await mrAlias(B, to); }
           else{ const keepA = t.closest('[data-mrto]').dataset.mrto === 'a'; to = keepA ? A : B; await mrAlias(keepA ? B : A, to); }
           await zmSaveAlias();
         }
