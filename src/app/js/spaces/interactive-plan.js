@@ -110,6 +110,7 @@
     fxqShell(); m.addEventListener('click', fxPinClick); m.addEventListener('input', fxqInput); m.addEventListener('change', fxqChange);
   }
   window.fxPinsOpen = fxPinsOpen;
+  const fxPinGo = async p => { await fxPinsOpen(p.o.f); fxPin.open = p.id; fxqPinsPaint(); fxqSide(); };
   /* قاب ثابت هر طبقه؛ سنجاق‌ها، نوار و ستون کناری جدا تازه می‌شوند تا تصویر پلان دوباره بارگذاری نشود */
   function fxqShell(){
     const m = document.getElementById('fxPinM'); if(!m) return; const B = m.querySelector('.fx-bd');
@@ -194,6 +195,7 @@
       + fld('مسئول رفع', ro ? '<b>' + esc(p.o.who || '—') + '</b>' : '<input type="text" data-fxqk="who" data-id="' + esc(p.id) + '" list="contractorList" value="' + esc(p.o.who || '') + '" placeholder="پیمانکار یا شخص">')
       + fld('اولویت', ro ? '<b>' + esc((FXQ_PR.find(x => x[0] === (p.o.pr || 'm')) || FXQ_PR[1])[1]) + '</b>' : '<select data-fxqk="pr" data-id="' + esc(p.id) + '" data-nons="1">' + FXQ_PR.map(x => '<option value="' + x[0] + '"' + ((p.o.pr || 'm') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>')
       + fld('مهلت رفع', ro ? '<b>' + esc(toFa(p.o.due || '—')) + '</b>' : '<input type="text" class="date-in" data-fxqk="due" data-id="' + esc(p.id) + '" value="' + esc(toFa(p.o.due || '')) + '" placeholder="۱۴۰۵/۰۹/۲۰" inputmode="numeric">')
+      + (t === 'snag' ? fld('واحد', ro ? '<b>' + esc(p.o.u ? spUnitLb(p.o.u) : '—') + '</b>' : '<select data-fxqk="u" data-id="' + esc(p.id) + '" data-nons="1"><option value="">مشاع یا بیرون واحد</option>' + ((fxqFl().find(f => f.key === p.o.f) || {}).units || []).map(u => '<option value="' + esc(u) + '"' + (p.o.u === u ? ' selected' : '') + '>' + esc(spUnitLb(u)) + '</option>').join('') + '</select>') : '')
       + (t === 'snag' ? fld('دسته', ro ? '<b>' + esc(p.o.cat || '—') + '</b>' : '<select data-fxqk="cat" data-id="' + esc(p.id) + '" data-nons="1"><option value="">—</option>' + FX_SNAG_CAT.map(c => '<option' + (p.o.cat === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>')
         : fld('شدت خطر', ro ? '<b>' + esc(p.o.cat || '—') + '</b>' : '<select data-fxqk="cat" data-id="' + esc(p.id) + '" data-nons="1"><option value="">—</option>' + ['شرایط ناایمن', 'رفتار ناایمن', 'شبه‌حادثه', 'خطر جدی — توقف کار'].map(c => '<option' + (p.o.cat === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>'))
       + '</div>'
@@ -341,22 +343,25 @@
   const FX_SNAG_ST = [['open', 'باز', 'bad'], ['fixed', 'رفع شد', 'warn'], ['ok', 'تأیید شد', 'ok']];
   async function fxSnagOpen(u){
     const f = spFloorOf(u); const m = fxModal('fxSnagM', 'تحویل و ایرادهای ' + esc(spUnitLb(u)), esc(f ? f.label : '') + ' · ایراد را با عکس ثبت کنید و به پیمانکار بسپارید؛ پیمانکار «رفع شد» می‌زند و ناظر تأیید می‌کند', '<div class="fx-wait">در حال خواندن…</div>');
-    m.dataset.u = u; await fxList(FX_SNAG); fxSnagPaint(); m.addEventListener('click', fxSnagClick);
+    m.dataset.u = u; await fxSnagLoad(); fxSnagPaint(); m.addEventListener('click', fxSnagClick);
   }
   window.fxSnagOpen = fxSnagOpen;
   function fxSnagPaint(){
     const m = document.getElementById('fxSnagM'); if(!m) return; const u = m.dataset.u, B = m.querySelector('.fx-bd');
     const L = (fxC.get(FX_SNAG) || []).filter(x => x.o.u === u).sort((a, b) => (a.o.st === 'ok') - (b.o.st === 'ok') || String(b.o.d).localeCompare(String(a.o.d)));
+    const P = fxSnagPins(u).filter(p => fxqSt(p) !== 'ok');
     const n = k => L.filter(x => x.o.st === k).length, pc = L.length ? Math.round(n('ok') / L.length * 100) : 0;
     B.innerHTML = '<div class="fxs-sum"><span class="pv-ring" style="--p:' + pc + '"><b>' + toFa(pc) + '<small>٪</small></b></span><div><b>' + (L.length ? (n('open') ? toFa(n('open')) + ' ایراد باز' : 'همهٔ ایرادها رفع شده') : 'هنوز ایرادی ثبت نشده') + '</b><small>' + toFa(L.length) + ' مورد · ' + toFa(n('fixed')) + ' منتظر تأیید · ' + toFa(n('ok')) + ' تأیید شده</small></div></div>'
       + '<div class="fxs-new"><input type="text" data-fxsn="t" placeholder="شرح ایراد (مثلاً ترک کاشی کف آشپزخانه)"><select data-fxsn="cat" data-nons="1">' + FX_SNAG_CAT.map(c => '<option>' + c + '</option>').join('') + '</select><input type="text" data-fxsn="ctr" list="contractorList" placeholder="پیمانکار مسئول"><button type="button" class="xlh-b" data-fxsph="1">📷 عکس</button><button type="button" class="xlh-b pri" data-fxsadd="1">ثبت ایراد</button></div>'
       + (L.length ? '<div class="fxs-l">' + L.map(x => { const st = FX_SNAG_ST.find(s => s[0] === x.o.st) || FX_SNAG_ST[0];
           return '<div class="fxs-r ' + st[2] + '">' + (x.o.ph ? '<img data-fximg="' + esc(x.o.ph) + '" alt="">' : '<span class="fxs-noim"></span>') + '<div class="fxs-t"><b>' + esc(x.o.t) + '</b><small>' + esc([x.o.cat, x.o.ctr, toFa(x.o.d || ''), x.o.by].filter(Boolean).join(' · ')) + '</small></div>'
-            + '<div class="fxs-st">' + FX_SNAG_ST.map(s => '<button type="button" class="' + (s[0] === x.o.st ? 'on ' + s[2] : '') + '" data-fxsst="' + esc(x.id) + '|' + s[0] + '">' + s[1] + '</button>').join('') + '</div></div>'; }).join('') + '</div>' : '');
+            + '<div class="fxs-st">' + FX_SNAG_ST.map(s => '<button type="button" class="' + (s[0] === x.o.st ? 'on ' + s[2] : '') + '" data-fxsst="' + esc(x.id) + '|' + s[0] + '">' + s[1] + '</button>').join('') + '</div></div>'; }).join('') + '</div>' : '')
+      + (P.length ? '<div class="fxs-pin"><b>روی نقشهٔ طبقه</b>' + P.map(p => '<button type="button" data-fxsgo="' + esc(p.id) + '"><span>' + esc(p.o.n || p.o.ds || 'ایراد') + '</span><small>' + (fxqSt(p) === 'fixed' ? 'منتظر تأیید' : 'باز') + ' ›</small></button>').join('') + '</div>' : '');
     fxImgFill(B);
   }
   async function fxSnagClick(e){
     const t = e.target, m = document.getElementById('fxSnagM'); if(!m) return; const u = m.dataset.u;
+    const g = t.closest('[data-fxsgo]'); if(g){ const p = fxSnagPins(u).find(x => x.id === g.dataset.fxsgo); if(p){ m.remove(); await fxPinGo(p); } return; }
     if(t.closest('[data-fxsph]')){ const f = await fxPick('image/*'); if(!f) return; const b = t.closest('[data-fxsph]'); b.textContent = 'در حال بارگذاری…'; try{ m.__ph = await uploadS3Any(f, null, 'snag'); b.textContent = '✓ عکس'; b.classList.add('pri'); }catch(er){ b.textContent = '📷 عکس'; showDialog('err', 'بارگذاری نشد', friendlyErr(er)); } return; }
     if(t.closest('[data-fxsadd]')){ const v = k => String((m.querySelector('[data-fxsn="' + k + '"]') || {}).value || '').trim(); if(!v('t')){ showDialog('warn', 'شرح ایراد', 'شرح ایراد را بنویسید.'); return; }
       const o = {u, t: v('t').slice(0, 160), cat: v('cat'), ctr: v('ctr').slice(0, 60), st: 'open', d: todayShamsi(), by: fxMe()}; if(m.__ph) o.ph = m.__ph;
@@ -364,6 +369,9 @@
     const sb = t.closest('[data-fxsst]'); if(sb){ const [id, st] = sb.dataset.fxsst.split('|'); const x = (fxC.get(FX_SNAG) || []).find(y => y.id === id); if(!x) return;
       try{ await fxPut(FX_SNAG, id, Object.assign({}, x.o, {st, [st === 'fixed' ? 'fx' : st === 'ok' ? 'okd' : 'rd']: todayShamsi(), [st + 'By']: fxMe()})); fxSnagPaint(); try{ spRender(); }catch(er){} }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } }
   }
-  /* شمار ایرادهای باز هر واحد (برای کارت واحد و نمای ساختمان) */
-  function fxSnagCount(u){ const L = fxC.get(FX_SNAG); if(!L){ fxList(FX_SNAG).then(() => { try{ spRender(); }catch(e){} }); return null; } return L.filter(x => x.o.u === u && x.o.st !== 'ok').length; }
+  /* ایرادهای یک واحد دو جا ثبت می‌شوند: چک‌لیست خود واحد و سنجاق «ایراد» روی نقشه با همان واحد؛ شمارش و شرط تحویل هر دو را می‌بیند */
+  const fxSnagPins = u => (fxC.get(FX_PIN) || []).filter(p => fxqT(p) === 'snag' && p.o.u === u);
+  const fxSnagLoad = force => Promise.all([fxList(FX_SNAG, force), fxList(FX_PIN, force)]);
+  function fxSnagCount(u){ const L = fxC.get(FX_SNAG); if(!L || !fxC.has(FX_PIN)){ fxSnagLoad().then(() => { try{ spRender(); }catch(e){} }); return null; }
+    return L.filter(x => x.o.u === u && x.o.st !== 'ok').length + fxSnagPins(u).filter(p => fxqSt(p) !== 'ok').length; }
   window.fxSnagCount = fxSnagCount;

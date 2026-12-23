@@ -20,6 +20,7 @@
     {k:'team', t:'تیم من', s:'گزارش امروز، کارهای باز و دیرکرد هر نفر زیرمجموعه', c:'#7a5bc4', ic:() => HM_I.people, ok:() => { try{ return can('team.progress'); }catch(e){ return false; } }, go:() => window.teamOpen()},
     {k:'mc', t:'ماشین‌آلات', s:'فهرست دستگاه‌ها، کارکرد روزانه و خرابی', c:'#5b6b7d', area:'mcArea', ic:() => HM_I.mc, ok:() => !!(window.mcVisible && window.mcVisible())},
     {k:'co', t:'دستور تغییر', s:'تغییر کار، ادعای پیمانکار و تمدید مدت', c:'#b5527e', area:'coArea', ic:() => HM_I.co, ok:() => !!(window.coVisible && window.coVisible())},
+    {k:'iss', t:'ایرادها و موانع', s:'مانع، ایراد تحویل، NCR و ایمنی؛ هر چه باز مانده در یک فهرست', c:'#c4553f', ic:() => WS_GI('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/>'), ok:() => window.issVisible(), go:() => issOpen('')},
     {k:'ptw', inside:'hse', t:'مجوز کار', s:'کار در ارتفاع، گرم، حفاری، فضای بسته و برق', c:'#c4553f', ic:() => REG_I.ptw, ok:() => regCan('reg.ptw') || regCan('reg.ptw.ok'), go:() => regOpen('ptw')},
     {k:'mrc', inside:'wh', t:'ورود مصالح', s:'بارنامه، تطبیق با خرید، بازرسی و ورود به انبار', c:'#b07f12', ic:() => REG_I.mrc, ok:() => regCan('reg.mrc') || regCan('reg.qc.ok'), go:() => regOpen('mrc')},
     {k:'rfi', t:'RFI', s:'سؤال فنی از مشاور یا طراح با مهلت پاسخ', c:'#3b6ea5', ic:() => REG_I.rfi, ok:() => regCan('reg.rfi') || regCan('reg.rfi.ok'), go:() => regOpen('rfi')},
@@ -129,7 +130,7 @@
     B.addEventListener('dragover', e => { if(dk) e.preventDefault(); });
     B.addEventListener('drop', e => { const li = e.target.closest('.ws-li'); if(!li || !dk || li.dataset.wsk === dk) return; e.preventDefault(); const to = o.indexOf(li.dataset.wsk); o.splice(o.indexOf(dk), 1); o.splice(to, 0, dk); dk = ''; re(); }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-wslay]')){ e.preventDefault(); e.stopPropagation(); window.wsLayEdit(); } }, true);
-  const WS_GOF = {admin:'eng', cf:'fin', att:'hr', pgp:'pln', disc:'eng', team:'hr', trn:'eng', mdr:'eng', dly:'fld', apv:'fld', tasks:'fld', crew:'fld', wrk:'fld', gl:'fld', sch:'pln', la:'pln', fc:'pln', rsk:'pln', mtg:'pln', qc:'qhs', itp:'qhs', con:'qhs', hse:'qhs', ptw:'qhs', rfi:'eng', smt:'eng', cad:'eng', cut:'eng', prc:'res', mrc:'res', wh:'res', rcn:'res', mc:'res', mnt:'res', qt:'fin', co:'fin', cc:'fin', ib:'fin', vnd:'fin', rc:'ana', wkr:'ana', kpi:'ana', pf:'ana', ctr:'hr', org:'hr', leave:'hr', sp:'prj', hov:'prj'};
+  const WS_GOF = {admin:'eng', cf:'fin', att:'hr', pgp:'pln', disc:'eng', team:'hr', trn:'eng', mdr:'eng', dly:'fld', apv:'fld', tasks:'fld', crew:'fld', wrk:'fld', gl:'fld', sch:'pln', la:'pln', fc:'pln', rsk:'pln', mtg:'pln', iss:'fld', qc:'qhs', itp:'qhs', con:'qhs', hse:'qhs', ptw:'qhs', rfi:'eng', smt:'eng', cad:'eng', cut:'eng', prc:'res', mrc:'res', wh:'res', rcn:'res', mc:'res', mnt:'res', qt:'fin', co:'fin', cc:'fin', ib:'fin', vnd:'fin', rc:'ana', wkr:'ana', kpi:'ana', pf:'ana', ctr:'hr', org:'hr', leave:'hr', sp:'prj', hov:'prj'};
   const WS_GOK = Object.keys(WS_GOF), wsGofOrd = (a, b) => { const i = WS_GOK.indexOf(a.k), j = WS_GOK.indexOf(b.k); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); };
   const wsMod = k => WS_MODS.find(x => x.k === k);
   /* ====== بخش‌های فعال پروژه ======
@@ -302,7 +303,7 @@
   const RX_ALLK = () => WS_MODS.map(x => x.k);
   const RX_DEF = {
     site: () => RX_ALLK().filter(k => ['pf', 'cc', 'fc', 'vnd', 'wkr', 'rsk'].indexOf(k) === -1),
-    core: () => ['tasks', 'la', 'apv', 'crew', 'wrk', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'sch', 'mtg', 'gl', 'leave', 'team', 'cad', 'org', 'qc', 'hse', 'itp', 'con', 'ptw', 'mrc', 'dly'],
+    core: () => ['tasks', 'iss', 'la', 'apv', 'crew', 'wrk', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'sch', 'mtg', 'gl', 'leave', 'team', 'cad', 'org', 'qc', 'hse', 'itp', 'con', 'ptw', 'mrc', 'dly'],
     cons: () => ['tasks', 'apv', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'itp', 'sch', 'mtg', 'cad', 'gl', 'leave'],
     ctr: () => ['tasks', 'apv', 'ib', 'rfi', 'smt', 'ptw', 'mrc', 'qt', 'sch', 'mtg', 'gl', 'leave'],
     emp: () => ['apv', 'tasks', 'ib', 'rc', 'wkr', 'kpi', 'fc', 'pf', 'sch', 'mdr', 'rsk', 'mtg', 'gl']};
@@ -422,6 +423,7 @@
         const mine = wh.reqs.filter(r => nameKey(r.by) === me0 && (r.st === 'در انتظار تأیید' || r.st === 'تأیید شد')).length;
         const toRecv = wh.moves.filter(m => (m.t === 'out' || m.t === 'loan') && !m.recv && nameKey(m.to) === me0).length;
         return toRecv ? {t: toFa(toRecv) + ' تحویل منتظر تأیید شما', n: toRecv, hot:true} : mine ? {t: toFa(mine) + ' درخواست در جریان', n: mine} : null; }
+      if(k === 'iss') return issHint();
       if(k === 'qc'){ if(!qc.t) return null; const wait = qc.irs.filter(r => r.st === 'در انتظار بازرسی').length, ncr = qc.ncrs.filter(n => n.st !== 'بسته').length;
         const b = []; if(wait) b.push(toFa(wait) + ' بازرسی منتظر'); if(ncr) b.push(toFa(ncr) + ' NCR باز');
         return b.length ? {t: b.join('، '), n: wait + ncr, hot: !!wait} : {t:'بازرسی باز یا NCR نیست', ok:true}; }
@@ -445,6 +447,7 @@
     try{ if(vis('mc')) J.push(mcLoad()); }catch(e){}
     try{ if(vis('prc')) J.push(prcLoad()); }catch(e){}
     try{ if(vis('hse')) J.push(hseLoad()); }catch(e){}
+    try{ if(vis('iss')) J.push(issLoad()); }catch(e){}
     Promise.all(J.map(p => Promise.resolve(p).catch(() => null))).then(() => { if(!ws.cur) wsPaint(); });
   }
   /* فرم «ثبت تازه» هر بخش، از همان فهرست ثبت‌های خانه */

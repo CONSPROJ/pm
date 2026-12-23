@@ -136,7 +136,7 @@
           r.people ? '<span>' + esc(r.people) + '</span>' : '', '<span class="hsc-by">ثبت: ' + esc(r.by || '') + '</span>'].filter(Boolean).join('<i></i>') + '</div>'
       + files
       + (F.on ? '<div class="hsc-fine"><b>جریمهٔ ' + esc(F.target || '') + '</b><span>' + esc(F.name || '') + '</span>'
-          + (F.amount ? '<em>' + esc(toFa((parseInt(toEn(String(F.amount)).replace(/\D/g, ''), 10) || 0).toLocaleString('en-US'))) + ' تومان</em>' : '') + (F.reason ? '<small>' + esc(F.reason) + '</small>' : '') + '</div>' : '')
+          + (F.amount ? '<em>' + esc(toFa((parseInt(toEn(String(F.amount)).replace(/\D/g, ''), 10) || 0).toLocaleString('en-US'))) + ' تومان</em>' : '') + (F.reason ? '<small>' + esc(F.reason) + '</small>' : '') + (F.target === 'کارگر' && F.name && can('write.crew') ? (F.wrk ? '<small class="ok">در حضور کارگران ثبت شد · ' + esc(toFa(F.wrk)) + '</small>' : '<button type="button" class="mini" data-hsfwrk="' + esc(r.id) + '">ثبت در حضور کارگران</button>') : '') + '</div>' : '')
       + '<div class="hsc-a"><button type="button" class="mini hsc-pr" data-hsprint="' + esc(r.id) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 18H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>چاپ / PDF</button>'
       +   (canEd ? '<button type="button" class="mini" data-hsedit="' + esc(r.id) + '">ویرایش</button><button type="button" class="mini danger" data-hsdel="' + esc(r.id) + '">حذف</button>' : '') + '</div>'
       + '</article>';
@@ -173,6 +173,9 @@
     const chip = (k, t, n, cls) => '<button type="button" class="' + (f === k ? 'on' : '') + (cls ? ' ' + cls : '') + (n === 0 && k !== 'all' ? ' is-zero' : '') + '" data-hsf="' + k + '">' + t + (n != null ? ' <em>' + toFa(n) + '</em>' : '') + '</button>';
     const o = L.filter(hseActOpen), lt = o.filter(r => hseActLate(r)).length;
     /* ۸۶۱: قطعه‌های مشترک میز کار — نوار شاخص، نوار فرمان، ردیف فیلتر و پیام خالی مثل انبار و کنترل کیفیت */
+    /* مشاهده‌های ایمنی روی نقشه جای خودشان می‌مانند؛ این‌جا فقط شمارش و راه رسیدن */
+    const pins = wsCan('pln') ? fxC.get(FX_PIN) : [], nPin = (pins || []).filter(p => fxqT(p) === 'hse' && fxqSt(p) !== 'ok').length;
+    if(!pins) fxList(FX_PIN).then(() => hseRender());
     const kp = (v, t, sub, cls, fk) => wsKpi(v, t, sub, cls, fk ? 'data-hsf="' + fk + '"' : '');
     return '<div class="hsl hs2 wh-in">'
       + '<div class="wh-kpis">' + kp(toFa(mon.length), 'گزارش این ماه', toFa(L.length) + ' در کل', '', 'all')
@@ -180,7 +183,7 @@
       +   kp(toFa(o.length), 'اقدام اصلاحی باز', lt ? toFa(lt) + ' دیرکرد' : 'بی‌دیرکرد', lt ? 'bad' : '', 'open')
       +   kp(toFa(fines.length), 'جریمه', fineSum ? toFa(fineSum.toLocaleString('en-US')) + ' تومان' : '—', '', 'fine') + '</div>'
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>'
-      +   '<div class="wh-tba"><button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
+      +   '<div class="wh-tba">' + (nPin ? '<button type="button" class="mini" data-hspins="1" title="مشاهده‌های ایمنی باز روی نقشهٔ طبقات">روی نقشه <b>' + toFa(nPin) + '</b></button>' : '') + '<button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
       + '<div class="arc-chips">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
       +   '<span class="hs2-sep"></span>' + chip('high', 'شدید', L.filter(r => r.sev === 'high').length) + chip('open', 'اقدام باز', o.length) + (lt ? chip('late', 'دیرکرد', lt, 'bad') : '') + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
@@ -191,6 +194,20 @@
         : '<div class="arc-none"><b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
       + '</div>';
   }
+  /* جریمهٔ کارگر از گزارش HSE: برگهٔ همان کارگر در حضور کارگران با دلیل آماده باز می‌شود؛ روز و تأیید از همان مسیر همیشگی جریمه */
+  async function hseFineWrk(r){
+    if(!r) return; await wrkLoadWorkers(); const k = nameKey(r.fine.name), w = workersLive.find(x => nameKey(x.name) === k);
+    if(!w){ showDialog('warn', 'کارگر پیدا نشد', '«' + r.fine.name + '» در فهرست کارگران فعال امروز نیست. نام را در گزارش اصلاح کنید یا کارگر را در «حضور کارگران» اضافه کنید.'); return; }
+    switchTab('tasks'); wsSet('wrk'); wshOpen('daily', w.code || w.name);
+    Object.assign(wsh, {tab: 'fine', ewhy: 'ایمنی — ' + r.code + (r.fine.reason ? ' — ' + r.fine.reason : ''), hse: r}); wshPaint();
+  }
+  /* پس از ثبت جریمه: روی گزارش می‌ماند تا دوباره ثبت نشود */
+  async function hseFineDone(r){
+    const fine = Object.assign({}, r.fine, {wrk: todayShamsi()});
+    await supaFetch('nudges?id=eq.' + encodeURIComponent(r.id), {method: 'PATCH', body: {message: hsePack(Object.assign({}, r, {fine}))}}); r.fine = fine;
+  }
+  /* جریمه‌های ایمنی یک پیمانکار که هنوز در کسورات هیچ صورت وضعیتی نیامده؛ used: عنوان کسرهای ثبت‌شده */
+  const hseFinesOf = (name, used) => hseState.list.filter(r => r.fine && r.fine.on && r.fine.target === 'پیمانکار' && hseAmt(r) && ctrSame(r.fine.name || r.ctr, name) && !issUsed(r.code, used));
   function hsePrint(html, title){
     prPrint(html, title, {ready: area => area.querySelectorAll('.hse-pr .ph img').forEach(x => { if(!x.naturalWidth) x.outerHTML = '<span class="nx">عکس در دسترس نیست</span>'; })});
   }
@@ -537,6 +554,8 @@
     const fc = t.closest('[data-hsf]'); if(fc){ hseState.f = fc.dataset.hsf; hseState.sel = ''; hseRender(); return; }
     const sl = t.closest('[data-hssel]'); if(sl){ const id = sl.dataset.hssel; hseState.sel = (hseState.sel === id && window.innerWidth < 1100) ? '' : id; hseRender();
       if(window.innerWidth < 1100 && hseState.sel) setTimeout(() => { const n = document.querySelector('#hseArea [data-hssel="' + CSS.escape(id) + '"]'); if(n) n.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 30); return; }
+    const fw = t.closest('[data-hsfwrk]'); if(fw){ hseFineWrk(hseState.list.find(x => x.id === fw.dataset.hsfwrk)); return; }
+    if(t.closest('[data-hspins]')){ issOpen('hse'); return; }
     const pr = t.closest('[data-hsprint]'); if(pr){ window.hseOnePdf(pr.dataset.hsprint); return; }
     if(t.closest('[data-hslpdf]')){ const L = hseShown(); const fl = hseState.f === 'all' ? 'همهٔ گزارش‌ها' : ((HSE_TYPES.find(x => x[0] === hseState.f) || [])[1] || {open:'اقدام باز', late:'اقدام دیرکرد', fine:'جریمه‌دار', high:'شدید'}[hseState.f] || '');
       hseRepPdf(L, fl + (hseState.q ? ' · جست‌وجو: ' + hseState.q : '') + ' · ' + toFa(L.length) + ' گزارش'); return; }

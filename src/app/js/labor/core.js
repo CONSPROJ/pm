@@ -454,6 +454,7 @@
     wrkLog.get(k).push({by: me, at: new Date().toISOString(), text, prev: null, ev});
     if(typeof invalidateNudges === 'function') invalidateNudges();
     shrToast(s.tab === 'fine' ? (st === 'pending' ? 'جریمه برای تأیید فرستاده شد' : 'جریمه اعمال شد') : 'تشویقی ثبت شد');
+    if(s.hse && s.tab === 'fine'){ await hseFineDone(s.hse); s.hse = null; }
     s.tab = ''; s.ewhy = ''; s.n = 1; s.u = 'روز';
     wshPaint(); wrkRepaintList(s.key);
   }

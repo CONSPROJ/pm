@@ -46,6 +46,8 @@
     root.querySelectorAll('[data-tklv]').forEach(x => x.classList.toggle('on', open.indexOf(x.dataset.tklv) !== -1));
     tklOpen = open; try{ localStorage.setItem('siteLogM.tkLv', JSON.stringify(open)); }catch(err){}
   });
+  /* کار یک مدیر که این کاربر اجازهٔ دیدنش را ندارد (task.seeMgr) */
+  const taskOfMgr = p => { try{ return p !== 'بدون مسئول' && !canAny('task.seeMgr') && nameKey(p) !== nameKey(activeUserName()) && !isAdminName(p) && canUser(p, 'home.mgr'); }catch(e){ return false; } };
   /* نام‌های لیست فعالیت در دو دسته: پرسنل (کاربران سامانه) و خارج سازمان
      (کارفرما و پیمانکارانی که سندی در گردش آن‌هاست). people: نام → ردیف‌ها */
   function taskPeopleSplit(people, forced){
@@ -65,11 +67,7 @@
     /* ترتیب بر اساس سمت (مدیر پروژه، سرپرست، دفتر فنی، مهندسین…)، بعد سطح و نام */
     const byRank = (a,b) => ((a === 'بدون مسئول') - (b === 'بدون مسئول')) || ((lv(a) === 50) - (lv(b) === 50)) || roleRank(a) - roleRank(b) || lv(a) - lv(b) || byName(a,b);
     /* دیدن کارهای دیگران: ادمین و مدیریت همه را می‌بینند؛ بقیه همه را جز کارهای مدیر/ادمین */
-    const meK = nameKey(activeUserName());
-    let seeMgr = false; try{ seeMgr = canAny('task.seeMgr'); }catch(e){}
-    const hideMgr = p => { if(seeMgr || p === 'بدون مسئول' || nameKey(p) === meK) return false;
-      try{ return !isAdminName(p) && canUser(p, 'home.mgr'); }catch(e){ return false; } };
-    const inNames  = Array.from(people.keys()).filter(p => !isOut(p) && !hideMgr(p)).sort(byRank);
+    const inNames  = Array.from(people.keys()).filter(p => !isOut(p) && !taskOfMgr(p)).sort(byRank);
     const outNames = Array.from(people.keys()).filter(isOut)
       .sort((a,b) => (a === 'کارفرما' ? -1 : b === 'کارفرما' ? 1 : byName(a,b)));
     const head = (t, n) => '<div class="tk-grp-h"><b>' + t + '</b><u>' + toFa(n) + '</u></div>';

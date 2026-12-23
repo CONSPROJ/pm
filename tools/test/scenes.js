@@ -12,6 +12,7 @@ const SCENES = [
   ['wrk', () => { switchTab('tasks'); wsSet('wrk'); }],
   ['people', () => { switchTab('tasks'); wsSet('ctr'); }],
   /* تطبیق و اصلاح داده‌ها (یک‌جا)، افزودن عضو و تنظیمات پروژه */
+  ['issues', () => { window.issOpen(''); }, '#issM'],
   ['hub-match', () => { window.dcOpen('names'); }, '.phb-m'],
   ['hub-loc', () => { window.dcOpen('loc'); }, '.phb-m'],
   ['hub-disc', () => { window.dcOpen('disc'); }, '.phb-m'],

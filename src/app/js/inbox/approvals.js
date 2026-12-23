@@ -70,7 +70,7 @@
     const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rg-' + k);
     if(!document.getElementById('rgPrList')){ const dl = document.createElement('datalist'); dl.id = 'rgPrList'; document.body.appendChild(dl); }
     try{ await prcLoad(); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
-    if(k === 'hov'){ try{ await fxList(FX_SNAG); }catch(e){} }
+    if(k === 'hov'){ try{ await fxSnagLoad(); }catch(e){} }
     await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
     m.addEventListener('click', regClick);
     m.addEventListener('change', e => { const s = e.target; if(s.matches('[data-rgfl]')){ RG.fl = s.value; regPaint(); return; } if(s.matches('[data-rgck]')){ s.closest('label').classList.toggle('on', s.checked); return; }

@@ -439,6 +439,7 @@
           + '<div class="field"><label>پیش‌پرداخت پرداخت‌شده (ریال)<small>اگر با مبلغ قرارداد فرق دارد</small></label><input type="text" inputmode="numeric" class="a-cAdvPd money-in" value="' + esc(mv(A.pd)) + '" placeholder="همان مبلغ پیش‌پرداخت"><small class="af-tm"></small></div>'
           + '</div><div class="cadv-s" data-cadvs="1"></div></div>'; })();
   }
+  const sfDedRow = d => '<div class="sf-d"><input type="text" class="sf-dt" value="' + esc(d.t || '') + '" placeholder="عنوان، مثلاً بیمه"><input type="text" inputmode="numeric" class="sf-da money-in" value="' + esc(d.a ? moneyFa(String(d.a)) : '') + '" placeholder="ریال"><button type="button" class="sp-x" data-sfdrm="1" aria-label="حذف">×</button></div>';
   function sfFormHtml(r){
     const ck = sfCKey(pick(r,AD.sCno), pick(r,AD.sName)), no = sfNo(pick(r,AD.sNo)), f = (ck && isFinite(no) && SF_S.get(ck + '¦' + no)) || {};
     const pv = sfPrev(ck, no, pick(r,AD.id)), ret = f.ret != null ? f.ret : (sfRetOf(ck) != null ? sfRetOf(ck) : '');
@@ -456,8 +457,8 @@
             + '<label><u>مبلغ پیش‌پرداخت <em class="sf-adv-src">' + (A.adv ? 'طبق قرارداد' : 'در قرارداد ثبت نشده') + '</em></u><input type="text" inputmode="numeric" class="a-sfAdv money-in" value="' + esc(adv ? moneyFa(String(adv)) : '') + '" placeholder="ریال"></label>'
             + '<label><u>استهلاک پیش‌پرداخت (٪) <em class="sf-adv-rem"></em></u><input type="text" inputmode="decimal" class="a-sfAdvP" value="' + esc(ap != null && ap !== '' ? toFa(ap) : '') + '" placeholder="مثلاً ۷۰"></label>'
             + sfPartHtml(A.on, f, pv) + '</div>'; })()
-      + '<div class="sf-ds"><u>کسورات خاص</u><div class="sf-dl">' + ded.map(d => '<div class="sf-d"><input type="text" class="sf-dt" value="' + esc(d.t || '') + '" placeholder="عنوان، مثلاً بیمه"><input type="text" inputmode="numeric" class="sf-da money-in" value="' + esc(mv(d.a)) + '" placeholder="ریال"><button type="button" class="sp-x" data-sfdrm="1" aria-label="حذف">×</button></div>').join('') + '</div>'
-      +   '<button type="button" class="pg-lk" data-sfdadd="1">+ کسر تازه</button></div>'
+      + '<div class="sf-ds"><u>کسورات خاص</u><div class="sf-dl">' + ded.map(sfDedRow).join('') + '</div>'
+      +   '<button type="button" class="pg-lk" data-sfdadd="1">+ کسر تازه</button><div class="sf-hse"></div></div>'
       + '<div class="sf-out"></div></div>';
   }
   /* پیش‌پرداخت فقط بر تأمین یا اجرا: ناخالص تجمعی همان بخش (و تجمعی همان بخش در صورت وضعیت قبلی) */
@@ -504,7 +505,7 @@
     if(t.matches && t.matches('.a-sfPrev')) t.__user = true;
   });
   document.addEventListener('click', e => {
-    const ad = e.target.closest && e.target.closest('[data-sfdadd]'); if(ad){ const L = ad.parentElement.querySelector('.sf-dl'); L.insertAdjacentHTML('beforeend', '<div class="sf-d"><input type="text" class="sf-dt" placeholder="عنوان، مثلاً بیمه"><input type="text" inputmode="numeric" class="sf-da money-in" placeholder="ریال"><button type="button" class="sp-x" data-sfdrm="1" aria-label="حذف">×</button></div>'); L.lastChild.querySelector('input').focus(); return; }
+    const ad = e.target.closest && e.target.closest('[data-sfdadd]'); if(ad){ const L = ad.parentElement.querySelector('.sf-dl'); L.insertAdjacentHTML('beforeend', sfDedRow({})); L.lastChild.querySelector('input').focus(); return; }
     const rm = e.target.closest && e.target.closest('[data-sfdrm]'); if(rm){ const bx = rm.closest('.sf'); rm.closest('.sf-d').remove(); sfPaint(bx); return; }
     /* ذخیرهٔ فرم: مبالغ صورت وضعیت و حسن انجام کار قرارداد هم ثبت می‌شوند */
     const sv = e.target.closest && e.target.closest('[data-save]'); if(!sv) return;
@@ -549,5 +550,15 @@
     if(t.matches('.cadv input')){ cadvSync(t.closest('.cadv'), t.classList.contains('a-cAdvR') ? 'r' : t.classList.contains('a-cAdv') ? 'a' : t.classList.contains('a-cAdvOn') ? 'amt' : ''); return; }
     if(t.classList.contains('a-cAmount')){ const root = t.closest('.af, .ab-admf, form') || document; root.querySelectorAll('.cadv').forEach(b => cadvSync(b, 'amt')); } }, true);
   onAdded('.cadv:not([data-cadv])', b => { b.setAttribute('data-cadv', '1'); try{ cadvSync(b, ''); }catch(e){} }, {now: true});
+  /* جریمه‌های ایمنی ثبت‌شدهٔ همین پیمانکار: یادآوری با یک دکمه؛ تا کاربر نزند چیزی کم نمی‌شود (جریمه به تومان، کسر به ریال) */
+  function sfHse(b){
+    const s = b.querySelector('.sf-hse'), n = ((b.closest('.af') || document).querySelector('.a-sParty') || {}).value; if(!s || !wsCan('hse')) return;
+    hseLoad().then(() => { const used = Array.from(b.querySelectorAll('.sf-dt')).map(i => i.value); SF_S.forEach(o => (o.ded || []).forEach(d => used.push(d.t)));
+      b.__hse = n ? hseFinesOf(n, used) : []; const t = b.__hse.reduce((x, r) => x + hseAmt(r), 0);
+      s.innerHTML = t ? '<span>' + toFa(b.__hse.length) + ' جریمهٔ ایمنی این پیمانکار (' + toFa(t.toLocaleString('en-US')) + ' تومان) هنوز در صورت وضعیتی کسر نشده</span><button type="button" class="pg-lk" data-sfhse="1">افزودن به کسورات</button>' : ''; }).catch(() => {});
+  }
+  document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('[data-sfhse]'); if(!h) return; const b = h.closest('.sf');
+    b.querySelector('.sf-dl').insertAdjacentHTML('beforeend', b.__hse.map(r => sfDedRow({t: 'جریمهٔ ایمنی ' + r.code, a: hseAmt(r) * 10})).join('')); sfPaint(b); sfHse(b); });
+  document.addEventListener('change', e => { if(e.target.matches && e.target.matches('.a-sParty')){ const b = (e.target.closest('.af') || document).querySelector('.sf'); if(b) sfHse(b); } });
   /* فرم که باز شد، خلاصهٔ محاسبه نقاشی شود */
-  onAdded('.sf:not([data-sfp])', b => { b.setAttribute('data-sfp', '1'); try{ sfPaint(b); }catch(e){} });
+  onAdded('.sf:not([data-sfp])', b => { b.setAttribute('data-sfp', '1'); try{ sfPaint(b); sfHse(b); }catch(e){} });
