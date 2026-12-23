@@ -98,7 +98,7 @@
   window.nmIsNew = nmIsNew;
   const zmPairKey = (a, b) => [zmKey(a), zmKey(b)].sort().join('¦');
   function zmKey(v){
-    return toEn(String(v == null ? '' : v)).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/ç/g, 'c')
+    return faFold(toEn(String(v == null ? '' : v)).toLowerCase()).replace(/ç/g, 'c')
       .replace(/[\s\-_.‌ٔ]/g, '');
   }
   function zmRebuild(){

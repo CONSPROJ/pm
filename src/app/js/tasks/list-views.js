@@ -113,7 +113,7 @@
   const DA_KIND = 'دیسیپلین خودکار', DA_SEP = '¦';
   let daMap = new Map();          // 'p:key' | 'c:key' → دیسیپلینی که خودکار گذاشته شد
   let daDone = false, daBusy = false;
-  const daNorm = t => String(t || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200f\u0654\u064b-\u065f]/g, ' ').replace(/أ/g, 'ا').replace(/\s+/g, ' ').trim();
+  const daNorm = t => faFold(String(t || '')).replace(/[\u200c\u200f\u0654\u064b-\u065f]/g, ' ').replace(/أ/g, 'ا').replace(/\s+/g, ' ').trim();
   /* ترتیب مهم است: «سنگ نما» نما است نه نازک‌کاری، «لوله‌کش گاز» مکانیکال */
   const DA_RULES = [
     {k:'الکتریکال', n:/الکتریکال|برق/, w:/برق|الکتر|کابل|سیم ?کش|روشنایی|تابلو|جریان ضعیف|دوربین|اعلام حریق|ارتینگ|ژنراتور|\bups\b|نورپرداز/i},

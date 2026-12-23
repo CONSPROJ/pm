@@ -19,7 +19,7 @@
     if(d.open) pcState.open.add(d.dataset.pmg); else pcState.open.delete(d.dataset.pmg);
   }, true);
   /* جست‌وجو در مرکز دسترسی: عنوان، گروه و توضیح هر اجازه؛ در زبانهٔ افراد، نام و سمت هم */
-  const pcNorm = v => toEn(String(v || '')).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').toLowerCase();
+  const pcNorm = v => faFold(toEn(String(v || ''))).replace(/\u200c/g, ' ').toLowerCase();
   const pcHit = (txt, q) => !q || pcNorm(q).split(/\s+/).filter(Boolean).every(w => pcNorm(txt).indexOf(w) !== -1);
   const PC_I = {
     lv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="17" r="1.6" fill="currentColor"/></svg>',

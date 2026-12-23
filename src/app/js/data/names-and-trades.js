@@ -2,7 +2,7 @@
      هر ردیف = یک نوشته؛ «املای درست» را بنویسید ← پیش‌نمایش (تغییر نام / یکی شدن با موجود) ← «ثبت».
      املاهای شبیه زیر همان ردیف (یک کلیک = همان املا)، «جدا هستند»، فیلتر و مرتب‌سازی، انتخاب گروهی. */
   const gx = {q: {}, f: {}, ty: {}, so: {}, sel: new Set(), ed: new Map(), lim: {}};
-  const gxClean = v => String(v == null ? '' : v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+  const gxClean = v => faFold(String(v == null ? '' : v)).replace(/\s+/g, ' ').trim();
   const gxNorm = v => gxClean(v).replace(/[‌\s]+/g, '').toLowerCase();
   function gxData(k){
     const A = GM[k], I = A.items(); if(!I) return null;

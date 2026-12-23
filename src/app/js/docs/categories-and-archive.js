@@ -327,7 +327,7 @@
     const el = document.querySelector('[data-acn="archive"]'); if(el) el.textContent = toFa(n);
     const sb = document.querySelector('[data-acsub="archive"]'); if(sb) sb.textContent = toFa(arcFiles().length) + ' فایل · ' + toFa(arc.forms.length) + ' فرم';
   }
-  const arcNorm = s => toEn(String(s || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+  const arcNorm = s => faFold(toEn(String(s || '')).toLowerCase());
   function arcFilesHtml(){
     const F = arcFiles();
     const q = arcNorm(arc.q);

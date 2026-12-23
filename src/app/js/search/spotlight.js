@@ -326,7 +326,7 @@
             if(t.length < 3){ d = 99; break; }
             const lim = t.length >= 6 ? 2 : 1;
             let best = 99;
-            for(const w of W){ if(Math.abs(w.length - t.length) > lim) continue; const e = spLev(w, t, lim); if(e < best){ best = e; if(!e) break; } }
+            for(const w of W){ if(Math.abs(w.length - t.length) > lim) continue; const e = editDist(w, t, lim); if(e < best){ best = e; if(!e) break; } }
             if(best > lim){ d = 99; break; }
             d += best;
           }
@@ -337,22 +337,6 @@
         res.fz = Math.min(fz.length, 40);
       }
       return res;
-    }
-    /* فاصلهٔ ویرایشی با توقف زودهنگام (بیش از lim یعنی «دور») */
-    function spLev(a, b, lim){
-      const m = a.length, n = b.length;
-      let prev = new Array(n + 1), cur = new Array(n + 1);
-      for(let j = 0; j <= n; j++) prev[j] = j;
-      for(let i = 1; i <= m; i++){
-        cur[0] = i; let mn = i;
-        for(let j = 1; j <= n; j++){
-          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-          if(cur[j] < mn) mn = cur[j];
-        }
-        if(mn > lim) return lim + 1;
-        const t = prev; prev = cur; cur = t;
-      }
-      return prev[n];
     }
 
     /* ---------- آخرین موارد ---------- */

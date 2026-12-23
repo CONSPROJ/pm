@@ -376,7 +376,7 @@
     dkIss.busy = (async () => {
       try{
         const rw = await supaFetch('issues?select=id,date_fa,engineer,text,zone,party&order=id.desc&limit=600') || [];
-        const nk = v => String(v || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s‌]+/g, ' ').trim().toLowerCase();
+        const nk = v => faFold(String(v || '')).replace(/[\s‌]+/g, ' ').trim().toLowerCase();
         const G = new Map();
         rw.forEach(r => {
           const t = String(r.text || '').trim(); if(!t) return;

@@ -3,7 +3,7 @@
      «ثبت» همان ردیف‌ها را در دیتابیس با متن درست بازنویسی می‌کند (zmRewrite)؛ املای شبیهِ همان طبقه کنار هر ردیف
      پیشنهاد می‌شود (یک کلیک = همان املا). محل‌های جزء در زبانهٔ خودشان، جدا از طبقه‌ها. حذف نداریم: فقط املای درست. */
   const lf = {q: '', f: '', lv: 'z', fl: '', so: 'u', sel: new Set(), ed: new Map(), lim: 80};
-  const lfClean = v => String(v == null ? '' : v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+  const lfClean = v => faFold(String(v == null ? '' : v)).replace(/\s+/g, ' ').trim();
   const lfFlb = floorLbl;
   const LF_FLW = /^(?:طبقه[ٔ]?\s*[\d۰-۹]+|ط\s*[\d۰-۹]+|همکف|زیرزمین(?:\s*[\d۰-۹]+)?|[bB]\s*[\d۰-۹]+|پنت\s*هاوس|بام)$/;
   function lfRows(){

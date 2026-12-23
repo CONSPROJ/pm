@@ -153,9 +153,7 @@
     ptlCur = p; const t = ptlType(p), emp = t === 'emp' || t === 'own';
     let body = '';
     try{ body = emp ? ptlEmpHtml(p) : ptlCtrHtml(p); }catch(e){ body = ptlEmpty('خواندن داده‌ها ناقص ماند؛ دوباره باز کنید.'); }
-    const ext = !!mine, acts = ext && !emp
-      ? '<button type="button" class="ptl-ab" data-rpgo="statement">' + ptlSvg(PTL_I.st) + '<span>ارسال صورت وضعیت</span></button><button type="button" class="ptl-ab" data-rpgo="letter">' + ptlSvg(PTL_I.ml) + '<span>ارسال نامه</span></button>'
-      : ext ? '<button type="button" class="ptl-ab" data-rpgo="letter">' + ptlSvg(PTL_I.ml) + '<span>ارسال نامه</span></button>' : '';
+    const ext = !!mine, acts = ext ? extSendHtml(p, 'ptl-ab') : '';
     const html = '<div class="ptl" data-ptl="' + esc(p) + '"><div class="ptl-hd"><span class="ptl-av">' + avatarHtml(p, 'lg', true) + '</span>'
       + '<span class="ptl-ht"><small>پورتال ' + esc(PTL_TL[t] || 'طرف') + (ext ? '' : ' · پیش‌نمایش مدیر') + '</small><b>' + esc(p) + '</b><em>به‌روز تا ' + esc(toFa(todayShamsi())) + '</em></span>'
       + '<span class="ptl-ha">' + acts + '<button type="button" class="ptl-ab" data-ptlprint="1">' + ptlSvg(PTL_I.pr) + '<span>چاپ</span></button></span></div>'
@@ -166,7 +164,7 @@
       if(g && g.dataset.id){ e.preventDefault(); m.remove(); const k = g.dataset.ptlgo, id = g.dataset.id;
         if(k === 'task'){ try{ if(window.deckOpenAt && window.deckOpenAt('task', id)) return; }catch(er){} }
         try{ gotoAdminItem(k, id); }catch(er){} return; }
-      if(e.target.closest('[data-rpgo]')) m.remove();
+      if(e.target.closest('[data-ibnew]')) m.remove();
       if(e.target.closest('[data-ptlprint]')) ptlPrint(m);
     });
     return m;
@@ -181,7 +179,7 @@
     const mine = ptlMine();
     if(mine){ if(!ptlCanSelf() || (p && coNk(p) !== coNk(mine))) return ''; }
     else if(!p || !ptlCanView()) return '';
-    return '<button type="button" class="ptl-btn ' + (cls || '') + '" data-ptlopen="' + esc(p || mine) + '">' + ptlSvg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>') + '<span>' + (mine ? 'پورتال ما' : 'پورتال') + '</span></button>';
+    return '<button type="button" class="ptl-btn ' + (cls || '') + '" data-ptlopen="' + esc(p || mine) + '">' + ptlSvg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>') + '<span>' + (mine ? 'خلاصهٔ مالی و کارها' : 'پورتال') + '</span></button>';
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ptlopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); window.ptlOpen(b.dataset.ptlopen); }, true);
   /* نشانی مستقیم ?portal=1 برای کاربر بیرونی */

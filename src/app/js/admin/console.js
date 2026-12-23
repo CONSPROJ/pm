@@ -177,7 +177,7 @@
       return; }
   }, true);
   let acQ = '', acIn = false;
-  const acNorm = v => toEn(String(v || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]+/g, ' ').trim();
+  const acNorm = v => faFold(toEn(String(v || '')).toLowerCase()).replace(/[\s\u200c]+/g, ' ').trim();
   function acPaint(){
     const m = document.getElementById('acM'); if(!m) return;
     const S = AC_SECS.find(x => x.k === acSec) || AC_SECS[0];

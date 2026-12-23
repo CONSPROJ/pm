@@ -139,7 +139,7 @@
   /* فیلتر گزارش‌های روزانهٔ بازه با پیمانکار و جست‌وجو */
   /* ردیف‌ها display:grid داشتند و hidden اثر نمی‌کرد (جست‌وجو هیچ ردیفی را پنهان نمی‌کرد)؛ حالا با CSS درست شد.
      جست‌وجو: ی/ي، ک/ك، نیم‌فاصله و رقم‌ها یکسان؛ چند کلمه = همه باید باشند؛ شمار نتیجه و پیام «چیزی پیدا نشد» */
-  const rdlNorm = v => toEn(String(v || '')).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه').replace(/[\u200c\u200f\u200e\u0640]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const rdlNorm = v => faFold(toEn(String(v || ''))).replace(/[ۀة]/g, 'ه').replace(/[\u200c\u200f\u200e\u0640]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   const rdlFilter = el => { const box = el.closest('.rdl'); if(!box) return; const c = (box.querySelector('[data-rdlctr]') || {}).value || '', W = rdlNorm((box.querySelector('[data-rdlq]') || {}).value).split(' ').filter(Boolean);
     let n = 0, all = 0;
     box.querySelectorAll('.rdl-r').forEach(r => { all++; if(r.__q == null) r.__q = rdlNorm(r.dataset.q + ' ' + r.textContent);

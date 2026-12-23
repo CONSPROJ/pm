@@ -18,7 +18,7 @@
   const LM_STOP = new Set(['طبقه', 'طبقهٔ', 'واحد', 'محل', 'ناحیه', 'قسمت', 'بخش', 'در', 'و', 'به', 'از', 'کل', 'همه', 'همهٔ', 'فضای', 'فضا', 'سمت']);
   function lmNorm(v){
     let x = toEn(String(v == null ? '' : v)).toLowerCase();
-    x = x.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه').replace(/[أإآ]/g, m => m === 'آ' ? 'آ' : 'ا').replace(/[ً-ٰٟـ]/g, '').replace(/ٔ/g, '');
+    x = faFold(x).replace(/[ۀة]/g, 'ه').replace(/[أإآ]/g, m => m === 'آ' ? 'آ' : 'ا').replace(/[ً-ٰٟـ]/g, '').replace(/ٔ/g, '');
     LM_LAT.forEach(([r, t]) => { x = x.replace(r, ' ' + t + ' '); });
     x = x.replace(/[‌‏‎]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ');
     LM_SYN.forEach(([r, t]) => { x = x.replace(r, t); });
@@ -29,13 +29,7 @@
     return x.replace(/\s+/g, ' ').trim();
   }
   const lmToks = v => lmNorm(v).split(' ').filter(t => t && !LM_STOP.has(t) && !/^[a-z]{0,2}\d+[a-z]?$/.test(t) && !/^(زیرزمین|منفی|همکف)$/.test(t));
-  function lmLev(a, b){
-    if(a === b) return 0; if(!a.length) return b.length; if(!b.length) return a.length;
-    let p = Array.from({length: b.length + 1}, (_, i) => i);
-    for(let i = 1; i <= a.length; i++){ const c = [i]; for(let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
-    return p[b.length];
-  }
-  const lmSim = (a, b) => { a = String(a); b = String(b); const m = Math.max(a.length, b.length); return m ? 1 - lmLev(a, b) / m : 1; };
+  const lmSim = (a, b) => { a = String(a); b = String(b); const m = Math.max(a.length, b.length); return m ? 1 - editDist(a, b) / m : 1; };
   /* شباهت دو متن از روی واژه‌ها: هر واژهٔ مقصد بهترین هم‌تای خود را در متن پیدا می‌کند */
   function lmTokSim(srcT, dstT){
     if(!dstT.length) return 0;

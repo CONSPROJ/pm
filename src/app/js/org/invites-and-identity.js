@@ -124,19 +124,17 @@
      - پیشنهاد عضو (زیردست یا هم‌تراز): مدیر تأیید می‌کند → دعوت‌نامه برای همان حساب (یا حساب تازه) + جایگاه آمادهٔ چارت. */
   const ONB_PRF = 'پروندهٔ عضو', ONB_PROP = 'پیشنهاد عضو';
   const ID_TT = /^(آقای|خانم|مهندس|جناب|سرکار|دکتر|استاد)\s*/;
-  const idToks = n => { let x = String(n || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‎‏]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(), b;
+  const idToks = n => { let x = faFold(String(n || '')).replace(/[‌‎‏]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(), b;
     do{ b = x; x = x.replace(ID_TT, '').trim(); }while(x !== b); return x.split(' ').filter(Boolean); };
-  const idLev = (a, b) => { if(a === b) return 0; const m = a.length, n = b.length; if(!m || !n) return Math.max(m, n); let p = Array.from({length: n + 1}, (_, j) => j);
-    for(let i = 1; i <= m; i++){ const q = [i]; for(let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; };
   function idScore(a, b){
     const A = idToks(a), B = idToks(b); if(!A.length || !B.length) return 0;
     const ja = A.join(''), jb = B.join(''); if(ja === jb) return 100;
     /* نام خانوادگی = همهٔ بخش‌های بعد از نام کوچک (پسوندهایی مثل «زاده»، «پور»، «نیا» به‌تنهایی ملاک نیستند) */
     const lnA = A.slice(1).join(''), lnB = B.slice(1).join(''), fA = A[0], fB = B[0];
-    const r = 1 - idLev(ja, jb) / Math.max(ja.length, jb.length);
+    const r = 1 - editDist(ja, jb) / Math.max(ja.length, jb.length);
     if(A.length > 1 && B.length > 1){
       if(lnA === lnB){ if(fA === fB) return 96; if(fA[0] === fB[0]) return 74; return 35; }
-      const rl = 1 - idLev(lnA, lnB) / Math.max(lnA.length, lnB.length);
+      const rl = 1 - editDist(lnA, lnB) / Math.max(lnA.length, lnB.length);
       if(fA === fB && rl >= .85) return Math.round(70 + rl * 20);
       return r >= .9 ? Math.round(r * 80) : 0;
     }

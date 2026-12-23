@@ -166,22 +166,6 @@
         : '<b>فضای پروژه</b><span>آنچه این‌جا می‌فرستید رسمی و برای تیم مدیریت پروژه است؛ ' + (coIsCtr(co) ? 'کارهای داخلی تیم' : 'پیش‌نویس و بازبینی داخلی') + ' در «سازمان من».</span><button type="button" data-cosp="co">سازمان من</button>';
       if(bn.__h !== hb){ bn.innerHTML = hb; bn.__h = hb; } bn.className = 'co-ban ' + cur; } }catch(e){} }, 2500);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cosp]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const on = b.dataset.cosp === 'co'; if(!!window.coSpaceCur() === on) return; window.coSpaceSet(on); }, true);
-  /* پنل نماینده روی خانه: ارسال صورت وضعیت، ارسال نامه، دیدن کارکرد و اسناد خودش */
-  window.repPanelHtml = function(){
-    const me = activeUserName(), c = ctrOfRep(me); if(!c) return ''; try{ const co = coScopeMe(); if(co && (!coIsCtr(co) || window.coSpaceCur())) return ''; }catch(e){}
-    const I = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
-    return '<section class="h3-sec rp-pn h3-a" style="--i:2"><div class="rp-h"><span class="rp-av">' + avatarHtml(c, 'sm', true) + '</span><span class="rp-t"><small>نمایندهٔ پیمانکار</small><b>' + esc(c) + '</b></span></div>'
-      + '<div class="rp-a"><button type="button" data-rpgo="statement">' + I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>') + '<span>ارسال صورت وضعیت</span></button>'
-      + '<button type="button" data-rpgo="letter">' + I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>') + '<span>ارسال نامه</span></button>'
-      + '<button type="button" data-rpgo="work">' + I('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>') + '<span>کارکرد ما</span></button>'
-      + '<button type="button" data-rpgo="mine">' + I('<path d="M4 6h16M4 12h16M4 18h10"/>') + '<span>ارسال‌های من</span></button>' + (window.ptlBtnHtml ? window.ptlBtnHtml('', 'rp-ptl') : '') + '</div></section>';
-  };
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-rpgo]'); if(!b) return;
-    const g = b.dataset.rpgo, c = ctrOfRep(activeUserName());
-    if(g === 'work'){ const x = document.createElement('button'); x.type = 'button'; x.dataset.hrprof = c; x.hidden = true; document.body.appendChild(x); x.click(); setTimeout(() => x.remove(), 0); return; }
-    try{ if(g === 'statement' || g === 'letter'){ ib.kind = g; window.umOpenIb('new', ''); } else window.umOpenIb('mine', ''); }catch(err){}
-  });
   const extIsExt = () => { try{ const L = rawLevel(); return L === 4 || L === 6 || L === 8 || L === 9; }catch(e){ return false; } };
   window.extIsExt = extIsExt;
   async function extSave(user, party, type){

@@ -1,5 +1,5 @@
 /* طبقه و محل: طبقه‌های پروژه، فهمیدن طبقه از متن محل کارکرد، و طبقه و محل هر فعالیت */
-import {toFa, toEn} from './text.mjs';
+import {toFa, toEn, faFold} from './text.mjs';
 import {pick} from './row.mjs';
 import {T} from './task.mjs';
 
@@ -75,9 +75,9 @@ export function floorKeysOf(zone){
 /* بلوکِ یک متن محل: کد (A:3) یا نام بلوک داخل متن (بلندترین نام، تا «ویلا ۱» با «ویلا ۱۲» اشتباه نشود) */
 function blkOfText(z){
   let B = []; try{ B = HK.blocks(); }catch(e){} if(B.length < 2) return null;
-  const v = toEn(String(z || '')).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').trim();
+  const v = faFold(toEn(String(z || ''))).trim();
   const cm = v.match(/^([A-Za-z0-9-]{1,8}):/); if(cm){ const b = B.find(x => x.c === cm[1].toUpperCase()); if(b) return {b, rest: v.slice(cm[0].length)}; }
-  let best = null; B.forEach(b => { const n = toEn(String(b.n || '')).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').trim(); if(!n) return; const i = v.indexOf(n); if(i === -1) return;
+  let best = null; B.forEach(b => { const n = faFold(toEn(String(b.n || ''))).trim(); if(!n) return; const i = v.indexOf(n); if(i === -1) return;
     const after = v.charAt(i + n.length); if(/\d/.test(after)) return; if(!best || n.length > best.len) best = {b, len: n.length, i, n}; });
   return best ? {b: best.b, rest: (v.slice(0, best.i) + ' ' + v.slice(best.i + best.n.length)).replace(/^[\s·،\-—]+|[\s·،\-—]+$/g, '')} : null;
 }
@@ -130,7 +130,7 @@ function floorKeyOf0(zone, blk){
 }
 
 /* ---- متن آزاد طبقه (اکسل و فرم فعالیت) ---- */
-export const txNorm = v => toEn(String(v == null ? '' : v)).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[‌ٔ]/g, ' ').replace(/\s+/g, ' ').trim();
+export const txNorm = v => faFold(toEn(String(v == null ? '' : v))).replace(/[‌ٔ]/g, ' ').replace(/\s+/g, ' ').trim();
 export const txKey = v => txNorm(v).toLowerCase().replace(/ç/g, 'c').replace(/[\s\-_.]/g, '');
 /* «۵»، «طبقه ۵»، «همکف»، «GF»، «B4»، «b-4»، «منفی ۲»، «پنت‌هاوس» … → کلید طبقه */
 export function txFloorKey(v){

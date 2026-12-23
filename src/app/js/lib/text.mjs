@@ -16,3 +16,18 @@ export const esc = s => String(s == null ? '' : s)
 export const num = v => { const n = parseInt(toEn(v),10); return isNaN(n) ? 0 : n; };
 let uid = 0;
 export const nid = p => p + '-' + (++uid);
+/* یکی کردن «ی» و «ک» عربی و فارسی؛ پایهٔ همهٔ مقایسه‌ها و جست‌وجوها */
+export const faFold = s => String(s == null ? '' : s).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+/* فاصلهٔ ویرایشی دو متن (لونشتاین)؛ با lim همین که از آن بیشتر شد می‌ایستد و lim+1 می‌دهد */
+export function editDist(a, b, lim = Infinity){
+  if(a === b) return 0;
+  const m = a.length, n = b.length; if(!m || !n) return Math.max(m, n);
+  let p = Array.from({length: n + 1}, (_, j) => j), c = [];
+  for(let i = 1; i <= m; i++){
+    c[0] = i; let mn = i;
+    for(let j = 1; j <= n; j++){ c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if(c[j] < mn) mn = c[j]; }
+    if(mn > lim) return lim + 1;
+    [p, c] = [c, p];
+  }
+  return p[n];
+}

@@ -1,4 +1,4 @@
-  /* ====== پرتال تیم (طراح/مشاور بیرونی) و صف بررسی نقشه‌ها (تیم اصلی) — ۳۵۷ ====== */
+  /* ====== شرکت‌های بیرونی («شرکت من») و صف بررسی نقشه‌ها (تیم اصلی) — ۳۵۷ ====== */
   const DQ_OPEN = ['دریافت', 'در حال بررسی', 'نزد مشاور/کارفرما'];
   const dqSt = r => { try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); return L.length ? L[L.length - 1].st : (String(pick(r, AD.dStatus) || '') || 'دریافت'); }catch(e){ return String(pick(r, AD.dStatus) || ''); } };
   const dqDate = r => { try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.d); return L.length ? L[L.length - 1].d : (c.date || pick(r, AD.dDate) || ''); }catch(e){ return pick(r, AD.dDate) || ''; } };
@@ -84,21 +84,23 @@
   };
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-dqmine]'); if(t){ e.preventDefault(); window.dqMineOpen(t.dataset.dqmine); return; }
     const g = e.target.closest && e.target.closest('[data-dqgo2]'); if(g){ e.preventDefault(); const [k, id] = g.dataset.dqgo2.split('|'); const m = g.closest('.fx-bg, .modal-bg'); if(m) m.remove(); try{ gotoAdminItem(k, id); }catch(er){} } });
-  /* پنل تیم روی خانهٔ کاربر تیمی (غیر پیمانکار؛ پیمانکار پنل نمایندهٔ خودش را دارد) */
-  /* نوع تیم: پیمانکار ← پنل نماینده؛ بقیه (طراح، مشاور، کارفرما، مالک) ← پرتال تیم. نوع نامعلوم: اگر نقشه‌ای به نامش هست، طراح */
   /* نوعی که مدیر برای تیم تعیین کرده مقدم است */
   const coIsCtr = co => { { const t0 = coTeamT.get(co); if(t0) return t0 === 'ctr'; } let t = ''; try{ t = ctrTypeOf(co) || ''; }catch(e){} if(t) return t === 'ctr'; return !dqDesigns().some(x => coMatch(pick(x.row, AD.dParty), co)); };
   window.coIsCtr = coIsCtr;
-  window.coPanelHtml = function(){ const co = coScopeMe(); if(!co) return ''; if(window.coSpaceCur && window.coSpaceCur()) return coSpacePanelHtml(co); if(coIsCtr(co)) return '';
-    const D = dqDesigns().filter(x => coMatch(pick(x.row, AD.dParty), co)), n = c => D.filter(x => dqCls(dqSt(x.row)) === c).length;
-    const I = d => svgIc(d, '1.9');
-    return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>پرتال تیم</small><b>' + esc(co) + '</b></span>'
-      + '<span class="co-k2"><button type="button" class="q" data-copo="mine"><b>' + toFa(n('q')) + '</b>در بررسی</button><button type="button" class="bad" data-copo="mine"><b>' + toFa(n('bad')) + '</b>نیاز به اصلاح</button><button type="button" class="ok" data-copo="mine"><b>' + toFa(n('ok')) + '</b>تأییدشده</button></span></div>'
-      + '<div class="co-a2"><button type="button" class="pri" data-copo="send">' + I('<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>') + 'ارسال نقشه (ترانسمیتال)</button>'
-      + '<button type="button" data-copo="letter">' + I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>') + 'ارسال نامه</button>'
-      + '<button type="button" data-copo="latest">' + I('<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + 'آخرین نقشه‌های پروژه</button>'
-      + '<button type="button" data-copo="mine">' + I('<path d="M4 6h16M4 12h16M4 18h10"/>') + 'اسناد ما</button>'
-      + '<button type="button" data-cdgo="1">' + I('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>') + 'اسناد داخلی تیم' + (window.cdMineCount && window.cdMineCount() ? ' <i class="co-swn">' + toFa(window.cdMineCount()) + '</i>' : '') + '</button>' + (window.ptlBtnHtml ? window.ptlBtnHtml('', 'co-ptl') : '') + '</div></section>'; };
+  /* ارسال رسمی یک شرکت بیرونی: خانه، بالای «اسناد» و پورتال همه از همین فهرست می‌خوانند و فقط آنچه برای نوع آن شرکت باز است می‌آید (docNew.*) */
+  const EXT_SEND = [['design', 'ارسال نقشه و مدارک', '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>'], ['statement', 'ارسال صورت وضعیت', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'], ['letter', 'ارسال نامه', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>']];
+  const extType = co => coTeamT.get(co) || (coIsCtr(co) ? 'ctr' : coTypeOf(co));
+  const extSendHtml = (co, cls) => EXT_SEND.filter(([k]) => docNewRule(k, extType(co))).map(([k, t, d]) => '<button type="button" class="' + (cls || '') + (k === 'letter' ? '' : ' pri') + '" data-ibnew="' + k + '">' + svgIc(d, '1.9') + '<span>' + t + '</span></button>').join('');
+  /* «شرکت من» روی خانه: یک پنل برای همهٔ شرکت‌های بیرونی (پیمانکار، طراح و مشاور، کارفرما، مالک) و نمایندهٔ پیمانکار */
+  window.coPanelHtml = function(){ const me0 = coScopeMe(); if(me0 && window.coSpaceCur()) return coSpacePanelHtml(me0); const co = me0 || ctrOfRep(activeUserName()); if(!co) return '';
+    const ctr = extType(co) === 'ctr', D = ctr ? [] : dqDesigns().filter(x => coMatch(pick(x.row, AD.dParty), co)), n = c => D.filter(x => dqCls(dqSt(x.row)) === c).length, S = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
+    const b = (at, t, d) => '<button type="button" ' + at + '>' + svgIc(d, '1.9') + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>', nIn = window.cdMineCount ? window.cdMineCount() : 0;
+    return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>شرکت من · ' + (PTL_TL[extType(co)] || 'طرف پروژه') + '</small><b>' + esc(co) + '</b></span>'
+      + '<span class="co-k2">' + (D.length ? k('q', 'data-copo="mine"', n('q'), 'نقشه در بررسی') + k('bad', 'data-copo="mine"', n('bad'), 'نیاز به اصلاح') + k('ok', 'data-copo="mine"', n('ok'), 'تأییدشده') : k('q', 'data-dshw="mine"', S.q, 'ارسالی در بررسی') + (S.news ? k('ok', 'data-dshw="news"', S.news, 'نتیجهٔ تازه') : '')) + '</span></div>'
+      + '<div class="co-a2">' + extSendHtml(co) + b('data-dshw="mine"', 'ارسالی‌های ما', '<path d="M4 6h16M4 12h16M4 18h10"/>')
+      + (ctr ? b('data-copo="work"', 'کارکرد ما', '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>')
+        : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + b('data-copo="mine"', 'اسناد ما', '<path d="M4 4h6l2 3h8v13H4z"/>') + b('data-cdgo="1"', 'اسناد داخلی تیم' + (nIn ? ' <i class="co-swn">' + toFa(nIn) + '</i>' : ''), '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>'))
+      + window.ptlBtnHtml('', 'co-ptl') + '</div></section>'; };
   /* نوار «اسناد من در پروژه» بالای اسناد برای تیم‌های بیرونی: کارِ بعدی با نام خودش، و آنچه منتظر اوست */
   /* در «سازمان من» اسناد رسمی پروژه بارگذاری نمی‌شوند؛ «اسناد» همان اسناد داخلی تیم است (پیمانکار: پیام و رفتن به فضای پروژه) */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabAdmin, #tabBar [data-sbadm], [data-lndadm], .bn-it[data-tab="admin"], [data-tab="admin"]'); if(!t) return;
@@ -108,17 +110,11 @@
     showDialog('info', 'اسناد رسمی در فضای پروژه است', 'صورت وضعیت، نامه و قرارداد در «فضای پروژه» دیده و فرستاده می‌شوند؛ «سازمان من» برای کارهای داخلی تیم است.'); }, true);
   window.dsHubPaint = function(){ const BB = document.querySelectorAll('.ds-hub-slot'); if(!BB.length) return; const co = coScopeMe();
     if(!co || (window.coSpaceCur && window.coSpaceCur())){ BB.forEach(B => { if(B.innerHTML){ B.innerHTML = ''; B.__h = ''; } }); return; }
-    const t = coTypeOf(co), ok = k => docSendOk(k);
-    const I = d => svgIc(d, '1.9');
-    const A = [];
-    if(ok('design')) A.push('<button type="button" class="pri" data-tropen="1">' + I('<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>') + 'ارسال نقشه و مدارک</button>');
-    if(ok('statement')) A.push('<button type="button" class="pri" data-ibnew="statement">' + I('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>') + 'ثبت صورت وضعیت</button>');
-    if(ok('letter')) A.push('<button type="button" data-ibnew="letter">' + I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>') + 'نامهٔ تازه</button>');
-    if(t === 'cons') A.push('<button type="button" data-cdgo="1">' + I('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>') + 'اسناد داخلی تیم</button>');
+    const acts = extSendHtml(co) + (coTypeOf(co) === 'cons' ? '<button type="button" data-cdgo="1">' + svgIc('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>', '1.9') + 'اسناد داخلی تیم</button>' : '');
     const apv = window.apvCount ? window.apvCount('ib') : 0, cor = (window.ibCorPending ? window.ibCorPending() : []).length + (window.ibTrPending ? window.ibTrPending() : []).length, me = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
     const W = [['apv', 'منتظر تأیید من', apv, apv ? 'hot' : ''], ['in', 'مکاتبات منتظر من', cor, cor ? 'hot' : ''], ['mine', 'ارسالی‌های من', me.all, '', me.q ? toFa(me.q) + ' در بررسی' : ''], ['news', 'نتیجهٔ تازه', me.news, me.news ? 'ok' : '']].filter(x => x[0] !== 'news' || x[2]);
     const h = '<section class="dsh-hub"><div class="dsh-hh"><span class="dsh-av">' + avatarHtml(co, 'sm', true) + '</span><span><b>اسناد من در پروژه</b><small>' + esc(co) + ' · فقط اسناد مربوط به تیم شما و آنچه با شما به اشتراک گذاشته شده</small></span></div>'
-      + (A.length ? '<div class="dsh-act">' + A.join('') + '</div>' : '')
+      + (acts ? '<div class="dsh-act">' + acts + '</div>' : '')
       + '<div class="dsh-w">' + W.map(([k, tt, n, c, sub]) => '<button type="button" class="' + c + '" data-dshw="' + k + '"><b>' + toFa(n) + '</b><u>' + tt + '</u>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>').join('') + '</div></section>';
     BB.forEach(B => { if(B.__h !== h){ B.innerHTML = h; B.__h = h; } }); };
   /* فقط وقتی دیده می‌شود */
@@ -127,12 +123,12 @@
     const nw = t.closest('[data-ibnew]'); if(nw){ e.preventDefault(); try{ window.ibNewOf(nw.dataset.ibnew); }catch(er){} return; }
     const w = t.closest('[data-dshw]'); if(!w) return; e.preventDefault(); const k = w.dataset.dshw;
     try{ if(k === 'apv'){ window.wsSet ? (switchTab('tasks'), setTimeout(() => window.wsSet('apv'), 60)) : null; return; } window.umOpenIb(k === 'in' ? 'in' : 'mine', ''); }catch(er){} });
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-copo]'); if(!b) return; e.preventDefault(); const g = b.dataset.copo, co = coScopeMe();
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-copo]'); if(!b) return; e.preventDefault(); const g = b.dataset.copo;
     if(g === 'latest') return window.dqLatestOpen(); if(g === 'mine') return window.dqMineOpen('design');
-    /* ارسال رسمی فقط از مکاتبات: نقشه با ترانسمیتال، نامه با نامهٔ مکاتبات؛ هر دو در صف بررسی تیم اصلی می‌نشینند */
-    try{ window.ibNewOf(g === 'send' ? 'design' : 'letter'); }catch(er){} void co; });
+    /* کارکرد: پروندهٔ خود پیمانکار */
+    const x = document.createElement('button'); x.type = 'button'; x.dataset.hrprof = ctrOfRep(activeUserName()); x.hidden = true; document.body.appendChild(x); x.click(); setTimeout(() => x.remove(), 0); });
   /* میز طراحی روی خانهٔ طراحان تیم اصلی: ارسال نقشه در یک کلیک، وضعیت نقشه‌های خودم، آخرین نقشه‌های منتشرشده و صف بررسی.
-     چه کسی: عضو تیم اصلی (نه تیم بیرونی؛ آن‌ها پرتال تیم دارند) که سند طراحی ثبت می‌کند و یا پروژه در مرحلهٔ طراحی است یا سمتش طراحی/رشته‌ای است */
+     چه کسی: عضو تیم اصلی (نه تیم بیرونی؛ آن‌ها «شرکت من» دارند) که سند طراحی ثبت می‌کند و یا پروژه در مرحلهٔ طراحی است یا سمتش طراحی/رشته‌ای است */
   const dsIsDesigner = () => { let me = ''; try{ me = activeUserName(); }catch(e){} if(!me) return false; try{ if(coScopeMe()) return false; if(!can('tab.admin') || !(can('write.adm') || can('ds.submit'))) return false; }catch(e){ return false; }
     let dz = false; try{ dz = !!window.pjIsDesign(); }catch(e){} if(dz) return true;
     const rl = String((function(){ try{ return roleOf(me) || ''; }catch(e){ return ''; } })());

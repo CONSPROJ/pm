@@ -78,7 +78,7 @@
       ins(); sync(sel, true);
     }
     function listHtml(sel, q){
-      const n = s => toEn(String(s || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+      const n = s => faFold(toEn(String(s || '')).toLowerCase());
       const qq = n(q || '');
       const opts = Array.from(sel.options).filter(o => !o.disabled || o.value === sel.value);
       const shown = qq ? opts.filter(o => n(o.textContent).indexOf(qq) !== -1) : opts;

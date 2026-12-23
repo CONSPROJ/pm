@@ -1,10 +1,10 @@
 /* زنجیرهٔ مصالح و ماشین‌آلات: درخواست خرید ← ورود و بازرسی ← رسید انبار ← مصرف؛ و سررسید سرویس دستگاه. حساب خالص، بی‌صفحه و بی‌سرور. */
-import {toFa, toEn} from './text.mjs';
+import {toFa, toEn, faFold} from './text.mjs';
 import {moneyNum} from './money.mjs';
 import {dayKey, daysSince} from './date.mjs';
 
 /* نام کالا برای مقایسه: «میلگرد‌ ۱۶» و «میلگرد 16» یکی است */
-export const matKey = s => toEn(String(s || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s]+/g, ' ').trim();
+export const matKey = s => faFold(toEn(String(s || '')).toLowerCase()).replace(/[\u200c\s]+/g, ' ').trim();
 const r3 = n => Math.round(n * 1000) / 1000;
 /* ماندهٔ یک قلم خرید؛ قلمی که مقدار ندارد null */
 export const prLeft = it => { const q = moneyNum(it.q); return q > 0 ? Math.max(0, r3(q - moneyNum(it.rq))) : null; };

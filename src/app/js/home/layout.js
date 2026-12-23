@@ -1,16 +1,16 @@
   /* ====== چیدمان خانه ======
      بلوک‌های خانه، چند الگوی آماده (مدیریت، طراحی، اجرا، تیم بیرونی، مینیمال) که با سمت، نوع دسترسی و مرحلهٔ پروژه پیشنهاد می‌شوند،
      و ویرایشگر: ترتیب (کشیدن یا بالا/پایین)، نمایش/پنهان. برای هر نفر در هر پروژه جدا (siteLogM.homeLay.<پروژه>). */
-  const HL_DEF = ['hero', 'kart', 'band', 'rep', 'co', 'org', 'dsk', 'dq', 'quick', 'prj'];
+  const HL_DEF = ['hero', 'kart', 'band', 'co', 'org', 'dsk', 'dq', 'quick', 'prj'];
   const HL_B = {hero: ['خوش‌آمد و پروژه', 'سلام، پروژه، کارهای باز و موعدها', 1], band: ['نمای پروژه', 'نمودارها، پیشرفت و شاخص‌های کلیدی پروژه'], kart: ['کارتابل من', 'کار امروز و پیگیری‌ها'], prj: ['وضعیت پروژه', 'نمودارها و شاخص‌های پروژه'],
     quick: ['میان‌برها', 'دسترسی سریع به بخش‌ها'], dsk: ['میز طراحی', 'ارسال نقشه، وضعیت و پیشرفت رشته‌ها'], dq: ['صف بررسی نقشه‌ها', 'ارسالی تیم‌های بیرونی منتظر تصمیم'],
-    org: ['سازمان من', 'فضای شرکت در همهٔ پروژه‌ها'], co: ['پرتال تیم', 'آخرین نقشه‌ها و اسناد تیم'], rep: ['پنل پیمانکار', 'صورت وضعیت، نامه و کارکرد']};
+    org: ['سازمان من', 'فضای شرکت در همهٔ پروژه‌ها'], co: ['شرکت من', 'ارسال به پروژه، اسناد و خلاصهٔ شرکت']};
   const HL_P0 = [
-    {k: 'mgr', t: 'مدیریت پروژه', d: 'نمای کلان: وضعیت پروژه، کارتابل و صف بررسی', c: '#2a6fa0', o: ['hero', 'kart', 'band', 'prj', 'dq', 'quick', 'org', 'dsk', 'co', 'rep'], h: ['dsk']},
-    {k: 'des', t: 'طراحی', d: 'میز طراحی جلوی چشم: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: '#7a4fc0', o: ['hero', 'kart', 'band', 'dsk', 'dq', 'org', 'quick', 'prj', 'co', 'rep'], h: ['prj']},
-    {k: 'site', t: 'اجرا و کارگاه', d: 'کار امروز و پیگیری‌ها و میان‌برهای کارگاه', c: '#2f8a5b', o: ['hero', 'kart', 'band', 'dq', 'quick', 'prj', 'org', 'dsk', 'co', 'rep'], h: ['dsk']},
-    {k: 'ext', t: 'تیم بیرونی', d: 'سازمان و پرتال تیم شما، اسناد و کارهای سپرده‌شده', c: '#b0631c', o: ['hero', 'dq', 'org', 'co', 'rep', 'dsk', 'kart', 'quick', 'band', 'prj'], h: ['prj', 'band']},
-    {k: 'min', t: 'مینیمال', d: 'فقط خوش‌آمد و کارتابل من؛ ساده و آرام', c: '#5b6575', o: ['hero', 'dq', 'kart', 'org', 'dsk', 'co', 'rep', 'quick', 'band', 'prj'], h: ['quick', 'prj', 'band']}];
+    {k: 'mgr', t: 'مدیریت پروژه', d: 'نمای کلان: وضعیت پروژه، کارتابل و صف بررسی', c: '#2a6fa0', o: ['hero', 'kart', 'band', 'prj', 'dq', 'quick', 'org', 'dsk', 'co'], h: ['dsk']},
+    {k: 'des', t: 'طراحی', d: 'میز طراحی جلوی چشم: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: '#7a4fc0', o: ['hero', 'kart', 'band', 'dsk', 'dq', 'org', 'quick', 'prj', 'co'], h: ['prj']},
+    {k: 'site', t: 'اجرا و کارگاه', d: 'کار امروز و پیگیری‌ها و میان‌برهای کارگاه', c: '#2f8a5b', o: ['hero', 'kart', 'band', 'dq', 'quick', 'prj', 'org', 'dsk', 'co'], h: ['dsk']},
+    {k: 'ext', t: 'تیم بیرونی', d: 'سازمان و شرکت شما، اسناد و کارهای سپرده‌شده', c: '#b0631c', o: ['hero', 'dq', 'org', 'co', 'dsk', 'kart', 'quick', 'band', 'prj'], h: ['prj', 'band']},
+    {k: 'min', t: 'مینیمال', d: 'فقط خوش‌آمد و کارتابل من؛ ساده و آرام', c: '#5b6575', o: ['hero', 'dq', 'kart', 'org', 'dsk', 'co', 'quick', 'band', 'prj'], h: ['quick', 'prj', 'band']}];
   /* الگوها را ادمین پروژه اصلاح می‌کند: قانون homePresets = {کلید: {o, h}}؛ پیش‌فرض همهٔ پروژه‌ها از لایهٔ سامانه */
   const hlOv = () => { try{ const v = window.pmRule ? window.pmRule('homePresets', '') : ''; const o = v ? (typeof v === 'string' ? JSON.parse(v) : v) : {}; return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } };
   const hlPs = () => { const O = hlOv(); return HL_P0.map(P => { const x = O[P.k]; return x && Array.isArray(x.o) ? Object.assign({}, P, {o: x.o.filter(k => HL_B[k]), h: (x.h || []).filter(k => HL_B[k]), ed: 1}) : P; }); };
@@ -40,10 +40,10 @@
   /* پیش‌نمایش کوچک هر الگو: بلوک‌ها به‌شکل نوارهای رنگی با اندازهٔ تقریبی */
   /* اسکلت داخلی هر بلوک در پیش‌نمایش: شبیه خود بخش (دایره و خط، نمودار، فهرست، کاشی) */
   const HL_W = {hero: '<s class="w-av"></s><s class="w-ln"></s><s class="w-pl"></s>', kart: '<s class="w-li"></s><s class="w-li"></s>',
-    band: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', prj: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', dsk: '<s class="w-tiles"><s></s><s></s><s></s></s>', dq: '<s class="w-dot q"></s><s class="w-ln"></s>', org: '<s class="w-avs"></s>', quick: '<s class="w-sq"><s></s><s></s><s></s><s></s></s>', co: '<s class="w-tiles"><s></s><s></s></s>', rep: '<s class="w-tiles"><s></s><s></s></s>'};
-  const HL_SZ = {band: 4, hero: 3, kart: 4, prj: 4, dash: 3, quick: 2, dsk: 4, dq: 1, org: 2, co: 2, rep: 2};
+    band: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', prj: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', dsk: '<s class="w-tiles"><s></s><s></s><s></s></s>', dq: '<s class="w-dot q"></s><s class="w-ln"></s>', org: '<s class="w-avs"></s>', quick: '<s class="w-sq"><s></s><s></s><s></s><s></s></s>', co: '<s class="w-tiles"><s></s><s></s></s>'};
+  const HL_SZ = {band: 4, hero: 3, kart: 4, prj: 4, dash: 3, quick: 2, dsk: 4, dq: 1, org: 2, co: 2};
   /* بلوک‌هایی که برای این شخص محتوا دارند (پیش‌نمایش فقط همان‌ها را نشان می‌دهد) */
-  const hlRel = () => { const r = new Set(['hero', 'band', 'kart', 'prj', 'quick']); try{ if(window.orgMine && window.orgMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} try{ if(window.repPanelHtml && window.repPanelHtml()) r.add('rep'); }catch(e){} return r; };
+  const hlRel = () => { const r = new Set(['hero', 'band', 'kart', 'prj', 'quick']); try{ if(window.orgMine && window.orgMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} return r; };
   const hlMini = (P, R) => '<span class="hl-mini" style="--c:' + P.c + '">' + P.o.filter(k => P.h.indexOf(k) === -1 && k !== 'dash' && (!R || R.has(k))).slice(0, 6).map(k => '<i class="b-' + k + '" style="--h:' + (HL_SZ[k] || 2) + '">' + (HL_W[k] || '') + '<u>' + esc(HL_B[k][0]) + '</u></i>').join('') + '</span>';
   /* انتخاب الگو: بار اول ورود به هر پروژه، و از «چیدمان خانه» */
   window.homeLayPick = function(first){ const sug = hlSuggest(), cur = (hlGet() || {}).p || '';
@@ -60,7 +60,7 @@
     const paint = () => '<div class="hl-ed">' + (PM ? '<p class="hl-nt hl-pm">ترتیب و بخش‌های پیش‌فرض الگوی «' + esc(PM.t) + '» برای همهٔ اعضای این پروژه. چیدمان شخصی هر نفر دست نمی‌خورد؛ از این به بعد هر کس این الگو را انتخاب کند همین را می‌گیرد.</p>' : '') + '<div class="hl-tp"' + (PM ? ' hidden' : '') + '>' + hlPs().map(P => '<button type="button" class="' + (P.k === v.p ? 'on' : '') + '" data-hlpre="' + P.k + '" style="--c:' + P.c + '">' + esc(P.t) + '</button>').join('') + '</div>'
       + '<ol class="hl-ls">' + o.map((k, i) => { const b = HL_B[k]; if(!b) return ''; return '<li class="hl-it' + (hid.has(k) ? ' off' : '') + '" draggable="' + (b[2] ? 'false' : 'true') + '" data-hlk="' + k + '"><span class="hl-gr">⋮⋮</span><span class="hl-tx"><b>' + esc(b[0]) + '</b><small>' + esc(b[1]) + '</small></span>'
         + (b[2] ? '<i class="hl-lk">همیشه</i>' : '<span class="hl-ac"><button type="button" data-hlup="' + k + '"' + (i <= 1 ? ' disabled' : '') + '>▲</button><button type="button" data-hldn="' + k + '"' + (i === o.length - 1 ? ' disabled' : '') + '>▼</button><label class="org-sw"><input type="checkbox" data-hlon="' + k + '"' + (hid.has(k) ? '' : ' checked') + '><span></span></label></span>') + '</li>'; }).join('') + '</ol>'
-      + '<p class="hl-nt">بخشی که برای شما دادهٔ مرتبط ندارد (مثلاً پنل پیمانکار برای تیم اصلی) حتی روشن هم دیده نمی‌شود.</p></div>';
+      + '<p class="hl-nt">بخشی که برای شما دادهٔ مرتبط ندارد (مثلاً «شرکت من» برای تیم اصلی) حتی روشن هم دیده نمی‌شود.</p></div>';
     const m = fxModal('hlEdM', PM ? 'ویرایش الگوی «' + PM.t + '»' : 'چیدمان خانه', 'بخش‌ها را بکشید یا با فلش جابه‌جا کنید؛ کلید = نمایش', paint() + '<div class="mod-f"><button type="button" class="mini" data-hlreset="1">' + (PM ? 'الگوی پیش‌فرض سامانه' : 'بازگشت به الگو') + '</button><button type="button" class="mini go" data-hlsave="1">' + (PM ? 'ذخیرهٔ الگو برای پروژه' : 'ذخیره') + '</button></div>', false), B = m.querySelector('.fx-bd');
     const re = () => { const L = B.querySelector('.hl-ed'); if(L) L.outerHTML = paint(); if(PM) return; hlSet({p: v.p, o, h: Array.from(hid)}); hlRerender(); };
     B.addEventListener('click', e => { const t = e.target;
@@ -116,13 +116,13 @@
     /* ترتیب: خوش‌آمد (با پروژه) ← کارتابل من ← کارهای سریع ← وضعیت پروژه ← بقیه */
     let deskHome = false; try{ deskHome = window.matchMedia('(min-width:1180px)').matches; }catch(e){}
     /* چیدمان خانه: هر بخش یک بلوک است؛ ترتیب و نمایش از الگوی انتخابی هر نفر در همین پروژه (homeLayOrder) */
-    const sf = f => { try{ return f() || ''; }catch(e){ return ''; } }, LO = window.homeLayOrder ? window.homeLayOrder() : ['hero', 'band', 'rep', 'co', 'org', 'dsk', 'dq', 'dash', 'kart', 'quick', 'prj'];
+    const sf = f => { try{ return f() || ''; }catch(e){ return ''; } }, LO = window.homeLayOrder ? window.homeLayOrder() : ['hero', 'band', 'co', 'org', 'dsk', 'dq', 'dash', 'kart', 'quick', 'prj'];
     window.__hlBandSep = true; h3DeskTop.__band = '';
     tqCtx.on = LO.indexOf('kart') !== -1;
     const BL = {hero: () => deskHome ? h3DeskTop(work, tk, day, dDate, adm, prc) : h5Hero(work, tk, day, dDate, adm), band: () => { if(deskHome) return h3DeskTop.__band ? '<section class="hz hz-solo h3-a">' + h3DeskTop.__band + '</section>' : '';
         /* گوشی: همان کاشی‌ها و نمودارهای دسکتاپ (همان انتخاب «سفارشی‌سازی»)، در یک اسلایدر */
         let pjn = ''; try{ pjn = (pjCur() || {}).name || ''; }catch(e){} let cu = ''; try{ cu = hdbHtml([]) || ''; }catch(e){}
-        return '<section class="hz-mb h3-a' + (hzBandOff() ? ' off' : '') + '"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pjn) + '</small>' + hzBandBtn() + '</div>' + (function(){ try{ return hzKpis(day, dDate, adm, tk, prc); }catch(e){ console.warn(e); return ''; } })() + cu + '</section>'; }, rep: () => window.repPanelHtml ? window.repPanelHtml() : '', co: () => window.coPanelHtml ? window.coPanelHtml() : '',
+        return '<section class="hz-mb h3-a' + (hzBandOff() ? ' off' : '') + '"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pjn) + '</small>' + hzBandBtn() + '</div>' + (function(){ try{ return hzKpis(day, dDate, adm, tk, prc); }catch(e){ console.warn(e); return ''; } })() + cu + '</section>'; }, co: () => window.coPanelHtml ? window.coPanelHtml() : '',
       org: () => window.orgHomeHtml ? window.orgHomeHtml() : '', dsk: () => window.dsDeskHtml ? window.dsDeskHtml() : '', dq: () => window.dqStripHtml ? window.dqStripHtml() : '', dash: () => '',
       kart: () => h3KartBox(G), quick: () => deskHome ? h3Quick() : '', prj: () => G.prj};
     /* «چیدمان خانه» فقط آیکون، گوشهٔ کارت بالای خانه (جای «?» نوار بالای بخش‌های دیگر) تا کارت بالا در همهٔ بخش‌ها هم‌تراز باشد؛

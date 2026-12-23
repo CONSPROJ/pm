@@ -1,6 +1,6 @@
 /* نام اشخاص و شرکت‌ها: یکی دانستن نوشته‌های مختلف یک نام، نام مستعار و شباهت دو نام.
    nameKey برای اشخاص است (عنوان «آقای»، «مهندس» و… کنار می‌رود)، normName برای شرکت و پیمانکار (واژه‌های عمومی کنار می‌روند). */
-import {toEn} from './text.mjs';
+import {toEn, faFold, editDist} from './text.mjs';
 
 /* نام مستعار: ادمین می‌گوید «نام الف همان نام ب است» بی‌آنکه رکوردی عوض شود؛ nameKey و normName هر دو را یکی می‌بینند */
 const NAME_ALIAS = new Map();      // کلید خام نام مستعار → {n: نام اصلی، k: کلید خام اصلی}
@@ -55,7 +55,7 @@ export function normName(v){
 }
 export function normNameRaw(key){
   let x = toEn(key);
-  x = x.replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ۀ|ة/g,'ه')
+  x = faFold(x).replace(/ۀ|ة/g,'ه')
        .replace(/[\u200c\u200f\u200e]/g,' ')
        .replace(/[^\u0600-\u06FF\w\s]/g,' ')
        .replace(/\s+/g,' ').trim().toLowerCase();
@@ -64,22 +64,6 @@ export function normNameRaw(key){
   return words.join(' ').trim() || x;
 }
 const nameTokens = v => normName(v).split(' ').filter(Boolean);
-// فاصلهٔ لِوِنشتاین ساده
-function editDist(a, b){
-  if(a === b) return 0;
-  const m = a.length, n = b.length;
-  if(!m) return n; if(!n) return m;
-  let prev = Array.from({length:n+1}, (_, i) => i);
-  for(let i = 1; i <= m; i++){
-    const cur = [i];
-    for(let j = 1; j <= n; j++){
-      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
-                        prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
-    }
-    prev = cur;
-  }
-  return prev[n];
-}
 /* شباهت دو نام بین ۰ تا ۱ (با حافظه: کارت پیمانکار هر بار صدها مقایسه می‌کرد) */
 const NSIM_C = new Map();
 export function nameSim(a, b){ const k = a + '\u0001' + b; let v = NSIM_C.get(k); if(v === undefined){ v = nameSim0(a, b); if(NSIM_C.size > 60000) NSIM_C.clear(); NSIM_C.set(k, v); } return v; }

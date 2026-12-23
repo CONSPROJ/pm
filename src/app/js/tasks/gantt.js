@@ -49,7 +49,7 @@
   }
   function gtIssRows(){
     if(gt.issRows && gt.issRowsAt === gt.issAt) return gt.issRows;
-    const nk = v => String(v || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\s‌]+/g, ' ').trim().toLowerCase();
+    const nk = v => faFold(String(v || '')).replace(/[\s‌]+/g, ' ').trim().toLowerCase();
     const G = new Map(); let last = null;
     (gt.iss || []).forEach(r => {
       const t = String(pick(r,I.text) || '').trim(); if(!t) return;
