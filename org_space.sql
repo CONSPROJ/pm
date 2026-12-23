@@ -34,22 +34,22 @@ revoke all on function public.pm_org_boot(text) from public; grant execute on fu
 -- کارهای سازمان: عضو سازمان هم مثل عضو تیم همان پروژه
 drop policy if exists "pm co space read" on public.tasks;
 create policy "pm co space read" on public.tasks as restrictive for select
-  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())));
+  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())::text[]));
 drop policy if exists "pm co space write" on public.tasks;
 create policy "pm co space write" on public.tasks as restrictive for insert
-  with check (co_space is null or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())));
+  with check (co_space is null or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())::text[]));
 drop policy if exists "pm co space upd" on public.tasks;
 create policy "pm co space upd" on public.tasks as restrictive for update
-  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())))
-  with check (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())));
+  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())::text[]))
+  with check (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())::text[]));
 drop policy if exists "pm co space del" on public.tasks;
 create policy "pm co space del" on public.tasks as restrictive for delete
-  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())));
+  using (co_space is null or (select public.pm_is_admin()) or co_space = (select public.pm_party()) or co_space = any((select public.pm_orgs())::text[]));
 
 -- سازمان و اعضایش
 drop policy if exists "pm org read" on public.lists;
 create policy "pm org read" on public.lists as restrictive for select
-  using (kind not in ('سازمان', 'عضو سازمان') or (select public.pm_is_admin()) or split_part(value, '¦', 1) = any((select public.pm_orgs())) or split_part(value, '¦', 2) = (select public.pm_me()));
+  using (kind not in ('سازمان', 'عضو سازمان') or (select public.pm_is_admin()) or split_part(value, '¦', 1) = any((select public.pm_orgs())::text[]) or split_part(value, '¦', 2) = (select public.pm_me()));
 drop policy if exists "pm org ins" on public.lists;
 create policy "pm org ins" on public.lists as restrictive for insert
   with check (kind not in ('سازمان', 'عضو سازمان') or public.pm_org_admin(split_part(value, '¦', 1)) or public.pm_org_boot(split_part(value, '¦', 1)));

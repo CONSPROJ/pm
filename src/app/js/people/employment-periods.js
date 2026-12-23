@@ -278,7 +278,18 @@
           ub.classList.toggle('hide', !hit);
         });
         const L = document.getElementById('userList'); if(L) L.dataset.q = q.length >= 2 ? (n ? 'hit' : 'none') : '';
+        clearTimeout(findT); if(!n && !currentUser && q.replace(/\s/g, '').length >= 3) findT = setTimeout(() => findName(q, authSearch.value), 300);
       });
+      /* فهرست افراد پیش از ورود بسته است: نام از سرور پرسیده می‌شود (تابع pm_login_find؛ حداکثر ۳ نام، بی‌سمت و سطح) */
+      let findT = 0;
+      const findName = async (q, typed) => {
+        let r = []; try{ r = await supaRpc('pm_login_find', {p_q: q}); }catch(e){}
+        const box = document.getElementById('userList'); if(authSearch.value !== typed || !box) return;
+        box.querySelectorAll('[data-found]').forEach(x => x.remove()); if(!Array.isArray(r) || !r.length) return;
+        box.querySelectorAll('.empty').forEach(x => x.remove());
+        box.insertAdjacentHTML('beforeend', r.slice(0, 3).map(n => '<button type="button" class="user-btn" data-found="1" data-user="' + esc(n) + '">' + avatarHtml(n) + '<span>' + esc(n) + '</span></button>').join(''));
+        box.dataset.q = 'hit';
+      };
       /* با Enter، اولین نامِ پیداشده انتخاب می‌شود */
       authSearch.addEventListener('keydown', e => {
         if(e.key !== 'Enter') return;
