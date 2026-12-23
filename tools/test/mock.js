@@ -102,6 +102,8 @@ if(process.env.MOCK_888){
   [['آقای کاوه رستمی، آقای آرش صدری', -2, 'تحویل نقشهٔ کارگاهی نما'], ['صدری', -9, 'ارسال برنامهٔ هفتگی'], ['نیک‌پور', 3, 'اصلاح صورت مقادیر'], ['تأسیسات نوین', -20, 'تأمین داکت طبقه ۵'], ['آقای کاوه رستمی', 2, 'پاسخ به مشاور دربارهٔ دیتیل بام']]
     .forEach(([o, d, t], i) => mn.unshift({id: 'z' + i, meeting_id: 'Z', created_at: '2026-10-01T08:00:00+00:00', date_fa: addDays(T0, -10), project: 'رویال آدرس رزیدنس', engineer: ENG[0], subject: 'جلسهٔ کارفرما', meet_date: addDays(T0, -10), category: 'اقدام', owner: o, action_date: addDays(T0, d), idx: String(i + 1), text: t, notify: 'درون‌سازمانی', done: false}));
 }
+/* نوع‌هایی از lists که روی سرور برای همهٔ پروژه‌هاست */
+const GLB = new Set(require('fs').readFileSync(require('path').join(__dirname, '../../project_isolation2.sql'), 'utf8').match(/tg_table_name = 'lists' and k in \(([^)]*)\)/)[1].split(',').map(x => x.trim().slice(1, -1)));
 async function install(page){
   /* دو پیمانکار هم عکس دارند (عکس غیرمربع) تا عکس پیمانکاران در نمودارها و فهرست‌ها هم سنجیده شود */
   await page.addInitScript(() => { try{ const u = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="130"><rect width="90" height="130" fill="#a75"/><circle cx="45" cy="50" r="22" fill="#fdb"/></svg>');
@@ -113,8 +115,8 @@ async function install(page){
     if(/^rpc\/(bundle3|day3|pm_file_urls|pm_file_url)/.test(path)) return json(route, {code: 'PGRST202', message: 'Could not find'}, 404);
     if(path.startsWith('rpc/bundle2') && process.env.FAIL) return json(route, {message:'x'}, 500);
     if(path.startsWith('rpc/bundle2') && process.env.DELAY) await new Promise(r=>setTimeout(r,+process.env.DELAY));
-    /* ردیفی که با شناسهٔ یک پروژه نوشته شده فقط در همان پروژه دیده می‌شود (مثل سرور)؛ ردیف‌های بی‌شناسه همه‌جا */
-    const pjL = L => { const h = req.headers()['x-pm-project'] || 'p1'; return L.filter(r => !r.project_id || r.project_id === '*' || r.project_id === h); };
+    /* مثل سرور: ردیف تازه شناسهٔ پروژهٔ فعلی را می‌گیرد، مگر نوع‌های همگانی (GLB، از خود SQL)، و ردیف هر پروژه فقط همان‌جا دیده و پاک می‌شود؛ دادهٔ اولیهٔ بی‌شناسه همه‌جا هست */
+    const pjH = req.headers()['x-pm-project'] || 'p1', pjN = x => GLB.has(x.kind) ? '*' : x.project_id || pjH, pjL = L => { const h = pjH; return L.filter(r => !r.project_id || r.project_id === '*' || r.project_id === h); };
     if(path.startsWith('rpc/bundle2')){ const d = toEn(body.p_date || T0); return json(route, Object.assign({statements: st, contracts: ct, minutes: mn, letters: lt, tasks: tk, nudges: [], lists: pjL(lists), people}, dayOf(d))); }
     if(path.startsWith('rpc/day_only')) return json(route, dayOf(toEn(body.p_date || T0)));
     if(path.startsWith('rpc/pm_chat_ver')) return json(route, 1);
@@ -125,11 +127,11 @@ async function install(page){
     if(path.startsWith('rpc/')) return json(route, {ok: false});
     /* lists: ثبت و حذف در حافظهٔ همین آزمون می‌ماند (مثل سرور واقعی، تا بازخوانی قانون‌ها/تنظیمات مقدار ذخیره‌شده را برگرداند) */
     if(path.startsWith('lists')){
-      if(req.method() === 'POST' && Array.isArray(body)){ body.forEach(x => { if(x && x.kind != null && !pjL(lists).some(r => r.kind === x.kind && r.value === x.value && r.project_id === x.project_id)) lists.push(Object.assign({kind: x.kind, value: x.value}, x.project_id ? {project_id: x.project_id} : {})); }); return json(route, body); }
+      if(req.method() === 'POST' && Array.isArray(body)){ body.forEach(x => { if(x && x.kind != null && !pjL(lists).some(r => r.kind === x.kind && r.value === x.value && (r.project_id || pjN(x)) === pjN(x))) lists.push({kind: x.kind, value: x.value, project_id: pjN(x)}); }); return json(route, body); }
       if(req.method() === 'DELETE'){ const q = new URL(req.url()).searchParams, k = (q.get('kind') || '').replace(/^eq\./, ''), v = q.get('value') || '';
         const like = p => new RegExp('^' + p.split('').map(c => c === '*' || c === '%' ? '[\\s\\S]*' : c === '_' ? '[\\s\\S]' : c.replace(/[.+?^${}()|[\]\\]/, '\\$&')).join('') + '$');
         const hit = !v ? () => true : v.startsWith('eq.') ? x => x === v.slice(3) : v.startsWith('neq.') ? x => x !== v.slice(4) : v.startsWith('like.') ? (r => x => r.test(x))(like(v.slice(5))) : () => false;
-        if(k) for(let i = lists.length - 1; i >= 0; i--) if(lists[i].kind === k && hit(String(lists[i].value))) lists.splice(i, 1);
+        if(k){ const see = new Set(pjL(lists)); for(let i = lists.length - 1; i >= 0; i--) if(lists[i].kind === k && see.has(lists[i]) && hit(String(lists[i].value))) lists.splice(i, 1); }
         return json(route, []); }
     }
     /* پیام‌ها در حافظهٔ همین آزمون (ثبت، ویرایش، خواندن) */

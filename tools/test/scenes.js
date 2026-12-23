@@ -69,6 +69,7 @@ const SCENES = [
   ['leave', () => { h3Open('kart', 'leave', 'مرخصی'); }, '#lvHost'],
   ['approvals', () => { window.apvOpen(); }, '#apvM'],
   ['modules', () => { window.modOpen(); }, '#modM'],
+  ['phase', () => { phAsk('design2'); }, '#phM'],
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
 /* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */

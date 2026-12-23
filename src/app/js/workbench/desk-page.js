@@ -93,7 +93,7 @@
       }
       const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
-      const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), ['tasks', 'crew', 'wrk', 'apv', 'prc', 'ctr'], 6).map(wsMod).filter(Boolean);
+      const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), phTop(window.rxRole()), 6).map(wsMod).filter(Boolean);
       const wsHtml = wsHero2Html(qrow, L, H)
         + wsPins2Html(AP, !P.length, H)
         + '<div class="ws-cg ws-cg2" data-cat="mod">'

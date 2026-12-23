@@ -35,7 +35,7 @@
   window.homeLayOrder = () => { const v = hlGet();
     if(!v){ try{ const P = hlPs().find(x => x.k === hlSuggest()); if(P && Array.isArray(P.o)){ const H = new Set(P.h || []); return hlFull(P.o).filter(k => !H.has(k)); } }catch(e){} return HL_DEF.slice(); }
     const H = new Set(v.h || []); return hlFull(v.o).filter(k => !H.has(k)); };
-  const hlApplyPreset = k => { const P = hlPs().find(x => x.k === k) || hlPs()[0]; hlSet({p: P.k, o: P.o.slice(), h: P.h.slice()}); };
+  const hlApplyPreset = (k, auto) => { const P = hlPs().find(x => x.k === k) || hlPs()[0]; hlSet({p: P.k, o: P.o.slice(), h: P.h.slice(), a: auto ? 1 : 0}); };
   const hlRerender = () => { try{ const b = document.getElementById('homeView'); if(b) b.__h = ''; homeRender(); }catch(e){} };
   /* پیش‌نمایش کوچک هر الگو: بلوک‌ها به‌شکل نوارهای رنگی با اندازهٔ تقریبی */
   /* اسکلت داخلی هر بلوک در پیش‌نمایش: شبیه خود بخش (دایره و خط، نمودار، فهرست، کاشی) */
@@ -62,26 +62,27 @@
         + (b[2] ? '<i class="hl-lk">همیشه</i>' : '<span class="hl-ac"><button type="button" data-hlup="' + k + '"' + (i <= 1 ? ' disabled' : '') + '>▲</button><button type="button" data-hldn="' + k + '"' + (i === o.length - 1 ? ' disabled' : '') + '>▼</button><label class="org-sw"><input type="checkbox" data-hlon="' + k + '"' + (hid.has(k) ? '' : ' checked') + '><span></span></label></span>') + '</li>'; }).join('') + '</ol>'
       + '<p class="hl-nt">بخشی که برای شما دادهٔ مرتبط ندارد (مثلاً «شرکت من» برای تیم اصلی) حتی روشن هم دیده نمی‌شود.</p></div>';
     const m = fxModal('hlEdM', PM ? 'ویرایش الگوی «' + PM.t + '»' : 'چیدمان خانه', 'بخش‌ها را بکشید یا با فلش جابه‌جا کنید؛ کلید = نمایش', paint() + '<div class="mod-f"><button type="button" class="mini" data-hlreset="1">' + (PM ? 'الگوی پیش‌فرض سامانه' : 'بازگشت به الگو') + '</button><button type="button" class="mini go" data-hlsave="1">' + (PM ? 'ذخیرهٔ الگو برای پروژه' : 'ذخیره') + '</button></div>', false), B = m.querySelector('.fx-bd');
-    const re = () => { const L = B.querySelector('.hl-ed'); if(L) L.outerHTML = paint(); if(PM) return; hlSet({p: v.p, o, h: Array.from(hid)}); hlRerender(); };
+    const re = () => { const L = B.querySelector('.hl-ed'); if(L) L.outerHTML = paint(); if(PM) return; hlSet({p: v.p, o, h: Array.from(hid), a: 0}); hlRerender(); };
     B.addEventListener('click', e => { const t = e.target;
       const pr = t.closest('[data-hlpre]'); if(pr){ const P = hlPs().find(x => x.k === pr.dataset.hlpre); v.p = P.k; o = hlFull(P.o.slice()); hid = new Set(P.h); re(); return; }
       const up = t.closest('[data-hlup]'), dn = t.closest('[data-hldn]'); if(up || dn){ const k = (up || dn).dataset[up ? 'hlup' : 'hldn'], i = o.indexOf(k), j = up ? i - 1 : i + 1; if(j < 1 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); re(); return; }
       if(t.closest('[data-hlreset]')){ const P = (PM ? HL_P0 : hlPs()).find(x => x.k === v.p) || hlPs()[0]; o = hlFull(P.o.slice()); hid = new Set(P.h); re(); return; }
       if(PM && t.closest('[data-hlsave]')){ const P0 = HL_P0.find(x => x.k === PM.k), same = JSON.stringify(hlFull(P0.o.slice())) === JSON.stringify(o) && JSON.stringify(P0.h.slice().sort()) === JSON.stringify(Array.from(hid).sort());
         const bt = t.closest('[data-hlsave]'); bt.disabled = true; hlSavePreset(PM.k, same ? null : {o, h: Array.from(hid)}).then(() => { m.remove(); try{ shrToast('الگوی «' + PM.t + '» برای همهٔ اعضای پروژه ذخیره شد'); }catch(er){} window.homeLayPick(false); }).catch(er => { bt.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(er)); }); return; }
-      if(t.closest('[data-hlsave]')){ hlSet({p: v.p, o, h: Array.from(hid)}); m.remove(); hlRerender(); try{ shrToast('چیدمان خانه ذخیره شد'); }catch(er){} } });
+      if(t.closest('[data-hlsave]')){ hlSet({p: v.p, o, h: Array.from(hid), a: 0}); m.remove(); hlRerender(); try{ shrToast('چیدمان خانه ذخیره شد'); }catch(er){} } });
     B.addEventListener('change', e => { const c = e.target.closest('[data-hlon]'); if(!c) return; c.checked ? hid.delete(c.dataset.hlon) : hid.add(c.dataset.hlon); re(); });
     let dragK = ''; B.addEventListener('dragstart', e => { const li = e.target.closest('.hl-it'); if(!li) return; dragK = li.dataset.hlk; li.classList.add('drag'); });
     B.addEventListener('dragover', e => { if(dragK) e.preventDefault(); });
     B.addEventListener('drop', e => { const li = e.target.closest('.hl-it'); if(!li || !dragK || li.dataset.hlk === dragK) return; e.preventDefault(); const to = o.indexOf(li.dataset.hlk); if(to < 1) return; o.splice(o.indexOf(dragK), 1); o.splice(to, 0, dragK); dragK = ''; re(); });
     B.addEventListener('dragend', () => { dragK = ''; }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-hlcust]')){ e.preventDefault(); window.homeLayPick(false); } });
-  /* بار اول ورود به هر پروژه: انتخاب خانه (نه در حالت مشاهده، نه وقتی پنجرهٔ دیگری باز است) */
-  setTimeout(function hlFirst(n){ try{ if(window.__realUser || !activeUserName()) return; if(hlGet()) return;
-      if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; }
-      /* نقش هر نفر معلوم است؛ پرسش اضافه نه: خانه و میز کار همان لحظه از روی نقش چیده می‌شود و از «چیدمان خانه» قابل تغییر است */
-      const sg = hlSuggest(); hlApplyPreset(sg); try{ window.wsLayPreset && window.wsLayPreset(sg); }catch(er){} hlRerender();
-      try{ const P = hlPs().find(x => x.k === sg) || {}, rr = (window.RX_ROLES || []).find(x => x[0] === (window.rxRole ? window.rxRole() : '')); void P; void rr; /* بی‌پیام: چیدمان پیش‌فرض نقش بی‌صدا اعمال می‌شود؛ «چیدمان خانه» همیشه در دسترس است */ }catch(er){} }catch(e){} }, 9000);
+  /* خانه و میز کار از روی نقش و مرحلهٔ پروژه چیده می‌شود (بی‌پرسش) و تا وقتی شخص خودش دستش نزده (a = خودکار) دنبال همان‌ها می‌آید.
+     چیدمان‌های قدیمی که a ندارند: اگر همان الگوی پیشنهادی امروزند خودکار حساب می‌شوند، وگرنه انتخاب خود شخص‌اند. */
+  window.homeFollow = () => { if(window.__realUser || !activeUserName()) return; const v = hlGet(), sg = hlSuggest(), P = hlPs().find(x => x.k === sg), srt = L => (L || []).slice().sort().join();
+    const same = !!v && v.p === sg && hlFull(v.o).join() === hlFull(P.o).join() && srt(v.h) === srt(P.h);
+    if(v && v.a === undefined){ v.a = same ? 1 : 0; hlSet(v); }
+    if(v && !v.a) return; if(!same){ hlApplyPreset(sg, true); hlRerender(); } window.wsLayPreset(sg); };
+  setTimeout(function hlFirst(n){ if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; } try{ window.homeFollow(); }catch(e){} }, 9000);
   /* نسخهٔ نسخهٔ کش خانه — کش ساخته‌شده با نسخهٔ قدیمی (نمودارهای قبلی، ترتیب پیش‌فرض) دیگر نشان داده نمی‌شود.
      کش حالا صفحهٔ «پس از چیدمان کاربر» را نگه می‌دارد، نه HTML خام پیش‌فرض. با هر تغییر ظاهر خانه این عدد بالا می‌رود. */
   const HOME_CV = 742;

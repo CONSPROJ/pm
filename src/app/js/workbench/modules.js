@@ -101,9 +101,11 @@
   const wslKey = () => { let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.wsLay.' + pj + '.' + nameKey(activeUserName() || ''); };
   const wslGet = () => { try{ const v = JSON.parse(localStorage.getItem(wslKey()) || 'null'); if(v && Array.isArray(v.o)) return v; }catch(e){} return null; };
   const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} };
-  window.wsLayPreset = (k, force) => { if(!force && wslGet()) return; const P = WSL_P[k] || WSL_P.mgr; wslSet({p: k, o: P.o.slice(), h: P.h.slice(), ih: []}); };
+  /* چیدمانی که هنوز همان الگوست (خود شخص دستش نزده) دنبال الگوی خانه و مرحلهٔ پروژه می‌رود */
+  const wslPure = v => { const P = WSL_P[v.p]; return !!P && !(v.ih || []).length && v.o.join() === P.o.join() && (v.h || []).slice().sort().join() === P.h.slice().sort().join(); };
+  window.wsLayPreset = k => { const v = wslGet(), P = WSL_P[k] || WSL_P.mgr; if(v && (v.p === k || !wslPure(v))) return; wslSet({p: k, o: P.o.slice(), h: P.h.slice(), ih: []}); };
   /* دسته‌ها به ترتیب و بدون پنهان‌ها؛ بخش پنهان */
-  const wsGrpList = () => { const v = wslGet(); if(!v) return WS_GRP; const H = new Set(v.h || []), o = v.o.concat(WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1)); return o.map(k => WS_GRP.find(g => g.k === k)).filter(g => g && !H.has(g.k)); };
+  const wsGrpList = () => { const v = wslGet(); if(!v) return WS_GRP; const H = new Set(v.h || []), ld = wslPure(v) && (phOf(phNow()) || {}).lead, o = (ld ? [ld] : []).concat(v.o.filter(k => k !== ld), WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1 && k !== ld)); return o.map(k => WS_GRP.find(g => g.k === k)).filter(g => g && !H.has(g.k)); };
   const wsItemOff = k => { const v = wslGet(); return !!(v && (v.ih || []).indexOf(k) !== -1); };
   window.wsGrpListG = wsGrpList; window.wsItemOffG = wsItemOff;
   window.wsLayEdit = function(){ const v0 = wslGet(), sug = (function(){ try{ return hlSuggest(); }catch(e){ return 'mgr'; } })();
@@ -139,37 +141,15 @@
      · بخش دیگر: lists «ماژول‌های پروژه» شناسهٔ cfg (هر پروژه جدا) و رونوشت محلی؛ فقط از میز کار، منو، «ثبت تازه» و جست‌وجو می‌رود.
      همه‌جا با modIsOff(k) پرسیده شود، نه از خود modOff. */
   const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv'];
-  const modPhT = ph => (MOD_PH.find(x => x[0] === ph) || [])[1] || '';
-  /* مرحلهٔ پروژه از «وضعیت فعلی» اطلاعات پروژه؛ «متوقف» یا بی‌وضعیت مرحله ندارد */
-  const pjPhaseSt = () => { try{ return pjStPhase((pjCur() || {}).status); }catch(e){ return ''; } };
-  window.pjPhaseLabel = () => modPhT(window.__pjPhase || pjPhaseSt());
-  const MOD_PH = [['design1', 'طراحی فاز ۱', ['pln','crew','wrk','hse','prc','wh','qc','mc','ptw','mrc','itp','dly','mnt','vnd','rcn','hov','cut','con','la','sp','qt','cc','co','leave']],
-                ['design2', 'طراحی فاز ۲', ['pln','crew','wrk','hse','prc','wh','qc','mc','ptw','mrc','itp','dly','mnt','vnd','rcn','hov','cut','con','la','leave']],
-                ['build', 'اجرا', ['hov']], ['finish', 'نازک‌کاری و تأسیسات', []], ['handover', 'تحویل و بهره‌برداری', ['cut','con','mrc','rcn','la','ptw']]];;
-  window.MOD_PH = MOD_PH;
   /* بخش‌های تخصصی: برای همهٔ پروژه‌ها لازم نیستند. پروژه‌ای که هنوز بخش‌هایش را تنظیم نکرده، این‌ها را خاموش می‌بیند مگر داده داشته باشند؛
      در «بخش‌های فعال پروژه» با یک تیک روشن می‌شوند. هدف: سایت ساده بماند و هر پروژه فقط آنچه لازم دارد را ببیند. */
   const MOD_OPT = ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'vnd', 'rcn', 'hov', 'con', 'fc', 'mtg', 'cut', 'pf'];
-  async function modUsedSet(){
-    const map = {}; try{ ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'vnd', 'hov'].forEach(k => { if(REGS[k]) map[k] = REGS[k].kind; }); }catch(e){} try{ map.con = FX_CON; }catch(e){}
-    const kinds = Object.values(map); if(!kinds.length) return new Set();
-    let R = []; try{ R = await supaFetch('lists?select=kind&kind=in.(' + kinds.map(k => '"' + encodeURIComponent(k) + '"').join(',') + ')&limit=5000') || []; }catch(e){ return null; }
-    const have = new Set(R.map(r => r.kind)), used = new Set(Object.keys(map).filter(k => have.has(map[k])));
-    if(used.has('mrc')) used.add('rcn');
-    return used;
-  }
-  window.modOptUnused = async () => { const u = await modUsedSet(); return u ? MOD_OPT.filter(k => !u.has(k)) : []; };
+  window.modOptUnused = async () => { const u = await modUsed(MOD_OPT); return u ? MOD_OPT.filter(k => !u.has(k)) : []; };
   /* نام بخش پایه در میز کار؛ «دفتر فنی» و «جریان نقدی» کاشی میز کار ندارند و فقط در صفحهٔ بخش‌ها می‌آیند */
   const MOD_WS = {daily: 'crew', crew: 'wrk'}, modWsK = k => MOD_WS[k] || k, modPj = wk => PJ_MODS.find(m => modWsK(m.k) === wk);
   const modExtra = () => PJ_MODS.filter(m => !wsMod(modWsK(m.k))).map(m => ({k: m.k, t: m.t, s: m.d, c: '#3d7fb0', ic: () => WS_I.tasks, ok: () => true}));
   const modLS = () => { let id = ''; try{ id = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.modOff.' + id; };
   let modOff = new Set(); try{ modOff = new Set(JSON.parse(localStorage.getItem(modLS()) || '[]')); }catch(e){}
-  /* «وضعیت فعلی» در اطلاعات پروژه عوض شد: مرحلهٔ سامانه همیشه دنبالش می‌آید؛ keep = بخش‌های روشن و خاموش همان که بود بماند */
-  window.pjPhaseApply = async (ph, keep) => { const P0 = MOD_PH.find(x => x[0] === ph); if(!P0) return false;
-    const L = await fxList(MOD_K, true), x = (L || []).find(r => r.id === 'cfg'), use = (x && x.o && x.o.use) || '';
-    /* تنظیمی ذخیره نشده: مرحله خودش از وضعیت خوانده می‌شود */
-    if(keep && !x) return true;
-    await modPut(keep ? modOffAll() : new Set(P0[2]), {phase: ph, use}); return true; };
   window.modIsOff = k => { if(modOff.has(k)) return true; const m = modPj(k); try{ return !!m && pjModShut(pjCur(), m.k); }catch(e){ return false; } };
   /* همهٔ بخش‌های خاموش، از هر دو جنس */
   const modOffAll = () => new Set(WS_MODS.concat(modExtra()).map(x => x.k).filter(k => window.modIsOff(k)));
@@ -187,18 +167,19 @@
     [() => window.pjReapply(), () => window.wsRefresh(), () => window.sbBuild(), () => window.syncKindCaps(), () => window.homeRefresh()].forEach(f => { try{ f(); }catch(e){} });
   }
   /* خاموشیِ «قطعی» (ادمین ذخیره کرده یا مرحلهٔ طراحی)، نه پیش‌فرضِ «بخش تخصصی بی‌داده» — برای گزارش‌ها */
-  window.modHardOff = k => { if(!modOff.has(k)) return window.modIsOff(k); try{ return !!window.__modCfgSaved || !!(window.pjIsDesign && window.pjIsDesign() && MOD_PH[0][2].indexOf(k) !== -1); }catch(e){ return false; } };
+  window.modHardOff = k => { if(!modOff.has(k)) return window.modIsOff(k); try{ return !!window.__modCfgSaved || !!(window.pjIsDesign && window.pjIsDesign() && phOf('design1').off.indexOf(k) !== -1); }catch(e){ return false; } };
   async function modLoad(){
     try{ const L = await fxList(MOD_K, true); const x = (L || []).find(r => r.id === 'cfg');
       let a = x && x.o && Array.isArray(x.o.off) ? x.o.off.filter(k => MOD_FIXED.indexOf(k) === -1) : [];
       /* هنوز تنظیم نشده: بخش‌های تخصصیِ بی‌داده خاموش (فقط پیش‌فرض نمایش؛ ذخیره نمی‌شود) */
       if(!x){ try{ a = await window.modOptUnused(); }catch(e){ a = []; } }
       /* مرحله: اگر ادمین مرحله را صریحاً تعیین نکرده، از وضعیت پروژه (طراحی) پیشنهاد مرحله اعمال می‌شود */
-      const ph0 = x && x.o && x.o.phase; try{ window.__pjPhase = ph0 || ''; window.__pjUse = (x && x.o && x.o.use) || ''; window.__modCfgSaved = !!x; }catch(e){}
-      if(!ph0){ let dz = false; try{ dz = window.pjIsDesign(); }catch(e){} if(dz){ const P0 = MOD_PH.find(z => z[0] === 'design1'); a = Array.from(new Set(a.concat(P0[2]))).filter(k => MOD_FIXED.indexOf(k) === -1); } }
+      const ph0 = x && x.o && x.o.phase, phW = window.__pjPhase; try{ window.__pjPhase = ph0 || ''; window.__pjUse = (x && x.o && x.o.use) || ''; window.__modCfgSaved = !!x; }catch(e){}
+      if(!ph0){ let dz = false; try{ dz = window.pjIsDesign(); }catch(e){} if(dz) a = Array.from(new Set(a.concat(phOf('design1').off))); }
       try{ window.pjReapply && window.pjReapply(); }catch(e){}
       const ch = a.join() !== Array.from(modOff).join(); modOff = new Set(a); try{ localStorage.setItem(modLS(), JSON.stringify(a)); }catch(e){}
-      if(ch){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} try{ window.syncKindCaps && window.syncKindCaps(); }catch(e){} try{ window.homeRefresh && window.homeRefresh(); }catch(e){} } }catch(e){}
+      if(ch){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} try{ window.syncKindCaps && window.syncKindCaps(); }catch(e){} try{ window.homeRefresh && window.homeRefresh(); }catch(e){} }
+      if(phW !== undefined && phW !== window.__pjPhase) window.homeFollow(); }catch(e){}
   }
   window.modLoad = modLoad;
   setTimeout(() => { modLoad(); setInterval(modLoad, 600000); }, 3000);
@@ -225,8 +206,11 @@
       try{ window.palApply && window.palApply(); }catch(e){}
       return o; }
   setTimeout(() => { if(!rulesSeen) rulesLoad(); }, 4000);
-  /* تغییر چند قاعدهٔ همین پروژه؛ null یعنی برگشت به پیش‌فرض. تنها راه نوشتن قاعدهٔ پروژه همین است */
-  async function coRuleSet(patch){ const x = ((await fxList(RULES_K, true)) || []).find(r => r.id === 'cfg'), cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch), R = window.__pmRules;
+  /* تغییر چند قاعدهٔ همین پروژه؛ null یعنی برگشت به پیش‌فرض. تنها راه نوشتن قاعدهٔ پروژه همین است.
+     پشت سر هم اجرا می‌شود: هر تغییر روی آخرین نسخه می‌نشیند و دو تغییر هم‌زمان همدیگر را پاک نمی‌کنند */
+  let ruleQ = Promise.resolve();
+  function coRuleSet(patch){ const r = ruleQ.then(() => coRuleSetNow(patch)); ruleQ = r.catch(() => null); return r; }
+  async function coRuleSetNow(patch){ const x = ((await fxList(RULES_K, true)) || []).find(r => r.id === 'cfg'), cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch), R = window.__pmRules;
     Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
     await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, cur);
     try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
@@ -266,13 +250,14 @@
     /* کاربری و مرحلهٔ پروژه: هر مرحله پیشنهاد آماده‌ای از بخش‌ها دارد؛ ادمین بعدش هر بخش را دستی هم تغییر می‌دهد */
     let cfg0 = {}; try{ const L0 = await fxList(MOD_K); const x0 = (L0 || []).find(r => r.id === 'cfg'); cfg0 = (x0 && x0.o) || {}; }catch(e){}
     const phS = pjPhaseSt(), st = {phase: phS || cfg0.phase || '', use: cfg0.use || ''};
-    const PH = MOD_PH;
     const USES = ['مسکونی', 'تجاری', 'اداری', 'مختلط', 'هتل', 'درمانی', 'آموزشی', 'صنعتی', 'زیرساخت'];
-    const paint = () => {
-      uiView(B, '<div class="mod-ph"' + (isA ? '' : ' hidden') + '><div><u>مرحلهٔ پروژه</u><span>' + (phS ? '<b>' + esc(modPhT(phS)) + '</b><button type="button" class="mini" data-modph="' + phS + '">بخش‌های پیشنهادی این مرحله</button><button type="button" class="mini" data-modst="1">تغییر مرحله</button>'
-            : PH.map(([k, t]) => '<button type="button" class="mini' + (st.phase === k ? ' go' : '') + '" data-modph="' + k + '">' + t + '</button>').join('')) + '</span></div>'
+    let gOpen = false;
+    const paint = () => { const g0 = B.querySelector('.phz-g'); if(g0) gOpen = g0.open;
+      uiView(B, '<div class="mod-ph"' + (isA ? '' : ' hidden') + '><div><u>مرحلهٔ پروژه</u><span>' + (phS ? '<b>' + esc(phT(phS)) + '</b><button type="button" class="mini" data-modph="' + phS + '">هماهنگی بخش‌ها با این مرحله</button><button type="button" class="mini" data-modst="1">تغییر مرحله</button>'
+            : PH_SC.map(x => '<button type="button" class="mini' + (st.phase === x.k ? ' go' : '') + '" data-modph="' + x.k + '">' + x.t + '</button>').join('')) + '</span></div>'
         + '<div><u>کاربری</u><span>' + USES.map(u => '<button type="button" class="mini' + (st.use === u ? ' go' : '') + '" data-moduse="' + u + '">' + u + '</button>').join('') + '</span></div>'
-        + '<small>' + (phS ? 'مرحله از «وضعیت فعلی» در اطلاعات پروژه می‌آید (' + esc(pjCur().status) + ').' + (cfg0.phase && cfg0.phase !== phS ? ' مرحلهٔ ذخیره‌شدهٔ قبلی «' + esc(modPhT(cfg0.phase)) + '» بود؛ با ذخیره هماهنگ می‌شود.' : '') : 'با انتخاب مرحله، بخش‌های مناسب همان مرحله روشن و بقیه خاموش پیشنهاد می‌شوند؛ پیش از ذخیره هر کدام را می‌توانید عوض کنید.') + '</small></div>'
+        + '<small>' + (phLate() ? 'وضعیت پروژه به «' + esc(phT(phS)) + '» رسیده ولی بخش‌ها هنوز با «' + esc(phT(cfg0.phase)) + '» هماهنگ‌اند؛ «هماهنگی بخش‌ها» و بعد «ذخیره» را بزنید.' : phS ? 'مرحله از «وضعیت فعلی» در اطلاعات پروژه می‌آید (' + esc(pjCur().status) + ').' : 'با انتخاب مرحله، بخش‌های لازم آن روشن و بخش‌های بی‌کاربرد خاموش پیشنهاد می‌شوند؛ پیش از ذخیره هر کدام را می‌توانید عوض کنید.') + '</small>'
+        + (st.phase ? phGroupsHtml(st.phase, off, gOpen) : '') + '</div>'
         + '<div class="mod-top"><b>' + toFa(all.length - all.filter(x => off.has(x.k)).length) + ' از ' + toFa(all.length) + ' بخش روشن</b><span><button type="button" class="mini" data-modslim="1" title="بخش‌های تخصصی که در این پروژه هیچ داده‌ای ندارند خاموش می‌شوند؛ داده‌ای پاک نمی‌شود">ساده‌سازی</button><button type="button" class="mini" data-modall="1">همه روشن</button></span></div>'
         + WS_GRP.map(g => { const G = all.filter(x => (WS_GOF[x.k] || 'etc') === g.k).sort(wsGofOrd); if(!G.length) return '';
           return '<section class="mod-g" style="--gc:' + g.c + '"><div class="mod-gh"><span class="mod-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><small>' + toFa(G.filter(x => !off.has(x.k)).length) + '/' + toFa(G.length) + '</small></div>'
@@ -285,7 +270,8 @@
     B.onchange = e => { const c = e.target.closest('[data-modk]'); if(!c) return; c.checked ? off.delete(c.dataset.modk) : off.add(c.dataset.modk); paint(); };
     B.onclick = async e => {
       if(e.target.closest('[data-modst]')){ m.remove(); pjOpen('info', PJ.cur); return; }
-      const ph = e.target.closest('[data-modph]'); if(ph){ st.phase = ph.dataset.modph; const P0 = PH.find(x => x[0] === st.phase); off.clear(); (P0 ? P0[2] : []).forEach(k => { if(MOD_FIXED.indexOf(k) === -1) off.add(k); }); paint(); return; }
+      const ph = e.target.closest('[data-modph]'); if(ph){ ph.disabled = true; const to = ph.dataset.modph, P = await phPlan(to, st.phase === to ? cfg0.phase : st.phase, off); st.phase = to; P.on.forEach(k => off.delete(k)); P.off.forEach(k => off.add(k)); paint();
+        try{ shrToast(P.on.length + P.off.length ? toFa(P.on.length) + ' بخش روشن و ' + toFa(P.off.length) + ' بخش کنار گذاشته شد؛ برای ثبت «ذخیره» را بزنید' : 'بخش‌ها با این مرحله هماهنگ‌اند'); }catch(er){} return; }
       const us = e.target.closest('[data-moduse]'); if(us){ st.use = st.use === us.dataset.moduse ? '' : us.dataset.moduse; paint(); return; }
       if(e.target.closest('[data-modall]')){ off.clear(); paint(); return; }
       const sl = e.target.closest('[data-modslim]'); if(sl){ sl.disabled = true; const U = await window.modOptUnused(); U.forEach(k => off.add(k)); paint(); try{ shrToast(U.length ? toFa(U.length) + ' بخش تخصصی بی‌داده خاموش شد؛ برای اعمال «ذخیره» را بزنید' : 'همهٔ بخش‌های تخصصی داده دارند'); }catch(er){} return; }
@@ -297,7 +283,7 @@
     };
   };
   /* «۲۹ از ۴۵ بخش روشن» برای کارت مدیریت سامانه */
-  window.modCount = () => { const A = WS_MODS.concat(modExtra()).filter(x => { if(modPj(x.k)) return true; try{ return !!x.ok(); }catch(e){ return false; } }); return toFa(A.filter(x => !window.modIsOff(x.k)).length) + ' از ' + toFa(A.length) + ' بخش روشن'; };
+  window.modCount = () => { if(phLate()) return 'منتظر هماهنگی با مرحلهٔ «' + phT(pjPhaseSt()) + '»'; const A = WS_MODS.concat(modExtra()).filter(x => { if(modPj(x.k)) return true; try{ return !!x.ok(); }catch(e){ return false; } }); return toFa(A.filter(x => !window.modIsOff(x.k)).length) + ' از ' + toFa(A.length) + ' بخش روشن'; };
   const wsOk = x => { if(window.modIsOff(x.k) && MOD_FIXED.indexOf(x.k) === -1) return false; if(rxHide(x.k)) return false; try{ return !!x.ok(); }catch(e){ return false; } };
   /* ====== تجربهٔ نقش‌ها ======
      هر نفر یک نقش دارد (مدیر سامانه، مدیر پروژه، سرپرست کارگاه، کارشناس تیم اصلی، مشاور/طراح، پیمانکار، کارفرما/مالک).
@@ -330,7 +316,11 @@
   /* در حالت «مشاهده به‌جای»، نقش همان کاربر دیده‌شده است */
   const rxMe = () => { try{ return rxRoleOf(activeUserName()); }catch(e){ return 'core'; } };
   window.rxRole = rxMe;
-  const rxList = r => { const v = rxRule('rx.' + r); return v && Array.isArray(v.m) ? v.m : (RX_DEF[r] ? RX_DEF[r]() : null); };
+  /* بی‌تنظیم مدیر: فهرست پیش‌فرض نقش، به‌اضافهٔ آنچه مرحلهٔ پروژه برای همان نقش لازم می‌کند */
+  const rxDef = r => Array.from(new Set(RX_DEF[r]().concat(phSee(r))));
+  const rxList = r => { const v = rxRule('rx.' + r); return v && Array.isArray(v.m) ? v.m : (RX_DEF[r] ? rxDef(r) : null); };
+  /* نقش r در مرحلهٔ k بخش را می‌بیند؟ (برای پیش‌نمایش مرحله‌ای که هنوز نرسیده) */
+  const rxSees = (r, k) => { const v = rxRule('rx.' + r), L = v && Array.isArray(v.m) ? v.m : RX_DEF[r] ? RX_DEF[r]().concat((phOf(k) || {see: {}}).see[r] || []) : null; return x => !L || MOD_FIXED.indexOf(x) !== -1 || L.indexOf(x) !== -1; };
   const rxFullK = () => 'siteLogM.rxFull.' + nameKey((function(){ try{ return activeUserName() || ''; }catch(e){ return ''; } })());
   const rxCanFull = r => r === 'site' || r === 'core';
   const rxFull = () => { try{ return localStorage.getItem(rxFullK()) === '1'; }catch(e){ return false; } };
@@ -346,7 +336,7 @@
   /* ویرایشگر «تجربهٔ نقش‌ها» (کنسول مدیریت ← پروژه و قوانین) */
   const RX_E = ['site', 'core', 'cons', 'ctr', 'emp'];
   window.rxOpen = function(r0){ let cur = r0 || 'site'; const st = {};
-    const load = r => { if(st[r]) return st[r]; const v = rxRule('rx.' + r) || {}; st[r] = {m: new Set(Array.isArray(v.m) ? v.m : RX_DEF[r]()), hp: v.hp || '', pos: (rxSitePos() || []).join('، ')}; return st[r]; };
+    const load = r => { if(st[r]) return st[r]; const v = rxRule('rx.' + r) || {}; st[r] = {m: new Set(Array.isArray(v.m) ? v.m : rxDef(r)), hp: v.hp || '', pos: (rxSitePos() || []).join('، ')}; return st[r]; };
     const people = r => { let L = []; try{ L = (peopleRows || []).filter(p => p && p.name && !p.pending && p.active !== false).map(p => p.name).filter(n => rxRoleOf(n) === r); }catch(e){} return L; };
     const HP = (window.hlPresetList ? window.hlPresetList() : [['mgr', 'مدیریت پروژه'], ['des', 'طراحی'], ['site', 'اجرا و کارگاه'], ['ext', 'تیم بیرونی'], ['min', 'مینیمال']]);
     const paint = () => { const S = load(cur), R = RX_ROLES.find(x => x[0] === cur), P = people(cur), mods = WS_MODS.filter(x => MOD_FIXED.indexOf(x.k) === -1);
@@ -365,8 +355,8 @@
       const tb = t.closest('[data-rxr]'); if(tb){ cur = tb.dataset.rxr; re(); return; }
       const hp = t.closest('[data-rxhp]'); if(hp){ load(cur).hp = hp.dataset.rxhp; re(); return; }
       const va = t.closest('[data-rxva]'); if(va){ try{ window.viewAsStart(va.dataset.rxva); }catch(er){} return; }
-      if(t.closest('[data-rxdef]')){ st[cur] = {m: new Set(RX_DEF[cur]()), hp: '', pos: cur === 'site' ? '' : load(cur).pos}; re(); return; }
-      const sv = t.closest('[data-rxsave]'); if(sv){ const S = load(cur), def = RX_DEF[cur](), same = def.length === S.m.size && def.every(k => S.m.has(k));
+      if(t.closest('[data-rxdef]')){ st[cur] = {m: new Set(rxDef(cur)), hp: '', pos: cur === 'site' ? '' : load(cur).pos}; re(); return; }
+      const sv = t.closest('[data-rxsave]'); if(sv){ const S = load(cur), def = rxDef(cur), same = def.length === S.m.size && def.every(k => S.m.has(k));
         const patch = {['rx.' + cur]: same && !S.hp ? null : JSON.stringify({m: Array.from(S.m), hp: S.hp || undefined})};
         if(cur === 'site'){ const L = String(S.pos || '').split(/[،,]/).map(x => x.trim()).filter(Boolean); patch['rx.sitePos'] = L.length ? JSON.stringify(L) : null; }
         sv.disabled = true; try{ await window.coRuleSet(patch); Object.keys(patch).forEach(k => { try{ if(patch[k] == null) delete window.__pmRules[k]; else window.__pmRules[k] = patch[k]; }catch(er){} });

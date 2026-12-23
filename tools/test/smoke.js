@@ -71,8 +71,8 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       if(!r.lv) errs.push('فرم مرخصی به هم ریخته است'); }
     /* بخش‌ها: پروژه‌ای که در طراحی ساخته شده با رسیدن به اجرا بخش‌های کارگاهش روشن شود، و بخش خاموش در همان صفحه برای روشن کردن دیده شود */
     if(dev === 'desktop'){ const r = await p.evaluate(async () => { const o = {}, W = t => new Promise(z => setTimeout(z, t));
-        await pjSaveReg(Object.assign({}, PJ.all.get(PJ.cur) || pjCur(), {mods: {daily: false, wh: false}})); await pjPhaseApply('design1'); o.dz = modIsOff('crew') && PJ_OFF.has('rep.time');
-        await pjPhaseApply('build'); o.on = !modIsOff('crew') && !modIsOff('wh') && !PJ_OFF.has('rep.time');
+        await pjSaveReg(Object.assign({}, PJ.all.get(PJ.cur) || pjCur(), {mods: {daily: false, wh: false}})); const go = async k => phApply(k, await phPlan(k, phNow())); await go('design1'); o.dz = modIsOff('crew') && PJ_OFF.has('rep.time');
+        await go('build'); o.on = !modIsOff('crew') && !modIsOff('wh') && !PJ_OFF.has('rep.time');
         const flip = async () => { await modOpen(); await W(500); const c = document.querySelector('#modM [data-modk="wh"]'); if(!c) return 0; c.click(); await W(100); document.querySelector('#modM [data-modsave]').click(); await W(900); return 1; };
         o.off = await flip() && modIsOff('wh') && PJ_OFF.has('wh.manage'); o.back = await flip() && !modIsOff('wh') && !PJ_OFF.has('wh.manage'); return o; }).catch(e => ({err: e.message}));
       if(!r.dz || !r.on || !r.off || !r.back) errs.push('بخش‌های پروژه: ' + JSON.stringify(r)); }

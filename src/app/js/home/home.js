@@ -89,6 +89,9 @@
   const hmCan = k => { try{ return can(k); }catch(e){ return false; } };
 
   /* ---- کارهای ثبت (برای «+» و میان‌برهای خانه) ---- */
+  /* بخش میز کار هر فرم «ثبت تازه»؛ دفترها «reg-کلید» دارند */
+  const HM_SEC = {crew: 'crew', wrk: 'wrk', hse: 'hse', hseList: 'hse', prc: 'prc', prcList: 'prc', whIn: 'wh', whOut: 'wh', whAsk: 'wh', qcNew: 'qc', qcIr: 'qc', coNew: 'co', mcLog: 'mc'};
+  const hmSecOf = k => HM_SEC[k] || ({task: 'tasks', trn: 'trn', 'doc-design': 'mdr'})[k] || (/^reg-/.test(k) ? k.slice(4) : '');
   function homeAddList(){
     const L = [];
     /* فرم‌های کارگری، HSE، تدارکات و… در میز کار هستند؛ گزارش پیمانکاری در زبانهٔ ثبت */
@@ -121,8 +124,7 @@
     try{ if(tabW && window.coVisible && window.coVisible()) L.push({g:'تغییرات و ادعاها', k:'coNew', t:'تغییر کار یا ادعا', s:'ثبت با اثر مالی و زمانی', ic:'co', c:'hc-amb', run: () => homeWrite('co', (function(){ try{ return coCanW() ? 'new' : 'list'; }catch(e){ return 'list'; } })())}); }catch(e){}
     try{ if(tabW && window.mcVisible && window.mcVisible()) L.push({g:'ماشین‌آلات', k:'mcLog', t:'کارکرد ماشین‌آلات', s:'ساعت کار، خرابی و سرویس', ic:'mc', c:'hc-ind', run: () => homeWrite('mc', 'list')}); }catch(e){}
     /* بخش خاموش پروژه (بخش‌های فعال) در «ثبت تازه» هم نمی‌آید */
-    { const MK = {crew: 'crew', wrk: 'wrk', hse: 'hse', hseList: 'hse', prc: 'prc', prcList: 'prc', whIn: 'wh', whOut: 'wh', whAsk: 'wh', qcNew: 'qc', qcIr: 'qc', coNew: 'co', mcLog: 'mc'};
-      for(let i = L.length - 1; i >= 0; i--){ const m = MK[L[i].k]; if(m && window.wsCan && !window.wsCan(m)) L.splice(i, 1); } }
+    for(let i = L.length - 1; i >= 0; i--){ const m = HM_SEC[L[i].k]; if(m && window.wsCan && !window.wsCan(m)) L.splice(i, 1); }
     let ext = false; try{ ext = !!(window.ibIsExt && window.ibIsExt()); }catch(e){}
     if(ext) [['letter', 'نامه', 'نامهٔ رسمی به تیم پروژه', 'doc'], ['statement', 'صورت وضعیت', 'ارسال صورت وضعیت برای بررسی', 'doc'], ['design', 'ارسال نقشه و مدرک طراحی', 'ترانسمیتال با کدینگ پروژه، برای بررسی و تأیید', 'doc']].reverse().forEach(([k, t, sd, ic]) =>
       L.unshift({g: 'ارسال به تیم پروژه', k: 'ib-' + k, t, s: sd, ic, c: 'hc-sky', run: () => window.ibNewOf(k)}));
@@ -135,7 +137,7 @@
     /* دفترهای کارگاهی (مجوز کار، ورود مصالح، RFI، ارسال مدارک، ITP، ریسک، تأخیرات، تعمیرات، بودجه، ارزیابی) */
     try{ const RG0 = [['dly','کارگاه','ثبت تأخیر یا وضع هوا','علت، ساعت توقف و روز تأخیر'], ['ptw','کیفیت و ایمنی','مجوز کار','درخواست مجوز کار در ارتفاع، گرم، حفاری…'], ['itp','کیفیت و ایمنی','درخواست بازرسی ITP','نقطهٔ توقف یا نظارت'],
         ['rfi','فنی و مهندسی','RFI تازه','سؤال فنی از مشاور یا طراح'], ['smt','فنی و مهندسی','ارسال مدرک فنی','نقشهٔ کارگاهی، نمونه، کاتالوگ'], ['mrc','تدارکات و انبار','ورود مصالح','بارنامه و بازرسی بار رسیده'],
-        ['mnt','تدارکات و انبار','سرویس یا تعمیر دستگاه','کار انجام‌شده و سررسید بعدی'], ['rsk','برنامه‌ریزی','ریسک تازه','احتمال، اثر و اقدام کاهشی'], ['cc','مالی و قرارداد','کد هزینه','بودجهٔ یک سرفصل'], ['vnd','مالی و قرارداد','ارزیابی پیمانکار','امتیاز کیفیت، زمان، ایمنی و همکاری']];
+        ['mnt','تدارکات و انبار','سرویس یا تعمیر دستگاه','کار انجام‌شده و سررسید بعدی'], ['rsk','برنامه‌ریزی','ریسک تازه','احتمال، اثر و اقدام کاهشی'], ['hov','تحویل','تحویل واحد','چک‌لیست، کنتورها و امضای مالک'], ['cc','مالی و قرارداد','کد هزینه','بودجهٔ یک سرفصل'], ['vnd','مالی و قرارداد','ارزیابی پیمانکار','امتیاز کیفیت، زمان، ایمنی و همکاری']];
       RG0.forEach(([k, g, t, sd]) => { const R = REGS[k]; if(!R) return; try{ if(window.modIsOff && window.modIsOff(k)) return; }catch(e){} let ok = false; try{ ok = !!R.canNew(); }catch(e){} if(!ok) return;
         L.push({g, k: 'reg-' + k, t, s: sd, ic: REG_I[k] || '', c: 'hc-ind', run: () => { regOpen(k).then(() => { try{ RG.draft = {date: todayShamsi(), from: todayShamsi()}; if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
     return L;
@@ -256,6 +258,8 @@
     let top = hmAddEd ? pinFor(hmAddRole) : (pinFor(myRole).length ? pinFor(myRole) : pinFor('*'));
     let topT = 'برای شما' + (!hmAddEd && pinFor(myRole).length && myRole ? ' · ' + myRole : '');
     if(!top.length && !hmAddEd){ try{ top = ractGet().map(r => r.k).filter(k => L.some(x => x.k === k)).slice(0, 4); topT = 'پرکاربرد شما'; }catch(e){} }
+    /* کسی که هنوز چیزی ثبت نکرده: فرم بخش‌هایی که گروه او در این مرحله اول می‌بیند */
+    if(!top.length && !hmAddEd){ top = phTop(window.rxRole()).map(s => (L.find(x => hmSecOf(x.k) === s) || {}).k).filter(Boolean).slice(0, 4); topT = 'برای شما'; }
     let bg = document.getElementById('hmAddBg');
     if(bg) bg.remove();
     bg = document.createElement('div');

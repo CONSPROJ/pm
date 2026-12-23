@@ -27,7 +27,7 @@
   /* ---- پیش‌نویس ---- */
   const pjNewD = () => pjSt.draft && pjSt.draft.__new ? pjSt.draft : (pjSt.draft = {__new: 1, id: '', name: '', type: '', status: '', mods: {}, lead: 'std', pty: [{n: '', t: 'emp', d: '', r: ''}], ppl: [{n: '', r: ''}], op: {}});
   /* بخش‌ها از مرحله می‌آیند؛ d.mods فقط آن‌هایی است که سازنده خودش عوض کرده */
-  const pjNewModDef = (d, k) => !(/^design/.test(pjStPhase(d.status)) && PJ_DZ_OFF.indexOf(k) !== -1), pjNewModOn = (d, k) => k in d.mods ? d.mods[k] : pjNewModDef(d, k);
+  const pjNewModDef = (d, k) => { const ph = pjStPhase(d.status), P = phOf(ph); return !(P && P.off.indexOf(modWsK(k)) !== -1) && !(/^design/.test(ph) && PJ_DZ_OFF.indexOf(k) !== -1); }, pjNewModOn = (d, k) => k in d.mods ? d.mods[k] : pjNewModDef(d, k);
   const pjNewModSet = (d, k, on) => { if(on === pjNewModDef(d, k)) delete d.mods[k]; else d.mods[k] = on; };
   function pjNewRead(){ const d = pjNewD(); pjReadForm(d); return d; }
   const pjNewPty = d => (d.pty || []).filter(x => x.n), pjNewAcc = n => { const k = nameKey(n || ''); return k && (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === k) || ''; };
@@ -69,7 +69,7 @@
       + '<datalist id="pjRoleDL">' + ROLES.map(r => '<option value="' + esc(r) + '">').join('') + '</datalist>'
       + '<div class="pjw-rows">' + d.ppl.map((x, i) => '<div class="pjw-r"><input type="text" data-pjw="ppl|' + i + '|n" value="' + esc(x.n) + '" placeholder="نام و نام خانوادگی" aria-label="نام" data-list="pjPartyNames" autocomplete="off"><input type="text" data-pjw="ppl|' + i + '|r" value="' + esc(x.r) + '" placeholder="سمت، مثلاً طراح سازه" aria-label="سمت" list="pjRoleDL" autocomplete="off"><button type="button" class="pjw-x" data-pjwdel="ppl|' + i + '" aria-label="برداشتن">' + PJ_I.x + '</button></div>').join('')
       + '<button type="button" class="pjw-add" data-pjwadd="ppl">+ نفر دیگر</button></div>'
-      + '<section class="pjn-rv"><b>مرور</b><dl>' + row('پروژه', esc([d.name, d.type, d.city].filter(Boolean).join('، '))) + row('مرحله', esc(d.status) + (ph ? ' <em>' + esc((window.MOD_PH.find(x => x[0] === ph) || [])[1] || '') + '</em>' : ''))
+      + '<section class="pjn-rv"><b>مرور</b><dl>' + row('پروژه', esc([d.name, d.type, d.city].filter(Boolean).join('، '))) + row('مرحله', esc(d.status) + (ph ? ' <em>' + esc(phT(ph)) + '</em>' : ''))
       + row('پیش‌برنده', PJN_LEAD.find(x => x[0] === d.lead)[1]) + row('طرف‌ها', P.map(x => '<span>' + esc(PJN_T[x.t] + ': ' + x.n) + (x.r ? ' <small>نماینده: ' + esc(x.r) + '</small>' : '') + '</span>').join('')) + '</dl>'
       + (no.length ? '<p class="pj-hint">' + esc(no.join('، ')) + ' هنوز در سایت حساب ندارد. بعد از ساختن پروژه، با یک دکمه در فهرست اعضا برایش حساب بسازید.</p>' : '') + '</section>' + pjNewDL();
   }
@@ -118,7 +118,7 @@
     const id = 'p' + Date.now().toString(36), me = activeUserName(), num = k => parseInt(toEn(String(d[k] || '')), 10) || 0, up = num('floorsUp'), dn = num('floorsDown'), per = num('unitsPer');
     const pty = pjNewPty(d), of = t => pty.filter(x => x.t === t).map(x => x.n);
     const p = {id, name: d.name, type: d.type, status: d.status, province: d.province, city: d.city, employer: of('emp'), consultant: of('cons'), contractor: of('ctr'), floorsUp: up, floorsDown: dn, unitsPer: per,
-      mods: Object.assign({}, d.mods), floors: up && !pjBlks(d).length ? pjFloorsGen(up, dn, per, true) : null, blocks: pjBlks(d), created: todayShamsi(), by: me, posLib: true, seed: {pty, lead: d.lead, chart: 1}};
+      mods: Object.assign({}, d.mods), floors: up && !pjBlks(d).length ? pjFloorsGen(up, dn, per, true) : null, blocks: pjBlks(d), created: todayShamsi(), by: me, posLib: true, seed: {pty, lead: d.lead, chart: 1, phase: pjStPhase(d.status)}};
     Object.keys(p).forEach(k => { const v = p[k]; if(!v || (Array.isArray(v) && !v.length)) delete p[k]; });
     const ok = await pjSaveBtn(btn, async () => {
       await pjSaveReg(p); await pjSaveMem({pid: id, name: me, role: '', level: 1, state: PJ_ST_ON, by: me}, null);
@@ -133,7 +133,7 @@
      همان لحظهٔ ساختن با سرآیند آن پروژه نوشته می‌شود؛ اگر نشد، seed می‌ماند و با اولین ورود مدیر به آن پروژه از همین تابع انجام می‌شود. */
   async function pjSeedGo(p){
     const s = p.seed || {}, P = (s.pty || []).filter(x => x && x.n), here = PJ.cur === p.id, by = activeUserName(), at = Date.now(), rows = [], add = (kind, value) => rows.push({kind, value, project_id: p.id});
-    if(s.phase) await fxPut('ماژول‌های پروژه', 'cfg', {off: ((window.MOD_PH.find(x => x[0] === s.phase) || [])[2] || []).slice(), phase: s.phase, use: '', by, at});     /* پروژه‌هایی که با فرم قبلی ساخته شده‌اند */
+    if(s.phase){ const c = {off: phInit(s.phase, p.mods), phase: s.phase, use: '', by, at}; if(here) await fxPut(MOD_K, 'cfg', c); else add(MOD_K, 'cfg¦' + JSON.stringify(c)); }     /* بخش‌های مرحله (PH_SC) */
     if(s.lead && s.lead !== 'std'){ const R = axpPatch(partyRoleOf(s.lead), 'emp'); if(here) await window.coRuleSet(R); else{ Object.keys(R).forEach(k => { if(R[k] === null) delete R[k]; }); add('قوانین سامانه', 'cfg¦' + JSON.stringify({v: R, by, at})); } }
     P.forEach(x => { if(!(here && ctrContactOf(x.n))){ const c = {}; if(x.t !== 'ctr'){ c.t = x.t; const ro = pjPtyRole(x); if(ro) c.ro = ro; } if(x.d) c.d = x.d; if(Object.keys(c).length) add(CTR_CONTACT_KIND, x.n + '¦' + JSON.stringify(c)); }
       if(x.r && x.t in PJN_REP){ const r = pjNewAcc(x.r) || x.r; add(EXT_KIND, r + '¦' + x.n + '¦' + x.t); add(CO_MGR_KIND, r + '¦' + x.n); } });

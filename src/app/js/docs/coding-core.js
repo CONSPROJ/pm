@@ -15,7 +15,7 @@
   };
   window.DC_STG_SETS = DC_STG_SETS;
   /* مرحلهٔ پیش‌فرض سند از مرحلهٔ پروژه: طراحی فاز ۱ ← F1 / RIBA 2، طراحی فاز ۲ ← F2 / RIBA 4، اجرا ← F3 / RIBA 5 */
-  function dcStgOfProject(){ let ph = ''; try{ ph = window.__pjPhase || ''; }catch(e){} const L = dcTab('stg').map(x => String(x[0]));
+  function dcStgOfProject(){ const ph = phNow(), L = dcTab('stg').map(x => String(x[0]));
     const C = {design1: ['F1', '2', 'R2', 'R1', 'P0'], design2: ['F2', '4', 'R4', 'R3'], build: ['F3', '5', 'R5'], finish: ['F3', '5', 'R5'], handover: ['AB', '6', 'R6', 'R5']}[ph] || [];
     return C.find(x => L.indexOf(x) !== -1) || ''; }
   /* نام بین‌المللی بخش‌های کد (اصطلاحات ISO 19650)؛ یک جا برای ترانسمیتال و فرم اسناد طراحی */

@@ -37,14 +37,13 @@
       + '<label><u>رقم شماره</u><select data-dcc="shW"' + dis + '>' + [3, 4, 5, 6].map(x => '<option' + (x === c.shW ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>'
       + '</div></section>'
       + (function(){ const L = (c.t.stg || []).map(x => String(x[0])), iran = L.some(x => /^F\d$/.test(x)), riba = !iran && L.some(x => /^\d$/.test(x));
-          let ph = ''; try{ ph = window.__pjPhase || ''; }catch(e){} const PH = {design1: 'طراحی فاز ۱', design2: 'طراحی فاز ۲', build: 'اجرا', finish: 'نازک‌کاری و تکمیل', handover: 'تحویل'};
-          const keep = window.__dcCfg; window.__dcCfg = c; let auto = ''; try{ auto = dcStgOfProject(); }catch(e){} window.__dcCfg = keep;
+          const ph = phNow(), keep = window.__dcCfg; window.__dcCfg = c; let auto = ''; try{ auto = dcStgOfProject(); }catch(e){} window.__dcCfg = keep;
           let B = []; try{ B = window.pjBlocks ? window.pjBlocks() : []; }catch(e){}
           const zn = (c.t.zn || []).filter(x => x[0] !== c.multi);
           return '<section class="dc-p" data-dcp="prj"><h4>مرحله و فاز طراحی</h4><div class="dc-pre dc-stgs">'
             + '<button type="button" class="dc-pb' + (iran ? ' on' : '') + '" data-dcstg="iran"' + dis + '><b>فازهای ایران</b><small>فاز ۰ مطالعات · فاز ۱ مقدماتی · فاز ۲ تفصیلی و اجرایی · فاز ۳ نظارت · چون‌ساخت</small></button>'
             + '<button type="button" class="dc-pb' + (riba ? ' on' : '') + '" data-dcstg="riba"' + dis + '><b>RIBA Plan of Work</b><small>۰ راهبرد تا ۷ بهره‌برداری (استاندارد بریتانیا)</small></button></div>'
-            + '<p class="dc-tk">مرحلهٔ پروژه: <b>' + esc(PH[ph] || 'تعیین نشده') + '</b>' + (auto ? ' ← کد مرحلهٔ سندهای تازه: <code dir="ltr">' + esc(auto) + '</code> (در فرم سند قابل تغییر است)' : '') + '. کد مرحله با <code>{STG}</code> در قالب می‌آید؛ اگر قالب شما مرحله ندارد، آن را به قالب «سند طراحی» اضافه کنید.</p></section>'
+            + '<p class="dc-tk">مرحلهٔ پروژه: <b>' + esc(phT(ph) || 'تعیین نشده') + '</b>' + (auto ? ' ← کد مرحلهٔ سندهای تازه: <code dir="ltr">' + esc(auto) + '</code> (در فرم سند قابل تغییر است)' : '') + '. کد مرحله با <code>{STG}</code> در قالب می‌آید؛ اگر قالب شما مرحله ندارد، آن را به قالب «سند طراحی» اضافه کنید.</p></section>'
             + '<section class="dc-p" data-dcp="prj"><h4>ساختمان‌ها و بلوک‌ها (حجم / زون)</h4>'
             + (B.length ? '<div class="dc-blks">' + B.map(b => '<span><code dir="ltr">' + esc(String(b.c).toUpperCase()) + '</code>' + esc(b.n || b.c) + (b.use ? '<small>' + esc(b.use) + '</small>' : '') + '</span>').join('') + '</div>' : '<p class="dc-tk">پروژه تک‌ساختمان است؛ در کد، حجم/زون <code dir="ltr">' + esc(c.multi) + '</code> (همه) می‌آید.</p>')
             + (zn.length ? '<p class="dc-tk">زون‌های دستی جدول کدها: ' + zn.map(x => '<code dir="ltr">' + esc(x[0]) + '</code> ' + esc(x[1])).join(' · ') + '</p>' : '')

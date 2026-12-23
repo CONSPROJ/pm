@@ -47,6 +47,7 @@
 | تاریخچهٔ تغییر یک رکورد | `logChange(old, new, keys, who, at)` در `lib/change-log` |
 | آنچه در پروژهٔ تازه می‌نشیند | `pjSeedGo(p)` در `projects/new-project`؛ با سرآیند همان پروژه، پیش از دعوت نماینده‌ها |
 | مبلغ قرارداد و بودجهٔ پروژه | `pjMnyOf(p)` (null یعنی نباید ببیند) در `projects/money`؛ از `p.amount` مستقیم خوانده نشود |
+| مرحلهٔ پروژه | جدول `PH_SC` در `workbench/phases` (هر مرحله: بخش‌های لازم، کنار رفتنی، و آنچه هر گروه اول می‌بیند)؛ خواندن `phNow()`، نام `phT(k)`، عوض کردن فقط `phAsk` سپس `phApply`. مرحله هیچ‌وقت دسترسی نمی‌دهد |
 | قاعدهٔ پروژه | خواندن `pmRule(k, پیش‌فرض)`، نوشتن `coRuleSet({k: v})` (null یعنی برگشت به پیش‌فرض) در `workbench/modules` |
 | داده‌های جانبی (`lists`) | جایگزینی: `recSave` / `listsSwap` / `listsMove` (هرگز «حذف، بعد درج» دستی) · افزودن و حذف: `listsPut` / `listsDel` / `recDel` |
 | سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |

@@ -145,10 +145,6 @@
       const d = pjSt.draft; pjReadForm(d);
       if(!d.name){ showDialog('warn', 'نام پروژه', 'نام پروژه را بنویسید.'); return; }
       pjFlRead(d);
-      /* وضعیت تازه ← مرحلهٔ سامانه (طراحی/اجرا/تحویل) با تأیید */
-      { const stOld = (PJ.all.get(d.id) || {}).status, ph = pjStPhase(d.status); if(d.id === PJ.cur && d.status !== stOld && ph && ph !== (window.__pjPhase || '') && window.pjPhaseApply){
-          const lb = (window.MOD_PH.find(x => x[0] === ph) || [])[1] || ph; setTimeout(async () => { const re = await askConfirm('مرحلهٔ پروژه: ' + lb, 'وضعیت پروژه «' + d.status + '» شد. بخش‌های فعال پروژه (گزارش‌ها، کارگاه، اسناد…) هم متناسب با مرحلهٔ «' + lb + '» از نو تنظیم شوند؟ با «انصراف»، بخش‌ها همان که هست می‌ماند و فقط مرحله عوض می‌شود.', 'بله، تنظیم شود');
-            try{ await window.pjPhaseApply(ph, !re); shrToast('مرحلهٔ پروژه: ' + lb); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } }, 900); } }
       /* بلوک‌ها: کد یکتا و خالی‌نبودن؛ با داشتن بلوک، طبقه‌ها از خود بلوک‌ها ساخته می‌شود */
       if(Array.isArray(d.blocks)){ const seen = new Set(); for(const b of d.blocks){ if(!b.c){ showDialog('warn', 'کد بلوک', 'برای «' + (b.n || 'بلوک') + '» کد کوتاه بنویسید (مثلاً A).'); return; } if(seen.has(b.c)){ showDialog('warn', 'کد تکراری', 'کد «' + b.c + '» دو بار آمده؛ هر بلوک کد یکتا می‌خواهد.'); return; } seen.add(b.c); if(!b.n) b.n = 'بلوک ' + b.c; }
         if(!d.blocks.length) delete d.blocks; }
@@ -156,13 +152,17 @@
       const pjPtySync = async () => { if(d.id !== PJ.cur) return; for(const [k, ty] of [['employer', 'emp'], ['consultant', 'cons'], ['supervisor', 'cons'], ['contractor', 'ctr']]){ for(const n0 of pjArr(d[k])){ const n = String(n0 || '').trim(); if(!n) continue;
           try{ const c = ctrContactOf(n) || {}; if(c.t === ty || (c.t && ty === 'ctr')) continue; await ctrContactSave(n, Object.assign({}, c, {t: ty})); }catch(e){} } }
         try{ ogRepaintChart(); }catch(e){} };
-      if(pjBlks(d).length){ d.floors = null; delete d.__fl; d.updated = todayShamsi(); d.updatedBy = activeUserName(); await pjSaveBtn(t.closest('button'), async () => { await pjMnySave(d); await pjSaveReg(d); await pjPtySync(); }, 'اطلاعات پروژه ذخیره شد'); return; }
+      /* وضعیت تازه، مرحلهٔ تازه: پیش از ذخیره نشان داده می‌شود چه عوض می‌شود. بخش‌ها را فقط مدیر پروژه می‌تواند عوض کند؛ برای بقیه وضعیت ذخیره و هماهنگی به مدیر سپرده می‌شود */
+      const ph = d.id === PJ.cur && d.status !== (PJ.all.get(d.id) || {}).status ? pjStPhase(d.status) : '', phNew = !!ph && ph !== phNow(), pl = phNew && isAdminUser() ? await phAsk(ph) : null;
+      if(phNew && isAdminUser() && !pl) return;
+      const save = async () => { await pjMnySave(d); await pjSaveReg(d); if(pl) await phApply(ph, pl); await pjPtySync(); }, said = !phNew ? 'اطلاعات پروژه ذخیره شد' : pl ? 'ذخیره شد؛ مرحلهٔ پروژه: ' + phT(ph) : 'ذخیره شد؛ بخش‌های سایت را مدیر پروژه با مرحلهٔ تازه هماهنگ می‌کند';
+      if(pjBlks(d).length){ d.floors = null; delete d.__fl; d.updated = todayShamsi(); d.updatedBy = activeUserName(); await pjSaveBtn(t.closest('button'), save, said); return; }
       const fl = (d.__fl || []).filter(f => f.key);
       d.floors = fl.length ? fl.map(f => { const o = {key: f.key, label: f.label || f.key, units: f.units}; if(f.kind) o.kind = f.kind; return o; }) : null;
       delete d.__fl;
       const per = parseInt(toEn((document.getElementById('pjGenPer') || {}).value || ''), 10); if(per) d.unitsPer = per;
       d.updated = todayShamsi(); d.updatedBy = activeUserName();
-      await pjSaveBtn(t.closest('button'), async () => { await pjMnySave(d); await pjSaveReg(d); await pjPtySync(); }, 'اطلاعات پروژه ذخیره شد');
+      await pjSaveBtn(t.closest('button'), save, said);
       return;
     }
     if(t.closest('[data-pjmodopen]')){ window.modOpen(); return; }
