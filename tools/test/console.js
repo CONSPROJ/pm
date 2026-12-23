@@ -20,6 +20,17 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
   ok('زبانهٔ زیر کنسول عوض نشده', await p.evaluate(() => document.getElementById('tabBar').dataset.cur) === 'tasks');
   ok('منوی گوشی بریده نیست', await p.evaluate(() => { window.acOpen(''); const m = document.getElementById('acM'); if(m.classList.contains('ac-in')) m.querySelector('[data-acback]').click(); return Array.from(m.querySelectorAll('.ac-ng')).every(g => g.scrollHeight <= g.clientHeight + 2); }));
 
+  /* بستن یک پنجره هم‌زمان با باز شدن پنجرهٔ بعدی شمارش «برگشت» را به هم نزند (پیش‌تر آدم از سایت بیرون می‌افتاد) */
+  const at = () => p.evaluate(() => [navigation.currentEntry.index, (history.state && history.state.ov) || 0, window.navDepth()].join()).catch(() => 'بیرون از سایت');
+  await p.evaluate(() => { acCloseMe(); switchTab('tasks'); }); await p.waitForTimeout(900); const base = await at();
+  for(const f of [() => { window.acOpen('prj'); acRun('rules'); }, () => { window.acOpen('sec'); acRun('sec', 'srv'); }, () => window.myAccOpen('fin'), () => { window.acOpen('ov'); acRun('users'); }, () => window.issOpen(''), () => window.acOpen('all'), () => { window.acOpen('prj'); acRun('mods'); }, () => window.invHubOpen('new')]){
+    await p.evaluate(f).catch(() => {}); await p.waitForTimeout(330);
+    ok('قدم‌های تاریخچه با پنجره‌های باز یکی است', await until(async () => { const [, a, d] = (await at()).split(','); return a === d && +d > 0; }));
+    await p.evaluate(() => { document.getElementById('acM')?.remove(); document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { m.hidden = true; }); }).catch(() => {}); }
+  ok('پس از بستن همه همان‌جای اول است: ' + base + ' / ' + await at(), await until(async () => await at() === base));
+  await p.evaluate(() => { window.acOpen('prj'); acRun('rules'); }); await until(async () => /,[1-9]$/.test(await at())); await p.reload(); await p.waitForFunction(() => typeof window.acOpen === 'function' && window.__listsSrv && !document.getElementById('pmBoot'), null, {timeout: 25000});
+  ok('پس از تازه کردن صفحه قدم مانده‌ای نیست', await until(async () => /,0,0$/.test(await at())));
+
   /* دسکتاپ */
   await open({viewport: {width: 1360, height: 900}}); await p.evaluate(() => window.acOpen('ov'));
   ok('کارهای منتظر با دکمه', await until(async () => await p.locator('#acM .ac-td [data-acrun="sec"]').count() > 0));

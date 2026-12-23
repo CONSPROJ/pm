@@ -1,7 +1,7 @@
 /* آزمون روی‌هم‌افتادن متن: صفحه‌ها و کارت‌های اصلی روی گوشی و دسکتاپ (روشن و تیره) باز می‌شوند و جای واقعی هر تکه متن
    (Range.getClientRects) با بقیه سنجیده می‌شود. دو متنِ جدا که بیش از ۳px روی هم بیفتند = خطا (نام صفحه، دو متن، جای برخورد).
    متن‌های داخل آواتار، نشان‌های عمداً روی‌هم (نقطهٔ پیام، شمارنده روی آیکن)، پنهان و بریده‌شده نادیده‌اند.
-   استفاده: node tools/test/overlap.js http://localhost:PORT/index.html  — خروج غیرصفر یعنی برخورد پیدا شد. */
+   استفاده: node tools/test/overlap.js http://localhost:PORT/index.html  — خروج غیرصفر یعنی برخورد پیدا شد یا صحنه‌ای باز نشد. */
 const { chromium, devices } = require('playwright'); const { install } = require('./mock.js');
 const URL = process.argv[2] || 'http://localhost:8799/index.html';
 const ONLY = process.argv[3] || '';
@@ -82,17 +82,17 @@ const SCENES = require('./scenes.js');
     const p = await ctx.newPage(); await install(p);
     await p.addInitScript(() => { localStorage.setItem('siteLogM.user.v1', 'آقای کاوه رستمی'); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
       const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ if(String(k).indexOf('siteLogM.tour.v1:') === 0) return '1'; return g.call(this, k); }; });
-    await p.goto(URL); await p.waitForTimeout(6500);
+    await p.goto(URL); await p.waitForFunction(() => typeof window.switchTab === 'function' && window.__listsSrv && !document.getElementById('pmBoot'), null, {timeout: 25000}); await p.waitForTimeout(3000);
     await p.evaluate(t => { document.documentElement.dataset.theme = t; }, th);
     /* OV_CSS: برای سنجیدن خود آزمون (خراب کردن عمدی) */
     if(process.env.OV_CSS) await p.addStyleTag({content: process.env.OV_CSS});
     for(const [name, fn, sel] of SCENES){
       if(ONLY && name !== ONLY) continue;
-      try{ await p.evaluate(fn); }catch(e){ console.log(dev, th, name, 'scene error', e.message); }
+      try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
       await p.waitForTimeout(2400);
       await p.evaluate(() => { document.getElementById('a2hsModal')?.remove(); document.querySelectorAll('.shr-toast').forEach(x => x.remove()); });
       const r = await p.evaluate(detect, sel || '');
-      if(r.err){ console.log(dev, th, name, r.err); }
+      if(r.err){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' ' + r.err); }
       else if(r.hits.length){ bad += r.hits.length; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' (' + r.hits.length + ')'); r.hits.slice(0, 12).forEach(h => console.log('    ' + h)); }
       else console.log('✓ ' + dev + ' ' + th + ' ' + name + ' (' + r.n + ' متن)');
       await p.evaluate(() => { const cm = document.getElementById('ctcModal'); if(cm){ cm.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctc-open'); } document.getElementById('ctProfModal')?.remove(); document.getElementById('acM')?.remove(); document.getElementById('deckModal') && (document.getElementById('deckModal').hidden = true); document.body.classList.remove('ctp-open'); document.body.style.overflow = '';

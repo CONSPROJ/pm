@@ -263,8 +263,8 @@
   const tmReloadOg = () => { ogDescC = null; try{ ogLoad({[OG_POS_KIND]: Array.from(og.pos.entries()).map(([k, x]) => k + '¦' + JSON.stringify(x)), [OG_PER_KIND]: Array.from(og.per.values()).map(x => x.n + '¦' + JSON.stringify({side: x.side, up: x.up, fl: x.fl}))}); }catch(e){} try{ permRepaint(); }catch(e){} };
   async function tmSave(n, patch){ const isDef = OG_DEF.some(d => d.n === n), prev = og.pos.get(n) || {};
     const o = Object.assign({}, prev, patch); if(!isDef && !o.tpl) o.tpl = []; const side = o.side || (ogPos(n) || {}).side || 'pm'; if(!o.tier) o.tier = tierGuess(n, side);
-    if(side !== 'cons') delete o.us;
-    await ogSaveRow(OG_POS_KIND, n, o); og.pos.set(n, o); }
+    if(side !== 'cons') o.us = undefined;
+    await ogPosPatch(n, o); }
   window.tmPermOpen = pos => window.accOpenAt({pos});
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest || !t.closest('.tms')) return;

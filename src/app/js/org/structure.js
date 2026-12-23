@@ -144,8 +144,9 @@
   window.OG_DEF_NAMES = () => OG_DEF.map(x => x.n);
   /* ثبت یک‌بارهٔ الگوی پایهٔ همهٔ سمت‌های این پروژه: سمتی که الگو نداشت، الگوی پیشنهادی‌اش ذخیره می‌شود؛ بعد از آن هیچ الگویی از روی عنوان حدس زده نمی‌شود */
   window.ogTierFix = async () => { if(!window.__listsSrv) return -1; const names = new Set(OG_DEF.map(d => d.n).concat(Array.from(og.pos.keys()))), todo = [];
-    names.forEach(n => { const P = ogPos(n); if(!P || +P.tier) return; todo.push([n, Object.assign({}, og.pos.get(n) || {}, {tier: tierGuess(n, P.side || 'pm')})]); });
-    for(let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(([n, o]) => ogSaveRowNow(OG_POS_KIND, n, o).then(() => { og.pos.set(n, o); })));
+    names.forEach(n => { const P = ogPos(n); if(P && !+P.tier) todo.push(n); });
+    /* رده لحظهٔ نوشتن روی تازه‌ترین نسخه می‌نشیند؛ مدیر ممکن است همین حالا درجهٔ همان سمت را عوض کرده باشد */
+    for(let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(n => { const P = ogPos(n); return P && !+P.tier ? ogPosPatch(n, {tier: tierGuess(n, P.side || 'pm')}) : null; }));
     return todo.length; };
   (function tierFixOnce(tries){ setTimeout(async () => { try{
       if(window.__realUser || !isAdminUser()) return; if(window.pmRule && String(window.pmRule('posTierSet', '')) === '2') return;
@@ -479,6 +480,9 @@
     const ed = t.closest('#ogDeskBody [data-ogedit="1"]'); if(ed && og.edit && og.draft.size && !ed.__ok){ e.preventDefault(); e.stopPropagation(); if(await ogDraftAsk()){ ed.__ok = 1; ed.click(); } return; }
   }, true);
   window.addEventListener('beforeunload', e => { if(og.draft && og.draft.size){ e.preventDefault(); e.returnValue = ''; } });
+  /* تغییر بخشی از یک سمت: همان لحظه در حافظه می‌نشیند تا ذخیرهٔ هم‌زمان بعدی از روی آن ساخته شود و چیزی گم نشود؛ بعد از ذخیره دوباره نشانده می‌شود، چون شاید وسطش فهرست‌ها از سرور تازه شده باشند. سرور نپذیرفت = برمی‌گردد */
+  async function ogPosPatch(n, patch){ const was = og.pos.get(n), o = Object.assign({}, was, patch); og.pos.set(n, o);
+    try{ await ogSaveRowNow(OG_POS_KIND, n, o); og.pos.set(n, Object.assign({}, og.pos.get(n), patch)); }catch(e){ if(og.pos.get(n) === o){ if(was) og.pos.set(n, was); else og.pos.delete(n); } throw e; } }
   async function ogSaveRowNow(kind, key, obj){ await recSave(kind, key, obj); try{ clearNetCache(); }catch(e){} }
 
   /* ====== اسناد: انتخاب گروهی و حذف (فقط ادمین سامانه) ====== */

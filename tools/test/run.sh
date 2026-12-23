@@ -10,7 +10,7 @@ node tools/test/repaint.js
 node tools/parts.js join
 [ index.html -nt src/index.html ] || tools/build.sh >/dev/null
 PORT=${PORT:-8799}
-python3 -m http.server "$PORT" >/dev/null 2>&1 & SRV=$!
+python3 tools/test/serve.py "$PORT" >/dev/null 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
 U="http://localhost:$PORT/index.html"

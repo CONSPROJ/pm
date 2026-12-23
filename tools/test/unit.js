@@ -186,9 +186,9 @@ const heavyRace = async () => { const B = read('core/bundle-sync.js'), i = B.ind
     vm.createContext(q); vm.runInContext(head + "return {admin: 'از نو'}; }", q); return (await q.supaBundle0('', '')).admin; };
   eq('بستهٔ روز از حافظه', await run(false), 'اسناد'); eq('پاک شدن حافظه وسط دریافت', await run(true), 'از نو');
   /* ذخیره وسط دریافت: نسخهٔ قدیمی کنار می‌رود و بسته از نو خوانده می‌شود؛ ذخیرهٔ پشت سر هم هم بی‌پایان نمی‌چرخد */
-  const re = B.slice(B.indexOf('    if(SUPA_W !== w0'), B.indexOf('\n', B.indexOf('    if(SUPA_W !== w0'))), big = async saves => { let n = 0; const q = {window: {}, Date, SUPA_W: 0, HEAVY_TTL: 1, heavyCache: {t: 0, data: null}, photosStart: async () => 0, b3Fetch: async () => { if(n++ < saves) q.SUPA_W++; return n; }};
+  const at = B.indexOf('    if((SUPA_W !== w0 || SUPA_P)'), re = B.slice(at, B.indexOf('\n', at)), big = async (saves, way) => { let n = 0; const q = {window: {}, Date, setTimeout, SUPA_W: 0, SUPA_P: 0, HEAVY_TTL: 1, heavyCache: {t: 0, data: null}, photosStart: async () => 0, b3Fetch: async () => { if(n++ < saves){ if(way){ q.SUPA_P = 1; setTimeout(() => { q.SUPA_P = 0; }, 20); } else q.SUPA_W++; } return q.SUPA_P && n > saves ? 'زود' : n; }};
     vm.createContext(q); vm.runInContext(head + 'const w0 = SUPA_W; const j = await b3Fetch();\n' + re + '\nreturn j; }', q); return q.supaBundle0('', ''); };
-  eq('ذخیره وسط دریافت', [await big(0), await big(1), await big(9)], [1, 2, 3]); };
+  eq('ذخیره وسط دریافت', [at > 0, await big(0), await big(1), await big(9)], [true, 1, 2, 4]); eq('ذخیرهٔ هنوز در راه: صبر، بعد از نو', await big(1, true), 2); };
 /* ذخیرهٔ امن تنظیم‌ها (listsSwap) و ثبت یک‌پارچهٔ گزارش روزانه، با سروری که وسط کار خطا می‌دهد */
 const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf('  function listsQ('), z = D.indexOf('  async function supaFetch(path, opts){');
   const B = read('core/bundle-sync.js'), a2 = B.indexOf('  const RPT_T = '), z2 = B.indexOf('  // ثبت گزارش یا موارد اداری در Supabase');

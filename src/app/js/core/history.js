@@ -7,9 +7,22 @@
     const CLOSE = '[data-fvx], [data-s3sx], [data-ctcx], [data-ctcclose], [data-cclx], [data-flrclose], [data-lttx], [data-ctx], [data-ctch="-1"], #shareX, .sx-x, .tx-x, .ccl-x, .modal-x, .mx-x, .hma-x, [aria-label="بستن"]';
     /* دکمهٔ بستن هر پنجره: از فهرست بالا، وگرنه هر دکمه‌ای که فقط «✕» دارد */
     const findClose = el => el.querySelector(CLOSE) || Array.from(el.querySelectorAll('button')).find(b => /^[✕×✖]$/.test(String(b.textContent || '').trim()) || !!b.querySelector(':scope > svg.xi:only-child'));
-    const OV = []; let skip = 0;
-    /* پیش از اولین پنجره، جای فعلی در تاریخچه نوشته می‌شود؛ وگرنه «برگشت» در ثانیه‌های اول باز شدن سایت به خانه می‌رفت */
-    const ovPush = () => { try{ if(window.navStamp) window.navStamp(); history.pushState({ov: OV.length}, ''); }catch(e){} };
+    const OV = []; let busy = 0;
+    /* هر قدم تاریخچه می‌داند چندمین پنجره است (state.ov). شمار پنجره‌های باز (OV) با همان یکی می‌شود: کم بود قدم تازه،
+       زیاد بود یک «برگشت» به اندازهٔ لازم؛ و تا آن برگشت نرسیده هیچ قدمی نوشته نمی‌شود. پیش‌تر برگشت‌ها جدا شمرده
+       می‌شدند و باز و بسته شدنِ هم‌زمان دو پنجره شمارش را جابه‌جا می‌کرد و آدم از سایت بیرون می‌افتاد. */
+    const depth = () => (history.state && history.state.ov) || 0;
+    const setDepth = n => { const st = Object.assign({}, history.state || {}); if(n) st.ov = n; else delete st.ov; history.replaceState(st, ''); };
+    function settle(){
+      if(busy) return; const d = depth(), n = OV.length;
+      try{
+        /* پیش از اولین پنجره، جای فعلی نوشته می‌شود؛ وگرنه «برگشت» در ثانیه‌های اول باز شدن سایت به خانه می‌رفت */
+        if(d < n){ if(window.navStamp) window.navStamp(); for(let i = d + 1; i <= n; i++) history.pushState({ov: i}, ''); }
+        else if(d > n){ const at = busy = Date.now(); history.go(n - d); setTimeout(() => { if(busy === at){ busy = 0; if(depth() > OV.length) setDepth(OV.length); settle(); } }, 1500); }
+      }catch(e){ busy = 0; }
+    }
+    /* پس از تازه کردن صفحه پنجره‌ای باز نیست */
+    try{ if(depth()) setDepth(0); }catch(e){}
     const visible = el => el.isConnected && !el.hidden && getComputedStyle(el).display !== 'none';
     function closeEl(el){
       if(el.id === 'fvModal' && typeof fvClose === 'function'){ fvClose(); return; }
@@ -119,15 +132,16 @@
       Array.prototype.forEach.call(document.body.children, el => {
         if(!el.matches(SEL)) return;
         if(!el.hidden && !OV.some(o => o.el === el) && visible(el)){
-          const o = {el}; OV.push(o); ovPush();
+          const o = {el}; OV.push(o);
           try{ addBack(o); }catch(e){}
         }
       });
       for(let i = OV.length - 1; i >= 0; i--){
         const o = OV[i];
-        if(o.on){ if(!o.on()){ OV.splice(i, 1); skip++; try{ history.back(); }catch(e){ skip--; } } continue; }
-        if(!visible(o.el)){ OV.splice(i, 1); dropBack(o); skip++; try{ history.back(); }catch(e){ skip--; } o.el.classList.remove('ov-under', 'ov-stacked'); if(o.el.dataset.ovz != null) ovzRestore(o.el); }
+        if(o.on){ if(!o.on()) OV.splice(i, 1); continue; }
+        if(!visible(o.el)){ OV.splice(i, 1); dropBack(o); o.el.classList.remove('ov-under', 'ov-stacked'); if(o.el.dataset.ovz != null) ovzRestore(o.el); }
       }
+      settle();
       /* پنجره‌های پشت‌سرهم: پنجرهٔ زیرین کمی عقب می‌رود و تیره می‌شود و پنجرهٔ تازه
          قاب مشخص می‌گیرد تا چشم بفهمد پنجرهٔ جدید از کجا شروع شده */
       const vis = OV.filter(o => o.el && visible(o.el) && !o.el.matches('#msgModal, #confirmModal, #askConfirmModal'));
@@ -144,19 +158,22 @@
         if(!top) zMax = Math.max(zMax, z);
       });
     }
-    let t = 0;
+    let t = 0; const kick = () => { if(!t) t = requestAnimationFrame(() => { t = 0; sync(); }); };
     /* فقط پنجره‌هایی که مستقیم زیر body هستند (همهٔ پنجره‌ها همین‌جا ساخته می‌شوند) */
     new MutationObserver(ms => {
       if(!ms.some(m => m.type === 'childList' ? m.target === document.body : (m.target.parentElement === document.body))) return;
-      if(!t) t = requestAnimationFrame(() => { t = 0; sync(); });
+      kick();
     }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
     window.addEventListener('popstate', () => {
       /* این «برگشت» را خود بستن پنجره ساخته؛ ناوبری بخش‌ها نباید آن را برگشت کاربر حساب کند */
-      if(skip){ skip--; window.__ovSelfPop = Date.now(); return; }
-      const o = OV.pop(); if(!o) return; if(o.on){ if(o.on()) o.off(); } else if(o.el.isConnected) closeEl(o.el);
+      if(busy){ busy = 0; window.__ovSelfPop = Date.now(); settle(); return; }
+      /* برگشت کاربر: رویی‌ترین پنجره بسته می‌شود؛ اگر بسته نشد (فرم ذخیره‌نشده)، sync دوباره برایش قدم می‌گذارد */
+      while(OV.length > depth()){ const o = OV.pop(); if(o.on){ if(o.on()) o.off(); } else if(o.el.isConnected) closeEl(o.el); }
+      kick();
     });
+    window.navDepth = () => busy ? -1 : OV.length;
     /* صفحه‌ای که پنجره نیست ولی قدم‌های خودش را دارد (کنسول مدیریت): on = این قدم هنوز باز است، off = بستنش */
-    window.navStep = (k, on, off) => { sync(); if(on() && !OV.some(o => o.k === k)){ OV.push({k, on, off}); ovPush(); } };
+    window.navStep = (k, on, off) => { sync(); if(on() && !OV.some(o => o.k === k)){ OV.push({k, on, off}); settle(); } };
   })();
 
 
@@ -171,9 +188,9 @@
       else if(tab === 'admin'){ const av = document.getElementById('adminView'); sub = !av ? '' : av.classList.contains('adm-home') ? 'home' : (av.dataset.cat || ''); }
       return tab + '|' + sub; }catch(e){ return ''; } };
     let last = '', restoring = false, ready = false;
-    const ovOpen = () => !!document.querySelector('body > .modal-bg:not([hidden])');
+    const ovOpen = () => window.navDepth() > 0 || !!document.querySelector('body > .modal-bg:not([hidden])');
     function tick(){
-      if(!ready || restoring) return; const k = key(); if(!k || k === last) return;
+      if(!ready || restoring || window.navDepth() < 0) return; const k = key(); if(!k || k === last) return;
       try{ if(!last || ovOpen()) history.replaceState(Object.assign({}, history.state || {}, {nav: k}), ''); else history.pushState({nav: k}, ''); }catch(e){}
       last = k;
     }

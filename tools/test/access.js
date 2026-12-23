@@ -16,7 +16,13 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   const rows = k => tables.lists.filter(r => r.kind === k).map(r => r.value);
   await open();
   /* راه‌اندازی یک‌بارهٔ چارت (الگوی سمت‌ها) چند ثانیه پس از اولین ورود مدیر اجرا می‌شود؛ تا تمام نشده «پیش از تغییر» معنی ندارد */
-  for(let i = 0; i < 60 && !rows('قوانین سامانه').some(v => v.includes('"tplVer"')); i++) await p.waitForTimeout(500); await open();
+  for(let i = 0; i < 60 && !rows('قوانین سامانه').some(v => v.includes('"tplVer"')); i++) await p.waitForTimeout(500);
+  /* کار یک‌بارهٔ دوم، ردهٔ سمت‌ها: اگر مدیر همان لحظه درجه‌ای را عوض کند، نه تغییر او گم شود نه رده. بعدش سمت به حالت اول برمی‌گردد و این کار «انجام‌شده» ثبت می‌شود تا وسط آزمون نیاید */
+  await p.evaluate(x => window.accOpenAt({pos: x}), MANY); const hot = `[data-axsd="3"][data-n="${MANY}"][data-m="qc"]`; await p.waitForSelector(hot); const RK = 'دسترسی نقش', role0 = tables.lists.filter(r => r.kind === RK).map(r => Object.assign({}, r));
+  await p.evaluate(async q => { const t = window.ogTierFix(); document.querySelector(q).click(); await t; await coRuleSet({posTierSet: '2'}); }, hot); await idle();
+  { const R = tables.lists.filter(r => r.kind === 'سمت سازمانی' && r.value.startsWith(MANY + '¦')), o = R.length === 1 ? JSON.parse(R[0].value.split('¦')[1]) : {}; ok('تغییر مدیر با مرتب‌سازی هم‌زمان رده‌ها گم نمی‌شود', (o.ms || []).includes('qc') && +o.tier > 0); if(R[0]) R[0].value = MANY + '¦' + JSON.stringify({tier: o.tier});
+    for(let i = tables.lists.length - 1; i >= 0; i--) if(tables.lists[i].kind === RK) tables.lists.splice(i, 1); tables.lists.push(...role0); }
+  await open();
   /* همین سمت در چارت پایین‌دست دارد (کارشناس قراردادها)؛ ارث‌بری‌اش خاموش می‌شود تا فقط درجهٔ خودش سنجیده شود */
   await p.click('.axs-d label:has-text("پایین‌دست‌هایش")'); await idle();
   /* پیش‌فرض‌های برنامه در فایل سرور (access_positions.sql) همین‌ها باشد؛ بازسازی: WRITE=1 */
@@ -71,8 +77,11 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   await p.click('[data-onbok]'); await form(); ok('معرفی نماینده: تیم آماده است', await p.inputValue('[data-ivl]') === 'x:cons' && await p.inputValue('.acx-co') === CO); await p.click('[data-ivsend]'); await list();
   ok('معرفی‌شده عضو شد', ps(SARA).active === true && await ext(SARA) === CO && !rows('پیشنهاد عضو').some(v => v.startsWith(SARA)));
   const was = await p.evaluate(([n]) => [canUser(n, 'doc.contract'), canUser(n, 'co.approve'), JSON.stringify(accPeople().filter(x => x !== n).map(x => PERM_CAPS.map(c => +canUser(x, c.k)).join('')))], [ASK]);
-  await p.evaluate(async n => { await askPut(n, 'fin', {d: 1, w: 'پیگیری', at: ''}); document.querySelectorAll('.modal-bg.fx-bg').forEach(m => m.remove()); await invHubOpen('req'); }, ASK); await p.click('[data-askok]'); await p.waitForFunction(() => !askCount());
+  await p.evaluate(async n => { await askPut(n, 'fin', {d: 1, w: 'پیگیری', at: ''}); document.querySelectorAll('.modal-bg.fx-bg').forEach(m => m.remove()); await invHubOpen('req'); }, ASK); await p.click('[data-askok]');
+  /* پایان کار یعنی درخواست از خود سرور رفته باشد؛ شمارش روی صفحه با یک بازخوانی هم‌زمان می‌تواند زودتر صفر شود */
+  for(let i = 0; i < 80 && rows('درخواست دسترسی').length; i++) await p.waitForTimeout(100); await p.waitForFunction(() => !askCount());
   const now = await p.evaluate(([n]) => [canUser(n, 'doc.contract'), canUser(n, 'co.approve'), JSON.stringify(accPeople().filter(x => x !== n).map(x => PERM_CAPS.map(c => +canUser(x, c.k)).join('')))], [ASK]);
-  ok('درخواست دسترسی: فقط همان درجه، فقط همان نفر', !was[0] && now[0] && now[1] === was[1] && now[2] === was[2] && !rows('درخواست دسترسی').length);
+  { const T = [['پیش از درخواست نداشت', !was[0]], ['همان درجه را گرفت', now[0]], ['بیشتر از آن نگرفت', now[1] === was[1]], ['دیگری عوض نشد', now[2] === was[2]], ['درخواست بسته شد', !rows('درخواست دسترسی').length]], F = T.filter(x => !x[1]).map(x => x[0]);
+    ok('درخواست دسترسی: فقط همان درجه، فقط همان نفر' + (F.length ? ' — نادرست: ' + F.join('، ') : ''), !F.length); }
   console.log('access: ' + n + ' آزمون، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('✗ ' + String(e.stack || e).slice(0, 900)); process.exit(1); });

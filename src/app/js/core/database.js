@@ -343,7 +343,7 @@
     if(isGet && !o.__noDedupe && !o.__net){ const pr = supaFetchRaw(path, Object.assign({}, o, {__noDedupe: true, __text: true})); SUPA_INFL.set(dk, pr); try{ const t1 = await pr; SUPA_RC.set(dk, {t: Date.now(), v: t1}); if(SUPA_RC.size > 80) SUPA_RC.delete(SUPA_RC.keys().next().value); return t1 ? JSON.parse(t1) : null; }finally{ SUPA_INFL.delete(dk); } }
     const ac = (isGet && typeof AbortController === 'function') ? new AbortController() : null;
     const tmo = ac ? setTimeout(() => { try{ ac.abort(); }catch(e){} }, 30000) : 0;
-    let res;
+    let res; if(!isGet) SUPA_P++;
     try{ res = await fetch(SUPA_URL + '/rest/v1/' + path, {
       signal: ac ? ac.signal : undefined,
       method: o.method || 'GET',
@@ -358,7 +358,7 @@
     }); }
     catch(e){ if(isGet && !o.__net && ofcNetErr(e)){ const c = await ofcGet(dk); if(c && c.v != null){ ofcUsed(c.t || Date.now()); return o.__text ? c.v : (c.v ? JSON.parse(c.v) : null); } }
       if(e && e.name === 'AbortError'){ const er = new Error('پاسخ پایگاه‌داده بیش از ۳۰ ثانیه طول کشید؛ اتصال را بررسی کنید و دوباره امتحان کنید.'); er.status = 0; er.raw = true; throw er; } throw e; }
-    finally{ clearTimeout(tmo); }
+    finally{ clearTimeout(tmo); if(!isGet){ SUPA_P--; SUPA_W++; } }
     if(!res.ok){
       /* متن پاسخ را هم نگه می‌داریم: PostgREST نام ستونِ نبوده را همان‌جا
          می‌نویسد و بدون آن نمی‌شود خطا را خودکار ترمیم کرد. */
@@ -381,13 +381,12 @@
       throw er;
     }
     const txt = await res.text();
-    if(!isGet) SUPA_W++;
     if(isGet){ ofcPut(dk, txt); if(OFC.used && navigator.onLine){ OFC.used = false; OFC.at = 0; setTimeout(ofcBack, 0); } }
     if(o.__text) return txt;
     return txt ? JSON.parse(txt) : null;
   }
-  /* شمارندهٔ نوشتن‌های تمام‌شده: خواندنی که پیش از یک ذخیره شروع شده، نباید نسخهٔ قدیمی را روی تغییر تازه بنشاند */
-  var SUPA_W = 0;
+  /* نوشتن‌های تمام‌شده و در راه: خواندنی که با یک ذخیره هم‌زمان بوده، نباید نسخهٔ قدیمی را روی تغییر تازه بنشاند */
+  var SUPA_W = 0, SUPA_P = 0;
   var SUPA_INFL = new Map(), SUPA_RC = new Map();   // درخواست‌های در جریان، و حافظهٔ ۳ ثانیه‌ای خواندن‌های یکسان (با هر نوشتن پاک می‌شود)
   /* ====== حالت آفلاین — نسخهٔ ذخیرهٔ خواندن‌ها ======
      هر خواندن موفق از سرور (GET و تابع‌های فقط‌خواندنی) در IndexedDB همین دستگاه نگه داشته می‌شود (برای هر کاربر جدا).

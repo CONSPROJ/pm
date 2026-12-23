@@ -106,8 +106,8 @@
       }catch(e){ LTR_DIR_COL = false; }
     }
     const map = (t, arr) => (arr || []).filter(x => t !== 'tasks' || !window.coTaskSpaceOk || window.coTaskSpaceOk(x)).map(r => fromSupa(t, r));
-    /* وسط این دریافت چیزی ذخیره شد: این بسته آن را ندارد؛ از نو خوانده می‌شود (حداکثر دو بار) */
-    if(SUPA_W !== w0 && (again || 0) < 2) return supaBundle0(dateFa, prevFa, (again || 0) + 1);
+    /* وسط این دریافت چیزی ذخیره شد یا هنوز در راه است: این بسته آن را ندارد؛ بعد از رسیدنش از نو خوانده می‌شود (حداکثر سه بار) */
+    if((SUPA_W !== w0 || SUPA_P) && (again || 0) < 3){ for(let i = 0; i < 40 && SUPA_P; i++) await new Promise(r => setTimeout(r, 50)); return supaBundle0(dateFa, prevFa, (again || 0) + 1); }
     const lists = {};
     (j.lists || []).forEach(x => {
       if(!lists[x.kind]) lists[x.kind] = [];
