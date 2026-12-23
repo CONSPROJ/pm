@@ -58,7 +58,7 @@
     {k:'org', t:'چارت سازمانی', s:'ساختار تیم پروژه و جایگاه افراد', c:'#2f6f9f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>',
       ok:() => !!(window.ogCanEdit && (window.ogCanEdit() || window.ogTeamLead())), go:() => { try{ window.ogDeskOpen(); }catch(e){} }},
     {k:'qt', t:'متره و برآورد', s:'مقادیر کار، کارکرد صورت وضعیت و مصالح', c:'#8a5a2f', area:'qtArea', ic:() => HM_I.qt, ok:() => !!(window.qtVisible && window.qtVisible())},
-    {k:'apv', t:'کارتابل تأیید', s:'هر چه منتظر تأیید شماست', c:'#c0392b', ic:() => WS_GI('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>'), ok:() => true, go:() => wsFire('apvopen')},
+    {k:'apv', t:'کارتابل تأیید', s:'هر چه منتظر بررسی یا تأیید شماست', c:'#c0392b', ic:() => WS_GI('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>'), ok:() => true, go:() => wsFire('apvopen')},
     /* ابزارهای گزارش و تحلیل */
     {k:'rc', t:'گزارش جامع و مالی', s:'گزارش جامع، بدهکاری‌ها و جریان نقدی به PDF یا اکسل', c:'#c0392b', ic:() => HM_I.money, ok:() => !!(window.rcCanAny && rcCanAny()), go:() => wsFire('rcopen')},
     {k:'la', inside:'tasks', t:'برنامهٔ سه‌هفته‌ای', s:'کارهای ۲۱ روز آینده و آمادگی هرکدام', c:'#1f7a6a', ic:() => HM_I.task, ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('laopen')},
@@ -71,7 +71,7 @@
     {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', c:'#6d5bb5', ic:() => WS_GI('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="3.5"/>'), ok:() => false /* در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
   ];
   /* cur: '' یعنی فهرست بخش‌ها؛ وگرنه کلید بخشِ باز */
-  const ws = {cur:'', home:new Map(), tap:false, grp: (function(){ try{ return sessionStorage.getItem('siteLogM.wsGrp') || ''; }catch(e){ return ''; } })()};
+  const ws = {cur:'', home:new Map(), tap:false};
   /* ابزاری که با یک data-* در جای دیگر باز می‌شود: یک دکمهٔ موقت می‌سازد و می‌زند */
   function wsFire(k, v){ const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset[k] = v == null ? '1' : v; document.body.appendChild(b); try{ b.click(); }finally{ setTimeout(() => b.remove(), 0); } }
   window.wsFire = wsFire;
@@ -136,7 +136,10 @@
      ادمین بخش‌هایی را که پروژه به کار نمی‌برد خاموش می‌کند تا میز کار، منوی کناری، «ثبت تازه» و جست‌وجو برای همه کوتاه شود.
      جای ذخیره: lists «ماژول‌های پروژه» شناسهٔ cfg (هر پروژه جدا)؛ رونوشت محلی برای باز شدن بی‌درنگ. */
   const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv'];
-  window.pjPhaseLabel = () => { try{ return (MOD_PH.find(x => x[0] === window.__pjPhase) || [])[1] || ''; }catch(e){ return ''; } };
+  const modPhT = ph => (MOD_PH.find(x => x[0] === ph) || [])[1] || '';
+  /* مرحلهٔ پروژه از «وضعیت فعلی» اطلاعات پروژه؛ «متوقف» یا بی‌وضعیت مرحله ندارد */
+  const pjPhaseSt = () => { try{ return pjStPhase((pjCur() || {}).status); }catch(e){ return ''; } };
+  window.pjPhaseLabel = () => modPhT(window.__pjPhase || pjPhaseSt());
   const MOD_PH = [['design1', 'طراحی فاز ۱', ['pln','crew','wrk','hse','prc','wh','qc','mc','ptw','mrc','itp','dly','mnt','vnd','rcn','hov','cut','con','la','sp','qt','cc','co','leave']],
                 ['design2', 'طراحی فاز ۲', ['pln','crew','wrk','hse','prc','wh','qc','mc','ptw','mrc','itp','dly','mnt','vnd','rcn','hov','cut','con','la','leave']],
                 ['build', 'اجرا', ['hov']], ['finish', 'نازک‌کاری و تأسیسات', []], ['handover', 'تحویل و بهره‌برداری', ['cut','con','mrc','rcn','la','ptw']]];;
@@ -155,9 +158,12 @@
   window.modOptUnused = async () => { const u = await modUsedSet(); return u ? MOD_OPT.filter(k => !u.has(k)) : []; };
   const modLS = () => { let id = ''; try{ id = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.modOff.' + id; };
   let modOff = new Set(); try{ modOff = new Set(JSON.parse(localStorage.getItem(modLS()) || '[]')); }catch(e){}
-  /* مرحلهٔ پروژه از «وضعیت فعلی» اطلاعات پروژه: همان کار دکمهٔ مرحله در «بخش‌های فعال پروژه» (بخش‌های پیش‌فرض همان مرحله) */
-  window.pjPhaseApply = async ph => { const P0 = MOD_PH.find(x => x[0] === ph); if(!P0) return false; const off = new Set(); P0[2].forEach(k => { if(MOD_FIXED.indexOf(k) === -1) off.add(k); });
-    let use = ''; try{ const L = await fxList(MOD_K, true); const x = (L || []).find(r => r.id === 'cfg'); use = (x && x.o && x.o.use) || ''; }catch(e){}
+  /* «وضعیت فعلی» در اطلاعات پروژه عوض شد: مرحلهٔ سامانه همیشه دنبالش می‌آید؛ keep = بخش‌های روشن و خاموش همان که بود بماند */
+  window.pjPhaseApply = async (ph, keep) => { const P0 = MOD_PH.find(x => x[0] === ph); if(!P0) return false;
+    const L = await fxList(MOD_K, true), x = (L || []).find(r => r.id === 'cfg'), use = (x && x.o && x.o.use) || '';
+    /* تنظیمی ذخیره نشده: مرحله خودش از وضعیت خوانده می‌شود */
+    if(keep && !x) return true;
+    const off = new Set((keep ? (x.o && x.o.off) || [] : P0[2]).filter(k => MOD_FIXED.indexOf(k) === -1));
     await fxPut(MOD_K, 'cfg', {off: Array.from(off), phase: ph, use, by: activeUserName(), at: Date.now()}); window.__pjPhase = ph; modOff = off; try{ localStorage.setItem(modLS(), JSON.stringify(Array.from(off))); }catch(e){}
     try{ window.pjReapply && window.pjReapply(); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} return true; };
   window.modIsOff = k => modOff.has(k);
@@ -228,13 +234,14 @@
     const all = WS_MODS.filter(x => { try{ return !!x.ok(); }catch(e){ return false; } });
     /* کاربری و مرحلهٔ پروژه: هر مرحله پیشنهاد آماده‌ای از بخش‌ها دارد؛ ادمین بعدش هر بخش را دستی هم تغییر می‌دهد */
     let cfg0 = {}; try{ const L0 = await fxList(MOD_K); const x0 = (L0 || []).find(r => r.id === 'cfg'); cfg0 = (x0 && x0.o) || {}; }catch(e){}
-    const st = {phase: cfg0.phase || '', use: cfg0.use || ''};
+    const phS = pjPhaseSt(), st = {phase: phS || cfg0.phase || '', use: cfg0.use || ''};
     const PH = MOD_PH;
     const USES = ['مسکونی', 'تجاری', 'اداری', 'مختلط', 'هتل', 'درمانی', 'آموزشی', 'صنعتی', 'زیرساخت'];
     const paint = () => {
-      uiView(B, '<div class="mod-ph"><div><u>مرحلهٔ پروژه</u><span>' + PH.map(([k, t]) => '<button type="button" class="mini' + (st.phase === k ? ' go' : '') + '" data-modph="' + k + '">' + t + '</button>').join('') + '</span></div>'
+      uiView(B, '<div class="mod-ph"><div><u>مرحلهٔ پروژه</u><span>' + (phS ? '<b>' + esc(modPhT(phS)) + '</b><button type="button" class="mini" data-modph="' + phS + '">بخش‌های پیشنهادی این مرحله</button><button type="button" class="mini" data-modst="1">تغییر مرحله</button>'
+            : PH.map(([k, t]) => '<button type="button" class="mini' + (st.phase === k ? ' go' : '') + '" data-modph="' + k + '">' + t + '</button>').join('')) + '</span></div>'
         + '<div><u>کاربری</u><span>' + USES.map(u => '<button type="button" class="mini' + (st.use === u ? ' go' : '') + '" data-moduse="' + u + '">' + u + '</button>').join('') + '</span></div>'
-        + '<small>با انتخاب مرحله، بخش‌های مناسب همان مرحله روشن و بقیه خاموش پیشنهاد می‌شوند؛ پیش از ذخیره هر کدام را می‌توانید عوض کنید.</small></div>'
+        + '<small>' + (phS ? 'مرحله از «وضعیت فعلی» در اطلاعات پروژه می‌آید (' + esc(pjCur().status) + ').' + (cfg0.phase && cfg0.phase !== phS ? ' مرحلهٔ ذخیره‌شدهٔ قبلی «' + esc(modPhT(cfg0.phase)) + '» بود؛ با ذخیره هماهنگ می‌شود.' : '') : 'با انتخاب مرحله، بخش‌های مناسب همان مرحله روشن و بقیه خاموش پیشنهاد می‌شوند؛ پیش از ذخیره هر کدام را می‌توانید عوض کنید.') + '</small></div>'
         + '<div class="mod-top"><b>' + toFa(all.length - all.filter(x => off.has(x.k)).length) + ' از ' + toFa(all.length) + ' بخش روشن</b><span><button type="button" class="mini" data-modslim="1" title="بخش‌های تخصصی که در این پروژه هیچ داده‌ای ندارند خاموش می‌شوند؛ داده‌ای پاک نمی‌شود">ساده‌سازی</button><button type="button" class="mini" data-modall="1">همه روشن</button></span></div>'
         + WS_GRP.map(g => { const G = all.filter(x => (WS_GOF[x.k] || 'etc') === g.k).sort(wsGofOrd); if(!G.length) return '';
           return '<section class="mod-g" style="--gc:' + g.c + '"><div class="mod-gh"><span class="mod-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><small>' + toFa(G.filter(x => !off.has(x.k)).length) + '/' + toFa(G.length) + '</small></div>'
@@ -246,6 +253,7 @@
     paint();
     B.onchange = e => { const c = e.target.closest('[data-modk]'); if(!c) return; c.checked ? off.delete(c.dataset.modk) : off.add(c.dataset.modk); paint(); };
     B.onclick = async e => {
+      if(e.target.closest('[data-modst]')){ m.remove(); pjOpen('info', PJ.cur); return; }
       const ph = e.target.closest('[data-modph]'); if(ph){ st.phase = ph.dataset.modph; const P0 = PH.find(x => x[0] === st.phase); off.clear(); (P0 ? P0[2] : []).forEach(k => { if(MOD_FIXED.indexOf(k) === -1) off.add(k); }); paint(); return; }
       const us = e.target.closest('[data-moduse]'); if(us){ st.use = st.use === us.dataset.moduse ? '' : us.dataset.moduse; paint(); return; }
       if(e.target.closest('[data-modall]')){ off.clear(); paint(); return; }
@@ -372,7 +380,7 @@
   function wsHint(k){
     const me0 = nameKey(activeUserName());
     try{
-      if(k === 'apv'){ const n = window.apvCount ? window.apvCount() : 0; return n ? {t: toFa(n) + ' مورد منتظر تأیید شما', n, hot:true} : {t: 'چیزی منتظر تأیید شما نیست', ok:true}; }
+      if(k === 'apv'){ const n = window.apvCount ? window.apvCount() : 0; return n ? {t: toFa(n) + ' مورد منتظر شما', n, hot:true} : {t: 'چیزی منتظر شما نیست', ok:true}; }
       if(k === 'tasks'){ const e = document.getElementById('tkwTasksSub'); const t = e ? e.textContent.trim() : ''; return /[0-9۰-۹]/.test(t) ? {t} : null; }
       if(k === 'crew'){
         const dF = normDate(dateInput.value) || yesterdayShamsi(), D = homeDays[dF]; if(!D) return null;
@@ -443,17 +451,3 @@
   document.addEventListener('starchange', e => { if(e.detail && e.detail.sec === 'w'){ try{ wsPaint(); }catch(er){} } });
   const WS_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
   const WS_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
-  const WS_Q = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
-  /* قاب «ستاره‌دار» جدا از آکاردئون دسته‌ها باز و بسته می‌شود */
-  function wsPinOpen(){ try{ return localStorage.getItem('siteLogM.wsPinOpen') !== '0'; }catch(e){ return true; } }
-  function wsOpenG(){ if(!wsOpenG.s){ let a = []; try{ a = JSON.parse(sessionStorage.getItem('siteLogM.wsOpenG') || '[]'); }catch(e){} wsOpenG.s = new Set(Array.isArray(a) ? a : []); } return wsOpenG.s; }
-  function wsRowHtml(x, i, pins){
-    const h = wsHint(x.k), ad = wsAddOf(x.k), pin = pins.indexOf(x.k) !== -1;
-    return '<div class="ws-row' + (h && h.hot ? ' hot' : '') + '" role="button" tabindex="0" data-ws="' + x.k + '" data-qs="' + esc(x.t + ' ' + x.s) + '" style="--c:' + x.c + ';--i:' + i + '">'
-      + '<span class="ws-ri">' + (x.ic() || '') + (h && h.hot ? '<i class="ws-dot"></i>' : '') + '</span>'
-      + '<span class="ws-rt"><b>' + x.t + '</b><small class="' + (h ? (h.hot ? 'h' : h.ok ? 'ok' : 'n') : '') + '">' + esc(h ? h.t : x.s) + '</small></span>'
-      + (h && h.n ? '<em>' + toFa(h.n) + '</em>' : '')
-      + (ad ? '<button type="button" class="ws-add" data-ws-add="' + x.k + '" title="' + esc(ad.t) + '" aria-label="' + esc(ad.t) + '">' + WS_PLUS + '</button>' : '')
-      + '<button type="button" class="ws-pin' + (pin ? ' on' : '') + '" data-ws-pin="' + x.k + '" title="' + (pin ? 'برداشتن سنجاق' : 'سنجاق به بالای فهرست') + '" aria-label="سنجاق">' + WS_STAR + '</button>'
-      + '</div>';
-  }

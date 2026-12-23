@@ -252,41 +252,8 @@
   }catch(e){} }
   acTabSync(); setTimeout(acTabSync, 0); uiSync(() => { acTabSync(); sbTabPlace(); }, 3000);
   /* «مدیریت کل سامانه» جدا در ستون کناری نیست؛ اولین بخش همان «مدیریت سامانه» (کنسول) است — برای مدیر اصلی */
-  /* نشانگر کشویی زیر گزینهٔ انتخاب‌شدهٔ نوار */
-  function wsSegInk(){
-    const seg = document.querySelector('#wsList .ws-seg'); if(!seg) return;
-    const on = seg.querySelector('button.on'), ink = seg.querySelector('.ws-seg-ink'); if(!on || !ink) return;
-    ink.style.width = on.offsetWidth + 'px'; ink.style.left = on.offsetLeft + 'px';
-  }
-  function wsCatSet(k){
-    ws.cat = k; const list = document.getElementById('wsList'); if(!list) return;
-    list.dataset.cat = k;
-    list.querySelectorAll('[data-ws-cat]').forEach(b => { const on = b.dataset.wsCat === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    wsSegInk();
-    const cg = list.querySelector('.ws-cg[data-cat="' + k + '"]'); if(cg){ cg.classList.remove('wp-in'); void cg.offsetWidth; cg.classList.add('wp-in'); }
-  }
   const WS_TC = {'hc-sky':'#3d7fb0', 'hc-grn':'#3f7a52', 'hc-amb':'#b07512', 'hc-ind':'#5560c0', 'hc-vio':'#6d5bb5', 'hc-teal':'#2a8f86', 'hc-red':'#c4553f'};
   const wsToolC = c => WS_TC[c] || '#5b6b7d';
-  /* جست‌وجو: بخش‌ها همین‌جا فیلتر می‌شوند؛ ردیف آخر همان عبارت را در کل سامانه می‌گردد */
-  function wsFilter(q, keep){
-    const list = document.getElementById('wsList'); if(!list) return;
-    ws.q = q;
-    const k = arcNorm(q.trim());
-    /* صفحهٔ دسته‌ها ردیف ندارد: با شروع/پاک شدن جست‌وجو، فهرست از نو (همهٔ بخش‌ها یا کاشی‌ها) */
-    if(!!k !== !!list.__qmode){ list.__qmode = !!k; try{ wsPaint(); }catch(e){} }
-    let n = 0;
-    list.querySelectorAll('.ws-row').forEach(r => { const hit = !k || arcNorm(r.dataset.qs || '').indexOf(k) !== -1; r.hidden = !hit; if(hit) n++; });
-    list.querySelectorAll('.ws-lb').forEach(b => { b.hidden = !b.querySelector('.ws-row:not([hidden])'); });
-    list.querySelectorAll('.ws-gh:not(.ws-gt)').forEach(g => { g.hidden = !!k; });
-    list.classList.toggle('ws-qon', !!k);
-    const all = list.querySelector('[data-ws-gs]');
-    if(all){ all.hidden = !k; all.innerHTML = WS_Q + '<span>جست‌وجوی «' + esc(q.trim()) + '» در همهٔ سامانه' + (n ? '' : ' — بخشی پیدا نشد') + '</span>'; }
-    if(!keep){ const i = list.querySelector('[data-ws-q]'); if(i && document.activeElement !== i) i.focus(); }
-  }
-  function wsGlobal(q){
-    try{ document.getElementById('spBtn').click(); }catch(e){ return; }
-    setTimeout(() => { const i = document.querySelector('.sp-ov:not([hidden]) input'); if(i){ i.value = q; i.dispatchEvent(new Event('input', {bubbles:true})); i.focus(); } }, 80);
-  }
   function wsSet(k){
     /* «فضاها و واحدها» بخشی از مرکز پرونده‌ها و اطلاعات است */
     if(k === 'sp'){ try{ if(wsOk(wsMod('ctr'))){ ctdState.tab = 'sp'; k = 'ctr'; } }catch(e){} }
@@ -343,38 +310,17 @@
     if(name !== 'tasks') return;
     const tap = ws.tap; ws.tap = false;
     let tk = true; try{ tk = can('tab.tasks'); }catch(e){}
-    if(tap && !changed && !ws.cur && ws.grp){ ws.grp = ''; try{ sessionStorage.removeItem('siteLogM.wsGrp'); }catch(e){} }
     if(tap) wsSet(changed ? ws.cur : '');
     else wsSet(tk ? 'tasks' : (ws.cur && ws.cur !== 'tasks' ? ws.cur : ''));
   }
   window.wsTap = () => { ws.tap = true; };
-  window.wsCat = k => { ws.cat = k; };
   window.wsRefresh = () => { ws.primed = false; const l = document.getElementById('wsList'); if(!ws.cur && l && !l.hidden && l.offsetParent) wsPaint(); };
   document.addEventListener('click', e => {
     if(!e.target.closest) return;
     const bk = e.target.closest('#wsBar [data-ws-back]');
     if(bk){ wsSet(''); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e2){} return; }
-    const ptg = e.target.closest('#wsList [data-wspintg]');
-    if(ptg && !e.target.closest('[data-ws-pin]')){ e.stopPropagation(); const w = ptg.closest('.ws-catw'), on = !w.classList.contains('open'); w.classList.toggle('open', on); ptg.setAttribute('aria-expanded', on); try{ localStorage.setItem('siteLogM.wsPinOpen', on ? '1' : '0'); }catch(e2){} const l = document.getElementById('wsList'); if(l) l.__h = ''; return; }
-    const pn = e.target.closest('#wsList [data-ws-pin]');
-    if(pn){ e.stopPropagation(); window.starToggle('w', pn.dataset.wsPin); return; }
-    const ha = e.target.closest('#wsList [data-wshadd]');
-    if(ha){ e.stopPropagation(); const a = (ws.hAdd || [])[+ha.dataset.wshadd]; if(a && a.run){ try{ a.run(); }catch(e2){} } return; }
     const ad = e.target.closest('#wsList [data-ws-add], #wsBar [data-ws-add]');
     if(ad){ e.stopPropagation(); const a = wsAddOf(ad.dataset.wsAdd); if(a && a.run){ try{ a.run(); }catch(e2){} try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e2){} } return; }
-    const wg = e.target.closest('#wsList [data-wsgrp]');
-    /* دسته‌ای که فقط یک بخش دارد، یک کلیک اضافه نمی‌خواهد: همان بخش باز می‌شود */
-    if(wg && !e.target.closest('[data-ws]')){ try{ const one = wsAll().filter(x => (WS_GOF[x.k] || 'etc') === wg.dataset.wsgrp); if(one.length === 1){ wsSet(one[0].k); return; } }catch(e2){} }
-    /* گوشی: دسته‌ها آکاردئونی؛ بخش‌ها زیر همان دسته باز می‌شوند */
-    if(wg && wg.classList.contains('ws-cat')){ const w = wg.closest('.ws-catw'), k = wg.dataset.wsgrp, O = wsOpenG();
-      const on = !O.has(k); O.clear(); if(on) O.add(k); if(on) document.querySelectorAll('#wsList .ws-catw.open:not(.ws-pins)').forEach(o => { if(o !== w){ o.classList.remove('open'); const b = o.querySelector('.ws-cat'); if(b) b.setAttribute('aria-expanded', 'false'); } }); try{ sessionStorage.setItem('siteLogM.wsOpenG', JSON.stringify(Array.from(O))); }catch(e2){}
-      if(w){ w.classList.toggle('open', on); wg.setAttribute('aria-expanded', on); if(on) setTimeout(() => { try{ const r = w.getBoundingClientRect(); if(r.top < 70 || r.bottom > window.innerHeight - 90) window.scrollBy({top: r.top < 70 ? r.top - 80 : Math.min(r.top - 80, r.bottom - window.innerHeight + 110), behavior: 'smooth'}); }catch(e3){} }, 260); }
-      return; }
-    if(wg){ ws.grp = wg.dataset.wsgrp; try{ sessionStorage.setItem('siteLogM.wsGrp', ws.grp); }catch(e2){} wsPaint(); try{ const l = document.getElementById('wsList'); if(l){ l.classList.remove('wp-in'); void l.offsetWidth; l.classList.add('wp-in'); } window.scrollTo({top: 0, behavior: 'smooth'}); }catch(e2){} return; }
-    const sg = e.target.closest('#wsList [data-ws-cat]');
-    if(sg){ wsCatSet(sg.dataset.wsCat); return; }
-    const gs = e.target.closest('#wsList [data-ws-gs]');
-    if(gs){ wsGlobal(ws.q || ''); return; }
     const tl = e.target.closest('#wsList [data-wst]');
     if(tl){ const [g, i] = tl.dataset.wst.split(':'); const x = ws.tools && ws.tools[g] && ws.tools[g][+i];
       if(x && x.k === 'ver'){ try{ window.pmVerOpen(); }catch(e2){} return; }
@@ -388,21 +334,16 @@
       if(x){ const t = document.createElement('div'); t.innerHTML = '<span ' + x.attr + '></span>'; try{ window.h3Dispatch(t.firstChild); }catch(e2){} } return; }
     const ah = e.target.closest('#wsList [data-wsadm]');
     if(ah){ const k = ah.dataset.wsadm; if(k === 'ver'){ try{ window.pmVerOpen(); }catch(e2){} return; } const x = (ws.tools && ws.tools.adm || []).find(y => y.k === k); if(x){ const t = document.createElement('div'); t.innerHTML = '<span ' + x.attr + '></span>'; try{ window.h3Dispatch(t.firstChild); }catch(e2){} } return; }
-    const b = e.target.closest('#wsList .ws-row[data-ws], #wsList .ws-hotc[data-ws], #wsList .ws-mt[data-ws], #wsList .ws-hs[data-ws], #wsList .wp2-t[data-ws], #wsList .wh2-n[data-ws]'); if(!b) return;
+    const b = e.target.closest('#wsList .ws-mt[data-ws], #wsList .wp2-t[data-ws], #wsList .wh2-n[data-ws]'); if(!b) return;
     wsSet(b.dataset.ws);
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e2){}
   });
   document.addEventListener('keydown', e => {
-    const r = e.target.closest && e.target.closest('#wsList .ws-row[data-ws]');
-    if(r && (e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); wsSet(r.dataset.ws); }
-    const pt = e.target.closest && e.target.closest('#wsList .wp2-t[data-ws]');
+    const pt = e.target.closest && e.target.closest('#wsList :is(.wp2-t, .ws-mt)[data-ws]');
     if(pt && (e.key === 'Enter' || e.key === ' ') && e.target === pt){ e.preventDefault(); pt.click(); }
     const tr = e.target.closest && e.target.closest('#wsList [data-wst]');
     if(tr && (e.key === 'Enter' || e.key === ' ') && e.target === tr){ e.preventDefault(); tr.click(); }
-    if(e.target.matches && e.target.matches('[data-ws-q]') && e.key === 'Enter'){ const v = e.target.value.trim(); if(!v) return;
-      const vis = document.querySelectorAll('#wsList .ws-row:not([hidden])'); if(vis.length === 1) wsSet(vis[0].dataset.ws); else wsGlobal(v); }
   });
-  document.addEventListener('input', e => { if(e.target.matches && e.target.matches('[data-ws-q]')) wsFilter(e.target.value, true); });
   /* برگشت با کشیدن انگشت از لبهٔ صفحه، داخل یک بخش */
   (function(){
     let x0 = 0, y0 = 0, on = false;

@@ -233,7 +233,8 @@
       pjFlRead(d);
       /* وضعیت تازه ← مرحلهٔ سامانه (طراحی/اجرا/تحویل) با تأیید */
       { const stOld = (PJ.all.get(d.id) || {}).status, ph = pjStPhase(d.status); if(d.id === PJ.cur && d.status !== stOld && ph && ph !== (window.__pjPhase || '') && window.pjPhaseApply){
-          const lb = (window.MOD_PH.find(x => x[0] === ph) || [])[1] || ph; setTimeout(async () => { if(await askConfirm('مرحلهٔ پروژه', 'وضعیت پروژه «' + d.status + '» شد. مرحلهٔ سامانه هم «' + lb + '» شود؟ بخش‌های فعال پروژه (گزارش‌ها، کارگاه، اسناد…) متناسب با این مرحله تنظیم می‌شوند.', 'بله، تنظیم شود')){ try{ await window.pjPhaseApply(ph); shrToast('مرحلهٔ پروژه: ' + lb); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } } }, 900); } }
+          const lb = (window.MOD_PH.find(x => x[0] === ph) || [])[1] || ph; setTimeout(async () => { const re = await askConfirm('مرحلهٔ پروژه: ' + lb, 'وضعیت پروژه «' + d.status + '» شد. بخش‌های فعال پروژه (گزارش‌ها، کارگاه، اسناد…) هم متناسب با مرحلهٔ «' + lb + '» از نو تنظیم شوند؟ با «انصراف»، بخش‌ها همان که هست می‌ماند و فقط مرحله عوض می‌شود.', 'بله، تنظیم شود');
+            try{ await window.pjPhaseApply(ph, !re); shrToast('مرحلهٔ پروژه: ' + lb); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } }, 900); } }
       /* بلوک‌ها: کد یکتا و خالی‌نبودن؛ با داشتن بلوک، طبقه‌ها از خود بلوک‌ها ساخته می‌شود */
       if(Array.isArray(d.blocks)){ const seen = new Set(); for(const b of d.blocks){ if(!b.c){ showDialog('warn', 'کد بلوک', 'برای «' + (b.n || 'بلوک') + '» کد کوتاه بنویسید (مثلاً A).'); return; } if(seen.has(b.c)){ showDialog('warn', 'کد تکراری', 'کد «' + b.c + '» دو بار آمده؛ هر بلوک کد یکتا می‌خواهد.'); return; } seen.add(b.c); if(!b.n) b.n = 'بلوک ' + b.c; }
         if(!d.blocks.length) delete d.blocks; }

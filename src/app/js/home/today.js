@@ -49,13 +49,9 @@
       I.push({lane: 'act', ct: 'امروز', tab: '', ic: c.ic, tone: red ? 'red' : c.cls === 'vio' ? 'vio' : c.cls === 'grn' ? 'grn' : 'sky', t: c.t, sub: c.sub,
         chip: red ? {t: 'امروز', c: 'bad'} : null, btn: c.btn ? {t: c.btn === 'ثبت' && /data-hm="(crew|wrk)"/.test(c.attr) ? 'ثبت گزارش' : c.btn, p: red} : null, attr: c.attr, u: red ? 100 : need ? 70 : 40, dt: 0});
     });
-    /* ۲) کارتابل تأیید (اسناد، جریمه، مرخصی، مجوز کار، ورود مصالح، چارت، انبار…) */
-    AG.forEach(g => g.rows.forEach(r => I.push({lane: 'act', ct: g.t, tab: 'apv', ic: g.ic || HM_I.doc, tone: r.hot ? 'red' : 'sky', t: esc(r.t), sub: esc(g.t), who: r.w || '', pp: {l: 'از', n: r.w || ''},
-      chip: r.s ? {t: esc(r.s), c: r.hot ? 'bad' : 'warn'} : null, btn: {t: 'بررسی و تأیید', p: true}, go: r.go, u: 80 + Math.min(15, r.d || 0) + (r.hot ? 5 : 0), dt: -(r.d || 0)})));
-    /* ۳) مکاتبات و ترانسمیتال‌های منتظر من */
-    const IB = window.ibTqRows ? window.ibTqRows() : {inn: [], mine: []};
-    IB.inn.forEach(o => I.push({lane: 'act', ct: 'مکاتبات', tab: 'apv', ic: HM_I.doc, tone: o.d > 7 ? 'red' : 'sky', t: esc(o.t), sub: esc([o.k, o.party].filter(Boolean).join(' · ')), who: o.by, pp: {l: 'از', n: o.by || ''},
-      chip: {t: o.d ? durS(o.d) + ' منتظر' : 'تازه', c: o.d > 7 ? 'bad' : o.d ? 'warn' : 'mut'}, btn: {t: 'بررسی', p: false}, go: () => window.ibTrOpen(o.id), u: 75 + Math.min(15, o.d), dt: -o.d}));
+    /* ۲) کارتابل تأیید (اسناد، مکاتبات، جریمه، مرخصی، مجوز کار، ورود مصالح، چارت، انبار…) */
+    AG.forEach(g => g.rows.forEach(r => I.push({lane: 'act', ct: g.t, tab: 'apv', ic: g.ic || HM_I.doc, tone: r.hot ? 'red' : 'sky', t: esc(r.t), sub: esc(r.sub || g.t), who: r.w || '', pp: {l: 'از', n: r.w || ''},
+      chip: r.s ? {t: esc(r.s), c: r.hot ? 'bad' : r.fresh ? 'mut' : 'warn'} : null, btn: g.k === 'ib' ? {t: 'بررسی', p: false} : {t: 'بررسی و تأیید', p: true}, go: r.go, u: 80 + Math.min(15, r.d || 0) + (r.hot ? 5 : 0), dt: -(r.d || 0)})));
     /* ۴) کارهای باز من: عقب از موعد و موعد تا هفت روز (همان تعریف کاشی‌های بالا) */
     const used = new Set();
     ((tk && tk.mineL) || []).forEach(r => { const d = taskDue(r); if(!d) return; const dd = Math.round((d - now0) / 864e5); if(dd > 7) return;
@@ -94,7 +90,7 @@
       if(!((H && H.who && nameKey(H.who) !== mk) || hot)) return; secSeen.add(sk0); const dd = H && H.days > 0 ? H.days : 0, own = String(pick(r,T.m1) || '').trim(), who = (H && H.who) || own;
       I.push({lane: 'wait', tab: 'sent', sec: 1, ic: kindI(r), tone: hot ? 'red' : 'ind', t: esc(ttl(r)), sub: esc(kindL(r) + ' · بخش من'), who, pp: {l: 'نزد', n: who},
         chip: hot ? {t: 'بحرانی', c: 'bad'} : {t: dd ? durS(dd) + ' در بررسی' : 'تازه', c: dd > 7 ? 'warn' : 'mut'}, btn: {t: 'پیگیری', p: hot}, go: () => tqOpenRow(r), row: r, u: (hot ? 45 : 8) + Math.min(10, dd), dt: -dd}); });
-    IB.mine.forEach(o => I.push({lane: 'wait', ct: 'مکاتبات', tab: 'sent', ic: HM_I.doc, tone: 'ind', t: esc(o.t), sub: esc(o.k + (o.to ? '' : ' · صف بررسی')), who: o.to, pp: {l: 'نزد', n: o.to || ''},
+    (window.ibTqRows ? window.ibTqRows() : {mine: []}).mine.forEach(o => I.push({lane: 'wait', ct: 'مکاتبات', tab: 'sent', ic: HM_I.doc, tone: 'ind', t: esc(o.t), sub: esc(o.k + (o.to ? '' : ' · صف بررسی')), who: o.to, pp: {l: 'نزد', n: o.to || ''},
       chip: {t: o.d ? durS(o.d) + ' در صف' : 'تازه', c: o.d > 7 ? 'warn' : 'mut'}, btn: {t: 'دیدن', p: false}, go: () => window.ibTrOpen(o.id), u: 10 + Math.min(10, o.d), dt: -o.d}));
     /* ۸۸۷: پیگیری‌های فوری پروژه (نه فقط سپرده به من) در همان ستون «پیگیری‌ها»؛ هر سند یا کار فقط یک بار در کل کانبان */
     { const ids = new Set(used), tl = new Set(), allT = new Set(I.map(x => String(x.t)));
@@ -152,20 +148,7 @@
   function tqLazy(k, load){ if(tqLz[k]) return; tqLz[k] = 1;
     setTimeout(() => { Promise.resolve().then(load).then(() => { tqCtx.I = null; try{ tqRepaint(); }catch(e){} }).catch(() => {}); }, 1200); }
   const tqGet = () => { if(!tqCtx.I){ try{ tqCtx.I = tqItems(tqCtx.G || {}, tqCtx.tk); }catch(e){ console.warn(e); tqCtx.I = []; } } return tqCtx.I; };
-  /* میان‌برهای همیشگی (مرخصی، ابلاغ، تقویم، یادآور، جریمه، انبار، کیفیت، تغییرات، خرید، ابزارها) */
-  function tqShortcuts(G){
-    const QA = [], QL = {gen:'ابلاغ', cal:'تقویم', cal2:'تقویم', rem:'یادآور', fine:'جریمه‌ها', wsTools:'ابزارها', leave:'مرخصی', ctr:'پیمانکاران'};
-    const qa = (ic, t, attr, n, bad) => QA.push('<button type="button" class="tq-sc' + (bad ? ' bad' : '') + '" ' + attr + '><span class="tq-sci">' + ic + '</span><span class="tq-sct">' + t + '</span>' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>');
-    let lvN = 0; try{ lvN = leaveWaiting().length; }catch(e){}
-    qa(LV_I.plane, 'مرخصی', 'data-h3leave="1"', lvN, lvN);
-    const FI = (G.folItems || []).filter(x => x.k !== 'msg'), TL = FI.filter(x => x.k === 'wsTools');
-    FI.filter(x => x.k !== 'wsTools').forEach(x => qa(x.ic, QL[x.k] || x.t, x.attr, x.n, x.alert));
-    const ML = {wh:'انبار', whAsk:'درخواست کالا', qc:'کیفیت', co:'تغییرات', prc:'خریدها'};
-    (G.meItems || []).filter(x => ML[x.k]).forEach(x => qa(x.ic, ML[x.k], x.attr, x.n, x.alert));
-    TL.forEach(x => qa(x.ic, 'ابزارها', x.attr));
-    return QA;
-  }
-  /* زبانه‌های ابزار همین قاب: پیگیری‌های پروژه، گزارش‌گیری (همان نوع‌هایی که شخص در «گزارش‌ها» می‌بیند)، میان‌برها */
+  /* زبانه‌های ابزار همین قاب: پیگیری‌های پروژه، گزارش‌گیری (همان نوع‌هایی که شخص در «گزارش‌ها» می‌بیند) */
   function tqTools(G, I){
     const X = [];
     try{ const wb = h3Work(G.work || []); X.push({k: 'pr', ic: 'pr', t: 'پیگیری‌ها', s: 'پیگیری‌های من و پروژه', n: h3Work.hot || 0, body: wb}); }catch(e){}
@@ -187,7 +170,6 @@
         return '<button type="button" class="h3-td rk-r" data-h3rep="' + esc(b.dataset.kind) + '"><span class="h3-tdi">' + ((b.querySelector('.rk-ic') || {}).innerHTML || HM_I.chart) + '</span><span class="h3-tdx"><b>' + esc(t) + '</b><small>' + esc(sm) + '</small></span><span class="h3-tdb">باز کردن</span></button>'; });
       if(rows.length && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) X.push({k: 'rp', ic: 'rp', t: 'گزارش‌گیری', s: 'گزارش‌های پروژه', n: 0, body: '<div class="h3-tds">' + rows.join('') + '</div>'});
     } }catch(e){}
-    const QA = tqShortcuts(G); if(QA.length) X.push({k: 'sc', ic: 'sc', t: 'میان‌برها', s: 'مرخصی، تقویم، انبار و…', n: 0, body: '<div class="tq-scs">' + QA.join('') + '</div>'});
     return X;
   }
   function tqBody(G, tk){

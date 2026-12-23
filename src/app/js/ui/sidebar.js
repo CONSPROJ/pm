@@ -33,19 +33,20 @@
       const cur = bar.dataset.cur || '';
       /* میز کار */
       let h = '', L0 = [];
+      const cov = window.apvCovers ? window.apvCovers() : new Set(), hint = k => { let h = null; try{ h = wsHint(k); }catch(e){} return h && h.hot && cov.has(k) ? Object.assign({}, h, {hot: false}) : h; };
       try{
         const L = WS_MODS.filter(x => wsOk(x) && x.k !== 'ctr' && !(x.inside && wsOk(wsMod(x.inside) || {ok: () => false}))), S = sbgGet(); let sbOne; L0 = L;
         let wk = ''; try{ wk = cur === 'tasks' ? (ws.cur || '') : ''; }catch(e){}
         const ag = wk ? (WS_GOF[wk] || 'etc') : '';
         (window.wsGrpListG ? window.wsGrpListG() : WS_GRP).forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !(window.wsItemOffG && window.wsItemOffG(x.k))).sort(wsGofOrd); if(!G.length) return;
-          let hot = 0; const rows = G.map(x => { let hn = null; try{ hn = wsHint(x.k); }catch(e){} if(hn && hn.hot) hot += +hn.n || 1;
+          let hot = 0; const rows = G.map(x => { const hn = hint(x.k); if(hn && hn.hot) hot += +hn.n || 1;
             return it('data-sbws="' + x.k + '" style="--c:' + x.c + '"', x.ic ? x.ic() : '', x.t, hn && hn.n, hn && hn.hot, ['w', x.k]); }).join('');
           if(sbOne === undefined){ sbOne = (WS_GRP.find(x => S[x.k] === 1) || {}).k || (ag && S[ag] !== 0 ? ag : null); } const op = g.k === sbOne;
           h += '<div class="sb-grp' + (op ? ' open' : '') + '" data-sbg="' + g.k + '"><button type="button" class="sb-gh sb-ght" aria-expanded="' + op + '"><span>' + esc(g.t) + '</span>'
             + (hot ? '<em class="hot">' + toFa(hot) + '</em>' : '<u>' + toFa(G.length) + '</u>') + CHV + '</button><div class="sb-gl">' + rows + '</div></div>'; });
       }catch(e){}
       try{ const SW = window.starList('w').map(k => L0.find(x => x.k === k) || WS_MODS.find(x => x.k === k && x.inside && wsOk(x))).filter(Boolean);
-        h = starGrp(SW.map(x => { let hn = null; try{ hn = wsHint(x.k); }catch(e){} return it('data-sbws="' + x.k + '" style="--c:' + x.c + '"', x.ic ? x.ic() : '', x.t, hn && hn.n, hn && hn.hot, ['w', x.k]); }).join('')) + h; }catch(e){}
+        h = starGrp(SW.map(x => { const hn = hint(x.k); return it('data-sbws="' + x.k + '" style="--c:' + x.c + '"', x.ic ? x.ic() : '', x.t, hn && hn.n, hn && hn.hot, ['w', x.k]); }).join('')) + h; }catch(e){}
       put('tabTasks', h, (sbsHas('tabTasks') ? sbsOpen('tabTasks') : false));
       /* اسناد و گزارش‌ها هم مثل میز کار: دسته‌های تاشو */
       const S2 = sbgGet();

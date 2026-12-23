@@ -48,6 +48,9 @@ const SCENES = [
   ['transmittals', () => { window.arcOpenTab('trn'); }, '#arcBody'],
   ['trn-sec', () => { window.trnOpenSec(); }, '#trnBody'],
   ['new-doc', () => { switchTab('admin'); admSetCat('contract'); const x = document.createElement('button'); x.dataset.admquick = 'contract'; document.body.appendChild(x); x.click(); x.remove(); }, '.af'],
+  ['leave', () => { h3Open('kart', 'leave', 'مرخصی'); }, '#lvHost'],
+  ['approvals', () => { window.apvOpen(); }, '#apvM'],
+  ['modules', () => { window.modOpen(); }, '#modM'],
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
 /* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */

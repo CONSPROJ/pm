@@ -57,6 +57,18 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         if(!/تسویه شد/.test(c2)) errs.push('pay-edit: کارت «تسویه شد» نشان نمی‌دهد: ' + c2.slice(0, 80));
       }catch(e){ errs.push('pay-edit: ' + e.message.split('\n')[0]); }
       p.off('request', onR); }
+    /* «منتظر من» یک منبع دارد: کارتابل، میز کار و خانه یک عدد؛ مرحلهٔ پروژه از «وضعیت فعلی»؛ فرم مرخصی نوار دکمه نیست */
+    { const r = await p.evaluate(async () => { document.querySelectorAll('.modal-bg').forEach(m => { m.hidden = true; });
+        const wait = f => new Promise(z => { let n = 0; const t = setInterval(() => { const v = f(); if(v || ++n > 25){ clearInterval(t); z(v); } }, 200); });
+        const o = {}, n = apvCount(); switchTab('home'); await wait(() => document.querySelector('#homeView .tq-kb'));
+        o.home = await wait(() => { tqCtx.I = null; return tqGet().filter(x => x.lane === 'act' && x.tab === 'apv').length === apvCount(); });
+        switchTab('tasks'); wsSet(''); o.desk = await wait(() => { const b = document.querySelector('#wsList .wh2-n[data-ws="apv"] b'); return apvCount() ? b && +toEn(b.textContent) === apvCount() : !b; }); o.n = n;
+        o.nib = !document.querySelector('#wsList .wh2-n[data-ws="ib"]') || !apvItems().some(g => g.k === 'ib');
+        const P = pjCur(), st = P.status, ph = window.__pjPhase; window.__pjPhase = ''; P.status = 'اسکلت'; o.ph1 = window.pjPhaseLabel(); P.status = 'طراحی تفصیلی و اجرایی (فاز ۲)'; o.ph2 = window.pjPhaseLabel(); P.status = st; window.__pjPhase = ph;
+        h3Open('kart', 'leave', 'مرخصی'); await wait(() => document.querySelector('.lv-send[data-sb]')); const f = document.querySelector('.lv-form'); o.lv = !!f && getComputedStyle(f).display === 'block'; return o; });
+      if(!r.home || !r.desk || !r.nib) errs.push('منتظر من: عدد خانه، میز کار و کارتابل یکی نیست ' + JSON.stringify(r));
+      if(r.ph1 !== 'اجرا' || r.ph2 !== 'طراحی فاز ۲') errs.push('مرحلهٔ پروژه از وضعیت فعلی خوانده نشد ' + JSON.stringify(r));
+      if(!r.lv) errs.push('فرم مرخصی به هم ریخته است'); }
     console.log(dev + ':', errs.length ? 'FAIL\n  ' + errs.slice(0, 8).join('\n  ') : 'ok'); bad += errs.length;
     await ctx.close();
   }

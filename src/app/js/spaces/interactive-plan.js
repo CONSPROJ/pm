@@ -67,7 +67,7 @@
     L.forEach(x => { if(x.classList.contains('fx-bg')) x.remove(); else { x.hidden = true; fxPageUnset(x); } }); if(L.length) fxPageSync(); };
   window.addEventListener('resize', () => document.querySelectorAll('.modal-bg.fx-page').forEach(fxPagePos));
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabBar'); if(!t || !document.querySelector('.modal-bg.fx-page')) return;
-    if(e.target.closest('.sb-ght, [data-sbtg], .sb-find, input')) return; window.fxPageClose(); }, true);
+    if(e.target.closest('.sb-ght, [data-sbtg], input')) return; window.fxPageClose(); }, true);
   const fxMe = () => activeUserName() || '';
 
   /* ---------- ۱) نقشهٔ تعاملی طبقه ----------

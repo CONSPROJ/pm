@@ -17,6 +17,7 @@
       if(b.matches('.org-new, .ch-save') || /ابلاغ/.test(b.textContent)) return 'task';
       return 'gen';
     }
+    /* نوار دکمه = والدی که فقط دکمه دارد؛ فرمی که دکمه‌اش کنار خانه‌های ورودی نشسته (مثل مرخصی) نوار نیست */
     function scan(){
       qsLive(SEL).forEach(b => {
         if(b.dataset.sb || b.tagName !== 'BUTTON') return;
@@ -24,7 +25,7 @@
         if(!TX.test(t) || NO.test(t)) return;
         b.dataset.sb = sec(b);
         const f = b.parentElement;
-        if(f && f !== document.body && !f.classList.contains('dock-in') && f.children.length <= 5){
+        if(f && f !== document.body && !f.classList.contains('dock-in') && f.children.length <= 5 && !f.querySelector('.field, textarea')){
           f.dataset.sbf = '1';
           Array.from(f.children).forEach(c => { if(c !== b && c.tagName === 'BUTTON' && CANCEL.test(c.textContent || '')) c.dataset.sbx = '1'; });
         }

@@ -275,7 +275,7 @@
     if(a.dataset.h3msg != null){ try{ openMessages(a.dataset.h3msg || ''); }catch(err){} return; }
     if(a.dataset.h3s){ const [k0, t0] = a.dataset.h3s.split('|'); h3Open('settings', k0, t0); return; }
     const k = a.dataset.hm; if(!k) return;
-    if(k === 'wsTools'){ switchTab('tasks'); try{ window.wsCat('fol'); window.wsSet(''); }catch(err){} return; }
+    if(k === 'wsTools'){ switchTab('tasks'); try{ window.wsSet(''); }catch(err){} return; }
     if(k === 'deck') openDeck();
     else if(k === 'kart'){ switchTab('home'); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(err){} }
     else if(k === 'tasks') switchTab('tasks');

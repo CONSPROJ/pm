@@ -115,7 +115,7 @@
     if(ok('statement')) A.push('<button type="button" class="pri" data-ibnew="statement">' + I('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>') + 'ثبت صورت وضعیت</button>');
     if(ok('letter')) A.push('<button type="button" data-ibnew="letter">' + I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>') + 'نامهٔ تازه</button>');
     if(t === 'cons') A.push('<button type="button" data-cdgo="1">' + I('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>') + 'اسناد داخلی تیم</button>');
-    const apv = window.apvCount ? window.apvCount() : 0, cor = (window.ibCorPending ? window.ibCorPending() : []).length + (window.ibTrPending ? window.ibTrPending() : []).length, me = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
+    const apv = window.apvCount ? window.apvCount('ib') : 0, cor = (window.ibCorPending ? window.ibCorPending() : []).length + (window.ibTrPending ? window.ibTrPending() : []).length, me = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
     const W = [['apv', 'منتظر تأیید من', apv, apv ? 'hot' : ''], ['in', 'مکاتبات منتظر من', cor, cor ? 'hot' : ''], ['mine', 'ارسالی‌های من', me.all, '', me.q ? toFa(me.q) + ' در بررسی' : ''], ['news', 'نتیجهٔ تازه', me.news, me.news ? 'ok' : '']].filter(x => x[0] !== 'news' || x[2]);
     const h = '<section class="dsh-hub"><div class="dsh-hh"><span class="dsh-av">' + avatarHtml(co, 'sm', true) + '</span><span><b>اسناد من در پروژه</b><small>' + esc(co) + ' · فقط اسناد مربوط به تیم شما و آنچه با شما به اشتراک گذاشته شده</small></span></div>'
       + (A.length ? '<div class="dsh-act">' + A.join('') + '</div>' : '')

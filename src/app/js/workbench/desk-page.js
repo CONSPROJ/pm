@@ -20,14 +20,10 @@
     /* ۸۸۷: همان یک عکس خانه، اسناد و گزارش‌ها (نه چرخش چند عکس که هر کدام جدا بارگیری می‌شد) */
     let pics = []; try{ const P1 = window.h3HeroPick ? window.h3HeroPick(p || {}) : null; pics = P1 ? [{h: P1.h, cap: P1.cap || ''}] : []; }catch(e){}
     const on = PG_HELP.has('desk');
-    /* ثبت سریع: همان فرم‌های «ثبت تازه» که این نفر اجازه دارد (بی‌فهرست‌ها) */
-    let AL = []; try{ AL = homeAddList().filter(a => a && a.run && !/List$|^qcIr$/.test(a.k)); }catch(e){}
-    ws.hAdd = AL.slice(0, 4);
-    const RV = {}; Object.keys(WS_ADD).forEach(m => [].concat(WS_ADD[m]).forEach(a => { RV[a] = m; }));
-    const aIc = a => { try{ const m = wsMod(RV[a.k] || a.k); return (m && m.ic()) || WS_PLUS; }catch(e){ return WS_PLUS; } };
-    /* منتظر شما: بخش‌هایی که کار منتظر دارند، با عدد */
-    const need = L.filter(x => { const h = H.get(x.k); return h && h.hot && h.n; }).map(x => ({a: 'data-ws="' + x.k + '"', n: H.get(x.k).n, t: x.t}));
-    try{ (ws.tools && ws.tools.fol || []).forEach((x, i) => { if(x.alert && x.n) need.push({a: 'data-wst="fol:' + i + '"', n: x.n, t: x.t}); }); }catch(e){}
+    /* منتظر شما: کارتابل (تنها منبع «منتظر من») و بعد بخش‌هایی که کار دیگری منتظر دارند؛ آنچه در کارتابل هست دوباره شمرده نمی‌شود */
+    const cov = window.apvCovers();
+    const need = L.filter(x => { const h = H.get(x.k); return h && h.hot && h.n && !cov.has(x.k); }).sort((a, b) => (b.k === 'apv') - (a.k === 'apv')).map(x => ({a: 'data-ws="' + x.k + '"', n: H.get(x.k).n, t: x.t}));
+    try{ (ws.tools && ws.tools.fol || []).forEach((x, i) => { if(x.alert && x.n && !cov.has(x.k)) need.push({a: 'data-wst="fol:' + i + '"', n: x.n, t: x.t}); }); }catch(e){}
     const words = wsHello().split(' ').map((w, i) => '<span class="wh2-w"><span style="--i:' + i + '">' + esc(w) + '</span></span>').join(' ');
     return '<section class="wh2 pg-hero' + (on ? ' help' : '') + '" data-pgkey="desk" style="--h:' + hue + '">'
       + '<div class="wh2-ph" aria-hidden="true"><div class="wh2-art">' + WS_HERO_ART + '</div>' + pics.map((x, i) => '<div class="wh2-f' + (i ? '' : ' on') + '" data-cap="' + esc(x.cap) + '">' + x.h + '</div>').join('') + '</div>'
@@ -36,10 +32,10 @@
       +   '<div class="wh2-d">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span>' + esc(['میز کار', dl].filter(Boolean).join(' · ')) + '</span></div>'
       +   '<h2 class="wh2-t">' + words + '</h2>' + (window.pjChipHtml ? window.pjChipHtml() : '')
       +   (pics.length && pics[0].cap ? '<div class="wh2-cap" title="' + esc(pics[0].cap) + '"><i></i><span data-whcap>' + esc(pics[0].cap) + '</span></div>' : '')
-      +   qrow
       +   (PG_TIPS.desk && PG_TIPS.desk.length ? '<ul class="pg-tips">' + PG_TIPS.desk.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
-      +   '<div class="wh2-b">' + ws.hAdd.map((a, i) => '<button type="button" class="wh2-a" data-wshadd="' + i + '" title="' + esc(a.s || a.t) + '" style="--i:' + i + '"><i>' + aIc(a) + '</i><span>' + esc(a.t) + '</span></button>').join('')
+      +   '<div class="wh2-b">'
       +     '<div class="wh2-nd"><small>منتظر شما</small><div>' + (need.length ? need.slice(0, 4).map(x => '<button type="button" class="wh2-n" ' + x.a + ' title="' + esc(x.t) + '"><b>' + toFa(x.n) + '</b><span>' + esc(x.t) + '</span></button>').join('') : '<span class="wh2-ok">' + WS_OK_I + 'چیزی منتظر شما نیست</span>') + '</div></div>'
+      +     qrow
       +   '</div>'
       + '</div>'
       + (pics.length > 1 ? '<div class="wh2-dots" aria-hidden="true">' + pics.map((x, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '')
@@ -58,8 +54,7 @@
   function wsPaint(){
     const list = document.getElementById('wsList'), bar = document.getElementById('wsBar'), panel = document.getElementById('panelTasks');
     if(!list || !bar || !panel) return;
-    /* جست‌وجو زیربخش‌ها (inside) را هم پیدا می‌کند */
-    const L0 = wsAll(), L = ws.q && String(ws.q).trim() ? L0.concat(WS_MODS.filter(x => x.inside && wsOk(x) && L0.indexOf(x) === -1)) : L0;
+    const L = wsAll();
     /* فقط فعالیت‌ها: فهرست و نوار برگشت لازم نیست */
     if(L.length < 2){ ws.cur = 'tasks'; list.hidden = true; bar.hidden = true; panel.classList.remove('ws-home'); return; }
     if(ws.cur && !L.some(x => x.k === ws.cur)) ws.cur = '';
@@ -72,24 +67,13 @@
     if(home){
       wsPrime();
       const pins = wsPins();
-      /* ترتیب: سنجاق‌شده‌ها، بعد هر بخشی که کار منتظر دارد، بعد بقیه به ترتیب همیشگی */
       const H = new Map(L.map(x => [x.k, wsHint(x.k)]));
-      const rank = x => pins.indexOf(x.k) !== -1 ? 0 : (H.get(x.k) && H.get(x.k).hot) ? 1 : (H.get(x.k) && H.get(x.k).n) ? 2 : 3;
-      const S = L.map((x, i) => ({x, i})).sort((a, b) => rank(a.x) - rank(b.x) || (rank(a.x) === 0 ? pins.indexOf(a.x.k) - pins.indexOf(b.x.k) : a.i - b.i)).map(o => o.x);
-      const P = S.filter(x => pins.indexOf(x.k) !== -1).concat(pins.map(wsMod).filter(x => x && x.inside && wsOk(x) && L.indexOf(x) === -1));
+      const P = L.filter(x => pins.indexOf(x.k) !== -1).sort((a, b) => pins.indexOf(a.k) - pins.indexOf(b.k)).concat(pins.map(wsMod).filter(x => x && x.inside && wsOk(x) && L.indexOf(x) === -1));
       const hot = L.filter(x => H.get(x.k) && H.get(x.k).hot).length;
-      const q = ws.q || '';
-      let n = 0;
-      const T = wsToolsHtml(n);
-      /* دسته‌ها: بخش‌های کاری، پیگیری و ارتباط، مدیریت سامانه — با نوار انتخاب بالای فهرست */
-      const C = [{k:'mod', t:'پروژه', d:'اجرا، برنامه‌ریزی، کیفیت، تدارکات و مالی', ic: WS_GI('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'), n: hot}]
-        .concat(T.adm ? [{k:'adm', t:'مدیریت سامانه', d:'کاربران، دسترسی، داده و امنیت', ic: WS_GI('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'), n: 0}] : []);
-      if(!C.some(c => c.k === ws.cat)) ws.cat = 'mod';
-      list.dataset.cat = ws.cat;
-      list.classList.toggle('ws-segd', C.length > 1);
+      const T = wsTools();
       /* میز کار ساده و یکدست: بی‌تفکیک «پروژه / مدیریت سامانه» و بی‌کارت خلاصه؛ هر دسته یک سرتیتر کوچک
          و زیرش کاشی‌های هم‌اندازهٔ بخش‌ها (آیکن، نام، یک خط وضعیت، عدد)؛ مدیریت سامانه آخرین دسته با یک کاشی کنسول */
-      ws.cat = 'mod'; list.dataset.cat = 'mod'; list.classList.remove('ws-segd');
+      list.dataset.cat = 'mod';
       const mt = (attr, c, ic, t, st, n, hot, pinK, i, addK) => { const ad = addK ? wsAddOf(addK) : null;
         return '<div class="ws-mt' + (hot ? ' hot' : '') + '" role="button" tabindex="0" ' + attr + ' style="--c:' + c + ';--i:' + (i || 0) + '">'
         + '<span class="ws-mti">' + (ic || '') + '</span>' + (n ? '<em>' + toFa(n) + '</em>' : '')
@@ -99,35 +83,30 @@
       /* کارت «بنتو» هر دسته: سربرگ رنگی با آیکن و شمار، بخش‌ها ردیف‌های زنده زیرش */
       const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ws-cvi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
       const GR2 = [];
-      if(!q){
+      {
         if(ws.tools && ws.tools.fol && ws.tools.fol.length){ const F = ws.tools.fol;
           GR2.push(sec({t: 'پیگیری و هماهنگی', c: '#2f8a5f', ic: WS_GI('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/>')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', wsToolC(x.c), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i)).join(''), F.length)); }
         wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
-        if(T.adm){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
+        if(T.adm && T.adm.length){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
           GR2.push(sec({t: 'مدیریت سامانه', c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, 'کنسول مدیریت', 'افراد، دسترسی، داده و امنیت', 0, false, ''), 1)); }
       }
-      const qrow = '<div class="ws-qrow"><label class="ws-q">' + WS_Q + '<input type="search" data-ws-q placeholder="جست‌وجو در میز کار یا کل سامانه…" autocomplete="off" value="' + esc(q) + '"></label><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
+      const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
       const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), ['tasks', 'crew', 'wrk', 'apv', 'prc', 'ctr'], 6).map(wsMod).filter(Boolean);
       const wsHtml = wsHero2Html(qrow, L, H)
-        + (q ? '' : wsPins2Html(AP, !P.length, H))
+        + wsPins2Html(AP, !P.length, H)
         + '<div class="ws-cg ws-cg2" data-cat="mod">'
-        +   (q ? (S.length ? '<div class="ws-lb">' + S.map(x => wsRowHtml(x, n++, pins)).join('') + '</div>' : '') : '<div class="ws-bento">' + GR2.join('') + '</div>')
-        + '</div>'
-        + '<button type="button" class="ws-all" data-ws-gs="1" hidden></button>';
+        +   '<div class="ws-bento">' + GR2.join('') + '</div>'
+        + '</div>';
       /* وقتی داده‌های بخش‌ها یکی‌یکی می‌رسند، فهرست فقط اگر واقعاً عوض شده
          دوباره کشیده می‌شود و آن هم بی‌انیمیشن ورود (همان لرزش میز کار) */
       if(list.__h !== wsHtml){
-        const qi = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-ws-q]');
         const still = !!list.__h && !!list.offsetParent, snap = wsFxSnap(list);
         list.classList.toggle('ws-still', still);
         if(still) uiPaint(list, wsHtml); else list.innerHTML = wsHtml; list.__h = wsHtml;
         wsFxAfter(list, !still, snap);
-        if(qi){ const i = list.querySelector('[data-ws-q]'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } }
       }
-      requestAnimationFrame(wsSegInk);
-      if(q) wsFilter(q, true);
     }else{
       const x = wsMod(ws.cur) || {};
       const ad = wsAddOf(ws.cur);
@@ -291,22 +270,12 @@
       tile('ver', pinAll ? 'warn' : 'ok', ST2_I.ref, '<span style="font-size:14px">' + esc(window.pmvTxt ? window.pmvTxt(bld) : bTxt(bld)) + '</span>', 'نسخهٔ سایت', pinAll ? 'برای همه روی نسخهٔ قبلی گذاشته شده' : 'همه آخرین نسخه را می‌بینند')];
     return '<section class="wsa"><div class="wsa-h"><b>وضعیت سامانه</b><small>' + esc(faDateLong(todayShamsi()) || '') + '</small></div><div class="wsa-g">' + T.join('') + '</div></section>';
   }
-  /* ابزارهای پیگیری و مدیریت سامانه (همان موارد خانه)، زیر بخش‌ها */
-  function wsToolsHtml(n){
-    const G = window.__h3G; if(!G) return '';
+  /* ابزارهای پیگیری و مدیریت سامانه (همان موارد خانه) */
+  function wsTools(){
+    const G = window.__h3G; if(!G) return {};
     const hasCtr = wsOk(wsMod('ctr'));
     const fol = (G.fol || []).filter(x => x.k !== 'ctr' && x.k !== 'wsTools'), adm = (G.adm || []).filter(x => !(hasCtr && x.k === 'ct') && x.k !== 'wsTools');
-    const row = (x, g, i) => '<div class="ws-row ws-tool" role="button" tabindex="0" data-wst="' + g + ':' + i + '" data-qs="' + esc(x.t + ' ' + String(x.sub || '').replace(/<[^>]+>/g, '')) + '" style="--c:' + wsToolC(x.c) + ';--i:' + (n++) + '">'
-      + '<span class="ws-ri">' + (x.ic || '') + '</span><span class="ws-rt"><b>' + esc(x.t) + '</b><small' + (x.alert ? ' class="h"' : '') + '>' + x.sub + '</small></span>'
-      + (x.n ? '<em' + (x.alert ? ' class="hot"' : '') + '>' + toFa(x.n) + '</em>' : '') + '<span class="ws-rc">' + WS_CHEV + '</span></div>';
     ws.tools = {fol, adm};
-    return {
-      fol: fol.length ? '<div class="ws-gh ws-gt">پیگیری و ارتباط</div><div class="ws-lb">' + fol.map((x, i) => row(x, 'fol', i)).join('') + '</div>' : '',
-      /* مدیریت سامانه: همه در «کنسول مدیریت»؛ این‌جا فقط یک ورودی با خلاصهٔ وضعیت */
-      adm: adm.length ? '<div class="ws-gh ws-gt">مدیریت سامانه</div><div class="ws-lb"><div class="ws-row ws-tool ws-acc" role="button" tabindex="0" data-acopen="1" style="--c:#c4553f">'
-        + '<span class="ws-ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>'
-        + '<span class="ws-rt"><b>کنسول مدیریت سامانه</b><small>افراد و دسترسی، پروژه و قوانین، داده، امنیت و نگهداری — ' + toFa(adm.length + 2) + ' ابزار</small></span><span class="ws-rc">' + WS_CHEV + '</span></div></div>' : '',
-      folN: fol.reduce((a, x) => a + (x.alert && x.n ? x.n : 0), 0)
-    };
+    return ws.tools;
   }
 

@@ -1,4 +1,5 @@
-  /* ====== کارتابل تأیید: هر چیزی که منتظر تأیید من است، یک‌جا ======
+  /* ====== کارتابل تأیید: هر چیزی که منتظر بررسی یا تأیید من است، یک‌جا ======
+     تنها منبع «منتظر من»: خانه (ستون «اقدام من»)، بالای میز کار، عدد کارتابل و پنجرهٔ کارتابل همه از همین فهرست می‌خوانند.
      بررسی داخلی اسناد (صورت وضعیت، قرارداد، نامه)، جریمه‌ها، مرخصی‌ها، مجوز کار (HSE)، ورود مصالح (QC)،
      درخواست‌های جایگاه چارت. هر ردیف همان جایی را باز می‌کند که تأیید/رد آن‌جا انجام می‌شود. */
   function apvItems(){
@@ -13,6 +14,7 @@
         let dl = null; try{ dl = daysSince(rvStartOf(r, 'rvIS')); }catch(e){}
         R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party}); });
       R.sort((x, y) => y.d - x.d); add('doc', 'بررسی داخلی اسناد', (typeof KIND_ICON !== 'undefined' && KIND_ICON.statement) || '', R); }catch(e){}
+    try{ add('ib', 'مکاتبات', HM_I.ib, window.ibTqRows().inn.map(o => ({t: o.t, sub: [o.k, o.party].filter(Boolean).join(' · '), s: o.d ? faDur(o.d).split(' و ')[0] + ' منتظر' : 'تازه', hot: o.d > 7, d: o.d, w: o.by, fresh: !o.d, go: () => window.ibTrOpen(o.id)}))); }catch(e){}
     try{ if(wrkFineApprover()){ const F = (wrkPending || []).filter(isFineAny);
       add('fine', 'جریمه‌ها', TD_I.warn, F.map(c => ({t: String((c.payload && (c.payload.name || c.payload.who || c.payload.title)) || c.title || c.who || 'جریمه'), s: String(c.date || c.date_fa || ''), go: () => h3Open('kart', 'fine', 'جریمه‌ها')}))); } }catch(e){}
     try{ add('leave', 'مرخصی', LV_I.plane, leaveWaiting().map(o => ({w: String(o.who || ''), t: String(o.who || ''), s: [o.from, o.to].filter(Boolean).map(toFa).join(' تا '), go: () => { try{ lvState.view = 'wait'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }}))); }catch(e){}
@@ -24,15 +26,18 @@
     try{ const h = wsHint('wh'); if(h && h.hot) add('wh', 'تحویل کالا از انبار', HM_I.wh, [{t: h.t, s: '', go: () => { switchTab('tasks'); wsSet('wh'); }}]); }catch(e){}
     return G;
   }
-  window.apvCount = () => { try{ return apvItems().reduce((n, g) => n + g.rows.length, 0); }catch(e){ return 0; } };
+  /* skip: گروهی که جای دیگری کنار همین عدد جدا شمرده می‌شود */
+  window.apvCount = skip => { try{ return apvItems().filter(g => g.k !== skip).reduce((n, g) => n + g.rows.length, 0); }catch(e){ return 0; } };
+  /* بخش‌هایی که موردشان همین حالا در کارتابل شمرده شده؛ نشان قرمز ستون کناری و «منتظر شما» آن‌ها را دوباره نمی‌شمارد */
+  window.apvCovers = () => { const S = new Set(); try{ apvItems().forEach(g => { S.add(g.k); if(g.k === 'fine') S.add('wrk'); }); }catch(e){} return S; };
   let apvCache = [];
   async function apvOpen(){
-    const m = fxModal('apvM', 'کارتابل تأیید', 'هر چیزی که منتظر تأیید شماست، یک‌جا', '<div class="fx-wait">در حال دریافت…</div>', true);
+    const m = fxModal('apvM', 'کارتابل تأیید', 'هر چیزی که منتظر بررسی یا تأیید شماست، یک‌جا', '<div class="fx-wait">در حال دریافت…</div>', true);
     try{ const L = []; if(regCanHse()) L.push(fxList(REGS.ptw.kind, true)); if(regCanQc()) L.push(fxList(REGS.mrc.kind, true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
     const G = apvItems(); apvCache = [];
     const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
     uiView(B, '<div class="apv">'
-      + '<div class="apv-sum ' + (n ? 'due' : 'ok') + '"><b>' + (n ? toFa(n) + ' مورد منتظر تأیید شما' : 'چیزی منتظر تأیید شما نیست ✓') + '</b>' + (n ? '<small>' + G.map(g => g.t + ' ' + toFa(g.rows.length)).join(' · ') + '</small>' : '') + '</div>'
+      + '<div class="apv-sum ' + (n ? 'due' : 'ok') + '"><b>' + (n ? toFa(n) + ' مورد منتظر شما' : 'چیزی منتظر شما نیست ✓') + '</b>' + (n ? '<small>' + G.map(g => g.t + ' ' + toFa(g.rows.length)).join(' · ') + '</small>' : '') + '</div>'
       + G.map(g => '<section class="apv-g"><div class="apv-gh"><span class="apv-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><em>' + toFa(g.rows.length) + '</em></div><div class="apv-l">'
         + g.rows.map(r => { const i = apvCache.push(r.go) - 1; return '<button type="button" class="apv-r' + (r.hot ? ' hot' : '') + '" data-apvgo="' + i + '"><span><b>' + esc(r.t) + '</b>' + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span><i>بررسی ›</i></button>'; }).join('')
         + '</div></section>').join('') + '</div>');

@@ -125,32 +125,6 @@
   (function(){
     const bar = document.getElementById('tabBar'); if(!bar) return;
     const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
-    const add = document.getElementById('tabWrite');
-    if(add && !bar.querySelector('.sb-find')){
-      const f = document.createElement('label'); f.className = 'sb-find';
-      f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="برو به بخش…" autocomplete="off" aria-label="برو به بخش">';
-      add.after(f);
-      const inp = f.querySelector('input');
-      const items = () => Array.from(bar.querySelectorAll('.sb-it'));
-      const run = () => { const q = inp.value.trim(); bar.classList.toggle('sb-q', !!q);
-        let first = null;
-        items().forEach(b => { const hit = !q || b.textContent.indexOf(q) !== -1; b.classList.toggle('sb-hit', !!q && hit); b.hidden = !!q && !hit; if(q && hit && !first) first = b; });
-        bar.querySelectorAll('.sb-gh').forEach(g => { g.hidden = !!q; }); bar.classList.toggle('sb-qing', !!q);
-        bar.querySelectorAll('.sb-sub').forEach(d => { d.classList.toggle('sb-qopen', !!q && !!d.querySelector('.sb-it:not([hidden])')); });
-        bar.__first = first;
-        /* بخشی پیدا نشد: همان متن در جست‌وجوی کل سامانه (اسناد، اشخاص، پیمانکاران، فایل‌ها) */
-        let all = bar.querySelector('.sb-all');
-        if(q && !first && window.spOpenQ){ if(!all){ all = document.createElement('button'); all.type = 'button'; all.className = 'sb-all'; f.after(all);
-            all.addEventListener('click', () => { const v = inp.value.trim(); inp.value = ''; run(); inp.blur(); window.spOpenQ(v); }); }
-          all.hidden = false; all.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><span>جست‌وجوی «' + esc(q) + '» در همهٔ سامانه</span><kbd>Enter</kbd>'; }
-        else if(all) all.hidden = true; };
-      inp.addEventListener('input', run);
-      inp.addEventListener('keydown', e => {
-        if(e.key === 'Escape'){ inp.value = ''; run(); inp.blur(); }
-        if(e.key === 'Enter' && bar.__first){ e.preventDefault(); const b = bar.__first; inp.value = ''; run(); inp.blur(); b.click(); }
-        else if(e.key === 'Enter' && inp.value.trim() && window.spOpenQ){ e.preventDefault(); const v = inp.value.trim(); inp.value = ''; run(); inp.blur(); window.spOpenQ(v); }
-        if(e.key === 'ArrowDown'){ e.preventDefault(); const L = items().filter(b => !b.hidden); if(L[0]) L[0].focus(); } });
-    }
     /* جمع کردن */
     const KEY = 'siteLogM.sbMini';
     const setMini = on => { document.documentElement.classList.toggle('sb-mini', on); try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(e){} };
