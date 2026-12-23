@@ -370,6 +370,7 @@
             tg = (un ? '<em class="afr-tg lnew">تازه</em>' : '')
               + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === 'دریافتی' ? 'M17 7L7 17M7 9v8h8' : 'M7 17L17 7M9 7h8v8') + '"/></svg>' + (dir === 'دریافتی' ? 'دریافتی' : 'ارسالی') + '</em>'
               + (cc.length ? '<em class="afr-tg lcc" title="رونوشت: ' + esc(cc.join('، ')) + '">رونوشت: ' + esc(cc.slice(0, 2).map(x => window.ccParse ? window.ccParse(x).label : x).join('، ')) + (cc.length > 2 ? ' +' + toFa(cc.length - 2) : '') + '</em>' : '') + tg; }catch(e){} }
+          if(scdOf(kind, r)) tg = '<em class="afr-tg ex">محرمانه</em>' + tg;
           /* صورتجلسه — متن بند زیر موضوع */
           if(kind === 'minute'){ const sj = String(pick(r,AD.mSubject) || '').trim(), tx = String(pick(r,AD.mText) || '').trim(), ix = pick(r,AD.mIdx);
             if(sj && tx && tx !== sj) tg = '<em class="afr-tg mcl" title="' + esc(sj) + '">' + (ix ? 'بند ' + esc(toFa(ix)) + ' · ' : '') + esc(sj.length > 70 ? sj.slice(0, 68) + '…' : sj) + '</em>' + tg; }

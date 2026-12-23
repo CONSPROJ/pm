@@ -542,8 +542,7 @@
     }
     if(needA && b.admin){
       const out = [];
-      [['statements','statement'],['contracts','contract'],
-       ['minutes','minute'],['letters','letter'],['designs','design']].forEach(([k, kind]) => {
+      DOC_LISTS.forEach(([k, kind]) => {
         (b.admin[k] || []).forEach(row => {
           const x = {kind: kind, row: row}; if(!docRowOk(x)) return;
           out.push(x);

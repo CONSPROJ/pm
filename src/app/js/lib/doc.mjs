@@ -33,6 +33,8 @@ export const AD = {
   due:['موعد اتمام'],
   link:['لینک']
 };
+/* فهرست‌های سند در بستهٔ داده و نوع هر کدام */
+export const DOC_LISTS = [['statements', 'statement'], ['contracts', 'contract'], ['minutes', 'minute'], ['letters', 'letter'], ['designs', 'design']];
 /* زنجیرهٔ بررسی، به ترتیبی که یک مورد جلو می‌رود.
    مرحلهٔ پیمانکار اختیاری است؛ بعضی موارد از تأیید داخلی
    مستقیم به کارفرما می‌روند. */

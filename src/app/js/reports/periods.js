@@ -192,6 +192,7 @@
     if(sb.avatars && Object.keys(sb.avatars).length) avatars = sb.avatars;
     try{ applyLinkLists(sb.lists); }catch(e){}
     try{ ctrCanonBundle(sb); }catch(e){}
+    try{ scdBundle(sb); }catch(e){}
     try{ window.coScopeBundle && window.coScopeBundle(sb); }catch(e){}
     return sb;
   }

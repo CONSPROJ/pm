@@ -7,8 +7,11 @@ export function capSec(map, k){ const c = map[k]; if(!c || c === 'base') return 
 /* اجازه‌های یک بخش از درجهٔ کم به زیاد: [[کلید, درجه]] */
 export function secCaps(map, m){ return Object.keys(map).map(k => [k, capSec(map, k)]).filter(([, c]) => c && c.m === m).map(([k, c]) => [k, c.n]).sort((a, b) => a[1] - b[1]); }
 export function capsUpTo(caps, d){ return caps.filter(([, n]) => n <= d).map(([k]) => k); }
+/* تغییر درجهٔ بخش: اجازه‌های تا همان درجه؛ اجازهٔ جدا (درجهٔ ۴، مثل اسناد محرمانه) دست نمی‌خورد، مگر بخش «ندارد» شود */
+export function capsAt(caps, d, has){ return caps.filter(([k, n]) => n <= d || (d > 0 && n > 3 && has(k))).map(([k]) => k); }
 /* درجهٔ یک مجموعه اجازه در بخش: d بالاترین درجه‌ای که کامل است؛ x یعنی با هیچ درجه‌ای برابر نیست (سفارشی) */
-export function secDegree(caps, has){
+export function secDegree(all, has){
+  const caps = all.filter(([, n]) => n <= 3);
   let d = 0; for(let i = 1; i <= 3; i++){ if(caps.some(([k, n]) => n <= i && !has(k))) break; if(caps.some(([, n]) => n === i)) d = i; }
   const on = caps.filter(([k]) => has(k)).length;
   return {d, on, of: caps.length, x: on !== capsUpTo(caps, d).length};

@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'); const { install, tables } = require('./mock.js');
 const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'امور قراردادی', WHO = 'آقای بهرام نیک‌پور', UP = 'سرپرست کارگاه', BOSS = 'آقای یزدانی', MANY = 'مهندس اجرا';
 (async () => {
-  const b = await chromium.launch(), p = await (await b.newContext({viewport: {width: 1440, height: 900}})).newPage(); let n = 0, bad = 0, reject = false;
+  const b = await chromium.launch(), p = await (await b.newContext({viewport: {width: 1440, height: 900}})).newPage(); let n = 0, bad = 0, reject = false; p.setDefaultTimeout(12000);
   const ok = (name, v) => { n++; if(!v){ bad++; console.log('✗ ' + name); } };
   p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); await install(p);
   await p.route(/rest\/v1\/lists/, r => reject && r.request().method() === 'POST' ? r.fulfill({status: 403, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: '{"code":"42501","message":"row-level security"}'}) : r.fallback());
@@ -45,7 +45,16 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   const role = async k => { await p.click(`[data-axprole="${k}"]`); await p.click('#confirmModal:not([hidden]) button:text-is("ثبت"), .modal-bg:not([hidden]) button:text-is("ثبت")'); await idle(); };
   await p.evaluate(() => window.accOpenAt({ext: 'emp'})); const s0 = [await mine('write.daily'), await mine('tab.tasks')]; await role('lead');
   ok('راهبر: ثبت و ویرایش پروژه دارد، مدیریت کاربران نه', await mine('write.daily') && await mine('pj.edit') && !(await mine('users.manage'))); ok('راهبر: کل پروژه', await p.evaluate(() => coFull('شرکت آزمون') && docVisOf('contract', 'شرکت آزمون') === 'all'));
-  await role('watch'); ok('ناظر می‌بیند و ثبت نمی‌کند', await mine('rep.time') && await mine('rep.hse') && !(await mine('write.daily')) && !(await mine('write.adm')));
+  await p.click('[data-axpcap="doc.secret"]'); await idle(); ok('اسناد محرمانه جدا از نقش داده می‌شود', await mine('doc.secret') && await p.evaluate(() => axpRoleOf('emp')) === 'lead');
+  await role('watch'); ok('نقش تازه اسناد محرمانه را نمی‌دهد', !(await mine('doc.secret'))); ok('ناظر می‌بیند و ثبت نمی‌کند', await mine('rep.time') && await mine('rep.hse') && !(await mine('write.daily')) && !(await mine('write.adm')));
   await role('std'); ok('برگشت به همکار', JSON.stringify([await mine('write.daily'), await mine('tab.tasks')]) === JSON.stringify(s0) && await p.evaluate(() => !coFull('شرکت آزمون') && !Object.keys(window.__pmRules).some(k => /\.emp$/.test(k))));
+  /* سند محرمانه: از خود کارت سند، اثر روی دیگران، ردیف سرور و برداشتن */
+  const D = await p.evaluate(() => { const x = adminAll.find(a => a.kind === 'contract'), N = accPeople().filter(n => canUser(n, 'doc.contract')), o = N.filter(n => !scdOwn(x.row).some(y => nameKey(y) === nameKey(n))); { let a = document.getElementById('acM'); while(a.parentElement !== document.body) a = a.parentElement; a.remove(); }
+    const h = document.createElement('div'); h.id = 'scT'; h.className = 'adm-host'; h.style.cssText = 'position:fixed;top:200px;right:300px;width:420px;z-index:9'; h.innerHTML = window.docShareHtml('contract', x.row); document.body.append(h); return {id: String(pick(x.row, AD.id)), all: o.every(n => scdOk('contract', x.row, n)), pick: o[0], other: o[1]}; });
+  const sees = n => p.evaluate(([id, n]) => scdOk('contract', rowMap.get(id, 'contract'), n), [D.id, n]);
+  ok('پیش از محرمانه شدن همه می‌بینند', D.all && !!D.other); await p.click('#scT [data-scd]'); await p.click(`#scdM label:has(input[value="${D.pick}"])`); await p.click('[data-scdsave]'); await p.waitForSelector('#scdM', {state: 'detached'});
+  ok('محرمانه: فقط انتخاب‌شده', await sees(D.pick) && !(await sees(D.other)) && rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦') && v.includes(D.pick)));
+  ok('کارت سند تازه شد', await p.evaluate(() => document.querySelector('#scT').innerText.includes('محرمانه، فقط برای')));
+  await p.click('#scT [data-scd]'); await p.click('[data-scdoff]'); await p.click('button:text-is("برداشتن"):visible'); await p.waitForSelector('#scdM', {state: 'detached'}); ok('برداشتن محرمانه', await sees(D.other) && !rows('سند محرمانه').some(v => v.startsWith('contract:' + D.id + '¦')));
   console.log('access: ' + n + ' آزمون، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
-})().catch(e => { console.error('✗ ' + e.message.split('\n')[0]); process.exit(1); });
+})().catch(e => { console.error('✗ ' + String(e.stack || e).slice(0, 900)); process.exit(1); });

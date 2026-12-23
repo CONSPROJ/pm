@@ -126,25 +126,27 @@
   /* «قابل مشاهده برای» و «اشتراک با…» در جزئیات هر سند (فقط تیم اصلی می‌بیند) */
   const coTeams = () => { const M = new Map(); try{ extParty.forEach(co => { if(co && !M.has(coNk(co))) M.set(coNk(co), co); }); }catch(e){} return Array.from(M.values()); };
   window.docShareHtml = function(kind, r){ try{ if(coScopeMe()) return ''; }catch(e){ return ''; } if(!DV_KINDS.some(x => x[0] === kind)) return '';
-    const id = String(pick(r, AD.id) || ''); if(!id) return ''; const T = coTeams(); let adm = false; try{ adm = canAny('tab.admin'); }catch(e){}
+    const id = String(pick(r, AD.id) || ''); if(!id) return ''; const box = h => '<div class="dsh" data-dshk="' + esc(kind + ':' + id) + '">' + h + '</div>'; if(scdOf(kind, r)) return box(scdHtml(kind, r));
+    const T = coTeams(); let adm = false; try{ adm = canAny('tab.admin'); }catch(e){}
     const sh = shrOf(kind, r), shared = new Set(((sh && sh.to) || []).map(coNk));
     const vis = T.filter(co => { try{ return coRowOk(kind, r, co); }catch(e){ return false; } });
     const chip = co => { const via = shared.has(coNk(co)) ? 'shr' : (docVisOf(kind, co) === 'all' ? 'all' : 'own'); return '<span class="dsh-c ' + via + '" title="' + (via === 'shr' ? 'با اشتراک' + (sh && sh.by ? ' — ' + esc(sh.by) : '') : via === 'all' ? 'قاعدهٔ «همه» برای این نوع تیم' : 'سهم خود این تیم') + '"><i></i>' + esc(co) + (via === 'shr' ? '<em>اشتراک</em>' : '') + '</span>'; };
-    return '<div class="dsh" data-dshk="' + esc(kind + ':' + id) + '"><div class="dsh-h"><b>قابل مشاهده برای</b>' + (adm ? '<button type="button" class="dsh-b" data-dshare="' + esc(kind + ':' + id) + '">اشتراک با…</button>' : '') + '</div>'
-      + '<div class="dsh-l"><span class="dsh-c main"><i></i>تیم مدیریت پروژه</span>' + vis.map(chip).join('') + (T.length && !vis.length ? '<small>هیچ تیم بیرونی این سند را نمی‌بیند</small>' : '') + '</div></div>'; };
+    return box('<div class="dsh-h"><b>قابل مشاهده برای</b>' + (adm ? '<button type="button" class="dsh-b" data-dshare="' + esc(kind + ':' + id) + '">اشتراک با…</button>' : '') + (can('doc.secret') ? '<button type="button" class="dsh-b' + (adm ? ' nx' : '') + '" data-scd="' + esc(kind + ':' + id) + '">محرمانه کردن</button>' : '') + '</div>'
+      + '<div class="dsh-l"><span class="dsh-c main"><i></i>تیم مدیریت پروژه</span>' + vis.map(chip).join('') + (T.length && !vis.length ? '<small>هیچ تیم بیرونی این سند را نمی‌بیند</small>' : '') + '</div>'); };
+  const docShareRepaint = (kind, r) => document.querySelectorAll('.dsh[data-dshk="' + CSS.escape(kind + ':' + pick(r, AD.id)) + '"]').forEach(el => { const t = document.createElement('div'); t.innerHTML = window.docShareHtml(kind, r); el.replaceWith(t.firstElementChild || document.createTextNode('')); });
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-dshare]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const key = b.dataset.dshare, [kind, id] = key.split(':'), r = (typeof rowMap !== 'undefined' && rowMap.get(id, kind)) || {}; const T = coTeams();
     if(!T.length){ try{ showDialog('info', 'تیم بیرونی تعریف نشده', 'برای اشتراک، اول تیم‌های بیرونی (طراح، مشاور، کارفرما، پیمانکار) را در «مدیریت سامانه ← کاربران و تیم‌ها» تعریف کنید.'); }catch(er){} return; }
     const cur = new Set(((SHR.get(key) || {}).to || []).map(coNk));
     const rows = T.map(co => { const byRule = (() => { try{ const sv = SHR.get(key); SHR.delete(key); const ok = coRowOk(kind, r, co); if(sv) SHR.set(key, sv); return ok; }catch(er){ return false; } })();
-      return '<label class="dsh-o' + (byRule ? ' rule' : '') + '"><input type="checkbox" value="' + esc(co) + '"' + (byRule || cur.has(coNk(co)) ? ' checked' : '') + (byRule ? ' disabled' : '') + '><span><b>' + esc(co) + '</b><small>' + (byRule ? 'از دسترسی خودش می‌بیند' : esc(AXP_T[coTypeOf(co)] || '')) + '</small></span></label>'; }).join('');
+      return '<label class="dsh-o' + (byRule ? ' isr' : '') + '"><input type="checkbox" value="' + esc(co) + '"' + (byRule || cur.has(coNk(co)) ? ' checked' : '') + (byRule ? ' disabled' : '') + '><span><b>' + esc(co) + '</b><small>' + (byRule ? 'از دسترسی خودش می‌بیند' : esc(AXP_T[coTypeOf(co)] || '')) + '</small></span></label>'; }).join('');
     const m = fxModal('dshM', 'اشتراک سند با تیم‌ها', 'تیم‌هایی که علاوه بر قاعدهٔ کلی، همین سند را ببینند', '<div class="dsh-m">' + (rows || '<p>تیم بیرونی‌ای به پروژه وصل نیست.</p>') + '<div class="dsh-f"><button type="button" class="mini go" data-dshsave="1">ذخیره</button></div></div>', false);
     m.addEventListener('click', async ev => { const sv = ev.target.closest('[data-dshsave]'); if(!sv) return; sv.disabled = true;
       const to = Array.from(m.querySelectorAll('input:checked:not(:disabled)')).map(i => i.value);
       try{ if(to.length) await fxPut(SHR_K, key, {to, by: activeUserName(), at: Date.now()}); else await fxPut(SHR_K, key, null); }catch(er){ sv.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(er)); return; }
       if(to.length) SHR.set(key, {to, by: activeUserName(), at: Date.now()}); else SHR.delete(key);
       to.filter(co => !cur.has(coNk(co))).forEach(co => { try{ coMembers(co).forEach(u => { const n = (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u; nudgeTo(n, kind, 'سندی با تیم شما به اشتراک گذاشته شد', (KIND_LABEL && KIND_LABEL[kind] || 'سند') + ' در «اسناد» پروژه برای تیم شما دیده می‌شود.', id); }); }catch(er){} });
-      m.remove(); shrToast('اشتراک ذخیره شد'); document.querySelectorAll('.dsh[data-dshk="' + CSS.escape(key) + '"]').forEach(el => { const tmp = document.createElement('div'); tmp.innerHTML = window.docShareHtml(kind, r); el.replaceWith(tmp.firstElementChild || document.createTextNode('')); }); }); }, true);
+      m.remove(); shrToast('اشتراک ذخیره شد'); docShareRepaint(kind, r); }); }, true);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-critopen]')){ e.preventDefault(); e.stopPropagation(); window.rulesOpen('اسناد و هشدارها'); } }, true);
   /* اجازه‌های هر نوع تیم: تنظیم ادمین (قانون coCaps.نوع = فهرست کلیدها)، وگرنه پیش‌فرض محدود */
   const CO_TYPES = [['cons', 'طراحان و مشاوران'], ['emp', 'کارفرما'], ['ctr', 'پیمانکاران'], ['own', 'مالک و سرمایه‌گذار']];

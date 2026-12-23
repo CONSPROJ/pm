@@ -66,7 +66,7 @@
   }
   function axsCapsHtml(n, m, S, set, attr){
     return '<div class="axs-caps">' + S.caps.map(([k, d]) => { const on = S.dir.has(k), ih = !on && S.eff.has(k);
-        return '<label class="axs-cap"><input type="checkbox" ' + (attr || 'data-axscap') + '="' + k + '" data-n="' + esc(n) + '" data-m="' + m + '"' + (on ? ' checked' : '') + '><span>' + esc(axsCapT(k)) + '<small>' + ACC_LV_T[d] + (ih ? ' · از پایین‌دست دارد' : '') + '</small></span></label>'; }).join('')
+        return '<label class="axs-cap"><input type="checkbox" ' + (attr || 'data-axscap') + '="' + k + '" data-n="' + esc(n) + '" data-m="' + m + '"' + (on ? ' checked' : '') + '><span>' + esc(axsCapT(k)) + '<small>' + (ACC_LV_T[d] || 'جدا از درجه') + (ih ? ' · از پایین‌دست دارد' : '') + '</small></span></label>'; }).join('')
       + (set ? '<div class="axs-capf">' + axsBtn('data-axsreset="' + m + '" data-n="' + esc(n) + '"', 'برگشت به پیش‌فرض سامانه') + '</div>' : '') + '</div>';
   }
   function axsListHtml(items, cur, attr, empty){
@@ -149,7 +149,7 @@
     if(g('[data-axfdel], [data-axfset]')){ axFeatClick(x, axs.who, axsRun); return; }
     if(g('[data-axsreset]')){ const {n, axsreset: m} = x.dataset; axsRun(() => axsReset(n, m), 'سمت «' + n + '» در «' + axsModT(m) + '» به پیش‌فرض برگشت'); return; }
     if(g('[data-axsd]')){ const {n, m} = x.dataset, d = +x.dataset.axsd, S = axsState(n, m); if(!S.D.x && S.D.d === d) return;
-      axsRun(() => axsSet(n, m, capsUpTo(S.caps, d)), 'سمت «' + n + '» در «' + axsModT(m) + '»: ' + ACC_LV_T[d]); }
+      axsRun(() => axsSet(n, m, capsAt(S.caps, d, k => S.dir.has(k))), 'سمت «' + n + '» در «' + axsModT(m) + '»: ' + ACC_LV_T[d]); }
   });
   document.addEventListener('change', e => { const t = e.target; if(!t.closest || !t.closest('#acM [data-axs]')) return; const D = t.dataset;
     if('axsall' in D){ axs.all = t.checked; axsPaint(); return; }

@@ -125,6 +125,7 @@
       try{ window.orgLoad(lists); }catch(e2){}
       try{ rvChainLoad(lists); }catch(e2){}
       try{ zmLoad(lists); }catch(e2){}
+      try{ window.scdLoad(lists); }catch(e2){}
       try{ window.ltrMetaLoad && window.ltrMetaLoad(lists); }catch(e2){}
       try{ window.ctBaseLoad && window.ctBaseLoad(lists); }catch(e2){}
       try{ window.chatGroupsLoad && window.chatGroupsLoad(lists); }catch(e2){}

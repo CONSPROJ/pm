@@ -191,7 +191,7 @@
     }catch(e){ return false; }
   }
   function docRowOk(x){
-    if(!x) return false;
+    if(!x || !scdOk(x.kind, x.row)) return false;
     /* نامهٔ درون‌سازمانیِ تیم دیگر دیده نمی‌شود؛ رونوشت همیشه */
     if(x.kind === 'letter' && window.ltrVisible){ const lv = window.ltrVisible(x.row); if(lv === false) return false; if(lv === 'cc') return true; }
     /* صورتجلسه‌ای که در آن حاضر، مسئول یا پیگیر هستم، حتی بی‌دسترسی به کل صورتجلسه‌ها */

@@ -43,6 +43,7 @@
         + (root ? axsBtn('data-axpsys title="پروژه‌هایی که خودشان تنظیم جدا دارند تغییر نمی‌کنند"', 'پیش‌فرض همهٔ پروژه‌ها شود') : '') + '</div>'
       + axpH('نقش در این پروژه', r ? '' : 'سفارشی: از هیچ نقش آماده‌ای پیروی نمی‌کند.')
       + '<div class="axp-roles">' + PARTY_ROLES.map(x => axpOn('data-axprole="' + x.k + '"', x.k === r, '<b>' + x.t + '</b><small>' + x.d + '</small>')).join('') + '</div>'
+      + '<label class="axs-ck"><input type="checkbox" data-axpcap="doc.secret" data-m="docs"' + (axpState(t, 'docs').dir.has('doc.secret') ? ' checked' : '') + '>اسناد محرمانه را هم ببیند (پیش‌فرض: نه، حتی راهبر پروژه)</label>'
       + axpTeamsHtml(t, M)
       + axpH('تنظیم دقیق', 'فقط وقتی لازم است که هیچ نقشی دقیقاً مناسب نباشد.') + (r ? axsBtn('data-axpdt aria-expanded="' + dt + '"', dt ? 'بستن' : 'نمایش بخش‌ها و اسناد') : '')
       + (dt ? axpH('چه بخشی از داده را می‌بیند؟') + '<span class="axs-seg s2">' + axpOn('data-axpscope="own"', !all, 'فقط سهم تیم خودش') + axpOn('data-axpscope="all"', all, 'کل پروژه') + '</span>'
@@ -65,7 +66,7 @@
       axsRun(() => coRuleSet(axpPatch(r, t)), 'نقش «' + T + '» در پروژه: ' + r.t); return; }
     if(g('[data-axpscope]')){ const v = x.dataset.axpscope; if(axpVal('coScope.' + t) !== v) axsRun(() => axpPut('coScope.' + t, v), '«' + T + '»: ' + (v === 'all' ? 'کل پروژه را ببیند' : 'فقط سهم تیم خودش')); return; }
     if(g('[data-axpvis]')){ const k = x.dataset.axpvis, v = x.dataset.v; if(axpVal('docVis.' + k + '.' + t) !== v) axsRun(() => axpPut('docVis.' + k + '.' + t, v), '«' + T + '»، دید ' + DV_KINDS.find(d => d[0] === k)[1] + ': ' + x.textContent); return; }
-    if(g('[data-axpd]')){ const m = x.dataset.m, d = +x.dataset.axpd, S = axpState(t, m); if(!S.D.x && S.D.d === d) return; S.caps.forEach(([k]) => S.L.delete(k)); capsUpTo(S.caps, d).forEach(k => S.L.add(k));
+    if(g('[data-axpd]')){ const m = x.dataset.m, d = +x.dataset.axpd, S = axpState(t, m); if(!S.D.x && S.D.d === d) return; S.caps.forEach(([k]) => S.L.delete(k)); capsAt(S.caps, d, k => S.dir.has(k)).forEach(k => S.L.add(k));
       axsRun(() => axpCapsPut(t, S.L), '«' + T + '» در «' + axsModT(m) + '»: ' + ACC_LV_T[d]); return; }
     if(g('[data-axpunl]')){ const n = x.dataset.axpunl; if(await askConfirm('برداشتن اتصال', n + ' دیگر عضو این طرف نیست و مثل تیم اصلی، از روی سمتش دسترسی می‌گیرد.', 'برداشتن')) axsRun(() => window.extSaveParty(n, ''), 'اتصال «' + n + '» برداشته شد'); return; }
     if(g('[data-axpsys]')){ if(!(await askConfirm('پیش‌فرض همهٔ پروژه‌ها', 'تنظیم فعلی «' + T + '» پیش‌فرض همهٔ پروژه‌هایی می‌شود که خودشان تنظیم جدا ندارند.', 'ثبت'))) return;

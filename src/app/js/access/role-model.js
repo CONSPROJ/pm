@@ -70,6 +70,7 @@
     'rep.crew': 'crew:1', 'rep.hr': 'crew:1', 'att.view': 'crew:1', 'write.crew': 'crew:2', 'crew.boss': 'crew:3', 'crew.manage': 'crew:3', 'crew.editAny': 'crew:3', 'crew.instant': 'crew:3',
     'fine.approve': 'crew:3', 'notif.fine': 'crew:3', 'att.rec': 'crew:3', 'att.ppl': 'crew:3', 'att.edit': 'crew:3', 'leave.approve': 'crew:3',
     'tab.admin': 'docs:1', 'doc.letter': 'docs:1', 'doc.minute': 'docs:1', 'write.adm': 'docs:2', 'write.own': 'docs:2', 'doc.mk': 'docs:2',
+    'doc.secret': 'docs:4',
     'adm.editAny': 'docs:3', 'adm.upload': 'docs:3', 'adm.bulk': 'docs:3', 'adm.path': 'docs:3', 'due.set': 'docs:3', 'ltr.tpl': 'docs:3', 'inbox.review': 'docs:3', 'ib.review': 'docs:3', 'notif.ib': 'docs:3', 'notif.ibres': 'docs:3',
     'doc.design': 'design:1', 'doc.design.all': 'design:2', 'ds.desk': 'design:2', 'reg.trn': 'design:2', 'reg.smt': 'design:2', 'reg.rfi': 'design:2',
     'reg.rfi.ok': 'design:3', 'notif.ds': 'design:3', 'notif.tr': 'design:3',
@@ -273,7 +274,7 @@
       let best = null; accRoles().map(r => r.k).filter(k => !(accRole(k) || {}).co && !/^p\d/.test(k)).forEach(k => { const C = accCapsOfLv((accRole(k) || {}).lv || {}); let lost = 0, gain = 0;
         L.caps.forEach(x => { if(!C.has(x)) lost++; }); C.forEach(x => { if(!L.caps.has(x)) gain++; }); const sc = lost * 100 + gain; if(!best || sc < best.sc) best = {k, sc, lost}; });
       if(best && !best.lost && best.sc <= 3){ pos.push([P, {r: best.k}]); return; }
-      const lv = {}; ACC_M.forEach(m => lv[m] = 0); L.caps.forEach(k => { const c = ACC_CAP[k]; if(c === 'base') return; const [m, n] = c.split(':'); lv[m] = Math.max(lv[m], +n); });
+      const lv = {}; ACC_M.forEach(m => lv[m] = 0); L.caps.forEach(k => { const c = ACC_CAP[k]; if(c === 'base') return; const [m, n] = c.split(':'); if(+n < 4) lv[m] = Math.max(lv[m], +n); });
       const sig = ACC_M.map(m => lv[m]).join(''); let rk = seen.get(sig);
       if(!rk){ rk = 'p' + sig; seen.set(sig, rk); if(!acc.roles.has(rk)) roles.push([rk, {t: P, side: 'pm', co: 0, d: 'ساخته‌شده از اجازه‌های سمت «' + P + '» در مدل قبلی', lv}]); }
       pos.push([P, {r: rk}]); });

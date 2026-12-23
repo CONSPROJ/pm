@@ -29,9 +29,9 @@ export function partyPatch(r, t, caps, docs, def, sys){
   docs.forEach(k => { put('docVis.' + k + '.' + t, null); put('docNew.' + k + '.' + t, r.send ? (r.send.indexOf(k) !== -1 ? '1' : '0') : null); });
   return o;
 }
-/* قانون‌های فعلی با کدام نقش برابر است؛ '' یعنی سفارشی. rule(k) مقدار مؤثر (پروژه، بعد پیش‌فرض همهٔ پروژه‌ها، وگرنه خالی) */
+/* قانون‌های فعلی با کدام نقش برابر است (اجازهٔ اسناد محرمانه جدا از نقش است و شمرده نمی‌شود)؛ '' یعنی سفارشی. rule(k) مقدار مؤثر (پروژه، بعد پیش‌فرض همهٔ پروژه‌ها، وگرنه خالی) */
 export function partyMatch(rule, def, patchOf){
-  const norm = (k, v) => { v = String(v == null || v === '' ? def(k) : v); return k.indexOf('coCaps.') === 0 ? v.split(',').filter(Boolean).sort().join(',') : v; };
+  const norm = (k, v) => { v = String(v == null || v === '' ? def(k) : v); return k.indexOf('coCaps.') === 0 ? v.split(',').filter(x => x && x !== 'doc.secret').sort().join(',') : v; };
   const hit = PARTY_ROLES.find(r => { const P = patchOf(r); return Object.keys(P).every(k => norm(k, rule(k)) === norm(k, P[k])); });
   return hit ? hit.k : '';
 }

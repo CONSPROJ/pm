@@ -5,7 +5,7 @@
   /* بستهٔ دادهٔ سرور برای کاربر تیمی: فقط سهم خودش (اسناد، کارها)؛ گزارش‌های روزانهٔ کارگاه به او نمی‌رسد */
   window.coScopeBundle = b => {
     const co = coScopeMe(); if(!co || !b || b.__co === co) return b;
-    try{ const A = b.admin || {}; [['statements', 'statement'], ['contracts', 'contract'], ['minutes', 'minute'], ['letters', 'letter'], ['designs', 'design']].forEach(([k, kind]) => { if(Array.isArray(A[k])) A[k] = A[k].filter(r => coRowOk(kind, r, co)); }); }catch(e){}
+    try{ const A = b.admin || {}; DOC_LISTS.forEach(([k, kind]) => { if(Array.isArray(A[k])) A[k] = A[k].filter(r => coRowOk(kind, r, co)); }); }catch(e){}
     try{ let me = activeUserName(); if(Array.isArray(b.tasks)) b.tasks = b.tasks.filter(t => coRowOk('task', t, co)); void me; }catch(e){}
     try{ if(b.day){ b.day = Object.assign({}, b.day, {rows: [], issues: [], machines: []}); } }catch(e){}
     /* فضای تیم: اسناد پروژه این‌جا نیست (در فضای پروژه است) */
