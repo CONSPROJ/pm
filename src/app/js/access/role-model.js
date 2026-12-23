@@ -15,7 +15,7 @@
     if(PJ_OFF && PJ_OFF.has(k)) return false;
     if(lvl == null){ try{ if(isRootUser()) return true; }catch(e){} }
     /* کاربر شرکتی (طراح/مشاور/پیمانکار بیرونی): فقط کارهای سند و کارتابل خودش؛ گزارش‌ها، مالی کل، اعلان‌های دیگران و مدیریت بسته است */
-    if(lvl == null){ let co = ''; try{ co = window.coScopeMe ? window.coScopeMe() : ''; }catch(e){}
+    if(lvl == null){ let co = ''; try{ co = window.coPartyMe ? window.coPartyMe() : ''; }catch(e){}
       if(co && window.coSpaceCur && window.coSpaceCur()) return window.coSpaceCapOk(k);
       /* مدل «نقش × بخش» (پس از فعال‌سازی ادمین) */
       if(accOn()){ let v1 = 3; try{ v1 = rawLevel(); }catch(e){} if(v1 === 1) return true; let me = ''; try{ me = activeUserName(); }catch(e){} return !!me && accCan(me, k); }
@@ -76,7 +76,7 @@
     'doc.contract': 'fin:1', 'doc.statement': 'fin:1', 'rep.adm': 'pc:2', 'co.approve': 'fin:3', 'notif.pay': 'fin:3', 'co.view': 'qt:1', 'co.write': 'qt:2',
     'rep.cf': 'cost:1', 'home.fin': 'cost:1', 'bud.manage': 'cost:3', 'reg.cc': 'cost:3',
     'rep.qc': 'qc:1', 'qc.request': 'qc:2', 'reg.itp': 'qc:2', 'qc.inspect': 'qc:3', 'qc.manage': 'qc:3', 'reg.qc.ok': 'qc:3', 'notif.qc': 'qc:3',
-    'write.hse': 'hse:2', 'reg.ptw': 'hse:2', 'hse.notify': 'hse:3', 'reg.ptw.ok': 'hse:3',
+    'rep.hse': 'hse:1', 'write.hse': 'hse:2', 'reg.ptw': 'hse:2', 'hse.notify': 'hse:3', 'reg.ptw.ok': 'hse:3',
     'rep.prc': 'wh:1', 'rep.wh': 'wh:1', 'write.prc': 'wh:2', 'wh.request': 'wh:2', 'reg.mrc': 'wh:2', 'reg.rcn': 'wh:2',
     'wh.approve': 'wh:3', 'wh.manage': 'wh:3', 'notif.wh': 'wh:3', 'proc.notify': 'wh:3',
     'rep.mc': 'mc:1', 'mc.log': 'mc:2', 'reg.mnt': 'mc:2', 'mc.manage': 'mc:3',

@@ -313,7 +313,7 @@
   const rxIsSite = rl => { rl = String(rl || ''); if(!rl) return false; const L = rxSitePos(); return L ? L.some(p => p === rl) : /سرپرست|کارگاه/.test(rl); };
   function rxRoleOf(n){ if(!n) return 'core';
     try{ if((window.isRootUser && nameKey(n) === nameKey(activeUserName()) && window.isRootUser()) || (nameKey(n) === nameKey(activeUserName()) ? isAdminUser() : isAdminName(n))) return 'admin'; }catch(e){}
-    try{ const co = window.extPartyOf ? window.extPartyOf(n) : ''; if(co){ const t = window.coTypeOf ? window.coTypeOf(co) : 'cons'; return t === 'ctr' ? 'ctr' : (t === 'emp' || t === 'own') ? 'emp' : 'cons'; } }catch(e){}
+    try{ const co = window.extPartyOf ? window.extPartyOf(n) : ''; if(co && window.coFull(co)) return canUser(n, 'home.mgr') ? 'pm' : 'core'; if(co){ const t = window.coTypeOf ? window.coTypeOf(co) : 'cons'; return t === 'ctr' ? 'ctr' : (t === 'emp' || t === 'own') ? 'emp' : 'cons'; } }catch(e){}
     let rl = ''; try{ rl = roleOf(n) || ''; }catch(e){} if(rxIsSite(rl)) return 'site';
     let mg = false; try{ mg = canUser(n, 'home.mgr'); }catch(e){} return mg ? 'pm' : 'core'; }
   window.rxRoleOf = rxRoleOf; window.RX_ROLES = RX_ROLES;

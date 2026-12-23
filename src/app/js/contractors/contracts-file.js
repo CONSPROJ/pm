@@ -745,7 +745,6 @@
       + (adm && !co ? '<button type="button" class="ctc-accb go" data-ctcaccl="' + esc(u.name) + '">وصل به همین طرف</button>' : '')
       + (adm && co ? '<label class="ctc-accm"><input type="checkbox" data-ctcmgr="' + esc(u.name) + '"' + (mg ? ' checked' : '') + '><span>سرپرست تیم</span></label>' : '') + '</div>';
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ctcrules]'); if(!b) return; e.preventDefault(); try{ window.coRulesOpen(b.dataset.ctcrules, 'out'); }catch(er){} });
   const ctcTeamT = t => t === 'emp' ? 'emp' : t === 'cons' ? 'cons' : t === 'own' ? 'own' : 'ctr';
   document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-ctcacc], [data-ctcaccl]'); if(!b) return; e.preventDefault(); e.stopPropagation();

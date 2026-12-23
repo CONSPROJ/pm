@@ -40,5 +40,12 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', POS = 'ام�
   reject = false; await open(); await p.selectOption(`[data-axsup="qc"][data-n="${POS}"]`, '*'); await idle();
   for(const m of ['qc', 'docs']){ await p.click(`[data-axsopen="${m}"]`); await p.click(`[data-axsreset="${m}"]`); await idle(); }
   const end = JSON.parse(await all()); ok('برگشت به پیش‌فرض', JSON.stringify(end) === JSON.stringify(before));
+  /* نقش طرف‌های پروژه: انتخاب، اثر بر همان حساب، برگشت بی‌اثر */
+  const EX = await p.evaluate(() => accPeople().find(x => !isAdminName(x))), mine = k => p.evaluate(([w, k]) => { extParty.set(nameKey(w), 'شرکت آزمون'); coTeamT.set('شرکت آزمون', 'emp'); return canUser(w, k); }, [EX, k]);
+  const role = async k => { await p.click(`[data-axprole="${k}"]`); await p.click('#confirmModal:not([hidden]) button:text-is("ثبت"), .modal-bg:not([hidden]) button:text-is("ثبت")'); await idle(); };
+  await p.evaluate(() => window.accOpenAt({ext: 'emp'})); const s0 = [await mine('write.daily'), await mine('tab.tasks')]; await role('lead');
+  ok('راهبر: ثبت و ویرایش پروژه دارد، مدیریت کاربران نه', await mine('write.daily') && await mine('pj.edit') && !(await mine('users.manage'))); ok('راهبر: کل پروژه', await p.evaluate(() => coFull('شرکت آزمون') && docVisOf('contract', 'شرکت آزمون') === 'all'));
+  await role('watch'); ok('ناظر می‌بیند و ثبت نمی‌کند', await mine('rep.time') && await mine('rep.hse') && !(await mine('write.daily')) && !(await mine('write.adm')));
+  await role('std'); ok('برگشت به همکار', JSON.stringify([await mine('write.daily'), await mine('tab.tasks')]) === JSON.stringify(s0) && await p.evaluate(() => !coFull('شرکت آزمون') && !Object.keys(window.__pmRules).some(k => /\.emp$/.test(k))));
   console.log('access: ' + n + ' آزمون، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('✗ ' + e.message.split('\n')[0]); process.exit(1); });

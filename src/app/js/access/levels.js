@@ -252,6 +252,7 @@
     {g:'انبار', k:'wh.request', t:'درخواست کالا از انبار', d:'دیدن موجودی و ثبت درخواست کالا', def:[1,2,3,5]},
     {g:'انبار', k:'wh.approve', t:'تأیید درخواست کالا', d:'تأیید یا رد درخواست‌های انبار', def:[1,2]},
     {g:'گزارش‌ها', k:'rep.wh', t:'گزارش انبار', d:'موجودی، زیر حد سفارش، مصرف و امانت‌ها', def:[1,2]},
+    {g:'ایمنی', k:'rep.hse', t:'دیدن گزارش HSE', d:'دیدن حادثه‌ها، جریمه‌ها و اقدام‌ها، بی‌ثبت', def:[1,2,3]},
     {g:'ایمنی', k:'write.hse', t:'ثبت گزارش HSE', d:'حادثه، عامل حادثه، تصویر و جریمه', def:[1,2,3]},
     {g:'ایمنی', ng:'ایمنی، کیفیت و تدارکات', k:'hse.notify', t:'گزارش ایمنی یا حادثهٔ تازه (HSE)', d:'هر گزارش ایمنی و جریمهٔ تازه', def:[1,2]},
     {g:'تدارکات', ng:'ایمنی، کیفیت و تدارکات', k:'proc.notify', t:'درخواست خرید و اقلام بحرانی', d:'درخواست خرید تازه و اقلامی که بحرانی شده‌اند — برای هر نفر جدا روشن کنید', def:[]},
@@ -362,10 +363,12 @@
   const PERM_USER_KIND = 'دسترسی فرد';
   let permRoleMap = null;      // {key: [roles]}
   let permUserMap = {};        // {nameKey: {key: true/false}}
-  const permRolesOf = k => (permRoleMap && Array.isArray(permRoleMap[k])) ? permRoleMap[k] : (PERM_ROLE_DEF[k] || []);
+  /* اجازهٔ «دیدن» که از یک اجازهٔ «ثبت» جدا شده: تا کسی جدا تنظیمش نکرده دقیقاً همان است، پس دسترسی کسی عوض نمی‌شود */
+  const PERM_SAME = {'rep.hse': 'write.hse'};
+  const permRolesOf = k => (permRoleMap && Array.isArray(permRoleMap[k])) ? permRoleMap[k] : PERM_SAME[k] ? permRolesOf(PERM_SAME[k]) : (PERM_ROLE_DEF[k] || []);
   function permUserOf(name, k){
     const u = permUserMap[nameKey(name)];
-    return (u && Object.prototype.hasOwnProperty.call(u, k)) ? u[k] : null;
+    return (u && Object.prototype.hasOwnProperty.call(u, k)) ? u[k] : PERM_SAME[k] ? permUserOf(name, PERM_SAME[k]) : null;
   }
   // برای جاهایی که «can» متغیر محلی است
   /* «ادمین یا یکی از این اجازه‌ها» — به‌جای الگوی تکراری isAdminUser() || can(…) */
@@ -428,7 +431,7 @@
   }
   function permLevelsOf(k){
     if(permMap && Array.isArray(permMap[k])){ const S = new Set(permMap[k]); return permMap[k].filter(L => L > 0 && PERM_NEW.indexOf(L) === -1).concat(permDerive(k, S)); }
-    return permDefault(k);
+    return PERM_SAME[k] ? permLevelsOf(PERM_SAME[k]) : permDefault(k);
   }
   /* آیا سطحِ فعلی این اجازه را دارد؟ */
   var PJ_OFF = new Set();   // اجازه‌های بخش‌های خاموشِ پروژهٔ فعلی

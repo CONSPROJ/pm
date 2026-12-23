@@ -21,9 +21,7 @@
     const G = new Map(); Q.forEach(q => { if(!G.has(q.co)) G.set(q.co, []); G.get(q.co).push(q); });
     const late = Q.filter(q => q.ag > 7).length;
     let adm = false; try{ adm = isAdminUser(); }catch(e){}
-    const TY = [['cons', 'طراحان و مشاوران'], ['emp', 'کارفرما'], ['ctr', 'پیمانکاران'], ['own', 'مالک']];
-    const vis = adm ? '<div class="dq-vis"><b>نقشه‌های در حال بررسی را چه تیم‌هایی ببینند؟ <button type="button" class="mini" data-acrun="co" style="margin-inline-start:8px">همهٔ محدودیت‌های تیم‌ها</button></b><small>هر تیم همیشه نقشه‌های خودش و نقشه‌های تأییدشدهٔ همه را می‌بیند؛ این‌جا تعیین می‌کنید نقشه‌های هنوز تأییدنشدهٔ تیم‌های دیگر را هم ببیند یا نه.</small><span>'
-      + TY.map(([t, lb]) => { const v = (function(){ const r = window.pmRule ? window.pmRule('coDraft.' + t, '') : ''; return r === '' || r == null ? CO_DRAFT_DEF[t] : r === '1'; })(); return '<label><input type="checkbox" data-codraft="' + t + '"' + (v ? ' checked' : '') + '> ' + lb + '</label>'; }).join('') + '</span></div>' : '';
+    const vis = adm ? '<p class="dq-vis"><span>هر تیم نقشه‌های خودش و تأییدشده‌ها را می‌بیند.</span><button type="button" class="mini" data-axpgo="cons">تنظیم دید نقشه‌ها</button></p>' : '';
     const html = '<div class="dq">' + vis + '<div class="dq-k"><span><b>' + toFa(Q.length) + '</b><u>در صف بررسی</u></span><span class="' + (late ? 'bad' : '') + '"><b>' + toFa(late) + '</b><u>بیش از ۷ روز</u></span><span><b>' + toFa(G.size) + '</b><u>تیم</u></span></div>'
       + (Q.length ? Array.from(G.entries()).map(([co, L]) => '<section class="dq-g"><h5>' + avatarHtml(co, 'xs', true) + esc(co) + '<em>' + toFa(L.length) + '</em></h5>' + L.map(q => '<div class="dq-it">' + dqRow(q.x, false) + dqActs(q.x) + '</div>').join('') + '</section>').join('') : '<div class="dq-empty">نقشه‌ای در صف بررسی نیست.</div>') + '</div>';
     fxModal('dqM', 'صف بررسی نقشه‌ها', 'نقشه‌ها و طرح‌هایی که مشاوران و طراحان بیرونی فرستاده‌اند و منتظر تصمیم تیم اصلی‌اند. «تأیید و انتشار» آن را برای همهٔ تیم‌ها قابل دیدن می‌کند؛ «نیاز به اصلاح» و «رد» با یادداشت فقط به همان تیم برمی‌گردد. با زدن عنوان، خود سند باز می‌شود.', html, true);
@@ -61,8 +59,6 @@
     const late = Q.filter(x => (dqAge(dqDate(x.row)) || 0) > 7).length, cos = new Set(Q.map(x => String(pick(x.row, AD.dParty) || ''))).size;
     return cor + tr + '<button type="button" class="dq-strip h3-a" data-dqopen="1"><i>' + toFa(Q.length) + '</i><span><b>نقشه در صف بررسی</b><small>از ' + toFa(cos) + ' تیم' + (late ? ' · <s>' + toFa(late) + ' مورد بیش از ۷ روز</s>' : '') + '</small></span><em>باز کردن صف ‹</em></button>'; };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-dqopen]')){ e.preventDefault(); window.dqQueueOpen(); } });
-  document.addEventListener('change', async e => { const c = e.target.closest && e.target.closest('[data-codraft]'); if(!c) return; c.disabled = true;
-    try{ await window.coDraftSet(c.dataset.codraft, c.checked); shrToast('ثبت شد'); }catch(er){ c.checked = !c.checked; showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ c.disabled = false; } });
   /* آخرین نقشه‌های منتشرشده (تأییدشده) همهٔ تیم‌ها، آخرین ویرایش هر شماره، به تفکیک رشته */
   window.dqLatestOpen = function(){
     const M = new Map(); dqDesigns().forEach(x => { const st = dqSt(x.row); if(dqCls(st) !== 'ok') return; const k = String(pick(x.row, AD.dNo) || pick(x.row, AD.id)); const o = M.get(k); const rv = parseInt(toEn(String(pick(x.row, AD.dRev) || '0')), 10) || 0; if(!o || rv >= o.rv) M.set(k, {x, rv}); });

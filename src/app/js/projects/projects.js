@@ -84,7 +84,7 @@
     {k:'prc', t:'تدارکات', d:'درخواست خرید و پیگیری', p:['write.prc','rep.prc','proc.notify']},
     {k:'wh', t:'انبار', d:'رسید، حواله، امانت و موجودی', p:['wh.manage','wh.request','wh.approve','rep.wh']},
     {k:'qc', t:'کنترل کیفیت', d:'درخواست بازرسی، چک‌لیست و NCR', p:['qc.request','qc.inspect','qc.manage','rep.qc']},
-    {k:'hse', t:'ایمنی HSE', d:'حادثه، عامل حادثه و جریمه', p:['write.hse','hse.notify']},
+    {k:'hse', t:'ایمنی HSE', d:'حادثه، عامل حادثه و جریمه', p:['write.hse','hse.notify','rep.hse']},
     {k:'co', t:'تغییرات و ادعاها', d:'دستور تغییر کار و ادعای پیمانکار', p:['co.write','co.approve','co.view']},
     {k:'mc', t:'ماشین‌آلات', d:'دستگاه‌ها، کارکرد، خرابی و سرویس', p:['mc.manage','mc.log','rep.mc']},
     {k:'sp', t:'فضاها و واحدها', d:'طبقات، محل‌ها، کارت واحد، فروش و مالک', p:['sp.edit','sp.sale','sp.prog','sp.view']},

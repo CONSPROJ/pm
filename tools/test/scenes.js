@@ -27,6 +27,7 @@ const SCENES = [
   ['ac-docs', () => { window.acOpen('docs'); }, '#acM'],
   ['ac-acc', () => { window.accOpenAt({pos: 'سرپرست کارگاه'}); setTimeout(() => { const b = document.querySelector('[data-axsopen="tasks"]'); b && b.click(); }, 400); }, '#acM'],
   ['ac-sec', () => { window.accOpenAt({}); setTimeout(() => { const b = document.querySelector('[data-axstab="sec"]'); b && b.click(); }, 300); }, '#acM'],
+  ['ac-ext', () => { window.accOpenAt({ext: 'emp'}); setTimeout(() => { const b = document.querySelector('[data-axpdt]'); b && b.click(); }, 300); }, '#acM'],
   ['ac-ppl', () => { window.accOpenAt({ppl: 1}); }, '#acM'],
   /* ۶۴۳–بخش‌های مرکز پرونده‌ها */
   ['hub-list', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('.phb-n [data-cdxtab="list"]'); b && b.click(); }, 700); }, '.phb-tbl'],

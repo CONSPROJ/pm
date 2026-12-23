@@ -323,7 +323,7 @@
 
   /* ====== گزارش ایمنی و HSE (بازه، پیمانکار، نوع) + اکسل و PDF ====== */
   const hrp = {from:'', to:'', ctr:'', type:'all'};
-  const hseRepCan = () => { try{ return canAny('write.hse', 'hse.notify'); }catch(e){ return false; } };
+  const hseRepCan = () => { try{ return canAny('write.hse', 'hse.notify', 'rep.hse'); }catch(e){ return false; } };
   const hseAmt = r => parseInt(toEn(String((r.fine && r.fine.amount) || '')).replace(/\D/g, ''), 10) || 0;
   const hseD = v => toEn(String(v || '')).replace(/-/g, '/');
   function hseRepRows(){

@@ -28,10 +28,15 @@
        • صورت وضعیت، قرارداد، نامه و سند طراحیِ همان تیم (فیلد طرف/طراح)
        • نقشه‌های «منتشرشده» (تأییدشده) همهٔ تیم‌ها برای هماهنگی
        • صورتجلسه و کاری که نام او یا تیمش در آن آمده
-     ادمین و مدیر کل پروژه هرگز محدود نمی‌شوند. همین قاعده روی سرور هم هست (company_scope.sql). */
+     ادمین و مدیر کل پروژه هرگز محدود نمی‌شوند. همین قاعده روی سرور هم هست (company_scope.sql، party_access.sql). */
   const coNk = v => { try{ return normName(String(v || '')); }catch(e){ return String(v || '').trim(); } };
-  function coScopeMe(){ let me = ''; try{ me = activeUserName(); }catch(e){} if(!me) return ''; try{ if(isRootUser() || isAdminName(me)) return ''; }catch(e){}
+  function coPartyMe(){ let me = ''; try{ me = activeUserName(); }catch(e){} if(!me) return ''; try{ if(isRootUser() || isAdminName(me)) return ''; }catch(e){}
     return extParty.get(nameKey(me)) || ''; }
+  /* طرفی که مدیر برایش «کل پروژه» را باز کرده (مثلاً کارفرمایی که خودش پروژه را پیش می‌برد): اجازه‌هایش همچنان از نقش طرفش می‌آید (coPartyMe)
+     ولی داده‌اش به سهم تیم خودش محدود نیست؛ در فضای داخلی تیم خودش مثل هر تیم دیگری است */
+  const coFull = co => { try{ return !!co && window.pmRule('coScope.' + coTypeOf(co), '') === 'all'; }catch(e){ return false; } };
+  window.coPartyMe = coPartyMe; window.coFull = coFull;
+  function coScopeMe(){ const co = coPartyMe(); return co && coFull(co) && !window.coSpaceCur() ? '' : co; }
   window.coScopeMe = coScopeMe;
   /* تیم (شرکت/سازمان بیرونی) هر شخص: برای تقویم برنامهٔ زمان‌بندی */
   window.schTeamOf = n => { try{ return extParty.get(nameKey(n)) || ''; }catch(e){ return ''; } };
@@ -40,7 +45,7 @@
      و «تیم ما» (مدیریت تیم خود تیم: ابلاغ کار، پیگیری، تأیید، اعلان). کارهای فضای تیم برچسب co_space دارند
      و روی سرور فقط اعضای همان تیم (و مدیر اصلی برای رفع اشکال) آن‌ها را می‌بینند (company_space.sql). */
   const SPACE_K = 'siteLogM.space';
-  window.coSpaceCur = () => { const co = coScopeMe(); if(!co) return ''; let v = ''; try{ v = localStorage.getItem(SPACE_K) || ''; }catch(e){} return v === 'co' ? co : ''; };
+  window.coSpaceCur = () => { const co = coPartyMe(); if(!co) return ''; let v = ''; try{ v = localStorage.getItem(SPACE_K) || ''; }catch(e){} return v === 'co' ? co : ''; };
   window.coSpaceSet = on => { try{ on ? localStorage.setItem(SPACE_K, 'co') : localStorage.removeItem(SPACE_K); }catch(e){} try{ clearBundle(); }catch(e){} location.reload(); };
   window.coIsMgr = n => coMgr.has(nameKey(n || activeUserName()));
   /* نوع یک تیم (طراح/مشاور، کارفرما، پیمانکار، مالک) برای همهٔ اعضایش */
@@ -80,8 +85,7 @@
   /* دید اسناد تیم‌های بیرونی (ماتریس «دید اسناد»): برای هر نوع سند و نوع تیم — all همه، own سهم خودش، none هیچ.
      قانون پروژه docVis.<نوع سند>.<نوع تیم>؛ پیش‌فرض own (رفتار قبلی). همین قاعده روی سرور: doc_visibility.sql */
   const DV_KINDS = [['statement', 'صورت وضعیت'], ['contract', 'قرارداد'], ['letter', 'نامه'], ['minute', 'صورتجلسه'], ['design', 'اسناد طراحی']];
-  const DV_TYPES = [['cons', 'طراح و مشاور'], ['emp', 'کارفرما'], ['ctr', 'پیمانکار'], ['own', 'مالک']];
-  function docVisOf(kind, co){ let v = ''; try{ v = window.pmRule ? window.pmRule('docVis.' + kind + '.' + coTypeOf(co), '') : ''; }catch(e){} return v === 'all' || v === 'none' ? v : 'own'; }
+  function docVisOf(kind, co){ if(coFull(co)) return 'all'; let v = ''; try{ v = window.pmRule ? window.pmRule('docVis.' + kind + '.' + coTypeOf(co), '') : ''; }catch(e){} return v === 'all' || v === 'none' ? v : 'own'; }
   window.docVisOf = docVisOf;
   /* ثبت سند تازه در «پروژه» برای تیم‌های بیرونی، جدا از دیدن (قانون docNew.<نوع>.<نوع تیم> = '1'|'0').
      پیش‌فرض: طراح و مشاور ← سند طراحی و نامه؛ پیمانکار ← صورت وضعیت و نامه؛ کارفرما ← نامه؛ مالک ← هیچ؛ قرارداد و صورتجلسه فقط تیم اصلی */
@@ -118,14 +122,7 @@
   const coTypeOf = co => { let t = coTeamT.get(co) || ''; if(!t){ try{ t = ctrTypeOf(co) || ''; }catch(e){} } return CO_DRAFT_DEF.hasOwnProperty(t) ? t : 'cons'; };
   function coDraftOk(co){ const t = coTypeOf(co); let v = null; try{ v = window.pmRule ? window.pmRule('coDraft.' + t, '') : ''; }catch(e){} return v === '' || v == null ? CO_DRAFT_DEF[t] : (v === '1' || v === true || v === 'true'); }
   window.coDraftOk = coDraftOk;
-  window.coDraftSet = async (t, on) => { const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}); cur['coDraft.' + t] = on ? '1' : '0';
-    await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); try{ Object.assign(window.__pmRules, cur); localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} };
   window.CO_DRAFT_DEF = CO_DRAFT_DEF;
-  async function docNewSet(kind, t, on){ const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}); const k = 'docNew.' + kind + '.' + t;
-    const def = !!((DN_DEF[t] || {})[kind]); if(on === def) delete cur[k]; else cur[k] = on ? '1' : '0'; await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()});
-    try{ if(k in cur) window.__pmRules[k] = cur[k]; else delete window.__pmRules[k]; localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
-  async function docVisSet(kind, t, v){ const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}); const k = 'docVis.' + kind + '.' + t;
-    if(v === 'own') delete cur[k]; else cur[k] = v; await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); try{ if(v === 'own') delete window.__pmRules[k]; else window.__pmRules[k] = v; localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
   /* «قابل مشاهده برای» و «اشتراک با…» در جزئیات هر سند (فقط تیم اصلی می‌بیند) */
   const coTeams = () => { const M = new Map(); try{ extParty.forEach(co => { if(co && !M.has(coNk(co))) M.set(coNk(co), co); }); }catch(e){} return Array.from(M.values()); };
   window.docShareHtml = function(kind, r){ try{ if(coScopeMe()) return ''; }catch(e){ return ''; } if(!DV_KINDS.some(x => x[0] === kind)) return '';
@@ -140,7 +137,7 @@
     if(!T.length){ try{ showDialog('info', 'تیم بیرونی تعریف نشده', 'برای اشتراک، اول تیم‌های بیرونی (طراح، مشاور، کارفرما، پیمانکار) را در «مدیریت سامانه ← کاربران و تیم‌ها» تعریف کنید.'); }catch(er){} return; }
     const cur = new Set(((SHR.get(key) || {}).to || []).map(coNk));
     const rows = T.map(co => { const byRule = (() => { try{ const sv = SHR.get(key); SHR.delete(key); const ok = coRowOk(kind, r, co); if(sv) SHR.set(key, sv); return ok; }catch(er){ return false; } })();
-      return '<label class="dsh-o' + (byRule ? ' rule' : '') + '"><input type="checkbox" value="' + esc(co) + '"' + (byRule || cur.has(coNk(co)) ? ' checked' : '') + (byRule ? ' disabled' : '') + '><span><b>' + esc(co) + '</b><small>' + (byRule ? 'از قاعدهٔ «دید اسناد» می‌بیند' : esc((DV_TYPES.find(t => t[0] === coTypeOf(co)) || ['', ''])[1])) + '</small></span></label>'; }).join('');
+      return '<label class="dsh-o' + (byRule ? ' rule' : '') + '"><input type="checkbox" value="' + esc(co) + '"' + (byRule || cur.has(coNk(co)) ? ' checked' : '') + (byRule ? ' disabled' : '') + '><span><b>' + esc(co) + '</b><small>' + (byRule ? 'از دسترسی خودش می‌بیند' : esc(AXP_T[coTypeOf(co)] || '')) + '</small></span></label>'; }).join('');
     const m = fxModal('dshM', 'اشتراک سند با تیم‌ها', 'تیم‌هایی که علاوه بر قاعدهٔ کلی، همین سند را ببینند', '<div class="dsh-m">' + (rows || '<p>تیم بیرونی‌ای به پروژه وصل نیست.</p>') + '<div class="dsh-f"><button type="button" class="mini go" data-dshsave="1">ذخیره</button></div></div>', false);
     m.addEventListener('click', async ev => { const sv = ev.target.closest('[data-dshsave]'); if(!sv) return; sv.disabled = true;
       const to = Array.from(m.querySelectorAll('input:checked:not(:disabled)')).map(i => i.value);
@@ -148,22 +145,7 @@
       if(to.length) SHR.set(key, {to, by: activeUserName(), at: Date.now()}); else SHR.delete(key);
       to.filter(co => !cur.has(coNk(co))).forEach(co => { try{ coMembers(co).forEach(u => { const n = (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u; nudgeTo(n, kind, 'سندی با تیم شما به اشتراک گذاشته شد', (KIND_LABEL && KIND_LABEL[kind] || 'سند') + ' در «اسناد» پروژه برای تیم شما دیده می‌شود.', id); }); }catch(er){} });
       m.remove(); shrToast('اشتراک ذخیره شد'); document.querySelectorAll('.dsh[data-dshk="' + CSS.escape(key) + '"]').forEach(el => { const tmp = document.createElement('div'); tmp.innerHTML = window.docShareHtml(kind, r); el.replaceWith(tmp.firstElementChild || document.createTextNode('')); }); }); }, true);
-  window.dvOpen = function(){ let adm = false; try{ adm = isAdminUser(); }catch(e){} if(!adm) return;
-    const DV_S = [['all', 'همه'], ['own', 'سهم خودش'], ['none', 'نمی‌بیند']];
-    const mem = t => { const out = []; try{ const A = window.listNamesAll ? window.listNamesAll() : []; extParty.forEach((co, u) => { if(coTypeOf(co) === t) out.push({u: A.find(a => nameKey(a) === u) || u, co}); }); }catch(e){} return out; };
-    const paint = () => '<div class="dv"><div class="dv-sc"><table class="dv-t"><thead><tr><th>سند</th>' + DV_TYPES.map(([t, n]) => { const M = mem(t); return '<th><b>' + n + '</b><small>' + (M.length ? toFa(M.length) + ' نفر' : 'کسی وصل نیست') + '</small>' + (M.length ? '<button type="button" class="dv-va" data-vago="' + esc(M[0].u) + '" title="صفحه را همان‌طور که ' + esc(M[0].u) + ' (' + esc(M[0].co) + ') می‌بیند ببینید">دیدن به‌جای او</button>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>'
-      + DV_KINDS.map(([k, n]) => '<tr><th>' + n + '</th>' + DV_TYPES.map(([t]) => { let v = ''; try{ v = window.pmRule('docVis.' + k + '.' + t, ''); }catch(e){} v = v === 'all' || v === 'none' ? v : 'own';
-        const nw = docNewRule(k, t);
-        return '<td><span class="dv-seg">' + DV_S.map(([sv, sn]) => '<button type="button" class="' + (sv === v ? 'on ' + sv : '') + '" data-dvk="' + k + '" data-dvt="' + t + '" data-dvv="' + sv + '">' + sn + '</button>').join('') + '</span>'
-          + '<label class="dv-new"><input type="checkbox" data-dnk="' + k + '" data-dnt="' + t + '"' + (nw ? ' checked' : '') + '> می‌تواند بفرستد</label></td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>'
-      + '<p class="dv-n">«می‌تواند بفرستد»: آن تیم این نوع را از مکاتبات (و نقشه با ترانسمیتال) برای صف بررسی تیم اصلی بفرستد؛ تیم بیرونی مستقیم در دفتر فنی ثبت نمی‌کند. تیم اصلی همیشه همه را می‌بیند. «سهم خودش» یعنی سندهایی که طرف یا طراح آن همان تیم است؛ در اسناد طراحی، نقشه‌های تأییدشدهٔ همه هم دیده می‌شوند. این فقط دید «پروژه» است؛ فضای خود تیم جداست و دست نمی‌خورد.</p></div>';
-    const m = fxModal('dvM', 'دید اسناد تیم‌های بیرونی', 'هر تیم بیرونی از هر نوع سند چه چیزی را در «اسناد» ببیند', paint(), true), B = m.querySelector('.fx-bd');
-    B.addEventListener('change', async e => { const c = e.target.closest('[data-dnk]'); if(!c) return; c.disabled = true;
-      try{ await docNewSet(c.dataset.dnk, c.dataset.dnt, c.checked); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); c.checked = !c.checked; } c.disabled = false; });
-    B.addEventListener('click', async e => { const va = e.target.closest('[data-vago]'); if(va){ e.stopPropagation(); window.viewAsStart(va.dataset.vago); return; } const b = e.target.closest('[data-dvk]'); if(!b || b.classList.contains('on')) return; b.closest('.dv-seg').querySelectorAll('button').forEach(x => x.disabled = true);
-      try{ await docVisSet(b.dataset.dvk, b.dataset.dvt, b.dataset.dvv); uiView(B, paint()); shrToast('ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); B.innerHTML = paint(); } }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-critopen]')){ e.preventDefault(); e.stopPropagation(); window.rulesOpen('اسناد و هشدارها'); } }, true);
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-dvopen]')){ e.preventDefault(); e.stopPropagation(); window.dvOpen(); } }, true);
   /* اجازه‌های هر نوع تیم: تنظیم ادمین (قانون coCaps.نوع = فهرست کلیدها)، وگرنه پیش‌فرض محدود */
   const CO_TYPES = [['cons', 'طراحان و مشاوران'], ['emp', 'کارفرما'], ['ctr', 'پیمانکاران'], ['own', 'مالک و سرمایه‌گذار']];
   const coCapsOf = t => { let v = ''; try{ v = window.pmRule ? window.pmRule('coCaps.' + t, '') : ''; }catch(e){} return v ? String(v).split(',').filter(Boolean) : null; };

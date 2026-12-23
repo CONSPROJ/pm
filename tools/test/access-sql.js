@@ -28,7 +28,8 @@ const lit = s => "'" + String(s).replace(/'/g, "''") + "'";
     await p.addInitScript(() => { localStorage.setItem('siteLogM.user.v1', 'آقای کاوه رستمی'); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); });
     await p.goto(URL_); await p.waitForFunction(() => typeof window.accOpenAt === 'function' && window.__listsSrv, null, {timeout: 30000});
     const W = await p.evaluate(([n, sd]) => { let s = sd; const R = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, pick = L => L[R() * L.length | 0];
-      const caps = PERM_CAPS.map(c => c.k), cat = OG_DEF.map(x => x.n).concat(OG_LIB.flatMap(x => x[1].map(y => y[0])).slice(0, 25)), ms = ACC_MODULES.map(x => x[0]), out = [], sfx = pid => pid === 'p1' ? '' : '@' + pid;
+      /* اجازه‌های PERM_SAME فقط در برنامه‌اند و هیچ قانون سروری آن‌ها را نمی‌پرسد */
+      const caps = PERM_CAPS.map(c => c.k).filter(k => !PERM_SAME[k]), cat = OG_DEF.map(x => x.n).concat(OG_LIB.flatMap(x => x[1].map(y => y[0])).slice(0, 25)), ms = ACC_MODULES.map(x => x[0]), out = [], sfx = pid => pid === 'p1' ? '' : '@' + pid;
       window.pjGateCheck = () => {}; ogUsedRoles = () => U; let U = []; window.listNames = () => [];
       for(let i = 0; i < n; i++){ const pid = i % 3 === 2 ? 'p2x' : 'p1', set = i % 4 !== 0, L = {}, add = (k, v) => (L[k] = L[k] || []).push(v), P = [];
         const names = cat.filter(() => R() < .35).concat(['ناظر مقیم ویژه', 'کارشناس تأسیسات برقی']);
@@ -47,7 +48,7 @@ const lit = s => "'" + String(s).replace(/'/g, "''") + "'";
         const ix = ogIx(); let ui = '', st = ''; P.forEach(x => { const rl = roleOf(x.n), ext = !!window.extPartyOf(x.n); caps.forEach(k => { const c = capSec(ACC_CAP, k), t = permTraceUser(x.n, k), ov = permUserOf(x.n, k);
           ui += t.on ? 1 : 0; st += ext ? 'e' : ov != null ? 'o' : c && posIsSet(ix, rl, c.m) ? 's' : t.by === 'role' || t.by === 'inh' ? 'r' : t.by === 'team' ? 't' : '-'; }); });
         out.push({pid, L, P, people: peopleRows, ui, st, set}); }
-      return {caps, out, df: Object.fromEntries(PERM_CAPS.map(c => [c.k, [c.def, PERM_ROLE_DEF[c.k] || []]]))}; }, [N, +(process.env.SEED || 20261222)]);
+      return {caps, out, df: Object.fromEntries(PERM_CAPS.filter(c => !PERM_SAME[c.k]).map(c => [c.k, [c.def, PERM_ROLE_DEF[c.k] || []]]))}; }, [N, +(process.env.SEED || 20261222)]);
     const load = w => 'truncate people, lists; insert into people(name, role, level) values ' + w.people.map(x => `(${lit(x.name)},${lit(x.role)},${x.level})`).join(',') + '; insert into lists(kind, value, project_id) values '
       + Object.entries(w.L).flatMap(([k, V]) => V.map(v => `(${lit(k)},${lit(v)},${lit(/^(سمت سازمانی|حساب طرف|دسترسی: بخش)$/.test(k) ? w.pid : '*')})`)).join(',') + ' on conflict do nothing;';
     const ask = w => 'begin;' + load(w) + `set local t.pj = ${lit(w.pid)}; select 'M' || mat(array[${W.caps.map(lit).join(',')}], ${lit(JSON.stringify(W.df))}::jsonb, array[${w.P.map(x => lit(x.n)).join(',')}]); commit;`;

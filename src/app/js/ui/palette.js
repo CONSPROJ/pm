@@ -62,7 +62,6 @@
     Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
     await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); try{ Object.keys(window.__pmRules).forEach(k => delete window.__pmRules[k]); Object.assign(window.__pmRules, cur); localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
   window.coRuleSet = coRuleSet;
-  /* «دسترسی تیم‌های بیرونی» (کنسول ← افراد و دسترسی): برای هر نوع تیم، کارهای مجاز، دید نقشه‌های در حال بررسی و فهرست افراد وصل‌شده */
   /* انتخاب کاربر برای «مشاهده به‌جای کاربر» (فقط مدیر اصلی) */
   window.viewAsPick = function(){
     let root = false; try{ root = isRootUser(); }catch(e){} if(!root){ showDialog('warn', 'فقط مدیر اصلی', 'این ابزار فقط برای مدیر اصلی سامانه است.'); return; }
@@ -83,41 +82,4 @@
   /* «کاربر دیگر»: برگشت به حساب خودم و باز شدن خودکار انتخاب‌گر */
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-vastop]')){ window.viewAsStop(); } else if(e.target.closest && e.target.closest('[data-vapick]')){ try{ sessionStorage.setItem('siteLogM.vaPick', '1'); }catch(er){} window.viewAsStop(); } }, true);
   setTimeout(() => { try{ if(sessionStorage.getItem('siteLogM.vaPick') === '1' && !window.viewAsOn()){ sessionStorage.removeItem('siteLogM.vaPick'); window.viewAsPick(); } }catch(e){} }, 4000);
-  const corSysBtn = () => { let r = false; try{ r = isRootUser(); }catch(e){} return r ? '<button type="button" class="mini" data-corsys="1" title="این تنظیم پیش‌فرض همهٔ پروژه‌ها می‌شود؛ پروژه‌ای که خودش تنظیم دارد دست نمی‌خورد">پیش‌فرض همهٔ پروژه‌ها</button>' : ''; };
-  window.coRulesOpen = function(tab, sec0){
-    tab = tab || 'cons'; let sec = sec0 === 'in' ? 'in' : 'out';
-    const caps = (typeof PERM_CAPS !== 'undefined' ? PERM_CAPS : []).filter(c => c.g !== 'سامانه');
-    const paint = () => {
-      const L = coCapsOf(tab), on = k => L ? L.indexOf(k) !== -1 : CO_OK.test(k), G = new Map(); caps.forEach(c => { if(!G.has(c.g)) G.set(c.g, []); G.get(c.g).push(c); });
-      const linked = []; extParty.forEach((p, u) => { if(coTypeOf(p) === tab){ const n = (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u; linked.push([n, p]); } });
-      return '<div class="cor"><div class="dq-tabs">' + CO_TYPES.map(([k, t]) => '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-cort="' + k + '">' + t + '</button>').join('') + '</div>'
-        + '<div class="cor-sec"><button type="button" class="' + (sec === 'out' ? 'on' : '') + '" data-corsec="out"><b>بیرون تیم</b><small>فضای پروژه: کار با تیم اصلی</small></button><button type="button" class="' + (sec === 'in' ? 'on' : '') + '" data-corsec="in"><b>داخل تیم</b><small>فضای تیم: مدیریت اعضای خودش</small></button></div>'
-        + (sec === 'in' ? (function(){ const IN = caps.filter(c => /^(tab\.tasks|task\.|deck\.|alert\.|remind\.|write\.editOwn|leave\.|org\.team|mgr\.|notif\.)/.test(c.k));
-            return '<p class="cor-h">در «فضای تیم» هر تیم فقط اعضای خودش را می‌بیند. این‌جا تعیین می‌کنید سرپرست تیم و اعضای عادی در فضای تیمشان چه کارهایی بکنند.</p>'
-              + '<table class="cor-t"><thead><tr><th>کار</th><th>سرپرست تیم</th><th>عضو تیم</th></tr></thead><tbody>' + IN.map(c => '<tr><td><b>' + esc(c.t) + '</b>' + (c.d ? '<small>' + esc(c.d) + '</small>' : '') + '</td><td><input type="checkbox" data-corin="mgr" data-k="' + esc(c.k) + '"' + (window.coSpOn('mgr', tab, c.k) ? ' checked' : '') + '></td><td><input type="checkbox" data-corin="mem" data-k="' + esc(c.k) + '"' + (window.coSpOn('mem', tab, c.k) ? ' checked' : '') + '></td></tr>').join('') + '</tbody></table>'
-              + '<div class="cor-f"><button type="button" class="mini" data-cordef="1">بازگشت به پیش‌فرض</button>' + corSysBtn() + '<button type="button" class="mini go" data-corsave="1">ذخیره</button></div>'; })() : '')
-        + (sec === 'in' ? '' : '<p class="cor-h">کسی که به تیمی از این نوع وصل است در فضای پروژه فقط همین کارها را می‌تواند، و فقط روی اسناد تیم خودش. تیم اصلی (بی‌اتصال) دست نمی‌خورد.</p>')
-        + (sec === 'in' ? '' : '<label class="cor-d"><input type="checkbox" data-cordraft="1"' + (coDraftOk2(tab) ? ' checked' : '') + '><span><b>نقشه‌های در حال بررسی تیم‌های دیگر را هم ببیند</b><small>خاموش: فقط نقشه‌های خودش و نقشه‌های تأییدشده</small></span></label>'
-        + '<div class="cor-g">' + Array.from(G.entries()).map(([g, A]) => '<section><h5>' + esc(g) + '</h5>' + A.map(c => '<label><input type="checkbox" data-corcap="' + esc(c.k) + '"' + (on(c.k) ? ' checked' : '') + '><span>' + esc(c.t) + '</span></label>').join('') + '</section>').join('') + '</div>'
-        + '<div class="cor-f"><button type="button" class="mini" data-cordef="1">بازگشت به پیش‌فرض</button>' + corSysBtn() + '<button type="button" class="mini go" data-corsave="1">ذخیره</button></div>')
-        + '<section class="cor-l"><h5>افراد وصل‌شده از این نوع <em>' + toFa(linked.length) + '</em></h5>' + (linked.length ? linked.map(([n, p]) => '<div>' + avatarHtml(n, 'xs', true) + '<b>' + esc(n) + '</b><small>' + esc(p) + '</small><label class="cor-m"><input type="checkbox" data-cormgr="' + esc(n) + '"' + (window.coIsMgr(n) ? ' checked' : '') + '> سرپرست تیم</label><button type="button" class="mini" data-corunl="' + esc(n) + '">برداشتن اتصال</button></div>').join('') : '<small>کسی وصل نیست. اتصال از دعوت، «کاربران» یا ✎ روی کارت چارت.</small>') + '</section></div>';
-    };
-    const m = fxModal('corM', 'دسترسی تیم‌های بیرونی', 'محدودیت‌های طراحان، مشاوران، کارفرما و پیمانکاران بیرونی؛ برای هر پروژه جدا', paint(), true), B = m.querySelector('.fx-bd');
-    B.onchange = async e => { const c = e.target.closest('[data-cormgr]'); if(!c) return; c.disabled = true; try{ await window.coMgrSet(c.dataset.cormgr, c.checked); shrToast(c.checked ? c.dataset.cormgr + ' سرپرست تیم شد' : 'برداشته شد'); }catch(er){ c.checked = !c.checked; showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ c.disabled = false; } };
-    B.onclick = async e => {
-      const t = e.target.closest('[data-cort]'); if(t){ tab = t.dataset.cort; uiView(B, paint()); return; }
-      const sc = e.target.closest('[data-corsec]'); if(sc){ sec = sc.dataset.corsec; uiView(B, paint()); return; }
-      if(e.target.closest('[data-cordef]')){ await coRuleSet(sec === 'in' ? {['coSpMgr.' + tab]: null, ['coSpMem.' + tab]: null} : {['coCaps.' + tab]: null, ['coDraft.' + tab]: null}); uiView(B, paint()); shrToast('به پیش‌فرض برگشت'); return; }
-      const u = e.target.closest('[data-corunl]'); if(u){ if(!(await askConfirm('برداشتن اتصال', u.dataset.corunl + ' دیگر محدود به تیم نیست و مثل تیم اصلی دسترسی می‌گیرد.', 'برداشتن'))) return; await window.extSaveParty(u.dataset.corunl, ''); uiView(B, paint()); return; }
-      const sy = e.target.closest('[data-corsys]'); if(sy){ const g = r => Array.from(B.querySelectorAll('[data-corin="' + r + '"]:checked')).map(x => x.dataset.k).join(',');
-        const patch = sec === 'in' ? {['coSpMgr.' + tab]: g('mgr'), ['coSpMem.' + tab]: g('mem')} : {['coCaps.' + tab]: Array.from(B.querySelectorAll('[data-corcap]:checked')).map(x => x.dataset.corcap).join(','), ['coDraft.' + tab]: B.querySelector('[data-cordraft]').checked ? '1' : '0'};
-        if(!(await askConfirm('پیش‌فرض همهٔ پروژه‌ها', 'این تنظیم برای همهٔ پروژه‌هایی که خودشان تنظیم جدا ندارند اعمال می‌شود.', 'ثبت'))) return;
-        sy.disabled = true; try{ await sysRuleSet(patch); shrToast('پیش‌فرض همهٔ پروژه‌ها ثبت شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ sy.disabled = false; } return; }
-      const sv = e.target.closest('[data-corsave]'); if(!sv) return; sv.disabled = true;
-      if(sec === 'in'){ const g = r => Array.from(B.querySelectorAll('[data-corin="' + r + '"]:checked')).map(x => x.dataset.k).join(',');
-        try{ await coRuleSet({['coSpMgr.' + tab]: g('mgr'), ['coSpMem.' + tab]: g('mem')}); shrToast('دسترسی داخل تیم ذخیره شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ sv.disabled = false; } return; }
-      const ks = Array.from(B.querySelectorAll('[data-corcap]:checked')).map(x => x.dataset.corcap), dr = B.querySelector('[data-cordraft]').checked;
-      try{ await coRuleSet({['coCaps.' + tab]: ks.join(','), ['coDraft.' + tab]: dr ? '1' : '0'}); shrToast('دسترسی ' + (CO_TYPES.find(x => x[0] === tab) || [])[1] + ' ذخیره شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } finally{ sv.disabled = false; } };
-  };
-  const coDraftOk2 = t => { let v = ''; try{ v = window.pmRule ? window.pmRule('coDraft.' + t, '') : ''; }catch(e){} return v === '' || v == null ? CO_DRAFT_DEF[t] : v === '1'; };
 

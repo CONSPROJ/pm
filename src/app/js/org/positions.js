@@ -174,7 +174,7 @@
   /* ====== ساختار تیم‌ها و سمت‌ها ======
      هر تیم (مدیریت پیمان، کارفرما، مشاور و ناظر، پیمانکاران، مالک) واحدهای خودش را دارد؛ هر واحد سه ردیف:
      سرپرست/مسئول، کارشناس، اجرایی. هر واحد (مثل انبار) با یک انتخاب به تیم دیگر منتقل می‌شود و سمت‌هایش همراهش.
-     سمت‌های تیم‌های بیرونی عنوان و جایگاه‌اند؛ دسترسی اعضای آن‌ها از «نوع تیم» می‌آید (coRulesOpen). */
+     سمت‌های تیم‌های بیرونی عنوان و جایگاه‌اند؛ دسترسی اعضای آن‌ها از «نوع تیم» می‌آید (دسترسی‌ها ← طرف‌های پروژه). */
   const TM_LV = [['h', 'سرپرست / مسئول', 'هدایت واحد، ابلاغ و تأیید'], ['e', 'کارشناس', 'کار تخصصی، ثبت و بررسی'], ['o', 'اجرایی', 'نیروی اجرایی و پشتیبانی']];
   const tmLvOf = x => { if(!x) return 'o'; if(x.lv && /^[heo]$/.test(x.lv)) return x.lv; const n = String(x.n || '');
     /* رأس تیم خودش (بی‌بالادست یا بالادستش در تیم دیگر) پیش‌فرض سرپرست است */
@@ -234,7 +234,7 @@
     if(ext){
       const T = tmTeamsOf(side);
       extBox = '<section class="tms-x2"><div class="tms-x2h"><b>' + esc(sideT) + ' — تیم‌ها، سرپرست و دسترسی</b>'
-        + (adm ? '<button type="button" class="mini go" data-tmrules="' + side + '">دسترسی و دید اسناد این نوع تیم</button>' : '') + '</div>'
+        + (adm ? '<button type="button" class="mini go" data-axpgo="' + side + '">دسترسی و دید اسناد این نوع تیم</button>' : '') + '</div>'
         + '<p>هر شرکت یا تیم بیرونی (مثلاً یک پیمانکار) اعضای خودش را دارد؛ سرپرست تیم کارهای تیمش را هدایت می‌کند. چه چیزهایی را ببینند (صورت وضعیت، قرارداد، نامه، گزارش…) برای هر نوع تیم یک‌جا در «دسترسی و دید اسناد» تعیین می‌شود.</p>'
         + (T.length ? '<div class="tms-tl">' + T.map(([co, M]) => '<div class="tms-t"><div class="tms-th"><b>' + esc(co) + '</b><em>' + toFa(M.length) + ' عضو</em></div>' + M.map(u => { let mg = false; try{ mg = window.coIsMgr(u); }catch(e){} return '<label class="tms-tm">' + avatarHtml(u, 'xs', true) + '<span><b>' + esc(u) + '</b><small>' + esc(ogRoleOf(u) || 'بدون سمت') + '</small></span>' + (adm ? '<span class="tms-mg"><input type="checkbox" data-tmmgr="' + esc(u) + '"' + (mg ? ' checked' : '') + '><i>سرپرست تیم</i></span>' : (mg ? '<i class="tms-mgb">سرپرست تیم</i>' : '')) + '</label>'; }).join('') + '</div>').join('') + '</div>'
           : '<p class="tms-e2">هنوز کسی در سامانه به تیمی از این نوع وصل نشده. در «پرسنل و تیم‌ها» تیم هر نفر را انتخاب کنید.</p>')
@@ -272,7 +272,6 @@
     const sd = t.closest('[data-tmside]'); if(sd){ tm.side = sd.dataset.tmside; tm.ed = ''; tm.addU = ''; tm.newUnit = false; tmRepaint(); return; }
     const ps = t.closest('[data-tmpos]'); if(ps){ tm.ed = tm.ed === ps.dataset.tmpos ? '' : ps.dataset.tmpos; tmRepaint(); return; }
     if(t.closest('[data-tmclose]')){ tm.ed = ''; tmRepaint(); return; }
-    const rl = t.closest('[data-tmrules]'); if(rl){ try{ window.coRulesOpen(rl.dataset.tmrules, 'out'); }catch(er){} return; }
     const tf = t.closest('[data-tmfile]'); if(tf){ try{ ctcOpen(tf.dataset.tmfile); setTimeout(() => { const b = document.querySelector('#ctcModal [data-ctxjump="contact"], #ctcModal [data-ctxtab="contact"]'); if(b) b.click(); }, 120); }catch(er){} return; }
     const pm = t.closest('[data-tmperm]'); if(pm){ window.tmPermOpen(pm.dataset.tmperm); return; }
     const lv = t.closest('[data-tmlv]'); if(lv){ lv.parentElement.querySelectorAll('[data-tmlv]').forEach(b => { const on = b === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); return; }

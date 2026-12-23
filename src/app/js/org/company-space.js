@@ -147,7 +147,7 @@
   document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-goto-kind="org"]'); if(!z) return; e.preventDefault(); e.stopPropagation(); try{ const nm = document.getElementById('notifModal'); if(nm) nm.hidden = true; }catch(er){} window.orgOpen(z.dataset.gotoId); }, true);
   setTimeout(function orgTick(){ orgMyLoad(); setTimeout(orgTick, 4 * 60000); }, 6000);
   /* سوییچ دو فضا در ستون کناری (فقط کاربر تیمی) */
-  uiSync(() => { try{ const co = coScopeMe(), bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw');
+  uiSync(() => { try{ const co = coPartyMe(), bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw');
     /* عضو سازمان: «پروژه | سازمان من» (فضای سازمان در همهٔ پروژه‌ها) به‌جای «تیم ما» */
     /* عضو سازمانی که تیم بیرونی همین پروژه هم هست، «تیم ما» (فضای داخلی تیم در پروژه) را هم دارد */
     const OL = orgMine(); if(OL.length && !co && !window.coSpaceCur()){ if(!sw){ sw = document.createElement('div'); sw.id = 'coSpSw'; sw.className = 'co-sw'; const nb = bar.querySelector('#navBrand'); (nb || bar.firstElementChild).after(sw); }
@@ -159,7 +159,7 @@
     const h = '<button type="button" data-cosp="pj" class="' + (cur === 'pj' ? 'on' : '') + '">پروژه</button><button type="button" data-cosp="co" class="' + (cur === 'co' ? 'on' : '') + '">سازمان من' + (nIn && cur !== 'co' ? '<i class="co-swn">' + toFa(nIn) + '</i>' : '') + '</button>'; if(sw.__h !== h){ sw.innerHTML = h; sw.__h = h; }
     document.documentElement.classList.toggle('co-space', cur === 'co');
     /* نوار رنگی فضای فعلی بالای صفحه — اشتباهی در فضای دیگر ثبت نشود */
-    let bn = document.getElementById('coSpBan'); const pg = document.querySelector('.page'); if(pg){ if(!bn){ bn = document.createElement('div'); bn.id = 'coSpBan'; pg.prepend(bn); }
+    let bn = document.getElementById('coSpBan'); const pg = document.querySelector('.page'); if(cur === 'pj' && coFull(co)){ if(bn) bn.remove(); } else if(pg){ if(!bn){ bn = document.createElement('div'); bn.id = 'coSpBan'; pg.prepend(bn); }
       /* زیر سرصفحهٔ چسبان (عنوان ثابت صفحه روی نوار نیفتد) */
       { const hd = pg.querySelector(':scope > .app-head'); if(hd && bn.previousElementSibling !== hd) hd.after(bn); }
       const hb = cur === 'co' ? '<b>سازمان من · فضای داخلی «' + esc(co) + '»</b><span>این‌جا را فقط اعضای تیم شما می‌بینند؛ تیم پروژه و کارفرما نه. سند آماده را با «ارسال به پروژه» رسمی بفرستید.</span><button type="button" data-cosp="pj">رفتن به فضای پروژه</button>'

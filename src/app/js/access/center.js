@@ -46,9 +46,9 @@
   const axsModT = m => (ACC_MODULES.find(x => x[0] === m) || [])[1] || m;
   const axsCapT = k => (PERM_CAPS.find(c => c.k === k) || {}).t || k;
   const axsBtn = (attr, t, cls) => '<button type="button" class="axs-b' + (cls ? ' ' + cls : '') + '" ' + attr + '>' + t + '</button>';
-  function axsSeg(n, m, S){
-    return '<span class="axs-seg" role="group" aria-label="' + esc('دسترسی ' + n + ' در ' + axsModT(m)) + '">' + ACC_LV_T.map((t, d) => { const no = d && !S.caps.some(c => c[1] === d), on = S.D.d === d;
-      return '<button type="button" data-axsd="' + d + '" data-n="' + esc(n) + '" data-m="' + m + '" class="l' + d + (on ? (!S.D.x ? ' on' : d ? ' part' : '') : '') + '" aria-pressed="' + (on && !S.D.x) + '"' + (no ? ' disabled title="این بخش چنین درجه‌ای ندارد"' : '') + '>' + t + '</button>'; }).join('') + '</span>';
+  function axsSeg(n, m, S, attr, max){
+    return '<span class="axs-seg" role="group" aria-label="' + esc('دسترسی ' + n + ' در ' + axsModT(m)) + '">' + ACC_LV_T.map((t, d) => { const no = d && (d > (max || 3) || !S.caps.some(c => c[1] === d)), on = S.D.d === d;
+      return '<button type="button" ' + (attr || 'data-axsd') + '="' + d + '" data-n="' + esc(n) + '" data-m="' + m + '" class="l' + d + (on ? (!S.D.x ? ' on' : d ? ' part' : '') : '') + '" aria-pressed="' + (on && !S.D.x) + '"' + (no ? ' disabled title="این بخش چنین درجه‌ای ندارد"' : '') + '>' + t + '</button>'; }).join('') + '</span>';
   }
   /* انتخاب بالادست؛ سمت‌هایی که حلقه می‌سازند در فهرست نمی‌آیند. m خالی = بالادست کلی چارت */
   function axsUpSel(n, m){
@@ -64,9 +64,9 @@
     if(!A.length && !set && S.D.on) A.push('پیش‌فرض سامانه');
     return A.join(' · ');
   }
-  function axsCapsHtml(n, m, S, set){
+  function axsCapsHtml(n, m, S, set, attr){
     return '<div class="axs-caps">' + S.caps.map(([k, d]) => { const on = S.dir.has(k), ih = !on && S.eff.has(k);
-        return '<label class="axs-cap"><input type="checkbox" data-axscap="' + k + '" data-n="' + esc(n) + '" data-m="' + m + '"' + (on ? ' checked' : '') + '><span>' + esc(axsCapT(k)) + '<small>' + ACC_LV_T[d] + (ih ? ' · از پایین‌دست دارد' : '') + '</small></span></label>'; }).join('')
+        return '<label class="axs-cap"><input type="checkbox" ' + (attr || 'data-axscap') + '="' + k + '" data-n="' + esc(n) + '" data-m="' + m + '"' + (on ? ' checked' : '') + '><span>' + esc(axsCapT(k)) + '<small>' + ACC_LV_T[d] + (ih ? ' · از پایین‌دست دارد' : '') + '</small></span></label>'; }).join('')
       + (set ? '<div class="axs-capf">' + axsBtn('data-axsreset="' + m + '" data-n="' + esc(n) + '"', 'برگشت به پیش‌فرض سامانه') + '</div>' : '') + '</div>';
   }
   function axsListHtml(items, cur, attr, empty){
@@ -118,7 +118,7 @@
   function axsLogHtml(){ const L = acc.log.slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 60);
     return '<section class="axs-d"><div class="axs-rows">' + (L.map(x => '<div class="axs-lg"><b>' + esc(x.w || '') + '</b><small>' + esc((x.by || '') + ' · ' + (x.at ? stampFa(x.at) : '')) + '</small></div>').join('') || '<p class="axs-e">هنوز تغییری ثبت نشده است.</p>') + '</div></section>'; }
   const AXS_TABS = [['pos', 'سمت‌ها', 'یک سمت را انتخاب کنید و درجه‌اش را در هر بخش تعیین کنید.'], ['sec', 'بخش‌ها', 'در هر بخش چه سمت‌هایی هستند و چه کسی بالادست چه کسی است. بالادست، اجازهٔ پایین‌دست‌هایش در همان بخش را هم دارد.'],
-    ['ppl', 'افراد', 'سمت هر نفر و دسترسی نهایی‌اش؛ استثنا فقط وقتی لازم است.'], ['ext', 'تیم‌های بیرونی', 'کارفرما، مشاور، پیمانکار و مالک فقط سهم تیم خودشان را می‌بینند.'], ['log', 'سابقه', 'چه کسی چه دسترسی‌ای را عوض کرده است.']];
+    ['ppl', 'افراد', 'سمت هر نفر و دسترسی نهایی‌اش؛ استثنا فقط وقتی لازم است.'], ['ext', 'طرف‌های پروژه', 'نقش کارفرما، مشاور، پیمانکار و مالک در همین پروژه: چه ببینند و چه بفرستند.'], ['log', 'سابقه', 'چه کسی چه دسترسی‌ای را عوض کرده است.']];
   window.accHubHtml = function(){
     /* پروژه‌ای که مدل «نقش × بخش» را روشن کرده با صفحهٔ همان مدل کار می‌کند */
     if(accOn() || accUi.old) return '<div data-umpane="perm">' + accPanelHtml() + '</div>' + (accOn() ? '' : '<p class="axs-old">' + axsBtn('data-axsold="0"', 'برگشت به صفحهٔ دسترسی‌ها') + '</p>');
@@ -134,7 +134,7 @@
   async function axsRun(fn, log, msg){ if(axs.busy || !isAdminUser()) return; axs.busy = true; const r = document.querySelector('#acM [data-axs]'); if(r) r.classList.add('busy');
     try{ await fn(); if(log) accLog(log); shrToast(msg || 'ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); }finally{ axs.busy = false; axsPaint(); } }
   /* ورود از جاهای دیگر سایت: یک سمت یا یک نفر */
-  window.accOpenAt = function(o){ o = o || {}; axs.q = ''; accUi.old = false; if(o.pos){ axs.tab = 'pos'; axs.sel = o.pos; axs.side = (ogPos(o.pos) || {}).side || ''; } else if(o.who || o.ppl){ axs.tab = 'ppl'; axs.who = o.who || axs.who; } window.acOpen('acc'); };
+  window.accOpenAt = function(o){ o = o || {}; axs.q = ''; accUi.old = false; if(o.pos){ axs.tab = 'pos'; axs.sel = o.pos; axs.side = (ogPos(o.pos) || {}).side || ''; } else if(o.ext){ axs.tab = 'ext'; axs.pty = o.ext; } else if(o.who || o.ppl){ axs.tab = 'ppl'; axs.who = o.who || axs.who; } window.acOpen('acc'); };
   document.addEventListener('click', e => { const t = e.target; if(!t.closest || !t.closest('#acM .ac-body')) return; let x; const g = s => (x = t.closest(s));
     if(g('[data-axsold]')){ accUi.old = x.dataset.axsold === '1'; axsPaint(); return; }
     if(!t.closest('[data-axs]')) return;

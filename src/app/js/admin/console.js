@@ -8,7 +8,7 @@
     {k:'ppl',  t:'افراد و تیم‌ها',      d:'کاربران، دعوت‌ها، مرکز پرونده‌ها، ساختار تیم‌ها و چارت', ks:['inv','users','hub','org','chart','rpt','bc'], ic:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 4.6a3 3 0 010 6M17.5 14.2c1.8.6 3 2.2 3.5 4.8"/>'},
     {k:'acc',  t:'دسترسی‌ها',          d:'هر سمت در هر بخش، بالادست و پایین‌دست، استثنای افراد و تیم‌های بیرونی', ic:'<rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.6"/>'},
     {k:'prj',  t:'پروژه',              d:'اطلاعات و مرحلهٔ پروژه، بخش‌های فعال، منوی ثبت تازه، تجربهٔ نقش‌ها، قوانین و وزن پیشرفت', ks:['pj','mods','hmadd','rx','pal','ptyc','rules','pct','up'], ic:'<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>'},
-    {k:'docs', t:'اسناد و گردش کار',   d:'کدینگ، مهلت مراحل، زنجیره و گردش تأیید، دید اسناد تیم‌های بیرونی', ks:['dc','crit','chain','drv','dv'], ic:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'},
+    {k:'docs', t:'اسناد و گردش کار',   d:'کدینگ، مهلت مراحل، زنجیره و گردش تأیید، دسترسی طرف‌های پروژه', ks:['dc','crit','chain','drv','co'], ic:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'},
     {k:'data', t:'داده',               d:'تطبیق نام‌ها، محل و طبقه، تخصص‌ها و ویرایشگر پایگاه داده', ks:['data','db'], ic:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'},
     {k:'sec',  t:'امنیت و نگهداری',    d:'پشتیبان، ورودها، گزارش کار، حالت نگهداری و نسخه‌های سایت', ks:['sec','log','maint','ver'], ic:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'}];
   const AC_EXTRA = {
@@ -20,7 +20,7 @@
     hmadd: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>', t:'منوی «ثبت تازه»', sub:'برای هر سمت: کدام فرم‌ها سنجاق یا پنهان باشند'},
     rx: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 19c.7-3 3-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><path d="M14.5 15c2.6-.6 5.3.8 6 4"/></svg>', t:'تجربهٔ نقش‌ها', sub:'هر نقش (سرپرست، کارشناس، مشاور، پیمانکار، کارفرما) چه بخش‌هایی و چه خانه‌ای ببیند', run: () => window.rxOpen()},
     va: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', t:'مشاهده به‌جای کاربر (آزمون)', sub:'سایت را دقیقاً با سمت، دسترسی و شرکت یک نفر ببینید تا باگ‌ها پیدا شوند؛ چیزی ثبت نمی‌شود', run: () => window.viewAsPick()},
-    co: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>', t:'دسترسی تیم‌های بیرونی', sub:'طراحان، مشاوران، کارفرما و پیمانکاران بیرونی: چه ببینند و چه کنند', run: () => window.coRulesOpen()},
+    co: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>', t:'دسترسی طرف‌های پروژه', sub:'کارفرما، مشاور، پیمانکار و مالک: نقش، بخش‌ها و اسنادی که می‌بینند و می‌فرستند', run: () => window.accOpenAt({ext: 1})},
     ptyc: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="14.5" cy="8.8" r="1.4"/><circle cx="16" cy="13.5" r="1.4"/><path d="M12 20.5a2.5 2.5 0 0 1 0-5h1.5"/></svg>', t:'رنگ طرف‌ها', sub:'رنگ پیمانکار، کارفرما، مشاور، مالک و پرسنل در همهٔ سایت', run: () => window.ptyOpen()},
     inv: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/><circle cx="18.5" cy="6" r="3" fill="currentColor" stroke="none"/></svg>', t:'دعوت‌ها و درخواست‌ها', sub:'درخواست حساب، دعوت به پروژه، جایگاه چارت و افراد پیشنهادی — همه در یک‌جا', run: () => { try{ window.invHubOpen(); }catch(e){} }, get n(){ try{ return window.invHubCount ? window.invHubCount() : 0; }catch(e){ return 0; } }, alert: true},
     pj: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/></svg>', t:'اطلاعات پروژه', sub:'نام، کاربری، مرحله، تصاویر و مشخصات', attr:'data-pjopen="1"'},
@@ -29,7 +29,7 @@
   /* گروه‌بندی ابزارهای هر بخش و منوی کناری */
   const AC_GS = {ppl: [['حساب‌ها و دعوت', ['inv', 'users']], ['ساختار سازمانی', ['org', 'chart', 'hub']], ['ارتباط با تیم', ['rpt', 'bc']]],
     prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'hmadd', 'rx']], ['ظاهر', ['pal', 'ptyc']], ['قوانین و محاسبه', ['rules', 'pct']]],
-    docs: [['کدینگ و مهلت', ['dc', 'crit']], ['گردش تأیید', ['chain', 'drv']], ['تیم‌های بیرونی', ['dv']]],
+    docs: [['کدینگ و مهلت', ['dc', 'crit']], ['گردش تأیید', ['chain', 'drv']], ['طرف‌های پروژه', ['co']]],
     sec: [['پشتیبان و ورودها', ['sec', 'log']], ['نگهداری سایت', ['maint', 'ver']]]};
   const AC_NAVG = [['', ['all', 'ov']], ['تنظیمات پروژه', ['ppl', 'acc', 'prj', 'docs']], ['داده و نگهداری', ['data', 'sec']]];
   const AC_SVG = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -77,7 +77,7 @@
   document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-acrun]'); if(!r || r.closest('#acM')) return; e.preventDefault(); const fx = r.closest('.fx-bg'); if(fx) fx.remove(); acRun(r.dataset.acrun); });
   function acRun(k){
     /* هر ابزار کنسول در خود کنسول، جای محتوا و با «‹ بازگشت» باز می‌شود؛ نه پنجرهٔ شناور با اندازه و ظاهر جدا */
-    if(!/^(hmadd|data|db|chart|org|hub|maint|va|rx|pj)$/.test(k)) try{ window.fxPageWatch('ac-' + k); }catch(e){}
+    if(!/^(hmadd|data|db|chart|org|hub|maint|va|rx|pj|co)$/.test(k)) try{ window.fxPageWatch('ac-' + k); }catch(e){}
     if(k === 'ver'){ try{ window.pmVerOpen(); }catch(e){} return; }
     if(k === 'mods'){ try{ window.modOpen(); }catch(e){} return; }
     if(k === 'rules'){ try{ window.rulesOpen(); }catch(e){} return; }
@@ -230,7 +230,6 @@
       m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acIn = true; acPaint(); return; }
         if(e.target.closest('[data-acback]')){ acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acIn = false; acPaint(); return; }
         if(e.target.closest('[data-acclose]')){ m.remove(); document.documentElement.classList.remove('ac-open'); return; }
-        const xc = e.target.closest('[data-axco]'); if(xc){ window.coRulesOpen(xc.dataset.axco, xc.dataset.axsec); return; }
         const r = e.target.closest('[data-acrun]'); if(r){ acRun(r.dataset.acrun); if(acSec !== 'acc') setTimeout(acPaint, 1500); return; }
         const w = e.target.closest('[data-wsadm]'); if(w){ acRun(w.dataset.wsadm); return; } });
     }

@@ -32,7 +32,7 @@
     if(k === 'prc') return hmCan('write.prc');
     if(k === 'trn') return !!window.ibTrPending;
     if(k === 'rep') return h3RepOk(activeUserName());
-    if(k === 'hse' || k === 'fine') return !!window.hseHomeStat && (function(){ try{ return canAny('write.hse', 'hse.notify'); }catch(e){ return false; } })();
+    if(k === 'hse' || k === 'fine') return !!window.hseHomeStat && (function(){ try{ return canAny('write.hse', 'hse.notify', 'rep.hse'); }catch(e){ return false; } })();
     return true;
   }
   function htDef(mobile){

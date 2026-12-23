@@ -59,6 +59,7 @@
       m.classList.add('fx-pg-in');
       document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
       m.classList.add('fx-page'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); }catch(e){}
+      if(m.__pgObs) m.__pgObs.disconnect(); /* دو ناظر روی یک پنجره همدیگر را بی‌پایان صدا می‌زدند */
       const o = new MutationObserver(() => { if(!fxVis(m)) fxPageUnset(m); }); o.observe(m, {attributes: true, attributeFilter: ['hidden', 'style', 'class']}); m.__pgObs = o;
       const o2 = new MutationObserver(() => { if(!m.isConnected){ o2.disconnect(); fxPageSync(); } }); o2.observe(document.body, {childList: true}); return true; };
     if(tick()) return; mo = new MutationObserver(() => { tick(); }); mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']});
