@@ -58,7 +58,7 @@
       + (F.length ? '<div class="mdr-tw"><table class="mdr-t"><thead><tr><th>کد مدرک</th><th>عنوان</th><th>رشته</th><th>طراح</th><th>برنامهٔ ارسال</th><th>ارسال واقعی</th><th>Rev</th><th>کد پاسخ</th><th>برنامهٔ تأیید</th><th>تأیید واقعی</th><th>تأخیر</th><th>پیشرفت</th>' + (canW ? '<th></th>' : '') + '</tr></thead><tbody>'
           + F.map(x => { const d1 = mdrDl(x.pIssue, x.a && x.a.first), d2 = mdrDl(x.pAppr, x.a && x.a.apv), dl = Math.max(d1 || 0, d2 || 0);
               return '<tr' + (x.a ? ' data-mdrgo="' + esc(x.a.id) + '"' : '') + '><td class="cd">' + esc(x.code) + '</td><td class="tt">' + esc(x.title || '—') + '</td><td>' + esc(x.disc || '—') + '</td><td>' + esc(x.party || '—') + '</td>'
-                + '<td>' + di(x.id, 'pIssue', x.pIssue) + '</td><td>' + esc(x.a && x.a.first ? toFa(x.a.first) : '—') + '</td><td>' + (x.a && x.a.rev != null ? toFa(x.a.rev) : '—') + '</td>'
+                + '<td>' + di(x.id, 'pIssue', x.pIssue) + '</td><td>' + esc(x.a && x.a.first ? toFa(x.a.first) : '—') + '</td><td>' + (x.a && x.a.rev != null ? esc(toFa(x.a.rev)) : '—') + '</td>'
                 + '<td>' + (x.a && x.a.code ? '<em class="mdr-c c-' + x.a.code + '">' + x.a.code + '</em>' : (x.a ? '<em class="mdr-c run">در گردش</em>' : '—')) + '</td>'
                 + '<td>' + di(x.id, 'pAppr', x.pAppr) + '</td><td>' + esc(x.a && x.a.apv ? toFa(x.a.apv) : '—') + '</td>'
                 + '<td class="' + (dl > 14 ? 'bad' : dl > 0 ? 'warn' : '') + '">' + (dl > 0 ? toFa(dl) + ' روز' : '—') + '</td>'
@@ -350,7 +350,7 @@
     B.innerHTML = '<div class="rg-tools"><label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" data-rcnq placeholder="جست‌وجوی قلم…" value="' + esc(m.__q || '') + '"></label></div>'
       + (rows.length ? '<div class="rg-sum' + (bad ? ' bad' : '') + '">' + toFa(rows.length) + ' قلم' + (bad ? ' · ' + toFa(bad) + ' قلم بیش از پرت مجاز' : ' · همه در محدودهٔ مجاز') + '</div>'
         + '<div class="rcn-w"><table class="rcn"><thead><tr><th>قلم</th><th>واحد</th><th>رسیده</th><th>موجودی</th><th>مصرف واقعی</th><th>لازم طبق متره</th><th>پرت مجاز٪</th><th>پرت</th></tr></thead><tbody>'
-        + rows.map(r => '<tr class="' + (r.bad ? 'bad' : '') + '"><td><b>' + esc(r.g.it) + '</b>' + (r.g.n ? '<small>' + toFa(r.g.n) + ' محموله' + (r.g.last ? ' · آخرین ' + toFa(r.g.last) : '') + '</small>' : '') + '</td><td>' + esc(r.g.u) + '</td><td>' + num(r.g.rec) + '</td>'
+        + rows.map(r => '<tr class="' + (r.bad ? 'bad' : '') + '"><td><b>' + esc(r.g.it) + '</b>' + (r.g.n ? '<small>' + toFa(r.g.n) + ' محموله' + (r.g.last ? ' · آخرین ' + esc(toFa(r.g.last)) : '') + '</small>' : '') + '</td><td>' + esc(r.g.u) + '</td><td>' + num(r.g.rec) + '</td>'
           + '<td>' + inp(r, 'stk', r.c.stk, r.auto == null ? '' : toFa(r.auto)) + '</td><td>' + num(r.use) + '</td><td>' + inp(r, 'th', r.c.th) + '</td><td>' + inp(r, 'al', r.c.al == null ? '' : r.c.al) + '</td>'
           + '<td class="rcn-w0">' + (r.w == null ? '<small>متره را وارد کنید</small>' : '<b>' + (r.w > 0 ? '+' : '') + toFa(r.w.toFixed(1)) + '٪</b>') + '</td></tr>').join('') + '</tbody></table></div>'
         + '<small class="rg-h">«رسیده» جمع بارهای پذیرفته و رسیدهای مستقیم انبار است؛ «موجودی» از خود انبار می‌آید و اگر عددی بنویسید همان حساب می‌شود. پرت منفی یعنی مصرف کمتر از متره (احتمال کم‌کاری یا خطای متره).</small>'

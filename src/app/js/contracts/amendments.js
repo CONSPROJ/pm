@@ -53,7 +53,7 @@
   const amdMn = v => toFa(Math.round(cbhMoney(v)).toLocaleString('en-US'));
   function amdCardHtml(D, latest){
     const ch = [];
-    if(D.time) ch.push('<div class="amd-c t"><span class="amd-ci">' + AMD_IC.t + '</span><div><small>زمان</small><b>' + (D.time.from ? '<s>' + toFa(D.time.from) + '</s><i>←</i>' : '') + toFa(D.time.to) + '</b></div>'
+    if(D.time) ch.push('<div class="amd-c t"><span class="amd-ci">' + AMD_IC.t + '</span><div><small>زمان</small><b>' + (D.time.from ? '<s>' + esc(toFa(D.time.from)) + '</s><i>←</i>' : '') + esc(toFa(D.time.to)) + '</b></div>'
       + (D.time.d ? '<em>' + (D.time.d > 0 ? '+' + toFa(D.time.d) + ' روز' : '−' + toFa(-D.time.d) + ' روز') + '</em>' : '') + '</div>');
     if(D.money) ch.push('<div class="amd-c ' + (D.money.sign < 0 ? 'mn' : 'm') + '"><span class="amd-ci">' + AMD_IC.m + '</span><div><small>مبلغ · ' + (D.money.sign < 0 ? 'کاهش' : 'افزایش') + '</small><b><s>' + amdTm(D.money.from) + '</s><i>←</i>' + amdTm(D.money.to) + ' <u>تومان</u></b></div>'
       + '<em>' + (D.money.sign < 0 ? '−' : '+') + amdTm(D.money.amt) + '</em></div>');
@@ -75,7 +75,7 @@
     }
     amdCardHtml.__ch = ch.length ? '<div class="amd-cl">' + ch.join('') + '</div>' : '';
     return '<li class="amd-a' + (latest ? ' last' : '') + '"><span class="amd-dot">' + toFa(D.n) + '</span>'
-      + '<div class="amd-card"><div class="amd-ch"><b>الحاقیهٔ ' + toFa(D.n) + '</b>' + (latest ? '<em class="amd-lt">آخرین</em>' : '') + (D.date ? '<small>' + toFa(D.date) + '</small>' : '')
+      + '<div class="amd-card"><div class="amd-ch"><b>الحاقیهٔ ' + toFa(D.n) + '</b>' + (latest ? '<em class="amd-lt">آخرین</em>' : '') + (D.date ? '<small>' + esc(toFa(D.date)) + '</small>' : '')
       /* ویرایش و حذف هر الحاقیه */
       + (D.id && (function(){ try{ return can('write.adm'); }catch(e){ return false; } })() ? '<span class="amd-act"><button type="button" data-amded="' + esc(D.id) + '" title="ویرایش این الحاقیه">ویرایش</button><button type="button" class="del" data-amddel="' + esc(D.id) + '" title="حذف این الحاقیه">حذف</button></span>' : '') + '</div>'
       + (ch.length ? '<div class="amd-cl">' + ch.join('') + '</div>' : '<div class="amd-none">تغییری برای این الحاقیه ثبت نشده است</div>')
@@ -105,7 +105,7 @@
       const rst = String(pick(x, AD.review) || ''), tone = /رد|اصلاح/.test(rst) ? 'bad' : /تای?ید|تأیید/.test(rst) ? 'ok' : rst ? 'open' : 'old';
       return '<div class="amh-r t-' + tone + (last ? ' cur' : '') + '" data-amh="' + esc(id) + '">'
         + '<span class="amh-n">' + toFa(D.n) + '</span>'
-        + '<div class="amh-c"><div class="amh-top"><b class="amh-t">الحاقیهٔ ' + toFa(D.n) + '</b>' + (last ? '<em class="amd-lt">آخرین</em>' : '') + (D.date ? '<span class="amh-dt">' + toFa(D.date) + '</span>' : '') + '<span class="amh-sp"></span>'
+        + '<div class="amh-c"><div class="amh-top"><b class="amh-t">الحاقیهٔ ' + toFa(D.n) + '</b>' + (last ? '<em class="amd-lt">آخرین</em>' : '') + (D.date ? '<span class="amh-dt">' + esc(toFa(D.date)) + '</span>' : '') + '<span class="amh-sp"></span>'
         +   (fl ? '<button type="button" class="amh-b" data-amhx="fl" aria-pressed="false">' + I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') + '<span>گردش</span></button>' : '')
         +   (ch ? '<button type="button" class="amh-b" data-amhx="ch" aria-pressed="false">' + I('<path d="M4 6h16M4 12h10M4 18h7"/>') + '<span>جزئیات</span></button>' : '')
         +   '<button type="button" class="amh-b" data-amhgo="' + esc(id) + '" title="کارت کامل این الحاقیه: گردش، رسیدگی، نظرات و ویرایش سند">' + I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>') + '<span>سند الحاقیه</span></button>'
@@ -143,7 +143,7 @@
         + (ed ? '<button type="button" class="amd-add" data-amdnew="' + esc(mid) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>الحاقیهٔ تازه</button>' : '') + '</div>'
         + '<div class="amd-ks">'
         +   kpi('مبلغ مؤثر', T.total ? amdTm(T.total) + ' <i>تومان</i>' : '—', T.add ? 'اصل ' + amdTm(T.base) + (T.add > 0 ? ' + ' : ' − ') + amdTm(Math.abs(T.add)) : '')
-        +   kpi('اتمام مؤثر', E.end ? toFa(E.end) : '—', E.by && E.end !== E.base ? 'با الحاقیهٔ ' + toFa(E.by) : (E.base ? 'طبق اصل قرارداد' : ''))
+        +   kpi('اتمام مؤثر', E.end ? esc(toFa(E.end)) : '—', E.by && E.end !== E.base ? 'با الحاقیهٔ ' + esc(toFa(E.by)) : (E.base ? 'طبق اصل قرارداد' : ''))
         +   '<button type="button" class="amd-k amd-kb" data-amdtbl="' + esc(mid) + '"><small>جدول بهای مؤثر</small><b>' + (eff.length ? toFa(eff.length) + ' ردیف' : 'خالی') + '</b><em>' + (eff.some(x => x.src) ? 'با تغییرات الحاقیه‌ها' : (eff.length ? 'دیدن جدول' : (ed ? 'افزودن ردیف' : ''))) + '</em></button>'
         + '</div>';
       /* ردیف‌های جدول بهای مؤثر روی خود کارت (نه فقط «۲ ردیف») */
@@ -243,9 +243,9 @@
           + fr + '<small class="af-hint">' + (AE.n ? 'مرحله از نوار گردش روی کارت الحاقیه عوض می‌شود؛ مسئولین بررسی از «ویرایش سند».' : 'مسئولین بررسی بعد از ثبت، با «ویرایش سند» تعیین می‌شوند.') + '</small>'; })();
     m.body.innerHTML = '<div class="af ' + (amdDesk ? 'af-2c' : 'af-1c') + ' amd-af">' + (amdDesk ? '<div class="af-main">' : '')
       + '<nav class="af-nav" aria-label="بخش‌های فرم">' + AMD_SEC.map((t, k) => '<button type="button" data-afgo="' + k + '"' + (k ? '' : ' class="on"') + '><i><span>' + toFa(k + 1) + '</span></i><b>' + t + '</b></button>').join('') + '</nav>'
-      + (AE.n ? '<div class="amd-edh"><span class="amd-edn">' + toFa(AE.n) + '</span><div><b>ویرایش الحاقیهٔ ثبت‌شده</b><small>' + (AE.date ? 'تاریخ الحاقیه ' + toFa(AE.date) : 'تاریخ الحاقیه ثبت نشده') + ' · مقادیر زیر از همین الحاقیه خوانده شده‌اند؛ هر کدام را اصلاح کنید و «ذخیره» بزنید.</small></div></div>' : '')
+      + (AE.n ? '<div class="amd-edh"><span class="amd-edn">' + toFa(AE.n) + '</span><div><b>ویرایش الحاقیهٔ ثبت‌شده</b><small>' + (AE.date ? 'تاریخ الحاقیه ' + esc(toFa(AE.date)) : 'تاریخ الحاقیه ثبت نشده') + ' · مقادیر زیر از همین الحاقیه خوانده شده‌اند؛ هر کدام را اصلاح کنید و «ذخیره» بزنید.</small></div></div>' : '')
       + aso(0, 'doc', 'one amd-c')
-      + '<div class="amd-now' + (AE.n ? ' pre' : '') + '"><div><small>مبلغ مؤثر ' + pre + '</small><b>' + (T.total ? amdTm(T.total) + ' تومان' : '—') + '</b></div><div><small>اتمام مؤثر ' + pre + '</small><b>' + (E.end ? toFa(E.end) : '—') + '</b></div><div><small>جدول بها</small><b>' + toFa(eff.length) + ' ردیف</b></div></div>'
+      + '<div class="amd-now' + (AE.n ? ' pre' : '') + '"><div><small>مبلغ مؤثر ' + pre + '</small><b>' + (T.total ? amdTm(T.total) + ' تومان' : '—') + '</b></div><div><small>اتمام مؤثر ' + pre + '</small><b>' + (E.end ? esc(toFa(E.end)) : '—') + '</b></div><div><small>جدول بها</small><b>' + toFa(eff.length) + ' ردیف</b></div></div>'
       + '<div class="amd-g2"><div class="field"><label>شمارهٔ الحاقیه</label><input type="text" data-amd="no" inputmode="numeric" value="' + toFa(AE.n || nx) + '"></div>'
       + '<div class="field"><label>تاریخ الحاقیه</label><input type="text" class="date-in" data-amd="date" value="' + esc(toFa(AE.date || '')) + '" placeholder="تاریخ امضای الحاقیه"></div></div>'
       + asc + aso(1, 'list', 'one amd-c')

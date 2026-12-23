@@ -526,7 +526,7 @@
           + '<div class="afr-adds"><div class="afr-adh">' + tgl(toFa(ad.length) + ' نسخهٔ قبلی') + '</div>'
           + '<div class="afr-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="afr ', 'class="afr afr-add ')).join('') + '</div></div></div>';
         return '<div class="afr-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
-          + '<div class="afr-adds"><div class="afr-adh">' + tgl(toFa(ad.length) + ' الحاقیه') + (E && E.end ? '<span>اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' (الحاقیه ' + toFa(E.by) + ')' : '') + '</span>' : '')
+          + '<div class="afr-adds"><div class="afr-adh">' + tgl(toFa(ad.length) + ' الحاقیه') + (E && E.end ? '<span>اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' (الحاقیه ' + esc(toFa(E.by)) + ')' : '') + '</span>' : '')
           + ((function(){ try{ return canEditAdm(k, row); }catch(e){ return false; } })() ? '<button type="button" class="afr-addend" data-ctaddend="' + esc(pick(row,AD.id)) + '">+ الحاقیهٔ تازه</button>' : '') + '</div>'
           + '<div class="afr-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="afr ', 'class="afr afr-add ')).join('') + '</div></div></div>';
       };

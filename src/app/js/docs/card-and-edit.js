@@ -54,7 +54,7 @@
     }else if(kind === 'contract'){
       if(pick(r,AD.cAdd)) rows.push(row('الحاقیه', 'شمارهٔ ' + esc(toFa(pick(r,AD.cAdd)))));
       rows.push(row('تاریخ شروع', esc(faDate(pick(r,AD.cStart)))));
-      try{ const E = cctEndOf(r); if(E.end) rows.push(row('تاریخ اتمام', esc(toFa(E.end)) + (E.end !== E.own && E.by ? ' <small>(تمدید با الحاقیه ' + toFa(E.by) + ')</small>' : ''))); }catch(e){}
+      try{ const E = cctEndOf(r); if(E.end) rows.push(row('تاریخ اتمام', esc(toFa(E.end)) + (E.end !== E.own && E.by ? ' <small>(تمدید با الحاقیه ' + esc(toFa(E.by)) + ')</small>' : ''))); }catch(e){}
       try{ const S = ctrEndState(r);
         if(S && S.done) rows.push(row('وضعیت کار', 'تکمیل‌شده' + (S.doneAt ? ' — ' + esc(toFa(S.doneAt)) : ''), 'ok'));
         else if(S && S.over) rows.push(row('جریمهٔ تأخیر', esc(toFa(S.over)) + ' روز × ' + esc(arToman(S.rate)) + ' = <b>' + esc(arToman(S.pen)) + ' تومان</b>' + (S.rateSet ? '' : ' <small>(نرخ پیش‌فرض: یک‌هزارم مبلغ)</small>'), 'bad'));

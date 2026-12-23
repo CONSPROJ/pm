@@ -78,7 +78,7 @@
     const rep = rm2.rep === 'daily' ? ' · هر روز، ' + toFa(rm2.repN) + ' نوبت' : rm2.rep === 'weekly' ? ' · هر هفته، ' + toFa(rm2.repN) + ' نوبت' : '';
     const to = rm2.to || [activeUserName()];
     const who = to.length === 1 ? (nameKey(to[0]) === nameKey(activeUserName()) ? 'برای خودم' : 'برای ' + esc(to[0])) : 'برای ' + toFa(to.length) + ' نفر';
-    return '<b>' + esc(wd) + '، ساعت ' + toFa(w.time) + '</b> <u>(' + rm2Rel(w.at) + ')</u> · ' + who + rep;
+    return '<b>' + esc(wd) + '، ساعت ' + esc(toFa(w.time)) + '</b> <u>(' + rm2Rel(w.at) + ')</u> · ' + who + rep;
   }
   const canRemind = () => { try{ return canAny('remind.use'); }catch(e){ return true; } };
   const canRemindOthers = () => { try{ return canAny('remind.others'); }catch(e){ return false; } };
@@ -186,7 +186,7 @@
       const ser = g.series && g.series.length > 1 ? g.series : null;
       const allIds = ser ? ser.reduce((a, x) => a.concat(x.ids), []) : g.ids;
       h += '<div class="rm2-it' + (pending ? '' : ' past') + '" data-rm2ids="' + esc(allIds.join(',')) + '" data-rm2first="' + esc(g.ids.join(',')) + '">'
-        + '<span class="rm2-tm"><b>' + toFa(rp.time || '') + '</b><u>' + esc(toFa(rp.date || '').slice(5)) + '</u></span>'
+        + '<span class="rm2-tm"><b>' + esc(toFa(rp.time || '')) + '</b><u>' + esc(toFa(rp.date || '').slice(5)) + '</u></span>'
         + '<span class="rm2-bd"><b>' + esc(pick(g.r,N.msg) || '') + '</b>'
         +   '<small>' + (toMe ? 'برای خودم' : '<span class="rm2-av">' + g.to.slice(0, 3).map(x => avatarHtml(x, 'xs', true)).join('') + '</span>'
               + esc(g.to.length === 1 ? g.to[0] : toFa(g.to.length) + ' نفر'))

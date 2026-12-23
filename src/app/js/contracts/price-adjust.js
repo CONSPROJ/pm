@@ -218,7 +218,7 @@
           return '<div class="cct-grp">'
             + one(G.main)
             + '<div class="cct-gx"><span>' + toFa(G.adds.length) + ' الحاقیه</span>'
-            +   (E.end ? '<b class="' + (left != null && left < 0 ? 'bad' : left != null && left <= 30 ? 'warn' : '') + '">اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' <small>(با الحاقیه ' + toFa(E.by) + ')</small>' : '') + '</b>' : '')
+            +   (E.end ? '<b class="' + (left != null && left < 0 ? 'bad' : left != null && left <= 30 ? 'warn' : '') + '">اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' <small>(با الحاقیه ' + esc(toFa(E.by)) + ')</small>' : '') + '</b>' : '')
             +   (E.base && E.end && E.base !== E.end ? '<s>' + esc(toFa(E.base)) + '</s>' : '')
             +   (can('write.adm') ? '<button type="button" class="pg-lk cct-amd" data-ctaddend="' + esc(String(pick(G.main, AD.id) || '')) + '">+ الحاقیهٔ تازه</button>' : '') + '</div>'
             + G.adds.map(r => one(r, true)).join('') + '</div>';

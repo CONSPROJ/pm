@@ -60,12 +60,12 @@
     if(tech.length) h += '<section class="pi-sec"><h3>مشخصات فنی</h3><div class="pi-tech">' + tech.map(x => '<div class="pi-ti"><span class="pi-tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (TI[x[0]] || 'M5 12h14') + '"/></svg></span><span><small>' + x[0] + '</small><b>' + x[1] + '</b></span></div>').join('') + '</div></section>';
     const my = pjMnyOf(p) || {}, tm = [['تاریخ شروع', p.start ? toFa(p.start) : ''], ['پایان برنامه‌ای', p.end ? toFa(p.end) : ''], ['زمان سپری‌شده', el != null ? faDur(el) : ''], ['مدت کل', tot ? faDur(tot) : ''],
       ['نوع قرارداد', esc(p.ctype || '')], ['مبلغ قرارداد', my.amount ? fmt(my.amount) + ' تومان' : ''], ['بودجهٔ کل', my.budget ? fmt(my.budget) + ' تومان' : '']].filter(x => x[1]);
-    const sch0 = (tp != null) ? '<div class="pi-sch"><span class="pi-sch-b"><i style="width:' + tp + '%"></i><em style="inset-inline-start:' + pr + '%" title="پیشرفت فیزیکی ' + toFa(Math.round(pr)) + '٪"></em></span><span class="pi-sch-l"><small>' + toFa(p.start) + '</small><b>' + (pr >= tp ? 'جلوتر از برنامه' : 'عقب‌تر از برنامه') + ' · ' + toFa(Math.abs(Math.round(pr - tp))) + '٪</b><small>' + toFa(p.end) + '</small></span></div>' : '';
+    const sch0 = (tp != null) ? '<div class="pi-sch"><span class="pi-sch-b"><i style="width:' + tp + '%"></i><em style="inset-inline-start:' + pr + '%" title="پیشرفت فیزیکی ' + toFa(Math.round(pr)) + '٪"></em></span><span class="pi-sch-l"><small>' + esc(toFa(p.start)) + '</small><b>' + (pr >= tp ? 'جلوتر از برنامه' : 'عقب‌تر از برنامه') + ' · ' + toFa(Math.abs(Math.round(pr - tp))) + '٪</b><small>' + esc(toFa(p.end)) + '</small></span></div>' : '';
     const left = (tot && el != null) ? tot - el : null;
     const sch = (tp != null) ? '<div class="pi-tl"><div class="pi-tl-b"><i class="t" style="width:' + tp + '%"></i><i class="p" style="width:' + pr + '%"></i>'
-        + '<span class="mk s" style="inset-inline-start:0"><em></em><b>شروع</b><small>' + toFa(p.start) + '</small></span>'
+        + '<span class="mk s" style="inset-inline-start:0"><em></em><b>شروع</b><small>' + esc(toFa(p.start)) + '</small></span>'
         + '<span class="mk n" style="inset-inline-start:' + tp + '%"><em></em><b>امروز</b><small>' + toFa(tp) + '٪ زمان</small></span>'
-        + '<span class="mk e" style="inset-inline-start:100%"><em></em><b>پایان</b><small>' + toFa(p.end) + '</small></span></div>'
+        + '<span class="mk e" style="inset-inline-start:100%"><em></em><b>پایان</b><small>' + esc(toFa(p.end)) + '</small></span></div>'
         + '<div class="pi-tl-s"><span class="' + (pr >= tp ? 'ok' : 'bad') + '">' + (pr >= tp ? 'جلوتر از برنامه' : 'عقب‌تر از برنامه') + ' · ' + toFa(Math.abs(Math.round(pr - tp))) + '٪</span>'
         + (left != null ? '<span>' + (left >= 0 ? faDur(left) + ' مانده' : faDur(-left) + ' گذشته از پایان') + '</span>' : '') + '<span>پیشرفت فیزیکی ' + toFa(Math.round(pr)) + '٪</span></div></div>' : '';
     void sch0;

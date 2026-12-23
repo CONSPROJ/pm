@@ -214,7 +214,7 @@
     const S = MK; if(!S) return; const svg = S.m.querySelector('.mk-svg'), pins = S.m.querySelector('.mk-pins'); if(!svg || !pins) return;
     svg.innerHTML = S.o.sh.filter(s => s.pg === S.pg && mkVisible(s)).sort((a, b) => (a.at || 0) - (b.at || 0)).map(s => mkShapeSvg(s)).join('') + '<g class="mk-live"></g>';
     const all = mkCmOrder();
-    pins.innerHTML = all.filter(c => c.pg === S.pg && mkVisible(c) && (S.filt !== 'open' || c.st !== 'done' || c.id === S.sel)).map(c => '<button type="button" class="mk-pin' + (c.st === 'done' ? ' done' : '') + (c.id === S.sel ? ' on' : '') + '" data-mkpin="' + esc(c.id) + '" style="left:' + (c.x * 100).toFixed(3) + '%;top:' + (c.y * 100).toFixed(3) + '%" title="' + esc((c.by || '') + ': ' + String(c.tx || '').slice(0, 80)) + '"><b>' + toFa(c.no) + '</b></button>').join('');
+    pins.innerHTML = all.filter(c => c.pg === S.pg && mkVisible(c) && (S.filt !== 'open' || c.st !== 'done' || c.id === S.sel)).map(c => '<button type="button" class="mk-pin' + (c.st === 'done' ? ' done' : '') + (c.id === S.sel ? ' on' : '') + '" data-mkpin="' + esc(c.id) + '" style="left:' + (c.x * 100).toFixed(3) + '%;top:' + (c.y * 100).toFixed(3) + '%" title="' + esc((c.by || '') + ': ' + String(c.tx || '').slice(0, 80)) + '"><b>' + esc(toFa(c.no)) + '</b></button>').join('');
     const cn = S.m.querySelector('.mk-cn'), op = S.o.cm.filter(c => c.st !== 'done').length; if(cn){ cn.hidden = !op; cn.textContent = toFa(op); }
     mkSide();
   }
@@ -231,7 +231,7 @@
     const shN = S.o.sh.length, ppl = Array.from(new Set(S.o.sh.concat(S.o.cm).map(x => x.by).filter(Boolean)));
     const one = c => { const mine = mkMine(c);
       return '<div class="mk-c' + (c.st === 'done' ? ' done' : '') + (c.id === S.sel ? ' on' : '') + '" data-mkc="' + esc(c.id) + '">'
-        + '<div class="mk-ch"><span class="mk-no">' + toFa(c.no) + '</span>' + (typeof avatarHtml === 'function' ? avatarHtml(c.by, 'xs', true) : '') + '<span class="mk-who"><b>' + esc(c.by || '—') + '</b><small>' + mkAgo(c.at) + (S.N > 1 ? ' · صفحهٔ ' + toFa(c.pg) : '') + '</small></span>'
+        + '<div class="mk-ch"><span class="mk-no">' + esc(toFa(c.no)) + '</span>' + (typeof avatarHtml === 'function' ? avatarHtml(c.by, 'xs', true) : '') + '<span class="mk-who"><b>' + esc(c.by || '—') + '</b><small>' + mkAgo(c.at) + (S.N > 1 ? ' · صفحهٔ ' + toFa(c.pg) : '') + '</small></span>'
         +   (c.st === 'done' ? '<em class="mk-dn">' + MK_IC.ok + 'حل شد</em>' : '') + '</div>'
         + '<p class="mk-ctx">' + esc(c.tx || '') + '</p>'
         + (c.rp || []).map(r => '<div class="mk-rp"><b>' + esc(r.by || '') + '</b><small>' + mkAgo(r.at) + '</small><p>' + esc(r.tx || '') + '</p>'

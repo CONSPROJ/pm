@@ -184,7 +184,7 @@
   function spChip(u){
     const o = sp.units.get(u) || {}, st = spStOf(o.st);
     return '<button type="button" class="sp-u st-' + st[0] + (sp.unit === u ? ' on' : '') + '" data-spu="' + esc(u) + '"><b>' + esc(toFa(u)) + '</b>'
-      + '<small>' + esc(o.own ? spSplit(o.own)[0] : st[1]) + '</small>' + (o.area ? '<i>' + toFa(o.area) + ' م.م</i>' : '') + '</button>';
+      + '<small>' + esc(o.own ? spSplit(o.own)[0] : st[1]) + '</small>' + (o.area ? '<i>' + esc(toFa(o.area)) + ' م.م</i>' : '') + '</button>';
   }
   function spFloorHtml(f){
     const units = f.units || [], zs = spZonesOwn(f.key), op = sp.open === f.key;
