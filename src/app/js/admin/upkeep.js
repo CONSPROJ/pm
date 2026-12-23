@@ -1,16 +1,16 @@
   /* ====== نگهداری سایت ======
      کارهای فنی که به اطلاعات پروژه‌ها نیاز ندارد: خطاهای برنامه، حالت نگهداری و نسخه‌های سایت (profile/old-versions.js).
-     مدیر سامانه این‌ها را در «امنیت و نگهداری» دارد؛ «پشتیبان فنی» فقط همین‌ها را می‌بیند. */
+     مدیر سامانه این‌ها را در «نگهداری» دارد؛ «پشتیبان فنی» فقط همین‌ها را می‌بیند. */
   const MAINT_MSG = 'سایت در حال به‌روزرسانی است؛ ثبت و ویرایش تا پایان امروز بسته است.';
   window.maintOpen = function(){
     const on = window.maintNow(), all = isTechUser(), may = all || !(on && on.all);
-    const m = fxModal('maintM', 'حالت نگهداری', 'برای روز انتقال یا تعمیر: همه سایت را می‌بینند ولی تا پایان کار چیزی ثبت نمی‌شود', '', false), B = m.querySelector('.fx-bd');
-    B.innerHTML = '<div class="upk"><p class="upk-s' + (on ? ' on' : '') + '"><b>' + (on ? 'روشن است' : 'خاموش است') + '</b><span>' + (on ? esc(on.by || '') + (on.all ? '، برای همهٔ پروژه‌ها' : '، برای همین پروژه') : 'همه می‌توانند ثبت و ویرایش کنند') + '</span></p>'
+    const m = fxModal('maintM', 'بستن موقت سایت', 'برای روز انتقال یا تعمیر: همه سایت را می‌بینند ولی تا پایان کار چیزی ثبت نمی‌شود', '', false), B = m.querySelector('.fx-bd');
+    B.innerHTML = '<div class="upk"><p class="upk-s' + (on ? ' on' : '') + '"><b>' + (on ? 'سایت بسته است' : 'سایت باز است') + '</b><span>' + (on ? esc(on.by || '') + (on.all ? '، برای همهٔ پروژه‌ها' : '، برای همین پروژه') : 'همه می‌توانند ثبت و ویرایش کنند') + '</span></p>'
       + (on ? '<p class="upk-m">' + esc(on.msg || '') + '</p>' : '<label class="upk-f"><span>پیامی که کاربران می‌بینند</span><textarea rows="3" data-upkm="1">' + MAINT_MSG + '</textarea></label>')
-      + '<div class="upk-b"><small>' + (on ? (may ? 'با خاموش کردن، ثبت برای همه باز می‌شود.' : 'مدیر اصلی یا پشتیبان فنی آن را روشن کرده و خودشان خاموش می‌کنند.') : (all ? 'برای همهٔ پروژه‌ها روشن می‌شود؛ خودتان می‌توانید کار کنید.' : 'فقط برای همین پروژه روشن می‌شود؛ خودتان می‌توانید کار کنید.')) + '</small>'
-      + (may ? '<button type="button"' + (on ? ' class="go"' : '') + ' data-upkgo="1">' + (on ? 'خاموش شود' : 'روشن شود') + '</button>' : '') + '</div></div>';
+      + '<div class="upk-b"><small>' + (on ? (may ? 'با باز کردن، همه دوباره می‌توانند ثبت کنند.' : 'مدیر اصلی یا پشتیبان فنی آن را روشن کرده و خودشان خاموش می‌کنند.') : (all ? 'برای همهٔ پروژه‌ها بسته می‌شود؛ خودتان می‌توانید کار کنید.' : 'فقط همین پروژه بسته می‌شود؛ خودتان می‌توانید کار کنید.')) + '</small>'
+      + (may ? '<button type="button"' + (on ? ' class="go"' : '') + ' data-upkgo="1">' + (on ? 'باز شود' : 'بسته شود') + '</button>' : '') + '</div></div>';
     B.onclick = async e => { const g = e.target.closest('[data-upkgo]'); if(!g) return; g.disabled = true;
-      try{ await window.maintSet(!on, on ? '' : B.querySelector('[data-upkm]').value.trim()); m.remove(); shrToast(on ? 'حالت نگهداری خاموش شد' : 'حالت نگهداری روشن شد'); try{ window.acRepaint(); }catch(er){} }
+      try{ await window.maintSet(!on, on ? '' : B.querySelector('[data-upkm]').value.trim()); m.remove(); shrToast(on ? 'سایت برای همه باز شد' : 'سایت برای دیگران بسته شد'); try{ window.acRepaint(); }catch(er){} }
       catch(er){ g.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } };
   };
   window.errLogOpen = function(){
@@ -72,7 +72,7 @@
   /* شمار خطاهای برنامه در ۷ روز اخیر، برای کنسول مدیریت (هر ۱۰ دقیقه یک بار) */
   window.pmErrCount = function(){ const S = window.pmErrCount; if(S.busy || (S.at && Date.now() - S.at < 600000)) return S.v;
     S.busy = true; const since = Date.now() - 7 * 86400000;
-    errRows(500, since)
+    S.p = errRows(500, since)
       .then(R => { R = R || []; S.v = {n: R.length, g: new Set(R.map(r => r.title)).size, u: new Set(R.map(r => r.from_name)).size}; })
       .catch(() => { S.v = S.v || null; }).finally(() => { S.busy = false; S.at = Date.now(); try{ window.wsRefresh && window.wsRefresh(); }catch(e){} });
     return S.v; };

@@ -41,22 +41,16 @@
   setTimeout(ptyLoad, 2400);
   const ptyCanEdit = () => { try{ return canAny('org.edit'); }catch(e){ return false; } };
   window.ptyOpen = function(){
-    let m = document.getElementById('ptyM'); if(m) m.remove();
     const ed = ptyCanEdit(), cur = Object.assign({}, ptyCol);
-    m = document.createElement('div'); m.id = 'ptyM'; m.className = 'modal-bg';
     const row = ([k, lb]) => '<div class="pty-r" data-ptyk="' + k + '"><span class="pty-sw"><i class="pty-av" style="--c:' + cur[k] + '"><i></i></i></span>'
       + '<span class="pty-t"><b>' + esc(lb) + '</b><em class="pty-tag" style="--c:' + cur[k] + '"><i></i>' + esc(lb) + '</em></span>'
       + '<label class="pty-in"><input type="color" value="' + esc(cur[k]) + '"' + (ed ? '' : ' disabled') + ' aria-label="رنگ ' + esc(lb) + '"><code dir="ltr">' + esc(cur[k]) + '</code></label></div>';
-    m.innerHTML = '<div class="modal pty-m" role="dialog" aria-label="رنگ طرف‌ها"><div class="pty-hd"><div><b>رنگ طرف‌ها</b><small>رنگ هر نوع طرف در کارت‌ها، حلقهٔ دور عکس، برچسب نوع و نشان‌ها — برای همهٔ کاربران این پروژه</small></div><button type="button" class="pty-x" data-ptyx aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      + '<div class="pty-l">' + PTY_LB.map(row).join('') + '</div>'
-      + (ed ? '<div class="pty-f"><button type="button" class="pty-b" data-ptyreset>رنگ‌های پیش‌فرض</button><button type="button" class="pty-b pri" data-ptysave>ثبت برای همه</button></div>'
-            : '<div class="pty-f"><small>فقط مدیر سامانه یا دارندهٔ اجازهٔ «ویرایش ساختار» می‌تواند رنگ‌ها را عوض کند.</small></div>')
-      + '</div>';
-    document.body.appendChild(m);
+    const m = fxModal('ptyM', 'رنگ طرف‌ها', 'رنگ کارت، حلقهٔ دور عکس و برچسب هر طرف؛ برای همهٔ کاربران این پروژه', '<div class="pty-l">' + PTY_LB.map(row).join('') + '</div>'
+      + '<div class="pty-f">' + (ed ? '<button type="button" class="mini" data-ptyreset>رنگ‌های پیش‌فرض</button><button type="button" class="mini go" data-ptysave>ذخیره</button>' : '<small>فقط مدیر سامانه یا دارندهٔ اجازهٔ «ویرایش ساختار» می‌تواند رنگ‌ها را عوض کند.</small>') + '</div>');
     const paintRow = (r, c) => { r.querySelectorAll('[style*="--c"]').forEach(x => x.style.setProperty('--c', c)); const cd = r.querySelector('code'); if(cd) cd.textContent = c; const ip = r.querySelector('input'); if(ip && ip.value !== c) ip.value = c; };
     m.addEventListener('input', e => { const ip = e.target.closest('input[type="color"]'); if(!ip) return; const r = ip.closest('[data-ptyk]'); cur[r.dataset.ptyk] = ip.value; paintRow(r, ip.value); document.documentElement.style.setProperty('--ty-' + r.dataset.ptyk, ip.value); });
     m.addEventListener('click', async e => {
-      if(e.target === m || e.target.closest('[data-ptyx]')){ ptyApply(); m.remove(); return; }
+      if(e.target === m || e.target.closest('[data-fxx]')){ ptyApply(); return; }
       if(e.target.closest('[data-ptyreset]')){ Object.assign(cur, PTY_DEF); m.querySelectorAll('[data-ptyk]').forEach(r => { paintRow(r, cur[r.dataset.ptyk]); document.documentElement.style.setProperty('--ty-' + r.dataset.ptyk, cur[r.dataset.ptyk]); }); return; }
       const sv = e.target.closest('[data-ptysave]'); if(!sv) return;
       sv.disabled = true;

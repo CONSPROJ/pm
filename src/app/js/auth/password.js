@@ -13,7 +13,7 @@
      همهٔ مقایسه‌ها و تغییر رمزها فقط روی سرور انجام می‌شود (bcrypt،
      قفل موقت بعد از ۵ تلاش ناموفق). هیچ هشی به مرورگر نمی‌آید و
      مسیر قدیمیِ خواندن هش از جدول کاربران حذف شده است. */
-  const PW_MIN = pmRule('pwMin', 8);
+  const PW_MIN = () => pmRule('pwMin', 8);
   const USER_EPOCH_KEY = 'siteLogM.userEpoch.v1';
   async function supaRpc(fn, args){
     return await supaFetch('rpc/' + fn, {
@@ -43,7 +43,7 @@
   }
   const changePass  = (name, oldHash, newHash) => authRpc('change_pass', {p_name: name, p_old: oldHash || '', p_new: newHash});
   function pwWeakMsg(p){
-    if(String(p || '').length < PW_MIN) return 'رمز باید حداقل ' + toFa(PW_MIN) + ' نویسه باشد.';
+    if(String(p || '').length < PW_MIN()) return 'رمز باید حداقل ' + toFa(PW_MIN()) + ' نویسه باشد.';
     if(/^(\d)\1+$/.test(p) || /^(0123|1234|2345|3456|4567|5678|6789)/.test(p) || p === '00000000' || p === '12345678')
       return 'این رمز خیلی ساده است؛ ترکیب دیگری انتخاب کنید.';
     return '';

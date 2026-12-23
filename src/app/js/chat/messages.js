@@ -20,7 +20,7 @@
       prev: String(prevText || '')
     }]).slice(-20);
   }
-  const MSG_EDIT_WINDOW_H = pmRule('msgEditH', 24);
+  const MSG_EDIT_WINDOW_H = () => pmRule('msgEditH', 24);
 
   function msgAgeHours(r){
     const p = (typeof stampParts === 'function') ? stampParts(pick(r,N.time)) : null;
@@ -40,7 +40,7 @@
     if(String(pick(r,N.msg) || '') === MSG_DELETED) return false;
     if(isAdminUser()) return true;
     if(nameKey(pick(r,N.from)) !== nameKey(activeUserName())) return false;
-    return msgAgeHours(r) <= MSG_EDIT_WINDOW_H;
+    return msgAgeHours(r) <= MSG_EDIT_WINDOW_H();
   }
 
   let lastChatSig = '';

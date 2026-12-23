@@ -178,7 +178,7 @@
       + (og.edit ? '<div class="ogc-edh">«+» روی هر کارت یا قاب، زیرمجموعهٔ تازه می‌سازد (نیروی هر کارفرما، مشاور، ناظر یا هر واحد)؛ یک نفر می‌تواند چند جای چارت بیاید. با زدن هر کارت، همان کارت ویرایش می‌شود. برای تعیین سرپرست کاربران، کارتشان را بکشید و روی سرپرست رها کنید.</div>' : '')
       + (og.ctx === 'desk' && window.ogReqListHtml ? ogReqListHtml() + (window.onbPropHtml ? onbPropHtml() : '') : '')
       + (og.ctx !== 'desk' && ogCanEdit() ? '<div class="ogc-deskh">ویرایش چارت، جایگاه افراد و تأییدها در <button type="button" data-ogdesk="1">میز کار ← چارت سازمانی</button></div>' : '')
-      + '<div class="ogc-lg">' + S.map(x => '<span style="--sc:' + OG_SC[x.k] + '"><i></i>' + esc(x.t) + '</span>').join('') + (adm ? '<small>ترتیب سمت‌ها، سرپرست و طبقات هر نفر در «کاربران و دسترسی ← دسترسی‌ها ← سمت‌ها» تعیین می‌شود</small>' : '') + '</div>'
+      + '<div class="ogc-lg">' + S.map(x => '<span style="--sc:' + OG_SC[x.k] + '"><i></i>' + esc(x.t) + '</span>').join('') + (adm ? '<small>ترتیب سمت‌ها، سرپرست و طبقات هر نفر در «مدیریت سامانه ← دسترسی‌ها» تعیین می‌شود</small>' : '') + '</div>'
       + (og.edit ? '<div class="ogc-rootdrop" data-ogk="g:root">برای بیرون آوردن یک گروه یا کارت از زیر گروه دیگر، آن را این‌جا رها کنید (سطح اول)</div>' : '')
       + body + '</div>';
   }

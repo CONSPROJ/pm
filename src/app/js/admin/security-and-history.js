@@ -1,5 +1,5 @@
   /* ====== امنیت و پشتیبان (فقط ادمین) ======
-     • وضعیت امنیت سرور: مرحلهٔ ۱ (نشست امن) و مرحلهٔ ۲ (جدول‌های بسته)
+     • وضعیت سرور: کدام به‌روزرسانی‌های پایگاه داده نصب است (admin/overview.js)
      • دانلود پشتیبان کامل: همهٔ جدول‌ها در یک فایل JSON
      • بازگردانی از همان فایل: ردیف‌های موجود با نسخهٔ فایل جایگزین و
        ردیف‌های گم‌شده اضافه می‌شوند؛ هیچ ردیفی حذف نمی‌شود. پیش از
@@ -13,24 +13,14 @@
   const BK_APP = 'site-pm-backup';
   const bkTables = () => { const out = []; try{ DBX_TABLES.forEach(g => g[1].forEach(([t, lb]) => out.push([t, lb]))); }catch(e){} return out; };
   function bkPanelHtml(){
+    const root = (function(){ try{ return isRootUser(); }catch(e){ return false; } })(), card = (cls, id, ic, t, d, btn, more) => '<div class="bk-card' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><div class="bk-h"><span class="bk-ic">' + ic + '</span><span class="bk-tx"><b>' + t + '</b><small>' + d + '</small></span>' + (btn ? '<span class="bk-btns">' + btn + '</span>' : '') + '</div>' + more + '</div>';
+    setTimeout(srvPaint, 0);
     return '<div class="bk">'
-      + '<div class="bk-card" id="bkStatus"><div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span><b>وضعیت امنیت سرور</b>'
-      +   '<small>نشان می‌دهد به‌روزرسانی‌های امنیتی پایگاه‌داده اجرا شده‌اند یا نه.</small></span>'
-      +   '<button type="button" class="mini" data-bkcheck="1">بررسی وضعیت</button></div>'
-      +   '<div class="bk-st" id="bkStBody"><div class="bk-row"><i></i><span>برای دیدن وضعیت «بررسی وضعیت» را بزنید.</span></div></div></div>'
-      + '<div class="bk-card"><div class="bk-h"><span class="bk-ic">' + BK_I.db + '</span><span><b>دانلود پشتیبان کامل</b>'
-      +   '<small>همهٔ داده‌های سامانه (' + toFa(bkTables().length) + ' جدول) در یک فایل. هفته‌ای یک بار بگیرید و جایی امن، بیرون از این سایت نگه دارید. رمزها در فایل نیستند.</small></span>'
-      +   '<span class="bk-btns"><button type="button" class="mini go" data-bkdown="1">' + UP_I.dl + 'پشتیبان همین پروژه</button>'
-      +   ((function(){ try{ return isRootUser(); }catch(e){ return false; } })() ? '<button type="button" class="mini go" data-bkdownall="1">' + UP_I.dl + 'پشتیبان کل سامانه (همهٔ پروژه‌ها)</button>' : '') + '</span></div>'
-      +   '<div class="bk-prog" id="bkDownProg" hidden></div></div>'
-      + '<div class="bk-card warn"><div class="bk-h"><span class="bk-ic">' + BK_I.restore + '</span><span><b>بازگردانی از فایل پشتیبان</b>'
-      +   '<small>فقط فایلی که از همین بخش دانلود شده. ردیف‌های موجود با نسخهٔ فایل جایگزین و ردیف‌های گم‌شده اضافه می‌شوند؛ چیزی پاک نمی‌شود. پیش از شروع، خودکار یک پشتیبان از وضعیت فعلی دانلود می‌شود.</small></span>'
-      +   '<button type="button" class="mini" data-bkpick="1">انتخاب فایل…</button></div>'
-      +   '<div id="bkRestore"></div></div>'
-      + '<div class="bk-card"><div class="bk-h"><span class="bk-ic">' + BK_I.restore + '</span><span><b>سابقهٔ تغییرات</b>'
-      +   '<small>هر افزودن، ویرایش و حذف (چه کسی، چه زمانی، از چه به چه) و هر ورود، خروج، رمز اشتباه و تغییر رمز با دستگاه و IP. فقط ادمین می‌بیند و پاک‌شدنی نیست.</small></span>'
-      +   '<button type="button" class="mini" data-audload="1">نمایش</button></div>'
-      +   '<div id="audBox"></div></div>'
+      + card('', '', BK_I.db, 'گرفتن پشتیبان', 'همهٔ داده‌ها در یک فایل. آن را جایی بیرون از این سایت نگه دارید؛ رمزها در فایل نیستند.',
+          '<button type="button" class="mini go" data-bkdown="1">' + UP_I.dl + (root ? 'همین پروژه' : 'گرفتن پشتیبان') + '</button>' + (root ? '<button type="button" class="mini go" data-bkdownall="1">' + UP_I.dl + 'همهٔ پروژه‌ها</button>' : ''), '<div class="bk-prog" id="bkDownProg" hidden></div>')
+      + card(' warn', '', BK_I.restore, 'برگرداندن از پشتیبان', 'چیزی پاک نمی‌شود: ردیف‌های موجود با فایل یکی و ردیف‌های گم‌شده اضافه می‌شوند. پیش از شروع، خودکار یک پشتیبان از وضعیت فعلی گرفته می‌شود.', '<button type="button" class="mini" data-bkpick="1">انتخاب فایل…</button>', '<div id="bkRestore"></div>')
+      + card('', 'bkStatus', BK_I.shield, 'وضعیت سرور', 'سرور هر چه کامل‌تر باشد، دسترسی‌ها محکم‌تر اجرا می‌شود.', '<button type="button" class="mini" data-srvre="1">بررسی دوباره</button>', '<div class="srv" id="srvBox"></div>')
+      + card('', '', BK_I.restore, 'سابقهٔ تغییرات', 'هر افزودن، ویرایش و حذف؛ از چه به چه. فقط مدیر می‌بیند و پاک‌شدنی نیست.', '<button type="button" class="mini" data-audload="1">نمایش</button>', '<div id="audBox"></div>')
       + '</div>';
   }
   /* ====== سابقهٔ تغییرات هر سند ======
@@ -155,49 +145,6 @@
     }
     b.disabled = false;
   });
-  function bkRow(ok, txt, sub){
-    return '<div class="bk-row ' + (ok === true ? 'ok' : ok === false ? 'bad' : '') + '"><i></i><span><b>' + txt + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
-  }
-  async function bkStatusPaint(){
-    const box = document.getElementById('bkStBody'); if(!box) return;
-    box.innerHTML = bkRow(null, 'در حال بررسی…');
-    const w = await window.pmWhoami();
-    const me = activeUserName();
-    let h = '';
-    if(!w || !w.v){
-      h += bkRow(false, 'مرحلهٔ ۱ (نشست امن) اجرا نشده', 'فایل security_phase1.sql را در Supabase ← SQL Editor اجرا کنید، بعد از سایت خارج و دوباره وارد شوید.');
-      h += bkRow(false, 'جدول‌ها برای همه بازند', 'بعد از مرحلهٔ ۱، مرحلهٔ ۲ را اجرا کنید.');
-    }else{
-      h += bkRow(true, 'مرحلهٔ ۱ اجرا شده؛ تابع‌های رمز فقط برای ادمین');
-      h += (w.name && nameKey(w.name) === nameKey(me))
-        ? bkRow(true, 'نشست امن کار می‌کند ✓', 'سرور شما را «' + esc(w.name) + '»' + (w.admin ? ' (ادمین)' : '') + ' می‌شناسد.')
-        : bkRow(false, 'سرور این نشست را نمی‌شناسد', 'یک بار از سایت خارج و دوباره وارد شوید، بعد دوباره بررسی کنید.');
-      h += w.locked
-        ? bkRow(true, 'مرحلهٔ ۲ اجرا شده؛ جدول‌ها بسته‌اند', 'بدون ورود چیزی خوانده یا نوشته نمی‌شود و پیام خصوصی را فقط فرستنده و گیرنده می‌بینند.')
-        : bkRow(false, 'مرحلهٔ ۲ هنوز اجرا نشده؛ جدول‌ها برای همه بازند',
-            (w.name && nameKey(w.name) === nameKey(me)) ? 'آماده است: اول «دانلود پشتیبان» بزنید، بعد security_phase2.sql را اجرا کنید.' : 'اول باید «نشست امن» سبز شود.');
-    }
-
-      /* بررسی‌های بعدی: گزارش کار سرور، دسترسی سند به سند، پشتیبان، تعداد ادمین‌ها و ورودهای ناموفق */
-      const probe = async (fn) => { try{ await fn(); return true; }catch(e){ return /404|PGRST20[12]|does not exist|Could not find/i.test(String(e && e.message || e)) ? false : null; } };
-      const audOk = await probe(() => supaFetch('audit_log?select=id&limit=1', {prefer: 'return=representation'}));
-      h += audOk ? bkRow(true, 'گزارش کار سرور فعال است', 'هر تغییر با نام انجام‌دهنده در سرور ثبت می‌شود.' + ' برای پوشش همهٔ جدول‌ها audit_all.sql هم باید اجرا شده باشد.')
-        : bkRow(false, 'گزارش کار سرور فعال نیست', 'security_phase4.sql و سپس audit_all.sql را اجرا کنید.');
-      const docOk = await probe(() => supaFetch('rpc/pm_can', {method: 'POST', body: {k: 'doc.read', def_lv: [1], def_roles: []}}));
-      h += docOk ? bkRow(true, 'دسترسی سند به سند در سرور اعمال می‌شود', 'صورت وضعیت و قرارداد فقط برای کسانی که اجازه دارند از سرور فرستاده می‌شود.')
-        : bkRow(false, 'دسترسی سند به سند فقط در مرورگر است', 'security_docs.sql را اجرا کنید تا سرور هم آن را اعمال کند (پیش از آن پشتیبان بگیرید).');
-      const posOk = await probe(() => supaFetch('rpc/pm_pos_admin', {method: 'POST', body: {}}));
-      h += posOk ? bkRow(true, 'صفحهٔ «دسترسی‌ها» روی سرور هم اعمال می‌شود', 'درجهٔ هر سمت و بالادستِ هر بخش را سرور هم می‌شناسد.')
-        : bkRow(false, 'درجهٔ سمت‌ها و بالادست‌ها فقط در مرورگر است', 'access_positions.sql را اجرا کنید تا سرور هم از صفحهٔ «دسترسی‌ها» پیروی کند.');
-      try{ const S = (window.pmSecState && window.pmSecState()) || {}; const ago = S.bk && S.bk.d ? daysSince(S.bk.d) : null;
-        h += ago == null ? bkRow(false, 'هنوز پشتیبانی ثبت نشده', 'از همین صفحه «دانلود پشتیبان» بزنید و فایل را بیرون از سرور نگه دارید.')
-          : bkRow(ago <= 1, 'آخرین پشتیبان ' + (ago === 0 ? 'امروز' : toFa(ago) + ' روز پیش'), ago > 1 ? 'دست‌کم هر روز یک پشتیبان بگیرید.' : '');
-        if(S.fail) h += bkRow(S.fail < 5, toFa(S.fail) + ' ورود ناموفق در ۲۴ ساعت اخیر', S.lock ? toFa(S.lock) + ' حساب قفل شد' : ''); }catch(e){}
-      try{ const A = Array.from(new Set((ADMIN_USERS || []).concat((peopleRows || []).filter(p => p && p.active !== false && +p.level === 1).map(p => p.name))));
-        h += bkRow(A.length <= 2, toFa(A.length) + ' مدیر سامانه', A.length > 2 ? 'تعداد ادمین‌ها را کم نگه دارید: ' + esc(A.join('، ')) : esc(A.join('، '))); }catch(e){}
-      try{ const P = (peopleRows || []).filter(p => p && p.active !== false && p.must_change); if(P.length) h += bkRow(null, toFa(P.length) + ' نفر هنوز رمز اولیه را عوض نکرده‌اند', esc(P.map(p => p.name).slice(0, 8).join('، '))); }catch(e){}
-    box.innerHTML = h;
-  }
   /* همهٔ ردیف‌های یک جدول، صفحه‌به‌صفحه و با ترتیب ثابت */
   async function bkFetchTable(t, onRows, pid){
     const H = pid ? {headers: {'x-pm-project': pid}} : {};
@@ -259,7 +206,6 @@
     return out;
   }
   document.addEventListener('click', async e => {
-    if(e.target.closest && e.target.closest('[data-bkcheck]')){ bkStatusPaint(); return; }
     const da = e.target.closest && e.target.closest('[data-bkdownall]');
     if(da){
       let r = false; try{ r = isRootUser(); }catch(er){} if(!r){ showDialog('warn', 'دسترسی ندارید', 'پشتیبان کل سامانه فقط برای مدیر اصلی است.'); return; }

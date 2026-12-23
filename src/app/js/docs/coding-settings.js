@@ -70,7 +70,7 @@
       + '</div>'; };
     let dcCxCur = (dcCfg().cx || []).slice();
     const repaint = () => { const cur = read(), keep = window.__dcCfg; window.__dcCfg = Object.assign({}, keep || {}, cur); body().innerHTML = paint(dcCfg()); window.__dcCfg = keep; pane(dcPane); };
-    const m = fxModal('dcM', 'سیستم کدینگ اسناد', 'شناسهٔ یکتای هر سند و نام فایل‌ها؛ همهٔ فرم‌ها، ترانسمیتال و نام فایل‌ها از همین‌جا پیروی می‌کنند', paint(dcCfg()), true);
+    const m = fxModal('dcM', 'شماره‌گذاری اسناد', 'شناسهٔ یکتای هر سند و نام فایل‌ها؛ همهٔ فرم‌ها، ترانسمیتال و نام فایل‌ها از همین‌جا پیروی می‌کنند', paint(dcCfg()), true);
     const pane = k => { dcPane = k; m.querySelectorAll('[data-dcnav]').forEach(b => { const on = b.dataset.dcnav === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); m.querySelector('.dc-set').dataset.pane = k; };
     pane(dcPane);
     const body = () => m.querySelector('.dc-set').parentElement;
@@ -145,7 +145,7 @@
       return '<div class="pct-t" data-pctk="' + k + '">' + Object.keys(base).map(st => '<label class="pct-r' + (sk.has(st) ? ' off' : '') + '"><span class="pct-n"><b>' + esc(st || 'دریافت (بدون وضعیت)') + '</b><em class="en" dir="ltr">' + esc(EN[st] || '') + '</em></span>'
         + '<span class="pct-v"><input type="number" min="0" max="100" step="5" data-pcts="' + esc(st) + '" value="' + esc(String(M[st])) + '"' + (adm ? '' : ' disabled') + '><u>٪</u></span>'
         + '<span class="pct-u"><input type="checkbox" data-pctu="' + esc(st) + '"' + (sk.has(st) ? '' : ' checked') + (adm ? '' : ' disabled') + '><small>در این پروژه</small></span></label>').join('') + '</div>'; };
-    const m = fxModal('pctM', 'درصدهای پیشرفت (WBS)', 'وزن هر مرحله در درصد پیشرفت و نمودارها؛ مرحله‌ای که در این فاز پروژه کاربرد ندارد را خاموش کنید', '<div class="pct-w"><nav class="pct-tabs">' + K.map((x, i) => '<button type="button" class="' + (i ? '' : 'on') + '" data-pcttab="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav><div class="pct-b">' + tab('statement') + '</div>'
+    const m = fxModal('pctM', 'وزن مراحل در پیشرفت', 'وزن هر مرحله در درصد پیشرفت و نمودارها؛ مرحله‌ای که در این فاز پروژه کاربرد ندارد را خاموش کنید', '<div class="pct-w"><nav class="pct-tabs">' + K.map((x, i) => '<button type="button" class="' + (i ? '' : 'on') + '" data-pcttab="' + x[0] + '">' + x[1] + '</button>').join('') + '</nav><div class="pct-b">' + tab('statement') + '</div>'
       + (adm ? '<div class="pct-f"><button type="button" class="mini" data-pctreset="1">پیش‌فرض سامانه</button><button type="button" class="mini go" data-pctsave="1">ذخیره برای این پروژه</button></div>' : '<p class="pct-ro">فقط مدیر سامانه تغییر می‌دهد.</p>') + '</div>', false), B = m.querySelector('.fx-bd'); let cur = 'statement';
     B.addEventListener('click', async e => { const tb = e.target.closest('[data-pcttab]'); if(tb){ cur = tb.dataset.pcttab; B.querySelectorAll('[data-pcttab]').forEach(x => x.classList.toggle('on', x === tb)); B.querySelector('.pct-b').innerHTML = tab(cur); return; }
       if(e.target.closest('[data-pctreset]')){ try{ await window.coRuleSet({['pct.' + cur]: null, ['pct.skip.' + cur]: null}); B.querySelector('.pct-b').innerHTML = tab(cur); shrToast('پیش‌فرض سامانه برگشت'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); } return; }

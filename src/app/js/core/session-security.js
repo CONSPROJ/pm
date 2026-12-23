@@ -22,7 +22,7 @@
   /* تنظیم در بخش «امنیت و پشتیبان» مدیریت کاربران */
   function secBox(){
     const host = document.getElementById('secIdleBox'); if(!host) return;
-    host.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span><b>خروج خودکار پس از بی‌کاری</b><small>اگر کسی مدتی با سامانه کار نکند، روی همهٔ دستگاه‌ها خودکار خارج می‌شود (برای گوشی‌ها و رایانه‌های مشترک).</small></span></div>'
+    host.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span class="bk-tx"><b>خروج خودکار پس از بی‌کاری</b><small>اگر کسی مدتی با سامانه کار نکند، روی همهٔ دستگاه‌ها خودکار خارج می‌شود (برای گوشی‌ها و رایانه‌های مشترک).</small></span></div>'
       + '<div class="wh-seg sec-seg">' + [[0,'خاموش'],[15,'۱۵ دقیقه'],[30,'۳۰ دقیقه'],[60,'۱ ساعت'],[240,'۴ ساعت']].map(([v, t]) => '<button type="button" data-secidle="' + v + '" class="' + (sec.idle === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   }
   new MutationObserver(() => { const h = document.getElementById('bkStatus'); if(h && !document.getElementById('secIdleBox')){ h.insertAdjacentHTML('afterend', '<div class="bk-card" id="secIdleBox"></div>'); secBox(); }
@@ -42,7 +42,9 @@
       if(pg && /ok/.test(pg.className) && /ذخیره شد/.test(pg.textContent)){ clearInterval(tick); ndPost(ndRow(BKR_KIND, 'BK-' + todayShamsi(), {date: todayShamsi(), at: Date.now()})).catch(() => {}); sec.bk = {d: todayShamsi(), at: Date.now()}; } }, 1000);
   });
   /* برای خانهٔ ادمین: آخرین پشتیبان و ورودهای ناموفق ۲۴ ساعت اخیر */
-  async function secHomeLoad(){
+  /* هر ده دقیقه یک بار از سرور؛ فراخوانی‌های میان راه منتظر همان یکی می‌مانند */
+  function secHomeLoad(){ if(!sec.homeP) sec.homeP = secHomeLoad0().finally(() => { sec.homeP = null; }); return sec.homeP; }
+  async function secHomeLoad0(){
     if(sec.homeT && Date.now() - sec.homeT < 600000) return; sec.homeT = Date.now();
     try{ const r = await supaFetch('nudges?select=' + NUDGE_COLS + '&kind=eq.' + encodeURIComponent(BKR_KIND) + '&order=created_at.desc&limit=1');
       if(r && r[0]){ const o = JSON.parse(pick(fromSupa('nudges', r[0]), N.msg) || '{}'); sec.bk = o; } else sec.bk = {d: ''}; }catch(e){ sec.bk = sec.bk || null; }
@@ -64,7 +66,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-h3sec]'); if(!b) return;
     e.stopPropagation();
-    h3Open('settings', 'sec', 'امنیت و پشتیبان');
+    h3Open('settings', 'sec', 'پشتیبان و امنیت');
     if(b.dataset.h3sec === 'aud') setTimeout(() => { const x = document.querySelector('[data-audload]'); if(x){ x.click(); x.scrollIntoView({block: 'start', behavior: 'smooth'}); } }, 700);
   }, true);
 
@@ -121,9 +123,9 @@
     const box = document.getElementById('bkCloudBox'); if(!box) return;
     if(load && !bkc.list){ bkc.list = []; bkCloudList().then(() => bkCloudPaint()); }
     const L = (bkc.list || []).filter(o => o.url);
-    box.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.db + '</span><span><b>پشتیبان در فضای ابری</b><small>'
-      + (bkPrivate() ? 'نسخه در فضای ابری خصوصی (S3) ذخیره می‌شود و از هر دستگاهی قابل دانلود و بازگردانی است.' : 'فقط وقتی مقصد آپلود «فضای ابری S3» (خصوصی) باشد فعال است؛ فضای سامانه عمومی است و پشتیبان همهٔ داده‌ها نباید آنجا برود.') + '</small></span>'
-      + '<button type="button" class="mini go" data-bkcloud="1"' + (bkPrivate() && !bkc.busy ? '' : ' disabled') + '>' + (bkc.busy ? 'در حال ذخیره…' : 'ذخیره در فضای ابری') + '</button></div>'
+    box.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.db + '</span><span class="bk-tx"><b>پشتیبان در فضای ابری</b><small>'
+      + (bkPrivate() ? 'یک نسخه در فضای ابری خصوصی می‌ماند و از هر دستگاهی می‌شود آن را گرفت و برگرداند.' : 'اول در «محل نگهداری فایل‌ها» یک فضای ابری خصوصی تنظیم کنید. فضای فعلی عمومی است و پشتیبان نباید آنجا برود.') + '</small></span>'
+      + '<span class="bk-btns"><button type="button" class="mini go" data-bkcloud="1"' + (bkPrivate() && !bkc.busy ? '' : ' disabled') + '>' + (bkc.busy ? 'در حال ذخیره…' : 'ذخیره در فضای ابری') + '</button></span></div>'
       + (bkPrivate() ? '<div class="bkc-pw"><span>' + (bkPassGet() ? 'رمز پشتیبان روی این دستگاه تعیین شده؛ فایل‌ها رمزگذاری‌شده بارگذاری می‌شوند.' : 'رمز پشتیبان روی این دستگاه تعیین نشده. فایل‌ها پیش از بارگذاری با این رمز قفل می‌شوند.') + '</span><button type="button" class="mini" data-bkpass="1">' + (bkPassGet() ? 'تغییر رمز' : 'تعیین رمز') + '</button></div>'
           + '<label class="wh-ck bkc-auto"><input type="checkbox" data-bkauto="1"' + (sec.autoBk ? ' checked' : '') + '><span>پشتیبان خودکار روزانه در فضای ابری <small>(روی دستگاه ادمینی که رمز را دارد)</small></span></label>' : '')
       + (bkc.msg ? '<div class="bk-prog ' + (/✓/.test(bkc.msg) ? 'ok' : /نشد/.test(bkc.msg) ? 'bad' : '') + '">' + esc(bkc.msg) + '</div>' : '')

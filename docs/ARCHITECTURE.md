@@ -50,6 +50,7 @@
 | مرحلهٔ پروژه | جدول `PH_SC` در `workbench/phases` (هر مرحله: بخش‌های لازم، کنار رفتنی، و آنچه هر گروه اول می‌بیند)؛ خواندن `phNow()`، نام `phT(k)`، عوض کردن فقط `phAsk` سپس `phApply`. مرحله هیچ‌وقت دسترسی نمی‌دهد |
 | تحویل واحد | `spaces/handover`: `unInfo(u)` حال هر واحد (برگه، ایراد باز، ضمانت، درخواست)، `fxSnagOpen(u)` پنجرهٔ تیم، `unMineOpen()` صفحهٔ مالک. درخواست مالک `پیشنهاد اصلاح` با `k='unit'` است و با پذیرش یک `ایراد تحویل` با شناسهٔ `q`+کلید می‌شود؛ جای دیگری ذخیره نشود |
 | قاعدهٔ پروژه | خواندن `pmRule(k, پیش‌فرض)`، نوشتن `coRuleSet({k: v})` (null یعنی برگشت به پیش‌فرض) در `workbench/modules` |
+| کنسول مدیریت | بخش‌ها و ابزارها: `AC_SECS`، `AC_GS`، `AC_RENAME` در `admin/console`؛ رنگ و نشان هر ابزار: `AC_IC` در `admin/console-look`؛ کارهای منتظر: `acTodo()`، حلقه‌ها: `acHealth()`، به‌روزرسانی‌های سرور: `SRV` در `admin/overview` |
 | داده‌های جانبی (`lists`) | جایگزینی: `recSave` / `listsSwap` / `listsMove` (هرگز «حذف، بعد درج» دستی) · افزودن و حذف: `listsPut` / `listsDel` / `recDel` |
 | سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |
 | اعلان | `nudgeTo(to, kind, title, msg, itemId, opt)` / `nudgeMany(names, …)` |

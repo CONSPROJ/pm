@@ -14,11 +14,11 @@
       + '<section><h4>تأییدکنندهٔ هر رشته</h4><p class="drv-tk">ترانسمیتال هر رشته مستقیم به صف کسی می‌رود که این سمت را در چارت دارد. خالی = صف بررسی دفتر فنی.</p>'
       + (D.length ? '<div class="drv-t">' + D.map(x => '<label class="drv-r"><code dir="ltr">' + esc(x[0]) + '</code><b>' + esc(String(x[1]).split(' — ').pop()) + '</b><select data-drv="' + esc(x[0]) + '"' + dis + '>' + opt(C.rvw[x[0]] || '') + '</select></label>').join('') + '</div>' : '<p class="drv-tk">رشته‌ای در جدول کدها تعریف نشده است.</p>') + '</section>'
       + (adm ? '<div class="drv-f"><button type="button" class="mini go" data-drvsave="1">ذخیره برای این پروژه</button></div>' : '<p class="drv-tk">فقط مدیر سامانه تغییر می‌دهد.</p>') + '</div>';
-    const m = fxModal('drvM', 'گردش تأیید نقشه‌ها', 'چه کسی نقشه‌های هر رشته را بررسی می‌کند و تأیید نهایی با کیست', html, true), B = m.querySelector('.fx-bd');
+    const m = fxModal('drvM', 'تأیید نقشه‌ها', 'چه کسی نقشه‌های هر رشته را بررسی می‌کند و تأیید نهایی با کیست', html, true), B = m.querySelector('.fx-bd');
     B.addEventListener('change', e => { if(e.target.name === 'drvfin') B.querySelectorAll('.drv-o').forEach(l => l.classList.toggle('on', l.contains(e.target))); });
     B.addEventListener('click', async e => { const sv = e.target.closest('[data-drvsave]'); if(!sv) return; const o = {fin: (B.querySelector('input[name="drvfin"]:checked') || {}).value === 'emp' ? 'emp' : 'int', rvw: {}};
       B.querySelectorAll('[data-drv]').forEach(x => { if(x.value) o.rvw[x.dataset.drv] = x.value; }); sv.disabled = true;
-      try{ await window.coRuleSet({dsReview: JSON.stringify(o)}); shrToast('گردش تأیید نقشه‌ها ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); } finally{ sv.disabled = false; } }); };
+      try{ await window.coRuleSet({dsReview: JSON.stringify(o)}); shrToast('تأیید نقشه‌ها ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); } finally{ sv.disabled = false; } }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-drvopen]')){ e.preventDefault(); e.stopPropagation(); dcgLoad(true).then(() => window.drvOpen()); } }, true);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-pctopen]')){ e.preventDefault(); e.stopPropagation(); window.pctOpen(); } }, true);
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-dcopen]'); if(!t) return; e.preventDefault(); e.stopPropagation(); dcgLoad(true).then(() => window.dcgOpen()); }, true);

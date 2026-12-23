@@ -131,9 +131,9 @@
       if(prcState.t) (prcState.list || []).forEach(req => { const op = (req.items || []).filter(prIsOpen); if(!op.length) return;
         const age = Math.max.apply(null, op.map(it => prAge(req, it))), hot = op.some(it => prHot(req, it)), nm = it => String(it.n || it.name || it.t || '').trim();
         const st = op.map(it => it.st).sort((x, y) => PR_ST.indexOf(x) - PR_ST.indexOf(y))[0] || '';
-        I.push({lane: 'prc', tab: '', ic: HM_I.prc || HM_I.doc, tone: hot ? 'red' : age > PR_WARN ? 'amb' : 'sky',
+        I.push({lane: 'prc', tab: '', ic: HM_I.prc || HM_I.doc, tone: hot ? 'red' : age > PR_WARN() ? 'amb' : 'sky',
           t: esc((nm(op[0]) || 'درخواست خرید') + (op.length > 1 ? ' و ' + toFa(op.length - 1) + ' قلم دیگر' : '')), sub: esc([req.code, st, req.unit].filter(Boolean).join(' · ')), who: req.requester || req.by || '',
-          chip: {t: age ? durS(age) + ' منتظر' : 'تازه', c: hot ? 'bad' : age > PR_WARN ? 'warn' : 'mut'},
+          chip: {t: age ? durS(age) + ' منتظر' : 'تازه', c: hot ? 'bad' : age > PR_WARN() ? 'warn' : 'mut'},
           btn: {t: 'دیدن', p: false}, go: () => { try{ pushNavBack('خانه', () => switchTab('home')); }catch(e){} gotoAdminItem('prc', req.code); },
           u: hot ? 50 + Math.min(20, age) : 20 + Math.min(20, age), dt: -age}); });
       else if(!tqTabOff().has('prc')) tqLazy('prc', () => prcLoad());

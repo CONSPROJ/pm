@@ -1,69 +1,68 @@
   /* ====== کنسول مدیریت سامانه ======
-     همهٔ اختیارات ادمین در یک صفحهٔ جدا با منوی کناری، مثل پنل مدیریت سامانه‌های حرفه‌ای:
-     نمای کلی (سلامت سامانه، بررسی امنیت، رویدادهای اخیر)، افراد و دسترسی، پروژه و قوانین، داده، امنیت و نگهداری.
-     هر ابزار با وضعیت زنده‌اش؛ اجرای ابزارها همان پنجره‌های قبلی است. */
+     همهٔ اختیارات ادمین در یک صفحهٔ جدا با منوی کناری: نمای کلی و جست‌وجو (admin/overview.js)، افراد، دسترسی‌ها، پروژه، اسناد و نگهداری.
+     هر ابزار یک بار و در یک بخش می‌آید، با وضعیت زنده‌اش؛ زدن آن همان‌جا جای محتوا باز می‌شود و با «بازگشت» به فهرست برمی‌گردد. */
   const AC_SECS = [
-    {k:'all', root: 1, t:'مدیریت کل سامانه', d:'همهٔ پروژه‌ها، حساب‌ها و واگذاری مدیریت پروژه‌ها', ic:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.5 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.5-3.6-8.5s1-5.9 3.6-8.5z"/>'},
-    {k:'ov',   t:'نمای کلی',          d:'سلامت سامانه، بررسی امنیت و رویدادهای اخیر', ic:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>'},
-    {k:'ppl',  t:'افراد و تیم‌ها',      d:'کاربران، دعوت‌ها، مرکز پرونده‌ها، ساختار تیم‌ها و چارت', ks:['inv','users','hub','org','chart','rpt','bc'], ic:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 4.6a3 3 0 010 6M17.5 14.2c1.8.6 3 2.2 3.5 4.8"/>'},
-    {k:'acc',  t:'دسترسی‌ها',          d:'هر سمت در هر بخش، بالادست و پایین‌دست، استثنای افراد و تیم‌های بیرونی', ic:'<rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.6"/>'},
-    {k:'prj',  t:'پروژه',              d:'اطلاعات و مرحلهٔ پروژه، بخش‌های فعال، منوی ثبت تازه، تجربهٔ نقش‌ها، قوانین و وزن پیشرفت', ks:['pj','mods','hmadd','rx','pal','ptyc','rules','pct','up'], ic:'<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>'},
-    {k:'docs', t:'اسناد و گردش کار',   d:'کدینگ، مهلت مراحل، زنجیره و گردش تأیید، دسترسی طرف‌های پروژه', ks:['dc','crit','chain','drv','co'], ic:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'},
-    {k:'data', t:'داده',               d:'تطبیق نام‌ها، محل و طبقه، تخصص‌ها و ویرایشگر پایگاه داده', ks:['data','db'], ic:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'},
-    {k:'sec',  t:'امنیت و نگهداری',    d:'پشتیبان، ورودها، گزارش کار، خطاها، حالت نگهداری و نسخه‌های سایت', ks:['sec','log','errs','maint','ver'], ic:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'}];
+    {k:'all', root: 1, t:'مدیریت کل سامانه', d:'همهٔ پروژه‌ها و واگذاری مدیریت هر کدام'},
+    {k:'ov',   t:'نمای کلی',          d:'کارهای منتظر شما و وضعیت سایت'},
+    {k:'ppl',  t:'افراد و تیم‌ها',      d:'حساب‌ها، دعوت، تیم‌ها و چارت', ks:['inv','users','org','chart','rpt','bc']},
+    {k:'acc',  t:'دسترسی‌ها',          d:'هر سمت، هر نفر و هر شرکت چه ببیند'},
+    {k:'prj',  t:'پروژه',              d:'مشخصات، مرحله، بخش‌های روشن، قوانین و رنگ', ks:['pj','mods','hmadd','rx','pal','ptyc','rules','pct','up']},
+    {k:'docs', t:'اسناد و گردش کار',   d:'شماره‌گذاری، مهلت‌ها و ترتیب تأیید', ks:['dc','crit','chain','drv']},
+    {k:'sec',  t:'نگهداری',            d:'پشتیبان، ورودها، خطاها، نسخهٔ سایت و اصلاح داده', ks:['sec','log','errs','maint','ver','data','db']}];
   const AC_EXTRA = {
-    pal: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>', t:'تیپ و پالت رنگ', sub:'رنگ سربرگ‌ها، گروه‌ها، پس‌زمینه و نمودارهای همهٔ سامانه'},
-    hub: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l6-4 6 4v13"/><path d="M15 21V11h6v10"/><path d="M7 11h4M7 15h4"/></svg>', t:'مرکز پرونده‌ها', sub:'طرف‌ها، پرسنل، قرارداد و مالی، تطبیق نام‌ها و اکسل', run: () => acGoHub('ov')},
-    org: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>', t:'ساختار تیم‌ها و سمت‌ها', sub:'واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد بین تیم‌ها', run: () => acGoHub('org')},
-    chart: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M5 16.5V14h14v2.5M12 11.5V14"/></svg>', t:'چارت سازمانی', sub:'جایگاه افراد و گروه‌ها، ویرایش چارت', run: () => { acCloseMe(); try{ window.ogDeskOpen(); }catch(e){} }},
-    feat: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M15.5 11.5l2 2 3.5-3.5"/></svg>', t:'قابلیت‌های هر نفر', sub:'دادن یا گرفتن یک بخش یا یک ویژگی از یک نفر خاص، بی‌آنکه نقشش عوض شود', run: () => { window.accOpenAt({ppl: 1}); }},
-    hmadd: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>', t:'منوی «ثبت تازه»', sub:'برای هر سمت: کدام فرم‌ها سنجاق یا پنهان باشند'},
-    rx: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 19c.7-3 3-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><path d="M14.5 15c2.6-.6 5.3.8 6 4"/></svg>', t:'تجربهٔ نقش‌ها', sub:'هر نقش (سرپرست، کارشناس، مشاور، پیمانکار، کارفرما) چه بخش‌هایی و چه خانه‌ای ببیند', run: () => window.rxOpen()},
-    va: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', t:'مشاهده به‌جای کاربر (آزمون)', sub:'سایت را دقیقاً با سمت، دسترسی و شرکت یک نفر ببینید تا باگ‌ها پیدا شوند؛ چیزی ثبت نمی‌شود', run: () => window.viewAsPick()},
-    co: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>', t:'دسترسی طرف‌های پروژه', sub:'کارفرما، مشاور، پیمانکار و مالک: نقش، بخش‌ها و اسنادی که می‌بینند و می‌فرستند', run: () => window.accOpenAt({ext: 1})},
-    ptyc: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="14.5" cy="8.8" r="1.4"/><circle cx="16" cy="13.5" r="1.4"/><path d="M12 20.5a2.5 2.5 0 0 1 0-5h1.5"/></svg>', t:'رنگ طرف‌ها', sub:'رنگ پیمانکار، کارفرما، مشاور، مالک و پرسنل در همهٔ سایت', run: () => window.ptyOpen()},
-    inv: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/><circle cx="18.5" cy="6" r="3" fill="currentColor" stroke="none"/></svg>', t:'دعوت‌ها و درخواست‌ها', sub:'درخواست حساب، دعوت به پروژه، جایگاه چارت و افراد پیشنهادی — همه در یک‌جا', run: () => { try{ window.invHubOpen(); }catch(e){} }, get n(){ try{ return window.invHubCount ? window.invHubCount() : 0; }catch(e){ return 0; } }, alert: true},
-    pj: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/></svg>', t:'اطلاعات پروژه', sub:'نام، کاربری، مرحله، تصاویر و مشخصات', attr:'data-pjopen="1"'},
-    db: {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>', t:'ویرایشگر پایگاه داده', sub:'دیدن و اصلاح مستقیم جدول‌ها (با بازبینی پیش از ثبت)', run: () => { try{ dbxOpen(); }catch(e){} }}};
+    pal: {t:'رنگ سایت', sub:'رنگ سربرگ‌ها، پس‌زمینه و نمودارها'},
+    org: {t:'ساختار تیم‌ها و سمت‌ها', sub:'واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد بین تیم‌ها'},
+    chart: {t:'چارت سازمانی', sub:'جایگاه افراد و گروه‌ها، ویرایش چارت', run: () => window.ogDeskOpen()},
+    hmadd: {t:'منوی «ثبت تازه»', sub:'برای هر سمت: کدام فرم‌ها سنجاق یا پنهان باشند'},
+    rx: {t:'خانه و میز کار هر نقش', sub:'سرپرست، کارشناس، مشاور، پیمانکار و کارفرما با چه بخش‌هایی شروع کنند', run: () => window.rxOpen()},
+    va: {t:'دیدن سایت از چشم یک نفر', sub:'سایت را درست مثل او ببینید؛ چیزی ثبت نمی‌شود', run: () => window.viewAsPick()},
+    ptyc: {t:'رنگ طرف‌ها', sub:'رنگ پیمانکار، کارفرما، مشاور، مالک و پرسنل در همهٔ سایت', run: () => window.ptyOpen()},
+    inv: {t:'دعوت‌ها و درخواست‌ها', sub:'افزودن عضو و تأیید درخواست‌ها', run: () => { try{ window.invHubOpen(); }catch(e){} }, get n(){ try{ return window.invHubCount ? window.invHubCount() : 0; }catch(e){ return 0; } }, alert: true},
+    pj: {t:'اطلاعات پروژه', sub:'نام، کاربری، مرحله، تصاویر و مشخصات', attr:'data-pjopen="1"'},
+    db: {t:'ویرایشگر پایگاه داده', sub:'دیدن و اصلاح مستقیم جدول‌ها، با بازبینی پیش از ثبت'}};
   let acSec = (function(){ try{ return sessionStorage.getItem('siteLogM.acSec') || 'ov'; }catch(e){ return 'ov'; } })();
   /* گروه‌بندی ابزارهای هر بخش و منوی کناری */
-  const AC_GS = {ppl: [['حساب‌ها و دعوت', ['inv', 'users']], ['ساختار سازمانی', ['org', 'chart', 'hub']], ['ارتباط با تیم', ['rpt', 'bc']]],
-    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'hmadd', 'rx']], ['ظاهر', ['pal', 'ptyc']], ['قوانین و محاسبه', ['rules', 'pct']]],
-    docs: [['کدینگ و مهلت', ['dc', 'crit']], ['گردش تأیید', ['chain', 'drv']], ['طرف‌های پروژه', ['co']]],
-    sec: [['پشتیبان و ورودها', ['sec', 'log']], ['نگهداری سایت', ['errs', 'maint', 'ver']]]};
-  const AC_NAVG = [['', ['all', 'ov']], ['تنظیمات پروژه', ['ppl', 'acc', 'prj', 'docs']], ['داده و نگهداری', ['data', 'sec']]];
-  const AC_SVG = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-  const acHead = (t, d) => '<header class="ac-h"><h2>' + t + '</h2>' + (d ? '<small>' + d + '</small>' : '') + '</header>';
-  const acList = (ks, c2) => { const r = ks.map(acCard).filter(Boolean); return r.length ? '<div class="ac-list' + (c2 ? ' c2' : '') + '">' + r.join('') + '</div>' : ''; };
+  const AC_GS = {ppl: [['حساب‌ها', ['inv', 'users']], ['تیم‌ها و چارت', ['org', 'chart']], ['ارتباط با تیم', ['rpt', 'bc']]],
+    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'rx', 'hmadd']], ['ظاهر', ['pal', 'ptyc']], ['قوانین و محاسبه', ['rules', 'pct']]],
+    docs: [['شماره‌گذاری و مهلت', ['dc', 'crit']], ['ترتیب تأیید', ['chain', 'drv']]],
+    sec: [['پشتیبان و ورودها', ['sec', 'log']], ['سایت', ['errs', 'maint', 'ver']], ['اصلاح داده', ['data', 'db']]]};
+  const AC_NAVG = [['', ['ov']], ['این پروژه', ['ppl', 'acc', 'prj', 'docs']], ['همهٔ سایت', ['sec', 'all']]];
+  const acHead = (t, d, k) => '<header class="ac-h' + (k ? ' ic' : '') + '">' + (k ? acIc(k, 'xl', AC_SIC) : '') + '<div><h2>' + t + '</h2>' + (d ? '<small>' + d + '</small>' : '') + '</div></header>';
+  const acList = ks => { const r = ks.map(acCard).filter(Boolean); return r.length ? '<div class="ac-list">' + r.join('') + '</div>' : ''; };
   function acGroups(S){
     const G = (AC_GS[S.k] || [['', S.ks]]).map(g => [g[0], g[1].slice()]), used = new Set(); G.forEach(g => g[1].forEach(k => used.add(k)));
     const rest = (S.ks || []).filter(k => !used.has(k)); if(rest.length) G.push([G.length > 1 ? 'سایر' : '', rest]);
     const out = G.map(([t, ks]) => { const L = acList(ks); return L ? '<section class="ac-grp">' + (t ? '<h3>' + t + '</h3>' : '') + L + '</section>' : ''; }).join('');
-    return out || '<div class="ac-empty">ابزاری در این بخش برای شما فعال نیست.</div>';
+    return out ? '<div class="ac-gs">' + out + '</div>' : '<div class="ac-empty">ابزاری در این بخش برای شما فعال نیست.</div>';
   }
   function acTools(){ const m = {}; h3AdmTools().forEach(x => { m[x.k] = x; }); return m; }
   /* کنسول برای همه یکی است و هر کس فقط ابزارهای خودش را می‌بیند: مدیر همه را، پشتیبان فنی و دارندگان اجازهٔ تکی (کاربران، سابقه) فقط همان‌ها را */
-  const acAdm = () => { try{ return isAdminUser(); }catch(e){ return false; } }, acCan = k => acAdm() || !!acTools()[k];   /* مرکز پرونده‌ها (hub) برای بقیه در ستون کناری است */
+  const acAdm = () => { try{ return isAdminUser(); }catch(e){ return false; } }, acCan = k => acAdm() || !!acTools()[k];
   const acSecs = () => { let r = false; try{ r = isRootUser(); }catch(e){} return acAdm() ? AC_SECS.filter(x => !x.root || r) : AC_SECS.filter(x => (x.ks || []).some(acCan)); };
   window.acInfo = () => { if(acAdm()) return {t: 'مدیریت سامانه', d: 'افراد، دسترسی، داده و امنیت'}; const L = acSecs(), T = acTools(), K = [].concat(...L.map(x => x.ks.filter(acCan)));
     return K.length ? {t: K.every(k => /^(errs|maint|ver)$/.test(k)) ? 'نگهداری سایت' : 'ابزارهای مدیریت', d: K.map(k => (AC_RENAME[k] || [])[0] || T[k].t).join('، ')} : null; };
+  /* دکمهٔ «برگشت» گوشی: ابزار ← فهرست همان بخش ← فهرست بخش‌ها ← بیرون از کنسول (core/history.js) */
+  const acSmall = () => window.matchMedia('(max-width:900px)').matches;
+  function acSteps(){ const on = () => !!document.getElementById('acM'); window.navStep('ac', on, acCloseMe); window.navStep('ac-in', () => on() && acIn && acSmall(), () => { acIn = false; acPaint(); }); }
   /* میان‌برهای کنسول به بخش‌های بیرون از کنسول */
   function acCloseMe(){ const m = document.getElementById('acM'); if(m) m.remove(); document.documentElement.classList.remove('ac-open'); }
-  function acGoHub(sec){ acCloseMe(); try{ ctdState.tab = sec || 'ov'; ctdState.ty = ''; ctdState.f = 'all'; ctdState.q = ''; }catch(e){} try{ switchTab('tasks'); window.wsSet('ctr'); }catch(e){} setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 200); }
-  /* نام روشن‌تر برای ابزارهایی که شبیه هم خوانده می‌شدند */
-  const AC_RENAME = {rules: ['قوانین عمومی سامانه', 'روزهای هشدار، ساعت گزارش، جمعه و مقدارهای ثابت سامانه'], crit: ['مهلت مراحل اسناد', 'مهلت هر مرحله، نزدیک موعد و زنگوله؛ چه چیزی سند را بحرانی می‌کند'],
-    chain: ['زنجیرهٔ تأیید اسناد', 'ترتیب بررسی داخلی صورت وضعیت، قرارداد و نامه'], drv: ['گردش تأیید نقشه‌ها', 'تأییدکنندهٔ نقشه‌های هر رشته و تأیید نهایی'], dv: ['دید اسناد تیم‌های بیرونی', 'طراح، مشاور، کارفرما، پیمانکار و مالک از هر نوع سند چه ببینند'],
-    ct: ['مرکز پرونده‌ها', 'طرف‌ها، پرسنل، قرارداد و مالی'], data: ['تطبیق و اصلاح داده‌ها', 'نام افراد و طرف‌ها، محل‌ها و فضاها، رشته‌ها و تخصص‌ها — یک‌جا در مرکز پرونده‌ها'], users: ['کاربران و دسترسی', 'حساب‌ها، سمت، نوع دسترسی و تیم هر نفر']};
+  function acGoHub(sec, from){ acCloseMe(); try{ window.pushNavBack('مدیریت سامانه', () => window.acOpen(from)); }catch(e){} try{ ctdState.tab = sec || 'ov'; ctdState.ty = ''; ctdState.f = 'all'; ctdState.q = ''; }catch(e){} try{ switchTab('tasks'); window.wsSet('ctr'); }catch(e){} setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 200); }
+  /* نام و توضیح هر ابزار در کنسول: کوتاه و به زبان کار */
+  const AC_RENAME = {users: ['حساب کاربران', 'ساخت حساب، سمت، رمز و غیرفعال کردن'], org: ['تیم‌ها و سمت‌ها', 'واحدهای هر تیم و سمت‌های هر واحد'], chart: ['چارت سازمانی', 'چه کسی زیر نظر چه کسی است'], rpt: ['مسئولان ثبت روزانه', 'چه کسانی هر روز باید گزارش بدهند'], bc: ['پیام به همه', 'یک پیام برای همهٔ کاربران'],
+    up: ['محل نگهداری فایل‌ها', 'فضای ابری یا گوگل درایو برای پیوست‌ها'], mods: ['بخش‌های روشن سایت', 'بخش‌هایی که این پروژه لازم ندارد را خاموش کنید'], rules: ['قوانین و مهلت‌ها', 'ساعت گزارش، جمعه، روزهای هشدار، خرید و پیام'], pct: ['وزن مراحل در پیشرفت', 'هر مرحلهٔ سند چند درصد پیشرفت حساب شود'],
+    dc: ['شماره‌گذاری اسناد', 'کد یکتای سند و نام فایل‌ها'], crit: ['مهلت مراحل اسناد', 'هر مرحله چند روز فرصت دارد و کی قرمز می‌شود'], chain: ['ترتیب تأیید اسناد', 'صورت وضعیت، قرارداد و نامه از نظر چه کسانی بگذرد'], drv: ['تأیید نقشه‌ها', 'تأییدکنندهٔ نقشه‌های هر رشته و تأیید نهایی'],
+    sec: ['پشتیبان و امنیت', 'گرفتن و برگرداندن پشتیبان، وضعیت سرور، خروج خودکار'], log: ['سابقهٔ ورود و کارها', 'چه کسی، کی، چه کاری کرد'], errs: ['خطاهای برنامه', 'خطایی که برای کاربران پیش آمده'], maint: ['بستن موقت سایت', 'همه می‌بینند ولی چیزی ثبت نمی‌شود؛ برای روز تعمیر یا انتقال'], ver: ['نسخهٔ سایت', 'برگشت به نسخهٔ قبل، برای خودتان یا همه'],
+    data: ['یکی کردن نام‌های تکراری', 'افراد، شرکت‌ها، محل‌ها و تخصص‌ها'], db: ['جدول‌های داده', 'اصلاح مستقیم؛ فقط اگر راه دیگری نبود']};
   function acStatus(k){
     try{
-      if(k === 'users'){ const P = (peopleRows || []).filter(p => p && p.active !== false); const pend = P.filter(p => p.pending).length; return toFa(P.length) + ' کاربر فعال' + (pend ? ' · ' + toFa(pend) + ' منتظر تأیید' : ''); }
-      if(k === 'pal'){ let p = ''; try{ p = String(window.pmRule('pal', '') || ''); }catch(e){} const P = (window.PAL_NAMES || {}); return 'فعلی: ' + (P[p] || 'Classic'); }
+      if(k === 'users'){ const P = (peopleRows || []).filter(p => p && p.active !== false); const pend = P.filter(p => p.pending).length; return toFa(P.length - pend) + ' نفر'; }
+      if(k === 'pal'){ let p = ''; try{ p = String(window.pmRule('pal', '') || ''); }catch(e){} const P = (window.PAL_NAMES || {}); return P[p] || 'Classic'; }
       if(k === 'mods') return window.modCount();
-      if(k === 'rules'){ const n = Object.keys(window.__pmRules || {}).length; return n ? toFa(n) + ' قاعده تغییر داده شده' : 'همه روی مقدار پیش‌فرض'; }
-      if(k === 'maint') return window.maintNow() ? '<i class="ac-on">روشن، سایت برای دیگران فقط‌خواندنی است</i>' : 'خاموش';
-      if(k === 'errs'){ const E = window.pmErrCount(); return !E ? '' : E.n ? '<i class="' + (E.g > 5 ? 'ac-bad' : 'ac-warn') + '">' + toFa(E.g) + ' خطای جدا در ۷ روز</i>' : 'در ۷ روز اخیر خطایی نبود'; }
-      if(k === 'ver'){ let pin = ''; try{ pin = localStorage.getItem('siteLogM.pinAll') || ''; }catch(e){} return pin ? '<i class="ac-warn">همه روی نسخهٔ قبلی</i>' : 'همه آخرین نسخه را می‌بینند'; }
-      if(k === 'sec'){ const S = (window.pmSecState && window.pmSecState()) || {}; const ago = S.bk && S.bk.d ? daysSince(S.bk.d) : null; return ago == null ? '<i class="ac-bad">پشتیبانی ثبت نشده</i>' : ago > 1 ? '<i class="ac-warn">آخرین پشتیبان ' + toFa(ago) + ' روز پیش</i>' : 'پشتیبان ' + (ago ? 'دیروز' : 'امروز'); }
+      if(k === 'rules'){ const n = Object.keys(window.__pmRules || {}).length; return n ? toFa(n) + ' مورد تغییر کرده' : 'پیش‌فرض'; }
+      if(k === 'maint') return window.maintNow() ? '<i class="ac-on">بسته است</i>' : 'باز است';
+      if(k === 'errs'){ const E = window.pmErrCount(); return !E ? '' : E.n ? '<i class="' + (E.g > 5 ? 'ac-bad' : 'ac-warn') + '">' + toFa(E.g) + ' خطا در ۷ روز</i>' : 'بدون خطا'; }
+      if(k === 'ver'){ let pin = ''; try{ pin = localStorage.getItem('siteLogM.pinAll') || ''; }catch(e){} return pin ? '<i class="ac-warn">همه روی نسخهٔ قبلی</i>' : 'آخرین نسخه'; }
+      if(k === 'sec'){ const S = (window.pmSecState && window.pmSecState()) || {}; const ago = S.bk && S.bk.d ? daysSince(S.bk.d) : null; return ago == null ? '<i class="ac-bad">پشتیبان ندارید</i>' : ago > 1 ? '<i class="ac-warn">آخرین پشتیبان ' + toFa(ago) + ' روز پیش</i>' : 'پشتیبان ' + (ago ? 'دیروز' : 'امروز'); }
       if(k === 'pj'){ const p = pjCur() || {}; return esc([p.name, p.status].filter(Boolean).join(' · ') || ''); }
     }catch(e){}
     return '';
@@ -80,18 +79,31 @@
   }
   window.acCloseOver = acCloseOver;
   /* دکمه‌های «data-acrun» بیرون از کنسول (مثل دعوت‌ها و درخواست‌ها) هم کار کنند */
-  document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-acrun]'); if(!r || r.closest('#acM')) return; e.preventDefault(); const fx = r.closest('.fx-bg'); if(fx) fx.remove(); acRun(r.dataset.acrun); });
-  function acRun(k){
+  document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-acrun]'); if(!r || r.closest('#acM')) return; e.preventDefault(); const fx = r.closest('.fx-bg'); if(fx) fx.remove(); acRun(r.dataset.acrun, r.dataset.acat); });
+  /* صفحهٔ یک ابزار: نشان رنگی همان ابزار در سربرگ، و در ستون کناری بخشی روشن است که ابزار از آن است */
+  let acTool = '';
+  function acMark(){
+    const m = document.getElementById('acM'); if(!m) return;
+    const pg = acTool && (document.querySelector('.modal-bg.fx-page[data-wsk="ac-' + acTool + '"]:not([hidden])') || document.querySelector('#profileModal.pg-mode:not([hidden])')), S = pg && AC_SECS.find(x => (x.ks || []).includes(acTool));
+    document.querySelectorAll('.ac-hi').forEach(x => { if(!pg || !pg.contains(x) || x.dataset.k !== acTool) x.remove(); });
+    const hd = pg && pg.querySelector('.fx-hd, .modal-head'), t = hd && AC_IC[acTool] && !hd.querySelector('.ac-hi') && hd.querySelector(':scope > div, #profileTitle'); if(t){ t.insertAdjacentHTML('beforebegin', acIc(acTool, 'ac-hi')); t.previousElementSibling.dataset.k = acTool; }
+    m.querySelectorAll('[data-acsec]').forEach(b => b.classList.toggle('on', S ? b.dataset.acsec === S.k : !acQ.trim() && b.dataset.acsec === acSec));
+  }
+  uiSync(acMark, 500);
+  function acRun(k, at){
+    acTool = k; setTimeout(acMark, 0);
     /* هر ابزار کنسول در خود کنسول، جای محتوا و با «‹ بازگشت» باز می‌شود؛ نه پنجرهٔ شناور با اندازه و ظاهر جدا */
-    if(!/^(hmadd|data|db|chart|org|hub|maint|va|rx|pj|co)$/.test(k)) try{ window.fxPageWatch('ac-' + k); }catch(e){}
+    if(!/^(hmadd|data|db|org|maint|va|pj)$/.test(k)) try{ window.fxPageWatch('ac-' + k); }catch(e){}
     if(k === 'ver'){ try{ window.pmVerOpen(); }catch(e){} return; }
     if(k === 'mods'){ try{ window.modOpen(); }catch(e){} return; }
     if(k === 'rules'){ try{ window.rulesOpen(); }catch(e){} return; }
     if(k === 'pal'){ try{ window.palOpen('all'); }catch(e){} return; }
-    if(k === 'data' || k === 'db'){ acGoHub(k === 'db' ? 'db' : 'match'); return; }
-    if(k === 'hmadd'){ try{ const am = document.getElementById('acM'); if(am){ am.remove(); document.documentElement.classList.remove('ac-open'); } window.homeAddCustomize(); }catch(e){} return; }
+    if(k === 'data' || k === 'db' || k === 'org'){ acGoHub({data: 'match', db: 'db', org: 'org'}[k], k === 'org' ? 'ppl' : 'sec'); return; }
+    if(k === 'sec' && at === 'srv') setTimeout(() => acFlash('#bkStatus'), 0);
+    if(k === 'hmadd'){ try{ window.homeAddCustomize(); }catch(e){} return; }
     if(k === 'dc'){ try{ window.dcgLoad(true).then(() => window.dcgOpen()); }catch(e){} return; }
     if(k === 'maint'){ window.maintOpen(); return; }
+    if(k === 'pj'){ pjOpen('info', PJ.cur); if(at) acFlash('#pjModal [data-pjf="' + at + '"]'); return; }
     if(k === 'errs'){ window.errLogOpen(); return; }
     const ex = AC_EXTRA[k]; if(ex && ex.run){ ex.run(); return; }
     const x = ex || acTools()[k]; if(!x || !x.attr) return;
@@ -106,23 +118,13 @@
     if(!acCan(k)) return ''; const T = acTools(), x = T[k] || AC_EXTRA[k]; if(!x) return '';
     const st = acStatus(k);
     const rn = AC_RENAME[k];
-    return '<button type="button" class="ac-card" data-acrun="' + k + '"><span class="ac-ci">' + (x.ic || '') + '</span><span class="ac-cx"><b>' + esc(rn ? rn[0] : x.t) + '</b><small>' + (rn ? esc(rn[1]) : typeof x.sub === 'string' ? x.sub : '') + '</small></span>'
+    return '<button type="button" class="ac-card" data-acrun="' + k + '">' + acIc(k) + '<span class="ac-cx"><b>' + esc(rn ? rn[0] : x.t) + '</b><small>' + (rn ? esc(rn[1]) : typeof x.sub === 'string' ? x.sub : '') + '</small></span>'
       + '<span class="ac-ce">' + (st ? '<em>' + st + '</em>' : '') + (x.n ? '<i class="ac-n' + (x.alert ? ' hot' : '') + '">' + toFa(x.n) + '</i>' : '') + '</span><span class="ac-go">' + WS_CHEV + '</span></button>';
-  }
-  async function acRecent(box){
-    try{ const R = await supaFetch('audit_log?select=at,who,op,tbl,data&order=at.desc&limit=12', {prefer: 'return=representation'}) || [];
-      const OP = {INSERT:'افزود', UPDATE:'ویرایش کرد', DELETE:'حذف کرد', LOGIN:'وارد شد', LOGOUT:'خارج شد', LOGIN_FAIL:'ورود ناموفق', LOCKED:'حساب قفل شد', PASS_CHANGE:'رمز را عوض کرد', PASS_RESET:'رمز را بازنشانی کرد'};
-      const TB = {}; try{ bkTables().forEach(([t, lb]) => { TB[t] = lb; }); }catch(e){} TB.auth = 'ورود و خروج'; TB.lists = 'تنظیمات و بخش‌ها';
-      box.innerHTML = R.length ? R.map(r => { let when = ''; try{ const d = new Date(r.at); when = d.toLocaleDateString('fa-IR') + ' ' + d.toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit'}); }catch(e){}
-          return '<div class="ac-ev"><span class="ac-evw">' + avatarHtml(r.who || '—', 'xs', true) + '</span><span class="ac-evt"><b>' + esc(r.who || 'نامشخص') + '</b> ' + esc(OP[r.op] || r.op) + (r.tbl && r.tbl !== 'auth' ? ' · <u>' + esc(TB[r.tbl] || r.tbl) + '</u>' : '') + '</span><small>' + esc(when) + '</small></div>'; }).join('')
-        + '<button type="button" class="ac-more" data-acrun="log">همهٔ رویدادها</button>'
-        : '<div class="ac-empty">رویدادی ثبت نشده یا گزارش کار سرور هنوز فعال نیست (امنیت و نگهداری ← بررسی).</div>';
-    }catch(e){ box.innerHTML = '<div class="ac-empty">گزارش کار سرور در دسترس نیست؛ security_phase4.sql اجرا نشده است.</div>'; }
   }
   /* ====== مدیریت کل سامانه ====== */
   const SYS_RI = [['root', 'مدیر اصلی سامانه', 'همهٔ پروژه‌ها، حساب‌ها و تنظیمات. دست‌کم یک نفر.'],
     ['pj', 'مدیر پروژه', 'همهٔ بخش‌ها و تنظیمات پروژهٔ خودش، بی‌راه به پروژه‌های دیگر. با «واگذاری مدیریت» در فهرست بالا تعیین می‌شود.'],
-    ['tech', 'پشتیبان فنی', 'فقط خطاهای برنامه، نسخهٔ سایت و حالت نگهداری. با این نقش هیچ سند، مبلغ یا اطلاعات پروژه‌ای برایش باز نمی‌شود.']];
+    ['tech', 'پشتیبان فنی', 'فقط خطاهای برنامه، نسخهٔ سایت و بستن موقت سایت. با این نقش هیچ سند، مبلغ یا اطلاعات پروژه‌ای برایش باز نمی‌شود.']];
   function sysRolesHtml(P){
     const chip = (n, sub, del) => '<span class="sys-root">' + avatarHtml(n, 'xs', true) + '<b>' + esc(n) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + (del ? '<button type="button" class="mini bad" data-srdel="' + del + '|' + esc(n) + '">برداشتن</button>' : '') + '</span>';
     const pj = [].concat(...P.filter(p => p.id !== 'p1').map(p => (window.pjMembersOf ? window.pjMembersOf(p.id) : []).filter(m => m.level === 1 && m.state === 'فعال').map(m => chip(m.name, p.name || p.id))));
@@ -135,7 +137,7 @@
     const P = (window.pjAllList ? window.pjAllList() : []).slice().sort((a, b) => (a.id === 'p1' ? -1 : b.id === 'p1' ? 1 : String(b.created || '').localeCompare(String(a.created || ''))));
     const A = (window.__peopleAll || []); const act = A.filter(p => !p.pending && p.active !== false).length, pend = A.filter(p => p.pending).length;
     const k = (t, v, sub, cls) => '<div class="sys-k1' + (cls ? ' ' + cls : '') + '"><u>' + t + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-    body.innerHTML = acHead('مدیریت کل سامانه', 'فقط برای مدیر اصلی: همهٔ پروژه‌ها، اعضا و واگذاری مدیریت هر پروژه به شخص دیگر')
+    body.innerHTML = acHead('مدیریت کل سامانه', 'همهٔ پروژه‌ها و واگذاری مدیریت هر کدام؛ فقط برای مدیر اصلی', 'all')
       + '<div class="sys-k">' + k('پروژه‌ها', toFa(P.length)) + k('حساب‌های فعال', toFa(act), 'یک حساب برای همهٔ پروژه‌ها') + k('درخواست حساب', toFa(pend), pend ? 'منتظر تأیید' : 'چیزی منتظر نیست', pend ? 'hot' : '')
       + '<button type="button" class="sys-k1 btn" data-idrev="1"><u>تطبیق افراد</u><b>بررسی</b><small>حساب‌های تکراری و نام‌های ثبت‌شده</small></button>'
       + '<button type="button" class="sys-k1 btn" data-acrun="sec"><u>پشتیبان کل سامانه</u><b>دانلود</b><small>' + (function(){ try{ const b = JSON.parse(localStorage.getItem('siteLogM.bkLast') || 'null'); return b ? 'آخرین: ' + esc(b.fa || '') + (b.all ? ' (کل)' : ' (یک پروژه)') : 'هنوز گرفته نشده'; }catch(e){ return ''; } })() + '</small></button></div>'
@@ -172,7 +174,7 @@
       B.innerHTML = '<div class="sys-ho"><label>شخص<input data-shn="1" list="sysHoL" placeholder="نام حساب…" value="' + esc(p.owner || '') + '" autocomplete="off"><datalist id="sysHoL">' + A.map(a => '<option value="' + esc(a) + '">').join('') + '</datalist></label>'
         + '<label>سمت در پروژه<input data-shr="1" value="مدیر پروژه"></label>'
         + '<label class="chk"><input type="checkbox" data-shl="1" checked> مدیر کامل همین پروژه (همهٔ دسترسی‌ها در همین پروژه)</label></div>'
-        + '<div class="mod-f"><small>اگر هنوز حساب ندارد، اول از «افراد و دسترسی» حساب بسازید.</small><button type="button" class="mini go" data-shgo="1">واگذاری</button></div>';
+        + '<div class="mod-f"><small>اگر هنوز حساب ندارد، اول از «حساب کاربران» حساب بسازید.</small><button type="button" class="mini go" data-shgo="1">واگذاری</button></div>';
       B.onclick = async e2 => { const g = e2.target.closest('[data-shgo]'); if(!g) return; const n0 = B.querySelector('[data-shn]').value.trim(), n = A.find(a => nameKey(a) === nameKey(n0));
         if(!n){ showDialog('warn', 'حساب پیدا نشد', 'نام را از فهرست حساب‌ها انتخاب کنید.'); return; }
         g.disabled = true; try{ await window.pjHandover(pid, n, B.querySelector('[data-shr]').value.trim(), B.querySelector('[data-shl]').checked ? 1 : 2); m.remove(); try{ shrToast('مدیریت «' + (p.name || pid) + '» به ' + n + ' سپرده شد'); }catch(er){} acPaint(); }
@@ -191,67 +193,56 @@
   }, true);
   let acQ = '', acIn = false;
   const acNorm = v => faFold(toEn(String(v || '')).toLowerCase()).replace(/[\s\u200c]+/g, ' ').trim();
+  /* محتوای یک بخش: بار اول از نو و از بالا، بعد از آن درجا (جای اسکرول می‌ماند) */
+  function acView(body, key, html){ let b = body.firstElementChild; if(!b || b.dataset.acv !== key){ b = document.createElement('div'); b.dataset.acv = key; body.replaceChildren(b); body.scrollTop = 0; } uiPaint(b, html); }
+  /* شمارهٔ کنار بخش‌ها: کارهای منتظر در «نمای کلی» و درخواست‌ها در «افراد» */
+  function acBadges(){ const m = document.getElementById('acM'); if(!m || !acAdm()) return; const bd = {};
+    try{ const T = acTodo().filter(x => x.lv !== 'low').length; if(T) bd.ov = toFa(T); const s = m.querySelector('[data-acsec="ov"] small'), r = m.querySelector('.ac-nr'); if(s) s.textContent = T ? toFa(T) + ' کار منتظر شماست' : AC_SECS.find(x => x.k === 'ov').d; if(r) uiPaint(r, acRings(acHealth())); }catch(e){}
+    try{ const n = window.invHubCount(); if(n) bd.ppl = toFa(n); }catch(e){}
+    m.querySelectorAll('[data-acsec]').forEach(b => { let i = b.querySelector('.ac-nb'); const v = bd[b.dataset.acsec]; if(!v){ if(i) i.remove(); return; } if(!i){ i = document.createElement('i'); i.className = 'ac-nb hot'; b.insertBefore(i, b.querySelector('.ac-nc')); } i.textContent = v; }); }
   function acPaint(){
     const m = document.getElementById('acM'); if(!m) return;
-    const LS = acSecs(), S = LS.find(x => x.k === acSec) || LS[acAdm() && LS[0].root ? 1 : 0];
-    m.querySelectorAll('[data-acsec]').forEach(b => b.classList.toggle('on', !acQ.trim() && b.dataset.acsec === S.k));
-    m.classList.toggle('ac-in', acIn); m.classList.toggle('ac-qon', !!acQ.trim());
-    const mt = m.querySelector('.ac-mt'); if(mt) mt.textContent = acQ.trim() ? 'جست‌وجو' : S.t;
-    const body = m.querySelector('.ac-body'); body.scrollTop = 0;
-    /* نشانه‌های کنار بخش‌ها (منتظر تأیید، پشتیبان) */
-    try{ const bd = {}; const pend = (peopleRows || []).filter(p => p && p.pending).length; if(pend) bd.ppl = [toFa(pend), 'hot'];
-      if(acCan('sec') && /ac-bad/.test(acStatus('sec') || '')) bd.sec = ['!', 'hot'];
-      m.querySelectorAll('[data-acsec]').forEach(b => { let i = b.querySelector('.ac-nb'); const v = bd[b.dataset.acsec]; if(!v){ if(i) i.remove(); return; } if(!i){ i = document.createElement('i'); i.className = 'ac-nb'; b.appendChild(i); } i.textContent = v[0]; i.className = 'ac-nb ' + v[1]; }); }catch(e){}
-    /* جست‌وجو در همهٔ ابزارهای کنسول */
-    if(acQ.trim()){ const q = acNorm(acQ), seen = new Set(), R = [];
-      LS.forEach(sx => (sx.ks || (sx.k === 'acc' ? ['feat', 'co', 'va', 'users'] : [])).forEach(k => { if(seen.has(k) || !acCan(k)) return; seen.add(k); const T = acTools(), x = T[k] || AC_EXTRA[k]; if(!x) return; const rn = AC_RENAME[k];
-        const hay = acNorm([rn ? rn[0] : x.t, rn ? rn[1] : (typeof x.sub === 'string' ? x.sub : ''), sx.t].join(' ')); if(q.split(' ').every(w => hay.indexOf(w) !== -1)) R.push([sx, k]); }));
-      body.innerHTML = acHead('نتیجهٔ جست‌وجو', '«' + esc(acQ) + '» · ' + toFa(R.length) + ' ابزار')
-        + (R.length ? Array.from(new Set(R.map(r => r[0]))).map(sx => '<section class="ac-grp"><h3>' + esc(sx.t) + '</h3>' + acList(R.filter(r => r[0] === sx).map(r => r[1])) + '</section>').join('')
-          : '<div class="ac-empty">ابزاری با این نام پیدا نشد. واژهٔ دیگری بنویسید (مثلاً «پشتیبان»، «سمت»، «مهلت»).</div>');
-      return; }
-    if(S.k === 'all'){ sysPaint(body); try{ sessionStorage.setItem('siteLogM.acSec', S.k); }catch(e){} return; }
-    if(S.k === 'acc'){ try{ body.innerHTML = window.accHubHtml(); }catch(e){ body.innerHTML = '<div class="ac-empty">بارگذاری نشد: ' + esc(e.message || '') + '</div>'; } }
-    else if(S.k === 'ov'){
-      body.innerHTML = acHead('نمای کلی', 'وضعیت سامانه در ' + esc(faDateLong(todayShamsi()) || 'امروز'))
-        + '<div class="ac-ov">' + (function(){ try{ return wsAdmHead(); }catch(e){ return ''; } })() + '</div>'
-        + '<div class="ac-2"><section class="ac-box"><div class="ac-bh"><b>بررسی امنیت</b><button type="button" class="mini" data-bkcheck="1">بررسی دوباره</button></div><div id="bkStBody" class="ac-chk"></div></section>'
-        + '<section class="ac-box"><div class="ac-bh"><b>رویدادهای اخیر</b></div><div class="ac-evs"><div class="fx-wait">در حال دریافت…</div></div></section></div>'
-        + '<section class="ac-grp"><h3>میان‌برهای پرکاربرد</h3>' + acList(['users', 'feat', 'hub', 'org', 'mods', 'sec'], 1) + '</section>';
-      setTimeout(() => { const b = body.querySelector('[data-bkcheck]'); if(b) b.click(); acRecent(body.querySelector('.ac-evs')); }, 0);
-    }else{
-      body.innerHTML = (acAdm() ? acHead(S.t, S.d) : LS.length > 1 ? acHead(S.t) : acHead(window.acInfo().t, window.acInfo().d)) + acGroups(S);
-    }
+    const LS = acSecs(), S = LS.find(x => x.k === acSec) || LS[acAdm() && LS[0].root ? 1 : 0], q = acQ.trim();
+    acSec = S.k; acMark(); m.classList.toggle('ac-in', acIn); m.classList.toggle('ac-qon', !!q);
+    const mt = m.querySelector('.ac-mt'); if(mt) mt.textContent = q ? 'جست‌وجو' : S.t;
+    const body = m.querySelector('.ac-body'); acBadges();
+    if(q){ acView(body, 'q', acFind(q, LS)); return; }
     try{ sessionStorage.setItem('siteLogM.acSec', S.k); }catch(e){}
+    if(S.k === 'all'){ sysPaint(body); return; }
+    if(S.k === 'acc'){ try{ body.innerHTML = window.accHubHtml(); body.scrollTop = 0; }catch(e){ body.innerHTML = '<div class="ac-empty">بارگذاری نشد: ' + esc(e.message || '') + '</div>'; } return; }
+    if(S.k === 'ov'){ acOvPaint(body); return; }
+    acView(body, S.k, (acAdm() ? acHead(S.t, S.d, S.k) : LS.length > 1 ? acHead(S.t, '', S.k) : acHead(window.acInfo().t, window.acInfo().d, S.k)) + acGroups(S));
   }
   window.acRepaint = () => { if(document.getElementById('acM')) acPaint(); };
+  /* با برگشت از یک ابزار، وضعیت کنار ابزارها تازه می‌شود */
+  window.addEventListener('pm:navsync', () => { if(document.getElementById('acM') && acIn && acSec !== 'acc' && acSec !== 'all' && !document.querySelector('.modal-bg.fx-page:not([hidden])')) acPaint(); });
   window.acOpen = function(sec){
     const LS = acSecs(), nm = LS.length ? window.acInfo().t : ''; if(!LS.length) return;
     if(!sec && LS.length === 1) sec = LS[0].k;
-    if(sec) acSec = sec;
+    if(sec) acSec = sec === 'data' ? 'sec' : sec;
     if(sec) acIn = true; else if(!document.getElementById('acM')) acIn = false;
+    if(sec && acQ){ acQ = ''; const qi = document.getElementById('acQ'); if(qi) qi.value = ''; }
     let m = document.getElementById('acM');
     if(!m){ m = document.createElement('div'); m.id = 'acM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'کنسول مدیریت');
       const XI = AC_SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
-      m.innerHTML = '<aside class="ac-nav"><div class="ac-brand"><span class="ac-bi">' + AC_SVG('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>') + '</span><span class="ac-bt"><b>' + nm + '</b><small>' + esc((pjCur() || {}).name || '') + '</small></span>'
+      m.innerHTML = '<aside class="ac-nav"><div class="ac-brand"><span class="ac-bi">' + avatarHtml(activeUserName(), 'sm', true) + '</span><span class="ac-bt"><b>' + nm + '</b><small>' + esc((pjCur() || {}).name || '') + '</small></span>'
         + '<button type="button" class="ac-x" data-acclose="1" title="بستن کنسول" aria-label="بستن">' + XI + '</button></div>'
-        + (LS.length > 1 ? '<label class="ac-q">' + AC_SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<input type="search" id="acQ" placeholder="جست‌وجوی تنظیمات…" autocomplete="off"></label>' : '')
+        + (LS.length > 1 || acAdm() ? '<label class="ac-q" data-us="pill">' + AC_SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<input type="search" id="acQ" placeholder="جست‌وجو: آدم، بخش، تنظیم…" autocomplete="off"></label>' : '')
         + AC_NAVG.map(([gt, ks]) => { const L = ks.map(k => LS.find(x => x.k === k)).filter(Boolean); if(!L.length) return '';
-            return '<div class="ac-ng">' + (gt ? '<u>' + gt + '</u>' : '') + L.map(x => '<button type="button" data-acsec="' + x.k + '">' + AC_SVG(x.ic) + '<span class="ac-nt"><b>' + (acAdm() || LS.length > 1 ? x.t : nm) + '</b>' + (acAdm() ? '<small>' + x.d + '</small>' : '') + '</span><span class="ac-nc">' + WS_CHEV + '</span></button>').join('') + '</div>'; }).join('')
+            return '<div class="ac-ng">' + (gt ? '<u>' + gt + '</u>' : '') + L.map(x => '<button type="button" data-acsec="' + x.k + '">' + acIc(x.k, '', AC_SIC) + (x.k === 'ov' ? '<span class="ac-nr"></span>' : '') + '<span class="ac-nt"><b>' + (acAdm() || LS.length > 1 ? x.t : nm) + '</b>' + (acAdm() ? '<small>' + x.d + '</small>' : '') + '</span><span class="ac-nc">' + WS_CHEV + '</span></button>').join('') + '</div>'; }).join('')
         + '<button type="button" class="ac-back2" data-acclose="1">' + AC_SVG('<path d="M15 5l7 7-7 7M22 12H9"/>') + '<span>بازگشت به سایت</span></button></aside>'
-        + '<main class="ac-main"><div class="ac-mbar"><button type="button" class="ac-mb" data-acback="1" aria-label="همهٔ بخش‌ها">' + AC_SVG('<path d="M9 6l6 6-6 6"/>') + '<span>کنسول</span></button><b class="ac-mt"></b><button type="button" class="ac-mb" data-acclose="1" aria-label="بستن">' + XI + '</button></div><div class="ac-body"></div></main>';
+        + '<main class="ac-main"><div class="ac-mbar"><button type="button" class="ac-mb" data-acback="1" aria-label="همهٔ بخش‌ها">' + AC_SVG('<path d="M9 6l6 6-6 6"/>') + '<span>همهٔ بخش‌ها</span></button><b class="ac-mt"></b><button type="button" class="ac-mb" data-acclose="1" aria-label="بستن">' + XI + '</button></div><div class="ac-body"></div></main>';
       document.body.appendChild(m);
-      m.addEventListener('input', e => { if(e.target.id !== 'acQ') return; acQ = e.target.value; acPaint(); });
-      m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acIn = true; acPaint(); return; }
+      m.addEventListener('input', e => { if(e.target.id !== 'acQ') return; acQ = e.target.value; if(document.querySelector('.modal-bg.fx-page:not([hidden]), #profileModal.pg-mode:not([hidden])')){ acCloseOver(); e.target.focus(); } acPaint(); });
+      m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acIn = true; acPaint(); acSteps(); return; }
         if(e.target.closest('[data-acback]')){ acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acIn = false; acPaint(); return; }
-        if(e.target.closest('[data-acclose]')){ m.remove(); document.documentElement.classList.remove('ac-open'); return; }
-        const r = e.target.closest('[data-acrun]'); if(r){ acRun(r.dataset.acrun); if(acSec !== 'acc') setTimeout(acPaint, 1500); return; }
-        const w = e.target.closest('[data-wsadm]'); if(w){ acRun(w.dataset.wsadm); return; } });
+        if(e.target.closest('[data-acclose]')){ acCloseMe(); return; }
+        const r = e.target.closest('[data-acrun]'); if(r) acRun(r.dataset.acrun, r.dataset.acat); });
     }
     document.documentElement.classList.add('ac-open');
-    acPaint();
+    acPaint(); acSteps();
   };
-  document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('acM') && !document.querySelector('.modal-bg:not([hidden]), .fx-bg')){ document.getElementById('acM').remove(); document.documentElement.classList.remove('ac-open'); } });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('acM') && !document.querySelector('.modal-bg:not([hidden]), .fx-bg'))acCloseMe(); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-acopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); window.acOpen(b.dataset.acopen !== '1' ? b.dataset.acopen : ''); }, true);
   /* ستون کناری: ورودی «مدیریت سامانه» فقط برای ادمین */
   /* همان لحظهٔ اول هم اجرا می‌شود */

@@ -295,7 +295,7 @@
     const byDay = new Map(); list.forEach(x => { const d = stampFa(x.at) || ''; byDay.set(d, (byDay.get(d) || 0) + 1); });
     const dayKeys = Array.from(byDay.keys()).reverse().slice(-30);
     const mx = Math.max(1, ...dayKeys.map(d => byDay.get(d)));
-    let h = '<div class="ulx-head"><div class="ulx-ttl"><b>لاگ کاربران</b><small>' + (ulx.busy ? 'در حال خواندن…' : toFa(list.length) + ' رویداد' + (list.length !== rows.length ? ' از ' + toFa(rows.length) : '') + ' · ' + toFa(ppl.length) + ' نفر') + '</small></div>'
+    let h = '<div class="ulx-head"><div class="ulx-ttl"><b>' + (ulx.busy ? 'در حال خواندن…' : toFa(list.length) + ' رویداد' + (list.length !== rows.length ? ' از ' + toFa(rows.length) : '')) + '</b><small>' + (ulx.busy ? '' : 'از ' + toFa(ppl.length) + ' نفر') + '</small></div>'
       + '<button type="button" class="ulx-ib" data-ulx="xls" title="خروجی اکسل با قبل/بعد، IP و دستگاه">اکسل</button>'
       + '<button type="button" class="ulx-ib" data-ulx="reload" title="بازخوانی" aria-label="بازخوانی">↻</button></div>';
     { const nOn = new Set((ulx.ses || []).filter(x => x.online).map(x => nameKey(x.who))).size;
@@ -308,16 +308,16 @@
       box.innerHTML = h; return;
     }
     if(!ulx.busy && ulx.rows) h += ulx.src === 'srv'
-      ? '<div class="ulx-src ok"><i></i><span><b>ثبت سرور — قابل استناد</b><small>هر کار با نام کاربرِ واردشده، ساعت سرور، دستگاه و قبل/بعد هر فیلد ثبت می‌شود و از سایت قابل ویرایش یا حذف نیست.</small></span></div>'
-      : '<div class="ulx-src warn"><i></i><span><b>ثبت سرور فعال نیست؛ لاگ ناقص است</b><small>فقط «ثبت»ها از روی خود ردیف‌ها دیده می‌شوند؛ ویرایش، حذف، ورود و نام واقعی انجام‌دهنده نه. فایل audit_v2.sql را یک بار در Supabase اجرا کنید.</small></span></div>';
+      ? '<div class="ulx-src ok"><i></i><span><b>ثبت کامل است</b><small>هر کار با نام، ساعت، دستگاه و مقدار قبل و بعد می‌ماند و کسی نمی‌تواند پاکش کند.</small></span></div>'
+      : '<div class="ulx-src warn"><i></i><span><b>این فهرست کامل نیست</b><small>فقط ثبت‌ها دیده می‌شود؛ ویرایش، حذف و ورود نه. یک به‌روزرسانی سرور مانده است.</small></span><button type="button" class="mini" data-acrun="sec" data-acat="srv">راهنما</button></div>';
     h += '<div class="ulx-seg">' + seg + '</div>'
-      + '<label class="ulx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
+      + '<div class="ulx-fr"><label class="ulx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
       + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، سند، فیلد یا مقدار…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
       + (ulx.win ? '<div class="ulx-win"><span>فقط کارهای نشست <b>' + esc(ulx.win.t) + '</b></span><button type="button" data-ulwin="" aria-label="برداشتن">✕</button></div>' : '')
       + '<div class="ulx-chips ulx-ops">' + ULX_OPS.map(([k, t]) => { const n = k ? rows.filter(x => k === 'auth' ? x.c === 'auth' : x.op === k).length : rows.length;
           return (k && !n) ? '' : '<button type="button" class="o-' + (k || 'all') + (ulx.op === k ? ' on' : '') + '" data-ulop="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>'; }).join('') + '</div>'
       + '<div class="ulx-chips">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همهٔ بخش‌ها</button>'
-      + Object.keys(ULX_CAT2).filter(k => cats[k]).map(k => '<button type="button" class="c-' + k + (ulx.cat === k ? ' on' : '') + '" data-ulc="' + k + '">' + ULX_CAT2[k] + '<u>' + toFa(cats[k]) + '</u></button>').join('') + '</div>'
+      + Object.keys(ULX_CAT2).filter(k => cats[k]).map(k => '<button type="button" class="c-' + k + (ulx.cat === k ? ' on' : '') + '" data-ulc="' + k + '">' + ULX_CAT2[k] + '<u>' + toFa(cats[k]) + '</u></button>').join('') + '</div>' + '</div>'
       + (ppl.length ? '<div class="ulx-ppl"><button type="button" class="ulx-p' + (!ulx.who ? ' on' : '') + '" data-ulw=""><span class="ulx-all">همه</span><small>همه افراد</small></button>'
           + ppl.map(n => '<button type="button" class="ulx-p' + (ulx.who && nameKey(ulx.who) === nameKey(n) ? ' on' : '') + '" data-ulw="' + esc(n) + '">' + avatarHtml(n, '', true) + '<small>' + esc(String(n).replace(/^(آقای|خانم)\s+/, '')) + '</small><i>' + toFa(people[n]) + '</i></button>').join('') + '</div>' : '');
     /* خلاصهٔ یک نفر */
@@ -377,12 +377,12 @@
       const aoa = [['تاریخ','ساعت (سرور)','کاربر','کار','بخش','مورد','تغییرات (قبل ← بعد)','دستگاه','IP','منبع','شمارهٔ رویداد']].concat(list.map(x => [stampFa(x.at), ulxClock(x.at, true), x.who,
         (ULX_VERB[x.op] || [x.op, x.op])[1], x.kind, x.title || x.txt || '', x.ch.map(c => c.l + ': ' + ulxVal(c.a) + ' ← ' + ulxVal(c.b)).join(' | '), x.dev || '', x.ip || '',
         x.src === 'srv' ? 'ثبت سرور' : x.src === 'msg' ? 'پیام‌ها' : 'ردیف ثبت‌شده', x.src === 'srv' ? x.id.slice(1) : '']));
-      const S = [{name: 'لاگ کاربران', aoa, w: [12, 10, 22, 10, 16, 40, 70, 18, 16, 12, 12]}];
+      const S = [{name: 'سابقهٔ ورود و کارها', aoa, w: [12, 10, 22, 10, 16, 40, 70, 18, 16, 12, 12]}];
       if(ulx.ses && ulx.ses.length) S.push({name: 'ورود و خروج', w: [22, 12, 10, 14, 14, 10, 40, 18, 16, 26],
         aoa: [['کاربر','تاریخ ورود','ساعت ورود','ساعت خروج / آخرین فعالیت','وضعیت','زمان فعال (دقیقه)','بخش‌های دیده‌شده','دستگاه','IP','شناسهٔ نشست']].concat(ulx.ses.map(x => [x.who, stampFa(x.started_at), ulxClock(x.started_at, true),
           x.online ? 'آنلاین' : ulxClock(x.ended_at || x.last_at, true), ulxSesState(x)[1], Math.round((+x.active_sec || 0) / 60),
           Object.keys(x.views || {}).map(k => k + (x.views[k] > 1 ? ' ×' + x.views[k] : '')).join('، '), audDevice(x.ua), x.ip || '', x.sid]))});
-      xlsSave('لاگ کاربران - ' + xlsDay(), S);
+      xlsSave('سابقهٔ ورود و کارها - ' + xlsDay(), S);
     }
   });
   document.addEventListener('input', e => {

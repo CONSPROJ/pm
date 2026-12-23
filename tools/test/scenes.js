@@ -19,6 +19,13 @@ const SCENES = [
   ['member-add', () => { window.invHubOpen('new'); }, '#invHubM'],
   ['my-access', () => { window.myAccOpen('fin'); }, '#myaM'],
   ['ac-prj', () => { window.acOpen('prj'); }, '#acM'],
+  /* نمای کلی، جست‌وجو و ابزارهای کنسول در جای محتوا */
+  ['ac-ov', () => { window.acOpen('ov'); }, '#acM .ac-tds'],
+  ['ac-find', () => { window.acOpen('ov'); const i = document.querySelector('#acM .ac-q input'); i.value = 'مهلت'; i.dispatchEvent(new Event('input', {bubbles: true})); }, '#acM.ac-qon'],
+  ['ac-srv', () => { window.acOpen('sec'); acRun('sec', 'srv'); }, '#srvBox'],
+  ['ac-users', () => { window.acOpen('ppl'); acRun('users'); }, '#profileModal .um2'],
+  ['ac-rules', () => { window.acOpen('prj'); acRun('rules'); }, '#rulesM'],
+  ['ac-ptyc', () => { window.acOpen('prj'); acRun('ptyc'); }, '#ptyM'],
   /* نقش‌های سامانه، نگهداری سایت، و تاریخچهٔ اطلاعات پروژه */
   ['ac-all', () => { window.acOpen('all'); setTimeout(() => { const b = document.querySelector('.sys-rl'); b && b.scrollIntoView({block: 'center'}); }, 300); }, '#acM'],
   ['maint', () => { window.maintOpen(); }, '#maintM'],

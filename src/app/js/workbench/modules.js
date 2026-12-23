@@ -143,7 +143,7 @@
      همه‌جا با modIsOff(k) پرسیده شود، نه از خود modOff. */
   const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv', 'myu'];
   /* بخش‌های تخصصی: برای همهٔ پروژه‌ها لازم نیستند. پروژه‌ای که هنوز بخش‌هایش را تنظیم نکرده، این‌ها را خاموش می‌بیند مگر داده داشته باشند؛
-     در «بخش‌های فعال پروژه» با یک تیک روشن می‌شوند. هدف: سایت ساده بماند و هر پروژه فقط آنچه لازم دارد را ببیند. */
+     در «بخش‌های روشن سایت» با یک تیک روشن می‌شوند. هدف: سایت ساده بماند و هر پروژه فقط آنچه لازم دارد را ببیند. */
   const MOD_OPT = ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'vnd', 'rcn', 'hov', 'con', 'fc', 'mtg', 'cut', 'pf'];
   window.modOptUnused = async () => { const u = await modUsed(MOD_OPT); return u ? MOD_OPT.filter(k => !u.has(k)) : []; };
   /* نام بخش پایه در میز کار؛ «دفتر فنی» و «جریان نقدی» کاشی میز کار ندارند و فقط در صفحهٔ بخش‌ها می‌آیند */
@@ -186,10 +186,12 @@
   setTimeout(() => { modLoad(); setInterval(modLoad, 600000); }, 3000);
   /* ====== مرکز قوانین ادمین ====== */
   const RULES_K = 'قوانین سامانه';
+  /* گروه «اسناد و هشدارها» در صفحهٔ خودش («مهلت مراحل اسناد») است، نه در صفحهٔ قوانین؛ هر قاعده یک جا */
+  const RULE_DOCS = 'اسناد و هشدارها';
   const RULE_DEFS = [
     ['گزارش روزانه', [['reportHour', 'ساعت مهلت گزارش روزانه', 17, 'بعد از این ساعت، گزارش ثبت‌نشده «دیر» حساب می‌شود و یادآور می‌رود', 'ساعت'], ['missBackDays', 'اعلان نقص گزارش تا چند روز قبل', 3, 'گزارش‌های ثبت‌نشدهٔ قدیمی‌تر از این دیگر اعلان نمی‌دهند', 'روز'], ['balanceHour', 'ساعت قطعی شدن تراز نیروی روز قبل', 14, 'تراز نیروی هر روز، این ساعتِ روز بعد قطعی و به گزارش اضافه می‌شود', 'ساعت']]],
     ['کارگری و مصالح', [['matSameDay', 'انتقال مصالح فقط تا پایان همان روز', true, 'خاموش: ثبت و ویرایش انتقال مصالح روزهای قبل هم آزاد است', ''], ['wrkFriWork', 'جمعه روز کاری است', false, 'روشن: کارگری که جمعه برایش چیزی ثبت نشده هم مثل روزهای دیگر حاضر شمرده می‌شود (گزارش، جمع ماه و لیست حقوق). خاموش: فقط جمعه‌های ثبت‌شده', ''], ['lunchFrom', 'شروع ساعت ناهار کارگران', 12, 'همپوشانی بازهٔ کار با ناهار از کارکرد روزانه کم می‌شود', 'ساعت'], ['lunchH', 'مدت ناهار', 1, '۰ یعنی ناهار کسر نشود', 'ساعت']]],
-    ['اسناد و هشدارها', [['nearDueDays', 'هشدار «نزدیک موعد» چند روز مانده', 3, '', 'روز'], ['staleDays', 'سند باز بعد از چند روز از ابلاغ هشدار می‌گیرد', 30, '', 'روز'],
+    [RULE_DOCS, [['nearDueDays', 'هشدار «نزدیک موعد» چند روز مانده', 3, '', 'روز'], ['staleDays', 'سند باز بعد از چند روز از ابلاغ هشدار می‌گیرد', 30, '', 'روز'],
       ['bellWarnDays', 'صورت وضعیت یا قرارداد «در حال تنظیم»: هشدار بعد از', 5, 'از تاریخ خود سند تا ارسال یا ابلاغ', 'روز'], ['admHotDays', 'همان مورد «بحرانی» بعد از', 15, '', 'روز'], ['rvHotDays', 'ماندن در «بررسی داخلی» بحرانی بعد از', 4, '', 'روز'], ['empHotDays', 'ماندن نزد کارفرما بحرانی بعد از', 7, '', 'روز'], ['deckDays', 'اسناد قدیمی‌تر از این در کارت‌ها نمی‌آیند', 45, '', 'روز']]],
     ['خرید', [['prWarn', 'درخواست خرید «هشدار» بعد از', 4, '', 'روز'], ['prHot', 'درخواست خرید «بحرانی» بعد از', 7, '', 'روز']]],
     ['پیام و جلسات', [['msgEditH', 'مهلت ویرایش پیام', 24, '', 'ساعت'], ['mgDays', 'بازهٔ نمایش جلسات و یادداشت‌ها', 14, '', 'روز']]],
@@ -203,10 +205,12 @@
       const pj = (function(){ try{ return pjHdrId(); }catch(e){ return 'p1'; } })(); try{ localStorage.setItem('siteLogM.rules.' + pj, JSON.stringify(o)); }catch(e){}
       /* قانون‌های تازهٔ سرور همین حالا اعمال می‌شوند */
       try{ const R = window.__pmRules, before = JSON.stringify(R); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, o);
-        if(JSON.stringify(R) !== before){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} } }catch(e){}
+        if(JSON.stringify(R) !== before) rulesNow(); }catch(e){}
       try{ window.palApply && window.palApply(); }catch(e){}
       return o; }
   setTimeout(() => { if(!rulesSeen) rulesLoad(); }, 4000);
+  /* قاعده‌ها هنگام استفاده خوانده می‌شوند (pmRule)؛ پس با تغییرشان کافی است صفحه‌های باز تازه شوند، نه کل سایت */
+  function rulesNow(){ [() => setDueRules(window.pmRule), () => window.wsRefresh(), () => window.sbBuild(), () => homeSoon()].forEach(f => { try{ f(); }catch(e){} }); }
   /* تغییر چند قاعدهٔ همین پروژه؛ null یعنی برگشت به پیش‌فرض. تنها راه نوشتن قاعدهٔ پروژه همین است.
      پشت سر هم اجرا می‌شود: هر تغییر روی آخرین نسخه می‌نشیند و دو تغییر هم‌زمان همدیگر را پاک نمی‌کنند */
   let ruleQ = Promise.resolve();
@@ -214,36 +218,36 @@
   async function coRuleSetNow(patch){ const x = ((await fxList(RULES_K, true)) || []).find(r => r.id === 'cfg'), cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch), R = window.__pmRules;
     Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
     await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, cur);
-    try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
+    try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} rulesNow(); }
   window.coRuleSet = coRuleSet;
   window.rulesOpen = async function(only){
     let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return; only = typeof only === 'string' ? only : '';
-    const m = fxModal('rulesM', 'قوانین و مهلت‌های سامانه', 'هر قاعدهٔ ثابت سامانه این‌جا قابل تغییر است؛ برای همهٔ کاربران این پروژه اعمال می‌شود. «پیش‌فرض» مقدار اولیهٔ سامانه است.', '<div class="fx-wait">در حال دریافت…</div>', true);
+    const m = fxModal('rulesM', only ? 'مهلت مراحل اسناد' : 'قوانین و مهلت‌ها', 'برای همهٔ کاربران همین پروژه', '<div class="fx-wait">در حال دریافت…</div>', true);
     const cur = Object.assign({}, (await rulesLoad()) || window.__pmRules || {});
     const B = m.querySelector('.fx-bd');
-    const paint = () => { uiView(B, (only ? '<div class="crit-how"><b>یک سند کی «بحرانی» می‌شود؟</b><ol><li>موعد اتمامش گذشته باشد (تا وقتی در «در حال تنظیم» است).</li><li>بیش از مهلت مرحلهٔ فعلی گردش در همان مرحله مانده باشد (جدول پایین: هشدار، بعد بحرانی).</li><li>در «بررسی داخلی» یا «نزد کارفرما» بیش از سقف خودش مانده باشد.</li><li>صورت وضعیت یا قرارداد بیش از سقف خودش «در حال تنظیم» مانده باشد.</li></ol><small>تمام‌شده‌ها، لغوشده‌ها و نامه‌های برون‌سازمانی هیچ‌وقت بحرانی نمی‌شوند. هر عدد این‌جا برای همهٔ کاربران همین پروژه است.</small></div>' : '') + RULE_DEFS.filter(([g]) => !only || g === only).map(([g, L]) => '<section class="rl-g"><h4>' + g + '</h4>' + L.map(([k, t, d, h, u]) => { const v = cur[k], ch = v !== undefined && v !== '' && String(v) !== String(d);
+    const paint = () => { uiView(B, (only ? '<div class="crit-how"><b>یک سند کی «بحرانی» می‌شود؟</b><ol><li>موعد اتمامش گذشته باشد (تا وقتی در «در حال تنظیم» است).</li><li>بیش از مهلت مرحلهٔ فعلی گردش در همان مرحله مانده باشد (جدول پایین: هشدار، بعد بحرانی).</li><li>در «بررسی داخلی» یا «نزد کارفرما» بیش از سقف خودش مانده باشد.</li><li>صورت وضعیت یا قرارداد بیش از سقف خودش «در حال تنظیم» مانده باشد.</li></ol><small>تمام‌شده‌ها، لغوشده‌ها و نامه‌های برون‌سازمانی هیچ‌وقت بحرانی نمی‌شوند.</small></div>' : '') + RULE_DEFS.filter(([g]) => only ? g === only : g !== RULE_DOCS).map(([g, L]) => '<section class="rl-g"><h4>' + g + '</h4>' + L.map(([k, t, d, h, u]) => { const v = cur[k], ch = v !== undefined && v !== '' && String(v) !== String(d);
         return '<div class="rl-r' + (ch ? ' ch' : '') + '"><span class="rl-t"><b>' + t + '</b>' + (h ? '<small>' + h + '</small>' : '') + '</span>'
           + (typeof d === 'boolean' ? '<label class="rl-sw"><input type="checkbox" data-rlk="' + k + '"' + ((v === undefined ? d : (v === true || v === 'true')) ? ' checked' : '') + '><i></i></label>'
              : '<span class="rl-v"><input type="text" inputmode="numeric" data-rlk="' + k + '" value="' + esc(toFa(v === undefined || v === '' ? d : v)) + '">' + (u ? '<u>' + u + '</u>' : '') + '</span>')
           + '<span class="rl-d">پیش‌فرض ' + (typeof d === 'boolean' ? (d ? 'روشن' : 'خاموش') : toFa(d)) + (ch ? ' · <button type="button" data-rlreset="' + k + '">بازگشت</button>' : '') + '</span></div>'; }).join('') + '</section>').join('')
-      + ((only && only !== 'اسناد و هشدارها') ? '' : (function(){ const S = SLA_DEF, T = {a: 'گردش اسناد دفتر فنی (صورت وضعیت، قرارداد، صورتجلسه)', d: 'اسناد طراحی'};
+      + (!only ? '' : (function(){ const S = SLA_DEF, T = {a: 'گردش اسناد دفتر فنی (صورت وضعیت، قرارداد، صورتجلسه)', d: 'اسناد طراحی'};
           const inp = (k, d) => { const v = cur[k], ch = v !== undefined && v !== '' && String(v) !== String(d); return '<span class="rl-v' + (ch ? ' ch' : '') + '"><input type="text" inputmode="numeric" data-rlk="' + esc(k) + '" value="' + esc(toFa(v === undefined || v === '' ? d : v)) + '"><u>روز</u></span>'; };
           return '<section class="rl-g"><h4>مهلت هر مرحلهٔ گردش اسناد</h4><div class="sla">' + Object.keys(S).map(p => '<div class="sla-g"><b>' + T[p] + '</b><div class="sla-h"><span>مرحله</span><span>هشدار بعد از</span><span>بحرانی بعد از</span><span>بی‌هشدار</span></div>'
             + Object.keys(S[p]).map(st => { const qk = 'sla.' + p + '.' + st + '.q', q = cur[qk] === true || cur[qk] === 'true';
                 return '<div class="sla-r' + (q ? ' q' : '') + '"><span>' + esc(st) + '</span>' + inp('sla.' + p + '.' + st + '.w', S[p][st][0]) + inp('sla.' + p + '.' + st + '.h', S[p][st][1])
                   + '<label class="rl-sw" title="نه هشدار، نه بحرانی، نه اعلان"><input type="checkbox" data-rlk="' + esc(qk) + '"' + (q ? ' checked' : '') + '><i></i></label></div>'; }).join('') + '</div>').join('') + '</div></section>'; })())
-      + '<div class="rl-f"><small>تغییرها پس از ذخیره با تازه شدن صفحه برای همه اعمال می‌شود.</small><button type="button" class="mini go" data-rlsave="1">ذخیره</button></div>'); };
+      + '<div class="rl-f"><small>' + (only ? '' : 'مهلت اسناد جداست: «اسناد و گردش کار ← مهلت مراحل اسناد».') + '</small><button type="button" class="mini go" data-rlsave="1">ذخیره</button></div>'); };
     paint();
     B.onchange = e => { const i = e.target.closest('[data-rlk]'); if(!i) return; const k = i.dataset.rlk; cur[k] = i.type === 'checkbox' ? i.checked : (+toEn(i.value) || 0); paint(); };
     B.onclick = async e => { const r = e.target.closest('[data-rlreset]'); if(r){ delete cur[r.dataset.rlreset]; paint(); return; }
       const sv = e.target.closest('[data-rlsave]'); if(!sv) return; sv.disabled = true;
       try{ const gone = {}; Object.keys(window.__pmRules).forEach(k => { if(!(k in cur)) gone[k] = null; }); await coRuleSet(Object.assign(gone, cur)); }catch(er){ sv.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
-      m.remove(); try{ shrToast('قوانین ذخیره شد؛ صفحه تازه می‌شود'); }catch(er){} setTimeout(() => location.reload(), 900); };
+      m.remove(); shrToast('ذخیره شد و برای همه اعمال می‌شود'); };
   };
   window.modOpen = async function(){
     /* سرور جدول «ماژول‌های پروژه» را فقط از مدیر سامانه می‌پذیرد؛ دارندهٔ «ویرایش پروژه» بخش‌های پایه را عوض می‌کند */
     let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA && !canAny('pj.edit')) return;
-    const m = fxModal('modM', 'بخش‌های فعال پروژه', 'بخش‌هایی را که این پروژه به کار نمی‌برد خاموش کنید؛ از میز کار، منو، «ثبت تازه» و جست‌وجو برای همه برداشته می‌شوند و بخش‌های «پایه» گزارش و اعلان هم نمی‌دهند. داده‌ها پاک نمی‌شوند و با روشن کردن دوباره برمی‌گردند.', '<div class="fx-wait">در حال دریافت…</div>', true);
+    const m = fxModal('modM', 'بخش‌های روشن سایت', 'هر بخش را خاموش کنید، برای همه از منو و جست‌وجو می‌رود. داده‌ها پاک نمی‌شود و با روشن کردن برمی‌گردد.', '<div class="fx-wait">در حال دریافت…</div>', true);
     await modLoad();
     const B = m.querySelector('.fx-bd'), off = modOffAll(), off0 = Array.from(off).sort().join();
     /* بخش پایهٔ خاموش هم باید در فهرست باشد تا بشود روشنش کرد */
@@ -280,13 +284,13 @@
       sv.disabled = true;
       const cfgCh = isA && (st.phase !== (cfg0.phase || '') || st.use !== (cfg0.use || ''));
       try{ if(cfgCh || Array.from(off).sort().join() !== off0) await modPut(off, cfgCh ? st : null); }catch(er){ sv.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || friendlyErr(er)); return; }
-      m.remove(); try{ shrToast('بخش‌های فعال پروژه ذخیره شد'); }catch(er){}
+      m.remove(); try{ shrToast('بخش‌های روشن سایت ذخیره شد'); }catch(er){}
     };
   };
   /* «۲۹ از ۴۵ بخش روشن» برای کارت مدیریت سامانه */
   window.modCount = () => { if(phLate()) return 'منتظر هماهنگی با مرحلهٔ «' + phT(pjPhaseSt()) + '»'; const A = WS_MODS.concat(modExtra()).filter(x => { if(modPj(x.k)) return true; try{ return !!x.ok(); }catch(e){ return false; } }); return toFa(A.filter(x => !window.modIsOff(x.k)).length) + ' از ' + toFa(A.length) + ' بخش روشن'; };
   const wsOk = x => { if(window.modIsOff(x.k) && MOD_FIXED.indexOf(x.k) === -1) return false; if(rxHide(x.k)) return false; try{ return !!x.ok(); }catch(e){ return false; } };
-  /* ====== تجربهٔ نقش‌ها ======
+  /* ====== خانه و میز کار هر نقش ======
      هر نفر یک نقش دارد (مدیر سامانه، مدیر پروژه، سرپرست کارگاه، کارشناس تیم اصلی، مشاور/طراح، پیمانکار، کارفرما/مالک).
      برای هر نقش فهرست بخش‌های میز کار (روی دسترسی‌ها، نه به‌جای آن‌ها) و الگوی خانه از قانون rx.<نقش> = {m: [...], hp} می‌آید؛ بی‌قانون = پیش‌فرض زیر.
      مدیر سامانه و مدیر پروژه همیشه همه‌چیز را می‌بینند. سرپرست و کارشناس تیم اصلی کلید «نمای کامل» دارند؛ تیم‌های بیرونی ندارند. */
@@ -334,7 +338,7 @@
     return '<div class="rx-sw" role="group" aria-label="نمای میز کار" title="' + (f ? 'همهٔ بخش‌هایی که اجازه دارید' : toFa(n) + ' بخش کم‌کاربرد برای «' + (RX_ROLES.find(x => x[0] === r) || [])[1] + '» پنهان است') + '"><button type="button" class="' + (f ? '' : 'on') + '" data-rxfull="0">نمای ساده</button><button type="button" class="' + (f ? 'on' : '') + '" data-rxfull="1">نمای کامل' + (!f && n ? ' <i>+' + toFa(n) + '</i>' : '') + '</button></div>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rxfull]'); if(!b) return; e.preventDefault(); e.stopPropagation(); try{ b.dataset.rxfull === '1' ? localStorage.setItem(rxFullK(), '1') : localStorage.removeItem(rxFullK()); }catch(er){}
     try{ window.wsRefresh && window.wsRefresh(); }catch(er){} try{ wsPaint(); }catch(er){} try{ window.sbBuild && window.sbBuild(); }catch(er){} try{ shrToast(b.dataset.rxfull === '1' ? 'نمای کامل: همهٔ بخش‌هایی که اجازه دارید' : 'نمای ساده: فقط بخش‌های پرکاربرد نقش شما'); }catch(er){} }, true);
-  /* ویرایشگر «تجربهٔ نقش‌ها» (کنسول مدیریت ← پروژه و قوانین) */
+  /* ویرایشگر «خانه و میز کار هر نقش» (کنسول مدیریت ← پروژه و قوانین) */
   const RX_E = ['site', 'core', 'cons', 'ctr', 'emp'];
   window.rxOpen = function(r0){ let cur = r0 || 'site'; const st = {};
     const load = r => { if(st[r]) return st[r]; const v = rxRule('rx.' + r) || {}; st[r] = {m: new Set(Array.isArray(v.m) ? v.m : rxDef(r)), hp: v.hp || '', pos: (rxSitePos() || []).join('، ')}; return st[r]; };
@@ -347,8 +351,8 @@
         + '<div class="rx-hp"><b>خانهٔ پیش‌فرض</b><div class="rx-seg">' + [['', 'خودکار']].concat(HP).map(([k, t]) => '<button type="button" class="' + ((S.hp || '') === k ? 'on' : '') + '" data-rxhp="' + k + '">' + esc(t) + '</button>').join('') + '</div><small>فقط برای کسی که هنوز خانه‌اش را خودش نچیده؛ هر کس بعداً می‌تواند عوضش کند.</small></div>'
         + '<div class="rx-mods"><div class="rx-mh"><b>بخش‌های میز کار برای «' + R[1] + '»</b><small>' + toFa(S.m.size) + ' بخش روشن · «فعالیت‌ها» و «کارتابل تأیید» همیشه هست · دسترسی هر نفر سر جایش است: بخشی که اجازه‌اش را ندارد روشن هم دیده نمی‌شود.' + (rxCanFull(cur) ? ' این نقش کلید «نمای کامل» دارد.' : ' تیم‌های بیرونی نمای کامل ندارند.') + '</small></div>'
         + WS_GRP.map(g => { const L = mods.filter(x => (WS_GOF[x.k] || 'etc') === g.k); if(!L.length) return ''; return '<div class="rx-g"><h5 style="--c:' + g.c + '">' + g.t + '</h5><div class="rx-gl">' + L.map(x => '<label class="rx-m' + (S.m.has(x.k) ? ' on' : '') + '"><input type="checkbox" data-rxm="' + x.k + '"' + (S.m.has(x.k) ? ' checked' : '') + '><span><b>' + esc(x.t) + '</b><small>' + esc(x.s || '') + '</small></span></label>').join('') + '</div></div>'; }).join('') + '</div>'
-        + '<div class="rx-f"><button type="button" class="mini" data-rxdef="1">برگشت به پیش‌فرض</button><button type="button" class="rx-save" data-rxsave="1">ذخیرهٔ «' + R[1] + '»</button></div></div>'; };
-    const m = fxModal('rxM', 'تجربهٔ نقش‌ها', 'هر نقش فقط بخش‌های پرکاربرد خودش را می‌بیند تا سامانه برایش ساده و روشن باشد. این تنظیم دسترسی نیست: دسترسی‌ها مثل قبل از «دسترسی‌های پروژه» می‌آید و این‌جا فقط آنچه دیده می‌شود کم می‌شود.', '<div class="rx-host">' + paint() + '</div>', true);
+        + '<div class="rx-f"><button type="button" class="mini" data-rxdef="1">برگشت به پیش‌فرض</button><button type="button" class="rx-save" data-rxsave="1">ذخیره</button></div></div>'; };
+    const m = fxModal('rxM', 'خانه و میز کار هر نقش', 'هر نقش اول بخش‌های پرکاربرد خودش را ببیند. این‌جا چیزی قفل نمی‌شود؛ اجازه‌ها در «دسترسی‌ها» است.', '<div class="rx-host">' + paint() + '</div>', true);
     m.classList.add('rx-page'); const B = m.querySelector('.rx-host'); const re = () => { uiView(B, paint()); };
     B.addEventListener('change', e => { const c = e.target.closest('[data-rxm]'); if(c){ const S = load(cur); c.checked ? S.m.add(c.dataset.rxm) : S.m.delete(c.dataset.rxm); c.closest('.rx-m').classList.toggle('on', c.checked); const sm = B.querySelector('.rx-mh small'); if(sm) sm.firstChild.textContent = toFa(S.m.size) + ' بخش روشن · «فعالیت‌ها» و «کارتابل تأیید» همیشه هست · دسترسی هر نفر سر جایش است: بخشی که اجازه‌اش را ندارد روشن هم دیده نمی‌شود.' + (rxCanFull(cur) ? ' این نقش کلید «نمای کامل» دارد.' : ' تیم‌های بیرونی نمای کامل ندارند.'); } });
     B.addEventListener('input', e => { if(e.target.matches('[data-rxpos]')) load(cur).pos = e.target.value; });

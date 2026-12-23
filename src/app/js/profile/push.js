@@ -163,7 +163,7 @@
         '<div class="st2-pv" aria-hidden="true"><div class="st2-pvw"><div class="st2-pvh"><i></i><b>سامانهٔ پروژه</b><u></u></div><div class="st2-pvb"><div class="st2-pvc"><b>گزارش امروز</b><small>۱۲ ردیف · ۳ عکس</small><span><em style="width:68%"></em></span></div><div class="st2-pvc"><b>کارهای باز</b><small>۵ مورد · ۱ بحرانی</small><span><em style="width:40%"></em></span></div><button type="button" tabindex="-1">ثبت تازه</button></div></div><small>پیش‌نمایش زنده</small></div>'
       +         stLine(ST2_I.sun, 'پوسته', '', stSeg('theme', theme, [['auto','خودکار'],['light','روز'],['dark','شب']]), true)
       /* پالت رنگ بخش اصلی ظاهر: نمونهٔ همهٔ پالت‌ها همین‌جا؛ با یک لمس روی همین دستگاه عوض می‌شود. «همهٔ پالت‌ها» پیش‌نمایش کامل (و برای مدیر، پیش‌فرض پروژه) */
-      + stLine(ST2_I.sun, 'پالت رنگ', 'فقط برای خودت، روی همین دستگاه · <b dir="ltr" data-palnm="1">' + esc(String((window.PAL_NAMES || {})[window.palEff ? window.palEff() : ''] || 'Classic')) + '</b>', (window.palSwHtml ? window.palSwHtml() : '')
+      + stLine(ST2_I.sun, 'رنگ سایت', 'فقط برای خودت، روی همین دستگاه · <b dir="ltr" data-palnm="1">' + esc(String((window.PAL_NAMES || {})[window.palEff ? window.palEff() : ''] || 'Classic')) + '</b>', (window.palSwHtml ? window.palSwHtml() : '')
           + '<button type="button" class="mini" data-palopen="1">همهٔ پالت‌ها</button>', true)
       + stLine(ST2_I.txt, 'اندازهٔ نوشته‌ها', 'روی همین دستگاه', stSeg('zoom', upref('zoom'), [['s','ریز'],['m','معمولی'],['l','درشت'],['xl','خیلی درشت']]), true)
       + stLine(ST2_I.txt, 'زبان / Language', 'فارسی یا انگلیسی؛ روی همین دستگاه، با انتخاب صفحه تازه می‌شود', '<span class="st2-seg" role="radiogroup">' + [['fa','فارسی'],['en','English']].map(([v, t]) => '<button type="button" role="radio" aria-checked="' + ((window.pmLang || 'fa') === v) + '" class="' + ((window.pmLang || 'fa') === v ? 'on' : '') + '" data-pmlang="' + v + '">' + t + '</button>').join('') + '</span>', true)
@@ -193,7 +193,7 @@
         '<div class="st2-hl" data-st2hl><div class="st2-hi mut"><i></i><span>وضعیت سامانه</span><b>در حال بررسی…</b></div></div>'
       +         stLine(ST2_I.info, 'نسخهٔ فعلی', bTxt ? 'ساخت ' + bTxt + ' (UTC)' : '', '')
       + row('stReload', ST2_I.ref, 'بارگذاری نسخهٔ تازه', 'اگر چیزی درست نمایش داده نمی‌شود')
-      + ((() => { try{ return isAdminUser(); }catch(e){ return false; } })() ? row('stVer', ST2_I.ref, 'نسخه‌های قبلی سایت', window.__pmArch ? 'اکنون نسخهٔ قبلی باز است' : 'برگشت به نسخهٔ قبل، برای خودتان یا همه') : ''));
+      + ((() => { try{ return isAdminUser(); }catch(e){ return false; } })() ? row('stVer', ST2_I.ref, 'نسخهٔ سایت', window.__pmArch ? 'اکنون نسخهٔ قبلی باز است' : 'برگشت به نسخهٔ قبل، برای خودتان یا همه') : ''));
     /* رومیزی پهن — منوی بخش‌ها در ستون شناسنامه، محتوای همان بخش در ستون اصلی */
     h += '</div><nav class="st2-nav" aria-label="بخش‌های تنظیمات">' + stNav.map(([t, g], i) => '<button type="button" class="st2-nb' + (i ? '' : ' on') + '" data-st2go="' + i + '"><span class="st2-gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + g[0] + '"/></svg></span><span class="st2-gt"><b>' + t + '</b>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</span></button>').join('') + '</nav>';
     return h;

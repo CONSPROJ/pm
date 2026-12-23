@@ -261,7 +261,7 @@
     missRows = missRows.filter(r => {
       const d0 = String(pick(r,N.title) || '').split(' — ')[1] || '';
       const ago = daysSince(d0);
-      return ago != null && ago >= 0 && ago <= MISS_BACK_DAYS;
+      return ago != null && ago >= 0 && ago <= MISS_BACK_DAYS();
     });
     /* چه کسی نقص گزارش دیگران را می‌بیند: سطح‌های مجاز (پیش‌فرض ۱ و ۲)
        و هر کسی با سمت مدیریت پروژه یا سرپرست کارگاه — حتی اگر سطحش در

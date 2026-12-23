@@ -23,7 +23,7 @@ L.push({kind: 'دسترسی فرد', value: EDT + '¦pj.edit=1'});
   ok('مدیر اصلی تنها، برداشتنی نیست', await p.locator('[data-srdel^="root"]').count() === 0);
   await p.locator('.sys-rr', {has: p.locator('[data-sradd="tech"]')}).locator('input').fill(TECH); await p.click('[data-sradd="tech"]');
   ok('پشتیبان فنی ثبت شد', await until(() => rows('پشتیبان فنی سامانه').some(r => r.value === TECH)));
-  await p.evaluate(() => window.acOpen('sec')); ok('مدیر همهٔ ابزارهای نگهداری را دارد', (await tools()) === 'sec,log,errs,maint,ver');
+  await p.evaluate(() => window.acOpen('sec')); ok('مدیر همهٔ ابزارهای نگهداری را دارد', (await tools()) === 'sec,log,errs,maint,ver,data,db');
 
   /* مشخصات پروژه: تاریخچه و قفل مرحله */
   await info(); await p.click('.pj-log summary'); await p.click('[data-pjphby="adm"]'); ok('قفل مرحله ثبت شد', await until(() => rows('قوانین سامانه').some(r => (val(r).v || {}).pjPhaseBy === 'adm')));

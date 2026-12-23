@@ -234,7 +234,7 @@
     let b = document.getElementById('maintBar');
     if(!maintOn()){ if(b) b.remove(); document.documentElement.classList.remove('maint'); return; }
     if(!b){ b = document.createElement('div'); b.id = 'maintBar'; b.setAttribute('role', 'status'); document.body.prepend(b); }
-    b.innerHTML = '<b>حالت نگهداری</b><span>' + esc(maint.msg || 'سایت موقتاً فقط‌خواندنی است؛ ثبت و ویرایش به‌زودی باز می‌شود.') + '</span>' + (maintMay() ? '<button type="button" data-maintoff="1">پایان نگهداری</button>' : '');
+    b.innerHTML = '<b>سایت موقتاً بسته است</b><span>' + esc(maint.msg || 'همه‌چیز را می‌بینید؛ ثبت و ویرایش به‌زودی باز می‌شود.') + '</span>' + (maintMay() ? '<button type="button" data-maintoff="1">پایان نگهداری</button>' : '');
     document.documentElement.classList.add('maint');
   }
   async function maintLoad(){ try{ const L = (await fxList(MAINT_K, true) || []).map(r => r.o).filter(o => o && o.on); maint = L.find(o => o.all) || L[0] || null; try{ localStorage.setItem('siteLogM.maint', JSON.stringify(maint)); }catch(e){} }catch(e){} maintBanner(); }
@@ -243,7 +243,7 @@
   /* تنظیم‌های نگهداری: از مدیر اصلی و پشتیبان فنی برای همهٔ پروژه‌ها (project_id = *)، از مدیر پروژه برای همان پروژه */
   const opsPut = (kind, id, o) => { const all = isTechUser(); return listsSwap(kind, id + '¦', [id + '¦' + JSON.stringify(Object.assign({by: activeUserName(), at: Date.now()}, o, all ? {all: true} : {}))], all ? {row: {project_id: '*'}} : {}); };
   window.maintSet = async function(on, msg){ if(!maintMay()) return; await opsPut(MAINT_K, 'cfg', on ? {on: true, msg: msg || ''} : {on: false}); await maintLoad(); };
-  document.addEventListener('click', async e => { if(e.target.closest && e.target.closest('[data-maintoff]')){ try{ await window.maintSet(false); shrToast('حالت نگهداری خاموش شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } } });
+  document.addEventListener('click', async e => { if(e.target.closest && e.target.closest('[data-maintoff]')){ try{ await window.maintSet(false); shrToast('سایت برای همه باز شد'); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } } });
   /* درگاه واحد جدول «lists» (تنظیم‌ها و فهرست‌های کلید/مقدار). نوشتن و حذف فقط از این دو؛
      ساختن نشانی و سرآیندها یک جاست تا انتقال به API سرور فقط همین‌جا را عوض کند.
      listsPut(rows, 'merge'|'ignore', raw) — درج/به‌روزرسانی بر پایهٔ (kind,value)
@@ -295,7 +295,7 @@
   /* جایگزینی یک رکورد (obj تهی = فقط حذف) */
   function recSave(kind, key, obj){ return listsSwap(kind, key + '¦', obj != null && obj !== false && obj !== '' ? [key + '¦' + JSON.stringify(obj)] : []); }
   async function supaFetch(path, opts){
-    if(maintBlocks(path, opts)) throw new Error('سایت در حالت نگهداری است و فعلاً ثبت و ویرایش ممکن نیست. ' + ((maint && maint.msg) || ''));
+    if(maintBlocks(path, opts)) throw new Error('سایت موقتاً بسته است و فعلاً ثبت و ویرایش ممکن نیست. ' + ((maint && maint.msg) || ''));
     /* کار داخلی تیم‌ها (co_space) در خواندن کارهای پروژه نمی‌آید */
     const isTasks = /^tasks(\?|$)/.test(String(path));
     if(isTasks && window.__coSpaceCol){ const m = /([?&]select=)([^&]*)/.exec(path); if(m && !/\*|co_space/.test(m[2])) path = path.replace(m[0], m[1] + m[2] + ',co_space'); }

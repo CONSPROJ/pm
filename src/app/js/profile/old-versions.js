@@ -15,7 +15,7 @@
   }
   setTimeout(() => { pmvSync(); setInterval(pmvSync, 600000); }, 6000);
   async function pmVerOpen(){
-    const m = fxModal('pmvM', 'نسخه‌های قبلی سایت', 'اگر نسخهٔ تازه مشکلی داشت، یک نسخهٔ قبلی را باز کنید؛ داده‌ها همان است و فقط ظاهر و رفتار برنامه برمی‌گردد', '<div class="fx-wait">در حال دریافت…</div>', true);
+    const m = fxModal('pmvM', 'نسخهٔ سایت', 'اگر نسخهٔ تازه مشکلی داشت، یک نسخهٔ قبلی را باز کنید؛ داده‌ها همان است و فقط ظاهر و رفتار برنامه برمی‌گردد', '<div class="fx-wait">در حال دریافت…</div>', true);
     const B = m.querySelector('.fx-bd'); let L = [];
     try{ const r = await fetch(new URL('v/list.json', document.baseURI).href + '?t=' + Date.now(), {cache: 'no-store'}); if(r.ok) L = await r.json(); }catch(e){}
     let all = ''; try{ all = await pmvPin(); }catch(e){}

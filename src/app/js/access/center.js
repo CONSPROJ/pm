@@ -123,7 +123,7 @@
     /* پروژه‌ای که مدل «نقش × بخش» را روشن کرده با صفحهٔ همان مدل کار می‌کند */
     if(accOn() || accUi.old) return '<div data-umpane="perm">' + accPanelHtml() + '</div>' + (accOn() ? '' : '<p class="axs-old">' + axsBtn('data-axsold="0"', 'برگشت به صفحهٔ دسترسی‌ها') + '</p>');
     const H = axsHolders(), T = AXS_TABS.find(x => x[0] === axs.tab) || AXS_TABS[0]; let nT = 0; acc.sec.forEach((_, sk) => { nT += accTeam(sk).reduce((a, o) => a + o.p.length, 0); });
-    return '<div class="axs" data-axs><div class="ac-h"><h2>دسترسی‌ها</h2><small>' + esc((pjCur() || {}).name || '') + '، فقط همین پروژه</small></div>'
+    return '<div class="axs" data-axs>' + acHead('دسترسی‌ها', esc((pjCur() || {}).name || '') + '، فقط همین پروژه', 'acc')
       + '<nav class="axs-tabs" role="tablist">' + AXS_TABS.map(([k, t]) => '<button type="button" role="tab" aria-selected="' + (k === T[0]) + '" class="' + (k === T[0] ? 'on' : '') + '" data-axstab="' + k + '">' + t + '</button>').join('') + '</nav><p class="axs-td">' + T[2] + '</p>'
       + (nT ? '<p class="axs-warn">' + toFa(nT) + ' نفر از تیم‌بندی قبلی بخش‌ها دسترسی اضافه دارند. ' + axsBtn('data-axsold="1"', 'دیدن و برداشتن') + '</p>' : '')
       + ({pos: axsPosHtml, sec: axsSecHtml, ppl: axsPplHtml, ext: window.accTeamsHtml, log: axsLogHtml})[T[0]](H)

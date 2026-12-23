@@ -359,7 +359,7 @@
       // نقص گزارشِ قدیمی‌تر از سه روز دیگر نمی‌آید
       if(k === MISS_KIND){
         const ago = daysSince(String(pick(r,N.title) || '').split(' — ')[1] || '');
-        if(ago == null || ago > MISS_BACK_DAYS) return false;
+        if(ago == null || ago > MISS_BACK_DAYS()) return false;
       }
       return true;
     });

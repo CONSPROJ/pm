@@ -37,7 +37,7 @@
     const subs = {me: 'فقط برای خودت و روی همین دستگاه. اگر «پیش‌فرض پروژه» را بزنی، پالتی که مدیر برای پروژه گذاشته دیده می‌شود.',
       all: root ? 'پیش‌فرض همهٔ پروژه‌ها و همهٔ کاربرانی که خودشان پالتی انتخاب نکرده‌اند.' : 'پیش‌فرض همهٔ کاربران این پروژه که خودشان پالتی انتخاب نکرده‌اند.'};
     const tabs = isA ? '<div class="pal-md" role="tablist"><button type="button" role="tab" data-palmd="me" class="on" aria-selected="true">برای خودم</button><button type="button" role="tab" data-palmd="all" aria-selected="false">برای همه (پیش‌فرض پروژه)</button></div>' : '';
-    const m = fxModal('palM', 'پالت رنگ', subs[mode], tabs + '<div class="pal-g">' + grid() + '</div>', true);
+    const m = fxModal('palM', 'رنگ سایت', subs[mode], tabs + '<div class="pal-g">' + grid() + '</div>', true);
     const B = m.querySelector('.fx-bd') || m;
     const redraw = () => { B.querySelector('.pal-g').innerHTML = grid(); const sp = m.querySelector('.fx-sub'); if(sp) sp.textContent = subs[mode];
       B.querySelectorAll('[data-palmd]').forEach(b => { const on = b.dataset.palmd === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });

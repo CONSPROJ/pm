@@ -253,23 +253,6 @@
   };
   window.PG_TIPS = PG_TIPS;
   /* کنسول مدیریت: وضعیت سامانه در یک نگاه — کاربران، پشتیبان، ورود ناموفق، خطاهای برنامه و نسخهٔ سایت */
-  function wsAdmHead(){
-    let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return '';
-    const S = (window.pmSecState && window.pmSecState()) || {}, E = window.pmErrCount ? window.pmErrCount() : null;
-    let users = 0; try{ users = listNames().length; }catch(e){}
-    let bkAgo = null; try{ bkAgo = S.bk && S.bk.d ? daysSince(S.bk.d) : null; }catch(e){}
-    const bld = String((document.querySelector('meta[name="pm-build"]') || {}).content || ''); let pinAll = ''; try{ pinAll = localStorage.getItem('siteLogM.pinAll') || ''; }catch(e){}
-    const bTxt = b => b && b.length >= 12 ? toFa(b.slice(4, 6) + '/' + b.slice(6, 8)) + ' · ' + toFa(b.slice(8, 10) + ':' + b.slice(10, 12)) : '—';
-    const tile = (k, tone, ic, v, l, sub) => '<button type="button" class="wsa-t ' + tone + '" data-wsadm="' + k + '"><span class="wsa-i">' + ic + '</span><span class="wsa-x"><b>' + v + '</b><u>' + l + '</u><small>' + sub + '</small></span></button>';
-    const ok = S.bk === undefined ? '' : bkAgo == null ? 'bad' : bkAgo > 6 ? 'bad' : bkAgo >= 1 ? 'warn' : 'ok';
-    const T = [
-      tile('users', '', HM_I.people, toFa(users), 'کاربر', 'افراد، نقش‌ها و دسترسی'),
-      tile('sec', ok, BK_I.shield, S.bk === undefined ? '…' : bkAgo == null ? 'هرگز' : bkAgo === 0 ? 'امروز' : toFa(bkAgo) + ' روز پیش', 'آخرین پشتیبان', ok === 'bad' ? 'پشتیبان بگیرید' : 'پشتیبان روزانه از همهٔ داده‌ها'),
-      tile('sec', S.fail ? 'bad' : 'ok', HM_I.warn || BK_I.shield, toFa(S.fail || 0), 'ورود ناموفق', S.fail ? (S.lock ? toFa(S.lock) + ' حساب قفل شد' : '۲۴ ساعت اخیر') : '۲۴ ساعت اخیر؛ موردی نبود'),
-      tile('errs', E && E.n ? (E.g > 5 ? 'bad' : 'warn') : E ? 'ok' : '', HM_I.doc, E ? toFa(E.n) : '…', 'خطای برنامه', E ? (E.n ? toFa(E.g) + ' خطای جدا · ' + toFa(E.u) + ' نفر · ۷ روز' : '۷ روز اخیر؛ بدون خطا') : 'در حال خواندن'),
-      tile('ver', pinAll ? 'warn' : 'ok', ST2_I.ref, '<span style="font-size:14px">' + esc(window.pmvTxt ? window.pmvTxt(bld) : bTxt(bld)) + '</span>', 'نسخهٔ سایت', pinAll ? 'برای همه روی نسخهٔ قبلی گذاشته شده' : 'همه آخرین نسخه را می‌بینند')];
-    return '<section class="wsa"><div class="wsa-h"><b>وضعیت سامانه</b><small>' + esc(faDateLong(todayShamsi()) || '') + '</small></div><div class="wsa-g">' + T.join('') + '</div></section>';
-  }
   /* ابزارهای پیگیری و مدیریت سامانه (همان موارد خانه) */
   function wsTools(){
     const hasCtr = wsOk(wsMod('ctr'));

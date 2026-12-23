@@ -102,7 +102,7 @@
     try{ if(staffOut(who, dateFa)) return true; }catch(e){}
     return (rptCfg.ex || []).some(x => { const p = String(x).split('|'); return dayKey(p[0]) === dk && nameKey(p[1]) === nk; });
   }
-  const REPORT_DEADLINE_HOUR = pmRule('reportHour', 17);
+  const REPORT_DEADLINE_HOUR = () => pmRule('reportHour', 17);
 
   /* ====== نام مستعار ======
      ادمین می‌تواند بگوید «نام الف همان نام ب است» بی‌آنکه رکوردی عوض
@@ -135,7 +135,7 @@
     try{
       const g = j2g(+p[0], +p[1], +p[2]);
       if(new Date(g[0], g[1]-1, g[2]).getDay() === 5) return false;   // جمعه یادآوری ندارد
-      return new Date() >= new Date(g[0], g[1]-1, g[2], REPORT_DEADLINE_HOUR, 0, 0);
+      return new Date() >= new Date(g[0], g[1]-1, g[2], REPORT_DEADLINE_HOUR(), 0, 0);
     }catch(e){ return false; }
   }
 
@@ -144,7 +144,7 @@
      یک اعلان برای خود گزارش‌دهنده و برای سطح ۱ و ۲ فرستاده می‌شود.
      تا وقتی گزارش ثبت نشود، هر روز تکرار می‌شود. */
   const MISS_KIND = 'missing';
-  const MISS_BACK_DAYS = pmRule('missBackDays', 3);          // اعلان نقص گزارش فقط تا سه روز قبل
+  const MISS_BACK_DAYS = () => pmRule('missBackDays', 3);          // اعلان نقص گزارش فقط تا سه روز قبل
   /* اعلان‌های «گزارش ثبت‌نشده» که صاحبشان بعداً گزارش داده است */
   const missResolved = new Set();
   /* «روز|نام» هرکسی که واقعاً گزارش داده — برای اینکه اعلانِ اشتباه دیده نشود */
@@ -156,7 +156,7 @@
     if(!p) return false;
     try{
       const g = j2g(p[0], p[1], p[2]);
-      return new Date() >= new Date(g[0], g[1]-1, g[2], REPORT_DEADLINE_HOUR, 0, 0);
+      return new Date() >= new Date(g[0], g[1]-1, g[2], REPORT_DEADLINE_HOUR(), 0, 0);
     }catch(e){ return false; }
   }
 
@@ -174,7 +174,7 @@
 
       // روزهای غیرجمعه‌ای که مهلتشان گذشته
       const days = [];
-      for(let i = 1; i <= MISS_BACK_DAYS; i++){
+      for(let i = 1; i <= MISS_BACK_DAYS(); i++){
         const d = new Date(end.getTime() - (i - 1) * 86400000);
         const j = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate());
         const fa = j[0] + '/' + String(j[1]).padStart(2,'0') + '/' + String(j[2]).padStart(2,'0');

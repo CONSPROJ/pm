@@ -8,6 +8,8 @@
     /* دکمهٔ بستن هر پنجره: از فهرست بالا، وگرنه هر دکمه‌ای که فقط «✕» دارد */
     const findClose = el => el.querySelector(CLOSE) || Array.from(el.querySelectorAll('button')).find(b => /^[✕×✖]$/.test(String(b.textContent || '').trim()) || !!b.querySelector(':scope > svg.xi:only-child'));
     const OV = []; let skip = 0;
+    /* پیش از اولین پنجره، جای فعلی در تاریخچه نوشته می‌شود؛ وگرنه «برگشت» در ثانیه‌های اول باز شدن سایت به خانه می‌رفت */
+    const ovPush = () => { try{ if(window.navStamp) window.navStamp(); history.pushState({ov: OV.length}, ''); }catch(e){} };
     const visible = el => el.isConnected && !el.hidden && getComputedStyle(el).display !== 'none';
     function closeEl(el){
       if(el.id === 'fvModal' && typeof fvClose === 'function'){ fvClose(); return; }
@@ -36,7 +38,7 @@
       const el = o.el;
       if(el.matches(NO_BACK)) return;
       let target = null, label = '';
-      const under = OV.filter(x => x !== o && visible(x.el) && !x.el.matches(NO_BACK));
+      const under = OV.filter(x => x !== o && x.el && visible(x.el) && !x.el.matches(NO_BACK));
       if(under.length) target = 'stack';
       else{
         let top = null; try{ top = navBackStack[navBackStack.length - 1]; }catch(e){}
@@ -117,17 +119,18 @@
       Array.prototype.forEach.call(document.body.children, el => {
         if(!el.matches(SEL)) return;
         if(!el.hidden && !OV.some(o => o.el === el) && visible(el)){
-          const o = {el}; OV.push(o); try{ history.pushState({ov: OV.length}, ''); }catch(e){}
+          const o = {el}; OV.push(o); ovPush();
           try{ addBack(o); }catch(e){}
         }
       });
       for(let i = OV.length - 1; i >= 0; i--){
         const o = OV[i];
+        if(o.on){ if(!o.on()){ OV.splice(i, 1); skip++; try{ history.back(); }catch(e){ skip--; } } continue; }
         if(!visible(o.el)){ OV.splice(i, 1); dropBack(o); skip++; try{ history.back(); }catch(e){ skip--; } o.el.classList.remove('ov-under', 'ov-stacked'); if(o.el.dataset.ovz != null) ovzRestore(o.el); }
       }
       /* پنجره‌های پشت‌سرهم: پنجرهٔ زیرین کمی عقب می‌رود و تیره می‌شود و پنجرهٔ تازه
          قاب مشخص می‌گیرد تا چشم بفهمد پنجرهٔ جدید از کجا شروع شده */
-      const vis = OV.filter(o => visible(o.el) && !o.el.matches('#msgModal, #confirmModal, #askConfirmModal'));
+      const vis = OV.filter(o => o.el && visible(o.el) && !o.el.matches('#msgModal, #confirmModal, #askConfirmModal'));
       /* پنجرهٔ رویی همیشه واقعاً رو باشد: اگر پنجرهٔ زیرین z-index بزرگ‌تری دارد (مثلاً فرم خوش‌آمد ۱۲۰۰ زیر یک صفحهٔ ۴۶)،
          رویی موقتاً بالاتر می‌رود؛ وگرنه زیرینِ نادیده همهٔ کلیک‌ها را می‌گرفت و صفحه «یخ» می‌زد */
       let zMax = 0;
@@ -150,8 +153,10 @@
     window.addEventListener('popstate', () => {
       /* این «برگشت» را خود بستن پنجره ساخته؛ ناوبری بخش‌ها نباید آن را برگشت کاربر حساب کند */
       if(skip){ skip--; window.__ovSelfPop = Date.now(); return; }
-      const o = OV.pop(); if(o && o.el.isConnected) closeEl(o.el);
+      const o = OV.pop(); if(!o) return; if(o.on){ if(o.on()) o.off(); } else if(o.el.isConnected) closeEl(o.el);
     });
+    /* صفحه‌ای که پنجره نیست ولی قدم‌های خودش را دارد (کنسول مدیریت): on = این قدم هنوز باز است، off = بستنش */
+    window.navStep = (k, on, off) => { sync(); if(on() && !OV.some(o => o.k === k)){ OV.push({k, on, off}); ovPush(); } };
   })();
 
 
@@ -172,6 +177,7 @@
       try{ if(!last || ovOpen()) history.replaceState(Object.assign({}, history.state || {}, {nav: k}), ''); else history.pushState({nav: k}, ''); }catch(e){}
       last = k;
     }
+    window.navStamp = () => { const st = history.state || {}; if(ready || st.nav || st.ov != null) return; last = key(); history.replaceState(Object.assign({}, st, {nav: last}), ''); };
     function apply(k){
       const [tab, sub] = String(k).split('|'); restoring = true;
       try{

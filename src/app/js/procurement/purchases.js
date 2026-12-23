@@ -6,14 +6,14 @@
   const PR_KIND = 'درخواست خرید', PRC_NOTE_KIND = 'تدارکات';
   const PR_ST = ['در انتظار تأیید','تأیید شد','در حال خرید','خریداری شد','تحویل انبار','لغو شد'];
   const PR_CLOSED = ['تحویل انبار','لغو شد'];
-  const PR_HOT = pmRule('prHot', 7), PR_WARN = pmRule('prWarn', 4);
+  const PR_HOT = () => pmRule('prHot', 7), PR_WARN = () => pmRule('prWarn', 4);
   const PR_UNITS = ['عدد','شاخه','کیلوگرم','تن','متر','مترمربع','مترمکعب','کیسه','بسته','دستگاه','لیتر','رول','سرویس'];
   const prcState = {tab: 'list', q: '', f: 'open', list: [], t: 0, open: new Set(), draft: null, busy: false};
   const prIsOpen = it => PR_CLOSED.indexOf(it.st) === -1;
   const prBought = it => it.st === 'خریداری شد' || it.st === 'تحویل انبار';
   function prEnd(it){ if(prIsOpen(it)) return todayShamsi(); const l = (it.log || []).slice().reverse().find(x => PR_CLOSED.indexOf(x.st) !== -1 && x.d); return l ? l.d : todayShamsi(); }
   function prAge(req, it){ const d = faDiff(req.date, prEnd(it)); return d != null && d >= 0 ? d : 0; }
-  const prHot = (req, it) => prIsOpen(it) && prAge(req, it) > PR_HOT;
+  const prHot = (req, it) => prIsOpen(it) && prAge(req, it) > PR_HOT();
   const prTone = st => st === 'لغو شد' ? 'bad' : (st === 'تحویل انبار' || st === 'خریداری شد') ? 'ok' : st === 'در حال خرید' ? 'ext' : st === 'تأیید شد' ? 'warn' : 'info';
   function prRecipients(){
     let all = []; try{ all = listNames(); }catch(e){}
@@ -78,7 +78,7 @@
       try{
         await prUpdate(req);
         await prNotify(req.code, 'تدارکات بحرانی — ' + req.code,
-          fresh.length + ' قلم از درخواست ' + req.code + ' بیش از ' + PR_HOT + ' روز است خریده نشده:\n' + fresh.map(it => '• ' + it.d + ' — ' + it.st).join('\n'));
+          fresh.length + ' قلم از درخواست ' + req.code + ' بیش از ' + PR_HOT() + ' روز است خریده نشده:\n' + fresh.map(it => '• ' + it.d + ' — ' + it.st).join('\n'));
       }catch(e){}
     }
   }
@@ -219,7 +219,7 @@
             + (r.note ? '<div class="prc-note">' + esc(r.note) + '</div>' : '')
             + (attachList(r.files).length ? '<div class="prc-files">' + filePillsHtml(r.files, {max: 6, cls: 'sm'}) + '</div>' : '')
             + its.map(({it, i}) => {
-                const age = prAge(r, it), hot = prHot(r, it), warn = prIsOpen(it) && age > PR_WARN;
+                const age = prAge(r, it), hot = prHot(r, it), warn = prIsOpen(it) && age > PR_WARN();
                 const key = r.id + ':' + i, op = prcState.open.has(key);
                 return '<div class="prc-it' + (hot ? ' hot' : '') + (prIsOpen(it) ? '' : ' done') + '">'
                   + '<div class="prc-ir"><span class="prc-in">' + toFa(i + 1) + '</span><div class="prc-id"><b>' + esc(it.d || '—') + '</b>'

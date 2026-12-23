@@ -93,17 +93,17 @@
       h += stPersonalHtml(name, me, row);
       if(me) setTimeout(() => { try{ pushPaint(); }catch(e){} try{ stHealthFill(); }catch(e){} }, 60);
       if(admTools) h += pf3NavHtml('settings', [['#adm', 'مدیریت سامانه'],
-        ...(admUsers ? [['users', 'کاربران و دسترسی', 0, ST_I.users, 'افراد، سمت‌ها، نوع دسترسی و اعلان‌ها', 'sky']] : []),
-        ...(isAdminUser() ? [['sec', 'امنیت و پشتیبان', 0, BK_I.shield, 'وضعیت سرور، پشتیبان‌گیری و ورودها', 'bad'], ['up', 'محل آپلود', 0, UP_I.up, 'فضای ابری، سامانه یا گوگل درایو', ''], ['chain', 'زنجیرهٔ تأیید', 0, RVC_I, 'ترتیب بررسی داخلی اسناد', 'ok']] : []),
+        ...(admUsers ? [['users', 'حساب کاربران', 0, ST_I.users, 'ساخت حساب، سمت، رمز و غیرفعال کردن', 'sky']] : []),
+        ...(isAdminUser() ? [['sec', 'پشتیبان و امنیت', 0, BK_I.shield, 'گرفتن و برگرداندن پشتیبان و وضعیت سرور', 'bad'], ['up', 'محل نگهداری فایل‌ها', 0, UP_I.up, 'فضای ابری، سامانه یا گوگل درایو', ''], ['chain', 'زنجیرهٔ تأیید', 0, RVC_I, 'ترتیب بررسی داخلی اسناد', 'ok']] : []),
         ...(ctTool ? [['ct', 'مرکز پرونده‌ها', 0, ST_I.ct, 'طرف‌ها، پرسنل، قرارداد و مالی، تطبیق نام‌ها و اکسل', 'ok']] : []),
         ...(isAdminUser() ? [['data', 'پایگاه داده', 0, ST_I.data, 'دیدن و ویرایش مستقیم جدول‌ها', 'warn'], ['rpt', 'مسئولان ثبت روزانه', 0, ST_I.rpt, 'چه کسانی هر روز باید گزارش بدهند', 'sky']] : []),
         ...(admUsers && can('msg.broadcast') ? [['bc', 'پیام گروهی', 0, PF_I.mega, 'یک پیام برای همهٔ کاربران', '']] : []),
-        ...(admUsers ? [['log', 'سابقهٔ فعالیت کاربران', 0, PF_I.log, 'ورودها و کارهای هر کاربر', '']] : [])]);
+        ...(admUsers ? [['log', 'سابقهٔ ورود و کارها', 0, PF_I.log, 'ورودها و کارهای هر کاربر', '']] : [])]);
       if(ctTool){ h += '<div class="pf3-pane" data-pf3p="ct"><div class="ctd" id="ctDir"></div></div>'; setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 40); }
 
       if(admUsers){
         h += '<div class="pf3-pane" data-pf3p="bc"><div class="pf2-card pf2-bc">'
-          +   '<div class="pf2-ch"><span class="ic">' + PF_I.mega + '</span><span class="tx"><b>پیام گروهی</b><small>برای هر نفر جداگانه فرستاده می‌شود، نه در گفت‌وگوی عمومی</small></span></div>'
+          +   '<div class="pf2-ch"><span class="ic">' + PF_I.mega + '</span><span class="tx"><b>متن پیام</b><small>برای هر نفر جداگانه می‌رود</small></span></div>'
           +   '<div class="field" style="margin:10px 0 8px;"><label for="bcMsg" class="sr-only">پیام به همهٔ کاربران</label>'
           +   '<textarea id="bcMsg" placeholder="متن پیام به همهٔ کاربران…"></textarea></div>'
           +   '<div class="pf2-cf"><button type="button" class="mini go" id="bcSend">' + PF_I.mega + 'ارسال به همه</button></div>'
@@ -645,7 +645,7 @@
 
     const nm = document.getElementById('pfName');
     /* «نام نمایشی» پیش‌تر صفحهٔ ورود را باز می‌کرد. حالا: مدیر کاربران
-       مستقیم به ردیف خودش در «کاربران و دسترسی» می‌رود؛ بقیه توضیح
+       مستقیم به ردیف خودش در «حساب کاربران» می‌رود؛ بقیه توضیح
        می‌گیرند که نام را ادمین عوض می‌کند (نام در همهٔ گزارش‌ها ثبت است). */
     if(nm) nm.addEventListener('click', async () => {
       const me2 = activeUserName();
@@ -654,7 +654,7 @@
         return;
       }
       if(canAny('users.manage')){
-        try{ umState.tab = 'users'; umState.q = ''; umState.open.add(nameKey(me2)); }catch(e2){}
+        try{ umState.q = ''; umState.open.add(nameKey(me2)); }catch(e2){}
         pf3Sub.settings = 'users';
         await renderProfile();
         setTimeout(() => {
@@ -663,7 +663,7 @@
         }, 350);
         return;
       }
-      showDialog('warn','تغییر نام نمایشی','نام شما در همهٔ گزارش‌ها و اسناد ثبت است؛ برای تغییر یا اصلاح آن به ادمین سامانه بگویید تا از «کاربران و دسترسی» یک‌جا اصلاح شود.');
+      showDialog('warn','تغییر نام نمایشی','نام شما در همهٔ گزارش‌ها و اسناد ثبت است؛ برای تغییر یا اصلاح آن به ادمین سامانه بگویید تا از «حساب کاربران» یک‌جا اصلاح شود.');
     });
     const pd = document.getElementById('pfDate');
     if(pd) pd.addEventListener('change', async () => {

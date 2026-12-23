@@ -11,8 +11,8 @@
   }
 
   /* وضعیت پنل کاربران؛ بیرون از تابع تا بعد از هر ذخیره و رندر دوباره
-     تب، جست‌وجو و ردیف‌های باز همان‌طور بمانند. */
-  const umState = {tab:'users', q:'', f:'all', open:new Set()};
+     جست‌وجو، دسته و ردیف‌های باز همان‌طور بمانند. */
+  const umState = {q:'', f:'all', open:new Set()};
   /* نام و نام خانوادگی جدا: عنوان (آقای/خانم/مهندس…) + نام + نام خانوادگی؛
      همان رشتهٔ کامل ذخیره می‌شود تا با همهٔ رکوردهای قبلی سازگار بماند */
   const UM_TITLES = ['آقای', 'خانم', 'آقای مهندس', 'خانم مهندس', 'مهندس', 'دکتر', ''];
@@ -61,6 +61,10 @@
     }catch(err){ showDialog('err','ثبت نشد', friendlyErr(err)); }
     finally{ b.disabled = false; }
   }, true);
+  /* «الان در سایت» یا آخرین بار، کنار سمت هر نفر */
+  function umSeen(box){ const put = () => box.querySelectorAll('[data-umseen]').forEach(x => { const p = presOf(x.dataset.umseen); if(!p) return; const m = Math.floor((Date.now() - p.t) / 60000);
+      x.className = p.on ? 'on' : ''; x.textContent = p.on ? 'الان در سایت' : m < 60 ? toFa(Math.max(1, m)) + ' دقیقه پیش' : m < 1440 ? toFa(Math.floor(m / 60)) + ' ساعت پیش' : toFa(Math.floor(m / 1440)) + ' روز پیش'; });
+    put(); presTick(false).then(put); }
   function umApplyFilter(box){
     box = box || document.getElementById('adminPanel');
     if(!box) return;
@@ -69,7 +73,7 @@
     let shown = 0;
     box.querySelectorAll('#umList > .um-row').forEach(r => {
       let ok = !q || (r.dataset.umq || '').indexOf(q) !== -1;
-      if(ok && f === 'on')  ok = r.dataset.uma === '1';
+      if(ok && f === 'nopw') ok = r.dataset.ump === '1';
       if(ok && f === 'off') ok = r.dataset.uma === '0';
       if(ok && f.charAt(0) === 'L') ok = r.dataset.uml === f.slice(1);
       if(ok && f === 'ct') ok = r.dataset.umc === '1';
@@ -106,7 +110,7 @@
        یک‌بار به «+ +» و مقدار NaN ختم شده بود. */
     
     /* ====== مدیریت کاربران v2 ======
-       سه بخش جدا (کاربران، دسترسی‌ها، تطبیق نام‌ها) تا فهرست بلند نشود.
+       بالا درخواست‌ها و کارهای مانده، بعد جست‌وجو و دسته‌ها، بعد فهرست.
        هر کاربر یک ردیف جمع‌وجور است که با کلیک باز می‌شود. کلاس‌ها و
        data-u-* قبلی دست نخورده‌اند تا منطق ذخیره همان بماند. */
     const umAva = n => {
@@ -158,45 +162,8 @@
     const nInit = U.filter(u => u.pass !== 'own').length;
     
     const PASS_T = {own:'رمز شخصی', init:'رمز موقت (باید عوض شود)', none:'بدون رمز'};
-    const isAdm = isAdminUser();
-    if((umState.tab === 'db' || umState.tab === 'up' || umState.tab === 'sec') && !isAdm) umState.tab = 'users';
-    if(isAdm && (umState.tab === 'match' || umState.tab === 'perm' || umState.tab === 'db')) umState.tab = 'users';
-    /* امنیت، محل آپلود و زنجیرهٔ تأیید بخش‌های جدای «مدیریت سامانه» در میز کارند */
-    if(umState.tab === 'up' || umState.tab === 'chain' || umState.tab === 'sec') umState.tab = 'users';
-
-    const hero = '<div class="um-hero">'
-      + '<div class="um-ht"><span class="um-hic">' + UM_I.users + '</span>'
-      +   '<span class="um-htx"><b>کاربران و دسترسی</b>'
-      +   '<small>' + toFa(U.length) + ' کاربر<i class="um-dot"></i>' + toFa(nAct) + ' فعال'
-      +     (pend.length ? '<i class="um-dot"></i><em>' + toFa(pend.length) + ' درخواست تازه</em>' : '') + '</small></span>'
-      +   '<button type="button" class="um-addbtn" id="umAddBtn">'
-      +     UM_I.plus + '<span>کاربر تازه</span></button>'
-      + '</div>'
-      + '<div class="um-kpis">'
-      +   '<div class="um-k"><u>کل کاربران</u><b>' + toFa(U.length) + '</b></div>'
-      +   '<div class="um-k ok"><u>فعال</u><b>' + toFa(nAct) + '</b></div>'
-      +   '<div class="um-k' + (U.length - nAct ? ' bad' : '') + '"><u>غیرفعال</u><b>' + toFa(U.length - nAct) + '</b></div>'
-      +   '<div class="um-k' + (nInit ? ' warn' : '') + '"><u>بی‌رمز شخصی</u><b>' + toFa(nInit) + '</b></div>'
-      + '</div>'
-      + '<div class="um-lvbar" aria-hidden="true">'
-      +   ACC_GRPS.filter(g => cntL[g[0]]).map(g =>
-            '<i class="lv' + g[2] + '" style="flex:' + cntL[g[0]] + ' 1 0"></i>').join('')
-      + '</div>'
-      + '<div class="um-lvl">'
-      +   ACC_GRPS.filter(g => cntL[g[0]]).map(g =>
-            '<button type="button" class="um-lf lv' + g[2] + (umState.f === 'L' + g[0] ? ' on' : '') + '" data-umf="L' + g[0] + '">'
-            + '<i></i>' + esc(g[1]) + '<u>' + toFa(cntL[g[0]] || 0) + '</u></button>').join('')
-      +   (nCt ? '<button type="button" class="um-lf lvC' + (umState.f === 'ct' ? ' on' : '') + '" data-umf="ct"><i></i>پیمانکار<u>' + toFa(nCt) + '</u></button>' : '')
-      + '</div>'
-      + '</div>';
-
-    const tabs = '<div class="hr-tabs um-tabs" role="tablist">'
-      + '<button type="button" data-umtab="users"' + (umState.tab === 'users' ? ' class="on"' : '') + '>'
-      +   UM_I.users + 'کاربران' + (pend.length ? '<i class="bad">' + toFa(pend.length) + '</i>' : '<i>' + toFa(U.length) + '</i>') + '</button>'
-      /* تطبیق نام‌ها و پایگاه داده به زبانهٔ «داده و نام‌ها» رفتند */
-      /* تطبیق فقط در «مرکز پرونده‌ها ← تطبیق و اصلاح داده‌ها» */
-      + '</div>';
-
+    /* هر دسته یک دکمهٔ صافی با شمارش؛ همان نوار جای آمار و صافی جداگانهٔ قبلی */
+    const flt = [['all', 'همه', U.length, '']].concat(ACC_GRPS.filter(g => cntL[g[0]]).map(g => ['L' + g[0], g[1], cntL[g[0]], 'lv' + g[2]]), nCt ? [['ct', 'پیمانکار', nCt, 'lvC']] : [], [['nopw', 'رمز اولیه', nInit, ''], ['off', 'غیرفعال', U.length - nAct - nCt, '']].filter(x => x[2] > 0));
     const pendHtml = pend.length ? '<div class="um-sec warn"><b>در انتظار تأیید</b><u>' + toFa(pend.length) + '</u></div>'
       + pend.map(p =>
           '<div class="um-row um-pend is-open" data-user-row="' + esc(p.name) + '">'
@@ -213,10 +180,10 @@
       const n = u.n, open = umState.open.has(nameKey(n));
       return '<div class="um-row lv' + (u.ct ? 'C' : u.G.c) + (u.active ? '' : ' off') + (open ? ' is-open' : '') + '" data-user-row="' + esc(n) + '"'
         + ' data-umq="' + esc((n + ' ' + u.role + ' ' + (u.ct ? 'پیمانکار' : u.G.t)).toLowerCase()) + '"'
-        + ' data-uml="' + (u.ct ? 'C' : u.G.k) + '" data-umc="' + (u.ct ? '1' : '0') + '" data-uma="' + (u.active ? '1' : '0') + '">'
+        + ' data-uml="' + (u.ct ? 'C' : u.G.k) + '" data-umc="' + (u.ct ? '1' : '0') + '" data-uma="' + (u.active ? '1' : '0') + '" data-ump="' + (u.pass !== 'own' && !u.ct ? '1' : '0') + '">'
         + '<button type="button" class="um-h" data-umrow="1" aria-expanded="' + (open ? 'true' : 'false') + '">'
         +   umAva(n)
-        +   '<span class="um-nm"><b>' + esc(n) + '</b><small>' + (u.ct ? 'پروندهٔ پیمانکار · کاربر سامانه نیست' : esc(u.role || 'بدون سمت')) + '</small></span>'
+        +   '<span class="um-nm"><b>' + esc(n) + '</b><small>' + (u.ct ? 'پروندهٔ پیمانکار · کاربر سامانه نیست' : esc(u.role || 'بدون سمت') + '<em data-umseen="' + esc(n) + '"></em>') + '</small></span>'
         +   '<span class="um-tags">'
         +     (u.ct ? '<span class="um-lv lvC">پیمانکار</span>' : '<span class="um-lv lv' + u.G.c + '">' + esc(u.G.t) + '</span>')
         +     (u.active ? '' : '<span class="um-chip bad">غیرفعال</span>')
@@ -276,16 +243,12 @@
         + '</div></div>';
     };
 
-    const tools = '<div class="um-tools"><button type="button" class="mini" data-idrev="1" title="حساب‌های تکراری و نام‌های ثبت‌شده‌ای که یک نفرند">تطبیق افراد</button>'
-      + '<label class="um-q">' + UM_I.search
-      +   '<input type="search" id="umQ" placeholder="جست‌وجوی نام یا سمت…" value="' + esc(umState.q) + '" autocomplete="off"></label>'
-      + '<span class="um-seg">'
-      +   [['all','همه'],['on','فعال'],['off','غیرفعال']].map(x =>
-            '<button type="button" data-umf="' + x[0] + '"' + (umState.f === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('')
-      + '</span></div>';
+    const tools = '<div class="um-top"><label class="um-q">' + UM_I.search + '<input type="search" id="umQ" placeholder="نام یا سمت…" aria-label="جست‌وجوی کاربر" value="' + esc(umState.q) + '" autocomplete="off"></label>'
+      + '<button type="button" class="um-addbtn" id="umAddBtn">' + UM_I.plus + '<span>کاربر تازه</span></button></div>'
+      + '<div class="um-lvl" role="group" aria-label="دسته‌ها">' + flt.map(([k, t, n, c]) => '<button type="button" class="um-lf ' + c + (umState.f === k ? ' on' : '') + '" data-umf="' + k + '">' + (c ? '<i></i>' : '') + esc(t) + '<u>' + toFa(n) + '</u></button>').join('') + '</div>';
 
-    box.innerHTML = '<div class="um2">' + hero + tabs
-      + '<div class="um-pane' + (umState.tab === 'users' ? ' on' : '') + '" data-umpane="users">'
+    if(!flt.some(x => x[0] === umState.f)) umState.f = 'all';
+    box.innerHTML = '<div class="um2">'
       +   pendHtml + (function(){
             /* حساب تازه تا وقتی کارهای مانده‌اش (سمت، عکس، تغییر رمز موقت، عضویت پروژه) انجام نشده در این صف می‌ماند */
             const L = U.filter(u => !u.ct && u.active && !isAdminName(u.n)).map(u => { const miss = [];
@@ -301,10 +264,9 @@
           })() + tools
       +   '<div class="um-list" id="umList">' + U.map(rowHtml).join('') + '</div>'
       +   '<div class="um-none" id="umNone" hidden>کاربری با این جست‌وجو پیدا نشد.</div>'
-      + '</div>'
-      + (!isAdm ? '<div class="um-pane' + (umState.tab === 'match' ? ' on' : '') + '" data-umpane="match">' + ctrPanelHtml() + '</div>' : '')
+      +   '<p class="um-same">یک نفر دو حساب دارد یا نامش دو جور نوشته شده؟ <button type="button" class="mini" data-idrev="1">تطبیق افراد</button></p>'
       + '</div>';
-    umApplyFilter(box);
+    umApplyFilter(box); umSeen(box);
     try{ if(document.getElementById('dataCenter')) renderDataCenter(); }catch(e){}
 
     try{ ensureMatchList(); }catch(e){}
@@ -349,23 +311,11 @@
       /* از کارت کاربر به دسترسی‌های همان نفر یا همان سمت */
       const upm = e.target.closest('[data-umperm], [data-umpos]');
       if(upm){ window.accOpenAt(upm.dataset.umperm ? {who: upm.dataset.umperm} : {pos: upm.dataset.umpos}); return; }
-      const ut = e.target.closest('[data-umtab]');
-      if(ut){
-        umState.tab = ut.dataset.umtab;
-        box.querySelectorAll('[data-umtab]').forEach(b => b.classList.toggle('on', b === ut));
-        box.querySelectorAll('[data-umpane]').forEach(p => p.classList.toggle('on', p.dataset.umpane === umState.tab));
-        return;
-      }
       const uf = e.target.closest('[data-umf]');
       if(uf){
         const f = uf.dataset.umf;
         umState.f = (umState.f === f && f !== 'all') ? 'all' : f;
         box.querySelectorAll('[data-umf]').forEach(b => b.classList.toggle('on', b.dataset.umf === umState.f));
-        if(umState.tab !== 'users'){
-          umState.tab = 'users';
-          box.querySelectorAll('[data-umtab]').forEach(b => b.classList.toggle('on', b.dataset.umtab === 'users'));
-          box.querySelectorAll('[data-umpane]').forEach(p => p.classList.toggle('on', p.dataset.umpane === 'users'));
-        }
         umApplyFilter(box);
         return;
       }

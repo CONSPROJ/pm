@@ -57,7 +57,7 @@
        • تسویه (تاریخ پرداخت)
        • یادداشت‌های خودکار «ابلاغ شد»
      و از تازه به قدیم مرتب می‌شود. */
-  const MG_WINDOW_DAYS = pmRule('mgDays', 14);
+  const MG_WINDOW_DAYS = () => pmRule('mgDays', 14);
   function mgChangeList(){
     const out = [];
     const docTitle = (kind, r) => (KIND_LABEL[kind] || '') + ' '
@@ -65,7 +65,7 @@
       + (admParty(kind, r) ? ' — ' + admParty(kind, r) : '');
     const add = (o) => {
       const d = daysSince(o.date);
-      if(d == null || d < 0 || d > MG_WINDOW_DAYS) return;
+      if(d == null || d < 0 || d > MG_WINDOW_DAYS()) return;
       o.ago = d; out.push(o);
     };
     (adminAll || []).forEach(a => {
@@ -187,7 +187,7 @@
       if(st.cls === 'done'){
         const dRef = pick(t,['تاریخ تکمیل']) || pick(t,T.due) || pick(t,T.start);
         const dd = daysSince(dRef);
-        if(dd != null && dd >= -3 && dd <= MG_WINDOW_DAYS)
+        if(dd != null && dd >= -3 && dd <= MG_WINDOW_DAYS())
           out.push({date: dRef, ago: Math.max(0, dd), kind:'task', id: id, title: ttl, cat:'task',
             what:'انجام شد' + (who ? ' — ' + who : ''), tone:'ok', by:''});
       }else{

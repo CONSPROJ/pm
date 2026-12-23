@@ -90,7 +90,7 @@
     if(d != null && d >= -DUE_LIM.near) return 'warm';
     return 'calm';
   }
-  const ADM_DECK_DAYS = pmRule('deckDays', 45);      // قدیمی‌تر از این، در کارت‌ها نمی‌آید
+  const ADM_DECK_DAYS = () => pmRule('deckDays', 45);      // قدیمی‌تر از این، در کارت‌ها نمی‌آید
   const ADM_DECK_MAX  = 40;      // سقف تعداد، تا فهرست تلنبار نشود
   function deckAdminList(skip){
     const me = activeUserName();
@@ -147,7 +147,7 @@
       let hotOne = false;
       try{ hotOne = admCardHot(kind, row); }catch(e){}
       const ageDays = daysSince(admSentDate(kind, row));
-      if(!hotOne && ageDays != null && ageDays > ADM_DECK_DAYS) return;
+      if(!hotOne && ageDays != null && ageDays > ADM_DECK_DAYS()) return;
       out.push({cat:'due', grp:'adm',
         level: (empDays != null && empDays > DUE_LIM.emp) ? 'hot' : deckLevelFor(kind, row),
         role: (empDays != null ? 'نزد کارفرما' : role),

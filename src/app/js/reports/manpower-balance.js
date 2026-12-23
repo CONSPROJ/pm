@@ -81,7 +81,7 @@
      مهندس‌ها تا پایان روز بعد فرصت دارند گزارششان را کامل کنند. پس
      تراز نیروی هر روز، ساعت ۱۴:۰۰ روزِ بعد قطعی می‌شود و از همان
      لحظه به گزارش همان روز اضافه می‌گردد — نه زودتر. */
-  const BALANCE_HOUR = pmRule('balanceHour', 14);
+  const BALANCE_HOUR = () => pmRule('balanceHour', 14);
   function balanceDue(dateFa){
     try{
       const today = todayShamsi();
@@ -89,7 +89,7 @@
       if(faCmp(dateFa, today) >= 0) return false;          // امروز یا آینده: هنوز زود است
       const yest = faMinusDay(today);
       if(yest && faCmp(dateFa, yest) < 0) return true;     // دیروز هم گذشته: قطعی است
-      return (new Date()).getHours() >= BALANCE_HOUR;      // دیروز: از ساعت ۱۴ به بعد
+      return (new Date()).getHours() >= BALANCE_HOUR();      // دیروز: از ساعت ۱۴ به بعد
     }catch(e){ return true; }
   }
   const isBalRow = r => !!(r && (r.__balance || String(pick(r,F.id) || '').indexOf('balance:') === 0));
