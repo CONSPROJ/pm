@@ -116,7 +116,7 @@
       B.innerHTML = '<div class="pf-k"><div><u>پروژه‌ها</u><b>' + toFa(L.length) + '</b></div><div><u>در حال اجرا</u><b>' + toFa(L.filter(x => /اجرا/.test(x.status || '')).length) + '</b></div></div>'
         + '<div class="rcn-w"><table class="rcn pf"><thead><tr><th>پروژه</th><th>وضعیت</th><th>کاربری</th><th>شهر</th><th>پیشرفت ثبت‌شده</th></tr></thead><tbody>'
         + L.map(x => { const pr = Math.max(0, Math.min(100, parseFloat(toEn(String(x.progress || ''))) || 0)); return '<tr' + (x.id === curId ? ' class="on"' : '') + '><td><b>' + esc(x.name || x.id) + '</b>' + (x.id === curId ? '<small>پروژهٔ فعلی</small>' : '') + '</td><td>' + esc(x.status || '—') + '</td><td>' + esc(x.type || '—') + '</td><td>' + esc(x.city || '—') + '</td><td><span class="pf-bar"><i style="width:' + pr + '%"></i></span> ' + toFa(pr) + '٪</td></tr>'; }).join('')
-        + '</tbody></table></div><small class="rg-h">ریسک، تأخیر، کارهای منتظر و بودجهٔ هر پروژه بعد از فعال شدن جمع‌بندی سرور (scale.sql) این‌جا می‌آید؛ وضعیت آن در «کنسول مدیریت ← امنیت و نگهداری».</small>';
+        + '</tbody></table></div><small class="rg-h">ریسک، تأخیر، کارهای منتظر و بودجهٔ هر پروژه بعد از فعال شدن جمع‌بندی سرور (scale.sql) این‌جا می‌آید؛ وضعیت آن در «مدیریت سامانه ← امنیت و نگهداری».</small>';
       return; }
     const P = r.projects || [], n = v => toFa(Math.round(+v || 0).toLocaleString('en-US'));
     const cur = (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })();

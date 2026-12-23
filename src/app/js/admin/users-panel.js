@@ -168,7 +168,7 @@
 
     const hero = '<div class="um-hero">'
       + '<div class="um-ht"><span class="um-hic">' + UM_I.users + '</span>'
-      +   '<span class="um-htx"><b>مدیریت کاربران</b>'
+      +   '<span class="um-htx"><b>کاربران و دسترسی</b>'
       +   '<small>' + toFa(U.length) + ' کاربر<i class="um-dot"></i>' + toFa(nAct) + ' فعال'
       +     (pend.length ? '<i class="um-dot"></i><em>' + toFa(pend.length) + ' درخواست تازه</em>' : '') + '</small></span>'
       +   '<button type="button" class="um-addbtn" id="umAddBtn" aria-expanded="' + (umState.add ? 'true' : 'false') + '">'

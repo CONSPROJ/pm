@@ -2,16 +2,19 @@
      درخواست حساب (از صفحهٔ ورود)، دعوت‌های فرستاده‌شدهٔ همین پروژه، دعوت عضو تازه، درخواست جایگاه چارت، افراد پیشنهادی و جایگاه‌های منتظر حساب. */
   function invPid(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } }
   window.invHubCount = () => { let n = 0; try{ n += (window.__peopleAll || []).filter(p => p.pending).length; }catch(e){} try{ n += og.req ? og.req.size : 0; n += og.prop ? og.prop.size : 0; n += ogSlotMatches().length; }catch(e){} return n; };
-  window.invHubOpen = async function(tab){
-    if(!ogCanEdit()) return;
+  /* pid: پروژه‌ای که عضو به آن اضافه می‌شود (خالی = پروژهٔ فعلی). کسی که فقط «ویرایش پروژه» دارد، حساب موجود را دعوت می‌کند */
+  window.invHubOpen = async function(tab, pid0){
+    const full = ogCanEdit(), P = () => pid0 || invPid(), pjN = () => (PJ.all.get(P()) || {}).name || '';
+    if(!full && !(pid0 && canAny('pj.edit'))) return;
     try{ await Promise.all([ogReqLoad(true), onbLoad(true), loadPeople(true)]); }catch(e){}
-    const st = {tab: tab || 'req'};
+    const st = {tab: tab || 'req', addMode: full ? 'new' : 'old'};
     const m = fxModal('invHubM', 'دعوت‌ها و درخواست‌ها', 'هر چیزی که منتظر تأیید شماست یا دعوتش رفته؛ حساب برای همهٔ پروژه‌ها یکی است و پروژه فقط عضویت می‌دهد.', '', true);
     const B = m.querySelector('.fx-bd');
     const paint = () => {
-      const pid = invPid(), pend = (window.__peopleAll || []).filter(p => p.pending), mem = window.pjMembersOf ? window.pjMembersOf(pid) : [], invs = mem.filter(x => x.state === 'دعوت');
+      try{ if(pjSt.v === 'mem' && document.querySelector('#pjModal:not([hidden]) #pjBody')) pjPaint(); }catch(e){}   // فهرست اعضای پشت همین پنجره هم تازه می‌شود
+      const pid = P(), pend = (window.__peopleAll || []).filter(p => p.pending), mem = window.pjMembersOf ? window.pjMembersOf(pid) : [], invs = mem.filter(x => x.state === 'دعوت');
       const nReq = pend.length + (og.req ? og.req.size : 0) + (og.prop ? og.prop.size : 0) + ogSlotMatches().length;
-      const tabs = [['req', 'منتظر تأیید', nReq], ['inv', 'دعوت‌های فرستاده‌شده', invs.length], ['new', 'افزودن عضو', 0]];
+      const tabs = [['req', 'منتظر تأیید', nReq], ['inv', 'دعوت‌های فرستاده‌شده', invs.length], ['new', 'افزودن عضو', 0]].slice(full ? 0 : 1);
       let h = '<div class="ivh-tabs">' + tabs.map(([k, t, n]) => '<button type="button" class="' + (st.tab === k ? 'on' : '') + '" data-ivtab="' + k + '">' + t + (n ? '<u>' + toFa(n) + '</u>' : '') + '</button>').join('') + '</div>';
       if(st.tab === 'req'){
         h += pend.length ? '<div class="ogq"><div class="ogq-h"><b>درخواست حساب</b><span>' + toFa(pend.length) + '</span><small>از صفحهٔ ورود؛ با تأیید، حساب فعال می‌شود' + (pid !== 'p1' ? ' و به همین پروژه دعوت می‌شود' : '') + '. دسترسی از روی سمت تعیین می‌شود.</small></div>'
@@ -37,7 +40,7 @@
         const F = (k, t, req, inner, wide) => '<label class="ivf' + (wide === 1 ? ' w' : wide === 2 ? ' s2' : '') + '"><u>' + t + (req ? ' <i>*</i>' : '') + '</u>' + inner + '</label>';
         const inp = (k, ph, type) => '<input data-ivf="' + k + '" type="' + (type || 'text') + '" placeholder="' + ph + '" autocomplete="off"' + (type === 'tel' ? ' dir="ltr" inputmode="tel"' : type === 'email' ? ' dir="ltr"' : '') + '>';
         h += '<div class="ivh-new ivx">'
-          + '<div class="ivx-seg"><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
+          + '<div class="ivx-seg"' + (full ? '' : ' hidden') + '><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
           + '<section class="ivx-s"><h5>مشخصات</h5><div class="ivx-g">'
           + (mode === 'new'
               ? F('ttl', 'عنوان', 0, '<select data-ivf="ttl">' + UM_TITLES.map(t => '<option value="' + esc(t) + '">' + esc(t || 'بدون عنوان') + '</option>').join('') + '</select>', 2)
@@ -57,23 +60,23 @@
     paint();
     /* نام موجود است یا حساب تازه؟ */
     B.addEventListener('input', e => { if(!e.target.matches('[data-ivn]')) return; const h = B.querySelector('[data-ivhint]'); if(!h) return; const v = e.target.value.trim(); const A = window.listNamesAll ? window.listNamesAll() : [];
-      const hit = v && A.find(a => nameKey(a) === nameKey(v)); h.textContent = !v ? '' : hit ? 'حساب موجود' + (invPid() === 'p1' ? '؛ سمت و دسترسی‌اش به‌روز می‌شود' : '؛ به این پروژه دعوت می‌شود') : 'حساب تازه ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود'; h.classList.toggle('new', !!v && !hit); });
+      const hit = v && A.find(a => nameKey(a) === nameKey(v)); h.textContent = !v ? '' : hit ? 'حساب موجود' + (P() === 'p1' ? '؛ سمت و دسترسی‌اش به‌روز می‌شود' : '؛ به این پروژه دعوت می‌شود') : 'حساب تازه ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود'; h.classList.toggle('new', !!v && !hit); });
     B.addEventListener('click', async e => {
       const t = e.target;
       const tb = t.closest('[data-ivtab]'); if(tb){ st.tab = tb.dataset.ivtab; paint(); return; }
       const ac = t.closest('[data-ivacc]'); if(ac){ const n = ac.dataset.ivacc, p = (window.__peopleAll || []).find(x => nameKey(x.name) === nameKey(n)) || {}; ac.disabled = true;
         try{ const L = 3; await savePerson(n, {pending: false, active: true, must_change: false}); try{ await savePerson(n, {level: L}); }catch(er){}
           /* پروژهٔ غیراصلی: تأیید درخواست یعنی عضو فعال همین پروژه */
-          if(invPid() !== 'p1' && window.pjMemSet) await window.pjMemSet(invPid(), n, {role: p.role || '', level: L, state: 'فعال'});
+          if(P() !== 'p1' && window.pjMemSet) await window.pjMemSet(P(), n, {role: p.role || '', level: L, state: 'فعال'});
           try{ clearNetCache(); }catch(er){}
           await loadPeople(true); try{ shrToast(n + ' تأیید شد'); }catch(er){} paint(); }catch(er){ ac.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
       const rj = t.closest('[data-ivrej]'); if(rj){ const n = rj.dataset.ivrej; if(!(await askConfirm('رد درخواست', 'درخواست حساب «' + n + '» رد و حذف شود؟', 'رد'))) return;
         try{ await supaFetch('people?name=eq.' + encodeURIComponent(n) + '&pending=eq.true', {method: 'DELETE'}); await loadPeople(true); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
-      const ac2 = t.closest('[data-ivact], [data-ivactall]'); if(ac2){ ac2.disabled = true; const pid = invPid(), L = ac2.dataset.ivact ? [ac2.dataset.ivact] : (window.pjMembersOf ? window.pjMembersOf(pid) : []).filter(x => x.state === 'دعوت').map(x => x.name);
-        try{ for(const n of L){ await window.pjMemSet(pid, n, {state: 'فعال'}); await nudgeTo(n, 'دعوت پروژه', 'عضویت شما در پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» فعال شد', 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
+      const ac2 = t.closest('[data-ivact], [data-ivactall]'); if(ac2){ ac2.disabled = true; const pid = P(), L = ac2.dataset.ivact ? [ac2.dataset.ivact] : (window.pjMembersOf ? window.pjMembersOf(pid) : []).filter(x => x.state === 'دعوت').map(x => x.name);
+        try{ for(const n of L){ await window.pjMemSet(pid, n, {state: 'فعال'}); await nudgeTo(n, 'دعوت پروژه', 'عضویت شما در پروژهٔ «' + pjN() + '» فعال شد', 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
           shrToast(toFa(L.length) + ' نفر عضو پروژه شد'); paint(); }catch(er){ ac2.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
-      const rs = t.closest('[data-ivresend]'); if(rs){ const n = rs.dataset.ivresend; try{ await nudgeTo(n, 'دعوت پروژه', 'یادآوری دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', invPid()); shrToast('یادآوری رفت'); }catch(er){} return; }
-      const cn = t.closest('[data-ivcancel]'); if(cn){ const n = cn.dataset.ivcancel; if(!(await askConfirm('لغو دعوت', 'دعوت «' + n + '» لغو شود؟', 'لغو دعوت'))) return; try{ await window.pjMemDel(invPid(), n); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
+      const rs = t.closest('[data-ivresend]'); if(rs){ const n = rs.dataset.ivresend; try{ await nudgeTo(n, 'دعوت پروژه', 'یادآوری دعوت به پروژهٔ «' + pjN() + '»', 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', P()); shrToast('یادآوری رفت'); }catch(er){} return; }
+      const cn = t.closest('[data-ivcancel]'); if(cn){ const n = cn.dataset.ivcancel; if(!(await askConfirm('لغو دعوت', 'دعوت «' + n + '» لغو شود؟', 'لغو دعوت'))) return; try{ await window.pjMemDel(P(), n); paint(); }catch(er){ showDialog('err', 'انجام نشد', friendlyErr(er)); } return; }
       const md = t.closest('[data-ivmode]'); if(md){ st.addMode = md.dataset.ivmode; paint(); return; }
       const sd = t.closest('[data-ivsend]'); if(sd){ const A = window.listNamesAll ? window.listNamesAll() : [], fv = k => String((B.querySelector('[data-ivf="' + k + '"]') || {}).value || '').trim().replace(/\s+/g, ' ');
         const newMode = (st.addMode || 'new') === 'new';
@@ -86,7 +89,7 @@
           if(fv('mail') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fv('mail'))){ try{ needField(B.querySelector('[data-ivf="mail"]'), 'ایمیل درست نیست'); }catch(er){} return; }
           if(n){ showDialog('warn', 'این نام هست', '«' + n + '» از قبل حساب دارد؛ از «حساب موجود» انتخابش کنید.'); return; }
         } else if(!n){ try{ needField(B.querySelector('[data-ivn]'), 'حساب را از فهرست انتخاب کنید'); }catch(er){} return; }
-        const rl = String((B.querySelector('[data-ivr]') || {}).value || '').trim(), lvS = B.querySelector('[data-ivl]'), L = lvS ? window.accLvOf(lvS) : 3, pid = invPid(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
+        const rl = String((B.querySelector('[data-ivr]') || {}).value || '').trim(), lvS = B.querySelector('[data-ivl]'), L = lvS ? window.accLvOf(lvS) : 3, pid = P(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
         if(lvS && /^x:/.test(lvS.value)){ const pk = lvS.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(!pk || !pk.value || pk.value === '__new'){ showDialog('warn', 'تیم بیرونی', 'تیم بیرونی این شخص را انتخاب کنید.'); return; } }
         sd.disabled = true;
         try{
@@ -95,12 +98,12 @@
             try{ let org = fv('org'); if(!org && lvS && /^x:/.test(lvS.value)){ const pk = lvS.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(pk && pk.value && pk.value !== '__new') org = pk.value; }
               const prf = {mob: toEn(fv('mob')).replace(/[\s-]/g, ''), mail: fv('mail'), org, disc: fv('disc'), by: activeUserName(), at: todayShamsi()}; Object.keys(prf).forEach(k => { if(!prf[k]) delete prf[k]; });
               await ogSaveRowNow(ONB_PRF, n, prf); (og.prf = og.prf || new Map()).set(nameKey(n), Object.assign({n}, prf)); }catch(er){} }
-          if(pid === 'p1'){ if(!isNew) try{ await window.p1xSet(n, false); }catch(er){} await savePerson(n, {role: rl || null}); try{ await savePerson(n, {level: L}); }catch(e2){} }
+          if(pid === 'p1' && full){ if(!isNew) try{ await window.p1xSet(n, false); }catch(er){} await savePerson(n, {role: rl || null}); try{ await savePerson(n, {level: L}); }catch(e2){} }
           else if(isNew) await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
           else if((B.querySelector('[data-ivauto]') || {}).checked){ await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'فعال'});
-            await nudgeTo(n, 'دعوت پروژه', 'به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '» اضافه شدید', (rl ? 'با سمت ' + rl + '. ' : '') + 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
+            await nudgeTo(n, 'دعوت پروژه', 'به پروژهٔ «' + pjN() + '» اضافه شدید', (rl ? 'با سمت ' + rl + '. ' : '') + 'از «پروژه‌ها» وارد شوید.', pid).catch(() => {}); }
           else { await window.pjMemDel(pid, n).catch(() => {}); await window.pjMemSet(pid, n, {role: rl, level: L, state: 'دعوت'});
-            await nudgeTo(n, 'دعوت پروژه', 'دعوت به پروژهٔ «' + ((window.pjCur && window.pjCur().name) || '') + '»', (rl ? 'با سمت ' + rl + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', pid).catch(() => {}); }
+            await nudgeTo(n, 'دعوت پروژه', 'دعوت به پروژهٔ «' + pjN() + '»', (rl ? 'با سمت ' + rl + '. ' : '') + 'برای پذیرش، از «پروژه‌ها» دعوت را بپذیرید.', pid).catch(() => {}); }
           if(lvS && here) await window.accApply(n, lvS);
           try{ clearNetCache(); await loadPeople(true); }catch(e2){}
           if(isNew) await pmShowTempPass(n, 'عضو تازه ساخته شد'); else shrToast(pid === 'p1' ? n + ' به‌روز شد' : (B.querySelector('[data-ivauto]') || {}).checked ? n + ' عضو پروژه شد' : 'دعوت برای ' + n + ' رفت');

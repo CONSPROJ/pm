@@ -33,7 +33,7 @@
     /* مرکز پرونده‌ها — هاب مرکزی: نمای کلی، طرف‌ها، پرسنل و تیم‌ها، قرارداد و مالی، تطبیق داده‌ها، رشته و تخصص، اکسل */
     let adm = false; try{ adm = isAdminUser(); }catch(e){}
     const canMatch = adm || can('db.edit') || ed;
-    const SECS = ['ov', 'list', 'staff', 'org', 'base', 'sp', 'fin', 'match', 'loc', 'disc', 'skill', 'db', 'ct', 'xl'];
+    const SECS = ['ov', 'list', 'staff', 'org', 'sp', 'fin', 'match', 'loc', 'disc', 'skill', 'db', 'ct', 'xl'];
     const spOk = (function(){ try{ return !!(window.spVisible && window.spVisible()); }catch(e){ return false; } })();
     let tab = ctdState.tab === 'fix' ? 'match' : ctdState.tab;
     if(SECS.indexOf(tab) === -1) tab = 'ov';
@@ -63,14 +63,13 @@
     const IC = {ov: SV('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
       list: SV('<path d="M3 21V8l6-4 6 4v13"/><path d="M15 21V11h6v10"/><path d="M7 11h4M7 15h4"/>'), staff: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 4.9"/>'),
       org: SV('<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/>'),
-      base: SV('<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5M9 12h6"/>'),
       fin: SV('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/>'), match: SV('<path d="M8 7h11l-3-3M16 17H5l3 3"/>'),
       disc: SV('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
       skill: SV('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'), ct: SV('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'),
       xl: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/>'), sp: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>'), plus: SV('<path d="M12 5v14M5 12h14"/>'), up: SV('<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 5h14"/>'), down: SV('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
       tel: SV('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), chev: SV('<path d="M14.5 6l-6 6 6 6"/>'), prof: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13h3"/>')};
     const NAV = [['ov', 'نمای کلی', '', 1], ['list', 'طرف‌ها', live.length, 1], ['staff', 'پرسنل و تیم‌ها', staff.length, 1], ['org', 'ساختار تیم‌ها و سمت‌ها', '', adm], ['fin', 'قراردادها و مالی', live.filter(e => e.inf.nc || e.inf.ns).length, 1],
-      ['base', 'اطلاعات پایهٔ پروژه', '', adm], ['sp', 'فضاها و واحدها', '', spOk], ['match', 'تطبیق و اصلاح داده‌ها', nMatch, canMatch], ['xl', 'اکسل', '', 1]].filter(x => x[3]);
+      ['sp', 'فضاها و واحدها', '', spOk], ['match', 'تطبیق و اصلاح داده‌ها', nMatch, canMatch], ['xl', 'اکسل', '', 1]].filter(x => x[3]);
     /* زیربخش‌ها زیر یک ورودی (بی‌تکرار): قراردادها زیر «قراردادها و مالی»، تخصص‌ها زیر «رشته‌ها و تخصص‌ها» */
     const navOn = tab === 'ct' ? 'fin' : ['loc', 'disc', 'skill', 'db'].indexOf(tab) !== -1 ? 'match' : tab;
     const subBar = (L) => '<div class="phb-sub" role="tablist">' + L.map(([k, t, attr]) => '<button type="button" role="tab" class="' + (k === tab ? 'on' : '') + '" ' + (attr || 'data-cdxtab="' + k + '"') + '>' + t + '</button>').join('') + '</div>';
@@ -118,7 +117,7 @@
             try{ if(window.wsCan && window.wsCan('vnd')) tool('data-phtool="vnd"', '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/>', 'ارزیابی پیمانکاران', 'امتیاز کیفیت، زمان، ایمنی و همکاری'); }catch(e){}
             tool('data-phtool="kpi"', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'KPI پیمانکاران', 'حضور، ایمنی، کیفیت و موعد هر پیمانکار');
             try{ if(window.ogCanEdit && (window.ogCanEdit() || window.ogTeamLead())) tool('data-phtool="chart"', '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M5 16.5V14h14v2.5M12 11.5V14"/>', 'چارت سازمانی', 'جایگاه افراد و گروه‌ها'); }catch(e){}
-            if(adm){ tool('data-acrun="users"', '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 11l2 2 4-4"/>', 'حساب‌ها و دسترسی', 'کاربر سامانه، سمت و نوع دسترسی هر نفر');
+            if(adm){ tool('data-acrun="users"', '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 11l2 2 4-4"/>', 'کاربران و دسترسی', 'کاربر سامانه، سمت و نوع دسترسی هر نفر');
               tool('data-acrun="inv"', '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', 'دعوت‌ها و درخواست‌ها', 'افزودن نفر تازه به پروژه');
               tool('data-acrun="rpt"', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 'مسئولان ثبت روزانه', 'چه کسانی هر روز باید گزارش ثبت کنند'); }
             return T.length ? '<section class="phb-card phb-rts"><h4>ابزارهای مرتبط</h4><div class="phb-rtg">' + T.join('') + '</div></section>' : ''; })()
@@ -155,20 +154,6 @@
     }
     else if(tab === 'loc'){ body = matchSub + '<div class="dc-loc" data-phloc="1">' + gmHtml('loc') + '</div>'; }
     else if(tab === 'db'){ body = matchSub + (function(){ try{ return dbxLaunchHtml(); }catch(e){ return ''; } })(); }
-    else if(tab === 'base'){
-      let pj = {}; try{ pj = pjCur() || {}; }catch(e){} let nF = 0, nU = 0; try{ nF = spFloors().length; nU = sp.units.size; }catch(e){} let nPos = 0; try{ nPos = ogPositions().filter(x => !x.off).length; }catch(e){} let nDisc = 0; try{ nDisc = discUsage().length; }catch(e){}
-      const card = (attr, ic, t, d, st) => '<button type="button" class="phb-bc" ' + attr + '>' + SV(ic) + '<span><b>' + t + '</b><small>' + d + '</small>' + (st ? '<em>' + st + '</em>' : '') + '</span>' + IC.chev + '</button>';
-      body = '<p class="phb-mh">اطلاعات پایه‌ای که همهٔ بخش‌های سامانه از آن استفاده می‌کنند؛ درست بودن این‌ها یعنی گزارش‌ها، اسناد و فهرست‌ها درست‌اند.</p><div class="phb-bg">'
-        + card('data-pjopen="1"', '<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>', 'اطلاعات پروژه', 'نام، کاربری، مرحله، موقعیت، کارفرما و مشاور', esc([pj.name, pj.status].filter(Boolean).join(' · ')))
-        + card('data-phtool="sp"', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>', 'طبقات، فضاها و واحدها', 'ساختار ساختمان، واحدها و مالکان', toFa(nF) + ' طبقه · ' + toFa(nU) + ' واحد')
-        + card('data-cdxtab="loc"', '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', 'تطبیق محل‌های گزارش‌ها', 'هر محلی که در گزارش آمده به طبقه و فضای درست', nLoc == null ? '' : nLoc ? toFa(nLoc) + ' محل منتظر' : 'همه وصل‌اند ✓')
-        + card('data-cdxtab="disc"', '<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="2"/>', 'رشته‌ها و تخصص‌ها', 'یک فهرست برای فعالیت‌ها، افراد، پیمانکاران و اسناد', toFa(nDisc) + ' رشته')
-        + card('data-cdxtab="org"', '<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/>', 'ساختار تیم‌ها و سمت‌ها', 'واحدها، سرپرست، کارشناس و اجرایی', toFa(nPos) + ' سمت')
-        + card('data-dcopen="1"', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9.5 13h5M9.5 17h3"/>', 'کدینگ اسناد', 'کد یکتای اسناد و نام فایل‌ها', '')
-        + card('data-ptycol="1"', '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="14.5" cy="8.8" r="1.4"/><circle cx="16" cy="13.5" r="1.4"/><path d="M12 20.5a2.5 2.5 0 0 1 0-5h1.5"/>', 'رنگ طرف‌ها', 'رنگ پیمانکار، کارفرما، مشاور، مالک و پرسنل در همهٔ سایت', '<span class="pty-dots">' + (window.ptyColors ? (function(){ const c = window.ptyColors(); return ['ctr', 'emp', 'cons', 'own', 'pm'].map(k => '<i style="background:' + esc(c[k]) + '"></i>').join(''); })() : '') + '</span>')
-        + card('data-acrun="mods"', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M15 17h4M17 15v4"/>', 'بخش‌های فعال پروژه', 'روشن یا خاموش کردن بخش‌ها برای همه', '')
-        + '</div>';
-    }
     else if(tab === 'org'){ body = window.tmHtml ? window.tmHtml() : ''; }
     else if(tab === 'xl'){ body = ctdXlHtml(ed, live.length); }
     else if(tab === 'disc'){ body = matchSub + gmHtml('disc'); }

@@ -89,7 +89,7 @@
         wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
         if(T.adm && T.adm.length){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
-          GR2.push(sec({t: 'مدیریت سامانه', c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, 'کنسول مدیریت', 'افراد، دسترسی، داده و امنیت', 0, false, ''), 1)); }
+          GR2.push(sec({t: 'مدیریت سامانه', c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, 'مدیریت سامانه', 'افراد، دسترسی، داده و امنیت', 0, false, ''), 1)); }
       }
       const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */

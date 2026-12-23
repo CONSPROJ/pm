@@ -3,15 +3,9 @@
     const p = PJ.all.get(pjSt.pid) || pjCur();
     const L = PJ.mem.filter(m => m.pid === p.id);
     const stName = s => s === PJ_ST_ON ? 'عضو' : s === PJ_ST_INV ? 'منتظر پذیرش' : s === PJ_ST_NO ? 'رد کرد' : s;
-    let names = []; try{ names = listNames(); }catch(e){}
-    const have = new Set(L.map(m => nameKey(m.name)));
     let h = '<div class="pj-pn">' + pjCoverHtml(p, 'pj-av') + '<b>' + esc(p.name || '') + '</b></div>';
-    if(p.id === 'p1') h += '<p class="pj-hint">همهٔ کاربران فعلی سامانه عضو پروژهٔ اصلی‌اند؛ دعوت در اینجا فقط سمتِ مخصوص همین پروژه را ثبت می‌کند.</p>';
-    h += '<div class="pj-inv"><div class="pj-sh2">دعوت عضو تازه</div><div class="pj-gr">'
-      + '<label class="pj-fl w2"><span>شخص</span><input type="text" id="pjInvName" list="pjInvNames" placeholder="نام کاربر سامانه" autocomplete="off"><datalist id="pjInvNames">' + names.filter(n => !have.has(nameKey(n))).map(n => '<option value="' + esc(n) + '">').join('') + '</datalist></label>'
-      + '<label class="pj-fl"><span>سمت در این پروژه</span><input type="text" id="pjInvRole" placeholder="مثلاً مهندس اجرا" list="pjInvRoles"><datalist id="pjInvRoles">' + (function(){ try{ return window.ogPosNames ? window.ogPosNames() : []; }catch(e){ return []; } })().map(r => '<option value="' + esc(r) + '">').join('') + '</datalist></label>'
-      + '<label class="pj-fl"><span>نوع دسترسی</span><select id="pjInvLv">' + window.lvOptGroups(3) + '</select></label>'
-      + '</div><button type="button" class="pj-pri" data-pjinv="1">' + PJ_I.mail + 'فرستادن دعوت</button><p class="pj-hint">دعوت به کارتابل و «پروژه‌ها»ی آن شخص می‌رود؛ پس از پذیرش، با همین سمت وارد پروژه می‌شود.</p></div>';
+    if(p.id === 'p1') h += '<p class="pj-hint">همهٔ کاربران فعلی سامانه عضو پروژهٔ اصلی‌اند؛ این‌جا فقط کسانی می‌آیند که برای همین پروژه سمت جداگانه دارند.</p>';
+    h += '<button type="button" class="pj-pri" data-pjadd="1">' + PJ_I.mail + 'افزودن یا دعوت عضو</button>';
     h += '<div class="pj-sh2">اعضا<em>' + toFa(L.length) + '</em></div>' + (L.length ? '<div class="pj-list">' + L.map(m =>
       '<div class="pj-row mem st-' + (m.state === PJ_ST_ON ? 'on' : m.state === PJ_ST_INV ? 'inv' : 'no') + '"><span class="pj-ava">' + avatarHtml(m.name, 'sm', true) + '</span><span class="pj-rx"><b>' + esc(m.name) + '</b><small>' + esc([m.role || 'بدون سمت', m.level === 1 ? 'مدیر سامانه' : m.level === 4 ? 'فقط مشاهده' : ''].filter(Boolean).join(' · ')) + '</small></span>'
       + '<span class="pj-stt">' + esc(stName(m.state)) + '</span><button type="button" class="pj-rm" data-pjmrm="' + esc(m.name) + '" aria-label="برداشتن">' + PJ_I.x + '</button></div>').join('') + '</div>'
@@ -22,7 +16,7 @@
   function pjModsHtml(){
     const p = PJ.all.get(pjSt.pid) || pjCur(); const M = p.mods || {};
     return '<div class="pj-pn">' + pjCoverHtml(p, 'pj-av') + '<b>' + esc(p.name || '') + '</b></div>'
-      + '<p class="pj-hint">بخش خاموش از منوها، میز کار، گزارش‌ها و دکمهٔ + همین پروژه برداشته می‌شود؛ داده‌هایش پاک نمی‌شود و هر وقت روشن شود برمی‌گردد. دسترسی هر نفر به بخش‌های روشن از «مدیریت کاربران ← دسترسی‌ها» تنظیم می‌شود.</p>'
+      + '<p class="pj-hint">بخش خاموش از منوها، میز کار، گزارش‌ها و دکمهٔ + همین پروژه برداشته می‌شود؛ داده‌هایش پاک نمی‌شود و هر وقت روشن شود برمی‌گردد. دسترسی هر نفر به بخش‌های روشن از «مدیریت سامانه ← دسترسی‌ها» تنظیم می‌شود.</p>'
       + '<div class="pj-mods">' + PJ_MODS.map(m => '<label class="pj-md"><input type="checkbox" data-pjmod="' + m.k + '"' + (M[m.k] !== false ? ' checked' : '') + '><span class="pj-sw"></span><span class="pj-mx"><b>' + m.t + (m.core ? '<em>پایه</em>' : '') + '</b><small>' + m.d + '</small></span></label>').join('') + '</div>'
       + '<div class="pj-save"><button type="button" class="pj-pri" data-pjsave="mods">ذخیرهٔ بخش‌ها</button><button type="button" class="pj-sec" data-pjv="list">انصراف</button></div>';
   }
@@ -259,13 +253,7 @@
       if(p.id === PJ.cur){ try{ homeRender(); }catch(err){} try{ syncKindCaps(); }catch(err){} try{ if(window.wsRefresh) window.wsRefresh(); }catch(err){} }
       return;
     }
-    if(t.closest('[data-pjinv]')){
-      const nm = String(document.getElementById('pjInvName').value || '').trim(), role = String(document.getElementById('pjInvRole').value || '').trim(), lv = +document.getElementById('pjInvLv').value || 3;
-      if(!nm){ showDialog('warn', 'شخص', 'نام کسی را که دعوت می‌کنید بنویسید یا انتخاب کنید.'); return; }
-      let real = nm; try{ const L = listNames(); real = L.find(n => nameKey(n) === nameKey(nm)) || (typeof chatKey === 'function' ? L.find(n => chatKey(n) === chatKey(nm)) : '') || nm; }catch(err){}
-      await pjSaveBtn(t.closest('button'), () => pjInvite(pjSt.pid, real, role, lv), 'دعوت برای ' + real + ' فرستاده شد');
-      pjPaint(); return;
-    }
+    if(t.closest('[data-pjadd]')){ window.invHubOpen('new', pjSt.pid || PJ.cur); return; }
     const mrm = t.closest('[data-pjmrm]'); if(mrm){ const m = pjMemOf(pjSt.pid, mrm.dataset.pjmrm); if(!m) return;
       if(!(await askConfirm('برداشتن از پروژه', m.name + ' دیگر به این پروژه دسترسی ندارد.', 'برداشتن'))) return;
       try{ await pjSaveMem(null, m); pjPaint(); }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); } return; }
