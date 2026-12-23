@@ -23,6 +23,10 @@ const SCENES = [
   ['ac-all', () => { window.acOpen('all'); setTimeout(() => { const b = document.querySelector('.sys-rl'); b && b.scrollIntoView({block: 'center'}); }, 300); }, '#acM'],
   ['maint', () => { window.maintOpen(); }, '#maintM'],
   ['errs', () => { window.errLogOpen(); }, '#errM'],
+  ['pj-new1', () => { pjOpen('new'); setTimeout(() => { const d = pjSt.draft; d.name = 'برج باغ مینو'; d.op = {fl: true, mod: true}; pjPaint(); }, 300); }, '#pjBody .pjn-f[open]'],
+  ['pj-new2', () => { pjOpen('new'); setTimeout(() => { const d = pjSt.draft; d.lead = 'watch'; d.pty = [{t: 'emp', n: 'شرکت سرمایه‌گذاری آفتاب', d: '', r: 'خانم مینا کاظمی'}, {t: 'cons', n: 'مهندسین مشاور طرح نو', d: 'نظارت عالیه', r: ''}, {t: 'sup', n: '', d: '', r: ''}]; pjSt.step = 2; pjPaint(); }, 300); }, '#pjBody .pjn-lead'],
+  ['pj-new3', () => { pjOpen('new'); setTimeout(() => { const d = pjSt.draft; Object.assign(d, {name: 'برج باغ مینو', type: 'ساختمانی مسکونی', status: 'تجهیز کارگاه', city: 'تهران', lead: 'watch', pty: [{t: 'emp', n: 'شرکت سرمایه‌گذاری آفتاب', d: '', r: 'خانم مینا کاظمی'}, {t: 'cons', n: 'مهندسین مشاور طرح نو', d: 'نظارت عالیه', r: ''}]}); pjSt.step = 3; pjPaint(); }, 300); }, '#pjBody .pjn-rv'],
+  ['pj-mem', () => { PJ.mem.push({pid: 'p1', name: 'خانم مینا کاظمی', role: 'نمایندهٔ کارفرما', level: 3, state: 'دعوت'}); pjOpen('mem', 'p1'); setTimeout(() => { pjSt.made = 'p1'; pjPaint(); }, 300); }, '#pjBody .pjn-ok'],
   ['pj-info', () => { pjOpen('info', PJ.cur); setTimeout(() => { const d = document.querySelector('.pj-log'); if(d) d.open = true; }, 400); }, '#pjBody'],
   /* فرم پرونده (مشخصات، تماس و بانکی، اسناد عمومی) و پروندهٔ تازه */
   ['ctc-names', () => { ctcOpen('تأسیسات نوین'); }, '#ctcModal'],

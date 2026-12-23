@@ -241,9 +241,7 @@
   /* ---- برگهٔ «+»: همهٔ کارهای ثبت در یک جا ---- */
   /* «ثبت تازه» قابل سفارشی‌سازی — قانون پروژه addCfg = {hide:[کلید], pin:{'*':[کلید], '<سمت>':[کلید]}}؛ ادمین روی خود پنجره ویرایش می‌کند */
   const hmAddCfg = () => { try{ const c = (window.__pmRules || {}).addCfg; return c && typeof c === 'object' ? c : {}; }catch(e){ return {}; } };
-  async function hmAddCfgSave(cfg){
-    const L0 = await fxList(RULES_K, true); const x0 = (L0 || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x0 && x0.o && x0.o.v) || {}); cur.addCfg = cfg;
-    await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.assign(window.__pmRules, cur); try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
+  const hmAddCfgSave = cfg => window.coRuleSet({addCfg: cfg});
   let hmAddEd = false, hmAddRole = '*', hmAddQ = '';
   window.homeAddCustomize = () => { hmAddEd = true; hmAddRole = '*'; homeAddOpen(); };
   function homeAddOpen(){

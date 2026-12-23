@@ -52,16 +52,12 @@
         palApply(); redraw(); shrToast(k === 'def' ? 'پالت پیش‌فرض پروژه برگشت' : 'پالت «' + palName(k === '0' ? '' : k) + '» برای تو ذخیره شد'); return; }
       B.dataset.busy = '1';
       try{
-        if(root){ await sysRuleSet({pal: k || null}); if(window.__pmRules && window.__pmRules.pal) await rulesPatch({pal: null}); }
-        else await rulesPatch({pal: k || ''});
+        if(root){ await sysRuleSet({pal: k || null}); if(window.__pmRules && window.__pmRules.pal) await coRuleSet({pal: null}); }
+        else await coRuleSet({pal: k || null});
         palApply(); redraw(); shrToast('پالت پیش‌فرض «' + palName(k) + '» ذخیره شد' + (palMine() ? '؛ خودت پالت شخصی داری' : ''));
       }catch(er){ palApply(); showDialog('err', 'ذخیره نشد', friendlyErr(er)); }
       delete B.dataset.busy; });
   };
-  async function coRuleSet(patch){ const L = await fxList('قوانین سامانه', true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch);
-    Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
-    await fxPut('قوانین سامانه', 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); try{ Object.keys(window.__pmRules).forEach(k => delete window.__pmRules[k]); Object.assign(window.__pmRules, cur); localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
-  window.coRuleSet = coRuleSet;
   /* انتخاب کاربر برای «مشاهده به‌جای کاربر» (فقط مدیر اصلی) */
   window.viewAsPick = function(){
     let root = false; try{ root = isRootUser(); }catch(e){} if(!root){ showDialog('warn', 'فقط مدیر اصلی', 'این ابزار فقط برای مدیر اصلی سامانه است.'); return; }

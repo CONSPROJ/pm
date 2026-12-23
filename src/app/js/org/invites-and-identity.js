@@ -10,19 +10,21 @@
     if(!full && !(pid0 && canAny('pj.edit'))) return;
     try{ await Promise.all([ogReqLoad(true), onbLoad(true), loadPeople(true)]); }catch(e){}
     const st = {tab: tab || 'req', addMode: full ? 'new' : 'old', rq: null}, hasAcc = n => (window.__peopleAll || []).find(p => !p.pending && nameKey(p.name) === nameKey(n));
-    const rqSet = (src, n) => { const p = (window.__peopleAll || []).find(x => x.pending && nameKey(x.name) === nameKey(n)), q = og.prop && og.prop.get(nameKey(n)); if(src === 'pend' ? !p : !q) return;
+    /* src: pend درخواست حساب · prop پیشنهاد سرپرست تیم · mem کسی که دعوت شده ولی هنوز حساب ندارد (سمت و دسترسی‌اش همان است که در دعوت آمده) */
+    const rqSet = (src, n) => { if(src === 'mem'){ const x = (window.pjMembersOf ? window.pjMembersOf(P()) : []).find(v => nameKey(v.name) === nameKey(n)); if(!x || hasAcc(n)) return; st.tab = 'new'; st.rq = {src, m: x, n: x.name, rl: x.role || '', d: 'دعوت‌شده به این پروژه' + (x.role ? ' با سمت ' + x.role : '') + ' · هنوز حساب ندارد'}; return; }
+      const p = (window.__peopleAll || []).find(x => x.pending && nameKey(x.name) === nameKey(n)), q = og.prop && og.prop.get(nameKey(n)); if(src === 'pend' ? !p : !q) return;
       const a = src === 'prop' ? hasAcc(n) : null; st.tab = 'new';
       st.rq = src === 'pend' ? {src, n: p.name, rl: p.role || '', d: 'درخواست حساب از صفحهٔ ورود' + (p.role ? ' · سمتی که خودش نوشته: ' + p.role : '')}
         : {src, n: a ? a.name : q.n, q, acc: !!a, rl: q.rl || (a && ogRoleOf(a.name)) || '', mob: q.mob || '', org: q.org || '', ot: q.ot || '', d: ['پیشنهاد ' + (q.by || ''), q.org ? 'عضو تیم «' + q.org + '»' : ONB_REL[q.rel] || '', a ? 'حساب دارد' : 'حساب ندارد', q.mob ? toFa(q.mob) : ''].filter(Boolean).join(' · ')}; };
     if(rq) rqSet(rq.src, rq.n);
-    const m = fxModal('invHubM', 'دعوت‌ها و درخواست‌ها', 'هر چیزی که منتظر تأیید شماست یا دعوتش رفته؛ حساب برای همهٔ پروژه‌ها یکی است و پروژه فقط عضویت می‌دهد.', '', true);
+    const m = st.rq && st.rq.m ? fxModal('invHubM', 'ساخت حساب', 'سمت و دسترسی همان است که هنگام دعوت تعیین کردید.', '', true) : fxModal('invHubM', 'دعوت‌ها و درخواست‌ها', 'هر چیزی که منتظر تأیید شماست یا دعوتش رفته؛ حساب برای همهٔ پروژه‌ها یکی است و پروژه فقط عضویت می‌دهد.', '', true);
     const B = m.querySelector('.fx-bd');
     const paint = () => {
       try{ if(pjSt.v === 'mem' && document.querySelector('#pjModal:not([hidden]) #pjBody')) pjPaint(); }catch(e){}   // فهرست اعضای پشت همین پنجره هم تازه می‌شود
       const pid = P(), pend = (window.__peopleAll || []).filter(p => p.pending), mem = window.pjMembersOf ? window.pjMembersOf(pid) : [], invs = mem.filter(x => x.state === 'دعوت');
       const nReq = window.invHubCount();
       const tabs = [['req', 'منتظر تأیید', nReq], ['inv', 'دعوت‌های فرستاده‌شده', invs.length], ['new', 'افزودن عضو', 0]].slice(full ? 0 : 1);
-      let h = '<div class="ivh-tabs">' + tabs.map(([k, t, n]) => '<button type="button" class="' + (st.tab === k ? 'on' : '') + '" data-ivtab="' + k + '">' + t + (n ? '<u>' + toFa(n) + '</u>' : '') + '</button>').join('') + '</div>';
+      let h = st.rq && st.rq.m ? '' : '<div class="ivh-tabs">' + tabs.map(([k, t, n]) => '<button type="button" class="' + (st.tab === k ? 'on' : '') + '" data-ivtab="' + k + '">' + t + (n ? '<u>' + toFa(n) + '</u>' : '') + '</button>').join('') + '</div>';
       if(st.tab === 'req'){
         h += pend.length ? '<div class="ogq"><div class="ogq-h"><b>درخواست حساب</b><span>' + toFa(pend.length) + '</span><small>از صفحهٔ ورود؛ هنگام تأیید، تیم، سمت و دسترسی را تعیین می‌کنید.' + (pid !== 'p1' ? ' و به همین پروژه دعوت می‌شود' : '') + '. دسترسی از روی سمت تعیین می‌شود.</small></div>'
           + pend.map(p => '<div class="ogq-r">' + avatarHtml(p.name, 'sm', true) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.role || 'بدون سمت') + '</small>' + (window.idPendHtml ? window.idPendHtml(p.name) : '') + '</span>'
@@ -47,7 +49,7 @@
         const F = (k, t, req, inner, wide) => '<label class="ivf' + (wide === 1 ? ' w' : wide === 2 ? ' s2' : '') + '"><u>' + t + (req ? ' <i>*</i>' : '') + '</u>' + inner + '</label>';
         const inp = (k, ph, type) => '<input data-ivf="' + k + '" type="' + (type || 'text') + '" placeholder="' + ph + '" autocomplete="off"' + (type === 'tel' ? ' dir="ltr" inputmode="tel"' : type === 'email' ? ' dir="ltr"' : '') + '>';
         h += '<div class="ivh-new ivx">'
-          + (R ? '<div class="ivx-rq">' + avatarHtml(R.n, 'md', true) + '<span><b>' + esc(R.n) + '</b><small>' + esc(R.d) + '</small></span><button type="button" class="mini" data-ivback="1">برگشت به فهرست</button></div>' : '<div class="ivx-seg"' + (full ? '' : ' hidden') + '><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
+          + (R ? '<div class="ivx-rq">' + avatarHtml(R.n, 'md', true) + '<span><b>' + esc(R.n) + '</b><small>' + esc(R.d) + '</small></span>' + (R.m ? '' : '<button type="button" class="mini" data-ivback="1">برگشت به فهرست</button>') + '</div>' : '<div class="ivx-seg"' + (full ? '' : ' hidden') + '><button type="button" data-ivmode="new" class="' + (mode === 'new' ? 'on' : '') + '">شخص تازه</button><button type="button" data-ivmode="old" class="' + (mode === 'old' ? 'on' : '') + '">حساب موجود</button></div>'
           +   '<section class="ivx-s"><h5>مشخصات</h5><div class="ivx-g">'
           + (mode === 'new'
               ? F('ttl', 'عنوان', 0, '<select data-ivf="ttl">' + UM_TITLES.map(t => '<option value="' + esc(t) + '">' + esc(t || 'بدون عنوان') + '</option>').join('') + '</select>', 2)
@@ -56,15 +58,15 @@
                 + F('org', 'شرکت یا سازمان', 0, inp('org', 'برای تیم بیرونی خودکار از نام تیم')) + F('disc', 'رشته / تخصص', 0, '<select data-ivf="disc"><option value="">—</option>' + ONB_DISC.map(d => '<option>' + esc(d) + '</option>').join('') + '</select>')
               : F('n', 'حساب', 1, '<input data-ivn="1" list="ivhAcc" placeholder="جست‌وجوی نام حساب…" autocomplete="off"><datalist id="ivhAcc">' + A.map(a => '<option value="' + esc(a) + '">').join('') + '</datalist>', 1))
           + '</div></section>')
-          + '<section class="ivx-s"><h5>دسترسی در این پروژه</h5><div class="ivx-g">'
+          + (R && R.m ? '<section class="ivx-s"><h5>تماس</h5><div class="ivx-g">' + F('mob', 'تلفن همراه', 0, inp('mob', '۰۹۱۲ …', 'tel')) + F('mail', 'ایمیل', 0, inp('mail', 'name@example.com', 'email')) + '</div></section>' : '<section class="ivx-s"><h5>دسترسی در این پروژه</h5><div class="ivx-g">'
           + F('acc', 'نوع دسترسی', 1, '<span class="lv-selw"><select data-ivl="1">' + (R && !R.acc ? '<option value="">— انتخاب کنید —</option>' : '') + (pid === invPid() ? window.lvOptGroups(R && R.acc ? levelOf(R.n) : 3, R && R.acc ? R.n : true) : window.lvOptGroups(3)) + '</select><button type="button" class="lv-help" data-lvguide="1">؟</button></span>', 1)
           + F('rl', 'سمت', 0, '<input data-ivr="1" list="ivhPos" value="' + esc(R ? R.rl : '') + '" placeholder="انتخاب از سمت‌های پروژه…" autocomplete="off"><datalist id="ivhPos">' + pos.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>', 1)
-          + '</div>' + (pid !== invPid() ? '<small class="ivx-n">برای عضو تیم بیرونی (مشاور، پیمانکار، کارفرما)، اول وارد همان پروژه شوید تا تیمش را انتخاب کنید.</small>' : '') + (pid !== 'p1' && isAdm && (!R || R.acc) ? '<label class="ivh-auto"><input type="checkbox" data-ivauto="1" checked><span>عضویت مستقیم، بی‌نیاز به پذیرش دعوت</span></label>' : '') + '</section>'
-          + '<div class="ivh-na"><small>' + (R && R.src === 'pend' ? 'شخص با رمزی که خودش گذاشته وارد می‌شود و فقط همین دسترسی را می‌گیرد.' : mode === 'new' && !(R && R.acc) ? 'حساب ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود؛ شخص بار اول رمزش را عوض می‌کند.' : pid === 'p1' ? 'سمت و دسترسی همین حساب به‌روز می‌شود.' : 'حساب موجود به این پروژه اضافه می‌شود.') + '</small><button type="button" class="mini go" data-ivsend="1">' + (R ? 'تأیید عضویت' : mode === 'new' ? 'ساخت حساب و افزودن' : 'افزودن') + '</button></div></div>';
+          + '</div>' + (pid !== invPid() ? '<small class="ivx-n">برای عضو تیم بیرونی (مشاور، پیمانکار، کارفرما)، اول وارد همان پروژه شوید تا تیمش را انتخاب کنید.</small>' : '') + (pid !== 'p1' && isAdm && (!R || R.acc) ? '<label class="ivh-auto"><input type="checkbox" data-ivauto="1" checked><span>عضویت مستقیم، بی‌نیاز به پذیرش دعوت</span></label>' : '') + '</section>')
+          + '<div class="ivh-na"><small>' + (R && R.src === 'pend' ? 'شخص با رمزی که خودش گذاشته وارد می‌شود و فقط همین دسترسی را می‌گیرد.' : mode === 'new' && !(R && R.acc) ? 'حساب ساخته می‌شود و رمز موقت یک بار به شما نشان داده می‌شود؛ شخص بار اول رمزش را عوض می‌کند.' : pid === 'p1' ? 'سمت و دسترسی همین حساب به‌روز می‌شود.' : 'حساب موجود به این پروژه اضافه می‌شود.') + '</small><button type="button" class="mini go" data-ivsend="1">' + (R ? R.m ? 'ساخت حساب' : 'تأیید عضویت' : mode === 'new' ? 'ساخت حساب و افزودن' : 'افزودن') + '</button></div></div>';
       }
       B.innerHTML = h;
       /* پذیرش درخواست: نوع دسترسی را مدیر انتخاب می‌کند؛ اگر نمایندهٔ یک تیم معرفی کرده، همان تیم آماده است */
-      if(st.tab === 'new' && st.rq && !st.rq.acc){ const R = st.rq, s = B.querySelector('[data-ivl]'); s.value = R.org && s.querySelector('option[value="x:' + R.ot + '"]') ? 'x:' + R.ot : '';
+      if(st.tab === 'new' && st.rq && !st.rq.acc && !st.rq.m){ const R = st.rq, s = B.querySelector('[data-ivl]'); s.value = R.org && s.querySelector('option[value="x:' + R.ot + '"]') ? 'x:' + R.ot : '';
         if(s.value){ s.dispatchEvent(new Event('change', {bubbles: true})); const c = B.querySelector('.acx-co'); if(c){ if(!Array.from(c.options).some(o => o.value === R.org)) c.lastElementChild.insertAdjacentHTML('beforebegin', '<option>' + esc(R.org) + '</option>'); c.value = R.org; } } }
     };
     paint();
@@ -95,7 +97,7 @@
           if(fv('mail') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fv('mail'))){ try{ needField(B.querySelector('[data-ivf="mail"]'), 'ایمیل درست نیست'); }catch(er){} return; }
           if(n){ showDialog('warn', 'این نام هست', '«' + n + '» از قبل حساب دارد؛ از «حساب موجود» انتخابش کنید.'); return; }
         } else if(!R && !n){ try{ needField(B.querySelector('[data-ivn]'), 'حساب را از فهرست انتخاب کنید'); }catch(er){} return; }
-        const rl = String((B.querySelector('[data-ivr]') || {}).value || '').trim(), lvS = B.querySelector('[data-ivl]'), L = lvS && lvS.value ? window.accLvOf(lvS) : 3, pid = P(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
+        const lvS = B.querySelector('[data-ivl]'), rl = R && R.m ? R.m.role : String((B.querySelector('[data-ivr]') || {}).value || '').trim(), L = R && R.m ? R.m.level || 3 : lvS && lvS.value ? window.accLvOf(lvS) : 3, pid = P(), here = pid === ((window.pjCur && window.pjCur().id) || 'p1');
         if(lvS && !lvS.value){ needField(lvS, 'نوع دسترسی این شخص را انتخاب کنید'); return; }
         if(lvS && /^x:/.test(lvS.value)){ const pk = lvS.closest('.lv-selw').parentElement.querySelector(':scope > .acx .acx-co'); if(!pk || !pk.value || pk.value === '__new'){ showDialog('warn', 'تیم بیرونی', 'تیم بیرونی این شخص را انتخاب کنید.'); return; } }
         sd.disabled = true;
@@ -115,6 +117,7 @@
           if(R && R.q) await onbDone(R.q, n, true);
           try{ clearNetCache(); await loadPeople(true); }catch(e2){}
           if(isNew) await pmShowTempPass(n, 'عضو تازه ساخته شد'); else shrToast(pend ? n + ' تأیید شد و می‌تواند وارد شود' : pid === 'p1' ? n + ' به‌روز شد' : (B.querySelector('[data-ivauto]') || {}).checked ? n + ' عضو پروژه شد' : 'دعوت برای ' + n + ' رفت');
+          if(R && R.m){ m.remove(); try{ pjPaint(); }catch(er){} return; }
           st.tab = R ? 'req' : (pid !== 'p1' && !isNew) ? 'inv' : 'new'; st.rq = null; paint(); }
         catch(er){ sd.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
       /* تأیید/رد جایگاه و پیشنهادها با همان کنترل‌های سراسری؛ بعدش فهرست تازه شود */

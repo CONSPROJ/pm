@@ -114,6 +114,7 @@
       lists[x.kind].push(x.value);
     });
     try{
+      try{ rulesFrom(lists); }catch(e2){}
       lists.__acc = 1; permLoad(lists);
       try{ pjLoad(lists); }catch(e2){}
       try{ const ld = (lists[LAY_KIND] || [])[0]; if(ld){ localStorage.setItem('siteLogM.layDef', ld); } else localStorage.removeItem('siteLogM.layDef'); layoutApply(); }catch(e2){}

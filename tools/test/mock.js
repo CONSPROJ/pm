@@ -113,7 +113,9 @@ async function install(page){
     if(/^rpc\/(bundle3|day3|pm_file_urls|pm_file_url)/.test(path)) return json(route, {code: 'PGRST202', message: 'Could not find'}, 404);
     if(path.startsWith('rpc/bundle2') && process.env.FAIL) return json(route, {message:'x'}, 500);
     if(path.startsWith('rpc/bundle2') && process.env.DELAY) await new Promise(r=>setTimeout(r,+process.env.DELAY));
-    if(path.startsWith('rpc/bundle2')){ const d = toEn(body.p_date || T0); return json(route, Object.assign({statements: st, contracts: ct, minutes: mn, letters: lt, tasks: tk, nudges: [], lists, people}, dayOf(d))); }
+    /* ردیفی که با شناسهٔ یک پروژه نوشته شده فقط در همان پروژه دیده می‌شود (مثل سرور)؛ ردیف‌های بی‌شناسه همه‌جا */
+    const pjL = L => { const h = req.headers()['x-pm-project'] || 'p1'; return L.filter(r => !r.project_id || r.project_id === '*' || r.project_id === h); };
+    if(path.startsWith('rpc/bundle2')){ const d = toEn(body.p_date || T0); return json(route, Object.assign({statements: st, contracts: ct, minutes: mn, letters: lt, tasks: tk, nudges: [], lists: pjL(lists), people}, dayOf(d))); }
     if(path.startsWith('rpc/day_only')) return json(route, dayOf(toEn(body.p_date || T0)));
     if(path.startsWith('rpc/pm_chat_ver')) return json(route, 1);
     if(path.startsWith('rpc/pm_presence')){ const now = Date.now(); return json(route, people.map((p0, i) => ({n: p0.name, t: new Date(now - (i % 3 === 0 ? 5000 : i * 600000)).toISOString()}))); }
@@ -123,7 +125,7 @@ async function install(page){
     if(path.startsWith('rpc/')) return json(route, {ok: false});
     /* lists: ثبت و حذف در حافظهٔ همین آزمون می‌ماند (مثل سرور واقعی، تا بازخوانی قانون‌ها/تنظیمات مقدار ذخیره‌شده را برگرداند) */
     if(path.startsWith('lists')){
-      if(req.method() === 'POST' && Array.isArray(body)){ body.forEach(x => { if(x && x.kind != null && !lists.some(r => r.kind === x.kind && r.value === x.value)) lists.push({kind: x.kind, value: x.value}); }); return json(route, body); }
+      if(req.method() === 'POST' && Array.isArray(body)){ body.forEach(x => { if(x && x.kind != null && !pjL(lists).some(r => r.kind === x.kind && r.value === x.value && r.project_id === x.project_id)) lists.push(Object.assign({kind: x.kind, value: x.value}, x.project_id ? {project_id: x.project_id} : {})); }); return json(route, body); }
       if(req.method() === 'DELETE'){ const q = new URL(req.url()).searchParams, k = (q.get('kind') || '').replace(/^eq\./, ''), v = q.get('value') || '';
         const like = p => new RegExp('^' + p.split('').map(c => c === '*' || c === '%' ? '[\\s\\S]*' : c === '_' ? '[\\s\\S]' : c.replace(/[.+?^${}()|[\]\\]/, '\\$&')).join('') + '$');
         const hit = !v ? () => true : v.startsWith('eq.') ? x => x === v.slice(3) : v.startsWith('neq.') ? x => x !== v.slice(4) : v.startsWith('like.') ? (r => x => r.test(x))(like(v.slice(5))) : () => false;
@@ -164,7 +166,7 @@ async function install(page){
           {id: 'wd3', worker_code: '1104', worker_name: 'رحیم کاظمی', engineer: 'آقای کاوه رستمی', activity: 'بالا بردن قالب', zone: 'طبقه ۴', state: 'ok', t_in: '07:00', t_out: '16:00', created_at: '2026-11-19T15:00:00'}]};
       return json(route, path.startsWith('worker_ot') ? [] : (WD[d] || [])); }
     if(path.startsWith('lists')){ const k = url.match(/kind=eq\.([^&]+)/), off = +((url.match(/[?&]offset=(\d+)/) || [])[1] || 0), lim = +((url.match(/[?&]limit=(\d+)/) || [])[1] || 0);
-      let L = (k ? lists.filter(r => r.kind === k[1]) : lists).map(r => ({kind: r.kind, value: r.value})); if(lim) L = L.slice(off, off + Math.min(lim, 1000)); return json(route, L); }
+      let L = pjL(k ? lists.filter(r => r.kind === k[1]) : lists).map(r => ({kind: r.kind, value: r.value})); if(lim) L = L.slice(off, off + Math.min(lim, 1000)); return json(route, L); }
     return json(route, []);
   });
 }

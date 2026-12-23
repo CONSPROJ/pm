@@ -60,7 +60,7 @@
     const pv = t.closest('[data-pmpv]'); if(pv){ pcState.mpv = !pcState.mpv; try{ permRepaint(); }catch(er){} return; }
     const md = t.closest('[data-pmode]'); if(!md) return; let a = false; try{ a = isAdminUser(); }catch(er){} if(!a) return;
     const v = md.dataset.pmode; md.disabled = true;
-    try{ await rulesPatch({accMode: v || null});
+    try{ await coRuleSet({accMode: v || null});
       pcState.mpv = false; shrToast(v ? 'حالت سمت‌محور روشن شد' : 'برگشت به «سطح + سمت»'); permRepaint();
     }catch(er){ md.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(er)); } }, true);
   function permRepaint(){

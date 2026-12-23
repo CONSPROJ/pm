@@ -61,7 +61,7 @@
     return L;
   }
   function pjInfoHtml(){
-    const p = pjSt.draft && pjSt.draft.id === pjSt.pid ? pjSt.draft : (pjSt.draft = JSON.parse(JSON.stringify(PJ.all.get(pjSt.pid) || pjDefault())));
+    const p = pjSt.draft && pjSt.draft.id === pjSt.pid ? pjSt.draft : (pjSt.draft = pjMnyDraft(PJ.all.get(pjSt.pid) || pjDefault()));
     if(!p.country) p.country = 'ایران';
     let h = '<div class="pj-form">' + pjPartyDL() + pjLogHtml(PJ.all.get(p.id))
       + '<div class="pj-logo">' + pjCoverHtml(p, 'pj-lg') + '<span class="pj-lgx"><b>عکس پروفایل پروژه</b><small>لوگو یا تصویر شاخص؛ در فهرست پروژه‌ها و سربرگ دیده می‌شود</small>'
@@ -71,7 +71,7 @@
       h += '<div class="pj-hue"><span><b>رنگ پروژه</b><small>در نوار کناری، کارت‌ها و فهرست پروژه‌ها؛ هر پروژه رنگ خودش</small></span><span class="pj-hues">'
         + PJ_HUE_SET.map(([v, t]) => '<button type="button" class="' + (cur === v ? 'on' : '') + '" data-pjhue="' + v + '" title="' + t + '" style="--h:' + v + '"></button>').join('')
         + '<button type="button" class="pj-hueimg" data-pjhueimg="1">از روی عکس</button>' + (cur !== null ? '<button type="button" class="pj-hueimg" data-pjhue="">خودکار</button>' : '') + '</span></div>'; }
-    PJ_F.forEach(g => { h += '<fieldset class="pj-g"><legend>' + g.g + '</legend><div class="pj-gr">' + g.f.map(f => pjFieldHtml(f, p[f.k])).join('') + '</div></fieldset>'; });
+    PJ_F.forEach(g => { h += '<fieldset class="pj-g"><legend>' + g.g + '</legend><div class="pj-gr">' + g.f.filter(f => !f.money || pjMnyOf(p)).map(f => pjFieldHtml(f, p[f.k])).join('') + '</div>' + (g.f.some(f => f.money) ? pjMnyHtml(p) : '') + '</fieldset>'; });
     try{ h += '<fieldset class="pj-g"><legend>مالکان، سرمایه‌گذاران و سهام</legend>' + shBoardHtml(true) + '</fieldset>'; }catch(e){}
     /* تصاویر */
     const imgs = p.images || [];

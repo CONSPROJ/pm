@@ -579,10 +579,8 @@
         await wrkRender(); return; }
       const hf = e.target.closest('[data-hrsfri]');
       if(hf){ if(!(canAny('crew.manage'))) return; hf.disabled = true;
-        try{ const L0 = await fxList(RULES_K, true); const x0 = (L0 || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x0 && x0.o && x0.o.v) || {}); cur.wrkFriFull = !cur.wrkFriFull;
-          await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.assign(window.__pmRules, cur); if(!cur.wrkFriFull) delete window.__pmRules.wrkFriFull;
-          try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(er){}
-          shrToast(cur.wrkFriFull ? 'کار روز جمعه از این پس یک روز کامل ۸ ساعته حساب می‌شود' : 'قاعدهٔ جمعه خاموش شد'); }
+        try{ const on = !wrkFriFull(); await window.coRuleSet({wrkFriFull: on || null});
+          shrToast(on ? 'کار روز جمعه از این پس یک روز کامل ۸ ساعته حساب می‌شود' : 'قاعدهٔ جمعه خاموش شد'); }
         catch(err){ showDialog('err', 'ذخیره نشد', friendlyErr(err)); }
         await wrkRender(); return; }
       const hm = e.target.closest('#wrkHrsCaps [data-hmode]');

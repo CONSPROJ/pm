@@ -151,7 +151,7 @@
   }
   const pjMemVal = m => [m.pid, m.name, m.role || '', m.level || '', m.state || '', m.by || ''].join(PJ_SEP);
   function pjLoad(lists){
-    try{ window.p1xLoad(lists); }catch(e){}
+    try{ window.p1xLoad(lists); }catch(e){} pjMnyLoad(lists);
     const all = new Map();
     ((lists && lists[PJ_KIND]) || []).forEach(v => { const o = pjParse(v); if(o) all.set(o.id, o); });
     all.set('p1', Object.assign(pjDefault(), all.get('p1') || {}, {id:'p1'}));

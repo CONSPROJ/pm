@@ -212,15 +212,25 @@
     ['خرید', [['prWarn', 'درخواست خرید «هشدار» بعد از', 4, '', 'روز'], ['prHot', 'درخواست خرید «بحرانی» بعد از', 7, '', 'روز']]],
     ['پیام و جلسات', [['msgEditH', 'مهلت ویرایش پیام', 24, '', 'ساعت'], ['mgDays', 'بازهٔ نمایش جلسات و یادداشت‌ها', 14, '', 'روز']]],
     ['امنیت', [['pwMin', 'کمترین طول رمز عبور', 8, '', 'نویسه'], ['idleDays', 'خروج خودکار پس از چند روز بی‌استفاده', 60, 'از ۱ تا ۶۰ روز؛ نشست سرور هم حداکثر ۶۰ روز است', 'روز']]]];
-  async function rulesLoad(){ try{ const L = await fxList(RULES_K, true); const x = (L || []).find(r => r.id === 'cfg'); const o = (x && x.o && x.o.v) || {};
+  /* قانون‌ها همراه بستهٔ اصلی می‌آید و پیش از دسترسی‌ها می‌نشیند؛ اگر در بسته نبود، چند ثانیه بعد جدا خوانده می‌شود */
+  let rulesSeen = false;
+  function rulesFrom(lists){ const L = (lists && lists[RULES_K]) || []; if(!L.length) return; rulesSeen = true; rulesApply(L.map(pjParse).filter(Boolean).map(o => ({id: o.id, o}))); }
+  async function rulesLoad(){ try{ return rulesApply(await fxList(RULES_K, true)); }catch(e){ return null; } }
+  function rulesApply(L){ const x = (L || []).find(r => r.id === 'cfg'); const o = (x && x.o && x.o.v) || {};
       try{ const y = (L || []).find(r => r.id === 'sys'), so = (y && y.o && y.o.v) || {}; const S = window.__pmSysRules; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, so); localStorage.setItem('siteLogM.rules.sys', JSON.stringify(so)); }catch(e){}
       const pj = (function(){ try{ return pjHdrId(); }catch(e){ return 'p1'; } })(); try{ localStorage.setItem('siteLogM.rules.' + pj, JSON.stringify(o)); }catch(e){}
       /* قانون‌های تازهٔ سرور همین حالا اعمال می‌شوند */
       try{ const R = window.__pmRules, before = JSON.stringify(R); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, o);
         if(JSON.stringify(R) !== before){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} } }catch(e){}
       try{ window.palApply && window.palApply(); }catch(e){}
-      return o; }catch(e){ return null; } }
-  setTimeout(rulesLoad, 4000);
+      return o; }
+  setTimeout(() => { if(!rulesSeen) rulesLoad(); }, 4000);
+  /* تغییر چند قاعدهٔ همین پروژه؛ null یعنی برگشت به پیش‌فرض. تنها راه نوشتن قاعدهٔ پروژه همین است */
+  async function coRuleSet(patch){ const x = ((await fxList(RULES_K, true)) || []).find(r => r.id === 'cfg'), cur = Object.assign({}, (x && x.o && x.o.v) || {}, patch), R = window.__pmRules;
+    Object.keys(cur).forEach(k => { if(cur[k] === null) delete cur[k]; });
+    await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, cur);
+    try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} }
+  window.coRuleSet = coRuleSet;
   window.rulesOpen = async function(only){
     let isA = false; try{ isA = isAdminUser(); }catch(e){} if(!isA) return; only = typeof only === 'string' ? only : '';
     const m = fxModal('rulesM', 'قوانین و مهلت‌های سامانه', 'هر قاعدهٔ ثابت سامانه این‌جا قابل تغییر است؛ برای همهٔ کاربران این پروژه اعمال می‌شود. «پیش‌فرض» مقدار اولیهٔ سامانه است.', '<div class="fx-wait">در حال دریافت…</div>', true);
@@ -242,8 +252,8 @@
     B.onchange = e => { const i = e.target.closest('[data-rlk]'); if(!i) return; const k = i.dataset.rlk; cur[k] = i.type === 'checkbox' ? i.checked : (+toEn(i.value) || 0); paint(); };
     B.onclick = async e => { const r = e.target.closest('[data-rlreset]'); if(r){ delete cur[r.dataset.rlreset]; paint(); return; }
       const sv = e.target.closest('[data-rlsave]'); if(!sv) return; sv.disabled = true;
-      try{ await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()}); }catch(er){ sv.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
-      try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(er){} m.remove(); try{ shrToast('قوانین ذخیره شد؛ صفحه تازه می‌شود'); }catch(er){} setTimeout(() => location.reload(), 900); };
+      try{ const gone = {}; Object.keys(window.__pmRules).forEach(k => { if(!(k in cur)) gone[k] = null; }); await coRuleSet(Object.assign(gone, cur)); }catch(er){ sv.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
+      m.remove(); try{ shrToast('قوانین ذخیره شد؛ صفحه تازه می‌شود'); }catch(er){} setTimeout(() => location.reload(), 900); };
   };
   window.modOpen = async function(){
     /* سرور جدول «ماژول‌های پروژه» را فقط از مدیر سامانه می‌پذیرد؛ دارندهٔ «ویرایش پروژه» بخش‌های پایه را عوض می‌کند */

@@ -1,5 +1,5 @@
 /* آزمون نقش‌های سامانه و اطلاعات پروژه از روی خود صفحه: مدیر اصلی پشتیبان فنی می‌گذارد ← پشتیبان فنی فقط سه ابزار نگهداری را دارد ←
-   حالت نگهداری برای همه ← تغییر مشخصات در تاریخچه می‌ماند ← مرحله با قفل فقط دست مدیر پروژه است.
+   حالت نگهداری برای همه ← تغییر مشخصات در تاریخچه می‌ماند ← مبلغ‌ها با انتخاب مدیر جدا و پنهان می‌شود ← مرحله با قفل فقط دست مدیر پروژه است.
    استفاده: node tools/test/roles.js http://localhost:PORT/index.html   خروج غیرصفر = خراب */
 const { chromium } = require('playwright'); const M = require('./mocksrvPersist.js'), L = M.tables.lists;
 const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آقای کاوه رستمی', TECH = 'آقای بهرام نیک‌پور', EDT = 'آقای آرش صدری';
@@ -32,9 +32,17 @@ L.push({kind: 'دسترسی فرد', value: EDT + '¦pj.edit=1'});
   { const h = (pj().hist || [])[0] || {}; ok('تاریخچه: چه کسی چه چیزی را', h.w === ADM && JSON.stringify(h.c) === '[["code","","ZZ"]]'); }
   ok('تاریخچه همان لحظه در فرم', await until(async () => /ZZ/.test(await p.textContent('.pj-lgl li >> nth=0').catch(() => ''))));
 
+  /* مبلغ‌ها: پیش‌فرض برای همه؛ با «فقط مدیر و مالی» از مشخصات و تاریخچهٔ همگانی بیرون می‌آید */
+  const mny = () => { const r = rows('مبلغ پروژه')[0]; return r ? val(r) : {}; };
+  await p.fill('[data-pjf="amount"]', '7654321'); await p.click('[data-pjsave="info"]'); ok('پیش‌فرض: مبلغ در مشخصات پروژه', await until(() => pj().amount === '7654321') && !rows('مبلغ پروژه').length);
+  await p.click('[data-pjmny="fin"]'); ok('مبلغ جدا شد', await until(() => pj().mny === 'fin') && mny().amount === '7654321' && JSON.stringify(mny().hist[0].c) === '[["amount","","7654321"]]');
+  ok('در مشخصات و تاریخچهٔ همگانی نماند', !JSON.stringify(pj()).includes('7654321') && JSON.stringify(pj().hist[0].c) === '[["mny","همهٔ اعضا","فقط مدیر و مالی"]]');
+  await until(async () => await p.locator('[data-pjmny="fin"].on').count() === 1); await p.fill('[data-pjf="amount"]', '8000000'); await p.click('[data-pjsave="info"]'); ok('ویرایش مبلغ در ردیف خودش', await until(() => mny().amount === '8000000') && !('amount' in pj()));
+
   /* کسی که مشخصات را ویرایش می‌کند ولی مدیر نیست */
-  await as(EDT); await until(() => p.evaluate(() => window.pmRule('pjPhaseBy', '') === 'adm')); await info(); ok('مرحله برای غیرمدیر قفل است', await p.locator('#pjBody .pj-pkb.lk').count() === 1);
-  await p.fill('[data-pjf="code"]', 'YY'); await p.click('[data-pjsave="info"]'); ok('بقیهٔ مشخصات ثبت می‌شود', await until(() => pj().code === 'YY') && pj().hist[0].w === EDT);
+  await as(EDT); ok('قاعدهٔ پروژه با اولین باز شدن سایت برقرار است', await p.evaluate(() => window.pmRule('pjPhaseBy', '') === 'adm')); await info(); ok('مرحله برای غیرمدیر قفل است', await p.locator('#pjBody .pj-pkb.lk').count() === 1);
+  ok('مبلغ را نمی‌بیند', await p.locator('[data-pjf="amount"]').count() === 0 && !/۸٬۰۰۰٬۰۰۰|8,?000,?000/.test(await p.textContent('#pjBody')));
+  await p.fill('[data-pjf="code"]', 'YY'); await p.click('[data-pjsave="info"]'); ok('بقیهٔ مشخصات ثبت می‌شود', await until(() => pj().code === 'YY') && pj().hist[0].w === EDT); ok('ذخیرهٔ او به مبلغ دست نمی‌زند', mny().amount === '8000000');
   ok('کنسول نگهداری برای او نیست', !(await p.evaluate(() => { window.acOpen(''); return Array.from(document.querySelectorAll('#acM [data-acrun]')).some(x => /^(errs|maint|ver|sec)$/.test(x.dataset.acrun)); })));
 
   /* پشتیبان فنی */

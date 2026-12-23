@@ -237,12 +237,6 @@
     if(o) acc.pos.set(pos, o); else acc.pos.delete(pos); accTouch(); accLog('سمت «' + pos + '» ← ' + (rk ? 'نقش «' + ((accRole(rk) || {}).t || rk) + '»' : 'پیش‌فرض')); }
   async function accSaveUser(name, o){ const nk = nameKey(name); const clean = o && (o.r || o.exp || (o.ov && Object.keys(o.ov).length)) ? o : null;
     await recSave(ACC_K_USR, nk, clean); if(clean) acc.usr.set(nk, clean); else acc.usr.delete(nk); accTouch(); accLog('دسترسی «' + name + '» تغییر کرد'); }
-  /* قاعدهٔ پروژه (قوانین سامانه، شناسهٔ cfg) */
-  async function rulesPatch(patch){ const L = await fxList(RULES_K, true); const x = (L || []).find(r => r.id === 'cfg'); const cur = Object.assign({}, (x && x.o && x.o.v) || {});
-    Object.keys(patch).forEach(k => { if(patch[k] == null || patch[k] === '') delete cur[k]; else cur[k] = patch[k]; });
-    await fxPut(RULES_K, 'cfg', {v: cur, by: activeUserName(), at: Date.now()});
-    Object.keys(window.__pmRules).forEach(k => delete window.__pmRules[k]); Object.assign(window.__pmRules, cur);
-    try{ localStorage.setItem('siteLogM.rules.' + pjHdrId(), JSON.stringify(cur)); }catch(e){} return cur; }
   /* ---- مقایسهٔ مدل قبلی و تازه برای هر نفر ---- */
   function accPeople(){ let A = []; try{ A = (window.listNamesAll ? window.listNamesAll() : listNames()) || []; }catch(e){} return A.filter(n => { try{ return !isAdminName(n); }catch(e){ return true; } }); }
   function accDiff(names){
@@ -285,6 +279,6 @@
   async function accActivate(on){
     if(on){ const plan = accPlan(); for(const [k, o] of plan.roles) await accSaveRole(k, o); for(const [pz, o] of plan.pos) await accSavePos(pz, o.r);
       for(const x of accCarryOver()){ const cur = acc.usr.get(nameKey(x.n)) || {}; await accSaveUser(x.n, Object.assign({}, cur, {ov: Object.assign({}, cur.ov || {}, x.ov)})); } }
-    await rulesPatch({accModel: on ? 'v2' : null}); accTouch(); accLog(on ? 'مدل «نقش × بخش» فعال شد' : 'برگشت به مدل قبلی دسترسی');
+    await coRuleSet({accModel: on ? 'v2' : null}); accTouch(); accLog(on ? 'مدل «نقش × بخش» فعال شد' : 'برگشت به مدل قبلی دسترسی');
   }
   Object.assign(window, {accProfile, accTrace, accRoles, accRole, accDiff, accPreview, accPlan, accActivate, accSaveRole, accSavePos, accSaveUser, accOn, accTeam, accPosOf, accSecMgrOf, accSaveTeam, accSideOf});

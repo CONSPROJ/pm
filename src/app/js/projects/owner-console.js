@@ -103,11 +103,12 @@
   }
   /* ---- ذخیره ---- */
   /* خانه‌هایی که تغییرشان در تاریخچهٔ پروژه می‌آید: همهٔ فیلدهای فرم، مسئول، ساختمان و بخش‌های خاموش */
-  const PJ_LOG_T = Object.assign({owner: 'مسئول پروژه', floors: 'طبقات و بلوک‌ها', mods: 'بخش‌های خاموش'}, ...PJ_F.map(g => Object.fromEntries(g.f.map(f => [f.k, f.t]))));
+  const PJ_LOG_T = Object.assign({owner: 'مسئول پروژه', floors: 'طبقات و بلوک‌ها', mods: 'بخش‌های خاموش', mny: 'دید مبلغ‌ها'}, ...PJ_F.map(g => Object.fromEntries(g.f.map(f => [f.k, f.t]))));
   const PJ_LOG = Object.keys(PJ_LOG_T).map(k => k === 'floors' ? [k, p => { const B = pjBlks(p), F = B.length ? B : p.floors || []; return F.length ? toFa(F.length) + (B.length ? ' بلوک' : ' طبقه، ' + toFa(F.reduce((n, f) => n + (f.units || []).length, 0)) + ' واحد') : ''; }]
-    : k === 'country' ? [k, p => p.country || 'ایران'] : k === 'mods' ? [k, p => PJ_MODS.filter(m => (p.mods || {})[m.k] === false).map(m => m.t)] : k);
-  async function pjSaveReg(p){
-    const o = Object.assign({}, p), id = o.id, me = activeUserName(), old = PJ.all.get(id); delete o.id;
+    : k === 'mny' ? [k, p => p.mny ? 'فقط مدیر و مالی' : 'همهٔ اعضا'] : k === 'country' ? [k, p => p.country || 'ایران'] : k === 'mods' ? [k, p => PJ_MODS.filter(m => (p.mods || {})[m.k] === false).map(m => m.t)] : k);
+  /* was: برای وقتی که تاریخچه باید با چیزی جز نسخهٔ فعلی سنجیده شود (جدا کردن مبلغ‌ها) */
+  async function pjSaveReg(p, was){
+    const o = Object.assign({}, p), id = o.id, me = activeUserName(), old = was || PJ.all.get(id); delete o.id;
     if(old && !pjCanPhase()) o.status = old.status;     /* فرمی که پیش از رسیدن قفل مرحله باز شده بود */
     if(me) o.hist = logChange(old, o, PJ_LOG, me, Date.now());
     await listsSwap(PJ_KIND, id + PJ_SEP, [id + PJ_SEP + JSON.stringify(o)]);
