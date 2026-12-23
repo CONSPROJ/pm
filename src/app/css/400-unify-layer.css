@@ -12,14 +12,12 @@
   .rc-stats{display:grid !important;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:8px;}
   /* پنجره‌های گزارش (زمانی، هفتگی، ماهانه) هم مثل بقیهٔ کارت‌ها: سطح ساده */
   .tcal.rchart, .tcal{background:var(--surface) !important;background-image:none !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
-  .rk-show::after{display:none !important;}
   /* کاشی‌های لیست فعالیت: آیکون و عدد بالا، نام و زیرنویس زیرشان — دیگر نام بریده یا روی هم نمی‌افتد */
   .tkl-t{display:grid !important;grid-template-columns:auto 1fr auto;grid-template-areas:"ic . n" "tx tx tx";align-items:center;row-gap:6px !important;min-height:0 !important;padding:10px 12px !important;}
   .tkl-t .tkl-ic{grid-area:ic;}
   .tkl-t .tkl-n{grid-area:n;flex-direction:row !important;align-items:baseline !important;gap:3px;min-width:0 !important;}
   .tkl-t .tkl-tx{grid-area:tx;min-width:0;}
   .tkl-t b{white-space:normal !important;overflow:visible !important;line-height:1.35;}
-  .tkl-t small{white-space:normal !important;}
   /* فهرست اسناد هر کاشی فقط با زدن همان کاشی باز می‌شود (display:flex جلوی hidden را گرفته بود) */
   .rc-pane[hidden], .cfd-pane[hidden]{display:none !important;}
   
@@ -41,9 +39,10 @@
   #tabBar[data-cur="write"] > .seg-ind{opacity:0 !important;}
   body.on-home .page-title{display:none !important;}
   @media(max-width:640px){
-    #tabBar.nav5{justify-content:space-around;align-items:flex-end;padding-inline:4px;}
-    #tabBar.nav5 > .tab{flex:1 1 0;min-width:0;}
-    #tabBar.nav5 > .tab .lb{white-space:nowrap;}
+    #tabBar.nav5{justify-content:space-around;align-items:flex-end;padding-inline:4px; background:linear-gradient(to top, var(--canvas) 55%, color-mix(in srgb, var(--canvas) 0%, transparent)) !important;
+      border:0 !important;box-shadow:none !important;padding:10px 16px calc(12px + env(safe-area-inset-bottom)) !important;}
+    #tabBar.nav5 > .tab{flex:1 1 0;min-width:0; padding:8px 2px 7px;gap:3px;}
+    #tabBar.nav5 > .tab .lb{white-space:nowrap; font-size:var(--fs-10);font-weight:600;letter-spacing:0;transition:color .2s, font-weight .2s;}
     #tabBar .tab-add{gap:2px;}
     #tabBar .tab-add .ic{
       background:var(--send-bg);transform:none !important;
@@ -75,16 +74,12 @@
      خودِ نوار همان جای قبلی می‌ماند (تا ارتفاعش برای بقیهٔ لایه‌ها درست اندازه
      گرفته شود) ولی پس‌زمینه‌اش شفاف است و کپسول با ::before کشیده می‌شود. */
   @media(max-width:640px){
-    #tabBar.nav5{background:linear-gradient(to top, var(--canvas) 55%, color-mix(in srgb, var(--canvas) 0%, transparent)) !important;
-      border:0 !important;box-shadow:none !important;padding:10px 16px calc(12px + env(safe-area-inset-bottom)) !important;}
     #tabBar.nav5::before{content:"";position:absolute;z-index:-1;pointer-events:none;
       
       background:var(--surface);
       }
     [data-theme="dark"] #tabBar.nav5::before{border-color:rgba(255,255,255,.07);
       }
-    #tabBar.nav5 > .tab{padding:8px 2px 7px;gap:3px;}
-    #tabBar.nav5 > .tab .lb{font-size:var(--fs-10);font-weight:600;letter-spacing:0;transition:color .2s, font-weight .2s;}
     #tabBar.nav5 > .tab:not(.tab-add) .ic svg{width:21px;height:21px;}
     #tabBar.nav5 > .seg-ind{border-radius:var(--r-18) !important;
       background:linear-gradient(160deg, color-mix(in srgb, var(--sky) 24%, var(--surface)), color-mix(in srgb, var(--sky) 9%, var(--surface))) !important;
@@ -311,7 +306,7 @@
   [data-theme="dark"] #admViewBar .avs.on{background:var(--line);color:var(--ink);}
   .avb-sel{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:var(--t-body);font-weight:700;cursor:pointer;}
   .avb-sel svg{width:15px;height:15px;flex:0 0 15px;}
-  .avb-sel select{all:unset;cursor:pointer;font:inherit;max-width:190px;}
+  .avb-sel select{all:unset;cursor:pointer;font:inherit;max-width:190px; color:var(--ink);font-weight:800;}
   .admview-bar.grouped .avb-grp, .admview-bar.sorted .avb-sort{color:var(--sky);border-color:color-mix(in srgb, var(--sky) 45%, var(--line));background:color-mix(in srgb, var(--sky) 8%, var(--surface));}
   .avb-sw[hidden]{display:none !important;}
   .ms-dok{color:var(--ok);font-weight:700;white-space:nowrap;}
@@ -319,7 +314,6 @@
   .ms-lnote{position:absolute;top:calc(50% + 7px);left:50%;transform:translateX(-50%);font-size:var(--fs-10);line-height:1.2;white-space:nowrap;pointer-events:auto;z-index:1;}
   .avb-pre{text-decoration:none;font-weight:600;opacity:.8;white-space:nowrap;}
   .avb-pre::after{content:":";}
-  .avb-sel select{color:var(--ink);font-weight:800;}
   .admview-bar.grouped .avb-grp select, .admview-bar.sorted .avb-sort select{color:inherit;}
   #admViewBar .avb-sw{font-size:var(--t-body);font-weight:700;}
   #admViewBar .avb-sort{margin-inline-start:auto;}
@@ -331,9 +325,8 @@
     #admViewBar .avb-sel{min-width:0;height:34px;padding:0 9px;}
     #admViewBar .avb-pre{display:none;}
     #admViewBar .avb-sel select{max-width:none;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-label);}
-    #admViewBar .avb-sort{margin-inline-start:0;}
     #admViewBar .avb-grp{grid-row:2;grid-column:1;}
-    #admViewBar .avb-sort{grid-row:2;grid-column:2;}
+    #admViewBar .avb-sort{margin-inline-start:0; grid-row:2;grid-column:2;}
     #admViewBar .admview-seg{grid-row:1;grid-column:1 / -1;justify-self:stretch;display:flex;}
     #admViewBar .admview-seg .avs{flex:1;justify-content:center;}
     #admViewBar .avb-sw{grid-row:3;grid-column:1 / -1;justify-self:start;padding:0 6px;}
@@ -361,7 +354,7 @@
   .um-span small{font-size:var(--fs-11);color:var(--muted);line-height:1.8;}
   .um-span.ends{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--warn) 40%, transparent);}
   .um-span.gone{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--alert) 35%, transparent);}
-  .um-acts .mini svg{width:14px;height:14px;}
+  .um-acts .mini svg{flex:none; width:14px;height:14px;}
   .stf .stf-b{padding:2px 4px 6px;display:flex;flex-direction:column;gap:12px;}
   .stf .stf-hi{background:color-mix(in srgb, var(--warn) 16%, var(--surface));color:var(--warn);}
   .stf .stf-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -378,7 +371,7 @@
   .stf .stf-l li.more{color:var(--muted);}
   .stf .stf-ck{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);line-height:1.8;color:var(--ink);}
   .stf .stf-a{display:flex;gap:8px;justify-content:flex-start;}
-  @media(min-width:621px){ .afr .afr-date{flex:0 0 96px;text-align:center;} .afr .afr-date:empty{display:inline-block;} }
+  @media(min-width:621px){ .afr .afr-date{flex:0 0 96px;text-align:center; flex-basis:78px !important;} .afr .afr-date:empty{display:inline-block;} }
   .afr .afr-dls{flex:0 0 84px;max-width:84px;display:inline-flex;justify-content:flex-end;align-items:center;overflow:hidden;}
   .afr .afr-dls .dlc{padding:0 7px !important;}
   @media(min-width:621px){
@@ -388,7 +381,6 @@
     .afr .afr-st{flex:0 0 96px;max-width:96px;overflow:hidden;text-overflow:ellipsis;text-align:center;box-sizing:border-box;}
     .afr .afr-ava{flex:0 0 60px;justify-content:center;}
     .afr .afr-d{flex:0 0 56px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .afr .afr-date{flex-basis:78px !important;}
     .afr .afr-dls{flex-basis:72px;max-width:72px;}
   }
   @media(min-width:621px) and (max-width:900px){ .afr .afr-party{display:none;} }
@@ -396,7 +388,6 @@
     .afr .afr-ava:empty{display:none;}
     .afr .afr-party{display:none;}
     .afr .afr-meta .afr-d{flex:1 0 auto;text-align:end;white-space:nowrap;}
-    .afr .afr-meta .afr-st{min-width:0;}
     
     .afr .afr-st.nil{display:none;}
   }

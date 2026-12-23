@@ -1,10 +1,6 @@
   /* ================= لیست فعالیت v2 ================= */
   /* نوار فرمان: یک ردیف — جست‌وجو و دکمهٔ «فیلتر»؛ مسئول و بقیهٔ فیلترها
      داخل پنل جمع‌شونده، فیلترهای فعال به شکل برچسب زیر ردیف */
-  #panelTasks #taskFiltersHost{
-    display:grid;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto;
-    margin:4px 0 12px;
-  }
   #taskFiltersHost #taskFilterDrawer > :is(.ut, .uf-btn, .uv-btn){grid-row:1;}
   #taskFiltersHost #taskFilterDrawer > .uf-tk{grid-column:1 / -1;}
   #taskFiltersHost > *{margin:0 !important;min-width:0;}
@@ -276,10 +272,10 @@
   .ixw .nm i{display:block;height:7px;width:var(--w);border-radius:var(--r-pill);background:rgba(255,255,255,.6);}
   .ixw .nm i.s{width:34%;background:rgba(255,255,255,.25);}
   .ixw .chip{font-size:var(--fs-11);font-weight:800;padding:4px 11px;border-radius:var(--r-pill);background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);
-    animation:ixChip .45s var(--d2) cubic-bezier(.3,1.5,.5,1) both;}
+    animation:ixChip .45s var(--d2) cubic-bezier(.3,1.5,.5,1) both;
+    animation-fill-mode:both;}
   .ixw .chip.ok{--bg:rgba(95,192,138,.22);--fg:var(--ix-ok);} .ixw .chip.bad{--bg:rgba(236,123,123,.22);--fg:var(--ix-bad);}
   @keyframes ixChip{from{transform:scale(.6);opacity:.3;}to{transform:none;opacity:1;background:var(--bg);color:var(--fg);}}
-  .ixw .chip{animation-fill-mode:both;}
 
   /* گزارش‌ها */
   .ixr-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
@@ -459,10 +455,11 @@
   #panelTasks #taskView .tfr-in > .line{
     margin:0 !important;border:0 !important;border-top:1px dashed var(--line) !important;border-radius:0 !important;
     box-shadow:none !important;background:transparent !important;transform:none !important;animation:none !important;
+    display:flex !important;flex-wrap:wrap;align-items:center;gap:10px 12px;
+    padding:14px 16px 12px !important;
   }
   #panelTasks #taskView .tfr-in > .line::before{display:none;}
   #panelTasks #taskView .tfr-in > .line > .top > b{display:none;}
-  #panelTasks #taskView .tfr-in > .line > .top{min-height:0 !important;margin-bottom:8px !important;}
   .tfr-item.open .tfr-in > .line{animation:foldIn .35s .05s both !important;}
   @media(max-width:640px){
     .tfr{gap:8px;padding:8px 10px;min-height:58px;flex-wrap:wrap;row-gap:4px;}
@@ -477,14 +474,10 @@
   @media(prefers-reduced-motion:reduce){ .tfr-item, .tfr-body{animation:none;transition:none;} }
 
   /* پنل باز یک سطر: چیدمان جمع‌وجور، بدون تکرار عنوان و دایرهٔ موعد */
-  #panelTasks #taskView .tfr-in > .line{
-    display:flex !important;flex-wrap:wrap;align-items:center;gap:10px 12px;
-    padding:14px 16px 12px !important;
-  }
   #panelTasks #taskView .tfr-in > .line > *{margin:0 !important;grid-column:auto !important;}
   #panelTasks #taskView .tfr-in > .line > .line-rail{display:none !important;}
   #panelTasks #taskView .tfr-in > .line > .task-meta{order:-2;flex:1 1 100%;}
-  #panelTasks #taskView .tfr-in > .line > .top{order:-1;flex:0 0 auto;padding:0 !important;}
+  #panelTasks #taskView .tfr-in > .line > .top{min-height:0 !important;margin-bottom:8px !important; order:-1;flex:0 0 auto;padding:0 !important;}
   #panelTasks #taskView .tfr-in > .line > .top::before{content:"وضعیت";font-size:var(--fs-11);color:var(--muted);font-weight:600;margin-inline-end:2px;}
   #panelTasks #taskView .tfr-in > .line > .top .nudge-flag{display:none;}
   #panelTasks #taskView .tfr-in > .line > .task-wait{order:0;flex:0 0 auto;}

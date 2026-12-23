@@ -65,3 +65,8 @@
 | ۴ | ماژول واقعی (`import`/`export`)، از کم‌وابسته‌ترین‌ها: `core/calendar`، `core/utils` | هر ماژول آزمون واحد خودش را دارد (انجام شد: `lib/text`، `date`، `holidays`، `money`، `row`، `names`، `doc`، `payment`، `design`، `review`، `access`، `task`، `floor`، `due`، `labor`، `contract`، `price`، `statement`؛ آزمون واحد توابع پایه: `tools/test/unit.js`؛ نقشهٔ وابستگی: `tools/deps.js`) |
 | ۵ | بارگذاری تنبل بخش‌های کم‌مصرف | حجم و زمان بار اول کم شود (سنجیده شد: جدا کردن ۲۹ فایلی که در شروع اجرا نمی‌شوند فقط ۱۳٪ حجم کم می‌کند و کد شروع ممکن است به تکهٔ نرسیده بخورد؛ کم کردن کار تکراری شروع سود بیشتری داشت) |
 | ۶ | جدول‌های واقعی و API به‌جای `lists` | طبق نقشهٔ انتقال بالا |
+
+## ساده کردن استایل
+- هر سلکتور یک‌جا نوشته شود. برای ویرایش، اول همان سلکتور را در `src/app/css/` جست‌وجو کنید و در همان قاعده تغییر دهید؛ قاعدهٔ دوم با همان سلکتور نسازید.
+- پاک‌سازی: `node tools/parts.js join`، بعد `node tools/cssclean.js src/index.html` (اعلان بی‌اثر) و `node tools/cssmerge.js src/index.html` (قاعده‌های پخش‌شدهٔ یک سلکتور؛ فقط وقتی ثابت شود اثری ندارد)، بعد `node tools/parts.js import src/index.html` و `node tools/parts.js tidy`.
+- سنجش: `node tools/test/cssdiff.js کهنه.html تازه.html` روی یک صفحهٔ زنده مقدار نهایی همهٔ ویژگی‌ها را با هر دو استایل مقایسه می‌کند. بازآرایی استایل باید «0 تفاوت» بدهد.

@@ -4,6 +4,7 @@
   #notifBody .rule{
     margin:18px 0 10px;padding:0 2px 7px;
     border-bottom:1px solid var(--line-soft);
+    flex-wrap:wrap;row-gap:6px;
   }
   #notifBody .rule:first-of-type{margin-top:2px;}
   #notifBody .rule .n{font-weight:700;background:var(--field);border:1px solid var(--glass-line);color:var(--muted);}
@@ -11,8 +12,6 @@
 
   /* کارت اعلان */
 
-  /* فهرست مخاطبان: متن پیش‌نمایش در یک خط بماند */
-  .p-card span.rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   /* ============ اصلاحات نسخهٔ وب ============ */
   @media(min-width:700px){
     /* ۱) عکس نفرات روی خانه‌های تقویم، بزرگ‌تر و خواناتر
@@ -25,7 +24,7 @@
 
   /* ۳) «ثبت … تازه» در بخش اداری بزرگ‌تر و خواناتر */
   :is(#adminView, .adm-host) .rv.nf > .nf-toggle b,
-  :is(#adminView, .adm-host) .chore-box > .ch-toggle b{letter-spacing:-.2px;}
+  :is(#adminView, .adm-host) .chore-box > .ch-toggle b{letter-spacing:-.2px; font-size:var(--fs-12-5) !important;font-weight:700 !important;}
   
   /* نوار انتخاب تاریخ در پنجرهٔ گزارش‌های سابق */
   .prev-pick{
@@ -51,7 +50,6 @@
   .cm-act svg{width:15px;height:15px;}
   .cm-act.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
   .cm-act .cm-n{font-family:var(--m);font-weight:700;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;background:var(--sky-btn,var(--sky));color:#fff;}
-  .cm-act.on .cm-n{background:var(--surface);color:var(--ink);}
   .cm-act.cm-share{margin-inline-start:auto;}
 
   /* پنجرهٔ نظرات، چسبیده به کارت */
@@ -83,7 +81,7 @@
     border-color:var(--glass-brd);
   }
   .cm-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:3px;}
-  .cm-hd b{font-weight:700;letter-spacing:-.1px;}
+  .cm-hd b{font-weight:700;letter-spacing:-.1px; flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
   .cm-hd .cm-t{
     font-family:var(--m);font-size:var(--fs-10);color:var(--muted);
     margin-inline-start:auto;white-space:nowrap;
@@ -205,8 +203,6 @@
   /* عکس نویسندهٔ نظر: بدون شمارندهٔ پیام */
   .cm-panel .ava .msg-dot{display:none !important;}
   .cm-panel .ava.has-msg{box-shadow:none;}
-  /* منوی سه‌نقطهٔ هر نظر */
-  .cm-hd{position:relative;}
   /* (منوی سه‌نقطه برداشته شد؛ دکمه‌ها مستقیم روی نظر هستند) */
 
   /* شمارندهٔ نظرها، روی خودِ آیکون نظر */
@@ -217,7 +213,7 @@
     border:1.5px solid var(--surface);
     box-shadow:0 2px 6px -2px rgba(20,25,45,.5);
   }
-  .cm-act.on .cm-n{border-color:var(--ink);}
+  .cm-act.on .cm-n{background:var(--surface);color:var(--ink); border-color:var(--ink);}
   /* قاب‌هایی که محتوایی ندارند، جا اشغال نکنند */
   #admPendingBar:empty,
   #admNewBox:empty,
@@ -363,7 +359,7 @@
     margin-bottom:18px;position:relative;z-index:1;
     padding-top:3px;      /* حاشیهٔ رنگی بالای کارت‌ها بریده نشود */
   }
-  #reportView .stat{overflow:visible;}
+  #reportView .stat{overflow:visible; border-top-width:3px;}
   #secHr{scroll-margin-top:calc(var(--headH, 62px) + var(--tabsH, 56px) + 60px);}
 
   /* ---------- شفافیت و درخشش بیشتر در نمای روز ---------- */
@@ -375,7 +371,6 @@
       inset 0 1px 0 rgba(255,255,255,.6),
       0 10px 26px -20px rgba(20,25,45,.5);
   }
-  #reportView .stat{border-top-width:3px;}
   
   
   /* دکمه‌های ویرایش و حذف روی هر نظر */
@@ -389,17 +384,14 @@
     flex-wrap:nowrap !important;white-space:nowrap;
     padding:0;margin:0;
   }
-  .cm-hd{flex-wrap:nowrap;padding-inline-end:70px;}
+  .cm-hd{/* منوی سه‌نقطهٔ هر نظر */ position:relative; flex-wrap:nowrap;padding-inline-end:70px;}
   .cm-hd .cm-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
-  .cm-hd b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
   .cm-ic{position:static !important;float:none !important;flex:0 0 26px !important;width:26px !important;height:26px !important;min-width:26px;max-width:26px;margin:0 !important;padding:0 !important;display:inline-flex !important;cursor:pointer;border:1px solid var(--glass-line);opacity:.75;transition:.15s;box-sizing:border-box;}
-  .cm-ic svg{display:block;}
   .cm-item:hover .cm-ic{opacity:1;}
   .cm-ic:hover{background:var(--sky-soft);border-color:var(--sky);color:var(--ink);}
   .cm-ic.rm:hover{background:var(--alert-soft);border-color:var(--alert);color:var(--alert);}
   [data-theme="dark"] .cm-ic{background:rgba(255,255,255,.07);}
   /* سربرگ بخش‌های اعلان با چند دکمه، مرتب و هم‌اندازه بماند */
-  #notifBody .rule{flex-wrap:wrap;row-gap:6px;}
   #notifBody .rule h3{flex:0 0 auto;}
   #notifBody .rule .mini{
     height:26px;padding:0 10px;font-size:var(--fs-10-5);border-radius:var(--r-8);
@@ -433,12 +425,12 @@
   :is(#adminView, .adm-host) #secAdmchore    {--sc:#6b7a8f;}
 
   :is(#adminView, .adm-host) .adm-sec{margin-bottom:14px;}
-  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head{position:relative;padding-inline-start:16px;border:1px solid color-mix(in srgb, var(--sc, var(--gray-57)) 30%, var(--glass-line));}
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head{position:relative;padding-inline-start:16px;border:1px solid color-mix(in srgb, var(--sc, var(--gray-57)) 30%, var(--glass-line)); gap:9px;}
   :is(#adminView, .adm-host) .adm-sec > .adm-sec-head::before{
     content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;
     width:4px;border-radius:0 var(--r-4) var(--r-4) 0;background:var(--sc, var(--gray-57));
   }
-  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head h3{color:var(--ink);}
+  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head h3{color:var(--ink); font-size:var(--fs-16) !important;font-weight:900 !important;}
   :is(#adminView, .adm-host) .adm-sec.open > .adm-sec-head{
     border-bottom-left-radius:0;border-bottom-right-radius:0;
     border-color:color-mix(in srgb, var(--sc, var(--gray-57)) 42%, var(--glass-line));
@@ -457,14 +449,6 @@
   [data-theme="dark"] :is(#adminView, .adm-host) .own-sec{background:rgba(255,255,255,.04);}
 
   /* ---------- «ثبت … تازه» جمع‌وجورتر ---------- */
-  :is(#adminView, .adm-host) .rv.nf > .nf-toggle,
-  :is(#adminView, .adm-host) .chore-box > .ch-toggle{
-    padding:7px 11px !important;line-height:1.4 !important;
-  }
-  :is(#adminView, .adm-host) .rv.nf > .nf-toggle b,
-  :is(#adminView, .adm-host) .chore-box > .ch-toggle b{
-    font-size:var(--fs-12-5) !important;font-weight:700 !important;
-  }
   :is(#adminView, .adm-host) .nf-plus{width:20px;height:20px;flex:0 0 20px;font-size:var(--fs-12-5);border-radius:var(--r-6);}
   :is(#adminView, .adm-host) .nf-hint{font-size:var(--fs-10);}
   :is(#adminView, .adm-host) .rv.nf{margin-bottom:8px;}
@@ -544,7 +528,6 @@
     color:var(--sc, var(--muted));
   }
   .adm-sec-badge svg{width:17px;height:17px;}
-  :is(#adminView, .adm-host) .adm-sec > .adm-sec-head{gap:9px;}
   .adm-sec.open .adm-sec-badge{
     background:var(--sc, var(--muted));color:#fff;
     border-color:var(--sc, var(--muted));

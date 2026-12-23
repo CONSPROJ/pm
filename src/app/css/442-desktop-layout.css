@@ -3,10 +3,9 @@
   @media (min-width:1024px){
     /* اسناد: پنج نوع در یک ردیف هم‌اندازه، «همهٔ اسناد» و «آرشیو» دو کاشی کوچک روی هم در ستون آخر */
     #adminView:not(.adm-home) > #admCats{grid-template-columns:repeat(5, minmax(0,1fr)) minmax(0,.9fr) !important;grid-auto-flow:row dense;}
-    #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive){grid-row:1 / span 2 !important;}
+    #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive){grid-row:1 / span 2 !important; grid-template-columns:auto minmax(0,1fr) auto !important;grid-template-rows:auto auto 1fr !important;grid-template-areas:"ic . n" "tx tx tx" "last last add" !important;align-items:start;gap:8px 10px !important;padding:14px !important;min-height:0 !important;}
     #adminView:not(.adm-home) > #admCats > .acat.c-all{grid-column:6 !important;grid-row:1 !important;}
     #adminView:not(.adm-home) > #admCats > .acat.c-archive{grid-column:6 !important;grid-row:2 !important;}
-    #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive){grid-template-columns:auto minmax(0,1fr) auto !important;grid-template-rows:auto auto 1fr !important;grid-template-areas:"ic . n" "tx tx tx" "last last add" !important;align-items:start;gap:8px 10px !important;padding:14px !important;min-height:0 !important;}
     #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive) > .acat-ic{grid-area:ic !important;}
     #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive) > .acat-tx{grid-area:tx !important;align-self:end;}
     #adminView:not(.adm-home) > #admCats > .acat:not(.c-all):not(.c-archive) > .acat-n{grid-area:n !important;align-self:start;font-size:var(--fs-22);font-weight:800;line-height:1.1;}
@@ -30,13 +29,12 @@
     
     
     html.lay-tiles #wsList .ws-lb{grid-template-columns:repeat(2, minmax(0,1fr));gap:8px;}
-    html.lay-tiles #wsList .ws-row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic tx em";padding:10px 12px;border-radius:var(--r-14);gap:4px 10px;min-height:64px;}
+    html.lay-tiles #wsList .ws-row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic tx em";padding:10px 12px;border-radius:var(--r-14);gap:4px 10px;min-height:64px; position:relative;}
     html.lay-tiles #wsList .ws-row > .ws-ri{width:40px;height:40px;flex-basis:40px;border-radius:var(--r-12);}
     html.lay-tiles #wsList .ws-row > .ws-rt b{font-size:var(--fs-13);}
     html.lay-tiles #wsList .ws-row > .ws-rt small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;}
     html.lay-tiles #wsList .ws-row > .ws-add, html.lay-tiles #wsList .ws-row > .ws-pin{display:none;}
     html.lay-tiles #wsList .ws-row:hover > .ws-pin{display:grid;position:absolute;top:6px;inset-inline-start:6px;}
-    html.lay-tiles #wsList .ws-row{position:relative;}
   }
 
   /* ==========================================================
@@ -228,11 +226,10 @@
     html body .tkl-b{display:grid !important;grid-template-columns:repeat(2, minmax(0,1fr));grid-auto-flow:row dense;gap:10px;align-items:start;}
     html body .tkl-b > .eng{margin:0 !important;min-width:0;}
     html body .tkl-b > .eng.open, html body .tkl-b > :not(.eng){grid-column:1 / -1;}
-    html body .cdx-list{display:grid !important;grid-auto-flow:row dense;}
+    html body .cdx-list{display:grid !important;grid-auto-flow:row dense; grid-template-columns:repeat(3, minmax(0,1fr)) !important;gap:8px !important;}
     html body .cdx-list > *{min-width:0;margin:0 !important;}
     html body .cdx-list > :not(.cdx-r), html body .cdx-list > .cdx-r.open{grid-column:1 / -1;}
     /* کارت پیمانکار (دسکتاپ): سه‌ستونه و خلوت؛ «کم دارد» فقط یک نقطهٔ هشدار روی عکس، یک دکمه */
-    html body .cdx-list{grid-template-columns:repeat(3, minmax(0,1fr)) !important;gap:8px !important;}
     html body .cdx-list > .cdx-r{padding:10px 12px !important;gap:10px !important;border-radius:var(--r-14) !important;min-height:0 !important;}
     
     html body .cdx-r .cdx-m b{font-size:var(--fs-12-5) !important;} html body .cdx-r .cdx-m small{font-size:var(--fs-10-5) !important;}
@@ -365,7 +362,7 @@
     :lift #ctProfModal .ct-body > .ct-stats{display:none !important;}
     /* خلاصهٔ پروندهٔ پیمانکار، دو ستونه: نمودار کنار روند و موانع */
     :lift #ctProfModal .modal{max-width:1040px !important;}
-    :lift #ctProfModal .hr-pane[data-pane="sum"].on{display:grid !important;}
+    :lift #ctProfModal .hr-pane[data-pane="sum"].on{display:grid !important; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) !important;grid-template-areas:"v v" "k b" "c c" "d d" !important;gap:12px !important;align-items:stretch !important;}
     #ctProfModal .hr-pane[data-pane="sum"] > .hrk-row{grid-area:k;} #ctProfModal .hr-pane[data-pane="sum"] > .att-wrap{grid-area:c;}
      #ctProfModal .hr-pane[data-pane="sum"] > .rc-tw{grid-area:b;}
     #ctProfModal .hr-pane[data-pane="sum"] > .rc-docs{grid-area:d;} #ctProfModal .hr-pane[data-pane="sum"] > .hr-note{grid-column:1 / -1;}
@@ -397,7 +394,6 @@
     :lift #ctProfModal .hr-pane .hrd-chs > .hrd-ch{border:0 !important;border-radius:0 !important;background:none !important;position:relative;}
     :lift #ctProfModal .hr-pane .hrd-chs > .hrd-ch + .hrd-ch::before{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:1px;background:var(--line);}
     /* v3: شاخص‌ها، تغییر نیرو و موانع/فعالیت‌ها در یک ردیف فشرده؛ نمودار تمام‌عرض زیرش */
-    :lift #ctProfModal .hr-pane[data-pane="sum"].on{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) !important;grid-template-areas:"v v" "k b" "c c" "d d" !important;gap:12px !important;align-items:stretch !important;}
     :lift #ctProfModal .hr-pane[data-pane="sum"] > :is(.hrk-row,.rc-trd,.rc-tw){margin:0 !important;min-width:0;}
     :lift #ctProfModal .hr-pane[data-pane="sum"] > .hrk-row{display:grid !important;grid-template-columns:1.25fr 1fr 1fr 1fr;align-items:center;height:100%;}
     :lift #ctProfModal .hr-pane[data-pane="sum"] > .hrk-row > .hrk{padding:10px 10px !important;gap:1px;}
@@ -421,9 +417,9 @@
     
     /* کارت کارفرما/مشاور: خلاصه دوستونه — موانع مرتبط یک ستون، اسناد نزد آن‌ها و نتیجه و آخرین اسناد ستون دیگر */
     
-    :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf{max-width:none !important;column-gap:18px;row-gap:8px;grid-auto-flow:row dense;}
+    :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf{max-width:none !important;column-gap:18px;row-gap:8px;grid-auto-flow:row dense; align-items:start;}
     :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf > *{grid-column:1;min-width:0;margin-top:0 !important;}
-    :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf > .ptb{grid-column:2;grid-row:1 / span 20;}
+    :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf > .ptb{grid-column:2;grid-row:1 / span 20; position:sticky;top:0;max-height:calc(100vh - 220px);overflow:auto;}
     :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane[data-pane="sum"] > .cf > .ptb:only-child{grid-column:1 / -1;}
     :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .hr-pane:not([data-pane="sum"]) > .cf{max-width:none !important;}
     :lift #ctProfModal .ct-card:is(.ct-t-emp,.ct-t-cons,.ct-t-own) .ct-body > .ct-stats{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden;}
@@ -432,11 +428,10 @@
     :lift #flrModal .flr-body:has(> .flr-kps){display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:18px;row-gap:12px;align-content:start;align-items:start;}
     :lift #flrModal .flr-body:has(> .flr-kps) > *{grid-column:1;min-width:0;margin-top:0 !important;margin-bottom:0 !important;}
     :lift #flrModal .flr-body:has(> .flr-kps) > .flr-sec:last-child{grid-column:2;grid-row:1 / span 12;max-height:calc(100vh - 230px);overflow:auto;scrollbar-width:thin;padding-inline-end:2px;}
-    :lift #flrModal .flr-body:has(> .flr-kps) > .flr-kps{gap:6px !important;}
+    :lift #flrModal .flr-body:has(> .flr-kps) > .flr-kps{gap:6px !important; display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
     :lift #flrModal .flr-body:has(> .flr-kps) > .flr-kps > .flr-kp{padding:9px 10px !important;min-height:0 !important;}
     :lift #flrModal .flr-body:has(> .flr-kps) > .flr-kps > .flr-kp b{font-size:var(--fs-18) !important;}
     :lift #flrModal .flr-body:has(> .flr-kps) .flr-it{padding:8px 10px !important;}
-    :lift #flrModal .flr-body:has(> .flr-kps) > .flr-kps{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
     /* نمای کلی طبقه: مساحت‌ها کنار حضور پیمانکاران */
     :lift #flrModal .spf:has(> .flr-kps){display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:12px;align-items:start;}
     :lift #flrModal .spf > *{grid-column:1 / -1;min-width:0;margin-top:0 !important;margin-bottom:0 !important;}
@@ -468,8 +463,7 @@
   }
   /* پای کارت سند (گوشی و دسکتاپ): یک ردیف آرام — «جزئیات» یک سو، نظرات/تلنگر/اشتراک سوی دیگر؛ دکمه‌های متنی بی‌قاب */
   :lift .rv.adm-k > .cm-bar.cm-bar{align-items:center !important;margin:0 !important;border:0 !important;border-top:1px solid var(--line) !important;background:none !important;box-shadow:none !important;}
-  :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act{background:transparent !important;border:0 !important;box-shadow:none !important;min-height:0 !important;border-radius:var(--r-8) !important;color:var(--muted) !important;font-size:var(--fs-12) !important;font-weight:700 !important;}
-  :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex !important;align-items:center;gap:6px;padding:0 10px !important;font:700 var(--fs-12) var(--f);flex:none !important;margin:0 !important;}
+  :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act{background:transparent !important;border:0 !important;box-shadow:none !important;min-height:0 !important;border-radius:var(--r-8) !important;color:var(--muted) !important;font-size:var(--fs-12) !important;font-weight:700 !important; all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex !important;align-items:center;gap:6px;padding:0 10px !important;font:700 var(--fs-12) var(--f);flex:none !important;margin:0 !important; width:100% !important;justify-content:center !important;height:36px !important;}
   :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act svg{width:15px !important;height:15px !important;}
   :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act:hover{background:var(--field) !important;color:var(--ink) !important;}
   :lift .rv.adm-k > .cm-bar.cm-bar > .cm-act.cm-act.on{background:color-mix(in srgb, var(--vz1) 10%, var(--surface)) !important;color:var(--vz1) !important;}
@@ -494,10 +488,9 @@
   body.og-fs-on{overflow:hidden;}
   .ogc-pr.on{background:var(--vz1) !important;color:#fff !important;border-color:var(--vz1) !important;}
   .ogc-edh{margin:8px 0 4px;padding:8px 12px;border-radius:var(--r-10);background:color-mix(in srgb, var(--vz1) 7%, var(--surface));border:1px dashed color-mix(in srgb, var(--vz1) 35%, var(--line));font-size:var(--fs-12);color:var(--ink);}
-  .og-edit .ogc-n[data-ogn]{cursor:grab;transition:box-shadow .12s, transform .12s;}
+  .og-edit .ogc-n[data-ogn]{cursor:grab;transition:box-shadow .12s, transform .12s; touch-action:none;user-select:none;}
   .og-edit .ogc-n[data-ogn]:hover{box-shadow:0 0 0 2px color-mix(in srgb, var(--vz1) 35%, transparent);}
   .og-edit .og-drag{opacity:.45;}
-  .og-edit .ogc-n[data-ogn]{touch-action:none;user-select:none;}
   .og-ghost{position:fixed;z-index:500;pointer-events:none;opacity:.92;box-shadow:var(--sh-10);transform:rotate(-2deg);background:var(--surface);}
   body.og-dragging{cursor:grabbing;}
   .og-edit .og-over{box-shadow:0 0 0 3px var(--vz1) !important;transform:scale(1.04);}
@@ -506,12 +499,11 @@
   .ogc-poph{display:flex;gap:8px;margin-bottom:8px;} .ogc-poph b{font-size:var(--fs-13-5);font-weight:800;} .ogc-poph small{font-size:var(--fs-11-5);color:var(--muted);}
   /* میز کار روی دسکتاپ: سرآیند بخش بی‌نوار و بی دکمهٔ برگشت، زبانه‌ها خط‌زیر روی یک خط کامل، تکراری‌ها پنهان */
   @media (min-width:1180px){
-    :lift #panelTasks > #wsBar{background:none !important;border:0 !important;box-shadow:none !important;padding:4px 0 0 !important;margin:0 0 6px !important;min-height:0 !important;height:auto !important;}
+    :lift #panelTasks > #wsBar{background:none !important;border:0 !important;box-shadow:none !important;padding:4px 0 0 !important;margin:0 0 6px !important;min-height:0 !important;height:auto !important; display:flex !important;align-items:center;gap:14px;}
     
-    :lift #panelTasks > #wsBar .ws-bt{gap:10px !important;}
+    :lift #panelTasks > #wsBar .ws-bt{gap:10px !important; display:grid !important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px !important;row-gap:1px;align-items:center;}
     :lift #panelTasks > #wsBar .ws-bt b{font-size:var(--fs-20) !important;font-weight:800 !important;}
     /* سرآیند یکسان همهٔ بخش‌های میز کار: آیکن رنگی بخش، نام و یک خط توضیح */
-    :lift #panelTasks > #wsBar .ws-bt{display:grid !important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px !important;row-gap:1px;align-items:center;}
     :lift #panelTasks > #wsBar .ws-bt > i{display:grid !important;grid-row:1 / span 2;width:40px !important;height:40px !important;border-radius:var(--r-12) !important;}
     :lift #panelTasks > #wsBar .ws-bt > i svg{width:20px !important;height:20px !important;}
     :lift #panelTasks > #wsBar .ws-bt > b{font-size:var(--fs-18) !important;line-height:1.3;}

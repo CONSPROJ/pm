@@ -29,7 +29,7 @@
   [data-theme="dark"] .cm3 .cm-bub{background:rgba(255,255,255,.055) !important;}
   [data-theme="dark"] .cm3 .cm-item.mine .cm-bub{background:color-mix(in srgb, var(--ok) 13%, transparent) !important;}
   .cm3 .cm-hd{display:flex !important;align-items:center;gap:6px;margin:0 0 2px !important;padding:0 !important;min-height:24px;}
-  .cm3 .cm-hd b{font-size:var(--fs-12-5) !important;font-weight:800 !important;color:var(--ink) !important;}
+  .cm3 .cm-hd b{font-size:var(--fs-12-5) !important;font-weight:800 !important;color:var(--ink) !important; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .cm3 .cm-t{font-size:var(--fs-10) !important;color:var(--muted) !important;font-weight:500 !important;margin:0 !important;}
   .cm3 .cm-ed{font-size:var(--fs-10) !important;color:var(--muted) !important;padding:0 6px !important;border-radius:var(--r-pill);background:color-mix(in srgb, var(--ink) 6%, transparent) !important;}
   .cm3 .cm-tools{position:static !important;inset:auto !important;margin-inline-start:auto !important;display:inline-flex !important;opacity:1 !important;transform:none !important;background:none !important;box-shadow:none !important;padding:0 !important;}
@@ -137,7 +137,6 @@
   .cm3 .cm-tagnone{font-size:var(--fs-11);color:var(--muted);padding:12px;text-align:center;}
 
   .cm3 .cm-hd{flex-wrap:nowrap !important;}
-  .cm3 .cm-hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .cm3 .cm-ops{flex-wrap:nowrap;gap:2px !important;}
   .cm3 .cm-hd .cm-t{white-space:nowrap;flex:0 0 auto;}
   .cm3 .rx-set{display:inline-flex !important;align-items:center;gap:0 !important;margin:0 !important;}
@@ -173,9 +172,8 @@
     overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
     animation:pkIn .16s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center;
   }
-  .combo-pop.pk-up{transform-origin:bottom center;}
+  .combo-pop.pk-up{transform-origin:bottom center; animation-name:pkInUp;}
   @keyframes pkIn{from{opacity:0;transform:translateY(-4px) scale(.985);}to{opacity:1;transform:none;}}
-  .combo-pop.pk-up{animation-name:pkInUp;}
   @keyframes pkInUp{from{opacity:0;transform:translateY(4px) scale(.985);}to{opacity:1;transform:none;}}
   .combo-pop.pcombo-pop{position:fixed;inset-inline:auto;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:7px !important;}
   .combo-pop.pcombo-pop[hidden]{display:none;}
@@ -343,11 +341,10 @@
   .fv-all{position:relative;} .fv-all em{display:none;}
   @media (max-width:640px){ .fv-all em{display:grid;place-items:center;position:absolute;top:-4px;left:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:var(--r-pill);font-style:normal;font-size:var(--fs-10);font-weight:800;background:var(--sky-btn,var(--sky));color:#fff;} }
   .fv-b.ic{width:36px;padding:0;justify-content:center;}
-  .fv-body{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--field);}
+  .fv-body{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--field); overflow:hidden;}
   [data-theme="dark"] .fv-body{background:var(--gray-5);}
   /* اندازهٔ عکس به کادر بسته است، نه به اندازهٔ واقعی فایل: پیش‌تر اول بندانگشتی کوچک و بعد عکس اصلی بزرگ‌تر می‌آمد و عکس «رشد» می‌کرد */
   .fv-img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none;cursor:zoom-in;}
-  .fv-body{overflow:hidden;}
   .fv-body.zoomed .fv-img{cursor:grab;} .fv-body.zoomed .fv-nav{opacity:.25;}
   .fv-zm{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--r-14);
     background:rgba(20,24,30,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3;}
@@ -394,11 +391,11 @@
   .fvi-p > span{display:grid;gap:2px;min-width:0;}
   .fvi-p u{text-decoration:none;font-size:var(--fs-10-5);font-weight:700;color:var(--muted);}
   .fvi-p b{font-size:var(--fs-13);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fv.fv-hasi .fv-th{height:50px;padding:0;max-width:none;border-radius:var(--r-10);}
+  .fv.fv-hasi .fv-th{height:50px;padding:0;max-width:none;border-radius:var(--r-10); opacity:.6;transition:opacity .15s;}
   .fv.fv-hasi .fv-th span{display:none;}
   .fv.fv-hasi .fv-th i.has-th{display:block;width:66px;height:50px;padding:0;border-radius:var(--r-10);overflow:hidden;}
   .fv.fv-hasi .fv-th i.has-th img{width:100%;height:100%;object-fit:cover;display:block;}
-  .fv.fv-hasi .fv-th{opacity:.6;transition:opacity .15s;} .fv.fv-hasi .fv-th.on, .fv.fv-hasi .fv-th:hover{opacity:1;}
+  .fv.fv-hasi .fv-th.on, .fv.fv-hasi .fv-th:hover{opacity:1;}
   .fv.fv-hasi .fv-th.on{box-shadow:0 0 0 2px var(--sky);}
   @media (max-width:760px){
     .fv-row{flex-direction:column;}
@@ -570,19 +567,16 @@
   .cfdl-go{all:unset;cursor:pointer;flex:none;width:30px;height:30px;border-radius:var(--r-10);display:grid;place-items:center;color:var(--muted);font-size:var(--fs-16);} .cfdl-go:hover{background:var(--field);color:var(--sky);}
   .cf-dtw .cfd.on{border-color:var(--sky);box-shadow:0 0 0 2px color-mix(in srgb, var(--sky) 20%, transparent);}
   /* دکمهٔ دانلود یکسان در همهٔ بخش‌ها */
-  .dlc{flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;gap:4px !important;height:28px !important;width:auto !important;border-radius:var(--r-10) !important;color:var(--ok) !important;background:color-mix(in srgb, var(--ok) 8%, var(--surface)) !important;border:1px solid color-mix(in srgb, var(--ok) 35%, var(--line)) !important;cursor:pointer;font-size:var(--fs-11) !important;line-height:1 !important;}
+  .dlc{flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;gap:4px !important;height:28px !important;width:auto !important;border-radius:var(--r-10) !important;color:var(--ok) !important;background:color-mix(in srgb, var(--ok) 8%, var(--surface)) !important;border:1px solid color-mix(in srgb, var(--ok) 35%, var(--line)) !important;cursor:pointer;font-size:var(--fs-11) !important;line-height:1 !important; padding:0 6px !important;min-width:28px !important;justify-content:center;}
   .dlc svg{width:14px !important;height:14px !important;flex:none;}
   /* دکمهٔ فایل بی‌نوشته: مربعی، خنثی؛ رنگ فقط روی آیکون قالب */
-  .dlc{padding:0 6px !important;min-width:28px !important;justify-content:center;}
   .dlc:has(svg.dlf){background:var(--surface) !important;border-color:var(--line) !important;gap:5px !important;padding:0 7px 0 4px !important;color:var(--muted) !important;}
   .dlc:has(svg.dlf):hover{background:var(--field) !important;color:var(--ink) !important;}
-  .dlc svg.dlf{width:20px !important;height:20px !important;}
+  .dlc svg.dlf{width:20px !important;height:20px !important; filter:drop-shadow(0 1px 1.5px color-mix(in srgb, currentColor 35%, transparent));}
   .dlc svg.dla{width:12px !important;height:12px !important;opacity:.85;}
   .dlc em{font-style:normal;font-size:var(--fs-10-5);font-weight:700;color:var(--muted);margin-inline-start:-1px;}
-  .dlc svg.dlf{filter:drop-shadow(0 1px 1.5px color-mix(in srgb, currentColor 35%, transparent));}
   [data-theme="dark"] .dlc svg.dlf{filter:brightness(1.08) saturate(.92);}
-  .dlc b{display:none !important;}
-  .dlc b{font-weight:800;font-size:var(--fs-10-5);letter-spacing:.2px;font-family:var(--m, inherit);}
+  .dlc b{display:none !important; font-weight:800;font-size:var(--fs-10-5);letter-spacing:.2px;font-family:var(--m, inherit);}
   .dlc i{font-style:normal;font-size:var(--fs-10);font-weight:800;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-8);display:inline-grid;place-items:center;background:var(--ok);color:#fff;}
   .dlc:hover{background:color-mix(in srgb, var(--ok) 16%, var(--surface)) !important;}
   .afr-sh{flex:0 0 auto;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-10);color:var(--muted);border:1px solid var(--line);cursor:pointer;}
@@ -594,7 +588,7 @@
     .afr .afr-ttl{flex:1 1 calc(100% - 40px);}
     .afr .afr-meta{display:flex;align-items:center;order:2;flex:1 1 100%;min-width:0;}
     .afr .afr-meta .afr-d{min-width:0;margin-inline-start:auto;}
-    .afr .afr-meta .afr-st{text-overflow:ellipsis;}
+    .afr .afr-meta .afr-st{text-overflow:ellipsis; min-width:0;}
   }
   /* قرارداد و الحاقیه‌هایش: یک قاب، الحاقیه‌ها با رنگ بنفش زیر اصلی */
   .afr-cg{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:var(--r-16);border:1px solid color-mix(in srgb, var(--violet-52) 30%, var(--line));background:color-mix(in srgb, var(--violet-52) 5%, transparent);}

@@ -352,7 +352,7 @@
   #panelAdmin .add,
   :is(#adminView, .adm-host) .add{padding:10px;border-radius:var(--r-inner);}
   /* اندازهٔ کادر جست‌وجو و فیلترها هم همان کادرهای دیگر */
-  .sd-row .sd-in{height:var(--h-field);font-size:var(--t-body) !important;}
+  .sd-row .sd-in{padding-inline-start:34px !important;padding-inline-end:36px !important; height:var(--h-field);font-size:var(--t-body) !important;}
 
   /* ---------- ریزتر کردن یک‌پلهٔ مقیاس، همه‌جا با هم ---------- */
   
@@ -387,7 +387,6 @@
      modal-card/mc-head/mc-body. هر دو از این به بعد یک شکل‌اند.
      ================================================================ */
   :root{ --shadow-pop:0 18px 44px -18px rgba(20,25,45,.34); }
-  [data-theme="dark"]{ --shadow-pop:0 18px 44px -14px rgba(0,0,0,.7); }
 
   .modal, .modal-card{
     border-radius:var(--r-16);
@@ -420,7 +419,9 @@
   }
 
   /* نوار پایین: برچسب‌ها و ارتفاع از توکن‌ها */
-  .tabs{padding:6px 8px;}
+  .tabs{background:var(--surface) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important; padding:6px 8px;}
   .tabs button{border-radius:var(--r-inner);padding:7px 10px;}
   .tabs button span:last-child{font-size:var(--t-chip);font-weight:600;}
   /* نوار بالا */
@@ -500,8 +501,11 @@
      جست‌وجو با یک سطح و یک گردی.
      ================================================================ */
   .jump-bar{
+    -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
     display:flex;align-items:center;gap:6px;padding:8px 14px;
     overflow-x:auto;scrollbar-width:none;
+    /* خط موییِ جداکننده وقتی نوار چسبیده است */
+    border-bottom:1px solid transparent;
   }
   .jump-bar::-webkit-scrollbar{display:none;}
   .jump-bar .mini{
@@ -517,17 +521,13 @@
   }
   .jump-bar .mini:hover{color:var(--ink);border-color:color-mix(in srgb, var(--ink) 25%, var(--line));}
   .jump-bar .mini.on:hover{color:var(--surface);}
-  /* خط موییِ جداکننده وقتی نوار چسبیده است */
-  .jump-bar{border-bottom:1px solid transparent;}
   
 
   /* کشوی فیلتر/جست‌وجو و جعبهٔ فیلتر: یک سطح، یک گردی، یک قلم */
   .toolbar.filterbox,
   .fd-toggle{
-    background:var(--field);border:1px solid var(--line);
+    background:var(--field);border:1px solid var(--line); border-radius:var(--r-inner);
   }
-  .toolbar.filterbox,
-  .fd-toggle{border-radius:var(--r-inner);}
   .fd-toggle{
     min-height:38px;padding:9px 12px;gap:8px;
     font-family:var(--f);font-size:var(--t-body);font-weight:600;color:var(--ink);
@@ -570,7 +570,6 @@
   table.tl tbody tr:hover td,
   .recv-tbl tbody tr:hover td{background:var(--field);}
   table.tl .ttl, .recv-tbl .ttl{font-weight:700;font-size:var(--fs-12-5);line-height:1.6;}
-  table.tl td.c, table.tl th.c{text-align:center;}
   /* ردیف عقب‌افتاده: نوار کناری، نه زمینهٔ پررنگ روی کل ردیف */
   table.tl tr.late td{background:none;}
   table.tl tr > td:first-child{border-inline-start:3px solid transparent;}
@@ -668,7 +667,6 @@
 
   /* --- سطح ۳: زیربخش --- */
   .subsec > .subsec-head{min-height:var(--h-head3);}
-  #panelTasks #taskView .subsec > .subsec-head{min-height:var(--h-head3);}
 
   #panelView .eng-head .meta{
     padding:0;height:auto;background:none;border:none;
@@ -676,13 +674,6 @@
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
 
-  /* ================================================================
-     حالت شب: یک سطح، بدون براقی — و آرام‌تر کردن شلوغی در هر دو حالت
-     ================================================================ */
-  [data-theme="dark"]{
-    --surface-2:var(--gray-11);      /* سطح فرورفته: جعبهٔ فیلتر، حالت خالی، آمار */
-    --line-dark:rgba(255,255,255,.07);
-  }
   /* سطح کارت‌ها: همه یک رنگ، هیچ‌کدام شیشه‌ای یا براق */
   [data-theme="dark"] :is(#panelWrite,#wsHost) .block,
   [data-theme="dark"] #panelView .block,

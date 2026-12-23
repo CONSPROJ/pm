@@ -270,7 +270,7 @@
   /* ====== روزشمار تطویل ======
      هر روز یک خانه، گروه‌بندی‌شده بر اساس ماه. روز شروع و امروز
      نشانه‌دار می‌شوند تا «از کی تا کی» با یک نگاه خوانده شود. */
-  .delay-cal-wrap{margin:9px 0 11px;}
+  .delay-cal-wrap{margin:9px 0 11px; min-width:0;max-width:100%;}
   .dc-range{
     display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;
     margin-bottom:7px;font-size:var(--fs-10-5);color:var(--muted);
@@ -288,6 +288,8 @@
     padding:9px 10px;border-radius:var(--r-12);
     background:var(--surface);border:1px solid var(--line);
     overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+    /* روزشمار تطویل هم در قاب بماند */
+    max-width:100%;box-sizing:border-box;
   }
   .delay-cal::-webkit-scrollbar{height:4px;}
   .delay-cal::-webkit-scrollbar-thumb{background:var(--line);border-radius:var(--r-pill);}
@@ -387,18 +389,15 @@
 
 
   /* ردیف کپسول پیمانکاران در گزارش بازه‌ای: با تعداد زیاد هم خوانا */
-  .rc-pick{flex-wrap:wrap;padding-block-end:2px;}
+  .rc-pick{flex-wrap:wrap;padding-block-end:2px; display:flex;flex-direction:column;gap:2px;
+    max-height:230px;overflow-y:auto;
+    margin-bottom:12px;padding-inline-end:2px;
+    scrollbar-width:thin;}
   .rc-pick .kcap.sm{
     max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
 
   /* فهرست پیمانکاران در گزارش بازه‌ای */
-  .rc-pick{
-    display:flex;flex-direction:column;gap:2px;
-    max-height:230px;overflow-y:auto;
-    margin-bottom:12px;padding-inline-end:2px;
-    scrollbar-width:thin;
-  }
   .rc-pick::-webkit-scrollbar{width:4px;}
   .rc-pick::-webkit-scrollbar-thumb{background:var(--line);border-radius:var(--r-pill);}
   .rc-item{
@@ -453,9 +452,6 @@
   
   
 
-  /* روزشمار تطویل هم در قاب بماند */
-  .delay-cal-wrap{min-width:0;max-width:100%;}
-  .delay-cal{max-width:100%;box-sizing:border-box;}
 
   /* ==========================================================
      سه اصلاح: ارتفاع پنجرهٔ بسته، تیرگی بخش پیمانکاران در حالت روز،

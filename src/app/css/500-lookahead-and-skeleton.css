@@ -33,10 +33,9 @@
 
   /* ====== دفترهای کارگاهی (مجوز کار، ورود مصالح، تحویل واحد) ====== */
   #regM .fx-m, #regM .fx-m.wide{width:min(980px, calc(100vw - 28px)) !important;max-width:none !important;}
-  .rg-tools select{width:auto !important;flex:0 0 auto;}
+  .rg-tools select{width:auto !important;flex:0 0 auto; height:38px;border-radius:var(--r-12);border:1px solid var(--line);background:var(--surface);padding:0 10px;font:600 var(--fs-12-5) var(--f);color:var(--ink);}
   .rg-tools .la-q{flex:1 1 240px;}
   .rg-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
-  .rg-tools select{height:38px;border-radius:var(--r-12);border:1px solid var(--line);background:var(--surface);padding:0 10px;font:600 var(--fs-12-5) var(--f);color:var(--ink);}
   
   .rg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
   .rg-sum{margin:-4px 0 12px;padding:9px 12px;border-radius:var(--r-12);background:var(--field, rgba(0,0,0,.04));font-size:var(--fs-12);font-weight:700;color:var(--muted, #667);line-height:1.8;}
@@ -177,7 +176,7 @@
   /* ====== اسکلت بارگذاری (هم‌شکل محتوا) ====== */
   :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl{display:block !important;padding:4px 0 !important;font-size:0 !important;line-height:0 !important;color:transparent !important;border:0 !important;background:none !important;text-align:start !important;min-height:0 !important;}
   :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl::before, :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl::after{display:none !important;content:none !important;}
-  .skl{--sk:color-mix(in srgb, var(--ink) 7%, var(--surface));--sk2:color-mix(in srgb, var(--ink) 4.5%, var(--surface));position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-12);line-height:1.4;isolation:isolate;}
+  .skl{--sk:color-mix(in srgb, var(--ink) 7%, var(--surface));--sk2:color-mix(in srgb, var(--ink) 4.5%, var(--surface));position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-12);line-height:1.4;isolation:isolate; animation:sklIn .35s ease both;}
   [data-theme="dark"] .skl{--sk:color-mix(in srgb, #fff 9%, var(--surface));--sk2:color-mix(in srgb, #fff 5%, var(--surface));}
   .skl b{display:block;height:11px;border-radius:var(--r-8);background:var(--sk);} .skl b.s{height:8px;background:var(--sk2);margin-top:7px;} .skl b.l{height:18px;margin-top:8px;}
   .skl i{display:block;flex:none;background:var(--sk);}
@@ -196,14 +195,13 @@
   /* درخشش: یک لایهٔ روی اسکلت که فقط جابه‌جا می‌شود (transform، سبک برای گوشی) */
   .skl::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;transform:translateX(100%);background:linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 80%);animation:sklMv 1.5s cubic-bezier(.4,0,.2,1) infinite;}
   @keyframes sklMv{to{transform:translateX(-100%);}}
-  .skl{animation:sklIn .35s ease both;} @keyframes sklIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes sklIn{from{opacity:0;}to{opacity:1;}}
   @media(max-width:620px){ .sk-ks{grid-template-columns:repeat(2, minmax(0,1fr));} .skl-cards{grid-template-columns:1fr;} .skl-rows .sk-r:nth-child(n+5){display:none;} }
   @media (prefers-reduced-motion: reduce){ .skl::after{animation:none;display:none;} }
   html.rm .skl::after{animation:none;display:none;}
 
   /* نوار پرش: دسکتاپ با صفحه بالا می‌رود (ستون کناری راهبری را دارد)؛ گوشی با پایین رفتن کنار می‌رود و با بالا آمدن برمی‌گردد */
   @media(min-width:1180px){
-    :lift .jump-bar.seg{position:sticky !important;top:calc(var(--hdh, 64px) + 10px) !important;z-index:40 !important;}
     :lift .jump-bar.seg.stuck{box-shadow:var(--sh-1) !important;}
   }
   @media(max-width:1179px){
@@ -231,10 +229,7 @@
      یک منحنی و دو مدت برای کل سایت: --ez (خروج نرم، بی‌فنر) و ۱۸۰/۲۸۰ms */
   :root{--ez:cubic-bezier(.2,.8,.2,1);--ez-in:cubic-bezier(.4,0,1,1);--d1:.18s;--d2:.28s;}
   /* نوار پرش: نشانگر یک‌باره و نرم می‌لغزد */
-  :lift .jump-bar.seg > .seg-ind{transition:transform var(--d2) var(--ez), width var(--d2) var(--ez), opacity var(--d1) ease !important;will-change:transform;}
   :lift .jump-bar.seg > .mini{transition:color var(--d1) ease, background-color var(--d1) ease, transform var(--d1) var(--ez) !important;}
-  :lift .jump-bar.seg .jb-n{transition:background-color var(--d1) ease, color var(--d1) ease;}
-  :lift .jump-bar.seg > .mini.on .jb-n{transform:none;}
   @keyframes jbIn4{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
   :lift .jump-bar.seg > .mini.jb-in{animation:jbIn4 var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--si, 0), 6) * 25ms) !important;}
   :lift .jump-bar.seg:not(.seg-ready){animation:jbBarIn var(--d2) var(--ez) both;}
@@ -297,7 +292,6 @@
   :lift :is(.ws-back, .ibx-back, .sx-back, .s3-bk, .pj-bk, .mq-back, .gt-bk, .dk-subback, .cm-back):focus-visible{outline:2px solid var(--sky);outline-offset:2px;}
   /* دسکتاپ: داخل هر بخش میز کار دکمهٔ بازگشت به فهرست میز کار دیده شود */
   @media(min-width:1180px){
-    :lift #panelTasks > #wsBar{display:flex !important;align-items:center;gap:14px;}
     :lift #panelTasks > #wsBar > .ws-back{display:inline-flex !important;order:-1;}
     :lift #panelTasks:not(.ws-mod) > #wsBar > .ws-back{display:none !important;}
   }
@@ -351,7 +345,7 @@
   .dz2-f:hover{border-color:color-mix(in srgb, var(--sky) 45%, var(--line));background:color-mix(in srgb, var(--sky) 5%, var(--surface));}
   .dz2-f > i{font-style:normal;flex:none;font-size:var(--fs-9);font-weight:800;letter-spacing:.3px;padding:3px 5px;border-radius:var(--r-6);color:#fff;background:var(--gray-60);}
   .dz2-f.k-pdf > i{background:#e0463a;} .dz2-f.k-cad > i{background:#5f4fc0;} .dz2-f.k-img > i{background:var(--teal-52);} .dz2-f.k-xls > i{background:#1d8f50;} .dz2-f.k-doc > i{background:#2c6bd6;}
-  .dz2-f > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
+  .dz2-f > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px; unicode-bidi:plaintext;text-align:start;}
   .dz2-f.more{padding:0 10px;color:var(--muted);font-weight:800;}
   .dz2-all{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:var(--r-10);cursor:pointer;font-size:var(--fs-11);font-weight:800;color:var(--ok, var(--green-51));background:color-mix(in srgb, var(--ok, var(--green-51)) 10%, transparent);}
   .dz2-all svg{width:14px;height:14px;}
@@ -366,7 +360,6 @@
     .dz2-c{padding:9px 10px;} .dz2-b span{display:none !important;} .dz2-f > span{max-width:170px;} .dz2-st small{display:none;}
   }
 
-  .dz2-f > span{unicode-bidi:plaintext;text-align:start;}
   .dz2-dsc{unicode-bidi:plaintext;}
   @media (max-width:620px){
     .dz2-top{flex-wrap:wrap;} .dz2-dt{order:9;flex-basis:100%;font-size:var(--fs-11);margin-top:-2px;}
@@ -423,7 +416,7 @@
 
   @media(min-width:1180px){
     
-    :lift #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-column:1 / -1 !important;}
+    :lift #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-column:1 / -1 !important; grid-row:1 !important;justify-self:end !important;align-self:center !important;width:min(360px, 34%) !important;margin:0 0 22px !important;}
   }
 
   
@@ -444,7 +437,6 @@
 
   @media(min-width:1180px){
     
-    :lift #panelTasks#panelTasks.ws-home #wsList#wsList > .ws-q{grid-row:1 !important;justify-self:end !important;align-self:center !important;width:min(360px, 34%) !important;margin:0 0 22px !important;}
     :lift #panelTasks#panelTasks.ws-home #wsList#wsList:not(.ws-segd) > .ws-q{justify-self:stretch !important;width:auto !important;}
   }
 

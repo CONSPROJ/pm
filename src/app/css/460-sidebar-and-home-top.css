@@ -82,8 +82,7 @@
     html body #reportForm .rw-add .ra-ic{width:26px !important;height:26px !important;}
     html body #reportForm .rw-add .ra-tx small{display:none !important;}
     /* کارگری: فهرست کارگران سه‌ستونی؛ ردیف بازشده (ساعت، کارکرد) تمام‌عرض */
-    html body :is(#panelWrite, #wsHost) .wrk-list{display:grid !important;}
-    html body :is(#panelWrite, #wsHost) .wrk-list > .wrow{margin:0 !important;}
+    html body :is(#panelWrite, #wsHost) .wrk-list{display:grid !important; align-items:start !important;}
     
     html body :is(#panelWrite, #wsHost) .wrk-list > .wrow .w-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     html body :is(#panelWrite, #wsHost) .wrk-list > .wrow:not(.open) .w-assign > span{display:none;}
@@ -115,7 +114,7 @@
     html body .af.af-2c{display:grid !important;row-gap:12px;align-items:start;}
     html body .af.af-2c > .af-main, html body .af.af-2c > .af-side{min-width:0;}
     
-    html body .af.af-2c > .af-side{position:sticky;top:calc(var(--hdh) + 12px);}
+    html body .af.af-2c > .af-side{position:sticky;top:calc(var(--hdh) + 12px); /* ستون کناری چسبان نباید از صفحه بلندتر شود؛ وگرنه پایینش (پیوست، توضیحات) هرگز دیده نمی‌شد */ max-height:calc(100vh - var(--hdh, 64px) - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
     html body .af.af-2c > .af-foot{grid-column:1 / -1;}
     
     html body .af.af-2c .af-grid .field :is(input, select, .flp-btn){height:40px !important;min-height:40px !important;}
@@ -139,19 +138,17 @@
     html body #panelView .viewbar > .vb-row > #loadBtn{background:var(--vz1) !important;border-color:var(--vz1) !important;color:#fff !important;}
     html body #reportView .tdh-kpis .tdk{min-height:0 !important;height:auto !important;padding:9px 12px !important;}
     /* روند بازه: تخصص و طبقه کنار هم؛ حضور پیمانکاران دوستونی */
-    html body #secRange > .tcal-body{display:grid !important;grid-auto-flow:row dense;align-items:start;}
+    html body #secRange > .tcal-body{display:grid !important;grid-auto-flow:row dense;align-items:start; grid-template-columns:repeat(3, minmax(0,1fr)) !important;column-gap:22px !important;}
     html body #secRange > .tcal-body > *{grid-column:1 / -1;min-width:0;}
     html body #secRange > .tcal-body > #rcToggle{justify-self:start;}
     html body #secRange > .tcal-body > .rc-title:has(+ .rc-rows:not(.rc-fl)), html body #secRange > .tcal-body > .rc-rows:not(.rc-fl){grid-column:1;}
-    html body #secRange #attBox > .att-list{display:grid !important;gap:10px 16px !important;}
+    html body #secRange #attBox > .att-list{display:grid !important;gap:10px 16px !important; grid-template-columns:repeat(3, minmax(0,1fr)) !important;}
     html body #secRange #attBox > .att-list > *{margin:0 !important;min-width:0;}
     /* داشبورد چندستونه (دسکتاپ): نمودار با آمار کنارش، تخصص و طبقه کنار هم، کارت‌های حضور سه‌ستونه */
-    html body #secRange > .tcal-body{grid-template-columns:repeat(3, minmax(0,1fr)) !important;column-gap:22px !important;}
     html body #secRange > .tcal-body > .tr-box{grid-column:1 / span 2 !important;grid-row:2 / span 2;}
     html body #secRange > .tcal-body > .rc-stats{grid-column:3 !important;grid-row:2 / span 2;display:grid !important;grid-template-columns:1fr !important;grid-auto-rows:1fr;gap:10px !important;align-self:stretch;margin:0 !important;}
     html body #secRange > .tcal-body > .rc-stats > *{width:auto !important;min-height:0 !important;height:auto !important;margin:0 !important;display:flex !important;flex-direction:column;justify-content:center;}
     html body #secRange > .tcal-body > .rc-title:has(+ .rc-rows.rc-fl), html body #secRange > .tcal-body > .rc-rows.rc-fl{grid-column:2 / span 2 !important;}
-    html body #secRange #attBox > .att-list{grid-template-columns:repeat(3, minmax(0,1fr)) !important;}
     html body #secRange > .tcal-body > .rc-rows.rc-fl{display:grid !important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--fr, 8), auto);column-gap:28px;}
     html body #secExec .rx-ks{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
     /* آمار تکراری روند (همان شاخص‌های خلاصهٔ مدیریتی) پنهان؛ نمودار تمام‌عرض */
@@ -203,21 +200,20 @@
     html body :is(#adminView, .adm-host) .adm-pty-h{margin:0 !important;padding:5px 14px !important;min-height:30px;box-sizing:border-box;gap:8px;font-size:var(--fs-12);}
     html body :is(#adminView, .adm-host) .adm-pty-h .ap-n{font-size:var(--fs-12) !important;}
     html body :is(#adminView, .adm-host) .adm-fast{gap:0 !important;}
-    html body :is(#adminView, .adm-host) .adm-fast .afr{display:grid !important;align-items:center;grid-template-columns:minmax(0,1fr) 190px 128px 170px 100px 30px 30px 14px;column-gap:12px;min-height:40px !important;padding:4px 14px 4px 10px !important;margin:0 !important;border-radius:0 !important;border:0 !important;border-top:1px solid var(--line-soft, var(--line)) !important;background:transparent !important;box-shadow:none !important;transform:none !important;font-size:var(--fs-12-5);}
+    html body :is(#adminView, .adm-host) .adm-fast .afr{display:grid !important;align-items:center;grid-template-columns:minmax(0,1fr) 190px 128px 170px 100px 30px 30px 14px;column-gap:12px;min-height:40px !important;padding:4px 14px 4px 10px !important;margin:0 !important;border-radius:0 !important;border:0 !important;border-top:1px solid var(--line-soft, var(--line)) !important;background:transparent !important;box-shadow:none !important;transform:none !important;font-size:var(--fs-12-5); height:auto !important;padding-block:6px !important;}
     html body :is(#adminView, .adm-host) .adm-pty-h + .adm-fast .afr:first-child{border-top:0 !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr:hover{background:color-mix(in srgb, var(--vz1) 5%, var(--surface)) !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr.open{background:color-mix(in srgb, var(--vz1) 8%, var(--surface)) !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr.hot{background:color-mix(in srgb, var(--alert) 5%, var(--surface)) !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr > *{min-width:0;margin:0 !important;flex:none !important;width:auto !important;max-width:none !important;order:0 !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr .afr-meta{display:contents !important;}
-    html body :is(#adminView, .adm-host) .adm-fast .afr .afr-ttl{font-size:var(--fs-13) !important;text-overflow:ellipsis;}
+    html body :is(#adminView, .adm-host) .adm-fast .afr .afr-ttl{font-size:var(--fs-13) !important;text-overflow:ellipsis; white-space:normal !important;overflow:hidden;}
     html body :is(#adminView, .adm-host) .adm-fast .afr :is(.afr-party,.afr-date,.afr-d){font-size:var(--fs-12) !important;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start;}
     html body :is(#adminView, .adm-host) .adm-fast .afr .afr-party{display:flex !important;align-items:center;gap:8px;}
     html body :is(#adminView, .adm-host) .adm-fast .afr .afr-party > .afr-pav{display:inline-grid !important;place-items:center;width:28px;height:28px;overflow:hidden;font-size:var(--fs-10-5);font-weight:800;
       background:color-mix(in srgb, var(--sky) 14%, var(--field));color:var(--sky);margin:0 !important;}
     html body :is(#adminView, .adm-host) .adm-fast .afr .afr-party > .afr-pav img{width:100%;height:100%;object-fit:cover;display:block;}
-    html body :is(#adminView, .adm-host) .adm-fast .afr .afr-date{background:none !important;padding:0 !important;border:0 !important;}
-    html body :is(#adminView, .adm-host) .adm-fast .afr .afr-st{max-width:100% !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-11) !important;}
+    html body :is(#adminView, .adm-host) .adm-fast .afr .afr-date{background:none !important;padding:0 !important;border:0 !important; white-space:nowrap;}
     
     html body :is(#adminView, .adm-host) .adm-fast .afr :is(.afr-dls,.afr-sh,.afr-ar){justify-self:center;}
     html body :is(#adminView, .adm-host) .adm-fast .afr .afr-sh{width:26px !important;height:26px !important;}

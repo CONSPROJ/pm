@@ -1,18 +1,15 @@
 /* نوار دسته‌ها دیگر نمی‌چسبد؛ با اسکرول، نوار پرش شناور جایش می‌آید */
-:lift #adminView .adm-srch .ftb{display:flex!important;}
-:lift #adminView .adm-srch .ftb > #admSearch{flex:1 1 320px;order:0} :lift #adminView .adm-srch .ftb > #admTabDrawer{order:1}
-:lift #adminView .adm-srch .ftb > .adm-xwrap{margin:0!important;gap:6px;}
-:lift #adminView .adm-srch .ftb > .adm-xwrap .adm-xtg{padding:0 12px}
+:lift #adminView .adm-srch .ftb{display:flex!important; flex-wrap:nowrap!important;}
+:lift #adminView .adm-srch .ftb > #admSearch{flex:1 1 320px;order:0} :lift #adminView .adm-srch .ftb > #admTabDrawer{order:1; position:static!important;flex:none;display:flex;align-items:center;gap:6px;margin:0!important;}
+:lift #adminView .adm-srch .ftb > .adm-xwrap{margin:0!important;gap:6px; order:4!important;}
+:lift #adminView .adm-srch .ftb > .adm-xwrap .adm-xtg{padding:0 12px; font-size:var(--fs-12-5);}
 /* نوار ابزار فهرست اسناد مثل محصولات حرفه‌ای: یک ردیف (جست‌وجو، فیلتر، اکسل)، پنل فیلتر شناور زیر دکمه، فیلترهای سریع و نما در دو خط مرتب */
 :lift #adminView .adm-srch{position:relative}
-:lift #adminView .adm-srch .ftb{flex-wrap:nowrap!important;}
-:lift #adminView .adm-srch .ftb > #admTabDrawer{position:static!important;flex:none;display:flex;align-items:center;gap:6px;margin:0!important}
 :lift #adminView .adm-srch #admTabDrawer > .fd-toggle{padding:0 14px;}
 :lift #adminView .adm-srch #admTabDrawer.open > .fd-toggle{border-color:var(--sky);}
 :lift #adminView .adm-srch #admTabDrawer > .fd-chips{order:-1;display:flex;gap:6px;flex-wrap:nowrap;max-width:340px;overflow-x:auto;scrollbar-width:none}
 :lift #adminView .adm-srch #admTabDrawer > .fd-body{position:absolute!important;top:calc(100% + 8px);inset-inline-start:auto;inset-inline-end:0;width:min(820px,100%);z-index:60;padding:16px!important;margin:0!important;border-radius:var(--r-16)!important;border:1px solid var(--line)!important;background:var(--surface)!important;box-shadow:var(--sh-10)!important;animation:fdPop .16s ease backwards}
 @keyframes fdPop{from{opacity:0;transform:translateY(-6px)}}
-:lift #adminView .adm-srch .ftb > .adm-xwrap .adm-xtg{font-size:var(--fs-12-5)}
 :lift #adminView .adm-srch .ftb > .adm-xwrap .adm-xbar:not([hidden]){position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-14);box-shadow:var(--sh-10)}
 
 :lift #adminView .adm-sec-body > .nf:not(.open){display:none!important}
@@ -21,7 +18,7 @@
 .sd2 .sd-hint{display:none!important} .sd2 .sd-foot:has(> .sd-rec:empty){display:none!important}
 #adminView .adm-srch .adm-xbar:not([hidden]){min-width:320px}
 /* نوار نما سبک و بی‌قاب، هم‌ردیف با فهرست */
-:lift #adminView #admViewBar{border:0!important;background:none!important;box-shadow:none!important;margin:0 0 10px!important;border-bottom:1px solid var(--line-soft,var(--line))!important;border-radius:0!important}
+:lift #adminView #admViewBar{border:0!important;background:none!important;box-shadow:none!important;margin:0 0 10px!important;border-bottom:1px solid var(--line-soft,var(--line))!important;border-radius:0!important; flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px!important;padding:8px!important;}
 
 @media(max-width:759px){ #adminView .adm-newbtn{display:none!important}
   :lift #adminView .adm-srch{position:relative!important} :lift #adminView .adm-srch .ftb > .adm-xwrap{position:static!important}
@@ -30,7 +27,6 @@
 :lift #adminView .adm-sec-body{position:relative}
 .adm-tbtn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:var(--r-12);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:var(--fs-13);font-weight:700;white-space:nowrap}
 .adm-tbtn svg{width:16px;height:16px;color:var(--muted)} .adm-tbtn:hover,.adm-tbtn.on{border-color:color-mix(in srgb,var(--sky,var(--blue-45)) 45%,var(--line));color:var(--sky,var(--blue-45))} .adm-tbtn.on svg{color:inherit}
-:lift #adminView .adm-srch .ftb > .adm-xwrap{order:4!important}
 
 :lift #adminView .adm-srch .ftb > .adm-xwrap .adm-xtg i{display:none}
 :where(html.hx-cat-all) body:is(*, #adminView[data-cat="all"]) #admViewBtn, :where(html.hx-cat-archive) body:is(*, #adminView[data-cat="archive"]) #admViewBtn{display:none!important}
@@ -99,7 +95,6 @@
 #adminView .adm-xin2 svg{width:16px;height:16px} #adminView .adm-xin2:hover{color:var(--sky,var(--blue-45))}
 .adm-newbtn span{font-size:var(--fs-18);line-height:1;font-weight:700} .adm-newbtn:hover{filter:brightness(1.06)} .adm-newbtn[hidden]{display:none}
 
-:lift #adminView #admViewBar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px!important;padding:8px!important}
 :lift #adminView #admViewBar > *{flex:none}
 :lift #adminView #admViewBar .adm-selbar:not(.on) .mini{height:34px}
 @media (max-width:760px){ :lift #adminView .adm-srch .ftb{flex-wrap:wrap!important} :lift #adminView .adm-srch #admTabDrawer > .fd-body{position:static!important;width:100%} }
@@ -164,8 +159,8 @@
    
 @media (max-width:899px){ .nx{grid-template-columns:1fr}    }
 .nt2-q{display:flex;align-items:center;gap:10px;margin:0 0 8px} .nt2-q input{flex:1;height:36px!important;min-height:36px!important} .nt2-q span{font-size:var(--fs-11-5);color:var(--muted);white-space:nowrap}
-.nt2-sd{border:1px solid var(--line,var(--gray-92));border-radius:var(--r-12);padding:8px 10px;margin-bottom:6px} .nt2-sdh{display:flex;align-items:center;gap:8px;} .nt2-sdh b{font-size:var(--fs-12-5)} .nt2-sdh em{font-style:normal;font-size:var(--fs-11);color:var(--muted)}
-.nt2-sdh{cursor:pointer;list-style:none;margin:0!important} .nt2-sdh::-webkit-details-marker{display:none} .nt2-ch{font-style:normal;margin-inline-start:auto;color:var(--muted);transition:transform .15s} details[open] > .nt2-sdh .nt2-ch{transform:rotate(-90deg)} details.nt2-sd[open] > .nt2-rl{margin-top:8px}
+.nt2-sd{border:1px solid var(--line,var(--gray-92));border-radius:var(--r-12);padding:8px 10px;margin-bottom:6px} .nt2-sdh{display:flex;align-items:center;gap:8px; cursor:pointer;list-style:none;margin:0!important;} .nt2-sdh b{font-size:var(--fs-12-5)} .nt2-sdh em{font-style:normal;font-size:var(--fs-11);color:var(--muted)}
+.nt2-sdh::-webkit-details-marker{display:none} .nt2-ch{font-style:normal;margin-inline-start:auto;color:var(--muted);transition:transform .15s} details[open] > .nt2-sdh .nt2-ch{transform:rotate(-90deg)} details.nt2-sd[open] > .nt2-rl{margin-top:8px}
 .nt2-all{all:unset;cursor:pointer;font-size:var(--fs-11-5);font-weight:700;color:var(--sky,var(--blue-45));padding:3px 9px;border-radius:var(--r-8);border:1px solid var(--line,var(--gray-92))} .nt2-all.on{color:var(--muted)} .nt2-all:hover{background:var(--sky-soft,var(--gray-95b))}
 .nt2-sd .pc-chip[hidden],.nt2-sd[hidden]{display:none!important}
 .dv-sc{overflow-x:auto;border:1px solid var(--line,var(--gray-92));border-radius:var(--r-14)} .dv-t{width:100%;border-collapse:collapse;font-size:var(--fs-12-5)} .dv-t th,.dv-t td{padding:9px 10px;border-bottom:1px solid var(--line,var(--gray-92));text-align:center;vertical-align:middle}
@@ -176,8 +171,8 @@
 #dvM .fx-m{width:min(900px,96vw)!important;max-width:min(900px,96vw)!important}
 .crit-how{padding:12px 14px;border-radius:var(--r-12);background:var(--field,var(--gray-95));margin-bottom:14px;font-size:var(--fs-12-5);line-height:1.9} .crit-how b{font-size:var(--fs-13)} .crit-how ol{margin:6px 0;padding-inline-start:20px} .crit-how small{color:var(--muted);font-size:var(--fs-11-5)}
 /* «قابل مشاهده برای» فقط در بخش اسناد؛ همین کارت سند در لیست فعالیت‌ها و جاهای دیگر هم استفاده می‌شود */
-.dsh{display:none} #adminView .dsh, .adm-host:not(.tk-admhost) .dsh{display:block} .tk-admhost .dsh{display:none!important}
-.dsh{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-12);border:1px solid var(--line,var(--gray-92));background:var(--surface,#fff)} .dsh-h{display:flex;align-items:center;gap:8px;margin-bottom:8px} .dsh-h b{font-size:var(--fs-12-5)}
+.dsh{display:none; margin:0 0 12px;padding:10px 12px;border-radius:var(--r-12);border:1px solid var(--line,var(--gray-92));background:var(--surface,#fff);} #adminView .dsh, .adm-host:not(.tk-admhost) .dsh{display:block} .tk-admhost .dsh{display:none!important}
+.dsh-h{display:flex;align-items:center;gap:8px;margin-bottom:8px} .dsh-h b{font-size:var(--fs-12-5)}
 .dsh-b{all:unset;cursor:pointer;margin-inline-start:auto;font-size:var(--fs-12);font-weight:700;color:var(--sky,var(--blue-45));padding:4px 10px;border-radius:var(--r-8);border:1px solid var(--line,var(--gray-92))} .dsh-b:hover{background:var(--sky-soft,var(--gray-95b))}
 .dsh-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .dsh-l small{font-size:var(--fs-11-5);color:var(--muted)} .dsh-c{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;background:var(--field,var(--gray-95))}
 .dsh-c i{width:7px;height:7px;border-radius:50%;background:var(--muted)} .dsh-c.main i{background:var(--sky,var(--blue-45))} .dsh-c.all i{background:var(--ok,var(--green-51))} .dsh-c.own i{background:var(--amber,var(--amber-62))} .dsh-c.shr i{background:var(--violet-46)} .dsh-c em{font-style:normal;font-size:var(--fs-10);color:var(--violet-46);font-weight:800}
@@ -426,8 +421,6 @@ html[data-dshide~="all"]:lift :is(#admCats > .acat[data-admcat="all"], #tabBar [
 :lift .af .af-side .rvw2-grid, :lift .af-side .rvw2-grid{grid-template-columns:minmax(0,1fr) !important;max-height:236px;gap:4px;}
 :lift .af-side .rvw2-p{padding:6px 8px;gap:8px;border-radius:var(--r-10);}
 :lift .af-side .rvw2-av .ava{width:26px !important;height:26px !important;}
-/* ستون کناری چسبان نباید از صفحه بلندتر شود؛ وگرنه پایینش (پیوست، توضیحات) هرگز دیده نمی‌شد */
-@media (min-width:1180px){ html body .af.af-2c > .af-side{max-height:calc(100vh - var(--hdh, 64px) - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;} }
 
   /* کارکرد بازه: دو دکمهٔ خروجی یک گروه، همیشه ته همان سطر */
   .wrk-bar.hrs-rg > .hrs-out{display:inline-flex;flex-wrap:nowrap;gap:6px;margin-inline-start:auto;flex:none;}
