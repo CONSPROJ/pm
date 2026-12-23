@@ -3,13 +3,15 @@ require('./pgbox').test('team-space-sql', 5595, (db, eq) => {
   const {sql, file, base, lit} = db, O = 'طرح نو', Q = 'سازهٔ شرق';
   base(`create table designs(id bigserial primary key, created_at timestamptz default now(), project_id text default 'p1', title text, number text, party text, engineer text, status text);
     create table tasks(id bigserial primary key, created_at timestamptz default now(), project_id text default 'p1', title text, note text, owner1 text, created_by text, doing boolean, done boolean, tasks text);
-    insert into people values ('مدیر', '', 1), ('سرپرست', '', 5), ('طراح', '', 5), ('تازه', '', 5), ('سازه', '', 5), ('همکار', '', 3), ('بیرونی', '', 5);
+    insert into people values ('مدیر', '', 1), ('سرپرست', '', 6), ('طراح', '', 5), ('تازه', '', 5), ('سازه', '', 5), ('همکار', '', 3), ('بیرونی', '', 5);
     insert into lists(kind, value) values ('سازمان', '${O}¦{}'), ('عضو سازمان', '${O}¦سرپرست¦¦1'), ('حساب طرف', 'سرپرست¦${O}'), ('حساب طرف', 'طراح¦${O}'), ('حساب طرف', 'سازه¦${Q}');
     insert into lists(kind, value, project_id) values ('سازمان', '${O}¦{}', 'p2');`);
   sql(`create or replace function pm_project() returns text language sql stable security definer as $$ select coalesce(nullif(current_setting('t.pj', true), ''), 'p1') $$`);
   const as = (me, q, pj) => { try{ return sql(`set role authenticated; set t.me = ${lit(me)}; set t.pj = ${lit(pj || 'p1')}; ${q}`); }catch(e){ return 'ERR'; } };
   ['company_scope.sql', 'company_space.sql', 'co_docs.sql', 'org_space.sql'].forEach(file);
   sql(`insert into designs(title, engineer, co_space) values ('پلان', 'طراح', '${O}'), ('رسمی', 'طراح', null); insert into tasks(title, created_by, co_space, done) values ('کار', 'سرپرست', '${O}', null), ('کار پروژه', 'همکار', null, false)`);
+  /* قاعدهٔ واقعی فهرست‌ها: «بیرونی» و «فقط مشاهده» چیزی ثبت نمی‌کنند؛ جز اعضای تیم خودشان */
+  sql(`drop policy base on lists; create policy "r" on lists for select using (true); create policy "w" on lists for insert with check (pm_level() not in (4, 6)); create policy "d" on lists for delete using (pm_level() not in (4, 6)); create policy "u" on lists for update using (pm_level() not in (4, 6))`);
   file('team_space.sql'); file('team_space.sql');
   const n = (me, t, pj) => as(me, `select count(*) from ${t}`, pj);
   const add = (me, o, pj, who) => as(me, `insert into team_docs(co_space, project_id, title, engineer) values ('${o}', '${pj}', 'x', '${who || me}'); select 'ok'`, pj === '*' ? 'p1' : pj);

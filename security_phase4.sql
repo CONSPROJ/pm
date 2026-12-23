@@ -35,7 +35,7 @@ do $$
 declare t text; secret boolean;
 begin
   for t in select tablename from pg_tables where schemaname = 'public'
-            and tablename not in ('people', 'people_auth', 'people_sessions', 'nudges', 'lists', 'feed_reads', 'audit_log')
+            and tablename not in ('people', 'people_auth', 'people_sessions', 'nudges', 'lists', 'feed_reads', 'audit_log') and tablename not like 'team\_%'
   loop
     secret := t in ('statements', 'contracts', 'letters', 'workers', 'worker_daily', 'worker_ot', 'worker_changes', 'material_move');
     execute format('alter table public.%I enable row level security', t);

@@ -10,7 +10,7 @@ do $$
 declare t text; p record;
 begin
   for t in select tablename from pg_tables where schemaname = 'public'
-            and tablename not in ('people_auth', 'people_sessions')
+            and tablename not in ('people_auth', 'people_sessions') and tablename not like 'team\_%'
   loop
     for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
       execute format('drop policy %I on public.%I', p.policyname, t);

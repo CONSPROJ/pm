@@ -54,6 +54,13 @@ create policy "pm org upd" on public.lists as restrictive for update
   using (kind not in ('سازمان', 'عضو سازمان') or public.pm_org_admin(split_part(value, '¦', 1)))
   with check (kind not in ('سازمان', 'عضو سازمان') or public.pm_org_admin(split_part(value, '¦', 1)));
 
+-- سرپرست تیم بیرونی شاید در پروژه «فقط مشاهده» باشد؛ اعضای تیم خودش را باز هم خودش تعیین می‌کند
+do $$ declare c text := 'kind in (''سازمان'', ''عضو سازمان'') and (public.pm_org_admin(split_part(value, ''¦'', 1)) or public.pm_org_boot(split_part(value, ''¦'', 1)))';
+begin
+  drop policy if exists "pm org own ins" on public.lists; execute format('create policy "pm org own ins" on public.lists for insert with check (%s)', c);
+  drop policy if exists "pm org own del" on public.lists; execute format('create policy "pm org own del" on public.lists for delete using (%s)', c);
+end $$;
+
 -- تیم من در همین پروژه، اگر هنوز سازمان جدا ندارد (وگرنه خالی: عضویت را خود تیم تعیین کرده است)
 create or replace function public.pm_team_here() returns text
 language sql stable security definer set search_path = public as $$

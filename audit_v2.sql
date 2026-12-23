@@ -57,7 +57,7 @@ declare t text;
 begin
   for t in select tablename from pg_tables where schemaname = 'public'
             and tablename not in ('audit_log', 'nudges', 'feed_reads', 'push_subs', 'people_auth', 'people_sessions', 'app_sessions')
-            and tablename not like '\_%'
+            and tablename not like '\_%' and tablename not like 'team\_%'
   loop
     execute format('drop trigger if exists pm_audit on public.%I', t);
     execute format('create trigger pm_audit after insert or update or delete on public.%I for each row execute function public._pm_audit()', t);
