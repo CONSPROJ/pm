@@ -4,7 +4,7 @@
 (function(){
   const mqM = window.matchMedia ? matchMedia('(max-width:760px)') : {matches: false};
   const LOAD = /^\s*(در حال|درحال)\s/;
-  const SKIP = '#confirmModal, #askConfirmModal, .pg-mode, .a2hs, #fvModal, .nfpop';
+  const SKIP = '#confirmModal, #askConfirmModal, .pg-mode, .fx-page, .a2hs, #fvModal, .nfpop';
   /* اسکلت بارگذاری: شکلش از جایی که در آن است می‌آید */
   function sklKind(el){
     if(el.closest('#homeView')) return 'home';
@@ -34,7 +34,7 @@
       else if(!on && el.classList.contains('has-skl')){ el.querySelectorAll(':scope > .skl').forEach(x => x.remove()); el.classList.remove('has-skl'); el.removeAttribute('aria-busy'); } });
     if(!mqM.matches) return;
     /* صفحه‌ای که قبلاً برگه بوده و حالا تمام‌قد باز شده (پروفایل ← کارهای من)، برگه نماند */
-    document.querySelectorAll('.modal-bg.ds-sheet.pg-mode').forEach(bg => { bg.classList.remove('ds-sheet'); const c = bg.firstElementChild; if(c){ c.classList.remove('ds-card'); c.style.transform = ''; c.style.transition = ''; } });
+    document.querySelectorAll('.modal-bg.ds-sheet:is(.pg-mode, .fx-page)').forEach(bg => { bg.classList.remove('ds-sheet'); const c = bg.firstElementChild; if(c){ c.classList.remove('ds-card'); c.style.transform = ''; c.style.transition = ''; } });
     document.querySelectorAll('.modal-bg:not([hidden]):not(.ds-sheet)').forEach(bg => { if(bg.matches(SKIP)) return; const c = bg.firstElementChild; if(!c) return; bg.classList.add('ds-sheet'); c.classList.add('ds-card'); });
   }
   let t = 0; const soon = () => { if(!t) t = setTimeout(scan, 60); };

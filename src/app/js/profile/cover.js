@@ -165,7 +165,7 @@
               /* جایگاه در چارت: زیر نظر چه کسی و چند نفر زیر نظر او */
               let bs = '', tm = ''; try{ const B = window.ogBoss && ogBoss(name); if(B) bs = '<i class="pf2-up"' + (B.t === 'p' ? ' data-pfgo="' + esc(B.n) + '"' : B.t === 'e' ? ' data-hrprof="' + esc(B.n) + '"' : '') + '>زیر نظر <b>' + esc(B.n) + '</b></i>';
                 const T = window.ogTeam ? ogTeam(name) : []; if(T.length) tm = '<i class="pf2-sd" title="' + esc(T.map(x => x.n).join('، ')) + '">' + toFa(T.length) + ' نفر زیر نظر</i>'; }catch(e){}
-              /* سازمان یا تیم بیرونی شخص: نشان کلیک‌خور به فضای سازمان */
+              /* سازمان یا تیم بیرونی شخص: نشان کلیک‌خور به فضای تیم */
               let og2 = ''; try{ const co = window.extPartyOf ? window.extPartyOf(name) : ''; const L = (window.orgAll ? window.orgAll() : []).filter(o => o.m.some(x => nameKey(x.u) === nameKey(name))).map(o => o.n);
                 const N = Array.from(new Set(L.concat(co ? [co] : []))); og2 = N.map(o => '<i class="pf2-org"' + ((window.orgHas && window.orgHas(o)) ? ' data-orgopen="' + esc(o) + '"' : '') + ' title="سازمان / تیم">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>' + esc(o) + '</i>').join(''); }catch(e){}
               return '<i class="pf2-pc">' + esc(roleOf(name) || 'سمت تعیین نشده') + '</i>' + og2 + (sd ? '<i class="pf2-sd">' + esc(sd) + '</i>' : '') + bs + tm; })()

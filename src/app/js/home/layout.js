@@ -4,7 +4,7 @@
   const HL_DEF = ['hero', 'kart', 'band', 'co', 'org', 'dsk', 'dq', 'quick', 'prj'];
   const HL_B = {hero: ['خوش‌آمد و پروژه', 'سلام، پروژه، کارهای باز و موعدها', 1], band: ['نمای پروژه', 'نمودارها، پیشرفت و شاخص‌های کلیدی پروژه'], kart: ['کارتابل من', 'کار امروز و پیگیری‌ها'], prj: ['وضعیت پروژه', 'نمودارها و شاخص‌های پروژه'],
     quick: ['میان‌برها', 'دسترسی سریع به بخش‌ها'], dsk: ['میز طراحی', 'ارسال نقشه، وضعیت و پیشرفت رشته‌ها'], dq: ['صف بررسی نقشه‌ها', 'ارسالی تیم‌های بیرونی منتظر تصمیم'],
-    org: ['سازمان من', 'فضای شرکت در همهٔ پروژه‌ها'], co: ['شرکت من', 'ارسال به پروژه، اسناد و خلاصهٔ شرکت']};
+    org: ['فضای تیم', 'مدارک و کارهای خصوصی تیم، در همهٔ پروژه‌ها'], co: ['شرکت من', 'ارسال به پروژه، اسناد و خلاصهٔ شرکت']};
   const HL_P0 = [
     {k: 'mgr', t: 'مدیریت پروژه', d: 'نمای کلان: وضعیت پروژه، کارتابل و صف بررسی', c: '#2a6fa0', o: ['hero', 'kart', 'band', 'prj', 'dq', 'quick', 'org', 'dsk', 'co'], h: ['dsk']},
     {k: 'des', t: 'طراحی', d: 'میز طراحی جلوی چشم: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: '#7a4fc0', o: ['hero', 'kart', 'band', 'dsk', 'dq', 'org', 'quick', 'prj', 'co'], h: ['prj']},
@@ -43,7 +43,7 @@
     band: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', prj: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', dsk: '<s class="w-tiles"><s></s><s></s><s></s></s>', dq: '<s class="w-dot q"></s><s class="w-ln"></s>', org: '<s class="w-avs"></s>', quick: '<s class="w-sq"><s></s><s></s><s></s><s></s></s>', co: '<s class="w-tiles"><s></s><s></s></s>'};
   const HL_SZ = {band: 4, hero: 3, kart: 4, prj: 4, dash: 3, quick: 2, dsk: 4, dq: 1, org: 2, co: 2};
   /* بلوک‌هایی که برای این شخص محتوا دارند (پیش‌نمایش فقط همان‌ها را نشان می‌دهد) */
-  const hlRel = () => { const r = new Set(['hero', 'band', 'kart', 'prj', 'quick']); try{ if(window.orgMine && window.orgMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} return r; };
+  const hlRel = () => { const r = new Set(['hero', 'band', 'kart', 'prj', 'quick']); try{ if(tmMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} return r; };
   const hlMini = (P, R) => '<span class="hl-mini" style="--c:' + P.c + '">' + P.o.filter(k => P.h.indexOf(k) === -1 && k !== 'dash' && (!R || R.has(k))).slice(0, 6).map(k => '<i class="b-' + k + '" style="--h:' + (HL_SZ[k] || 2) + '">' + (HL_W[k] || '') + '<u>' + esc(HL_B[k][0]) + '</u></i>').join('') + '</span>';
   /* انتخاب الگو: بار اول ورود به هر پروژه، و از «چیدمان خانه» */
   window.homeLayPick = function(first){ const sug = hlSuggest(), cur = (hlGet() || {}).p || '';

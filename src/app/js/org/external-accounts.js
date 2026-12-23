@@ -33,20 +33,13 @@
   function coPartyMe(){ let me = ''; try{ me = activeUserName(); }catch(e){} if(!me) return ''; try{ if(isRootUser() || isAdminName(me)) return ''; }catch(e){}
     return extParty.get(nameKey(me)) || ''; }
   /* طرفی که مدیر برایش «کل پروژه» را باز کرده (مثلاً کارفرمایی که خودش پروژه را پیش می‌برد): اجازه‌هایش همچنان از نقش طرفش می‌آید (coPartyMe)
-     ولی داده‌اش به سهم تیم خودش محدود نیست؛ در فضای داخلی تیم خودش مثل هر تیم دیگری است */
+     ولی داده‌اش به سهم تیم خودش محدود نیست */
   const coFull = co => { try{ return !!co && window.pmRule('coScope.' + coTypeOf(co), '') === 'all'; }catch(e){ return false; } };
   window.coPartyMe = coPartyMe; window.coFull = coFull;
-  function coScopeMe(){ const co = coPartyMe(); return co && coFull(co) && !window.coSpaceCur() ? '' : co; }
+  function coScopeMe(){ const co = coPartyMe(); return co && coFull(co) ? '' : co; }
   window.coScopeMe = coScopeMe;
   /* تیم (شرکت/سازمان بیرونی) هر شخص: برای تقویم برنامهٔ زمان‌بندی */
   window.schTeamOf = n => { try{ return extParty.get(nameKey(n)) || ''; }catch(e){ return ''; } };
-  /* ====== فضای تیم ======
-     کاربر تیمی دو فضا دارد: «پروژه» (کار با تیم اصلی: نقشه، نامه، کارهایی که تیم اصلی به او سپرده و تأیید می‌کند)
-     و «تیم ما» (مدیریت تیم خود تیم: ابلاغ کار، پیگیری، تأیید، اعلان). کارهای فضای تیم برچسب co_space دارند
-     و روی سرور فقط اعضای همان تیم (و مدیر اصلی برای رفع اشکال) آن‌ها را می‌بینند (company_space.sql). */
-  const SPACE_K = 'siteLogM.space';
-  window.coSpaceCur = () => { const co = coPartyMe(); if(!co) return ''; let v = ''; try{ v = localStorage.getItem(SPACE_K) || ''; }catch(e){} return v === 'co' ? co : ''; };
-  window.coSpaceSet = on => { try{ on ? localStorage.setItem(SPACE_K, 'co') : localStorage.removeItem(SPACE_K); }catch(e){} try{ clearBundle(); }catch(e){} location.reload(); };
   window.coIsMgr = n => coMgr.has(nameKey(n || activeUserName()));
   /* نوع یک تیم (طراح/مشاور، کارفرما، پیمانکار، مالک) برای همهٔ اعضایش */
   window.coTeamTypeSet = async (co, t) => { const A = window.listNamesAll ? window.listNamesAll() : []; const U = []; extParty.forEach((p, u) => { if(p === co) U.push(A.find(a => nameKey(a) === u) || u); });
@@ -62,18 +55,10 @@
     if(!(await askConfirm('نوع تیم', 'نوع تیم «' + co + '» «' + T[side] + '» شود؟' + (cnt > 1 ? ' (برای هر ' + toFa(cnt) + ' عضوش)' : '') + ' دسترسی اعضا از قواعد همین نوع می‌آید.', 'تغییر نوع'))) return 'cancel';
     await window.coTeamTypeSet(co, side); try{ shrToast('تیم «' + co + '»: ' + T[side]); }catch(e){} return 'ok'; };
   window.coMgrSet = async (u, on) => { await listsSwap(CO_MGR_KIND, u + '¦', on ? [u + '¦' + (extParty.get(nameKey(u)) || '')] : []); on ? coMgr.add(nameKey(u)) : coMgr.delete(nameKey(u)); };
-  /* اجازه‌ها در فضای تیم: سرپرست تیم مثل مدیر روی تیم خودش؛ عضو فقط کارهای خودش */
-  const CO_SP_MGR = /^(tab\.tasks|task\.(add|edit|general|approve)|deck\.(all|manager)|alert\.all|remind\.use|write\.editOwn|leave\.approve|org\.team|mgr\.critical)$/;
-  const CO_SP_MEM = /^(tab\.tasks|task\.add|remind\.use|write\.editOwn)$/;
-  /* کار خام سرور در فضای فعلی است؟ (پروژه: بی‌برچسب؛ تیم: برچسب همان تیم). برای همه، حتی ادمین: کارهای تیم‌ها در فضای پروژه نمی‌آید */
-  /* ستون co_space روی سرور هست؟ (company_space.sql) */
+  /* کار داخلی تیم‌ها (co_space) در پروژه دیده نمی‌شود، حتی برای مدیر؛ جایش فضای تیم است (org/team-space.js) */
+  window.coTaskSpaceOk = x => !x || !x.co_space;
   window.__coSpaceCol = false;
   setTimeout(async () => { window.__coSpaceCol = await colProbe('tasks?select=co_space&limit=1', supaFetchRaw); }, 2500);
-  window.coTaskSpaceOk = x => !x || (String(x.co_space || '')) === (window.coSpaceCur() || '');
-  /* داخل تیم: تنظیم ادمین برای هر نوع تیم (coSpMgr.نوع / coSpMem.نوع)، وگرنه پیش‌فرض */
-  const coSpListOf = (role, t) => { let v = ''; try{ v = window.pmRule ? window.pmRule((role === 'mgr' ? 'coSpMgr.' : 'coSpMem.') + t, '') : ''; }catch(e){} return v ? String(v).split(',').filter(Boolean) : null; };
-  window.coSpOn = (role, t, k) => { const L = coSpListOf(role, t); return L ? L.indexOf(k) !== -1 : (role === 'mgr' ? CO_SP_MGR : CO_SP_MEM).test(k); };
-  window.coSpaceCapOk = k => window.coSpOn(window.coIsMgr() ? 'mgr' : 'mem', window.coTypeOf ? window.coTypeOf(coScopeMe()) : 'cons', k);
   /* کاربر تیمی: گزارش‌ها، ثبت گزارش کارگاه و مدیریت از ستون کناری و نوار پایین برداشته می‌شود */
   uiSync(() => { try{ const on = !!coScopeMe(), de = document.documentElement; if(de.classList.contains('co-scoped') !== on) de.classList.toggle('co-scoped', on); }catch(e){} }, 3000);
   const coMembers = co => { const k = coNk(co), out = []; extParty.forEach((p, u) => { if(coNk(p) === k) out.push(u); }); return out; };
@@ -158,3 +143,63 @@
     await listsSwap('قوانین سامانه', 'sys¦', ['sys¦' + JSON.stringify({v: cur, by: activeUserName(), at: Date.now()})], {row: {project_id: '*'}});
     try{ const S = window.__pmSysRules; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, cur); localStorage.setItem('siteLogM.rules.sys', JSON.stringify(cur)); }catch(e){} }
   window.sysRuleSet = sysRuleSet;
+  const extIsExt = () => { try{ const L = rawLevel(); return L === 4 || L === 6 || L === 8 || L === 9; }catch(e){ return false; } };
+  window.extIsExt = extIsExt;
+  async function extSave(user, party, type){
+    await listsSwap(EXT_KIND, user + '¦', party ? [user + '¦' + party + (type ? '¦' + type : '')] : []); if(party && type) coTeamT.set(party, type);
+    if(party) extParty.set(nameKey(user), party); else extParty.delete(nameKey(user));
+    try{ clearNetCache(); }catch(e){}
+  }
+  /* پنجرهٔ کوچک نوشتن متن */
+  function sugAsk(title, sub){
+    return new Promise(res => {
+      const bg = document.createElement('div'); bg.className = 'sug-bg';
+      bg.innerHTML = '<div class="sug-box" role="dialog" aria-modal="true"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '')
+        + '<textarea rows="4" placeholder="چه چیزی باید اصلاح شود؟ مثلاً «مبلغ صورت وضعیت ۲ اشتباه است؛ درست: …»"></textarea>'
+        + '<div class="sug-a"><button type="button" class="mini" data-x="1">انصراف</button><button type="button" class="send rf-go" data-ok="1">ارسال پیشنهاد</button></div></div>';
+      document.body.appendChild(bg); const ta = bg.querySelector('textarea'); setTimeout(() => ta.focus(), 30);
+      const done = v => { bg.remove(); res(v); };
+      bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('[data-x]')) done(null); else if(e.target.closest('[data-ok]')){ const v = ta.value.trim(); if(v) done(v); else ta.focus(); } });
+    });
+  }
+  async function sugSend(kind, id, title){
+    const txt = await sugAsk('پیشنهاد اصلاح', title || ''); if(!txt) return;
+    const o = {k: kind, id: String(id || ''), t: title || '', txt, by: activeUserName(), at: new Date().toISOString(), d: todayShamsi(), st: 'open', p: window.extPartyOf(activeUserName()) || ''};
+    const key = 's' + Date.now().toString(36);
+    try{ await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(o)); sugList.unshift(Object.assign({key, raw: key + '¦' + JSON.stringify(o)}, o));
+      showDialog('ok', 'پیشنهاد فرستاده شد', 'مدیر پروژه بررسی می‌کند؛ نتیجه در همین مورد دیده می‌شود.'); }
+    catch(err){ showDialog('err', 'ارسال نشد', friendlyErr(err)); }
+  }
+  async function sugDecide(key, st, note){
+    const o = sugList.find(x => x.key === key); if(!o) return;
+    const n = Object.assign({}, o, {st, dec: activeUserName(), decAt: todayShamsi(), note: note || ''}); delete n.key; delete n.raw;
+    await recDel(SUG_KIND, key);
+    await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(n));
+    Object.assign(o, n, {raw: key + '¦' + JSON.stringify(n)});
+  }
+  const sugCanDecide = () => { try{ return can('sug.decide'); }catch(e){ return false; } };
+  /* فهرست پیشنهادهای باز برای مدیر (در «کارهای من») */
+  window.sugHtml = function(){
+    if(!sugCanDecide()) return '';
+    const L = sugList.filter(x => x.st === 'open'); if(!L.length) return '';
+    return '<div class="sug-l"><div class="mg3-h">پیشنهادهای اصلاح<span class="n">' + toFa(L.length) + '</span></div>' + L.slice(0, 20).map(x =>
+      '<div class="sug-r" data-sugk="' + esc(x.key) + '"><span class="sug-av">' + avatarHtml(x.by, 'sm', true) + '</span><span class="sug-t"><b>' + esc(x.t || (KIND_LABEL[x.k] || 'مورد')) + '</b>'
+      + '<small>' + esc(x.by) + (x.p ? ' · ' + esc(x.p) : '') + ' · ' + esc(toFa(x.d || '')) + '</small><p>' + esc(x.txt) + '</p></span>'
+      + '<span class="sug-b">' + (x.id ? '<button type="button" class="mini" data-sugopen="' + esc(x.key) + '">دیدن مورد</button>' : '')
+      + '<button type="button" class="mini go" data-sugok="' + esc(x.key) + '">اعمال شد</button><button type="button" class="mini" data-sugno="' + esc(x.key) + '">رد</button></span></div>').join('') + '</div>';
+  };
+  window.sugCountFor = id => sugList.filter(x => x.id === String(id) && x.st === 'open').length;
+  document.addEventListener('click', async e => {
+    const sb = e.target.closest && e.target.closest('[data-sugsend]');
+    if(sb){ e.preventDefault(); e.stopPropagation(); sugSend(sb.dataset.sugkind || '', sb.dataset.sugsend, sb.dataset.sugtitle || ''); return; }
+    const op = e.target.closest && e.target.closest('[data-sugopen]');
+    if(op){ const o = sugList.find(x => x.key === op.dataset.sugopen); if(o){ let ok = false; try{ ok = window.deckOpenAt && window.deckOpenAt(o.k || 'task', o.id); }catch(er){} if(ok) document.documentElement.classList.add('deck-over-pf'); else try{ gotoAdminItem(o.k || 'task', o.id); }catch(er){} } return; }
+    const ok = e.target.closest && e.target.closest('[data-sugok],[data-sugno]');
+    if(ok){ const key = ok.dataset.sugok || ok.dataset.sugno, st = ok.dataset.sugok ? 'done' : 'rejected'; ok.disabled = true;
+      try{ await sugDecide(key, st); const row = ok.closest('.sug-r'); if(row) row.remove(); try{ shrToast(st === 'done' ? 'اعمال‌شده ثبت شد' : 'پیشنهاد رد شد'); }catch(er){} }
+      catch(err){ ok.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
+    const ub = e.target.closest && e.target.closest('[data-u-party]');
+    if(ub){ e.stopPropagation(); const n = ub.dataset.uParty, host = ub.closest('[data-user-row]') || ub.parentElement, v = String((host.querySelector('.u-party') || {}).value || '').trim();
+      ub.disabled = true; try{ await extSave(n, v); showDialog('ok', 'ثبت شد', v ? n + ' به پروندهٔ «' + v + '» وصل شد.' : 'اتصال ' + n + ' برداشته شد.'); }
+      catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } ub.disabled = false; }
+  }, true);

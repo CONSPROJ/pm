@@ -48,7 +48,8 @@
     if(tr && tr.height > H * .6){ if(tr.left > W / 2) r = W - tr.left; else l = tr.right; }     /* ستون کناری دسکتاپ */
     else if(tr && tr.top > H / 2) b = Math.max(0, H - tr.top);                                 /* نوار پایین گوشی */
     m.style.inset = top + 'px ' + r + 'px ' + b + 'px ' + l + 'px'; }catch(e){} }
-  function fxPageSync(){ try{ window.dispatchEvent(new Event('pm:navsync')); }catch(e){} }
+  /* در گوشی زیر نوار پایین، صفحهٔ قبلی دیده نشود */
+  function fxPageSync(){ try{ document.documentElement.classList.toggle('fxp', !!document.querySelector('.modal-bg.fx-page:not([hidden])')); window.dispatchEvent(new Event('pm:navsync')); }catch(e){} }
   /* بخشی که از میز کار باز می‌شود و خودش پنجره است: روی دسکتاپ به‌جای پنجرهٔ کوچک روی «فعالیت‌ها»، صفحهٔ کامل در جای محتوا */
   const fxVis = el => !el.hidden && el.isConnected && getComputedStyle(el).display !== 'none';
   function fxPageUnset(m){ try{ window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }

@@ -30,6 +30,11 @@ const SCENES = [
   ['ac-sec', () => { window.accOpenAt({}); setTimeout(() => { const b = document.querySelector('[data-axstab="sec"]'); b && b.click(); }, 300); }, '#acM'],
   ['ac-ext', () => { window.accOpenAt({ext: 'emp'}); setTimeout(() => { const b = document.querySelector('[data-axpdt]'); b && b.click(); }, 300); }, '#acM'],
   ['ac-ppl', () => { window.accOpenAt({ppl: 1}); }, '#acM'],
+  /* فضای خصوصی تیم: مدارک و اعضا (دادهٔ ساختگی) */
+  ['team-docs', () => { const o = 'مهندسین مشاور طرح نو', me = activeUserName(), D = (id, t, st, n, pj) => ({id, co_space: o, project_id: pj || 'p1', title: t, number: n || '', discipline: 'معماری', doc_type: 'نقشه', revision: '0', status: st, engineer: me, link: '', date_fa: '1405/09/12', co_log: '{"L":[],"src":""}'});
+    window.orgLoad({'سازمان': [o + '¦{"n":"' + o + '","t":"cons"}'], 'عضو سازمان': [o + '¦' + me + '¦سرپرست طراحی¦1', o + '¦آقای بهرام نیک‌پور¦طراح ارشد معماری¦0']});
+    window.orgOpen(o, 'docs', '').then(() => { TM.D = [D('t1', 'پلان معماری طبقهٔ سوم', 'پیش‌نویس داخلی', 'RAR-AR-L03-DR-A-301'), D('t2', 'دیتیل تیپ دیوار خشک و اتصال به سقف کاذب', 'تأیید داخلی', 'DT-014', '*'), D('t3', 'نمای جنوبی', 'ارسال‌شده به پروژه')]; CD.f = 'all'; CD.open = 't2'; tmPaint(); }); }, '#orgM .org'],
+  ['team-people', () => { document.getElementById('orgM')?.remove(); window.orgOpen('', 'team'); }, '#orgM .org'],
   /* ۶۴۳–بخش‌های مرکز پرونده‌ها */
   ['hub-list', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('.phb-n [data-cdxtab="list"]'); b && b.click(); }, 700); }, '.phb-tbl'],
   ['hub-fin', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('.phb-n [data-cdxtab="fin"]'); b && b.click(); }, 700); }, '.phb-fsum'],

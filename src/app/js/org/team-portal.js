@@ -88,25 +88,19 @@
   const extType = co => coTeamT.get(co) || (coIsCtr(co) ? 'ctr' : coTypeOf(co));
   const extSendHtml = (co, cls) => EXT_SEND.filter(([k]) => docNewRule(k, extType(co))).map(([k, t, d]) => '<button type="button" class="' + (cls || '') + (k === 'letter' ? '' : ' pri') + '" data-ibnew="' + k + '">' + svgIc(d, '1.9') + '<span>' + t + '</span></button>').join('');
   /* «شرکت من» روی خانه: یک پنل برای همهٔ شرکت‌های بیرونی (پیمانکار، طراح و مشاور، کارفرما، مالک) و نمایندهٔ پیمانکار */
-  window.coPanelHtml = function(){ const me0 = coScopeMe(); if(me0 && window.coSpaceCur()) return coSpacePanelHtml(me0); const co = me0 || ctrOfRep(activeUserName()); if(!co) return '';
+  window.coPanelHtml = function(){ const co = coScopeMe() || ctrOfRep(activeUserName()); if(!co) return '';
     const ctr = extType(co) === 'ctr', D = ctr ? [] : dqDesigns().filter(x => coMatch(pick(x.row, AD.dParty), co)), n = c => D.filter(x => dqCls(dqSt(x.row)) === c).length, S = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
-    const b = (at, t, d) => '<button type="button" ' + at + '>' + svgIc(d, '1.9') + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>', nIn = window.cdMineCount ? window.cdMineCount() : 0;
-    return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>شرکت من · ' + (PTL_TL[extType(co)] || 'طرف پروژه') + '</small><b>' + esc(co) + '</b></span>'
+    const b = (at, t, d) => '<button type="button" ' + at + '>' + svgIc(d, '1.9') + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>';
+    return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>' + esc(co) + ' در این پروژه</small><b>' + (PTL_TL[extType(co)] || 'طرف پروژه') + '</b></span>'
       + '<span class="co-k2">' + (D.length ? k('q', 'data-copo="mine"', n('q'), 'نقشه در بررسی') + k('bad', 'data-copo="mine"', n('bad'), 'نیاز به اصلاح') + k('ok', 'data-copo="mine"', n('ok'), 'تأییدشده') : k('q', 'data-dshw="mine"', S.q, 'ارسالی در بررسی') + (S.news ? k('ok', 'data-dshw="news"', S.news, 'نتیجهٔ تازه') : '')) + '</span></div>'
       + '<div class="co-a2">' + extSendHtml(co) + b('data-dshw="mine"', 'ارسالی‌های ما', '<path d="M4 6h16M4 12h16M4 18h10"/>')
       + (ctr ? b('data-copo="work"', 'کارکرد ما', '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>')
-        : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + b('data-copo="mine"', 'اسناد ما', '<path d="M4 4h6l2 3h8v13H4z"/>') + b('data-cdgo="1"', 'اسناد داخلی تیم' + (nIn ? ' <i class="co-swn">' + toFa(nIn) + '</i>' : ''), '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>'))
+        : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + b('data-copo="mine"', 'اسناد ما', '<path d="M4 4h6l2 3h8v13H4z"/>'))
       + window.ptlBtnHtml('', 'co-ptl') + '</div></section>'; };
   /* نوار «اسناد من در پروژه» بالای اسناد برای تیم‌های بیرونی: کارِ بعدی با نام خودش، و آنچه منتظر اوست */
-  /* در «سازمان من» اسناد رسمی پروژه بارگذاری نمی‌شوند؛ «اسناد» همان اسناد داخلی تیم است (پیمانکار: پیام و رفتن به فضای پروژه) */
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabAdmin, #tabBar [data-sbadm], [data-lndadm], .bn-it[data-tab="admin"], [data-tab="admin"]'); if(!t) return;
-    let sp = ''; try{ sp = window.coSpaceCur ? window.coSpaceCur() : ''; }catch(er){} if(!sp) return;
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    if(!coIsCtr(sp)){ try{ window.cdOpen('all'); }catch(er){} return; }
-    showDialog('info', 'اسناد رسمی در فضای پروژه است', 'صورت وضعیت، نامه و قرارداد در «فضای پروژه» دیده و فرستاده می‌شوند؛ «سازمان من» برای کارهای داخلی تیم است.'); }, true);
   window.dsHubPaint = function(){ const BB = document.querySelectorAll('.ds-hub-slot'); if(!BB.length) return; const co = coScopeMe();
-    if(!co || (window.coSpaceCur && window.coSpaceCur())){ BB.forEach(B => { if(B.innerHTML){ B.innerHTML = ''; B.__h = ''; } }); return; }
-    const acts = extSendHtml(co) + (coTypeOf(co) === 'cons' ? '<button type="button" data-cdgo="1">' + svgIc('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>', '1.9') + 'اسناد داخلی تیم</button>' : '');
+    if(!co){ BB.forEach(B => { if(B.innerHTML){ B.innerHTML = ''; B.__h = ''; } }); return; }
+    const acts = extSendHtml(co) + (coTypeOf(co) === 'cons' ? '<button type="button" data-cdgo="1">' + svgIc('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>', '1.9') + 'مدارک تیم</button>' : '');
     const apv = window.apvCount ? window.apvCount('ib') : 0, cor = (window.ibCorPending ? window.ibCorPending() : []).length + (window.ibTrPending ? window.ibTrPending() : []).length, me = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
     const W = [['apv', 'منتظر تأیید من', apv, apv ? 'hot' : ''], ['in', 'مکاتبات منتظر من', cor, cor ? 'hot' : ''], ['mine', 'ارسالی‌های من', me.all, '', me.q ? toFa(me.q) + ' در بررسی' : ''], ['news', 'نتیجهٔ تازه', me.news, me.news ? 'ok' : '']].filter(x => x[0] !== 'news' || x[2]);
     const h = '<section class="dsh-hub"><div class="dsh-hh"><span class="dsh-av">' + avatarHtml(co, 'sm', true) + '</span><span><b>اسناد من در پروژه</b><small>' + esc(co) + ' · فقط اسناد مربوط به تیم شما و آنچه با شما به اشتراک گذاشته شده</small></span></div>'
@@ -166,16 +160,3 @@
     try{ switchTab('admin'); }catch(er){} setTimeout(() => { try{ window.admSetCat('design'); }catch(er){} }, 150); });
   /* میز طراحی پیش از رسیدن اجازه‌ها کشیده می‌شود؛ اگر بعد معلوم شد اجازه ندارد برداشته می‌شود */
   uiSync(() => { const pn = document.querySelector('.dsk'); if(pn && !dsIsDesigner()) pn.remove(); }, 3000);
-  /* فضای «تیم ما»: ابلاغ کار به تیم، کارهای تیم، یادآور، اعضا؛ فقط اعضای همین تیم */
-  function coSpacePanelHtml(co){
-    const M = coMembers(co).map(u => (window.listNamesAll ? window.listNamesAll() : []).find(a => nameKey(a) === u) || u), mgr = window.coIsMgr();
-    const I = d => svgIc(d, '1.9');
-    return '<section class="h3-sec co-pn co-pn2 co-sp h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>سازمان من · فقط اعضای ' + esc(co) + ' این‌جا را می‌بینند</small><b>' + esc(co) + '</b></span>'
-      + '<span class="co-mem">' + M.slice(0, 6).map(n => avatarHtml(n, 'xs', true)).join('') + '<u>' + toFa(M.length) + ' عضو' + (mgr ? ' · شما سرپرست تیم هستید' : '') + '</u></span></div>'
-      + '<div class="co-a">' + (mgr ? '<button type="button" data-h3k="gen">' + I('<path d="M12 5v14M5 12h14"/>') + '<span>ابلاغ کار به تیم</span></button>' : '')
-      + '<button type="button" data-h3k="mine">' + I('<path d="M4 6h16M4 12h16M4 18h10"/>') + '<span>' + (mgr ? 'کارهای تیم' : 'کارهای من') + '</span></button>'
-      + '<button type="button" data-h3k="rem">' + I('<path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 21h4"/>') + '<span>یادآور و اعلان</span></button>'
-      + '<button type="button" data-cosp="pj">' + I('<path d="M3 21h18M5 21V7l7-4 7 4v14"/>') + '<span>برگشت به فضای پروژه</span></button></div></section>'
-      + (window.cdHomeHtml && !coIsCtr(co) ? window.cdHomeHtml(co) : '')
-  ;
-  }

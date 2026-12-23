@@ -33,7 +33,8 @@
   function dcDesignFieldHtml(r, O){
     O = O || {}; const own = !!O.own, dlId = 'dcShDL' + (++dcDlN);
     const c = dcCfg(), cur = String(pick(r, AD.dNo) || '').trim(), rec0 = cur ? dcRecOf(cur) : null, prs = !rec0 && cur ? dcParseCode(cur) : null, rec = rec0 || (prs ? {p: prs} : null), manual = (!!cur && !rec) || !c.pat.design;
-    const P = (rec && rec.p) || {};
+    /* رشته و نوعی که از قبل معلوم است (مدرک فضای تیم) دوباره پرسیده نمی‌شود */
+    const P = Object.assign({}, (rec && rec.p) || {}); if(O.disc && !P.DSC) P.DSC = dcCodeOf('dsc', O.disc) || ''; if(O.dtype && !P.TYP) P.TYP = dcCodeOf('typ', O.dtype) || '';
     const opt = (tk, v, L) => '<option value="">—</option>' + (L || dcTab(tk)).filter((x, i, A) => A.findIndex(y => y[0] === x[0]) === i || tk === 'lvl').map(x => '<option value="' + esc(x[0]) + '" data-lb="' + esc(x[1]) + '"' + (x[2] ? ' data-fk="' + esc(x[2]) + '"' : '') + (x[0] === v ? ' selected' : '') + '>' + esc(x[0] + ' · ' + x[1]) + '</option>').join('');
     const all = (c.pat.design || '') + (c.tail || ''), has = k => all.indexOf('{' + k + '}') !== -1;
     const sel = (k, lb, tk, L, req) => has(k) ? '<label class="dc-s" data-tk="' + k + '"><u>' + lb + (req ? ' <i class="ib-req">*</i>' : '') + '<em class="en" dir="ltr">' + (window.DC_EN[k] || '') + '</em></u><select data-dcp="' + k + '"' + (P[k] ? ' data-dcman="1"' : '') + '>' + opt(tk, P[k] || '', L) + '</select></label>' : '';

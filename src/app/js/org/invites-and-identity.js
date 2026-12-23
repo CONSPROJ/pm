@@ -310,7 +310,7 @@
     if(q.by) try{ await nudgeTo(q.by, 'تلنگر', ok ? 'پیشنهاد شما تأیید شد' : 'پیشنهاد شما رد شد', n + (ok ? ' عضو پروژه شد.' : ' به پروژه اضافه نشد.')); }catch(er){}
     ogRepaintChart(); try{ homeRender(); }catch(er){}
   }
-  /* معرفی عضو تازه از فضای سازمان: مدیر پروژه تأیید می‌کند و حساب می‌سازد */
+  /* معرفی عضو تازه از فضای تیم: مدیر پروژه تأیید می‌کند و حساب می‌سازد */
   window.onbPropose = async (n, q) => { const o = Object.assign({by: activeUserName(), at: todayShamsi()}, q); await onbLoad(); await ogSaveRowNow(ONB_PROP, n, o); og.prop.set(nameKey(n), Object.assign({n}, o));
     for(const a of (window.pjAdminsCur ? window.pjAdminsCur() : [])) if(nameKey(a) !== nameKey(o.by)) await nudgeTo(a, 'تلنگر', 'عضو تازه منتظر تأیید است', o.by + '، «' + n + '» را معرفی کرد.', '', {from: o.by}).catch(() => {}); };
 
@@ -327,7 +327,9 @@
     if(pid !== 'p1' && window.pjMemState && window.pjMemState(me) !== 'فعال') return false;
     const f = og.prf && og.prf.get(nameKey(me)); return !(f && f.done);
   }
-  async function onbCheck(){ try{ if(window.__realUser || document.getElementById('onbModal') || onbSnooze()) return; await ogReqLoad(); await onbLoad(); if(onbNeeded()) onbOpen(); }catch(e){} }
+  async function onbCheck(){ try{ if(window.__realUser || document.getElementById('onbModal') || onbSnooze()) return; await ogReqLoad(); await onbLoad(); if(!onbNeeded()) return;
+      /* وسط کار کسی نمی‌پریم: تا پنجره یا فرمی باز است، صبر می‌کند */
+      if(Array.from(document.querySelectorAll('.modal-bg')).some(x => x.getClientRects().length)) return void setTimeout(onbCheck, 45000); onbOpen(); }catch(e){} }
   window.onbCheck = onbCheck;
   function onbOpen(){
     const me = ogMe(); if(!me) return;

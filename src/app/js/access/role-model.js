@@ -16,7 +16,6 @@
     if(lvl == null){ try{ if(isRootUser()) return true; }catch(e){} }
     /* کاربر شرکتی (طراح/مشاور/پیمانکار بیرونی): فقط کارهای سند و کارتابل خودش؛ گزارش‌ها، مالی کل، اعلان‌های دیگران و مدیریت بسته است */
     if(lvl == null){ let co = ''; try{ co = window.coPartyMe ? window.coPartyMe() : ''; }catch(e){}
-      if(co && window.coSpaceCur && window.coSpaceCur()) return window.coSpaceCapOk(k);
       /* مدل «نقش × بخش» (پس از فعال‌سازی ادمین) */
       if(accOn()){ let v1 = 3; try{ v1 = rawLevel(); }catch(e){} if(v1 === 1) return true; let me = ''; try{ me = activeUserName(); }catch(e){} return !!me && accCan(me, k); }
       /* عضو تیم بیرونی: مثل سامانه‌های بزرگ (الگوی دسترسی شرکت + استثنای فردی)، فقط قواعد نوع تیمش ملاک است و سمتش فقط عنوان است؛

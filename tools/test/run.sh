@@ -15,7 +15,7 @@ trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
 U="http://localhost:$PORT/index.html"
 OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
-# نه آزمون؛ شکست هر کدام = توقف انتشار. سه‌تای اول هم‌زمان؛ crud و overlap خودشان چند صفحهٔ موازی دارند و تنها
+# ده آزمون؛ شکست هر کدام = توقف انتشار. سه‌تای اول هم‌زمان؛ crud و overlap خودشان چند صفحهٔ موازی دارند و تنها
 # اجرا می‌شوند (همه با هم، پردازنده را پر می‌کند و خطای دروغین «هنوز بار نشده» می‌دهد)
 # smoke: همهٔ بخش‌ها بی‌خطا باز شوند · crud: ثبت، ویرایش، حذف و رد سرور از روی خود فرم‌ها
 # access: درجهٔ هر سمت در هر بخش، بالادست و پایین‌دست، بازخوانی و رد سرور
@@ -24,13 +24,14 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # overlap: هیچ متنی روی متن دیگر نیفتد (گوشی و دسکتاپ، روشن و تیره)
 # steady: با یک تغییر کوچک صفحه از نو ساخته نشود، نپرد و متن ثبت‌نشده نپرد
 # login: ورود بی‌فهرست افراد، و متن کاربر هرگز به شکل کد به صفحه نرسد
+# team: فضای خصوصی تیم از ساخت مدرک تا ارسال به پروژه و پروژهٔ دیگر؛ مدیر سامانه نبیند
 # uxrules: قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…) از خط مبنا بدتر نشود
 run(){ local n=$1; shift; if node "tools/test/$n.js" "$U" "$@" >"$OUT/$n" 2>&1; then echo ok >"$OUT/$n.rc"; else echo bad >"$OUT/$n.rc"; fi; }
 run smoke & A=$!; run offline & B=$!; run uxrules --gate & C=$!; wait $A $B $C
 run crud & A=$!; run access & B=$!; wait $A $B
 run idle & A=$!; run steady & B=$!; wait $A $B
-run login
+run login & A=$!; run team & B=$!; wait $A $B
 run overlap
 FAIL=0
-for n in smoke crud access idle steady login offline overlap uxrules; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team offline overlap uxrules; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

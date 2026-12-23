@@ -2,7 +2,7 @@
    قاعدهٔ پایه: هر کلید siteLogM.* مال پروژه است (کلید@شناسهٔ پروژه) مگر آنچه واقعاً مال کاربر یا دستگاه است
    (ورود، پوسته، زبان، عکس پروفایل، صف ارسال…). پروژهٔ اصلی همان کلیدهای قبلی را می‌خواند. */
 (function(){ try{
-  var GLOBAL = /^siteLogM\.(user\.|tok\.|project\.|theme|lang|prefs|a2hs|pin$|pinAll|vm\.|backend|errSent|lastAct|userSeen|userEpoch|avatars|avaS3|avaMig|pplAvaMig|ptyAva|covers|people\.|pjReg|pjCol|permLists|pushFor|kxGuide|tour|sbMini|draft|outbox|bkPass|bkAutoTry|bkLast|maint|hd4Open|discToast|acSec|rules\.|modOff\.|viewDef|onbLater)/;
+  var GLOBAL = /^siteLogM\.(user\.|tok\.|project\.|theme|lang|prefs|a2hs|pin$|pinAll|vm\.|backend|errSent|lastAct|userSeen|userEpoch|avatars|avaS3|avaMig|pplAvaMig|ptyAva|covers|people\.|pjReg|pjCol|permLists|pushFor|kxGuide|tour|sbMini|draft|outbox|bkPass|bkAutoTry|bkLast|maint|hd4Open|discToast|acSec|rules\.|modOff\.|viewDef|onbLater|org$|tmSend)/;
   var RX = {test: function(k){ return k.indexOf('siteLogM.') === 0 && !GLOBAL.test(k); }};
   var S = Storage.prototype, g = S.getItem, st = S.setItem, rm = S.removeItem;
   /* پروژهٔ هر زبانه جداست.؛ اگر در زبانهٔ (یا پنجرهٔ) دیگری پروژه عوض می‌شد،

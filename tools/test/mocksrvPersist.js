@@ -2,10 +2,10 @@
    و بازخوانی صفحه همان را برمی‌گرداند. خواندن‌ها را خود mock.js جواب می‌دهد (route.fallback).
    install(page) → {log, find(table, متن), fail(table|null)}؛ fail یعنی سرور نوشتن روی آن جدول را رد کند. */
 const base = require('./mock.js');
-const TB = Object.assign({}, base.tables, {nudges: [], machines: [], worker_daily: [],
+const TB = Object.assign({}, base.tables, {nudges: [], machines: [], worker_daily: [], team_docs: [], team_tasks: [],
   workers: Array.from({length: 60}, (_, i) => ({id: i + 1, code: 'W' + (i + 1), sort: i + 1, name: ['رضا', 'علی', 'حمید', 'ناصر', 'یوسف', 'کریم'][i % 6] + ' ' + ['کریمی', 'موسوی', 'احمدی', 'رستگار', 'شریفی', 'نوری', 'بهرامی', 'صالحی', 'مرادی', 'یزدانی'][Math.floor(i / 6)],
     role: ['بنا', 'کارگر ساده', 'جوشکار', 'آرماتوربند'][i % 4], active: true, join_date: '1404/01/01', shift: 'day'}))});
-const LIVE = ['nudges', 'workers', 'worker_daily'];   // جدول‌هایی که خواندنشان هم از همین حافظه است
+const LIVE = ['nudges', 'workers', 'worker_daily', 'team_docs', 'team_tasks'];   // جدول‌هایی که خواندنشان هم از همین حافظه است
 let seq = 900000;
 const H = {'access-control-allow-origin': '*'};
 /* شرط‌های PostgREST که برنامه برای نوشتن به کار می‌برد؛ شرط ناشناخته = خطا، تا آزمون بی‌صدا ردیف اشتباه را عوض نکند */

@@ -58,10 +58,7 @@
     try{ const v = JSON.parse(localStorage.getItem(PEOPLE_CACHE_KEY) || '[]'); return Array.isArray(v) ? v : []; }
     catch(e){ return []; }
   })();
-  function pjPeopleFilter(L){ try{ let o = window.__pjPeopleOk ? L.filter(p => p && window.__pjPeopleOk(p.name)) : L;
-      /* فضای شرکت: فقط اعضای همان شرکت (ابلاغ، کارتابل، تیم) */
-      const cs = window.coSpaceCur ? window.coSpaceCur() : ''; if(cs && window.extPartyOf) o = o.filter(p => p && window.extPartyOf(p.name) === cs);
-      return o; }catch(e){ return L; } }
+  function pjPeopleFilter(L){ try{ return window.__pjPeopleOk ? L.filter(p => p && window.__pjPeopleOk(p.name)) : L; }catch(e){ return L; } }
   window.__reFilterPeople = () => { try{ if(!window.__peopleAll) window.__peopleAll = peopleRows.slice(); peopleRows = pjPeopleFilter(window.__peopleAll); }catch(e){} };
   let peopleAt = 0, peopleLoading = null;
   async function loadPeople(force){

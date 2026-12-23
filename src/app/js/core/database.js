@@ -297,15 +297,13 @@
   function recSave(kind, key, obj){ return listsSwap(kind, key + '¦', obj != null && obj !== false && obj !== '' ? [key + '¦' + JSON.stringify(obj)] : []); }
   async function supaFetch(path, opts){
     if(maintBlocks(path, opts)) throw new Error('سایت در حالت نگهداری است و فعلاً ثبت و ویرایش ممکن نیست. ' + ((maint && maint.msg) || ''));
-    /* فضای شرکت: کار تازه با برچسب شرکت ثبت می‌شود؛ خواندن کارها فقط کارهای فضای فعلی را برمی‌گرداند */
-    const isTasks = /^tasks(\?|$)/.test(String(path)), sp = isTasks && window.coSpaceCur ? window.coSpaceCur() : '';
+    /* کار داخلی تیم‌ها (co_space) در خواندن کارهای پروژه نمی‌آید */
+    const isTasks = /^tasks(\?|$)/.test(String(path));
     if(isTasks && window.__coSpaceCol){ const m = /([?&]select=)([^&]*)/.exec(path); if(m && !/\*|co_space/.test(m[2])) path = path.replace(m[0], m[1] + m[2] + ',co_space'); }
-    if(isTasks && opts && opts.method === 'POST'){ if(sp && !window.__coSpaceCol) throw new Error('فضای تیم هنوز روی سرور فعال نشده (company_space.sql اجرا نشده است).');
-      if(window.__coSpaceCol && Array.isArray(opts.body)) opts = Object.assign({}, opts, {body: opts.body.map(r => Object.assign({}, r, {co_space: sp || null}))}); }
     netBusy(1);
     try{
       let r = await (supaPaged(path, opts) || supaFetchRaw(path, opts));
-      if(isTasks && (!opts || !opts.method || opts.method === 'GET') && Array.isArray(r)) r = r.filter(t => !t || (sp ? String(t.co_space || '') === sp : !t.co_space));
+      if(isTasks && (!opts || !opts.method || opts.method === 'GET') && Array.isArray(r)) r = r.filter(window.coTaskSpaceOk);
       if(opts && opts.method && opts.method !== 'GET'){ try{ liveWrote(path, opts); }catch(e){} }
       return r;
     }

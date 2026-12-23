@@ -8,7 +8,5 @@
     try{ const A = b.admin || {}; DOC_LISTS.forEach(([k, kind]) => { if(Array.isArray(A[k])) A[k] = A[k].filter(r => coRowOk(kind, r, co)); }); }catch(e){}
     try{ let me = activeUserName(); if(Array.isArray(b.tasks)) b.tasks = b.tasks.filter(t => coRowOk('task', t, co)); void me; }catch(e){}
     try{ if(b.day){ b.day = Object.assign({}, b.day, {rows: [], issues: [], machines: []}); } }catch(e){}
-    /* فضای تیم: اسناد پروژه این‌جا نیست (در فضای پروژه است) */
-    try{ if(window.coSpaceCur && window.coSpaceCur() && b.admin){ const A = b.admin; Object.keys(A).forEach(k => { if(Array.isArray(A[k])) A[k] = []; }); } }catch(e){}
     try{ Object.defineProperty(b, '__co', {value: co, configurable: true, writable: true}); }catch(e){}
     return b; };

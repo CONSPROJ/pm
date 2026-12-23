@@ -9,7 +9,7 @@
       let rq; try{ rq = indexedDB.open('pm-cache', 1); }catch(e){ return res(null); }
       rq.onupgradeneeded = () => { try{ rq.result.createObjectStore('kv'); }catch(e){} };
       rq.onerror = () => res(null);
-      const KEY = (function(){ try{ const p = localStorage.getItem('siteLogM.project.v1') || 'p1'; let sp0 = ''; try{ sp0 = (window.coSpaceCur && window.coSpaceCur()) ? '#co' : ''; }catch(e){} return (p === 'p1' ? 'b3' : 'b3@' + p) + sp0 + (window.__realUser ? '#va' : ''); }catch(e){ return 'b3'; } })();
+      const KEY = (function(){ try{ const p = localStorage.getItem('siteLogM.project.v1') || 'p1'; return (p === 'p1' ? 'b3' : 'b3@' + p) + (window.__realUser ? '#va' : ''); }catch(e){ return 'b3'; } })();
       rq.onsuccess = () => { try{ const db = rq.result, tx = db.transaction('kv', mode === 'put' ? 'readwrite' : 'readonly'), st = tx.objectStore('kv');
         const r2 = mode === 'put' ? st.put(val, KEY) : st.get(KEY);
         r2.onsuccess = () => { res(mode === 'put' ? true : r2.result || null); db.close(); };
@@ -163,7 +163,7 @@
       try{ designsRaw = await supaFetch('designs?select=*&order=created_at.desc', {prefer:'return=representation'}) || []; }
       catch(e){ designsOff = true; designsRaw = []; }
     }
-    /* اسناد داخلی تیم‌ها (co_space) هرگز در اسناد پروژه نمی‌آیند، حتی برای مدیر؛ فقط در «سازمان من» همان تیم */
+    /* اسناد داخلی تیم‌ها (co_space) هرگز در اسناد پروژه نمی‌آیند، حتی برای مدیر؛ جایشان فضای تیم است */
     designsRaw = (designsRaw || []).filter(x => !(x && x.co_space));
     const heavy = {
       admin: {statements: map('statements', j.statements), contracts: map('contracts', j.contracts),

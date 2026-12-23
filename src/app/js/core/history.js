@@ -51,7 +51,9 @@
       if(!target) return;
       o.back = target;
       const put = () => {
-        if(el.querySelector('.ov-back')) return;
+        /* صفحهٔ کامل خودش «بازگشت» دارد؛ دکمهٔ دوم همان کار را می‌کرد */
+        const old = el.querySelector('.ov-back'); if(target === 'stack' && el.classList.contains('fx-page')){ if(old) old.remove(); return; }
+        if(old) return;
         const x = findClose(el);
         if(!x || !x.parentNode) return;
         const b = document.createElement('button');
