@@ -250,7 +250,6 @@
     man:   {sheet:'کارگران', cols:['کد پرسنلی','ردیف','نام و نام خانوادگی','سمت','از تاریخ','تا تاریخ','دریافتی روزانه','جریمه (روز)','شماره شبا','دریافتی جدید','از ماه']}
   };
   function wrkXlsDownload(kind){
-    if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
     const cfg = WRK_XLS[kind];
     const d = wrkDateVal();
     let aoa = [cfg.cols];
@@ -272,35 +271,23 @@
         aoa.push(row);
       });
     }
-    const wb = XLSX.utils.book_new();
-    const sh = XLSX.utils.aoa_to_sheet([[cfg.sheet + ' — ' + d]].concat([[]]).concat(aoa));
-    if(kind === 'daily' || kind === 'ot' || kind === 'man'){
-      const tc = cfg.cols.map((c, i) => (/^(ورود|خروج|شروع|پایان)$/.test(c) ? i : -1)).filter(i => i >= 0);
-      wrkXlsTypes(sh, tc, [cfg.cols.indexOf('کد پرسنلی')], 2);
-    }
-    sh['!cols'] = cfg.cols.map((c, i) => ({wch: i === 2 ? 22 : (i === 4 ? 40 : 12)}));
-    XLSX.utils.book_append_sheet(wb, sh, cfg.sheet);
-    XLSX.writeFile(wb, (kind === 'ot' ? 'اضافه کاری کارگران - '
-      : kind === 'mat' ? 'انتقال مصالح - ' : 'گزارش روزانه کارگران - ')
-      + toFa(d).replace(/\//g,'-') + '.xlsx');
+    const at = re => cfg.cols.map((c, i) => re.test(c) ? i : -1).filter(i => i >= 0), ty = kind !== 'mat';
+    xlsSave((kind === 'ot' ? 'اضافه کاری کارگران - ' : kind === 'mat' ? 'انتقال مصالح - ' : kind === 'man' ? 'کارگران - ' : 'گزارش روزانه کارگران - ') + xlsSheetName(d),
+      [{name: cfg.sheet, aoa: [[cfg.sheet + ' — ' + d], []].concat(aoa), title: 1, head: 2, w: cfg.cols.map((c, i) => i === 2 ? 22 : i === 4 ? 40 : 12), time: ty ? at(/^(ورود|خروج|شروع|پایان)$/) : [], num: ty ? at(/^کد پرسنلی$/) : []}]);
   }
 
   /* اکسل مالی کارگران: شبا، صاحب حساب، بانک، نحوهٔ پرداخت، نقدی آخر ماه، دریافتی روزانهٔ این ماه */
   const WF_PM_T = {bank:'واریز به حساب', cash:'نقدی', mix:'واریز + نقدی'};
   const wfPmOf = t => { t = String(t || '').trim(); if(!t) return ''; if(/\+|هر دو|ترکیب/.test(t)) return 'mix'; if(/نقد/.test(t)) return 'cash'; if(/واریز|حساب|بانک/.test(t)) return 'bank'; return ''; };
-  async function wfXlsDownload(){
-    if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
-    try{ await wfLoad(true); workersAll.forEach(wfApply); }catch(e){}
+  function wfXlsDownload(){
     const m = (todayShamsi() || '').slice(0, 7);
-    const cols = ['کد پرسنلی','نام و نام خانوادگی','سمت','وضعیت','شماره شبا','بانک','صاحب حساب','نحوهٔ پرداخت','نقدی آخر ماه (ریال)','دریافتی روزانهٔ این ماه (ریال)'];
-    const aoa = [cols].concat(workersAll.map(w => [w.pno || w.code || '', w.name || '', w.role || '', wrkIsHere(w) ? 'در پروژه' : 'جدا شده', w.iban || '', wfBank(w.iban || ''), w.holder || '',
-      WF_PM_T[w.payMode] || '', w.cash || '', (function(){ try{ return wrkPayAt(w, todayShamsi()) || w.pay || ''; }catch(e){ return w.pay || ''; } })()]));
-    const wb = XLSX.utils.book_new();
-    const sh = XLSX.utils.aoa_to_sheet([['اطلاعات مالی کارگران — ' + toFa(m)], []].concat(aoa));
-    sh['!cols'] = cols.map((c, i) => ({wch: i === 4 ? 30 : i === 1 || i === 6 ? 22 : 14}));
-    try{ wrkXlsTypes(sh, [], [0, 4], 2); }catch(e){}
-    XLSX.utils.book_append_sheet(wb, sh, 'مالی');
-    XLSX.writeFile(wb, 'اطلاعات مالی کارگران - ' + toFa(m).replace(/\//g, '-') + '.xlsx');
+    return xlsSave('اطلاعات مالی کارگران - ' + xlsSheetName(m), async () => {
+      try{ await wfLoad(true); workersAll.forEach(wfApply); }catch(e){}
+      const cols = ['کد پرسنلی','نام و نام خانوادگی','سمت','وضعیت','شماره شبا','بانک','صاحب حساب','نحوهٔ پرداخت','نقدی آخر ماه (ریال)','دریافتی روزانهٔ این ماه (ریال)'];
+      const aoa = [cols].concat(workersAll.map(w => [w.pno || w.code || '', w.name || '', w.role || '', wrkIsHere(w) ? 'در پروژه' : 'جدا شده', w.iban || '', wfBank(w.iban || ''), w.holder || '',
+        WF_PM_T[w.payMode] || '', w.cash || '', (function(){ try{ return wrkPayAt(w, todayShamsi()) || w.pay || ''; }catch(e){ return w.pay || ''; } })()]));
+      return [{name: 'مالی', aoa: [['اطلاعات مالی کارگران — ' + toFa(m)], []].concat(aoa), title: 1, head: 2, w: cols.map((c, i) => i === 4 ? 30 : i === 1 || i === 6 ? 22 : 14), num: [0]}];
+    });
   }
   async function wfXlsUpload(aoa){
     let hi = -1; for(let i = 0; i < Math.min(aoa.length, 12); i++){ if((aoa[i] || []).some(x => /شماره شبا/.test(String(x)))){ hi = i; break; } }
@@ -325,7 +312,7 @@
     try{ await wrkRender(); }catch(e){}
   }
   async function wrkXlsUpload(kind, file){
-    if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
+    if(!(await xlEnsure())) return;
     let wb;
     try{
       const buf = await file.arrayBuffer();

@@ -1,32 +1,17 @@
   /* ---------- خروجی ---------- */
-  window.dcXlsxReady = () => rcXlsxReady();
-  function rcXlsxReady(){
-    if(window.XLSX) return Promise.resolve();
-    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'lib/xlsx-0.18.5.full.min.js'; s.onload = () => res(); s.onerror = () => rej(new Error('کتابخانهٔ اکسل بارگذاری نشد')); document.head.appendChild(s); });
-  }
   function rcSheet(t){
     const money = new Set(t.money || []);
     const head = t.head.map((h, i) => money.has(i) ? h + ' (تومان)' : h);
     const body = t.rows.map(r => r.map((v, i) => money.has(i) ? rcToman(v) : (typeof v === 'string' ? toEn(v).match(/^-?\d+(\.\d+)?$/) && !/^0\d/.test(toEn(v)) ? +toEn(v) : v : v)));
     const aoa = [[t.t], [], head].concat(body);
     if(t.sum && body.length){ const s = head.map((h, i) => money.has(i) ? body.reduce((a, r) => a + (+r[i] || 0), 0) : ''); s[0] = 'جمع'; aoa.push(s); }
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = head.map((h, i) => ({wch: Math.min(48, Math.max(10, String(h).length + 2, ...t.rows.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).length + 2)))}));
-    ws['!merges'] = [{s: {r: 0, c: 0}, e: {r: 0, c: Math.max(0, head.length - 1)}}];
-    return ws;
+    return {name: t.t, aoa, title: 1, w: xlsWidths([head].concat(t.rows))};
   }
-  async function rcXls(m){
-    if(!xlOk()){ xlNo(); return; }
-    await rcXlsxReady();
-    const wb = XLSX.utils.book_new(); wb.Workbook = {Views: [{RTL: true}]};
+  function rcXls(m){
     const pj = (function(){ try{ return pjCur() || {}; }catch(e){ return {}; } })();
-    const sumA = [[m.title], [pj.name ? 'پروژه: ' + pj.name : ''], ['تاریخ تهیه: ' + toFa(todayShamsi()) + ' · تهیه: ' + (activeUserName() || '')], [m.sub || ''], [], ['شاخص', 'مقدار']].concat(m.kpi.map(k => [k[0], k[1]]));
-    const s0 = XLSX.utils.aoa_to_sheet(sumA); s0['!cols'] = [{wch: 44}, {wch: 26}]; XLSX.utils.book_append_sheet(wb, s0, 'خلاصه');
-    const used = new Set(['خلاصه']);
-    m.tables.forEach(t => { let n = String(t.t).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28).trim() || 'برگه'; let k = 2; while(used.has(n)) n = n.slice(0, 25) + ' ' + toFa(k++); used.add(n); XLSX.utils.book_append_sheet(wb, rcSheet(t), n); });
-    const g = XLSX.utils.aoa_to_sheet([['راهنما'], ['این فایل از «مرکز گزارش» سامانهٔ پروژه ساخته شده است.'], ['مبالغ به تومان و به صورت عدد هستند تا بشود جمع و فیلتر کرد.'], ['برگهٔ «خلاصه» شاخص‌های اصلی را دارد؛ هر برگهٔ دیگر یک جدول است و ردیف آخرش جمع مبالغ است.'], ['بازهٔ زمانی: ' + rcPerT()]]); g['!cols'] = [{wch: 90}];
-    XLSX.utils.book_append_sheet(wb, g, 'راهنما');
-    XLSX.writeFile(wb, m.title.replace(/[\\\/:*?"<>|]/g, ' ') + ' - ' + toEn(todayShamsi()).replace(/\//g, '-') + '.xlsx');
+    return xlsSave(m.title + ' - ' + toEn(todayShamsi()).replace(/\//g, '-'), [{name: 'خلاصه', w: [44, 26],
+      aoa: [[m.title], [pj.name ? 'پروژه: ' + pj.name : ''], ['تاریخ تهیه: ' + toFa(todayShamsi()) + ' · تهیه: ' + (activeUserName() || '')], [m.sub || ''], [], ['شاخص', 'مقدار']].concat(m.kpi.map(k => [k[0], k[1]]))}]
+      .concat(m.tables.map(rcSheet), {name: 'راهنما', w: [90], aoa: [['راهنما'], ['این فایل از «مرکز گزارش» سامانهٔ پروژه ساخته شده است.'], ['مبالغ به تومان و به صورت عدد هستند تا بشود جمع و فیلتر کرد.'], ['برگهٔ «خلاصه» شاخص‌های اصلی را دارد؛ هر برگهٔ دیگر یک جدول است و ردیف آخرش جمع مبالغ است.'], ['بازهٔ زمانی: ' + rcPerT()]]}));
   }
   function rcTableHtml(t){
     const money = new Set(t.money || []);

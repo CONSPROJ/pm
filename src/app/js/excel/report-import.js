@@ -34,15 +34,8 @@
   }
 
   function xlsTemplate(){
-    if(!window.XLSX){
-      showDialog('err','اکسل در دسترس نیست',
-        'کتابخانهٔ اکسل بارگذاری نشده. یک‌بار صفحه را با اینترنت باز کنید.');
-      return;
-    }
     const today = normDate(dateInput.value) || todayShamsi();
     const proj = (document.getElementById('projectName').value || '').trim();
-    const wb = XLSX.utils.book_new();
-
     const guide = [
       ['راهنمای تکمیل فرم'],
       [''],
@@ -56,25 +49,10 @@
       ['نکته: اگر همین تاریخ و همین گزارش‌دهنده قبلاً ثبت شده باشد، ردیف‌های'],
       ['این فایل به آن اضافه می‌شوند، نه جایگزینش.']
     ];
-    const gs = XLSX.utils.aoa_to_sheet(guide);
-    gs['!cols'] = [{wch:90}];
-    XLSX.utils.book_append_sheet(wb, gs, 'راهنما');
-
-    const mkSheet = (cols, sample, widths, name) => {
-      const sh = XLSX.utils.aoa_to_sheet([cols].concat(sample || []));
-      sh['!cols'] = widths;
-      XLSX.utils.book_append_sheet(wb, sh, name);
-    };
-    mkSheet(XLS_COLS.acts,
-      [[today, proj, '', '', '', '', '', '', '', '']],
-      [{wch:12},{wch:18},{wch:18},{wch:20},{wch:16},{wch:9},{wch:9},{wch:14},{wch:16},{wch:50}],
-      'فعالیت‌ها');
-    mkSheet(XLS_COLS.iss, [[today, '', '', '', '']],
-      [{wch:12},{wch:18},{wch:55},{wch:16},{wch:20}], 'موانع');
-    mkSheet(XLS_COLS.mac, [[today, '', '', '', '']],
-      [{wch:12},{wch:18},{wch:24},{wch:14},{wch:16}], 'ماشین‌آلات');
-
-    XLSX.writeFile(wb, 'فرم خام ثبت گزارش روزانه.xlsx');
+    return xlsSave('فرم خام ثبت گزارش روزانه', [{name: 'راهنما', aoa: guide, w: [90]},
+      {name: 'فعالیت‌ها', w: [12, 18, 18, 20, 16, 9, 9, 14, 16, 50], aoa: [XLS_COLS.acts, [today, proj, '', '', '', '', '', '', '', '']]},
+      {name: 'موانع', w: [12, 18, 55, 16, 20], aoa: [XLS_COLS.iss, [today, '', '', '', '']]},
+      {name: 'ماشین‌آلات', w: [12, 18, 24, 14, 16], aoa: [XLS_COLS.mac, [today, '', '', '', '']]}]);
   }
 
   /* برگه را با هر نام نزدیک پیدا می‌کند (فاصله و نیم‌فاصله مهم نیست) */
@@ -255,11 +233,7 @@
       const nm = document.getElementById('xlsName');
       if(!f) return;
       if(nm) nm.textContent = f.name;
-      if(!window.XLSX){
-        showDialog('err','اکسل در دسترس نیست',
-          'کتابخانهٔ اکسل بارگذاری نشده. یک‌بار صفحه را با اینترنت باز کنید.');
-        return;
-      }
+      if(!(await xlEnsure())) return;
       try{
         const buf = await f.arrayBuffer();
         const wb = XLSX.read(buf, {type:'array', cellDates:true});
@@ -287,28 +261,8 @@
 
   function exportExcel(m){
     const {acts, iss, mac} = sheetData(m);
-    const fname = 'daily-report-' + toEn(m.date).replace(/[^\d]/g,'-');
-    if(window.XLSX){
-      const wb = XLSX.utils.book_new();
-      const s1 = XLSX.utils.aoa_to_sheet(acts);
-      s1['!cols'] = [{wch:5},{wch:12},{wch:16},{wch:16},{wch:18},{wch:15},{wch:9},{wch:8},{wch:10},{wch:12},{wch:14},{wch:48}];
-      XLSX.utils.book_append_sheet(wb, s1, 'فعالیت‌ها');
-      const s2 = XLSX.utils.aoa_to_sheet(iss);
-      s2['!cols'] = [{wch:5},{wch:12},{wch:16},{wch:60},{wch:14},{wch:18}];
-      XLSX.utils.book_append_sheet(wb, s2, 'موانع');
-      if(mac.length > 1){
-        const s3 = XLSX.utils.aoa_to_sheet(mac);
-        s3['!cols'] = [{wch:5},{wch:12},{wch:16},{wch:22},{wch:14},{wch:18}];
-        XLSX.utils.book_append_sheet(wb, s3, 'ماشین‌آلات');
-      }
-      XLSX.writeFile(wb, fname + '.xlsx');
-      return;
-    }
-    // اگر کتابخانهٔ اکسل بارگذاری نشده بود، خروجی CSV سازگار با اکسل
-    const cell = v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
-    const lines = acts.map(r => r.map(cell).join(','));
-    lines.push('', cell('مشکلات و موانع'));
-    iss.forEach(r => lines.push(r.map(cell).join(',')));
-    downloadBlob(new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'}), fname + '.csv');
+    const S = [{name: 'فعالیت‌ها', aoa: acts, w: [5, 12, 16, 16, 18, 15, 9, 8, 10, 12, 14, 48]}, {name: 'موانع', aoa: iss, w: [5, 12, 16, 60, 14, 18]}];
+    if(mac.length > 1) S.push({name: 'ماشین‌آلات', aoa: mac, w: [5, 12, 16, 22, 14, 18]});
+    return xlsSave('daily-report-' + toEn(m.date).replace(/[^\d]/g, '-'), S);
   }
 

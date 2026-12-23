@@ -174,7 +174,7 @@
   let ctdNameOps = [];      // از اکسل: نام‌های تازه برای یکی شدن و نام منتخب
   async function ctdImport(file){
     ctdNameOps = [];
-    if(typeof XLSX === 'undefined'){ showDialog('warn','کمی صبر کنید','ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره امتحان کنید.'); return; }
+    if(!(await xlEnsure())) return;
     let aoa = [];
     try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}); }
     catch(e){ showDialog('err','فایل خوانده نشد','این فایل اکسل یا CSV معتبری نیست.'); return; }

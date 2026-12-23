@@ -414,8 +414,8 @@
       if(e.target.closest('[data-wfdl]')){ await wfXlsDownload(); return; }
       if(e.target.closest('[data-wfup]')){ xlsFor = 'fin'; fi.click(); return; }
       /* اکسل کارکرد کارگران برای همه آزاد است (بیرون از دروازهٔ اکسل) */
-      if(e.target.closest('#wrkHrsXls')){ window.__xlFree = Date.now(); wrkHrsExcel(); return; }
-      if(e.target.closest('#wrkHrsXlsM')){ window.__xlFree = Date.now(); try{ await wrkHrsExcelMonth(); }finally{ window.__xlFree = Date.now(); } return; }
+      if(e.target.closest('#wrkHrsXls')){ await wrkHrsExcel(); return; }
+      if(e.target.closest('#wrkHrsXlsM')){ await wrkHrsExcelMonth(); return; }
       /* لیست حقوق شبا دارد: مثل اکسل مالی پشت دروازهٔ اکسل */
       if(e.target.closest('#wrkPayXls')){ await wrkHrsExcelMonth(true); return; }
       if(e.target.closest('#matAdd')){

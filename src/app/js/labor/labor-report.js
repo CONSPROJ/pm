@@ -11,27 +11,10 @@
     const hit = crewCache.get(key);
     if(hit && (Date.now() - hit.t) < 90 * 1000) return hit.d;
 
-    const inList = '(' + (dates || []).map(d => '"' + String(d).replace(/"/g,'') + '"').join(',') + ')';
-    const q = '&date_fa=in.' + encodeURIComponent(inList);
-    const grab = async tbl => {
-      /* بازهٔ بلند: با «از تا» و صفحه‌به‌صفحه، نه فهرست چندصدتایی تاریخ‌ها */
-      if((dates || []).length > 35){
-        const out = [], qq = '&date_fa=gte.' + encodeURIComponent(dates[0]) + '&date_fa=lte.' + encodeURIComponent(dates[dates.length - 1]);
-        for(let o = 0; o < 60000; o += 1000){ const a = await supaFetch(tbl + '?select=*' + qq + '&order=id.asc&limit=1000&offset=' + o, {prefer:'return=representation'}) || []; out.push(...a); if(a.length < 1000) break; }
-        return out;
-      }
-      try{
-        return await supaFetch(tbl + '?select=*' + q, {prefer:'return=representation'}) || [];
-      }catch(e){
-        /* اگر in. پشتیبانی نشد، همان مسیر قدیمی، ولی موازی */
-        try{
-          const all = await Promise.all((dates || []).map(d =>
-            supaFetch(tbl + '?select=*&date_fa=eq.' + encodeURIComponent(d),
-              {prefer:'return=representation'}).catch(() => [])));
-          return all.reduce((a, x) => a.concat(x || []), []);
-        }catch(e2){ return []; }
-      }
-    };
+    /* سرور در هر درخواست ۱۰۰۰ ردیف می‌دهد و limit بزرگ یعنی «صفحه‌به‌صفحه تا آخر». تاریخ شاید با رقم لاتین ثبت شده باشد.
+       خطا بالا می‌رود: جمعِ ناقص، غایب را حاضر نشان می‌دهد. */
+    const parts = []; for(let i = 0; i < (dates || []).length; i += 31){ const L = []; dates.slice(i, i + 31).forEach(d => { const c = String(d).replace(/"/g, ''); L.push(c); if(toEn(c) !== c) L.push(toEn(c)); }); parts.push('&date_fa=in.' + encodeURIComponent('(' + L.map(d => '"' + d + '"').join(',') + ')')); }
+    const grab = async tbl => [].concat(...await Promise.all(parts.map(q => supaFetch(tbl + '?select=*' + q + '&order=id.asc&limit=60000', {prefer: 'return=representation'}).then(r => r || []))));
     const [daily, ot] = await Promise.all([grab('worker_daily'), grab('worker_ot')]);
     const d0 = {daily, ot};
     crewCache.set(key, {t: Date.now(), d: d0});
@@ -376,18 +359,10 @@
   (function crewExportInit(){
     document.addEventListener('click', e => {
       if(e.target.closest('#crewXls')){
-        if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
-        const t = crewTables();
-        if(!t) return;
-        const wb = XLSX.utils.book_new();
-        const s1 = XLSX.utils.aoa_to_sheet([[t.title], []].concat(tableToAoa(t.main)));
-        s1['!cols'] = [{wch:5},{wch:10},{wch:22},{wch:16}].concat(
-          Array.from({length:7}).map(() => ({wch:13})));
-        XLSX.utils.book_append_sheet(wb, s1, 'کارکرد و دستمزد');
-        const s2 = XLSX.utils.aoa_to_sheet([['تایم‌شیت'], []].concat(tableToAoa(t.ts)));
-        XLSX.utils.book_append_sheet(wb, s2, 'تایم‌شیت');
-        XLSX.writeFile(wb, 'گزارش نیروی کارگری - '
-          + toFa(normDate(viewDate.value) || todayShamsi()).replace(/\//g,'-') + '.xlsx');
+        const t = crewTables(); if(!t) return;
+        xlsSave('گزارش نیروی کارگری - ' + xlsSheetName(normDate(viewDate.value) || todayShamsi()), [
+          {name: 'کارکرد و دستمزد', w: [5, 10, 22, 16, 13, 13, 13, 13, 13, 13, 13], title: 1, aoa: [[t.title], []].concat(tableToAoa(t.main))},
+          {name: 'تایم‌شیت', aoa: [['تایم‌شیت'], []].concat(tableToAoa(t.ts))}]);
         return;
       }
       if(e.target.closest('#crewPdf')){

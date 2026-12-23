@@ -153,8 +153,7 @@
       blkDone: done.map(txBlkLine).join('؛ '), pctBy: tp ? (tp.by || '—') + ' · ' + toFa(faDateOf(tp.date) || '') : ''
     };
   }
-  async function txExport(){
-    if(typeof XLSX === 'undefined'){ showDialog('warn','کمی صبر کنید','ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره بزنید.'); return; }
+  const txExport = () => xlsSave('فعالیت‌های اجرایی - ' + xlsDay(), async () => {
     await txPrep();
     const rows = await txRows();
     if(!rows.length){ showDialog('warn','فعالیتی نیست','هنوز فعالیت اجرایی‌ای بارگذاری نشده است.'); return; }
@@ -169,10 +168,6 @@
       return c[k] == null ? '' : c[k];
     };
     const aoa = [defs.map(d => d.h)].concat(list.map(r => { const c = txCur(r); return defs.map(d => val(c, d.k)); }));
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    sh['!cols'] = defs.map(d => ({wch:d.w}));
-    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0, c:0}, e:{r:aoa.length - 1, c:defs.length - 1}})};
-    for(let r = 1; r < aoa.length; r++){ const ad = XLSX.utils.encode_cell({r, c:0}); if(sh[ad]) sh[ad] = {t:'s', v:String(sh[ad].v)}; }
     const zones = txZoneList();
     const help = [['راهنمای فایل'], [''],
       ['۱) ستون‌های ✎ قابل اصلاح‌اند. ستون‌های بدون ✎ فقط برای دیدن هستند و تغییرشان اثری ندارد.'],
@@ -190,12 +185,8 @@
       ['۱۰) بعد از بارگذاری، پیش از ذخیره فهرست دقیق تغییرات را می‌بینید و می‌توانید هر سطر را کنار بگذارید.'],
       [''], ['طبقه‌ها:']].concat(BUILDING.slice().reverse().map(f => ['   ' + f.label + (/^B|GF/.test(f.key) ? '  (' + f.key + ')' : '')]))
       .concat([[''], ['محل‌های کارکرد گزارش روزانه:']]).concat(zones.map(z => ['   ' + z]));
-    const sh2 = XLSX.utils.aoa_to_sheet(help); sh2['!cols'] = [{wch:120}];
-    const wb = XLSX.utils.book_new(); try{ xlsBookRtl(wb); }catch(e){}
-    XLSX.utils.book_append_sheet(wb, sh, 'فعالیت‌های اجرایی');
-    XLSX.utils.book_append_sheet(wb, sh2, 'راهنما');
-    XLSX.writeFile(wb, 'فعالیت‌های اجرایی - ' + toFa(todayShamsi()).replace(/\//g, '-') + '.xlsx');
-  }
+    return [{name: 'فعالیت‌های اجرایی', aoa, w: defs.map(d => d.w), head: 0, text: [0]}, {name: 'راهنما', aoa: help, w: [120]}];
+  });
 
   function txParse(aoa){
     const nz = v => toEn(String(v == null ? '' : v)).replace(/[\s‌✎()]+/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
@@ -373,7 +364,7 @@
     txPaintFoot();
   }
   async function txImport(file){
-    if(typeof XLSX === 'undefined'){ showDialog('warn','کمی صبر کنید','ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره امتحان کنید.'); return; }
+    if(!(await xlEnsure())) return;
     let aoa = [];
     try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}); }
     catch(e){ showDialog('err','فایل خوانده نشد','این فایل اکسل معتبری نیست.'); return; }

@@ -205,8 +205,7 @@
 
   /* ====== اکسل و ارسال ====== */
   function mqXls(kind){
-    if(typeof XLSX === 'undefined'){ showDialog('warn', 'کمی صبر کنید', 'ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره بزنید.'); return; }
-    const wb = XLSX.utils.book_new(), stamp = toFa(todayShamsi()).replace(/\//g, '-'); let A, nm, fn;
+    let A, nm, fn;
     if(kind === 'base'){ nm = 'داده پایه'; fn = 'داده پایه متره - ' + mqLocLb(mq.loc);
       A = [['کد', 'نوع', 'طبقه', 'واحد/محل', 'محل جزء', 'شرح', 'تعداد', 'طول', 'عرض/ضخامت', 'ارتفاع', 'سطح', 'کسورات', 'خالص', 'حجم', 'بازشوها']];
       mqSortEls(mqElsUnder(mq.loc)).forEach(e => { const g = mqGeo(e); A.push([e.c || '', MQ_T[e.t] || '', mqFl(e.f), e.z || '', e.s || '', e.n || '', qtNum(e.q) || 1, qtNum(e.l) || '', qtNum(e.w) || '', qtNum(e.h) || '', +g.a.toFixed(2), +g.d.toFixed(2), +g.na.toFixed(2), +g.v.toFixed(3),
@@ -219,8 +218,7 @@
     else if(kind === 'mat'){ nm = 'مصالح'; fn = 'مصالح متره'; const T = new Map();
       mqMatRows().forEach(x => { const L = (x.it.mt && x.it.mt.length) ? x.it.mt : mqDefMt(x.it.n, (mq.d.get(x.d) || {}).n) || []; L.forEach(m => { const k = m.n + '¦' + qtU(m.u); const o = T.get(k) || {n: m.n, u: qtU(m.u), q: 0}; o.q += x.q * qtNum(m.r) * (1 + qtNum(m.wp) / 100); T.set(k, o); }); });
       A = [['مصالح', 'مقدار', 'واحد']].concat(Array.from(T.values()).map(o => [o.n, +o.q.toFixed(2), o.u])); }
-    const ws = XLSX.utils.aoa_to_sheet(A); ws['!views'] = [{RTL: true}]; XLSX.utils.book_append_sheet(wb, ws, nm); wb.Workbook = {Views: [{RTL: true}]};
-    XLSX.writeFile(wb, fn.replace(/[\\\/:*?"<>|]/g, '-') + ' - ' + stamp + '.xlsx');
+    xlsSave(fn + ' - ' + xlsDay(), [{name: nm, aoa: A}]);
   }
   async function mqSend(btn){
     const w = mq.w.get(mq.ws); if(!w) return; const d = mq.d.get(w.d) || {};

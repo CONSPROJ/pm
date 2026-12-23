@@ -52,6 +52,7 @@
 | سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |
 | اعلان | `nudgeTo(to, kind, title, msg, itemId, opt)` / `nudgeMany(names, …)` |
 | آیکون خطی | `svgIc(path, width)` |
+| خروجی اکسل | `xlsSave(نام، برگه‌ها, {free})` در `excel/save` — تنها راه؛ فایل در `lib/xls-worker.js` بیرون از صفحه ساخته می‌شود و اجازهٔ «ورود و خروج اکسل» همان‌جا سنجیده می‌شود. خواندن فایل: اول `await xlEnsure()` |
 | بازسنجی دوره‌ای رابط (نشان‌ها، دکمه‌ها) | `uiSync(fn, ms, {lazy})` — نه `setInterval`؛ با کلیک، تغییر زبانه و برگشت به برنامه هم اجرا می‌شود و وقتی زبانه پنهان است نه |
 | آماده‌سازی عنصری که تازه به صفحه آمد | `onAdded(selector, fn, {now})` / `onAddedRaw(fn)` — نه `MutationObserver` روی کل سند |
 | بخش‌های میز کار | `WS_MODS` (عنوان، اجازه، `inside` برای زیربخش) و `wsSet(k)` |

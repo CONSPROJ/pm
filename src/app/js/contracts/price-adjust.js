@@ -4,7 +4,6 @@
     dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19h14"/></svg>'};
   /* SheetJS معمولی (خواندن) و نسخهٔ قالب‌دار xlsx-js-style (فقط ساختن فرم) — جدا از هم؛ نسخهٔ قالب‌دار در دامنهٔ خودش بارگذاری می‌شود تا XLSX سایت عوض نشود */
-  function xlBase(){ return window.XLSX ? Promise.resolve(window.XLSX) : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = no; document.head.appendChild(sc); }); }
   let xlStyled = null;
   function xlStyle(){ return xlStyled || (xlStyled = fetch('lib/xlsx-js-style-1.2.0.min.js').then(r => { if(!r.ok) throw new Error('کتابخانهٔ اکسل بارگذاری نشد'); return r.text(); })
       .then(t => (new Function('var window = {}, module = undefined, define = undefined;\n' + t + '\n;return XLSX;'))()).catch(e => { xlStyled = null; throw e; })); }
@@ -80,7 +79,7 @@
   window.cbhXlForm = cbhXlForm;
   /* خواندن اکسل: سرستون‌ها از روی نام پیدا می‌شوند (کد، شرح، واحد، بها)؛ فرم خود سامانه یا هر اکسل دیگری */
   async function cbhXlRead(file){
-    const X = await xlBase();
+    const X = await xlLib();
     const wb = X.read(await file.arrayBuffer(), {type: 'array'});
     const ws = wb.Sheets[wb.SheetNames.find(n => /بها|price|boq/i.test(n)) || wb.SheetNames[0]];
     const A = X.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ''});

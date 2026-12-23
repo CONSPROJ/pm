@@ -388,8 +388,6 @@
     return out;
   }
 
-  // شمارهٔ ستون‌های ساعت و کد در WRK_HRS_COLS (برای نوع خانه در اکسل)
-
   /* بازهٔ پیوستهٔ کارکرد: اگر اضافه کاری درست از پایان کار روزانه شروع
      شده (یا درست به شروعش ختم شده)، یک بازه حساب می‌شود؛
      ۰۸:۰۰–۱۷:۰۰ و ۱۷:۰۰–۲۰:۰۰ ← ۰۸:۰۰–۲۰:۰۰. */
@@ -404,32 +402,6 @@
     if(b1 && b2) return [b1, b2];
     return ['', ''];
   }
-  /* در اکسل: کد پرسنلیِ عددی به‌صورت عدد و ساعت‌ها به‌صورت «زمان»
-     واقعی (hh:mm) نوشته می‌شوند، نه متن — تا مرتب‌سازی، جمع و فرمول
-     درست کار کند. */
-  function wrkXlsTypes(sh, timeCols, codeCols, headRow){
-    if(!sh || !sh['!ref']) return;
-    const R = XLSX.utils.decode_range(sh['!ref']);
-    for(let r = headRow + 1; r <= R.e.r; r++){
-      timeCols.forEach(c => {
-        const ad = XLSX.utils.encode_cell({r, c});
-        const cell = sh[ad];
-        if(!cell || cell.v == null || cell.v === '') return;
-        const t = wrkNormTime(cell.v);
-        if(!t) return;
-        const [h, m] = t.split(':').map(Number);
-        sh[ad] = {t:'n', v: (h * 60 + m) / 1440, z:'hh:mm'};
-      });
-      codeCols.forEach(c => {
-        const ad = XLSX.utils.encode_cell({r, c});
-        const cell = sh[ad];
-        if(!cell || cell.v == null || cell.v === '') return;
-        const v = toEn(String(cell.v)).trim();
-        if(/^\d{1,15}$/.test(v)) sh[ad] = {t:'n', v: Number(v), z:'0'};
-      });
-    }
-  }
-
   let wrkHrsMode = 'day';      // day | month
   /* کارکرد: همان جست‌وجوی یکتای فهرست‌ها (نام، کد، سمت) روی جدول روز و بازه */
   let wrkHrsQ = '';
@@ -504,6 +476,14 @@
   function wrkRangeDays(){ const to = normDate(wrkHrsTo) || wrkDateVal(); let from = normDate(wrkHrsFrom); if(!from){ let c = to; for(let i = 0; i < 29; i++) c = faMinusDay(c); from = c; }
     if(faCmp(from, to) > 0){ const t0 = from; from = to; wrkHrsTo = t0; }
     const out = []; let c = normDate(wrkHrsTo) || to; for(let i = 0; i < 186 && c && faCmp(c, from) >= 0; i++){ out.push(c); c = faMinusDay(c); } return out.reverse(); }
+  /* ردیف‌های یک بازه: روز ← کارگر ← ردیف. چند ردیف یک نفر در یک روز به هم زنجیر می‌شوند (__pre)؛
+     ولی اگر همان روز یک بار با رقم فارسی و یک بار با رقم لاتین ثبت شده، فقط آخری شمرده می‌شود */
+  async function wrkByDay(list){
+    const M = new Map(), D = new Map(); let n = 0;
+    for(const r of (list || [])){ if(!(++n % 200)) await xlsBreath();
+      let d = D.get(r.date_fa); if(!d) D.set(r.date_fa, d = normDate(r.date_fa) || r.date_fa); const k = wrkRowKey(r); let m = M.get(d); if(!m) M.set(d, m = new Map()); const pre = m.get(k); r.__pre = pre && pre.date_fa === r.date_fa ? pre : null; m.set(k, r); }
+    return M;
+  }
   /* جمع‌بندی بازه برای هر کارگر یکتا: جدول ماهانه، اکسل و لیست حقوق همه از همین می‌خوانند */
   async function wrkRangeAgg(dates){
     const from = dates[0], to = dates[dates.length - 1];
@@ -514,17 +494,15 @@
       if(!by.has(k)) by.set(k, {w, pno: w.pno || w.code || '', name: w.name, role: wrkRole(w, to) || wrkRole(w) || '', days:0, off:0, fri:0, hrs:0, oth:0, left:'', join:''});
       return by.get(k);
     };
-    const dMap = new Map(), oMap = new Map();
-    (daily || []).forEach(r => dMap.set(r.date_fa + '¦' + wrkRowKey(r), r));
-    (ot || []).forEach(r => { const k = r.date_fa + '¦' + wrkRowKey(r); oMap.set(k, (oMap.get(k) || 0) + (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r)); });
-    const fri = wrkFriFull();
-    dates.forEach(d => {
-      const isF = isFridayFa(d);
+    const dBy = await wrkByDay(daily), oBy = await wrkByDay(ot), none = new Map();
+    for(const d of dates){
+      await xlsBreath();
+      const isF = isFridayFa(d), dMap = dBy.get(d) || none, oMap = oBy.get(d) || none;
       (workersAll || []).forEach(w => {
         if(!wrkOnDay(w, d)) return;
         const key = String(w.code || '');
-        const rec = dMap.get(d + '¦' + key) || dMap.get(toEn(d) + '¦' + key) || dMap.get(toFa(d) + '¦' + key);
-        if(!wrkCountsAt(d, rec || oMap.has(d + '¦' + key))) return;
+        const rec = dMap.get(key), o = oMap.get(key);
+        if(!wrkCountsAt(d, rec || o)) return;
         const g = get(w);
         const st = rec ? String(rec.state || 'ok') : 'ok';
         if(st === 'off'){ g.off++; }
@@ -534,15 +512,15 @@
           if(h > 0 || !isF){ g.days++; if(isF) g.fri++; }
           g.hrs += wrkDayCount(d, h);
         }
-        g.oth += (oMap.get(d + '¦' + key) || 0);
+        for(let r = o; r; r = r.__pre) g.oth += (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r);
       });
-    });
+    }
     /* شروع و ترک کار در بازه، از دوره‌های همکاری */
     (workersAll || []).forEach(w => { wrkPeriodsOf(w).forEach(p2 => {
       if(p2.to && faCmp(p2.to, from) >= 0 && faCmp(p2.to, to) <= 0){ const g = get(w); g.left = p2.to; }
       if(p2.from && faCmp(p2.from, from) >= 0 && faCmp(p2.from, to) <= 0){ const g = get(w); g.join = p2.from; } }); });
     const rows = Array.from(by.values()).sort((a, b) => (!!a.left - !!b.left) || String(a.role).localeCompare(String(b.role), 'fa') || String(a.name).localeCompare(String(b.name), 'fa'));
-    return {rows, daily, ot, from, to};
+    return {rows, dBy, oBy, from, to};
   }
   async function wrkHrsMonthFill(){
     const box = document.getElementById('wrkHrsMonth');
@@ -660,61 +638,35 @@
     });
     return out.sort(byPno);
   }
-  function wrkSheetOf(items, title){
+  const xt = v => wrkNormTime(v) || toEn(v || '');   /* ساعت برای خانهٔ «زمان» واقعی اکسل */
+  function wrkSheetOf(items, title, name){
     const aoa = [[title], [], XLS_HRS_COLS];
     items.forEach((x, i) => {
       const s1 = x.spans[0] || ['', ''], s2 = x.spans[1] || ['', ''];
-      aoa.push([i + 1, x.pno, x.name, x.role, x.state,
-        toEn(x.t1 || ''), toEn(x.t2 || ''), x.dh || '', x.dAct, x.dZone, x.dEng,
-        toEn(x.o1 || ''), toEn(x.o2 || ''), x.oh || '', x.oAct, x.oEng,
+      aoa.push([i + 1, toEn(x.pno), x.name, x.role, x.state,
+        xt(x.t1), xt(x.t2), x.dh || '', x.dAct, x.dZone, x.dEng,
+        xt(x.o1), xt(x.o2), x.oh || '', x.oAct, x.oEng,
         Math.round(((x.dh || 0) + (x.oh || 0)) * 100) / 100,
         x.spans.length ? (x.spans.length === 1 ? 'یک بازه' : 'دو بازه') : '—',
         s1[0], s1[1], s2[0], s2[1], x.pay || '', x.fine || '']);
     });
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    wrkXlsTypes(sh, XLS_HRS_TIME, [1], 2);
-    sh['!cols'] = XLS_HRS_W.map(w => ({wch: w}));
-    sh['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:XLS_HRS_COLS.length - 1}}];
-    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:2, c:0}, e:{r:2 + items.length, c:XLS_HRS_COLS.length - 1}})};
-    return sh;
+    return {name, aoa, title: 1, head: 2, w: XLS_HRS_W, time: XLS_HRS_TIME, num: [1]};
   }
-  function wrkSpanSheetOf(perDay){
-    const multi = perDay.length > 1;
-    const head = (multi ? ['تاریخ'] : []).concat(XLS_SPAN_COLS);
-    const aoa = [['بازه‌های کارکرد — یک‌بازه‌ای‌ها و دوبازه‌ای‌ها'], [], head];
-    let n = 0;
-    perDay.forEach(([day, items]) => {
-      /* اول یک‌بازه‌ای‌ها، بعد دوبازه‌ای‌ها؛ داخل هر کدام به ترتیب کد پرسنلی */
-      items.filter(x => x.spans.length).slice().sort((a, b) => (a.spans.length - b.spans.length) || byPno(a, b)).forEach(x => {
-        const s1 = x.spans[0] || ['', ''], s2 = x.spans[1] || ['', ''];
-        const h1 = (s1[0] && s1[1]) ? (wrkDayHours(s1[0], s1[1]) || '') : '';
-        const h2 = (s2[0] && s2[1]) ? (wrkHours(s2[0], s2[1]) || '') : '';
-        aoa.push((multi ? [toFa(day)] : []).concat([++n, x.pno, x.name, x.role, x.spans.length === 1 ? 'یک بازه' : 'دو بازه',
-          s1[0], s1[1], h1, s2[0], s2[1], h2, Math.round(((+h1 || 0) + (+h2 || 0)) * 100) / 100]));
-      });
-    });
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    const off = multi ? 1 : 0;
-    wrkXlsTypes(sh, XLS_SPAN_TIME.map(c => c + off), [1 + off], 2);
-    sh['!cols'] = (multi ? [{wch:12}] : []).concat([5, 10, 24, 14, 10, 10, 10, 9, 10, 10, 9, 9].map(w => ({wch: w})));
-    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:2, c:0}, e:{r:2 + n, c:head.length - 1}})};
-    return sh;
-  }
+  /* برگهٔ «بازه‌ها»: سرش یک بار، سطرهای هر روز جدا اضافه می‌شود */
+  const XLS_SPAN = 'بازه‌ها';
+  const wrkSpanHead = multi => { const off = multi ? 1 : 0; return {name: XLS_SPAN, title: 1, head: 2, time: XLS_SPAN_TIME.map(c => c + off), num: [1 + off], w: (multi ? [12] : []).concat([5, 10, 24, 14, 10, 10, 10, 9, 10, 10, 9, 9]),
+    aoa: [['بازه‌های کارکرد — یک‌بازه‌ای‌ها و دوبازه‌ای‌ها'], [], (multi ? ['تاریخ'] : []).concat(XLS_SPAN_COLS)]}; };
+  /* اول یک‌بازه‌ای‌ها، بعد دوبازه‌ای‌ها؛ داخل هر کدام به ترتیب کد پرسنلی */
+  const wrkSpanRows = (day, items, n) => items.filter(x => x.spans.length).sort((a, b) => (a.spans.length - b.spans.length) || byPno(a, b)).map(x => {
+    const s1 = x.spans[0], s2 = x.spans[1] || ['', ''], h1 = wrkDayHours(s1[0], s1[1]) || '', h2 = s2[0] && s2[1] ? wrkHours(s2[0], s2[1]) || '' : '';
+    return (day ? [toFa(day)] : []).concat([++n, toEn(x.pno), x.name, x.role, x.spans.length === 1 ? 'یک بازه' : 'دو بازه', s1[0], s1[1], h1, s2[0], s2[1], h2, Math.round(((+h1 || 0) + (+h2 || 0)) * 100) / 100]); });
   const xlsSheetName = d => toFa(d).replace(/\//g, '-');
-  function xlsBookRtl(wb){ wb.Workbook = wb.Workbook || {}; wb.Workbook.Views = [{RTL: true}]; }
 
   function wrkHrsExcel(){
-    if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
-    const d = wrkDateVal();
-    const dMap = new Map(), oMap = new Map();
-    wrkData.daily.forEach((v, k) => dMap.set(k, v));
-    wrkData.ot.forEach((v, k) => oMap.set(k, v));
-    const items = wrkDayItems(d, dMap, oMap);
+    const d = wrkDateVal(), items = wrkDayItems(d, wrkData.daily, wrkData.ot);
     if(!items.length){ showDialog('warn','داده‌ای نیست','برای این تاریخ کارکردی ثبت نشده است.'); return; }
-    const wb = XLSX.utils.book_new(); xlsBookRtl(wb);
-    XLSX.utils.book_append_sheet(wb, wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(d)), xlsSheetName(d));
-    XLSX.utils.book_append_sheet(wb, wrkSpanSheetOf([[d, items]]), 'بازه‌ها');
-    XLSX.writeFile(wb, 'کارکرد کارگران - ' + xlsSheetName(d) + '.xlsx');
+    const S = wrkSpanHead(false); S.aoa.push(...wrkSpanRows('', items, 0));
+    return xlsSave('کارکرد کارگران - ' + xlsSheetName(d), [wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(d), xlsSheetName(d)), S], {free: true});
   }
 
   /* لیست حقوق: هر کارگری که در بازه در پروژه بوده، یک بار، با کارکرد و اطلاعات واریز */
@@ -730,50 +682,28 @@
         ib, ib ? (wfBank(ib) || '') : '', w.holder || (ib ? g.name : ''), +w.cash || '', g.join ? toFa(g.join) : '', g.left ? toFa(g.left) : '']); });
     const sum = k => L.reduce((t, g) => t + (+g[k] || 0), 0);
     aoa.push(['', '', 'جمع ' + toFa(L.length) + ' نفر', '', sum('days'), sum('off'), sum('fri'), r1(sum('hrs')), r1(sum('oth'))]);
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    wrkXlsTypes(sh, [], [1], 2);
-    sh['!cols'] = [5, 10, 24, 14, 9, 9, 7, 11, 12, 16, 9, 14, 30, 14, 22, 16, 11, 11].map(w => ({wch: w}));
-    sh['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:XLS_PAY_COLS.length - 1}}];
-    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:2, c:0}, e:{r:2 + L.length, c:XLS_PAY_COLS.length - 1}})};
-    return sh;
+    return {name: 'لیست حقوق', aoa, title: 1, head: 2, foot: 1, num: [1], w: [5, 10, 24, 14, 9, 9, 7, 11, 12, 16, 9, 14, 30, 14, 22, 16, 11, 11]};
   }
   const wrkRangeTag = (from, to) => xlsSheetName(from) + ' تا ' + xlsSheetName(to);
 
   /* اکسل بازهٔ انتخابی: اول لیست حقوق، بعد برگهٔ بازه‌ها، بعد هر روز برگهٔ خودش */
-  async function wrkHrsExcelMonth(onlyPay){
-    if(!window.XLSX){ showDialog('err','اکسل در دسترس نیست','کتابخانهٔ اکسل بارگذاری نشده.'); return; }
+  function wrkHrsExcelMonth(onlyPay){
     const days = wrkRangeDays();
     if(!days.length){ showDialog('warn','بازه درست نیست','تاریخ «از» و «تا» را بررسی کنید.'); return; }
-    const btn = document.getElementById(onlyPay ? 'wrkPayXls' : 'wrkHrsXlsM'), lbl = btn ? btn.textContent : '';
-    if(btn){ btn.disabled = true; btn.textContent = 'در حال گرفتن…'; }
-    try{
+    return xlsSave((onlyPay ? 'لیست حقوق کارگران - ' : 'کارکرد کارگران - ') + wrkRangeTag(days[0], days[days.length - 1]), async () => {
       /* شبا و اطلاعات واریز فقط برای کسی که اکسل مالی را می‌بیند */
-      const fin = !!(window.xlOk && window.xlOk());
-      if(onlyPay && !fin) return;
+      const fin = xlOk();
       if(fin){ try{ await wfLoad(true); workersAll.forEach(wfApply); }catch(e){} }
-      const {rows, daily, ot, from, to} = await wrkRangeAgg(days);
+      const {rows, dBy, oBy, from, to} = await wrkRangeAgg(days);
       if(!rows.length){ showDialog('warn','داده‌ای نیست','در این بازه کارگری در پروژه نبوده است.'); return; }
-      const wb = XLSX.utils.book_new(); xlsBookRtl(wb);
-      if(fin) XLSX.utils.book_append_sheet(wb, wrkPaySheetOf(rows, from, to), 'لیست حقوق');
-      if(onlyPay){ XLSX.writeFile(wb, 'لیست حقوق کارگران - ' + wrkRangeTag(from, to) + '.xlsx'); return; }
-      const byDay = (L, dd) => { const k = toEn(dd), m = new Map(); (L || []).forEach(r => { if(toEn(String(r.date_fa || '')) === k) m.set(wrkRowKey(r), r); }); return m; };
-      const perDay = [];
-      days.forEach(dd => {
-        const dMap = byDay(daily, dd), oMap = byDay(ot, dd);
-        const items = wrkDayItems(dd, dMap, oMap);
-        if(!items.length) return;
-        perDay.push([dd, items]);
-      });
-      if(perDay.length){
-        XLSX.utils.book_append_sheet(wb, wrkSpanSheetOf(perDay), 'بازه‌ها');
-        perDay.forEach(([dd, items]) =>
-          XLSX.utils.book_append_sheet(wb, wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(dd)), xlsSheetName(dd)));
-      }
-      XLSX.writeFile(wb, 'کارکرد کارگران - ' + wrkRangeTag(from, to) + '.xlsx');
-    }catch(err){
-      showDialog('err','گرفته نشد', friendlyErr(err));
-    }finally{
-      if(btn){ btn.disabled = false; btn.textContent = lbl; }
-    }
+      const pay = fin ? wrkPaySheetOf(rows, from, to) : null, none = new Map();
+      if(onlyPay) return [pay];
+      return (async function*(){
+        if(pay) yield pay;
+        yield wrkSpanHead(true); let n = 0;
+        for(const d of days){ const items = wrkDayItems(d, dBy.get(d) || none, oBy.get(d) || none); if(!items.length) continue;
+          const more = wrkSpanRows(d, items, n); n += more.length; yield {name: XLS_SPAN, more}; yield wrkSheetOf(items, 'کارکرد کارگران — ' + toFa(d), xlsSheetName(d)); }
+      })();
+    }, {free: !onlyPay});
   }
 

@@ -319,8 +319,8 @@
   window.xlSync = xlSync;
   document.addEventListener('click', e => { if(xlOk()) return; const t = e.target && e.target.closest && e.target.closest(XL_SEL); if(!t) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); xlNo(); }, true);
   document.addEventListener('change', e => { if(xlOk()) return; const t = e.target; if(t && t.matches && t.matches('input[type=file][accept*="xls"], input[type=file][accept*="csv"]')){ t.value = ''; e.stopImmediatePropagation(); xlNo(); } }, true);
-  /* خود کتابخانه هم: نوشتن و خواندن فایل بدون اجازه انجام نمی‌شود (هر دکمه‌ای که از قلم افتاده باشد) */
-  (function(){ const wrap = X => { if(!X || typeof X !== 'object') return X; ['writeFile', 'writeFileXLSX', 'read', 'readFile'].forEach(f => { const o = X[f]; if(typeof o !== 'function' || o.__xlg) return; const w = function(){ if(!xlOk() && !(Date.now() - (window.__xlFree || 0) < 120000)){ xlNo(); throw new Error('اکسل فقط با اجازهٔ مدیر سامانه'); } return o.apply(this, arguments); }; w.__xlg = 1; try{ X[f] = w; }catch(e){} }); return X; };
+  /* خود کتابخانه هم: خواندن فایل بدون اجازه انجام نمی‌شود (هر دکمه‌ای که از قلم افتاده باشد)؛ ساختن فایل را xlsSave می‌پرسد */
+  (function(){ const wrap = X => { if(!X || typeof X !== 'object') return X; ['read', 'readFile'].forEach(f => { const o = X[f]; if(typeof o !== 'function' || o.__xlg) return; const w = function(){ if(!xlOk()){ xlNo(); throw new Error('اکسل فقط با اجازهٔ مدیر سامانه'); } return o.apply(this, arguments); }; w.__xlg = 1; try{ X[f] = w; }catch(e){} }); return X; };
     let cur = window.XLSX;
     try{ Object.defineProperty(window, 'XLSX', {configurable: true, get(){ return wrap(cur); }, set(v){ cur = v; }}); }catch(e){} })();
   uiSync(xlSync, 5000);

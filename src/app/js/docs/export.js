@@ -85,19 +85,8 @@
   }
 
   function admExportXls(which){
-    if(!window.XLSX){ showDialog('err', 'اکسل در دسترس نیست', 'کتابخانهٔ اکسل بارگذاری نشده است.'); return; }
     if(!adminLoaded){ showDialog('err', 'هنوز آماده نیست', 'چند لحظه صبر کنید تا موارد دفتر فنی دریافت شوند.'); return; }
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = {Views: [{RTL: true}]};
-    admXKinds(which).forEach(k => {
-      const aoa = admXAoa(k);
-      const sh = XLSX.utils.aoa_to_sheet(aoa);
-      sh['!cols'] = aoa[0].map((h, j) => ({wch: Math.min(40, Math.max(10, String(h).length + 2,
-        ...aoa.slice(1, 60).map(row => String(row[j] == null ? '' : row[j]).length + 2)))}));
-      sh['!views'] = [{RTL: true}];
-      XLSX.utils.book_append_sheet(wb, sh, KIND_LABEL[k] || k);
-    });
-    XLSX.writeFile(wb, admXName(which) + '.xlsx');
+    return xlsSave(admXName(which), admXKinds(which).map(k => { const aoa = admXAoa(k); return {name: KIND_LABEL[k] || k, aoa, w: xlsWidths(aoa, 40)}; }));
   }
 
   function admExportPdf(which){

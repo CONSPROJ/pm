@@ -11,11 +11,6 @@
     doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'};
   const XL_T = {text:'متن', num:'عدد', money:'مبلغ به ریال (اگر سرستون «تومان» دارد خودکار ×۱۰)', date:'تاریخ شمسی، مثل ۱۴۰۵/۰۸/۱۴', sel:'یکی از مقادیر مجاز', who:'نام و نام خانوادگی یکی از افراد سامانه'};
   const xlNk = v => normKey(String(v == null ? '' : v)).replace(/[*✎\s‌:]/g, '');
-  const xlStamp = () => toFa(todayShamsi()).replace(/\//g, '-');
-  function xlReady(){ if(window.XLSX) return true; showDialog('warn', 'کمی صبر کنید', 'ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره بزنید.'); return false; }
-  /* به‌جای پیام «کمی صبر کنید»، کتابخانه همان لحظه بارگذاری و منتظر می‌ماند */
-  async function xlEnsure(){ if(window.XLSX) return true; try{ await Promise.race([window.dcXlsxReady ? window.dcXlsxReady() : Promise.reject(), new Promise((r, j) => setTimeout(j, 20000))]); }catch(e){} return window.XLSX ? true : xlReady(); }
-  function xlBook(){ const wb = XLSX.utils.book_new(); wb.Workbook = {Views: [{RTL: true}]}; return wb; }
   function xlGuide(spec, extra){
     const C = spec.cols || [];
     const aoa = [['راهنمای فایل «' + spec.title + '»'], ['سامانهٔ پروژه · ' + toFa(todayShamsi())], [''],
@@ -28,22 +23,16 @@
      'مبلغ‌ها به ریال؛ جداکنندهٔ هزارگان، «ریال»، «تومان» (خودکار ×۱۰)، «میلیون» و «میلیارد» هم خوانده می‌شود.',
      'ردیف خالی نادیده گرفته می‌شود. پیش از ثبت، سامانه همهٔ ردیف‌ها را با خطاهایشان نشان می‌دهد.']
       .concat(spec.notes || []).concat(extra || []).forEach((t, i) => aoa.push([toFa(i + 1) + ') ' + t]));
-    const sh = XLSX.utils.aoa_to_sheet(aoa); sh['!cols'] = [{wch: 24}, {wch: 8}, {wch: 30}, {wch: 40}, {wch: 22}, {wch: 60}];
-    sh['!merges'] = [{s: {r: 0, c: 0}, e: {r: 0, c: 5}}, {s: {r: 1, c: 0}, e: {r: 1, c: 5}}]; return sh;
+    return {name: 'راهنما', aoa, w: [24, 8, 30, 40, 22, 60], title: 1};
   }
   function xlDataSheet(spec, rows){
     const C = spec.cols || [], head = C.map(c => c.t + (c.req ? ' *' : ''));
     const aoa = [head].concat(rows.map(o => C.map(c => { let v = c.out ? c.out(o) : o[c.k]; if(v == null) v = ''; if(c.type === 'date' && v) v = toFa(normDate(v) || v); return v; })));
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    sh['!cols'] = C.map((c, j) => ({wch: Math.min(48, Math.max(c.w || 10, String(head[j]).length + 2, ...aoa.slice(1, 80).map(r => String(r[j] == null ? '' : r[j]).length + 2)))}));
-    if(aoa.length > 1 || C.length) sh['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: Math.max(0, aoa.length - 1), c: Math.max(0, C.length - 1)}})};
-    return sh;
+    const W = xlsWidths(aoa); return {name: spec.sheet || spec.title, aoa, head: 0, w: C.map((c, j) => Math.max(c.w || 10, W[j]))};
   }
   function xlWrite(spec, rows, tpl){
-    const wb = xlBook();
-    XLSX.utils.book_append_sheet(wb, xlDataSheet(spec, rows), (spec.sheet || spec.title).slice(0, 30));
-    XLSX.utils.book_append_sheet(wb, xlGuide(spec, tpl ? ['این فایل نمونهٔ خالی است: ردیف‌ها را زیر سرستون‌ها پر کنید و در همان بخش «ورود از اکسل» بزنید.'] : ['این فایل خروجی داده‌های فعلی است و همین قالب برای ورود هم پذیرفته می‌شود.']), 'راهنما');
-    XLSX.writeFile(wb, (tpl ? 'نمونهٔ ورود - ' : '') + spec.title + ' - ' + xlStamp() + '.xlsx');
+    return xlsSave((tpl ? 'نمونهٔ ورود - ' : '') + spec.title + ' - ' + xlsDay(), async () => [xlDataSheet(spec, typeof rows === 'function' ? await rows() : rows),
+      xlGuide(spec, tpl ? ['این فایل نمونهٔ خالی است: ردیف‌ها را زیر سرستون‌ها پر کنید و در همان بخش «ورود از اکسل» بزنید.'] : ['این فایل خروجی داده‌های فعلی است و همین قالب برای ورود هم پذیرفته می‌شود.'])]);
   }
   /* ====== ورود اکسل برای فایل‌های قدیمی کاربران ======
      فایل‌های قدیمی هر کدام سرستون خودشان را دارند («پیمانکار»، «ش.ق»، «مبلغ (تومان)»…)، عنوان و ردیف خالی بالای جدول،
@@ -276,14 +265,13 @@
     if(a === 'sub'){ const k = b.dataset.k; if(XL_SPECS[k]){ xl.k = k; xl.spec = XL_SPECS[k]; xl.res = null;
       if(xl.src && xl.spec.cols){ xlFit(xl.spec, xl.src); xlParse(xl.spec); } else xl.src = null; xlPaint(); } return; }
     if(a === 'sheet'){ xlFit(S, xl.src, +b.dataset.i); xlParse(S); xlPaint(); return; }
-    if(!(await xlEnsure())) return;
     if(a === 'tpl'){ xlWrite(S, [], true); return; }
-    if(a === 'bad'){ const C = S.cols || [], wb = xlBook();
+    if(a === 'bad'){ const C = S.cols || [];
       const aoa = [C.map(c => c.t).concat(['خطا', 'سطر در فایل اصلی'])].concat(xl.res.rows.filter(r => Object.keys(r.err).length).map(r => C.map(c => r.raw[c.k] || '').concat([Object.keys(r.err).map(k => (C.find(c => c.k === k) || {}).t + ': ' + r.err[k]).join('؛ '), toFa(r.line)])));
-      const sh = XLSX.utils.aoa_to_sheet(aoa); sh['!cols'] = aoa[0].map(() => ({wch: 22})); XLSX.utils.book_append_sheet(wb, sh, 'خطادار'); XLSX.writeFile(wb, 'ردیف‌های خطادار - ' + S.title + ' - ' + xlStamp() + '.xlsx'); return; }
+      xlsSave('ردیف‌های خطادار - ' + S.title + ' - ' + xlsDay(), [{name: 'خطادار', aoa, w: aoa[0].map(() => 22)}]); return; }
     if(a === 'exp'){
       if(S.custom && S.custom.exp){ try{ await S.custom.exp(); }catch(e){ showDialog('err', 'دانلود نشد', friendlyErr(e)); } return; }
-      b.disabled = true; try{ const rows = S.rows ? await S.rows() : []; if(S.cols) xlWrite(S, rows, false); else if(S.tables) xlTables(S); }catch(e){ showDialog('err', 'دانلود نشد', friendlyErr(e)); } b.disabled = false; return; }
+      b.disabled = true; try{ if(S.cols) await xlWrite(S, S.rows || [], false); else if(S.tables) await xlTables(S); }catch(e){ showDialog('err', 'دانلود نشد', friendlyErr(e)); } b.disabled = false; return; }
     if(a === 'save'){
       const G = xl.res.rows.filter(xlNew), U = S.update ? xl.res.rows.filter(xlUpd) : []; if((!G.length && !U.length) || xl.busy) return;
       xl.busy = true; b.disabled = true; const pg = document.querySelector('#xlhB .xlh-prog'); if(pg) pg.hidden = false;
@@ -311,12 +299,11 @@
   function xlTables(S){
     const host = document.getElementById(S.area); const T = host ? Array.from(host.querySelectorAll('table')).filter(t => t.offsetParent) : [];
     if(!T.length){ showDialog('warn', 'جدولی نیست', 'در این صفحه جدولی برای دانلود پیدا نشد.'); return; }
-    const wb = xlBook(), cols = [];
+    const out = [], cols = [];
     T.slice(0, 12).forEach((t, i) => { const aoa = Array.from(t.rows).map(r => Array.from(r.cells).map(c => toFa(c.innerText.replace(/\s+/g, ' ').trim())));
-      const sh = XLSX.utils.aoa_to_sheet(aoa); sh['!cols'] = (aoa[0] || []).map(() => ({wch: 18}));
-      XLSX.utils.book_append_sheet(wb, sh, ((t.closest('[data-title]') || {}).dataset || {}).title || ('جدول ' + toFa(i + 1))); (aoa[0] || []).forEach(h => { if(h && cols.indexOf(h) === -1) cols.push(h); }); });
-    XLSX.utils.book_append_sheet(wb, xlGuide({title: S.title, cols: cols.map(t => ({t, help: 'همان ستون صفحه'}))}, ['این خروجی همان جدول‌هایی است که الان در صفحه می‌بینید.']), 'راهنما');
-    XLSX.writeFile(wb, S.title + ' - ' + xlStamp() + '.xlsx');
+      out.push({name: ((t.closest('[data-title]') || {}).dataset || {}).title || ('جدول ' + toFa(i + 1)), aoa, w: (aoa[0] || []).map(() => 18)}); (aoa[0] || []).forEach(h => { if(h && cols.indexOf(h) === -1) cols.push(h); }); });
+    out.push(xlGuide({title: S.title, cols: cols.map(t => ({t, help: 'همان ستون صفحه'}))}, ['این خروجی همان جدول‌هایی است که الان در صفحه می‌بینید.']));
+    return xlsSave(S.title + ' - ' + xlsDay(), out);
   }
   function xlOpen(k){
     if(k === 'doc:cur') k = 'doc:' + (ADM_ORDER.indexOf(admCat) !== -1 ? admCat : 'contract');

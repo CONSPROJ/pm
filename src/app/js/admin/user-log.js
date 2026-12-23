@@ -377,21 +377,12 @@
       const aoa = [['تاریخ','ساعت (سرور)','کاربر','کار','بخش','مورد','تغییرات (قبل ← بعد)','دستگاه','IP','منبع','شمارهٔ رویداد']].concat(list.map(x => [stampFa(x.at), ulxClock(x.at, true), x.who,
         (ULX_VERB[x.op] || [x.op, x.op])[1], x.kind, x.title || x.txt || '', x.ch.map(c => c.l + ': ' + ulxVal(c.a) + ' ← ' + ulxVal(c.b)).join(' | '), x.dev || '', x.ip || '',
         x.src === 'srv' ? 'ثبت سرور' : x.src === 'msg' ? 'پیام‌ها' : 'ردیف ثبت‌شده', x.src === 'srv' ? x.id.slice(1) : '']));
-      if(window.XLSX){
-        const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = [{wch:12},{wch:10},{wch:22},{wch:10},{wch:16},{wch:40},{wch:70},{wch:18},{wch:16},{wch:12},{wch:12}];
-        XLSX.utils.book_append_sheet(wb, ws, 'لاگ کاربران');
-        if(ulx.ses && ulx.ses.length){
-          const sa = [['کاربر','تاریخ ورود','ساعت ورود','ساعت خروج / آخرین فعالیت','وضعیت','زمان فعال (دقیقه)','بخش‌های دیده‌شده','دستگاه','IP','شناسهٔ نشست']].concat(ulx.ses.map(x => [x.who, stampFa(x.started_at), ulxClock(x.started_at, true),
-            x.online ? 'آنلاین' : ulxClock(x.ended_at || x.last_at, true), ulxSesState(x)[1], Math.round((+x.active_sec || 0) / 60),
-            Object.keys(x.views || {}).map(k => k + (x.views[k] > 1 ? ' ×' + x.views[k] : '')).join('، '), audDevice(x.ua), x.ip || '', x.sid]));
-          const ws2 = XLSX.utils.aoa_to_sheet(sa); ws2['!cols'] = [{wch:22},{wch:12},{wch:10},{wch:14},{wch:14},{wch:10},{wch:40},{wch:18},{wch:16},{wch:26}];
-          XLSX.utils.book_append_sheet(wb, ws2, 'ورود و خروج');
-        }
-        XLSX.writeFile(wb, 'لاگ کاربران - ' + toFa(todayShamsi()).replace(/\//g,'-') + '.xlsx');
-      }else{
-        downloadBlob(new Blob(['\ufeff' + aoa.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}), 'لاگ کاربران.csv');
-      }
+      const S = [{name: 'لاگ کاربران', aoa, w: [12, 10, 22, 10, 16, 40, 70, 18, 16, 12, 12]}];
+      if(ulx.ses && ulx.ses.length) S.push({name: 'ورود و خروج', w: [22, 12, 10, 14, 14, 10, 40, 18, 16, 26],
+        aoa: [['کاربر','تاریخ ورود','ساعت ورود','ساعت خروج / آخرین فعالیت','وضعیت','زمان فعال (دقیقه)','بخش‌های دیده‌شده','دستگاه','IP','شناسهٔ نشست']].concat(ulx.ses.map(x => [x.who, stampFa(x.started_at), ulxClock(x.started_at, true),
+          x.online ? 'آنلاین' : ulxClock(x.ended_at || x.last_at, true), ulxSesState(x)[1], Math.round((+x.active_sec || 0) / 60),
+          Object.keys(x.views || {}).map(k => k + (x.views[k] > 1 ? ' ×' + x.views[k] : '')).join('، '), audDevice(x.ua), x.ip || '', x.sid]))});
+      xlsSave('لاگ کاربران - ' + xlsDay(), S);
     }
   });
   document.addEventListener('input', e => {

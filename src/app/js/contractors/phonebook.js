@@ -58,21 +58,14 @@
     return out;
   }
   function ctdExport(){
-    if(typeof XLSX === 'undefined'){ showDialog('warn','کمی صبر کنید','ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره بزنید.'); return; }
     const ents = ctdEntities().sort((a, b) => a.canon.localeCompare(b.canon, 'fa'));
     const aoa = [CTD_COLS].concat(ents.map(e => { const c = ctrContactOf(e.canon) || {}; const p = c.p || [];
       const cs = ctrContractsOf(e.canon), T = ctrDocsCalc(e.canon, ctrTagsOf(c.ct)).tot;
       return [e.canon, ctrCanon(e.canon), ctrNamesOf(e.canon).join(' | '), c.cn || '', c.d || '', ctrTagsOf(c.s).join('، '), (e.skills && e.skills.size ? Array.from(e.skills.keys()).join('، ') : ''),
         cs.auto.concat(cs.man).join(' | '), c.c || '', p[0] || '', p.slice(1).join(' / '), c.w || '', c.e || '', c.a || '', c.n || '',
         T.ns || '', T.billed ? Math.round(T.billed / 10) : '', T.paid ? Math.round(T.paid / 10) : '', ctrTypeLabel(c.t || e.pty || 'ctr'), c.nid || '', c.eco || '', c.iban || '', c.bank || '', c.hol || '']; }));
-    const sh = XLSX.utils.aoa_to_sheet(aoa);
-    sh['!cols'] = [{wch:26}, {wch:26}, {wch:40}, {wch:28}, {wch:14}, {wch:26}, {wch:26}, {wch:40}, {wch:20}, {wch:15}, {wch:18}, {wch:15}, {wch:26}, {wch:30}, {wch:30}, {wch:12}, {wch:18}, {wch:18}, {wch:18}, {wch:16}, {wch:16}, {wch:30}, {wch:16}, {wch:22}];
-    sh['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0, c:0}, e:{r:aoa.length - 1, c:CTD_COLS.length - 1}})};
-    /* تلفن‌ها متن بمانند تا صفرِ اول نیفتد */
-    for(let r = 1; r < aoa.length; r++) [9, 10, 11, 19, 20, 21].forEach(c => { const ad = XLSX.utils.encode_cell({r, c}); if(sh[ad]) sh[ad] = {t:'s', v: String(sh[ad].v)}; });
-    const wb = XLSX.utils.book_new(); try{ xlsBookRtl(wb); }catch(e){}
-    XLSX.utils.book_append_sheet(wb, sh, 'تماس پیمانکاران');
-    XLSX.writeFile(wb, 'تماس پیمانکاران - ' + toFa(todayShamsi()).replace(/\//g, '-') + '.xlsx');
+    /* تلفن‌ها و شناسه‌ها متن بمانند تا صفرِ اول نیفتد */
+    return xlsSave('تماس پیمانکاران - ' + xlsDay(), [{name: 'تماس پیمانکاران', aoa, head: 0, text: [9, 10, 11, 19, 20, 21], w: [26, 26, 40, 28, 14, 26, 26, 40, 20, 15, 18, 15, 26, 30, 30, 12, 18, 18, 18, 16, 16, 30, 16, 22]}]);
   }
   /* نوع طرف از متن اکسل (پیمانکار، مشاور، کارفرما، مالک، تأمین‌کننده) */
   function ctdTypeKey(v){ v = String(v || '').replace(/[\s‌]+/g, ''); if(!v) return '';
@@ -98,17 +91,10 @@
     ['بانک / صاحب حساب', 'اختیاری', 'نام بانک و نامی که حساب به آن است.', 'ملت · شرکت آرمان سازه'],
     ['ستون‌های گزارشی', 'فقط خواندنی', 'تخصص‌های دیده‌شده در گزارش‌ها، شمار و جمع صورت وضعیت و پرداخت‌شده فقط برای دیدن‌اند و هنگام بارگذاری نادیده گرفته می‌شوند.', '']];
   function ctdTemplate(){
-    if(typeof XLSX === 'undefined'){ showDialog('warn','کمی صبر کنید','ابزار اکسل هنوز بارگذاری نشده؛ چند ثانیه بعد دوباره بزنید.'); return; }
     const ex = {};  CTD_GUIDE.forEach(g => { ex[g[0]] = g[3]; });
     const cols = CTD_COLS.filter(c => !/دیده‌شده|شمار صورت|جمع صورت|پرداخت‌شده/.test(c));
-    const sh = XLSX.utils.aoa_to_sheet([cols, cols.map(c => ex[c] || '')]);
-    sh['!cols'] = cols.map(c => ({wch: Math.max(14, Math.min(40, String(ex[c] || c).length + 4))}));
-    cols.forEach((c, i) => { if(/تلفن|واتساپ/.test(c)){ const ad = XLSX.utils.encode_cell({r: 1, c: i}); if(sh[ad]) sh[ad] = {t: 's', v: String(sh[ad].v)}; } });
-    const g = XLSX.utils.aoa_to_sheet([['ستون', 'وضعیت', 'توضیح', 'نمونه']].concat(CTD_GUIDE).concat([[], ['قاعده‌ها'], ['سطر اول باید سرتیتر باشد؛ ترتیب ستون‌ها و ستون اضافه مهم نیست.'], ['خانهٔ خالی اطلاعات قبلی را پاک نمی‌کند.'], ['پیش از ذخیره، خلاصهٔ تغییرات نشان داده می‌شود و باید تأیید کنید.'], ['سطر نمونه را پیش از بارگذاری پاک یا با اطلاعات واقعی جایگزین کنید.']]));
-    g['!cols'] = [{wch: 18}, {wch: 12}, {wch: 70}, {wch: 30}];
-    const wb = XLSX.utils.book_new(); try{ xlsBookRtl(wb); }catch(e){}
-    XLSX.utils.book_append_sheet(wb, sh, 'پرونده‌ها'); XLSX.utils.book_append_sheet(wb, g, 'راهنما');
-    XLSX.writeFile(wb, 'الگوی پرونده‌ها.xlsx');
+    return xlsSave('الگوی پرونده‌ها', [{name: 'پرونده‌ها', aoa: [cols, cols.map(c => ex[c] || '')], w: cols.map(c => Math.max(14, Math.min(40, String(ex[c] || c).length + 4)))},
+      {name: 'راهنما', w: [18, 12, 70, 30], aoa: [['ستون', 'وضعیت', 'توضیح', 'نمونه']].concat(CTD_GUIDE).concat([[], ['قاعده‌ها'], ['سطر اول باید سرتیتر باشد؛ ترتیب ستون‌ها و ستون اضافه مهم نیست.'], ['خانهٔ خالی اطلاعات قبلی را پاک نمی‌کند.'], ['پیش از ذخیره، خلاصهٔ تغییرات نشان داده می‌شود و باید تأیید کنید.'], ['سطر نمونه را پیش از بارگذاری پاک یا با اطلاعات واقعی جایگزین کنید.']])}]);
   }
   function ctdXlHtml(ed, nAll){
     const I = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
