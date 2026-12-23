@@ -87,13 +87,16 @@
   window.mdrOpen = mdrOpen;
 
   /* ====== تطبیق مصرف مصالح ======
-     رسیده (کنترل ورود مصالح: پذیرفته، مشروط، ثبت در انبار) − موجودی شمارش‌شده = مصرف واقعی؛ در برابر مقدار لازم طبق متره → درصد پرت.
+     رسیده (بارهای پذیرفته و رسیدهای مستقیم انبار) − موجودی انبار = مصرف واقعی؛ در برابر مقدار لازم طبق متره → درصد پرت. حساب در lib/materials.
      مقدار متره، موجودی و پرت مجاز هر قلم در lists با نوع «تطبیق مصرف» (شناسه = نام قلم|واحد). */
   const RCN_K = 'تطبیق مصرف';
   const rcnKey = (it, u) => (String(it || '').trim().replace(/\s+/g, ' ') + '|' + String(u || '').trim()).slice(0, 120);
+  const rcnLoad = () => Promise.all([fxList(REGS.mrc.kind, true).catch(() => []), fxList(RCN_K, true).catch(() => []), whLoad().catch(() => null)]);
+  const rcnRows = () => { const out = new Map(); whLoansOpen().forEach(x => x.left.forEach(l => out.set(l.c, (out.get(l.c) || 0) + l.q)));
+    return matUse({mrc: fxC.get(REGS.mrc.kind) || [], moves: wh.moves, items: wh.items, saved: fxC.get(RCN_K) || [], stock: c => whStock(c) + (out.get(c) || 0), key: rcnKey}); };
   async function rcnOpen(){
     const m = fxModal('rcnM', 'تطبیق مصرف مصالح', 'رسیده − موجودی = مصرف واقعی؛ در برابر متره و پرت مجاز', '<div class="fx-wait">در حال دریافت…</div>', true);
-    await Promise.all([fxList(REGS.mrc.kind, true), fxList(RCN_K, true)]);
+    await rcnLoad();
     if(!m.__on){ m.__on = 1;
       m.addEventListener('change', async e => { const i = e.target; if(!i.matches('[data-rcn]')) return; const [key, f] = i.dataset.rcn.split('§');
         const cur = ((fxC.get(RCN_K) || []).find(x => x.id === key) || {}).o || {}; const v = toEn(i.value).replace(/[^\d.]/g, '');
@@ -339,23 +342,19 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wxopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); if(window.regOpen && REGS.dly) regOpen('dly'); else wxOpen(); }, true);
   function rcnPaint(keepFocus){
     const m = document.getElementById('rcnM'); if(!m) return; const B = m.querySelector('.fx-bd'), q = (m.__q || '').toLowerCase();
-    const G = new Map(); (fxC.get(REGS.mrc.kind) || []).forEach(x => { const o = x.o; if(['acc', 'cond', 'wh'].indexOf(o.st) === -1 || !o.item) return; const k = rcnKey(o.item, o.u);
-      if(!G.has(k)) G.set(k, {it: String(o.item).trim(), u: o.u || '', rec: 0, n: 0, last: ''}); const g = G.get(k); g.rec += +toEn(o.q || 0) || 0; g.n++; if(String(o.date || '') > g.last) g.last = o.date || ''; });
-    (fxC.get(RCN_K) || []).forEach(x => { if(!G.has(x.id)){ const [it, u] = x.id.split('|'); G.set(x.id, {it, u: u || '', rec: 0, n: 0, last: ''}); } });
     const ed = regCan('reg.rcn'), num = v => { const n = +v; return isFinite(n) && n ? toFa((Math.round(n * 100) / 100).toLocaleString('en-US')) : '—'; };
-    const rows = Array.from(G, ([k, g]) => { const c = ((fxC.get(RCN_K) || []).find(x => x.id === k) || {}).o || {}; const th = +c.th || 0, stk = +c.stk || 0, al = c.al === '' || c.al == null ? 5 : +c.al;
-      const use = g.rec - stk, w = th ? (use - th) / th * 100 : null; return {k, g, c, th, stk, al, use, w, bad: w != null && w > al}; })
+    const rows = rcnRows()
       .filter(r => !q || r.g.it.toLowerCase().indexOf(q) !== -1).sort((a, b) => (b.bad - a.bad) || ((b.w || -1e9) - (a.w || -1e9)) || a.g.it.localeCompare(b.g.it, 'fa'));
-    const inp = (r, f, v) => '<input class="rcn-in" inputmode="decimal" data-rcn="' + esc(r.k) + '§' + f + '" value="' + (v === '' || v == null ? '' : esc(toFa(v))) + '"' + (ed ? '' : ' disabled') + '>';
+    const inp = (r, f, v, ph) => '<input class="rcn-in" inputmode="decimal" placeholder="' + esc(ph || '') + '" data-rcn="' + esc(r.k) + '§' + f + '" value="' + (v === '' || v == null ? '' : esc(toFa(v))) + '"' + (ed ? '' : ' disabled') + '>';
     const bad = rows.filter(r => r.bad).length;
     B.innerHTML = '<div class="rg-tools"><label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" data-rcnq placeholder="جست‌وجوی قلم…" value="' + esc(m.__q || '') + '"></label></div>'
       + (rows.length ? '<div class="rg-sum' + (bad ? ' bad' : '') + '">' + toFa(rows.length) + ' قلم' + (bad ? ' · ' + toFa(bad) + ' قلم بیش از پرت مجاز' : ' · همه در محدودهٔ مجاز') + '</div>'
-        + '<div class="rcn-w"><table class="rcn"><thead><tr><th>قلم</th><th>واحد</th><th>رسیده</th><th>موجودی شمارش‌شده</th><th>مصرف واقعی</th><th>لازم طبق متره</th><th>پرت مجاز٪</th><th>پرت</th></tr></thead><tbody>'
+        + '<div class="rcn-w"><table class="rcn"><thead><tr><th>قلم</th><th>واحد</th><th>رسیده</th><th>موجودی</th><th>مصرف واقعی</th><th>لازم طبق متره</th><th>پرت مجاز٪</th><th>پرت</th></tr></thead><tbody>'
         + rows.map(r => '<tr class="' + (r.bad ? 'bad' : '') + '"><td><b>' + esc(r.g.it) + '</b>' + (r.g.n ? '<small>' + toFa(r.g.n) + ' محموله' + (r.g.last ? ' · آخرین ' + toFa(r.g.last) : '') + '</small>' : '') + '</td><td>' + esc(r.g.u) + '</td><td>' + num(r.g.rec) + '</td>'
-          + '<td>' + inp(r, 'stk', r.c.stk) + '</td><td>' + num(r.use) + '</td><td>' + inp(r, 'th', r.c.th) + '</td><td>' + inp(r, 'al', r.c.al == null ? '' : r.c.al) + '</td>'
+          + '<td>' + inp(r, 'stk', r.c.stk, r.auto == null ? '' : toFa(r.auto)) + '</td><td>' + num(r.use) + '</td><td>' + inp(r, 'th', r.c.th) + '</td><td>' + inp(r, 'al', r.c.al == null ? '' : r.c.al) + '</td>'
           + '<td class="rcn-w0">' + (r.w == null ? '<small>متره را وارد کنید</small>' : '<b>' + (r.w > 0 ? '+' : '') + toFa(r.w.toFixed(1)) + '٪</b>') + '</td></tr>').join('') + '</tbody></table></div>'
-        + '<small class="rg-h">مقدار «رسیده» از کنترل ورود مصالح (پذیرفته، مشروط و ثبت در انبار) جمع می‌شود. پرت منفی یعنی مصرف کمتر از متره (احتمال کم‌کاری یا خطای متره).</small>'
-      : '<div class="fx-e">هنوز محمولهٔ پذیرفته‌ای در «کنترل ورود مصالح» نیست.</div>');
+        + '<small class="rg-h">«رسیده» جمع بارهای پذیرفته و رسیدهای مستقیم انبار است؛ «موجودی» از خود انبار می‌آید و اگر عددی بنویسید همان حساب می‌شود. پرت منفی یعنی مصرف کمتر از متره (احتمال کم‌کاری یا خطای متره).</small>'
+      : '<div class="fx-e">هنوز بار پذیرفته یا رسید انباری ثبت نشده.</div>');
     if(keepFocus){ const i = B.querySelector('[data-rcnq]'); if(i){ i.focus(); const n = i.value.length; try{ i.setSelectionRange(n, n); }catch(e){} } }
   }
   /* مجوزهای فعال یک طبقه (برای نمایش در کارت طبقه و برنامهٔ سه‌هفته‌ای) */

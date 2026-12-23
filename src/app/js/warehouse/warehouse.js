@@ -97,7 +97,7 @@
     const mine = wh.reqs.filter(r => nameKey(r.by) === nameKey(activeUserName()) && (r.st === 'در انتظار تأیید' || r.st === 'تأیید شد')).length
       + wh.moves.filter(m => (m.t === 'out' || m.t === 'loan') && !m.recv && nameKey(m.to) === nameKey(activeUserName())).length;
     const T = whMgr()
-      ? [['stock','موجودی'], ['in','رسید کالا'], ['out','حواله و امانت'], ['req','درخواست‌ها', pend], ['moves','گردش اسناد'], ['mine','درخواست من', mine]]
+      ? [['stock','موجودی'], ['in','رسید کالا', whMrOpen().length], ['out','حواله و امانت'], ['req','درخواست‌ها', pend], ['moves','گردش اسناد'], ['mine','درخواست من', mine]]
       : [['ask','درخواست کالا'], ['mine','درخواست‌های من', mine], ['stock','موجودی']];
     if(!wh.tab || !T.some(x => x[0] === wh.tab)) wh.tab = T[0][0];
     return T.map(([k, t, n]) => '<button type="button" class="kcap sm' + (wh.tab === k ? ' on' : '') + '" data-whtab="' + k + '">' + t + (n ? '<i class="wh-n">' + toFa(n) + '</i>' : '') + '</button>').join('');
@@ -124,6 +124,7 @@
       + '<button type="button" data-whf="low" class="' + (wh.f === 'low' ? 'on' : '') + (lowAll.length ? '' : ' is-zero') + '">زیر حد سفارش <em>' + toFa(lowAll.length) + '</em></button>'
       + groups.map(g => '<button type="button" data-whg="' + esc(g) + '" class="' + (wh.g === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>'
       + (mgr && lowAll.length ? '<div class="wh-low"><span><b>' + toFa(lowAll.length) + ' کالا به حد سفارش رسیده</b><small>' + esc(lowAll.slice(0, 3).map(i => i.n).join('، ')) + (lowAll.length > 3 ? '…' : '') + '</small></span><button type="button" class="dz-b pri" data-whbuy="1">ساخت درخواست خرید</button></div>' : '')
+      + (mgr && whMrOpen().length ? '<div class="wh-low info"><span><b>' + toFa(whMrOpen().length) + ' بار رسیده هنوز رسید انبار ندارد</b><small>' + esc(whMrOpen().slice(0, 3).map(x => x.o.item).join('، ')) + '</small></span><button type="button" class="dz-b pri" data-whgoin="1">ثبت رسید</button></div>' : '')
       + (wh.draft && wh.draft.kind === 'item' ? whItemFormHtml() : '')
       + (L.length ? '<div class="atb-wrap">' + '<button type="button" class="ft-btn" data-ftfull aria-label="نمای جدول کامل" title="نمای جدول کامل">' + FT_I + '</button><table class="atb wh-t"><thead><tr><th class="wide">کالا</th><th class="wh-hm">کد</th><th class="wh-hm">گروه</th><th class="num">موجودی</th><th class="num wh-hm">حد سفارش</th><th class="wh-hm">آخرین گردش</th>' + (mgr ? '<th></th>' : '') + '</tr></thead><tbody>'
           + L.map(({i, s}) => { const lm = whLastMove(i.c), low = i.min > 0 && s <= i.min;
@@ -159,20 +160,22 @@
       + '<label class="te-f"><u>محل نگهداری</u><input type="text" data-whi="loc" value="' + esc(D.loc || '') + '" placeholder="قفسه، کانتینر…"></label>'
       + '</div><div class="wh-foot">' + (D.edit ? '<button type="button" class="mini" data-whitemoff="1">' + (D.off ? 'فعال کردن' : 'غیرفعال کردن') + '</button>' : '') + '<button type="button" class="send rf-go" data-whsaveitem="1">' + (D.edit ? 'ذخیرهٔ کالا' : 'افزودن کالا') + '</button></div></div>';
   }
+  const whUnitIn = u => '<input type="text" class="wh-lun" data-list="whUnitList" autocomplete="off" placeholder="واحد" aria-label="واحد" value="' + esc(u || '') + '">';
   /* ردیف اقلام در رسید، حواله و درخواست */
   function whLineHtml(l, i, opt){
     const it = whItem(l.c), s = it ? whStock(it.c) : null;
     return '<div class="wh-ln" data-whl="' + i + '"><span class="prf-n">' + toFa(i + 1) + '</span>'
       + '<input type="text" class="wh-li" data-list="whItemList" autocomplete="off" value="' + esc(it ? it.n + ' — ' + it.c : (l.d || '')) + '" placeholder="' + (opt && opt.free ? 'کالا از فهرست، یا نام تازه' : 'کالا از فهرست انبار') + '">'
       + '<input type="text" class="wh-lq" inputmode="decimal" value="' + esc(l.q ? toFa(l.q) : '') + '" placeholder="مقدار">'
-      + '<span class="wh-lu">' + esc((it && it.u) || l.u || '') + (s != null && opt && opt.stock ? '<small>موجودی ' + whFmt(s) + '</small>' : '') + '</span>'
+      + '<span class="wh-lu"' + (opt && opt.free ? ' data-free="1"' : '') + '>' + (!it && opt && opt.free ? whUnitIn(l.u) : esc((it && it.u) || l.u || '')) + (s != null && opt && opt.stock ? '<small>موجودی ' + whFmt(s) + '</small>' : '') + '</span>'
       + '<button type="button" class="wh-x" data-whlrm="' + i + '" aria-label="حذف ردیف">' + WH_I.x + '</button></div>';
   }
   function whReadLines(host){
     return Array.from(host.querySelectorAll('.wh-ln')).map(rw => {
       const raw = rw.querySelector('.wh-li').value.trim(), q = moneyNum(rw.querySelector('.wh-lq').value);
       const m = raw.match(/—\s*([^—]+)$/); const it = (m && whItem(m[1].trim())) || whItemByName(raw);
-      return it ? {c: it.c, q} : {d: raw, q};
+      const un = rw.querySelector('.wh-lun');
+      return it ? {c: it.c, q} : {d: raw, q, u: un ? un.value.trim() : ''};
     });
   }
   function whFloorSel(v){
@@ -189,7 +192,7 @@
     const title = kind === 'in' ? 'رسید کالا به انبار' : kind === 'out' ? 'حوالهٔ خروج کالا' : 'درخواست کالا از انبار';
     let head = '';
     if(kind === 'in'){
-      head = '<div class="wh-seg"><button type="button" data-whsrc="pr" class="' + (D.src === 'pr' ? 'on' : '') + '">از درخواست خرید</button><button type="button" data-whsrc="man" class="' + (D.src === 'man' ? 'on' : '') + '">خرید مستقیم / سایر</button></div>';
+      head = '<div class="wh-seg"><button type="button" data-whsrc="pr" class="' + (D.src === 'pr' ? 'on' : '') + '">رسیده یا خریداری‌شده</button><button type="button" data-whsrc="man" class="' + (D.src === 'man' ? 'on' : '') + '">خرید مستقیم / سایر</button></div>';
       if(D.src === 'pr') head += whPrPickHtml(D);
       else head += '<div class="wh-g"><label class="te-f"><u>تأمین‌کننده / تحویل‌دهنده</u><input type="text" data-whf="from" data-list="whSupList" autocomplete="off" value="' + esc(D.from || '') + '" placeholder="فروشنده، کارفرما، پیمانکار…"></label>'
         + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label></div>';
@@ -216,25 +219,33 @@
       + '<div class="wh-foot"><button type="button" class="mini" data-whcancel="1">پاک کردن</button><button type="button" class="send rf-go" data-whsave="' + kind + '"' + (wh.saving ? ' disabled' : '') + '>'
       + (wh.saving ? 'در حال ثبت…' : kind === 'in' ? 'ثبت رسید' : kind === 'out' ? (D.t === 'loan' ? 'ثبت امانت' : 'ثبت حواله') : 'ارسال درخواست') + '</button></div></div>';
   }
+  /* بارهای «ورود مصالح» که آمادهٔ رسید انبارند، و آن‌ها که هنوز بازرسی نشده‌اند */
+  const whMrOpen = () => regList('mrc').filter(x => mrcReady(x, wh.moves)), whMrWait = () => regList('mrc').filter(x => x.o.st === 'in' && x.o.insp);
+  /* باز کردن فرم رسید با یک قلم تیک‌خورده (از ورود مصالح یا درخواست خرید) */
+  async function whReceive(k, q, o){ switchTab('tasks'); wsSet('wh'); await whLoad(); wh.draft = Object.assign({kind: 'in', date: todayShamsi(), lines: [{}], use: {}, src: 'pr', pick: {[k]: {on: true, q}}}, o); wh.tab = 'in'; await whRender(); }
   /* اقلام درخواست‌های خرید که خریده شده‌اند و هنوز به انبار نرسیده‌اند */
   function whPrOpen(){
     const out = [];
+    const M = regList('mrc').filter(x => x.o.st === 'in' || whMrOpen().indexOf(x) !== -1);
     (prcState.list || []).forEach(req => req.items.forEach((it, idx) => {
       if(['تأیید شد','در حال خرید','خریداری شد'].indexOf(it.st) === -1) return;
+      if(M.some(x => mrcOfPr(x, req.code, it))) return;   /* بارش در «ورود مصالح» است؛ از همان‌جا رسید می‌خورد */
       out.push({req, it, idx, k: req.id + '|' + idx});
     }));
     return out;
   }
   function whPrPickHtml(D){
-    const L = whPrOpen();
+    const W = whMrWait().length, wait = W ? '<div class="wh-low info"><span><b>' + toFa(W) + ' بار منتظر بازرسی کیفیت</b><small>پس از پذیرش در «ورود مصالح» این‌جا می‌آید</small></span></div>' : '';
+    const L = whMrOpen().map(x => ({k: 'mr|' + x.id, d: x.o.item, u: x.o.u, q: x.o.q, tag: 'رسیده به کارگاه', s: [x.o.no, x.o.pr ? 'خرید ' + x.o.pr : '', x.o.sup, x.o.bill ? 'بارنامه ' + x.o.bill : ''], hot: 1}))
+      .concat(whPrOpen().map(({req, it, k}) => ({k, d: it.d, u: it.u, q: prLeft(it) == null ? it.q : prLeft(it), tag: it.st, s: [req.code, it.rq ? 'رسیده ' + whFmt(it.rq) + ' از ' + toFa(it.q) : '', req.requester]})));
     D.pick = D.pick || {};
-    if(!L.length) return '<div class="pc-none">قلم خریداری‌شده‌ای در انتظار رسید نیست. برای رسید بدون درخواست خرید، «خرید مستقیم» را بزنید.</div>';
-    return '<div class="wh-g"><label class="te-f"><u>تاریخ رسید</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
+    if(!L.length) return wait + '<div class="pc-none">قلم خریداری‌شده‌ای در انتظار رسید نیست. برای رسید بدون درخواست خرید، «خرید مستقیم» را بزنید.</div>';
+    return wait + '<div class="wh-g"><label class="te-f"><u>تاریخ رسید</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
       + '<label class="te-f"><u>تحویل‌دهنده</u><input type="text" data-whf="from" data-list="whSupList" autocomplete="off" value="' + esc(D.from || '') + '" placeholder="فروشنده یا مأمور خرید"></label></div>'
-      + '<div class="wh-prl">' + L.map(x => { const p = D.pick[x.k] || {}; const hit = whItemByName(x.it.d);
+      + '<div class="wh-prl">' + L.map(x => { const p = D.pick[x.k] || {}, hit = whItemByName(x.d);
           return '<label class="wh-pri' + (p.on ? ' on' : '') + '"><input type="checkbox" data-whpr="' + esc(x.k) + '"' + (p.on ? ' checked' : '') + '>'
-            + '<span class="wh-prt"><b>' + esc(x.it.d) + '</b><small><span dir="ltr">' + esc(x.req.code) + '</span> · ' + esc(x.it.st) + (x.req.requester ? ' · ' + esc(x.req.requester) : '') + (hit ? ' · کالای انبار: ' + esc(hit.c) : ' · کالای تازه ساخته می‌شود') + '</small></span>'
-            + '<input type="text" class="wh-prq" data-whprq="' + esc(x.k) + '" inputmode="decimal" value="' + esc(toFa(p.q != null ? p.q : (x.it.q || ''))) + '"><span class="wh-lu">' + esc(x.it.u || '') + '</span></label>'; }).join('') + '</div>';
+            + '<span class="wh-prt"><b>' + esc(x.d) + '&zwnj;<em class="wh-chip ' + (x.hot ? 'ok' : 'warn') + '">' + esc(x.tag) + '</em></b><small>' + x.s.filter(Boolean).map(v => '<bdi>' + esc(toFa(v)) + '</bdi>').join(' · ') + (hit ? ' · کالای انبار: ' + esc(hit.c) : ' · کالای تازه ساخته می‌شود') + '</small></span>'
+            + '<input type="text" class="wh-prq" data-whprq="' + esc(x.k) + '" inputmode="decimal" value="' + esc(toFa(p.q != null ? p.q : (x.q || ''))) + '"><span class="wh-lu">' + esc(x.u || '') + '</span></label>'; }).join('') + '</div>';
   }
   function whReadDraft(){
     const host = document.getElementById('whArea'); if(!host || !wh.draft) return;
@@ -244,6 +255,14 @@
     if(host.querySelector('.wh-ln')) D.lines = whReadLines(host);
     host.querySelectorAll('[data-whpr]').forEach(c => { const k = c.dataset.whpr; D.pick = D.pick || {}; D.pick[k] = D.pick[k] || {}; D.pick[k].on = c.checked; const qi = host.querySelector('[data-whprq="' + CSS.escape(k) + '"]'); if(qi) D.pick[k].q = moneyNum(qi.value); });
     if(D.kind === 'item') host.querySelectorAll('[data-whi]').forEach(i => { D[i.dataset.whi] = i.dataset.whi === 'min' ? moneyNum(i.value) : i.value.trim(); });
+  }
+  /* درخواست خرید از انبار: قلمی که همین حالا خرید باز دارد دوباره سفارش نمی‌شود و پیش‌نویس نیمه‌کارهٔ خرید پاک نمی‌شود */
+  function whBuy(note, items){
+    const open = new Set((prcState.list || []).flatMap(r => r.items.filter(prIsOpen).map(it => matKey(it.d)))), L = items.filter(i => !open.has(matKey(i.d))), skip = items.length - L.length;
+    if(!L.length){ showDialog('info', 'خرید در جریان است', 'برای همهٔ این کالاها درخواست خرید باز هست.'); return; }
+    const D = prcState.draft && !prcState.draft.editId ? prcState.draft : null, had = D ? D.items.filter(i => i.d) : [];
+    prcState.draft = had.length ? Object.assign(D, {items: had.concat(L.filter(i => !had.some(h => matKey(h.d) === matKey(i.d))))}) : {date: todayShamsi(), unit: 'انبار', requester: activeUserName(), note, sig: {}, items: L};
+    prcState.tab = 'new'; window.wpickSetMode && window.wpickSetMode('prc'); if(skip) try{ shrToast(toFa(skip) + ' قلم که خرید باز داشت نیامد'); }catch(e){}
   }
   async function whEnsureItem(name, unit){
     const hit = whItemByName(name); if(hit) return hit;
@@ -277,6 +296,8 @@
       + '<div class="arc-chips">' + F.map(([k, t]) => '<button type="button" data-whf2="' + k + '" class="' + (wh.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
       + (L.length ? '<div class="wh-mvs">' + L.slice(0, 120).map(whMoveRow).join('') + '</div>' : '<div class="arc-none"><b>سندی نیست</b></div>');
   }
+  /* آنچه برای یک درخواست در انبار کم است */
+  const whShort = r => r.lines.map(l => { const it = whItem(l.c), n = Math.round((moneyNum(l.q) - (it ? Math.max(0, whStock(it.c)) : 0)) * 1000) / 1000; return n > 0 ? {d: it ? it.n : l.d, q: toFa(n), u: (it && it.u) || l.u || '', cc: '', n: 'درخواست ' + r.no} : null; }).filter(x => x && x.d);
   function whReqRow(r){
     const tone = r.st === 'تحویل شد' ? 'ok' : r.st === 'رد شد' ? 'bad' : r.st === 'تأیید شد' ? 'run' : 'warn';
     const pend = r.st === 'در انتظار تأیید', appr = r.st === 'تأیید شد';
@@ -286,6 +307,7 @@
       + (r.appr ? '<em class="ok">' + (r.st === 'رد شد' ? 'رد: ' : 'تأیید: ') + esc(r.appr.by || '') + '</em>' : '') + (r.iss ? '<em class="ok">حواله <span dir="ltr">' + esc(r.iss) + '</span></em>' : '')
       + (pend && whCanAppr() ? '<button type="button" class="dz-b pri" data-whappr="' + esc(r.id) + '">تأیید</button><button type="button" class="dz-b dng" data-whrej="' + esc(r.id) + '">رد</button>' : '')
       + ((appr || (pend && whCanAppr())) && whMgr() ? '<button type="button" class="dz-b" data-whissue="' + esc(r.id) + '">صدور حواله</button>' : '')
+      + ((appr || pend) && whMgr() && can('write.prc') && whShort(r).length ? '<button type="button" class="dz-b" data-whreqbuy="' + esc(r.id) + '">خرید کمبود</button>' : '')
       + '</div></div>';
   }
   function whReqHtml(){
@@ -305,7 +327,7 @@
   async function whRender(){
     const body = document.getElementById('whBody'); if(!body) return;
     if(!wh.t) body.innerHTML = '<div class="empty">در حال دریافت انبار…</div>';
-    await Promise.all([whLoad(), (typeof prcLoad === 'function' ? prcLoad().catch(() => null) : null)]);
+    await Promise.all([whLoad(), (typeof prcLoad === 'function' ? prcLoad().catch(() => null) : null), whMgr() ? fxList(REGS.mrc.kind).catch(() => null) : null]);
     whLists();
     try{ const fl = new Set(); (tasksAll || []).forEach(r => { const f = taskFloorRaw(r); if(f) fl.add(f); }); wh.moves.forEach(m => m.use && m.use.fl && fl.add(m.use.fl));
       let dl = document.getElementById('whFloorList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'whFloorList'; document.body.appendChild(dl); } dl.innerHTML = Array.from(fl).map(v => '<option value="' + esc(v) + '">').join(''); }catch(e){}
@@ -326,33 +348,42 @@
   };
   async function whSave(kind){
     whReadDraft();
-    const D = wh.draft, me = activeUserName();
+    const D = wh.draft, me = activeUserName(), late = [];
     if(!D.date){ needField(document.querySelector('#whArea [data-whf="date"]'), 'تاریخ را به شکل ۱۴۰۵/۰۸/۰۱ بنویسید'); return; }
     wh.saving = true; whRender();
     try{
-      await whLoad(true);
+      /* رسید: خرید و ورود مصالح هم از نو خوانده می‌شوند تا چیزی که همکار همین حالا رسید زده دوباره ثبت نشود */
+      await Promise.all([whLoad(true)].concat(kind === 'in' && D.src === 'pr' ? [prcLoad(true), fxList(REGS.mrc.kind, true)] : []));
       if(kind === 'in'){
         let lines = [];
-        const prDone = [];
+        const prDone = [], mrDone = [];
         if(D.src === 'pr'){
           const L = whPrOpen();
           for(const x of L){ const p = (D.pick || {})[x.k]; if(!p || !p.on || !(p.q > 0)) continue;
             const it = await whEnsureItem(x.it.d, x.it.u); lines.push({c: it.c, q: p.q}); prDone.push({x, q: p.q}); }
+          for(const x of whMrOpen()){ const p = (D.pick || {})['mr|' + x.id]; if(!p || !p.on || !(p.q > 0)) continue;
+            const it = await whEnsureItem(x.o.item, x.o.u); lines.push({c: it.c, q: p.q, mr: x.id}); mrDone.push({x, q: p.q}); }
         }else{
           for(const l of D.lines){ if(!(l.q > 0)) continue; if(l.c){ lines.push({c: l.c, q: l.q}); continue; } if(!l.d) continue;
-            if(!whMgr()) continue; const it = await whEnsureItem(l.d, ''); lines.push({c: it.c, q: l.q}); }
+            if(!whMgr()) continue; const it = await whEnsureItem(l.d, l.u); lines.push({c: it.c, q: l.q}); }
         }
         if(!lines.length) throw Object.assign(new Error('دست‌کم یک قلم با مقدار انتخاب کنید.'), {raw: true});
         const no = whNextNo('RC', wh.moves);
-        const o = whPack({no, t: 'in', date: D.date, lines, from: D.from, note: D.note, proj: whProj(), pr: prDone.length ? {code: Array.from(new Set(prDone.map(p => p.x.req.code))).join('، ')} : null}, WH_MOVE_KEYS);
+        const o = whPack({no, t: 'in', date: D.date, lines, from: D.from, note: D.note, proj: whProj(), pr: prDone.length || mrDone.some(m => m.x.o.pr) ? {code: Array.from(new Set(prDone.map(p => p.x.req.code).concat(mrDone.map(m => m.x.o.pr)).filter(Boolean))).join('، ')} : null}, WH_MOVE_KEYS);
         await whPost(WH_MOVE_KIND, no, o);
-        /* درخواست خرید: قلم «تحویل انبار» می‌شود */
+        /* بار ورودی «ثبت در انبار» می‌شود و قلم خریدش هم به اندازهٔ همین رسید جلو می‌رود */
+        for(const {x, q} of mrDone){ const o1 = Object.assign({}, x.o, {st: 'wh', whNo: no, log: (x.o.log || []).concat([{st: 'wh', d: D.date, by: me, n: 'رسید ' + no + ' — ' + toFa(q)}])});
+          try{ await fxPut(REGS.mrc.kind, x.id, o1); }catch(e){ late.push('ورود ' + (x.o.no || '')); }
+          const req = x.o.pr && prcState.list.find(r => matKey(r.code) === matKey(x.o.pr)), idx = req ? req.items.findIndex(it => prIsOpen(it) && matKey(it.d) === matKey(x.o.item)) : -1;
+          if(idx !== -1) prDone.push({x: {req, idx}, q}); }
+        /* قلم خرید: تا همهٔ مقدار نرسیده باز می‌ماند */
         const touched = new Set();
-        prDone.forEach(({x, q}) => { x.it.st = 'تحویل انبار'; x.it.log = (x.it.log || []).concat([{st: 'تحویل انبار', d: D.date, by: me, n: 'رسید ' + no + ' — ' + toFa(q)}]); touched.add(x.req); });
-        for(const req of touched){ try{ await prUpdate(req); }catch(e){} }
+        prDone.forEach(({x, q}) => { x.req.items[x.idx] = prReceive(x.req.items[x.idx], q, no, D.date, me); touched.add(x.req); });
+        for(const req of touched){ try{ await prUpdate(req); }catch(e){ late.push('خرید ' + req.code); } }
         if(prDone.length){ const who = Array.from(new Set(prDone.map(p => p.x.req.requester).filter(Boolean))); await whNotify(who, 'رسید انبار ' + no, 'کالاهای درخواست خرید شما به انبار رسید:\n' + whLinesTxt(lines), no); }
         wh.draft = null; wh.saving = false; await whLoad(true); wh.tab = 'stock'; await whRender();
-        showDialog('ok', 'رسید ثبت شد', 'رسید ' + no + ' با ' + toFa(lines.length) + ' قلم ثبت شد و موجودی به‌روز شد.');
+        const t1 = 'رسید ' + no + ' با ' + toFa(lines.length) + ' قلم ثبت شد و موجودی به‌روز شد.';
+        if(late.length) showDialog('warn', 'رسید ثبت شد؛ وضعیت این‌ها عوض نشد', t1 + '\nوضعیت ' + late.join('، ') + ' را دستی اصلاح کنید و دوباره رسید نزنید.'); else showDialog('ok', 'رسید ثبت شد', t1);
         return;
       }
       if(kind === 'out'){
@@ -375,7 +406,7 @@
         return;
       }
       if(kind === 'ask'){
-        const lines = D.lines.filter(l => (l.c || l.d) && l.q > 0).map(l => l.c ? {c: l.c, q: l.q} : {d: l.d, q: l.q});
+        const lines = D.lines.filter(l => (l.c || l.d) && l.q > 0).map(l => l.c ? {c: l.c, q: l.q} : {d: l.d, q: l.q, u: l.u || ''});
         if(!lines.length) throw Object.assign(new Error('کالا و مقدار را بنویسید.'), {raw: true});
         const no = whNextNo('RQ', wh.reqs);
         const auto = whCanAppr();
@@ -390,6 +421,7 @@
   document.addEventListener('click', async e => {
     const host = document.getElementById('whArea'); if(!host || !host.contains(e.target)) return;
     const t = e.target;
+    if(t.closest('[data-whgoin]')){ wh.draft = null; wh.tab = 'in'; whRender(); return; }
     const tb = t.closest('[data-whtab]'); if(tb){ whReadDraft(); wh.tab = tb.dataset.whtab; wh.q = ''; wh.f = 'all'; wh.open = ''; if(wh.draft && wh.draft.kind === 'item') wh.draft = null; whRender(); return; }
     const g = t.closest('[data-whg]'); if(g){ wh.g = g.dataset.whg; wh.f = 'all'; whRender(); return; }
     const f = t.closest('[data-whf]'); if(f && f.tagName === 'BUTTON'){ wh.f = wh.f === 'low' ? 'all' : 'low'; wh.g = ''; whRender(); return; }
@@ -427,10 +459,10 @@
     const tr = t.closest('tr[data-whitem]'); if(tr && !t.closest('button')){ wh.open = wh.open === tr.dataset.whitem ? '' : tr.dataset.whitem; whRender(); return; }
     if(t.closest('[data-whbuy]')){
       const low = wh.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min);
-      try{ prcState.draft = {date: todayShamsi(), unit: 'انبار', requester: activeUserName(), note: 'پیشنهاد خودکار انبار: کالاهای زیر حد سفارش', sig: {}, items: low.map(i => ({d: i.n, q: toFa(Math.max(i.min * 2 - whStock(i.c), i.min)), u: i.u, cc: 'انبار', n: 'موجودی ' + whFmt(whStock(i.c)) + '، حد ' + whFmt(i.min)}))};
-        prcState.tab = 'new'; window.wpickSetMode && window.wpickSetMode('prc'); }catch(err){}
+      try{ await prcLoad(); whBuy('پیشنهاد خودکار انبار: کالاهای زیر حد سفارش', low.map(i => ({d: i.n, q: toFa(Math.max(i.min * 2 - whStock(i.c), i.min)), u: i.u, cc: 'انبار', n: 'موجودی ' + whFmt(whStock(i.c)) + '، حد ' + whFmt(i.min)}))); }catch(err){}
       return;
     }
+    const bq = t.closest('[data-whreqbuy]'); if(bq){ const r = wh.reqs.find(x => x.id === bq.dataset.whreqbuy); if(r){ await prcLoad(); whBuy('کمبود انبار برای درخواست ' + r.no, whShort(r)); } return; }
     const ap = t.closest('[data-whappr], [data-whrej]');
     if(ap){ const rej = ap.hasAttribute('data-whrej'); const r = wh.reqs.find(x => x.id === (rej ? ap.dataset.whrej : ap.dataset.whappr)); if(!r) return;
       let why = ''; if(rej){ why = prompt('دلیل رد درخواست (اختیاری):', '') ; if(why == null) return; }
@@ -464,7 +496,7 @@
   document.addEventListener('change', e => {
     const li = e.target.closest && e.target.closest('#whArea .wh-li'); if(!li) return;
     const rw = li.closest('.wh-ln'), raw = li.value.trim(), m = raw.match(/—\s*([^—]+)$/), it = (m && whItem(m[1].trim())) || whItemByName(raw);
-    const u = rw && rw.querySelector('.wh-lu'); if(u) u.innerHTML = it ? esc(it.u) + '<small>موجودی ' + whFmt(whStock(it.c)) + '</small>' : '';
+    const u = rw && rw.querySelector('.wh-lu'); if(u) u.innerHTML = it ? esc(it.u) + '<small>موجودی ' + whFmt(whStock(it.c)) + '</small>' : u.dataset.free ? whUnitIn((u.querySelector('.wh-lun') || {}).value) : '';
   });
   let whQT = 0;
   document.addEventListener('input', e => {

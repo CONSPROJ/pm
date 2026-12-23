@@ -1,5 +1,5 @@
   /* ====== گزارش‌های دفترهای کارگاهی (ریسک، RFI، مدارک، ITP، تأخیر و هوا، بودجه، تعمیرات، ارزیابی) ====== */
-  const rgL = k => (fxC.get(REGS[k].kind) || []).map(x => x.o);
+  const rgL = k => (REGS[k].rows ? REGS[k].rows(1) : fxC.get(REGS[k].kind) || []).map(x => x.o);
   const rgSt = (k, s) => { const S0 = REGS[k].st.find(x => x[0] === s); return S0 ? S0[1] : s || ''; };
   const rgN = v => +toEn(v || 0) || 0;
   const rgDays = (a, b) => { try{ return faDiff(a, b); }catch(e){ return null; } };
@@ -49,8 +49,7 @@
       kpi: [['بودجه', rcMoney(b * 10)], ['تعهد شده', rcMoney(t('com') * 10)], ['هزینهٔ واقعی', rcMoney(t('act') * 10)], ['مصرف بودجه', b ? toFa(Math.round(t('act') / b * 100)) + '٪' : '—'], ['کدهای بیش از بودجه', toFa(L.filter(o => rgN(o.act) > rgN(o.bud) && rgN(o.bud)).length)]],
       tables: [{t: 'بر اساس سرفصل', head: ['سرفصل', 'بودجه', 'تعهد', 'واقعی', 'درصد مصرف'], money: [1, 2, 3], sum: true, rows: Object.entries(grp).map(([g, v]) => [g, v[0] * 10, v[1] * 10, v[2] * 10, v[0] ? toFa(Math.round(v[2] / v[0] * 100)) + '٪' : '—'])},
         {t: 'کدهای هزینه', head: ['کد', 'شرح', 'سرفصل', 'بودجه', 'تعهد', 'واقعی', 'مانده'], money: [3, 4, 5, 6], sum: true, rows: L.slice().sort((a, b) => String(a.code).localeCompare(String(b.code), 'fa', {numeric: true})).map(o => [o.code || '', o.item || '', o.grp || '', rgN(o.bud) * 10, rgN(o.com) * 10, rgN(o.act) * 10, (rgN(o.bud) - Math.max(rgN(o.com), rgN(o.act))) * 10])}]}; }
-  function rcMnt(){ const L = rgL('mnt'); if(!L.length) return null; const last = {}; L.forEach(o => { const k = o.item + '|' + (o.code || ''); if(!last[k] || String(o.date) > String(last[k].date)) last[k] = o; });
-    const D = Object.values(last);
+  function rcMnt(){ const L = rgL('mnt'); if(!L.length) return null; const D = mntLast(L);
     return {title: 'تعمیر و نگهداری ماشین‌آلات', sub: toFa(D.length) + ' دستگاه · ' + toFa(L.length) + ' سابقه',
       kpi: [['دستگاه', toFa(D.length)], ['از کار افتاده', toFa(D.filter(o => o.st === 'down' || o.st === 'wait').length)], ['سررسید گذشته', toFa(D.filter(o => o.nx && daysSince(o.nx) > 0).length)], ['هزینهٔ کل', rcMoney(L.reduce((t, o) => t + rgN(o.cost), 0) * 10)]],
       tables: [{t: 'وضعیت هر دستگاه', head: ['دستگاه', 'کد', 'آخرین کار', 'تاریخ', 'سررسید بعدی', 'وضعیت'], rows: D.sort((a, b) => String(a.nx || '9').localeCompare(String(b.nx || '9'))).map(o => [o.item || '', o.code || '', o.tp || '', o.date ? toFa(o.date) : '', o.nx ? toFa(o.nx) + (daysSince(o.nx) > 0 ? ' (گذشته)' : '') : '', rgSt('mnt', o.st)])},

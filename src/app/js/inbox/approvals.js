@@ -68,11 +68,13 @@
     const R = REGS[k]; if(!R) return; RG.k = k; RG.q = ''; RG.st = ''; RG.fl = ''; RG.open = ''; RG.draft = null; RG.wxEl = null;
     const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rg-' + k);
     if(!document.getElementById('rgPrList')){ const dl = document.createElement('datalist'); dl.id = 'rgPrList'; document.body.appendChild(dl); }
-    try{ await prcLoad(); document.getElementById('rgPrList').innerHTML = (prcState.list || []).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.n || i.name || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
+    try{ await prcLoad(); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
     if(k === 'hov'){ try{ await fxList(FX_SNAG); }catch(e){} }
-    await fxList(R.kind, true);
+    await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
     m.addEventListener('click', regClick);
     m.addEventListener('change', e => { const s = e.target; if(s.matches('[data-rgfl]')){ RG.fl = s.value; regPaint(); return; } if(s.matches('[data-rgck]')){ s.closest('label').classList.toggle('on', s.checked); return; }
+      /* پر کردن خانه‌های خالی از روی انتخاب (کالا ← خرید، دستگاه ← کد)؛ آنچه کاربر نوشته عوض نمی‌شود */
+      if(RG.draft && R.fill && s.dataset.rgf){ const o = regRead(m, Object.assign({}, RG.draft)), v = R.fill(s.dataset.rgf, o); if(v) Object.keys(v).forEach(f => { const i = m.querySelector('[data-rgf="' + f + '"]'); if(i && v[f] && (!i.value.trim() || i === s || f === 'code')) i.value = f === 'q' ? toFa(v[f]) : v[f]; }); }
       if(RG.draft && s.matches('[data-rgf="type"]')){ regRead(m, RG.draft); regPaint(); } });
     let qt = 0; m.addEventListener('input', e => { if(!e.target.matches('[data-rgq]')) return; clearTimeout(qt); qt = setTimeout(() => { RG.q = e.target.value.trim(); const p = e.target.selectionStart; regPaint(); const i = m.querySelector('[data-rgq]'); if(i){ i.focus(); try{ i.setSelectionRange(p, p); }catch(er){} } }, 220); });
     regPaint();

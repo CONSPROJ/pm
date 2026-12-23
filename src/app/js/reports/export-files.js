@@ -57,7 +57,7 @@
   async function rcRun(k, how, btn){
     const R = RC_LIST.find(x => x.k === k); if(!R || RC.busy) return;
     RC.busy = true; const lab = btn ? btn.innerHTML : ''; if(btn){ btn.disabled = true; btn.innerHTML = '<i class="rc-sp"></i>در حال آماده‌سازی'; }
-    try{ await rcEnsure(R.need || {}); if(R.pre) await R.pre(); if(R.reg) await Promise.all(R.reg.map(k => fxList(REGS[k].kind, true))); if(R.wx) await fxList(WXD_K, true).catch(() => null); const m = R.f(); if(!m) throw new Error('هنوز موردی در این بخش ثبت نشده است');
+    try{ await rcEnsure(R.need || {}); if(R.pre) await R.pre(); if(R.reg) await Promise.all(R.reg.map(k => regLoad(k, true))); if(R.wx) await fxList(WXD_K, true).catch(() => null); const m = R.f(); if(!m) throw new Error('هنوز موردی در این بخش ثبت نشده است');
       if(how === 'xls') await rcXls(m); else rcPdf(m); }
     catch(e){ showDialog('err', 'گزارش ساخته نشد', friendlyErr ? friendlyErr(e) : String(e && e.message || e)); }
     finally{ RC.busy = false; if(btn){ btn.disabled = false; btn.innerHTML = lab; } }

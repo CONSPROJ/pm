@@ -5,7 +5,7 @@
   const rrTbl = (head, rows) => rows.length ? '<div class="pc-tw"><table class="pc-t"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="pc-none">موردی نیست.</div>';
   const rrEmpty = (t, k, how) => '<div class="pc rr"><div class="pc-head"><div><b>' + t + '</b></div></div><div class="empty">' + how + '<br><button type="button" class="mini go" data-rropen="' + k + '" style="margin-top:10px">باز کردن بخش</button></div></div>';
   async function regRepHtml(kind){
-    const ld = ks => Promise.all(ks.map(k => fxList(REGS[k].kind, true).catch(() => [])));
+    const ld = ks => Promise.all(ks.map(k => regLoad(k, true).catch(() => [])));
     if(kind === 'rsk'){ await ld(['rsk']); const L = rgL('rsk'); if(!L.length) return rrEmpty('گزارش ریسک', 'rsk', 'هنوز ریسکی ثبت نشده است.');
       const act = L.filter(o => o.st === 'open' || o.st === 'mit'), sc = o => regScore(o), hi = act.filter(o => sc(o) >= 15), noR = act.filter(o => !String(o.resp || '').trim()), over = act.filter(o => o.due && daysSince(o.due) > 0);
       let hm = '<div class="rr-hm"><span class="rr-ax">ردیف: احتمال · ستون: اثر</span><span></span>' + [1, 2, 3, 4, 5].map(i => '<span class="rr-hh">' + toFa(i) + '</span>').join('');
@@ -56,7 +56,7 @@
         + '<section class="pc-sec"><h4>مصرف بودجهٔ هر سرفصل (٪ واقعی از بودجه)</h4>' + pcBars(Object.entries(grp).map(([k, v]) => ({k, v: v.b ? Math.round(v.a / v.b * 100) : 0, n: 0})).sort((x, y) => y.v - x.v), '٪', 'سرفصلی نیست.') + '</section>'
         + '<section class="pc-sec"><h4>کدهای هزینه</h4>' + rrTbl(['کد', 'شرح', 'سرفصل', 'بودجه', 'تعهد', 'واقعی', 'مصرف'], L.slice().sort((x, y) => String(x.code).localeCompare(String(y.code), 'fa', {numeric: true})).map(o => [esc(toFa(o.code || '')), '<b>' + esc(o.item || '') + '</b>', esc(o.grp || ''), m(rgN(o.bud)), m(rgN(o.com)), m(rgN(o.act)), '<b class="' + (rgN(o.bud) && rgN(o.act) > rgN(o.bud) ? 'bad' : '') + '">' + pct(rgN(o.act), rgN(o.bud)) + '</b>'])) + '</section></div>'; }
     if(kind === 'mnt'){ await ld(['mnt']); const L = rgL('mnt'); if(!L.length) return rrEmpty('گزارش تعمیر و نگهداری', 'mnt', 'هنوز سرویس یا تعمیری ثبت نشده است.');
-      const last = {}; L.forEach(o => { const k = (o.item || '') + '|' + (o.code || ''); if(!last[k] || String(o.date) > String(last[k].date)) last[k] = o; }); const D = Object.values(last);
+      const D = mntLast(L);
       const down = D.filter(o => o.st === 'down' || o.st === 'wait'), due = D.filter(o => o.nx && daysSince(o.nx) > 0), soon = D.filter(o => o.nx && daysSince(o.nx) <= 0 && daysSince(o.nx) > -8);
       const byT = {}; L.forEach(o => { const k = o.tp || 'سایر'; byT[k] = byT[k] || {v: 0, n: 0}; byT[k].v += rgN(o.cost); byT[k].n++; });
       return '<div class="pc rr">' + rrHead('گزارش تعمیر و نگهداری ماشین‌آلات', toFa(D.length) + ' دستگاه · ' + toFa(L.length) + ' سابقه', 'mnt')
@@ -73,10 +73,7 @@
           + rrKpi('میانگین کیفیت', f1(R.reduce((s0, r) => s0 + r.q, 0) / R.length)) + rrKpi('میانگین زمان‌بندی', f1(R.reduce((s0, r) => s0 + r.t, 0) / R.length)) + rrKpi('میانگین ایمنی', f1(R.reduce((s0, r) => s0 + r.s, 0) / R.length)) + '</div>'
         + '<section class="pc-sec"><h4>رتبه‌بندی (میانگین از ۵ × ۲۰)</h4>' + pcBars(R.map(r => ({k: r.k, v: Math.round(r.all * 20), n: r.n})), 'امتیاز', '') + '</section>'
         + '<section class="pc-sec"><h4>جزئیات امتیازها</h4>' + rrTbl(['رتبه', 'نام', 'نقش', 'کیفیت', 'زمان', 'ایمنی', 'همکاری', 'میانگین'], R.map((r, i) => [toFa(i + 1), '<b>' + esc(r.k) + '</b>', esc(r.tp), f1(r.q), f1(r.t), f1(r.s), f1(r.c), '<b class="' + (r.all < 2.5 ? 'bad' : '') + '">' + f1(r.all) + '</b>'])) + '</section></div>'; }
-    if(kind === 'rcn'){ await Promise.all([fxList(REGS.mrc.kind, true).catch(() => []), fxList(RCN_K, true).catch(() => [])]);
-      const G = new Map(); (fxC.get(REGS.mrc.kind) || []).forEach(x => { const o = x.o; if(['acc', 'cond', 'wh'].indexOf(o.st) === -1 || !o.item) return; const k = rcnKey(o.item, o.u); if(!G.has(k)) G.set(k, {it: String(o.item).trim(), u: o.u || '', rec: 0}); G.get(k).rec += +toEn(o.q || 0) || 0; });
-      if(!G.size) return rrEmpty('گزارش مصرف مصالح', 'mrc', 'هنوز محمولهٔ پذیرفته‌ای در «ورود مصالح» نیست.');
-      const R = Array.from(G, ([k, g]) => { const c = ((fxC.get(RCN_K) || []).find(x => x.id === k) || {}).o || {}; const th = +c.th || 0, use = g.rec - (+c.stk || 0), al = c.al == null || c.al === '' ? 5 : +c.al; const w = th ? (use - th) / th * 100 : null; return {g, th, use, al, w, bad: w != null && w > al}; });
+    if(kind === 'rcn'){ await rcnLoad(); const R = rcnRows(); if(!R.length) return rrEmpty('گزارش مصرف مصالح', 'mrc', 'هنوز بار پذیرفته یا رسید انباری ثبت نشده است.');
       const nf = v => toFa((Math.round(v * 10) / 10).toLocaleString('en-US'));
       return '<div class="pc rr">' + '<div class="pc-head"><div><b>گزارش مصرف مصالح</b><small>رسیده − موجودی = مصرف، در برابر متره</small></div><span class="rr-acts"><button type="button" class="mini go" data-rropen="rcn">ویرایش متره و موجودی</button></span></div>'
         + '<div class="pc-kpis">' + rrKpi('اقلام', toFa(R.length)) + rrKpi('بیش از پرت مجاز', toFa(R.filter(r => r.bad).length), '', R.some(r => r.bad) ? 'bad' : 'ok') + rrKpi('بدون متره', toFa(R.filter(r => r.w == null).length), 'برای سنجش پرت متره وارد کنید', R.some(r => r.w == null) ? 'warn' : 'ok') + '</div>'

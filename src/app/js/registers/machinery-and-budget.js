@@ -5,28 +5,57 @@
   const MC_KIND = 'ماشین‌آلات', MCL_KIND = 'کارکرد ماشین';
   const MC_TYPES = ['تاورکرین','بالابر','لودر','بیل مکانیکی','بابکت','پمپ بتن','میکسر','جرثقیل','کمپرسی','دیزل ژنراتور','کمپرسور باد','ویبراتور','پیکور','سایر'];
   const MC_LT = {work:{t:'کارکرد', c:'ok'}, down:{t:'خرابی', c:'out'}, svc:{t:'سرویس و تعمیر', c:'adj'}};
-  const mc = {t: 0, busy: null, items: [], logs: [], tab: 'list', q: '', draft: null, saving: false, open: ''};
+  const MCL_KEYS = ['no','t','m','date','h','op','fl','act','cost','note','proj','fixed','tp','nx','hrs','ph'], MC_SVC = () => REGS.mnt.f.find(F => F.k === 'tp').opts();
+  const mc = {t: 0, busy: null, items: [], logs: [], old: [], tab: 'list', q: '', draft: null, saving: false, open: ''};
   const mcCanM = () => { try{ return canAny('mc.manage'); }catch(e){ return false; } };
   const mcCanL = () => { try{ return mcCanM() || can('mc.log'); }catch(e){ return false; } };
   async function mcLoad(force){
     if(!force && mc.t && Date.now() - mc.t < 30000) return mc;
     if(mc.busy) return mc.busy;
-    mc.busy = (async () => { try{ const A = await ndLoadKinds([MC_KIND, MCL_KIND]);
+    mc.busy = (async () => { try{ const [A] = await Promise.all([ndLoadKinds([MC_KIND, MCL_KIND]), fxList(REGS.mnt.kind, true).catch(() => [])]);
       mc.items = A.filter(o => o.__k === MC_KIND).map(o => Object.assign(o, {c: String(o.c || o.__t)}));
       mc.logs = A.filter(o => o.__k === MCL_KIND).map(o => Object.assign(o, {no: String(o.no || o.__t)})); mc.t = Date.now(); }catch(e){} mc.busy = null; return mc; })();
     return mc.busy;
   }
+  /* یک سابقه برای هر دستگاه. ثبت تازه (از کارت دستگاه یا دفتر «تعمیرات») همیشه «کارکرد ماشین» است؛ ردیف‌های قدیمی دفتر
+     «نگهداری ماشین‌آلات» سر جایشان می‌مانند و این‌جا کنار بقیه خوانده می‌شوند. هزینه در آن دفتر تومان است و در کارکرد ریال. */
+  const mcFind = (n, code) => { const k = matKey(n), c = matKey(code), A = mc.items; return A.find(i => c && (matKey(i.c) === c || (i.plate && matKey(i.plate) === c))) || A.find(i => k === matKey(i.n + ' — ' + i.c)) || A.find(i => k && matKey(i.n) === k) || null; };
+  const mcOld = () => (fxC.get(REGS.mnt.kind) || []).map(x => { const o = x.o, i = mcFind(o.item, o.code), dn = o.st === 'down' || o.st === 'wait';
+    return {id: 'L:' + x.id, no: o.no || '', t: dn ? 'down' : 'svc', m: i ? i.c : '', mn: o.item, date: o.date, cost: moneyNum(o.cost) * 10, note: o.note || '', tp: o.tp || '', nx: o.nx || '', by: o.by || ''}; });
+  const mcAll = () => mcOld().concat(mc.logs).sort((a, b) => dayKey(a.date) < dayKey(b.date) ? -1 : dayKey(a.date) > dayKey(b.date) ? 1 : 0);
+  const mcMntRows = norm => (fxC.get(REGS.mnt.kind) || []).map(x => { const i = norm && mcFind(x.o.item, x.o.code); return i ? {id: x.id, o: Object.assign({}, x.o, {item: i.n, code: i.c})} : x; })
+    .concat(mc.logs.filter(l => l.t !== 'work').map(l => { const i = mcItem(l.m) || {}, st = l.t === 'down' && !l.fixed ? 'down' : 'done';
+      return {id: 'M:' + l.id, o: {item: i.n || l.m, code: l.m, tp: l.tp || (l.t === 'down' ? 'تعمیر' : MC_SVC()[0]), ctr: i.owner || '', date: l.date, nx: l.nx || '', hrs: l.hrs || '', cost: l.cost ? String(l.cost / 10) : '', note: l.note || '', ph: l.ph || '', no: l.no, by: l.by, at: l.at, st,
+        log: [{st: l.t === 'down' ? 'down' : 'done', d: l.date, by: l.by}].concat(l.fixed ? [{st: 'done', d: l.fixed, by: ''}] : [])}}; }));
+  /* وضعیت هر دستگاه از سوابق دفتر: آخرین سابقه، با نزدیک‌ترین سررسیدی که هنوز انجام نشده */
+  const mntKey = o => { const i = mcFind(o.item, o.code); return i ? i.c : matKey(o.item) + '|' + matKey(o.code); };
+  const mntLast = L => { const G = new Map(); L.forEach(o => { const k = mntKey(o); G.set(k, (G.get(k) || []).concat(o)); });
+    return Array.from(G.values()).map(A => { const o = A.reduce((a, b) => dayKey(b.date) >= dayKey(a.date) ? b : a); return Object.assign({}, o, {nx: svcNext(A.map(x => ({t: 'svc', tp: x.tp, date: x.date, nx: x.nx}))).d}); }); };
+  /* همین کار برای همین دستگاه بعداً دوباره انجام شده، پس سررسیدش گذشته نیست */
+  const mntDone = o => { const k = mntKey(o); return mcMntRows().some(x => x.o !== o && x.o.tp === o.tp && dayKey(x.o.date) > dayKey(o.date) && mntKey(x.o) === k); };
+  /* ذخیرهٔ فرم دفتر «تعمیرات»؛ دستگاهی که در فهرست نیست مثل قبل در خود دفتر می‌ماند (false) */
+  async function mcMntPut(id, o, isNew){
+    const old = /^M:/.test(id) ? mc.logs.find(l => 'M:' + l.id === id) : null, i = mcFind(o.item, o.code); if(!old && (!isNew || !i)) return false;
+    const v = {tp: o.tp, date: o.date, nx: o.nx || '', hrs: o.hrs || '', cost: rialIn(o.cost) * 10, note: o.note || '', ph: o.ph || ''}; if(i) v.m = i.c;
+    if(old){ const n = Object.assign({}, old, v); await whPatch(old.id, whPack(n, MCL_KEYS)); Object.assign(old, n); return id; }
+    await mcLoad(true); const no = whNextNo('ML', mc.logs), nid = await ndPost(ndRow(MCL_KIND, no, whPack(Object.assign({no, t: 'svc', proj: whProj()}, v), MCL_KEYS))); await mcLoad(true); return 'M:' + nid;
+  }
+  /* خرابی رفع شد؛ ردیف قدیمی در دفتر خودش بسته می‌شود */
+  async function mcFix(id){
+    if(/^L:/.test(id)){ const x = (fxC.get(REGS.mnt.kind) || []).find(y => 'L:' + y.id === id); if(x) await fxPut(REGS.mnt.kind, x.id, Object.assign({}, x.o, {st: 'done', log: (x.o.log || []).concat([{st: 'done', d: todayShamsi(), by: fxMe()}])})); return; }
+    const l = mc.logs.find(x => x.id === id); if(!l) return; const n = Object.assign({}, l, {fixed: todayShamsi()}); await whPatch(l.id, whPack(n, MCL_KEYS)); l.fixed = n.fixed;
+  }
   const mcItem = c => mc.items.find(i => i.c === c) || null;
   function mcStat(i, mon){
-    const L = mc.logs.filter(l => l.m === i.c), inM = l => !mon || toEn(l.date || '').slice(0, 7) === mon;
+    const L = mcAll().filter(l => l.m === i.c), inM = l => !mon || toEn(l.date || '').slice(0, 7) === mon;
     const work = L.filter(l => l.t === 'work' && inM(l)).reduce((a, l) => a + moneyNum(l.h), 0), down = L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + moneyNum(l.h), 0);
     const svcCost = L.filter(l => l.t === 'svc' && inM(l)).reduce((a, l) => a + moneyNum(l.cost), 0) + L.filter(l => l.t === 'down' && inM(l)).reduce((a, l) => a + moneyNum(l.cost), 0);
-    const lastSvc = L.filter(l => l.t === 'svc').slice(-1)[0];
+    const lastSvc = L.filter(l => l.t === 'svc' && (!l.tp || l.tp === MC_SVC()[0])).slice(-1)[0], nx = svcNext(L);   /* تعمیر و بازرسی شمارش سرویس ساعتی را صفر نمی‌کند */
     const sinceSvc = L.filter(l => l.t === 'work' && (!lastSvc || dayKey(l.date) >= dayKey(lastSvc.date))).reduce((a, l) => a + moneyNum(l.h), 0);
     const avail = work + down ? Math.round(100 * work / (work + down)) : null;
-    const due = i.svc > 0 ? sinceSvc >= i.svc ? 'late' : sinceSvc >= i.svc * .85 ? 'soon' : '' : '';
+    const hd = i.svc > 0 ? sinceSvc >= i.svc ? 'late' : sinceSvc >= i.svc * .85 ? 'soon' : '' : '', due = hd === 'late' || nx.due === 'late' ? 'late' : hd || nx.due;
     const openDown = L.filter(l => l.t === 'down' && !l.fixed).length;
-    return {work, down, avail, cost: work * moneyNum(i.rate) + svcCost, svcCost, sinceSvc, due, lastSvc, openDown, last: L.slice(-1)[0]};
+    return {work, down, avail, cost: work * moneyNum(i.rate) + svcCost, svcCost, sinceSvc, due, nx: nx.d, lastSvc, openDown, last: L.slice(-1)[0]};
   }
   const mcMon = () => toEn(todayShamsi()).slice(0, 7);
   function mcListHtml(){
@@ -50,12 +79,12 @@
         : '<div class="arc-none"><b>' + (mc.items.length ? 'دستگاهی با این عبارت نیست' : 'هنوز دستگاهی تعریف نشده') + '</b><small>' + (mcCanM() ? 'با «دستگاه تازه» ماشین‌آلات کارگاه را تعریف کنید.' : '') + '</small></div>');
   }
   function mcHistHtml(c){
-    const L = mc.logs.filter(l => !c || l.m === c).slice().reverse().slice(0, 60);
+    const L = mcAll().filter(l => !c || l.m === c).reverse().slice(0, 60);
     if(!L.length) return '<div class="pc-none">هنوز سابقه‌ای ثبت نشده.</div>';
     return '<div class="mc-hist">' + L.map(l => { const i = mcItem(l.m) || {};
-      return '<div class="mc-hr"><span class="wh-chip ' + (MC_LT[l.t] || {}).c + '">' + (MC_LT[l.t] || {}).t + '</span><span class="atb-d">' + esc(toFa(l.date || '')) + '</span>' + (c ? '' : '<b>' + esc(i.n || l.m) + '</b>')
+      return '<div class="mc-hr"><span class="wh-chip ' + (MC_LT[l.t] || {}).c + '">' + (MC_LT[l.t] || {}).t + '</span><span class="atb-d">' + esc(toFa(l.date || '')) + '</span>' + (c ? '' : '<b>' + esc(i.n || l.mn || l.m) + '</b>') + (l.tp ? '<span>' + esc(l.tp) + '</span>' : '')
         + (l.h ? '<span>' + toFa(l.h) + ' ساعت</span>' : '') + (l.cost ? '<span>' + esc(tmn(l.cost)) + '</span>' : '') + (l.op ? '<span>' + esc(l.op) + '</span>' : '') + (l.fl || l.act ? '<span>' + esc([l.fl, l.act].filter(Boolean).join(' · ')) + '</span>' : '')
-        + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + (l.t === 'down' ? (l.fixed ? '<em class="ok">رفع شد ' + esc(toFa(l.fixed)) + '</em>' : (mcCanL() ? '<button type="button" class="wh-mini" data-mcfix="' + esc(l.id) + '">رفع شد</button>' : '<em class="bad">باز</em>')) : '') + '</div>'; }).join('') + '</div>';
+        + (l.nx ? '<span>سررسید بعدی ' + esc(toFa(l.nx)) + '</span>' : '') + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + (l.t === 'down' ? (l.fixed ? '<em class="ok">رفع شد ' + esc(toFa(l.fixed)) + '</em>' : (mcCanL() ? '<button type="button" class="wh-mini" data-mcfix="' + esc(l.id) + '">رفع شد</button>' : '<em class="bad">باز</em>')) : '') + '</div>'; }).join('') + '</div>';
   }
   function mcItemFormHtml(){
     const D = mc.draft;
@@ -77,6 +106,7 @@
       + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-mcf="date" inputmode="numeric" value="' + esc(toFa(D.date || '')) + '"></label>'
       + (D.t !== 'svc' ? '<label class="te-f"><u>' + (D.t === 'down' ? 'ساعت توقف' : 'ساعت کارکرد') + '</u><input type="text" data-mcf="h" inputmode="decimal" value="' + esc(D.h ? toFa(D.h) : '') + '"></label>' : '')
       + (D.t === 'work' ? '<label class="te-f"><u>اپراتور</u><input type="text" data-mcf="op" value="' + esc(D.op || '') + '"></label><label class="te-f"><u>طبقه / محل</u><input type="text" data-mcf="fl" data-list="qcFloorList" autocomplete="off" value="' + esc(D.fl || '') + '"></label><label class="te-f"><u>فعالیت</u><input type="text" data-mcf="act" value="' + esc(D.act || '') + '"></label>' : '')
+      + (D.t === 'svc' ? '<label class="te-f"><u>نوع کار</u><select data-mcf="tp">' + MC_SVC().map((x, j) => '<option' + (x === D.tp || (!D.tp && !j) ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label><label class="te-f"><u>سررسید بعدی</u><input type="text" class="date-in" data-mcf="nx" inputmode="numeric" value="' + esc(D.nx ? toFa(D.nx) : '') + '" placeholder="اختیاری"></label>' : '')
       + (D.t !== 'work' ? '<label class="te-f"><u>هزینه (ریال)</u><input type="text" data-mcf="cost" inputmode="numeric" class="money-in" value="' + esc(D.cost ? toFa(Number(D.cost).toLocaleString('en-US')) : '') + '"></label>' : '')
       + '</div><label class="te-f"><u>' + (D.t === 'down' ? 'شرح خرابی' : D.t === 'svc' ? 'کارهای انجام‌شده' : 'توضیح') + '</u><textarea data-mcf="note" rows="2">' + esc(D.note || '') + '</textarea></label>'
       + '<div class="wh-foot"><button type="button" class="mini" data-mccancel="1">انصراف</button><button type="button" class="send rf-go" data-mcsavelog="1"' + (mc.saving ? ' disabled' : '') + '>' + (mc.saving ? 'در حال ثبت…' : 'ثبت') + '</button></div></div>';
@@ -97,7 +127,7 @@
   function mcRead(){
     const host = document.getElementById('mcArea'); if(!host || !mc.draft) return; const D = mc.draft;
     host.querySelectorAll('[data-mci]').forEach(i => { const k = i.dataset.mci; D[k] = (k === 'rate' || k === 'svc') ? rialIn(i.value) : i.value.trim(); });
-    host.querySelectorAll('[data-mcf]').forEach(i => { const k = i.dataset.mcf; D[k] = k === 'date' ? (normDate(i.value) || '') : k === 'h' ? moneyNum(i.value) : k === 'cost' ? rialIn(i.value) : i.value.trim(); });
+    host.querySelectorAll('[data-mcf]').forEach(i => { const k = i.dataset.mcf; D[k] = k === 'date' || k === 'nx' ? (normDate(i.value) || '') : k === 'h' ? moneyNum(i.value) : k === 'cost' ? rialIn(i.value) : i.value.trim(); });
   }
   document.addEventListener('click', async e => {
     const host = document.getElementById('mcArea'); if(!host || !host.contains(e.target)) return;
@@ -125,15 +155,14 @@
       mc.saving = true; mcRender();
       try{ await mcLoad(true);
         const no = whNextNo('ML', mc.logs);
-        const o = whPack({no, t: D.t, m: D.m, date: D.date || todayShamsi(), h: D.h || 0, op: D.op, fl: D.fl, act: D.act, cost: D.cost || 0, note: D.note, proj: whProj()}, ['no','t','m','date','h','op','fl','act','cost','note','proj']);
+        const o = whPack({no, t: D.t, m: D.m, date: D.date || todayShamsi(), h: D.h || 0, op: D.op, fl: D.fl, act: D.act, cost: D.cost || 0, note: D.note, tp: D.t === 'svc' ? D.tp : '', nx: D.t === 'svc' ? D.nx : '', proj: whProj()}, MCL_KEYS);
         await ndPost(ndRow(MCL_KIND, no, o));
         if(D.t === 'down'){ const i = mcItem(D.m) || {}; await ndNotify('ماشین‌آلات', ndWho('mc.manage'), 'خرابی ' + (i.n || D.m), (D.note || '') + (D.h ? '\n' + D.h + ' ساعت توقف' : ''), no); }
         mc.draft = null; mc.saving = false; await mcLoad(true); mcRender(); try{ shrToast('ثبت شد'); }catch(err){} }
       catch(err){ mc.saving = false; mcRender(); showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       return; }
-    const fx = t.closest('[data-mcfix]'); if(fx){ const l = mc.logs.find(x => x.id === fx.dataset.mcfix); if(!l) return; l.fixed = todayShamsi();
-      const o = {}; ['no','t','m','date','h','op','fl','act','cost','note','proj','fixed'].forEach(k => { if(l[k] != null && l[k] !== '') o[k] = l[k]; });
-      try{ await whPatch(l.id, o); mcRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
+    const fx = t.closest('[data-mcfix]'); if(fx){ 
+      try{ await mcFix(fx.dataset.mcfix); mcRender(); }catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
   });
   let mcQT = 0;
   document.addEventListener('input', e => {
@@ -159,7 +188,7 @@
     if(!(e.target.closest && e.target.closest('[data-mccsv]'))) return;
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const A = [['شماره','نوع','تاریخ','کد دستگاه','دستگاه','ساعت','هزینه (ریال)','اپراتور','محل','فعالیت','توضیح','رفع خرابی'].map(q).join(',')]
-      .concat(mc.logs.map(l => [l.no, (MC_LT[l.t] || {}).t, toEn(l.date || ''), l.m, (mcItem(l.m) || {}).n || '', l.h || '', l.cost || '', l.op, l.fl, l.act, l.note, toEn(l.fixed || '')].map(q).join(',')));
+      .concat(mcAll().map(l => [l.no, (MC_LT[l.t] || {}).t, toEn(l.date || ''), l.m, (mcItem(l.m) || {}).n || l.mn || '', l.h || '', l.cost || '', l.op, l.fl, l.act, l.note, toEn(l.fixed || '')].map(q).join(',')));
     gtDownload('ماشین‌آلات-' + toEn(todayShamsi()).replace(/\//g, '-') + '.csv', '﻿' + A.join('\r\n'), 'text/csv;charset=utf-8');
   });
 

@@ -223,7 +223,7 @@
                 const key = r.id + ':' + i, op = prcState.open.has(key);
                 return '<div class="prc-it' + (hot ? ' hot' : '') + (prIsOpen(it) ? '' : ' done') + '">'
                   + '<div class="prc-ir"><span class="prc-in">' + toFa(i + 1) + '</span><div class="prc-id"><b>' + esc(it.d || '—') + '</b>'
-                  +   '<small>' + (it.q ? esc(toFa(it.q)) + ' ' + esc(it.u || '') : '') + (it.cc ? ' · ' + esc(it.cc) : '') + (it.n ? ' · ' + esc(it.n) : '') + '</small></div>'
+                  +   '<small>' + (it.q ? esc(toFa(it.q)) + ' ' + esc(it.u || '') : '') + (it.rq && prIsOpen(it) ? ' · رسیده ' + esc(toFa(it.rq)) : '') + (it.cc ? ' · ' + esc(it.cc) : '') + (it.n ? ' · ' + esc(it.n) : '') + '</small></div>'
                   +   '<span class="prc-age t-' + (hot ? 'bad' : warn ? 'warn' : prIsOpen(it) ? 'info' : 'ok') + '">' + toFa(age) + ' روز' + (hot ? ' · بحرانی' : '') + '</span>'
                   +   '<button type="button" class="prc-st t-' + prTone(it.st) + '"' + (canEd ? ' data-prst="' + esc(key) + '"' : ' disabled') + '>' + esc(it.st) + (canEd ? ' ▾' : '') + '</button>'
                   +   '<button type="button" class="prc-fl" data-prfl="' + esc(key) + '" aria-expanded="' + op + '" title="گردش">⌁</button></div>'

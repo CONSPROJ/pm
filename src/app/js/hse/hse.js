@@ -705,7 +705,9 @@
     if(pk){
       const m = pk.closest('.prc-menu'); m.querySelectorAll('[data-prpick]').forEach(b => b.classList.toggle('on', b === pk));
       const dt = m.querySelector('.prc-mdt'); dt.hidden = false; dt.querySelector('b').textContent = '«' + pk.dataset.prpick + '»';
-      dt.querySelector('[data-prset]').dataset.prset = pk.dataset.prpick;
+      const go = dt.querySelector('[data-prset]'), rc = pk.dataset.prpick === 'تحویل انبار' && whMgr() && !window.modIsOff('wh'), old = dt.querySelector('[data-prrec]');
+      go.dataset.prset = pk.dataset.prpick; go.textContent = rc ? 'بدون رسید' : 'ثبت'; go.classList.toggle('pri', !rc); go.title = rc ? 'مصرف مستقیم یا خدمات؛ موجودی انبار عوض نمی‌شود' : '';
+      if(old) old.remove(); if(rc) go.insertAdjacentHTML('beforebegin', '<button type="button" class="mini pri" data-prrec="1">رسید انبار</button>');
       return;
     }
     const fo = t.closest('[data-prfopen]'); if(fo){ prcState.fed = fo.dataset.prfopen; prcRender(); return; }
@@ -731,6 +733,10 @@
       try{ await prUpdate(req); prcState.fed = ''; }catch(err){ it.log = old; it.st = oldSt; showDialog('err','ثبت نشد', friendlyErr(err)); }
       prcRender(); return;
     }
+    if(t.closest('[data-prrec]')){ const [rid, ii] = t.closest('.prc-menu').dataset.for.split(':'), req = prcState.list.find(r => r.id === rid), it = req && req.items[+ii]; if(!it) return;
+      const x = regList('mrc').find(y => mrcReady(y, wh.moves) && mrcOfPr(y, req.code, it));
+      if(it.st === 'در انتظار تأیید'){ showDialog('warn', 'هنوز تأیید نشده', 'اول خرید این قلم را تأیید کنید، بعد رسید انبار بزنید.'); return; }
+      await whReceive(x ? 'mr|' + x.id : rid + '|' + ii, x ? moneyNum(x.o.q) : prLeft(it) == null ? moneyNum(it.q) : prLeft(it), {}); return; }
     if(t.closest('[data-prmx]')){ const m = t.closest('.prc-menu'); if(m) m.remove(); return; }
     const ps = t.closest('[data-prset]');
     if(ps){

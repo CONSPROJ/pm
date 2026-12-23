@@ -45,13 +45,17 @@
       warn: o => o.st === 'ok' && o.to && daysSince(o.to) > 0 ? 'مهلت مجوز گذشته؛ ببندید یا تمدید کنید' : (o.st === 'ok' && (PTW_CHK[o.type] || []).some(c => !(o.chk || {})[c]) ? 'همهٔ پیش‌نیازها تیک نخورده' : ''),
       canNew: () => regCan('reg.ptw')},
     mrc: {kind: 'کنترل ورود مصالح', t: 'کنترل ورود مصالح', sub: 'بارنامه با عکس، تطبیق با درخواست خرید، بازرسی کیفیت و ثبت در انبار', c: '#b07f12', pre: 'MR',
-      f: [{k: 'date', t: 'تاریخ ورود', type: 'date', req: 1}, {k: 'item', t: 'مصالح / کالا', type: 'text', req: 1, w: 2}, {k: 'q', t: 'مقدار', type: 'num', req: 1}, {k: 'u', t: 'واحد', type: 'text'},
+      f: [{k: 'date', t: 'تاریخ ورود', type: 'date', req: 1}, {k: 'item', t: 'مصالح / کالا', type: 'text', req: 1, w: 2, list: 'rgMatList'}, {k: 'q', t: 'مقدار', type: 'num', req: 1}, {k: 'u', t: 'واحد', type: 'text', list: 'rgUnitList'},
         {k: 'sup', t: 'تأمین‌کننده', type: 'text'}, {k: 'bill', t: 'شمارهٔ بارنامه / فاکتور', type: 'text'}, {k: 'pr', t: 'کد درخواست خرید', type: 'prc'}, {k: 'fl', t: 'محل مصرف', type: 'floor'},
         {k: 'insp', t: 'بازرسی کیفیت لازم است', type: 'bool'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}, {k: 'ph', t: 'عکس بارنامه یا بار', type: 'photo'}],
       st: [['in', 'رسیده', 'warn'], ['acc', 'پذیرفته', 'ok'], ['cond', 'پذیرش مشروط', 'warn'], ['rej', 'مرجوع', 'bad'], ['wh', 'ثبت در انبار', 'off']],
       next: {in: ['acc', 'cond', 'rej'], cond: ['acc', 'rej'], acc: ['wh']}, may: st => st === 'wh' ? regCan('reg.mrc') : regCanQc(),
       line: o => [toFa(o.q || '') + ' ' + (o.u || ''), o.sup, o.pr ? 'خرید ' + o.pr : '', o.date ? toFa(o.date) : ''].filter(Boolean).join(' · '),
-      warn: o => o.insp && o.st === 'in' ? 'منتظر بازرسی کیفیت' : '', canNew: () => regCan('reg.mrc')},
+      warn: o => o.insp && o.st === 'in' ? 'منتظر بازرسی کیفیت' : (o.st === 'acc' || o.st === 'cond') && !window.modIsOff('wh') ? 'منتظر رسید انبار' : '', canNew: () => regCan('reg.mrc'),
+      /* نام، مقدار و واحد از خرید باز و فهرست انبار می‌آید تا یک کالا با دو نام ثبت نشود */
+      open: async () => { await Promise.all([prcLoad().catch(() => null), whLoad().catch(() => null)]); dlFill('rgMatList', prcState.list.flatMap(r => r.items.filter(prIsOpen).map(it => it.d)).concat(wh.items.filter(i => !i.off).map(i => i.n))); dlFill('rgUnitList', WH_UNITS); },
+      fill: (k, o) => { if(k !== 'item' && k !== 'pr') return null; const L = prcState.list.flatMap(r => (o.pr && matKey(r.code) !== matKey(o.pr) ? [] : r.items.filter(prIsOpen).map(it => ({r, it})))), h = o.item ? L.find(x => matKey(x.it.d) === matKey(o.item)) : k === 'pr' && L.length === 1 ? L[0] : null, i = whItemByName(o.item);
+        return h ? {item: h.it.d, pr: h.r.code, u: h.it.u || '', q: String(prLeft(h.it) || '')} : i ? {u: i.u} : null; }},
     hov: {kind: 'تحویل واحد', t: 'تحویل واحد', sub: 'چک‌لیست تحویل هر واحد، ایرادهای باز و امضای مالک و پیمانکار', c: '#2f7d6b', pre: 'HO',
       f: [{k: 'u', t: 'واحد', type: 'unit', req: 1}, {k: 'own', t: 'نام مالک / تحویل‌گیرنده', type: 'text', req: 1}, {k: 'tel', t: 'تلفن', type: 'text'}, {k: 'date', t: 'تاریخ تحویل', type: 'date', req: 1},
         {k: 'mtr', t: 'شمارهٔ کنتورها', type: 'text', w: 2}, {k: 'chk', t: 'چک‌لیست تحویل', type: 'checks', opts: () => HOV_CHK, w: 2}, {k: 'note', t: 'توضیح', type: 'area', w: 2},
@@ -122,12 +126,14 @@
       warn: o => { const b = +toEn(o.bud || 0) || 0, c = +toEn(o.com || 0) || 0, a = +toEn(o.act || 0) || 0; return b && a > b ? 'هزینهٔ واقعی از بودجه گذشته' : b && c > b ? 'تعهد بیش از بودجه' : ''; }, canNew: () => regCan('reg.cc'),
       sum: L => { const t = k => L.reduce((s, x) => s + (+toEn(x.o[k] || 0) || 0), 0), b = t('bud'); return b ? 'بودجه ' + fmtMoney(b) + ' · تعهد ' + fmtMoney(t('com')) + ' (' + toFa(Math.round(t('com') / b * 100)) + '٪) · واقعی ' + fmtMoney(t('act')) + ' (' + toFa(Math.round(t('act') / b * 100)) + '٪)' : ''; }},
     mnt: {kind: 'نگهداری ماشین‌آلات', t: 'نگهداری ماشین‌آلات', sub: 'سرویس دوره‌ای، تعمیر، بازرسی ایمنی و سررسید بعدی هر دستگاه', c: '#6b5b3e', pre: 'EQ',
-      f: [{k: 'item', t: 'دستگاه', type: 'text', req: 1}, {k: 'code', t: 'پلاک / کد دستگاه', type: 'text'}, {k: 'tp', t: 'نوع کار', type: 'sel', opts: () => ['سرویس دوره‌ای', 'تعمیر', 'بازرسی ایمنی', 'معاینهٔ فنی / گواهی', 'تعویض قطعه'], req: 1},
+      f: [{k: 'item', t: 'دستگاه', type: 'text', req: 1, list: 'rgMcList'}, {k: 'code', t: 'پلاک / کد دستگاه', type: 'text'}, {k: 'tp', t: 'نوع کار', type: 'sel', opts: () => ['سرویس دوره‌ای', 'تعمیر', 'بازرسی ایمنی', 'معاینهٔ فنی / گواهی', 'تعویض قطعه'], req: 1},
         {k: 'ctr', t: 'مالک / پیمانکار', type: 'ctr'}, {k: 'date', t: 'تاریخ انجام', type: 'date', req: 1}, {k: 'nx', t: 'سررسید بعدی', type: 'date'}, {k: 'hrs', t: 'کارکرد (ساعت / کیلومتر)', type: 'num'}, {k: 'cost', t: 'هزینه (تومان)', type: 'num'},
         {k: 'note', t: 'شرح کار و قطعات', type: 'area', w: 2}, {k: 'ph', t: 'عکس یا گواهی', type: 'photo'}],
       st: [['done', 'انجام شد', 'ok'], ['down', 'از کار افتاده', 'bad'], ['wait', 'منتظر تعمیر', 'warn']], next: {done: ['down'], down: ['wait', 'done'], wait: ['done']}, may: () => regCan('reg.mnt'),
       line: o => [o.code, o.tp, o.date ? toFa(o.date) : '', o.nx ? 'بعدی ' + toFa(o.nx) : '', o.cost ? fmtMoney(+toEn(o.cost)) : ''].filter(Boolean).join(' · '),
-      warn: o => o.st === 'down' ? 'دستگاه از کار افتاده' : (o.nx && daysSince(o.nx) > 0 ? 'سررسید سرویس گذشته' : (o.nx && daysSince(o.nx) > -7 ? 'سررسید سرویس نزدیک است' : '')), canNew: () => regCan('reg.mnt')},
+      warn: o => o.st === 'down' ? 'دستگاه از کار افتاده' : (!o.nx || mntDone(o) ? '' : daysSince(o.nx) > 0 ? 'سررسید سرویس گذشته' : (daysSince(o.nx) > -7 ? 'سررسید سرویس نزدیک است' : '')), canNew: () => regCan('reg.mnt'),
+      rows: norm => mcMntRows(norm), also: f => mcLoad(f), put: (id, o, isNew) => mcMntPut(id, o, isNew), open: () => dlFill('rgMcList', mc.items.filter(i => !i.off).map(i => i.n + ' — ' + i.c)),
+      fill: (k, o) => { if(k !== 'item') return null; const i = mcFind(o.item, ''); return i ? {item: i.n, code: i.c, ctr: i.owner || ''} : null; }},
     vnd: {kind: 'ارزیابی تأمین‌کننده', t: 'ارزیابی پیمانکار و تأمین‌کننده', sub: 'امتیاز کیفیت، زمان، ایمنی و همکاری در هر دوره؛ میانگین و رتبه', c: '#7a5bc4', pre: 'EV',
       f: [{k: 'item', t: 'نام پیمانکار / تأمین‌کننده', type: 'ctr', req: 1}, {k: 'tp', t: 'نقش', type: 'sel', opts: () => ['پیمانکار', 'تأمین‌کننده', 'مشاور'], req: 1}, {k: 'per', t: 'دوره (مثلاً پاییز ۱۴۰۵)', type: 'text', req: 1},
         {k: 'q', t: 'کیفیت', type: 'sel', opts: () => REG_15, req: 1}, {k: 't', t: 'زمان‌بندی', type: 'sel', opts: () => REG_15, req: 1}, {k: 's', t: 'ایمنی', type: 'sel', opts: () => REG_15, req: 1}, {k: 'c', t: 'همکاری و پاسخ‌گویی', type: 'sel', opts: () => REG_15, req: 1},
@@ -143,7 +149,10 @@
   const regScore = o => (parseInt(toEn(o.p || 0), 10) || 0) * (parseInt(toEn(o.i || 0), 10) || 0);
   const regAvg = o => { const v = ['q', 't', 's', 'c'].map(k => parseInt(toEn(o[k] || 0), 10) || 0).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   const RG = {k: '', q: '', st: '', fl: '', open: '', draft: null};
-  const regList = k => (fxC.get(REGS[k].kind) || []).slice().sort(REGS[k].sort || ((a, b) => String(b.o.at || '').localeCompare(String(a.o.at || ''))));
+  /* دفتری که بخشی از ردیف‌هایش جای دیگری است (mnt: سوابق خود ماشین‌آلات) rows و put خودش را دارد؛ also دادهٔ کمکی‌اش را می‌خواند */
+  const regRows = k => REGS[k].rows ? REGS[k].rows() : fxC.get(REGS[k].kind) || [];
+  const regLoad = (k, force) => Promise.all([fxList(REGS[k].kind, force), REGS[k].also ? REGS[k].also(force) : null]);
+  const regList = k => regRows(k).slice().sort(REGS[k].sort || ((a, b) => String(b.o.at || '').localeCompare(String(a.o.at || ''))));
   /* ترنسمیتال قدیمی کنار گذاشته شد؛ همهٔ ارسال‌ها از ترانسمیتال واحد (مکاتبات) */
   window.trnNew = function(){ try{ window.trOpen(); }catch(e){} };
   const TRN_PUR = [['S2', 'برای اطلاع'], ['S3', 'برای بررسی و نظر'], ['S4', 'برای تأیید'], ['A1', 'برای ساخت'], ['S1', 'برای هماهنگی'], ['CR', 'چون‌ساخت (ازبیلت)']];
@@ -225,11 +234,11 @@
     uiView(B, h); if(RG.k === 'dly' && RG.wxEl && B.firstChild !== RG.wxEl) B.insertBefore(RG.wxEl, B.firstChild); fxImgFill(B); regPads(B);
   }
   function regDetail(x){
-    const R = REGS[RG.k], o = x.o, nx = (R.next[o.st] || []).filter(s => R.may(s));
+    const R = REGS[RG.k], o = x.o, whOn = RG.k === 'mrc' && !window.modIsOff('wh'), nx = (R.next[o.st] || []).filter(s => R.may(s) && !(whOn && s === 'wh') && !(/^M:/.test(x.id) && !(o.st === 'down' && s === 'done')));
     return '<div class="rg-dt"><div class="rg-grid ro">' + R.f.map(F => regFieldHtml(F, o, true)).join('') + '</div>'
       + '<div class="rg-log">' + (o.log || []).map(l => '<span>' + esc(toFa(l.d || '')) + ' · ' + esc(l.by || '') + ' · ' + esc((R.st.find(s => s[0] === l.st) || [0, l.st])[1]) + (l.n ? ' — ' + esc(l.n) : '') + '</span>').join('') + '</div>'
       + '<div class="rg-acts">' + nx.map(s => { const S = R.st.find(y => y[0] === s); return '<button type="button" class="mini ' + (S[2] === 'bad' ? '' : 'go') + '" data-rgmv="' + esc(x.id) + '|' + s + '">' + S[1] + '</button>'; }).join('')
-      + (RG.k === 'mrc' && (o.st === 'acc' || o.st === 'cond') ? '<button type="button" class="mini" data-rgwh="' + esc(x.id) + '">رسید انبار با همین اقلام</button>' : '')
+      + (whOn && whMgr() && mrcReady(x, wh.moves) ? '<button type="button" class="mini go" data-rgwh="' + esc(x.id) + '">رسید انبار</button>' : '')
       + ((o.by === fxMe() || isAdminUser()) && (R.edAny || o.st === R.st[0][0]) ? '<button type="button" class="mini" data-rged="' + esc(x.id) + '">ویرایش</button>' : '')
       + '<button type="button" class="mini" data-rgpdf="' + esc(x.id) + '">PDF</button></div></div>';
   }
@@ -254,7 +263,8 @@
     /* امضاها به عکس */
     for(const cv of m.querySelectorAll('canvas.rg-pad')){ if(!cv.__ink) continue; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) continue;
       const f = new File([blob], 'sign-' + cv.dataset.rgsg + '.png', {type: 'image/png'}); try{ o[cv.dataset.rgsg] = await uploadS3Any(f, null, 'sign'); }catch(e){ showDialog('err', 'امضا ذخیره نشد', friendlyErr(e)); return; } }
-    const id = o.__id || fxId(); delete o.__id;
+    const id = o.__id || fxId(), isNew = !o.__id; delete o.__id;
+    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(!o.no){ const n = regList(RG.k).reduce((mx, x) => Math.max(mx, parseInt(toEn(String(x.o.no || '')).replace(/\D/g, ''), 10) || 0), 0); o.no = R.pre + '-' + String(n + 1).padStart(3, '0'); }
     /* کدینگ: سابمیتال و RFI کد کامل پروژه می‌گیرند (دیسیپلین، شماره، ویرایش) */
     try{ const dk = {smt: 'sub', rfi: 'rfi', trn: 'trn'}[RG.k]; if(dk && window.dcBuild) o.code = window.dcBuild(dk, {DSC: window.dcCodeOfLb('dsc', o.disc || '') || window.dcCodeOfLb('dsc', window.dsDiscParent ? window.dsDiscParent(o.disc || '') : ''), NO: String(o.no || '').replace(/^[^0-9]*/, ''), REV: o.rev}); }catch(e){}
@@ -267,6 +277,7 @@
     let note = '', ext = {}; const ak = R.ask && R.ask[st];
     if(ak){ const v = prompt(ak[1], x.o[ak[0]] || ''); if(v == null) { regPaint(); return; } note = v.trim(); if(note) ext[ak[0]] = note; if(ak[0] === 'ans' && !note){ showDialog('warn', 'پاسخ خالی است', 'متن پاسخ را بنویسید.'); regPaint(); return; } }
     else if(st === 'no' || st === 'rej' || st === 'cond'){ note = (prompt('علت / شرط (اختیاری):') || '').trim(); }
+    if(/^M:/.test(id)){ try{ await mcFix(id.slice(2)); regPaint(); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); } return; }
     const o = Object.assign({}, x.o, ext, {st, log: (x.o.log || []).concat([{st, d: todayShamsi(), by: fxMe(), n: note}])});
     try{ await fxPut(R.kind, id, o); regPaint(); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
   }
@@ -292,6 +303,5 @@
     const ed = t.closest('[data-rged]'); if(ed){ const x = regList(RG.k).find(y => y.id === ed.dataset.rged); if(x){ RG.draft = Object.assign({__id: x.id}, x.o); regPaint(); m.querySelector('.fx-bd').scrollTop = 0; } return; }
     const pd = t.closest('[data-rgpdf]'); if(pd){ regPdf(pd.dataset.rgpdf); return; }
     const wb = t.closest('[data-rgwh]'); if(wb){ const x = regList('mrc').find(y => y.id === wb.dataset.rgwh); if(!x) return; m.remove();
-      try{ switchTab('tasks'); wsSet('wh'); await whLoad(); wh.draft = {kind: 'in', date: x.o.date || todayShamsi(), lines: [{d: x.o.item, q: +toEn(String(x.o.q || 0)) || 0}], use: {}, src: 'free', from: x.o.sup || '', note: 'از کنترل ورود ' + (x.o.no || '') + (x.o.bill ? ' · بارنامه ' + x.o.bill : '')}; wh.tab = 'in'; await whRender();
-        x.o.whNo = 'pending'; }catch(er){ showDialog('err', 'انبار باز نشد', friendlyErr(er)); } return; }
+      try{ await whReceive('mr|' + x.id, moneyNum(x.o.q), {date: x.o.date || todayShamsi(), from: x.o.sup || '', note: x.o.bill ? 'بارنامه ' + x.o.bill : ''}); }catch(er){ showDialog('err', 'انبار باز نشد', friendlyErr(er)); } return; }
   }
