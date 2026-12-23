@@ -69,6 +69,16 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       if(!r.home || !r.desk || !r.nib) errs.push('منتظر من: عدد خانه، میز کار و کارتابل یکی نیست ' + JSON.stringify(r));
       if(r.ph1 !== 'اجرا' || r.ph2 !== 'طراحی فاز ۲') errs.push('مرحلهٔ پروژه از وضعیت فعلی خوانده نشد ' + JSON.stringify(r));
       if(!r.lv) errs.push('فرم مرخصی به هم ریخته است'); }
+    /* چاپ: برگه سفید نباشد، چیز دیگری از صفحه (نوار و سربرگ) روی کاغذ نیفتد و از پهنای کاغذ بیرون نزند */
+    if(dev === 'desktop'){ await p.evaluate(() => { window.__pr = 0; window.print = () => { window.__pr++; }; document.querySelectorAll('.modal-bg').forEach(m => { m.hidden = true; }); });
+      const PR = [['چارت', () => window.ogDeskOpen(), '[data-ogprint]'], ['گزارش روزانه', () => { switchTab('view'); document.getElementById('loadBtn').click(); }, '#pdfViewBtn'],
+        ['حضور', () => { const b = document.querySelector('#viewKindCaps [data-kind="atn"]'); b.hidden = false; b.click(); }, '[data-axprint]']];
+      for(const [n, f, btn] of PR){ await p.evaluate(f); await p.waitForTimeout(1800); const c0 = await p.evaluate(b => { const e = document.querySelector(b), c = window.__pr; if(e) e.click(); return e ? c : -1; }, btn);
+        if(c0 < 0){ errs.push('چاپ ' + n + ': دکمه نیست'); continue; } await p.waitForFunction(c => window.__pr > c, c0, {timeout: 6000}).catch(() => {});
+        await p.setViewportSize({width: n === 'چارت' ? 1060 : 703, height: 990}); await p.emulateMedia({media: 'print'});
+        const r = await p.evaluate(() => ({t: document.body.innerText.trim().length, w: document.documentElement.scrollWidth - innerWidth, bar: ['tabBar', 'brandProject'].filter(i => { const e = document.getElementById(i); return e && e.getClientRects().length; })}));
+        if(r.t < 100 || r.w > 2 || r.bar.length) errs.push('چاپ ' + n + ': ' + JSON.stringify(r));
+        await p.emulateMedia({media: null}); await p.setViewportSize({width: 1440, height: 900}); await p.evaluate(() => { window.dispatchEvent(new Event('afterprint')); const m = document.getElementById('ogDeskModal'); if(m) m.remove(); }); } }
     console.log(dev + ':', errs.length ? 'FAIL\n  ' + errs.slice(0, 8).join('\n  ') : 'ok'); bad += errs.length;
     await ctx.close();
   }

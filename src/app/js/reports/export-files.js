@@ -51,8 +51,7 @@
     document.body.appendChild(w);
     w.addEventListener('click', e => {
       if(e.target === w || e.target.closest('[data-rcpvx]')){ w.remove(); return; }
-      if(e.target.closest('[data-rcprint]')){ const area = document.getElementById('printArea'); if(!area) return; area.innerHTML = html; const old = document.title; document.title = m.title + ' - ' + toFa(todayShamsi());
-        window.addEventListener('afterprint', () => { document.title = old; area.innerHTML = ''; }, {once: true}); window.print(); }
+      if(e.target.closest('[data-rcprint]')) prPrint(html, m.title + ' - ' + toFa(todayShamsi()));
     });
   }
   async function rcRun(k, how, btn){

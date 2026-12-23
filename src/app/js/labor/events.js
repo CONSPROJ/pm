@@ -460,7 +460,7 @@
           showDialog('warn','چیزی برای چاپ نیست','اول نوع مصالح این ردیف را بنویسید.');
           return;
         }
-        wrkPrint(wrkMatPdfHtml([r0]),
+        prPrint(wrkMatPdfHtml([r0]),
           'فرم انتقال مصالح - ' + String(r0.material).trim() + ' - ' + pdfDay());
         return;
       }

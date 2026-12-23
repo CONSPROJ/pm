@@ -43,6 +43,27 @@
   }
   const PR_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
   window.PR_IC = PR_IC;
+  /* ====== چاپ برگه ======
+     prPrint(html, title, {cls, ready}): تنها راه چاپ یا PDF گرفتن از یک برگهٔ آماده (#printArea). تا بار شدن عکس‌ها صبر می‌کند (حداکثر ۴ ثانیه)،
+     نام فایل را عنوان می‌گذارد و پس از چاپ عنوان صفحه را برمی‌گرداند. cls: کلاس قالب برگه · ready(area): کار پیش از چاپ.
+     محتوا همان لحظه پاک نمی‌شود: در اندروید afterprint پیش از ساخته شدن PDF می‌رسد. */
+  let prtSeq = 0, prtEnd = null;
+  window.prPrint = async function(html, title, o){
+    const area = document.getElementById('printArea'); if(!area) return;
+    if(prtEnd) prtEnd();
+    const my = ++prtSeq, old = document.title;
+    const end = () => { window.removeEventListener('afterprint', end); if(prtEnd === end){ prtEnd = null; document.title = old; } };
+    prtEnd = end;
+    area.className = (o && o.cls) || ''; area.innerHTML = html;
+    document.title = String(title || 'گزارش').replace(/\//g, '-');
+    const wait = Array.from(area.querySelectorAll('img')).filter(x => !x.complete);
+    if(wait.length) await Promise.race([Promise.all(wait.map(x => new Promise(r => { x.onload = x.onerror = r; }))), new Promise(r => setTimeout(r, 4000))]);
+    if(my !== prtSeq) return;
+    if(o && o.ready) o.ready(area);
+    window.addEventListener('afterprint', end);
+    setTimeout(() => { end(); if(my === prtSeq){ area.innerHTML = ''; area.className = ''; } }, 120000);
+    window.print();
+  };
   /* ====== چاپ مستقیم ======
      prLive(root, title, sub): همان بخشِ روی صفحه (با رنگ‌ها و نمودارهایش) چاپ می‌شود؛ بقیهٔ صفحه در چاپ پنهان است
      و یک سربرگ (پروژه، عنوان، بازه، تاریخ و چاپ‌کننده) بالای آن می‌نشیند. */
@@ -118,7 +139,7 @@
       }
       const a = document.getElementById('printArea'); if(!a || !a.innerHTML.trim()) return null;
       const c = a.cloneNode(true); fixCanvas(a, c); fixInputs(a, c);
-      return {html: '<div id="printArea">' + c.innerHTML + '</div>', live: false, title: document.title, raw: a.innerHTML};
+      return {html: '<div id="printArea" class="' + a.className + '">' + c.innerHTML + '</div>', live: false, title: document.title, raw: a.innerHTML};
     };
     const PAD = 42;   /* حاشیهٔ صفحه ≈ ۱۱ میلی‌متر */
     const docHtml = (cap, W) => '<!doctype html><html lang="fa" dir="rtl"' + (cap.live ? ' class="pr-live"' : '') + '><head><meta charset="utf-8"><base href="' + esc(location.href.split('#')[0]) + '">'

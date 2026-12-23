@@ -332,9 +332,7 @@
       + '<table><thead><tr><th>#</th><th>نوع</th><th>عنوان</th><th>مسئول</th><th>مهلت</th><th>وضعیت</th></tr></thead><tbody>'
       + V.map(p => { const t = fxqT(p), st = fxqSt(p); return '<tr><td>' + (t === 'prog' ? 'P' : '') + toFa(fxqNum(P, p)) + '</td><td>' + FXQ_T[t].t + '</td><td>' + esc(p.o.n || '') + (p.o.ds ? '<small>' + esc(p.o.ds) + '</small>' : '') + '</td><td>' + esc(p.o.who || '') + '</td><td>' + esc(toFa(p.o.due || '')) + '</td><td>' + (st ? (fxqLate(p) ? 'دیرکرد' : FXQ_ST.find(s => s[0] === st)[1]) : (p.o.sh || []).length ? toFa((p.o.sh || []).length) + ' عکس' : '') + '</td></tr>'; }).join('')
       + '</tbody></table></section>';
-    const area = document.getElementById('printArea'); if(!area){ return; } area.innerHTML = html; const old = document.title; document.title = 'نقشهٔ تعاملی — ' + fl;
-    const done = () => { document.title = old; area.innerHTML = ''; window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
-    const pim = area.querySelector('img'); const go = () => setTimeout(() => window.print(), 60); if(pim.complete) go(); else { pim.onload = go; pim.onerror = go; }
+    prPrint(html, 'نقشهٔ تعاملی — ' + fl);
   }
   /* شمار ایراد/ایمنی باز هر طبقه برای کارت طبقه */
 

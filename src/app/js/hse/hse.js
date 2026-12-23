@@ -192,11 +192,7 @@
       + '</div>';
   }
   function hsePrint(html, title){
-    const area = document.getElementById('printArea'); if(!area) return;
-    area.innerHTML = html; const old = document.title; document.title = title;
-    const back = () => { document.title = old; }; window.addEventListener('afterprint', back, {once: true}); setTimeout(back, 60000);
-    const im = Array.from(area.querySelectorAll('img')).filter(x => !x.complete);
-    Promise.race([Promise.all(im.map(x => new Promise(r => { x.onload = x.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => { area.querySelectorAll('.hse-pr .ph img').forEach(x => { if(!x.naturalWidth) x.outerHTML = '<span class="nx">عکس در دسترس نیست</span>'; }); window.print(); });
+    prPrint(html, title, {ready: area => area.querySelectorAll('.hse-pr .ph img').forEach(x => { if(!x.naturalWidth) x.outerHTML = '<span class="nx">عکس در دسترس نیست</span>'; })});
   }
   const HSE_PR_CSS = '.hse-pr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
     + '.hse-pr h1{font-size:17px;margin:0 0 2px;} .hse-pr .sub{color:#666;margin-bottom:12px;font-size:11px;}'

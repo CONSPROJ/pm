@@ -257,8 +257,7 @@
     m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>کد QR فضاها</b><span>' + toFa(list.length) + ' برچسب · چاپ کنید و در کارگاه نصب کنید</span><button type="button" class="xlh-b pri" data-qrp="1">چاپ</button><button type="button" class="ico-btn" data-qrx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wkr-body">' + html + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-qrx]')){ m.remove(); return; }
-      if(e.target.closest('[data-qrp]')){ const area = document.getElementById('printArea'); area.innerHTML = html; const old = document.title; document.title = 'QR فضاها - ' + (pj.name || '');
-        window.addEventListener('afterprint', () => { document.title = old; area.innerHTML = ''; }, {once: true}); window.print(); } });
+      if(e.target.closest('[data-qrp]')) prPrint(html, 'QR فضاها - ' + (pj.name || '')); });
   }
   function spQrList(fk){ const out = []; spFloors().forEach(f => { if(fk && f.key !== fk) return; out.push({f: f.key, t: f.label, s: (f.units || []).length ? toFa(f.units.length) + ' واحد' : 'طبقه'});
     (f.units || []).forEach(u => { const o = sp.units.get(u) || {}; out.push({f: f.key, u, t: spUnitLb(u), s: f.label + (o.tp ? ' · تیپ ' + o.tp : '')}); }); }); return out; }

@@ -55,8 +55,7 @@
     m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>گزارش هفتگی</b><span>پیش‌نمایش؛ برای فرستادن به کارفرما چاپ یا PDF بگیرید</span><button type="button" class="xlh-b pri" data-wkrp="1">چاپ / PDF</button><button type="button" class="ico-btn" data-wkrx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wkr-body">' + html + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-wkrx]')){ m.remove(); return; }
-      if(e.target.closest('[data-wkrp]')){ const area = document.getElementById('printArea'); if(!area) return; area.innerHTML = html; const old = document.title; document.title = 'گزارش هفتگی - ' + (pj.name || '') + ' - ' + toFa(t0).replace(/\//g, '-');
-        window.addEventListener('afterprint', () => { document.title = old; area.innerHTML = ''; }, {once: true}); window.print(); } });
+      if(e.target.closest('[data-wkrp]')) prPrint(html, 'گزارش هفتگی - ' + (pj.name || '') + ' - ' + toFa(t0)); });
   }
   window.wkReport = wkReport;
   /* ====== جلسهٔ هماهنگی هفتگی: دستور جلسهٔ خودکار ======
@@ -96,8 +95,7 @@
     document.body.appendChild(m);
     m.addEventListener('change', e => { const c = e.target.closest('[data-mtgon]'); if(!c) return; const [gi, i] = c.dataset.mtgon.split(':').map(Number); G[gi].L[i].on = c.checked; c.closest('tr').classList.toggle('off', !c.checked); });
     m.addEventListener('click', async e => { if(e.target === m || e.target.closest('[data-mtgx]')){ m.remove(); return; }
-      if(e.target.closest('[data-mtgp]')){ const area = document.getElementById('printArea'); area.innerHTML = body().replace(/<td class="c">[\s\S]*?<\/td>|<th class="c"><\/th>/g, '').replace(/<tr class="off">[\s\S]*?<\/tr>/g, ''); const old = document.title; document.title = 'دستور جلسه - ' + (pj.name || '') + ' - ' + toFa(t0).replace(/\//g, '-');
-        window.addEventListener('afterprint', () => { document.title = old; area.innerHTML = ''; }, {once: true}); window.print(); return; }
+      if(e.target.closest('[data-mtgp]')){ prPrint(body().replace(/<td class="c">[\s\S]*?<\/td>|<th class="c"><\/th>/g, '').replace(/<tr class="off">[\s\S]*?<\/tr>/g, ''), 'دستور جلسه - ' + (pj.name || '') + ' - ' + toFa(t0)); return; }
       const sv = e.target.closest('[data-mtgsave]'); if(!sv) return;
       /* موعد اقدام پیش‌فرض نیست؛ فقط اگر در پایین دستور جلسه وارد شود */
       const due = (function(){ const i = m.querySelector('[data-mtgdue]'); const v = i ? String(i.value || '').trim() : ''; return v ? (normDate(v) || toEn(v)) : ''; })();

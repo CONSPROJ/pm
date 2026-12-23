@@ -68,6 +68,9 @@ function check(){
   /* فایل بزرگ خوانده نمی‌شود: از مرز یک بخش (توضیح ابتدای خط) دو تا شود و هر دو پشت سر هم در shell.html بیایند */
   files.forEach(f => { const n = fs.statSync(path.join(APP, f)).size; if(n > 100 * 1024) err.push(f + ': ' + Math.round(n / 1024) + ' کیلوبایت؛ بیشتر از ۱۰۰ نشود، به دو فایل تقسیمش کنید'); });
   walk('').filter(f => /\.(m?js|css|html)$/.test(f) && f !== 'shell.html' && !files.includes(f)).forEach(f => err.push('در shell.html نیامده: ' + f));
+  /* همهٔ js/ یک اسکریپت است؛ نامی که دو فایل با const/let ساخته‌اند فقط در متن چسبیده دیده می‌شود */
+  if(!err.length){ const js = rows.filter(r => /\.m?js$/.test(r.f)); try{ new vm.Script(js.map(r => r.t).join('\n'), {filename: 'app'}); }
+    catch(e){ const n = +(/^app:(\d+)/.exec(String(e.stack)) || [])[1], r = js[n - 1]; err.push((r ? 'src/app/' + r.f + ':' + (r.i + 1) + ' ' : '') + e.message); } }
   if(err.length) die(err.join('\n')); console.log('parts: ' + files.length + ' فایل سالم');
 }
 function importMono(file){

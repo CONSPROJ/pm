@@ -440,13 +440,7 @@
   });
   document.getElementById('tasksPdfBtn').addEventListener('click', () => {
     if(!lastTasks || !lastTasks.list.length){ showDialog('warn','داده‌ای نیست','اول فعالیت‌ها را نمایش دهید.'); return; }
-    document.getElementById('printArea').innerHTML = tasksPdfHtml(lastTasks.list, lastTasks.who);
-    const old = document.title;
-    document.title = 'لیست فعالیت‌ها'
-      + (lastTasks.who ? ' - ' + lastTasks.who : '')
-      + ' - ' + toFa(todayShamsi()).replace(/\//g,'-');
-    window.addEventListener('afterprint', () => { document.title = old; }, {once:true});
-    window.print();
+    prPrint(tasksPdfHtml(lastTasks.list, lastTasks.who), 'لیست فعالیت‌ها' + (lastTasks.who ? ' - ' + lastTasks.who : '') + ' - ' + toFa(todayShamsi()));
   });
 
   /* ====== خروجی PDF ====== */
@@ -709,16 +703,6 @@
     return h;
   }
 
-  function openPrint(model){
-    document.getElementById('printArea').innerHTML = pdfHtml(model);
-    const old = document.title;
-    document.title = 'گزارش روزانه'
-      + (model.project ? ' - ' + model.project : '')
-      + ' - ' + toFa(model.date || '').replace(/\//g,'-');
-    window.addEventListener('afterprint', () => { document.title = old; }, {once:true});
-    window.print();
-  }
-
   // مدل خروجی از روی اطلاعات فعلی فرم
   function formModel(){
     const raw = collect();
@@ -784,7 +768,7 @@
     if(expBtn){
       const m = loadedModel();
       if(!m) return;
-      if(expBtn.id === 'pdfViewBtn') openPrint(m);
+      if(expBtn.id === 'pdfViewBtn') prPrint(pdfHtml(m), 'گزارش روزانه' + (m.project ? ' - ' + m.project : '') + ' - ' + toFa(m.date || ''));
       else if(expBtn.id === 'xlsViewBtn') exportExcel(m);
       else copyText(reportText(m), expBtn);
     }

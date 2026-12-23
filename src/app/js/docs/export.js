@@ -102,8 +102,6 @@
 
   function admExportPdf(which){
     if(!adminLoaded){ showDialog('err', 'هنوز آماده نیست', 'چند لحظه صبر کنید تا موارد دفتر فنی دریافت شوند.'); return; }
-    const area = document.getElementById('printArea');
-    if(!area) return;
     const cell = v => {
       if(v === '' || v == null) return '<td></td>';
       if(typeof v === 'number') return '<td class="n">' + toFa(v.toLocaleString('en-US')) + '</td>';
@@ -112,7 +110,7 @@
       return '<td>' + esc(toFa(t)) + '</td>';
     };
     const printedAt = toFa(todayShamsi());
-    area.innerHTML = admXKinds(which).map((k, idx) => {
+    const html = admXKinds(which).map((k, idx) => {
       const aoa = admXAoa(k);
       return '<section class="adm-xp">'
         + (idx === 0
@@ -128,10 +126,7 @@
             : '<p class="adm-xe">موردی ثبت نشده است.</p>')
         + '</section>';
     }).join('');
-    const old = document.title;
-    document.title = admXName(which);
-    window.addEventListener('afterprint', () => { document.title = old; area.innerHTML = ''; }, {once:true});
-    window.print();
+    prPrint(html, admXName(which));
   }
 
   /* خروجی دفتر فنی: یک دکمهٔ بسته؛ با زدنش انتخاب بخش و نوع فایل باز می‌شود */

@@ -23,15 +23,12 @@
   const axqDevDay = o => { try{ if(o){ localStorage.setItem('siteLogM.devDay', JSON.stringify(o)); return o; } return JSON.parse(localStorage.getItem('siteLogM.devDay') || 'null'); }catch(e){ return null; } };
   /* چاپ کد ثابت دم در */
   function axqPrint(){
-    const QS = atn.cfg.qrs; if(!QS || !QS.t) return; const pa = document.getElementById('printArea'); if(!pa) return;
+    const QS = atn.cfg.qrs; if(!QS || !QS.t) return;
     let pjn = ''; try{ pjn = (pjCur() || {}).name || ''; }catch(e){}
     const G = atn.cfg.geo;
-    pa.innerHTML = '<div class="axq-pr"><b class="axq-prt">ورود و خروج</b><span class="axq-prp">' + esc(pjn) + '</span><div class="axq-prq">' + qrSvg(axqLink(QS.t)) + '</div>'
+    prPrint('<div class="axq-pr"><b class="axq-prt">ورود و خروج</b><span class="axq-prp">' + esc(pjn) + '</span><div class="axq-prq">' + qrSvg(axqLink(QS.t)) + '</div>'
       + '<ol><li>دوربین گوشی خودتان را روی کد بگیرید و پیوند را باز کنید.</li><li>با حساب خودتان وارد باشید؛ بار اول ورود، بار دوم خروج ثبت می‌شود.</li><li>هر گوشی در هر روز فقط برای یک نفر ثبت می‌کند.' + (G && G.la ? ' اسکن فقط داخل کارگاه پذیرفته می‌شود.' : '') + '</li></ol>'
-      + '<small>کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + ' · ساخته‌شده ' + esc(toFa(QS.d || '')) + '</small></div>';
-    pa.classList.add('axq-prm');
-    window.addEventListener('afterprint', () => { pa.classList.remove('axq-prm'); pa.innerHTML = ''; }, {once: true});
-    setTimeout(() => window.print(), 60);
+      + '<small>کد ' + esc(QS.t.slice(0, 4).toUpperCase()) + ' · ساخته‌شده ' + esc(toFa(QS.d || '')) + '</small></div>', 'کد ورود و خروج - ' + pjn, {cls: 'axq-prm'});
   }
   async function axqPutNet(o){
     await recSave(ATN_KIND, 'qr', o);
@@ -445,7 +442,7 @@
       else atn.day = !st ? axToday() : axAdd(atn.day, st);
       window.attRepRender(); return; }
     if(t.closest('[data-axcsv]')){ axCsv(); return; }
-    if(t.closest('[data-axprint]')){ document.documentElement.classList.add('ax-printing'); setTimeout(() => { try{ window.print(); }catch(er){} setTimeout(() => document.documentElement.classList.remove('ax-printing'), 800); }, 50); return; }
+    if(t.closest('[data-axprint]')){ const c = t.closest('.ax-card'), s = c && c.querySelector('.ax-tt small'); prLive(c, 'گزارش حضور و غیاب پرسنل', s ? s.textContent : ''); return; }
   });
   document.addEventListener('change', async e => {
     const t = e.target; if(!t || !t.closest) return; const A = t.closest('#attArea, #atnRep'); if(!A) return;

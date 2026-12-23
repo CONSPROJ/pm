@@ -301,10 +301,7 @@
       + (items.length ? '<table><thead><tr><th>#</th><th>بند چک‌لیست</th><th>نتیجه</th><th>توضیح / عکس</th></tr></thead><tbody>' + items.map((q, i) => { const x = res[i] || {}; return '<tr><td>' + toFa(i + 1) + '</td><td>' + esc(q) + '</td><td class="c ' + (x.v || '') + '">' + (V[x.v] || '—') + '</td><td>' + esc(x.n || '') + (ph[i] || []).filter(Boolean).map(u => '<img src="' + esc(u) + '" alt="">').join('') + '</td></tr>'; }).join('') + '</tbody></table>' : '')
       + '<div class="qcp-note"><b>نظر بازرس: </b>' + esc(I.note || '—') + '</div>'
       + '<div class="qcp-sg">' + [['i', 'بازرس کیفیت'], ['c', 'نمایندهٔ پیمانکار']].map(z => { const x = I.sg && I.sg[z[0]]; return '<div><u>' + z[1] + '</u>' + (x && sg[z[0]] ? '<img src="' + esc(sg[z[0]]) + '" alt=""><b>' + esc(x.name || '') + '</b><br><small>' + esc(toFa(x.d || '')) + '</small>' : '<br><br><small>امضا نشده</small>') + '</div>'; }).join('') + '</div></section>';
-    const area = document.getElementById('printArea'); if(!area) return; area.innerHTML = html; const old = document.title; document.title = 'گواهی بازرسی ' + r.no;
-    const done = () => { document.title = old; area.innerHTML = ''; window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
-    const ims = Array.from(area.querySelectorAll('img')); await Promise.all(ims.map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 4000); })));
-    setTimeout(() => window.print(), 60);
+    prPrint(html, 'گواهی بازرسی ' + r.no);
   }
   window.qcPrintCert = qcPrintCert;
   function qcReadDraft(){

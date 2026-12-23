@@ -350,11 +350,11 @@
         return;
       }
       const mode = target === 'issue' ? 'issue' : (target === 'machine' ? 'machine' : 'row');
-      host.dataset.plain = host.innerHTML;
+      host.dataset.plain = host.innerHTML; host.classList.add('row-ed');
       host.innerHTML = editHtml(r, id, mode);
     }
     else if(b.dataset.cancel != null){
-      if(host.dataset.plain){ host.innerHTML = host.dataset.plain; }
+      if(host.dataset.plain){ host.innerHTML = host.dataset.plain; host.classList.remove('row-ed'); }
       else refreshScope(scope);
     }
     else if(b.dataset.del != null){
@@ -451,6 +451,10 @@
       if(q('.e-mname'))   v['ماشین‌آلات']       = q('.e-mname').value.trim();
       if(q('.e-mzone'))   v['محل کارکرد']      = q('.e-mzone').value.trim();
       if(q('.e-msub'))    v['موقعیت جزء']      = q('.e-msub').value.trim();
+      /* همان شرط فرم ثبت: سطر بی‌پیمانکار، بی‌تخصص یا بی‌محل در گزارش طبقه و تخصص گم می‌شود */
+      const need = target === 'issue' ? [['.e-itext', 'شرح مانع']] : target === 'machine' ? [['.e-mname', 'نام ماشین']] : [['.e-name', 'پیمانکار'], ['.e-skill', 'تخصص'], ['.e-zone', 'طبقه و محل']];
+      const miss = need.find(([s]) => q(s) && !q(s).value.trim());
+      if(miss){ needField(q(miss[0]), miss[1] + ' لازم است'); return; }
       host.classList.add('busy');
       const ok = await sendAction({action:'update', id: id, values: v, target: target});
       if(!ok){ host.classList.remove('busy'); showDialog('err','ذخیره انجام نشد', lastServerError || 'اتصال را بررسی کنید.'); lastServerError=''; return; }

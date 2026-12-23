@@ -222,27 +222,13 @@
     return pages.map(h => '<section class="matp">' + h + '</section>').join('');
   }
 
-  /* نام فایل پی‌دی‌اف همان چیزی است که مرورگر پیشنهاد می‌دهد، و آن هم
-     عنوان صفحه است. پس عنوان را فارسی و ملموس می‌گذاریم:
-     «گزارش روزانه کارگران - ۱۴۰۵-۰۶-۲۸ - آقای فلانی». */
-  function wrkPrint(html, fileName){
-    const area = document.getElementById('printArea');
-    if(!area) return;
-    area.innerHTML = html;
-    const old = document.title;
-    document.title = fileName;
-    const back = () => { document.title = old; };
-    window.addEventListener('afterprint', back, {once:true});
-    setTimeout(back, 60000);
-    window.print();
-  }
   const pdfDay = () => toFa(wrkDateVal()).replace(/\//g,'-');
 
   function wrkPdf(kind, onlyMine){
     if(kind === 'mat'){
       const html = wrkMatPdfHtml();
       if(!html){ showDialog('warn','چیزی برای چاپ نیست','اول دست‌کم یک ردیف مصالح بنویسید.'); return; }
-      wrkPrint(html, 'فرم انتقال مصالح - ' + pdfDay());
+      prPrint(html, 'فرم انتقال مصالح - ' + pdfDay());
       return;
     }
     const me = wrkMe();
@@ -253,7 +239,7 @@
       return;
     }
     const base = (kind === 'ot') ? 'فرم اضافه کاری کارگران' : 'گزارش روزانه کارگران';
-    wrkPrint(html, base + ' - ' + pdfDay() + (onlyMine && me ? ' - ' + me : ''));
+    prPrint(html, base + ' - ' + pdfDay() + (onlyMine && me ? ' - ' + me : ''));
   }
 
   /* ---------- اکسل هر بخش ---------- */

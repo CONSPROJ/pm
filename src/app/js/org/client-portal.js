@@ -172,12 +172,9 @@
     return m;
   };
   function ptlPrint(m){
-    const pa = document.getElementById('printArea'), box = m.querySelector('.ptl'); if(!pa || !box) return;
+    const box = m.querySelector('.ptl'); if(!box) return;
     const c = box.cloneNode(true); c.querySelectorAll('.ptl-ha, .ptl-go').forEach(x => x.remove()); c.querySelectorAll('button').forEach(b => { const s = document.createElement('div'); s.className = b.className; s.innerHTML = b.innerHTML; b.replaceWith(s); });
-    pa.innerHTML = ''; pa.appendChild(c); pa.classList.add('ptl-pr');
-    const old = document.title; document.title = 'پورتال ' + ptlCur + ' - ' + toFa(todayShamsi()).replace(/\//g, '-');
-    window.addEventListener('afterprint', () => { document.title = old; pa.classList.remove('ptl-pr'); pa.innerHTML = ''; }, {once: true});
-    window.print();
+    prPrint(c.outerHTML, 'پورتال ' + ptlCur + ' - ' + toFa(todayShamsi()), {cls: 'ptl-pr'});
   }
   /* دکمهٔ ورود: در پنل تیم/نمایندهٔ پیمانکار (خانه) و در پروندهٔ طرف برای مدیر */
   window.ptlBtnHtml = function(p, cls){

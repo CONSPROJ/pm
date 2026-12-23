@@ -393,15 +393,8 @@
       if(e.target.closest('#crewPdf')){
         const box = document.querySelector('.cr-print');
         if(!box) return;
-        const area = document.getElementById('printArea');
-        if(!area) return;
-        area.innerHTML = '<section class="crew-print">' + box.innerHTML + '</section>';
-        area.querySelectorAll('.wrk-bar, .xls-note').forEach(x => x.remove());
-        const old = document.title;
-        document.title = 'گزارش نیروی کارگری - '
-          + toFa(normDate(viewDate.value) || todayShamsi()).replace(/\//g,'-');
-        window.addEventListener('afterprint', () => { document.title = old; }, {once:true});
-        window.print();
+        const c = box.cloneNode(true); c.querySelectorAll('.wrk-bar, .xls-note').forEach(x => x.remove());
+        prPrint('<section class="crew-print">' + c.innerHTML + '</section>', 'گزارش نیروی کارگری - ' + toFa(normDate(viewDate.value) || todayShamsi()));
         return;
       }
     });

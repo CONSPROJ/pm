@@ -337,9 +337,11 @@
     copyText(reportText(m), e.currentTarget);
   });
 
+  /* ویرایش یک سطر گزارش روزانه: همان فهرست پیمانکار، تخصص، ماشین و «طبقه ← محل» فرم ثبت، تا نام و محل تازهٔ ناخواسته ساخته نشود */
   function editHtml(r, id, mode){
-    const f = (cls,lbl,val,type) =>
-      '<div class="field"><label>'+lbl+'</label><input type="'+(type||'text')+'" class="'+cls+'" value="'+esc(val)+'"></div>';
+    const f = (cls,lbl,val,list) =>
+      '<div class="field"><label>'+lbl+'</label><input type="text" class="'+cls+'" value="'+esc(val)+'"'+(list ? ' data-list="'+list+'" autocomplete="off"' : ' inputmode="numeric"')+'></div>';
+    const loc = (zc, sc, z, sb) => { const u = 'ed' + Date.now().toString(36); return '<div class="field ds-sl" style="grid-column:1 / -1">' + slHtml(zc, sc, z, sb, u + 'z', u + 'p') + '</div>'; };
     const buttons = '<div class="row-act" style="margin-top:10px;justify-content:flex-start;">'
       + '<button type="button" class="mini go" data-save="'+esc(id)+'">ذخیره</button>'
       + '<button type="button" class="mini" data-cancel="'+esc(id)+'">انصراف</button></div>';
@@ -348,24 +350,22 @@
       return '<div class="field"><label>شرح مانع</label>'
         + '<textarea class="e-itext" style="min-height:80px;">'+esc(pick(r,I.text))+'</textarea></div>'
         + '<div class="edit-grid" style="margin-top:8px;">'
-        + f('e-izone','محل مشکل', pick(r,I.zone))
-        + f('e-iwho','پیمانکار مربوطه', pick(r,I.who))
+        + f('e-iwho','پیمانکار مربوطه', pick(r,I.who), 'contractorList')
+        + loc('e-izone', '', pick(r,I.zone), '')
         + '</div>' + buttons;
     }
     if(mode === 'machine'){
       return '<div class="edit-grid">'
-        + f('e-mname','ماشین‌آلات', pick(r,M.name))
-        + f('e-mzone','محل کارکرد', pick(r,M.zone))
-        + f('e-msub','محل جزء', pick(r,M.sub))
+        + f('e-mname','ماشین‌آلات', pick(r,M.name), 'machineList')
+        + loc('e-mzone', 'e-msub', pick(r,M.zone), pick(r,M.sub))
         + '</div>' + buttons;
     }
     return '<div class="edit-grid">'
-      + f('e-name','پیمانکار', pick(r,F.contractor))
-      + f('e-skill','تخصص', pick(r,F.skill))
-      + f('e-ostad num-in','استادکار', num(pick(r,F.ostad)))
-      + f('e-shagerd num-in','شاگرد', num(pick(r,F.shagerd)))
-      + f('e-zone','محل کارکرد', pick(r,F.zone))
-      + f('e-sub','محل جزء', pick(r,F.sub))
+      + f('e-name','پیمانکار', pick(r,F.contractor), 'contractorList')
+      + f('e-skill','تخصص', pick(r,F.skill), 'skillList')
+      + f('e-ostad num-in','استادکار', toFa(num(pick(r,F.ostad))))
+      + f('e-shagerd num-in','شاگرد', toFa(num(pick(r,F.shagerd))))
+      + loc('e-zone', 'e-sub', pick(r,F.zone), pick(r,F.sub))
       + '</div>'
       + '<div class="field" style="margin-top:8px;"><label>شرح فعالیت</label>'
       + '<textarea class="e-act">'+esc(pick(r,F.activity))+'</textarea></div>'

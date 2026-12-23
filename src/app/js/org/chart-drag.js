@@ -207,7 +207,11 @@
         { const ls = f.querySelector('[data-ogpf="lv"]'); if(ls){ const R = ogRelCfg(), v = +ls.value || 0; if((+R.lv[nameKey(n)] || 0) !== v){ R.lv = Object.assign({}, R.lv); R.lv[nameKey(n)] = v; await ogRelCfgSave(R); } } }
         await ogSaveRow(OG_PER_KIND, n, has ? o : null); if(has) og.per.set(nameKey(n), Object.assign({n}, o)); else og.per.delete(nameKey(n)); og.ed = ''; og.pm = ''; ogRepaintChart(); try{ permRepaint(); }catch(e2){} try{ shrToast('جایگاه ' + n + ' ذخیره شد'); }catch(e2){} }
       catch(err){ pv.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); } return; }
-    if(t.closest('[data-ogprint]')){ try{ window.print(); }catch(err){} return; }
+    if(t.closest('[data-ogprint]')){ 
+      /* چارت در یک برگ A4 افقی (حدود ۱۰۴۰ در ۵۶۰ پیکسل) جا می‌شود؛ چارت خیلی بلند تا ۴۲٪ کوچک و بقیه‌اش صفحهٔ بعد می‌آید */
+      const r = t.closest('.og'), z = og.z || 1, B = Array.from(r.querySelectorAll('.ogc-t > li')).map(x => x.getBoundingClientRect());
+      const w = Math.max(1, ...B.map(x => x.width)) / z, h = Math.max(1, ...B.map(x => x.height)) / z;
+      r.style.setProperty('--prz', Math.min(1, 1040 / w, Math.max(.42, 560 / h)).toFixed(3)); prLive(r, 'چارت سازمانی'); return; }
   });
   function permPanelHtml0(){
     /* فقط ادمین سامانه می‌تواند دسترسی‌ها را عوض کند، وگرنه هر کس با
