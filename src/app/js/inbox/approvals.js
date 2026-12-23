@@ -6,10 +6,10 @@
      «_» در الگو جای هر نویسه است؛ وضعیت خود مورد پیش از "by" می‌آید و با وضعیت‌های سابقه اشتباه نمی‌شود. */
   const RGP = new Map(); let rgpAt = 0;
   async function apvWarm(){
-    if(Date.now() - rgpAt < 180000) return; const Q = [], K = Object.keys(REGS).filter(k => { const F = REG_FLOW[k], S = F.pend || F.act; try{ if(!S.length || window.modIsOff(k) || !((REGS[k].apv && REGS[k].apv.ok()) || REGS[k].canNew())) return false; }catch(e){ return false; }
-      Q.push('and(kind.eq."' + REGS[k].kind + '",or(' + S.map(s => 'value.like.*_st___' + s + '___by_*').join(',') + '))'); return true; }); if(!K.length) return; rgpAt = Date.now();
+    if(Date.now() - rgpAt < 180000) return; const Q = [], K = Object.keys(REGS).filter(k => { const F = REG_FLOW[k], S = F.pend || F.act; try{ if(!S.length || window.modIsOff(k) || !((REGS[k].apv && REGS[k].apv.ok()) || (REGS[k].warm || REGS[k].canNew)())) return false; }catch(e){ return false; }
+      Q.push('and(kind.eq."' + REGS[k].kind + '",or(' + S.map(s => 'value.like.*_st___' + s + '___by_*').concat(F.pendX || []).join(',') + '))'); return true; }); if(!K.length) return; rgpAt = Date.now();
     const r = await supaFetch('lists?select=kind,value&or=' + encodeURIComponent('(' + Q.join(',') + ')') + '&limit=1000', {prefer: 'return=representation'}) || [], M = new Map(K.map(k => [REGS[k].kind, k])); RGP.clear();
-    r.forEach(x => { const k = M.get(x.kind), v = String(x.value || ''), i = v.indexOf('¦'); if(!k || i < 1) return; try{ RGP.set(k, (RGP.get(k) || []).concat({id: v.slice(0, i), o: JSON.parse(v.slice(i + 1)) || {}})); }catch(e){} }); }
+    r.forEach(x => { const k = M.get(x.kind), v = String(x.value || ''), i = v.indexOf('¦'); if(!k || i < 1) return; try{ const y = {id: v.slice(0, i), o: JSON.parse(v.slice(i + 1)) || {}}; RGP.set(k, (RGP.get(k) || []).concat(REGS[k].norm ? REGS[k].norm(y) : y)); }catch(e){} }); }
   function apvItems(){
     const me = activeUserName(), mk = nameKey(me), G = [];
     const add = (k, t, ic, rows) => { if(rows.length) G.push({k, t, ic, rows}); };

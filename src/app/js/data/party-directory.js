@@ -115,7 +115,7 @@
         + (function(){ const T = [];
             const tool = (attr, ic, t, d) => T.push('<button type="button" class="phb-rt" ' + attr + '>' + SV(ic) + '<span><b>' + t + '</b><small>' + d + '</small></span></button>');
             try{ if(window.wsCan && window.wsCan('vnd')) tool('data-phtool="vnd"', '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/>', 'ارزیابی پیمانکاران', 'امتیاز کیفیت، زمان، ایمنی و همکاری'); }catch(e){}
-            tool('data-phtool="kpi"', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'KPI پیمانکاران', 'حضور، ایمنی، کیفیت و موعد هر پیمانکار');
+            tool('data-phtool="kpi"', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'عملکرد پیمانکاران', 'حضور، ایمنی، کیفیت و موعد هر پیمانکار');
             try{ if(window.ogCanEdit && (window.ogCanEdit() || window.ogTeamLead())) tool('data-phtool="chart"', '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M5 16.5V14h14v2.5M12 11.5V14"/>', 'چارت سازمانی', 'جایگاه افراد و گروه‌ها'); }catch(e){}
             if(adm){ tool('data-acrun="users"', '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 11l2 2 4-4"/>', 'حساب کاربران', 'کاربر سامانه، سمت و نوع دسترسی هر نفر');
               tool('data-acrun="inv"', '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', 'دعوت‌ها و درخواست‌ها', 'افزودن نفر تازه به پروژه');
@@ -228,7 +228,7 @@
           else{ const cur = String((window.pmRule ? window.pmRule('discNo', '') : '') || ''); await window.coRuleSet({discNo: cur.split(';').filter(Boolean).concat([dm.dataset.discno]).join(';')}); try{ window.__pmRules.discNo = cur ? cur + ';' + dm.dataset.discno : dm.dataset.discno; }catch(er){} try{ shrToast('جدا ماندند؛ دیگر پیشنهاد نمی‌شوند'); }catch(er){} } }
         catch(err){ showDialog('err', 'ثبت نشد', friendlyErr(err)); } ctcRepaint(); })(); return; }
     const tl = e.target.closest && e.target.closest('[data-phtool]'); if(tl && tl.closest('#ctDir, .ctd-host')){ e.preventDefault(); e.stopImmediatePropagation(); const k = tl.dataset.phtool;
-      try{ if(k === 'sp'){ switchTab('tasks'); window.wsSet('sp'); } else if(k === 'vnd'){ switchTab('tasks'); window.wsSet('vnd'); } else if(k === 'kpi') window.wsFire('fxgo', 'sc'); else if(k === 'chart') window.ogDeskOpen(); else if(k === 'disc') window.discOpen(); }catch(er){} return; }
+      try{ if(k === 'sp'){ switchTab('tasks'); window.wsSet('sp'); } else if(k === 'vnd'){ switchTab('tasks'); window.wsSet('vnd'); } else if(k === 'kpi') regOpen('kpi'); else if(k === 'chart') window.ogDeskOpen(); else if(k === 'disc') window.discOpen(); }catch(er){} return; }
     const g = e.target.closest && e.target.closest('[data-phgo], [data-phjump], [data-phdup]'); if(!g || !g.closest('#ctDir, .ctd-host')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if(g.dataset.phjump){ return; }

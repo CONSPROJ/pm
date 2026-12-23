@@ -13,6 +13,10 @@
     vnd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>',
     ptw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
     mrc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h12v10h-12zM13.5 9.5h4l3 3.5v3h-7"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M5 10.5l1.8 1.8L10 9"/></svg>',
+    rcn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6M12 20V9M17 20V4"/><path d="M4 7l4-3 4 3"/></svg>',
+    kpi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/><path d="M4 20h16"/></svg>',
+    mdr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v11H8z"/><path d="M16 3v4h4"/><path d="M4 7v14h12"/><path d="M11 11h6M11 14.500h4"/></svg>',
+    con: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>',
     hov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-5h5v5"/><path d="M15 3.5l2 2 3.5-3.5"/></svg>'
   };
   /* همهٔ اجازه‌های دفترها از «مرکز دسترسی» (گروه «دفترهای پروژه») — نه شرط ثابت در کد */
@@ -62,10 +66,22 @@
       next: {draft: ['done']}, may: () => regCanSp(), top: () => unMapHtml(), open: () => Promise.all([fxSnagLoad(true), unReqLoad()]), fill: (k, o) => k === 'u' && o.u ? unHovFill(o.u) : null,
       warn: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return null; } })(); const miss = HOV_CHK.filter(c => !(o.chk || {})[c]).length; return [n ? toFa(n) + (o.st === 'done' ? ' مورد باز پس از تحویل' : ' ایراد باز در این واحد') : '', o.st !== 'done' && miss ? toFa(miss) + ' مورد چک‌لیست مانده' : ''].filter(Boolean).join(' · '); },
       canNew: () => regCan('reg.hov'), gate: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return 0; } })(); if(n) return toFa(n) + ' ایراد باز دارد؛ اول در «ایرادهای واحد» بسته شود.'; if(!o.sgo || !o.sgc) return 'هر دو امضا لازم است.'; return ''; }},
+    con: {kind: 'بتن‌ریزی', t: 'بتن و آزمایش', sub: 'هر بتن‌ریزی با نمونه‌هایش؛ موعد آزمایش ۷ و ۲۸ روزه، نتیجه در برابر رده و تکلیف بتن ضعیف', c: '#5a6577', pre: 'CP',
+      f: [{k: 'item', t: 'عضو (سقف، ستون، دیوار…)', type: 'text', req: 1, list: 'rgConList'}, {k: 'fl', t: 'طبقه', type: 'floor'}, {k: 'z', t: 'محل / محور', type: 'text'}, {k: 'date', t: 'تاریخ بتن‌ریزی', type: 'date', req: 1},
+        {k: 'g', t: 'ردهٔ بتن', type: 'chips', opts: () => CON_GR, req: 1}, {k: 'v', t: 'حجم (متر مکعب)', type: 'num'}, {k: 'n', t: 'تعداد نمونه', type: 'num'}, {k: 'sup', t: 'تأمین‌کنندهٔ بتن', type: 'ctr'},
+        {k: 'slp', t: 'اسلامپ (سانتی‌متر)', type: 'num'}, {k: 'lab', t: 'آزمایشگاه', type: 'text'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}, {k: 'ph', t: 'عکس', type: 'photo'},
+        {k: 'r7', t: 'مقاومت ۷ روزه (مگاپاسکال)', type: 'num', late: 1}, {k: 'r28', t: 'مقاومت ۲۸ روزه (مگاپاسکال)', type: 'num', late: 1}, {k: 'fix', t: 'تصمیم برای بتن زیر رده', type: 'text', late: 1}, {k: 'lab7', t: 'برگهٔ ۷ روزه', type: 'photo', late: 1}, {k: 'lab28', t: 'برگهٔ ۲۸ روزه', type: 'photo', late: 1}],
+      st: [['cure', 'نمونه گرفته شد', 'off'], ['t7', '۷ روزه ثبت شد', 'off'], ['ok', 'قبول', 'ok'], ['low', 'زیر رده', 'bad'], ['fix', 'تعیین تکلیف شد', 'off']],
+      next: {cure: ['t7', 'ok'], t7: ['ok'], low: ['fix']}, may: () => true, canNew: () => true, edAny: 1, delAny: 1, edBy: () => regCanQc(), rows: () => conRows(), norm: conNorm, warm: () => regCan('reg.itp') || regCanQc(),
+      warn: o => o.st === 'low' ? 'میانگین ۲۸ روزه ' + toFa(o.r28) + ' از ' + toFa(fckOf(o.g)) + ' مگاپاسکال' : o.st === 't7' && conWeak(o) ? 'نتیجهٔ ۷ روزه ضعیف است: ' + toFa(o.r7) + ' از ' + toFa(fckOf(o.g)) + ' مگاپاسکال' : '',
+      blank: () => ({g: (regList('con')[0] || {o: {}}).o.g || 'C30'}), open: () => dlFill('rgConList', ['فونداسیون', 'دیوار حائل', 'ستون', 'دیوار برشی', 'تیر', 'سقف', 'پله', 'رمپ']),
+      /* اصلاح نتیجه یا رده در فرم، وضعیت را هم از نو می‌سنجد */
+      calc: (o, p) => { ['7', '28'].forEach(k => { if(rgNum(o['r' + k]) !== rgNum(p['r' + k])) o['s' + k] = ''; }); const s = conRes(o, rgNum(o.r28)); return o.st === 'fix' && s === 'low' ? 'fix' : s; },
+      apv: {st: ['cure', 't7', 'low'], ok: () => regCanQc(), skip: x => regEval('con', x).g !== 'act', s: o => o.st === 'low' ? 'زیر رده؛ تصمیم لازم است' : 'آزمایش ' + toFa(conNext(o)) + ' روزه', hot: o => o.st === 'low'}},
     rfi: {kind: 'درخواست اطلاعات فنی', t: 'درخواست اطلاعات فنی (RFI)', sub: 'سؤال فنی از مشاور و طراح با مهلت پاسخ؛ پاسخ، اثر بر زمان و هزینه و سابقه', c: '#3b6ea5', pre: 'RFI',
       f: [{k: 'item', t: 'موضوع', type: 'text', req: 1, w: 2}, {k: 'disc', t: 'رشته', type: 'disc', req: 1}, {k: 'fl', t: 'طبقه / محل', type: 'floor'}, {k: 'ctr', t: 'درخواست‌دهنده (پیمانکار)', type: 'ctr'},
         {k: 'to', t: 'ارجاع به (مشاور / طراح)', type: 'text', req: 1}, {k: 'due', t: 'مهلت پاسخ', type: 'date', req: 1}, {k: 'desc', t: 'شرح سؤال', type: 'area', req: 1, w: 2}, {k: 'ref', t: 'نقشه / مدرک مرجع', type: 'text'},
-        {k: 'ph', t: 'عکس یا بُرش نقشه', type: 'photo'}, {k: 'ans', t: 'پاسخ', type: 'area', w: 2}, {k: 'imp', t: 'اثر پاسخ', type: 'chips', opts: () => ['ندارد', 'زمان', 'هزینه', 'زمان و هزینه']}],
+        {k: 'ph', t: 'عکس یا بُرش نقشه', type: 'photo'}, {k: 'ans', t: 'پاسخ', type: 'area', w: 2, late: 1}, {k: 'imp', t: 'اثر پاسخ', type: 'chips', late: 1, opts: () => ['ندارد', 'زمان', 'هزینه', 'زمان و هزینه']}],
       st: [['open', 'منتظر پاسخ', 'warn'], ['ans', 'پاسخ داده شد', 'ok'], ['closed', 'بسته شد', 'off']],
       next: {open: ['ans'], ans: ['closed', 'open']}, may: st => st === 'ans' ? regCan('reg.rfi.ok') : regCan('reg.rfi'),
       warn: o => o.st === 'open' && o.due && daysSince(o.due) > 0 ? toFa(daysSince(o.due)) + ' روز از مهلت پاسخ گذشته' : '', canNew: () => regCan('reg.rfi'),
@@ -133,7 +149,21 @@
       st: [['ok', 'ثبت شد', 'ok']], next: {}, may: () => false,
       warn: o => regAvg(o) < 2.5 ? 'عملکرد ضعیف' : '', canNew: () => regCan('reg.vnd'),
       /* نمرهٔ پیشنهادی از داده‌های ثبت‌شده؛ فقط خانه‌های خالی پر می‌شوند و ارزیاب عوضشان می‌کند */
-      open: () => kpiLoad(), fill: (k, o) => { if(k !== 'item' || !o.item) return null; const h = kpiHint(o.item), v = {}; ['q', 't', 's'].forEach(f => { if(h[f]) v[f] = REG_15[h[f] - 1]; }); if(Object.keys(v).length) try{ shrToast('نمرهٔ خانه‌های خالی از داده‌های ۳۰ روز اخیر پیشنهاد شد؛ بازبینی کنید'); }catch(e){} return v; }}
+      open: () => kpiLoad(), fill: (k, o) => { if(k !== 'item' || !o.item) return null; const h = kpiHint(o.item), v = {}; ['q', 't', 's'].forEach(f => { if(h[f]) v[f] = REG_15[h[f] - 1]; }); if(Object.keys(v).length) try{ shrToast('نمرهٔ خانه‌های خالی از داده‌های ۳۰ روز اخیر پیشنهاد شد؛ بازبینی کنید'); }catch(e){} return v; }},
+    /* سه دفتر زیر خودشان ثبت نمی‌شوند: ردیف‌هایشان از بار و انبار، از گزارش روزانه، و از اسناد طراحی ساخته می‌شود */
+    rcn: {kind: RCN_K, t: 'مصرف مصالح', sub: 'رسیده منهای موجودی = مصرف واقعی؛ در برابر مقدار لازم طبق متره و پرت مجاز', c: '#9a6b12', pre: '',
+      f: [{k: 'item', t: 'قلم', type: 'text', ro: 1}, {k: 'u', t: 'واحد', type: 'text', ro: 1}, {k: 'rec', t: 'رسیده', type: 'num', ro: 1}, {k: 'left', t: 'موجودی', type: 'num', ro: 1}, {k: 'use', t: 'مصرف واقعی', type: 'num', ro: 1}, {k: 'th', t: 'مقدار لازم طبق متره', type: 'num'}, {k: 'al', t: 'پرت مجاز (٪)', type: 'num', ph: () => '۵'},
+        {k: 'stk', t: 'موجودی شمرده‌شده (اگر با انبار فرق دارد)', type: 'num', ph: o => o.auto == null ? '' : toFa(o.auto) + ' در انبار'}, {k: 'pct', t: 'پرت (٪)', type: 'num', ro: 1}, {k: 'last', t: 'آخرین رسید', type: 'date', ro: 1}],
+      st: [['none', 'متره وارد نشده', 'off'], ['ok', 'در محدوده', 'ok'], ['near', 'نزدیک سقف متره', 'warn'], ['over', 'بیش از مجاز', 'bad']], next: {}, may: () => false, canNew: () => false, edAny: 1, edBy: () => regCan('reg.rcn'), load: () => rcnLoad(), rows: () => rcnRegRows(), put: (id, o) => rcnPut(id, o),
+      warn: o => o.st === 'over' ? toFa(o.pct) + '٪ بیشتر از متره مصرف شده؛ مجاز ' + toFa(o.al || 5) + '٪' : o.st === 'near' ? 'از مقدار متره فقط ' + toFa(Math.max(0, Math.round((o.th - o.use) * 100) / 100)) + ' ' + o.u + ' مانده' : ''},
+    kpi: {t: 'عملکرد پیمانکاران', sub: '۳۰ روز اخیر، از روی حضور، موعد کارها، بازرسی، ایمنی و موانعی که ثبت شده', c: '#b0631c', pre: '',
+      f: [{k: 'item', t: 'پیمانکار', type: 'text'}, {k: 'sc', t: 'امتیاز', type: 'num', x: 1}, {k: 'dn', t: 'روز حضور', type: 'num', x: 1}, {k: 'md', t: 'نفر-روز', type: 'num'}, {k: 'open', t: 'کار باز', type: 'num', x: 1}, {k: 'late', t: 'کار عقب', type: 'num', x: 1}, {k: 'insp', t: 'بازرسی', type: 'num', x: 1}, {k: 'ncr', t: 'NCR باز', type: 'num', x: 1}, {k: 'hse', t: 'مورد ایمنی', type: 'num', x: 1}, {k: 'blk', t: 'مانع باز', type: 'num', x: 1}, {k: 'ev', t: 'ارزیابی دوره‌ای (از ۵)', type: 'num'}],
+      st: [['ok', '', 'ok']], next: {}, may: () => false, canNew: () => false, ro: 1, load: () => kpiLoad(), rows: () => kpiRows(), warn: () => '', empty: 'در ۳۰ روز اخیر گزارشی از پیمانکاران نیست؛ با ثبت گزارش روزانه این فهرست خودش پر می‌شود.'},
+    mdr: {kind: MDR_K, t: 'فهرست مدارک طراحی (MDR)', sub: 'برنامهٔ ارسال و تأیید هر مدرک در برابر آنچه واقعاً رسیده؛ وضعیت خودکار از «اسناد طراحی» می‌آید', c: '#5a4cb0', pre: '',
+      f: [{k: 'code', t: 'کد مدرک', type: 'text', req: 1}, {k: 'item', t: 'عنوان', type: 'text'}, {k: 'disc', t: 'رشته', type: 'text', list: 'rgMdrDisc'}, {k: 'party', t: 'طراح', type: 'ctr'}, {k: 'pIssue', t: 'برنامهٔ ارسال', type: 'date'}, {k: 'pAppr', t: 'برنامهٔ تأیید', type: 'date'}, {k: 'w', t: 'وزن', type: 'num', ph: () => '۱'},
+        {k: 'first', t: 'ارسال واقعی', type: 'date', ro: 1}, {k: 'apv', t: 'تأیید واقعی', type: 'date', ro: 1}, {k: 'rev', t: 'ویرایش', type: 'num', ro: 1}, {k: 'rc', t: 'کد پاسخ', type: 'text', ro: 1}, {k: 'pct', t: 'پیشرفت (٪)', type: 'num', ro: 1}],
+      st: [['no', 'ارسال نشده', 'off'], ['run', 'در گردش', 'warn'], ['ok', 'تأیید شد', 'ok']], next: {}, may: () => false, canNew: () => mdrCan(), edAny: 1, delAny: 1, edBy: () => mdrCan(), also: () => ctrEnsureDocs(), rows: () => mdrRegRows(), sort: (a, b) => String(a.o.disc).localeCompare(String(b.o.disc), 'fa') || String(a.o.code).localeCompare(String(b.o.code)), put: (id, o, isNew) => mdrPut(id, o, isNew), warn: o => o.st === 'run' && (o.rc === 'C' || o.rc === 'D') ? 'پاسخ ' + o.rc + ' گرفته؛ ویرایش تازه لازم است' : '', tools: () => mdrTools(), click: t => mdrClick(t),
+      open: () => dlFill('rgMdrDisc', Array.from(new Set(mdrRegRows().map(x => x.o.disc).filter(Boolean)))), empty: 'فهرست مدارکی را که قرار است تهیه شود از اکسل بیاورید یا یکی‌یکی ثبت کنید؛ با رسیدن هر مدرک، وضعیتش این‌جا خودکار جلو می‌رود.'}
   };
   const REG_NOTE = 'دفتر';   /* نوع اعلان دفترها؛ شناسه: «دفتر|مورد» */
   const REG_15 = ['۱', '۲', '۳', '۴', '۵'];
@@ -142,7 +172,7 @@
   const regAvg = o => { const v = ['q', 't', 's', 'c'].map(k => parseInt(toEn(o[k] || 0), 10) || 0).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   /* دفتری که بخشی از ردیف‌هایش جای دیگری است (mnt: سوابق خود ماشین‌آلات) rows و put خودش را دارد؛ also دادهٔ کمکی‌اش را می‌خواند */
   const regRows = k => REGS[k].rows ? REGS[k].rows() : fxC.get(REGS[k].kind) || [];
-  const regLoad = (k, force) => Promise.all([fxList(REGS[k].kind, force), REGS[k].also ? REGS[k].also(force) : null]);
+  const regLoad = (k, force) => REGS[k].load ? REGS[k].load(force) : Promise.all([fxList(REGS[k].kind, force), REGS[k].also ? REGS[k].also(force) : null]);
   const regList = k => regRows(k).slice().sort(REGS[k].sort || ((a, b) => String(b.o.at || '').localeCompare(String(a.o.at || ''))));
   /* ترنسمیتال قدیمی کنار گذاشته شد؛ همهٔ ارسال‌ها از ترانسمیتال واحد (مکاتبات) */
   window.trnNew = function(){ try{ window.trOpen(); }catch(e){} };
@@ -229,11 +259,12 @@
     /* امضاها به عکس */
     for(const cv of m.querySelectorAll('canvas.rg-pad')){ if(!cv.__ink) continue; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) continue;
       const f = new File([blob], 'sign-' + cv.dataset.rgsg + '.png', {type: 'image/png'}); try{ o[cv.dataset.rgsg] = await uploadS3Any(f, null, 'sign'); }catch(e){ showDialog('err', 'امضا ذخیره نشد', friendlyErr(e)); return; } }
-    const id = o.__id || fxId(), isNew = !o.__id; delete o.__id;
-    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
+    const id = o.__id || fxId(), isNew = !o.__id; delete o.__id; if(isNew && fxBad.has(R.kind) && navigator.onLine) await regLoad(RG.k, true);
+    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.more = false; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(!o.no){ const n = regList(RG.k).reduce((mx, x) => Math.max(mx, parseInt(toEn(String(x.o.no || '')).replace(/\D/g, ''), 10) || 0), 0); o.no = R.pre + '-' + String(n + 1).padStart(3, '0'); }
     /* کدینگ: سابمیتال و RFI کد کامل پروژه می‌گیرند (دیسیپلین، شماره، ویرایش) */
     try{ const dk = {smt: 'sub', rfi: 'rfi', trn: 'trn'}[RG.k]; if(dk && window.dcBuild) o.code = window.dcBuild(dk, {DSC: window.dcCodeOfLb('dsc', o.disc || '') || window.dcCodeOfLb('dsc', window.dsDiscParent ? window.dsDiscParent(o.disc || '') : ''), NO: String(o.no || '').replace(/^[^0-9]*/, ''), REV: o.rev}); }catch(e){}
+    if(R.calc && o.st){ const s = R.calc(o, (regList(RG.k).find(y => y.id === id) || {o: {}}).o); if(s !== o.st){ o.st = s; o.log = (o.log || []).concat({st: s, d: todayShamsi(), by: fxMe(), n: 'با اصلاح نتیجه'}); } }
     if(!o.st){ o.st = R.st[0][0]; o.by = fxMe(); o.at = new Date().toISOString(); o.log = [{st: o.st, d: todayShamsi(), by: fxMe()}]; }
     try{ await fxPut(R.kind, id, o); RG.draft = null; RG.more = false; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
   }
@@ -243,9 +274,10 @@
     if(R.gate && st === 'done'){ const g = R.gate(o0); if(g){ showDialog('warn', 'هنوز نمی‌شود', g); return; } }
     const A = F.ask && F.ask[st], ext = {}; let note = '';
     if(A){ const cf = A.chk && R.f.find(f => f.k === A.chk), pk = A.pick, again = k === 'smt' && st === 'sub';
-      const a = await askForm(A.t, {sub: [o0.code || toFa(o0.no || ''), rgTitle(k, o0)].filter(Boolean).join(' · '), label: A.label, kind: A.kind || 'area', why: A.why, need: A.need, v: A.k && !again ? o0[A.k] || '' : '', ok: A.ok || F.go[st], bad: rgSt1(k, st)[2] === 'bad',
-        pick: pk && {t: pk[1], opts: pk[2](), v: o0[pk[0]] || pk[2]()[0]}, checks: cf && cf.opts(o0).length ? {t: cf.t, opts: cf.opts(o0), v: o0[A.chk]} : null, more: A.days ? [{k: 'days', t: st === 'ok' ? 'روز پذیرفته‌شده' : 'چند روز تمدید؟', kind: 'num', v: o0.days, need: 1}] : [], file: A.file ? 'فایل ویرایش تازه' : ''});
+      const a = await askForm(A.t, {sub: [o0.code || toFa(o0.no || ''), rgTitle(k, o0)].filter(Boolean).join(' · '), label: A.label, kind: A.kind || 'area', why: A.why, need: A.need, v: A.k && !again ? o0[A.k] || '' : '', text: A.text && A.text(o0), ph: A.ph, test: A.test, needT: A.needT, ok: A.ok || F.go[st], bad: rgSt1(k, st)[2] === 'bad',
+        pick: pk && {t: pk[1], opts: pk[2](), v: o0[pk[0]] || pk[2]()[0]}, checks: cf && cf.opts(o0).length ? {t: cf.t, opts: cf.opts(o0), v: o0[A.chk]} : null, more: A.days ? [{k: 'days', t: st === 'ok' ? 'روز پذیرفته‌شده' : 'چند روز تمدید؟', kind: 'num', v: o0.days, need: 1}] : [], file: again ? 'فایل ویرایش تازه' : A.file || ''});
       if(!a) return; note = a.v; if(A.k && note) ext[A.k] = note; if(pk) ext[pk[0]] = a.pick; if(A.days) ext.days = a.x.days;
+      if(A.set){ Object.assign(ext, A.set(o0, a)); note = A.note(ext); if(a.file) try{ ext[A.fk] = await uploadS3Any(a.file, null, 'reg'); }catch(e){ showDialog('err', 'فایل بارگذاری نشد', friendlyErr(e)); return; } }
       if(cf){ ext[A.chk] = a.ck; const n = cf.opts(o0).filter(c => !a.ck[c]); if(n.length && !(await askConfirm('پیش‌نیاز کامل نیست', 'این‌ها تیک نخورده: ' + n.join('، ') + '. با این حال مجوز تأیید شود؟', 'تأیید با همین وضع'))) return; }
       if(again){ ext.rev = String(rgNum(o0.rev) + 1); ext.old = (o0.old || []).concat([{rev: o0.rev || '0', ph: o0.ph || '', cm: o0.cm || ''}]); ext.cm = ''; ext.due = o0.due && rgLate(o0.due) > 0 ? faAddDays(todayShamsi(), 7) : o0.due || '';
         if(a.file) try{ ext.ph = await uploadS3Any(a.file, null, 'reg'); }catch(e){ showDialog('err', 'فایل بارگذاری نشد', friendlyErr(e)); return; } note = ['ویرایش ' + toFa(ext.rev), note].filter(Boolean).join(' — '); } }
@@ -254,7 +286,7 @@
         const q = qcItpIr(x); if(q){ q.st = QC_ST[st === 'pass' ? 'ok' : 'rej']; q.insp = {by: fxMe(), d: todayShamsi(), res: [], note}; await whPatch(q.id, whPack(q, QC_IR_KEYS)); }
       }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(/^M:/.test(id)){ try{ await mcFix(id.slice(2)); regPaint(); shrToast('ثبت شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); } return; }
-    await regPatch(x, Object.assign(ext, {st}), {st, n: note});
+    await regPatch(x, Object.assign({st}, ext), {st: ext.st || st, n: note});
   }
   /* نوشتن تغییر یک مورد با یک سطر سابقه؛ ثبت‌کننده (وقتی خودش نبوده) خبردار می‌شود */
   async function regPatch(x, v, l){
@@ -276,9 +308,9 @@
   function regPdf(id){
     const R = REGS[RG.k], x = regList(RG.k).find(y => y.id === id); if(!x) return; const o = x.o;
     const val = F => { const v = o[F.k]; if(F.type !== 'checks' && F.type !== 'photo' && F.type !== 'sign') return regVal(RG.k, F, o) || '—'; if(F.type === 'checks') return (F.opts(o) || []).map(c => ((v || {})[c] ? '☑\uFE0E ' : '☐ ') + c).join('\n'); return v ? '(ثبت شده)' : '—'; };
-    rcPdf({title: R.t + ' ' + (o.code || toFa(o.no || '')), sub: (R.st.find(s => s[0] === o.st) || [0, ''])[1] + ' · ثبت: ' + (o.by || '') + ((o.log || [])[0] ? ' · ' + toFa(o.log[0].d || '') : ''), kpi: [],
+    rcPdf({title: R.t + ' ' + (o.code || toFa(o.no || '') || rgTitle(RG.k, o)), sub: [(R.st.find(s => s[0] === o.st) || [0, ''])[1], o.by ? 'ثبت: ' + o.by : '', (o.log || [])[0] ? toFa(o.log[0].d || '') : ''].filter(Boolean).join(' · '), kpi: [],
       tables: [{t: 'مشخصات', head: ['عنوان', 'مقدار'], rows: R.f.filter(F => F.type !== 'photo' && F.type !== 'sign' && F.type !== 'docs').map(F => [F.t, val(F)])},
         ...(Array.isArray(o.docs) && o.docs.length ? [{t: 'فهرست اسناد', head: ['ردیف', 'کد سند', 'عنوان', 'ویرایش', 'وضعیت'], rows: o.docs.map((d, i) => [toFa(i + 1), d.c || '', d.t || '', d.r != null ? toFa(d.r) : '', d.s || ''])}] : []),
-        {t: 'گردش', head: ['تاریخ', 'شخص', 'وضعیت', 'توضیح'], rows: (o.log || []).map(l => [toFa(l.d || ''), l.by || '', l.t || (R.st.find(s => s[0] === l.st) || [0, l.st])[1], l.n || ''])},
+        ...((o.log || []).length ? [{t: 'گردش', head: ['تاریخ', 'شخص', 'وضعیت', 'توضیح'], rows: o.log.map(l => [toFa(l.d || ''), l.by || '', l.t || (R.st.find(s => s[0] === l.st) || [0, l.st])[1], l.n || ''])}] : []),
         ...(R.f.some(F => F.type === 'sign') ? [{t: 'امضاها', head: ['امضاکننده', 'وضعیت'], rows: R.f.filter(F => F.type === 'sign').map(F => [F.t, o[F.k] ? 'امضا شده' : '—'])}] : [])]});
   }

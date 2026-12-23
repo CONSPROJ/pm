@@ -271,7 +271,7 @@
       if(x && !wsOk(x) && k !== 'tasks'){ const n = (wsSet.__rt && wsSet.__rt.k === k) ? wsSet.__rt.n + 1 : 1; wsSet.__rt = {k, n};
         if(n <= 8){ clearTimeout(wsSet.__rtT); wsSet.__rtT = setTimeout(() => { if(wsSet.__rt && wsSet.__rt.k === k) wsSet(k); }, 600); if(n === 1) try{ shrToast('در حال آماده شدن «' + x.t + '»…'); }catch(e){} return; } }
       wsSet.__rt = null;
-      if(!x || !wsOk(x)) k = 'tasks'; else if(x.go){ try{ window.fxPageWatch(k); }catch(e){} x.go();
+      if(!x || !wsOk(x)){ if(x) shrToast('«' + x.t + '» برای این پروژه یا سمت شما روشن نیست'); k = 'tasks'; } else if(x.go){ try{ window.fxPageWatch(k); }catch(e){} x.go();
         /* صفحه‌هایی که در قاب پروفایل باز می‌شوند (مثل مرخصی) هم نوار خانواده می‌گیرند */
         if(wsFam(k).length) [350, 1200].forEach(t => setTimeout(() => { const pm = document.getElementById('profileModal'); if(pm && !pm.hidden && pm.classList.contains('pg-mode') && !pm.querySelector('.modal > .ws-fam')) window.wsFamPut(pm, k); }, t));
         return; } }

@@ -606,8 +606,8 @@
             if(tabOk('view') && hmSite()) q('', 'week', 'گزارش هفتگی کارفرما', '#1f7a4a', 'data-wkrep="1"');
             if(tabOk('admin') || tabOk('tasks')) q('', 'task', 'جلسهٔ هماهنگی', '#6d5bb5', 'data-mtg="1"');
             q('', 'chart', 'پیش‌بینی پروژه', '#2f6f9f', 'data-fxgo="fc"');
-            if(tabOk('view') && hmSite()) q('', 'people', 'KPI پیمانکاران', '#b0631c', 'data-fxgo="sc"');
-            if(hmMod('con')) q('', 'task', 'بتن و آزمایش', '#5a6577', 'data-fxgo="con"');
+            if(tabOk('view') && hmSite()) q('', 'people', 'عملکرد پیمانکاران', '#b0631c', 'data-regopen="kpi"');
+            if(hmMod('con')) q('', 'task', 'بتن و آزمایش', '#5a6577', 'data-regopen="con"');
             if(tabOk('view')){ if(hmSite()) q('view:daily', 'week', 'گزارش روزانه', '#2f6f9f'); q('view:pc', 'chart', 'کنترل پروژه', '#6d5bb5'); q('view:cf', 'money', 'گزارش مالی', '#2a8a6a'); if(hmSite()) q('view:hr', 'people', 'نیروی انسانی', '#b07512'); q('view:org', 'compass', 'چارت سازمانی', '#5b6b7d'); }
             if(tabOk('admin')){ q('adm:statement', 'st', 'صورت وضعیت‌ها', '#2f6f8f'); q('adm:contract', 'ct', 'قراردادها', '#b0631c'); }
             if(tabOk('tasks')) q('ws:tasks', 'task', 'فعالیت‌ها', '#3d7fb0');
@@ -622,6 +622,8 @@
   }
   /* «نمای پروژه» بلوک جدای چیدمان خانه: خوش‌آمد آن را نگه می‌دارد و بلوک band نشانش می‌دهد */
   h3DeskTop.__band = '';
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzqmore]'); if(!b) return; e.preventDefault(); const w = b.closest('.hz-qk-b'); if(!w) return;
+    const on = w.classList.toggle('all'); try{ sessionStorage.setItem('siteLogM.hzqAll', on ? '1' : '0'); }catch(er){} });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const [t, k] = b.dataset.hzgo.split(':');
     try{

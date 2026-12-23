@@ -190,7 +190,7 @@
           setTimeout(() => { try{ window.ogSetupStart ? window.ogSetupStart() : window.ogDeskOpen(); shrToast('پروژه آماده است؛ گروه‌ها و تیم‌ها را در چارت بچینید. اعضا در اولین ورود اطلاعات و جایگاهشان را تکمیل می‌کنند'); }catch(e){} }, 800); }
       }
       try{
-        const L = await fxList(RULES_K, true), x = (L || []).find(r => r.id === 'cfg'), cur = (x && x.o && x.o.v) || {}, set = {tplVer: OG_TPL_VER};
+        const L = await fxList(RULES_K, true); if(fxBad.has(RULES_K)) return; const x = (L || []).find(r => r.id === 'cfg'), cur = (x && x.o && x.o.v) || {}, set = {tplVer: OG_TPL_VER};
         if(String(cur.tplVer || '') === OG_TPL_VER) return;
         const n = await ogApplyTpl(ogTplMissing());
         let posOn = cur.accMode === 'pos';

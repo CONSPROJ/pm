@@ -175,7 +175,7 @@
     /* ۸۶۱: قطعه‌های مشترک میز کار — نوار شاخص، نوار فرمان، ردیف فیلتر و پیام خالی مثل انبار و کنترل کیفیت */
     /* مشاهده‌های ایمنی روی نقشه جای خودشان می‌مانند؛ این‌جا فقط شمارش و راه رسیدن */
     const pins = wsCan('pln') ? fxC.get(FX_PIN) : [], nPin = (pins || []).filter(p => fxqT(p) === 'hse' && fxqSt(p) !== 'ok').length;
-    if(!pins) fxList(FX_PIN).then(() => hseRender());
+    if(!pins) fxList(FX_PIN).then(() => { if(fxC.has(FX_PIN)) hseRender(); });
     const kp = (v, t, sub, cls, fk) => wsKpi(v, t, sub, cls, fk ? 'data-hsf="' + fk + '"' : '');
     return '<div class="hsl hs2 wh-in">'
       + '<div class="wh-kpis">' + kp(toFa(mon.length), 'گزارش این ماه', toFa(L.length) + ' در کل', '', 'all')

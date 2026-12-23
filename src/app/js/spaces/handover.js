@@ -14,7 +14,7 @@
   const fxSnagLoad = force => Promise.all([fxList(FX_SNAG, force), fxList(FX_PIN, force)]);
   const fxSnagOpenN = u => fxSnagOf(u).filter(x => x.o.st !== 'ok').length + fxSnagPins(u).filter(p => fxqSt(p) !== 'ok').length;
   /* ایراد باز یک واحد؛ null یعنی هنوز خوانده نشده (پس از خواندن، صفحهٔ فضاها خودش نو می‌شود) */
-  function fxSnagCount(u){ if(!fxC.has(FX_SNAG) || !fxC.has(FX_PIN)){ fxSnagLoad().then(() => { try{ spRender(); }catch(e){} }); return null; } return fxSnagOpenN(u); }
+  function fxSnagCount(u){ if(!fxC.has(FX_SNAG) || !fxC.has(FX_PIN)){ fxSnagLoad().then(() => { try{ if(fxC.has(FX_SNAG) && fxC.has(FX_PIN)) spRender(); }catch(e){} }); return null; } return fxSnagOpenN(u); }
   window.fxSnagCount = fxSnagCount;
   /* برگهٔ تحویل واحد: تحویل‌شده، وگرنه آخرین پیش‌نویس */
   const unHov = u => { const L = (fxC.get(REGS.hov.kind) || []).filter(x => String(x.o.u) === String(u)); return L.find(x => x.o.st === 'done') || L[L.length - 1] || null; };

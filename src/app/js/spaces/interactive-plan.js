@@ -1,16 +1,17 @@
   /* ====== فیچرهای مدیریتی (fx): عکس پیشرفت روی پلان، ایرادهای تحویل واحد، پیش‌بینی پروژه، امتیاز پیمانکاران ======
      همه در جدول lists با «کلید¦JSON»؛ عکس‌ها در فضای ابری (uploadS3Any). */
   const FX_PLAN = 'پلان طبقه', FX_PIN = 'عکس پیشرفت', FX_SNAG = 'ایراد تحویل', FX_FC = 'پیش‌بینی پروژه';
-  const fxC = new Map();
+  /* fxBad: نوع‌هایی که آخرین خواندنشان نرسیده. «نرسید» با «خالی است» یکی نیست: نسخهٔ قبلی می‌ماند و دفعهٔ بعد دوباره خوانده می‌شود */
+  const fxC = new Map(), fxBad = new Set();
   async function fxList(kind, force){
-    if(!force && fxC.has(kind)) return fxC.get(kind);
-    const r = await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&select=value&limit=5000', {prefer: 'return=representation'}).catch(() => []) || [];
+    if(!force && fxC.has(kind) && !fxBad.has(kind)) return fxC.get(kind);
+    let r = null; try{ r = await supaFetch('lists?kind=eq.' + encodeURIComponent(kind) + '&select=value&limit=5000', {prefer: 'return=representation'}) || []; }catch(e){ fxBad.add(kind); return fxC.get(kind) || []; } fxBad.delete(kind);
     const L = r.map(x => { const v = String(x.value || ''), i = v.indexOf('¦'); if(i < 1) return null; try{ return {id: v.slice(0, i), o: JSON.parse(v.slice(i + 1)) || {}}; }catch(e){ return null; } }).filter(Boolean);
     fxC.set(kind, L); return L;
   }
   async function fxPut(kind, id, o){
     /* بی‌اینترنت (یا قطع وسط کار): تغییر روی دستگاه می‌ماند، همان لحظه در برنامه دیده می‌شود و با وصل شدن فرستاده می‌شود */
-    const local = () => { const L = fxC.get(kind); if(L){ const i = L.findIndex(x => x.id === id); if(o){ if(i >= 0) L[i].o = o; else L.push({id, o}); } else if(i >= 0) L.splice(i, 1); } };
+    const local = () => { if(!fxC.has(kind) && o && fxBad.has(kind)) fxC.set(kind, []); const L = fxC.get(kind); if(L){ const i = L.findIndex(x => x.id === id); if(o){ if(i >= 0) L[i].o = o; else L.push({id, o}); } else if(i >= 0) L.splice(i, 1); } };
     const queue = () => { oqSet(oqGet().filter(x => !(x && x.__op === 'fx' && x.kind === kind && x.id === id)).concat([{__op: 'fx', kind, id, o: o || null}])); local(); oqBadge();
       try{ shrToast('اینترنت قطع است؛ تغییر روی دستگاه ماند و با وصل شدن فرستاده می‌شود'); }catch(e){} };
     if(!navigator.onLine){ queue(); return; }

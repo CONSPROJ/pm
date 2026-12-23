@@ -438,3 +438,63 @@
     spw.D = D; spw.Dk = fk;
   }
   window.spwData = spwData;
+  function spwRepaint(){
+    const b = document.querySelector('#flrModal .flr-body'); if(!b || !b.querySelector('.spf')) return;
+    const st = b.scrollTop; b.innerHTML = spwHtml(flrS.k, flrS.loc || ''); b.scrollTop = st;
+  }
+  window.spwRepaint = spwRepaint;
+  document.addEventListener('click', e => {
+    const t = e.target; if(!t.closest || !t.closest('#flrModal .spf')) return;
+    if(t.closest('[data-umgo]')){ const m = document.getElementById('flrModal'); if(m) m.hidden = true; return; }
+    const lc = t.closest('[data-spfloc]');
+    if(lc && !t.closest('[data-spfar]')){ e.preventDefault(); e.stopPropagation(); flrS.loc = lc.dataset.spfloc; spw.ed = ''; spw.ar = ''; spwRepaint(); const b = document.querySelector('#flrModal .flr-body'); if(b) b.scrollTop = 0; return; }
+    const ar = t.closest('[data-spfar]');
+    if(ar && ar.dataset.spfar){ e.preventDefault(); e.stopPropagation(); spw.ar = spw.ar === ar.dataset.spfar ? '' : ar.dataset.spfar; spwRepaint(); const i = document.querySelector('#flrModal .spf-af [data-ppa]'); if(i) i.focus(); return; }
+    if(t.closest('[data-spfax]')){ e.preventDefault(); spw.ar = ''; spwRepaint(); return; }
+    const as = t.closest('[data-spfasave]');
+    if(as){
+      e.preventDefault(); e.stopPropagation();
+      const f = as.closest('.spf-af'), k = f.dataset.spfak, a0 = spwN(f.querySelector('[data-ppa]').value);
+      const o = {a: a0 ? Math.round(a0 * 100) / 100 : 0, u: f.querySelector('[data-ppu]').value.trim(), n: f.querySelector('[data-ppn]').value.trim()};
+      as.disabled = true; as.textContent = '…';
+      (async () => { try{ await spPPSave(k, o); spw.ar = ''; spwRepaint(); }catch(err){ as.disabled = false; as.textContent = 'ثبت'; showDialog('err', 'ثبت نشد', friendlyErr(err)); } })();
+      return;
+    }
+    const pk = t.closest('[data-spfpk]');
+    if(pk){ e.preventDefault(); e.stopPropagation(); spw.ed = spw.ed === pk.dataset.spfpk ? '' : pk.dataset.spfpk; spwRepaint(); return; }
+    if(t.closest('[data-spfnew]')){ e.preventDefault(); e.stopPropagation(); spw.ed = spw.ed === '+' ? '' : '+'; spwRepaint(); const i = document.querySelector('#flrModal .spf-f [data-spff="s"]'); if(i) i.focus(); return; }
+    if(t.closest('[data-spfcan]')){ e.preventDefault(); spw.ed = ''; spwRepaint(); return; }
+    const del = t.closest('[data-spfdel]');
+    if(del){
+      e.preventDefault(); e.stopPropagation();
+      const s = del.closest('.spf-f').dataset.spfs;
+      (async () => { if(!(await askConfirm('پاک کردن جزئیات', 'پیمانکار، مقدار، برنامه و پیوندهای «' + s + '» در این فضا پاک می‌شود؛ درصد پیشرفت می‌ماند.', 'پاک کن'))) return;
+        try{ await spwSave(s, flrS.k, flrS.loc || '', {}); spw.ed = ''; spwRepaint(); }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); } })();
+      return;
+    }
+    const sv = t.closest('[data-spfsave]');
+    if(sv){
+      e.preventDefault(); e.stopPropagation();
+      const f = sv.closest('.spf-f'), g = k => { const i = f.querySelector('[data-spff="' + k + '"]'); return i ? i.value.trim() : ''; };
+      const fk = flrS.k, loc = flrS.loc || '';
+      let s = f.dataset.spfs || skCanon(g('s'));
+      if(!s){ showDialog('err', 'نام کار لازم است', 'تخصص یا نام کار را بنویسید، مثلاً «گچ‌کاری».'); return; }
+      const pt = g('p'), p = pt === '' ? null : Math.max(0, Math.min(100, Math.round(spwN(pt))));
+      const b = g('b') ? normDate(g('b')) : '', en = g('e') ? normDate(g('e')) : '';
+      if((g('b') && !b) || (g('e') && !en)){ showDialog('err', 'تاریخ درست نیست', 'تاریخ را به شکل ۱۴۰۵/۰۸/۰۱ بنویسید.'); return; }
+      if(b && en && faToDate(en) <= faToDate(b)){ showDialog('err', 'برنامه درست نیست', 'پایان برنامه باید بعد از شروع باشد.'); return; }
+      const q = spwN(g('q'));
+      const o = {c: g('c'), q: q ? Math.round(q * 100) / 100 : 0, u: g('u'), b: b || '', e: en || '', n: g('n'), r: umBoxRead(f.querySelector('.um-box')).map(r => ({k: r.k, id: r.id, t: r.t}))};
+      sv.disabled = true; sv.textContent = '…';
+      (async () => {
+        try{
+          const cur = loc ? pgVal(s, fk, loc) : pgVal(s, fk, '');
+          if(p != null && p !== cur) await pgSave(s, fk, loc, p);
+          await spwSave(s, fk, loc, o);
+          spw.ed = s + '¦' + loc; spwRepaint();
+          try{ pgRe(); }catch(err){}
+        }catch(err){ sv.disabled = false; sv.textContent = 'ثبت'; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
+      })();
+      return;
+    }
+  }, true);

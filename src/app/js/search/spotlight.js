@@ -110,7 +110,7 @@
       try{ if(window.axqSelfOk && window.axqSelfOk()) L.push(['act', 'اسکن QR حضور', 'ثبت ورود و خروج با کد QR ورودی کارگاه', 'qr کیوآر حضور ورود خروج اسکن scan', () => window.axqScanGo()]); }catch(e){}
       L.push(['act', 'مرخصی', 'درخواست یا تأیید مرخصی', 'مرخصی leave', h3('leave')]);
       L.push(['act', 'تقویم من', 'موعدها و ابلاغ‌های من در تقویم', 'تقویم من calendar', h3('cal')]);
-      /* همهٔ بخش‌ها و ابزارهای میز کار (مجوز کار، ورود مصالح، تحویل واحد، مرکز گزارش، KPI، برنامهٔ سه‌هفته‌ای…) */
+      /* همهٔ بخش‌ها و ابزارهای میز کار (مجوز کار، ورود مصالح، تحویل واحد، مرکز گزارش، عملکرد پیمانکاران، برنامهٔ سه‌هفته‌ای…) */
       try{ const have = new Set(L.map(x => x[1]));
         (window.__wsMods ? window.__wsMods() : []).forEach(x => { if(have.has(x.t)) return; have.add(x.t);
           L.push([x.go ? 'act' : 'nav', x.t, 'میز کار — ' + x.s, x.k + ' میز کار ' + x.s, () => { if(x.go){ try{ x.go(); }catch(e){} } else { switchTab('tasks'); setTimeout(() => { try{ wsSet(x.k); }catch(e){} }, 0); } }]); }); }catch(e){}

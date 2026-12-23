@@ -33,7 +33,7 @@
     {k:'cc', t:'بودجه', s:'بودجهٔ هر کد، تعهدات و هزینهٔ واقعی', c:'#8a6a1f', ic:() => REG_I.cc, ok:() => regCan('reg.cc'), go:() => regOpen('cc')},
     {k:'mnt', inside:'mc', t:'تعمیرات ماشین‌آلات', s:'سرویس دوره‌ای، تعمیر، بازرسی و سررسید', c:'#6b5b3e', ic:() => REG_I.mnt, ok:() => regCan('reg.mnt'), go:() => regOpen('mnt')},
     {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', c:'#7a5bc4', ic:() => REG_I.vnd, ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
-    {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', c:'#9a6b12', ic:() => REG_I.mrc, ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
+    {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', c:'#9a6b12', ic:() => REG_I.rcn, ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
     {k:'pf', t:'همهٔ پروژه‌ها', s:'همهٔ پروژه‌ها در یک نگاه: پیشرفت، ریسک، تأخیر و بودجه', c:'#24577a', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>', ok:() => regCan('reg.pf') && (function(){ try{ return (window.pjAllList ? window.pjAllList().length : 2) > 1; }catch(e){ return true; } })(), go:() => pfOpen()},
     {k:'myu', t:'واحد من', s:'تحویل، ضمانت و درخواست تعمیر واحد خودم', c:'#2f7d6b', ic:() => HM_I.sp, ok:() => unMineOk(), go:() => unMineOpen()},
     {k:'hov', t:'تحویل واحد', s:'ایرادها، امضای تحویل و درخواست مالک', c:'#2f7d6b', ic:() => REG_I.hov, ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
@@ -64,11 +64,11 @@
     /* ابزارهای گزارش و تحلیل */
     {k:'rc', t:'گزارش جامع و مالی', s:'گزارش جامع، بدهکاری‌ها و جریان نقدی به PDF یا اکسل', c:'#c0392b', ic:() => HM_I.money, ok:() => !!(window.rcCanAny && rcCanAny()), go:() => wsFire('rcopen')},
     {k:'la', inside:'tasks', t:'برنامهٔ سه‌هفته‌ای', s:'کارهای ۲۱ روز آینده و آمادگی هرکدام', c:'#1f7a6a', ic:() => HM_I.task, ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('laopen')},
-    {k:'kpi', inside:'vnd', t:'KPI', s:'امتیاز خودکار حضور، موعد، موانع و حجم کار هر پیمانکار', c:'#b0631c', ic:() => HM_I.people, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('fxgo', 'sc')},
+    {k:'kpi', inside:'vnd', t:'عملکرد پیمانکاران', s:'امتیاز ۳۰ روز اخیر از حضور، موعد، کیفیت، ایمنی و موانع', c:'#b0631c', ic:() => REG_I.kpi, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => regOpen('kpi')},
     {k:'fc', inside:'sch', t:'پیش‌بینی پایان کار', s:'روند پیشرفت و تاریخ و هزینهٔ تکمیل', c:'#2f6f9f', ic:() => HM_I.chart, ok:() => true, go:() => wsFire('fxgo', 'fc')},
     {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', c:'#1f7a4a', ic:() => HM_I.st, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
     {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => HM_I.people, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('mtg')},
-    {k:'con', inside:'qc', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', c:'#5a6577', ic:() => HM_I.qc, ok:() => true, go:() => wsFire('fxgo', 'con')},
+    {k:'con', inside:'qc', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', c:'#5a6577', ic:() => REG_I.con, ok:() => true, go:() => regOpen('con')},
     {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', c:'#4f63b8', ic:() => WS_I.ctr, ok:() => { try{ return canAny('ctr.contact', 'rep.hr'); }catch(e){ return false; } }},
     {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', c:'#6d5bb5', ic:() => WS_GI('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="3.5"/>'), ok:() => false /* در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
   ];
@@ -481,3 +481,6 @@
   document.addEventListener('starchange', e => { if(e.detail && e.detail.sec === 'w'){ try{ wsPaint(); }catch(er){} } });
   const WS_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
   const WS_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
+  /* میان‌برها: پیش‌بینی (fc)، سنجاق‌های نقشه (pin:) و ایرادهای واحد (snag:) از هر جای برنامه */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.fxgo; if(k === 'fc') fcOpen(); else if(k.indexOf('pin:') === 0) fxPinsOpen(k.slice(4)); else if(k.indexOf('snag:') === 0) fxSnagOpen(k.slice(5)); }, true);

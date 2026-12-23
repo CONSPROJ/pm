@@ -61,7 +61,10 @@
 | بازسنجی دوره‌ای رابط (نشان‌ها، دکمه‌ها) | `uiSync(fn, ms, {lazy})` — نه `setInterval`؛ با کلیک، تغییر زبانه و برگشت به برنامه هم اجرا می‌شود و وقتی زبانه پنهان است نه |
 | آماده‌سازی عنصری که تازه به صفحه آمد | `onAdded(selector, fn, {now})` / `onAddedRaw(fn)` — نه `MutationObserver` روی کل سند |
 | بخش‌های میز کار | `WS_MODS` (عنوان، اجازه، `inside` برای زیربخش) و `wsSet(k)` |
-| دفترهای کارگاهی | `registers/`: `site-registers` (`REGS`: فیلدها، ذخیره، پی‌دی‌اف)، `register-flow` (`REG_FLOW`: قدم‌ها، کار بعدی، مهلت، نمودار)، `register-view` (فهرست، برگه، فرم). دفتر تازه یک ردیف در `REGS` و یک ردیف در `REG_FLOW` است |
+| دفترهای کارگاهی | `registers/`: `site-registers` (`REGS`: فیلدها، ذخیره، پی‌دی‌اف)، `register-flow` (`REG_FLOW`: قدم‌ها، کار بعدی، مهلت، نمودار)، `register-view` (فهرست، برگه، فرم). دفتر تازه یک ردیف در `REGS` و یک ردیف در `REG_FLOW` است. دفتری که ردیف‌هایش حساب می‌شود (`rcn`، `kpi`، `mdr`) `load`، `rows` و `put` خودش را دارد؛ خانهٔ حساب‌شده `ro: 1` است |
+| پیش‌بینی و امتیاز پیمانکار | حساب: `lib/forecast`؛ نمایش: `reports/forecast` (`fcOpen`) و `reports/contractor-kpi` (`kpiLoad`) |
+| نمودار خطی درصد روی زمان | `pctLines` در `ui/pct-lines` |
+| خواندن `lists` با کلید و JSON | `fxList(kind, force)`؛ اگر نرسد `fxBad.has(kind)` درست است و نسخهٔ قبلی برمی‌گردد. پیش از هر نوشتنی که به «نبودن» یک ردیف تکیه دارد همین را بسنجید |
 | کارهای «منتظر شما» | `apvItems()` در `inbox/approvals`؛ دفترها با `apv` در `REGS` و `pend` در `REG_FLOW` خودشان وارد می‌شوند و `apvWarm()` از ورود می‌شمارد |
 | زنجیرهٔ مصالح | `lib/materials` (مانده، رسید، مصرف) و `warehouse/warehouse.js` (`whReceive`: تنها راه رسید). خرید ← `mrc` ← رسید انبار ← مصرف (`rcnRows`) |
 | سوابق دستگاه | نوشتن: `mcMntPut`/فرم کارت در «کارکرد ماشین»؛ خواندن: `mcAll` (کارت) و `mcMntRows` (دفتر) با ردیف‌های قدیمی `نگهداری ماشین‌آلات` |
