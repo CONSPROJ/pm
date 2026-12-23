@@ -562,7 +562,7 @@
     const box = document.getElementById('adminView');
     if(!box) return;
     try{ window.admSkelEnsure && admSkelEnsure(); }catch(e){}
-    if(!quiet) admHomeSet(false);
+    const hm = !!(admHome && admHome.on), c0 = admCat; if(!quiet) admHomeSet(false);
     if(!document.getElementById('secAdm' + k) || k === 'chore' || k === 'all') k = 'statement';
     /* پوشهٔ دیگر: جست‌وجوی پوشهٔ قبلی برداشته می‌شود (عبارتِ «صورت وضعیت» در «نامه» معمولاً هیچ ردیفی نمی‌آورد) */
     if(k !== admCat){ try{ const sb = document.getElementById('admSearch'); if(sb && sb.sdClear) sb.sdClear(); }catch(e){} }
@@ -590,8 +590,8 @@
       const ar = sec.querySelector('.adm-sec-head .sec-ar'); if(ar) ar.textContent = '▴';
       if(k === 'chore') try{ loadChoreList(); }catch(e){}
     }
-    /* ورود نرم بی‌آنکه بخش اول دیده شود و بعد محو و دوباره ظاهر شود */
-    if(!quiet && sec){ uiIn(sec); }
+    /* از فهرست دسته‌ها: رفتن به داخل. از دسته‌ای به دستهٔ دیگر: زبانهٔ کناری، به ترتیب نوار */
+    if(!quiet && sec){ const O = Array.from(box.querySelectorAll('[data-admcat]')).map(x => x.dataset.admcat); if(hm) moIn(box, 'to'); else if(k !== c0) moIn(sec, O.indexOf(k) > O.indexOf(c0) ? 'next' : 'prev'); }
     
     admBarPaint();
   }

@@ -32,7 +32,7 @@
     if(l.nodeName === 'INPUT'){ if(l.type === 'file') return !l.value;
       return (l.type === 'checkbox' || l.type === 'radio') ? l.checked === s.hasAttribute('checked') : l.value === s.value; }
     return (l.nodeName === 'SELECT' || l.nodeName === 'TEXTAREA') ? l.value === s.value : true; }
-  const PNT_DECO = /^(anim-off|is-zero|wfx-on)$/, PNT_OWN = '.ava';   // کلاس‌های آرایشی که موتورهای دیگر می‌گذارند · عکس چهره را media/avatar می‌چیند
+  const PNT_DECO = /^(anim-off|is-zero|mo-strip)$/, PNT_OWN = '.ava';   // کلاس‌های آرایشی که موتورهای دیگر می‌گذارند · عکس چهره را media/avatar می‌چیند
   const pntToks = c => String(c || '').split(/\s+/).filter(x => x && x !== 'open' && !PNT_DECO.test(x)).sort().join(' ');
   const PNT_ARROW = /^\s*[▴▾]\s*$/;
   /* باز و بسته بودن که کار کاربر است (opt.open) «دستکاری» به حساب نمی‌آید */

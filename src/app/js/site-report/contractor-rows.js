@@ -45,7 +45,7 @@
     const an = el.animate([
       {opacity:1, transform:'none', height:h + 'px', marginBottom:getComputedStyle(el).marginBottom},
       {opacity:0, transform:'translateX(-24px) scale(.98)', height:'0px', marginBottom:'0px', paddingTop:'0px', paddingBottom:'0px'}
-    ], {duration:260, easing:'cubic-bezier(.4,0,.2,1)'});
+    ], {duration:260, easing:MO.ez});
     an.onfinish = done;
   }
   function rwAfterAdd(el, host){

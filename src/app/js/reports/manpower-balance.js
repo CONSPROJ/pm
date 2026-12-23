@@ -358,7 +358,7 @@
   /* گزارش تازه (نوع، بازه یا تاریخ دیگر) با همان ورود یکدست می‌آید؛ تازه‌سازیِ همان گزارش بی‌حرکت */
   async function loadReports(){ const r = await loadReports0.apply(this, arguments);
     try{ const key = document.getElementById('viewKind').value + '|' + (viewDate.value || '') + '|' + (typeof rangeMode !== 'undefined' ? rangeMode : '');
-      if(key !== loadReports.__k){ loadReports.__k = key; uiIn(document.getElementById('reportView')); } }catch(e){}
+      if(key !== loadReports.__k){ loadReports.__k = key; moIn(document.getElementById('reportView'), 'up'); } }catch(e){}
     return r; }
   loadBtn.addEventListener('click', loadReports);
   document.getElementById('viewKind').addEventListener('change', () => { if(lastDate) loadReports(); });

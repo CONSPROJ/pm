@@ -15,7 +15,7 @@
   /* وقتی صفحه بسته شد، حالت صفحه هم برداشته می‌شود */
   (function(){
     const pm = document.getElementById('profileModal');
-    if(pm) new MutationObserver(() => { if(pm.hidden) pm.classList.remove('pg-mode'); }).observe(pm, {attributes:true, attributeFilter:['hidden']});
+    if(pm) new MutationObserver(() => { if(pm.hidden && pm.classList.contains('pg-mode')){ pm.classList.remove('pg-mode'); moCut(pm); } }).observe(pm, {attributes:true, attributeFilter:['hidden']});
     /* صفحهٔ پروفایل: دکمهٔ «‹ بازگشت» (بررسی سبک دوره‌ای؛ ناظر روی class با کدهای قدیمی حلقه می‌ساخت) */
     if(pm) uiSync(() => { try{ const on = !pm.hidden && pm.classList.contains('pg-mode'); if(on && !pm.querySelector('.as-back')) window.pgBackOn(pm); else if(!on && pm.querySelector('.as-back')) window.pgBackOff(pm); }catch(e){} }, 600);
   })();

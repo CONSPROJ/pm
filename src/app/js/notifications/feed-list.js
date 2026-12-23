@@ -393,7 +393,6 @@
     window.addEventListener('resize', () => { if(!bg.hidden) nfPlace(); });
     document.getElementById('bellBtn').addEventListener('click', async (ev) => {
       if(ev){ ev.preventDefault(); ev.stopPropagation(); }
-      clearTimeout(bg.__closeT); bg.classList.remove('closing');
       try{ nfPlace(); }catch(e){ bg.classList.remove('nfpop'); }
       bg.hidden = false;
       feedShowSeen = false; feedView = '';
@@ -410,12 +409,12 @@
       /* باز شدن هنوز چیزی را خوانده نمی‌کند تا فهرست جلوی چشمتان
          جابه‌جا نشود و ببینید کدام‌ها تازه‌اند؛ علامت خوردن هنگام
          بستن پنجره انجام می‌شود. */
-      /* ۸۸۳: ساخت دوبارهٔ فهرست وسط انیمیشن باز شدن (۳۴۰ میلی‌ثانیه) اندازهٔ پنجره را عوض می‌کرد و انیمیشن تکه‌تکه می‌شد؛
+      /* ۸۸۳: ساخت دوبارهٔ فهرست وسط انیمیشن باز شدن اندازهٔ پنجره را عوض می‌کرد و انیمیشن تکه‌تکه می‌شد؛
          فهرست تازه بعد از پایان باز شدن جایگزین می‌شود (تا آن لحظه فهرست دفعهٔ قبل پیداست) */
       const openAt = performance.now();
       await loadNotif();
-      { const wait = 360 - (performance.now() - openAt); if(wait > 0 && !(typeof uiReduced === 'function' && uiReduced())) await new Promise(r => setTimeout(r, wait)); }
-      if(bg.hidden || bg.classList.contains('closing')){ bellAck(); refreshBell(); return; }
+      { const wait = 300 - (performance.now() - openAt); if(wait > 0 && !(typeof uiReduced === 'function' && uiReduced())) await new Promise(r => setTimeout(r, wait)); }
+      if(bg.hidden){ bellAck(); refreshBell(); return; }
       renderNotif();
       bellAck();
       refreshBell();
@@ -428,22 +427,14 @@
        روزانه است (امروز و دیروز) و پاک‌شده‌ها بامداد هر روز از نو شروع می‌شوند،
        پس اعلان‌ها روی هم تلنبار نمی‌شوند. */
     function closeNotif(){
-      if(bg.hidden || bg.classList.contains('closing')){ /* بسته یا در حال بسته شدن */ }
-      const reduce = (typeof uiReduced === 'function') && uiReduced();
-      if(reduce){ bg.hidden = true; }
-      else{
-        bg.classList.add('closing');
-        clearTimeout(bg.__closeT);
-        bg.__closeT = setTimeout(() => { bg.hidden = true; bg.classList.remove('closing'); }, 230);
-      }
-      refreshBell();
+      bg.hidden = true; refreshBell();
     }
     window.__closeNotif = closeNotif;
     document.getElementById('notifX').addEventListener('click', closeNotif);
     document.getElementById('notifSet').addEventListener('click', () => { feedView = feedView === 'set' ? '' : 'set'; renderNotif(); const nb = document.getElementById('notifBody'); if(nb) nb.scrollTop = 0; });
     bg.addEventListener('click', e => { if(e.target === bg) closeNotif(); });
     document.addEventListener('keydown', e => {
-      if(e.key === 'Escape' && !bg.hidden && !bg.classList.contains('closing')) closeNotif();
+      if(e.key === 'Escape' && !bg.hidden) closeNotif();
     });
 
     document.getElementById('notifBody').addEventListener('click', e => {

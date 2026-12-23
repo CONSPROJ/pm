@@ -1,15 +1,15 @@
-  /* ====== نوار پرش: نشانگر لغزان، ورود کپسول‌ها، لبهٔ محو، پیشرفت ====== */
+  /* ====== نوار پرش: نشانگر لغزان، لبهٔ محو، پیشرفت ====== */
   function jumpEnhance(bar){
     if(!bar) return;
     if(!bar.dataset.segReady){
       segInit(bar, 'button', el => el.classList.contains('on'));
-      /* هر بار که کپسول‌ها از نو ساخته می‌شوند، پلکانی وارد شوند */
+      /* کپسول‌های تازه‌ساخته: شمارشان به نشان تبدیل می‌شود */
       try{
         let jsr = 0;
-        new MutationObserver(() => { if(!jsr) jsr = requestAnimationFrame(() => { jsr = 0; jumpStagger(bar); }); }).observe(bar, {childList:true});
+        new MutationObserver(() => { if(!jsr) jsr = requestAnimationFrame(() => { jsr = 0; jumpBadges(bar); }); }).observe(bar, {childList:true});
       }catch(e){}
       bar.addEventListener('scroll', () => jumpEdges(bar), {passive:true});
-      jumpStagger(bar);
+      jumpBadges(bar);
     }
     jumpEdges(bar);
     /* پیشرفتِ خواندن همین پنل */
@@ -29,14 +29,6 @@
       if(b) b.classList.toggle('is-zero', !!c && /^[۰0]$/.test(c.textContent.trim()));
     });
   }
-  function jumpStagger(bar){
-    try{ jumpBadges(bar); }catch(e){}
-    if(uiReduced() || !bar.offsetParent) return;
-    const btns = Array.from(bar.querySelectorAll(':scope > button'));
-    if(!btns.length || btns[0].classList.contains('jb-in')) return;
-    btns.forEach((b, i) => { b.style.setProperty('--si', String(Math.min(i, 10))); b.classList.add('jb-in'); });
-    setTimeout(() => btns.forEach(b => b.classList.remove('jb-in')), 900);
-  }
   function jumpEdges(bar){
     const max = bar.scrollWidth - bar.clientWidth;
     if(max <= 2){ bar.classList.remove('more-s', 'more-e'); return; }
@@ -45,24 +37,6 @@
     bar.classList.toggle('more-e', pos < max - 2); // چیزی سمت چپ پنهان است
   }
 
-  /* ====== پرده‌برداری ======
-     وقتی کاربر تب را باز می‌کند یا «نمایش» را می‌زند، اولین محتوای
-     واقعی که می‌رسد با حرکت پلکانی ظاهر می‌شود و نمودارها کشیده
-     می‌شوند. ویرایش‌های بعدی بی‌حرکت‌اند، تا با هر تیک صفحه نلرزد. */
-  const uiRevealArm = new Set();
-  function uiArm(id){ uiRevealArm.add(id); }
-  function uiIsLoading(box){
-    const kids = box.children;
-    if(!kids.length) return true;
-    if(kids.length <= 2 && box.querySelector(':scope > .empty.loading, :scope > .skel')) return true;
-    return false;
-  }
-  function uiReveal(box){
-    if(uiReduced()) return;
-    box.classList.remove('rv-in'); void box.offsetWidth; box.classList.add('rv-in');
-    clearTimeout(box.__rvT);
-    box.__rvT = setTimeout(() => box.classList.remove('rv-in'), 1600);
-  }
   /* هر «در حال دریافت…» یک اسکلتِ درخشان با چرخنده می‌شود */
   function uiMarkLoading(root){
     (root.querySelectorAll ? root.querySelectorAll('.empty') : []).forEach(el => {
@@ -81,9 +55,6 @@
       try{
         new MutationObserver(() => {
           uiMarkLoading(box);
-          if(!uiRevealArm.has(id) || uiIsLoading(box)) return;
-          uiRevealArm.delete(id);
-          uiReveal(box);
         }).observe(box, {childList:true});
       }catch(e){}
       uiMarkLoading(box);

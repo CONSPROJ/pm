@@ -32,7 +32,6 @@
    
    
   
-  @media (prefers-reduced-motion: reduce){ .wsh, .wsh-ov, .wsh-undo{transition:none;} }
   #wrkBody .wrow.locked .w-fields input{background:var(--field);color:var(--muted);cursor:not-allowed;}
   #wrkBody .wrow.locked .w-state[disabled]{opacity:.7;cursor:default;}
   #wrkBody .w-t.bad{border-color:var(--alert) !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--alert) 18%, transparent);}
@@ -83,7 +82,7 @@
     border-radius:var(--r-pill);border:1px solid color-mix(in srgb, var(--sky) 35%, var(--line));
     background:var(--sky-soft);color:var(--sky-deep);cursor:pointer;
     font-family:var(--f);font-size:var(--fs-11);font-weight:700;
-    transition:background .2s ease, color .2s ease, transform .14s var(--ease-out), box-shadow .2s ease;
+    transition:background .2s ease, color .2s ease, transform .14s var(--ez), box-shadow .2s ease;
   }
   [data-theme="dark"] #wrkBody .w-assign{color:var(--sky);}
   #wrkBody .w-assign svg{width:14px;height:14px;}
@@ -163,7 +162,7 @@
   /* منوها (وضعیت و مسئول) */
   #wrkBody .w-menu{
     grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;padding:10px;margin-top:4px;
-    border-radius:var(--r-14);background:var(--field);animation:menuIn .22s var(--ease-out) both;
+    border-radius:var(--r-14);background:var(--field);animation:menuIn var(--d1) var(--ez) both;
   }
   @keyframes menuIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
   #wrkBody .w-menu button{
@@ -202,7 +201,7 @@
     border-radius:var(--r-14);background:var(--send-bg);color:var(--send-fg);cursor:pointer;
     font-family:var(--f);font-size:var(--fs-12-5);font-weight:800;white-space:nowrap;
     box-shadow:0 10px 22px -12px var(--send-bg);
-    transition:transform .14s var(--ease-out), box-shadow .2s ease, filter .2s ease;
+    transition:transform .14s var(--ez), box-shadow .2s ease, filter .2s ease;
   }
   #wrkBody .wk-save svg{width:17px;height:17px;}
   #wrkBody .wk-save:hover{filter:brightness(1.08);box-shadow:0 14px 26px -12px var(--send-bg);}
@@ -224,7 +223,6 @@
   #wrkBody .mat-row{
     position:relative;border-radius:var(--r-18);padding:14px;gap:10px 10px;
     background:var(--surface);border:1px solid var(--line);
-    animation:rowIn .35s var(--ease-out) both;
   }
   #wrkBody .mat-row .mat-n{
     position:absolute;inset-inline-start:14px;top:14px;grid-column:auto;
@@ -271,27 +269,10 @@
     60%{transform:none;}
     100%{box-shadow:0 0 0 10px transparent;}
   }
-  #wrkBody .wrow.w-just{animation:wJust .6s var(--ease-out);}
+  #wrkBody .wrow.w-just{animation:wJust .6s var(--ez);}
   @keyframes fieldsIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
-  #wrkBody .wrow.w-just .w-fields{animation:fieldsIn .35s var(--ease-out) .05s both;}
+  #wrkBody .wrow.w-just .w-fields{animation:fieldsIn var(--d2) var(--ez) both;}
   /* ورود فهرست، پلکانی — فقط ۱۲ ردیف اول */
-  @keyframes rowIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-  #wrkBody.wk-enter .wrow{animation:rowIn .4s var(--ease-out) both;}
-  #wrkBody.wk-enter .wrow:nth-child(1){animation-delay:.02s}
-  #wrkBody.wk-enter .wrow:nth-child(2){animation-delay:.05s}
-  #wrkBody.wk-enter .wrow:nth-child(3){animation-delay:.08s}
-  #wrkBody.wk-enter .wrow:nth-child(4){animation-delay:.11s}
-  #wrkBody.wk-enter .wrow:nth-child(5){animation-delay:.14s}
-  #wrkBody.wk-enter .wrow:nth-child(6){animation-delay:.17s}
-  #wrkBody.wk-enter .wrow:nth-child(7){animation-delay:.2s}
-  #wrkBody.wk-enter .wrow:nth-child(8){animation-delay:.23s}
-  #wrkBody.wk-enter .wrow:nth-child(n+9){animation-delay:.26s}
-  #wrkBody.wk-enter .wk-sum{animation:rowIn .45s var(--ease-out) both;}
-  @media (prefers-reduced-motion:reduce){
-    #wrkBody .wrow.w-just, #wrkBody .wrow.w-just .w-fields, #wrkBody.wk-enter .wrow,
-    #wrkBody.wk-enter .wk-sum, #wrkBody .wk-ring .rg-fg, #wrkBody .w-menu,
-    #wrkBody .mat-row{animation:none !important;}
-  }
 
 
   /* ==================================================================
@@ -305,7 +286,7 @@
     opacity:0;transform:scaleY(0);transform-origin:top;
     transition:opacity .25s ease, transform .25s ease;
   }
-  html.net-busy::before{opacity:1;transform:none;animation:netSlide 1.1s cubic-bezier(.4,0,.2,1) infinite;}
+  html.net-busy::before{opacity:1;transform:none;animation:netSlide 1.1s var(--ez) infinite;}
   html.net-done::before{opacity:0;background-size:100% 100%;transition:opacity .4s ease;}
   @keyframes netSlide{from{background-position:-40% 0;}to{background-position:140% 0;}}
 
@@ -339,21 +320,9 @@
   /* ---- پرده‌برداری از محتوای تازه ---- */
   @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
   @keyframes barGrow{from{transform:scaleX(0);}to{transform:none;}}
-  @keyframes lineDraw{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-  .rv-in > *{animation:riseIn .5s var(--ease-out) both;}
-  .rv-in > *:nth-child(1){animation-delay:.00s}
-  .rv-in > *:nth-child(n+7){animation-delay:.30s}
   /* کاشی‌های آمار یکی‌یکی */
-  .rv-in .stats > .stat, .rv-in .crew-kpi > div, .rv-in .kv-grid > .kv{animation:popIn .45s var(--ease-out) both;}
-  .rv-in .stats > .stat:nth-child(2), .rv-in .crew-kpi > div:nth-child(2){animation-delay:.07s}
-  .rv-in .stats > .stat:nth-child(3), .rv-in .crew-kpi > div:nth-child(3){animation-delay:.14s}
-  .rv-in .stats > .stat:nth-child(4), .rv-in .crew-kpi > div:nth-child(4){animation-delay:.21s}
-  .rv-in .stats > .stat:nth-child(n+5), .rv-in .crew-kpi > div:nth-child(n+5){animation-delay:.28s}
   /* میله‌ها از راست رشد می‌کنند */
-  .rv-in .recv-bar > i, .rv-in .att-bar > i{
-    transform-origin:right center;animation:barGrow .9s var(--ease-out) .2s both;
-  }
   /* خط‌های نمودار کشیده می‌شوند، ناحیه و نقطه‌ها بعدش */
   
   
@@ -361,17 +330,12 @@
   
   
   /* گروه‌های فعالیت و کارت‌های پیمانکار */
-  .rv-in .eng, .rv-in .hr-card, .rv-in .att-card{animation:popIn .45s var(--ease-out) both;}
-  .rv-in .eng:nth-of-type(2), .rv-in .hr-card:nth-of-type(2), .rv-in .att-card:nth-of-type(2){animation-delay:.05s}
-  .rv-in .eng:nth-of-type(3), .rv-in .hr-card:nth-of-type(3), .rv-in .att-card:nth-of-type(3){animation-delay:.10s}
-  .rv-in .eng:nth-of-type(4), .rv-in .hr-card:nth-of-type(4), .rv-in .att-card:nth-of-type(4){animation-delay:.15s}
-  .rv-in .eng:nth-of-type(n+5), .rv-in .hr-card:nth-of-type(n+5), .rv-in .att-card:nth-of-type(n+5){animation-delay:.20s}
 
   /* باز شدنِ پنجره‌های تاشو: فقط وقتی کاربر خودش باز می‌کند */
   @keyframes foldIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
   .fold-anim.open > .eng-body, .fold-anim.open > .subsec-body, .fold-anim.open > .hr-split, .fold-anim.open > .tcal-body,
   .fold-anim.open .adm-sec-body{
-    animation:foldIn .32s var(--ease-out) both;
+    animation:foldIn var(--d2) var(--ez) both;
   }
 
   /* نوار پیشرفت فعالیت‌ها */
@@ -393,15 +357,11 @@
   .eng-head .eng-prog i{display:block;height:100%;border-radius:var(--r-pill);background:var(--ok);}
 
   /* کارت‌های فعالیت (عرشه): کارت فعال نرم بزرگ می‌شود */
-  .dk-card{transition:transform .35s var(--ease-out), box-shadow .35s ease, opacity .3s ease;}
+  .dk-card{transition:transform .35s var(--ez), box-shadow .35s ease, opacity .3s ease;}
 
   @media (prefers-reduced-motion:reduce){
     html.net-busy::before{animation:none;background-size:100% 100%;}
-    .empty.loading::before, .empty.loading::after, .wk-save.busy svg{animation:none;}
-    .rv-in > *, .rv-in .stats > .stat, .rv-in .crew-kpi > div, .rv-in .kv-grid > .kv,
-    .rv-in .recv-bar > i, .rv-in .att-bar > i,
-    .rv-in .eng, .rv-in .hr-card, .rv-in .att-card,
-    .fold-anim.open > *{animation:none !important;}
+    
   }
   @media print{ html::before{display:none;} }
 
@@ -427,10 +387,10 @@
     border:0 !important;background:transparent !important;box-shadow:none !important;
     border-radius:var(--r-pill);color:var(--ink);
     display:inline-flex;align-items:center;justify-content:center;
-    transition:color .2s ease, transform .2s var(--ease-out, ease) !important;
+    transition:color .2s ease, transform .2s var(--ez) !important;
   }
   .hd-acts .bell svg, .hd-acts .theme-btn svg{width:19px;height:19px;flex:0 0 19px;
-    transition:transform .35s var(--ease-spring, ease);}
+    transition:transform .35s var(--ez-pop);}
   .hd-acts .bell:hover, .hd-acts .theme-btn:hover{transform:none !important;}
   .hd-acts .bell:hover svg{transform:translateY(-1px) scale(1.08);}
   .hd-acts .bell:active svg, .hd-acts .theme-btn:active svg{transform:scale(.86);}
@@ -442,7 +402,7 @@
     position:absolute;z-index:0;top:4px;left:0;width:38px;height:38px;border-radius:var(--r-pill);
     background:var(--field);opacity:0;pointer-events:none;
     transform:translateX(var(--gx, 0px));
-    transition:transform .38s var(--ease-spring, ease), opacity .2s ease;
+    transition:transform var(--d2) var(--ez-pop), opacity .2s ease;
   }
   .hd-acts.hov .hd-glow{opacity:1;}
   .hd-sep{width:1px;height:20px;background:var(--line);margin:0 3px;flex:0 0 1px;}
@@ -451,7 +411,7 @@
     top:-3px;inset-inline-end:-2px;min-width:17px;height:17px;padding:0 4px;
     font-size:var(--fs-10);font-weight:700;line-height:1;
     box-shadow:0 0 0 2px var(--surface);
-    animation:hdPop .5s var(--ease-spring, ease) both;
+    animation:hdPop .5s var(--ez-pop) both;
   }
   #deckCount{background:var(--sky-deep, var(--blue-44));}
   #msgCount{background:var(--ok, var(--green-46));}
@@ -464,8 +424,6 @@
   }
   .hd-acts .bell.has-new::after{content:"";position:absolute;inset:7px;border-radius:var(--r-pill);pointer-events:none; box-shadow:none !important;border:2px solid color-mix(in srgb, var(--alert) 45%, transparent);
     animation:alertRing 2.6s ease-out infinite !important;}
-  @keyframes hdPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--alert) 40%, transparent);}
-    70%,100%{box-shadow:0 0 0 9px transparent;}}
   /* چیپ کاربر */
   .app-head .who-chip{
     margin-inline-start:0 !important;height:48px;
@@ -499,10 +457,6 @@
     .app-head .brand-txt small{font-size:var(--fs-10);}
   }
   @media(max-width:350px){ .app-head .brand-txt small{display:none;} }
-  @media(prefers-reduced-motion:reduce){
-    .hd-acts .bell.ring svg, .hd-acts .bell-dot{animation:none;}
-    .hd-glow{transition:none;}
-  }
 
   /* ================= اعلان‌ها v2 ================= */
   #notifModal.nf2 .modal{
@@ -511,7 +465,7 @@
     box-shadow:var(--sh-11);
     
   }
-  #notifModal.nf2{background:rgba(16,22,34,.34); animation:fadeIn .25s ease both;}
+  #notifModal.nf2{background:rgba(16,22,34,.34);}
   #notifModal.nf2 .modal-head.nfh{
     position:relative;display:flex;align-items:center;gap:12px;padding:16px 18px 14px;
     border-bottom:1px solid var(--line);background:var(--surface);
@@ -526,7 +480,7 @@
   #notifModal.has-fresh .nfh-ic svg{animation:hdRing 1s .25s cubic-bezier(.36,.07,.19,.97) both;}
   #notifModal.has-fresh .nfh-ic::after{
     content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:11px;height:11px;border-radius:var(--r-pill);
-    background:var(--alert);box-shadow:0 0 0 2.5px var(--surface);animation:hdPop .5s .2s var(--ease-spring, ease) both;
+    background:var(--alert);box-shadow:0 0 0 2.5px var(--surface);animation:hdPop .5s .2s var(--ez-pop) both;
   }
   .nfh-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
   .nfh-tx b{font-size:var(--fs-16) !important;font-weight:800;letter-spacing:-.3px;color:var(--ink);}
@@ -613,7 +567,7 @@
   
 
   /* خالی */
-  .fz-empty.fz2e{padding:40px 16px 30px;gap:6px;animation:nfCard .5s .05s both;}
+  .fz-empty.fz2e{padding:40px 16px 30px;gap:6px;animation:nfCard var(--d2) both;}
   .fze-art{position:relative;width:96px;height:96px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;}
   .fze-ring{position:absolute;inset:14px;border-radius:var(--r-pill);background:color-mix(in srgb, var(--sky) 12%, transparent);
     animation:fzeRing 3s ease-out infinite;}
@@ -646,46 +600,29 @@
   /* چیدمان: گوشی = برگهٔ پایین، پهن = کشوی کنار */
   @media(min-width:641px){
     #notifModal.nf2{justify-content:center;align-items:center;padding:24px;}
-    #notifModal.nf2 .modal{width:560px;max-width:calc(100vw - 48px);max-height:min(760px, calc(100vh - 48px));height:auto;border-radius:var(--r-24);
-      animation:cmIn .38s cubic-bezier(.22,.8,.2,1) both;}
-    #notifModal.nf2.closing .modal{animation:nfFadeOut .2s ease-in both;}
+    #notifModal.nf2 .modal{width:560px;max-width:calc(100vw - 48px);max-height:min(760px, calc(100vh - 48px));height:auto;border-radius:var(--r-24);}
   }
   @media(max-width:640px){
     #notifModal.nf2{align-items:flex-end;padding:0;}
     #notifModal.nf2 .modal{width:100%;max-width:none;height:92vh;height:92dvh;max-height:none;
-      border-radius:var(--r-28) var(--r-28) 0 0;border-bottom:0;animation:nfSheet .45s cubic-bezier(.22,.8,.2,1) both;}
+      border-radius:var(--r-28) var(--r-28) 0 0;border-bottom:0;animation:moSheet var(--d2) var(--ez) backwards;}
     #notifModal.nf2 .modal-head.nfh{padding-top:22px;border-radius:var(--r-28) var(--r-28) 0 0;}
     #notifModal.nf2 .modal-head.nfh::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;
       border-radius:var(--r-pill);background:var(--line);}
-    #notifModal.nf2.closing .modal{animation:nfSheetOut .23s ease-in both;}
-    
   }
-  #notifModal.nf2.closing{animation:nfFadeOut .23s ease both;}
   /* ۸۵۱: پنجرهٔ اعلان‌ها = پاپ‌اوور زیر زنگ (طرح ج) — از خود زنگ باز می‌شود؛ جا و اندازه را JS از جای زنگ می‌دهد */
   #notifModal.nf2.nfpop[hidden]{display:none!important}
   #notifModal.nf2.nfpop{display:block;cursor:pointer;padding:0;background:rgba(16,22,34,.16);-webkit-backdrop-filter:none;backdrop-filter:none}
   #notifModal.nf2.nfpop .modal{cursor:auto;position:fixed;top:var(--nft);left:var(--nfl);width:var(--nfw);max-width:none;height:auto;max-height:var(--nfh);margin:0;
     border-radius:var(--r-22);border:1px solid var(--line);border-bottom:1px solid var(--line);transform-origin:var(--nfo) 0;
-    box-shadow:var(--sh-11);animation:nfPop .34s cubic-bezier(.2,1.15,.32,1) both}
-  #notifModal.nf2.nfpop.closing .modal{animation:nfPopOut .18s ease-in both}
+    box-shadow:var(--sh-11);animation:nfPop var(--d2) var(--ez-pop) backwards}
+  #notifModal.nf2.nfpop[hidden] .modal{transform:scale(.94) translateY(-4px)}
   #notifModal.nf2.nfpop .modal-head.nfh{padding-top:14px;border-radius:var(--r-22) var(--r-22) 0 0}
   #notifModal.nf2.nfpop .modal-head.nfh::before{display:none}
   #notifModal.nf2.nfpop::after{content:"";position:fixed;top:calc(var(--nft) - 7px);left:calc(var(--nfc) - 8px);width:16px;height:16px;transform:rotate(45deg);
-    background:var(--surface);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:var(--r-4) 0 0 0;z-index:2;animation:fadeIn .2s .08s ease both}
-  #notifModal.nf2.nfpop.closing::after{opacity:0}
+    background:var(--surface);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:var(--r-4) 0 0 0;z-index:2;animation:fadeIn var(--d1) ease both}
   [data-theme="dark"] #notifModal.nf2.nfpop{background:rgba(0,0,0,.32)}
   @keyframes nfPop{from{opacity:0;transform:scale(.62) translateY(-6px)}to{opacity:1;transform:none}}
-  @keyframes nfPopOut{to{opacity:0;transform:scale(.9) translateY(-4px)}}
-  @media(prefers-reduced-motion:reduce){ #notifModal.nf2.nfpop .modal, #notifModal.nf2.nfpop::after{animation:none !important} }
-  @keyframes nfFadeOut{to{opacity:0;}}
-  @keyframes nfDrawer{from{opacity:.4;transform:translateX(-40px) scale(.98);}to{opacity:1;transform:none;}}
-  @keyframes nfDrawerOut{to{opacity:0;transform:translateX(-30px);}}
-  @keyframes nfSheet{from{transform:translateY(100%);}to{transform:none;}}
-  @keyframes nfSheetOut{to{transform:translateY(100%);}}
-  @media(prefers-reduced-motion:reduce){
-    #notifModal.nf2, #notifModal.nf2 .modal, .fz.fz2, .fz-skel, .fze-ring, .fze-bell, .fz-empty.fz2e,
-    #notifModal.has-fresh .nfh-ic svg{animation:none !important;}
-  }
 
   /* سربرگ و نوار پرش روی گوشی ۴ پیکسل بیرون می‌زدند و صفحه کمی به چپ و راست لق می‌خورد */
   @media(max-width:640px){

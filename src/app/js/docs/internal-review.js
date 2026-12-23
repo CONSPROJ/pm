@@ -211,8 +211,8 @@
     const H = dueHolders(kind, r);
     let days = null; try{ days = staged ? (cur === 'بررسی داخلی' ? rvInternalDays(r) : admStageDays(r)) : null; }catch(e){}
     const D0 = dueNowOf(kind, r);
-    const old = document.getElementById('dueSetModal'); if(old) old.remove();
-    const bg = document.createElement('div'); bg.id = 'dueSetModal'; bg.className = 'modal-bg';
+    moDrop('dueSetModal');
+    const bg = moGone(document.createElement('div')); bg.id = 'dueSetModal'; bg.className = 'modal-bg';
     const QK = [[3, '۳ روز'], [7, 'یک هفته'], [14, 'دو هفته'], [30, 'یک ماه']];
     const srcT = D => !D ? '' : D.src === 'sla' ? 'مهلت استاندارد مرحله' : D.src === 'fix' ? 'مهلت اصلاح' : (D.by ? 'تعیین‌شده · ' + D.by : 'تعیین‌شده');
     bg.innerHTML = '<div class="modal ds2-m" role="dialog" aria-modal="true" aria-labelledby="dsmT">'

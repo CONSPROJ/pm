@@ -86,8 +86,7 @@
   }
   /* پنجرهٔ «پایان همکاری»: تاریخ پایان، جانشین و فهرست کارهای باز */
   async function staffLeaveOpen(name){
-    let bg = document.getElementById('stfBg'); if(bg) bg.remove();
-    bg = document.createElement('div');
+    moDrop('stfBg'); const bg = moGone(document.createElement('div'));
     bg.className = 'modal-bg hm-add-bg'; bg.id = 'stfBg';
     const s = staffOf(name) || {};
     const ppl = listNames().filter(x => nameKey(x) !== nameKey(name));
@@ -105,7 +104,7 @@
       + '</div></div>';
     document.body.appendChild(bg);
     document.body.style.overflow = 'hidden';
-    const close = () => { bg.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => bg.remove(), 180); };
+    const close = () => { document.body.style.overflow = ''; bg.remove(); };
     bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('.hma-x, .stf-cancel')) close(); });
     const W = await staffOpenWork(name);
     const wbox = bg.querySelector('.stf-w');

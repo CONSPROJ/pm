@@ -1,0 +1,19 @@
+  /* ====== حرکت ======
+     سه مدت (واکنش دکمه، باز شدن و صفحه، جابه‌جایی بزرگ) و دو منحنی (عادی، فنری) برای همهٔ سایت. صفحه‌ها و زبانه‌ها با moIn (js/ui/motion.js) می‌آیند؛ پنجره‌ها اینجا. */
+  :root{--d1:.18s;--d2:.28s;--d3:.38s;--ez:cubic-bezier(.22,.8,.2,1);--ez-pop:cubic-bezier(.34,1.32,.5,1);}
+  @keyframes moVeil{from{opacity:0;}} @keyframes moSheet{from{transform:translateY(48px);opacity:0;}} @keyframes moTo{from{opacity:0;transform:translateX(-26px);}} @keyframes moPop{from{opacity:0;transform:translateY(10px) scale(.975);}}
+  /* باز شدن: پرده محو، کارت کمی بالا می‌آید (بی‌ویژگی، پس پنجره‌ای که حرکت خودش را دارد برنده است) */
+  :where(.modal-bg:not([hidden])){animation:moVeil var(--d1) ease backwards;}
+  :where(.modal-bg:not([hidden])) > :where(.modal-card, .ctc-modal, .ct-card, .modal){animation:moPop var(--d2) var(--ez) backwards;}
+  #ctProfModal .ct-body.ct-ready{animation:moVeil .24s ease backwards;}
+  /* بسته شدن: با hidden، کوتاه‌تر از باز شدن. مرورگری که display را حرکت نمی‌دهد، مثل قبل همان لحظه می‌بندد */
+  .modal-bg{transition:opacity .16s ease, display .16s allow-discrete;}
+  :lift .modal-bg[hidden]{opacity:0;pointer-events:none;}
+  .modal-bg > *{transition:transform .16s ease;} :lift .modal-bg[hidden] > *{transform:translateY(6px) scale(.985);} :lift .modal-bg:is(.ds-sheet, .hm-add-bg, .ccl-bg, .ctc-sheet-bg)[hidden] > *{transform:translateY(40px);}
+  :lift .modal-bg:is(.fx-page, .pg-mode, .mo-cut, .auth-bg), :lift .modal-bg.mo-cut > *{transition:none;}
+  :lift .modal-bg.fx-page{animation:none !important;}
+  /* کپسول لغزان زبانه‌ها */
+  .mo-strip{isolation:isolate;} .mo-pill{position:absolute;z-index:-1;box-sizing:border-box;margin:0;padding:0;pointer-events:none;transform-origin:0 0;}
+  /* بی‌حرکت: کلید «حرکت‌ها» در تنظیمات (html.rm) یا تنظیم خود دستگاه. همین یک جا برای همهٔ سایت بس است */
+  html.rm:up(9) *, html.rm:up(9) *::before, html.rm:up(9) *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important;}
+  @media (prefers-reduced-motion:reduce){ html:up(9) *, html:up(9) *::before, html:up(9) *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important;} }

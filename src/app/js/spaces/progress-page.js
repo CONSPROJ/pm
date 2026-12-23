@@ -65,7 +65,7 @@
   }
   const pgOn = () => { const a = document.getElementById('pgArea'); return !!a && !a.hidden && !!a.offsetParent; };
   /* رفتن به یک تخصص یا برگشتن از آن؛ جای صفحه در نمای کل می‌ماند و «برگشت» گوشی هم همین کار را می‌کند */
-  function pgGo(s){ if(s) pg.y = window.scrollY; pg.sk = s; pgRender(); window.scrollTo({top: s ? 0 : pg.y || 0, behavior: 'instant'}); if(s) window.navStep('pgp', () => !!pg.sk && pgOn(), () => pgGo('')); }
+  function pgGo(s){ if(s) pg.y = window.scrollY; pg.sk = s; pgRender(); window.scrollTo({top: s ? 0 : pg.y || 0, behavior: 'instant'}); moIn(document.getElementById('pgBody'), s ? 'to' : 'back'); if(s) window.navStep('pgp', () => !!pg.sk && pgOn(), () => pgGo('')); }
   function pgRender(){ const b = document.getElementById('pgBody'); if(!b) return; uiView(b, '<div class="wh-in rv-m pgw">' + spDLs() + pgHtml() + '</div>');
     /* فعالیت‌ها شاید چند لحظه دیرتر برسد؛ پیشنهاد تخصص‌ها از روی آن‌هاست */
     if(!(tasksAll || []).length && !pgSkills().length && (pgRender.n = (pgRender.n || 0) + 1) < 12) setTimeout(() => { if(pgOn() && !b.querySelector('[data-pgkn]:focus')) pgRender(); }, 700); }

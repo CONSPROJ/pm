@@ -341,7 +341,7 @@
     const st = {step: 1, prf, pl: {side: rq.side || I.side || 'pm', rl: rq.rl || I.rl || '', up: rq.up || (og.per.get(nameKey(me)) || {}).up || ''}, chg: !placed, team: []};
     try{ (og.prop ? Array.from(og.prop.values()) : []).filter(q => nameKey(q.by || '') === nameKey(me)).forEach(q => st.team.push({n: q.n, rl: q.rl || '', mob: q.mob || '', rel: q.rel || 'sub', old: 1})); }catch(e){}
     let pj = {}; try{ pj = window.pjCur ? window.pjCur() : {}; }catch(e){}
-    const bg = document.createElement('div'); bg.id = 'onbModal'; bg.className = 'modal-bg onb-bg';
+    const bg = moGone(document.createElement('div')); bg.id = 'onbModal'; bg.className = 'modal-bg onb-bg';
     bg.innerHTML = '<div class="onb" role="dialog" aria-modal="true"><div class="onb-hd"><span class="onb-av">' + avatarHtml(me, 'md', true) + '</span><span><small>خوش آمدید به ' + esc(pj.name || 'پروژه') + '</small><b>' + esc(me) + '</b></span><button type="button" class="ico-btn" data-onbx="1" aria-label="بعداً"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
       + '<ol class="onb-st"></ol><div class="onb-bd"></div><div class="onb-ft"></div></div>';
     document.body.appendChild(bg);

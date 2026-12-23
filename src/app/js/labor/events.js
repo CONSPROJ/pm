@@ -68,7 +68,7 @@
       area.hidden = !wrk;
       if(!idle){
         const sec = wrk ? area : prc ? document.getElementById('prcArea') : hse ? document.getElementById('hseArea') : whm ? document.getElementById('whArea') : qcm ? document.getElementById('qcArea') : com ? document.getElementById('coArea') : mcm ? document.getElementById('mcArea') : spm ? document.getElementById('spArea') : qtm ? document.getElementById('qtArea') : ibm ? document.getElementById('ibArea') : document.getElementById('reportForm');
-        if(sec){ sec.classList.remove('wp-in'); void sec.offsetWidth; sec.classList.add('wp-in'); }
+        if(sec) moIn(sec, 'up');
       }
       if(wrk){
         const di = wrkDateEl();

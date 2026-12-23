@@ -97,8 +97,8 @@
       steps.forEach(x => { if(!normDate(x.date || '')){ const f = RV_DATE_FIELD[x.to]; x.date = (f && normDate(exact(row, f) || '')) || prevD || ''; }
         if(normDate(x.date || '')) prevD = normDate(x.date); }); }
     const old = document.getElementById('pathEditModal');
-    if(old) old.remove();
-    const bg = document.createElement('div');
+    if(old) moDrop('pathEditModal');
+    const bg = moGone(document.createElement('div'));
     bg.id = 'pathEditModal'; bg.className = 'modal-bg';
     bg.innerHTML = '<div class="modal pe-modal" role="dialog" aria-modal="true" aria-label="ویرایش مسیر گردش">'
       + '<div class="modal-head"><b>ویرایش مسیر گردش</b><button type="button" class="x" data-pecancel="1" aria-label="بستن">×</button></div>'

@@ -7,12 +7,12 @@
   function admHomeSet(on){
     if(!admHome) return;
     if(document.documentElement.classList.contains('lay-tiles')) on = false;
-    admHome.on = !!on;
+    const was = admHome.on; admHome.on = !!on;
     const box = document.getElementById('adminView'), pn = document.getElementById('panelAdmin');
     if(box) box.classList.toggle('adm-home', admHome.on);
     if(pn) pn.classList.toggle('adm-home', admHome.on);
     admBarPaint();
-    if(admHome.on){ const c = document.getElementById('admCats'); if(c){ c.classList.remove('wp-in'); void c.offsetWidth; c.classList.add('wp-in'); } admHeroPaint(); }
+    if(admHome.on){ admHeroPaint(); if(!was && box) moIn(box, 'back'); }
   }
   /* همان نوار بالای میز کار، بالای فهرست دسته‌های اسناد (گوشی و حالت فهرست) */
   function admHeroPaint(){
@@ -785,8 +785,8 @@
 
   function showDigestModal(title, innerHtml){
     const old = document.getElementById('digestModal');
-    if(old) old.remove();
-    const bg = document.createElement('div');
+    if(old) moDrop('digestModal');
+    const bg = moGone(document.createElement('div'));
     bg.id = 'digestModal';
     bg.className = 'modal-bg';
     bg.innerHTML = '<div class="modal-card dg-card">'

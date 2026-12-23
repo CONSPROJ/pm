@@ -152,7 +152,7 @@
     if((willDark ? 'dark' : 'light') === was || reduce || !document.startViewTransition){ set(); return; }
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     const vt = document.startViewTransition(set);
-    vt.ready.then(() => { document.documentElement.animate({clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)']}, {duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)'}); }).catch(() => {});
+    vt.ready.then(() => { document.documentElement.animate({clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)']}, {duration: 560, easing: MO.ez, pseudoElement: '::view-transition-new(root)'}); }).catch(() => {});
   }, true);
   /* اگر تم از جای دیگری (دکمهٔ نوار بالا) عوض شد، انتخاب‌گرها همگام شوند */
   try{ uiSync(() => { document.querySelectorAll('.sbf-th').forEach(el => { const h = window.thPickHtml(); if(el.__h !== h){ el.__h = h; el.innerHTML = h; } }); }, 3000); }catch(e){}
@@ -193,7 +193,7 @@
         document.documentElement.animate(
           {clipPath:['circle(0px at ' + x + 'px ' + y + 'px)',
                      'circle(' + end + 'px at ' + x + 'px ' + y + 'px)']},
-          {duration:560, easing:'cubic-bezier(.2,.8,.2,1)',
+          {duration:560, easing:MO.ez,
            pseudoElement:'::view-transition-new(root)'});
       }).catch(() => {});
       return;

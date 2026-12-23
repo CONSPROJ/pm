@@ -252,8 +252,7 @@
     const pj = (function(){ try{ return pjCur(); }catch(e){ return {}; } })();
     const html = '<section class="qrs"><header><b>' + esc(pj.name || 'پروژه') + '</b><small>کد QR فضاها — اسکن کنید تا کارت همین فضا در سامانه باز شود</small></header><div class="qrs-g">'
       + list.map(x => '<div class="qrs-c"><div class="qrs-q">' + qrSvg(spLink(x.f, x.u)) + '</div><b>' + esc(x.t) + '</b><small>' + esc(x.s || '') + '</small></div>').join('') + '</div></section>';
-    let m = document.getElementById('qrM'); if(m) m.remove();
-    m = document.createElement('div'); m.id = 'qrM'; m.className = 'modal-bg';
+    moDrop('qrM'); const m = moGone(document.createElement('div')); m.id = 'qrM'; m.className = 'modal-bg';
     m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>کد QR فضاها</b><span>' + toFa(list.length) + ' برچسب · چاپ کنید و در کارگاه نصب کنید</span><button type="button" class="xlh-b pri" data-qrp="1">چاپ</button><button type="button" class="ico-btn" data-qrx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wkr-body">' + html + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-qrx]')){ m.remove(); return; }

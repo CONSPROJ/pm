@@ -357,8 +357,7 @@
   async function ogPlaceOpen(){
     await ogReqLoad();
     const me = ogMe(); if(!me) return;
-    let bg = document.getElementById('ogPlaceModal'); if(bg) bg.remove();
-    bg = document.createElement('div'); bg.id = 'ogPlaceModal'; bg.className = 'modal-bg';
+    moDrop('ogPlaceModal'); const bg = moGone(document.createElement('div')); bg.id = 'ogPlaceModal'; bg.className = 'modal-bg';
     bg.innerHTML = '<div class="modal-card ogp-card"><div class="mc-head"><b class="mc-title">جایگاه من در چارت پروژه</b><button type="button" class="ico-btn" data-ogpx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' + ogPlaceHtml(me) + '</div>';
     document.body.appendChild(bg);
     const sideSel = bg.querySelector('[data-ogpq="side"]'), rlSel = bg.querySelector('[data-ogpq="rl"]');

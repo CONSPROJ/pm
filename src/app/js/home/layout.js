@@ -91,10 +91,6 @@
     if(!box) return;
     const me = activeUserName();
     if(!me){ box.innerHTML = ''; homeWho = ''; return; }
-    /* موج بعدی داده وسط حرکت ورود نرسد: صبر تا حرکت تمام شود (وگرنه کاشی‌ها نیمه‌راه می‌پرند و صفحه چشمک می‌زند) */
-    if(homeWho === me && box.classList.contains('hm-in') && !box.classList.contains('hm-still') && Date.now() - (box.__inAt || 0) < 1400 && !document.documentElement.classList.contains('pmb-on')){
-      clearTimeout(box.__waitT); box.__waitT = setTimeout(() => { try{ homeRender(); }catch(e){} }, 1450 - (Date.now() - box.__inAt)); return;
-    }
     const work = homeWork();
     const dF = normDate(dateInput.value) || yesterdayShamsi(), dT = todayShamsi();
     const sT = homeDayStats(homeDays[dT]), sF = homeDayStats(homeDays[dF]);
@@ -154,14 +150,12 @@
     /* اسکلتِ پیش از رسیدن داده بی‌حرکت؛ حرکت ورود فقط با اولین محتوای واقعی */
     const hasData = !!(homeAt || (tasksAll || []).length || (adminAll || []).length);
     /* تا دادهٔ تازه برسد، آخرین صفحهٔ خانهٔ همین کاربر بی‌درنگ نشان داده می‌شود */
-    if(first && !hasData){ homeWho = ''; box.__skel = true; box.classList.add('hm-still');
+    if(first && !hasData){ homeWho = ''; box.__skel = true;
       try{ const c = JSON.parse(localStorage.getItem('siteLogM.homeCache.v1') || 'null'); if(c && c.v === HOME_CV && c.u === nameKey(me) && c.h && (c.pj || 'p1') === (localStorage.getItem('siteLogM.project.v1') || 'p1')){ box.innerHTML = c.h; box.__h = ''; try{ window.hmDashEnh && window.hmDashEnh(); }catch(e){} } }catch(e){} return; }
     if(hasData){ clearTimeout(homeRender.__cs); homeRender.__cs = setTimeout(() => { try{ const hh = box.innerHTML; if(hh.length < 400000) localStorage.setItem('siteLogM.homeCache.v1', JSON.stringify({v: HOME_CV, u: nameKey(me), pj: localStorage.getItem('siteLogM.project.v1') || 'p1', h: hh, at: Date.now()})); }catch(e){} }, 1500); }
     /* خانهٔ نگه‌داشته از قبل دیده شده: نه محو و ظاهر شدن دوباره، نه شمارش اعداد از صفر (عددها همان‌جا عوض می‌شوند) */
-    if(first && box.__skel){ box.__skel = false; box.classList.add('hm-still'); window.__h3CntDone = 1; return; }
-    if(first){ box.classList.remove('hm-in', 'hm-still'); void box.offsetWidth; box.classList.add('hm-in'); box.__inAt = Date.now(); h3Count(box);
-      clearTimeout(box.__stillT); box.__stillT = setTimeout(() => box.classList.add('hm-still'), 1400); }
-    else box.classList.add('hm-still');
+    if(first && box.__skel){ box.__skel = false; window.__h3CntDone = 1; return; }
+    if(first){ moIn(box, 'up'); h3Count(box); }
     if(!first && Math.abs(window.scrollY - y) > 2) window.scrollTo({top: y});
   }
   window.homeRender = homeRender;

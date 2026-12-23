@@ -52,8 +52,8 @@
   function askChoice(title, text, opts){
     return new Promise(resolve => {
       const old = document.getElementById('askConfirmModal');
-      if(old) old.remove();
-      const bg = document.createElement('div');
+      if(old) moDrop('askConfirmModal');
+      const bg = moGone(document.createElement('div'));
       bg.id = 'askConfirmModal'; bg.className = 'modal-bg';
       bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">📋</span><b class="mc-title"></b></div>'
         + '<div class="mc-text"></div><div class="mc-acts ac-col">'

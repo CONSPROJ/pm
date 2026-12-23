@@ -29,8 +29,7 @@
   }
   function rcPdf(m){
     const html = rcPdfHtml(m);
-    let w = document.getElementById('rcPv'); if(w) w.remove();
-    w = document.createElement('div'); w.id = 'rcPv'; w.className = 'modal-bg rc-pv';
+    moDrop('rcPv'); const w = moGone(document.createElement('div')); w.id = 'rcPv'; w.className = 'modal-bg rc-pv';
     w.innerHTML = '<div class="modal rc-pvm"><div class="rc-pvb"><b>' + esc(m.title) + '</b><span>پیش‌نمایش؛ «چاپ / PDF» را بزنید و در پنجرهٔ چاپ «ذخیره به PDF» را انتخاب کنید</span>'
       + '<button type="button" class="xlh-b pri" data-rcprint>' + RC_I.pdf + 'چاپ / PDF</button><button type="button" class="x" data-rcpvx aria-label="بستن">×</button></div><div class="rc-pvbody">' + html + '</div></div>';
     document.body.appendChild(w);

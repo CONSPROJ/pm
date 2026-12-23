@@ -1,9 +1,9 @@
   /* =================== سامانهٔ طراحی v1 ===================
      توکن‌ها: گوشه ۸/۱۲/۱۶، حرکت ۱۸۰ms یک منحنی، چهار رنگ وضعیت با یک معنا در همه‌جا
      (قرمز = عقب/رد، کهربایی = نزدیک موعد/منتظر، آبی = جاری، سبز = انجام/تأیید؛ خاکستری = شروع‌نشده) */
-  :root{--r-s:8px;--r-m:12px;--r-l:16px;--ease:cubic-bezier(.2,.7,.2,1);--dur:.18s;
+  :root{--r-s:8px;--r-m:12px;--r-l:16px;
     --st-bad:var(--alert);--st-warn:#c8902e;--st-run:var(--sky);--st-ok:var(--ok);--st-idle:var(--muted);}
-  :where(button, a, [role="button"], .tab, .chip){transition:background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease);}
+  :where(button, a, [role="button"], .tab, .chip){transition:background-color var(--d1) var(--ez), border-color var(--d1) var(--ez), color var(--d1) var(--ez), box-shadow var(--d1) var(--ez), opacity var(--d1) var(--ez);}
   :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible{outline:2px solid color-mix(in srgb, var(--sky) 65%, transparent);outline-offset:2px;}
   @media (min-width:900px){ *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--muted) 35%, transparent) transparent;} }
   /* کپسول وضعیت یکدست: نقطه + متن، زمینهٔ ۱۱٪ همان رنگ */
@@ -29,14 +29,13 @@
   :is(html,#z0) div.empty.is-loading::before{content:"";display:block;flex:none;width:18px;height:18px;border-radius:50%;border:2.2px solid color-mix(in srgb, var(--sky) 22%, transparent);border-top-color:var(--sky);animation:dsSpin .8s linear infinite;}
   @keyframes dsSpin{to{transform:rotate(360deg)}}
   /* گوشی: همهٔ پنجره‌ها برگهٔ پایین‌کش با دستگیره؛ کشیدن به پایین می‌بندد */
-  @keyframes dsSheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
   @media (max-width:760px){
-    :lift .modal-bg.ds-sheet:not([hidden]){align-items:flex-end !important;justify-content:center !important;padding:0 !important;}
+    :lift .modal-bg.ds-sheet{align-items:flex-end !important;justify-content:center !important;padding:0 !important;}
     :lift .modal-bg.ds-sheet > .ds-card{width:100% !important;max-width:none !important;margin:0 !important;max-height:92vh !important;max-height:92dvh !important;border-radius:var(--r-22) var(--r-22) 0 0 !important;
-      animation:dsSheetIn .24s var(--ease) both;position:relative;padding-top:14px;}
+      animation:moSheet var(--d2) var(--ez) backwards;position:relative;padding-top:14px;}
     :lift .modal-bg.ds-sheet > .ds-card::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:4.5px;margin-left:-19px;border-radius:var(--r-pill);background:color-mix(in srgb, var(--muted) 45%, transparent);z-index:5;pointer-events:none;}
     :lift .modal-bg.ds-sheet > .ds-card.ds-drag{animation:none;transition:none;}
-    :lift .modal-bg.ds-sheet > .ds-card.ds-back{transition:transform .2s var(--ease);}
+    :lift .modal-bg.ds-sheet > .ds-card.ds-back{transition:transform .2s var(--ez);}
   }
 
   /* فهرست‌های بلند: ردیف‌های بیرون از صفحه چیده و کشیده نمی‌شوند (دستگاه‌های ضعیف) */
@@ -346,7 +345,6 @@
   .df2-ln::before{content:'';position:absolute;inset-inline:4px;top:50%;height:2px;border-radius:2px;background:color-mix(in srgb, var(--sc,var(--line)) 55%, var(--line));}
   .df2-ln.open::before{background:repeating-linear-gradient(90deg, var(--sc,var(--sky)) 0 6px, transparent 6px 10px);animation:df2m 1.2s linear infinite;}
   @keyframes df2m{to{background-position:20px 0;}}
-  @media (prefers-reduced-motion: reduce){ .df2-ln.open::before{animation:none;} }
   .df2-ln span{position:relative;font-size:var(--fs-10-5);font-weight:700;color:var(--muted);background:var(--surface);padding:1px 6px;border-radius:var(--r-pill);white-space:nowrap;}
   .df2-ln.over::before{background:var(--alert);} .df2-ln.over span{color:var(--alert);background:color-mix(in srgb, var(--alert) 10%, var(--surface));}
   .df2-ln.over u{text-decoration:none;font-weight:600;opacity:.8;}

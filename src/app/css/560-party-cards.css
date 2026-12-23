@@ -281,10 +281,10 @@ html body #tabBar .sb-sth svg{width:12px;height:12px;fill:currentColor;}
 :lift .ct-sld-hd > small{font-size:var(--fs-11);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .2s;}
 :lift .ct-sld-tr{position:relative;height:26px;margin:0 calc(var(--tw) / 2);cursor:pointer;touch-action:none;}
 :lift .ct-sld-tr::before{content:"";position:absolute;inset-inline:0;top:50%;height:4px;margin-top:-2px;border-radius:var(--r-4);background:color-mix(in srgb, var(--line) 85%, var(--muted) 15%);}
-:lift .ct-sld-fl{position:absolute;inset-inline-start:0;top:50%;height:4px;margin-top:-2px;border-radius:var(--r-4);width:calc(var(--i) / (var(--n) - 1) * 100%);background:linear-gradient(to left, color-mix(in srgb, var(--c) 55%, transparent), var(--c));transition:width .28s cubic-bezier(.3,.7,.2,1);}
+:lift .ct-sld-fl{position:absolute;inset-inline-start:0;top:50%;height:4px;margin-top:-2px;border-radius:var(--r-4);width:calc(var(--i) / (var(--n) - 1) * 100%);background:linear-gradient(to left, color-mix(in srgb, var(--c) 55%, transparent), var(--c));transition:width .28s var(--ez);}
 :lift .ct-sld-tk{position:absolute;top:50%;inset-inline-start:calc(var(--k) / (var(--n) - 1) * 100%);width:8px;height:8px;margin:-4px;margin-inline-start:-4px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--line) 70%, var(--muted) 30%);transition:box-shadow .2s;}
 :lift .ct-sld-tk.in{box-shadow:inset 0 0 0 2px var(--c);}
-:lift .ct-sld-th{position:absolute;top:50%;inset-inline-start:calc(var(--i) / (var(--n) - 1) * 100%);width:var(--tw);height:var(--tw);margin-top:calc(var(--tw) / -2);margin-inline-start:calc(var(--tw) / -2);border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.22), inset 0 0 0 6px var(--c);cursor:grab;outline:0;transition:inset-inline-start .28s cubic-bezier(.3,.7,.2,1), transform .15s, box-shadow .15s;}
+:lift .ct-sld-th{position:absolute;top:50%;inset-inline-start:calc(var(--i) / (var(--n) - 1) * 100%);width:var(--tw);height:var(--tw);margin-top:calc(var(--tw) / -2);margin-inline-start:calc(var(--tw) / -2);border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.22), inset 0 0 0 6px var(--c);cursor:grab;outline:0;transition:inset-inline-start .28s var(--ez), transform .15s, box-shadow .15s;}
 :lift .ct-sld-th:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent), 0 2px 6px rgba(15,23,42,.22), inset 0 0 0 6px var(--c);}
 :lift .ct-sld.drag .ct-sld-th{transform:scale(1.15);cursor:grabbing;box-shadow:0 0 0 7px color-mix(in srgb, var(--c) 16%, transparent), 0 3px 10px rgba(15,23,42,.28), inset 0 0 0 6px var(--c);}
 :lift .ct-sld.drag .ct-sld-th, :lift .ct-sld.drag .ct-sld-fl{transition:none;}
@@ -301,7 +301,6 @@ html body #tabBar .sb-sth svg{width:12px;height:12px;fill:currentColor;}
 :is([data-theme="dark"],#z0) :is(body,#z1) .ct-sld-th{background:var(--gray-93);}
 :is([data-theme="dark"],#z0) :is(body,#z1) .ct-sld-tk{background:var(--gray-12);}
 @media (max-width:700px){ :lift .ct-sld{max-width:none;} }
-@media (prefers-reduced-motion:reduce){ :lift .ct-sld-th, :lift .ct-sld-fl{transition:none;} }
 
 /* اسلایدر بازه در دسکتاپ — تمام‌عرض، افقی: نام و تاریخ بازه در ستون آغاز، ریل بزرگ‌تر و برچسب‌ها زیرش */
 @media (min-width:701px){
@@ -320,13 +319,6 @@ html body #tabBar .sb-sth svg{width:12px;height:12px;fill:currentColor;}
 
 /* گوشی — جابه‌جایی مستقیم بین صفحه‌های اصلی (نوار پایین): صفحهٔ تازه از سمت همان زبانه می‌لغزد و پیدا می‌شود
    (راست‌به‌چپ: زبانهٔ بعدی = از چپ، قبلی = از راست)؛ فقط transform/opacity روی خود پنل، بی fill ماندگار */
-@keyframes pnSlideL{from{opacity:0;transform:translate3d(-34px,0,0) scale(.992);}60%{opacity:1;}to{opacity:1;transform:none;}}
-@keyframes pnSlideR{from{opacity:0;transform:translate3d(34px,0,0) scale(.992);}60%{opacity:1;}to{opacity:1;transform:none;}}
-@media (max-width:700px){
-  :lift :is(.panel,#z2).pane-in.pane-r{animation:pnSlideL .36s cubic-bezier(.22,.9,.24,1) backwards !important;will-change:transform,opacity;}
-  :lift :is(.panel,#z2).pane-in.pane-l{animation:pnSlideR .36s cubic-bezier(.22,.9,.24,1) backwards !important;will-change:transform,opacity;}
-  :lift main:has(> .panel.pane-in){overflow-x:clip;}
-}
 
 
 /* کاشی وضعیتِ همان زبانه‌ای که باز است پنهان (روی «مالی» کاشی مطالبات، روی «اسناد» کاشی اسناد، روی «کارکرد» کاشی حضور) */

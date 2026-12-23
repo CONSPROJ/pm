@@ -128,10 +128,6 @@
     .rp2-c{grid-area:c;} .rp2-m{grid-area:m;} .rp2-a{grid-area:a;} .rp2-x{grid-area:x;justify-self:end;align-self:end;}
     .rp2-ks{order:3;flex:1 1 100%;} .rp2-k{flex:1;} .rp2-sp{order:4;flex:1 1 100%;}
   }
-  @media (prefers-reduced-motion: no-preference){
-    #reportView .eng.rp2{animation:rp2In .35s calc(var(--k, 0) * 40ms) both;}
-  }
-  @keyframes rp2In{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
   
 
   /* ================= نمودار پراکندگی نیرو در طبقات v2 ================= */
@@ -390,7 +386,7 @@
   .b2c .b2a{display:inline-grid;place-items:center;width:18px;height:18px;flex:0 0 18px;border-radius:50%;overflow:hidden;background:color-mix(in srgb, var(--sky) 14%, var(--surface));color:var(--ink);font-style:normal;font-size:var(--fs-8);font-weight:800;}
   .b2c .b2a img{width:100%;height:100%;object-fit:cover;display:block;}
   .b2c[data-b2c]{cursor:pointer;}
-  .b2pop{position:fixed;z-index:120;width:min(340px, calc(100vw - 20px));max-height:min(420px, 70vh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-16);box-shadow:0 18px 48px rgba(10,20,40,.18);overflow:hidden;animation:fadeIn .15s both;}
+  .b2pop{position:fixed;z-index:120;width:min(340px, calc(100vw - 20px));max-height:min(420px, 70vh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-16);box-shadow:0 18px 48px rgba(10,20,40,.18);overflow:hidden;animation:fadeIn var(--d1) both;}
   .b2p-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);}
   .b2p-av{width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb, var(--sky) 14%, var(--surface));font-size:var(--fs-12);font-weight:800;}
   .b2p-av img{width:100%;height:100%;object-fit:cover;}
@@ -457,17 +453,16 @@
   .b2-crane::after{content:"";position:absolute;inset-inline-start:34px;top:4px;width:1px;height:14px;background:var(--muted);animation:b2Hook 3s ease-in-out infinite;}
   @keyframes b2Crane{0%,100%{transform:rotate(0);}50%{transform:rotate(-3deg);}}
   @keyframes b2Hook{0%,100%{height:10px;}50%{height:18px;}}
-  .b2f{animation:b2Rise .55s calc(var(--d, 0) * 35ms) cubic-bezier(.22,.8,.2,1) both;}
+  .b2f{animation:b2Rise .55s calc(var(--d, 0) * 35ms) var(--ez) both;}
   @keyframes b2Rise{from{opacity:0;transform:translateY(14px) scaleY(.6);}to{opacity:1;transform:none;}}
   .b2f.on .b2-body::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--h) * 100%);pointer-events:none;
     background:linear-gradient(90deg, color-mix(in srgb, var(--sky) 0%, transparent), color-mix(in srgb, var(--sky) 22%, transparent));
-    transform-origin:right;animation:b2Heat 1s calc(.3s + var(--d, 0) * 35ms) cubic-bezier(.22,.8,.2,1) both;}
+    transform-origin:right;animation:b2Heat 1s calc(.3s + var(--d, 0) * 35ms) var(--ez) both;}
   @keyframes b2Heat{from{transform:scaleX(0);}}
   .b2f.peak .b2-body{border-color:var(--amber-77) !important;box-shadow:0 0 0 2px color-mix(in srgb, var(--amber-77) 30%, transparent), 0 10px 24px -12px var(--amber-77) !important;}
   .b2f.peak .b2-body::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
     transform:translateX(100%);animation:ktShine 3.2s 1.2s ease-in-out infinite;}
   .b2f.peak .b2-n b{color:#d9822b;}
-  @media (prefers-reduced-motion: reduce){ .b2f, .b2f.on .b2-body::before, .b2f.peak .b2-body::after, .b2-crane, .b2-crane::after{animation:none !important;} }
   
   
   

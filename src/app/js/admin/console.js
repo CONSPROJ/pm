@@ -194,7 +194,7 @@
   let acQ = '', acIn = false;
   const acNorm = v => faFold(toEn(String(v || '')).toLowerCase()).replace(/[\s\u200c]+/g, ' ').trim();
   /* محتوای یک بخش: بار اول از نو و از بالا، بعد از آن درجا (جای اسکرول می‌ماند) */
-  function acView(body, key, html){ let b = body.firstElementChild; if(!b || b.dataset.acv !== key){ b = document.createElement('div'); b.dataset.acv = key; body.replaceChildren(b); body.scrollTop = 0; } uiPaint(b, html); }
+  function acView(body, key, html){ let b = body.firstElementChild; if(!b || b.dataset.acv !== key){ b = document.createElement('div'); b.dataset.acv = key; body.replaceChildren(b); body.scrollTop = 0; moIn(b, acSmall() ? 'to' : 'up'); } uiPaint(b, html); }
   /* شمارهٔ کنار بخش‌ها: کارهای منتظر در «نمای کلی» و درخواست‌ها در «افراد» */
   function acBadges(){ const m = document.getElementById('acM'); if(!m || !acAdm()) return; const bd = {};
     try{ const T = acTodo().filter(x => x.lv !== 'low').length; if(T) bd.ov = toFa(T); const s = m.querySelector('[data-acsec="ov"] small'), r = m.querySelector('.ac-nr'); if(s) s.textContent = T ? toFa(T) + ' کار منتظر شماست' : AC_SECS.find(x => x.k === 'ov').d; if(r) uiPaint(r, acRings(acHealth())); }catch(e){}
@@ -275,7 +275,7 @@
         /* صفحه‌هایی که در قاب پروفایل باز می‌شوند (مثل مرخصی) هم نوار خانواده می‌گیرند */
         if(wsFam(k).length) [350, 1200].forEach(t => setTimeout(() => { const pm = document.getElementById('profileModal'); if(pm && !pm.hidden && pm.classList.contains('pg-mode') && !pm.querySelector('.modal > .ws-fam')) window.wsFamPut(pm, k); }, t));
         return; } }
-    ws.cur = k;
+    const was = ws.cur; ws.cur = k;
     const panel = document.getElementById('panelTasks'), host = document.getElementById('wsHost'), ctd = document.getElementById('wsCtd');
     wsRestore();
     const mod = !!k && k !== 'tasks';
@@ -293,8 +293,7 @@
         if(++n < 20) setTimeout(again, 150); }; setTimeout(again, 120); }
     else if(mod){ try{ window.wpickSetMode(k); }catch(e){} }
     wsPaint();
-    const anim = !k ? document.getElementById('wsList') : mod ? host : null;
-    if(anim){ anim.classList.remove('wp-in'); void anim.offsetWidth; anim.classList.add('wp-in'); }
+    if(k !== was) moIn(panel, !k ? 'back' : was ? 'up' : 'to');
   }
   window.wsSet = wsSet; window.wsCur = () => ws.cur;
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-ctrretry]')){ const b = document.getElementById('wsCtd'); if(b) b.innerHTML = ''; try{ ctcRepaint(); }catch(er){ showDialog('err', 'نیروی انسانی', friendlyErr(er)); } } });
@@ -450,21 +449,11 @@
       document.getElementById(t.btn).setAttribute('aria-selected', String(k === name));
       document.getElementById(t.panel).hidden = (k !== name);
     });
-    try{
-      const bx = {view:'reportView', tasks:'taskView', admin:'adminView'}[name];
-      if(bx) uiArm(bx);
-    }catch(e){}
     try{ window.bentoNow && window.bentoNow(document.getElementById(TABS[name].panel)); }catch(e){}
-    /* دسکتاپ — جابه‌جایی نرم صفحه‌های اصلی: صفحهٔ تازه با محو و کمی بالا آمدن (فقط opacity و transform؛ بی محاسبهٔ دوبارهٔ استایل/چیدمان، سبک برای کارت گرافیک ضعیف).
-       همان لحظهٔ پیدا شدن شروع می‌شود (Web Animations) تا فریمی بی‌انیمیشن دیده نشود؛ fill ندارد تا transform بعد از پایان نماند */
-    if(changed && innerWidth >= 701){ try{ const P = document.getElementById(TABS[name].panel), rm = document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if(P && !rm && P.animate){ (P.getAnimations ? P.getAnimations() : []).forEach(a => { if(a.id === 'pgx') a.cancel(); });
-          const up = order.indexOf(name) > order.indexOf(prev) ? 1 : -1;
-          const a = P.animate([{opacity: 0, transform: 'translate3d(0,' + (14 * up) + 'px,0)'}, {opacity: 1, transform: 'none'}], {duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)'}); a.id = 'pgx'; } }catch(e){} }
+    /* صفحهٔ تازه از سمت خودش در نوار می‌آید: روی گوشی نوار افقی است، روی دسکتاپ ستون */
     if(changed){
       try{
-        const dir = order.indexOf(name) > order.indexOf(prev) ? -1 : 1;
-        uiPaneIn(document.getElementById(TABS[name].panel), dir);
+        const fw = order.indexOf(name) > order.indexOf(prev); moIn(document.getElementById(TABS[name].panel), innerWidth < 701 ? (fw ? 'next' : 'prev') : fw ? 'up' : 'down');
         const tb = document.getElementById(TABS[name].btn);
         tb.classList.remove('pop');
         requestAnimationFrame(() => tb.classList.add('pop'));

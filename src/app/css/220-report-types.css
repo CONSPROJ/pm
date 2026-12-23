@@ -187,7 +187,6 @@
   
   
   
-  @keyframes dhIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
   
   
   
@@ -205,7 +204,6 @@
   
   
 
-  @keyframes dkCapIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
   
   
   
@@ -306,10 +304,9 @@
       radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--c) 8%, transparent), transparent 60%),
       var(--surface);
     box-shadow:0 1px 2px rgba(20,25,45,.05), 0 14px 30px -26px color-mix(in srgb, var(--c) 55%, transparent);
-    transition:transform .25s cubic-bezier(.2,.7,.3,1), box-shadow .25s, min-height .35s, padding .35s, opacity .25s;
-    animation:ms-in .5s cubic-bezier(.2,.7,.3,1) both;
+    transition:transform .25s var(--ez), box-shadow .25s, min-height .35s, padding .35s, opacity .25s;
   }
-  .wp-card.c-wrk{--c:var(--green-46);animation-delay:80ms;}
+  .wp-card.c-wrk{--c:var(--green-46);}
   [data-theme="dark"] .wp-card{background:
       radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%),
       linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));}
@@ -321,7 +318,7 @@
   .wp-glow{
     position:absolute;inset:-40% -60%;z-index:-1;pointer-events:none;
     background:linear-gradient(115deg, transparent 40%, color-mix(in srgb, #fff 45%, transparent) 50%, transparent 60%);
-    transform:translateX(60%);transition:transform .9s cubic-bezier(.2,.7,.3,1);opacity:.18;
+    transform:translateX(60%);transition:transform var(--d2) var(--ez);opacity:.18;
   }
   .wp-card:hover .wp-glow{transform:translateX(-60%);}
   .wp-ic{
@@ -351,7 +348,7 @@
 
   /* بعد از انتخاب: سوییچ جمع‌وجور */
   .wpick.picked{gap:8px;margin-bottom:12px;}
-  .wpick.picked .wp-card{min-height:0;padding:10px 12px;gap:10px;border-radius:var(--r-16);animation:none;}
+  .wpick.picked .wp-card{min-height:0;padding:10px 12px;gap:10px;border-radius:var(--r-16);}
   .wpick.picked .wp-ic{width:36px;height:36px;border-radius:var(--r-12);}
   .wpick.picked .wp-ic svg{width:20px;height:20px;}
   .wpick.picked .wp-tx b{font-size:var(--fs-13-5);}
@@ -368,8 +365,6 @@
     color:var(--muted);background:var(--field);
   }
   /* فرم انتخاب‌شده با حرکت نرم باز می‌شود */
-  .wp-in{animation:wpIn .45s cubic-bezier(.2,.7,.3,1) backwards;}
-  @keyframes wpIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
   @media (max-width: 640px){
     .wpick{grid-template-columns:1fr;gap:10px;}
     .wp-card{min-height:96px;padding:13px 14px;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;border-radius:var(--r-18);}
@@ -380,7 +375,7 @@
     .wpick.picked .wp-card{padding:8px 10px;}
     .wpick.picked .wp-card.on::after{display:none;}
   }
-  @media (prefers-reduced-motion: reduce){ .wp-card, .wp-in{animation:none !important;} .wp-glow{display:none;} }
+  @media (prefers-reduced-motion: reduce){  .wp-glow{display:none;} }
 
   /* ====== گزارش‌ها: کاشی‌های نوع گزارش ======
      هم‌خانوادهٔ کاشی‌های دفتر فنی و کارت‌های ثبت گزارش: آیکون در قاب
@@ -395,9 +390,7 @@
     background:radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--c) 7%, transparent), transparent 60%), var(--surface);
     box-shadow:var(--sh-1);
     transition:transform .2s, border-color .2s, box-shadow .2s, background .2s;
-    animation:ms-in .5s cubic-bezier(.2,.7,.3,1) both;
   }
-  .rk:nth-child(2){animation-delay:60ms;} .rk:nth-child(3){animation-delay:120ms;} .rk:nth-child(4){animation-delay:180ms;}
   .rk.c-daily{--c:var(--blue-44);} .rk.c-admin{--c:var(--violet-44);} .rk.c-hr{--c:#a9622f;} .rk.c-crew{--c:var(--green-46);}
   [data-theme="dark"] .rk.c-daily{--c:#6aa9c9;} [data-theme="dark"] .rk.c-admin{--c:var(--violet-68);}
   [data-theme="dark"] .rk.c-hr{--c:#e0915a;} [data-theme="dark"] .rk.c-crew{--c:#6fbf8a;}
@@ -427,7 +420,6 @@
     .rk-tx b{font-size:var(--fs-12-5);}
     .rk-tx small{font-size:var(--fs-10);}
   }
-  @media (prefers-reduced-motion: reduce){ .rk{animation:none;} }
   .wrk-caps{margin-top:10px;flex-wrap:wrap;}
   #wrkDayLbl{margin-inline-start:auto;font-size:var(--fs-11);color:var(--muted);}
 

@@ -28,8 +28,7 @@
   function fxImgFill(root){ (root || document).querySelectorAll('img[data-fximg]:not([src])').forEach(im0 => lazyImg(im0, im => { im.decoding = 'async'; const full = im.dataset.full === '1'; fxImg.full = full; const p = fxImg(im.dataset.fximg); fxImg.full = false; p.then(u => { if(u) im.src = u; }); })); }
   function fxPick(accept){ return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept || 'image/*'; i.onchange = () => res(i.files && i.files[0] || null); i.click(); }); }
   function fxModal(id, title, sub, body, wide){
-    let m = document.getElementById(id); if(m) m.remove();
-    m = document.createElement('div'); m.id = id; m.className = 'modal-bg fx-bg';
+    moDrop(id); const m = moGone(document.createElement('div')); m.id = id; m.className = 'modal-bg fx-bg';
     m.innerHTML = '<div class="modal fx-m' + (wide ? ' wide' : '') + '"><div class="fx-hd"><div><b>' + title + '</b>' + (sub ? '<small class="fx-sub">' + sub + '</small>' : '') + '</div><button type="button" class="ico-btn" data-fxx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="fx-bd">' + body + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-fxx]')){ m.remove(); } });
@@ -53,14 +52,13 @@
   function fxPageSync(){ try{ document.documentElement.classList.toggle('fxp', !!document.querySelector('.modal-bg.fx-page:not([hidden])')); window.dispatchEvent(new Event('pm:navsync')); }catch(e){} }
   /* بخشی که از میز کار باز می‌شود و خودش پنجره است: روی دسکتاپ به‌جای پنجرهٔ کوچک روی «فعالیت‌ها»، صفحهٔ کامل در جای محتوا */
   const fxVis = el => !el.hidden && el.isConnected && getComputedStyle(el).display !== 'none';
-  function fxPageUnset(m){ try{ window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
+  function fxPageUnset(m){ try{ window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); moCut(m); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
   /* پنجره همان لحظهٔ ساخته شدن (پیش از اولین نقاشی، با MutationObserver) صفحه می‌شود */
   window.fxPageWatch = k => { const before = new Set(Array.from(document.querySelectorAll('.modal-bg')).filter(fxVis)); let done = false, mo = null;
     const tick = () => { if(done) return true; const m = Array.from(document.querySelectorAll('.modal-bg')).reverse().find(x => fxVis(x) && !before.has(x) && x.id !== 'profileModal' && x.id !== 'confirmModal');
       if(!m) return false; done = true; if(mo) mo.disconnect();
-      m.classList.add('fx-pg-in');
-      document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
-      m.classList.add('fx-page'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); }catch(e){}
+      m.classList.add('fx-page'); document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
+      moIn(m.firstElementChild, 'to'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); }catch(e){}
       if(m.__pgObs) m.__pgObs.disconnect(); /* دو ناظر روی یک پنجره همدیگر را بی‌پایان صدا می‌زدند */
       const o = new MutationObserver(() => { if(!fxVis(m)) fxPageUnset(m); }); o.observe(m, {attributes: true, attributeFilter: ['hidden', 'style', 'class']}); m.__pgObs = o;
       const o2 = new MutationObserver(() => { if(!m.isConnected){ o2.disconnect(); fxPageSync(); } }); o2.observe(document.body, {childList: true}); return true; };

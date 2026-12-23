@@ -108,12 +108,7 @@
       const first = wrkRenderedTab !== tab0;
       if(!paint((tab0 === 'mat') ? wrkMatHtml() : wrkFormHtml(tab0))) return;
       wrkRenderedTab = tab0;
-      /* ورود پلکانیِ سطرها، فقط وقتی زبانه تازه باز می‌شود، نه بعد از هر ثبت */
-      if(first && !uiReduced()){
-        box.classList.remove('wk-enter'); void box.offsetWidth; box.classList.add('wk-enter');
-        clearTimeout(box.__wkT);
-        box.__wkT = setTimeout(() => box.classList.remove('wk-enter'), 900);
-      }
+      if(first) moIn(box, 'up');
     }catch(e){
       if(stale()) return;
       clearTimeout(box.__wkB); box.classList.remove('wk-busy');

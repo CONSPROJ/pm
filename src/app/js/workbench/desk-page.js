@@ -103,9 +103,8 @@
          دوباره کشیده می‌شود و آن هم بی‌انیمیشن ورود (همان لرزش میز کار) */
       if(list.__h !== wsHtml){
         const still = !!list.__h && !!list.offsetParent, snap = wsFxSnap(list);
-        list.classList.toggle('ws-still', still);
         if(still) uiPaint(list, wsHtml); else list.innerHTML = wsHtml; list.__h = wsHtml;
-        wsFxAfter(list, !still, snap);
+        if(still) wsFxAfter(list, snap);
       }
     }else{
       const x = wsMod(ws.cur) || {};
@@ -125,51 +124,35 @@
         + (ad && ws.cur !== 'tasks' ? '<button type="button" class="ws-badd" data-ws-add="' + ws.cur + '" style="--c:' + c + '">' + WS_PLUS + '<span>' + esc(ad.t) + '</span></button>' : '') + '</span>'
         + wsFamHtml(ws.cur) + '</div>';
       if(bar.__h !== html){
-        const fresh = bar.__k !== ws.cur, sw0 = !!(bar.__k && bar.offsetParent && bar.classList.contains('wmh-on'));
         bar.innerHTML = html; bar.__h = html; bar.__k = ws.cur; bar.classList.add('wmh-on');
-        let rm = false; try{ rm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-        if(fresh && !rm){ const an = sw0 ? 'wmh-sw' : 'wmh-in'; bar.classList.remove('wmh-in', 'wmh-sw'); void bar.offsetWidth; bar.classList.add(an); clearTimeout(bar.__t); bar.__t = setTimeout(() => bar.classList.remove(an), 1400); }
       }
       /* نوار «نیروی انسانی» هست ولی دفترچه پنهان یا خالی ماند: همین‌جا درست می‌شود */
       { const ctd = document.getElementById('wsCtd'); if(ctd){ ctd.hidden = ws.cur !== 'ctr'; if(ws.cur === 'ctr'){ const h = document.getElementById('wsHost'); if(h) h.hidden = false; if(!ctd.firstElementChild || ctd.__stale) setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 0); } } }
     }
   }
   /* ====== حرکت‌های میز کار ======
-     ورود نرم بالای صفحه، نمایان شدن دسته‌ها با اسکرول، نور دنبال ماوس روی کارت‌ها، کج شدن کارت‌های پرکاربرد،
-     تکان عدد و تازه شدن متن وقتی داده‌ای می‌رسد، و پرواز بخش ستاره‌دار به «پرکاربردهای من». با «کاهش حرکت» سیستم همه خاموش. */
-  const wfxOff = () => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+     تکان عدد و تازه شدن متن وقتی داده‌ای می‌رسد، و پرواز بخش ستاره‌دار به «پرکاربردهای من». ورود صفحه با moIn است (ui/motion.js). */
   const wfxKey = el => (el.classList.contains('wh2-n') ? 'n:' : 'p:') + (el.dataset.ws || el.dataset.wst || '');
   function wsFxSnap(list){
     const m = new Map(); try{ list.querySelectorAll('.wp2-t[data-ws], .wh2-n').forEach(el => { const em = el.querySelector(':scope > em, :scope > b'), sm = el.querySelector(':scope > small');
       m.set(wfxKey(el), {n: em ? +toEn(em.textContent) || 0 : 0, s: sm ? sm.textContent : ''}); }); }catch(e){}
     return m;
   }
-  function wsFxAfter(list, first, snap){
-    const S = Array.from(list.querySelectorAll('.ws-bc2'));
-    if(wfxOff()){ list.classList.remove('wfx-in', 'wfx-rv'); return; }
-    if(first){ list.classList.remove('wfx-in'); void list.offsetWidth; list.classList.add('wfx-in'); clearTimeout(wsFxAfter.t); wsFxAfter.t = setTimeout(() => list.classList.remove('wfx-in'), 2600); wsFxAfter.seen = new Set(); }
-    /* دسته‌ها با اسکرول ظاهر می‌شوند؛ آنچه قبلاً دیده شده، در نقاشی دوباره بی‌حرکت سر جایش است */
-    const seen = wsFxAfter.seen || (wsFxAfter.seen = new Set());
-    if(wsFxAfter.io){ wsFxAfter.io.disconnect(); wsFxAfter.io = null; }
-    if('IntersectionObserver' in window && (first || list.classList.contains('wfx-rv'))){
-      list.classList.add('wfx-rv');
-      S.forEach(x => { if(seen.has(x.dataset.g)) x.classList.add('wfx-on'); });
-      const io = wsFxAfter.io = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting){ en.target.classList.add('wfx-on'); seen.add(en.target.dataset.g); io.unobserve(en.target); } }), {threshold: .06});
-      S.forEach(x => { if(!x.classList.contains('wfx-on')) io.observe(x); });
-    }else S.forEach(x => x.classList.add('wfx-on'));
+  function wsFxAfter(list, snap){
+    if(uiReduced()) return;
     /* داده‌ای رسید: عدد می‌پرد و حلقه می‌زند، متن تازه از پایین بالا می‌آید */
-    if(!first && snap && snap.size){
+    if(snap && snap.size){
       list.querySelectorAll('.wp2-t[data-ws], .wh2-n').forEach(el => { const o = snap.get(wfxKey(el)); if(!o) return;
         const em = el.querySelector(':scope > em, :scope > b'), sm = el.querySelector(':scope > small'), n = em ? +toEn(em.textContent) || 0 : 0;
-        try{ if(em && n > o.n){ em.animate([{transform: 'scale(1)'}, {transform: 'scale(1.45)'}, {transform: 'scale(1)'}], {duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)'});
+        try{ if(em && n > o.n){ em.animate([{transform: 'scale(1)'}, {transform: 'scale(1.45)'}, {transform: 'scale(1)'}], {duration: 520, easing: MO.pop});
             em.animate([{boxShadow: '0 0 0 0 rgba(208,71,58,.5)'}, {boxShadow: '0 0 0 10px rgba(208,71,58,0)'}], {duration: 900, iterations: 2}); }
-          if(sm && o.s && sm.textContent !== o.s){ sm.animate([{transform: 'translateY(70%)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 460, easing: 'cubic-bezier(.3,1.4,.5,1)'});
+          if(sm && o.s && sm.textContent !== o.s){ sm.animate([{transform: 'translateY(70%)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 460, easing: MO.pop});
             el.animate([{backgroundColor: 'rgba(47,111,176,0)'}, {backgroundColor: 'rgba(47,111,176,.12)'}, {backgroundColor: 'rgba(47,111,176,0)'}], {duration: 1500}); } }catch(e){}
       });
     }
   }
   /* عکس‌های بالای صفحه هر چند ثانیه عوض می‌شوند (فقط وقتی دیده می‌شود) */
-  setInterval(() => { try{ if(document.hidden || wfxOff()) return; const h = document.querySelector('#wsList > .wh2'); if(!h || !h.offsetParent) return;
+  setInterval(() => { try{ if(document.hidden || uiReduced()) return; const h = document.querySelector('#wsList > .wh2'); if(!h || !h.offsetParent) return;
     const F = h.querySelectorAll('.wh2-f'); if(F.length < 2) return; let i = Array.from(F).findIndex(f => f.classList.contains('on')); if(i < 0) i = 0;
     F[i].classList.remove('on'); i = (i + 1) % F.length; F[i].classList.add('on');
     h.querySelectorAll('.wh2-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
@@ -187,22 +170,22 @@
   function wfxBurst(x, y){ const C = ['#f4c430', '#f08a24', '#2f6fb0', '#2f8f5b'];
     for(let k = 0; k < 12; k++){ const d = document.createElement('span'); d.className = 'wfx-p'; d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + C[k % 4]; document.body.appendChild(d);
       const a = k / 12 * Math.PI * 2, r = 26 + Math.random() * 16;
-      try{ d.animate([{transform: 'translate(-50%,-50%) scale(1)', opacity: 1}, {transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * r).toFixed(1) + 'px)) scale(.2)', opacity: 0}], {duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => d.remove(); }catch(er){ d.remove(); } } }
+      try{ d.animate([{transform: 'translate(-50%,-50%) scale(1)', opacity: 1}, {transform: 'translate(calc(-50% + ' + (Math.cos(a) * r).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * r).toFixed(1) + 'px)) scale(.2)', opacity: 0}], {duration: 650, easing: MO.ez}).onfinish = () => d.remove(); }catch(er){ d.remove(); } } }
   document.addEventListener('starchange', e => { const s = wfxStar; wfxStar = null;
-    if(!s || !e.detail || e.detail.sec !== 'w' || e.detail.k !== s.k || Date.now() - s.t > 4000 || wfxOff()) return;
+    if(!s || !e.detail || e.detail.sec !== 'w' || e.detail.k !== s.k || Date.now() - s.t > 4000 || uiReduced()) return;
     const on = window.starHas('w', s.k);
     if(on) wfxBurst(s.b.left + s.b.width / 2, s.b.top + s.b.height / 2);
     /* کارت‌های پرکاربرد از جای قبلی‌شان به جای تازه می‌لغزند */
     document.querySelectorAll('#wsList .wp2-t[data-ws]').forEach(t => { const o = s.R.get(t.dataset.ws); if(!o) return; const n = t.getBoundingClientRect(); const dx = o.left - n.left, dy = o.top - n.top;
-      if(Math.abs(dx) > 1 || Math.abs(dy) > 1){ try{ t.animate([{transform: 'translate(' + dx + 'px,' + dy + 'px)'}, {transform: 'none'}], {duration: 480, easing: 'cubic-bezier(.2,.9,.2,1)'}); }catch(er){} } });
+      if(Math.abs(dx) > 1 || Math.abs(dy) > 1){ try{ t.animate([{transform: 'translate(' + dx + 'px,' + dy + 'px)'}, {transform: 'none'}], {duration: 480, easing: MO.ez}); }catch(er){} } });
     if(!on) return;
     const tg = document.querySelector('#wsList .wp2-t[data-ws="' + s.k + '"]'); if(!tg) return;
     const ti = tg.querySelector('.wp2-i') || tg, q = ti.getBoundingClientRect();
     const f = document.createElement('div'); f.className = 'wfx-fly'; f.style.cssText = 'left:' + s.r.left + 'px;top:' + s.r.top + 'px;width:' + s.r.width + 'px;height:' + s.r.height + 'px;background:' + (s.gc || 'var(--sky)'); f.innerHTML = s.ic; document.body.appendChild(f);
     const dx = q.left - s.r.left + (q.width - s.r.width) / 2, dy = q.top - s.r.top + (q.height - s.r.height) / 2;
     tg.style.opacity = '0';
-    let a = null; try{ a = f.animate([{transform: 'translate(0,0) scale(1) rotate(0)'}, {transform: 'translate(' + (dx * .5) + 'px,' + (dy * .5 - 120) + 'px) scale(1.5) rotate(-12deg)', offset: .5}, {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.1) rotate(0)'}], {duration: 780, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards'}); }catch(er){}
-    const land = () => { f.remove(); tg.style.opacity = ''; try{ tg.animate([{transform: 'scale(.86)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.3,1.5,.5,1)'}); }catch(er){} const r2 = ti.getBoundingClientRect(); wfxBurst(r2.left + r2.width / 2, r2.top + r2.height / 2); };
+    let a = null; try{ a = f.animate([{transform: 'translate(0,0) scale(1) rotate(0)'}, {transform: 'translate(' + (dx * .5) + 'px,' + (dy * .5 - 120) + 'px) scale(1.5) rotate(-12deg)', offset: .5}, {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.1) rotate(0)'}], {duration: 780, easing: MO.ez, fill: 'forwards'}); }catch(er){}
+    const land = () => { f.remove(); tg.style.opacity = ''; try{ tg.animate([{transform: 'scale(.86)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: MO.pop}); }catch(er){} const r2 = ti.getBoundingClientRect(); wfxBurst(r2.left + r2.width / 2, r2.top + r2.height / 2); };
     if(a) a.onfinish = land; else land(); });
   /* دسته‌های گزارش‌ها (منوی کناری و صفحهٔ آغاز گزارش‌ها هر دو از همین): [کلید، عنوان، گزارش‌ها، رنگ، آیکن] */
   window.VIEW_GROUPS = [

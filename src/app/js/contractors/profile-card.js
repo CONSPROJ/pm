@@ -475,9 +475,9 @@
     name = nm0;
     try{ window.sbRecent && window.sbRecent({t: 'c', n: name}); }catch(e){}
     const old = document.getElementById('ctProfModal');
-    if(old) old.remove();
+    if(old) moDrop('ctProfModal');
 
-    const bg = document.createElement('div');
+    const bg = moGone(document.createElement('div'));
     bg.id = 'ctProfModal';
     bg.className = 'modal-bg';
     bg.dataset.ctname = name;

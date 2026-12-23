@@ -261,9 +261,8 @@
     if(!top.length && !hmAddEd){ try{ top = ractGet().map(r => r.k).filter(k => L.some(x => x.k === k)).slice(0, 4); topT = 'پرکاربرد شما'; }catch(e){} }
     /* کسی که هنوز چیزی ثبت نکرده: فرم بخش‌هایی که گروه او در این مرحله اول می‌بیند */
     if(!top.length && !hmAddEd){ top = phTop(window.rxRole()).map(s => (L.find(x => hmSecOf(x.k) === s) || {}).k).filter(Boolean).slice(0, 4); topT = 'برای شما'; }
-    let bg = document.getElementById('hmAddBg');
-    if(bg) bg.remove();
-    bg = document.createElement('div');
+    moDrop('hmAddBg');
+    const bg = moGone(document.createElement('div'));
     bg.className = 'modal-bg hm-add-bg';
     bg.id = 'hmAddBg';
     const groups = [];
@@ -314,7 +313,7 @@
       + '</div>';
     document.body.appendChild(bg);
     document.body.style.overflow = 'hidden';
-    const close = () => { bg.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => bg.remove(), 180); };
+    const close = () => { document.body.style.overflow = ''; bg.remove(); };
     const mainEl = bg.querySelector('.hx3-m'), navEl = bg.querySelector('.hx3-n');
     const spy = () => { const secs = Array.from(mainEl.querySelectorAll('[data-hxg]')).filter(x => !x.hidden); let cur = secs[0];
       secs.forEach(x => { if(x.offsetTop - mainEl.scrollTop <= 40) cur = x; });

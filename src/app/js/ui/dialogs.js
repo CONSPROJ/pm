@@ -67,9 +67,9 @@
          کردن پنجرهٔ قبلی، آن پنجره را هم از صفحه برمی‌داشت و دکمهٔ
          «ثبت گزارش» تا تازه‌سازی صفحه بی‌اثر می‌شد. */
       const old = document.getElementById('askConfirmModal');
-      if(old) old.remove();
+      if(old) moDrop('askConfirmModal');
 
-      const bg = document.createElement('div');
+      const bg = moGone(document.createElement('div'));
       bg.id = 'askConfirmModal';
       bg.className = 'modal-bg';
 

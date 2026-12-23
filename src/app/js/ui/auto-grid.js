@@ -76,13 +76,6 @@
       f.__foldT = setTimeout(() => f.classList.remove('fold-anim'), 500);
     }, true);
 
-    /* «نمایش»، نوع گزارش و بازه: گزارشِ بعدی با حرکت بیاید */
-    document.addEventListener('click', e => {
-      if(e.target.closest('#loadBtn, #viewKindCaps .kcap, #rangeCaps .kcap, #monthCaps [data-month]'))
-        uiArm('reportView');
-      if(e.target.closest('#admLoadBtn, #adminLoadBtn, [data-adm-view]')) uiArm('adminView');
-    }, true);
-
     /* سایهٔ سربرگ فقط وقتی صفحه پایین رفته است */
     let ticking = false;
     const onScroll = () => {

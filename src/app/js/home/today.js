@@ -229,7 +229,7 @@
     const h = tqBody(tqCtx.G || {}, tqCtx.tk), t = document.createElement('div'); t.innerHTML = h; const nb = t.firstElementChild;
     /* جای پیمایش ستون‌ها و دسته‌ها بعد از بازکشیدن نمی‌پرد */
     const SC = '.tq-kb, .tq-ct', sl = Array.from(bd.querySelectorAll(SC)).map(x => x.scrollLeft);
-    bd.replaceWith(nb); { const N = nb.querySelectorAll(SC); if(N.length === sl.length) N.forEach((x, i) => { if(sl[i]) x.scrollLeft = sl[i]; }); } const mn = nb.querySelector('.tq-main'); if(mn) mn.classList.add('in');
+    bd.replaceWith(nb); { const N = nb.querySelectorAll(SC); if(N.length === sl.length) N.forEach((x, i) => { if(sl[i]) x.scrollLeft = sl[i]; }); } moIn(nb.querySelector('.tq-main'), 'up');
     box.__h = '';
   }
   function tqClick(b){

@@ -20,7 +20,7 @@
   .la-col > header{display:flex;align-items:baseline;gap:8px;padding:12px 14px 8px;flex-wrap:wrap;} .la-col > header b{font-size:var(--fs-13-5);font-weight:800;} .la-col > header small{font-size:var(--fs-11);color:var(--muted);flex:1 1 auto;} .la-col > header em{font-style:normal;font-size:var(--fs-11);font-weight:800;min-width:22px;height:22px;display:inline-grid;place-items:center;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);}
   .la-col.c-late > header b{color:var(--alert, var(--red-45));}
   .la-list{flex:1 1 auto;min-height:0;overflow:auto;padding:0 8px 10px;display:flex;flex-direction:column;gap:8px;}
-  .la-it{display:flex;flex-direction:column;gap:5px;text-align:start;padding:10px 12px;border-radius:var(--r-14);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;border-inline-start:3px solid var(--green-51);transition:transform .16s cubic-bezier(.3,1.4,.5,1), box-shadow .2s ease;}
+  .la-it{display:flex;flex-direction:column;gap:5px;text-align:start;padding:10px 12px;border-radius:var(--r-14);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;border-inline-start:3px solid var(--green-51);transition:transform .16s var(--ez-pop), box-shadow .2s ease;}
   .la-it:hover{transform:translateY(-1px);box-shadow:var(--sh-5);}
   .la-it.lv-bad{border-inline-start-color:var(--alert, var(--red-45));} .la-it.lv-warn{border-inline-start-color:var(--amber-62b);}
   .la-t{font-size:var(--fs-13);font-weight:800;line-height:1.5;} .la-mt{font-size:var(--fs-11);color:var(--muted);} .la-d{font-size:var(--fs-11);font-weight:700;color:var(--muted);}
@@ -118,7 +118,7 @@
   /* ====== اسکلت بارگذاری (هم‌شکل محتوا) ====== */
   :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl{display:block !important;padding:4px 0 !important;font-size:0 !important;line-height:0 !important;color:transparent !important;border:0 !important;background:none !important;text-align:start !important;min-height:0 !important;}
   :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl::before, :is(html,#z0) :is(div.empty, div.fx-wait).is-loading.has-skl::after{display:none !important;content:none !important;}
-  .skl{--sk:color-mix(in srgb, var(--ink) 7%, var(--surface));--sk2:color-mix(in srgb, var(--ink) 4.5%, var(--surface));position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-12);line-height:1.4;isolation:isolate; animation:sklIn .35s ease both;}
+  .skl{--sk:color-mix(in srgb, var(--ink) 7%, var(--surface));--sk2:color-mix(in srgb, var(--ink) 4.5%, var(--surface));position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-12);line-height:1.4;isolation:isolate; animation:sklIn var(--d2) ease both;}
   [data-theme="dark"] .skl{--sk:color-mix(in srgb, #fff 9%, var(--surface));--sk2:color-mix(in srgb, #fff 5%, var(--surface));}
   .skl b{display:block;height:11px;border-radius:var(--r-8);background:var(--sk);} .skl b.s{height:8px;background:var(--sk2);margin-top:7px;} .skl b.l{height:18px;margin-top:8px;}
   .skl i{display:block;flex:none;background:var(--sk);}
@@ -135,7 +135,7 @@
   .sk-cd{padding:14px;border:1px solid color-mix(in srgb, var(--line) 75%, transparent);border-radius:var(--r-16);background:var(--surface);}
   .sk-ct{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
   /* درخشش: یک لایهٔ روی اسکلت که فقط جابه‌جا می‌شود (transform، سبک برای گوشی) */
-  .skl::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;transform:translateX(100%);background:linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 80%);animation:sklMv 1.5s cubic-bezier(.4,0,.2,1) infinite;}
+  .skl::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;transform:translateX(100%);background:linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 80%);animation:sklMv 1.5s var(--ez) infinite;}
   @keyframes sklMv{to{transform:translateX(-100%);}}
   @keyframes sklIn{from{opacity:0;}to{opacity:1;}}
   @media(max-width:620px){ .sk-ks{grid-template-columns:repeat(2, minmax(0,1fr));} .skl-cards{grid-template-columns:1fr;} .skl-rows .sk-r:nth-child(n+5){display:none;} }
@@ -147,7 +147,7 @@
     :lift .jump-bar.seg.stuck{box-shadow:var(--sh-1) !important;}
   }
   @media(max-width:1179px){
-    :lift .jump-bar.seg{transition:transform .28s cubic-bezier(.3,.7,.2,1), opacity .22s ease, box-shadow .3s ease, border-color .3s ease, background-color .3s ease !important;}
+    :lift .jump-bar.seg{transition:transform .28s var(--ez), opacity .22s ease, box-shadow .3s ease, border-color .3s ease, background-color .3s ease !important;}
 
   }
   /* اسناد طراحی «تفکیک طراح»: سرتیتر هر طراح روی دسکتاپ هم دیده شود (برای بقیهٔ اسناد پنهان است چون طرف ستون خودش را دارد) */
@@ -169,32 +169,12 @@
 
   /* ====== حرکت یکدست ======
      یک منحنی و دو مدت برای کل سایت: --ez (خروج نرم، بی‌فنر) و ۱۸۰/۲۸۰ms */
-  :root{--ez:cubic-bezier(.2,.8,.2,1);--ez-in:cubic-bezier(.4,0,1,1);--d1:.18s;--d2:.28s;}
   /* نوار پرش: نشانگر یک‌باره و نرم می‌لغزد */
   :lift .jump-bar.seg > .mini{transition:color var(--d1) ease, background-color var(--d1) ease, transform var(--d1) var(--ez) !important;}
-  @keyframes jbIn4{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
-  :lift .jump-bar.seg > .mini.jb-in{animation:jbIn4 var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--si, 0), 6) * 25ms) !important;}
   :lift .jump-bar.seg:not(.seg-ready){animation:jbBarIn var(--d2) var(--ez) both;}
   /* بقیهٔ کنترل‌های تکه‌ای هم همان حرکت */
   .seg > .seg-ind{transition:transform var(--d2) var(--ez), width var(--d2) var(--ez), height var(--d2) var(--ez), opacity var(--d1) ease !important;}
 
-  /* ورود نماها: یک حرکت برای همه (تب، بخش اسناد، ماژول و فهرست میز کار، گزارش) */
-  @keyframes uiIn{from{opacity:0;transform:translate3d(0,6px,0);}to{opacity:1;transform:none;}}
-  :lift :is(.panel.pane-in, .panel.pane-in.pane-r, .vw-in, #wsHost.wp-in, .wp-in){animation:uiIn var(--d2) var(--ez) backwards !important;} /* backwards نه both — تبدیلِ ماندگار پس از پایان، پدر را قاب fixed می‌کرد (کشوی ویرایش کارگر وسط صفحه گیر می‌کرد) */
-  /* فهرست‌هایی که ردیف‌ها پلکانی می‌آیند، خود ظرف حرکت نمی‌کند */
-  :lift :is(#wsList, #admCats, .ws-cg).wp-in{animation:none !important;}
-  /* ماژول میز کار فقط یک محو کوتاه، بی جابه‌جایی؛ بخش داخلی (whArea، qcArea…) حرکت جدا ندارد — دو حرکت روی هم پرش و چشمک می‌ساخت */
-  @keyframes uiFade{from{opacity:0;transform:translate3d(0,6px,0);}to{opacity:1;transform:none;}}
-  :lift #wsHost.wp-in{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
-  /* بخش‌هایی که صفحهٔ کامل می‌شوند همان ورود را دارند؛ پس‌زمینهٔ تیرهٔ پنجره هرگز دیده نمی‌شود */
-  :lift .modal-bg.fx-page{animation:none !important;}
-  :lift .modal-bg.fx-page.fx-pg-in > .modal{animation:uiFade .24s cubic-bezier(.2,.8,.2,1) backwards !important;}
-  :lift #wsHost :is(.wp-in, .vw-in){animation:none !important;}
-  :lift :is(#wsList.wp-in .ws-row, .ws-cg.wp-in .ws-row, #admCats.wp-in > .acat){animation:uiIn var(--d2) var(--ez) both !important;animation-delay:calc(min(var(--i, 0), 8) * 18ms) !important;}
-  :lift #admCats.wp-in > .acat:nth-child(n){animation-delay:0ms !important;}
-  :lift #admCats.wp-in > .acat:nth-child(n+2){animation-delay:18ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+3){animation-delay:36ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+4){animation-delay:54ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+5){animation-delay:72ms !important;} :lift #admCats.wp-in > .acat:nth-child(n+6){animation-delay:90ms !important;}
-  @media (prefers-reduced-motion: reduce){ :lift :is(.panel.pane-in, .vw-in, .wp-in, .wp-in .ws-row, .wp-in > .acat){animation:none !important;} }
-  html.rm :is(.panel.pane-in, .vw-in, .wp-in, .wp-in .ws-row, .wp-in > .acat){animation:none !important;}
 
   /* ====== دکمهٔ بستن یکدست (همهٔ ×ها) ======
      هر دکمه‌ای با aria-label «بستن» (به‌جز چند مورد خاص: نمایشگر عکس روی زمینهٔ تیره، برچسب کوچک، دکمهٔ متنی)

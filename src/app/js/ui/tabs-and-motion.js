@@ -7,41 +7,6 @@
     admin: {btn:'tabAdmin', panel:'panelAdmin'},
     view:  {btn:'tabView',  panel:'panelView'}
   };
-  /* ==================================================================
-     ظاهر و حرکت
-     ================================================================== */
-  /* دسکتاپ: ورودهای پلکانی و پرده‌برداری با JS خاموش (هر قابشان کل استایل صفحه را دوباره حساب می‌کرد) */
-  const UI_DESK = (function(){ try{ return window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches; }catch(e){ return false; } })();
-  function uiReduced(){
-    if(UI_DESK) return true;
-    if(document.documentElement.classList.contains('rm')) return true;
-    try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    catch(e){ return false; }
-  }
-
-  /* ورود پنل: خودِ پنل محو می‌آید و کارت‌های سطح اول با فاصلهٔ کوتاه
-     از جهتِ حرکت بالا می‌آیند. فقط ۸ کارت اول، تا طول نکشد. */
-  /* ورود یکدست هر نما (بخش اسناد، ماژول میز کار، گزارش): همان منحنی و مدت ورود تب‌ها */
-  function uiIn(el){
-    if(!el || uiReduced()) return;
-    el.classList.remove('vw-in'); void el.offsetWidth; el.classList.add('vw-in');
-    clearTimeout(el.__vwT); el.__vwT = setTimeout(() => el.classList.remove('vw-in'), 360);
-  }
-  window.uiIn = uiIn;
-  function uiPaneIn(panel, dir){
-    if(!panel || uiReduced()) return;
-    /* فقط خودِ پنل با یک حرکت کوتاه می‌آید. تغییر متغیرِ --pdir روی پنل و
-       انیمیشن جدا برای هر کارت، استایلِ همهٔ زیرمجموعه را چند بار از نو
-       حساب می‌کرد و روی صفحه‌های پُر، جابه‌جایی تب را کند می‌کرد. */
-    panel.classList.remove('pane-in', 'pane-l', 'pane-r');
-    requestAnimationFrame(() => panel.classList.add('pane-in', dir < 0 ? 'pane-r' : 'pane-l'));
-    clearTimeout(panel.__paneT);
-    panel.__paneT = setTimeout(() => panel.classList.remove('pane-in', 'pane-l', 'pane-r'), 420);
-    return;
-    /* بدون offsetParent: خواندنش چیدمان کل صفحه را همان لحظه اجبار می‌کرد */
-    
-  }
-
   /* ====== کنترل تکه‌ای با نشانگر لغزان ======
      یک عنصر نشانگر زیر گزینهٔ فعال می‌نشیند و با هر تغییر به جای تازه
      می‌لغزد. خودش با MutationObserver می‌فهمد کدام فعال شده، پس لازم

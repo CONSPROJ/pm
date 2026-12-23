@@ -89,6 +89,8 @@
     uiView(B, RG.draft ? regForm(k, RG.draft) : x ? regDetail(k, x) : rgListHtml(k));
     if(k === 'dly') rgWeather(m, B, inn);
     if(inn !== was) B.scrollTop = inn ? 0 : RG.sc;
+    /* فهرست ← برگه ← فرم؛ هر قدم رو به داخل یا بیرون */
+    { const d = RG.draft ? 2 : x ? 1 : 0, w = m.__dp || 0, id = d === 1 ? RG.open : ''; if(d !== w) moIn(B, d > w ? 'to' : 'back'); else if(id !== (m.__id || '')) moIn(B, 'up'); m.__dp = d; m.__id = id; }
     fxImgFill(B); regPads(B);
     if(inn) window.navStep('reg', () => { const n = document.getElementById('regM'); return !!n && n.classList.contains('rg-in'); }, rgUp);
   }

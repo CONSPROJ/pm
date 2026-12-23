@@ -155,11 +155,11 @@
       const t = e.target.closest('#tabAdmin, #tabView');
       if(t && !e.target.closest('.sb-it, .sb-sub')){ const k = t.id === 'tabAdmin' ? 'adm' : 'view';
         /* صفحهٔ آغاز همان لحظه (با محتوای قبلی‌اش) — پیش‌تر ۱۲۰ms محتوای قبلی بخش دیده می‌شد و بعد این صفحه می‌پرید */
-        try{ const pn = document.getElementById(k === 'adm' ? 'panelAdmin' : 'panelView'); if(pn && pn.querySelector(':scope > .lnd')){ pn.classList.add('lnd-on'); document.documentElement.classList.toggle('lnd-v', k !== 'adm'); } else build(k); }catch(er){}
+        try{ const pn = document.getElementById(k === 'adm' ? 'panelAdmin' : 'panelView'); if(pn && pn.querySelector(':scope > .lnd')){ if(!pn.classList.contains('lnd-on')){ pn.classList.add('lnd-on'); if(!pn.hidden) moIn(pn, 'back'); } document.documentElement.classList.toggle('lnd-v', k !== 'adm'); } else build(k); }catch(er){}
         setTimeout(() => { try{ build(k); }catch(er){} }, 120); return; }
       if(e.target.closest('.lnd [data-admquick]')){ off(); return; }
-            const a = e.target.closest('[data-lndadm]'); if(a){ e.preventDefault(); try{ window.sbUse && window.sbUse('a:' + a.dataset.lndadm); }catch(er){} off(); try{ admSetCat(a.dataset.lndadm); }catch(er){} try{ window.scrollTo({top: 0}); }catch(er){} return; }
-      const v = e.target.closest('[data-lndview]'); if(v){ e.preventDefault(); try{ window.sbUse && window.sbUse('v:' + v.dataset.lndview); }catch(er){} off(); const c = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v.dataset.lndview) + '"]'); if(c) c.click(); try{ window.scrollTo({top: 0}); }catch(er){} return; }
+      const a = e.target.closest('[data-lndadm]'); if(a){ e.preventDefault(); try{ window.sbUse && window.sbUse('a:' + a.dataset.lndadm); }catch(er){} off(); try{ admSetCat(a.dataset.lndadm); }catch(er){} try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelAdmin'), 'to'); return; }
+      const v = e.target.closest('[data-lndview]'); if(v){ e.preventDefault(); try{ window.sbUse && window.sbUse('v:' + v.dataset.lndview); }catch(er){} off(); const c = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v.dataset.lndview) + '"]'); if(c) c.click(); try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelView'), 'to'); return; }
       if(e.target.closest('[data-sbadm], [data-sbview], [data-sbws], [data-hzgo], #tabHome, #tabTasks, #viewKindCaps .kcap, #admCats .acat')) off();
     }, true);
   })();
@@ -250,16 +250,8 @@
     box.querySelectorAll('.rv-g').forEach(g => { let n = 0; g.querySelectorAll('.rv-r').forEach(r => { const m = !q || r.dataset.q.indexOf(q) !== -1; r.hidden = !m; if(m) n++; }); g.hidden = !n; if(n) any = true; });
     box.classList.toggle('rv-qon', !!q); const no = box.querySelector('.rv-none'); if(no) no.hidden = any; });
   document.addEventListener('keydown', e => { if(e.key !== 'Enter' && e.key !== ' ') return; const t = e.target.closest && e.target.closest('.rv2 [data-lndview][role="button"]'); if(!t || t !== e.target) return; e.preventDefault(); t.click(); });
-  /* حرکت‌ها: ورود نرم، شمارش عددها و کشیده شدن نمودارها؛ فقط بار اول هر بار باز شدن صفحه، و با «کاهش حرکت» خاموش */
-  function rvFx(box){
-    const R = box && box.querySelector('.rv2'); if(!R) return;
-    let rm = false; try{ rm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){} if(rm) return;
-    R.classList.add('rv-in'); setTimeout(() => R.classList.remove('rv-in'), 2400);
-    R.querySelectorAll('.rv-kv > b, .rv-cv b').forEach((b, i) => { const t = b.textContent, m = toEn(t).match(/^(\d+)(.*)$/); if(!m) return; const n = +m[1], tail = m[2]; if(!n) return;
-      const t0 = performance.now() + 250 + i * 70, d = 900; b.textContent = toFa('0' + tail);
-      const st = now => { const k = Math.min(1, Math.max(0, (now - t0) / d)), e2 = 1 - Math.pow(1 - k, 3); b.textContent = toFa(Math.round(n * e2) + tail); if(k < 1) requestAnimationFrame(st); else b.textContent = t; };
-      requestAnimationFrame(st); });
-  }
+  /* نمودارهای سرصفحه فقط بار اول هر باز شدن کشیده می‌شوند. عددها از صفر نمی‌شمارند: تا پایان شمارش، عدد نادرست خوانده می‌شد */
+  function rvFx(box){ const R = box && box.querySelector('.rv2'); if(!R || uiReduced()) return; R.classList.add('rv-in'); setTimeout(() => R.classList.remove('rv-in'), 900); }
   window.rvLanding = rvLanding; window.rvFx = rvFx;
   /* سربرگ رنگی هر گزارش (هم‌خانوادهٔ میز کار): بازگشت، آیکن، دسته، عنوان، توضیح و وضعیت زنده؛ ستاره، ارائه و چاپ/PDF روی همین کارت.
      کاشی «تغییر نوع» و دکمهٔ چاپ قبلی زیرش پنهان می‌شوند؛ تاریخ هم دکمهٔ روز/هفته/ماه قبل و بعد می‌گیرد. */
@@ -276,9 +268,7 @@
     if(h && h.__k === key) return;
     const b = cap.querySelector('.rk-tx b'), sm = cap.querySelector('.rk-tx small'), ic = cap.querySelector('.rk-ic'), t = b ? b.textContent.trim() : '', c = rvC(k);
     const g = (window.VIEW_GROUPS || []).find(y => y[2].indexOf(k) !== -1);
-    const fresh = !h || h.__kind !== k;
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
-    const sw0 = !!(h && h.__kind && h.offsetParent);
     if(!h){ h = document.createElement('section'); h.className = 'rvh'; pn.prepend(h); }
     h.style.setProperty('--gc', c);
     h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + (ic ? ic.innerHTML : '') + '</span>'
@@ -291,7 +281,6 @@
       + (shOk ? '<button type="button" class="rvh-b" data-rvshow="1" title="خلاصهٔ گزارش در چند اسلاید"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>ارائه</span></button>' : '')
       + '<button type="button" class="rvh-b rvh-pr" data-rvprint="1" title="چاپ یا PDF همین گزارش">' + (window.PR_IC || '') + '<span>چاپ / PDF</span></button></span>';
     h.__k = key; h.__kind = k; pn.classList.add('rvh-on');
-    if(fresh){ let rm = false; try{ rm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){} if(!rm){ const an = sw0 ? 'rvh-sw' : 'rvh-in'; h.classList.remove('rvh-in', 'rvh-sw'); void h.offsetWidth; h.classList.add(an); clearTimeout(h.__t); h.__t = setTimeout(() => h.classList.remove(an), 1400); } }
   }
   /* دکمه‌های قبل/بعد کنار تاریخ گزارش: روز، هفته یا ماه، بسته به بازهٔ انتخاب‌شده */
   function rvStepPut(){
@@ -345,9 +334,7 @@
     const g = (window.DS_G || []).find(y => y[4].indexOf(k) !== -1);
     const tot = n ? n.textContent.trim() : '', last = la && la.querySelector('b') ? ((la.querySelector('u') || {}).textContent || 'آخرین') + ' ' + la.querySelector('b').textContent.trim() : '';
     const sub = [tot && tot !== '…' ? tot + ' سند' : '', last].filter(Boolean).join(' · ');
-    const fresh = !h || h.__kind !== k;
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
-    const sw0 = !!(h && h.__kind && h.offsetParent);
     if(!h){ h = document.createElement('section'); h.className = 'rvh dvh'; }
     /* ۸۶۲ — مثل میز کار: اول سربرگ رنگی، بعد نوار دسته‌ها به شکل زبانه‌های پوشه‌ای چسبیده به کارت فهرست */
     const C = av.querySelector('#admCats'); if(C && h.nextElementSibling !== C) C.before(h); else if(!C && h.parentNode !== av) av.prepend(h);
@@ -361,7 +348,6 @@
       + '<span class="rvh-a">' + window.starBtn('a', k, 'rvh-st')
       + (addOk ? '<button type="button" class="rvh-b rvh-pr" data-dvadd="1" title="' + esc(addT || 'ثبت تازه') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>' + esc(addT || 'ثبت تازه') + '</span></button>' : '') + '</span>';
     h.__k = key; h.__kind = k; av.classList.add('dvh-on');
-    if(fresh){ let rm = false; try{ rm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){} if(!rm){ const an = sw0 ? 'rvh-sw' : 'rvh-in'; h.classList.remove('rvh-in', 'rvh-sw'); void h.offsetWidth; h.classList.add(an); clearTimeout(h.__t); h.__t = setTimeout(() => h.classList.remove(an), 1400); } }
   }
   document.addEventListener('click', e => { if(!e.target.closest) return;
     if(e.target.closest('[data-dvback]')){ e.preventDefault(); const ta = document.getElementById('tabAdmin'); if(ta) ta.click(); try{ window.scrollTo({top: 0}); }catch(er){} return; }
