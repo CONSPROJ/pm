@@ -56,15 +56,15 @@
       open: async () => { await Promise.all([prcLoad().catch(() => null), whLoad().catch(() => null)]); dlFill('rgMatList', prcState.list.flatMap(r => r.items.filter(prIsOpen).map(it => it.d)).concat(wh.items.filter(i => !i.off).map(i => i.n))); dlFill('rgUnitList', WH_UNITS); },
       fill: (k, o) => { if(k !== 'item' && k !== 'pr') return null; const L = prcState.list.flatMap(r => (o.pr && matKey(r.code) !== matKey(o.pr) ? [] : r.items.filter(prIsOpen).map(it => ({r, it})))), h = o.item ? L.find(x => matKey(x.it.d) === matKey(o.item)) : k === 'pr' && L.length === 1 ? L[0] : null, i = whItemByName(o.item);
         return h ? {item: h.it.d, pr: h.r.code, u: h.it.u || '', q: String(prLeft(h.it) || '')} : i ? {u: i.u} : null; }},
-    hov: {kind: 'تحویل واحد', t: 'تحویل واحد', sub: 'چک‌لیست تحویل هر واحد، ایرادهای باز و امضای مالک و پیمانکار', c: '#2f7d6b', pre: 'HO',
+    hov: {kind: 'تحویل واحد', t: 'تحویل واحد', sub: 'ایرادها، چک‌لیست و امضای تحویل، و درخواست‌های مالک پس از تحویل', c: '#2f7d6b', pre: 'HO',
       f: [{k: 'u', t: 'واحد', type: 'unit', req: 1}, {k: 'own', t: 'نام مالک / تحویل‌گیرنده', type: 'text', req: 1}, {k: 'tel', t: 'تلفن', type: 'text'}, {k: 'date', t: 'تاریخ تحویل', type: 'date', req: 1},
-        {k: 'mtr', t: 'شمارهٔ کنتورها', type: 'text', w: 2}, {k: 'chk', t: 'چک‌لیست تحویل', type: 'checks', opts: () => HOV_CHK, w: 2}, {k: 'note', t: 'توضیح', type: 'area', w: 2},
+        {k: 'mtr', t: 'شمارهٔ کنتورها', type: 'text'}, {k: 'war', t: 'مدت ضمانت (ماه)', type: 'num'}, {k: 'chk', t: 'چک‌لیست تحویل', type: 'checks', opts: () => HOV_CHK, w: 2}, {k: 'note', t: 'توضیح', type: 'area', w: 2},
         {k: 'sgo', t: 'امضای تحویل‌گیرنده', type: 'sign'}, {k: 'sgc', t: 'امضای پیمانکار / نمایندهٔ پروژه', type: 'sign'}],
       st: [['draft', 'در حال تکمیل', 'warn'], ['done', 'تحویل شد', 'ok']],
-      next: {draft: ['done']}, may: () => regCanSp(),
+      next: {draft: ['done']}, may: () => regCanSp(), top: () => unMapHtml(), open: () => Promise.all([fxSnagLoad(true), unReqLoad()]), fill: (k, o) => k === 'u' && o.u ? unHovFill(o.u) : null,
       line: o => [o.u ? spUnitLb(o.u) : '', o.own, o.date ? toFa(o.date) : ''].filter(Boolean).join(' · '),
-      warn: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return null; } })(); const miss = HOV_CHK.filter(c => !(o.chk || {})[c]).length; return [n ? toFa(n) + ' ایراد باز در این واحد' : '', o.st !== 'done' && miss ? toFa(miss) + ' مورد چک‌لیست مانده' : ''].filter(Boolean).join(' · '); },
-      canNew: () => regCan('reg.hov'), gate: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return 0; } })(); if(n) return toFa(n) + ' ایراد باز دارد؛ اول رفع شود یا در توضیح بیاید.'; if(!o.sgo || !o.sgc) return 'هر دو امضا لازم است.'; return ''; }},
+      warn: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return null; } })(); const miss = HOV_CHK.filter(c => !(o.chk || {})[c]).length; return [n ? toFa(n) + (o.st === 'done' ? ' مورد باز پس از تحویل' : ' ایراد باز در این واحد') : '', o.st !== 'done' && miss ? toFa(miss) + ' مورد چک‌لیست مانده' : ''].filter(Boolean).join(' · '); },
+      canNew: () => regCan('reg.hov'), gate: o => { const n = (function(){ try{ return fxSnagCount(o.u); }catch(e){ return 0; } })(); if(n) return toFa(n) + ' ایراد باز دارد؛ اول در «ایرادهای واحد» بسته شود.'; if(!o.sgo || !o.sgc) return 'هر دو امضا لازم است.'; return ''; }},
     rfi: {kind: 'درخواست اطلاعات فنی', t: 'درخواست اطلاعات فنی (RFI)', sub: 'سؤال فنی از مشاور و طراح با مهلت پاسخ؛ پاسخ، اثر بر زمان و هزینه و سابقه', c: '#3b6ea5', pre: 'RFI',
       f: [{k: 'item', t: 'موضوع', type: 'text', req: 1, w: 2}, {k: 'disc', t: 'رشته', type: 'disc', req: 1}, {k: 'fl', t: 'طبقه / محل', type: 'floor'}, {k: 'ctr', t: 'درخواست‌دهنده (پیمانکار)', type: 'ctr'},
         {k: 'to', t: 'ارجاع به (مشاور / طراح)', type: 'text', req: 1}, {k: 'due', t: 'مهلت پاسخ', type: 'date', req: 1}, {k: 'desc', t: 'شرح سؤال', type: 'area', req: 1, w: 2}, {k: 'ref', t: 'نقشه / مدرک مرجع', type: 'text'},
@@ -221,7 +221,7 @@
     const all = regList(RG.k), q = RG.q.toLowerCase();
     const L = all.filter(x => (!RG.st || x.o.st === RG.st) && (!RG.fl || x.o.fl === RG.fl) && (!q || JSON.stringify(x.o).toLowerCase().indexOf(q) !== -1));
     const cnt = k => all.filter(x => x.o.st === k).length;
-    let h = '<div class="rg-tools"><label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" data-rgq placeholder="جست‌وجو…" value="' + esc(RG.q) + '"></label>'
+    let h = (R.top && !RG.draft ? R.top() : '') + '<div class="rg-tools"><label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" data-rgq placeholder="جست‌وجو…" value="' + esc(RG.q) + '"></label>'
       + (R.f.some(F => F.k === 'fl') ? '<select data-rgfl><option value="">همهٔ طبقات</option>' + regFloors().map(([k, l]) => '<option value="' + esc(k) + '"' + (RG.fl === k ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' : '')
       + (R.canNew() ? '<button type="button" class="mini go" data-rgnew>+ ثبت تازه</button>' : '') + '</div>'
       + '<div class="rg-chips"><button type="button" class="' + (!RG.st ? 'on' : '') + '" data-rgst="">همه <em>' + toFa(all.length) + '</em></button>' + R.st.map(([k, t, c]) => '<button type="button" class="' + (RG.st === k ? 'on ' : '') + c + '" data-rgst="' + k + '">' + t + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
@@ -302,7 +302,7 @@
   async function regClick(e){
     const t = e.target, m = document.getElementById('regM'); if(!m) return;
     const st = t.closest('[data-rgst]'); if(st){ RG.st = st.dataset.rgst; regPaint(); return; }
-    if(t.closest('[data-rgnew]')){ RG.draft = {date: todayShamsi(), from: todayShamsi()}; if(RG.k === 'dly'){ try{ const c = await wxGet(); Object.assign(RG.draft, wxDraft(c)); }catch(e2){} } regPaint(); return; }
+    if(t.closest('[data-rgnew]')){ m.querySelector('.fx-bd').scrollTop = 0; RG.draft = {date: todayShamsi(), from: todayShamsi()}; if(RG.k === 'dly'){ try{ const c = await wxGet(); Object.assign(RG.draft, wxDraft(c)); }catch(e2){} } regPaint(); return; }
     if(t.closest('[data-rgcancel]')){ RG.draft = null; regPaint(); return; }
     if(t.closest('[data-rgsave]')){ const b = t.closest('[data-rgsave]'); b.disabled = true; try{ await regSave(m); }finally{ b.disabled = false; } return; }
     const ph = t.closest('[data-rgph]'); if(ph){ regRead(m, RG.draft); const f = await fxPick('image/*'); if(!f) return; ph.textContent = 'در حال بارگذاری…'; try{ RG.draft[ph.dataset.rgph] = await uploadS3Any(f, null, 'reg'); }catch(er){ showDialog('err', 'عکس بارگذاری نشد', friendlyErr(er)); } regPaint(); return; }

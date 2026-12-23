@@ -111,7 +111,7 @@
       + '</div>';
     /* شاخص‌ها */
     h += '<div class="uc-ks">'
-      + '<div><u>متراژ</u><b>' + (o.area ? toFa(o.area) + '<small> m²</small>' : '—') + '</b></div>'
+      + '<div><u>متراژ</u><b>' + (o.area ? esc(toFa(o.area)) + '<small> m²</small>' : '—') + '</b></div>'
       + '<div><u>طبقه</u><b>' + esc(f ? f.label : '—') + '</b></div>'
       + '<div><u>اجزا</u><b>' + toFa(parts.length) + '<small> فضا</small></b></div>'
       + '<div><u>مالک</u><b>' + (own.length ? toFa(own.length) + '<small> نفر</small>' : '—') + '</b></div></div>';
@@ -123,11 +123,12 @@
     }
     /* مالکان */
     h += '<div class="uc-sec"><div class="uc-sh">مالک</div>' + (own.length ? '<div class="uc-own">' + own.map(n => { let c0 = {}; try{ c0 = ctrContactOf(n) || {}; }catch(e){} return '<button type="button" class="pi-pc" data-ctpname="' + esc(n) + '">' + avatarHtml(n, 'sm', true).replace(' data-person=', ' data-np=') + '<b>' + esc(n) + '</b>' + (c0.sh ? '<small class="uc-sh">' + toFa(c0.sh) + '٪ سهم پروژه</small>' : '') + '</button>'; }).join('') + '</div>' : '<p class="uc-mu">مالکی ثبت نشده است.</p>') + '</div>';
+    h += window.unCardHtml(u);
     if(parts.length){
       /* هر جزء شناسنامه دارد: مساحت و کاربری؛ با زدن روی جزء ویرایش می‌شود */
       let ed = false; try{ ed = spCanE(); }catch(e){}
       const PA = parts.map(x => [x, spPP(u + '/' + x)]), tA = PA.reduce((a, q) => a + (+q[1].a || 0), 0);
-      h += '<div class="uc-sec"><div class="uc-sh">اجزای واحد' + (tA ? '<em>مجموع ' + toFa(Math.round(tA * 10) / 10) + ' m²' + (o.area ? ' از ' + toFa(o.area) : '') + '</em>' : '') + '</div><div class="uc-parts uc-pp">'
+      h += '<div class="uc-sec"><div class="uc-sh">اجزای واحد' + (tA ? '<em>مجموع ' + toFa(Math.round(tA * 10) / 10) + ' m²' + (o.area ? ' از ' + esc(toFa(o.area)) : '') + '</em>' : '') + '</div><div class="uc-parts uc-pp">'
         + PA.map(([x, q]) => '<button type="button" class="uc-pt' + (q.a || q.u ? ' has' : '') + '" data-ucpp="' + esc(u + '/' + x) + '"' + (ed ? '' : ' disabled') + '><b>' + esc(x) + '</b>' + (q.a ? '<span>' + toFa(q.a) + ' m²</span>' : '') + (q.u ? '<small>' + esc(q.u) + '</small>' : '') + '</button>').join('')
         + '</div><div class="uc-ppe" hidden></div>' + (ed ? '<small class="uc-pph">برای ثبت مساحت و کاربری هر جزء، رویش بزنید.</small>' : '') + '</div>';
     }

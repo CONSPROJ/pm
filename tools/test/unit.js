@@ -211,4 +211,8 @@ const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf
   fail = (m, t) => m === 'POST' && t === 'issues'; eq('گزارش نیمه‌کاره برداشته می‌شود', [await bad(W.rptInsert('r1', S('r1'))), ...cnt()], [true, 0, 0, 0]);
   fail = (m, t) => t === 'issues' || m === 'DELETE'; await bad(W.rptInsert('r2', S('r2'))); eq('قطع کامل: شناسه می‌ماند', cnt(), [1, 0, 1]);
   fail = () => false; await W.rptInsert('r3', S('r3')); eq('ثبت دوباره تکراری نمی‌سازد', [...cnt(), st.activities[0].report_id], [1, 1, 0, 'r3']); };
+{ const H = await lib('handover'), h = (date, war, st) => ({date, war, st});
+  eq('ضمانت: ماه شمسی', [['۱۴۰۵/۰۷/۱۲', 12], ['۱۴۰۵/۰۶/۳۱', 1], ['۱۴۰۵/۱۱/۳۰', 1], ['۱۴۰۵/۱۲/۰۱', 0], ['بد', 3]].map(x => H.faAddMonths(...x)), ['۱۴۰۶/۰۷/۱۲', '۱۴۰۵/۰۷/۳۰', '۱۴۰۵/۱۲/' + toFa(D.jMonthDays(1405, 12)), '۱۴۰۵/۱۲/۰۱', '']);
+  eq('ضمانت: روز مانده', [H.warrantyOf(h('۱۴۰۵/۰۷/۱۲', '۱۲'), '۱۴۰۶/۰۷/۱۰'), H.warrantyOf(h('۱۴۰۵/۰۷/۱۲', '1'), '۱۴۰۵/۰۸/۱۳').left, H.warrantyOf(h('۱۴۰۵/۰۷/۱۲', ''), '۱۴۰۵/۰۸/۱۳'), H.warrantyOf(h('', '12'), '۱۴۰۵/۰۸/۱۳'), H.warrantyOf(null, '۱۴۰۵/۰۸/۱۳')], [{to: '۱۴۰۶/۰۷/۱۲', left: 2}, -1, null, null, null]);
+  eq('حال واحد', [H.unitStage({st: 'done'}, 2, 3), H.unitStage({st: 'draft'}, 1, 3), H.unitStage({st: 'draft'}, 0, 0), H.unitStage(null, 0, 2), H.unitStage(null, 0, 0)], ['done', 'snag', 'ready', 'ready', 'none']); }
 heavyRace().then(safeSave).then(() => { console.log('unit: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0); }).catch(e => { console.log(e); process.exit(1); }); })().catch(e => { console.log(e); process.exit(1); });

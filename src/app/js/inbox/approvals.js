@@ -23,6 +23,7 @@
       add(k, R.t, REG_I[k] || '', regList(k).filter(x => A.st.indexOf(x.o.st) !== -1 && !(A.skip && A.skip(x))).map(x => ({t: [x.o.no ? toFa(x.o.no) : '', x.o.item].filter(Boolean).join(' · ') || R.t, s: A.s ? A.s(x.o) : '', hot: A.hot ? !!A.hot(x.o) : false, go: () => { regOpen(k).then(() => { RG.st = x.o.st; RG.open = x.id; regPaint(); }); }}))); }catch(e){} });
     try{ if(qcCanInsp() && !window.modIsOff('qc')) add('qc', 'درخواست بازرسی', REG_I.itp, qc.irs.filter(r => r.st === QC_ST.wait).map(r => ({t: [r.no, r.act].filter(Boolean).join(' · '), s: [r.fl, r.ctr].filter(Boolean).join(' · '), go: () => window.qcGo(r.no)}))); }catch(e){}
     try{ if(regCanQc()) add('mrc', 'کنترل ورود مصالح', REG_I.mrc, regList('mrc').filter(x => x.o.st === 'in' || x.o.st === 'cond').map(x => ({t: [x.o.item, x.o.q ? toFa(x.o.q) + ' ' + (x.o.u || '') : ''].filter(Boolean).join(' · ') || 'محموله', s: x.o.sup || '', go: () => { regOpen('mrc').then(() => { RG.st = x.o.st; regPaint(); }); }}))); }catch(e){}
+    try{ if(unCanDo()) add('unit', 'درخواست مالک', REG_I.hov, sugList.filter(x => x.k === 'unit' && x.st === 'open').map(x => ({w: x.by, t: [spUnitLb(x.id), x.txt].filter(Boolean).join(' · '), s: x.hot ? 'فوری' : toFa(x.d || ''), hot: !!x.hot, go: () => fxSnagOpen(x.id)}))); }catch(e){}
     try{ if(typeof ogCanEdit === 'function' && ogCanEdit() && og.req && og.req.size) add('org', 'جایگاه در چارت', OG_PL_IC, Array.from(og.req.values()).map(q => ({t: String(q.n || q.name || ''), s: 'درخواست جایگاه', go: () => ogDeskOpen()}))); }catch(e){}
     try{ const h = wsHint('wh'); if(h && h.hot) add('wh', 'تحویل کالا از انبار', HM_I.wh, [{t: h.t, s: '', go: () => { switchTab('tasks'); wsSet('wh'); }}]); }catch(e){}
     return G;
@@ -70,7 +71,6 @@
     const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rg-' + k);
     if(!document.getElementById('rgPrList')){ const dl = document.createElement('datalist'); dl.id = 'rgPrList'; document.body.appendChild(dl); }
     try{ await prcLoad(); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
-    if(k === 'hov'){ try{ await fxSnagLoad(); }catch(e){} }
     await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
     m.addEventListener('click', regClick);
     m.addEventListener('change', e => { const s = e.target; if(s.matches('[data-rgfl]')){ RG.fl = s.value; regPaint(); return; } if(s.matches('[data-rgck]')){ s.closest('label').classList.toggle('on', s.checked); return; }

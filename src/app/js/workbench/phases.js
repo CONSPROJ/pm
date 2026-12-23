@@ -19,7 +19,7 @@
       core: ['tasks', 'crew', 'iss', 'apv', 'qc', 'ib'], site: ['crew', 'wrk', 'iss', 'tasks', 'apv', 'qc']})},
     {k: 'handover', t: 'تحویل و بهره‌برداری', on: ['hov'], off: ['cut', 'con', 'mrc', 'rcn', 'la', 'ptw'], lead: 'prj', see: {core: ['hov', 'sp'], emp: ['hov', 'sp']}, top: {
       pm: ['hov', 'iss', 'sp', 'apv', 'tasks', 'ctr'], core: ['hov', 'iss', 'sp', 'tasks', 'apv', 'ib'], site: ['iss', 'hov', 'tasks', 'apv', 'qc', 'sp'],
-      emp: ['hov', 'apv', 'sp', 'ib', 'rc', 'wkr'], cons: ['tasks', 'apv', 'trn', 'ib', 'mtg'], ctr: ['tasks', 'apv', 'ib', 'trn', 'mtg']}}];
+      emp: ['myu', 'hov', 'apv', 'sp', 'ib', 'rc'], cons: ['tasks', 'apv', 'trn', 'ib', 'mtg'], ctr: ['tasks', 'apv', 'ib', 'trn', 'mtg']}}];
   const phOf = k => PH_SC.find(x => x.k === k), phT = k => (phOf(k) || {}).t || '';
   /* مرحلهٔ جاری: آنچه بخش‌ها با آن هماهنگ شده‌اند، وگرنه «وضعیت فعلی» پروژه؛ «متوقف» یا بی‌وضعیت مرحله ندارد */
   const pjPhaseSt = () => { try{ return pjStPhase((pjCur() || {}).status); }catch(e){ return ''; } };

@@ -10,7 +10,7 @@
     extParty.clear(); sugList = []; coMgr.clear(); coTeamT.clear();
     (lists[CO_MGR_KIND] || []).forEach(v => { v = String(v); const i = v.indexOf('¦'); if(i > 0) coMgr.add(nameKey(v.slice(0, i))); });
     (lists[EXT_KIND] || []).forEach(v => { v = String(v); const i = v.indexOf('¦'); if(i <= 0) return; const r = v.slice(i + 1), j = r.indexOf('¦'), co = j > 0 ? r.slice(0, j) : r; extParty.set(nameKey(v.slice(0, i)), co); if(j > 0 && r.slice(j + 1)) coTeamT.set(co, r.slice(j + 1)); });
-    (lists[SUG_KIND] || []).forEach(v => { v = String(v); const i = v.indexOf('¦'); if(i <= 0) return; try{ sugList.push(Object.assign({key: v.slice(0, i), raw: v}, JSON.parse(v.slice(i + 1)))); }catch(e){} });
+    (lists[SUG_KIND] || []).forEach(v => { v = String(v); const i = v.indexOf('¦'); if(i <= 0) return; try{ sugList.push(Object.assign({key: v.slice(0, i)}, JSON.parse(v.slice(i + 1)))); }catch(e){} });
     sugList.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
   }
   window.extPartyOf = n => extParty.get(nameKey(n || '')) || '';
@@ -151,12 +151,12 @@
     try{ clearNetCache(); }catch(e){}
   }
   /* پنجرهٔ کوچک نوشتن متن */
-  function sugAsk(title, sub){
+  function sugAsk(title, sub, ph, okT){
     return new Promise(res => {
       const bg = document.createElement('div'); bg.className = 'sug-bg';
       bg.innerHTML = '<div class="sug-box" role="dialog" aria-modal="true"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '')
-        + '<textarea rows="4" placeholder="چه چیزی باید اصلاح شود؟ مثلاً «مبلغ صورت وضعیت ۲ اشتباه است؛ درست: …»"></textarea>'
-        + '<div class="sug-a"><button type="button" class="mini" data-x="1">انصراف</button><button type="button" class="send rf-go" data-ok="1">ارسال پیشنهاد</button></div></div>';
+        + '<textarea rows="4" placeholder="' + esc(ph || 'چه چیزی باید اصلاح شود؟ مثلاً «مبلغ صورت وضعیت ۲ اشتباه است؛ درست: …»') + '"></textarea>'
+        + '<div class="sug-a"><button type="button" class="mini" data-x="1">انصراف</button><button type="button" class="send rf-go" data-ok="1">' + (okT || 'ارسال پیشنهاد') + '</button></div></div>';
       document.body.appendChild(bg); const ta = bg.querySelector('textarea'); setTimeout(() => ta.focus(), 30);
       const done = v => { bg.remove(); res(v); };
       bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('[data-x]')) done(null); else if(e.target.closest('[data-ok]')){ const v = ta.value.trim(); if(v) done(v); else ta.focus(); } });
@@ -166,22 +166,20 @@
     const txt = await sugAsk('پیشنهاد اصلاح', title || ''); if(!txt) return;
     const o = {k: kind, id: String(id || ''), t: title || '', txt, by: activeUserName(), at: new Date().toISOString(), d: todayShamsi(), st: 'open', p: window.extPartyOf(activeUserName()) || ''};
     const key = 's' + Date.now().toString(36);
-    try{ await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(o)); sugList.unshift(Object.assign({key, raw: key + '¦' + JSON.stringify(o)}, o));
+    try{ await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(o)); sugList.unshift(Object.assign({key}, o));
       showDialog('ok', 'پیشنهاد فرستاده شد', 'مدیر پروژه بررسی می‌کند؛ نتیجه در همین مورد دیده می‌شود.'); }
     catch(err){ showDialog('err', 'ارسال نشد', friendlyErr(err)); }
   }
   async function sugDecide(key, st, note){
     const o = sugList.find(x => x.key === key); if(!o) return;
-    const n = Object.assign({}, o, {st, dec: activeUserName(), decAt: todayShamsi(), note: note || ''}); delete n.key; delete n.raw;
-    await recDel(SUG_KIND, key);
-    await kxListAdd(SUG_KIND, key + '¦' + JSON.stringify(n));
-    Object.assign(o, n, {raw: key + '¦' + JSON.stringify(n)});
+    const n = Object.assign({}, o, {st, dec: activeUserName(), decAt: todayShamsi(), note: note || ''}); delete n.key;
+    await recSave(SUG_KIND, key, n); Object.assign(o, n);
   }
   const sugCanDecide = () => { try{ return can('sug.decide'); }catch(e){ return false; } };
   /* فهرست پیشنهادهای باز برای مدیر (در «کارهای من») */
   window.sugHtml = function(){
     if(!sugCanDecide()) return '';
-    const L = sugList.filter(x => x.st === 'open'); if(!L.length) return '';
+    const L = sugList.filter(x => x.st === 'open' && x.k !== 'unit'); if(!L.length) return '';   /* درخواست مالک واحد در کارتابل تأیید و «تحویل واحد» است */
     return '<div class="sug-l"><div class="mg3-h">پیشنهادهای اصلاح<span class="n">' + toFa(L.length) + '</span></div>' + L.slice(0, 20).map(x =>
       '<div class="sug-r" data-sugk="' + esc(x.key) + '"><span class="sug-av">' + avatarHtml(x.by, 'sm', true) + '</span><span class="sug-t"><b>' + esc(x.t || (KIND_LABEL[x.k] || 'مورد')) + '</b>'
       + '<small>' + esc(x.by) + (x.p ? ' · ' + esc(x.p) : '') + ' · ' + esc(toFa(x.d || '')) + '</small><p>' + esc(x.txt) + '</p></span>'

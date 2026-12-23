@@ -70,6 +70,12 @@ const SCENES = [
   ['approvals', () => { window.apvOpen(); }, '#apvM'],
   ['modules', () => { window.modOpen(); }, '#modM'],
   ['phase', () => { phAsk('design2'); }, '#phM'],
+  /* تحویل واحد: همهٔ واحدها، پنجرهٔ یک واحد با درخواست مالک، و «واحد من» از چشم مالک */
+  ['handover', () => regOpen('hov'), '#regM'],
+  ['handover-unit', () => { const J = JSON.stringify; return Promise.all([['تحویل واحد', 'ho1¦' + J({no: 'HO-001', u: '1601', own: 'آقای رضایی (مالک)', date: '۱۴۰۵/۰۷/۱۲', war: '12', st: 'done', by: 'آقای کاوه رستمی', chk: {}, log: []})],
+    ['ایراد تحویل', 'hs1¦' + J({u: '1601', t: 'رنگ دیوار پذیرایی کنار پنجره لکه دارد و باید از نو زده شود', cat: 'تأسیسات مکانیکی', ctr: 'شرکت نوین', st: 'open', d: '۱۴۰۵/۰۹/۲۰', due: '۱۴۰۵/۱۰/۰۵', af: 1, hot: 1, by: 'آقای کاوه رستمی'})],
+    ['پیشنهاد اصلاح', 'hq1¦' + J({k: 'unit', id: '1601', t: 'واحد 1601', txt: 'شیر آشپزخانه چکه می‌کند و زیر کابینت خیس شده', by: 'آقای بهرام نیک‌پور', at: '2026-12-20T08:00:00Z', d: '۱۴۰۵/۰۹/۲۹', st: 'open', tel: '09121234567', cat: 'تأسیسات مکانیکی', hot: 1})]].map(x => kxListAdd(x[0], x[1]))).then(() => fxSnagOpen('1601')); }, '#fxSnagM'],
+  ['my-unit', () => { ['1601', '1402'].forEach(u => sp.units.set(u, Object.assign({}, sp.units.get(u), {own: activeUserName(), area: '128.5', ty: 'دو خوابه', tp: 'A'}))); return unMineOpen('1601', 1); }, '#unM'],
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
 /* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */

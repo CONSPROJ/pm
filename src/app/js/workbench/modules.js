@@ -35,7 +35,8 @@
     {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', c:'#7a5bc4', ic:() => REG_I.vnd, ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
     {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', c:'#9a6b12', ic:() => REG_I.mrc, ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
     {k:'pf', t:'همهٔ پروژه‌ها', s:'همهٔ پروژه‌ها در یک نگاه: پیشرفت، ریسک، تأخیر و بودجه', c:'#24577a', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>', ok:() => regCan('reg.pf') && (function(){ try{ return (window.pjAllList ? window.pjAllList().length : 2) > 1; }catch(e){ return true; } })(), go:() => pfOpen()},
-    {k:'hov', t:'تحویل واحد', s:'چک‌لیست تحویل، ایرادها و امضای مالک', c:'#2f7d6b', ic:() => REG_I.hov, ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
+    {k:'myu', t:'واحد من', s:'تحویل، ضمانت و درخواست تعمیر واحد خودم', c:'#2f7d6b', ic:() => HM_I.sp, ok:() => unMineOk(), go:() => unMineOpen()},
+    {k:'hov', t:'تحویل واحد', s:'ایرادها، امضای تحویل و درخواست مالک', c:'#2f7d6b', ic:() => REG_I.hov, ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
     {k:'leave', inside:'att', t:'مرخصی', s:'درخواست، پیگیری و تأیید مرخصی', c:'#7a5bc4', ic:() => LV_I.plane, ok:() => true,
       go:() => { try{ lvState.view = leaveApprover() && leaveWaiting().length ? 'wait' : 'mine'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }},
     {k:'pln', t:'نقشهٔ تعاملی', s:'ایراد، ایمنی و عکس پیشرفت روی پلان هر طبقه، با مسئول، مهلت و تأیید', c:'#d1493f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/><circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/></svg>',
@@ -132,7 +133,7 @@
     B.addEventListener('dragover', e => { if(dk) e.preventDefault(); });
     B.addEventListener('drop', e => { const li = e.target.closest('.ws-li'); if(!li || !dk || li.dataset.wsk === dk) return; e.preventDefault(); const to = o.indexOf(li.dataset.wsk); o.splice(o.indexOf(dk), 1); o.splice(to, 0, dk); dk = ''; re(); }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-wslay]')){ e.preventDefault(); e.stopPropagation(); window.wsLayEdit(); } }, true);
-  const WS_GOF = {admin:'eng', cf:'fin', att:'hr', pgp:'pln', disc:'eng', team:'hr', trn:'eng', mdr:'eng', dly:'fld', apv:'fld', tasks:'fld', crew:'fld', wrk:'fld', gl:'fld', sch:'pln', la:'pln', fc:'pln', rsk:'pln', mtg:'pln', iss:'fld', qc:'qhs', itp:'qhs', con:'qhs', hse:'qhs', ptw:'qhs', rfi:'eng', smt:'eng', cad:'eng', cut:'eng', prc:'res', mrc:'res', wh:'res', rcn:'res', mc:'res', mnt:'res', qt:'fin', co:'fin', cc:'fin', ib:'fin', vnd:'fin', rc:'ana', wkr:'ana', kpi:'ana', pf:'ana', ctr:'hr', org:'hr', leave:'hr', sp:'prj', hov:'prj'};
+  const WS_GOF = {admin:'eng', cf:'fin', att:'hr', pgp:'pln', disc:'eng', team:'hr', trn:'eng', mdr:'eng', dly:'fld', apv:'fld', tasks:'fld', crew:'fld', wrk:'fld', gl:'fld', sch:'pln', la:'pln', fc:'pln', rsk:'pln', mtg:'pln', iss:'fld', qc:'qhs', itp:'qhs', con:'qhs', hse:'qhs', ptw:'qhs', rfi:'eng', smt:'eng', cad:'eng', cut:'eng', prc:'res', mrc:'res', wh:'res', rcn:'res', mc:'res', mnt:'res', qt:'fin', co:'fin', cc:'fin', ib:'fin', vnd:'fin', rc:'ana', wkr:'ana', kpi:'ana', pf:'ana', ctr:'hr', org:'hr', leave:'hr', sp:'prj', hov:'prj', myu:'prj'};
   const WS_GOK = Object.keys(WS_GOF), wsGofOrd = (a, b) => { const i = WS_GOK.indexOf(a.k), j = WS_GOK.indexOf(b.k); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); };
   const wsMod = k => WS_MODS.find(x => x.k === k);
   /* ====== بخش‌های فعال پروژه ======
@@ -140,7 +141,7 @@
      · بخش پایه (PJ_MODS، چهارده‌تا): در خود پروژه p.mods ذخیره می‌شود و خاموش بودنش اجازه‌ها، گزارش‌ها و اعلان‌هایش را هم می‌بندد.
      · بخش دیگر: lists «ماژول‌های پروژه» شناسهٔ cfg (هر پروژه جدا) و رونوشت محلی؛ فقط از میز کار، منو، «ثبت تازه» و جست‌وجو می‌رود.
      همه‌جا با modIsOff(k) پرسیده شود، نه از خود modOff. */
-  const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv'];
+  const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv', 'myu'];
   /* بخش‌های تخصصی: برای همهٔ پروژه‌ها لازم نیستند. پروژه‌ای که هنوز بخش‌هایش را تنظیم نکرده، این‌ها را خاموش می‌بیند مگر داده داشته باشند؛
      در «بخش‌های فعال پروژه» با یک تیک روشن می‌شوند. هدف: سایت ساده بماند و هر پروژه فقط آنچه لازم دارد را ببیند. */
   const MOD_OPT = ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'vnd', 'rcn', 'hov', 'con', 'fc', 'mtg', 'cut', 'pf'];
