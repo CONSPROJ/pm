@@ -53,7 +53,7 @@
     try{
       if(k === 'users'){ const P = (peopleRows || []).filter(p => p && p.active !== false); const pend = P.filter(p => p.pending).length; return toFa(P.length) + ' کاربر فعال' + (pend ? ' · ' + toFa(pend) + ' منتظر تأیید' : ''); }
       if(k === 'pal'){ let p = ''; try{ p = String(window.pmRule('pal', '') || ''); }catch(e){} const P = (window.PAL_NAMES || {}); return 'فعلی: ' + (P[p] || 'Classic'); }
-      if(k === 'mods'){ const all = WS_MODS.filter(x => { try{ return !!x.ok(); }catch(e){ return false; } }).length; return toFa(all - modOff.size) + ' از ' + toFa(all) + ' بخش روشن'; }
+      if(k === 'mods') return window.modCount();
       if(k === 'rules'){ const n = Object.keys(window.__pmRules || {}).length; return n ? toFa(n) + ' قاعده تغییر داده شده' : 'همه روی مقدار پیش‌فرض'; }
       if(k === 'maint') return (window.maintIsOn && window.maintIsOn()) ? '<i class="ac-on">روشن — سایت برای دیگران فقط‌خواندنی است</i>' : 'خاموش';
       if(k === 'ver'){ let pin = ''; try{ pin = localStorage.getItem('siteLogM.pinAll') || ''; }catch(e){} return pin ? '<i class="ac-warn">همه روی نسخهٔ قبلی</i>' : 'همه آخرین نسخه را می‌بینند'; }

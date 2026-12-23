@@ -69,9 +69,16 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       if(!r.home || !r.desk || !r.nib) errs.push('منتظر من: عدد خانه، میز کار و کارتابل یکی نیست ' + JSON.stringify(r));
       if(r.ph1 !== 'اجرا' || r.ph2 !== 'طراحی فاز ۲') errs.push('مرحلهٔ پروژه از وضعیت فعلی خوانده نشد ' + JSON.stringify(r));
       if(!r.lv) errs.push('فرم مرخصی به هم ریخته است'); }
+    /* بخش‌ها: پروژه‌ای که در طراحی ساخته شده با رسیدن به اجرا بخش‌های کارگاهش روشن شود، و بخش خاموش در همان صفحه برای روشن کردن دیده شود */
+    if(dev === 'desktop'){ const r = await p.evaluate(async () => { const o = {}, W = t => new Promise(z => setTimeout(z, t));
+        await pjSaveReg(Object.assign({}, PJ.all.get(PJ.cur) || pjCur(), {mods: {daily: false, wh: false}})); await pjPhaseApply('design1'); o.dz = modIsOff('crew') && PJ_OFF.has('rep.time');
+        await pjPhaseApply('build'); o.on = !modIsOff('crew') && !modIsOff('wh') && !PJ_OFF.has('rep.time');
+        const flip = async () => { await modOpen(); await W(500); const c = document.querySelector('#modM [data-modk="wh"]'); if(!c) return 0; c.click(); await W(100); document.querySelector('#modM [data-modsave]').click(); await W(900); return 1; };
+        o.off = await flip() && modIsOff('wh') && PJ_OFF.has('wh.manage'); o.back = await flip() && !modIsOff('wh') && !PJ_OFF.has('wh.manage'); return o; }).catch(e => ({err: e.message}));
+      if(!r.dz || !r.on || !r.off || !r.back) errs.push('بخش‌های پروژه: ' + JSON.stringify(r)); }
     /* چاپ: برگه سفید نباشد، چیز دیگری از صفحه (نوار و سربرگ) روی کاغذ نیفتد و از پهنای کاغذ بیرون نزند */
     if(dev === 'desktop'){ await p.evaluate(() => { window.__pr = 0; window.print = () => { window.__pr++; }; document.querySelectorAll('.modal-bg').forEach(m => { m.hidden = true; }); });
-      const PR = [['چارت', () => window.ogDeskOpen(), '[data-ogprint]'], ['گزارش روزانه', () => { switchTab('view'); document.getElementById('loadBtn').click(); }, '#pdfViewBtn'],
+      const PR = [['چارت', () => window.ogDeskOpen(), '[data-ogprint]'], ['گزارش روزانه', () => { switchTab('view'); document.querySelector('#viewKindCaps [data-kind="daily"]').click(); document.getElementById('loadBtn').click(); }, '#pdfViewBtn'],
         ['حضور', () => { const b = document.querySelector('#viewKindCaps [data-kind="atn"]'); b.hidden = false; b.click(); }, '[data-axprint]']];
       for(const [n, f, btn] of PR){ await p.evaluate(f); await p.waitForTimeout(1800); const c0 = await p.evaluate(b => { const e = document.querySelector(b), c = window.__pr; if(e) e.click(); return e ? c : -1; }, btn);
         if(c0 < 0){ errs.push('چاپ ' + n + ': دکمه نیست'); continue; } await p.waitForFunction(c => window.__pr > c, c0, {timeout: 6000}).catch(() => {});

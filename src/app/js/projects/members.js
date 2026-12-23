@@ -12,14 +12,6 @@
       : '<div class="pj-empty">هنوز کسی دعوت نشده است.</div>');
     return h;
   }
-  /* ---- بخش‌ها ---- */
-  function pjModsHtml(){
-    const p = PJ.all.get(pjSt.pid) || pjCur(); const M = p.mods || {};
-    return '<div class="pj-pn">' + pjCoverHtml(p, 'pj-av') + '<b>' + esc(p.name || '') + '</b></div>'
-      + '<p class="pj-hint">بخش خاموش از منوها، میز کار، گزارش‌ها و دکمهٔ + همین پروژه برداشته می‌شود؛ داده‌هایش پاک نمی‌شود و هر وقت روشن شود برمی‌گردد. دسترسی هر نفر به بخش‌های روشن از «مدیریت سامانه ← دسترسی‌ها» تنظیم می‌شود.</p>'
-      + '<div class="pj-mods">' + PJ_MODS.map(m => '<label class="pj-md"><input type="checkbox" data-pjmod="' + m.k + '"' + (M[m.k] !== false ? ' checked' : '') + '><span class="pj-sw"></span><span class="pj-mx"><b>' + m.t + (m.core ? '<em>پایه</em>' : '') + '</b><small>' + m.d + '</small></span></label>').join('') + '</div>'
-      + '<div class="pj-save"><button type="button" class="pj-pri" data-pjsave="mods">ذخیرهٔ بخش‌ها</button><button type="button" class="pj-sec" data-pjv="list">انصراف</button></div>';
-  }
   /* ---- پروژهٔ تازه (سه قدم) ---- */
   const PJ_PRESET = {
     'کامل': PJ_MODS.map(m => m.k),
@@ -245,14 +237,7 @@
       await pjSaveBtn(t.closest('button'), async () => { await pjSaveReg(d); await pjPtySync(); }, 'اطلاعات پروژه ذخیره شد');
       return;
     }
-    if(t.closest('[data-pjsave="mods"]')){
-      const p = Object.assign({}, PJ.all.get(pjSt.pid)); const M = {};
-      document.querySelectorAll('#pjBody [data-pjmod]').forEach(c => { if(!c.checked) M[c.dataset.pjmod] = false; });
-      p.mods = M;
-      await pjSaveBtn(t.closest('button'), () => pjSaveReg(p), 'بخش‌های پروژه ذخیره شد');
-      if(p.id === PJ.cur){ try{ homeRender(); }catch(err){} try{ syncKindCaps(); }catch(err){} try{ if(window.wsRefresh) window.wsRefresh(); }catch(err){} }
-      return;
-    }
+    if(t.closest('[data-pjmodopen]')){ window.modOpen(); return; }
     if(t.closest('[data-pjadd]')){ window.invHubOpen('new', pjSt.pid || PJ.cur); return; }
     const mrm = t.closest('[data-pjmrm]'); if(mrm){ const m = pjMemOf(pjSt.pid, mrm.dataset.pjmrm); if(!m) return;
       if(!(await askConfirm('برداشتن از پروژه', m.name + ' دیگر به این پروژه دسترسی ندارد.', 'برداشتن'))) return;

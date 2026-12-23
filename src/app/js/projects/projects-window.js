@@ -62,12 +62,12 @@
   }
   function pjPaint(){
     const body = document.getElementById('pjBody'); if(!body) return;
-    const T = {list:'پروژه‌ها', info:'اطلاعات پروژه', mem:'اعضا و دعوت', mods:'بخش‌های پروژه', 'new':'پروژهٔ تازه'};
+    const T = {list:'پروژه‌ها', info:'اطلاعات پروژه', mem:'اعضا و دعوت', 'new':'پروژهٔ تازه'};
     document.getElementById('pjTitle').textContent = T[pjSt.v] || 'پروژه‌ها';
     const bk = document.querySelector('#pjModal .pj-bk'); if(bk) bk.hidden = pjSt.v === 'list';
     /* همان صفحه دوباره کشیده شد (افزودن بلوک، طبقه، تصویر…): جای اسکرول حفظ شود؛ صفحهٔ تازه از بالا */
     const same = body.dataset.pv === pjSt.v + '|' + pjSt.pid, sc = [body.scrollTop, (body.closest('.pj-sh') || {}).scrollTop || 0];
-    body.innerHTML = pjSt.v === 'info' ? pjInfoHtml() : pjSt.v === 'mem' ? pjMemHtml() : pjSt.v === 'mods' ? pjModsHtml() : pjSt.v === 'new' ? pjNewHtml() : pjListHtml();
+    body.innerHTML = pjSt.v === 'info' ? pjInfoHtml() : pjSt.v === 'mem' ? pjMemHtml() : pjSt.v === 'new' ? pjNewHtml() : pjListHtml();
     body.dataset.pv = pjSt.v + '|' + pjSt.pid;
     if(same){ body.scrollTop = sc[0]; const sh = body.closest('.pj-sh'); if(sh) sh.scrollTop = sc[1]; } else body.scrollTop = 0;
   }
@@ -112,7 +112,7 @@
       + '<button type="button" data-pjrep="1">' + PJ_I.doc + '<span>معرفی پروژه</span></button>'
       + (pjCanEdit() ? '<button type="button" data-pjv="info" data-pid="' + esc(cur.id) + '">' + PJ_I.info + '<span>اطلاعات</span></button>'
         + '<button type="button" data-pjv="mem" data-pid="' + esc(cur.id) + '">' + PJ_I.ppl + '<span>اعضا</span></button>'
-        + '<button type="button" data-pjv="mods" data-pid="' + esc(cur.id) + '">' + PJ_I.mod + '<span>بخش‌ها</span></button>' : '')
+        + '<button type="button" data-pjmodopen="1">' + PJ_I.mod + '<span>بخش‌ها</span></button>' : '')
       + '</div>';
     if(inv.length) h += '<div class="pj-sh2">دعوت‌های شما</div><div class="pj-list">' + inv.map(m => { const p = PJ.all.get(m.pid);
       return '<div class="pj-row inv">' + pjCoverHtml(p, 'pj-av') + '<span class="pj-rx"><b>' + esc(p.name || '') + '</b><small>' + (m.role ? 'سمت: ' + esc(m.role) : 'دعوت به پروژه') + (m.by ? ' · از ' + esc(m.by) : '') + '</small></span>'
@@ -122,7 +122,7 @@
       const sub = [p.status, m && m.role ? 'سمت شما: ' + m.role : '', p.city].filter(Boolean).map(esc).join(' · ');
       return '<button type="button" class="pj-row' + (on ? ' on' : '') + '" data-pjgo="' + esc(p.id) + '">' + pjCoverHtml(p, 'pj-av') + '<span class="pj-rx"><b>' + esc(p.name || '') + '</b><small>' + (sub || 'پروژهٔ ساختمانی') + '</small></span>'
         + (on ? '<span class="pj-on">' + PJ_I.ok + 'فعلی</span>' : '<span class="pj-gt">ورود' + PJ_I.go + '</span>') + '</button>'
-        + (!on && pjCanEdit() ? '<div class="pj-sub"><button type="button" data-pjv="info" data-pid="' + esc(p.id) + '">اطلاعات</button><button type="button" data-pjv="mem" data-pid="' + esc(p.id) + '">اعضا</button><button type="button" data-pjv="mods" data-pid="' + esc(p.id) + '">بخش‌ها</button></div>' : '');
+        + (!on && pjCanEdit() ? '<div class="pj-sub"><button type="button" data-pjv="info" data-pid="' + esc(p.id) + '">اطلاعات</button><button type="button" data-pjv="mem" data-pid="' + esc(p.id) + '">اعضا</button></div>' : '');
     }).join('') + '</div>';
     if(pjCanNew()) h += '<button type="button" class="pj-new" data-pjv="new">' + PJ_I.plus + '<span><b>پروژهٔ تازه</b><small>نوع پروژه، بخش‌های لازم و اطلاعات پایه را می‌پرسد</small></span></button>';
     if(pjCanNew() && PJ.col === false) h += '<div class="pj-note"><b>جداسازی داده‌های پروژه‌ها هنوز روشن نیست</b><span>برای کار هم‌زمان روی چند پروژه، فایل <code>project.sql</code> را یک بار در Supabase ← SQL Editor اجرا کنید. داده‌های فعلی در «' + esc(PJ.all.get('p1').name) + '» می‌مانند و هر پروژه فقط برای اعضایش دیده می‌شود.</span></div>';

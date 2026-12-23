@@ -36,10 +36,12 @@
     if(!PJ || PJ.cur === 'p1' || !PJ.mem.length) return 0;
     const m = pjMemOf(PJ.cur, name); return m && m.state === PJ_ST_ON && m.level >= 1 && m.level <= 9 ? m.level : 0;
   }
+  /* این بخش پایه در پروژه بسته است: ادمین خاموشش کرده، یا پروژه در مرحلهٔ طراحی است و روشنش نکرده */
+  function pjModShut(p, k){ const v = ((p && p.mods) || {})[k]; return v === false || (v !== true && PJ_DZ_OFF.indexOf(k) !== -1 && pjDzOf(p)); }
   function pjOffCalc(p){
     const off = new Set();
-    const dz = pjDzOf(p), M0 = (p.mods && typeof p.mods === 'object') ? p.mods : {};
-    PJ_MODS.forEach(m => { if(M0[m.k] === false || (dz && M0[m.k] !== true && PJ_DZ_OFF.indexOf(m.k) !== -1)) m.p.forEach(k => off.add(k)); });
+    const dz = pjDzOf(p);
+    PJ_MODS.forEach(m => { if(pjModShut(p, m.k)) m.p.forEach(k => off.add(k)); });
     PJ_OFF = off;
     try{ document.documentElement.classList.toggle('pj-dz', dz); }catch(e){}
   }
