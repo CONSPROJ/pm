@@ -339,8 +339,9 @@
     const dk = isGet ? path + '|' + pjHdrId() + '|' + (o.prefer || '') + '|' + JSON.stringify(o.headers || {}) + (isReadRpc ? '|' + JSON.stringify(o.body || {}) : '') : '';
     if(!isGet) SUPA_RC.clear();
     if(isGet && !o.__noDedupe && !o.__net){ const c = SUPA_RC.get(dk); if(c && Date.now() - c.t < 3000) return c.v ? JSON.parse(c.v) : null; }
-    if(isGet && !o.__noDedupe && !o.__net && SUPA_INFL.has(dk)){ const t0 = await SUPA_INFL.get(dk); return t0 ? JSON.parse(t0) : null; }
-    if(isGet && !o.__noDedupe && !o.__net){ const pr = supaFetchRaw(path, Object.assign({}, o, {__noDedupe: true, __text: true})); SUPA_INFL.set(dk, pr); try{ const t1 = await pr; SUPA_RC.set(dk, {t: Date.now(), v: t1}); if(SUPA_RC.size > 80) SUPA_RC.delete(SUPA_RC.keys().next().value); return t1 ? JSON.parse(t1) : null; }finally{ SUPA_INFL.delete(dk); } }
+    if(isGet && !o.__noDedupe && !o.__net && SUPA_INFL.has(SUPA_W + '|' + dk)){ const t0 = await SUPA_INFL.get(SUPA_W + '|' + dk); return t0 ? JSON.parse(t0) : null; }
+    /* خواندنی که وسطش ثبتی انجام شده شاید کهنه باشد: نه به خواندن بعدی داده می‌شود و نه در حافظه می‌ماند */
+    if(isGet && !o.__noDedupe && !o.__net){ const w0 = SUPA_W, ik = w0 + '|' + dk, pr = supaFetchRaw(path, Object.assign({}, o, {__noDedupe: true, __text: true})); SUPA_INFL.set(ik, pr); try{ const t1 = await pr; if(w0 === SUPA_W && !SUPA_P) SUPA_RC.set(dk, {t: Date.now(), v: t1}); if(SUPA_RC.size > 80) SUPA_RC.delete(SUPA_RC.keys().next().value); return t1 ? JSON.parse(t1) : null; }finally{ SUPA_INFL.delete(ik); } }
     const ac = (isGet && typeof AbortController === 'function') ? new AbortController() : null;
     const tmo = ac ? setTimeout(() => { try{ ac.abort(); }catch(e){} }, 30000) : 0;
     let res; if(!isGet) SUPA_P++;

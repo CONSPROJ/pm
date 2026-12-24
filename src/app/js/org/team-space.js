@@ -52,18 +52,19 @@
   const orgCanCreate = co => { try{ if(isAdminUser()) return true; }catch(e){} return coMgr.has(orgMeK()) && tmHere(co); };
 
   /* ---- داده: مدارک و کارهای همهٔ تیم‌هایم، یک خواندن برای همه ---- */
-  const TM = {o: '', tab: '', pj: '', D: [], T: [], P: null, at: 0, busy: null, ok: null, allPj: false};
+  const TM = {o: '', tab: '', pj: '', D: [], T: [], P: null, at: 0, busy: null, ok: null, allPj: false, w: 0};   /* w: شمار ثبت‌ها؛ خواندنی که وسطش چیزی ثبت شده کهنه است و دوباره خوانده می‌شود */
   const tmTb = k => TM.ok ? 'team_' + k : k === 'docs' ? 'designs' : 'tasks';
-  function tmLoad(force){ const L = tmMine(); if(!L.length){ TM.D = []; TM.T = []; return Promise.resolve(); } if(TM.busy) return TM.busy; if(!force && TM.at && Date.now() - TM.at < 45000) return Promise.resolve();
+  function tmLoad(force){ const L = tmMine(); if(!L.length){ TM.D = []; TM.T = []; return Promise.resolve(); } if(TM.busy){ if(force) TM.w++; return TM.busy; } if(!force && TM.at && Date.now() - TM.at < 45000) return Promise.resolve();
     const q = '&co_space=in.(' + L.map(o => '"' + encodeURIComponent(String(o).replace(/"/g, '')) + '"').join(',') + ')', get = (k, x) => { const u = tmTb(k) + '?select=*' + q + x; return Promise.resolve(supaPaged(u) || supaFetchRaw(u)).then(r => (r || []).filter(x => x && L.indexOf(x.co_space) !== -1)); };
     TM.busy = (async () => { try{ TM.ok = await colProbe('team_docs?select=id&limit=1', supaFetchRaw); if(!TM.ok) await cdProbe();
-        const [D, T] = await Promise.all([TM.ok || CD.col ? get('docs', '&order=created_at.desc&limit=3000') : [], get('tasks', '&order=due_date.asc.nullslast&limit=2000').catch(() => [])]); TM.D = D; TM.T = T; TM.at = Date.now(); }
+        let D, T, w, n = 0; do { w = TM.w; [D, T] = await Promise.all([TM.ok || CD.col ? get('docs', '&order=created_at.desc&limit=3000') : [], get('tasks', '&order=due_date.asc.nullslast&limit=2000').catch(() => [])]); } while(w !== TM.w && ++n < 4); TM.D = D; TM.T = T; TM.at = Date.now(); }
       catch(e){ console.error('tmLoad', e); } finally{ TM.busy = null; } try{ window.renderNotif && window.renderNotif(); }catch(e){} })(); return TM.busy; }
   window.tmLoad = tmLoad;
   /* ثبت تغییر: ردیف هر پروژه با سرآیند همان پروژه */
   const tmHdr = r => { const id = r && r.project_id; return id && id !== '*' ? {headers: {'x-pm-project': id}} : {}; };
-  const tmPatch = (k, r, body) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'PATCH', body}, tmHdr(r))).then(() => { Object.assign(r, body); });
-  const tmDel = (k, r) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'DELETE'}, tmHdr(r))).then(() => { const K = k === 'docs' ? 'D' : 'T'; TM[K] = TM[K].filter(x => x !== r); });
+  const tmK = k => k === 'docs' ? 'D' : 'T';
+  const tmPatch = (k, r, body) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'PATCH', body}, tmHdr(r))).then(() => { TM.w++; [r].concat(TM[tmK(k)].filter(x => x !== r && String(x.id) === String(r.id))).forEach(x => Object.assign(x, body)); });
+  const tmDel = (k, r) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'DELETE'}, tmHdr(r))).then(() => { TM.w++; const K = tmK(k); TM[K] = TM[K].filter(x => String(x.id) !== String(r.id)); });
   async function tmAdd(k, rows){ const m = await supaFetchRaw(tmTb(k), Object.assign({method: 'POST', body: rows, prefer: 'return=representation'}, tmHdr(rows[0]))); const L = (Array.isArray(m) ? m : []).filter(x => x && x.co_space); if(k === 'docs') TM.D = L.concat(TM.D); else TM.T = TM.T.concat(L); return L; }
   const tmNudge = (to, title, msg) => { if(!to || orgIsMe(to)) return; try{ nudgeTo(to, 'پیام', title, msg, '', {from: activeUserName()}); }catch(e){} };
 

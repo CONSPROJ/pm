@@ -118,6 +118,12 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         const r = await p.evaluate(() => ({t: document.body.innerText.trim().length, w: document.documentElement.scrollWidth - innerWidth, bar: ['tabBar', 'brandProject'].filter(i => { const e = document.getElementById(i); return e && e.getClientRects().length; })}));
         if(r.t < 100 || r.w > 2 || r.bar.length) errs.push('چاپ ' + n + ': ' + JSON.stringify(r));
         await p.emulateMedia({media: null}); await p.setViewportSize({width: 1440, height: 900}); await p.evaluate(() => { window.dispatchEvent(new Event('afterprint')); const m = document.getElementById('ogDeskModal'); if(m) m.remove(); }); } }
+    /* ۹۳۳: نوار پیشرفت سند با نام مشترک کلاس از بین نرود؛ رنگ دکمهٔ پنجرهٔ پرسش پس از باز شدن عوض نشود و فقط کار حذفی قرمز باشد */
+    { const r = await p.evaluate(async () => { const o = {}, d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;right:0;width:360px'; d.innerHTML = pgxHtml({p: 40, steps: []}); document.body.appendChild(d);
+        const bar = d.querySelector('.pgx-bar').getBoundingClientRect(), fill = d.querySelector('.pgx-f').getBoundingClientRect(); o.bar = bar.width > 100 && bar.height >= 2 && fill.width > 20; d.remove();
+        const ask = async (t, l) => { askConfirm(t, 'x', l); const c = () => { const e = document.querySelector('#askConfirmModal .add'); return e ? getComputedStyle(e).backgroundColor : ''; }; await new Promise(z => setTimeout(z, 60)); const a = c(); await new Promise(z => setTimeout(z, 900)); const b = c(), red = document.querySelector('#askConfirmModal .add').classList.contains('danger-btn'); document.querySelector('#askConfirmModal .mini').click(); await new Promise(z => setTimeout(z, 400)); return {same: !!a && a === b, red}; };
+        const u = await ask('آپلود فایل؟', 'آپلود'), x = await ask('حذف سند', 'حذف'); o.up = u.same && !u.red; o.del = x.same && x.red; return o; }).catch(e => ({err: e.message}));
+      if(['bar', 'up', 'del'].some(k => !r[k])) errs.push('نوار پیشرفت و پنجرهٔ پرسش: ' + JSON.stringify(r)); }
     console.log(dev + ':', errs.length ? 'FAIL\n  ' + errs.slice(0, 8).join('\n  ') : 'ok'); bad += errs.length;
     await ctx.close();
   }
