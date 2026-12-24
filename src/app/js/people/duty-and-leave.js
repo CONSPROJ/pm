@@ -202,11 +202,7 @@
     const today = todayShamsi();
     const seg = (k, l, n) => '<button type="button" class="' + (lvState.view === k ? 'on' : '') + '" data-lvview="' + k + '">' + l + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
     if(!apr && lvState.view !== 'mine') lvState.view = 'mine';
-    let h = '<div class="lv-top">'
-      + '<div class="lv-k"><b>' + toFa(usedD) + '</b><u>روز مرخصی امسال</u></div>'
-      + '<div class="lv-k"><b>' + toFa(usedH) + '</b><u>مرخصی ساعتی امسال</u></div>'
-      + '<div class="lv-k' + (pend ? ' warn' : '') + '"><b>' + toFa(pend) + '</b><u>درخواست من در انتظار</u></div>'
-      + '</div>';
+    let h = sumBar([[toFa(usedD), 'روز مرخصی امسال'], [toFa(usedH), 'مرخصی ساعتی امسال'], [toFa(pend), 'درخواست من در انتظار', '', 'warn']]);
     const form = '<div class="lv-form">'
       + '<div class="lv-fh">' + LV_I.plane + '<b>درخواست مرخصی تازه</b></div>'
       + '<div class="lv-seg" role="tablist">'

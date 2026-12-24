@@ -135,15 +135,12 @@
       const T = ctTotalAmt(main), E = cctEndOf(main), eff = cbhEff(cendKey(main));
       let ed = false; try{ ed = canEditAdm('contract', main); }catch(e){}
       const mid = String(pick(main, AD.id) || '');
-      const kpi = (t, v, sub, cls) => '<div class="amd-k' + (cls ? ' ' + cls : '') + '"><small>' + t + '</small><b>' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>';
       let h = '<div class="amd-blk" data-amdmain="' + esc(mid) + '">'
         + '<div class="amd-hd"><b>قرارداد و الحاقیه‌ها</b><small>' + (adds.length ? toFa(adds.length) + ' الحاقیه' : 'بدون الحاقیه') + '</small>'
         + (ed ? '<button type="button" class="amd-add" data-amdnew="' + esc(mid) + '">' + icon('plus') + 'الحاقیهٔ تازه</button>' : '') + '</div>'
-        + '<div class="amd-ks">'
-        +   kpi('مبلغ مؤثر', T.total ? amdTm(T.total) + ' <i>تومان</i>' : '—', T.add ? 'اصل ' + amdTm(T.base) + (T.add > 0 ? ' + ' : ' − ') + amdTm(Math.abs(T.add)) : '')
-        +   kpi('اتمام مؤثر', E.end ? esc(toFa(E.end)) : '—', E.by && E.end !== E.base ? 'با الحاقیهٔ ' + esc(toFa(E.by)) : (E.base ? 'طبق اصل قرارداد' : ''))
-        +   '<button type="button" class="amd-k amd-kb" data-amdtbl="' + esc(mid) + '"><small>جدول بهای مؤثر</small><b>' + (eff.length ? toFa(eff.length) + ' ردیف' : 'خالی') + '</b><em>' + (eff.some(x => x.src) ? 'با تغییرات الحاقیه‌ها' : (eff.length ? 'دیدن جدول' : (ed ? 'افزودن ردیف' : ''))) + '</em></button>'
-        + '</div>';
+        + sumBar([[T.total ? amdTm(T.total) + ' <small>تومان</small>' : '—', 'مبلغ مؤثر', T.add ? 'اصل ' + amdTm(T.base) + (T.add > 0 ? ' + ' : ' − ') + amdTm(Math.abs(T.add)) : ''],
+          [E.end ? esc(toFa(E.end)) : '—', 'اتمام مؤثر', E.by && E.end !== E.base ? 'با الحاقیهٔ ' + esc(toFa(E.by)) : (E.base ? 'طبق اصل قرارداد' : '')],
+          [eff.length ? toFa(eff.length) + ' ردیف' : 'خالی', 'جدول بهای مؤثر', eff.some(x => x.src) ? 'با تغییرات الحاقیه‌ها' : (eff.length ? 'دیدن جدول' : (ed ? 'افزودن ردیف' : '')), '', 'data-amdtbl="' + esc(mid) + '"']], {fig: 1});
       /* ردیف‌های جدول بهای مؤثر روی خود کارت (نه فقط «۲ ردیف») */
       let tbl = '';
       if(eff.length){ const tot = eff.reduce((t, x) => t + (cbhMoney(x.p) || 0) * (cbhMoney(x.q) || 0), 0), hasQ = eff.some(x => cbhMoney(x.q));

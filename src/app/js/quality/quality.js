@@ -122,10 +122,7 @@
     const done = qc.irs.filter(r => r.insp && r.st !== QC_ST.cancel);
     const pass = done.length ? Math.round(100 * done.filter(r => r.st === QC_ST.ok).length / done.length) : null;
     const open = qc.ncrs.filter(n => n.st !== 'بسته'), late = open.filter(qcNcrLate).length;
-    const k = whKpi;
-    return '<div class="wh-kpis">' + k(toFa(qc.irs.filter(r => r.st === QC_ST.wait).length), 'در انتظار بازرسی', '', qc.irs.some(r => r.st === QC_ST.wait) ? 'run' : '')
-      + k(pass == null ? '—' : toFa(pass) + '٪', 'پذیرش در بازرسی', toFa(done.length) + ' بازرسی') + k(toFa(open.length), 'NCR باز', late ? toFa(late) + ' دیرکرد' : '', open.length ? 'bad' : '')
-      + k(toFa(qc.ncrs.filter(n => n.st === 'بسته').length), 'NCR بسته') + '</div>';
+    return sumBar([[toFa(qc.irs.filter(r => r.st === QC_ST.wait).length), 'در انتظار بازرسی', '', qc.irs.some(r => r.st === QC_ST.wait) ? 'run' : ''], [pass == null ? '—' : toFa(pass) + '٪', 'پذیرش در بازرسی', toFa(done.length) + ' بازرسی'], [toFa(open.length), 'NCR باز', late ? toFa(late) + ' دیرکرد' : '', open.length ? 'bad' : ''], [toFa(qc.ncrs.filter(n => n.st === 'بسته').length), 'NCR بسته']], {sw: 1});
   }
   function qcLists(){
     const mk = dlFill;
@@ -476,16 +473,13 @@
     const avgResp = resp.length ? Math.round(10 * resp.reduce((a, b) => a + b, 0) / resp.length) / 10 : null;
     const closed = NC.filter(n => n.st === 'بسته' && n.close), clo = closed.map(n => { try{ return Math.max(0, daysSince(n.date) - daysSince(n.close)); }catch(e){ return null; } }).filter(x => x != null);
     const avgClose = clo.length ? Math.round(clo.reduce((a, b) => a + b, 0) / clo.length) : null;
-    const kpi = pcKpi;
     const byC = new Map();
     I.forEach(r => { const k = r.ctr || '—'; const o = byC.get(k) || {n: 0, d: 0, ok: 0, ncr: 0, open: 0}; o.n++; if(r.insp){ o.d++; if(r.st === QC_ST.ok) o.ok++; } byC.set(k, o); });
     NC.forEach(n => { const k = n.ctr || '—'; const o = byC.get(k) || {n: 0, d: 0, ok: 0, ncr: 0, open: 0}; o.ncr++; if(n.st !== 'بسته') o.open++; byC.set(k, o); });
     const bySev = QC_SEV.map(s => ({k: s, v: NC.filter(n => (n.sev || 'عمده') === s).length, n: 0})).filter(x => x.v);
     const byD = new Map(); NC.forEach(n => { const k = n.disc || 'بدون رشته'; byD.set(k, (byD.get(k) || 0) + 1); });
     return '<div class="pc"><div class="pc-head"><div><b>گزارش کنترل کیفیت</b><small>' + toFa(I.length) + ' درخواست بازرسی · ' + toFa(NC.length) + ' NCR</small></div><button type="button" class="mini" data-qccsv="1">' + GT_I.dn + 'خروجی اکسل</button></div>'
-      + '<div class="pc-kpis">' + kpi('پذیرش در بازرسی', toFa(pass) + '٪', toFa(done.length) + ' بازرسی انجام‌شده', pass >= 80 ? 'ok' : pass >= 60 ? 'warn' : 'bad')
-      + kpi('در انتظار بازرسی', toFa(I.filter(r => r.st === QC_ST.wait).length), '') + kpi('NCR باز', toFa(open.length), late.length ? toFa(late.length) + ' دیرکرد' : '', open.length ? 'bad' : 'ok')
-      + kpi('میانگین پاسخ بازرسی', avgResp == null ? '—' : toFa(avgResp) + ' روز', '') + kpi('میانگین بستن NCR', avgClose == null ? '—' : toFa(avgClose) + ' روز', '') + kpi('NCR بحرانی باز', toFa(open.filter(n => n.sev === 'بحرانی').length), '', open.some(n => n.sev === 'بحرانی') ? 'bad' : 'ok') + '</div>'
+      + sumBar([[toFa(pass) + '٪', 'پذیرش در بازرسی', toFa(done.length) + ' بازرسی انجام‌شده', pass >= 80 ? 'ok' : pass >= 60 ? 'warn' : 'bad'], [toFa(I.filter(r => r.st === QC_ST.wait).length), 'در انتظار بازرسی'], [toFa(open.length), 'NCR باز', late.length ? toFa(late.length) + ' دیرکرد' : '', open.length ? 'bad' : 'ok'], [avgResp == null ? '—' : toFa(avgResp) + ' روز', 'میانگین پاسخ بازرسی'], [avgClose == null ? '—' : toFa(avgClose) + ' روز', 'میانگین بستن NCR'], [toFa(open.filter(n => n.sev === 'بحرانی').length), 'NCR بحرانی باز', '', open.some(n => n.sev === 'بحرانی') ? 'bad' : 'ok']], {fig: 1})
       + '<section class="pc-sec"><h4>به تفکیک پیمانکار</h4><div class="pc-tw"><table class="pc-t"><thead><tr><th>پیمانکار</th><th>بازرسی</th><th>پذیرش</th><th>NCR</th><th>باز</th></tr></thead><tbody>'
       + Array.from(byC.entries()).sort((a, b) => b[1].open - a[1].open || b[1].ncr - a[1].ncr).map(([k, o]) => { const p = o.d ? Math.round(100 * o.ok / o.d) : null;
           return '<tr><td><b>' + esc(k) + '</b></td><td>' + toFa(o.n) + '</td><td class="' + (p == null ? '' : p >= 80 ? 'ok' : p >= 60 ? 'warn' : 'bad') + '">' + (p == null ? '—' : toFa(p) + '٪') + '</td><td>' + toFa(o.ncr) + '</td><td class="' + (o.open ? 'bad' : '') + '">' + toFa(o.open) + '</td></tr>'; }).join('')

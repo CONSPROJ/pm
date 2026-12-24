@@ -207,12 +207,8 @@
       C.rows.filter(g => g.off).sort((a, b) => b.off - a.off).slice(0, 4).forEach(g => attn.push({g, t: toFa(g.off) + ' غیبت', c:'bad'}));
       C.rows.filter(g => g.disc).sort((a, b) => b.disc - a.disc).slice(0, 3).forEach(g => attn.push({g, t: toFa(g.disc) + ' انضباطی', c:'warn'}));
       C.rows.filter(g => g.otHrs).sort((a, b) => b.otHrs - a.otHrs).slice(0, 3).forEach(g => attn.push({g, t: toFa(crR1(g.otHrs)) + ' ساعت اضافه‌کاری', c:'ot'}));
-      h += '<div class="cr-kpis">'
-        + '<div class="cr-k"><u>نرخ حضور</u><b>' + toFa(rate) + '٪</b><span class="cr-bar"><i style="width:' + rate + '%"></i></span><small>' + toFa(T.days) + ' نفر-روز حضور · ' + toFa(T.off) + ' غیبت</small></div>'
-        + '<div class="cr-k"><u>نیرو در روز</u><b>' + toFa(avgHead) + '</b><small>میانگین · بیشینه ' + toFa(C.maxHead) + ' نفر</small></div>'
-        + '<div class="cr-k"><u>ساعت کارکرد</u><b>' + toFa(crR1(T.hrs)) + '</b><small>+ ' + toFa(crR1(T.ot)) + ' ساعت اضافه‌کاری</small></div>'
-        + '<div class="cr-k"><u>جمع دستمزد</u><b class="mn">' + (T.wage ? moneyFa(T.wage) : '—') + '</b><small>' + (T.wage ? 'ریال' : 'دریافتی روزانه ثبت نشده') + '</small></div>'
-        + '</div>'
+      h += sumBar([[toFa(rate) + '٪', 'نرخ حضور', toFa(T.days) + ' نفر-روز حضور، ' + toFa(T.off) + ' غیبت'], [toFa(avgHead), 'نیرو در روز', 'بیشینه ' + toFa(C.maxHead) + ' نفر'], [toFa(crR1(T.hrs)), 'ساعت کارکرد', T.ot ? toFa(crR1(T.ot)) + ' ساعت اضافه‌کاری' : ''],
+        [T.wage ? moneyFa(T.wage) : '—', 'جمع دستمزد', T.wage ? 'ریال' : 'دریافتی روزانه ثبت نشده']], {fig: 1})
         + (C.dates.length > 1 ? '<div class="cr-card"><div class="cr-ch"><b>حضور روزانه</b><span><i class="cr-lg on"></i>حاضر<i class="cr-lg off"></i>غایب</span></div>'
           + '<div class="cr-chart" dir="ltr">' + C.dates.map(d => {
               const on = C.perDay.get(d) || 0, off = C.offDay.get(d) || 0, wd = crWeekday(d);

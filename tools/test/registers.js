@@ -18,7 +18,7 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
   /* همهٔ دفترها: باز شود، دسته‌ها جمع بخورند و هیچ مقدار خامی دیده نشود */
   await as(ADM, DESK);
   for(const k of ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'mnt', 'vnd', 'trn', 'hov', 'con', 'rcn', 'kpi', 'mdr', 'mtg']){ await p.evaluate(k => regOpen(k), k); await p.waitForSelector('#regM .rv-g, #regM .rv-e');
-    const r = await p.evaluate(k => { const m = document.getElementById('regM'), E = regList(k).map(x => regEval(k, x)); return {raw: /undefined|NaN|\[object|null/.test(m.innerText), tiles: [...m.querySelectorAll('.rv-t:not(.late) b')].reduce((s, x) => s + +toEn(x.textContent), 0), n: E.length, flat: !!REG_FLOW[k].flat,
+    const r = await p.evaluate(k => { const m = document.getElementById('regM'), E = regList(k).map(x => regEval(k, x)); return {raw: /undefined|NaN|\[object|null/.test(m.innerText), tiles: [...m.querySelectorAll('.smy [data-rgg]:not([data-rgg="late"]) b')].reduce((s, x) => s + +toEn(x.textContent), 0), n: E.length, flat: !!REG_FLOW[k].flat,
       late: E.filter(e => e.g === 'act' && e.late > 0).every(e => m.querySelector('.rv-g.act [data-id="' + e.x.id + '"]'))}; }, k); ok(k + ': مقدار خام دیده نمی‌شود', !r.raw); ok(k + ': جمع دسته‌ها همهٔ موردهاست', r.flat || !r.n || r.tiles === r.n); ok(k + ': عقب‌افتاده‌ها بالا هستند', r.late);
     if(r.n){ await p.locator('#regM .rg-row').first().click(); await p.waitForSelector('#regM .rv-pg'); ok(k + ': برگه مقدار خام ندارد', !/undefined|NaN|\[object|null/.test(await p.innerText('#regM .rv-pg'))); } await p.evaluate(() => document.getElementById('regM').remove()); }
   /* نمودارها فیلتر هم هستند */

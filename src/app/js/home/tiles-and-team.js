@@ -76,7 +76,7 @@
   window.heroPick = function(){
     const mobile = !(window.matchMedia && matchMedia('(min-width:1180px)').matches), mx = mobile ? 4 : 5;
     let sel = htSel(mobile);
-    const m = fxModal('heroPickM', 'کاشی‌های بالای خانه', 'تا ' + toFa(mx) + ' کاشی برای ' + (mobile ? 'گوشی' : 'رایانه') + ' انتخاب کنید؛ فقط کاشی‌هایی که اجازه‌اش را دارید دیده می‌شوند. برای همین پروژه ذخیره می‌شود.');
+    const m = fxModal('heroPickM', 'عددهای بالای خانه', 'تا ' + toFa(mx) + ' عدد برای ' + (mobile ? 'گوشی' : 'رایانه') + ' انتخاب کنید؛ فقط بخش‌هایی که اجازه‌اش را دارید دیده می‌شوند. برای همین پروژه ذخیره می‌شود.');
     const B = m.querySelector('.fx-bd');
     const paint = () => { uiView(B, '<section class="dsh-g">' + HT_ALL.filter(([k]) => htOk(k)).map(([k, t]) => { const i = sel.indexOf(k);
         return '<label class="dsh-r' + (i !== -1 ? ' on' : '') + '"><span>' + (i !== -1 ? '<em class="ht-n">' + toFa(i + 1) + '</em>' : '') + t + '</span><input type="checkbox" data-htk="' + k + '"' + (i !== -1 ? ' checked' : '') + (i === -1 && sel.length >= mx ? ' disabled' : '') + '><i class="dsh-sw" aria-hidden="true"></i></label>'; }).join('') + '</section>'
@@ -85,7 +85,7 @@
     B.onchange = e => { const c = e.target.closest('[data-htk]'); if(!c) return; const k = c.dataset.htk; sel = c.checked ? sel.concat([k]).slice(0, mx) : sel.filter(x => x !== k); paint(); };
     B.onclick = e => {
       if(e.target.closest('[data-htreset]')){ try{ localStorage.removeItem(htPk()); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} return; }
-      if(e.target.closest('[data-htsave]')){ if(!sel.length){ try{ shrToast('دست‌کم یک کاشی انتخاب کنید'); }catch(er){} return; } try{ localStorage.setItem(htPk(), JSON.stringify(sel)); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('کاشی‌های خانه ذخیره شد'); }catch(er){} }
+      if(e.target.closest('[data-htsave]')){ if(!sel.length){ try{ shrToast('دست‌کم یکی را انتخاب کنید'); }catch(er){} return; } try{ localStorage.setItem(htPk(), JSON.stringify(sel)); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('عددهای خانه ذخیره شد'); }catch(er){} }
     };
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-heropick]'); if(b){ e.preventDefault(); e.stopPropagation(); window.heroPick(); return; }
@@ -105,18 +105,17 @@
     let pj = {}, pjN = 0, pgA = null; try{ pj = pjCur() || {}; pjN = pjMine().length; }catch(e){}
     try{ const S0 = pgSkills(); if(S0.length) pgA = Math.round(S0.reduce((a, x) => a + pgSkillPct(x), 0) / S0.length); }catch(e){}
     const K = [];
-    const k = (v, l, cls, attr) => K.push('<button type="button" class="h5-k' + (cls ? ' ' + cls : '') + '" ' + attr + '>' + (typeof v === 'number' ? '<b data-cnt="' + v + '">' + toFa(v) + '</b>' : '<b>' + v + '</b>') + '<span>' + l + '</span></button>');
-    /* کاشی‌ها از چیدمان خود نفر (یا پیش‌فرض نقشش) */
+    /* عددها از چیدمان خود نفر (یا پیش‌فرض نقشش) */
     { const sel = htSel(true), ctx = {tk, day, dDate, adm, prc: hmCan('write.prc') ? (function(){ try{ return homePrcStats(); }catch(e){ return null; } })() : null, AP, mobile: true};
       /* پیش‌فرض قدیمی: اگر چیزی منتظر تأیید نیست، به‌جایش فعالیت باز */
       sel.forEach(key => { let kk = key; if(kk === 'appr' && !AP.n && !(function(){ try{ return localStorage.getItem(htPk()); }catch(e){ return null; } })() && window.hmG.tasks()) kk = 'act';
-        const d = htData(kk, ctx); if(!d) return; k(d.v, d.l, d.warn ? 'warn' : d.hot ? 'bad' : '', d.attr); }); }
+        const d = htData(kk, ctx); if(d) K.push([typeof d.v === 'number' ? toFa(d.v) : d.v, d.l, '', d.warn ? 'warn' : d.hot ? 'bad' : '', d.attr]); }); }
     let h5ph = '', h5c = ''; try{ const HP = h3HeroPick(pj); h5ph = HP ? HP.h : ''; h5c = h3HeroCap(HP, 'h5-cap'); }catch(e){}
     return '<section class="h5 h3-a' + (h5ph ? ' h5-photo' : '') + '" style="--i:0;--h:' + pjHue(PJ.cur) + '">' + (h5ph ? '<div class="h5-ph" aria-hidden="true">' + h5ph + '</div>' : '')
-      + '<div class="h5-top"><button type="button" class="h5-cfg" data-heropick="1" title="چیدمان کاشی‌های بالا" aria-label="چیدمان کاشی‌های بالا">' + HT_CFG_I + '</button><div class="h5-hi"><small>' + (dayT ? HM_I.sun : HM_I.moon) + (pp ? wd + ' ' + toFa(pp[2]) + ' ' + FA_MONTHS[pp[1] - 1] : '') + '</small><h2><button type="button" class="h5-pjt" data-pjopen="1" title="معرفی پروژه">' + esc(((function(){ try{ return pjCur(); }catch(e){ return null; } })() || {}).name || 'خانه') + '</button></h2></div>' + (window.wxHeroHtml ? window.wxHeroHtml() : wxChipHtml()) + '</div>'
+      + '<div class="h5-top"><button type="button" class="h5-cfg" data-heropick="1" title="انتخاب عددهای بالا" aria-label="انتخاب عددهای بالا">' + HT_CFG_I + '</button><div class="h5-hi"><small>' + (dayT ? HM_I.sun : HM_I.moon) + (pp ? wd + ' ' + toFa(pp[2]) + ' ' + FA_MONTHS[pp[1] - 1] : '') + '</small><h2><button type="button" class="h5-pjt" data-pjopen="1" title="معرفی پروژه">' + esc(((function(){ try{ return pjCur(); }catch(e){ return null; } })() || {}).name || 'خانه') + '</button></h2></div>' + (window.wxHeroHtml ? window.wxHeroHtml() : wxChipHtml()) + '</div>'
       + '<button type="button" class="h5-pj" data-pjopen="1"><span class="h5-pc">' + pjCoverHtml(pj, 'h5-pcv') + '</span><span class="h5-pt"><b>' + esc(pj.name || 'پروژه') + '</b><small>' + esc([pj.status || '', pjN > 1 ? toFa(pjN) + ' پروژه' : ''].filter(Boolean).join(' · ') || 'پروژهٔ فعال') + '</small></span>'
       +   (pgA != null ? '<span class="h5-pg"><i style="width:' + pgA + '%"></i></span><em>' + toFa(pgA) + '٪</em>' : '') + '<span class="h5-pch">' + icon('caret-down') + '</span></button>'
-      + h5c + '<div class="h5-ks n' + K.length + '">' + K.join('') + '</div>'
+      + h5c + sumBar(K, {cls: 'inv two', all: 1})
       /* با صف «کارهای امروز من» در چیدمان، هشدار و کارتابل تأیید همان‌جا با دکمهٔ اقدام می‌آیند و اینجا تکرار نمی‌شوند */
       + (tqCtx.on ? '' : fx + AP.html) + '</section>';
   }
@@ -167,7 +166,7 @@
         + '<span class="tm-k"><i><b>' + toFa(x.open) + '</b>باز</i><i class="' + (x.late ? 'bad' : '') + '"><b>' + toFa(x.late) + '</b>دیرکرد</i><i><b>' + (pct == null ? '—' : toFa(pct) + '٪') + '</b>انجام</i></span>'
         + '<span class="tm-l">' + (x.last ? 'آخرین گزارش ' + esc(faDateLong(x.last) || x.last) : x.rep === 'na' ? '' : 'گزارشی در دو هفتهٔ اخیر نیست') + '</span></button>'; };
     const list = f === 'miss' ? R.filter(x => x.rep === 'no') : R;
-    const body = '<div class="tm-sum"><span><b>' + toFa(R.length) + '</b>نفر</span><span class="' + (need - sent ? 'bad' : 'ok') + '"><b>' + toFa(sent) + ' از ' + toFa(need) + '</b>گزارش امروز</span><span class="' + (lateT ? 'bad' : '') + '"><b>' + toFa(lateT) + '</b>کار عقب از موعد</span></div>'
+    const body = sumBar([[toFa(R.length), 'نفر'], need && [toFa(sent) + '<small>از ' + toFa(need) + '</small>', 'گزارش امروز', '', need - sent ? 'bad' : ''], [toFa(lateT), 'کار عقب از موعد', '', 'bad']])
       + (f === 'miss' ? '<div class="tm-f"><span>فقط کسانی که امروز گزارش نداده‌اند</span><button type="button" class="mini" data-tmall>همه</button></div>' : '')
       + (list.length ? '<div class="tm-l2">' + list.map(row).join('') + '</div>' : '<div class="arc-none"><b>' + (R.length ? 'همه گزارش داده‌اند' : 'زیرمجموعه‌ای در چارت ندارید') + '</b><small>' + (R.length ? '' : 'افراد زیرمجموعه از «چارت سازمانی» تعیین می‌شوند.') + '</small></div>');
     const m = fxModal('tmM', all ? 'تیم پروژه' : 'تیم من', all ? 'همهٔ افراد پروژه' : 'افراد زیرمجموعهٔ شما در چارت سازمانی', body, true);

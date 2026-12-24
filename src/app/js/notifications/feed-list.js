@@ -240,13 +240,13 @@
     return '<div class="nr' + (x.seen ? '' : ' new') + (isCr ? ' crit' + (crSev ? ' ' + crSev : '') : '') + (hz ? ' hse hs-' + (hz.sev || 'low') : '') + (feedOpen.has(String(x.fid)) ? ' open' : '') + '" style="--c:' + (FEED_COLOR[x.dcat] || 'var(--sky)') + ';--i:' + Math.min(i || 0, 12) + '" data-fid="' + esc(x.fid) + '" role="button" tabindex="0" aria-expanded="' + feedOpen.has(String(x.fid)) + '"'
       + (goto ? ' data-goto-kind="' + esc(x.goto.kind) + '" data-goto-id="' + esc(x.goto.id || 'general') + '" data-goto-who="' + esc(x.goto.who || '') + '"' + (x.openCm ? ' data-goto-cm="1"' : '') : '') + '>'
       + '<div class="nr-h">'
-      + (hz ? '<span class="ict m nr-ic nr-hic">' + HSE_ICO + '</span>'
+      + (hz ? '<span class="ict m h-green">' + HSE_ICO + '</span>'
         : isCr && crWho ? '<span class="nr-av nr-cav" title="' + esc(crWho) + '">' + (function(){ try{ const ic = (typeof window.isContractorName === 'function' ? window.isContractorName(crWho) : !!(window.avaOrg && window.avaOrg(crWho))); if(ic && window.ctrAva) return window.ctrAva(crWho); }catch(e){} return avatarHtml(crWho, '', true); })() + '</span>'
         : ppl && x.dcat !== 'critical' ? '<span class="nr-av nr-av2">' + ppl.slice(0, 2).map(n => avatarHtml(n, '', true)).join('') + '<i>' + (FEED_ICON[x.dcat] || '') + '</i></span>'
         : whoF && x.dcat !== 'critical' ? '<span class="nr-av">' + avatarHtml(whoF, '', true) + '<i>' + (FEED_ICON[x.dcat] || '') + '</i></span>'
         /* کار خودم روی یک سند (صورت وضعیت، قرارداد…): عکس طرف همان سند (پیمانکار) با نشان نوع اعلان، به‌جای آیکن خالی */
         : (function(){ const pty = feedPartyOf(x); return pty ? '<span class="nr-av nr-pav" title="' + esc(pty) + '">' + (window.ctrAva ? window.ctrAva(pty) : avatarHtml(pty, '', true)) + '<i>' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</i></span>' : ''; })()
-          || '<span class="ict m nr-ic">' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</span>')
+          || '<span class="ict m">' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</span>')
       + '<span class="nr-b"><span class="nr-l1">' + line1 + (grp.length ? ' <em>' + toFa(grp.length + 1) + ' پیام</em>' : '') + '</span>' + (hz ? '<small>' + esc(metaH) + '</small>' : meta ? '<small' + (quote ? ' class="q"' : '') + '>' + esc(crSev ? meta.split(faDur(x.od)).join('').split(toFa(x.od) + ' روز').join('').replace(/ · \s*·/g, ' ·').replace(/\s{2,}/g, ' ').trim() : meta) + '</small>' : '') + '</span>'
       + '<span class="nr-r">' + (crSev ? '<em class="nr-sev">' + esc(x.od >= 60 ? faDur(x.od) : toFa(x.od) + ' روز') + '</em>' : '<time>' + esc(tm) + '</time>') + '<i class="nr-chev" aria-hidden="true"></i></span></div>'
       + '<div class="nr-x">' + (tx ? '<p class="nr-msg">' + esc(quote ? '«' + tx + '»' : tx) + '</p>' : '')
@@ -328,6 +328,7 @@
     site: HSE_ICO,
     news: icon('check'),
     doc: icon('file-text')};
+  const FPK_HUE = {exec: 'clay', minute: 'rose', site: 'green', news: 'slate', statement: 'gold', contract: 'gold', letter: 'rose', design: 'blue'};
   const FPK_TONE = {exec: 'alert', minute: 'vi', site: 'warn', news: 'ok', statement: 'sky', contract: 'warn', letter: 'sky', design: 'vi'};
   const fpkDays = d => d >= 60 ? faDur(d) : toFa(d) + ' روز';
   function fpkHtml(o){
@@ -341,7 +342,7 @@
     const bar = o.bar && (o.bar[0] + o.bar[1]) ? '<span class="nr-sbar"><i style="width:' + Math.round(o.bar[0] * 100 / (o.bar[0] + o.bar[1])) + '%"></i></span>' : '';
     let h = '<section class="nr-pk t-' + tone + (open ? ' open' : '') + (o.quiet ? ' quiet' : '') + '" data-pk="' + esc(o.key) + '">'
       + '<button type="button" class="nr-pkh" data-fpk="' + esc(o.key) + '" aria-expanded="' + open + '">'
-      + '<span class="nr-pki">' + (FPK_ICO[o.kind] || FPK_ICO.doc) + '</span>'
+      + '<span class="ict nr-pki h-' + (FPK_HUE[o.kind] || 'slate') + '">' + (FPK_ICO[o.kind] || FPK_ICO.doc) + '</span>'
       + '<span class="nr-pkt"><b>' + esc(o.title) + '</b><small>' + (o.sub || '') + '</small>' + bar + '</span>'
       + (faces.length ? '<span class="nr-pkf" aria-hidden="true">' + faces.map(fpkFace).join('') + '</span>' : '')
       + (o.quiet ? '' : '<span class="nr-pkn' + (unseen ? '' : ' dim') + '">' + toFa(o.n) + '</span>')

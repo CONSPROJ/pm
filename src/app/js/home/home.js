@@ -150,7 +150,7 @@
      ردیفی که به پهلو اسکرول می‌خورد، لبه‌ای که هنوز محتوا دارد را محو نشان می‌دهد (hs-s: سمت شروع، hs-e: سمت پایان).
      کلاس فقط وقتی عوض شود نوشته می‌شود؛ بررسی با اسکرول همان ردیف و هر ۱٫۵ ثانیه برای ردیف‌های دیده‌شده. */
   (function(){
-    const SEL = '.hdb2-vs, .jump-bar, .aq-ch, .ws-hq, .tkc-chips, .kind-caps, .wk-filters, .phb-n, .phb-sub, .ctx-nav, .ac-nav, .phb-cs, .phb-fs2, .tms-tabs, .dk-track, .pf3-nav, .hsl-f, .arc-tabs, .arc-chips, .af-nav';
+    const SEL = '.hdb2-vs, .jump-bar, .aq-ch, .ws-hq, .kind-caps, .wk-filters, .phb-n, .phb-sub, .ctx-nav, .ac-nav, .phb-cs, .phb-fs2, .tms-tabs, .dk-track, .pf3-nav, .hsl-f, .arc-tabs, .arc-chips, .af-nav';
     const upd = e => { const sw = e.scrollWidth, cw = e.clientWidth; let s0 = false, e0 = false;
       if(sw > cw + 6){ const x = Math.abs(e.scrollLeft); s0 = x > 4; e0 = x + cw < sw - 4; }
       if(e.classList.contains('hs-s') !== s0) e.classList.toggle('hs-s', s0);

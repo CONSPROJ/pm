@@ -33,7 +33,6 @@
       if(it.date && dk.has(dayKey(faDateOf(it.date) || ''))) bNew++;
       (it.events || []).forEach(ev => { if(ev.type === 'رفع' && ev.date && dk.has(dayKey(faDateOf(ev.date) || ''))) bFix++; }); })); }catch(e){}
     let pgA = null; try{ const S0 = pgSkills(); if(S0.length) pgA = Math.round(S0.reduce((t, x) => t + pgSkillPct(x), 0) / S0.length); }catch(e){}
-    const k = rxKpi;
     /* نشانه‌های کوتاه به‌جای جمله‌های بلند */
     const sig = [];
     if(trend != null && Math.abs(trend) >= 5) sig.push(['نیرو ' + (trend > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(trend)) + '٪', trend > 0 ? 'ok' : 'warn', 'نیمهٔ دوم دوره نسبت به نیمهٔ اول']);
@@ -51,13 +50,9 @@
         + (dd != null ? '<em class="' + (dd < 0 ? 'bad' : dd <= 2 ? 'warn' : '') + '">' + (dd < 0 ? faDur(dd) + ' گذشته' : dd === 0 ? 'امروز' : faDur(dd) + ' دیگر') + '</em>' : '') + '</button>'; };
     return '<section class="rx" id="secExec">'
       + '<div class="rx-h"><b>خلاصهٔ مدیریتی</b><small>' + rangeName() + ' · ' + toFa(D.length) + ' روز</small></div>'
-      + '<div class="rx-ks">'
-      /* ۸۵۸: میانگین و اوج نیرو در شاخص‌های بالای گزارش آمده‌اند؛ اینجا فقط کار و مانع */
-      +   (pgA != null ? k('پیشرفت فیزیکی', toFa(pgA) + '٪', 'میانگین تخصص‌ها', 'pg') : '')
-      +   k('فعالیت تمام‌شده', toFa(done.length), 'در همین دوره', done.length ? 'ok' : '')
-      +   k('از موعد گذشته', toFa(late.length), 'فعالیت باز', late.length ? 'bad' : 'ok')
-      +   k('موانع', toFa(bNew) + ' تازه · ' + toFa(bFix) + ' رفع', bOpen ? toFa(bOpen) + ' باز' : 'مانع بازی نیست', bOpen ? 'warn' : '')
-      + '</div>'
+      + /* ۸۵۸: میانگین و اوج نیرو در شاخص‌های بالای گزارش آمده‌اند؛ اینجا فقط کار و مانع */
+        sumBar([pgA != null && [toFa(pgA) + '٪', 'پیشرفت فیزیکی', 'میانگین تخصص‌ها'], [toFa(done.length), 'فعالیت تمام‌شده', 'در همین دوره'], [toFa(late.length), 'از موعد گذشته', 'فعالیت باز', late.length ? 'bad' : ''],
+        [toFa(bNew), 'مانع تازه', toFa(bFix) + ' رفع‌شده، ' + toFa(bOpen) + ' باز', bOpen ? 'warn' : '']], {fig: 1})
       + (sig.length ? '<div class="rx-sig">' + sig.map(x => '<span class="' + x[1] + '" title="' + esc(x[2]) + '">' + x[0] + '</span>').join('') + '</div>' : '')
       + '<div class="rx-cols' + (done.length ? '' : ' one') + '">'
       +   '<div class="rx-c"><div class="rx-ch">پیش رو<small>موعد تا ' + (ahead === 7 ? 'هفتهٔ آینده' : 'سی روز آینده') + '</small><i>' + toFa(next.length) + '</i></div>'
@@ -81,16 +76,10 @@
       if(pl.length) return pl.filter(e => dk.has(dayKey(e.date || ''))).reduce((t, e) => t + moneyNum(e.amount), 0);
       const x = payLastDate(r); return (x && dk.has(dayKey(x)) && isPaid(r)) ? (paidOf(r) || moneyNum(pick(r,AD.sAmount)) || 0) : 0; };
     const paidL = (a.statements || []).filter(r => payAmt(r) > 0), paid = paidL.reduce((t, r) => t + payAmt(r), 0);
-    const k = rxKpi;
     return '<section class="rx rx-adm" id="secAdmSum">'
       + '<div class="rx-h"><b>مالی و اداری دوره</b><button type="button" class="rx-open" data-rxadm="1">گزارش کامل مالی و اداری ›</button></div>'
-      + '<div class="rx-ks">'
-      +   k('صورت وضعیت تازه', toFa(cnt('statement', a.statements)))
-      +   k('قرارداد تازه', toFa(cnt('contract', a.contracts)))
-      +   k('نامه', toFa(cnt('letter', a.letters)))
-      +   k('صورتجلسه', toFa(cnt('minute', a.minutes)))
-      +   k('پرداخت در دوره', paid ? esc(arToman(paid)) + ' <small>تومان</small>' : '—', paidL.length ? toFa(paidL.length) + ' سند' : 'پرداختی ثبت نشده', paid ? 'ok' : '')
-      + '</div></section>'
+      + sumBar([[toFa(cnt('statement', a.statements)), 'صورت وضعیت تازه'], [toFa(cnt('contract', a.contracts)), 'قرارداد تازه'], [toFa(cnt('letter', a.letters)), 'نامه'], [toFa(cnt('minute', a.minutes)), 'صورتجلسه'],
+        [paid ? esc(arToman(paid)) + '<small>تومان</small>' : '—', 'پرداخت در دوره', paidL.length ? toFa(paidL.length) + ' سند' : 'پرداختی ثبت نشده']], {fig: 1}) + '</section>'
       + '<div class="ar-sec-h" id="secReceivable"><span class="ict m ic">' + AR_I.money + '</span><h3>مطالبات و تطویل پرداخت</h3></div>'
       + receivablesHtml(a.statements);
   }
@@ -594,19 +583,9 @@
     dueB.week.sort((x, y) => y.dd - x.dd);
     const dueTot = dueB.late.length + dueB.week.length + dueB.later.length + dueB.none;
 
-    // ---- کاشی‌های کلیدی ----
-    const tile = (cls, ic, lbl, big, sub) => '<div class="ark ' + cls + '"><span class="ark-ic">' + ic + '</span>'
-      + '<span class="ark-l">' + lbl + '</span><b>' + big + '</b><small>' + sub + '</small></div>';
     /* part: «fin» فقط نمودارهای پولی، «dcc» نمودارهای گردش و موعد اسناد؛ بدون part همه (مثل قبل) */
     const P = k => !part || part === k;
-    let h = part ? '' : '<div class="ar-kpis">'
-      + tile('', AR_I.money, 'مبلغ صورت وضعیت‌ها', arMoneyHtml(tAmount / 10), toFa(stmts.length) + ' صورت وضعیت · تومان')
-      + tile('ok', AR_I.paid, 'پرداخت‌شده', toFa(pctPaid) + '٪', arToman(tPaid) + ' تومان')
-      + tile(tRest ? 'bad' : 'ok', AR_I.money, 'مطالبات', arMoneyHtml(tRest / 10), toFa(openSt) + ' سند در انتظار پرداخت')
-      + tile('', AR_I.doc, 'قراردادها', toFa(conts.length), cAmount ? arToman(cAmount) + ' تومان' : 'بدون مبلغ')
-      + tile(inFlow ? 'warm' : '', AR_I.flow, 'در جریان رسیدگی', toFa(inFlow), rejN ? toFa(rejN) + ' رد شده' : 'صورت وضعیت و قرارداد')
-      + tile(dueB.late.length ? 'bad' : 'ok', AR_I.due, 'موعد گذشته', toFa(dueB.late.length), toFa(dueB.week.length) + ' مورد تا یک هفته')
-      + '</div>';
+    let h = part ? '' : sumBar([[arMoneyHtml(tAmount / 10), 'مبلغ صورت وضعیت‌ها', toFa(stmts.length) + ' صورت وضعیت · تومان', ''], [toFa(pctPaid) + '٪', 'پرداخت‌شده', arToman(tPaid) + ' تومان', 'ok'], [arMoneyHtml(tRest / 10), 'مطالبات', toFa(openSt) + ' سند در انتظار پرداخت', tRest ? 'bad' : 'ok'], [toFa(conts.length), 'قراردادها', cAmount ? arToman(cAmount) + ' تومان' : 'بدون مبلغ', ''], [toFa(inFlow), 'در جریان رسیدگی', rejN ? toFa(rejN) + ' رد شده' : 'صورت وضعیت و قرارداد', inFlow ? 'warm' : ''], [toFa(dueB.late.length), 'موعد گذشته', toFa(dueB.week.length) + ' مورد تا یک هفته', dueB.late.length ? 'bad' : 'ok']], {fig: 1});
     if(part === 'fin'){ try{ h += cfTrendHtml(stmts); }catch(e){} }
 
     h += '<div class="ar-charts" id="secCharts">';

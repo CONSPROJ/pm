@@ -93,9 +93,9 @@
       const byTy = [['ctr', live.filter(e => e.ty === 'ctr').length], ['sup', live.filter(e => e.ty === 'sup').length], ['cons', live.filter(e => e.ty === 'cons').length], ['emp', live.filter(e => e.ty === 'emp').length], ['own', live.filter(e => e.own).length]];
       const top = live.slice().sort((a, b) => (b.n + b.docs + b.inf.nc * 3) - (a.n + a.docs + a.inf.nc * 3)).slice(0, 6);
       const need = live.filter(e => e.inf.score < 5).sort((a, b) => (b.n + b.docs) - (a.n + a.docs)).slice(0, 6);
-      const tile = (k, t, n, ty) => '<button type="button" class="phb-tile" data-phgo="' + k + '" style="--c:' + (TYC[ty] || 'var(--hs-slate)') + '"><b>' + toFa(n) + '</b><span>' + t + '</span></button>';
+      const cntT = (k, t, n) => n && [toFa(n), t, '', '', 'data-phgo="' + k + '"'];
       body = '<div class="phb-ov">'
-        + '<div class="phb-tiles">' + tile('ty:', 'همهٔ طرف‌ها', live.length, 'ctr') + byTy.map(([k, n]) => tile('ty:' + k, ctrTypeLabel(k), n, k)).join('') + tile('staff', 'پرسنل پروژه', staff.length, 'staff') + '</div>'
+        + sumBar([cntT('ty:', 'طرف پروژه', live.length)].concat(byTy.map(([k, n]) => cntT('ty:' + k, ctrTypeLabel(k), n)), [cntT('staff', 'پرسنل پروژه', staff.length)]))
         + '<div class="phb-row2">'
         +   '<section class="phb-card phb-health"><h4>سلامت داده‌ها</h4><div class="phb-hb"><span class="phb-big" style="--p:' + avg + '"><b>' + toFa(avg) + '٪</b><small>کامل بودن پرونده‌ها</small></span><div class="phb-hl">'
         +     [['part', 'پروندهٔ ناقص', cnt.part, 'w'], ['tel', 'بی‌شمارهٔ تماس', cnt.tel, 'w'], ['ct', 'بی‌قرارداد', cnt.ct, ''], ['ok', 'پروندهٔ کامل', cnt.ok, 'ok']].map(([f, t, n, c]) => '<button type="button" class="phb-hr ' + c + '" data-phgo="f:' + f + '"><span>' + t + '</span><b>' + toFa(n) + '</b></button>').join('')

@@ -113,7 +113,6 @@
     /* کارت شخص: اقدام‌ها و خلاصهٔ کارها */
     const ph = (function(){ try{ return sphShown(name); }catch(e){ return ''; } })();
     /* کارت شخص v4: اقدام‌ها (آیکن کوچک)، نوار شاخص‌ها، و سه زبانه: خلاصه / کارها و تقویم / گزارش‌ها */
-    const kp = (n, l, cls, go) => '<button type="button" class="pv-k' + (cls ? ' ' + cls : '') + '" data-ktgo="' + go + '"><b>' + toFa(n) + '</b><u>' + l + '</u></button>';
     let h = '<section class="pc2 pv">'
       + '<div class="pc2-acts">'
       +   (ph ? '<a class="pc2-a pri" href="tel:' + esc(telOf(ph)) + '">' + CTC_I.tel + '<span>تماس</span></a>' : '')
@@ -123,7 +122,7 @@
       + '</div>'
       + '<div class="pv-kpi">'
       +   '<div class="pv-pr"><span class="pv-ring" style="--p:' + pct + '"><b>' + toFa(pct) + '<small>٪</small></b></span><span><b>' + toFa(m.done) + ' از ' + toFa(m.all) + '</b><u>کار انجام‌شده</u></span></div>'
-      +   '<div class="pv-ks">' + kp(m.open, 'باز', '', 'mine') + kp(m.warn, 'بحرانی', m.warn ? 'bad' : '', 'mine') + kp(m.soon, 'تا ۷ روز', m.soon ? 'warn' : '', 'mine') + kp(m.late, 'دیرکرد', m.late ? 'bad' : '', 'mine') + '</div>'
+      +   sumBar([[toFa(m.open), 'کار باز', '', '', 'data-ktgo="mine"'], [toFa(m.warn), 'بحرانی', '', m.warn ? 'bad' : '', 'data-ktgo="mine"'], [toFa(m.soon), 'تا ۷ روز', '', m.soon ? 'warn' : '', 'data-ktgo="mine"'], [toFa(m.late), 'دیرکرد', '', m.late ? 'bad' : '', 'data-ktgo="mine"']])
       + '</div></section>';
     /* اسناد مرتبط با شخص — ثبت‌کننده (مهندس)، بررسی‌کنندهٔ داخلی یا عضو تیم انجام؛ همان کاشی‌ها و فهرست کارت پیمانکار */
     const pvD = (function(){ try{

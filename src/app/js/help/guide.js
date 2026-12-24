@@ -70,7 +70,7 @@
     let bg = document.getElementById('helpCenter');
     if(!bg){
       bg = document.createElement('div'); bg.id = 'helpCenter'; bg.className = 'hc-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', 'راهنمای سامانه');
-      bg.innerHTML = '<div class="hc-sh"><div class="hc-top"><span class="hc-logo">' + HM_I.help + '</span><span class="hc-tt"><b>راهنمای کامل سامانه</b><small>هر بخش کجاست و قدم‌به‌قدم چطور کار می‌کند</small></span><button type="button" class="hc-x" data-hcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><label class="hc-q">' + HM_I.search + '<input type="search" data-hcq placeholder="دنبال چه می‌گردید؟ مثلاً حواله، NCR، مرخصی…"></label>'
+      bg.innerHTML = '<div class="hc-sh"><div class="hc-top"><span class="ict l">' + HM_I.help + '</span><span class="hc-tt"><b>راهنمای کامل سامانه</b><small>هر بخش کجاست و قدم‌به‌قدم چطور کار می‌کند</small></span><button type="button" class="hc-x" data-hcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><label class="hc-q">' + HM_I.search + '<input type="search" data-hcq placeholder="دنبال چه می‌گردید؟ مثلاً حواله، NCR، مرخصی…"></label>'
         + '<div class="hc-acts"><button type="button" data-hcintro="1">' + HM_I.show + 'معرفی تصویری</button><button type="button" data-hctour="1">' + HM_I.compass + 'راهنمای روی صفحه</button></div>'
         + '<div class="hc-list"></div></div>';
       document.body.appendChild(bg);

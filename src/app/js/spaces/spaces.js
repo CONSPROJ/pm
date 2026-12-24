@@ -175,11 +175,7 @@
     let n = 0, a = 0; const c = {free: 0, res: 0, pre: 0, sold: 0}; let aS = 0;
     spFloors().forEach(f => (f.units || []).forEach(u => { n++; const o = sp.units.get(u) || {}; const st = o.st || 'free'; c[st] = (c[st] || 0) + 1;
       const ar = +o.area || 0; a += ar; if(st === 'sold' || st === 'pre') aS += ar; }));
-    const k = (v, l, s, cl) => '<div class="wh-k ' + (cl || '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
-    return '<div class="wh-kpis">' + k(toFa(spFloors().length), 'طبقه', toFa(spFloors().reduce((s, f) => s + spZonesOwn(f.key).length, 0) + spZonesOwn('*').length) + ' فضای غیر واحد')
-      + k(toFa(n), 'واحد', a ? toFa(Math.round(a).toLocaleString('en-US')) + ' m²' : '')
-      + k(toFa(c.sold + c.pre), 'فروخته و پیش‌فروش', aS ? toFa(Math.round(aS).toLocaleString('en-US')) + ' m²' : '', c.sold + c.pre ? 'ok' : '')
-      + k(toFa(c.free + c.res), 'آزاد و رزرو', c.res ? toFa(c.res) + ' رزرو' : '', '') + '</div>';
+    return sumBar([[toFa(spFloors().length), 'طبقه', toFa(spFloors().reduce((s, f) => s + spZonesOwn(f.key).length, 0) + spZonesOwn('*').length) + ' فضای غیر واحد'], [toFa(n), 'واحد', a ? toFa(Math.round(a).toLocaleString('en-US')) + ' m²' : ''], [toFa(c.sold + c.pre), 'فروخته و پیش‌فروش', aS ? toFa(Math.round(aS).toLocaleString('en-US')) + ' m²' : '', c.sold + c.pre ? 'ok' : ''], [toFa(c.free + c.res), 'آزاد و رزرو', c.res ? toFa(c.res) + ' رزرو' : '']], {sw: 1});
   }
   function spChip(u){
     const o = sp.units.get(u) || {}, st = spStOf(o.st);

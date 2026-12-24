@@ -262,13 +262,7 @@
       : '<div class="empty">داده‌ای نیست.</div>';
 
     // بیشترین و کمترین
-    const stats = '<div class="rc-stats">'
-      + '<span class="rc-st"><u>میانگین روزانه</u><b>' + toFa(avg) + ' نفر</b></span>'
-      + '<span class="rc-st hi"><u>بیشترین</u><b>' + toFa(hi.men) + ' نفر</b>'
-      +   '<em>' + esc(dayLabel(hi.d)) + '</em></span>'
-      + '<span class="rc-st lo"><u>کمترین</u><b>' + toFa(lo.men) + ' نفر</b>'
-      +   '<em>' + esc(dayLabel(lo.d)) + '</em></span>'
-      + '</div>';
+    const stats = sumBar([[toFa(avg) + ' نفر', 'میانگین روزانه'], [toFa(hi.men) + ' نفر', 'بیشترین', esc(dayLabel(hi.d))], [toFa(lo.men) + ' نفر', 'کمترین', esc(dayLabel(lo.d))]]);
 
     return '<div class="tcal rchart open" id="secRange"><button type="button" class="tcal-toggle"><span class="tt-ico">' + icon('chart-bar') + '</span><b>' + ('روند ' + rangeName()) + '</b>'
       +   '<span class="tt-n">' + toFa(dates.length) + ' روز</span>'

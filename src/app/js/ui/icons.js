@@ -14,7 +14,7 @@
   };
   /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (vg…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
   const CATS = {
-    fol: ['rose', 'bell', 'alert rem fine'],
+    fol: ['violet', 'bell', 'alert rem fine'],
     fld: ['clay', 'hard-hat', 'dly apv tasks crew wrk gl iss'],
     pln: ['indigo', 'calendar-dots', 'pgp sch la fc rsk mtg'],
     qhs: ['green', 'seal-check', 'qc itp con hse ptw'],
@@ -26,7 +26,7 @@
     prj: ['teal', 'door-open', 'pln sp hov myu'],
     etc: ['slate', 'squares-four', ''],
     dfin: ['gold', 'handshake', 'contract statement'],
-    dlet: ['rose', 'envelope-simple', 'letter minute'],
+    dlet: ['violet', 'envelope-simple', 'letter minute'],
     dtec: ['blue', 'compass-tool', 'design trn'],
     darc: ['slate', 'archive', 'archive chore'],
     vg1: ['clay', 'hard-hat', 'v:intro v:org v:daily v:hr v:crew v:atn v:dly'],
@@ -44,8 +44,8 @@
     gold: 'money coins star trophy lightning sun sparkle thumbs-up',
     amber: 'file-zip briefcase wall file-ppt',
     red: 'warning warning-octagon warning-circle prohibit fire file-pdf file-x trash calendar-x',
-    rose: 'palette heart paint-brush camera chat-circle chats-circle',
-    violet: 'users user user-plus identification-card share-network circles-three',
+    rose: 'palette heart paint-brush camera',
+    violet: 'users user user-plus chat-circle chats-circle identification-card share-network circles-three',
     indigo: 'question map-pin file-video',
     slate: 'archive table chart-bar'
   }).forEach(([h, L]) => L.split(' ').forEach(n => { IC_HUE[n] = h; }));

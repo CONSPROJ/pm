@@ -199,10 +199,7 @@
     const oldest = openReqs.reduce((m, r) => { let d = 0; try{ d = daysSince(r.date) || 0; }catch(e){} return Math.max(m, d); }, 0);
     const hotN = cnt('hot');
     return '<div class="prl wh-in">'
-      + '<div class="wh-kpis">' + wsKpi(toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل')
-        + wsKpi(toFa(cnt('open')), 'قلم باز', '', cnt('open') ? 'run' : '')
-        + wsKpi(toFa(hotN), 'قلم بحرانی', '', hotN ? 'bad' : '')
-        + wsKpi(oldest ? toFa(oldest) + ' روز' : '—', 'قدیمی‌ترین باز', '', oldest > 7 ? 'warn' : '') + '</div>'
+      + sumBar([[toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل'], oldest && [toFa(oldest) + ' روز', 'از قدیمی‌ترین درخواست باز', '', oldest > 7 ? 'warn' : '']], {sw: 1})
       + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label></div>'
       + '<div class="arc-chips">' + [['open','باز'],['hot','بحرانی'],['bought','خریداری‌شده'],['all','همه']].map(([k, l]) => '<button type="button" class="' + (f === k ? 'on' : '') + (k === 'hot' && hotN ? ' hot' : '') + (!cnt(k) && k !== 'all' ? ' is-zero' : '') + '" data-prf="' + k + '">' + l + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
       + (reqs.length ? reqs.map(r => {

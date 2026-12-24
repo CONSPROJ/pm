@@ -166,7 +166,7 @@
   function fxqListHtml(P){
     const op = P.filter(x => fxqSt(x) === 'open').length, fx = P.filter(x => fxqSt(x) === 'fixed').length, lt = P.filter(fxqLate).length, pg = P.filter(x => fxqT(x) === 'prog').length;
     const V = P.filter(fxqVis).sort((a, b) => fxqLate(b) - fxqLate(a) || (fxqSt(a) === 'ok') - (fxqSt(b) === 'ok') || (a.o.pr === 'h' ? 0 : 1) - (b.o.pr === 'h' ? 0 : 1) || String(b.o.d || '').localeCompare(String(a.o.d || '')));
-    return '<div class="fxq-kpi"><div class="k-o"><b>' + toFa(op) + '</b><small>باز</small></div><div class="k-f"><b>' + toFa(fx) + '</b><small>منتظر تأیید</small></div><div class="k-l' + (lt ? ' hot' : '') + '"><b>' + toFa(lt) + '</b><small>دیرکرد</small></div><div class="k-p"><b>' + toFa(pg) + '</b><small>نقطهٔ پیشرفت</small></div></div>'
+    return sumBar([[toFa(op), 'باز'], [toFa(fx), 'منتظر تأیید', '', 'run'], [toFa(lt), 'دیرکرد', '', 'bad'], [toFa(pg), 'نقطهٔ پیشرفت']])
       + (V.length ? '<div class="fxq-ls">' + V.map(p => { const t = fxqT(p), st = fxqSt(p), n = fxqNum(P, p), sh = (p.o.sh || []).length;
           return '<button type="button" class="fxq-li" data-fxpin="' + esc(p.id) + '" data-fxqfocus="1"><span class="fxq-dot t-' + t + (st ? ' s-' + st : '') + '" style="--c:' + FXQ_T[t].c + '">' + (st === 'ok' ? icon('check') : toFa(n)) + '</span>'
             + '<span class="fxq-lt"><b>' + esc(p.o.n || (FXQ_T[t].tt + ' ' + toFa(n))) + '</b><small>' + esc([t === 'prog' ? (sh ? toFa(sh) + ' عکس' : 'بدون عکس') : p.o.who, p.o.due ? 'مهلت ' + toFa(p.o.due) : '', !p.o.due && p.o.d ? toFa(p.o.d) : ''].filter(Boolean).join(' · ')) + '</small></span>'

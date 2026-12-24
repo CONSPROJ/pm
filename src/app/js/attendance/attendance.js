@@ -226,15 +226,9 @@
     all.forEach(x => { const c = x.st.c; if(['ok', 'late', 'in', 'warn'].indexOf(c) !== -1) cnt.pr++; if(c === 'in') cnt.in++; if(x.late) cnt.late++; if(c === 'lv' || c === 'ms') cnt.lv++; if(c === 'ab' || (c === 'none' && td)) cnt.ab++; if(x.dur) tot += x.dur; });
     const rows = all.filter(x => axFltOk(atn.flt, atn.flt === 'late' ? (x.late ? 'late' : '-') : x.st.c));
     if(mode === 'rep') rows.sort((a, b) => ((a.i == null) - (b.i == null)) || ((a.i || 0) - (b.i || 0)) || a.p.n.localeCompare(b.p.n, 'fa'));
-    const tile = (f, c, t, v, sub) => '<button type="button" class="ax-k ' + c + (atn.flt === f ? ' on' : '') + '" data-axflt="' + f + '"><small>' + t + '</small><b>' + toFa(v) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</button>';
     const pct = cnt.all ? Math.round(cnt.pr / cnt.all * 100) : 0;
-    /* ۸۶۱: در میز کار همان نوار شاخص مشترک (شاخص = فیلتر)؛ در گزارش، کاشی‌های گزارش می‌مانند */
-    const kt = (f, c, t, v, sub) => wsKpi(toFa(v), t, sub, (c === 'late' && v ? 'warn' : c === 'ab' && v ? 'bad' : '') + (atn.flt === f ? ' on' : ''), 'data-axflt="' + f + '"');
-    const kpi = mode === 'rec' ? '<div class="wh-kpis ax-wk6">' + kt('', 'all', 'کل پرسنل', cnt.all, axOff(d) ? 'روز تعطیل' : '') + kt('pr', 'ok', 'حاضر', cnt.pr, toFa(pct) + '٪ حضور') + kt('in', 'in', 'در محل کار', cnt.in, '')
-      + kt('late', 'late', 'تأخیر', cnt.late, '') + kt('lv', 'lv', 'مرخصی و مأموریت', cnt.lv, '') + kt('ab', 'ab', td ? 'نیامده / غایب' : 'غایب', cnt.ab, '') + '</div>'
-      : '<div class="ax-ks">' + tile('', 'all', 'کل پرسنل', cnt.all, axOff(d) ? 'روز تعطیل' : '')
-      + tile('pr', 'ok', 'حاضر', cnt.pr, toFa(pct) + '٪ حضور') + tile('in', 'in', 'در محل کار', cnt.in, '') + tile('late', 'late', 'تأخیر', cnt.late, '')
-      + tile('lv', 'lv', 'مرخصی و مأموریت', cnt.lv, '') + tile('ab', 'ab', td ? 'نیامده / غایب' : 'غایب', cnt.ab, '') + '</div>';
+    const kt = (f, t, v, sub, c) => [toFa(v), t, sub, (c && v ? c : '') + (atn.flt === f ? ' on' : ''), 'data-axflt="' + f + '"'];
+    const kpi = sumBar([kt('', 'نفر', cnt.all, axOff(d) ? 'روز تعطیل' : ''), kt('pr', 'حاضر', cnt.pr, toFa(pct) + '٪'), kt('in', 'در محل کار', cnt.in), kt('late', 'تأخیر', cnt.late, '', 'warn'), kt('lv', 'مرخصی و مأموریت', cnt.lv), kt('ab', td ? 'نیامده یا غایب' : 'غایب', cnt.ab, '', 'bad')], {sw: 1});
     const sel = atn.sel, anySel = rows.some(x => sel.has(x.p.n));
     /* نوار کار گروهی فقط وقتی کسی تیک خورده؛ راهنمای همیشگی «تیک بزنید» حذف شد (title چک‌باکس‌ها همان را می‌گوید) */
     const bulk = canIn && anySel ? '<div class="ax-bulk on"><b>' + toFa(rows.filter(x => sel.has(x.p.n)).length) + ' نفر انتخاب شده</b>'

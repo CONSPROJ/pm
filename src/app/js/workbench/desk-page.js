@@ -46,7 +46,7 @@
     let pic = ''; try{ const g = (window.glPhotosNow ? window.glPhotosNow() : []).find(x => x.src === 'pg' || x.src === 'rep'); pic = g ? wsImgFull(g.a) : ''; }catch(e){}
     return '<div class="wp2"><div class="wp2-h">' + WS_STAR + '<b>' + (auto ? 'پرکاربردها' : 'پرکاربردهای من') + '</b><small>' + (auto ? 'با ستارهٔ کنار هر بخش، آن را این‌جا ثابت کنید' : 'با ستارهٔ کنار هر بخش اضافه یا برداشته می‌شود') + '</small></div><div class="wp2-g">'
       + P.map((x, i) => { const h = H.get(x.k) || wsHint(x.k), ic = x.ic() || '';
-          return '<div class="wp2-t" role="button" tabindex="0" data-ws="' + x.k + '" style="--gc:' + x.c + ';--i:' + i + '"><span class="wp2-cv">' + (x.k === 'gl' && pic ? pic : '<span class="wp2-w" aria-hidden="true">' + ic + '</span>') + '</span>'
+          return '<div class="wp2-t ' + hcOf(x.k) + '" role="button" tabindex="0" data-ws="' + x.k + '" style="--gc:' + x.c + ';--i:' + i + '"><span class="wp2-cv">' + (x.k === 'gl' && pic ? pic : '<span class="wp2-w" aria-hidden="true">' + ic + '</span>') + '</span>'
             + (h && h.n ? '<em class="' + (h.hot ? 'hot' : '') + '">' + toFa(h.n) + '</em>' : '') + '<span class="ict wp2-i">' + ic + '</span><b title="' + esc(String(x.t).replace(/<[^>]+>/g, '')) + '">' + x.t + '</b><small class="' + (h ? (h.hot ? 'h' : h.ok ? 'ok' : '') : '') + '" title="' + esc(h ? h.t : x.s) + '">' + esc(h ? h.t : x.s) + '</small>'
             + window.starBtn('w', x.k, 'wp2-st') + '</div>'; }).join('') + '</div></div>';
   }
@@ -80,11 +80,11 @@
         + (pinK || ad ? '<span class="ws-acts">' + (ad ? '<button type="button" class="ws-add2" data-ws-add="' + addK + '" title="' + esc(ad.t) + '" aria-label="' + esc(ad.t) + '">' + WS_PLUS + '</button>' : '') + (pinK ? window.starBtn('w', pinK, 'ws-pin') : '') + '</span>' : '') + '</div>'; };
       const modT = (x, i) => { const h = H.get(x.k); return mt('data-ws="' + x.k + '"', x.c, x.ic(), x.t, esc(h ? h.t : x.s), h && h.n, h && h.hot, x.k, i, x.k); };
       /* کارت «بنتو» هر دسته: سربرگ رنگی با آیکن و شمار، بخش‌ها ردیف‌های زنده زیرش */
-      const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ict f m">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
+      const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2 ' + hcOf('g:' + g.k) + '" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ict g m">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
       const GR2 = [];
       {
         if(ws.tools && ws.tools.fol && ws.tools.fol.length){ const F = ws.tools.fol;
-          GR2.push(sec({t: 'پیگیری و هماهنگی', c: secC('g:fol'), ic: secI('g:fol')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', secC('g:fol'), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i, '', SEC_H['g:fol'])).join(''), F.length)); }
+          GR2.push(sec({k: 'fol', t: 'پیگیری و هماهنگی', c: secC('g:fol'), ic: secI('g:fol')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', secC('g:fol'), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i, '', SEC_H['g:fol'])).join(''), F.length)); }
         wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
         const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = icon('shield-check', '', 'slate');

@@ -6,7 +6,6 @@
     const open = items.filter(x => prIsOpen(x.it)), hot = items.filter(x => prHot(x.r, x.it));
     const bought = items.filter(x => prBought(x.it)), canceled = items.filter(x => x.it.st === 'لغو شد');
     const lead = bought.map(x => prAge(x.r, x.it)); const avg = lead.length ? Math.round(lead.reduce((a, b) => a + b, 0) / lead.length) : null;
-    const kpi = (lb, v, cls) => '<div class="prr-k ' + (cls || '') + '"><u>' + lb + '</u><b>' + v + '</b></div>';
     const byCc = new Map(); open.forEach(x => { const k = x.it.cc || 'بدون مرکز هزینه'; byCc.set(k, (byCc.get(k) || 0) + 1); });
     const ccMax = Math.max(1, ...byCc.values());
     const buckets = [['۰ تا ۳ روز', 0, 3], ['۴ تا ۷ روز', 4, 7], ['۸ تا ۱۴ روز', 8, 14], ['بیش از ۱۴ روز', 15, 1e9]]
@@ -15,9 +14,7 @@
     const row = x => '<div class="prr-row' + (prHot(x.r, x.it) ? ' hot' : '') + '"><span class="prc-code">' + esc(toFa(x.r.code)) + '</span><span class="prr-d"><b>' + esc(x.it.d) + '</b><small>'
       + (x.it.q ? esc(toFa(x.it.q)) + ' ' + esc(x.it.u || '') + ' · ' : '') + esc(x.r.requester || x.r.by || '') + '</small></span><span class="prc-st t-' + prTone(x.it.st) + '">' + esc(x.it.st) + '</span><span class="prc-age t-' + (prHot(x.r, x.it) ? 'bad' : 'info') + '">' + toFa(prAge(x.r, x.it)) + ' روز</span></div>';
     return '<div class="prr">'
-      + '<div class="prr-kpis">' + kpi('درخواست', toFa(L.length)) + kpi('اقلام باز', toFa(open.length), open.length ? 'info' : '')
-      +   kpi('بحرانی', toFa(hot.length), hot.length ? 'bad' : '') + kpi('خریداری‌شده', toFa(bought.length), 'ok')
-      +   kpi('میانگین زمان خرید', avg != null ? toFa(avg) + ' روز' : '—') + (canceled.length ? kpi('لغو', toFa(canceled.length)) : '') + '</div>'
+      + sumBar([[toFa(L.length), 'درخواست'], [toFa(open.length), 'اقلام باز', '', open.length ? 'info' : ''], [toFa(hot.length), 'بحرانی', '', hot.length ? 'bad' : ''], [toFa(bought.length), 'خریداری‌شده', '', 'ok'], [avg != null ? toFa(avg) + ' روز' : '—', 'میانگین زمان خرید'], canceled.length && [toFa(canceled.length), 'لغو']], {fig: 1})
       + '<div class="prr-g">'
       +   '<div class="prr-box"><h4>سن اقلام باز</h4>' + buckets.map(([l, n], i) => '<div class="prr-bar"><span>' + l + '</span><i><s class="b' + i + '" style="width:' + (n / bMax * 100).toFixed(1) + '%"></s></i><b>' + toFa(n) + '</b></div>').join('') + '</div>'
       +   '<div class="prr-box"><h4>اقلام باز به تفکیک مرکز هزینه</h4>' + Array.from(byCc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => '<div class="prr-bar"><span>' + esc(k) + '</span><i><s style="width:' + (n / ccMax * 100).toFixed(1) + '%"></s></i><b>' + toFa(n) + '</b></div>').join('') + '</div>'

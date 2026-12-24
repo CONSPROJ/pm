@@ -44,7 +44,6 @@
     return A.length ? Math.round(A.reduce((t, x) => t + x, 0) / A.length) : null;
   }
   /* ---- اجزای مشترک ---- */
-  const ptlKpi = (ic, l, v, sub, cls) => '<div class="ptl-k ' + (cls || '') + '"><i>' + icon(PTL_I[ic]) + '</i><span><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
   const ptlSec = (ic, t, n, body, sub) => '<section class="ptl-s"><div class="ptl-sh"><i>' + icon(PTL_I[ic]) + '</i><b>' + t + '</b>' + (n != null ? '<em>' + toFa(n) + '</em>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + body + '</section>';
   const ptlEmpty = t => '<div class="ptl-e">' + t + '</div>';
   const ptlRing = pc => { const v = Math.max(0, Math.min(100, pc || 0)), C = 2 * Math.PI * 26;
@@ -95,13 +94,7 @@
     open.sort((a, b) => (b.late - a.late) || ((b.d || -999) - (a.d || -999)));
     const ltr = ptlLetters(p);
     const sOrd = allS.slice().sort((a, b) => (parseFloat(toEn(b.no).replace(/[^\d.]/g, '')) || 0) - (parseFloat(toEn(a.no).replace(/[^\d.]/g, '')) || 0));
-    return '<div class="ptl-ks">'
-      + ptlKpi('doc', 'جمع قراردادها', ptlShort(T0.amt), toFa(T0.nc) + ' قرارداد')
-      + ptlKpi('st', 'صورت‌شده', ptlShort(T0.billed), toFa(T0.ns) + ' صورت وضعیت')
-      + ptlKpi('pay', 'پرداخت‌شده', ptlShort(T0.paid), T0.billed ? toFa(Math.round(ptlPct(T0.paid, T0.billed))) + '٪ صورت‌شده‌ها' : '', 'ok')
-      + ptlKpi('rest', 'مانده پرداخت', ptlShort(T0.rest), T0.rest ? 'از صورت‌شده‌ها' : 'تسویه', T0.rest ? 'warn' : 'ok')
-      + (pg != null ? ptlKpi('pg', 'پیشرفت فیزیکی', toFa(Math.round(pg)) + '٪', 'میانگین طبقات و تخصص‌ها') : ptlKpi('tk', 'کارهای باز', toFa(open.length), late.length ? toFa(late.length) + ' دیرکرد' : 'بی دیرکرد', late.length ? 'bad' : ''))
-      + '</div>'
+    return sumBar([[ptlShort(T0.amt), 'جمع قراردادها', toFa(T0.nc) + ' قرارداد'], [ptlShort(T0.billed), 'صورت‌شده', toFa(T0.ns) + ' صورت وضعیت'], [ptlShort(T0.paid), 'پرداخت‌شده', T0.billed ? toFa(Math.round(ptlPct(T0.paid, T0.billed))) + '٪ صورت‌شده‌ها' : '', 'ok'], [ptlShort(T0.rest), 'مانده پرداخت', T0.rest ? 'از صورت‌شده‌ها' : 'تسویه', T0.rest ? 'warn' : 'ok'], pg != null ? [toFa(Math.round(pg)) + '٪', 'پیشرفت فیزیکی', 'میانگین طبقات و تخصص‌ها'] : [toFa(open.length), 'کارهای باز', late.length ? toFa(late.length) + ' دیرکرد' : 'بی دیرکرد', late.length ? 'bad' : '']], {fig: 1})
       + '<div class="ptl-cols"><div class="ptl-col">'
       + ptlSec('doc', 'قراردادها', D.list.length, D.list.length ? ptlMoreWrap(D.list.map(ptlCtRow), 4, 'قرارداد') : ptlEmpty('قراردادی به نام این طرف ثبت نشده.'), 'مبالغ به تومان')
       + ptlSec('st', 'صورت وضعیت‌ها', sOrd.length, sOrd.length ? '<div class="ptl-sl">' + ptlMoreWrap(sOrd.map(ptlStRow), 8, 'صورت وضعیت') + '</div>' : ptlEmpty('صورت وضعیتی ثبت نشده.'))
@@ -129,12 +122,7 @@
       + '<div class="ptl-h2t"><u>' + (pc != null ? 'پیشرفت فیزیکی پروژه' : 'فعالیت‌های انجام‌شده') + '</u>' + (hv != null ? '' : '<b>ثبت نشده</b>') + '<small>' + (pc != null ? 'میانگین پیشرفت تخصص‌ها در همهٔ طبقات' : tt ? toFa(S.done) + ' از ' + toFa(tt) + ' فعالیت اجرایی تمام شده؛ پیشرفت فیزیکی هنوز ثبت نشده' : 'پیشرفت هنوز ثبت نشده') + '</small>'
       + (tt ? '<div class="ptl-seg">' + seg.filter(x => x[2]).map(x => '<i class="' + x[0] + '" style="flex:' + x[2] + '" title="' + x[1] + ': ' + toFa(x[2]) + '"></i>').join('') + '</div>'
         + '<div class="ptl-lg">' + seg.map(x => '<span class="' + x[0] + '"><i></i>' + x[1] + ' <b>' + toFa(x[2]) + '</b></span>').join('') + '</div>' : '') + '</div></div>'
-      + '<div class="ptl-ks">'
-      + ptlKpi('doc', 'جمع قراردادهای پروژه', ptlShort(amt), toFa(C.length) + ' قرارداد')
-      + ptlKpi('st', 'صورت‌شده', ptlShort(billed), amt ? toFa(Math.round(ptlPct(billed, amt))) + '٪ قراردادها' : '')
-      + ptlKpi('pay', 'پرداخت‌شده', ptlShort(paid), billed ? toFa(Math.round(ptlPct(paid, billed))) + '٪ صورت‌شده‌ها' : '', 'ok')
-      + ptlKpi('tk', 'فعالیت‌های دیرکرد', toFa(S.late), tt ? 'از ' + toFa(tt) + ' فعالیت' : '', S.late ? 'bad' : 'ok')
-      + '</div>'
+      + sumBar([[ptlShort(amt), 'جمع قراردادهای پروژه', toFa(C.length) + ' قرارداد'], [ptlShort(billed), 'صورت‌شده', amt ? toFa(Math.round(ptlPct(billed, amt))) + '٪ قراردادها' : ''], [ptlShort(paid), 'پرداخت‌شده', billed ? toFa(Math.round(ptlPct(paid, billed))) + '٪ صورت‌شده‌ها' : '', 'ok'], [toFa(S.late), 'فعالیت‌های دیرکرد', tt ? 'از ' + toFa(tt) + ' فعالیت' : '', S.late ? 'bad' : 'ok']], {fig: 1})
       + '<div class="ptl-cols"><div class="ptl-col">'
       + ptlSec('pg', 'پیشرفت پیمانکاران', cp.length, cp.length ? '<div class="ptl-cp">' + cp.slice(0, 14).map(x => '<span><u>' + esc(x[0]) + '</u><i><b style="width:' + Math.min(100, x[1]) + '%"></b></i><em>' + toFa(x[1]) + '٪</em></span>').join('') + '</div>' : ptlEmpty('پیشرفت پیمانکاران هنوز ثبت نشده.'))
       + ptlSec('tk', 'از موعد گذشته', lateL.length, ptlTaskRows(lateL))

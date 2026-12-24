@@ -28,7 +28,7 @@ add('تحویل واحد', 'h1¦' + J({no: 'HO-001', u: U[0], own: CO, date: '۱
   await as(OWN, true); ok('مالک «واحد من» را در میز کار دارد', await until(() => p.evaluate(() => wsAll().some(x => x.k === 'myu'))));
   await p.evaluate(() => { switchTab('tasks'); wsSet('myu'); }); ok('از میز کار باز می‌شود', await until(() => p.$('#unM .uc-hero'))); await mine();
   ok('فقط واحدهای خودش', (await p.evaluate(() => Array.from(document.querySelectorAll('#unM [data-muu]')).map(x => x.dataset.muu))).sort().join() === [U[2], U[0]].sort().join());
-  ok('تاریخ تحویل و ضمانت', /۱۴۰۶\/۰۷\/۱۲/.test(await txt('#unM .uc-hero')) && /۱۴۰۵\/۰۷\/۱۲/.test(await txt('#unM .un-ks')));
+  ok('تاریخ تحویل و ضمانت', /۱۴۰۶\/۰۷\/۱۲/.test(await txt('#unM .uc-hero')) && /۱۴۰۵\/۰۷\/۱۲/.test(await txt('#unM .smy')));
   await p.click('#unM [data-muu="' + U[2] + '"]'); ok('جابه‌جایی بین واحدها', /هنوز تحویل نشده/.test(await txt('#unM .uc-hero'))); await p.click('#unM [data-muu="' + U[0] + '"]');
   await p.click('#unM [data-muadd="1"]'); await p.click('#unM [data-musend]'); ok('بی‌متن فرستاده نمی‌شود', !reqs().length && await p.$('#unM [data-musend]'));
   await p.click('#unM [data-muadd="0"]'); await p.route(/rest\/v1\/lists/, r => r.request().method() === 'POST' ? r.fulfill({status: 403, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: '{"code":"42501","message":"new row violates row-level security policy"}'}) : r.fallback());

@@ -175,12 +175,9 @@
     /* مشاهده‌های ایمنی روی نقشه جای خودشان می‌مانند؛ این‌جا فقط شمارش و راه رسیدن */
     const pins = wsCan('pln') ? fxC.get(FX_PIN) : [], nPin = (pins || []).filter(p => fxqT(p) === 'hse' && fxqSt(p) !== 'ok').length;
     if(!pins) fxList(FX_PIN).then(() => { if(fxC.has(FX_PIN)) hseRender(); });
-    const kp = (v, t, sub, cls, fk) => wsKpi(v, t, sub, cls, fk ? 'data-hsf="' + fk + '"' : '');
     return '<div class="hsl hs2 wh-in">'
-      + '<div class="wh-kpis">' + kp(toFa(mon.length), 'گزارش این ماه', toFa(L.length) + ' در کل', '', 'all')
-      +   kp(toFa(mon.filter(r => r.type === 'inc').length), 'حادثهٔ این ماه', toFa(L.filter(r => r.sev === 'high').length) + ' رخداد شدید', mon.some(r => r.type === 'inc') ? 'bad' : '', 'inc')
-      +   kp(toFa(o.length), 'اقدام اصلاحی باز', lt ? toFa(lt) + ' دیرکرد' : 'بی‌دیرکرد', lt ? 'bad' : '', 'open')
-      +   kp(toFa(fines.length), 'جریمه', fineSum ? toFa(fineSum.toLocaleString('en-US')) + ' تومان' : '—', '', 'fine') + '</div>'
+      /* شمار هر نوع، اقدام باز و دیرکرد در کپسول‌های زیر هست؛ این‌جا فقط این ماه و پول */
+      + sumBar([[toFa(mon.length), 'گزارش در این ماه'], [toFa(mon.filter(r => r.type === 'inc').length), 'حادثه در این ماه', '', 'bad'], [fineSum ? toFa(fineSum.toLocaleString('en-US')) : 0, 'تومان جریمه']], {sw: 1})
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>'
       +   '<div class="wh-tba">' + (nPin ? '<button type="button" class="mini" data-hspins="1" title="مشاهده‌های ایمنی باز روی نقشهٔ طبقات">روی نقشه <b>' + toFa(nPin) + '</b></button>' : '') + '<button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
@@ -372,7 +369,6 @@
     const ctrs = Array.from(new Set(hseState.list.map(r => r.ctr).concat(hseState.list.filter(r => r.fine && r.fine.on && r.fine.target === 'پیمانکار').map(r => r.fine.name)).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const chip = (k, t, n) => '<button type="button" class="' + (hrp.type === k ? 'on' : '') + '" data-hrt="' + k + '">' + t + (n != null ? ' <i>' + toFa(n) + '</i>' : '') + '</button>';
     const all = hseState.list.filter(r => { const d = hseD(r.date), f = hseD(hrp.from), t = hseD(hrp.to); return (!f || d >= f) && (!t || d <= t); });
-    const kpi = (v, t, cls, sub) => '<div class="hr-k' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><small>' + t + '</small>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>';
     const mx = Math.max(1, S.inc, S.near, S.act, S.cond, S.fineN);
     const bar = (t, n, c) => '<div class="hr-br"><span>' + t + '</span><i><u style="width:' + Math.round(n / mx * 100) + '%;--bc:' + c + '"></u></i><b>' + toFa(n) + '</b></div>';
     R.innerHTML = '<div class="hr-w"><section class="hr-card">'
@@ -383,8 +379,7 @@
       +   '<label class="hr-cw"><u>پیمانکار</u><select class="hr-ctr"><option value="">همهٔ پیمانکاران</option>' + ctrs.map(n => '<option' + (nameKey(n) === nameKey(hrp.ctr) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>'
       +   '<div class="hr-qk"><button type="button" data-hrq="m">این ماه</button><button type="button" data-hrq="3">سه ماه</button><button type="button" data-hrq="y">امسال</button><button type="button" data-hrq="a">همه</button></div></div>'
       + '<div class="hr-chips">' + chip('all', 'همه', all.length) + HSE_TYPES.filter(x => x[0] !== 'fine').map(([k, t]) => chip(k, t, all.filter(r => r.type === k).length)).join('') + chip('fine', 'جریمه‌دار', all.filter(r => r.fine && r.fine.on).length) + chip('open', 'اقدام باز', all.filter(hseActOpen).length) + '</div>'
-      + '<div class="hr-kpis">' + kpi(toFa(S.all), 'گزارش') + kpi(toFa(S.inc), 'حادثه', S.inc ? 'bad' : '', S.high ? toFa(S.high) + ' شدید' : '') + kpi(toFa(S.near), 'شبه‌حادثه')
-      +   kpi(toFa(S.act + S.cond), 'رفتار/شرایط ناایمن') + kpi(toFa(S.fineN), 'جریمه', '', S.amt ? hseMoney(S.amt) : '') + kpi(toFa(S.open), 'اقدام باز', S.late ? 'bad' : '', S.late ? toFa(S.late) + ' دیرکرد' : '') + '</div>'
+      + sumBar([[toFa(S.all), 'گزارش'], [toFa(S.inc), 'حادثه', S.high ? toFa(S.high) + ' شدید' : '', S.inc ? 'bad' : ''], [toFa(S.near), 'شبه‌حادثه'], [toFa(S.act + S.cond), 'رفتار/شرایط ناایمن'], [toFa(S.fineN), 'جریمه', S.amt ? hseMoney(S.amt) : ''], [toFa(S.open), 'اقدام باز', S.late ? toFa(S.late) + ' دیرکرد' : '', S.late ? 'bad' : '']], {fig: 1})
       + (L.length ? '<div class="hr-2"><div class="hr-box"><h4>بر پایهٔ نوع</h4>' + bar('حادثه', S.inc, '#c0392b') + bar('شبه‌حادثه', S.near, '#d0662a') + bar('رفتار ناایمن', S.act, '#c98a1c') + bar('شرایط ناایمن', S.cond, '#8a6d1c') + bar('جریمه', S.fineN, '#6d5bb5') + '</div>'
       +   '<div class="hr-box"><h4>بر پایهٔ پیمانکار</h4><div class="hr-tw"><table class="hr-t"><thead><tr><th>پیمانکار</th><th>گزارش</th><th>حادثه</th><th>ناایمن</th><th>جریمه</th><th>اقدام باز</th></tr></thead><tbody>'
       +     S.ctr.map(c => '<tr><td class="n"><span class="hr-nm">' + (c.n !== '—' && window.ctrAva ? window.ctrAva(c.n, 'xs') : '') + '<b>' + esc(c.n) + '</b></span></td><td>' + toFa(c.all) + '</td><td' + (c.inc ? ' class="bad"' : '') + '>' + toFa(c.inc) + '</td><td>' + toFa(c.uns) + '</td><td>' + (c.fine ? toFa(c.fine) + (c.amt ? '<small>' + hseMoney(c.amt) + '</small>' : '') : '—') + '</td><td' + (c.late ? ' class="bad"' : '') + '>' + (c.open ? toFa(c.open) + (c.late ? '<small>' + toFa(c.late) + ' دیرکرد</small>' : '') : '—') + '</td></tr>').join('')

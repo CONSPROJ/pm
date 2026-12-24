@@ -442,7 +442,6 @@
     const S = flrMenStats(D, k, n);
     const fa = v => { const r1 = Math.round(v * 10) / 10; return toFa(v >= 10 || Number.isInteger(r1) ? Math.round(v) : r1.toFixed(1)); };
     const delta = S.prevAvg ? Math.round((S.avg - S.prevAvg) / S.prevAvg * 100) : null;
-    const kp = flrKp;
     const dTxt = delta == null ? '' : (delta === 0 ? 'بدون تغییر' : (delta > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(delta)) + '٪ نسبت به دورهٔ قبل');
     /* پیمانکاران: نیرو از گزارش، فعالیت‌ها از لیست فعالیت */
     const ctr = new Map();
@@ -508,12 +507,7 @@
     const zTasks = z => rows.filter(r => { const p = String(pick(r,T.pos) || '').trim(); return p && txKey(p) === txKey(z); });
     const cTasks = c => rows.filter(r => { try{ return taskCtrKeys(r).some(q => q !== TK_NO_CTR && sameEntity(q, c)); }catch(e){ return false; } });
     const html =
-      '<div class="flr-kps">'
-      + kp(fa(S.avg), per === 'day' ? 'نفر نیرو' : 'نفر در روز', '', dTxt)
-      + (PGS.length ? kp(toFa(pgP) + '٪', 'پیشرفت تخصص‌ها', 'ok', 'میانگین ' + toFa(PGS.length) + ' تخصص · ' + toFa(x.done) + ' از ' + toFa(nT) + ' فعالیت') : kp(toFa(pp) + '٪', 'پیشرفت', 'ok', toFa(x.done) + ' از ' + toFa(nT)))
-      + kp(toFa(x.blk), 'مانع باز', x.blk ? 'bad' : '')
-      + kp(toFa(x.late), 'دیرکرد', x.late ? 'warn' : '')
-      + '</div>'
+      sumBar([[fa(S.avg), per === 'day' ? 'نفر نیرو' : 'نفر در روز', dTxt], PGS.length ? [toFa(pgP) + '٪', 'پیشرفت تخصص‌ها', 'میانگین ' + toFa(PGS.length) + ' تخصص، ' + toFa(x.done) + ' از ' + toFa(nT) + ' فعالیت'] : [toFa(pp) + '٪', 'پیشرفت', toFa(x.done) + ' از ' + toFa(nT)], [toFa(x.blk), 'مانع باز', '', x.blk ? 'bad' : ''], [toFa(x.late), 'دیرکرد', '', x.late ? 'warn' : '']])
 
       + (per !== 'day'
           ? sec('نیروی کار روزانه <span class="flr-lg"><i class="b"></i>نفر در روز<i class="a"></i>میانگین</span>', null,

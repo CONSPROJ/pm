@@ -115,23 +115,18 @@
     const list = key => (adminAll || []).filter(x => x.kind === KEY[key]).map(x => x.row);
     const byK = {}; D.forEach(x => { (byK[x.kind] = byK[x.kind] || []).push(x.row); });
     const P = ctDocsParts(name, list, kd => byK[kd] || []);
-    const hs = (lb, v, cls) => '<span class="hv-s' + (cls ? ' ' + cls : '') + '"><u>' + esc(lb) + '</u><b>' + esc(v) + '</b></span>';
+    const hs = (lb, v, cls) => [esc(v), esc(lb), '', cls === 'ok' ? '' : cls || ''];
     const nDocs = P.docs.reduce((p, x) => p + x.cnt, 0);
-    const stats = '<div class="ct-stats">'
-      + hs('الان نزد ' + them, toFa(now.length) + ' سند', now.some(x => tone(x) === 'bad') ? 'bad' : '')
-      + (avg != null ? hs('میانگین هر بررسی', toFa(avg) + ' روز') : '')
-      + (okPct != null ? hs('تأیید یا مشروط', toFa(okPct) + '٪', okPct >= 70 ? 'ok' : '') : '')
-      + hs('اسناد و مکاتبات', toFa(nDocs))
+    const stats = sumBar([hs('الان نزد ' + them, toFa(now.length) + ' سند', now.some(x => tone(x) === 'bad') ? 'bad' : ''),
+      avg != null && hs('میانگین هر بررسی', toFa(avg) + ' روز'), okPct != null && hs('تأیید یا مشروط', toFa(okPct) + '٪'), hs('اسناد و مکاتبات', toFa(nDocs))]
       /* تیم طراحی / مشاور: کارنامهٔ طراحی — میانگین زمان اصلاح و ارسال مجدد، ویرایش در هر مدرک، تأیید بار اول */
-      + (function(){ if(t !== 'cons') return ''; try{
+      .concat((function(){ if(t !== 'cons') return []; try{
           const nk = nameKey(ctrCanon(name)); const R = (adminAll || []).filter(a => a.kind === 'design' && a.row && nameKey(ctrCanon(pick(a.row, AD.dParty) || '')) === nk);
-          if(!R.length) return ''; let gs = 0, gn = 0, rv = 0, ftr = 0, fin = 0;
+          if(!R.length) return []; let gs = 0, gn = 0, rv = 0, ftr = 0, fin = 0;
           R.forEach(a => { let V = []; try{ V = dsRevsOf(a.row) || []; }catch(e){} rv += V.length; for(let i = 1; i < V.length; i++){ const g = dsGapDays(V, i); if(g != null){ gs += g; gn++; } }
             const f0 = V[0] && (V[0].log || []).find(x => x && dsIsFinal(x.st)); if(f0){ fin++; if(['A','B','IFC'].indexOf(DS_CODE[f0.st]) !== -1) ftr++; } });
-          return hs('مدارک طراحی', toFa(R.length)) + hs('ویرایش در هر مدرک', toFa(Math.round(rv / R.length * 10) / 10))
-            + (gn ? hs('میانگین اصلاح و ارسال مجدد', toFa(Math.round(gs / gn)) + ' روز', gs / gn > 21 ? 'bad' : '') : '')
-            + (fin ? hs('تأیید در ارسال اول', toFa(Math.round(ftr / fin * 100)) + '٪', ftr / fin >= .6 ? 'ok' : '') : ''); }catch(e){ return ''; } })()
-      + '</div>';
+          return [hs('مدارک طراحی', toFa(R.length)), hs('ویرایش در هر مدرک', toFa(Math.round(rv / R.length * 10) / 10)),
+            gn && hs('میانگین اصلاح و ارسال مجدد', toFa(Math.round(gs / gn)) + ' روز', gs / gn > 21 ? 'bad' : ''), fin && hs('تأیید در ارسال اول', toFa(Math.round(ftr / fin * 100)) + '٪')]; }catch(e){ return []; } })()), {fig: 1, cls: 'ct-stats'});
     /* خلاصه: آنچه الان نزد اوست + نتیجهٔ بررسی‌ها */
     const nowH = now.length
       ? '<div class="rc-title">الان نزد ' + them + '<span class="n">' + toFa(now.length) + '</span></div>'
@@ -548,7 +543,7 @@
     const ct4Ov = () => {
       const sp = body && body.querySelector('.hr-split.ct2'); if(!sp) return;
       const sm = sp.querySelector(':scope > .hr-pane[data-pane="sum"]');
-      const v = sm && sm.querySelector(':scope > .ctv-row'), k = sm && sm.querySelector(':scope > .hrk-row'), rg = sp.querySelector(':scope > .hr-rng2');
+      const v = sm && sm.querySelector(':scope > .hr-now'), k = sm && sm.querySelector(':scope > .hr-sum'), rg = sp.querySelector(':scope > .hr-rng2');
       if(!v && !k) return;
       /* بالای زبانه‌ها فقط بازهٔ زمانی؛ کاشی‌های وضعیت و شاخص‌ها زیرمجموعهٔ «خلاصه» (اول همان زبانه) */
       const ov = document.createElement('div'); ov.className = 'ct4-ov';
@@ -605,7 +600,7 @@
       const pt = (function(){ try{ return ctrTypeOf(name); }catch(e){ return ''; } })();
       if(pt === 'cons' || pt === 'emp' || pt === 'own'){ body.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : ''); try{ pxMount(body, name, !keepTab); }catch(e){} return; }
       body.innerHTML = ((cd && sp)
-        ? (hv ? '<div class="ct-stats">' + hv.innerHTML + '</div>' : '')
+        ? (hv ? '<div class="smy fig ct-stats">' + hv.innerHTML + '</div>' : '')
           + '<div class="hr-split hr2 ct2">' + sp.innerHTML + '</div>'
         : (function(){
             const t = ctrTypeOf(name);

@@ -1,0 +1,39 @@
+  /* ====== خلاصهٔ بالای صفحه (js/ui/summary.js) ====== */
+  .smy{--sg:24px;position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--sg);margin:0 0 14px;overflow:hidden;font-size:var(--fs-13);line-height:1.7;color:var(--muted);}
+  .smy-i{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:baseline;gap:6px;min-width:0;padding:5px 0;white-space:nowrap;}
+  .smy-i::before{content:"";position:absolute;inset-inline-start:calc(var(--sg) / -2);top:50%;height:14px;margin-top:-7px;width:1px;background:var(--line);}
+  .smy-i b{font-size:var(--fs-16);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;} .smy-i b small{font-size:var(--fs-11-5);font-weight:600;color:var(--muted);margin-inline-start:4px;}
+  .smy-i u{text-decoration:none;font-weight:500;} .smy-i > small{font-size:var(--fs-12);color:var(--muted);opacity:.85;}
+  .smy-i.bad :is(b, small){color:var(--alert);} .smy-i.warn b, .smy-i.warn > small{color:var(--warn);}
+  .smy-i.z b{font-weight:600;color:var(--muted);}
+  button.smy-i{cursor:pointer;transition:color var(--d1) var(--ez);} button.smy-i:hover u, .smy-i.on u{color:var(--ink);} .smy-i.on u{font-weight:700;}
+  button.smy-i::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transition:transform var(--d2) var(--ez);} .smy-i.on::after{transform:none;}
+  button.smy-i:focus-visible::after{transform:none;background:var(--sky);}
+  /* سهم هر بخش از کل: نوار نازک، و نقطهٔ هم‌رنگ کنار نامش */
+  .smy-mx{flex:1 0 100%;display:flex;gap:2px;height:6px;margin-bottom:4px;border-radius:var(--r-pill);overflow:hidden;} .smy-mx s{flex:1 1 0;min-width:4px;background:var(--mx);}
+  .smy.mix{--mx:color-mix(in srgb, var(--muted) 45%, transparent);} .mix .ok{--mx:var(--ok);} .mix .run{--mx:var(--sky);} .mix .warn{--mx:var(--warn);} .mix .bad{--mx:var(--alert);} .mix .idle{--mx:color-mix(in srgb, var(--st-idle) 55%, var(--field));}
+  .mix > button.smy-i{padding-inline-start:13px;} .mix > button.smy-i::before{inset-inline-start:0;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--mx);} .mix > .smy-i.all{order:-1;}
+
+  /* عددهای گزارش */
+  .smy.fig{--sg:0px;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0 0 18px;padding:14px 0;border-block:1px solid var(--line);}
+  .fig > .smy-i{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:1px;padding:0 clamp(8px, 1.2vw, 18px);white-space:normal;}
+  .fig > .smy-i:first-child{padding-inline-start:4px;} .fig > .smy-i:first-child::before{display:none;} .fig > .smy-i::before{top:4px;bottom:4px;height:auto;margin:0;inset-inline-start:0;}
+  .fig > .smy-i u{order:-1;font-size:var(--fs-12);} .fig > .smy-i b{font-size:var(--fs-20);line-height:1.5;white-space:nowrap;} .fig > .smy-i > small{font-size:var(--fs-11-5);line-height:1.6;}
+  /* یک سطر برای هر عدد: روی گوشی، و در ستون شناسنامهٔ کارت */
+  .mc-head > .smy.fig{display:block;width:100%;padding:0;margin:0;}
+  .mc-head > .fig > .smy-i{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:9px 2px;border-top:1px solid var(--line);} .mc-head > .fig > .smy-i:first-child{border-top:0;} .mc-head > .fig > .smy-i::before{display:none;}
+  .mc-head > .fig > .smy-i b{font-size:var(--fs-14);text-align:end;} .mc-head > .fig > .smy-i > small{grid-column:1 / -1;}
+  /* پیمانکار: همین عددها در زبانهٔ «خلاصه» هم هست؛ فقط در ستون شناسنامه نشان داده می‌شود */
+  #ctProfModal .ct-card:not(.ct-t-emp, .ct-t-cons, .ct-t-own) .ct-body > .ct-stats{display:none;} #ctProfModal .ct-body > .ct-stats{margin:0 16px;}
+  .pf2-sm > .smy-i::before{display:none;} .pf2-hero > .pf2-sm{justify-content:center;margin:10px 14px 0;max-width:calc(100% - 28px);} .pf2-sm.wait{height:30px;}
+  /* روی سربرگ رنگی */
+  .smy.inv{margin:14px 0 0;color:rgba(255,255,255,.78);} .inv > .smy-i b{color:#fff;} .inv > .smy-i.z b{color:rgba(255,255,255,.6);} .inv > .smy-i.warn b{color:#ffd88a;} .inv > .smy-i.bad b{color:#ffb4a8;}
+  .inv > .smy-i::before{background:rgba(255,255,255,.25);} .inv > button.smy-i:hover u{color:#fff;} .inv > button.smy-i:focus-visible::after{background:#fff;}
+  .inv > .smy-i.on u{color:#fff;} .smy.inv.two{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;} .inv.two > .smy-i::before{display:none;}
+  .kt2-st{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin:10px 0 4px;} .kt2-st > .smy{margin:0;flex:1 1 auto;}
+  @media (max-width:760px){
+    .smy{--sg:18px;margin-bottom:10px;} .smy-i{gap:5px;} .smy-i b{font-size:var(--fs-15);}
+    .smy.fig{display:block;padding:0;margin-bottom:14px;}
+    .fig > .smy-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:0 10px;padding:9px 4px;border-top:1px solid var(--line);} .fig > .smy-i:first-child{border-top:0;} .fig > .smy-i::before{display:none;}
+    .fig > .smy-i u{font-size:var(--fs-13);color:var(--ink);} .fig > .smy-i b{grid-column:3;grid-row:1;font-size:var(--fs-16);text-align:end;} .fig > .smy-i u{grid-column:1;} .fig > .smy-i > small{grid-column:2;} .fig > .smy-i > :not(b, u, small){grid-column:1 / -1;}
+  }

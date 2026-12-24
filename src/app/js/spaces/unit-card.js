@@ -110,11 +110,7 @@
       + (avg != null ? '<div class="uc-hp">' + ring(avg, 64) + '<span><b>' + toFa(Math.round(avg)) + '٪</b><small>پیشرفت</small></span></div>' : '')
       + '</div>';
     /* شاخص‌ها */
-    h += '<div class="uc-ks">'
-      + '<div><u>متراژ</u><b>' + (o.area ? esc(toFa(o.area)) + '<small> m²</small>' : '—') + '</b></div>'
-      + '<div><u>طبقه</u><b>' + esc(f ? f.label : '—') + '</b></div>'
-      + '<div><u>اجزا</u><b>' + toFa(parts.length) + '<small> فضا</small></b></div>'
-      + '<div><u>مالک</u><b>' + (own.length ? toFa(own.length) + '<small> نفر</small>' : '—') + '</b></div></div>';
+    h += sumBar([[o.area ? esc(toFa(o.area)) + '<small>m²</small>' : '—', 'متراژ'], [esc(f ? f.label : '—'), 'طبقه'], [toFa(parts.length) + '<small>فضا</small>', 'اجزا'], [own.length ? toFa(own.length) + '<small>نفر</small>' : '—', 'مالک']], {fig: 1});
     /* جای واحد در ساختمان: ستون طبقات با طبقهٔ همین واحد روشن، و ردیف واحدهای طبقه */
     if(F.length){
       const win = F.slice(Math.max(0, fi - 3), fi + 4);
@@ -395,18 +391,12 @@
     const avg = W.length ? W.reduce((a, x) => a + x.p, 0) / W.length : 0;
     const late = W.filter(x => { const s = spwSched(x); return s && s.late; }).length;
     const area = loc ? (L1.find(o => o.v === loc) ? spwArea(fk, L1.find(o => o.v === loc)) : 0) : L1.reduce((s, o) => s + spwArea(fk, o), 0);
-    const kp = flrKp;
     let h = '';
     if(L1.length) h += '<div class="spf-locs" role="tablist"><button type="button" data-spfloc=""' + (!loc ? ' class="on"' : '') + '>کل طبقه</button>'
       + L1.map(o => '<button type="button" data-spfloc="' + esc(o.v) + '"' + (loc === o.v ? ' class="on"' : '') + '>' + esc(o.t) + '</button>').join('') + '</div>';
     if(loc) h += '<div class="spf-hd"><div><small>نمای کلی محل</small><b>' + esc(spwLocLb(fk, loc)) + '</b><em>' + esc(floorLabel(fk)) + '</em></div>'
       + (L1.some(o => o.v === loc && o.unit) ? '<button type="button" class="dz-b" data-ucdu="' + esc(loc) + '">کارت واحد</button>' : '') + '</div>';
-    h += '<div class="flr-kps">'
-      + kp(area ? spwF(area) + '<small> m²</small>' : '—', 'مساحت')
-      + kp(toFa(Math.round(avg)) + '٪', 'پیشرفت', 'ok', toFa(W.length) + ' کار اجرایی')
-      + kp(P ? toFa(P.days.size) : '…', 'روز کاری', '', P ? spwF(P.md) + ' نفر‌روز' : '')
-      + kp(toFa(late), 'عقب از برنامه', late ? 'warn' : '')
-      + '</div>';
+    h += sumBar([[area ? spwF(area) + '<small> m²</small>' : '—', 'مساحت'], [toFa(Math.round(avg)) + '٪', 'پیشرفت', toFa(W.length) + ' کار اجرایی', 'ok'], [P ? toFa(P.days.size) : '…', 'روز کاری', P ? spwF(P.md) + ' نفر‌روز' : ''], [toFa(late), 'عقب از برنامه', '', late ? 'warn' : '']]);
     h += '<section class="flr-sec spf-s"><h4>کارهای اجرایی<span class="flr-sub">پیمانکار، پیشرفت، برنامه و پیوندها</span>' + (ed ? '<button type="button" class="spf-add" data-spfnew="1">+ کار تازه</button>' : '') + '</h4>'
       + (spw.ed === '+' ? '<div class="spf-pk open"><div class="spf-pkb">' + spwFormHtml(null) + '</div></div>' : '')
       + (W.length ? '<div class="spf-pks">' + W.map(x => spwPkgHtml(x, P, ed)).join('') + '</div>'

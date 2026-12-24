@@ -90,9 +90,9 @@
   /* «شرکت من» روی خانه: یک پنل برای همهٔ شرکت‌های بیرونی (پیمانکار، طراح و مشاور، کارفرما، مالک) و نمایندهٔ پیمانکار */
   window.coPanelHtml = function(){ const co = coScopeMe() || ctrOfRep(activeUserName()); if(!co) return '';
     const ctr = extType(co) === 'ctr', D = ctr ? [] : dqDesigns().filter(x => coMatch(pick(x.row, AD.dParty), co)), n = c => D.filter(x => dqCls(dqSt(x.row)) === c).length, S = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
-    const b = (at, t, d) => '<button type="button" ' + at + '>' + icon(d) + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>';
+    const b = (at, t, d) => '<button type="button" ' + at + '>' + icon(d) + '<span>' + t + '</span></button>', k = (c, at, v, t) => [toFa(v), t, '', v ? c : '', at];
     return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>' + esc(co) + ' در این پروژه</small><b>' + (PTL_TL[extType(co)] || 'طرف پروژه') + '</b></span>'
-      + '<span class="co-k2">' + (D.length ? k('q', 'data-copo="mine"', n('q'), 'نقشه در بررسی') + k('bad', 'data-copo="mine"', n('bad'), 'نیاز به اصلاح') + k('ok', 'data-copo="mine"', n('ok'), 'تأییدشده') : k('q', 'data-dshw="mine"', S.q, 'ارسالی در بررسی') + (S.news ? k('ok', 'data-dshw="news"', S.news, 'نتیجهٔ تازه') : '')) + '</span></div>'
+      + sumBar(D.length ? [k('', 'data-copo="mine"', n('q'), 'نقشه در بررسی'), k('bad', 'data-copo="mine"', n('bad'), 'نیاز به اصلاح'), k('', 'data-copo="mine"', n('ok'), 'تأییدشده')] : [k('', 'data-dshw="mine"', S.q, 'ارسالی در بررسی'), S.news && k('run', 'data-dshw="news"', S.news, 'نتیجهٔ تازه')]) + '</div>'
       + '<div class="co-a2">' + extSendHtml(co) + b('data-dshw="mine"', 'ارسالی‌های ما', 'list')
       + (ctr ? b('data-copo="work"', 'کارکرد ما', 'chart-line-up')
         : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', 'blueprint') + b('data-copo="mine"', 'اسناد ما', 'folder'))

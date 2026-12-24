@@ -39,7 +39,11 @@ add('سازمان', O + '¦' + JSON.stringify({n: O, t: 'cons', by: LEAD, at: '1
 
   /* سرپرست: اعلان، تأیید، ارسال رسمی */
   await as(LEAD); await org('docs'); ok('منتظر من', await p.locator('#orgM [data-cdf="me"].on').count() === 1 && await row('پلان طبقهٔ سوم').count() === 1);
-  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.click('#askM [type=submit]'); ok('تأیید تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی'));
+  await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.waitForSelector('#askM');
+  /* فهرست وقتی پنجره باز است تازه می‌شود و یک بار هم وسط ثبت؛ پاسخ کهنه نباید روی تغییر تازه بنشیند */
+  await p.evaluate(async () => { await tmLoad(true); const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); if(/team_docs\?select=\*/.test(String(a[0].url || a[0]))){ window.fetch = f; await new Promise(z => setTimeout(z, 1500)); } return r; }; window.__ld = tmLoad(true); });
+  await p.waitForTimeout(500); await p.click('#askM [type=submit]'); ok('تأیید تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی'));
+  await p.evaluate(async () => { await window.__ld; tmPaint(); }); ok('تازه شدن فهرست تأیید را برنمی‌گرداند', await p.locator('#orgM [data-cdact="send"]').count() === 1);
   await p.click('#orgM [data-cdact="send"]'); await p.waitForSelector('#trM .a-dTitle'); await p.waitForTimeout(500);
   ok('فرم ارسال پیش‌پر', await p.inputValue('#trM .a-dTitle') === 'پلان طبقهٔ سوم'); ok('پیش از دکمهٔ ارسال چیزی نرفته', !L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم')) && doc('پلان طبقهٔ سوم').status === 'تأیید داخلی');
 

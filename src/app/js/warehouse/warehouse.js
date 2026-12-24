@@ -106,9 +106,7 @@
     const low = wh.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min).length;
     const loans = whLoansOpen(), late = loans.filter(x => x.m.due && daysSince(x.m.due) > 0).length;
     const pend = wh.reqs.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد').length;
-    const k = whKpi;
-    return '<div class="wh-kpis">' + k(toFa(wh.items.filter(i => !i.off).length), 'کالا') + k(toFa(low), 'زیر حد سفارش', '', low ? 'bad' : '')
-      + k(toFa(loans.length), 'امانت باز', late ? toFa(late) + ' دیرکرد' : '', late ? 'warn' : '') + k(toFa(pend), 'درخواست باز', '', pend ? 'run' : '') + '</div>';
+    return sumBar([[toFa(wh.items.filter(i => !i.off).length), 'کالا'], [toFa(low), 'زیر حد سفارش', '', low ? 'bad' : ''], [toFa(loans.length), 'امانت باز', late ? toFa(late) + ' دیرکرد' : '', late ? 'warn' : ''], [toFa(pend), 'درخواست باز', '', pend ? 'run' : '']], {sw: 1});
   }
   function whStockHtml(){
     const q = arcNorm(wh.q), mgr = whMgr();
@@ -533,11 +531,9 @@
     const byWho = new Map(), byFl = new Map();
     outs.forEach(m => { const w = m.to || '—', f = (m.use && m.use.fl) || 'بدون محل'; byWho.set(w, (byWho.get(w) || 0) + 1); byFl.set(f, (byFl.get(f) || 0) + 1); });
     const monthOut = outs.filter(m => toEn(m.date || '').slice(0, 7) === mon).length, monthIn = wh.moves.filter(m => m.t === 'in' && toEn(m.date || '').slice(0, 7) === mon).length;
-    const kpi = pcKpi;
     const rows = (M) => Array.from(M.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => ({k, v, n: 0}));
     return '<div class="pc"><div class="pc-head"><div><b>گزارش انبار</b><small>' + toFa(items.length) + ' کالا · ' + toFa(wh.moves.length) + ' سند گردش</small></div><button type="button" class="mini" data-whcsv="1">' + GT_I.dn + 'خروجی اکسل</button></div>'
-      + '<div class="pc-kpis">' + kpi('زیر حد سفارش', toFa(low.length), low.length ? 'نیاز به خرید' : 'همه کافی', low.length ? 'bad' : 'ok') + kpi('امانت باز', toFa(loans.length), toFa(loans.filter(x => x.m.due && daysSince(x.m.due) > 0).length) + ' دیرکرد', loans.length ? 'warn' : 'ok')
-      + kpi('حواله این ماه', toFa(monthOut), '') + kpi('رسید این ماه', toFa(monthIn), '') + kpi('درخواست باز', toFa(wh.reqs.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد').length), '') + kpi('موجودی منفی', toFa(items.filter(i => whStock(i.c) < 0).length), items.some(i => whStock(i.c) < 0) ? 'نیاز به انبارگردانی' : '', items.some(i => whStock(i.c) < 0) ? 'bad' : 'ok') + '</div>'
+      + sumBar([[toFa(low.length), 'زیر حد سفارش', low.length ? 'نیاز به خرید' : 'همه کافی', low.length ? 'bad' : 'ok'], [toFa(loans.length), 'امانت باز', toFa(loans.filter(x => x.m.due && daysSince(x.m.due) > 0).length) + ' دیرکرد', loans.length ? 'warn' : 'ok'], [toFa(monthOut), 'حواله این ماه'], [toFa(monthIn), 'رسید این ماه'], [toFa(wh.reqs.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد').length), 'درخواست باز'], [toFa(items.filter(i => whStock(i.c) < 0).length), 'موجودی منفی', items.some(i => whStock(i.c) < 0) ? 'نیاز به انبارگردانی' : '', items.some(i => whStock(i.c) < 0) ? 'bad' : 'ok']], {fig: 1})
       + (low.length ? '<section class="pc-sec"><h4>کالاهای زیر حد سفارش <span class="pc-n">' + toFa(low.length) + '</span></h4><div class="pc-tw"><table class="pc-t"><thead><tr><th>کالا</th><th>موجودی</th><th>حد سفارش</th></tr></thead><tbody>'
           + low.map(i => '<tr><td><b>' + esc(i.n) + '</b><small dir="ltr">' + esc(i.c) + '</small></td><td class="bad">' + whFmt(whStock(i.c)) + ' ' + esc(i.u) + '</td><td>' + whFmt(i.min) + '</td></tr>').join('') + '</tbody></table></div></section>' : '')
       + '<section class="pc-sec pc-two"><div><h4>خروجی به تفکیک تحویل‌گیرنده</h4>' + pcBars(rows(byWho), 'سند', 'حواله‌ای نیست.') + '</div><div><h4>خروجی به تفکیک محل مصرف</h4>' + pcBars(rows(byFl), 'سند', 'حواله‌ای نیست.') + '</div></section>'

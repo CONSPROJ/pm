@@ -146,9 +146,7 @@
           : []);
     const k = st ? [
         ['ردیف گزارش', st.rows, ''],
-        ['نفرات', st.men, ''],
-        ['فعالیت باز', st.open, ''],
-        ['بحرانی', st.warn, st.warn ? 'bad' : '']
+        ['نفر ثبت‌شده در گزارش‌ها', st.men, '']
       ] : null;
     return '<div class="pf2-hero lv' + L + '" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
       + '<div class="pf2-cover' + (pfCoverOf(name) ? ' has-img' : '') + '" data-cover-for="' + esc(name) + '"' + pfCoverStyle(pfCoverOf(name)) + '>'
@@ -172,9 +170,7 @@
       +       (me ? '<i class="pf2-me">شما</i>' : '') + '</small></span>'
       +   (!me ? '<button type="button" class="pf2-chat" id="pfChatBtn">' + PF_I.msg + '<span>ارسال پیام</span></button>' : '')
       + '</div>'
-      + (me ? '' : k ? '<div class="pf2-kpis">' + k.map(x =>
-            '<div class="pf2-k' + (x[2] ? ' ' + x[2] : '') + '"><b>' + toFa(x[1] || 0) + '</b><u>' + x[0] + '</u></div>').join('')
-          + '</div>' : '<div class="pf2-kpis sk"><div class="pf2-k"></div><div class="pf2-k"></div><div class="pf2-k"></div><div class="pf2-k"></div></div>')
+      + (me ? '' : k ? sumBar(k.map(x => [toFa(x[1] || 0), x[0], '', x[2]]), {cls: 'pf2-sm'}) : '<div class="smy pf2-sm wait"></div>')
       + '</div>'
       + (tabs.length ? '<div class="pf-tabs pf2-tabs" role="tablist">' : '<div hidden>')
       + tabs.map(([t, l]) => '<button type="button" class="pf-tab'

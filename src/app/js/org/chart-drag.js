@@ -299,10 +299,9 @@
       us: 'دسترسی نهایی هر نفر و دلیلش؛ برای یک نفر خاص استثنا بگذارید (مجاز یا ممنوع).', nt: 'چه کسی کدام اعلان را می‌گیرد: بر اساس سمت، الگوی پایه یا نام.',
       lv: permPosMode() ? 'هر سمت بر اساس طرفش یک الگوی پایه دارد؛ در حالت سمت‌محور الگو فقط این کارهای مشترک را می‌دهد و بقیه از خود سمت می‌آید.' : 'هر سمت بر اساس طرفش (تیم پروژه، کارفرما، پیمانکار، مالک) یک الگوی پایه دارد: این‌جا کارهای هر الگو. پس از روشن کردن حالت سمت‌محور فقط پایهٔ مشترک از این‌جا می‌آید.'};
     let nPosN = 0; try{ nPosN = ogPositions().length; }catch(e){}
-    const kp = (v, t) => '<span><b>' + toFa(v) + '</b><u>' + t + '</u></span>';
     return '<div class="pc pc2" id="permCenter">'
       + '<div class="pc2-hd"><div class="pc2-ht"><b>نقش‌ها و دسترسی</b><small>چه کسی چه کاری می‌کند و چه اعلانی می‌گیرد. ترتیب تصمیم: استثنای فردی ← سمت و زیرمجموعه‌اش ← الگوی پایهٔ سمت؛ مدیر سامانه همیشه همه‌چیز را دارد.</small></div>'
-      +   '<div class="pc2-kp">' + kp(nPosN, 'سمت') + kp(people.length, 'نفر') + kp(PERM_CAPS.length, 'اجازه') + kp(nOv, 'استثنای فردی') + '</div></div>'
+      +   sumBar([[toFa(nPosN), 'سمت'], [toFa(people.length), 'نفر'], [toFa(PERM_CAPS.length), 'اجازه'], [toFa(nOv), 'استثنای فردی']]) + '</div>'
       + permSetupHtml(people)
       + '<nav class="pc2-tabs" role="tablist">' + T.map(([k, ic, t]) => '<button type="button" role="tab" class="' + (pcState.tab === k ? 'on' : '') + '" data-pctab="' + k + '">' + ic + '<span>' + t + '</span></button>').join('') + '</nav>'
       + '<p class="pc2-td">' + esc(TD[pcState.tab] || '') + '</p>'

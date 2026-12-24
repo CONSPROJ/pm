@@ -183,38 +183,14 @@
       else if(c === 'todo') nTodo++;
       else nNone++;
     });
-    const tot = Math.max(1, list.length);
-    const pc = n => (n / tot * 100).toFixed(2);
-    const donePct = Math.round(nDone / tot * 100);
-    const cur = elVal('fTaskStatus');
-    
-    
-    const I = {
-      all:  icon('list'),
-      done: icon('check'),
-      doing:icon('arrow-clockwise'),
-      todo: icon('warning-circle'),
-      none: icon('circle')
-    };
-    /* خلاصهٔ یک‌خطی: درصد پیشرفت، نوار رنگی و چند دکمهٔ وضعیت (هر کدام فیلتر همان وضعیت) */
-    const chip = (st, cls, label, n, ico) => '<button type="button" class="tkc-c ' + cls + (cur === st ? ' on' : '') + (!n && st && cur !== st ? ' is-zero' : '') + '" data-tkst="' + st + '" title="' + (st ? 'فقط «' + label + '»' : 'همهٔ وضعیت‌ها') + '">'
-      + '<span class="tkc-l">' + label + '</span><em>' + toFa(n) + '</em></button>';
+    const n0 = list.length, cur = elVal('fTaskStatus');
+    /* درصد انجام، نوار سهم و وضعیت‌ها؛ هر وضعیت فیلتر همان است */
+    const it = (st, label, n, tone) => (n || cur === st) && [toFa(n), label, '', tone + (cur === st ? ' on' : ''), 'data-tkst="' + st + '" title="فقط «' + label + '»"'];
     return pendingBar()
-      + '<div class="tkc' + (cur ? ' filtered' : '') + '">'
-      +   '<div class="tkc-top"><span class="tkc-pc"><b>' + toFa(donePct) + '٪</b> انجام شده</span><span class="tkc-of">' + toFa(nDone) + ' از ' + toFa(list.length) + '</span></div>'
-      +   (list.length ? '<div class="tkc-bar" aria-hidden="true">'
-            + (nDone ? '<i class="d" style="width:' + pc(nDone) + '%"></i>' : '') + (nDoing ? '<i class="g" style="width:' + pc(nDoing) + '%"></i>' : '')
-            + (nTodo ? '<i class="t" style="width:' + pc(nTodo) + '%"></i>' : '') + (nNone ? '<i class="n" style="width:' + pc(nNone) + '%"></i>' : '') + '</div>' : '')
-      +   '<div class="tkc-chips">'
-      +     chip('', 'all', 'همه', list.length, I.all)
-      +     chip('doing', 'doing', 'در حال اجرا', nDoing, I.doing)
-      +     chip('todo', 'todo', 'انجام نشده', nTodo, I.todo)
-      +     chip('done', 'done', 'انجام شده', nDone, I.done)
-      +     (nNone || cur === 'none' ? chip('none', 'none', 'بدون وضعیت', nNone, I.none) : '')
-      +   '</div>'
-      + '</div>';
+      + sumBar([it('done', 'انجام شده', nDone, 'ok'), it('doing', 'در حال اجرا', nDoing, 'run'), it('todo', 'انجام نشده', nTodo, 'idle'), it('none', 'بدون وضعیت', nNone, ''),
+        n0 && [toFa(Math.round(nDone / n0 * 100)) + '٪', 'پیشرفت', 'از ' + toFa(n0) + ' فعالیت', 'all']], {sw: 1, mix: 1});
   }
-  /* کلیک روی هر کاشی وضعیت = فیلتر همان وضعیت؛ کلیک دوباره = برداشتن فیلتر */
+  /* کلیک روی هر وضعیت = فیلتر همان وضعیت؛ کلیک دوباره = برداشتن فیلتر */
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tkst]');
     if(!t) return;

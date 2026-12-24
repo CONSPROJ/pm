@@ -63,9 +63,7 @@
     const L = mc.items.filter(i => !i.off && (!q || arcNorm([i.c, i.n, i.type, i.owner, i.plate].join(' ')).indexOf(q) !== -1));
     const S = mc.items.filter(i => !i.off).map(i => mcStat(i, mon));
     const tw = S.reduce((a, s) => a + s.work, 0), td = S.reduce((a, s) => a + s.down, 0);
-    const k = whKpi;
-    return '<div class="wh-kpis">' + k(toFa(mc.items.filter(i => !i.off).length), 'دستگاه فعال') + k(toFa(Math.round(tw)), 'ساعت کارکرد این ماه', '') + k(tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', 'آمادگی به کار', td ? toFa(Math.round(td)) + ' ساعت خرابی' : '', td ? 'warn' : '')
-      + k(toFa(S.filter(s => s.due).length + S.filter(s => s.openDown).length), 'نیاز به توجه', 'سرویس یا خرابی باز', S.some(s => s.due === 'late' || s.openDown) ? 'bad' : '') + '</div>'
+    return sumBar([[toFa(mc.items.filter(i => !i.off).length), 'دستگاه فعال'], [toFa(Math.round(tw)), 'ساعت کارکرد این ماه'], [tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', 'آمادگی به کار', td ? toFa(Math.round(td)) + ' ساعت خرابی' : '', td ? 'warn' : ''], [toFa(S.filter(s => s.due).length + S.filter(s => s.openDown).length), 'نیاز به توجه', 'سرویس یا خرابی باز', S.some(s => s.due === 'late' || s.openDown) ? 'bad' : '']], {sw: 1})
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-mcq placeholder="نام، کد، نوع، پلاک…" value="' + esc(mc.q) + '"></label>' + (mcCanM() ? '<button type="button" class="wh-pb" data-mcnew="1">' + WH_I.plus + 'دستگاه تازه</button>' : '') + '</div>'
       + (mc.draft && mc.draft.kind === 'item' ? mcItemFormHtml() : '')
       + (L.length ? '<div class="mc-grid">' + L.map(i => { const s = mcStat(i, mon);
@@ -174,11 +172,9 @@
     await mcLoad(true);
     if(!mc.items.length) return '<div class="pc"><div class="empty">هنوز دستگاهی تعریف نشده.</div></div>';
     const mon = mcMon(), I = mc.items.filter(i => !i.off), S = I.map(i => ({i, m: mcStat(i, mon), a: mcStat(i)}));
-    const kpi = pcKpi;
     const tw = S.reduce((a, s) => a + s.m.work, 0), td = S.reduce((a, s) => a + s.m.down, 0), cost = S.reduce((a, s) => a + s.m.cost, 0);
     return '<div class="pc"><div class="pc-head"><div><b>گزارش ماشین‌آلات</b><small>' + toFa(I.length) + ' دستگاه · ماه ' + esc(toFa(mon)) + '</small></div><button type="button" class="mini" data-mccsv="1">' + GT_I.dn + 'خروجی اکسل</button></div>'
-      + '<div class="pc-kpis">' + kpi('ساعت کارکرد ماه', toFa(Math.round(tw)), '') + kpi('ساعت خرابی ماه', toFa(Math.round(td)), '', td ? 'warn' : 'ok') + kpi('آمادگی به کار', tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', '')
-      + kpi('هزینهٔ ماه', arToman(cost), 'تومان') + kpi('سرویس عقب‌افتاده', toFa(S.filter(s => s.a.due === 'late').length), '', S.some(s => s.a.due === 'late') ? 'bad' : 'ok') + kpi('خرابی باز', toFa(S.filter(s => s.a.openDown).length), '', S.some(s => s.a.openDown) ? 'bad' : 'ok') + '</div>'
+      + sumBar([[toFa(Math.round(tw)), 'ساعت کارکرد ماه'], [toFa(Math.round(td)), 'ساعت خرابی ماه', '', td ? 'warn' : 'ok'], [tw + td ? toFa(Math.round(100 * tw / (tw + td))) + '٪' : '—', 'آمادگی به کار'], [arToman(cost), 'هزینهٔ ماه', 'تومان'], [toFa(S.filter(s => s.a.due === 'late').length), 'سرویس عقب‌افتاده', '', S.some(s => s.a.due === 'late') ? 'bad' : 'ok'], [toFa(S.filter(s => s.a.openDown).length), 'خرابی باز', '', S.some(s => s.a.openDown) ? 'bad' : 'ok']], {fig: 1})
       + '<section class="pc-sec"><h4>به تفکیک دستگاه (این ماه)</h4><div class="pc-tw"><table class="pc-t"><thead><tr><th>دستگاه</th><th>کار</th><th>خرابی</th><th>آمادگی</th><th>هزینه (تومان)</th><th>سرویس</th></tr></thead><tbody>'
       + S.map(({i, m, a}) => '<tr><td><b>' + esc(i.n) + '</b><small>' + esc(i.type || '') + '</small></td><td>' + toFa(Math.round(m.work)) + '</td><td class="' + (m.down ? 'warn' : '') + '">' + toFa(Math.round(m.down)) + '</td><td>' + (m.avail == null ? '—' : toFa(m.avail) + '٪') + '</td><td>' + esc(arToman(m.cost)) + '</td><td class="' + (a.due === 'late' ? 'bad' : a.due === 'soon' ? 'warn' : '') + '">' + (i.svc ? toFa(Math.round(a.sinceSvc)) + '/' + toFa(i.svc) : '—') + '</td></tr>').join('')
       + '</tbody></table></div></section>'
@@ -268,13 +264,10 @@
     for(let i = -11; i <= 6; i++){ const k = faMonAdd(now, i); const auto = i < 1 ? 0 : (i === 1 ? D.unpaid : 0) + restCommit / 6;
       M.push({k, a: i <= 0 ? (D.pays.get(k) || 0) : 0, f: i >= 1 ? (B.fc[k] != null && B.fc[k] !== '' ? +B.fc[k] : Math.round(auto)) : 0, now: i === 0, fut: i >= 1}); }
     const first = M.findIndex(m => m.a || m.f); const MM = first > 0 ? M.slice(Math.min(first, 6)) : M;
-    const kpi = pcKpi;
     const use = bTot ? Math.round(100 * D.committed / bTot) : null;
     const next3 = M.filter(m => m.fut).slice(0, 3).reduce((a, m) => a + m.f, 0);
     return '<div class="pc"><div class="pc-head"><div><b>بودجه و جریان نقدی</b><small>مبالغ به تومان · از قراردادها، صورت وضعیت‌ها، پرداخت‌ها و تغییرات</small></div>' + (budCan() ? '<button type="button" class="mini" data-budedit="1">ویرایش بودجه و پیش‌بینی</button>' : '') + '</div>'
-      + '<div class="pc-kpis">' + kpi('بودجهٔ کل', bTot ? arToman(bTot) : '—', bTot ? '' : 'هنوز تعیین نشده') + kpi('تعهد (قرارداد + تغییرات)', arToman(D.committed), use == null ? '' : toFa(use) + '٪ بودجه', use != null && use > 100 ? 'bad' : use > 90 ? 'warn' : '')
-      + kpi('پرداخت‌شده', arToman(D.paid), bTot ? toFa(Math.round(100 * D.paid / bTot)) + '٪ بودجه' : '') + kpi('بدهی صورت وضعیت‌ها', arToman(D.unpaid), 'پرداخت‌نشده', D.unpaid ? 'warn' : 'ok')
-      + kpi('نیاز نقدی ۳ ماه آینده', arToman(next3), 'پیش‌بینی', '') + kpi('باقی‌ماندهٔ بودجه', bTot ? arToman(bTot - D.committed) : '—', bTot && bTot < D.committed ? 'کسری' : '', bTot && bTot < D.committed ? 'bad' : 'ok') + '</div>'
+      + sumBar([[bTot ? arToman(bTot) : '—', 'بودجهٔ کل', bTot ? '' : 'هنوز تعیین نشده'], [arToman(D.committed), 'تعهد (قرارداد + تغییرات)', use == null ? '' : toFa(use) + '٪ بودجه', use != null && use > 100 ? 'bad' : use > 90 ? 'warn' : ''], [arToman(D.paid), 'پرداخت‌شده', bTot ? toFa(Math.round(100 * D.paid / bTot)) + '٪ بودجه' : ''], [arToman(D.unpaid), 'بدهی صورت وضعیت‌ها', 'پرداخت‌نشده', D.unpaid ? 'warn' : 'ok'], [arToman(next3), 'نیاز نقدی ۳ ماه آینده', 'پیش‌بینی'], [bTot ? arToman(bTot - D.committed) : '—', 'باقی‌ماندهٔ بودجه', bTot && bTot < D.committed ? 'کسری' : '', bTot && bTot < D.committed ? 'bad' : 'ok']], {fig: 1})
       + (bud.edit ? cfEditHtml(M, !CC.length && !ccOk) : '')
       + (old.length && ccOk ? '<div class="wh-low info"><span><b>' + toFa(old.length) + ' خط بودجه هنوز کد هزینه نشده</b><small>با انتقال، بودجه فقط یک جا نگه داشته می‌شود</small></span><button type="button" class="dz-b pri" data-budmove="1">انتقال به کد هزینه</button></div>' : '')
       + '<section class="pc-sec"><h4>جریان نقدی ماهانه</h4>' + cfSvg(MM) + '</section>'

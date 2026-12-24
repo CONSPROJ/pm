@@ -238,6 +238,5 @@
   window.mqUnitHtml = (fk, u) => {
     const L = mqElsUnder({f: fk, z: u}); if(!L.length) return '';
     let na = 0, sa = 0, no = 0; L.forEach(e => { const g = mqGeo(e); if(e.t === 'wall'){ na += g.na; no += (e.op || []).length; } else if(e.t === 'slab' || e.t === 'floor') sa += g.a; });
-    return '<div class="uc-sec"><div class="uc-sh">متره (داده پایه)<em>' + toFa(L.length) + ' ردیف</em></div><div class="mq-kpi sm">'
-      + '<div><span>دیوار خالص</span><b>' + qtFmt(na) + ' m²</b></div><div><span>سقف و کف</span><b>' + qtFmt(sa) + ' m²</b></div><div><span>بازشو</span><b>' + toFa(no) + '</b></div></div></div>';
+    return '<div class="uc-sec"><div class="uc-sh">متره (داده پایه)<em>' + toFa(L.length) + ' ردیف</em></div>' + sumBar([[qtFmt(na) + ' m²', 'دیوار خالص'], [qtFmt(sa) + ' m²', 'سقف و کف'], [toFa(no), 'بازشو']]) + '</div>';
   };

@@ -122,12 +122,7 @@
     else body = manualMatchHtml();
     return '<div class="mx" id="mxPanel">'
       + saveBarHtml()
-      + '<div class="mx-kpis">'
-      +   '<div><b>' + toFa(contractors.length) + '</b><u>پیمانکار</u></div>'
-      +   '<div><b>' + toFa(parties.length) + '</b><u>طرف قرارداد</u></div>'
-      +   '<div class="' + (pend.length ? 'warn' : 'ok') + '"><b>' + toFa(pend.length) + '</b><u>بدون تطبیق</u></div>'
-      +   '<div class="' + (au.nc + au.nm ? 'warn' : 'ok') + '"><b>' + toFa(au.nc + au.nm) + '</b><u>نام مشکوک</u></div>'
-      + '</div>'
+      + sumBar([[toFa(contractors.length), 'پیمانکار'], [toFa(parties.length), 'طرف قرارداد'], [toFa(pend.length), 'بدون تطبیق', '', 'warn'], [toFa(au.nc + au.nm), 'نام مشکوک', '', 'warn']])
       + '<div class="mx-tabs">' + seg('queue', 'صف بررسی', nQ, true)
       +   (ed ? seg('dir', 'پیمانکاران', 0) + seg('dec', 'تصمیم‌ها', nD) + seg('tools', 'ابزار', 0) : '') + '</div>'
       + '<div class="mx-body">' + body + '</div>'

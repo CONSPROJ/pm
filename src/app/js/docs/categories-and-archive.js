@@ -345,7 +345,7 @@
     const acts = f => '<span class="arx-acts"><button type="button" class="arx-b" data-arcgo="' + esc(f.kind) + '|' + esc(f.id) + '" title="باز کردن سند ' + esc(KIND_LABEL[f.kind]) + '">' + UP_I.open.replace('<svg', '<svg style="transform:scaleX(-1)"') + '</button>'
       + '<a class="arx-b" href="' + esc(f.a.url) + '" target="_blank" rel="noopener" title="باز کردن فایل">' + EYE + '</a>'
       + '<a class="arx-b dl" href="' + esc(attachDownloadUrl(f.a)) + '" download="' + esc(f.a.name) + '" target="_blank" rel="noopener" title="دانلود">' + UP_I.dl + '</a></span>';
-    const meta = f => '<small><i class="arx-k c-' + f.kind + '">' + esc(KIND_LABEL[f.kind] + (f.no ? ' ' + toFa(f.no) : '')) + '</i>' + esc([f.ttl, f.party].filter(Boolean).join(' · ')) + (f.a.note ? ' · ' + esc(f.a.note) : '') + '</small>';
+    const meta = f => '<small><i class="arx-kd c-' + f.kind + '">' + esc(KIND_LABEL[f.kind] + (f.no ? ' ' + toFa(f.no) : '')) + '</i>' + esc([f.ttl, f.party].filter(Boolean).join(' · ')) + (f.a.note ? ' · ' + esc(f.a.note) : '') + '</small>';
     const row = f => '<div class="up-it arx-r k-' + kOf(f.a) + '" data-url="' + esc(f.a.full) + '">'
       + '<span class="arx-ic">' + (kOf(f.a) === 'img' && attThumb(f.a) ? attThumb(f.a) : '<b>' + esc(extLb(f.a)) + '</b>') + '</span>'
       + '<button type="button" class="up-nm arx-nm" data-fv="1" title="نمایش ' + esc(f.a.name) + '"><b>' + esc(clean(f.a.name)) + '</b>' + meta(f) + '</button>'
@@ -407,17 +407,15 @@
   function trnRender(){ const box = document.getElementById('trnBody'); if(!box) return; const A = window.ibTrAll ? window.ibTrAll() : [];
     const nd = A.reduce((a, o) => a + o.docs.length, 0), q = A.filter(o => o.st === 'q').length, wm = A.filter(o => window.ibTrWaitMe(o)).length, ok = A.filter(o => o.st === 'ok').length, no = A.filter(o => o.st === 'no').length;
     const today = toEn(todayShamsi()), late = A.filter(o => o.st === 'q' && o.due && toEn(normDate(o.due) || o.due) < today).length;
-    const kp = (cls, n, t, ic, f) => '<button type="button" class="arh-k ' + cls + (f != null && trnSt.ts === f ? ' on' : '') + '"' + (f != null ? ' data-trnts="' + f + '"' : '') + '><i>' + icon(ic) + '</i><span><b>' + toFa(n) + '</b><small>' + t + '</small></span></button>';
+    const kp = (n, t, f, c) => [toFa(n), t, '', (c || '') + (trnSt.ts === f ? ' on' : ''), 'data-trnts="' + f + '"'];
     box.innerHTML = '<section class="arh trh"><div class="arh-t"><span class="ict l arh-ic">' + icon('paper-plane-tilt') + '</span><div><h3>ترنسمیتال‌ها</h3><p>همهٔ ارسال‌های رسمی مدارک و نقشه‌ها: شماره، هدف ارسال، مهلت پاسخ و نتیجهٔ بررسی هر مدرک</p></div></div>'
-      + '<div class="arh-ks">' + kp('k-all', A.length, 'ترنسمیتال', 'paper-plane-tilt', '') + kp('k-mon', wm, 'منتظر شما', 'clock', 'me')
-      +   kp('k-off', q, 'در صف بررسی', 'text-align-right', 'q') + kp('k-img', ok, 'تأیید شده', 'check', 'ok') + kp('k-pdf', no, 'رد / برگشتی', 'x', 'no')
-      +   kp('k-cad', late ? late : nd, late ? 'مهلت گذشته' : 'مدرک ارسال‌شده', late ? 'warning-circle' : 'file', late ? null : null) + '</div></section>'
+      + sumBar([kp(A.length, 'ترنسمیتال', ''), kp(wm, 'منتظر شما', 'me', wm ? 'warn' : ''), kp(q, 'در صف بررسی', 'q'), kp(ok, 'تأیید شده', 'ok'), kp(no, 'رد / برگشتی', 'no'), late ? [toFa(late), 'مهلت گذشته', '', 'bad'] : [toFa(nd), 'مدرک ارسال‌شده']], {sw: 1}) + '</section>'
       + arcTrnHtml(trnSt, 'trn');
     trnCount(); }
   window.trnRender = trnRender;
   window.trnOpenSec = () => { try{ switchTab('admin'); window.lndOff && window.lndOff(); admSetCat('trn'); }catch(e){} };
   document.addEventListener('click', e => { const t = e.target; if(!t.closest || !t.closest('#trnBody')) return;
-    const ts = t.closest('[data-trnts]'); if(ts){ e.preventDefault(); trnSt.ts = trnSt.ts === ts.dataset.trnts && ts.classList.contains('arh-k') ? '' : ts.dataset.trnts; trnRender(); return; }
+    const ts = t.closest('[data-trnts]'); if(ts){ e.preventDefault(); trnSt.ts = trnSt.ts === ts.dataset.trnts && ts.classList.contains('smy-i') ? '' : ts.dataset.trnts; trnRender(); return; }
     const tro = t.closest('[data-arctrn]'); if(tro){ e.preventDefault(); try{ window.ibTrOpen(tro.dataset.arctrn); }catch(er){} } });
   let trnQT = 0;
   document.addEventListener('input', e => { if(!e.target.matches || !e.target.matches('#trnBody [data-trnq]')) return; const v = e.target.value; clearTimeout(trnQT);
@@ -458,16 +456,8 @@
   function arcRender(){
     const box = document.getElementById('arcBody'); if(!box) return;
     const nF = arcFiles().length;
-    /* سربرگ آرشیو — عنوان، توضیح و کاشی‌های آمار */
-    const F0 = arcFiles(), ty = t => F0.filter(f => ATT_KIND(String(f.a.ext || '').toLowerCase()) === t || (t === 'cad' && /dwg|dxf/i.test(f.a.ext || ''))).length;
-    const ym = toEn(todayShamsi()).slice(0, 7), mon = F0.filter(f => toEn(normDate(f.date) || '').slice(0, 7) === ym).length;
-    const kp = (cls, n, t, ic) => '<div class="arh-k ' + cls + '"><i>' + ic + '</i><span><b>' + toFa(n) + '</b><small>' + t + '</small></span></div>';
-    const IC = {all:icon('archive'), pdf:icon('file'),
-      img:icon('image'), cad:icon('buildings'),
-      off:icon('file-text'), mon:icon('calendar-blank')};
-    const hero = '<section class="arh"><div class="arh-t"><span class="ict l arh-ic">' + IC.all + '</span><div><h3>آرشیو پروژه</h3><p>همهٔ فایل‌های پیوست اسناد، فرم‌های خام، اسناد عمومی و عکس‌های پیشرفت در یک جا</p></div></div>'
-      + '<div class="arh-ks">' + kp('k-all', F0.length, 'فایل در آرشیو', IC.all) + kp('k-pdf', ty('pdf'), 'PDF', IC.pdf) + kp('k-img', ty('img'), 'تصویر', IC.img) + kp('k-cad', ty('cad'), 'نقشه', IC.cad)
-      +   kp('k-off', ty('xls') + ty('doc'), 'اکسل و ورد', IC.off) + kp('k-mon', mon, 'این ماه', IC.mon) + '</div></section>';
+    const ym = toEn(todayShamsi()).slice(0, 7), mon = arcFiles().filter(f => toEn(normDate(f.date) || '').slice(0, 7) === ym).length;
+    const hero = '<section class="arh"><div class="arh-t"><span class="ict l arh-ic">' + icon('archive') + '</span><div><h3>آرشیو پروژه</h3><p>همهٔ فایل‌های پیوست اسناد، فرم‌های خام، اسناد عمومی و عکس‌های پیشرفت در یک جا' + (mon ? '؛ ' + toFa(mon) + ' فایل در این ماه' : '') + '</p></div></div></section>';
     box.innerHTML = hero + '<div class="arc-tabs" role="tablist"><button type="button" data-arctab="files" class="' + (arc.tab === 'files' ? 'on' : '') + '">فایل‌ها <em>' + toFa(nF) + '</em></button>'
       + '<button type="button" data-arctab="forms" class="' + (arc.tab === 'forms' ? 'on' : '') + '">فرم‌ها <em>' + toFa(arc.forms.length) + '</em></button>'
       + '<button type="button" data-arctab="trn" class="' + (arc.tab === 'trn' ? 'on' : '') + '">ترنسمیتال‌ها <em>' + toFa((window.ibTrAll ? window.ibTrAll() : []).length) + '</em></button>'

@@ -155,7 +155,7 @@
         + '</div>'
         + (function(){ try{ const iz = new Set(dIssues.map(r => String(pick(r,I.zone) || '').trim()).filter(Boolean)).size;
             return rpDayKpiHtml({date: dateLabel, men: tAll, am: amaniWorkers, dTot, dAm, ctrs: cItems.map(x => String(x.label || '')), zones: zItems.length, mach: dMachines.length, iss: dIssues.length, issZ: iz}); }
-          catch(e){ console.warn('rpDK', e); return '<div class="tdh-kpis"><div class="tdk big"><u>کل نفرات</u><b>' + toFa(tAll) + '</b></div><div class="tdk"><u>موانع</u><b>' + toFa(dIssues.length) + '</b></div></div>'; } })()
+          catch(e){ console.warn('rpDK', e); return sumBar([[toFa(tAll), 'کل نفرات'], [toFa(dIssues.length), 'موانع']], {fig: 1}); } })()
         + '<div class="tdh-who"><u>ارسال گزارش · ' + toFa(okN) + ' از ' + toFa(checkList.length) + '</u>'
         +   checkList.map(x => '<span class="tdw ' + (x.ok ? 'ok' : 'no') + '" title="' + esc(x.name) + (x.ok
               ? (clockOf(x.time) ? ' — ثبت ساعت ' + clockOf(x.time) : ' — ثبت شده') : ' — هنوز ثبت نشده') + '">'

@@ -297,21 +297,7 @@
 
     const isOld = false;
     const payDay = allHere.reduce((t, w) => t + (+w.pay || 0), 0), noFin = allHere.filter(w => !w.pay).length;
-    const hero0 = '<div class="wm3-kpi">'
-      + '<span class="ok"><u>کارگر حاضر</u><b>' + toFa(allHere.length) + '</b><small>' + toFa(roles.size) + ' سمت</small></span>'
-      + '<span><u>دستمزد روزانهٔ کل</u><b>' + (payDay ? esc(arToman(payDay)) : '—') + '</b><small>تومان در روز</small></span>'
-      + '<span' + (noFin ? ' class="warn"' : '') + '><u>بی‌دریافتی ثبت‌شده</u><b>' + toFa(noFin) + '</b><small>نفر</small></span>'
-      + '<span><u>جدا شده</u><b>' + toFa(workersAll.length - allHere.length) + '</b><small>نفر</small></span>'
-      + (wrkPending.length ? '<span class="warn"><u>در انتظار تأیید</u><b>' + toFa(wrkPending.length) + '</b><small>درخواست</small></span>' : '')
-      + '</div>';
-    const hero = hero0 || '<div class="wm2-hero">'
-      + '<div class="wm2-ht"><b>مدیریت کارگران</b><small>فهرست کل کارگران پروژه؛ تاریخ‌های حضور هر نفر تعیین می‌کند در گزارش کدام روزها بیاید.</small></div>'
-      + '<div class="wm2-kpis">'
-      +   '<span class="ok"><b>' + toFa(allHere.length) + '</b><u>کارگر حاضر</u></span>'
-      +   '<span><b>' + toFa(workersAll.length - allHere.length) + '</b><u>جدا شده</u></span>'
-      +   '<span><b>' + toFa(roles.size) + '</b><u>سمت</u></span>'
-      +   (wrkPending.length ? '<span class="warn"><b>' + toFa(wrkPending.length) + '</b><u>در انتظار تأیید</u></span>' : '')
-      + '</div></div>';
+    const hero = sumBar([[toFa(allHere.length), 'کارگر حاضر', toFa(roles.size) + ' سمت'], payDay && [esc(arToman(payDay)), 'تومان دستمزد روزانه'], [toFa(noFin), 'نفر بی‌دریافتی ثبت‌شده', '', 'warn'], [toFa(wrkPending.length), 'درخواست در انتظار تأیید', '', 'warn'], [toFa(workersAll.length - allHere.length), 'جدا شده']], {sw: 1});
     return hero + pend
       + '<div class="wrk-bar wm2-bar"><label class="wm2-q">' + icon('magnifying-glass') + '<input type="search" class="wrk-search" id="wmSearch" value="' + esc(String(wrkManQ || '')) + '" placeholder="جست‌وجوی نام، سمت یا کد پرسنلی"></label><details class="wm3-xl"><summary>' + icon('file-xls') + '<span>اکسل</span></summary><div class="wm3-xm"><u>فهرست کارگران</u><button type="button" data-wdl="man">دانلود اکسل فهرست</button><button type="button" data-wup="man">آپلود اکسل فهرست</button><u>اطلاعات مالی (شبا، صاحب حساب، پرداخت)</u><button type="button" data-wfdl="1">دانلود اکسل مالی</button><button type="button" data-wfup="1">آپلود اکسل مالی</button></div></details><button type="button" class="mini go" id="wmAdd">' + icon('plus') + '<span>افزودن کارگر</span></button></div><div class="wm2-roles"><button type="button" data-wmrole=""' + (wrkManRole ? '' : ' class="on"') + '>همه<i>' + toFa(allHere.length) + '</i></button>'
       +   Array.from(roles.entries()).sort((x, y) => y[1] - x[1]).map(([r, n]) =>

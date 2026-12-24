@@ -19,7 +19,6 @@
     const mx = Math.max(1, ...Array.from(dayN.values()).map(o => o.n)), tot = Array.from(dayN.values()).reduce((t, o) => t + o.n, 0), act = Array.from(dayN.values()).filter(o => o.n).length;
     const DN = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
     const dn = d => { try{ const p0 = faParts(d), g = j2g(p0[0], p0[1], p0[2]); return DN[new Date(g[0], g[1] - 1, g[2]).getDay()]; }catch(e){ return ''; } };
-    const K = (v, l) => '<div class="wkr-k"><b>' + v + '</b><span>' + l + '</span></div>';
     /* بخش‌های تازه: پیشرفت، مالی، ایمنی و مجوزها، و عکس‌های پیشرفت همین هفته */
     let wkExtra = '';
     try{
@@ -30,9 +29,8 @@
       const hw = (hseState.list || []).filter(x => inW(x.date)), hh = hw.filter(x => x.sev === 'high').length;
       const pt = (fxC.get(REGS.ptw.kind) || []).filter(x => x.o.st === 'ok').length;
       const ncr = (qc && qc.t) ? qc.ncrs.filter(n => n.st !== 'بسته').length : null;
-      wkExtra += '<h2>پیشرفت و مالی</h2><div class="wkr-ks">' + K(toFa(Math.round(P.p || 0)) + '٪', 'پیشرفت کل (' + esc(P.src || '') + ')')
-        + (C ? K(esc(arToman(C.pays.get(mon) || 0)), 'پرداخت این ماه (تومان)') + K(esc(arToman(C.unpaid)), 'بدهی صورت وضعیت‌ها (تومان)') + K(esc(arToman(C.paid)), 'پرداخت تا کنون (تومان)') : '') + '</div>';
-      wkExtra += '<h2>ایمنی و کیفیت</h2><div class="wkr-ks">' + K(toFa(hw.length) + (hh ? ' <em>(' + toFa(hh) + ' شدید)</em>' : ''), 'رخداد ایمنی این هفته') + K(toFa(pt), 'مجوز کار فعال') + (ncr != null ? K(toFa(ncr), 'عدم انطباق باز') : '') + '</div>';
+      wkExtra += '<h2>پیشرفت و مالی</h2>' + sumBar([[toFa(Math.round(P.p || 0)) + '٪', 'پیشرفت کل', esc(P.src || '')], C && [esc(arToman(C.pays.get(mon) || 0)), 'پرداخت این ماه', 'تومان'], C && [esc(arToman(C.unpaid)), 'بدهی صورت وضعیت‌ها', 'تومان'], C && [esc(arToman(C.paid)), 'پرداخت تا کنون', 'تومان']], {fig: 1});
+      wkExtra += '<h2>ایمنی و کیفیت</h2>' + sumBar([[toFa(hw.length), 'رخداد ایمنی این هفته', hh ? toFa(hh) + ' شدید' : '', hh ? 'bad' : ''], [toFa(pt), 'مجوز کار فعال'], ncr != null && [toFa(ncr), 'عدم انطباق باز']], {fig: 1});
       const shots = []; (fxC.get(FX_PIN) || []).forEach(p => (p.o.sh || []).forEach(s => { if(s.ph && inW(s.d)) shots.push({ph: s.ph, d: s.d, f: p.o.f, n: p.o.n}); }));
       shots.sort((a, b) => String(b.d).localeCompare(String(a.d)));
       const S = shots.slice(0, 6); fxImg.full = true; const U = await Promise.all(S.map(x => fxImg(x.ph).catch(() => ''))); fxImg.full = false;
@@ -41,8 +39,7 @@
     }catch(e){}
     const html = '<section class="wkr"><header class="wkr-h"><div><small>گزارش هفتگی پروژه</small><h1>' + esc(pj.name || 'پروژه') + '</h1><p>از ' + esc(toFa(D[0])) + ' تا ' + esc(toFa(D[D.length - 1])) + '</p></div>'
       + '<div class="wkr-by"><span>تهیه: ' + esc(activeUserName() || '') + '</span><span>تاریخ: ' + esc(toFa(t0)) + '</span></div></header>'
-      + '<div class="wkr-ks">' + K(toFa(act ? Math.round(tot / act) : 0), 'میانگین نفرات روزانه') + K(toFa(ctr.size), 'پیمانکار فعال') + K(toFa(iss.length), 'مانع ثبت‌شده') + K(toFa(docs.reduce((t, x) => t + x.n, 0)), 'سند در این هفته')
-      + (tk ? K(toFa(tk.open) + (tk.late ? ' <em>(' + toFa(tk.late) + ' دیر)</em>' : ''), 'فعالیت باز') : '') + '</div>'
+      + sumBar([[toFa(act ? Math.round(tot / act) : 0), 'میانگین نفرات روزانه'], [toFa(ctr.size), 'پیمانکار فعال'], [toFa(iss.length), 'مانع ثبت‌شده'], [toFa(docs.reduce((t, x) => t + x.n, 0)), 'سند در این هفته'], tk && [toFa(tk.open), 'فعالیت باز', tk.late ? toFa(tk.late) + ' دیرکرد' : '', tk.late ? 'bad' : '']], {fig: 1})
       + '<h2>نیروی کارگاه</h2><div class="wkr-bars">' + D.map(d => { const o = dayN.get(d); return '<div class="wkr-b"><i style="height:' + Math.max(o.n ? 6 : 2, Math.round(o.n / mx * 100)) + '%"></i><b>' + toFa(o.n) + '</b><span>' + esc(dn(d)) + '</span><small>' + esc(toFa(d).slice(5)) + '</small></div>'; }).join('') + '</div>'
       + (ctr.size ? '<h2>پیمانکاران این هفته</h2><table class="wkr-t"><thead><tr><th>پیمانکار</th><th>نفر-روز</th></tr></thead><tbody>' + Array.from(ctr.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, n]) => '<tr><td>' + esc(c) + '</td><td>' + toFa(n) + '</td></tr>').join('') + '</tbody></table>' : '')
       + '<h2>اسناد و مالی</h2><table class="wkr-t"><thead><tr><th>نوع</th><th>این هفته</th></tr></thead><tbody>' + docs.map(x => '<tr><td>' + esc(x.t) + '</td><td>' + toFa(x.n) + '</td></tr>').join('')

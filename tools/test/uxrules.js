@@ -67,9 +67,9 @@ function audit(){
   /* R9 (۸۶۱، docs/WORKBENCH_UNIFY.md): قالب واحد بخش‌های میز کار — قطعه‌های قدیمیِ جدا نباشند و ترتیب «شاخص ← نوار فرمان ← فیلتر» به‌هم نخورد */
   Array.from(document.querySelectorAll('#panelTasks [id$="Area"]:not([hidden])')).filter(vis).forEach(ar => {
     Array.from(ar.querySelectorAll('.hs2-k, .hs2-tb, .hsl-f, .hs2-none, .prl-bar, .prl-f, .ax-tabs')).filter(vis).forEach(e => add('R9', ar.id + ' قطعهٔ قدیمی ' + String(e.className).split(' ')[0]));
-    const rank = e => e.classList.contains('wh-kpis') ? 0 : e.classList.contains('wh-bar') ? 1 : 2;
-    const parents = new Set(Array.from(ar.querySelectorAll('.wh-kpis, .wh-bar, .arc-chips')).filter(vis).map(e => e.parentElement));
-    parents.forEach(pa => { const L = Array.from(pa.children).filter(e => vis(e) && e.matches('.wh-kpis, .wh-bar, .arc-chips')).map(rank);
+    const rank = e => e.classList.contains('smy') ? 0 : e.classList.contains('wh-bar') ? 1 : 2;
+    const parents = new Set(Array.from(ar.querySelectorAll('.smy, .wh-bar, .arc-chips')).filter(vis).map(e => e.parentElement));
+    parents.forEach(pa => { const L = Array.from(pa.children).filter(e => vis(e) && e.matches('.smy, .wh-bar, .arc-chips')).map(rank);
       for(let i = 1; i < L.length; i++) if(L[i] < L[i - 1]){ add('R9', ar.id + ' ترتیب شاخص/نوار فرمان/فیلتر'); break; } });
   });
   /* R10 (۸۶۲، docs/WORKBENCH_UNIFY.md — قواعد یونیورسال): سربرگ رنگی همیشه بالای زبانه‌ها/دسته‌ها؛ سوییچ هم‌خانواده داخل سربرگ؛
@@ -79,9 +79,9 @@ function audit(){
     if(h && c && vis(c) && (h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)) add('R10', 'دستهٔ اسناد بالای سربرگ');
     const j = av.querySelector(':scope > #admJumpBar'); if(j && vis(j) && c && vis(c)) add('R10', 'دو نوار دستهٔ اسناد با هم'); }
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
-  if(innerWidth < 700) Array.from(document.querySelectorAll('.wh-kpis')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
+  if(innerWidth < 700) Array.from(document.querySelectorAll('.smy[data-ui="stats"]:not(.mix)')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
   /* R11 (۸۶۳، docs/FILTERS_UNIFY.md): کپسول فیلتر و «⋯» یکتا */
-  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
   Array.from(document.querySelectorAll(REG)).filter(vis).forEach(r => { if(r.dataset.ui !== 'chips') add('R11', 'ردیف فیلتر بی‌برچسب ' + String(r.className).split(' ')[0]); });
   const H0 = []; Array.from(document.querySelectorAll('[data-ui="chips"] > button')).filter(vis).forEach(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b);
     H0.push(Math.round(r.height)); if(parseFloat(c.borderTopLeftRadius) < r.height / 2 - 1) add('R11', 'کپسول نیمه‌گرد ' + norm(b.innerText).slice(0, 20));
@@ -90,7 +90,7 @@ function audit(){
   Array.from(document.querySelectorAll('details.tk-more')).filter(vis).forEach(() => add('R11', '«⋯» قدیمی فعالیت‌ها'));
   Array.from(document.querySelectorAll('.cb-more')).filter(vis).forEach(m => { if(m.parentElement && m.parentElement.querySelectorAll(':scope > .cb-more').length > 1) add('R11', 'دو «⋯» در یک نوار'); });
   /* R12 (۸۶۴): همهٔ فیلترهای فهرست داخل دکمهٔ یکتای «فیلتر»؛ یک دکمه در هر نوار؛ دکمهٔ پنل قدیمی کنارش دیده نشود */
-  const UF = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw';
+  const UF = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw';
   Array.from(document.querySelectorAll(UF)).filter(vis).forEach(r => { if(!r.closest('form, .fd-body, .lv-grid, .ib-form, .nf, .cb-pop')) add('R12', 'ردیف فیلتر بیرون از دکمهٔ فیلتر ' + String(r.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('.uf-btn')).filter(vis).forEach(u => { const p = u.parentElement; if(p.querySelectorAll(':scope > .uf-btn').length > 1) add('R12', 'دو دکمهٔ فیلتر در یک نوار');
     Array.from(p.querySelectorAll(':scope > .fdrawer:not(.sd2) > .fd-toggle')).filter(vis).forEach(() => add('R12', 'دکمهٔ فیلتر قدیمی کنار دکمهٔ یکتا')); });
@@ -100,6 +100,12 @@ function audit(){
   /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
   Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
     if(x.bottom < y.top - 6 || x.right > y.left && x.left < y.right) add('R15', norm(b.innerText)); });
+  /* R16 (۹۳۳): کاشی آمار ممنوع؛ سه قاب یا بیشتر کنار هم که در هر کدام فقط یک عدد درشت و یک برچسب کوتاه است. جایش sumBar است */
+  Array.from(root.querySelectorAll('div, section, ul')).forEach(pa => { if(pa.children.length < 3 || pa.closest('.smy, table') || !vis(pa)) return;
+    const K = Array.from(pa.children).filter(vis), T = K.filter(k => { const t = norm(k.innerText); if(!t || t.length > 60) return false;
+      const b = Array.from(k.querySelectorAll('b, strong')).find(x => /^[۰-۹0-9.,٫٬٪/\s]+$/.test(x.textContent) && parseFloat(getComputedStyle(x).fontSize) >= 16); if(!b || norm(b.innerText) === t) return false;
+      const c = getComputedStyle(k); return parseFloat(c.borderTopLeftRadius) >= 6 && (!/^rgba\(.*, 0\)$|^transparent$/.test(c.backgroundColor) || c.backgroundImage !== 'none' || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none'); });
+    if(T.length >= 3 && T.length >= K.length - 1) add('R16', String(pa.className).split(' ')[0] + ': ' + norm(T[0].innerText)); });
   Array.from(document.querySelectorAll('.ut')).filter(vis).forEach(g => { const n = g.nextElementSibling; if(n && n.classList.contains('ut') && vis(n)) add('R14', 'دو گروه ابزار کنار هم'); });
   return {c: out, ex};
 }

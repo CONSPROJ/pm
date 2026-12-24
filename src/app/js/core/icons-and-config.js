@@ -34,12 +34,6 @@
     addRun(L, true); for(const n of L) addQ.push(n); if(!addT) addT = requestAnimationFrame(() => { addT = 0; const Q = addQ; addQ = []; addRun(Q, false); }); })
     .observe(document.documentElement, {childList: true, subtree: true});
   /* سازنده‌های مشترک */
-  const pcKpi = (lb, v, sub, cls) => '<div class="pc-k ' + (cls || '') + '"><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-  const whKpi = (v, l, s, c) => '<div class="wh-k ' + (c || '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
-  /* ۸۶۱: شاخص مشترک بخش‌های میز کار؛ با at (ویژگی data-*) دکمه می‌شود و همان فیلتر را می‌زند. توضیح زیر عدد خنثی است مگر شاخص هشدار داشته باشد */
-  const wsKpi = (v, l, s, c, at) => '<' + (at ? 'button type="button" ' + at : 'div') + ' class="wh-k' + (at ? ' wh-kb' : '') + (c ? ' ' + c : '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small' + (/(^|\s)(bad|warn|run)(\s|$)/.test(c || '') ? '' : ' class="mu"') + '>' + s + '</small>' : '') + '</' + (at ? 'button' : 'div') + '>';
-  const rxKpi = (l, v, sub, cls) => '<div class="rx-k' + (cls ? ' ' + cls : '') + '"><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-  const flrKp = (v, t, cls, sub) => '<div class="flr-kp' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + t + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const flrSec = (t, sub, body) => '<section class="flr-sec spf-s"><h4>' + t + (sub ? '<span class="flr-sub">' + sub + '</span>' : '') + '</h4>' + body + '</section>';
   const dlFill = (id, vals) => { let dl = document.getElementById(id); if(!dl){ dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); } dl.innerHTML = Array.from(new Set(vals.filter(Boolean))).map(v => '<option value="' + esc(v) + '">').join(''); };
   const usersWithPerm = perm => { let all = []; try{ all = listNames(); }catch(e){} return all.filter(n => { try{ return canUser(n, perm); }catch(e){ return false; } }); };

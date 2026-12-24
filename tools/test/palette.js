@@ -16,7 +16,6 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     for(const th of ['light', 'dark']) for(const k of pals){ const h = document.documentElement; h.dataset.theme = th; if(k) h.setAttribute('data-pal', k); else h.removeAttribute('data-pal');
       for(const c of hues){ const w = (k || 'کلاسیک') + '، ' + c + '، ' + (th === 'dark' ? 'شب' : 'روز'), s = 'var(--hs-' + c + ')', mix = (n, on) => 'color-mix(in oklab, ' + s + ' ' + n + '%, ' + on + ')';
         put('سفید روی رنگ دسته', 4.5, '#fff', s, w); put('سفید روی گوشهٔ روشن سربرگ', 4, '#fff', 'color-mix(in srgb, #fff 6%, ' + s + ')', w);
-        put('عنوان کارت دسته', 4.5, mix('var(--gt)', 'var(--ink)').replace('var(--gt)%', 'var(--gt)'), mix(20, 'var(--surface)'), w); put('شمار کارت دسته', 4.5, mix('var(--gt)', 'var(--ink)').replace('var(--gt)%', 'var(--gt)'), mix(13, mix(9, 'var(--surface)')), w);
         put('نوشتهٔ هم‌رنگ دسته', 4.5, 'var(--hm-' + c + ')', 'var(--surface)', w); put('نشان روی قاب', 4.5, 'var(--hm-' + c + ')', th === 'dark' ? 'color-mix(in oklab, var(--ha-' + c + ') 30%, var(--surface))' : 'color-mix(in oklab, var(--ha-' + c + ') 24%, #fff)', w); } }
     return out; }, [defs, hues]);
   await b.close();

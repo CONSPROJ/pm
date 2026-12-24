@@ -36,15 +36,11 @@
       + '<div class="pi-hs"><div class="pi-hring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle r="15.9155" cx="18" cy="18" class="bg"></circle><circle r="15.9155" cx="18" cy="18" class="fg" stroke-dasharray="' + pr.toFixed(1) + ' ' + (100 - pr).toFixed(1) + '" stroke-dashoffset="25"></circle></svg><span><b>' + toFa(Math.round(pr)) + '٪</b><small>پیشرفت</small></span></div>'
       + (tot && el != null ? '<div class="pi-hd"><b>' + faDur(Math.max(0, tot - el)) + '</b><small>تا پایان</small></div>' : '') + '</div>'
       + '<svg class="pi-sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V86h40V58h26v28h30V40h34v46h22V20h40v66h24V52h30v34h36V30h28v56h30V64h40v22h34V44h30v42h36V70h40v50z" fill="currentColor"/></svg></section>';
-    h += '<section class="pi-kpi">'
-      + '<div><b>' + toFa(Math.round(pr)) + '٪</b><span>پیشرفت فیزیکی</span><em class="pi-bar" style="--p:' + pr + '"><i></i></em></div>'
-      + '<div><b>' + (tp != null ? toFa(tp) + '٪' : el != null ? faDur(el) : '—') + '</b><span>' + (tp != null ? 'زمان سپری‌شده' : 'از شروع') + '</span>' + (tp != null ? '<em class="pi-bar t" style="--p:' + tp + '"><i></i></em>' : '') + '</div>'
-      + '<div><b>' + toFa(up) + (dn ? '<small>+' + toFa(dn) + '</small>' : '') + '</b><span>طبقه' + (dn ? ' (زیرزمین)' : '') + '</span></div>'
-      + '<div><b>' + (units ? toFa(units) : '—') + '</b><span>واحد</span></div></section>';
+    h += sumBar([[toFa(Math.round(pr)) + '٪', 'پیشرفت فیزیکی', '', '', '', '<em class="pi-bar" style="--p:' + pr + '"><i></i></em>'],
+      [tp != null ? toFa(tp) + '٪' : el != null ? faDur(el) : '—', tp != null ? 'زمان سپری‌شده' : 'از شروع', '', '', '', tp != null ? '<em class="pi-bar t" style="--p:' + tp + '"><i></i></em>' : ''],
+      [toFa(up), 'طبقه', dn ? 'و ' + toFa(dn) + ' زیرزمین' : ''], [units ? toFa(units) : '—', 'واحد']], {fig: 1, cls: 'pi-kpi'});
     if(p.desc) h += '<section class="pi-sec"><h3>معرفی</h3><p class="pi-desc">' + esc(p.desc) + '</p></section>';
-    h += '<section class="pi-sec"><h3>امروز در سامانه</h3><div class="pi-live">'
-      + '<div><b>' + toFa(men) + '</b><span>نفر در کارگاه</span></div><div><b>' + toFa(ctr) + '</b><span>پیمانکار فعال</span></div>'
-      + '<div><b>' + toFa(open) + '</b><span>فعالیت باز' + (late ? ' · ' + toFa(late) + ' عقب' : '') + '</span></div><div><b>' + toFa(docs) + '</b><span>سند دفتر فنی</span></div></div></section>';
+    h += '<section class="pi-sec"><h3>امروز در سامانه</h3>' + sumBar([[toFa(men), 'نفر در کارگاه'], [toFa(ctr), 'پیمانکار فعال'], [toFa(open), 'فعالیت باز', late ? toFa(late) + ' عقب' : ''], [toFa(docs), 'سند دفتر فنی']]) + '</section>';
     const parties = [['کارفرما', p.employer], ['مشاور طراح', p.consultant], ['دستگاه نظارت', p.supervisor], ['پیمانکاران اصلی', p.contractor], ['مدیر پروژه', p.pm], ['سرپرست کارگاه', p.site], ['مالک / سرمایه‌گذار', p.investor], ['طراح معماری', p.architect], ['طراح سازه', p.structEng], ['طراح تأسیسات', p.mepEng], ['مجری نما', p.facadeCo], ['تأمین‌کنندهٔ آسانسور', p.elevCo]].map(x => [x[0], pjArr(x[1])]).filter(x => x[1].length);
     /* عوامل پروژه: هر نفر یک کارت کوچک با عکس؛ زدنش پروندهٔ همان شخص یا شرکت را باز می‌کند */
     const pchip = nm => { let isU = false; try{ isU = listNames().some(x => nameKey(x) === nameKey(nm)); }catch(e){}

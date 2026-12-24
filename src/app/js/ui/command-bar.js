@@ -3,11 +3,9 @@
     const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba'], ['#tkViewBar', '.tk-tba']];
     /* ۸۶۳ — کپسول فیلتر یونیورسال: هر ردیف فیلتر فهرست در هر جای سایت برچسب data-ui="chips" می‌گیرد و فقط یک شکل دارد
        (docs/FILTERS_UNIFY.md). ردیف تازه = یک کلاس در این فهرست، یا مستقیم data-ui="chips" در HTML. */
-    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
     const CHIP_KIDS = '.dc-f, .hrd-c, .ds-st, .adm-xchip';
     const CHIPS = '[data-ui="chips"]';
-    /* نوار شاخص بالای فهرست‌ها (کاشی‌های شمارش) — data-ui="stats" */
-    const STATS_ROWS = '.wh-kpis, #taskInner > .tkc, .arh-ks, .wm3-kpi, .hrs-kpi';
     const NUM = /^[\s۰-۹0-9٬,+]+$/, ZERO = /^[\s۰0]+$/;
     /* سوییچ نما (فهرستی/کارتی، روزانه/ساعتی، شبکه/طبقه/زمان، …) — کنترل تکه‌ای یکتا: data-ui="seg" */
     const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .ibm-seg, .cwk-sw, .hdb2-vs, .dk-seg, .dk-seg2, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .rc-per, .ax-sw, .pc-seg';
@@ -15,7 +13,6 @@
       qsLive(SEG_ROWS).forEach(r => { if(r.dataset.ui !== 'seg' && r.dataset.ui !== 'chips') r.dataset.ui = 'seg'; });
       document.querySelectorAll('[data-ui="seg"] > button').forEach(b => { const ns = Array.from(b.children).filter(c => c.matches('em, i, u, b, small, .n') && NUM.test(c.textContent || '') && (c.textContent || '').trim()); const n = ns[ns.length - 1]; if(n && !n.hasAttribute('data-cn')) n.setAttribute('data-cn', ''); });
       qsLive(CHIP_ROWS).forEach(r => { if(r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
-      qsLive(STATS_ROWS).forEach(r => { if(r.dataset.ui !== 'stats') r.dataset.ui = 'stats'; });
       qsLive(CHIP_KIDS).forEach(b => { const r = b.parentElement; if(r && r.dataset.ui !== 'chips') r.dataset.ui = 'chips'; });
       /* شمار هر کپسول (آخرین em/i/u/b عددی) نشانهٔ data-cn می‌گیرد تا همه‌جا بعد از نام بنشیند؛ صفرِ غیرفعال کم‌رنگ می‌شود */
       document.querySelectorAll('[data-ui="chips"] > button').forEach(b => {
@@ -149,7 +146,7 @@
     /* ۸۶۴ — دکمهٔ یکتای «فیلتر» (docs/FILTERS_UNIFY.md): هر ردیف کپسول فیلتر فهرست و هر سوییچ نما در کل سایت
        داخل یک دکمه کنار جست‌وجوی همان بخش جمع می‌شود. ردیف اصلی دست نمی‌خورد (فقط پنهان، data-uf)؛ هر گزینهٔ پنجره
        همان دکمهٔ اصلی را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» کنار دکمه. */
-    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .tkc-chips, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw';
+    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw';
     const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .cr-sort, .arc-vw, #wrkHrsCaps';
     /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
     const UF_SORT = 'select[data-ui="sort"]';
@@ -160,7 +157,7 @@
     const UF_TT = {'cr-sort': 'ترتیب', 'arc-vw': 'نوع نما', 'wrk-caps': 'بازه'};
     const FI = icon('funnel-simple');
     const VI = icon('squares-four');
-    /* ۸۶۵ — خلاصهٔ آمار (کاشی‌های شمارش بالای فهرست): هر کس از «نما» روشن/خاموش می‌کند؛ پیش‌فرض با can('ui.stats') */
+    /* ۸۶۵ — خلاصهٔ بالای فهرست (sumBar با sw): هر کس از «نما» روشن/خاموش می‌کند؛ پیش‌فرض با can('ui.stats') */
     const UV_K = 'siteLogM.uvStats.v1';
     const stKey = s => { const a = s.closest('[id$="Area"], [id]'); let u = ''; try{ u = activeUserName(); }catch(e){} return u + '|' + (a ? a.id : 'x'); };
     const stGet = s => { let m = {}; try{ m = JSON.parse(localStorage.getItem(UV_K) || '{}') || {}; }catch(e){} const k = stKey(s); if(k in m) return !!m[k]; try{ return typeof can !== 'function' || !!can('ui.stats'); }catch(e){ return true; } };

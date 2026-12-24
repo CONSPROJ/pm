@@ -170,12 +170,8 @@
     if(/(شد|شدند|شدید|رفت|آمد|آماده است|درست است|به‌روز است)(\s|[.،؛!)✓]|$)/.test(s)) return 'ok';
     return 'info';
   }
-  const STK_IC = {
-    ok: '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="c" cx="18" cy="18" r="16"/><circle class="r" cx="18" cy="18" r="16"/><path class="k" d="M11 18.6l4.6 4.6L25.4 13"/></svg>',
-    del: icon('trash'),
-    off: icon('minus'),
-    info: icon('info')
-  };
+  /* حال پیام: [نشان، حال قاب] */
+  const STK_IC = {ok: ['check-circle', 'ok'], del: ['trash', 'bad'], off: ['minus', 'off'], info: ['info', 'off']};
   function shrToast(t, o){
     o = o || {};
     let el = document.getElementById('shrToast');
@@ -185,9 +181,8 @@
     const k = o.kind || stkKind(ti + ' ' + tx);
     const head = ti && ti !== tx ? ti : tx, sub = ti && ti !== tx ? tx : '';
     const dur = Math.min(5200, 2600 + Math.max(0, (head + sub).length - 40) * 28);
-    let clk = ''; try{ clk = toFa(new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit', hour12: false})); }catch(e){}
-    el.innerHTML = '<div class="stk k-' + k + '" style="--stkd:' + dur + 'ms"><span class="stk-ic">' + STK_IC[k] + '</span><span class="stk-tx"><b>' + esc(head) + '</b>'
-      + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (k === 'ok' && clk ? '<span class="stk-tm">' + esc(clk) + '</span>' : '') + '<i class="stk-bar"></i></div>';
+    el.innerHTML = '<div class="stk">' + iconTile(STK_IC[k][0], 'm ' + STK_IC[k][1]) + '<span class="stk-tx"><b>' + esc(head) + '</b>'
+      + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></div>';
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     if(k === 'ok'){ try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} try{ window.sbDone && window.sbDone(); }catch(e){} }
     clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), dur);

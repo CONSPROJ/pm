@@ -11,7 +11,7 @@
     st: icon('columns'),
     dn: icon('caret-down')
   };
-  const mqKpi = L => '<div class="mq-kpi">' + L.map(([l, v, s, c]) => '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + l + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>').join('') + '</div>';
+  const mqKpi = L => sumBar(L.map(([l, v, s, c]) => [v, l, s, c]), {fig: 1});
   const mqEmpty = (t, s) => '<div class="mq-empty"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
   /* ورودی عدد جدولی */
   const mqIn = (attr, v, ph, ro, cls) => '<input type="text" inputmode="decimal" class="mq-ni' + (cls ? ' ' + cls : '') + '" ' + attr + ' value="' + esc(mqHas(v) ? toFa(v) : '') + '" placeholder="' + esc(ph || '') + '" autocomplete="off"' + (ro ? ' readonly tabindex="-1"' : '') + '>';

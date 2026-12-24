@@ -519,9 +519,7 @@
       const r1 = n => Math.round(n * 10) / 10, L = rows.filter(g => g.left), J = rows.filter(g => g.join);
       const sum = k => rows.reduce((t, g) => t + g[k], 0);
       box.innerHTML = rows.length
-        ? '<div class="hrs-kpi">'
-          + [['نفر', rows.length], ['نفر-روز حضور', sum('days')], ['روز غیبت', sum('off')], ['ساعت کارکرد', r1(sum('hrs'))], ['ساعت اضافه‌کاری', r1(sum('oth'))], ['ترک کار', L.length], ['شروع کار', J.length]]
-            .map(([t, v], i) => '<div class="' + (i === 5 && v ? 'bad' : i === 6 && v ? 'ok' : '') + '"><b>' + toFa(v) + '</b><small>' + t + '</small></div>').join('') + '</div>'
+        ? sumBar([[toFa(rows.length), 'نفر'], [toFa(sum('days')), 'نفر-روز حضور'], [toFa(sum('off')), 'روز غیبت'], [toFa(r1(sum('hrs'))), 'ساعت کارکرد', sum('oth') ? toFa(r1(sum('oth'))) + ' ساعت اضافه‌کاری' : ''], [toFa(J.length), 'شروع کار'], [toFa(L.length), 'ترک کار', '', 'bad']], {sw: 1})
           + (L.length ? '<div class="hrs-left"><b>ترک کار در این بازه</b>' + L.map(g => '<span>' + esc(g.name) + ' <em>' + esc(g.role) + ' · ' + esc(toFa(g.left)) + '</em></span>').join('') + '</div>' : '')
           + '<div class="hrs-wrap"><table class="hrs"><thead><tr>'
           + ['#','کد','نام','سمت','روز حضور','روز غیبت', fri ? 'جمعه (روز کامل)' : 'جمعه','ساعت کارکرد','اضافه کاری','شروع / ترک']

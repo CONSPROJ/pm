@@ -21,12 +21,10 @@
   const coDays = x => coOk(x) ? (x.appr && x.appr.days != null ? x.appr.days : x.days) || 0 : 0;
   const coTone = st => st === 'رد شد' ? 'out' : st === 'اعمال شد' ? 'ok' : coOk({st}) ? 'ok' : st === 'در بررسی' ? 'run' : 'warn';
   function coKpis(){
-    const k = whKpi;
     const sum = t => co.list.filter(x => x.t === t).reduce((a, x) => a + coAmt(x), 0);
     const pend = co.list.filter(coOpen);
     const days = co.list.filter(x => x.t !== 'ec').reduce((a, x) => a + coDays(x), 0);
-    return '<div class="wh-kpis">' + k(arToman(sum('co')), 'تغییرات تأییدشده', 'تومان') + k(arToman(sum('cl')), 'ادعای پذیرفته پیمانکار', 'تومان', sum('cl') ? 'warn' : '')
-      + k(toFa(pend.length), 'در انتظار تصمیم', pend.length ? arToman(pend.reduce((a, x) => a + (x.amt || 0), 0)) + ' تومان' : '', pend.length ? 'run' : '') + k(toFa(days), 'روز تمدید پذیرفته', '') + '</div>';
+    return sumBar([[arToman(sum('co')), 'تغییرات تأییدشده', 'تومان'], [arToman(sum('cl')), 'ادعای پذیرفته پیمانکار', 'تومان', sum('cl') ? 'warn' : ''], [toFa(pend.length), 'در انتظار تصمیم', pend.length ? arToman(pend.reduce((a, x) => a + (x.amt || 0), 0)) + ' تومان' : '', pend.length ? 'run' : ''], [toFa(days), 'روز تمدید پذیرفته']], {sw: 1});
   }
   function coFormHtml(){
     const D = co.draft || (co.draft = {t: 'co', date: todayShamsi(), sign: 1});

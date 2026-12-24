@@ -314,10 +314,8 @@
     const lastRv = revs[revs.length - 1], fin = ((lastRv.log || []).slice().reverse().find(x => x && x.d && dsIsFinal(x.st)) || {}).d;
     const first = ((revs[0].log || []).find(x => x && x.d) || {}).d, tot = first ? faDiff(first, fin || todayShamsi()) : null;
     const S = dsTimeSummary(revs);
-    const kpi = '<div class="df2-kpi"><span><u>کل گردش</u><b>' + (tot != null && tot >= 0 ? toFa(tot) + ' روز' : '—') + '</b></span>'
-      + '<span><u>در بررسی</u><b>' + toFa(S.rv) + ' روز</b><small>' + (S.avgR != null ? 'میانگین ' + toFa(S.avgR) + ' در هر ویرایش' : '') + '</small></span>'
-      + (S.nG ? '<span class="g"><u>اصلاح و ارسال مجدد</u><b>' + toFa(S.gp) + ' روز</b><small>میانگین ' + toFa(S.avgG) + ' · بیشترین ' + toFa(S.mxG) + '</small></span>' : '')
-      + '<span><u>ویرایش‌ها</u><b>' + toFa(revs.length) + '</b></span></div>';
+    const kpi = sumBar([[tot != null && tot >= 0 ? toFa(tot) + ' روز' : '—', 'کل گردش'], [toFa(S.rv) + ' روز', 'در بررسی', S.avgR != null ? 'میانگین ' + toFa(S.avgR) + ' در هر ویرایش' : ''],
+      S.nG && [toFa(S.gp) + ' روز', 'اصلاح و ارسال مجدد', 'میانگین ' + toFa(S.avgG) + '، بیشترین ' + toFa(S.mxG)], [toFa(revs.length), 'ویرایش']]);
     return '<div class="df2"><div class="df2-h"><b>گردش سند</b>' + legend + '</div>' + kpi
       + rows.slice().reverse().join('') + '</div>';
   }

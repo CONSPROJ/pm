@@ -215,7 +215,6 @@
       hist = '<div class="pc-hist" role="img" aria-label="نیروی برنامه‌ریزی‌شده در هر هفته">' + vals.map((v, i) => '<span class="' + (i === tw ? 'now' : '') + '" title="هفتهٔ ' + esc(gtFa(wk[i])) + ': ' + toFa(v) + ' نفر"><i style="height:' + Math.max(2, v / mx * 100) + '%"></i></span>').join('') + '</div>'
         + '<div class="pc-hist-ax"><span>' + esc(gtFa(wk[0])) + '</span><b>بیشینه ' + toFa(mx) + ' نفر</b><span>' + esc(gtFa(wk[wk.length - 1])) + '</span></div>';
     }
-    const kpi = pcKpi;
     const dv = Math.round((C.acT - C.plT) * 10) / 10;
     const tr = (m, extra) => '<tr data-pcgo="' + esc(m.x.id) + '"><td><b>' + esc(m.x.t) + '</b><small>' + esc([m.x.floor, m.x.who].filter(Boolean).join(' · ')) + '</small></td>'
       + '<td>' + toFa(m.plan) + '٪</td><td>' + toFa(Math.round(m.x.p)) + '٪</td><td class="' + pcEffCls(m.eff) + '">' + pcEffTxt(m.eff) + '</td>' + extra + '</tr>';
@@ -223,14 +222,7 @@
     return '<div class="pc">'
       + '<div class="pc-head"><div><b>کنترل پروژه</b><small>' + toFa(L.length) + ' فعالیت اجرایی · از ' + esc(gtFa(C.s0)) + ' تا ' + esc(gtFa(C.e0)) + '</small></div>'
       +   '<button type="button" class="mini" data-pccsv="1">' + GT_I.dn + 'خروجی اکسل</button></div>'
-      + '<div class="pc-kpis">'
-      +   kpi('پیشرفت برنامه', toFa(Math.round(C.plT)) + '٪', 'تا امروز')
-      +   kpi('پیشرفت واقعی', toFa(Math.round(C.acT)) + '٪', (dv >= 0 ? '+' : '−') + toFa(Math.abs(dv)) + ' واحد', dv < -5 ? 'bad' : dv < 0 ? 'warn' : 'ok')
-      +   kpi('شاخص زمان‌بندی SPI', spi == null ? '—' : toFa(spi.toFixed(2)), C.behind ? toFa(C.behind) + ' روز عقب' : 'طبق برنامه', spi != null && spi < 0.9 ? 'bad' : spi != null && spi < 1 ? 'warn' : 'ok')
-      +   kpi('فعالیت دیرکرد', toFa(lateL.length), lateL.length ? 'میانگین ' + toFa(avgLate) + ' روز' : 'بدون دیرکرد', lateL.length ? 'bad' : 'ok')
-      +   kpi('راندمان میانگین', avgEff == null ? '—' : toFa(avgEff) + '٪', toFa(effs.length) + ' فعالیت در جریان', pcEffCls(avgEff))
-      +   kpi('موانع باز', toFa(openBlk), openBlk ? 'میانگین ' + toFa(Math.round(blkAge / openBlk)) + ' روز باز' : '', openBlk ? 'warn' : 'ok')
-      + '</div>'
+      + sumBar([[toFa(Math.round(C.plT)) + '٪', 'پیشرفت برنامه', 'تا امروز'], [toFa(Math.round(C.acT)) + '٪', 'پیشرفت واقعی', (dv >= 0 ? '+' : '−') + toFa(Math.abs(dv)) + ' واحد', dv < -5 ? 'bad' : dv < 0 ? 'warn' : 'ok'], [spi == null ? '—' : toFa(spi.toFixed(2)), 'شاخص زمان‌بندی SPI', C.behind ? toFa(C.behind) + ' روز عقب' : 'طبق برنامه', spi != null && spi < 0.9 ? 'bad' : spi != null && spi < 1 ? 'warn' : 'ok'], [toFa(lateL.length), 'فعالیت دیرکرد', lateL.length ? 'میانگین ' + toFa(avgLate) + ' روز' : 'بدون دیرکرد', lateL.length ? 'bad' : 'ok'], [avgEff == null ? '—' : toFa(avgEff) + '٪', 'راندمان میانگین', toFa(effs.length) + ' فعالیت در جریان', pcEffCls(avgEff)], [toFa(openBlk), 'موانع باز', openBlk ? 'میانگین ' + toFa(Math.round(blkAge / openBlk)) + ' روز باز' : '', openBlk ? 'warn' : 'ok']], {fig: 1})
       + '<section class="pc-sec"><h4>منحنی S <span class="pc-lg"><i class="pl"></i>برنامه <i class="ac"></i>واقعی <i class="td"></i>امروز</span></h4>' + pcSvg(C, today)
       +   '<small class="pc-note">وزن هر فعالیت: «وزن» تعیین‌شده در برنامهٔ اجرا، وگرنه نفر×روز، وگرنه مدت. پیشرفت واقعی گذشته از تاریخچهٔ درصدها ساخته می‌شود.</small></section>'
       + '<section class="pc-sec"><h4>تأخیرها <span class="pc-seg">' + grpTabs.map(([k, t]) => '<button type="button" data-pcgrp="' + k + '" class="' + (pcS.grp === k ? 'on' : '') + '">' + t + '</button>').join('') + '</span></h4>'

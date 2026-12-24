@@ -365,8 +365,6 @@
     const lateT = V.reduce((a, x) => a + (x.late || 0), 0), openT = V.reduce((a, x) => a + (x.open || 0), 0), allT = V.reduce((a, x) => a + (x.all || 0), 0), doneT = V.reduce((a, x) => a + (x.done || 0), 0);
     const pct = allT ? Math.round(doneT / allT * 100) : 0;
     const COL = 'blue amber green violet clay gold indigo teal rose'.split(' ').map(icS);
-    const ring = (v, c) => '<svg viewBox="0 0 36 36" class="tm-ring" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke:' + c + ';stroke-dasharray:' + (v * 0.9425).toFixed(1) + ' 94.25"/></svg>';
-    const kp = (lb, v, sub, cls, extra) => '<div class="tm-k' + (cls ? ' ' + cls : '') + '">' + (extra || '') + '<span><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
     const comp = groups.map(([t, L], i) => '<i style="flex:' + L.length + ' 1 0;background:' + (t === 'بدون سمت در این پروژه' ? 'var(--line)' : COL[i % COL.length]) + '" data-tip="' + hdbTip(t, [['نفر', toFa(L.length), 'a']]) + '"></i>').join('');
     const REP = {ok: ['ok', 'گزارش ✓'], no: ['bad', 'بی‌گزارش'], lv: ['vio', 'مرخصی'], ex: ['mut', 'معاف'], na: ['', '']};
     /* هر نفر یک خط فشرده — عکس، نام و سمت، نوار پیشرفت، باز/دیرکرد؛ وضعیت گزارش امروز نقطهٔ کوچک روی عکس */
@@ -376,12 +374,8 @@
         + (allT ? '<span class="tm-p3" title="' + toFa(d) + '٪ انجام‌شده"><i style="width:' + d + '%;background:' + c + '"></i></span><em class="tm-o3">' + toFa(x.open || 0) + '</em><em class="tm-l3' + (x.late ? ' bad' : '') + '">' + (x.late ? toFa(x.late) : '—') + '</em>' : '') + '</div>'; };
     
     return '<div class="hdb-p hdb-team tm2"><div class="hdb-h"><div><u>تیم پروژه</u><b>' + toFa(P.length) + '<small>نفر</small></b></div>'
-      + '<div class="tm-kp">'
-      +   (site && need ? kp('گزارش امروز', toFa(sent) + '<small> از ' + toFa(need) + '</small>', need - sent ? toFa(need - sent) + ' نفر ثبت نکرده‌اند' : 'همه ثبت کرده‌اند', need - sent ? 'bad' : 'ok', ring(need ? sent / need * 100 : 0, need - sent ? '#c0574a' : '#2e8b57')) : '')
-      +   (allT ? kp('پیشرفت کارها', toFa(pct) + '٪', toFa(doneT) + ' از ' + toFa(allT), '', ring(pct, '#2f6f9f'))
-      +   kp('کارهای باز', toFa(openT), 'نزد ' + toFa(V.filter(x => x.open).length) + ' نفر', '')
-      +   kp('دیرکرد', toFa(lateT), '', lateT ? 'bad' : 'ok') : '')
-      + '</div><button type="button" class="mini" data-tmopen="">گزارش کامل تیم</button></div>'
+      + sumBar([site && need && [toFa(sent) + '<small>از ' + toFa(need) + '</small>', 'گزارش امروز', need - sent ? toFa(need - sent) + ' نفر ثبت نکرده‌اند' : 'همه ثبت کرده‌اند', need - sent ? 'bad' : 'ok'], allT && [toFa(pct) + '٪', 'پیشرفت کارها', toFa(doneT) + ' از ' + toFa(allT)],
+        allT && [toFa(openT), 'کار باز', 'نزد ' + toFa(V.filter(x => x.open).length) + ' نفر'], allT && [toFa(lateT), 'دیرکرد', '', 'bad']]) + '<button type="button" class="mini" data-tmopen="">گزارش کامل تیم</button></div>'
       + (groups.length > 1 ? '<div class="tm-comp"><div class="tm-bar">' + comp + '</div><div class="tm-lg">' + groups.map(([t, L], i) => '<span><i style="background:' + (t === 'بدون سمت در این پروژه' ? 'var(--line)' : COL[i % COL.length]) + '"></i>' + esc(t) + ' <b>' + toFa(L.length) + '</b></span>').join('') + '</div></div>' : '')
       + '<div class="tm-gs3">' + groups.map(([t, L], i) => { const c = t === 'بدون سمت در این پروژه' ? '#9aa3ad' : COL[i % COL.length];
           return '<section class="tm-g3" style="--gc:' + c + '"><h5><i></i>' + esc(t) + '<em>' + toFa(L.length) + '</em>' + (allT ? '<span class="tm-hh3"><u>باز</u><u>دیرکرد</u></span>' : '') + '</h5>' + L.slice(0, 5).map(p => row3(p, c)).join('') + (L.length > 5 ? '<button type="button" class="tm-more" data-tmopen="">+ ' + toFa(L.length - 5) + ' نفر دیگر</button>' : '') + '</section>'; }).join('') + '</div></div>';

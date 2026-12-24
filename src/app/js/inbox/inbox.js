@@ -58,7 +58,6 @@
     const fineN = (wrkFineApprover() && (wrkPending || []).filter(isFineAny).length) || 0;
     const hr = new Date().getHours();
     void hr;
-    const stat = (n, l, cls, go) => '<button type="button" class="kt2-s' + (cls && n ? ' ' + cls : '') + '" data-ktgo="' + go + '"><b>' + toFa(n) + '</b><u>' + l + '</u></button>';
     /* صندوق امروز: هر چیزی که همین حالا اقدام می‌خواهد، یک ردیف باریک */
     const IN = [];
     const inRow = (cls, ic, t, act, go) => IN.push('<button type="button" class="kt2-r ' + cls + '" data-ktgo="' + go + '"><span class="kt2-ri">' + ic + '</span><span class="kt2-rt">' + t + '</span><span class="kt2-ra">' + act + '</span></button>');
@@ -86,7 +85,7 @@
       +   cta
       + '</div>'
       + '<div class="kt2-st">'
-      +   stat(m.open, 'باز', '', 'mine') + stat(m.warn, 'بحرانی', 'bad', 'mine') + stat(m.soon, 'تا ۷ روز', 'warn', 'mine') + stat(m.late, 'گذشته', 'bad', 'mine')
+      +   sumBar([['باز', m.open, ''], ['بحرانی', m.warn, 'bad'], ['تا ۷ روز', m.soon, 'warn'], ['گذشته', m.late, 'bad']].map(([t, n, c]) => [toFa(n), t, '', n ? c : '', 'data-ktgo="mine"']))
       +   '<span class="kt2-pc" style="--p:' + pct + '"><i></i><u>' + toFa(pct) + '٪ انجام</u></span>'
       + '</div>'
       + ((IN.length || top) ? '<div class="kt2-in">' + IN.join('')
@@ -239,21 +238,18 @@
     const dlt = (a, b) => { if(!hasPrev) return ''; const d = a - b; return d ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '−') + toFa(Math.abs(d)) + '</em>' : '<em>بی‌تغییر</em>'; };
     const engs = new Set(D.rows.filter(r => !isBalRow(r)).map(r => nameKey(pick(r,F.engineer))).filter(Boolean)).size;
     const issList = typeof dedupeIssues === 'function' ? dedupeIssues(D.issues || []) : (D.issues || []);
-    const k = (v, l, cls, d) => '<div class="ktr-k' + (cls ? ' ' + cls : '') + '"><b>' + toFa(v) + '</b><u>' + l + '</u>' + (d || '') + '</div>';
+    const k = (v, l, cls, d) => [toFa(v), l, d || '', cls || ''];
     let h = seg + topBtn + cap;
     if(mode === 'hr'){
       const list = Array.from(A.ctr.values()).sort((a, b) => b.v - a.v).map(x => [x.n, x.v, Array.from(x.sk).slice(0, 2).join('، ')]);
-      h += '<div class="ktr-ks">' + k(list.length, 'پیمانکار فعال') + k(A.men, 'نفر در کارگاه', '', dlt(A.men, P.men)) + k(A.am, 'امانی', 'am', dlt(A.am, P.am)) + k(A.pe, 'پیمانی', 'pe', dlt(A.pe, P.pe)) + '</div>'
+      h += sumBar([k(list.length, 'پیمانکار فعال'), k(A.men, 'نفر در کارگاه', '', dlt(A.men, P.men)), k(A.am, 'امانی', 'am', dlt(A.am, P.am)), k(A.pe, 'پیمانی', 'pe', dlt(A.pe, P.pe))])
         + '<div class="mg3-h">نفرات هر پیمانکار<span class="n">برای دیدن پرونده بزنید</span></div>' + ktTopBars(list, 14, true);
       box.innerHTML = h + openBtn;
       return;
     }
     const avgM = A.avg(A.men), avgA = A.avg(A.am), avgP = A.avg(A.pe);
     const pAvgM = P.avg(P.men), pAvgA = P.avg(P.am), pAvgP = P.avg(P.pe);
-    h += '<div class="ktr-ks">'
-      + k(avgM, day1 ? 'نفر در کارگاه' : 'میانگین نفر در روز', '', dlt(avgM, pAvgM))
-      + k(engs, 'گزارش‌دهنده') + k(D.rows.filter(r => !isBalRow(r)).length, 'ردیف فعالیت')
-      + k(issList.length, 'مانع', issList.length ? 'bad' : '') + '</div>';
+    h += sumBar([k(avgM, day1 ? 'نفر در کارگاه' : 'میانگین نفر در روز', '', dlt(avgM, pAvgM)), k(engs, 'گزارش‌دهنده'), k(D.rows.filter(r => !isBalRow(r)).length, 'ردیف فعالیت'), k(issList.length, 'مانع', issList.length ? 'bad' : '')]);
     /* امانی و پیمانی، هرکدام با جزئیات خودش */
     const zl = Array.from(A.zones.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const cl = Array.from(A.ctr.values()).sort((a, b) => b.v - a.v);

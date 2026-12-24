@@ -25,8 +25,8 @@ const SCENES = [
   ['hub-loc', () => { window.dcOpen('loc'); }, '.phb-m'],
   ['hub-disc', () => { window.dcOpen('disc'); }, '.phb-m'],
   /* دفترها: فهرست با نمودار، برگهٔ یک مورد، فرم و پرسش کوتاه (داده: registers-seed.js) */
-  ['reg-rsk', () => { switchTab('tasks'); wsSet('rsk'); }, '#regM .rv-top'],
-  ['reg-cc', () => { switchTab('tasks'); wsSet('cc'); }, '#regM .rv-top'],
+  ['reg-rsk', () => { switchTab('tasks'); wsSet('rsk'); }, '#regM .rv-v'],
+  ['reg-cc', () => { switchTab('tasks'); wsSet('cc'); }, '#regM .rv-v'],
   ['reg-smt', () => { switchTab('tasks'); wsSet('smt'); }, '#regM .rv-g'],
   ['reg-con', () => { switchTab('tasks'); wsSet('con'); }, '#regM .rv-g'],
   ['reg-kpi', () => { regOpen('kpi').then(() => document.querySelector('#regM .rg-row').click()); }, '#regM .rv-pg'],

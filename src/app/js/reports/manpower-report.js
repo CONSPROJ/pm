@@ -156,14 +156,7 @@
       const nowCtr = lastK ? cArr.filter(x => x[1].perDay[lastK]).length : 0;
       const dl = nowMen - prevMen;
       const lbl = d => { const p0 = faParts(d); return p0 ? toFa(p0[2]) + '/' + toFa(p0[1]) : toFa(d); };
-      const tile = (lb, v, sub, cls) => '<div class="hrd-k' + (cls ? ' ' + cls : '') + '"><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</div>';
-      const kpis = '<div class="hrd-ks">'
-        + tile(days.length > 1 ? 'نیروی آخرین روز' : 'نیروی امروز', toFa(nowMen) + ' <small>نفر</small>',
-            prevK ? '<em class="' + (dl > 0 ? 'up' : dl < 0 ? 'dn' : '') + '">' + (dl > 0 ? '▲ ' : dl < 0 ? '▼ ' : '') + toFa(Math.abs(dl)) + '</em> نسبت به روز قبل' : toFa(nowCtr) + ' پیمانکار')
-        + tile('نفر-روز بازه', toFa(totalMen), 'میانگین ' + toFa(days.length ? Math.round(totalMen / days.length) : 0) + ' در روز')
-        + tile('پیمانکاران فعال', toFa(activeN) + ' <small>از ' + toFa(cArr.length) + '</small>', cArr.length - activeN ? toFa(cArr.length - activeN) + ' بی‌حضور' : 'همه حاضر بوده‌اند')
-        + tile('مطالبات', dueAll ? esc(arToman(dueAll)) : '۰', dueN ? toFa(dueN) + ' پیمانکار · تومان' : 'تسویه', dueAll ? 'bad' : '')
-        + '</div>';
+      const kpis = sumBar([[toFa(nowMen) + ' <small>نفر</small>', days.length > 1 ? 'نیروی آخرین روز' : 'نیروی امروز', prevK ? '<em class="' + (dl > 0 ? 'up' : dl < 0 ? 'dn' : '') + '">' + (dl > 0 ? '▲ ' : dl < 0 ? '▼ ' : '') + toFa(Math.abs(dl)) + '</em> نسبت به روز قبل' : toFa(nowCtr) + ' پیمانکار'], [toFa(totalMen), 'نفر-روز بازه', 'میانگین ' + toFa(days.length ? Math.round(totalMen / days.length) : 0) + ' در روز'], [toFa(activeN) + ' <small>از ' + toFa(cArr.length) + '</small>', 'پیمانکاران فعال', cArr.length - activeN ? toFa(cArr.length - activeN) + ' بی‌حضور' : 'همه حاضر بوده‌اند'], [dueAll ? esc(arToman(dueAll)) : '۰', 'مطالبات', dueN ? toFa(dueN) + ' پیمانکار · تومان' : 'تسویه', dueAll ? 'bad' : '']], {fig: 1});
       const trend = days.length > 1
         ? '<div class="hrd-box"><div class="hrd-h"><b>روند نیروی کل</b><small>نفر در هر روز</small></div>'
           + lineChart2Html(series, lbl, {single: true, zeros: true, cls: 'lc2-mini', ltr: true}) + '</div>' : '';
@@ -309,8 +302,6 @@
 
       /* سرِ کارت مثل بقیهٔ کارت‌های برنامه: عکس/حرف، نام، یک برچسب
          کوتاه، و بعد کپسول‌های عددی که همه یک شکل‌اند. */
-      const hs = (lb, v, cls) => '<span class="hv-s' + (cls ? ' ' + cls : '') + '">'
-        + '<u>' + esc(lb) + '</u><b>' + esc(v) + '</b></span>';
 
       return '<div class="rv adm-k hr-card' + (crit ? ' crit' : '') + '" '
         + 'data-hr="' + esc(name) + '" '
@@ -329,14 +320,9 @@
               const L = series.slice(-14), m2 = Math.max(1, ...L.map(x => x.men));
               return '<span class="hv-spk" title="نفرات ' + toFa(L.length) + ' روز آخر">' + L.map(x => '<i class="' + (x.men ? 'on' : 'off') + '" style="height:' + (x.men ? Math.max(18, Math.round(x.men / m2 * 100)) : 10) + '%"></i>').join('') + '</span>';
             })())
-        +   '<span class="hv-stats">'
-        +     (o.onlyAdm ? ''
-              : hs('حضور', toFa(present) + '/' + toFa(days.length), present ? '' : 'zero')
-                + hs('نفر-روز', toFa(o.men)))
-        +     (due > 0 ? hs('مطالبات', arToman(due) + ' تومان', 'bad')
-              : (amt ? hs('مالی', 'تسویه', 'ok') : ''))
-        +     (cNo ? hs(cNos.length > 1 ? toFa(cNos.length) + ' قرارداد' : 'قرارداد', toFa(cNo), cNos.length > 1 ? 'multi' : '').replace('<span class="hv-s', '<span title="' + esc(cNos.map(toFa).join('، ')) + '" class="hv-s') : '')
-        +   '</span>'
+        +   sumBar([!o.onlyAdm && [toFa(present) + '<small>از ' + toFa(days.length) + '</small>', 'روز حضور'], !o.onlyAdm && [toFa(o.men), 'نفر-روز'],
+              due > 0 ? [esc(arToman(due)) + '<small>تومان</small>', 'مطالبات', '', 'bad'] : amt && ['تسویه', 'مالی'],
+              cNo && (cNos.length > 1 ? [toFa(cNos.length), 'قرارداد', esc(toFa(cNo))] : [esc(toFa(cNo)), 'قرارداد'])], {cls: 'hv-stats'})
         +   (crit
               ? '<span class="sec-alert-wrap" title="' + esc(critWhy) + '"><span class="sec-alert">' + icon('exclamation-mark') + '</span><span class="sec-count">' + toFa(admCrit || 1) + '</span></span>'
               : '')
@@ -354,35 +340,24 @@
             const {docs, docTiles, feedRows, feed} = ctDocsParts(name, list);
 
             const pct = amt ? Math.min(100, Math.round(paid / amt * 100)) : 0;
-            const tile = (lb, v, sub, cls) => '<div class="hrk' + (cls ? ' ' + cls : '') + '"><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-            const C2 = 2 * Math.PI * 16;
-            const attPct = days.length ? present / days.length : 0;
             /* خط وضعیت بالای خلاصه — امروز در کارگاه یا غیبت پیاپی، مطالبات، اسناد بحرانی؛ هر مورد به زبانهٔ خودش می‌رود */
             const vWork = series.filter(x => !isFridayFa(x.d)), vAvg = a2 => a2.length ? a2.reduce((t, x) => t + x.men, 0) / a2.length : 0;
             const vdW = vWork.length >= 12 ? Math.round(vAvg(vWork.slice(-6)) - vAvg(vWork.slice(-12, -6))) : null;
             let vAbs = 0; for(let k = vWork.length - 1; k >= 0 && !vWork[k].men; k--) vAbs++;
             const vLast = series.length ? series[series.length - 1] : null;
-            /* خط وضعیت — کاشی‌های هشدار: آیکون در مربع رنگی، عدد درشت و توضیح کوتاه زیرش، کل کاشی کلیک‌خور به زبانهٔ خودش */
-            const VI = {work:'calendar-blank', fin:'wallet', docs:'file-dashed', '':'warning-circle'};
-            const vp = (tone, big, sm, go) => '<button type="button" class="ctv ctv2 t-' + tone + '"' + (go ? ' data-hrtabgo="' + go + '"' : '') + '><span class="ict m ctv-ic">' + icon(VI[go] || VI['']) + '</span><span class="ctv-tx"><b>' + big + '</b><small>' + sm + '</small></span></button>';
-            const verdict = '<div class="ctv-row">'
-              + (o.onlyAdm ? vp('mute', 'بدون گزارش', 'گزارش کارگاهی در این بازه نیست', '')
+            const vp = (tone, big, sm, go) => [big, sm, '', tone, go ? 'data-hrtabgo="' + go + '"' : ''];
+            const verdict = sumBar([o.onlyAdm ? vp('', 'بدون گزارش', 'گزارش کارگاهی در این بازه نیست', '')
                  : vAbs >= 2 ? vp('bad', toFa(vAbs) + ' روز', 'غیبت پیاپی در روزهای کاری', 'work')
-                 : vLast && vLast.men ? vp('ok', toFa(vLast.men) + ' نفر', 'حاضر در کارگاه · ' + esc(dayLabel2(vLast.d)), 'work')
-                 : vp('warn', 'غایب', 'آخرین روز کاری حاضر نبود', 'work'))
-              + (amt ? (due > 0 ? vp(dueDays != null && dueDays > 60 ? 'bad' : 'warn', esc(arToman(due)) + ' تومان', 'مطالبات باز', 'fin') : vp('ok', 'تسویه', 'همهٔ صورت‌وضعیت‌ها پرداخت شده', 'fin')) : '')
-              + (admCrit ? vp('bad', toFa(admCrit) + ' سند', 'اسناد بحرانی', 'docs') : '')
-              + '</div>';
-            const sumPane = verdict + (o.onlyAdm ? '<div hidden>' : '<div class="hrk-row">')
-              + (o.onlyAdm ? '' :
-                  '<div class="hrk ring"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/>'
-                  + '<circle class="fg" cx="20" cy="20" r="16" style="--c:' + C2.toFixed(1) + ';--o:' + (C2 * (1 - attPct)).toFixed(1) + '"/></svg>'
-                  + '<span><b>' + toFa(present) + '<i>/' + toFa(days.length) + '</i></b><u>روز حضور</u></span></div>'
-                  + tile('میانگین روزانه', toFa(avg) + ' نفر', vdW ? '<span class="' + (vdW > 0 ? 'up' : 'dn') + '">' + (vdW > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(vdW)) + ' نفر نسبت به هفتهٔ قبل</span>' : 'در روزهای حضور')
-                  + tile('بیشترین نیرو', hiD.men ? toFa(hiD.men) + ' نفر' : '—', hiD.men ? 'در روز ' + dayLabel2(hiD.d) : ''))
-              /* مطالبات دیگر اینجا تکرار نمی‌شود (کاشی وضعیت بالا و زبانهٔ مالی دارندش)؛ جایش کارکرد کل بازه به نفر-روز */
-              + (o.onlyAdm ? '' : tile('کارکرد بازه', toFa(series.reduce((t, x) => t + (x.men || 0), 0)) + ' نفر-روز', toFa(present) + ' روز کاری'))
-              + '</div>'
+                 : vLast && vLast.men ? vp('', toFa(vLast.men) + ' نفر', 'حاضر در کارگاه، ' + esc(dayLabel2(vLast.d)), 'work')
+                 : vp('warn', 'غایب', 'آخرین روز کاری حاضر نبود', 'work'),
+              amt && (due > 0 ? vp(dueDays != null && dueDays > 60 ? 'bad' : 'warn', esc(arToman(due)) + '<small>تومان</small>', 'مطالبات باز', 'fin') : vp('', 'تسویه', 'همهٔ صورت‌وضعیت‌ها پرداخت شده', 'fin')),
+              admCrit && vp('bad', toFa(admCrit) + ' سند', 'اسناد بحرانی', 'docs')], {cls: 'hr-now'});
+            const sumPane = verdict
+              /* مطالبات اینجا تکرار نمی‌شود (خط وضعیت بالا و زبانهٔ مالی دارندش)؛ جایش کارکرد کل بازه به نفر-روز */
+              + (o.onlyAdm ? '' : sumBar([[toFa(present) + '<small>از ' + toFa(days.length) + '</small>', 'روز حضور', days.length ? toFa(Math.round(present / days.length * 100)) + '٪ روزها' : ''],
+                  [toFa(avg) + '<small>نفر</small>', 'میانگین روزانه', vdW ? (vdW > 0 ? '▲ ' : '▼ ') + toFa(Math.abs(vdW)) + ' نفر نسبت به هفتهٔ قبل' : 'در روزهای حضور'],
+                  [hiD.men ? toFa(hiD.men) + '<small>نفر</small>' : '—', 'بیشترین نیرو', hiD.men ? esc(dayLabel2(hiD.d)) : ''],
+                  [toFa(series.reduce((t, x) => t + (x.men || 0), 0)) + '<small>نفر-روز</small>', 'کارکرد بازه', toFa(present) + ' روز کاری']], {fig: 1, cls: 'hr-sum'}))
               /* نفرات هر روز، بالای افزایش و کاهش نیرو */
               + (o.onlyAdm ? '<div class="hr-note">در این بازه گزارش کارگاهی برای این پیمانکار ثبت نشده؛ فقط پروندهٔ اداری دارد.</div>'
                   : (() => {
@@ -639,12 +614,7 @@
                         ? '<span class="cf-chip">' + (dueDays != null ? toFa(dueDays) + ' روز از ارسال قدیمی‌ترین سند باز به کارفرما' : toFa(openCount) + ' سند در انتظار پرداخت') + '</span>'
                         : (payDate ? '<span class="cf-chip">آخرین پرداخت ' + esc(faDate(payDate)) + '</span>' : ''))
                   + '</span></div>'
-                  + '<div class="cf-kpis">'
-                  +   '<span><u>کل صورت‌وضعیت‌ها</u><b>' + esc(arToman(amt)) + '</b><small>' + toFa(stAll.length) + ' سند</small></span>'
-                  +   '<span class="ok"><u>پرداخت‌شده</u><b>' + esc(arToman(paid)) + '</b><small>' + (payDate ? 'آخرین: ' + esc(faDate(payDate)) : '—') + '</small></span>'
-                  /* «مانده» همان عدد بزرگ بالاست؛ به‌جایش شمار صورت‌وضعیت‌های باز */
-                  +   '<span class="' + (openCount ? 'bad' : 'ok') + '"><u>صورت‌وضعیت باز</u><b>' + (openCount ? toFa(openCount) + ' سند' : '—') + '</b><small>' + (openCount ? 'منتظر پرداخت' : 'همه تسویه') + '</small></span>'
-                  + '</div>';
+                  + sumBar([[esc(arToman(amt)), 'کل صورت‌وضعیت‌ها', toFa(stAll.length) + ' سند'], [esc(arToman(paid)), 'پرداخت‌شده', payDate ? 'آخرین: ' + esc(faDate(payDate)) : ''], [openCount ? toFa(openCount) + ' سند' : '—', 'صورت‌وضعیت باز', openCount ? 'منتظر پرداخت' : 'همه تسویه', openCount ? 'bad' : '']], {fig: 1});
               }
               if(cAmt){
                 const use = Math.round(amt / cAmt * 100), payU = Math.round(paid / cAmt * 100);

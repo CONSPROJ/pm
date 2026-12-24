@@ -52,19 +52,21 @@
   const orgCanCreate = co => { try{ if(isAdminUser()) return true; }catch(e){} return coMgr.has(orgMeK()) && tmHere(co); };
 
   /* ---- داده: مدارک و کارهای همهٔ تیم‌هایم، یک خواندن برای همه ---- */
-  const TM = {o: '', tab: '', pj: '', D: [], T: [], P: null, at: 0, busy: null, ok: null, allPj: false};
+  const TM = {o: '', tab: '', pj: '', D: [], T: [], P: null, at: 0, w: 0, busy: null, ok: null, allPj: false};
   const tmTb = k => TM.ok ? 'team_' + k : k === 'docs' ? 'designs' : 'tasks';
   function tmLoad(force){ const L = tmMine(); if(!L.length){ TM.D = []; TM.T = []; return Promise.resolve(); } if(TM.busy) return TM.busy; if(!force && TM.at && Date.now() - TM.at < 45000) return Promise.resolve();
     const q = '&co_space=in.(' + L.map(o => '"' + encodeURIComponent(String(o).replace(/"/g, '')) + '"').join(',') + ')', get = (k, x) => { const u = tmTb(k) + '?select=*' + q + x; return Promise.resolve(supaPaged(u) || supaFetchRaw(u)).then(r => (r || []).filter(x => x && L.indexOf(x.co_space) !== -1)); };
     TM.busy = (async () => { try{ TM.ok = await colProbe('team_docs?select=id&limit=1', supaFetchRaw); if(!TM.ok) await cdProbe();
-        const [D, T] = await Promise.all([TM.ok || CD.col ? get('docs', '&order=created_at.desc&limit=3000') : [], get('tasks', '&order=due_date.asc.nullslast&limit=2000').catch(() => [])]); TM.D = D; TM.T = T; TM.at = Date.now(); }
+        /* اگر وسط گرفتن فهرست چیزی ثبت شد، پاسخ کهنه است و دوباره گرفته می‌شود */
+        let D, T, w, n = 0; do{ w = TM.w; [D, T] = await Promise.all([TM.ok || CD.col ? get('docs', '&order=created_at.desc&limit=3000') : [], get('tasks', '&order=due_date.asc.nullslast&limit=2000').catch(() => [])]); }while(w !== TM.w && ++n < 4); TM.D = D; TM.T = T; TM.at = Date.now(); }
       catch(e){ console.error('tmLoad', e); } finally{ TM.busy = null; } try{ window.renderNotif && window.renderNotif(); }catch(e){} })(); return TM.busy; }
   window.tmLoad = tmLoad;
   /* ثبت تغییر: ردیف هر پروژه با سرآیند همان پروژه */
   const tmHdr = r => { const id = r && r.project_id; return id && id !== '*' ? {headers: {'x-pm-project': id}} : {}; };
-  const tmPatch = (k, r, body) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'PATCH', body}, tmHdr(r))).then(() => { Object.assign(r, body); });
-  const tmDel = (k, r) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'DELETE'}, tmHdr(r))).then(() => { const K = k === 'docs' ? 'D' : 'T'; TM[K] = TM[K].filter(x => x !== r); });
-  async function tmAdd(k, rows){ const m = await supaFetchRaw(tmTb(k), Object.assign({method: 'POST', body: rows, prefer: 'return=representation'}, tmHdr(rows[0]))); const L = (Array.isArray(m) ? m : []).filter(x => x && x.co_space); if(k === 'docs') TM.D = L.concat(TM.D); else TM.T = TM.T.concat(L); return L; }
+  const tmK = k => k === 'docs' ? 'D' : 'T';
+  const tmPatch = (k, r, body) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'PATCH', body}, tmHdr(r))).then(() => { TM.w++; Object.assign(r, body); const x = TM[tmK(k)].find(x => x.id === r.id); if(x && x !== r) Object.assign(x, body); });
+  const tmDel = (k, r) => supaFetchRaw(tmTb(k) + '?id=eq.' + encodeURIComponent(r.id), Object.assign({method: 'DELETE'}, tmHdr(r))).then(() => { TM.w++; TM[tmK(k)] = TM[tmK(k)].filter(x => x.id !== r.id); });
+  async function tmAdd(k, rows){ const m = await supaFetchRaw(tmTb(k), Object.assign({method: 'POST', body: rows, prefer: 'return=representation'}, tmHdr(rows[0]))); const L = (Array.isArray(m) ? m : []).filter(x => x && x.co_space); TM.w++; const N = new Set(L.map(x => x.id)), old = TM[tmK(k)].filter(x => !N.has(x.id)); TM[tmK(k)] = k === 'docs' ? L.concat(old) : old.concat(L); return L; }
   const tmNudge = (to, title, msg) => { if(!to || orgIsMe(to)) return; try{ nudgeTo(to, 'پیام', title, msg, '', {from: activeUserName()}); }catch(e){} };
 
   /* ---- صفحه ---- */
@@ -138,9 +140,9 @@
 
   /* ---- راه‌های ورود: کارت خانه، ستون کناری، اعلان ---- */
   const tmWait = o => { const D = TM.D.filter(r => (!o || r.co_space === o) && cdForMe(r)), T = TM.T.filter(t => (!o || t.co_space === o) && !t.done && orgIsMe(t.owner1)); return {D, T}; };
-  window.orgHomeHtml = function(){ const o = tmMine()[0]; if(!o) return ''; const M = tmMembers(o), W = tmWait(o), ctr = coIsCtr(o), R = TM.D.filter(r => r.co_space === o && r.project_id !== '*' && cdSt(r) === 'ok').length, k = (n, t, to) => '<button type="button" data-orgopen="' + esc(o) + '" data-orgto="' + to + '"><b>' + (TM.at ? toFa(n) : '…') + '</b>' + t + '</button>';
+  window.orgHomeHtml = function(){ const o = tmMine()[0]; if(!o) return ''; const M = tmMembers(o), W = tmWait(o), ctr = coIsCtr(o), R = TM.D.filter(r => r.co_space === o && r.project_id !== '*' && cdSt(r) === 'ok').length, k = (n, t, to) => [TM.at ? toFa(n) : '…', t, '', '', 'data-orgopen="' + esc(o) + '" data-orgto="' + to + '"'];
     return '<section class="h3-sec org-card h3-a"><span class="org-ci lg">' + avatarHtml(o, 'md', true) + '</span><span class="org-cx"><small>فضای تیم · خصوصی</small><b>' + esc(o) + '</b><span class="org-av sm">' + M.slice(0, 6).map(x => avatarHtml(x.u, 'xs', true)).join('') + '<u>' + toFa(M.length) + ' عضو</u></span></span>'
-      + '<span class="tm-hk">' + (ctr ? '' : k(W.D.length, 'مدرک منتظر من', 'docs') + k(R, 'آمادهٔ ارسال', 'docs')) + k(W.T.length, 'کار من', 'tasks') + '</span><button type="button" class="org-new" data-orgopen="' + esc(o) + '">' + icon('arrow-left') + 'ورود به فضای تیم</button></section>'; };
+      + sumBar([!ctr && k(W.D.length, 'مدرک منتظر من', 'docs'), !ctr && k(R, 'آمادهٔ ارسال', 'docs'), k(W.T.length, 'کار من', 'tasks')]) + '<button type="button" class="org-new" data-orgopen="' + esc(o) + '">' + icon('arrow-left') + 'ورود به فضای تیم</button></section>'; };
   window.orgFeedItems = lseen => { const W = tmWait(), it = (id, o, x) => Object.assign({cat: 'nudge', fid: 'org:' + id, level: 'warm', seen: !!(lseen && lseen.has('org:' + id)), forMe: true, goto: {kind: 'org', id: o}}, x);
     return W.T.map(t => { const d = tmDue(t); return it(t.id, t.co_space, {level: d != null && d < 0 ? 'hot' : 'warm', who: t.created_by || '', title: 'کار تیم «' + t.co_space + '»' + (d != null ? (d < 0 ? ' — ' + toFa(-d) + ' روز گذشته' : d === 0 ? ' — موعد امروز' : '') : ''), text: t.title || '', time: t.start_date || ''}); })
       .concat(W.D.filter(r => cdSt(r) === 'rev').map(r => it(r.id, r.co_space, {who: r.engineer || '', title: 'بازبینی مدرک تیم «' + r.co_space + '»', text: r.title || '', time: r.date_fa || ''}))); };

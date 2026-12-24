@@ -159,9 +159,8 @@
       : [['statement', a.statements], ['contract', a.contracts]];
     
     const row = (k, r) => { arCards.set(k + '|' + String(pick(r,AD.id) || ''), r); return admFastRow(k, r); };
-    const kpi = (l, v, sub, cls) => '<div class="arx-k' + (cls ? ' ' + cls : '') + '"><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-    const head = (ic, t, sub) => '<div class="ar-hero arx" id="secAdmSum"><div class="arh-top"><span class="ict l arh-ic">' + ic + '</span>'
-      + '<div class="arh-tx"><h2>' + t + '</h2><small>' + (dateLabel ? 'تا ' + esc(toFa(dateLabel)) + ' · ' : '') + sub + '</small></div>'
+    const head = (ic, t, sub) => '<div class="td-hero" id="secAdmSum"><div class="tdh-top"><span class="ict l tdh-ic">' + ic + '</span>'
+      + '<div class="tdh-tx"><h2>' + t + '</h2><small>' + (dateLabel ? 'تا ' + esc(toFa(dateLabel)) + ' · ' : '') + sub + '</small></div>'
       + '<span class="exp-bar">' + exportBarHtml('pdfViewBtn','xlsViewBtn', null) + '</span></div>';
     const blk = (id, t, body, more) => body ? '<section class="arx-b" id="' + id + '"><div class="arx-bh"><b>' + t + '</b>' + (more || '') + '</div>' + body + '</section>' : '';
     let h = '';
@@ -180,12 +179,8 @@
       window.__cfFrom = rFrom || '';
       let rAmt = 0, rPaid = 0, rN = 0;
       if(rIn) st.forEach(r => { if(rIn(admSentDate('statement', r))){ rAmt += moneyNum(pick(r,AD.sAmount)); rN++; } const L = payLogOf(r); if(L.length) L.forEach(e2 => { if(rIn(e2.date)) rPaid += moneyNum(e2.amount); }); else if(isPaid(r) && rIn(payLastDate(r))) rPaid += paidOf(r); });
-      h += head(AR_I.money, 'گزارش مالی', (rFrom ? 'بازهٔ ' + rangeName() + ' از ' + esc(toFa(rFrom)) + ' · ' : '') + toFa(st.length) + ' صورت وضعیت · ' + toFa((a.contracts || []).length) + ' قرارداد')
-        + '<div class="arx-ks">' + kpi('مبلغ صورت وضعیت‌ها', esc(arToman(amt)), 'تومان')
-        + kpi('پرداخت‌شده', esc(arToman(paid)), toFa(pct) + '٪ از کل', 'ok')
-        + kpi('مانده (طلب)', esc(arToman(rest)), toFa(open) + ' صورت وضعیت باز', rest ? 'bad' : '')
-        + kpi('نزد کارفرما', esc(arToman(atCl)), toFa(atClN) + ' سند منتظر پرداخت', atCl ? 'warn' : '')
-        + (rIn ? kpi('در این بازه', esc(arToman(rAmt)), toFa(rN) + ' صورت وضعیت · پرداخت ' + esc(arToman(rPaid)), 'rng') : '') + '</div>'
+      h += head(secI('v:admin'), 'گزارش مالی', (rFrom ? 'بازهٔ ' + rangeName() + ' از ' + esc(toFa(rFrom)) + ' · ' : '') + toFa(st.length) + ' صورت وضعیت · ' + toFa((a.contracts || []).length) + ' قرارداد')
+        + sumBar([[esc(arToman(amt)), 'مبلغ صورت وضعیت‌ها', 'تومان'], [esc(arToman(paid)), 'پرداخت‌شده', toFa(pct) + '٪ از کل', 'ok'], [esc(arToman(rest)), 'مانده (طلب)', toFa(open) + ' صورت وضعیت باز', rest ? 'bad' : ''], [esc(arToman(atCl)), 'نزد کارفرما', toFa(atClN) + ' سند منتظر پرداخت', atCl ? 'warn' : ''], rIn && [esc(arToman(rAmt)), 'در این بازه', toFa(rN) + ' صورت وضعیت · پرداخت ' + esc(arToman(rPaid)), 'rng']], {fig: 1})
         + '<div class="arx-bar" title="' + toFa(pct) + '٪ پرداخت شده"><i style="width:' + pct + '%"></i></div></div>';
       /* ---- آخرین پرداخت‌ها ---- */
       const pays = [];
@@ -212,8 +207,8 @@
       /* ثبت‌کنندگان */
       const by = new Map(); K.forEach(([k, L]) => (L || []).forEach(r => { const w = pick(r,AD.eng); if(!w) return; by.set(w, (by.get(w) || 0) + 1); }));
       const who = Array.from(by).sort((x, y) => y[1] - x[1]).slice(0, 8);
-      h += head(AR_I.doc, 'گزارش DCC', 'کنترل مدارک · ' + toFa(n) + ' سند')
-        + '<div class="arx-ks">' + kpi('همهٔ اسناد', toFa(n)) + kpi('در گردش', toFa(open), 'هنوز بسته نشده') + kpi('نزد کارفرما', toFa(atEmp), '', atEmp ? 'warn' : '') + kpi('موعد گذشته', toFa(late), '', late ? 'bad' : 'ok') + '</div>'
+      h += head(secI('v:dcc'), 'گزارش DCC', 'کنترل مدارک · ' + toFa(n) + ' سند')
+        + sumBar([[toFa(n), 'همهٔ اسناد'], [toFa(open), 'در گردش', 'هنوز بسته نشده'], [toFa(atEmp), 'نزد کارفرما', '', atEmp ? 'warn' : ''], [toFa(late), 'موعد گذشته', '', late ? 'bad' : 'ok']], {fig: 1})
         + (who.length ? '<div class="arh-who"><u>ثبت‌کنندگان</u>' + who.map(([w, c]) => '<span class="arw" title="' + esc(w) + '">' + avatarHtml(w, 'xs', true) + '<b>' + esc(String(w).replace(/^(آقای|خانم|مهندس)\s+/, '')) + '</b><i>' + toFa(c) + '</i></span>').join('') + '</div>' : '')
         + '</div>';
       /* آخرین تأییدها: تأیید کارفرما، پیمانکار یا داخلی، تازه‌ترین بالا */
