@@ -59,7 +59,10 @@
     bg.hidden = false;
   }
   /* پنجرهٔ تأیید — به‌جای confirm مرورگر که در برخی مرورگرها بی‌اثر است */
+  /* قرمز فقط برای کاری که چیزی را از بین می‌برد یا رد می‌کند؛ بقیه (آپلود، ثبت، ذخیره…) رنگ اصلی سایت */
+  const ASK_RED = /^(حذف|پاک|خالی|بردار|برداشتن|رد( |$)|لغو|خروج|بیرون|باطل|خاموش|جایگزین|بازگردان|برگردان)/;
   function askConfirm(title, text, okLabel){
+    const red = ASK_RED.test(String(okLabel || title || '').trim());
     return new Promise(resolve => {
       // پنجره با DOM API ساخته می‌شود و ارجاع‌ها نگه داشته می‌شوند،
       // تا اگر عنصر قبلی خالی یا خراب بود، دوباره از نو ساخته شود.
@@ -80,7 +83,7 @@
       head.className = 'mc-head';
       const ic = document.createElement('span');
       ic.className = 'mc-ic';
-      ic.innerHTML = UI_I.warn;
+      ic.innerHTML = red ? UI_I.warn : icon('question');
       const ttl = document.createElement('b');
       ttl.className = 'mc-title';
       ttl.textContent = title || 'تأیید می‌کنید؟';
@@ -94,7 +97,7 @@
       acts.className = 'mc-acts';
       const yes = document.createElement('button');
       yes.type = 'button';
-      yes.className = 'add danger-btn';
+      yes.className = red ? 'add danger-btn' : 'add go';
       yes.textContent = okLabel || 'تأیید';
       const no = document.createElement('button');
       no.type = 'button';

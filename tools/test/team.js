@@ -37,6 +37,14 @@ add('سازمان', O + '¦' + JSON.stringify({n: O, t: 'cons', by: LEAD, at: '1
   await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="review"]'); await p.waitForSelector('#askM'); await p.fill('#askM [data-askv]', 'اندازه‌ها کنترل شود'); await p.click('#askM [type=submit]');
   ok('برای بازبینی رفت', await until(() => doc('پلان طبقهٔ سوم').status === 'بازبینی داخلی') && doc('پلان طبقهٔ سوم').owner === LEAD);
 
+  /* بازخوانی خودکاری که پیش از ثبت شروع و پس از آن تمام شود، نتیجهٔ ثبت را پس نزند (۹۳۳) */
+  await as(LEAD); await org('docs'); { const old = JSON.stringify(T.team_docs); let hold = true; const go = []; const h = async route => { if(route.request().method() !== 'GET' || !hold) return route.fallback(); hold = false; await new Promise(z => go.push(z)); return route.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: old}); };
+    await p.evaluate(async () => { await window.tmLoad(true); }); await p.waitForTimeout(6500); /* بازخوانی خودکار ثانیهٔ سوم بگذرد و حافظهٔ ۳ثانیه‌ای خواندن‌ها خالی شود تا بازخوانی واقعاً به سرور برود */ await p.route(/rest\/v1\/team_docs\?select=\*/, h); await p.evaluate(() => { window.__tl = window.tmLoad(true); }); ok('بازخوانی پیش از ثبت در راه است', await until(() => go.length > 0));
+    await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.click('#askM [type=submit]'); ok('تأیید روی سرور نشست', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی')); await p.waitForTimeout(300); go.forEach(z => z());
+    await p.evaluate(() => window.__tl); await p.evaluate(() => window.orgOpen('', 'docs')); await p.click('#orgM [data-cdf="all"]'); await p.waitForTimeout(300);
+    const st = await row('پلان طبقهٔ سوم').locator('.cdz-st').textContent(); ok('بازخوانی هم‌زمان نتیجهٔ تأیید را پس نمی‌زند: ' + st, /تأیید/.test(st));
+    await p.unroute(/rest\/v1\/team_docs\?select=\*/, h); T.team_docs.splice(0, T.team_docs.length, ...JSON.parse(old)); }
+
   /* سرپرست: اعلان، تأیید، ارسال رسمی */
   await as(LEAD); await org('docs'); ok('منتظر من', await p.locator('#orgM [data-cdf="me"].on').count() === 1 && await row('پلان طبقهٔ سوم').count() === 1);
   await row('پلان طبقهٔ سوم').click(); await p.click('#orgM [data-cdact="approve"]'); await p.waitForSelector('#askM');

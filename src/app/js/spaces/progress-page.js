@@ -37,7 +37,7 @@
   }
 
   /* یک خانهٔ جدول: پررنگ‌تر = جلوتر */
-  const pgCellHtml = (s, f) => { const h = pgHas(s, f.key), p = pgRd(pgFloor(s, f.key)); return '<td><button type="button" class="pgx' + (!h ? ' no' : p >= 100 ? ' ok' : '') + '" style="--p:' + p + '" data-pgc="' + esc(f.key) + '" data-pgs="' + esc(s) + '" title="' + esc(s + '، ' + f.label) + '" aria-label="' + esc(s + '، ' + f.label + '، ' + (h ? toFa(p) + ' درصد' : 'ثبت نشده')) + '">' + (!h ? '—' : p >= 100 ? RV_I.ok : toFa(p)) + '</button></td>'; };
+  const pgCellHtml = (s, f) => { const h = pgHas(s, f.key), p = pgRd(pgFloor(s, f.key)); return '<td><button type="button" class="pgt-x' + (!h ? ' no' : p >= 100 ? ' ok' : '') + '" style="--p:' + p + '" data-pgc="' + esc(f.key) + '" data-pgs="' + esc(s) + '" title="' + esc(s + '، ' + f.label) + '" aria-label="' + esc(s + '، ' + f.label + '، ' + (h ? toFa(p) + ' درصد' : 'ثبت نشده')) + '">' + (!h ? '—' : p >= 100 ? RV_I.ok : toFa(p)) + '</button></td>'; };
   const pgBtn = (a, t, c) => '<button type="button" class="mini' + (c ? ' ' + c : '') + '" ' + a + '>' + t + '</button>';
   function pgAllHtml(SK, F){
     const ed = pgCanE(), all = window.pgAllPct() || 0, l = pgLast(), dn = F.filter(f => SK.every(s => pgFloor(s, f.key) >= 100)).length, more = ed ? pgFromTasks() : [];
