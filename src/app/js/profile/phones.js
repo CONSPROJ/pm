@@ -33,9 +33,8 @@
     m = document.createElement('div'); m.id = 'sphModal'; m.className = 'sph-ov';
     const pv = o.p ? toFa(o.p) : '';
     m.innerHTML = '<div class="sph-box" role="dialog" aria-modal="true" aria-label="شمارهٔ تماس">'
-      + '<div class="sph-h"><span class="sph-ic">' + CTC_I.tel + '</span><span><b>' + (me ? 'شمارهٔ تماس من' : 'شمارهٔ تماس ' + esc(n)) + '</b><small>'
-      +   (me ? 'فقط با تأیید خودتان ثبت می‌شود' : 'پیشنهاد شما تا تأیید خود ' + esc(n) + ' جایی نشان داده نمی‌شود') + '</small></span>'
-      +   '<button type="button" class="sph-x" data-sphx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+      + '<div class="sph-h"><span class="ict sph-ic">' + CTC_I.tel + '</span><span><b>' + (me ? 'شمارهٔ تماس من' : 'شمارهٔ تماس ' + esc(n)) + '</b><small>'
+      +   (me ? 'فقط با تأیید خودتان ثبت می‌شود' : 'پیشنهاد شما تا تأیید خود ' + esc(n) + ' جایی نشان داده نمی‌شود') + '</small></span><button type="button" class="sph-x" data-sphx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div>'
       + (me && o.pend && !o.ok ? '<div class="sph-pnd"><b>' + esc(o.by || 'مدیر سامانه') + ' این شماره را برای شما ثبت کرده:</b><span dir="ltr">' + pv + '</span><small>اگر درست است تأیید کنید؛ بدون تأیید شما به کسی نشان داده نمی‌شود.</small></div>' : '')
       + (!me && o.ok ? '<div class="sph-pnd ok"><b>شمارهٔ تأییدشده</b><span dir="ltr">' + pv + '</span><small>' + (o.sh ? 'همکاران می‌بینند' : 'فقط مدیر سامانه می‌بیند') + '</small></div>' : '')
       + '<label class="ctc-f"><span>تلفن همراه</span><input type="tel" dir="ltr" inputmode="tel" class="sph-in" value="' + esc(pv) + '" placeholder="۰۹۱۲…" autocomplete="tel"></label>'

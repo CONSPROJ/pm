@@ -26,9 +26,7 @@
   }
   function dtFormHtml(kind, r){
     const id = pick(r,AD.id), o = (id && DT.get(dtKey(kind, id))) || {}, T = o.t || [], R = o.r || [];
-    return '<section class="af-sec dt" data-dt="' + kind + '">'
-      + '<div class="af-h"><span class="af-hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></span><b>برچسب و پیوست اسناد</b></div>'
-      + '<div class="dt-b"><u>این سند در این دسته‌ها هم دیده شود</u><div class="af-cg">'
+    return '<section class="af-sec dt" data-dt="' + kind + '"><div class="af-h"><span class="ict m af-hi">' + icon('tag') + '</span><b>برچسب و پیوست اسناد</b></div><div class="dt-b"><u>این سند در این دسته‌ها هم دیده شود</u><div class="af-cg">'
       +   ADM_ORDER.filter(k => k !== kind).map(k => '<button type="button" class="af-c' + (T.indexOf(k) !== -1 ? ' on' : '') + '" data-dtt="' + k + '">' + esc(KIND_ONE(k)) + '</button>').join('')
       + '</div>'
       + '<u>پیوست اسناد دیگر <small>مثلاً نامهٔ مربوط به همین صورت وضعیت</small></u>' + umBoxHtml(R.map(k2 => { const d = dtRow(k2); return d ? {k: d.k, id: d.id, t: dtTitle(d.k, d.r)} : null; }).filter(Boolean))
@@ -284,27 +282,7 @@
     if(pendingAdmin.size) parts.push(toFa(pendingAdmin.size) + ' ویرایش/حذف');
     return '<div class="pending-bar">'
       + '<div class="pb-line">'
-      +   '<span class="pb-txt">ثبت‌نشده: <b>' + parts.join(' و ') + '</b></span>'
-      +   '<button type="button" class="dock-btn ghost" id="admReview">'
-      +     '<span class="db-ic">'
-      +       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-      +       'stroke-linecap="round" stroke-linejoin="round">'
-      +       '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/>'
-      +       '<circle cx="12" cy="12" r="2.6"/></svg></span>'
-      +     '<span class="db-tx">بازبینی</span></button>'
-      +   '<button type="button" class="dock-btn ghost" id="admCancelAll">'
-      +     '<span class="db-ic">'
-      +       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-      +       'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>'
-      +     '<span class="db-tx">انصراف</span></button>'
-      +   '<button type="button" class="dock-btn send" id="admSaveAll">'
-      +     '<span class="db-ic">'
-      +       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-      +       'stroke-linecap="round" stroke-linejoin="round">'
-      +       '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg></span>'
-      +     '<span class="db-tx">ثبت تغییرات</span></button>'
-      + '</div>'
-      + '<div class="pv-box" id="admReviewBox" hidden>'
+      +   '<span class="pb-txt">ثبت‌نشده: <b>' + parts.join(' و ') + '</b></span><button type="button" class="dock-btn ghost" id="admReview"><span class="db-ic">' + icon('eye') + '</span><span class="db-tx">بازبینی</span></button><button type="button" class="dock-btn ghost" id="admCancelAll"><span class="db-ic">' + icon('x') + '</span><span class="db-tx">انصراف</span></button><button type="button" class="dock-btn send" id="admSaveAll"><span class="db-ic">' + icon('paper-plane-tilt') + '</span><span class="db-tx">ثبت تغییرات</span></button></div><div class="pv-box" id="admReviewBox" hidden>'
       +   pendingNewAdmin.map(pendingNewSummary).join('')
       +   Array.from(pendingAdmin.entries())
             .map(([id, cur]) => pendingEditSummary(id, cur)).join('')
@@ -654,7 +632,7 @@
         box.className = 'rv adm-k adm-' + k + ' extra-form';
         box.dataset.newKind = k;
         box.innerHTML = '<div class="tag-row" style="margin-bottom:10px;">'
-          + '<span class="kind-tag">' + (KIND_ICON[k] || '') + esc(KIND_LABEL[k]) + '</span>'
+          + '<span class="kind-tag">' + secI(k) + esc(KIND_LABEL[k]) + '</span>'
           + '<span class="no-tag"><b>تازه</b></span></div>'
           + admEditHtml(k, {}, 'new') + addMoreBtn(k);
         // کارت تازه بعد از همان کارتی که دکمه‌اش زده شد می‌نشیند
@@ -730,7 +708,7 @@
 
   function newFormHead(k){
     return '<button type="button" class="nf-toggle">'
-      + '<span class="nf-plus">+</span>'
+      + '<span class="nf-plus">' + icon('plus') + '</span>'
       + '<b>ثبت ' + KIND_ONE(k) + ' تازه</b>'
       + '<span class="nf-hint">برای وارد کردن اطلاعات باز کنید</span>'
       + '<span class="nf-ar">▾</span></button>';

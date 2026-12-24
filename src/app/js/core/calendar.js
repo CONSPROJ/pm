@@ -24,8 +24,8 @@
     }
 
     let view = 'd', yPage = 0;     // d روزها · m ماه‌ها · y سال‌ها
-    const I_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-    const I_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    const I_PREV = icon('caret-right');
+    const I_NEXT = icon('caret-left');
     
     function draw(){
       if(!curY || !curM || curM < 1 || curM > 12){

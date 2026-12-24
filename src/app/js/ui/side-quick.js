@@ -8,7 +8,7 @@
   /* گوشی: کشوی کناری با دکمهٔ ☰ — همهٔ بخش‌ها (فقط آن‌هایی که زبانه‌شان برای این نفر پیداست)، پیام‌ها، کارت‌ها، تم و زبان */
   (function(){
     const head = document.querySelector('.app-head'), page = document.querySelector('.page'); if(!head || !page) return;
-    const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg>';
+    const MENU = icon('list');
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'drw-btn'; btn.title = 'همهٔ بخش‌ها'; btn.setAttribute('aria-label', 'همهٔ بخش‌ها'); btn.innerHTML = MENU + '<i></i>';
     head.insertBefore(btn, head.firstChild);
     page.classList.add('drw-pg');
@@ -30,14 +30,14 @@
         const t = document.getElementById(id); if(!t || t.hidden) return;
         const lb = (t.querySelector('.lb') || {}).textContent || t.dataset.title || ''; if(!lb.trim()) return;
         const ic = (t.querySelector('.ic') || {}).innerHTML || '';
-        h += '<button type="button" class="dw-it' + (t.getAttribute('aria-selected') === 'true' ? ' on' : '') + '" data-dwtab="' + id + '"' + st() + '><span class="ic">' + ic + '</span>' + esc(lb.trim()) + '</button>';
+        h += '<button type="button" class="dw-it' + (t.getAttribute('aria-selected') === 'true' ? ' on' : '') + '" data-dwtab="' + id + '"' + st() + '><span class="ict m ic">' + ic + '</span>' + esc(lb.trim()) + '</button>';
       });
       h += '<hr' + st() + '>';
       const ex = [['msgBtn', 'پیام‌ها', 'msgCount'], ['ibBtn', 'دریافتی‌ها', 'ibCount']];
       ex.forEach(([id, t, c]) => { const b = document.getElementById(id); if(!b || b.hidden) return; const n = cnt(c);
-        h += '<button type="button" class="dw-it" data-dwbtn="' + id + '"' + st() + '><span class="ic">' + ((b.querySelector('svg') || {}).outerHTML || '') + '</span>' + t + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>'; });
+        h += '<button type="button" class="dw-it" data-dwbtn="' + id + '"' + st() + '><span class="ict m ic">' + ((b.querySelector('svg') || {}).outerHTML || '') + '</span>' + t + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>'; });
       if(window.thPickHtml) h += '<div class="dw-th"' + st() + '><div class="dw-h">تم</div>' + window.thPickHtml() + '</div>';
-      if(document.getElementById('langBtn')) h += '<button type="button" class="dw-it" data-dwbtn="langBtn"' + st() + '><span class="ic"><b style="font-size:11px">EN</b></span>English</button>';
+      if(document.getElementById('langBtn')) h += '<button type="button" class="dw-it" data-dwbtn="langBtn"' + st() + '><span class="ict m ic"><b style="font-size:11px">EN</b></span>English</button>';
       dw.innerHTML = h;
     }
     let mvT = 0; const R = document.documentElement;

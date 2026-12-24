@@ -4,14 +4,14 @@
      اجرایی در لیست فعالیت، صورت وضعیت و قرارداد در دفتر فنی. */
   const EXEC_SIDE = 'اجرایی';
   const AB_I = {
-    gen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5"/><path d="M15 15.2c.6-.2 1.3-.3 2-.3 2 0 3.5 1.2 4 3.6"/></svg>',
-    exec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><path d="M5 18.5V14a7 7 0 0114 0v4.5"/><path d="M10 7.5V5.5h4v2M12 7v4"/></svg>',
-    statement:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-    contract:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V7z"/><path d="M15 3v4h4M9 17c1.5-2 2.5-2 3.2-.6.5 1 1.3 1.1 2.8-.4M9 9h4"/></svg>',
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
-    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
-    send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5l17-7-4 13-4.5-4.5-3 3v-4.5z"/><path d="M12 15l8.5-8.5"/></svg>'
+    gen:icon('users-three'),
+    exec:icon('hard-hat'),
+    statement:icon('receipt'),
+    contract:icon('handshake'),
+    ok:icon('check'),
+    x:icon('x'),
+    search:icon('magnifying-glass'),
+    send:icon('paper-plane-tilt')
   };
   const AB_TYPES = [
     {k:'general', t:'فعالیت عمومی', d:'یک کار برای چند نفر؛ هر کس فعالیت خودش را می‌گیرد', where:'لیست فعالیت هر گیرنده', ic: AB_I.gen, c:'ok', ok: () => canSendGeneral()},

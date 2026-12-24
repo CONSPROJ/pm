@@ -104,7 +104,7 @@
     };
     inp.click();
   }, true);
-  const PF_COVER_MV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>';
+  const PF_COVER_MV = icon('arrows-vertical');
   /* حالت جابه‌جایی: عکس را بالا و پایین بکشید، بعد «ذخیره» */
   function pfCoverAdjust(name, url, y0){
     const cv = document.querySelector('.pf2-cover[data-cover-for="' + CSS.escape(name) + '"]'); if(!cv) return;
@@ -167,7 +167,7 @@
                 const T = window.ogTeam ? ogTeam(name) : []; if(T.length) tm = '<i class="pf2-sd" title="' + esc(T.map(x => x.n).join('، ')) + '">' + toFa(T.length) + ' نفر زیر نظر</i>'; }catch(e){}
               /* سازمان یا تیم بیرونی شخص: نشان کلیک‌خور به فضای تیم */
               let og2 = ''; try{ const co = window.extPartyOf ? window.extPartyOf(name) : ''; const L = (window.orgAll ? window.orgAll() : []).filter(o => o.m.some(x => nameKey(x.u) === nameKey(name))).map(o => o.n);
-                const N = Array.from(new Set(L.concat(co ? [co] : []))); og2 = N.map(o => '<i class="pf2-org"' + ((window.orgHas && window.orgHas(o)) ? ' data-orgopen="' + esc(o) + '"' : '') + ' title="سازمان / تیم">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>' + esc(o) + '</i>').join(''); }catch(e){}
+                const N = Array.from(new Set(L.concat(co ? [co] : []))); og2 = N.map(o => '<i class="pf2-org"' + ((window.orgHas && window.orgHas(o)) ? ' data-orgopen="' + esc(o) + '"' : '') + ' title="سازمان / تیم">' + icon('buildings') + esc(o) + '</i>').join(''); }catch(e){}
               return '<i class="pf2-pc">' + esc(roleOf(name) || 'سمت تعیین نشده') + '</i>' + og2 + (sd ? '<i class="pf2-sd">' + esc(sd) + '</i>' : '') + bs + tm; })()
       +       (me ? '<i class="pf2-me">شما</i>' : '') + '</small></span>'
       +   (!me ? '<button type="button" class="pf2-chat" id="pfChatBtn">' + PF_I.msg + '<span>ارسال پیام</span></button>' : '')
@@ -187,6 +187,6 @@
       + '</div>';
   }
   /* سرتیتر بخش داخل پروفایل، هم‌شکل بقیهٔ برنامه */
-  const pfSh = (ic, t, n, cls) => '<div class="pf2-sh' + (cls ? ' ' + cls : '') + '"><span class="ic">' + ic + '</span><h3>' + t + '</h3>'
+  const pfSh = (ic, t, n, cls) => '<div class="pf2-sh' + (cls ? ' ' + cls : '') + '"><span class="ict s ic">' + ic + '</span><h3>' + t + '</h3>'
     + (n != null && n !== '' ? '<span class="n">' + n + '</span>' : '') + '</div>';
 

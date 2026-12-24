@@ -75,7 +75,7 @@
 
       void workers; void myTasks;
       const row = (id, ic, t, d, cls, extra) => '<button type="button" class="pf2-row' + (cls ? ' ' + cls : '') + '" id="' + id + '">'
-        + '<span class="ic">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>'
+        + '<span class="ict m ic">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>'
         + (extra || '<span class="ar">' + PF_I.next + '</span>') + '</button>';
       /* تنظیمات شخصی (بدون زیربخش): بخش‌های سنگین مدیریت ساخته نمی‌شوند تا صفحه زود باز شود */
       const stSub = (pf3Sub && pf3Sub.settings) || '';
@@ -85,10 +85,10 @@
       /* تنظیمات v3: «حساب من» همیشه باز؛ ابزارهای مدیریت به شکل کاشی که هر کدام
          بخش خودش را زیر کاشی‌ها باز می‌کند (مثل کارتابل) */
       const ST_I = {
-        users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 4.6a3 3 0 010 6M17.5 14.2c1.8.6 3 2.2 3.5 4.8"/></svg>',
-        ct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9.5" cy="11" r="2.3"/><path d="M6 16.5c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6M15 10h3M15 13.5h3"/></svg>',
-        data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg>',
-        rpt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M6 7h12a1 1 0 011 1v11a1 1 0 01-1 1H6a1 1 0 01-1-1V8a1 1 0 011-1z"/><path d="M9 12l2 2 4-4"/></svg>'
+        users:icon('users'),
+        ct:icon('identification-card'),
+        data:icon('database'),
+        rpt:icon('chart-bar')
       };
       h += stPersonalHtml(name, me, row);
       if(me) setTimeout(() => { try{ pushPaint(); }catch(e){} try{ stHealthFill(); }catch(e){} }, 60);
@@ -103,7 +103,7 @@
 
       if(admUsers){
         h += '<div class="pf3-pane" data-pf3p="bc"><div class="pf2-card pf2-bc">'
-          +   '<div class="pf2-ch"><span class="ic">' + PF_I.mega + '</span><span class="tx"><b>متن پیام</b><small>برای هر نفر جداگانه می‌رود</small></span></div>'
+          +   '<div class="pf2-ch"><span class="ict m ic">' + PF_I.mega + '</span><span class="tx"><b>متن پیام</b><small>برای هر نفر جداگانه می‌رود</small></span></div>'
           +   '<div class="field" style="margin:10px 0 8px;"><label for="bcMsg" class="sr-only">پیام به همهٔ کاربران</label>'
           +   '<textarea id="bcMsg" placeholder="متن پیام به همهٔ کاربران…"></textarea></div>'
           +   '<div class="pf2-cf"><button type="button" class="mini go" id="bcSend">' + PF_I.mega + 'ارسال به همه</button></div>'
@@ -225,7 +225,7 @@
             return '<button type="button" class="p-card'+(unread ? ' has-new' : '')+'" '
               + 'data-open-chat="'+esc(who)+'">'
               + (who === PUBLIC_ROOM
-                  ? '<span class="ava lg" style="background:var(--sky-soft);color:var(--sky);">👥</span>'
+                  ? '<span class="ava lg" style="background:var(--sky-soft);color:var(--sky);">' + icon('users') + '</span>'
                   : avatarHtml(who, 'lg'))
               + '<span class="pi"><b>'+esc(who)+'</b>'
               + '<span class="rl">' + (mineMsg ? 'شما: ' : '')
@@ -270,13 +270,13 @@
       profileState.kProj = {eng: engN, men: menN, open: openT.length, crit: critN};
 
       const q = (go, ic, t, d, cls) => '<button type="button" class="mg2-q' + (cls ? ' ' + cls : '') + '" data-pfq="' + go + '">'
-        + '<span class="ic">' + ic + '</span><span class="tx"><b>' + t + '</b><small>' + d + '</small></span></button>';
+        + '<span class="ict m ic">' + ic + '</span><span class="tx"><b>' + t + '</b><small>' + d + '</small></span></button>';
       void q;   /* کارهای سریع دیگر جدا نیستند؛ همه در کاشی‌های «بخش‌ها» آمده‌اند */
       /* ====== پنل مدیریتی v3: زیربخش‌ها ======
          به‌جای شش بخش پشت‌سرهم، هر بار یک بخش؛ کارهای سریع و عددهای
          امروز بالای همه می‌مانند. */
       const subs = [];
-      const NEWS_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 012 2v13a1 1 0 01-1 1H6a2 2 0 01-2-2V5a1 1 0 011-1z"/><path d="M18 8h2v10a2 2 0 01-2 2M8 8h6M8 12h6M8 16h4"/></svg>';
+      const NEWS_IC = icon('newspaper');
       if(isMgrView()) subs.push(['crit', 'نیازمند توجه', critN, TD_I.warn, 'موارد بحرانی هر نفر', 'bad'],
                                 ['news', 'اخبار و تغییرات', 0, NEWS_IC, 'دو هفتهٔ اخیر', 'sky']);
       if(canSendGeneral()) subs.push(['gen', 'ابلاغ', 0, PF_I.mega, 'فعالیت، صورت وضعیت، قرارداد', 'ok'],
@@ -306,7 +306,7 @@
         h += '<div class="pf3-pane" data-pf3p="news">'
           + '<div class="tcal mgc-panel open" id="mgChangesPanel">'
           +   '<button type="button" class="tcal-toggle" data-mgc-toggle="1">'
-          +     '<span class="tt-ico">📰</span><b>دو هفتهٔ اخیر</b>'
+          +     '<span class="tt-ico">' + icon('newspaper') + '</span><b>دو هفتهٔ اخیر</b>'
           +     '<span class="tt-n" id="mgChangesN"></span><span class="tt-arrow">▴</span></button>'
           +   '<div class="tcal-body"><div id="mgChanges" class="mg-changes">'
           +     '<div class="empty">در حال دریافت…</div></div></div>'
@@ -391,13 +391,13 @@
         + '</div>';
       h += '<div class="pf-links">'
         + '<button type="button" class="pf-link" data-pf-go="tasks" data-who="' + esc(name) + '">'
-        +   '<span class="pl-ic">' + SEC_ICON.chore + '</span>'
+        +   '<span class="ict m pl-ic">' + SEC_ICON.chore + '</span>'
         +   '<span class="pl-tx"><b>لیست فعالیت‌ها</b>'
         +     '<span>' + toFa(open.length) + ' مورد باز'
         +       (warn ? '، ' + toFa(warn) + ' بحرانی' : '') + '</span></span>'
         +   '<span class="pl-ar">›</span></button>'
         + '<button type="button" class="pf-link" data-pf-go="deck" data-who="' + esc(name) + '">'
-        +   '<span class="pl-ic">' + SEC_ICON.adm + '</span>'
+        +   '<span class="ict m pl-ic">' + SEC_ICON.adm + '</span>'
         +   '<span class="pl-tx"><b>کارت‌های فعالیت</b>'
         +     '<span>مرور کارت‌به‌کارت موارد این شخص</span></span>'
         +   '<span class="pl-ar">›</span></button>'

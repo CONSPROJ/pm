@@ -3,10 +3,10 @@
 
   // دکمهٔ وضعیت؛ با کلیک، چهار گزینه باز می‌شود
   const BLOCK_ICO = {
-    'طراحی':   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5L9 6l5 9 2.5-4 3.5 8.5z"/><path d="M3 20.5h18"/></svg>',
-    'متریال':  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L12 4l8.5 4.5v7L12 20l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v7"/></svg>',
-    'قراردادی':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-    'پیمانکار':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14.5a7 7 0 0114 0"/><path d="M3.5 14.5h17v2h-17z"/><path d="M12 7.5V5M9 8.2V6.4M15 8.2V6.4"/><path d="M8 19.5h8"/></svg>'
+    'طراحی':   icon('compass-tool'),
+    'متریال':  icon('package'),
+    'قراردادی':icon('receipt'),
+    'پیمانکار':icon('hard-hat')
   };
 
   /* ====== موانع فعالیت: قابل رفع، با تاریخچه ======
@@ -128,7 +128,7 @@
         })()
       + '<div class="tb-meta"><span>ثبت در سامانه: ' + esc(it.by || '—') + ' · ' + (function(){ try{ const d = stampFa(it.at); if(d) return tbWhen({date: d, at: it.at}); }catch(e){} return tbWhen(it); })() + '</span>'
       +   it.events.map(ev => '<span class="' + (ev.type === 'رفع' ? 'ok' : 'bad') + '">'
-            + (ev.type === 'رفع' ? '✓ رفع شد' : '↺ دوباره باز شد') + ': ' + esc(ev.by || '—') + ' · ' + tbWhen(ev)
+            + (ev.type === 'رفع' ? icon('check') + ' رفع شد' : icon('arrow-counter-clockwise') + ' دوباره باز شد') + ': ' + esc(ev.by || '—') + ' · ' + tbWhen(ev)
             + (ev.note ? ' — ' + esc(ev.note) : '') + '</span>').join('')
       + '</div>'
       + '<div class="tb-act">'
@@ -164,7 +164,7 @@
      هر مانع یک نوار از روز ثبت تا روز رفع (یا تا امروز اگر هنوز باز است)،
      با رنگ و نشانهٔ نوعش. با لمس هر نوار، جزئیات همان مانع زیرش باز
      می‌شود: شرح، ثبت‌کننده، روز ثبت، روز رفع، مدت و توضیح رفع. */
-  const TB_COLOR = {'طراحی':'#7a5cc4', 'متریال':'#c27a1a', 'قراردادی':'#2a8a86', 'پیمانکار':'#c2457a'};
+  const TB_COLOR = {'طراحی': 'var(--hs-blue)', 'متریال': 'var(--hs-amber)', 'قراردادی': 'var(--hs-gold)', 'پیمانکار': 'var(--hs-rose)'};
   function tbSpanOf(it){
     const start = faDateOf(it.date) || '';
     let end = '';

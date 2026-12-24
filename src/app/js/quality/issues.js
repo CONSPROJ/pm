@@ -18,7 +18,7 @@
       rows: () => (wsCan('hse') ? hseState.list.filter(hseActOpen).map(r => ({id: r.id, no: r.code, t: r.action, ctr: r.ctr, fl: r.zone, s: hseTypeT(r.type), date: r.date, due: r.aDue, st: 'open', hot: r.sev === 'high', code: r.code})) : []).concat(wsCan('pln') ? issPin('hse') : []),
       go: x => { if(x.p) return fxPinGo(x.p); switchTab('tasks'); wsSet('hse'); window.hseSetTab('list'); hseState.f = 'open'; hseState.q = x.code; return hseRender(); }, add: () => { switchTab('tasks'); wsSet('hse'); window.hseSetTab('new'); return hseRender(); }}
   ];
-  const ISS_I = {tb: '<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>', snag: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M12 11v4M12 17.5h.01"/>', pin: '<path d="M12 21c4-4.5 7-8 7-11.5a7 7 0 10-14 0C5 13 8 16.5 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>', ncr: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9.5 12l5 5M14.5 12l-5 5"/>', hse: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M12 8.5v4M12 15.5h.01"/>'};
+  const ISS_I = {tb: 'prohibit', snag: 'warning-octagon', pin: 'map-pin', ncr: 'file-x', hse: 'first-aid-kit'};
   /* صفحه: دفتر REGS.iss. فقط می‌خواند؛ شناسهٔ ردیف «نوع:شناسه» و خود مورد در iss.M است */
   const iss = {t: 0, bad: 0, M: new Map()};
   const issSrc = () => ISS_SRC.filter(s => issOk(s.ok));
@@ -40,7 +40,7 @@
   window.issOpen = issOpen;
   const issTools = () => '<button type="button" class="mini go" data-issadd="1">+ ثبت مورد</button>';
   /* هر نوع در جای خودش ثبت می‌شود؛ اول پرسیده می‌شود چه چیزی */
-  function issAdd(){ const m = fxModal('issN', 'چه چیزی را ثبت می‌کنید؟', '', '<div class="iss-new">' + issSrc().map(s => '<button type="button" data-issnew="' + s.k + '"><span class="rv-tl ic">' + AC_SVG(ISS_I[s.k]) + '</span><span><b>' + s.t + '</b><small>' + s.how + '</small></span></button>').join('') + '</div>'); m.classList.add('ask-bg');
+  function issAdd(){ const m = fxModal('issN', 'چه چیزی را ثبت می‌کنید؟', '', '<div class="iss-new">' + issSrc().map(s => '<button type="button" data-issnew="' + s.k + '"><span class="ict">' + icon(ISS_I[s.k]) + '</span><span><b>' + s.t + '</b><small>' + s.how + '</small></span></button>').join('') + '</div>'); m.classList.add('ask-bg');
     m.addEventListener('click', e => { const b = e.target.closest('[data-issnew]'); if(!b) return; m.remove(); const r = document.getElementById('regM'); if(r) r.remove(); issTry(() => ISS_SRC.find(s => s.k === b.dataset.issnew).add()); }); }
   const issTry = async f => { try{ await f(); }catch(er){ showDialog('err', 'باز نشد', friendlyErr(er)); } };
   function issClick(t){ if(t.closest('[data-issadd]')){ issAdd(); return true; } const b = t.closest('[data-issdly], [data-rgop]'); if(!b) return false; const x = iss.M.get(b.dataset.issdly || b.dataset.rgop); if(!x) return true; document.getElementById('regM').remove();

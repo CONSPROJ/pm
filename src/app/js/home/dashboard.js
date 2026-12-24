@@ -96,7 +96,7 @@
   function hzKpis(day, dDate, adm, tk, prc){
     const TL = [], pct = (a, b) => b ? Math.round(a / b * 100) : 0;
     const OFF = dashOffSet();
-    const tile = (cls, ic, l, big, unit, sub, viz, attr, side) => OFF.has(cls.split(' ')[0].slice(2)) ? 0 : TL.push('<div class="hzk-t ' + cls + (side ? ' sd' : '') + '" ' + attr + ' role="button" tabindex="0"><div class="hzk-x"><span class="hzk-l"><i>' + (HM_I[ic] || '') + '</i>' + l + '</span>'
+    const tile = (cls, ic, l, big, unit, sub, viz, attr, side) => OFF.has(cls.split(' ')[0].slice(2)) ? 0 : TL.push('<div class="hzk-t ' + cls + (side ? ' sd' : '') + '" ' + attr + ' role="button" tabindex="0"><div class="hzk-x"><span class="hzk-l"><i class="ict xs">' + (HM_I[ic] || '') + '</i>' + l + '</span>'
       + '<b class="hzk-v">' + big + (unit ? '<small>' + unit + '</small>' : '') + '</b><span class="hzk-s">' + (sub || '&nbsp;') + '</span>' + (side ? '' : '<div class="hzk-z">' + viz + '</div>') + '</div>' + (side ? '<div class="hzk-z">' + viz + '</div>' : '') + '</div>');
     /* پیشرفت فیزیکی: میانگین تخصص‌ها + سه تخصص اصلی */
     try{ const S0 = window.hmG && (window.hmG.site() || window.hmG.tasks()) ? pgSkills() : []; if(S0.length){ const A = S0.map(x => [x, Math.round(pgSkillPct(x))]), avg = Math.round(A.reduce((t, x) => t + x[1], 0) / A.length);
@@ -364,7 +364,7 @@
     const sent = V.filter(x => x.rep === 'ok').length, need = V.filter(x => x.rep === 'ok' || x.rep === 'no').length;
     const lateT = V.reduce((a, x) => a + (x.late || 0), 0), openT = V.reduce((a, x) => a + (x.open || 0), 0), allT = V.reduce((a, x) => a + (x.all || 0), 0), doneT = V.reduce((a, x) => a + (x.done || 0), 0);
     const pct = allT ? Math.round(doneT / allT * 100) : 0;
-    const COL = ['#2f6f9f', '#3f8f7a', '#b07a2a', '#7a5bc4', '#c0574a', '#4d7fb8', '#8a8f3a', '#9a6a8f'];
+    const COL = 'blue amber green violet clay gold indigo teal rose'.split(' ').map(icS);
     const ring = (v, c) => '<svg viewBox="0 0 36 36" class="tm-ring" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke:' + c + ';stroke-dasharray:' + (v * 0.9425).toFixed(1) + ' 94.25"/></svg>';
     const kp = (lb, v, sub, cls, extra) => '<div class="tm-k' + (cls ? ' ' + cls : '') + '">' + (extra || '') + '<span><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
     const comp = groups.map(([t, L], i) => '<i style="flex:' + L.length + ' 1 0;background:' + (t === 'بدون سمت در این پروژه' ? 'var(--line)' : COL[i % COL.length]) + '" data-tip="' + hdbTip(t, [['نفر', toFa(L.length), 'a']]) + '"></i>').join('');
@@ -527,7 +527,7 @@
   window.h3HeroCap = h3HeroCap;
   /* «نمای پروژه» (نمودارها) فقط نمایش یا پنهان؛ انتخاب نمودارها در «الگوی خانه» */
   const hzBandOff = () => { try{ return localStorage.getItem('siteLogM.hzBand.v1') === '0'; }catch(e){ return false; } };
-  const HZ_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const HZ_EYE = icon('eye');
   const hzBandBtn = () => { const off = hzBandOff(); return '<button type="button" class="hz-dsh hz-btg" data-hzbtg="1" aria-pressed="' + !off + '" title="' + (off ? 'نمایش نمودارهای پروژه' : 'پنهان کردن نمودارهای پروژه') + '">' + HZ_EYE + '<span>' + (off ? 'نمایش' : 'پنهان کردن') + '</span></button>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzbtg]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const off = !hzBandOff(); try{ localStorage.setItem('siteLogM.hzBand.v1', off ? '0' : '1'); }catch(er){}
@@ -544,7 +544,7 @@
     if(tot && el != null){ const pc = Math.max(0, Math.min(100, Math.round(el / tot * 100))), left = tot - el;
       pr = '<span class="tq-pr"><span><b>' + faDur(Math.min(el, tot)) + '</b> از ' + faDur(tot) + '</span><span class="tq-bar"><i style="width:' + pc + '%"></i></span><span>' + (left >= 0 ? '<b>' + faDur(left) + '</b> مانده' : '<b>' + faDur(-left) + '</b> پس از موعد') + '</span></span>'; }
     else if(el != null) pr = '<span class="tq-pr"><span><b>' + faDur(el) + '</b> از شروع پروژه</span></span>';
-    const SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
+    const SW = icon('arrows-left-right');
     /* عکس اصلی پروژه کمرنگ پشت قاب؛ بی‌عکس، طرح خطی ساختمان */
     /* ۸۸۷: همان یک عکس صفحه‌های دیگر، با شرحش */
     let HP = null; try{ HP = h3HeroPick(pj); }catch(e){}
@@ -596,21 +596,21 @@
     }
     function hzQk(){ /* میان‌برهای مدیریت — یک کارت در شبکهٔ «نمای پروژه» */
             const Q = [];
-            const q = (go, ic, t, c, attr) => Q.push('<button type="button" class="hz-q" ' + (attr || 'data-hzgo="' + go + '"') + ' style="--c:' + c + '"><i>' + (HM_I[ic] || ic || '') + '</i>' + t + '</button>');
+            const q = (go, k, t, attr) => Q.push('<button type="button" class="hz-q" ' + (attr || 'data-hzgo="' + go + '"') + '>' + secT(k, 'xs') + t + '</button>');
             /* اقدام‌های مدیریتی اول: ابلاغ فعالیت، یادآور، جریمه */
-            try{ if(canSendGeneral()) q('', PF_I.mega, 'ابلاغ فعالیت', '#2f8a5f', 'data-h3k="gen"'); }catch(e){}
-            try{ if(canRemind()) q('', PF_I.log, 'یادآور', '#c48a1a', 'data-h3k="rem"'); }catch(e){}
-            try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; q('', TD_I.warn, 'جریمه' + (nf ? ' <em class="hz-qn">' + toFa(nf) + '</em>' : ''), '#c0392b', 'data-h3k="fine"'); } }catch(e){}
-            try{ if(hmSite() && window.rcCanAny && rcCanAny()) q('', 'money', 'بدهکاری‌ها و خروجی‌ها', '#c0392b', 'data-rcopen="1"'); }catch(e){}
-            if(tabOk('tasks') && hmMod('la')) q('', 'task', 'برنامهٔ سه‌هفته‌ای', '#1f7a6a', 'data-laopen="1"');
-            if(tabOk('view') && hmSite()) q('', 'week', 'گزارش هفتگی کارفرما', '#1f7a4a', 'data-wkrep="1"');
-            if(tabOk('admin') || tabOk('tasks')) q('', 'task', 'جلسهٔ هماهنگی', '#6d5bb5', 'data-mtg="1"');
-            q('', 'chart', 'پیش‌بینی پروژه', '#2f6f9f', 'data-fxgo="fc"');
-            if(tabOk('view') && hmSite()) q('', 'people', 'عملکرد پیمانکاران', '#b0631c', 'data-regopen="kpi"');
-            if(hmMod('con')) q('', 'task', 'بتن و آزمایش', '#5a6577', 'data-regopen="con"');
-            if(tabOk('view')){ if(hmSite()) q('view:daily', 'week', 'گزارش روزانه', '#2f6f9f'); q('view:pc', 'chart', 'کنترل پروژه', '#6d5bb5'); q('view:cf', 'money', 'گزارش مالی', '#2a8a6a'); if(hmSite()) q('view:hr', 'people', 'نیروی انسانی', '#b07512'); q('view:org', 'compass', 'چارت سازمانی', '#5b6b7d'); }
-            if(tabOk('admin')){ q('adm:statement', 'st', 'صورت وضعیت‌ها', '#2f6f8f'); q('adm:contract', 'ct', 'قراردادها', '#b0631c'); }
-            if(tabOk('tasks')) q('ws:tasks', 'task', 'فعالیت‌ها', '#3d7fb0');
+            try{ if(canSendGeneral()) q('', 'alert', 'ابلاغ فعالیت', 'data-h3k="gen"'); }catch(e){}
+            try{ if(canRemind()) q('', 'rem', 'یادآور', 'data-h3k="rem"'); }catch(e){}
+            try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; q('', 'fine', 'جریمه' + (nf ? ' <em class="hz-qn">' + toFa(nf) + '</em>' : ''), 'data-h3k="fine"'); } }catch(e){}
+            try{ if(hmSite() && window.rcCanAny && rcCanAny()) q('', 'rc', 'بدهکاری‌ها و خروجی‌ها', 'data-rcopen="1"'); }catch(e){}
+            if(tabOk('tasks') && hmMod('la')) q('', 'la', 'برنامهٔ سه‌هفته‌ای', 'data-laopen="1"');
+            if(tabOk('view') && hmSite()) q('', 'v:daily', 'گزارش هفتگی کارفرما', 'data-wkrep="1"');
+            if(tabOk('admin') || tabOk('tasks')) q('', 'mtg', 'جلسهٔ هماهنگی', 'data-mtg="1"');
+            q('', 'fc', 'پیش‌بینی پروژه', 'data-fxgo="fc"');
+            if(tabOk('view') && hmSite()) q('', 'kpi', 'عملکرد پیمانکاران', 'data-regopen="kpi"');
+            if(hmMod('con')) q('', 'con', 'بتن و آزمایش', 'data-regopen="con"');
+            if(tabOk('view')){ if(hmSite()) q('view:daily', 'v:daily', 'گزارش روزانه'); q('view:pc', 'v:pc', 'کنترل پروژه'); q('view:cf', 'v:cf', 'گزارش مالی'); if(hmSite()) q('view:hr', 'v:hr', 'نیروی انسانی'); q('view:org', 'org', 'چارت سازمانی'); }
+            if(tabOk('admin')){ q('adm:statement', 'statement', 'صورت وضعیت‌ها'); q('adm:contract', 'contract', 'قراردادها'); }
+            if(tabOk('tasks')) q('ws:tasks', 'tasks', 'فعالیت‌ها');
             /* فقط چند میان‌بر اول؛ بقیه با «بیشتر» */
             const MX = 6; let all = false; try{ all = sessionStorage.getItem('siteLogM.hzqAll') === '1'; }catch(e){}
             const more = Q.length > MX + 1;

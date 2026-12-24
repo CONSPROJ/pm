@@ -1,26 +1,26 @@
   /* ====== پنجرهٔ پروژه‌ها ====== */
   const PJ_I = {
-    bld:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M6 20.5V5.5l7-2.5v17.5M13 8h5v12.5"/><path d="M9 8h1M9 11.5h1M9 15h1M15.5 11.5h0M15.5 15h0"/></svg>',
-    go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg>',
-    ppl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><path d="M15.5 5.6a3 3 0 010 5.8M17.5 14.4c1.6.6 2.6 2.1 3 4.6"/></svg>',
-    mod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><path d="M16.75 14v5.5M14 16.75h5.5"/></svg>',
-    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg>',
-    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
-    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>',
-    log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>',
-    img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    bld:icon('buildings'),
+    go:icon('caret-left'),
+    ok:icon('check'),
+    info:icon('info'),
+    ppl:icon('users'),
+    mod:icon('squares-four'),
+    doc:icon('file-text'),
+    plus:icon('plus'),
+    pin:icon('map-pin'),
+    lock:icon('lock-key'),
+    log:icon('clock'),
+    mail:icon('envelope-simple'),
+    img:icon('image'),
+    x:icon('x')
   };
   const pjSt = {v:'list', pid:'', step:1, draft:null, busy:false};
   function pjModal(){
     let bg = document.getElementById('pjModal');
     if(!bg){
       bg = document.createElement('div'); bg.id = 'pjModal'; bg.className = 'modal-bg pj-bg'; bg.hidden = true;
-      bg.innerHTML = '<div class="pj-sh" role="dialog" aria-modal="true" aria-labelledby="pjTitle"><div class="pj-hd"><button type="button" class="pj-bk" data-pjv="list" aria-label="بازگشت" hidden>' + PJ_I.go.replace('M15 6l-6 6 6 6', 'M9 6l6 6-6 6') + '</button><b id="pjTitle">پروژه‌ها</b><button type="button" class="x pj-x" aria-label="بستن">' + PJ_I.x + '</button></div><div class="pj-bd" id="pjBody"></div></div>';
+      bg.innerHTML = '<div class="pj-sh" role="dialog" aria-modal="true" aria-labelledby="pjTitle"><div class="pj-hd"><button type="button" class="pj-bk" data-pjv="list" aria-label="بازگشت" hidden>' + icon('caret-right') + '</button><b id="pjTitle">پروژه‌ها</b><button type="button" class="x pj-x" aria-label="بستن">' + PJ_I.x + '</button></div><div class="pj-bd" id="pjBody"></div></div>';
       document.body.appendChild(bg);
       bg.addEventListener('click', pjClick);
       bg.addEventListener('input', pjInput);
@@ -49,7 +49,7 @@
     const sub = [pj.status || '', n > 1 ? toFa(n) + ' پروژه' : ''].filter(Boolean).join(' · ') || 'پروژهٔ فعال';
     return '<button type="button" class="pj-chip" data-pjopen="1" title="معرفی پروژه"><span class="pj-chc">' + pjCoverHtml(pj, 'pj-chv') + '</span><span class="pj-cht"><b>' + esc(pj.name || 'پروژه') + '</b><small>' + esc(sub) + '</small></span>'
       + (pg != null ? '<span class="pj-chg"><i style="width:' + pg + '%"></i></span><em>' + toFa(pg) + '٪</em>' : '')
-      + '<span class="pj-chx">' + PJ_I.go.replace('M15 6l-6 6 6 6', 'M6 9l6 6 6-6') + '</span></button>';
+      + '<span class="pj-chx">' + icon('caret-down') + '</span></button>';
   };
   const pjInit = n => esc((String(n || 'پ').trim().replace(/^(پروژه|پروژهٔ)\s+/, '').charAt(0)) || 'پ');
   function pjCoverHtml(p, cls){
@@ -93,7 +93,7 @@
     if(PSW.el && PSW.sig === sig) return PSW.el;
     const pop = document.createElement('div'); pop.className = 'pjsw-pop';
     pop.innerHTML = '<div class="pjsw-h"><b>انتخاب پروژه</b><small>' + toFa(L.length) + ' پروژه</small></div>'
-      + L.map(p => '<button type="button" data-pjgo="' + esc(p.id) + '" class="' + (p.id === cur ? 'on' : '') + '">' + pjCoverHtml(p, 'pjsw-cv') + '<span><b>' + esc(p.name || 'پروژه') + '</b><small>' + esc([p.status, p.city].filter(Boolean).join(' · ')) + '</small></span>' + (p.id === cur ? '<i>✓</i>' : '') + '</button>').join('')
+      + L.map(p => '<button type="button" data-pjgo="' + esc(p.id) + '" class="' + (p.id === cur ? 'on' : '') + '">' + pjCoverHtml(p, 'pjsw-cv') + '<span><b>' + esc(p.name || 'پروژه') + '</b><small>' + esc([p.status, p.city].filter(Boolean).join(' · ')) + '</small></span>' + (p.id === cur ? '<i>' + icon('check') + '</i>' : '') + '</button>').join('')
       + '<button type="button" class="pjsw-all" data-pjopen="1">همهٔ پروژه‌ها و تنظیمات</button>';
     pop.addEventListener('click', ev => { const g = ev.target.closest('[data-pjgo]');
       if(g){ ev.stopPropagation(); pop.remove(); if(g.dataset.pjgo !== PJ.cur) pjSwitch(g.dataset.pjgo); return; }
@@ -160,7 +160,7 @@
       if(f.k === 'status' && pjSt.v === 'info' && !pjCanPhase()) return '<div class="pj-fl pj-pk"><span>' + f.t + '</span><div class="pj-pkb lk' + (gk ? ' st-' + gk : '') + '"><b>' + esc(val || 'تعیین نشده') + '</b>' + PJ_I.lock + '</div><small class="pj-lkn">مرحله را فقط مدیر پروژه عوض می‌کند</small></div>';
       const steps = f.k === 'status' ? '<span class="pj-stp">' + [['design', 'طراحی'], ['build', 'اجرا'], ['handover', 'تحویل']].map(([k, t], n, A) => { const cur = A.findIndex(a => a[0] === gk); return '<i class="' + (k === gk ? 'on st-' + k : cur > n ? 'done' : '') + '">' + t + '</i>'; }).join('') + '</span>' : '';
       return '<div class="pj-fl pj-pk pj-pk-' + f.k + '"><span>' + f.t + '</span><input type="hidden" data-pjf="' + f.k + '" value="' + esc(val) + '">'
-        + '<button type="button" class="pj-pkb' + (gk ? ' st-' + gk : '') + '" data-pjpkb="1" aria-haspopup="listbox"><b>' + esc(val || 'انتخاب کنید') + '</b>' + (gi >= 0 && f.k === 'type' ? '<small>' + esc(G[gi][0]) + '</small>' : '') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>' + steps
+        + '<button type="button" class="pj-pkb' + (gk ? ' st-' + gk : '') + '" data-pjpkb="1" aria-haspopup="listbox"><b>' + esc(val || 'انتخاب کنید') + '</b>' + (gi >= 0 && f.k === 'type' ? '<small>' + esc(G[gi][0]) + '</small>' : '') + icon('caret-down') + '</button>' + steps
         + '<div class="pj-pkp" hidden>' + G.map(g => '<div class="pj-pkr' + (g[1] ? ' st-' + g[1] : '') + '"><u>' + esc(g[0]) + '</u><div>' + g[2].map(x => '<button type="button" class="' + (x[0] === val ? 'on' : '') + '" data-pjpk="' + f.k + '" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div></div>').join('') + '</div></div>';
     }
     if(f.opt) inp = '<select id="' + id + '" data-pjf="' + f.k + '"><option value="">—</option>' + f.opt.concat(val && f.opt.indexOf(val) === -1 ? [val] : []).map(o => '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';

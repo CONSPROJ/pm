@@ -109,7 +109,7 @@
       + '<div class="dsc2-list">' + list.slice(0, 120).map(o => {
           const used = o.r + o.c, op = skOpen === o.n, ck = skSel.has(o.n);
           return '<div class="dsc2-r skx-r' + (op ? ' op' : '') + (ck ? ' ck' : '') + '">'
-            + '<button type="button" class="skx-ck" data-skck="' + esc(o.n) + '" aria-pressed="' + ck + '" title="انتخاب برای حذف">' + (ck ? '✓' : '') + '</button>'
+            + '<button type="button" class="skx-ck" data-skck="' + esc(o.n) + '" aria-pressed="' + ck + '" title="انتخاب برای حذف">' + (ck ? icon('check') : '') + '</button>'
             + '<button type="button" class="dsc2-h" data-skop="' + esc(o.n) + '"><b>' + esc(o.n) + '</b>'
             + '<span class="dsc2-u">' + (used ? cnt(o).map(t => '<i>' + t + '</i>').join('') : '<i class="z">فقط در فهرست</i>') + '</span><em>ویرایش ›</em></button>'
             + (op ? '<div class="dsc2-ed"><label class="ctc-f"><span>نام درست <small>اگر نام یکی از تخصص‌های دیگر را بنویسید، این دو یکی می‌شوند</small></span><input type="text" class="skx-nn" value="' + esc(o.n) + '" list="skxList" autocomplete="off"></label>'

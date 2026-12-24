@@ -13,7 +13,7 @@
     const SBG_K = 'siteLogM.sbGrp';
     const sbgGet = () => { try{ return JSON.parse(localStorage.getItem(SBG_K) || '{}') || {}; }catch(e){ return {}; } };
     const sbgSet = (k, on) => { try{ const o = sbgGet(); o[k] = on ? 1 : 0; localStorage.setItem(SBG_K, JSON.stringify(o)); }catch(e){} };
-    const CHV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    const CHV = icon('caret-down');
     /* زیرفهرستی که یک بار باز شد (میز کار، اسناد، گزارش‌ها) با رفتن به بخش دیگر بسته نمی‌شود */
     const SBS_K = 'siteLogM.sbSubOpen';
     const sbsGet = () => { try{ return JSON.parse(localStorage.getItem(SBS_K) || '{}') || {}; }catch(e){ return {}; } };
@@ -24,7 +24,7 @@
     /* دکمهٔ فلشِ باز/بستهٔ زیرفهرست کنار «میز کار»، «اسناد» و «گزارش‌ها» */
     function sbExpPaint(){ ['tabTasks', 'tabAdmin', 'tabView'].forEach(id => { const t = document.getElementById(id); if(!t) return; const d = bar.querySelector('.sb-sub[data-for="' + id + '"]');
       let b = t.querySelector(':scope > .sb-exp'); if(!d || !d.__h){ if(b) b.hidden = true; return; }
-      if(!b){ t.insertAdjacentHTML('beforeend', '<span class="sb-exp" role="button" tabindex="0" aria-label="باز و بسته کردن زیرفهرست"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>'); b = t.querySelector(':scope > .sb-exp'); }
+      if(!b){ t.insertAdjacentHTML('beforeend', '<span class="sb-exp" role="button" tabindex="0" aria-label="باز و بسته کردن زیرفهرست">' + icon('caret-left') + '</span>'); b = t.querySelector(':scope > .sb-exp'); }
       if(b.hidden) b.hidden = false; const on = d.classList.contains('open'); if(b.classList.contains('on') !== on) b.classList.toggle('on', on); if(b.getAttribute('aria-expanded') !== String(on)) b.setAttribute('aria-expanded', String(on)); }); }
     setTimeout(sbExpPaint, 1500); uiSync(() => { try{ if(mq.matches) sbExpPaint(); }catch(e){} }, 4000);
     function put(id, html, open){ const d = box(id); if(!d) return; if(d.__h !== html){ d.innerHTML = html; d.__h = html; } d.classList.toggle('open', !!open && !!html); }
@@ -57,10 +57,10 @@
       try{
         let ak = ''; try{ const av = document.getElementById('adminView'); ak = (av && av.dataset.cat) || ''; }catch(e){}
         const ai = k => k === 'trn'
-          ? it('data-sbadm="trn" class="c-trn"', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>', 'ترنسمیتال', 0, false, ['a', 'trn'])
+          ? it('data-sbadm="trn" class="c-trn"', icon('paper-plane-tilt'), 'ترنسمیتال', 0, false, ['a', 'trn'])
           : k === 'archive'
-          ? it('data-sbadm="archive"', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5a1.5 1.5 0 001.5 1.5h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/></svg>', 'آرشیو', 0, false, ['a', 'archive'])
-          : (ADM_ORDER.indexOf(k) !== -1 ? it('data-sbadm="' + k + '" class="c-' + k + '"', (ADM_SEC_ICON && ADM_SEC_ICON[k]) || '', KIND_LABEL[k] || k, 0, false, ['a', k]) : '');
+          ? it('data-sbadm="archive"', icon('archive'), 'آرشیو', 0, false, ['a', 'archive'])
+          : (ADM_ORDER.indexOf(k) !== -1 ? it('data-sbadm="' + k + '" class="c-' + k + '"', secI(k), KIND_LABEL[k] || k, 0, false, ['a', k]) : '');
         a = ADM_ORDER.filter(k => k !== 'all').map(ai).join('') + ai('trn') + (ADM_ORDER.indexOf('archive') === -1 ? ai('archive') : ''); void ak;
         a = starGrp(window.starList('a').filter(k => k !== 'all' && (ADM_ORDER.indexOf(k) !== -1 || k === 'archive' || k === 'trn')).map(ai).join('')) + a;
       }catch(e){ a = ''; }
@@ -70,7 +70,7 @@
       try{
         const vb = document.querySelector('#viewKindCaps [data-kind].on'), vk = vb ? vb.dataset.kind : '';
         const R = {}; Array.from(document.querySelectorAll('#viewKindCaps [data-kind]')).filter(b => !b.hidden).forEach(b => {
-          const t = (b.querySelector('b') || b).textContent.trim(), ic = b.querySelector('svg'); R[b.dataset.kind] = it('data-sbview="' + b.dataset.kind + '"', ic ? ic.outerHTML : '', t, 0, false, ['v', b.dataset.kind]); });
+          const t = (b.querySelector('b') || b).textContent.trim(), ic = secI('v:' + b.dataset.kind); R[b.dataset.kind] = it('data-sbview="' + b.dataset.kind + '"', ic, t, 0, false, ['v', b.dataset.kind]); });
         /* گزارش‌ها در سه دستهٔ تاشو (فهرست بلند بود و پای ستون را می‌پوشاند) */
         const VG = window.VIEW_GROUPS;
         const used = new Set(); v = starGrp(window.starList('v').filter(k => R[k]).map(k => R[k]).join('')) + VG.map(([gk, gt, ks]) => { const rows = ks.filter(k => R[k]).map(k => { used.add(k); return R[k]; }).join(''); return sgrp(gk, gt, rows, ks.indexOf(vk) !== -1); }).join('')

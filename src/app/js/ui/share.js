@@ -54,8 +54,7 @@
       : '<button type="button" class="sx-d ' + k + '" data-shd="' + k + '" title="' + t + '" aria-label="' + t + '">' + ic + '</button>';
     box.innerHTML = '<div class="sx">'
       + '<div class="sx-grab" aria-hidden="true"></div>'
-      + '<div class="sx-h"><span class="sx-hic">' + CTC_I.share + '</span><span class="sx-ht"><b id="shrTtl">اشتراک‌گذاری</b><small>' + esc(shareCtx.title || 'گزارش پروژه') + '</small></span>'
-      +   '<button type="button" class="sx-x" id="shareX" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+      + '<div class="sx-h"><span class="ict sx-hic">' + CTC_I.share + '</span><span class="sx-ht"><b id="shrTtl">اشتراک‌گذاری</b><small>' + esc(shareCtx.title || 'گزارش پروژه') + '</small></span><button type="button" class="sx-x" id="shareX" aria-label="بستن">' + icon('x', 'xi') + '</button></div>'
       /* گیرنده: پیش‌فرض طرفِ همین سند */
       + '<div class="sx-sec"><div class="sx-lbl">برای</div>'
       +   (to ? '<div class="sx-rc' + (isLead ? ' lead' : '') + '"><span class="sx-av">' + esc(initialsOf(to)) + '</span>'
@@ -173,9 +172,9 @@
   }
   const STK_IC = {
     ok: '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="c" cx="18" cy="18" r="16"/><circle class="r" cx="18" cy="18" r="16"/><path class="k" d="M11 18.6l4.6 4.6L25.4 13"/></svg>',
-    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/><path d="M10.3 11v6M13.7 11v6"/></svg>',
-    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg>'
+    del: icon('trash'),
+    off: icon('minus'),
+    info: icon('info')
   };
   function shrToast(t, o){
     o = o || {};

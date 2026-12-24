@@ -327,8 +327,8 @@
                   ? '<button type="button" class="dk-tick' + (ok ? ' on' : '') + '" '
                     + 'data-dk-rvtick="' + esc(n) + '" data-kind="' + esc(kind) + '" '
                     + 'data-id="' + esc(pick(row,AD.id) || '') + '" '
-                    + 'title="' + (ok ? 'برداشتن تأیید' : 'تأیید بررسی') + ' ' + esc(n) + '">✓</button>'
-                  : (ok ? '<i>✓</i>' : ''))
+                    + 'title="' + (ok ? 'برداشتن تأیید' : 'تأیید بررسی') + ' ' + esc(n) + '">' + icon('check') + '</button>'
+                  : (ok ? '<i>' + icon('check') + '</i>' : ''))
               + '</span>';
           }).join('')
       + '</div></div>';
@@ -363,7 +363,7 @@
         bits.push('<span class="dk-ppl">'
           + x.genAll.map(p => '<span class="dk-p1' + (p.done ? ' ok' : '') + '">'
               + avatarHtml(p.who, '', true) + '<span>' + esc(p.who) + '</span>'
-              + (p.done ? '<i>✓</i>' : '') + '</span>').join('')
+              + (p.done ? '<i>' + icon('check') + '</i>' : '') + '</span>').join('')
           + '</span>');
         bits.push('<span class="dk-i1">' + toFa(dn) + ' از ' + toFa(x.genAll.length) + ' انجام داده‌اند</span>');
       }else{
@@ -391,8 +391,7 @@
     return bits.length ? '<div class="dk-info">' + bits.join('<i class="dot"></i>') + '</div>' : '';
   }
 
-  const dkMoreBtn = t => '<button type="button" class="dk-xbtn" data-dk-x="1"><span>' + t + '</span>'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>';
+  const dkMoreBtn = t => '<button type="button" class="dk-xbtn" data-dk-x="1"><span>' + t + '</span>' + icon('caret-down') + '</button>';
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-dk-x]');
     if(!b) return;
@@ -526,15 +525,13 @@
     const dsRow = row ? (kind === 'design' ? row : (row.__admKind === 'design' && row.__admRow ? row.__admRow : null)) : null;
     const dkTask = !!(row && kind === 'task' && !dkSameCard && !dsRow);
     /* هر کارت هالهٔ (Glow) رنگ دسته‌اش را دارد؛ تمام‌شده‌ها سبز با نوار «تمام شد» و تاریخ تکمیل */
-    let gc = '#2f6f8f'; try{ gc = x.done ? '#2f8a5a' : dh4Hue(DECK_KIND_GRP[kind] || x.grp || x.cat || ''); }catch(e){}
-    const finB = x.done ? '<div class="dk-finb"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>'
-        + '<span><b>' + (/تأیید شده/.test(String(x.text || '')) ? 'تمام و تأیید شد' : 'تمام شد') + '</b><small>' + esc([kindLabel, x.__when ? 'تکمیل ' + toFa(x.__when) : ''].filter(Boolean).join(' · ')) + '</small></span></div>' : '';
+    let gc = icS('blue'); try{ gc = x.done ? icS('green') : dh4Hue(DECK_KIND_GRP[kind] || x.grp || x.cat || ''); }catch(e){}
+    const finB = x.done ? '<div class="dk-finb"><i aria-hidden="true">' + icon('check') + '</i><span><b>' + (/تأیید شده/.test(String(x.text || '')) ? 'تمام و تأیید شد' : 'تمام شد') + '</b><small>' + esc([kindLabel, x.__when ? 'تکمیل ' + toFa(x.__when) : ''].filter(Boolean).join(' · ')) + '</small></span></div>' : '';
     return '<article class="dk-card ' + lvl + (dkSameCard ? ' dk-same' : '') + (dsRow ? ' dk-ds' : '') + (x.done ? ' fin' : '') + '" data-dk="' + i + '" style="--gc:' + gc + '">'
       + finB
       /* بدون ردیف کپسول بالا: دسته در نوار بالای پنجره هست و سطح روی نشان
          بحرانی سربرگ؛ رفتن به سند یک آیکن کوچک گوشهٔ کارت است */
-      + ((x.goto && x.goto.id) ? '<button type="button" class="dk-go3" data-dk-go="' + i + '" title="رفتن به سند" aria-label="رفتن به سند">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></button>' : '')
+      + ((x.goto && x.goto.id) ? '<button type="button" class="dk-go3" data-dk-go="' + i + '" title="رفتن به سند" aria-label="رفتن به سند">' + icon('arrow-square-out') + '</button>' : '')
       /* صورت وضعیت، قرارداد و نامه: دقیقاً همان کارت دفتر فنی (با نظرات،
          تلنگر و اشتراک)، نه نسخهٔ خلاصهٔ جدا */
       + (dkSameCard ? '<div class="dk-adm adm-host">' + admCard(kind, row) + '</div>'

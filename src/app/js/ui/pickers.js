@@ -180,9 +180,7 @@
       + '" data-v="' + esc(o.v) + '"' + (o.attr || '') + '>'
       + (o.face ? '<span class="pk-f">' + o.face + '</span>' : '')
       + '<span class="pk-t"><b>' + (o.html || pkHi(o.label != null ? o.label : o.v, o.words)) + '</b>'
-      + (o.sub ? '<small>' + pkHi(o.sub, o.words) + '</small>' : '') + '</span>'
-      + '<span class="pk-ck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-      + '</button>';
+      + (o.sub ? '<small>' + pkHi(o.sub, o.words) + '</small>' : '') + '</span><span class="pk-ck" aria-hidden="true">' + icon('check') + '</span></button>';
   }
   function pkRecent(id){ try{ return JSON.parse(localStorage.getItem('siteLogM.pkRecent.' + id) || '[]') || []; }catch(e){ return []; } }
   function pkRemember(id, v){
@@ -282,7 +280,7 @@
     let value = String(o.value || '').trim();
     const id = 'pc' + (++pcomboSeq);
     const rid = host.id || 'pcombo';
-    const ALL_FACE = o.ent ? '<span class="pc-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>' : '<span class="pc-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.3.2 4 1.6 4.7 4.4"/></svg></span>';
+    const ALL_FACE = o.ent ? '<span class="pc-dot">' + icon('squares-four') + '</span>' : '<span class="pc-dot">' + icon('users-three') + '</span>';
 
     /* o.ent: فهرست پیمانکار/طرف قرارداد — نشان حرفی و تخصص به جای عکس و سمت */
     const meta = v => { if(o.ent) return pkMeta(v, true); let r = ''; try{ r = roleOf(v); }catch(e){} return {face: pkAva(v), sub: r}; };
@@ -296,8 +294,7 @@
     if(fld) fld.classList.add('field-person');
 
     host.innerHTML = '<button type="button" class="pcombo-btn" aria-haspopup="listbox" aria-expanded="false">'
-      + '<span class="pc-cur">' + face(value) + '</span>'
-      + '<span class="pc-ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></button>';
+      + '<span class="pc-cur">' + face(value) + '</span><span class="pc-ar" aria-hidden="true">' + icon('caret-down') + '</span></button>';
     const btn = host.querySelector('.pcombo-btn');
 
     /* فهرست روی بالاترین لایه شناور است (مثل بقیهٔ کشویی‌ها) تا در پنل‌های
@@ -307,8 +304,7 @@
     pop.id = id;
     pop.hidden = true;
     pop.setAttribute('role', 'listbox');
-    pop.innerHTML = '<label class="pk-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
-      + '<input type="text" class="pc-search" placeholder="' + (o.ent ? 'جست‌وجوی نام یا تخصص…' : 'جست‌وجوی نام یا سمت…') + '" autocomplete="off" enterkeyhint="search"></label>'
+    pop.innerHTML = '<label class="pk-q">' + icon('magnifying-glass') + '<input type="text" class="pc-search" placeholder="' + (o.ent ? 'جست‌وجوی نام یا تخصص…' : 'جست‌وجوی نام یا سمت…') + '" autocomplete="off" enterkeyhint="search"></label>'
       + '<div class="pc-list pk-list"></div>';
     const srch = pop.querySelector('.pc-search');
     const list = pop.querySelector('.pc-list');

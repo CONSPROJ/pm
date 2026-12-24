@@ -596,13 +596,8 @@
         +   '<div id="taskFiltersHost"></div>'
         +   '<div class="tk-viewbar" id="tkViewBar">'
         +     '<div class="admview-seg tk-seg" role="group" aria-label="نمای لیست فعالیت">'
-        +       '<button type="button" class="avs' + (taskView === 'list' ? ' on' : '') + '" data-tkview="list">'
-        +         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>فهرستی</button>'
-        +       '<button type="button" class="avs' + (taskView === 'card' ? ' on' : '') + '" data-tkview="card">'
-        +         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>کارتی</button>'
-        +     '</div>'
-        +     '<button type="button" class="tk-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>سه هفتهٔ آینده</button>'
-        +     (canAddTask() ? '<button type="button" class="tk-addbtn" data-tkadd="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>فعالیت</button>' : '')
+        +       '<button type="button" class="avs' + (taskView === 'list' ? ' on' : '') + '" data-tkview="list">' + icon('list-bullets') + 'فهرستی</button><button type="button" class="avs' + (taskView === 'card' ? ' on' : '') + '" data-tkview="card">' + icon('rows') + 'کارتی</button></div><button type="button" class="tk-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام">' + icon('calendar-blank') + 'سه هفتهٔ آینده</button>'
+        +     (canAddTask() ? '<button type="button" class="tk-addbtn" data-tkadd="1">' + icon('plus') + 'فعالیت</button>' : '')
         /* ۸۶۳ — «⋯» یکتای سایت: کارهای فرعی در یک گروه پنهان؛ موتور نوار فرمان (cb-more) همان منوی همه‌جا را می‌سازد */
         +     ((txCanBulk() || canAny('task.export') || isAdminUser()) ? '<div class="tk-tba" aria-label="ابزارهای بیشتر">'
         +       (isAdminUser() ? '<button type="button" data-vdsave="1" title="نمای فعلی فعالیت‌ها، برنامهٔ اجرا و اسناد برای همه پیش‌فرض شود">' + VD_PIN + '<span>پیش‌فرض همه</span></button>' : '')

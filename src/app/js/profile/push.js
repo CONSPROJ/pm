@@ -138,12 +138,12 @@
   }
   function stPersonalHtml(name, me, row){
     /* هر گروه یک ردیف تاشو؛ با لمس باز می‌شود و تنظیمات همان گروه را نشان می‌دهد */
-    const ST_G = {'پروفایل':['M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0','نام، عکس و شمارهٔ تماس'], 'ظاهر':['M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z','زبان، پوسته، اندازهٔ نوشته، حرکت و نما'],
-      'اعلان‌ها':['M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0','صدا، اعلان گوشی و عدد روی آیکون'], 'شروع کار':['M5 12h14M13 6l6 6-6 6','صفحهٔ آغاز و کارت‌های روز'],
-      'حساب':['M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z','راهنما، تغییر کاربر و خروج'], 'دربارهٔ سامانه':['M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z','نسخه و بارگذاری دوباره']};
+    const ST_G = {'پروفایل':['user','نام، عکس و شمارهٔ تماس'], 'ظاهر':['palette','زبان، پوسته، اندازهٔ نوشته، حرکت و نما'],
+      'اعلان‌ها':['bell','صدا، اعلان گوشی و عدد روی آیکون'], 'شروع کار':['house','صفحهٔ آغاز و کارت‌های روز'],
+      'حساب':['shield-check','راهنما، تغییر کاربر و خروج'], 'دربارهٔ سامانه':['info','نسخه و بارگذاری دوباره']};
     const stNav = [];
-    const sec = (t, body) => { const g = ST_G[t] || ['', ''], op = t === 'پروفایل'; stNav.push([t, g]);
-      return '<details class="st2-sec st2-g' + (op ? ' st2-cur' : '') + '" data-st2s="' + (stNav.length - 1) + '"' + (op ? ' open' : '') + '><summary class="st2-gs"><span class="st2-gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + g[0] + '"/></svg></span>'
+    const sec = (t, body) => { const g = ST_G[t] || ['info', ''], op = t === 'پروفایل'; stNav.push([t, g]);
+      return '<details class="st2-sec st2-g' + (op ? ' st2-cur' : '') + '" data-st2s="' + (stNav.length - 1) + '"' + (op ? ' open' : '') + '><summary class="st2-gs"><span class="ict m st2-gi">' + icon(g[0]) + '</span>'
         + '<span class="st2-gt"><b>' + t + '</b>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</span><i class="st2-gc">' + PF_I.next + '</i></summary><div class="pf2-list st2-box">' + body + '</div></details>'; };
     let theme = 'auto'; try{ theme = localStorage.getItem('siteLogM.theme.v1') || 'auto'; }catch(e){}
     const nOk = 'Notification' in window;
@@ -157,7 +157,7 @@
           return ''; })()
       + (me ? (function(){ const o = sphOf(name); return row('pfPhone', CTC_I.tel, 'شمارهٔ تماس من', o && o.ok ? toFa(o.p) + ' · ' + (o.sh ? 'همکاران می‌بینند' : 'فقط مدیر سامانه می‌بیند') : o && o.pend ? '<em class="sph-pd">شمارهٔ پیشنهادی منتظر تأیید شما</em>' : 'ثبت نشده؛ با اجازهٔ شما در پروندهٔ نیروی انسانی می‌آید'); })() : ''));
     if(!me) return h + '</div>';
-    h = h.replace('<div class="st2">', '<div class="st2"><label class="st2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="st2Q" placeholder="جست‌وجو در تنظیمات… مثلاً پوسته، صدا، خروج" autocomplete="off" aria-label="جست‌وجو در تنظیمات"></label><div class="st2-qe" hidden>تنظیمی با این عبارت پیدا نشد.</div>');
+    h = h.replace('<div class="st2">', '<div class="st2"><label class="st2-q">' + icon('magnifying-glass') + '<input type="search" id="st2Q" placeholder="جست‌وجو در تنظیمات… مثلاً پوسته، صدا، خروج" autocomplete="off" aria-label="جست‌وجو در تنظیمات"></label><div class="st2-qe" hidden>تنظیمی با این عبارت پیدا نشد.</div>');
     h += sec('ظاهر',
         /* پیش‌نمایش زنده: با هر تغییر پوسته، ظاهر یا اندازهٔ نوشته همین‌جا دیده می‌شود */
         '<div class="st2-pv" aria-hidden="true"><div class="st2-pvw"><div class="st2-pvh"><i></i><b>سامانهٔ پروژه</b><u></u></div><div class="st2-pvb"><div class="st2-pvc"><b>گزارش امروز</b><small>۱۲ ردیف · ۳ عکس</small><span><em style="width:68%"></em></span></div><div class="st2-pvc"><b>کارهای باز</b><small>۵ مورد · ۱ بحرانی</small><span><em style="width:40%"></em></span></div><button type="button" tabindex="-1">ثبت تازه</button></div></div><small>پیش‌نمایش زنده</small></div>'
@@ -195,7 +195,7 @@
       + row('stReload', ST2_I.ref, 'بارگذاری نسخهٔ تازه', 'اگر چیزی درست نمایش داده نمی‌شود')
       + ((() => { try{ return isAdminUser(); }catch(e){ return false; } })() ? row('stVer', ST2_I.ref, 'نسخهٔ سایت', window.__pmArch ? 'اکنون نسخهٔ قبلی باز است' : 'برگشت به نسخهٔ قبل، برای خودتان یا همه') : ''));
     /* رومیزی پهن — منوی بخش‌ها در ستون شناسنامه، محتوای همان بخش در ستون اصلی */
-    h += '</div><nav class="st2-nav" aria-label="بخش‌های تنظیمات">' + stNav.map(([t, g], i) => '<button type="button" class="st2-nb' + (i ? '' : ' on') + '" data-st2go="' + i + '"><span class="st2-gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + g[0] + '"/></svg></span><span class="st2-gt"><b>' + t + '</b>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</span></button>').join('') + '</nav>';
+    h += '</div><nav class="st2-nav" aria-label="بخش‌های تنظیمات">' + stNav.map(([t, g], i) => '<button type="button" class="st2-nb' + (i ? '' : ' on') + '" data-st2go="' + i + '"><span class="ict m st2-gi">' + icon(g[0]) + '</span><span class="st2-gt"><b>' + t + '</b>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</span></button>').join('') + '</nav>';
     return h;
   }
 

@@ -45,10 +45,10 @@
   const RM2_TOPICS = ['پیگیری صورت وضعیت', 'تماس با پیمانکار', 'جلسه', 'بازدید کارگاه', 'ارسال نامه', 'بررسی نقشه'];
   const RM2_Q = [['1h','یک ساعت بعد'],['eod','عصر امروز'],['tom','فردا صبح'],['3d','۳ روز بعد'],['7d','هفتهٔ بعد']];
   const RM2_I = {
-    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
-    rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11V9.5a4 4 0 014-4h12M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 01-4 4H4"/></svg>',
-    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>',
-    snooze:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M4.5 4.5l2.5-2M19.5 4.5l-2.5-2"/></svg>'
+    bell:icon('bell'),
+    rep:icon('repeat'),
+    trash:icon('trash'),
+    snooze:icon('alarm')
   };
   const rm2Pad = x => String(x).padStart(2, '0');
   function rm2Rel(d){
@@ -373,26 +373,24 @@
     const rc = reactCache.get(String(cid)) || rxEmpty();
     const has = (mp) => Array.from(mp.keys()).some(n => nameKey(n) === nameKey(me));
     const names = mp => Array.from(mp.keys()).join('، ');
-    const btn = (type, mp, icon, label, cls) =>
+    const btn = (type, mp, ic, label, cls) =>
       '<button type="button" class="cm-react ' + cls + (has(mp) ? ' on' : '') + '" '
       + 'data-cm-react="' + esc(type) + '" data-cid="' + esc(cid) + '" '
       + 'aria-pressed="' + has(mp) + '" '
       + 'title="' + esc(label + (mp.size ? ' — ' + names(mp) : '')) + '">'
-      + icon + (mp.size ? '<span>' + toFa(mp.size) + '</span>' : '') + '</button>';
+      + ic + (mp.size ? '<span>' + toFa(mp.size) + '</span>' : '') + '</button>';
     const emo = Array.from(rc.emo.entries()).filter(([, mp]) => mp.size)
       .sort((a, b) => b[1].size - a[1].size)
       .map(([e, mp]) => btn('e:' + e, mp, '<i class="rx-e">' + esc(e) + '</i>', e, 'emo')).join('');
     return '<span class="rx-set">'
       + btn('like', rc.like,
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9h3z"/><path d="M7 11l4-7c1.1 0 2 .9 2 2v4h5.2a2 2 0 0 1 2 2.3l-1.2 6.4A2 2 0 0 1 17 20H7"/></svg>',
+        icon('thumbs-up'),
         'پسند', 'like')
       + btn('dislike', rc.dislike,
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13V4h3v9h-3z"/><path d="M17 13l-4 7c-1.1 0-2-.9-2-2v-4H5.8a2 2 0 0 1-2-2.3L5 5.3A2 2 0 0 1 7 4h10"/></svg>',
+        icon('thumbs-down'),
         'نپسند', 'dislike')
       + emo
-      + '<span class="rx-addw"><button type="button" class="rx-add" data-rx-add aria-label="افزودن شکلک" title="واکنش با شکلک">'
-      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="8"/><path d="M8 14.2c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5"/><path d="M8.5 9.5h.01M13.5 9.5h.01"/><path d="M20 3v4M18 5h4"/></svg></button>'
-      +   '<span class="rx-pop" role="menu">'
+      + '<span class="rx-addw"><button type="button" class="rx-add" data-rx-add aria-label="افزودن شکلک" title="واکنش با شکلک">' + icon('smiley') + '</button><span class="rx-pop" role="menu">'
       +     RX_EMOJIS.map(e => '<button type="button" role="menuitem" data-cm-react="e:' + esc(e) + '" data-cid="' + esc(cid) + '"'
               + (has(rc.emo.get(e) || new Map()) ? ' class="on"' : '') + '>' + esc(e) + '</button>').join('')
       +   '</span></span>'
@@ -583,17 +581,9 @@
     return n;
   }
 
-  const CM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M20 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h12a2 2 0 012 2z"/></svg>';
-  const SH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>'
-    + '<path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>';
-  const BELL_ICON_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>'
-    + '<path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
+  const CM_ICON = icon('chat-circle');
+  const SH_ICON = icon('share-network');
+  const BELL_ICON_SM = icon('bell');
 
   const DH_TBL = {statement:'statements', contract:'contracts', letter:'letters', minute:'minutes', design:'designs', task:'tasks'};
   /* نوار زیر هر کارت: نظرات + تلنگر + اشتراک‌گذاری */
@@ -639,14 +629,12 @@
       +   SH_ICON + '<span>اشتراک</span></button>'
       /* ویرایش فیلدهای فعالیت (عنوان، مسئول، محل، موعد…) از خود کارت؛ همان فرم ویرایش فهرست فعالیت‌ها */
       + (function(){ try{ if(target !== 'task' || !id || !canEditTask()) return ''; const r0 = taskById(id); if(!r0 || r0.__adm || r0.__admKind) return '';
-          return '<button type="button" class="cm-act cm-edit" data-tkedit="' + esc(id) + '" title="ویرایش فعالیت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>ویرایش</span></button>'; }catch(e){ return ''; } })()
+          return '<button type="button" class="cm-act cm-edit" data-tkedit="' + esc(id) + '" title="ویرایش فعالیت">' + icon('pencil-simple') + '<span>ویرایش</span></button>'; }catch(e){ return ''; } })()
       /* سابقهٔ تغییرات همین سند (فقط ادمین؛ از audit_log) */
       + (id && DH_TBL[target] && (function(){ try{ return isAdminUser(); }catch(e){ return false; } })()
-          ? '<button type="button" class="cm-act" data-dochist="' + esc(target) + '|' + esc(id) + '" data-dochist-t="' + esc(itemTitle || '') + '" title="سابقهٔ تغییرات این سند">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>سابقه</span></button>' : '')
-      + (id && window.extIsExt && window.extIsExt() ? '<button type="button" class="cm-act cm-sug" data-sugsend="' + esc(id) + '" data-sugkind="' + esc(target) + '" data-sugtitle="' + esc(itemTitle || '') + '">'
-          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>پیشنهاد اصلاح</span></button>' : '')
-      + (id && window.sugCountFor && window.sugCountFor(id) && !(window.extIsExt && window.extIsExt()) ? '<span class="cm-act cm-sugn" title="پیشنهاد اصلاح باز">✎ ' + toFa(window.sugCountFor(id)) + '</span>' : '')
+          ? '<button type="button" class="cm-act" data-dochist="' + esc(target) + '|' + esc(id) + '" data-dochist-t="' + esc(itemTitle || '') + '" title="سابقهٔ تغییرات این سند">' + icon('clock-counter-clockwise') + '<span>سابقه</span></button>' : '')
+      + (id && window.extIsExt && window.extIsExt() ? '<button type="button" class="cm-act cm-sug" data-sugsend="' + esc(id) + '" data-sugkind="' + esc(target) + '" data-sugtitle="' + esc(itemTitle || '') + '">' + icon('pencil-simple') + '<span>پیشنهاد اصلاح</span></button>' : '')
+      + (id && window.sugCountFor && window.sugCountFor(id) && !(window.extIsExt && window.extIsExt()) ? '<span class="cm-act cm-sugn" title="پیشنهاد اصلاح باز">' + icon('pencil-simple') + ' ' + toFa(window.sugCountFor(id)) + '</span>' : '')
       + '</div>'
       + (id ? '<div class="cm-panel" hidden data-cmp="'
               + esc(target) + CM_SEP + esc(id) + '"></div>' : '');
@@ -674,13 +662,8 @@
     return !d || d === todayShamsi();
   }
 
-  const PEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-  const BIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 13h8l1-13"/>'
-    + '<path d="M10 11v6M14 11v6"/></svg>';
+  const PEN_ICON = icon('pencil-simple');
+  const BIN_ICON = icon('trash');
 
   /* تلنگرهای ثبت‌شده روی همین مورد */
   function nudgesOf(target, id){
@@ -696,8 +679,8 @@
   }
 
   const cmShort = n => String(n || '').replace(/^(آقای|خانم|مهندس)\s+/, '');
-  const CM_SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L4 4l3 8-3 8z"/><path d="M7 12h6"/></svg>';
-  const CM_CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  const CM_SEND_ICON = icon('paper-plane-tilt');
+  const CM_CLOCK_ICON = icon('clock');
 
   /* تلنگر داخل نخ: کارت جدا با همان زبان پنجرهٔ تلنگر (فوریت، مهلت، فرستنده ← گیرنده) */
   function cmNudgeHtml(r){
@@ -853,19 +836,7 @@
               + '</div>'
             : (nC ? '<span class="cm3-n">' + toFa(nC) + ' نظر</span>' : nN ? '<span class="cm3-n nd">' + toFa(nN) + ' تلنگر</span>' : ''))
       + '</div>'
-      + '<div class="cm-list">' + list + '</div>'
-      + '<div class="cm3-comp">'
-      +   '<div class="cm-repbar" hidden></div>'
-      +   '<div class="cm-tagbar" hidden></div>'
-      +   '<div class="cm-refbox um-pick" hidden></div>'
-      +   '<div class="cm-new">'
-      +     '<div class="cm-field">'
-      +       '<div class="cm3-chips"></div>'
-      +       '<div class="cm3-row">'
-      +         '<button type="button" class="cm-tag" title="نام بردن از همکار" aria-label="نام بردن"><b>@</b></button>'
-      +         '<button type="button" class="cm-tag cm-ref" title="پیوست سند یا نامه" aria-label="پیوست سند"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></button>'
-      +         '<textarea class="cm-input" rows="1" placeholder="نظرتان را بنویسید…"></textarea>'
-      +         '<button type="button" class="cm-send" aria-label="ارسال" title="ارسال">' + CM_SEND_ICON + '</button>'
+      + '<div class="cm-list">' + list + '</div><div class="cm3-comp"><div class="cm-repbar" hidden></div><div class="cm-tagbar" hidden></div><div class="cm-refbox um-pick" hidden></div><div class="cm-new"><div class="cm-field"><div class="cm3-chips"></div><div class="cm3-row"><button type="button" class="cm-tag" title="نام بردن از همکار" aria-label="نام بردن"><b>@</b></button><button type="button" class="cm-tag cm-ref" title="پیوست سند یا نامه" aria-label="پیوست سند">' + icon('tag') + '</button><textarea class="cm-input" rows="1" placeholder="نظرتان را بنویسید…"></textarea><button type="button" class="cm-send" aria-label="ارسال" title="ارسال">' + CM_SEND_ICON + '</button>'
       +       '</div>'
       +     '</div>'
       +   '</div>'
@@ -880,7 +851,7 @@
     if(!w) return;
     const set = cmTagSet(box);
     w.innerHTML = Array.from(set).map(n => '<button type="button" class="cm3-chip" data-cm-tagp="' + esc(n) + '" title="برداشتن">'
-      + avatarHtml(n, 'xs', true) + '<span>' + esc(n) + (roleOf(n) ? ' <small>' + esc(roleOf(n)) + '</small>' : '') + '</span><i>✕</i></button>').join('');
+      + avatarHtml(n, 'xs', true) + '<span>' + esc(n) + (roleOf(n) ? ' <small>' + esc(roleOf(n)) + '</small>' : '') + '</span><i>' + icon('x') + '</i></button>').join('');
     const tg = box.querySelector('.cm-tag');
     if(tg) tg.classList.toggle('has', set.size > 0);
   }
@@ -916,12 +887,7 @@
   function cmOpenTagbar(box, q){
     const bar = box.querySelector('.cm-tagbar');
     if(!bar) return null;
-    bar.innerHTML = '<div class="cm-taghead">'
-      +   '<span class="cm-tagcap"><b>نام بردن از همکار <span class="cm-tagn"></span></b><small>فقط باخبر می‌شود؛ تلنگر نیست</small></span>'
-      +   '<button type="button" class="cm-tagclose" data-cm-tagclose="1" aria-label="بستن" title="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-      + '</div>'
-      + '<label class="cm3-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="text" class="cm-tagq" placeholder="جست‌وجوی نام یا سمت" autocomplete="off"></label>'
-      + '<div class="cm-tagpeople"></div>';
+    bar.innerHTML = '<div class="cm-taghead"><span class="cm-tagcap"><b>نام بردن از همکار <span class="cm-tagn"></span></b><small>فقط باخبر می‌شود؛ تلنگر نیست</small></span><button type="button" class="cm-tagclose" data-cm-tagclose="1" aria-label="بستن" title="بستن">' + icon('x', 'xi') + '</button></div><label class="cm3-q">' + icon('magnifying-glass') + '<input type="text" class="cm-tagq" placeholder="جست‌وجوی نام یا سمت" autocomplete="off"></label><div class="cm-tagpeople"></div>';
     const qi = bar.querySelector('.cm-tagq');
     qi.value = q || '';
     qi.addEventListener('input', () => cmPaintTagPeople(box, qi.value));
@@ -1155,8 +1121,7 @@
         const src = rep.closest('.cm-item');
         const q = src && src.querySelector('.cm-tx') ? src.querySelector('.cm-tx').textContent.trim() : '';
         bar.innerHTML = '<span><small>پاسخ به</small><b>' + esc(rep.dataset.cmWho || '') + '</b>'
-          + (q ? '<q>' + esc(q.length > 70 ? q.slice(0, 70) + '…' : q) + '</q>' : '') + '</span>'
-          + '<button type="button" data-cm-cancel="1" title="لغو" aria-label="لغو"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>';
+          + (q ? '<q>' + esc(q.length > 70 ? q.slice(0, 70) + '…' : q) + '</q>' : '') + '</span><button type="button" data-cm-cancel="1" title="لغو" aria-label="لغو">' + icon('x', 'xi') + '</button>';
       }
       const ta = box.querySelector('.cm-input');
       if(ta) ta.focus();

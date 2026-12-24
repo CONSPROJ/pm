@@ -343,7 +343,7 @@
         host.dataset.plain = host.innerHTML;
         const eNo = (function(){ try{ return String(pick(r, AD.sNo) || pick(r, AD.cNo) || pick(r, AD.lNo) || pick(r, AD.dNo) || '').trim(); }catch(e){ return ''; } })();
         host.innerHTML = '<div class="rv adm-k adm-' + esc(target) + ' nf open adm-edit" data-persist="1" data-edit-kind="' + esc(target) + '">'
-          + '<button type="button" class="nf-toggle"><span class="nf-plus">✎</span>'
+          + '<button type="button" class="nf-toggle"><span class="nf-plus">' + icon('pencil-simple') + '</span>'
           +   '<b>ویرایش ' + esc(KIND_ONE(target) || KIND_LABEL[target] || 'مورد') + (eNo ? ' <small class="nf-eno" dir="auto">' + esc(toFa(eNo)) + '</small>' : '') + '</b>'
           +   '<span class="nf-hint"></span><span class="nf-ar">▴</span></button>'
           + '<div class="nf-body">' + admEditHtml(target, r, id) + '</div></div>';

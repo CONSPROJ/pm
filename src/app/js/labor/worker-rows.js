@@ -101,7 +101,7 @@
       +   (wrkGrpOn(wrkRole(w)) && !WRK_KID_RE.test(String(w.role || '')) ? '<i class="w-grpb" title="گروه مشترک: کار ثبت‌شده برای یکی از «' + esc(wrkRoleKey(wrkRole(w))) + '» برای بقیه هم ثبت می‌شود">گروه مشترک</i>' : '')
       +   (function(){
             const hs = wrkHs(kind, w);
-            if(!hs.length) return editor ? '<i class="w-edited" title="این سطر را ' + esc(editor) + ' تغییر داده است">✎ تغییر: ' + esc(editor) + '</i>' : '';
+            if(!hs.length) return editor ? '<i class="w-edited" title="این سطر را ' + esc(editor) + ' تغییر داده است">' + icon('pencil-simple') + ' تغییر: ' + esc(editor) + '</i>' : '';
             return '';
           })()
       +   '<span class="w-evs">' + wrkEvChips(kind, w, cur) + '</span>'
@@ -110,32 +110,20 @@
       + '<span class="w-side">'
       +   (kind === 'daily'
             ? '<button type="button" class="w-state ' + (stt.cls || 'ok') + '" data-wsheet="' + esc(key) + '" title="حضور، جریمه، تشویق یا حذف">'
-              + '<i class="w-dot"></i>' + stt.t + '<svg class="w-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>'
+              + '<i class="w-dot"></i>' + stt.t + icon('caret-down', 'w-chev') + '</button>'
             : (on ? '<button type="button" class="w-state ok w-more" data-wsheet="' + esc(key) + '" title="جریمه، تشویق یا حذف" aria-label="جریمه، تشویق یا حذف">⋯</button>' : ''))
       +   (on
             ? '<span class="w-eng" title="مسئول: ' + esc(eng) + '">'
               + avatarHtml(eng, '', true)
               + '<b>' + esc(eng) + '</b></span>'
               + (sealed
-                  ? (canEdit ? '<button type="button" class="w-edit" data-wedit="' + esc(key) + '" title="ویرایش این سطر">'
-                      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
-                      + '<span>ویرایش</span></button>' : '')
+                  ? (canEdit ? '<button type="button" class="w-edit" data-wedit="' + esc(key) + '" title="ویرایش این سطر">' + icon('pencil-simple') + '<span>ویرایش</span></button>' : '')
                   : '')
-              + ((canEdit && !sealed) ? '<button type="button" class="w-assign on" data-wassign="' + esc(key) + '" '
-              +   'title="برداشتن از گزارش" aria-label="برداشتن از گزارش">'
-              +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
-              +     'stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' : '')
+              + ((canEdit && !sealed) ? '<button type="button" class="w-assign on" data-wassign="' + esc(key) + '" title="برداشتن از گزارش" aria-label="برداشتن از گزارش">' + icon('x') + '</button>' : '')
             : (off ? ''
-               : '<button type="button" class="w-assign" data-wassign="' + esc(key) + '">'
-                 + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-                 +   'stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-                 + '<span>افزودن</span></button>'))
+               : '<button type="button" class="w-assign" data-wassign="' + esc(key) + '">' + icon('plus') + '<span>افزودن</span></button>'))
       +   (canPick && !sealed
-            ? '<button type="button" class="w-pick" data-wpick="' + esc(key) + '" '
-              + 'title="انتخاب مسئول" aria-label="انتخاب مسئول">'
-              + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-              +   'stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/>'
-              +   '<path d="M3.5 19.5a6.5 6.5 0 0113 0"/><path d="M18 8v6M15 11h6"/></svg></button>'
+            ? '<button type="button" class="w-pick" data-wpick="' + esc(key) + '" title="انتخاب مسئول" aria-label="انتخاب مسئول">' + icon('user-plus') + '</button>'
             : '')
       + '</span>'
       + ((open && sealed)
@@ -186,9 +174,7 @@
           if(!hs.length) return '';
           const op = wrkHistOpen.has(kind + '|' + key);
           const last = hs[hs.length - 1];
-          return '<button type="button" class="w-hbar' + (op ? ' on' : '') + '" data-whist="' + esc(key) + '" aria-expanded="' + op + '">'
-            + '<span class="w-hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.5 2.7L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></svg></span>'
-            + '<b>' + toFa(hs.length) + ' تغییر در این روز</b>'
+          return '<button type="button" class="w-hbar' + (op ? ' on' : '') + '" data-whist="' + esc(key) + '" aria-expanded="' + op + '"><span class="ict xs w-hic">' + icon('clock-counter-clockwise') + '</span><b>' + toFa(hs.length) + ' تغییر در این روز</b>'
             + '<u>آخرین: ' + esc(String(last.by || '—').replace(/^(آقای|خانم|مهندس)\s+/, '')) + ' · ' + toFa(clockOf(last.at) || '') + '</u>'
             + '<i>' + (op ? 'بستن ▴' : 'جزئیات ▾') + '</i></button>'
             + (op ? wrkRowHistHtml(kind, w, key) : '');
@@ -305,7 +291,7 @@
       all: 'کارگری با این نام پیدا نشد.',
       mine: 'هنوز کسی را به گزارش خودتان اضافه نکرده‌اید. کنار هر نام «افزودن» را بزنید.',
       picked: 'هنوز کسی در گزارش امروز نیست.',
-      free: 'همه مسئول دارند. 👏',
+      free: 'همه مسئول دارند.',
       away: 'امروز غایبی ثبت نشده است.'
     }[f] || (f.indexOf('eng:') === 0 ? 'این مهندس امروز کارگری در گزارش ندارد.' : 'موردی نیست.');
     const out = wrkSumHtml(kind)
@@ -318,12 +304,12 @@
 
   function wrkFormHtml(kind){
     const ic = {
-      dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-      up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
-      pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-      me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0114 0"/></svg>',
-      search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
-      send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'
+      dl:icon('download-simple'),
+      up:icon('upload-simple'),
+      pdf:icon('file-pdf'),
+      me:icon('user'),
+      search:icon('magnifying-glass'),
+      send:icon('paper-plane-tilt')
     };
     const title = kind === 'ot' ? 'اضافه کاری' : 'گزارش روزانهٔ کارگران';
     return '<div class="wk-top">'
@@ -336,8 +322,8 @@
       +   '<button type="button" class="wk-tool" data-wpdfall="' + kind + '" title="پی‌دی‌اف کل فهرست">' + ic.pdf + '<span>پی‌دی‌اف</span></button>'
       +   '<button type="button" class="wk-tool" data-wpdf="' + kind + '" title="پی‌دی‌اف فهرست من">' + ic.me + '<span>فهرست من</span></button>'
       /* کپی گزارش دیروز (یا آخرین روز ثبت‌شده) برای امروز، و گروه‌های کاری مشترک */
-      +   '<button type="button" class="wk-tool wk-copy" data-wcopy="' + kind + '" title="کارگران و شرح کارِ آخرین گزارش ثبت‌شده (دیروز) برای همین تاریخ پر شود؛ بعد از بررسی «ثبت» را بزنید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span>کپی گزارش دیروز</span></button>'
-      +   (!isAdminUser() ? '' : '<button type="button" class="wk-tool wk-grp" data-wgrp="1" title="گروه کاری مشترک: کار ثبت‌شده برای یک نفر، برای بقیهٔ همان سمت (مثلاً تاور) هم ثبت شود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19a5.5 5.5 0 0111 0M14.5 15.5a4.5 4.5 0 016 3.5"/></svg><span>گروه مشترک' + (window.__wrkGrp && window.__wrkGrp.size ? ' <b>' + toFa(new Set(Array.from(window.__wrkGrp).map(wrkRoleKey)).size) + '</b>' : '') + '</span></button>')
+      +   '<button type="button" class="wk-tool wk-copy" data-wcopy="' + kind + '" title="کارگران و شرح کارِ آخرین گزارش ثبت‌شده (دیروز) برای همین تاریخ پر شود؛ بعد از بررسی «ثبت» را بزنید">' + icon('copy') + '<span>کپی گزارش دیروز</span></button>'
+      +   (!isAdminUser() ? '' : '<button type="button" class="wk-tool wk-grp" data-wgrp="1" title="گروه کاری مشترک: کار ثبت‌شده برای یک نفر، برای بقیهٔ همان سمت (مثلاً تاور) هم ثبت شود">' + icon('users-three') + '<span>گروه مشترک' + (window.__wrkGrp && window.__wrkGrp.size ? ' <b>' + toFa(new Set(Array.from(window.__wrkGrp).map(wrkRoleKey)).size) + '</b>' : '') + '</span></button>')
       + '</div>'
       + '</div>'
       + '<div id="wrkListBox">' + wrkListHtml(kind) + '</div>'

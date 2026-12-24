@@ -43,10 +43,9 @@
   const cdNextOf = r => TM.D.find(x => cdMeta(x).L.some(e => e && e.a === 'new' && String(e.prev || '') === String(r.id)));
   const CD_F = [['me', 'منتظر من'], ['run', 'در جریان'], ['ok', 'آمادهٔ ارسال'], ['sent', 'ارسال‌شده'], ['all', 'همه']];
   const cdFilt = (r, f) => { const s = cdSt(r); return f === 'me' ? cdForMe(r) : f === 'run' ? s === 'draft' || s === 'rev' || s === 'back' : f === 'all' || s === f; };
-  const CD_I = d => svgIc(d, '1.9');
-  const CD_IC = {plus: CD_I('<path d="M12 5v14M5 12h14"/>'), send: CD_I('<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>'), back: CD_I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>'), ok: CD_I('<path d="M20 6 9 17l-5-5"/>'),
-    rev: CD_I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), edit: CD_I('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'), del: CD_I('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'), redo: CD_I('<path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M21 3v5h-5"/>')};
-  const CD_DOC = '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>';
+  const CD_IC = {plus: icon('plus'), send: icon('paper-plane-tilt'), back: icon('arrow-u-up-left'), ok: icon('check'),
+    rev: icon('clock'), edit: icon('pencil-simple'), del: icon('trash'), redo: icon('arrow-u-up-right')};
+  const CD_DOC = 'file';
   function cdRowHtml(r, chip){ const v = cdView(r), id = String(r.id), canS = v.s === 'ok' && cdCanSend(r);
     return '<div class="cdz-r' + (CD.open === id ? ' on' : '') + (cdForMe(r) ? ' me' : '') + '" data-cdopen="' + esc(id) + '" role="button" tabindex="0">'
       + (canS ? '<label class="cdz-ck" data-cdck="' + esc(id) + '" title="انتخاب برای ارسال"><input type="checkbox"' + (CD.sel.has(id) ? ' checked' : '') + ' tabindex="-1"><i></i></label>' : '<span class="cdz-ck0"></span>')
@@ -73,7 +72,7 @@
       + (v.x.cm ? '<p>' + esc(v.x.cm) + '</p>' : '') + (nx ? '<small>ویرایش بعدی ساخته شده: ' + esc(nx.number || '') + ' — ' + esc(cdView(nx).t) + '</small>' : '') + '</div>' : '';
     const lastBack = v.s === 'back' && m.L.slice().reverse().find(e => e && e.a === 'back');
     const KV = [['محل', esc(tmPjName(r.project_id))], ['کد', '<span dir="ltr">' + esc(r.number || '—') + '</span>'], ['ویرایش', esc(toFa(r.revision || '0'))], ['رشته', esc(r.discipline || '—')], ['نوع', esc(r.doc_type || '—')], ['تهیه‌کننده', esc(r.engineer || '—')]].concat(r.owner ? [['بازبین', esc(r.owner)]] : []);
-    return '<div class="cdz-rd"><div class="cdz-rh"><span class="cdz-st ' + v.c + '">' + esc(v.t) + '</span><h4>' + esc(r.title || 'بدون عنوان') + '</h4><button type="button" class="cdz-x" data-cdclose="1" aria-label="بستن">✕</button></div>'
+    return '<div class="cdz-rd"><div class="cdz-rh"><span class="cdz-st ' + v.c + '">' + esc(v.t) + '</span><h4>' + esc(r.title || 'بدون عنوان') + '</h4><button type="button" class="cdz-x" data-cdclose="1" aria-label="بستن">' + icon('x') + '</button></div>'
       + res + (lastBack && lastBack.note ? '<div class="cdz-res bad"><b>نظر بازبین (' + esc(lastBack.by || '') + ')</b><p>' + esc(lastBack.note) + '</p></div>' : '')
       + '<dl class="cdz-kv">' + KV.map(([k, x]) => '<div><dt>' + k + '</dt><dd>' + x + '</dd></div>').join('') + '</dl>'
       + '<div class="cdz-fl"><h5>فایل اصلی</h5>' + (fl(r.link) || '<p class="cdz-e">هنوز فایلی پیوست نشده</p>') + (m.src ? '<h5>فایل منبع</h5>' + fl(m.src) : '') + '</div>'

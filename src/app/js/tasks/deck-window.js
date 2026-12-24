@@ -41,35 +41,35 @@
     return deckSubsOf(b).reduce((a, z) => a.concat(deckGrpAll(z.g)), []);
   }
   const DECK_CAT_ICON = {
-    'k-ds':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>',
-    'k-pr':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
-    'k-st':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>',
-    'k-ct':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 14h7"/><path d="M9 18c1-1.4 2-1.4 3 0s2 1.4 3 0"/></svg>',
-    'k-lt':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
-    'k-mn':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 4v2h6V4"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 11h6M9 15h4"/></svg>',
-    'k-gen':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4l11 4V6z"/><path d="M15 9.5a3 3 0 0 1 0 5"/><path d="M7 14.8l1 4.2h3l-1-3.4"/></svg>',
-    'k-ex':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg>',
-    'k-miss':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4"/><path d="M12 16v.5"/></svg>',
-    'n-stuck':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 8l8 8"/></svg>',
-    'n-rv':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    'n-ok':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-4.9"/></svg>',
-    'b-mgr':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    'n-hold':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 8l8 8"/></svg>',
-    'n-rej':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
-    'n-blk':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
-    'n-emp':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>',
-    'n-due':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M12 9.5v3l2 1.2"/><path d="M7 6V4.5M17 6V4.5"/></svg>',
-    'n-pay':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/></svg>',
-    follow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
-    'follow-adm':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
-    'follow-exec':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
-    adm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>',
-    gen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5"/><path d="M15 15.2c.6-.2 1.3-.3 2-.3 2 0 3.5 1.2 4 3.6"/></svg>',
-    exec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg>',
-    'done-adm':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-4.9"/></svg>',
-    'done-exec':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-4.9"/></svg>',
-    'b-adm':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>',
-    'b-exec':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg>'
+    'k-ds':icon('compass-tool'),
+    'k-pr':icon('shopping-cart-simple'),
+    'k-st':icon('receipt'),
+    'k-ct':icon('handshake'),
+    'k-lt':icon('envelope-simple'),
+    'k-mn':icon('clipboard-text'),
+    'k-gen':icon('megaphone'),
+    'k-ex':icon('hard-hat'),
+    'k-miss':icon('file-dashed'),
+    'n-stuck':icon('prohibit'),
+    'n-rv':icon('clock'),
+    'n-ok':icon('check-circle'),
+    'b-mgr':icon('chart-bar'),
+    'n-hold':icon('prohibit'),
+    'n-rej':icon('arrow-u-up-left'),
+    'n-blk':icon('warning'),
+    'n-emp':icon('user'),
+    'n-due':icon('calendar-x'),
+    'n-pay':icon('money'),
+    follow:icon('clock'),
+    'follow-adm':icon('clock'),
+    'follow-exec':icon('clock'),
+    adm:icon('file-text'),
+    gen:icon('users-three'),
+    exec:icon('hard-hat'),
+    'done-adm':icon('check-circle'),
+    'done-exec':icon('check-circle'),
+    'b-adm':icon('file-text'),
+    'b-exec':icon('hard-hat')
   };
 
   /* ====== صفحهٔ دسته‌ها (یک‌سطحی) ======
@@ -87,9 +87,8 @@
   }
   let deckHubB = '';
   /* صفحهٔ کارت‌های فعالیت — طراحی تازه: هر بخش و هر دسته رنگ خودش، نوار فوریت، مسئولان و دیرترین مورد */
-  const DH4_HUE = {'b-adm':'#6d5bb5', 'b-exec':'#1f8a7e', 'b-mgr':'#3b5bb5', 'k-st':'#2f7fa8', 'k-ct':'#6d5bb5', 'k-lt':'#1f9a8e', 'k-mn':'#c0702a', 'k-ds':'#b5486b', 'k-gen':'#4a63b8', 'k-eng':'#6d5bb5', 'k-pm':'#a33b3b', 'k-ex':'#3f7a52', 'k-pr':'#2a8a86', 'k-miss':'#a33b3b', 'n-stuck':'#c0453a', 'n-due':'#b0631c', 'n-emp':'#6d5bb5', 'n-rv':'#2f7fa8', 'n-blk':'#a35a2a', 'n-pay':'#2f8a5a', 'n-ok':'#3f7a52'};
-  const DH4_PAL = ['#2f7fa8', '#6d5bb5', '#1f9a8e', '#c0702a', '#b5486b', '#4a63b8', '#3f7a52'];
-  const dh4Hue = g => DH4_HUE[g] || DH4_PAL[Array.from(String(g)).reduce((a, c) => a + c.charCodeAt(0), 0) % DH4_PAL.length];
+  const DH4_SEC = {'b-adm': 'g:dfin', 'b-exec': 'g:fld', 'b-mgr': 'g:ana', 'k-st': 'statement', 'k-ct': 'contract', 'k-lt': 'letter', 'k-mn': 'minute', 'k-ds': 'design', 'k-gen': 'alert', 'k-eng': 'disc', 'k-pm': 'ptw', 'k-ex': 'tasks', 'k-pr': 'prc', 'k-miss': 'crew', 'n-emp': 'g:hr', 'n-rv': 'smt', 'n-pay': 'cc'};
+  const DH4_ST = {'n-stuck': 'red', 'n-due': 'amber', 'n-blk': 'amber', 'n-ok': 'green'}, dh4H = g => SEC_H[DH4_SEC[g]] || DH4_ST[g] || 'blue', dh4Hue = g => icS(dh4H(g));
   function dh4Ppl(arr){
     const cnt = new Map();
     arr.forEach(x => { let w = []; try{ w = deckWhosOf(x); }catch(e){} w.forEach(n => { const k = nameKey(n); const o = cnt.get(k) || {n, c: 0}; o.c++; cnt.set(k, o); }); });
@@ -120,12 +119,12 @@
     const dnN = dn.reduce((t, z) => t + deckGrpItems(z.g).length, 0);
     /* طراحی آرام — بخش‌ها یک ردیف سبک بی‌نوار؛ خلاصهٔ فوریت یک خط (فقط «بحرانی» رنگ دارد)؛ کارت‌ها با ته‌رنگ کارت سرآیند
        (هالهٔ رنگ دسته در گوشهٔ بالا)، بی‌عدد بزرگ قرمز و بی‌حاشیهٔ قرمز؛ هر کارت: آیکن، نام، یک خط وضعیت، مسئولان و دیرترین مورد */
-    const CHEV = '<i class="dh5-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></i>';
+    const CHEV = '<i class="dh5-go">' + icon('caret-left') + '</i>';
     let h = '<div class="dh5" style="--bh:' + dh4Hue(deckHubB) + '">';
     /* ۱) بخش‌ها */
     h += '<div class="dh5-bs" role="tablist" style="--n:' + brs.length + '">' + brs.map(o =>
         '<button type="button" role="tab" aria-selected="' + (o.b.g === deckHubB) + '" class="dh5-b' + (o.b.g === deckHubB ? ' on' : '') + (o.n ? '' : ' z') + '" data-dh-b="' + o.b.g + '" style="--c:' + dh4Hue(o.b.g) + '">'
-        + '<span class="dh5-bic">' + (DECK_CAT_ICON[o.b.g] || '') + '</span>'
+        + '<span class="ict m h-' + dh4H(o.b.g) + '">' + (DECK_CAT_ICON[o.b.g] || '') + '</span>'
         + '<span class="dh5-bt"><b>' + esc(o.b.t) + '</b><small>' + (o.n ? toFa(o.n) + ' مورد' : 'خالی') + (o.hot ? '<em>' + toFa(o.hot) + ' بحرانی</em>' : '') + '</small></span>'
         + '</button>').join('') + '</div>';
     /* ۲) خلاصهٔ فوریت + همه/من */
@@ -149,7 +148,7 @@
           const meta = (nh ? '<em class="h">' + toFa(nh) + ' بحرانی</em>' : nw ? '<em class="w">' + toFa(nw) + (z.news ? ' نیاز به پیگیری' : ' نزدیک موعد') + '</em>' : '<em>' + (z.news ? (/^n-(due|emp|stuck|blk|rv)$/.test(z.g) ? 'در جریان' : 'برای اطلاع') : 'در جریان') + '</em>')
             + '<span>' + toFa(arr.length) + ' مورد</span>';
           return '<button type="button" class="dh5-c' + (nh ? ' hot' : nw ? ' warm' : '') + '" data-dk-cat="' + z.g + '" style="--i:' + k + ';--c:' + dh4Hue(z.g) + '">'
-            + '<span class="dh5-ch"><span class="dh5-ic">' + (DECK_CAT_ICON[z.g] || '') + '</span>'
+            + '<span class="dh5-ch"><span class="ict h-' + dh4H(z.g) + '">' + (DECK_CAT_ICON[z.g] || '') + '</span>'
             +   '<span class="dh5-ct"><b>' + esc(z.t) + '</b><small>' + meta + '</small></span>'
             +   dh4Ppl(arr).replace('class="dh4-ps"', 'class="dh4-ps dh5-ps"') + CHEV + '</span>'
             + (sub ? '<span class="dh5-top">' + (lt ? '<em' + (/دیرکرد/.test(lt) ? ' class="h"' : '') + '>' + lt + '</em>' : '') + '<span>' + esc(sub.replace(/\s+/g, ' ').slice(0, 90)) + '</span></span>' : '')
@@ -158,8 +157,7 @@
     }else h += '<div class="dh5-empty"><b>در این بخش موردی در جریان نیست</b><small>همه‌چیز مرتب است.</small></div>';
     h += '<div class="dh5-sh done"><b>انجام‌شده</b><small>۴۵ روز گذشته</small><em>' + toFa(dnN) + '</em></div>';
     h += dn.length ? '<div class="dh5-dn">' + dn.map((z, k) => { const arr = deckGrpItems(z.g), top = arr[0];
-        return '<button type="button" class="dh5-d" data-dk-cat="' + z.g + '" style="--i:' + k + '"><span class="dh5-dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-          + '<span class="dh5-ct"><b>' + esc(z.t) + '</b><small>' + esc(String((top && top.title) || '').replace(/\s+/g, ' ').slice(0, 80)) + '</small></span>'
+        return '<button type="button" class="dh5-d" data-dk-cat="' + z.g + '" style="--i:' + k + '"><span class="dh5-dic">' + icon('check') + '</span><span class="dh5-ct"><b>' + esc(z.t) + '</b><small>' + esc(String((top && top.title) || '').replace(/\s+/g, ' ').slice(0, 80)) + '</small></span>'
           + '<span class="dh5-dn-n">' + toFa(arr.length) + '</span></button>'; }).join('') + '</div>'
       : '<div class="dh5-empty sm">در ۴۵ روز گذشته موردی در این بخش تمام نشده است.</div>';
     return h + '</div>';
@@ -190,14 +188,14 @@
     return '<div class="dk-pwrap">'
       + '<button type="button" class="dk-pbtn' + (deckWho ? ' on' : '') + '" data-dk-popen="1" title="' + (deckWho ? esc(deckWho) : 'فیلتر بر اساس شخص') + '" aria-label="فیلتر بر اساس شخص">'
       +   (deckWho ? avatarHtml(deckWho, '', true)
-          : '<svg class="dk-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5a6 6 0 0112 0"/><path d="M16 4.6a3.3 3.3 0 010 6.6M18 13.8a6 6 0 013 5.7"/></svg>')
+          : icon('users', 'dk-pic'))
       +   '<span>' + (deckWho ? esc(deckWho) : 'همهٔ افراد') + '</span>'
       +   '</button>'
       + '<div class="dk-prow-wrap" hidden id="deckPeopleWrap">'
       + '<button type="button" class="dk-parrow r" data-dk-pscroll="1" aria-label="راست">›</button>'
       + '<div class="dk-prow-h" id="deckPeople">'
       +   '<button type="button" class="dk-pchip' + (deckWho ? '' : ' on') + '" data-dk-who="">'
-      +     '<span class="dk-pico">👥</span><span>همه</span>'
+      +     '<span class="dk-pico">' + icon('users') + '</span><span>همه</span>'
       +     '<em>' + toFa(deckGrpAll(deckGrp).length) + '</em></button>'
       +   names.map(([n, c]) => '<button type="button" class="dk-pchip'
           + (nameKey(deckWho) === nameKey(n) ? ' on' : '') + '" data-dk-who="' + esc(n) + '">'
@@ -222,8 +220,8 @@
                    'n-blk':'موانع', 'n-pay':'پرداخت‌ها', 'n-ok':'تأییدها'})[z.g] || z.t;
       const nh = arr.filter(y => y.level === 'hot').length, dn = /^done-/.test(z.g);
       return '<button type="button" class="dk-tab dk4' + (z.g === deckGrp ? ' on' : '') + (nh ? ' hot' : '') + (dn ? ' dn' : '')
-        + '" data-dk-tab="' + z.g + '" title="' + esc(z.t) + (nh ? ' — ' + toFa(nh) + ' بحرانی' : '') + '" style="--c:' + (dn ? '#2f8a5a' : dh4Hue(z.g)) + '">'
-        + '<i class="dk4-ic">' + (DECK_CAT_ICON[z.g] || '') + '</i>' + esc(sh) + '<span>' + toFa(arr.length) + '</span></button>';
+        + '" data-dk-tab="' + z.g + '" title="' + esc(z.t) + (nh ? ' — ' + toFa(nh) + ' بحرانی' : '') + '" style="--c:' + (dn ? icS('green') : dh4Hue(z.g)) + '">'
+        + '<i class="ict xs dk4-ic h-' + dh4H(z.g) + '">' + (DECK_CAT_ICON[z.g] || '') + '</i>' + esc(sh) + '<span>' + toFa(arr.length) + '</span></button>';
     }).join('');
   }
   function deckRowHtml(x, i){
@@ -737,31 +735,9 @@
     bg.className = 'modal-bg dk-bg';
     bg.id = 'deckModal';
     bg.hidden = true;
-    bg.innerHTML = '<div class="modal dk-modal" role="dialog" aria-modal="true" aria-label="کارت‌های فعالیت">'
-      + '<div class="dk-head">'
-      +   '<span class="dk-hic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3.5" width="13" height="15" rx="2.6" opacity=".45"/><rect x="4" y="6" width="13" height="15" rx="2.6" fill="var(--surface)"/><path d="M7.5 11h6M7.5 14.5h4"/></svg></span>'
+    bg.innerHTML = '<div class="modal dk-modal" role="dialog" aria-modal="true" aria-label="کارت‌های فعالیت"><div class="dk-head"><span class="dk-hic" aria-hidden="true">' + icon('cards') + '</span>'
       /* نوار پایین در نمای کارت‌ها حذف شد؛ «دسته‌ها» = فلش برگشت سربرگ، «فهرستی» = آیکن کنار بستن، قبلی/بعدی دو طرف شمارنده (کارت با کشیدن هم عوض می‌شود)؛ «دیدن مورد» همان آیکن گوشهٔ کارت است */
-      +   '<button type="button" class="dk-hb dk-hback" data-dk-cats="1" aria-label="دسته‌ها" title="دسته‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-      +   '<span class="dk-htx"><b>کارت‌های فعالیت</b><span class="dk-hnav"><button type="button" class="dk-hn" data-dk-prev="1" aria-label="قبلی" title="قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span class="dk-pos" id="deckPos"></span><button type="button" class="dk-hn" data-dk-next="1" aria-label="بعدی" title="بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></span></span>'
-      +   '<button type="button" class="dk-hb dk-hlist" data-dk-list="1" aria-label="نمای فهرستی" title="نمای فهرستی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button>'
-      +   '<button type="button" class="x" data-dk-close="1" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      + '</div>'
-      + '<div class="dk-cats" id="deckCats"></div>'
-      + '<div class="dk-tabs" id="deckTabs"></div>'
-      + '<div class="dk-dots" id="deckDots"></div>'
-      + '<div class="dk-list" id="deckList"></div>'
-      + '<div class="dk-track" id="deckTrack"></div>'
-      + '<div class="dk-foot">'
-      +   '<button type="button" class="mini go dk-open" data-dk-opensel="1">دیدن مورد</button>'
-      +   '<button type="button" class="mini dk-catsbtn" data-dk-cats="1">دسته‌ها</button>'
-      +   '<button type="button" class="mini dk-back" data-dk-list="1">دیدن فهرستی</button>'
-      +   '<button type="button" class="mini dk-cardsbtn" data-dk-cardsback="1">بازگشت به کارت‌ها</button>'
-      +   '<span class="dk-nav">'
-      +     '<button type="button" class="dk-arrow" data-dk-prev="1" aria-label="قبلی" title="قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-      +     '<button type="button" class="dk-arrow" data-dk-next="1" aria-label="بعدی" title="بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'
-      +   '</span>'
-      +   '<button type="button" class="mini go dk-closebtn" data-dk-close="1">بستن</button>'
-      + '</div></div>';
+      +   '<button type="button" class="dk-hb dk-hback" data-dk-cats="1" aria-label="دسته‌ها" title="دسته‌ها">' + icon('caret-right') + '</button><span class="dk-htx"><b>کارت‌های فعالیت</b><span class="dk-hnav"><button type="button" class="dk-hn" data-dk-prev="1" aria-label="قبلی" title="قبلی">' + icon('caret-right') + '</button><span class="dk-pos" id="deckPos"></span><button type="button" class="dk-hn" data-dk-next="1" aria-label="بعدی" title="بعدی">' + icon('caret-left') + '</button></span></span><button type="button" class="dk-hb dk-hlist" data-dk-list="1" aria-label="نمای فهرستی" title="نمای فهرستی">' + icon('list-bullets') + '</button><button type="button" class="x" data-dk-close="1" aria-label="بستن">' + icon('x') + '</button></div><div class="dk-cats" id="deckCats"></div><div class="dk-tabs" id="deckTabs"></div><div class="dk-dots" id="deckDots"></div><div class="dk-list" id="deckList"></div><div class="dk-track" id="deckTrack"></div><div class="dk-foot"><button type="button" class="mini go dk-open" data-dk-opensel="1">دیدن مورد</button><button type="button" class="mini dk-catsbtn" data-dk-cats="1">دسته‌ها</button><button type="button" class="mini dk-back" data-dk-list="1">دیدن فهرستی</button><button type="button" class="mini dk-cardsbtn" data-dk-cardsback="1">بازگشت به کارت‌ها</button><span class="dk-nav"><button type="button" class="dk-arrow" data-dk-prev="1" aria-label="قبلی" title="قبلی">' + icon('caret-right') + '</button><button type="button" class="dk-arrow" data-dk-next="1" aria-label="بعدی" title="بعدی">' + icon('caret-left') + '</button></span><button type="button" class="mini go dk-closebtn" data-dk-close="1">بستن</button></div></div>';
     document.body.appendChild(bg);
 
     const track = () => document.getElementById('deckTrack');

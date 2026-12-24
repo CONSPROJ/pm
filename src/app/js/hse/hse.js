@@ -137,7 +137,7 @@
       + files
       + (F.on ? '<div class="hsc-fine"><b>جریمهٔ ' + esc(F.target || '') + '</b><span>' + esc(F.name || '') + '</span>'
           + (F.amount ? '<em>' + esc(toFa((parseInt(toEn(String(F.amount)).replace(/\D/g, ''), 10) || 0).toLocaleString('en-US'))) + ' تومان</em>' : '') + (F.reason ? '<small>' + esc(F.reason) + '</small>' : '') + (F.target === 'کارگر' && F.name && can('write.crew') ? (F.wrk ? '<small class="ok">در حضور کارگران ثبت شد · ' + esc(toFa(F.wrk)) + '</small>' : '<button type="button" class="mini" data-hsfwrk="' + esc(r.id) + '">ثبت در حضور کارگران</button>') : '') + '</div>' : '')
-      + '<div class="hsc-a"><button type="button" class="mini hsc-pr" data-hsprint="' + esc(r.id) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 18H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>چاپ / PDF</button>'
+      + '<div class="hsc-a"><button type="button" class="mini hsc-pr" data-hsprint="' + esc(r.id) + '">' + icon('printer') + 'چاپ / PDF</button>'
       +   (canEd ? '<button type="button" class="mini" data-hsedit="' + esc(r.id) + '">ویرایش</button><button type="button" class="mini danger" data-hsdel="' + esc(r.id) + '">حذف</button>' : '') + '</div>'
       + '</article>';
   }
@@ -156,8 +156,7 @@
     return '<button type="button" class="hs2-r t-' + esc(r.type) + ' s-' + esc(r.sev || 'low') + (on ? ' on' : '') + '" data-hssel="' + esc(r.id) + '" style="--hsc:' + (HSE_SVC[r.sev] || HSE_SVC.low) + '">'
       + '<span class="hs2-ty"><b>' + esc(hseTypeT(r.type)) + '</b><small>' + esc(hseSevT(r.sev) || '') + '</small></span>'
       + '<span class="hs2-m"><b>' + esc(r.desc || '—') + '</b><small>' + [esc(toFa(r.code)), esc(toFa(r.date || '')), r.zone ? esc(r.zone) : '', r.ctr ? esc(r.ctr) : ''].filter(Boolean).join('<i></i>') + '</small></span>'
-      + '<span class="hs2-bs">' + st + (r.fine && r.fine.on ? '<em class="hs2-b fine">جریمه</em>' : '') + (nf ? '<em class="hs2-b att">' + toFa(nf) + ' پیوست</em>' : '') + '</span>'
-      + '<i class="hs2-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></i></button>';
+      + '<span class="hs2-bs">' + st + (r.fine && r.fine.on ? '<em class="hs2-b fine">جریمه</em>' : '') + (nf ? '<em class="hs2-b att">' + toFa(nf) + ' پیوست</em>' : '') + '</span><i class="hs2-ch">' + icon('caret-left') + '</i></button>';
   }
   function hseListHtml(){
     const L = hseState.list;
@@ -733,7 +732,7 @@
     if(t.closest('[data-prfx]')){ prcState.fed = ''; prcRender(); return; }
     const fdl = t.closest('[data-prfdel]'); if(fdl){ fdl.closest('.prf-er').remove(); return; }
     const fad = t.closest('[data-prfadd]');
-    if(fad){  fad.parentElement.insertAdjacentHTML('beforebegin', '<div class="prf-er" data-j="new"><select class="prf-es">' + PR_ST.map(s1 => '<option>' + esc(s1) + '</option>').join('') + '</select><input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(todayShamsi())) + '"><button type="button" class="prf-ex" data-prfdel="n" title="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'); return; }
+    if(fad){  fad.parentElement.insertAdjacentHTML('beforebegin', '<div class="prf-er" data-j="new"><select class="prf-es">' + PR_ST.map(s1 => '<option>' + esc(s1) + '</option>').join('') + '</select><input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(todayShamsi())) + '"><button type="button" class="prf-ex" data-prfdel="n" title="حذف">' + icon('x', 'xi') + '</button></div>'); return; }
     const fsv = t.closest('[data-prfsave]');
     if(fsv){
       const box = fsv.closest('.prf-ed'), [rid, ii] = box.dataset.prfed.split(':');

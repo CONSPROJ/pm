@@ -91,7 +91,7 @@
       +   k('صورتجلسه', toFa(cnt('minute', a.minutes)))
       +   k('پرداخت در دوره', paid ? esc(arToman(paid)) + ' <small>تومان</small>' : '—', paidL.length ? toFa(paidL.length) + ' سند' : 'پرداختی ثبت نشده', paid ? 'ok' : '')
       + '</div></section>'
-      + '<div class="ar-sec-h" id="secReceivable"><span class="ic">' + AR_I.money + '</span><h3>مطالبات و تطویل پرداخت</h3></div>'
+      + '<div class="ar-sec-h" id="secReceivable"><span class="ict m ic">' + AR_I.money + '</span><h3>مطالبات و تطویل پرداخت</h3></div>'
       + receivablesHtml(a.statements);
   }
   document.addEventListener('click', e => {
@@ -110,13 +110,13 @@
     };
     const list = (statements || []).filter(r => dayAmt(r) > 0);
     const total = list.reduce((t, r) => t + dayAmt(r), 0);
-    return '<div class="ar-sec-h" id="secPaidToday"><span class="ic">' + AR_I.money + '</span><h3>' + (isToday ? 'پرداخت‌های امروز' : 'پرداخت‌های ' + esc(toFa(day))) + '</h3>'
+    return '<div class="ar-sec-h" id="secPaidToday"><span class="ict m ic">' + AR_I.money + '</span><h3>' + (isToday ? 'پرداخت‌های امروز' : 'پرداخت‌های ' + esc(toFa(day))) + '</h3>'
       + (list.length ? '<span class="ptd-sum">' + toFa(list.length) + ' سند · ' + esc(arToman(total)) + ' تومان</span>' : '') + '</div>'
       + (list.length
           ? '<div class="ptd">' + list.map(r => {
               const amt = dayAmt(r);
               return '<button type="button" class="ptd-r rcs-d" data-goto-kind="statement" data-goto-id="' + esc(String(pick(r,AD.id) || '')) + '">'
-                + '<span class="ptd-ic">✓</span><span><b>' + esc(pick(r,AD.sParty) || pick(r,AD.sName) || 'نامشخص') + '</b>'
+                + '<span class="ptd-ic">' + icon('check') + '</span><span><b>' + esc(pick(r,AD.sParty) || pick(r,AD.sName) || 'نامشخص') + '</b>'
                 + '<small>' + (pick(r,AD.sNo) ? 'صورت وضعیت ' + esc(toFa(pick(r,AD.sNo))) : 'صورت وضعیت') + (isPaid(r) ? ' · تسویه' : ' · پرداخت جزئی') + '</small></span>'
                 + '<i>' + esc(arToman(amt)) + ' <small>تومان</small></i></button>';
             }).join('') + '</div>'

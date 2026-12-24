@@ -11,10 +11,10 @@
      + و − دارند تا روی گوشی لازم نباشد صفحه‌کلید باز شود. کلاس‌های
      فیلدها همان قبلی‌اند تا جمع‌آوری و پیش‌نویس دست نخورد. */
   const RW_I = {
-    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>',
-    dup:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>',
-    fold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
-    hat:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2c-3.6 0-6.5 3.1-6.5 6.9v3.4h13v-3.4c0-3.8-2.9-6.9-6.5-6.9z"/><path d="M3 18.6h18"/></svg>'
+    trash:icon('trash'),
+    dup:  icon('copy'),
+    fold: icon('caret-down'),
+    hat:  icon('hard-hat')
   };
   let rwFocusNext = false;
   function rwStepper(cls, id, val, label){
@@ -180,11 +180,10 @@
      هر ردیف پیمانکار و هر مشکل می‌تواند چند عکس داشته باشد. عکس پیش از آپلود
      فشرده می‌شود و یک نسخهٔ کوچک هم کنارش می‌رود؛ گزارش‌ها فقط نسخهٔ کوچک را
      (آن هم وقتی دیده شود) بارگیری می‌کنند و عکس اصلی فقط با باز کردن می‌آید. */
-  const RW_SV = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-  const RW_MEDIA = RW_SV('<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/><circle cx="9" cy="12" r="2.4"/>');
-  const RW_GAL = RW_SV('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15l-5-5-9 10"/>');
-  const RW_PLUS = RW_SV('<path d="M12 5v14M5 12h14"/>');
-  const RW_PLAY = '<span class="ph-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>';
+  const RW_MEDIA = icon('video-camera');
+  const RW_GAL = icon('image');
+  const RW_PLUS = icon('plus');
+  const RW_PLAY = '<span class="ph-play" aria-hidden="true">' + icon('play') + '</span>';
   function rwPhItem(a){
     const vid = ATT_KIND(a.ext) === 'vid', loc = vid && a.src === 's3' ? s3Local.get(a.key) : '';
     const th = vid ? (loc ? '<video class="att-th" src="' + esc(loc) + '#t=0.1" muted playsinline preload="metadata"></video>' : '') + RW_PLAY : attThumb(a);
@@ -195,7 +194,7 @@
   function rwPhotoHtml(cls, val){
     const L = attachList(val);
     return '<div class="rw-ph' + (L.length ? ' has' : '') + '"><input type="hidden" class="' + cls + '" value="' + esc(L.map(a => a.full).join('\n')) + '">'
-      + '<div class="rw-ph-hd"><span class="rw-ph-ic">' + RW_MEDIA + '</span><span class="rw-ph-tx"><b>عکس و فیلم</b><small>از دوربین یا گالری · چند عکس و فیلم با هم</small></span>'
+      + '<div class="rw-ph-hd"><span class="ict m rw-ph-ic">' + RW_MEDIA + '</span><span class="rw-ph-tx"><b>عکس و فیلم</b><small>از دوربین یا گالری · چند عکس و فیلم با هم</small></span>'
       + '<span class="rw-ph-bt"><button type="button" class="rw-ph-cam" data-rwcam="1">' + UP_I.cam + '<span>دوربین</span></button>'
       + '<button type="button" class="rw-ph-add">' + RW_GAL + '<span>گالری</span></button></span></div>'
       + '<div class="rw-ph-l">' + L.map(rwPhItem).join('') + '<button type="button" class="rw-ph-more rw-ph-add" aria-label="افزودن عکس یا فیلم" title="افزودن عکس یا فیلم">' + RW_PLUS + '</button></div>'

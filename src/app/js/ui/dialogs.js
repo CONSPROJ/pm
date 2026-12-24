@@ -53,7 +53,7 @@
     if(!bg){ alert(text); return; }
     document.getElementById('msgModalTitle').textContent = title || (type === 'ok' ? 'انجام شد' : 'خطا');
     bg.setAttribute('data-dtype', type || 'err');
-    document.getElementById('msgModalIcon').textContent = type === 'ok' ? '✓' : (type === 'warn' ? '!' : '✕');
+    document.getElementById('msgModalIcon').innerHTML = icon(type === 'ok' ? 'check' : type === 'warn' ? 'warning' : 'x');
     document.getElementById('msgModalText').textContent = text || '';
     document.getElementById('msgModalAcc').hidden = !/^(دسترسی|اجازه) ندارید/.test(title || '');
     bg.hidden = false;
@@ -276,9 +276,7 @@
       });
       document.body.appendChild(b);
     }
-    b.innerHTML = '<button type="button" class="nb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
-      + '<span>' + esc(top.label) + '</span></button>'
-      + '<button type="button" class="nb-x" aria-label="بستن نوار بازگشت"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>';
+    b.innerHTML = '<button type="button" class="nb-go">' + icon('caret-right') + '<span>' + esc(top.label) + '</span></button><button type="button" class="nb-x" aria-label="بستن نوار بازگشت">' + icon('x', 'xi') + '</button>';
     b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   }
   /* با رفتن به زبانهٔ دیگری با دست، بازگشتِ قدیمی معنایی ندارد */

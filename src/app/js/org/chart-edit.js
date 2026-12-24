@@ -3,7 +3,7 @@
   /* پنجره‌های چارت یکدست — سربرگ ثابت با بستن، بدنهٔ پیمایشی، نوار دکمه‌های ثابت پایین؛ بخش‌های بلند تاشو؛ پیش‌نمایش جای گرهٔ تازه */
   function ogPopDress(pop, closeAttr){
     pop.classList.add('ogc-pop2');
-    const hd = pop.querySelector('.ogc-poph'); if(hd && !hd.querySelector('.ogp-x')) hd.insertAdjacentHTML('beforeend', '<button type="button" class="ico-btn ogp-x" ' + closeAttr + ' aria-label="بستن" title="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>');
+    const hd = pop.querySelector('.ogc-poph'); if(hd && !hd.querySelector('.ogp-x')) hd.insertAdjacentHTML('beforeend', '<button type="button" class="ico-btn ogp-x" ' + closeAttr + ' aria-label="بستن" title="بستن">' + icon('x', 'xi') + '</button>');
     const f = pop.querySelector('.ogp-f'); if(!f) return;
     const fa = f.querySelector(':scope > .ogp-fa'); if(fa) f.appendChild(fa);
     const fold = (el, title, open) => { if(!el || el.closest('details.ogp-dt')) return; const d = document.createElement('details'); d.className = 'ogp-dt'; if(open) d.open = true; d.innerHTML = '<summary>' + title + '</summary>'; el.parentNode.insertBefore(d, el); d.appendChild(el); };

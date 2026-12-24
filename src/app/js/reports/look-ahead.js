@@ -57,7 +57,7 @@
     const L = laItems();
     const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const fls = BUILDING.map(f => f.key);
-    m.querySelector('.la-tools').innerHTML = '<label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
+    m.querySelector('.la-tools').innerHTML = '<label class="la-q">' + icon('magnifying-glass') + '<input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
       + '<select data-laside><option value="">همهٔ انواع کار</option>' + sides.map(s => '<option' + (LA.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>'
       + '<select data-lafl><option value="">همهٔ طبقات</option>' + fls.map(k => '<option value="' + esc(k) + '"' + (LA.fl === k ? ' selected' : '') + '>' + esc(floorLabel(k)) + '</option>').join('') + '</select>'
       + '<button type="button" class="la-only' + (LA.only ? ' on' : '') + '" data-laonly>فقط نیازمند پیگیری</button>';
@@ -70,10 +70,7 @@
   function laOpen(){
     let m = document.getElementById('laModal');
     if(!m){ m = document.createElement('div'); m.id = 'laModal'; m.className = 'modal-bg la-bg'; m.hidden = true;
-      m.innerHTML = '<div class="modal la-m" role="dialog" aria-modal="true" aria-label="برنامهٔ سه‌هفته‌ای"><div class="modal-head la-h"><span class="la-hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3M9.5 14h5M7 17.5h3"/></svg></span>'
-        + '<span class="la-ht"><b>برنامهٔ سه‌هفتهٔ آینده</b><small>کارهای پیش رو و آمادگی هرکدام: نقشه، مانع و نیرو</small></span>'
-        + '<button type="button" class="xlh-b" data-lapdf>چاپ / PDF</button><button type="button" class="xlh-b" data-laxls data-rpxl="1">اکسل</button><button type="button" class="x" data-lax aria-label="بستن">×</button></div>'
-        + '<div class="modal-body la-body"><div class="la-tools"></div><div class="la-sum"></div><div class="la-board"></div></div></div>';
+      m.innerHTML = '<div class="modal la-m" role="dialog" aria-modal="true" aria-label="برنامهٔ سه‌هفته‌ای"><div class="modal-head la-h"><span class="ict la-hic">' + icon('calendar-dots') + '</span><span class="la-ht"><b>برنامهٔ سه‌هفتهٔ آینده</b><small>کارهای پیش رو و آمادگی هرکدام: نقشه، مانع و نیرو</small></span><button type="button" class="xlh-b" data-lapdf>چاپ / PDF</button><button type="button" class="xlh-b" data-laxls data-rpxl="1">اکسل</button><button type="button" class="x" data-lax aria-label="بستن">×</button></div><div class="modal-body la-body"><div class="la-tools"></div><div class="la-sum"></div><div class="la-board"></div></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click', e => {
         if(e.target === m || e.target.closest('[data-lax]')){ m.hidden = true; return; }

@@ -2,7 +2,7 @@
      هر دسته‌ای که سنجاق شود بالای فهرست می‌آید؛ روی همین دستگاه می‌ماند. */
   const ADM_PIN_KEY = 'siteLogM.admPins.v1';
   const admPins = () => { try{ return JSON.parse(localStorage.getItem(ADM_PIN_KEY) || '[]') || []; }catch(e){ return []; } };
-  const ADM_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+  const ADM_PIN_SVG = icon('star');
   function ADM_PIN_BTN(k){ return '<button type="button" class="acat-pin" data-admpin="' + k + '" title="سنجاق به بالای فهرست" aria-label="سنجاق">' + ADM_PIN_SVG + '</button>'; }
   function admPinApply(){
     const box = document.getElementById('admCats'); if(!box) return;
@@ -28,31 +28,17 @@
       /* «فعالیت عمومی» دیگر جزو اسناد نیست (کاشی، لانچر، نوار پرش) */
       + ADM_ORDER.map(k => {
           const lb = k === 'chore' ? 'فعالیت عمومی' : KIND_LABEL[k];
-          const ic = k === 'chore'
-            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 001 1h3l5 4V5L8 9H5a1 1 0 00-1 1z"/><path d="M17.5 8.5a5 5 0 010 7"/></svg>'
-            : (ADM_SEC_ICON[k] || '');
           return '<div class="acat c-' + k + '" data-admcat="' + k + '" role="tab" tabindex="0">'
-            + '<span class="acat-ic">' + ic + '</span>'
+            + '<span class="ict m acat-ic">' + secI(k) + '</span>'
             + '<span class="acat-tx"><b>' + lb + '</b><small data-acsub="' + k + '">…</small></span>'
             + '<span class="acat-last" data-aclast="' + k + '"></span>'
             + '<span class="acat-n" data-acn="' + k + '">…</span>'
             + '<button type="button" class="acat-add" data-admquick="' + k + '" title="ثبت ' + lb + ' تازه" aria-label="ثبت ' + lb + ' تازه">+</button>'
             + ADM_PIN_BTN(k) + '</div>';
         }).join('')
-      + '<div class="acat c-all" data-admcat="all" role="tab" tabindex="0">'
-      +   '<span class="acat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M8.5 9.5V20M14.5 9.5V20"/></svg></span>'
-      +   '<span class="acat-tx"><b>همهٔ اسناد</b><small>جدول جامع همهٔ انواع</small></span>'
-      +   '<span class="acat-last"></span><span class="acat-n" data-acn="all">…</span>' + ADM_PIN_BTN('all') + '</div>'
+      + '<div class="acat c-all" data-admcat="all" role="tab" tabindex="0"><span class="ict m acat-ic">' + icon('table') + '</span><span class="acat-tx"><b>همهٔ اسناد</b><small>جدول جامع همهٔ انواع</small></span><span class="acat-last"></span><span class="acat-n" data-acn="all">…</span>' + ADM_PIN_BTN('all') + '</div>'
       /* ترنسمیتال — بخش جدای اسناد (همهٔ ارسال‌های رسمی مدارک)؛ در آرشیو هم زبانه دارد */
-      + '<div class="acat c-trn" data-admcat="trn" role="tab" tabindex="0">'
-      +   '<span class="acat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></span>'
-      +   '<span class="acat-tx"><b>ترنسمیتال</b><small data-acsub="trn">ارسال رسمی مدارک</small></span>'
-      +   '<span class="acat-last"></span><span class="acat-n" data-acn="trn">…</span>'
-      +   '<button type="button" class="acat-add" data-arctrnnew="1" title="ترنسمیتال تازه" aria-label="ترنسمیتال تازه">+</button>' + ADM_PIN_BTN('trn') + '</div>'
-      + '<div class="acat c-archive" data-admcat="archive" role="tab" tabindex="0">'
-      +   '<span class="acat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5a1.5 1.5 0 001.5 1.5h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/></svg></span>'
-      +   '<span class="acat-tx"><b>آرشیو</b><small data-acsub="archive">همهٔ فایل‌ها و فرم‌ها</small></span>'
-      +   '<span class="acat-last"></span><span class="acat-n" data-acn="archive">…</span>' + ADM_PIN_BTN('archive') + '</div>'
+      + '<div class="acat c-trn" data-admcat="trn" role="tab" tabindex="0"><span class="ict m acat-ic">' + icon('paper-plane-tilt') + '</span><span class="acat-tx"><b>ترنسمیتال</b><small data-acsub="trn">ارسال رسمی مدارک</small></span><span class="acat-last"></span><span class="acat-n" data-acn="trn">…</span><button type="button" class="acat-add" data-arctrnnew="1" title="ترنسمیتال تازه" aria-label="ترنسمیتال تازه">+</button>' + ADM_PIN_BTN('trn') + '</div><div class="acat c-archive" data-admcat="archive" role="tab" tabindex="0"><span class="ict m acat-ic">' + icon('archive') + '</span><span class="acat-tx"><b>آرشیو</b><small data-acsub="archive">همهٔ فایل‌ها و فرم‌ها</small></span><span class="acat-last"></span><span class="acat-n" data-acn="archive">…</span>' + ADM_PIN_BTN('archive') + '</div>'
       + '</div>'
       + admExportBarHtml()
       + '<section class="adm-sec adm-chore" id="secAdmchore">'
@@ -77,7 +63,7 @@
       + ADM_ORDER.map(k =>
           '<section class="adm-sec adm-'+k+'" id="secAdm'+k+'">'
           + '<button type="button" class="adm-sec-head">'
-          +   '<span class="adm-sec-badge">' + (ADM_SEC_ICON[k] || '') + '</span>'
+          +   '<span class="ict s adm-sec-badge">' + secI(k) + '</span>'
           +   '<h3>'+KIND_LABEL[k]+'</h3>'
           +   '<span class="n last-no" id="admLast-'+k+'"></span>'
           +   '<span class="n" id="admCount-'+k+'">…</span>'
@@ -171,10 +157,10 @@
   window.arcGenFor = name => { try{
     const k = normName(ctrCanon(name)); const L = (arc.gen || []).filter(f => f.p && normName(ctrCanon(f.p)) === k).sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
     if(!L.length) return '';
-    const I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>';
+    const I = icon('file');
     return '<section class="ctg"><div class="ctg-h"><b>اسناد عمومی</b><em>' + toFa(L.length) + '</em><button type="button" class="ctg-all" data-ctgall="' + esc(name) + '">همه در آرشیو ›</button></div><div class="ctg-l">'
       + L.slice(0, 12).map(f => { let A = []; try{ A = f.f ? attachList(f.f) : []; }catch(e){}
-          return '<div class="ctg-c"' + (A.length ? ' data-fvl="' + esc(f.f) + '" data-fvtitle="' + esc(f.t) + '"' : '') + '><span class="ctg-ic">' + I + '</span><span class="ctg-tx"><b>' + esc(f.t) + '</b><small>' + esc([f.ty || 'سایر', f.d ? toFa(f.d) : ''].filter(Boolean).join(' · ')) + '</small>'
+          return '<div class="ctg-c"' + (A.length ? ' data-fvl="' + esc(f.f) + '" data-fvtitle="' + esc(f.t) + '"' : '') + '><span class="ict m ctg-ic">' + I + '</span><span class="ctg-tx"><b>' + esc(f.t) + '</b><small>' + esc([f.ty || 'سایر', f.d ? toFa(f.d) : ''].filter(Boolean).join(' · ')) + '</small>'
             + (f.nt ? '<i>' + esc(String(f.nt).slice(0, 120)) + '</i>' : '') + '</span>'
             + (A.length ? '<span class="ctg-fs">' + A.slice(0, 4).map((x, i) => '<button type="button" class="ctg-f" data-fv="' + i + '" title="' + esc(x.name) + '">' + esc(String(x.ext || 'فایل').toUpperCase()) + '</button>').join('') + (A.length > 4 ? '<i>+' + toFa(A.length - 4) + '</i>' : '') + '</span>' : '<span class="ctg-nf">بی‌فایل</span>')
             + '</div>'; }).join('') + '</div>' + (L.length > 12 ? '<small class="ctg-more">' + toFa(L.length - 12) + ' سند دیگر در آرشیو</small>' : '') + '</section>';
@@ -219,8 +205,8 @@
           + '<input type="text" data-arbf="p" list="contractorList" value="' + esc(r.p || '') + '">'
           + '<input type="text" class="date-in" data-arbf="d" value="' + esc(r.d ? toFa(r.d) : '') + '" placeholder="امروز">'
           + '<input type="text" data-arbf="nt" value="' + esc(r.nt || '') + '">'
-          + '<span class="arb-fn" title="' + esc(r.file ? r.file.name : '') + '">' + (r.file ? esc(r.file.name) + (r.pr != null && r.st !== 'ok' ? ' <i>' + toFa(r.pr) + '٪</i>' : '') : '<em>بدون فایل</em>') + (r.st === 'ok' ? ' ✓' : r.st === 'err' ? ' ✕' : '') + '</span>'
-          + '<button type="button" class="arb-x" data-arbdel="' + i + '" aria-label="حذف"' + (busy ? ' disabled' : '') + '><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>').join('') + '</div>' : '')
+          + '<span class="arb-fn" title="' + esc(r.file ? r.file.name : '') + '">' + (r.file ? esc(r.file.name) + (r.pr != null && r.st !== 'ok' ? ' <i>' + toFa(r.pr) + '٪</i>' : '') : '<em>بدون فایل</em>') + (r.st === 'ok' ? ' ' + icon('check') : r.st === 'err' ? ' ' + icon('x') : '') + '</span>'
+          + '<button type="button" class="arb-x" data-arbdel="' + i + '" aria-label="حذف"' + (busy ? ' disabled' : '') + '>' + icon('x', 'xi') + '</button></div>').join('') + '</div>' : '')
       + '<div class="arc-nacts"><button type="button" class="dz-b pri" data-arbsave="1"' + (busy || !R.length ? ' disabled' : '') + '>' + (busy ? 'در حال بارگذاری…' : 'ذخیرهٔ ' + toFa(R.length) + ' سند') + '</button><button type="button" class="dz-b" data-arbulk="0"' + (busy ? ' disabled' : '') + '>بستن</button></div></div>';
   }
   function arcBulkAddFiles(list){ const B = arc.bulk; if(!B) return;
@@ -298,7 +284,7 @@
           + '<div class="arc-nacts"><button type="button" class="dz-b pri" data-arcgsave="1">ذخیرهٔ سند</button><button type="button" class="dz-b" data-arcgadd="0">انصراف</button></div></div>' : '')
       + (L.length ? '<div class="arc-gl">' + L.map(f => { let A = []; try{ A = f.f ? attachList(f.f) : []; }catch(e){}
           return '<div class="arc-form arc-g"><div class="arc-fh"><b>' + esc(f.t) + '</b><em class="arc-gty">' + esc(f.ty || 'سایر') + '</em>'
-            + ((isAdminUser() || nameKey(f.by) === nameKey(me)) ? '<button type="button" class="arc-fdel" data-arcgdel="' + esc(f.id) + '" title="حذف" aria-label="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '') + '</div>'
+            + ((isAdminUser() || nameKey(f.by) === nameKey(me)) ? '<button type="button" class="arc-fdel" data-arcgdel="' + esc(f.id) + '" title="حذف" aria-label="حذف">' + icon('x', 'xi') + '</button>' : '') + '</div>'
             + '<small class="arc-gm">' + esc([f.p, f.d ? toFa(f.d) : '', f.by ? 'ثبت: ' + f.by : ''].filter(Boolean).join(' · ')) + '</small>'
             + (f.nt ? '<p class="arc-gnt">' + esc(f.nt) + '</p>' : '') + A.map(a => attachItemHtml(a, false)).join('') + '</div>'; }).join('') + '</div>'
         : '<div class="arc-none"><b>' + (L0.length ? 'سندی با این فیلتر نیست' : 'هنوز سند عمومی ثبت نشده') + '</b><small>مدارک پیمانکاران، بیمه‌نامه، ضمانت‌نامه، مجوزها و هر مدرک دیگر را با عنوان، نوع و شرح اینجا نگه دارید.</small></div>');
@@ -346,18 +332,16 @@
     const exOf = a => String(a.ext || (clean(a.name).match(/\.([a-z0-9]{2,5})$/i) || [])[1] || (String(a.url || '').match(/\.([a-z0-9]{2,5})(?:$|[?#])/i) || [])[1] || '').toLowerCase();
     const extLb = a => { const e = exOf(a); return e ? e.toUpperCase().slice(0, 4) : 'FILE'; };
     const kOf = a => { const e = exOf(a); return /dwg|dxf/.test(e) ? 'cad' : ATT_KIND(e); };
-    const KC = {statement:'#2f6f8f', contract:'#b0631c', minute:'#b8456b', letter:'#2a8a6a', design:'#6d5bb5'};
     const side = '<aside class="arc-side">'
-      + '<div class="arc-sg"><h6>نوع سند</h6>' + kinds.map(([k, t]) => '<button type="button" data-arck="' + k + '" class="arc-sf' + (arc.k === k ? ' on' : '') + '" style="--kc:' + (KC[k] || 'var(--sky)') + '"><i></i><span>' + t + '</span><em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
-      + (tyOpts.length > 2 ? '<div class="arc-sg"><h6>نوع فایل</h6>' + tyOpts.map(([t, l]) => '<button type="button" data-arctyb="' + t + '" class="arc-sf ft' + ((arc.t || '') === t ? ' on' : '') + '"><b class="arc-ft k-' + (t || 'all') + '">' + (t ? esc(l.slice(0, 4)) : '★') + '</b><span>' + l + '</span><em>' + toFa(t ? tc(t) : F.length) + '</em></button>').join('') + '</div>' : '')
+      + '<div class="arc-sg"><h6>نوع سند</h6>' + kinds.map(([k, t]) => '<button type="button" data-arck="' + k + '" class="arc-sf' + (k ? ' c-' + k : '') + (arc.k === k ? ' on' : '') + '"><i></i><span>' + t + '</span><em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
+      + (tyOpts.length > 2 ? '<div class="arc-sg"><h6>نوع فایل</h6>' + tyOpts.map(([t, l]) => '<button type="button" data-arctyb="' + t + '" class="arc-sf ft' + ((arc.t || '') === t ? ' on' : '') + '"><b class="arc-ft k-' + (t || 'all') + '">' + (t ? esc(l.slice(0, 4)) : icon('stack')) + '</b><span>' + l + '</span><em>' + toFa(t ? tc(t) : F.length) + '</em></button>').join('') + '</div>' : '')
       + '</aside>';
     const tools = '<div class="arc-tools"><label class="arc-q">' + CTX_I.search + '<input type="search" data-arcq placeholder="جست‌وجوی نام فایل، شماره، طرف…" value="' + esc(arc.q) + '"></label>'
       + '<label class="arc-so"><span>ترتیب</span><select data-arcso="1" data-nons="1" data-ui="sort">' + [['new', 'تازه‌ترین'], ['old', 'قدیمی‌ترین'], ['name', 'نام']].map(([v, l]) => '<option value="' + v + '"' + (S === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>'
-      + '<span class="arc-vw" role="group" aria-label="نما"><button type="button" data-arcv="list" class="' + (arc.v !== 'grid' ? 'on' : '') + '" title="فهرست" aria-label="نمای فهرست"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>'
-      +   '<button type="button" data-arcv="grid" class="' + (arc.v === 'grid' ? 'on' : '') + '" title="کاشی" aria-label="نمای کاشی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></span></div>';
+      + '<span class="arc-vw" role="group" aria-label="نما"><button type="button" data-arcv="list" class="' + (arc.v !== 'grid' ? 'on' : '') + '" title="فهرست" aria-label="نمای فهرست">' + icon('list-bullets') + '</button><button type="button" data-arcv="grid" class="' + (arc.v === 'grid' ? 'on' : '') + '" title="کاشی" aria-label="نمای کاشی">' + icon('squares-four') + '</button></span></div>';
     /* چیپ‌های گوشی (ستون کناری روی گوشی پنهان است) */
     const chips = '<div class="arc-chips">' + kinds.map(([k, t]) => '<button type="button" data-arck="' + k + '" class="' + (arc.k === k ? 'on' : '') + '">' + t + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>';
-    const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE = icon('eye');
     const acts = f => '<span class="arx-acts"><button type="button" class="arx-b" data-arcgo="' + esc(f.kind) + '|' + esc(f.id) + '" title="باز کردن سند ' + esc(KIND_LABEL[f.kind]) + '">' + UP_I.open.replace('<svg', '<svg style="transform:scaleX(-1)"') + '</button>'
       + '<a class="arx-b" href="' + esc(f.a.url) + '" target="_blank" rel="noopener" title="باز کردن فایل">' + EYE + '</a>'
       + '<a class="arx-b dl" href="' + esc(attachDownloadUrl(f.a)) + '" download="' + esc(f.a.name) + '" target="_blank" rel="noopener" title="دانلود">' + UP_I.dl + '</a></span>';
@@ -423,12 +407,11 @@
   function trnRender(){ const box = document.getElementById('trnBody'); if(!box) return; const A = window.ibTrAll ? window.ibTrAll() : [];
     const nd = A.reduce((a, o) => a + o.docs.length, 0), q = A.filter(o => o.st === 'q').length, wm = A.filter(o => window.ibTrWaitMe(o)).length, ok = A.filter(o => o.st === 'ok').length, no = A.filter(o => o.st === 'no').length;
     const today = toEn(todayShamsi()), late = A.filter(o => o.st === 'q' && o.due && toEn(normDate(o.due) || o.due) < today).length;
-    const G = d => svgIc(d, 2);
-    const kp = (cls, n, t, ic, f) => '<button type="button" class="arh-k ' + cls + (f != null && trnSt.ts === f ? ' on' : '') + '"' + (f != null ? ' data-trnts="' + f + '"' : '') + '><i>' + G(ic) + '</i><span><b>' + toFa(n) + '</b><small>' + t + '</small></span></button>';
-    box.innerHTML = '<section class="arh trh"><div class="arh-t"><span class="arh-ic">' + G('<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>') + '</span><div><h3>ترنسمیتال‌ها</h3><p>همهٔ ارسال‌های رسمی مدارک و نقشه‌ها: شماره، هدف ارسال، مهلت پاسخ و نتیجهٔ بررسی هر مدرک</p></div></div>'
-      + '<div class="arh-ks">' + kp('k-all', A.length, 'ترنسمیتال', '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>', '') + kp('k-mon', wm, 'منتظر شما', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'me')
-      +   kp('k-off', q, 'در صف بررسی', '<path d="M4 6h16M4 12h10M4 18h7"/>', 'q') + kp('k-img', ok, 'تأیید شده', '<path d="M5 12l5 5 9-10"/>', 'ok') + kp('k-pdf', no, 'رد / برگشتی', '<path d="M6 6l12 12M18 6L6 18"/>', 'no')
-      +   kp('k-cad', late ? late : nd, late ? 'مهلت گذشته' : 'مدرک ارسال‌شده', late ? '<path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/>' : '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>', late ? null : null) + '</div></section>'
+    const kp = (cls, n, t, ic, f) => '<button type="button" class="arh-k ' + cls + (f != null && trnSt.ts === f ? ' on' : '') + '"' + (f != null ? ' data-trnts="' + f + '"' : '') + '><i>' + icon(ic) + '</i><span><b>' + toFa(n) + '</b><small>' + t + '</small></span></button>';
+    box.innerHTML = '<section class="arh trh"><div class="arh-t"><span class="ict l arh-ic">' + icon('paper-plane-tilt') + '</span><div><h3>ترنسمیتال‌ها</h3><p>همهٔ ارسال‌های رسمی مدارک و نقشه‌ها: شماره، هدف ارسال، مهلت پاسخ و نتیجهٔ بررسی هر مدرک</p></div></div>'
+      + '<div class="arh-ks">' + kp('k-all', A.length, 'ترنسمیتال', 'paper-plane-tilt', '') + kp('k-mon', wm, 'منتظر شما', 'clock', 'me')
+      +   kp('k-off', q, 'در صف بررسی', 'text-align-right', 'q') + kp('k-img', ok, 'تأیید شده', 'check', 'ok') + kp('k-pdf', no, 'رد / برگشتی', 'x', 'no')
+      +   kp('k-cad', late ? late : nd, late ? 'مهلت گذشته' : 'مدرک ارسال‌شده', late ? 'warning-circle' : 'file', late ? null : null) + '</div></section>'
       + arcTrnHtml(trnSt, 'trn');
     trnCount(); }
   window.trnRender = trnRender;
@@ -445,12 +428,12 @@
     const groups = Array.from(new Set(arc.forms.map(f => f.g || 'سایر'))).sort((a, b) => a.localeCompare(b, 'fa'));
     const L = arc.forms.filter(f => (!arc.fg || (f.g || 'سایر') === arc.fg) && (!q || arcNorm([f.t, f.g, f.nt, f.by].join(' ')).indexOf(q) !== -1));
     const ext = a => String(a && a.ext || '').toLowerCase(), kOf = a => /dwg|dxf/.test(ext(a)) ? 'cad' : ATT_KIND(ext(a));
-    const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE = icon('eye');
     const card = f => { let A = []; try{ A = attachList(f.f); }catch(e){} const a = A[0] || {}; const k = kOf(a), canDel = isAdminUser() || nameKey(f.by) === nameKey(me);
       return '<article class="afm up-it k-' + k + (String(f.id || f.t) === arc.hi ? ' hi' : '') + '" data-arcfid="' + esc(f.id || f.t) + '" data-url="' + esc(a.full || '') + '" data-fvl="' + esc(String(f.f || '')) + '" data-fvtitle="' + esc(f.t || '') + '">'
         + '<div class="afm-top"><span class="afm-badge">' + esc((ext(a) || 'FILE').toUpperCase().slice(0, 4)) + '</span>'
         +   '<span class="afm-g">' + esc(f.g || 'سایر') + '</span>'
-        +   (canDel ? '<button type="button" class="afm-del" data-arcdel="' + esc(f.id) + '" title="حذف فرم" aria-label="حذف فرم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '') + '</div>'
+        +   (canDel ? '<button type="button" class="afm-del" data-arcdel="' + esc(f.id) + '" title="حذف فرم" aria-label="حذف فرم">' + icon('x') + '</button>' : '') + '</div>'
         + '<h4>' + esc(f.t) + '</h4>'
         + (f.nt ? '<p>' + esc(f.nt) + '</p>' : '')
         + '<div class="afm-meta">' + (f.by ? avatarHtml(f.by, 'xs', true) + '<span>' + esc(String(f.by).replace(/^(آقای|خانم)\s+/, '')) + '</span>' : '') + (f.d ? '<em>' + esc(toFa(f.d)) + '</em>' : '') + (A.length > 1 ? '<em>' + toFa(A.length) + ' فایل</em>' : '') + '</div>'
@@ -479,10 +462,10 @@
     const F0 = arcFiles(), ty = t => F0.filter(f => ATT_KIND(String(f.a.ext || '').toLowerCase()) === t || (t === 'cad' && /dwg|dxf/i.test(f.a.ext || ''))).length;
     const ym = toEn(todayShamsi()).slice(0, 7), mon = F0.filter(f => toEn(normDate(f.date) || '').slice(0, 7) === ym).length;
     const kp = (cls, n, t, ic) => '<div class="arh-k ' + cls + '"><i>' + ic + '</i><span><b>' + toFa(n) + '</b><small>' + t + '</small></span></div>';
-    const IC = {all:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg>', pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>',
-      img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>', cad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>',
-      off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', mon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
-    const hero = '<section class="arh"><div class="arh-t"><span class="arh-ic">' + IC.all + '</span><div><h3>آرشیو پروژه</h3><p>همهٔ فایل‌های پیوست اسناد، فرم‌های خام، اسناد عمومی و عکس‌های پیشرفت در یک جا</p></div></div>'
+    const IC = {all:icon('archive'), pdf:icon('file'),
+      img:icon('image'), cad:icon('buildings'),
+      off:icon('file-text'), mon:icon('calendar-blank')};
+    const hero = '<section class="arh"><div class="arh-t"><span class="ict l arh-ic">' + IC.all + '</span><div><h3>آرشیو پروژه</h3><p>همهٔ فایل‌های پیوست اسناد، فرم‌های خام، اسناد عمومی و عکس‌های پیشرفت در یک جا</p></div></div>'
       + '<div class="arh-ks">' + kp('k-all', F0.length, 'فایل در آرشیو', IC.all) + kp('k-pdf', ty('pdf'), 'PDF', IC.pdf) + kp('k-img', ty('img'), 'تصویر', IC.img) + kp('k-cad', ty('cad'), 'نقشه', IC.cad)
       +   kp('k-off', ty('xls') + ty('doc'), 'اکسل و ورد', IC.off) + kp('k-mon', mon, 'این ماه', IC.mon) + '</div></section>';
     box.innerHTML = hero + '<div class="arc-tabs" role="tablist"><button type="button" data-arctab="files" class="' + (arc.tab === 'files' ? 'on' : '') + '">فایل‌ها <em>' + toFa(nF) + '</em></button>'

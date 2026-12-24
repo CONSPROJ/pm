@@ -184,8 +184,7 @@
       + '<b class="ct-sld-th" role="slider" tabindex="0" aria-label="بازهٔ زمانی" aria-valuemin="0" aria-valuemax="' + (n - 1) + '" aria-valuenow="' + ix + '" aria-valuetext="' + esc(cur[1]) + '"></b></div>'
       + '<div class="ct-sld-lb">' + CT_RANGES.map(([m, lb, h], k) => '<button type="button" class="ctr' + (m === cur[0] ? ' on' : '') + '" data-ctrange="' + m + '" style="--k:' + k + '" title="' + esc(lb) + ' — ' + esc(h) + '">' + (CT_RSHORT[m] || lb) + '</button>').join('')
       /* بازهٔ دلخواه (از … تا …) کنار بازه‌های آماده */
-      +   '<button type="button" class="ctr ctr-cus" data-ctcus title="بازهٔ دلخواه — از تاریخ … تا تاریخ …"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>دلخواه</span></button>'
-      + '</div></div>';
+      +   '<button type="button" class="ctr ctr-cus" data-ctcus title="بازهٔ دلخواه — از تاریخ … تا تاریخ …">' + icon('calendar-blank') + '<span>دلخواه</span></button></div></div>';
   };
   (function(){
     const N = () => CT_RANGES.length;
@@ -245,7 +244,7 @@
     });
   }, true);
   /* کارت «پیشرفت کار» زیر نمودار نیروی کارگاه (خلاصهٔ کارت پیمانکار؛ دسکتاپ و گوشی) */
-  const PRG_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/></svg>';
+  const PRG_I = icon('chart-line-up');
   function ctPrgChart(S){
     /* محور افقی: زمان واقعی صورت‌وضعیت‌ها (نه فاصلهٔ برابر)؛ محور عمودی ۰ تا ۱۰۰٪؛ خط پله‌ای تجمعی با سطح زیرش */
     const W = 600, H = 150;

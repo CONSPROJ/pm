@@ -6,12 +6,12 @@
      تنظیمات در cfg: qrOnly (ثبت خودم فقط با QR)، geo: {la, lo, r} */
   const AXQ_ROT = 45000, AXQ_TTL = 150000;
   const AXQ_I = {
-    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5M20.5 14v.01M14 20.5h.01M17.5 17.5h3v3h-3z"/></svg>',
-    scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg>',
-    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    qr: icon('qr-code'),
+    scan: icon('scan'),
+    pin: icon('map-pin'),
+    ok: icon('check'),
+    bad: icon('warning-circle'),
+    x: icon('x')
   };
   const axqCanSt = () => attCanR() || attCanE();
   const axqCanUse = () => attCanS() || axP('att.qr');
@@ -61,7 +61,7 @@
     const m = document.createElement('div'); m.id = 'axqM'; m.className = 'axq-bg';
     let pjn = ''; try{ pjn = (pjCur() || {}).name || ''; }catch(e){}
     m.innerHTML = '<div class="axq">'
-      + '<div class="axq-hd"><span class="axq-ic">' + AXQ_I.qr + '</span><span class="axq-tt"><b>ورود و خروج با QR</b><small>' + esc(pjn) + '</small></span><button type="button" class="axq-x" data-axqx="1" aria-label="بستن">' + AXQ_I.x + '<span>بستن ایستگاه</span></button></div>'
+      + '<div class="axq-hd"><span class="ict axq-ic">' + AXQ_I.qr + '</span><span class="axq-tt"><b>ورود و خروج با QR</b><small>' + esc(pjn) + '</small></span><button type="button" class="axq-x" data-axqx="1" aria-label="بستن">' + AXQ_I.x + '<span>بستن ایستگاه</span></button></div>'
       + '<div class="axq-main"><div class="axq-qrw"><div class="axq-qr"><div class="axq-ld"></div></div><div class="axq-bar"><i></i></div><small class="axq-hint">با دوربین گوشی کد را اسکن کنید؛ ورود یا خروج شما با ساعت همین لحظه ثبت می‌شود.</small></div>'
       + '<div class="axq-side"><div class="axq-clk"><b></b><small>' + esc(axLong(axToday())) + '</small></div><div class="axq-sum"></div><div class="axq-feed"></div></div></div>'
       + '<div class="axq-st"></div></div>';

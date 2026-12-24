@@ -47,7 +47,7 @@
       + (all && root ? '<p class="axs-td">برای «کل پروژه» باید فایل party_access.sql یک بار روی سرور اجرا شده باشد.</p>' : '')
       + axpH('بخش‌ها') + '<div class="axs-rows">' + ACC_MODULES.map(([m, mt, ds]) => { const S = axpState(t, m), op = axs.popen === t + '|' + m, nt = [S.D.x ? (std ? 'پیش‌فرض: ' : 'سفارشی: ') + toFa(S.D.on) + ' از ' + toFa(S.D.of) + ' اجازه' : '', S.dir.size && !all && AXP_WHOLE.indexOf(m) !== -1 ? 'با «فقط سهم تیم خودش» خالی می‌ماند' : ''].filter(Boolean).join(' · ');
           return '<div class="axs-r p"><span class="axs-rt"><b>' + esc(mt) + '</b><small>' + esc(ds) + '</small>' + (nt ? '<small class="axs-nt">' + nt + '</small>' : '') + '</span>' + axsSeg(t, m, S, 'data-axpd', m === 'admin' ? 2 : 3)
-            + '<button type="button" class="axs-x" data-axpopen="' + m + '" aria-expanded="' + op + '" title="ریز اجازه‌ها" aria-label="ریز اجازه‌های ' + esc(mt) + '">' + svgIcA2('<path d="M6 9l6 6 6-6"/>') + '</button>' + (op ? axsCapsHtml(t, m, S, false, 'data-axpcap') : '') + '</div>'; }).join('') + '</div>'
+            + '<button type="button" class="axs-x" data-axpopen="' + m + '" aria-expanded="' + op + '" title="ریز اجازه‌ها" aria-label="ریز اجازه‌های ' + esc(mt) + '">' + icon('caret-down') + '</button>' + (op ? axsCapsHtml(t, m, S, false, 'data-axpcap') : '') + '</div>'; }).join('') + '</div>'
       + axpDocsHtml(t) : '') + '</section>';
   };
   document.addEventListener('click', async e => { if(!e.target.closest) return;

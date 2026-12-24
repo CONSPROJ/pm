@@ -217,11 +217,7 @@
       /* کارهای نادر پشت سه‌نقطه می‌روند تا سربرگ یک خط بماند و
          دکمه‌ها پایین نیفتند. */
       +     ((id && editable)
-            ? '<button type="button" class="ico-btn acts-more" title="کارهای بیشتر" '
-              + 'aria-label="کارهای بیشتر">'
-              + '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/>'
-              + '<circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
-              + '</button>' : '')
+            ? '<button type="button" class="ico-btn acts-more" title="کارهای بیشتر" aria-label="کارهای بیشتر">' + icon('dots-three') + '</button>' : '')
       /* فایل سند در نوار دفتری می‌نشیند؛ فقط صورتجلسه و طراحی (بی‌نوار) در سربرگ */
       +     ((id && (kind === 'minute' || kind === 'design')) ? admDlBtnHtml(kind, r, 'adm-hdl') : '')
       +     ((id && kind === 'contract' && !String(pick(r,AD.cAdd) || '').trim() && (() => { try{ return canEditAdm(kind, r); }catch(e){ return false; } })())
@@ -643,12 +639,9 @@
         + '<input type="hidden" class="a-rvWho" value="' + esc((cur || []).join('|')) + '">'
         + '<div class="rvw2-sel">' + rvwSelHtml(cur || []) + '</div>'
         + '<small class="rvw2-lock">برای انتخاب مسئولین، اول مرحلهٔ «بررسی داخلی» را در مسیر بالا انتخاب کنید.</small>'
-        + '<button type="button" class="rvw2-tg" data-rvtg="1"' + (off ? ' disabled' : '') + ' aria-expanded="' + (on.size || off ? 'false' : 'true') + '">'
-        +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-        +   '<span>' + (on.size ? 'افزودن یا تغییر مسئولین' : 'انتخاب از فهرست') + '</span><em>' + toFa(names.length) + ' نفر</em></button>'
+        + '<button type="button" class="rvw2-tg" data-rvtg="1"' + (off ? ' disabled' : '') + ' aria-expanded="' + (on.size || off ? 'false' : 'true') + '">' + icon('plus') + '<span>' + (on.size ? 'افزودن یا تغییر مسئولین' : 'انتخاب از فهرست') + '</span><em>' + toFa(names.length) + ' نفر</em></button>'
         + '<div class="rvw2-pk"' + (on.size || off ? ' hidden' : '') + '>'
-        + (names.length > 6 ? '<label class="rvw2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
-            + '<input type="text" class="rvw2-find" placeholder="جست‌وجوی نام یا سمت…" autocomplete="off"></label>' : '')
+        + (names.length > 6 ? '<label class="rvw2-q">' + icon('magnifying-glass') + '<input type="text" class="rvw2-find" placeholder="جست‌وجوی نام یا سمت…" autocomplete="off"></label>' : '')
         + '<div class="rvw-pickrow rvw2-grid">'
         +   names.map(n => {
               const rl = (typeof roleOf === 'function' && roleOf(n)) || '';
@@ -689,16 +682,16 @@
        معادل تومانش نوشته می‌شود. کلاس‌های a-* همان قبلی‌اند تا admValues
        بدون تغییر بخواندشان. */
     const AF_I = {
-      doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
-      money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg>',
-      cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-      flow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2"/></svg>',
-      clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.1-8.1a3.3 3.3 0 014.7 4.7l-8.1 8.1a1.7 1.7 0 01-2.4-2.4l7.4-7.4"/></svg>',
-      note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
-      list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>'
+      doc:icon('file-text'),
+      money:icon('money'),
+      cal:icon('calendar-blank'),
+      flow:icon('path'),
+      clip:icon('paperclip'),
+      note:icon('pencil-simple'),
+      list:icon('list-bullets')
     };
     const sec = (ic, title, inner, cls) => '<section class="af-sec' + (cls ? ' ' + cls : '') + '">'
-      + '<div class="af-h"><span class="af-hi">' + AF_I[ic] + '</span><b>' + title + '</b></div>'
+      + '<div class="af-h"><span class="ict m af-hi">' + AF_I[ic] + '</span><b>' + title + '</b></div>'
       + '<div class="af-grid">' + inner + '</div></section>';
     /* فهرست گزینه به شکل کپسول؛ مقدار در همان select مخفی می‌ماند */
     const chips = (html) => html.replace('<div class="field"', '<div class="field af-chips"')
@@ -745,15 +738,13 @@
           /* ثبت تازه در مرحلهٔ بالاتر (سند قدیمی یا بسته) فقط با اجازهٔ «ویرایش مسیر گردش اسناد»؛ بقیه از «در حال تنظیم» شروع می‌کنند */
           /* مرحلهٔ شروع برای کنترل پرش (بدون «ویرایش مسیر گردش اسناد» فقط «بررسی داخلی» یک قدم جلوتر مجاز است) */
           .replace('<div class="field af-chips afr afr-fold"', '<div class="field af-chips afr afr-fold" data-afr0="' + RV_DRAFT + '"')
-          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>' + afPathHint() + '</small></span></button><div class="afr-path"')
+          .replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false">' + icon('caret-down') + '<span><b>تغییر مرحله</b><small>' + afPathHint() + '</small></span></button><div class="afr-path"')
           /* مسئولین بررسی داخلی همین‌جا؛ با انتخاب مرحلهٔ «بررسی داخلی» فعال می‌شود */
           + reviewersField([], RV_DRAFT), 'one')
       : sec('flow', 'ابلاغ و رسیدگی', notifySel(nCls, nVal) + afrHtml(rCls, String(pick(r,AD.review) || ''), {nc: !(window.rvCtrOn ? window.rvCtrOn(kind, r) : true), kind: kind, id: id, eff: (function(){ try{ return String(effectiveReview(r) || pick(r,AD.review) || ''); }catch(e){ return String(pick(r,AD.review) || ''); } })()}) + reviewersField(reviewersOf(r), String(pick(r,AD.review) || '')), 'one');
 
     if(kind === 'statement'){
-      const CTP_HTML = '<div class="field ctp"><label>قرارداد</label><div class="ctp-sel"></div>'
-        + '<div class="ctp-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="text" class="ctp-q" role="combobox" aria-expanded="false" autocomplete="off" placeholder="جست‌وجو با شماره، نام یا طرف قرارداد…"></div>'
-        + '<div class="ctp-l" role="listbox" hidden></div><small class="af-hint">با انتخاب قرارداد، نام، طرف، شماره و شمارهٔ صورت وضعیت بعدی خودکار پر می‌شود.</small></div>';
+      const CTP_HTML = '<div class="field ctp"><label>قرارداد</label><div class="ctp-sel"></div><div class="ctp-in">' + icon('magnifying-glass') + '<input type="text" class="ctp-q" role="combobox" aria-expanded="false" autocomplete="off" placeholder="جست‌وجو با شماره، نام یا طرف قرارداد…"></div><div class="ctp-l" role="listbox" hidden></div><small class="af-hint">با انتخاب قرارداد، نام، طرف، شماره و شمارهٔ صورت وضعیت بعدی خودکار پر می‌شود.</small></div>';
       return wrap(
         sec('doc', 'مشخصات صورت وضعیت',
             (isNewItem ? CTP_HTML : '')
@@ -801,9 +792,7 @@
                   + (id && id !== 'new' ? '<button type="button" class="ca3-l ca3-ch" data-amded="' + esc(id) + '">تغییرات این الحاقیه (زمان، مبلغ، جدول بها، پیش‌پرداخت، جریمه)</button>' : '')
                   + (mid ? '<button type="button" class="ca3-l" data-amdtbl="' + esc(mid) + '">جدول بهای مؤثر</button>' : '') + '</div>'; }
               if(!isNewItem) return '';
-              return '<div class="field ca3"><button type="button" class="ca3-go" data-ca3pick="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M12 11v6M9 14h6"/></svg>'
-                + '<span><b>الحاقیه می‌خواهید؟</b><small>ثبت الحاقیه برای یک قرارداد موجود (زمان، مبلغ، جدول بها)</small></span></button>'
-                + '<div class="ca3-pk" hidden><input type="search" class="ca3-q" placeholder="شماره، عنوان یا طرف قرارداد اصلی…" autocomplete="off"><div class="ca3-res"></div></div></div>';
+              return '<div class="field ca3"><button type="button" class="ca3-go" data-ca3pick="1">' + icon('file-plus') + '<span><b>الحاقیه می‌خواهید؟</b><small>ثبت الحاقیه برای یک قرارداد موجود (زمان، مبلغ، جدول بها)</small></span></button><div class="ca3-pk" hidden><input type="search" class="ca3-q" placeholder="شماره، عنوان یا طرف قرارداد اصلی…" autocomplete="off"><div class="ca3-res"></div></div></div>';
             })())
         + sec('money', 'مبالغ',
             fm('a-cAmount', pick(r,AD.cAdd) ? 'مبلغ تغییر در این الحاقیه (ریال) <small style="color:var(--muted);font-weight:500">' + ((window.amdSignOf && window.amdSignOf(r) < 0) ? 'کاهش' : 'افزایش') + '</small>' : 'مبلغ قرارداد (ریال)', pick(r,AD.cAmount))
@@ -840,7 +829,7 @@
           + f('a-mFollow','مسئول پیگیری', pick(r,AD.mFollow), false, 'mnWhoList')
           + fd('a-mDate','موعد اقدام', pick(r,AD.mDate)), 'three'))
         + (isNew
-            ? '<section class="af-sec one mnb-sec"><div class="af-h"><span class="af-hi">' + AF_I.list + '</span><b>بندهای صورتجلسه</b>'
+            ? '<section class="af-sec one mnb-sec"><div class="af-h"><span class="ict m af-hi">' + AF_I.list + '</span><b>بندهای صورتجلسه</b>'
               + '<small>هر بند: مسئول انجام، مسئول پیگیری و موعد. برای مسئول پیگیری اعلان می‌رود و بندهای موعددار نمودار گردش دارند.</small></div>'
               + '<div class="a-bands">' + bandBlock() + '</div>'
               + '<button type="button" class="add a-addband">+ افزودن بند</button></section>'
@@ -906,7 +895,7 @@
             return '<div class="field ltr-scf" style="margin-bottom:8px;"><label>دامنه</label><div class="ltr-dsg" role="radiogroup">' + [['ex','برون‌سازمانی'],['in','درون‌سازمانی']].map(([v, t]) => '<button type="button" role="radio" class="' + (sc === v ? 'on' : '') + '" data-ltrsc="' + v + '">' + t + '</button>').join('') + '</div>'
               + '<input type="hidden" class="a-lSc" value="' + sc + '"><small class="ltr-sch">درون‌سازمانی فقط برای تیم شما، مسئول و رونوشت‌ها دیده می‌شود</small></div>'
               + '<div class="field ltr-ccf" style="margin-bottom:8px;"><label>رونوشت (CC) <small>شخص، تیم یا شرکت</small></label><div class="ctg-box"><input type="hidden" class="a-lCc" data-ctk="cc" value="' + esc((m.cc || []).join('، ')) + '"><div class="ctg" data-ctgfor="cc">'
-              + (m.cc || []).map(n => '<span class="ctg-t on">' + esc(n) + '<i data-ctgdel="1">✕</i></span>').join('')
+              + (m.cc || []).map(n => '<span class="ctg-t on">' + esc(n) + '<i data-ctgdel="1">' + icon('x') + '</i></span>').join('')
               + '<input type="text" class="ctg-in" data-ctgnew="s" data-list="engineerList" autocomplete="off" placeholder="+ نام شخص"></div></div>'
               + '<div class="ltr-cct"><span>رونوشت به</span>' + LTR_TEAMS.map(t => '<button type="button" data-ltrcct="' + esc('تیم: ' + t[1]) + '">' + esc(t[1]) + '</button>').join('')
               + '<select data-ltrccp="1"><option value="">+ شرکت…</option>' + (function(){ const S = new Set(); try{ (adminAll || []).forEach(x => { const pt = admParty(x.kind, x.row); if(pt) String(pt).split(/[،,]/).forEach(v => { v = v.trim(); if(v) S.add(v); }); }); }catch(e){}
@@ -920,7 +909,7 @@
             const v = pick(r,AD.lNo) || '';
             const canTpl = can('ltr.tpl') || can('db.edit');
             return f('a-lNo','شماره نامه', v).replace('class="a-lNo"', 'class="a-lNo" placeholder="' + esc('مثلاً ' + ltrFormat(ltrTpl, 60)) + '" data-sug="' + esc(sug) + '"')
-              .replace('<label>شماره نامه</label>', '<label class="ltr-nol">شماره نامه' + (canTpl ? '<button type="button" class="ltr-tplb" data-ltrtpl="1" title="کدینگ شمارهٔ نامه">کدینگ ⚙</button>' : '') + '</label>');
+              .replace('<label>شماره نامه</label>', '<label class="ltr-nol">شماره نامه' + (canTpl ? '<button type="button" class="ltr-tplb" data-ltrtpl="1" title="کدینگ شمارهٔ نامه">کدینگ ' + icon('gear') + '</button>' : '') + '</label>');
           })()
         /* طرف مقابل: فهرست گروه‌بندی‌شدهٔ پیمانکاران، کارفرما، مشاوران و ... */
         + f('a-lParty','طرف مقابل', pick(r,AD.lParty), false, 'letterPartyList')), 'three')

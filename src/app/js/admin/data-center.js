@@ -35,12 +35,12 @@
     return m;
   }
   const DC_I = {
-    names:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.7-3.4 3.2-5.2 6-5.2s5.3 1.8 6 5.2"/><path d="M16 11h5M18.5 8.5v5"/></svg>',
-    link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-    swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
-    split:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>',
-    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
+    names:icon('user-plus'),
+    link:icon('link'),
+    swap:icon('arrows-left-right'),
+    split:icon('x'),
+    db:icon('database'),
+    search:icon('magnifying-glass')
   };
   function dcSuggest(m){
     /* نام‌های نزدیک به هم، از یک نوع؛ جفت‌هایی که «جدا هستند» خورده‌اند یا
@@ -349,12 +349,12 @@
       + '<button type="button" class="mini go" data-dcskill="1">' + DC_I.swap + 'باز کردن تخصص‌ها</button></div>';
     else pane = dbxLaunchHtml();
     box.innerHTML = '<div class="dc dc-hub">'
-      + '<div class="dc-hero"><span class="dc-hic">' + DC_I.db + '</span><span class="dc-htx"><b>مرکز داده و تطبیق</b>'
+      + '<div class="dc-hero"><span class="ict dc-hic">' + DC_I.db + '</span><span class="dc-htx"><b>مرکز داده و تطبیق</b>'
       +   '<small>' + (tot ? toFa(tot) + ' مورد منتظر تصمیم' : 'همهٔ نام‌ها، محل‌ها و تخصص‌ها مرتب‌اند ✓') + '</small></span>'
       +   '<button type="button" class="mini" data-dcreload="1">بازخوانی</button></div>'
       + '<div class="dc-health">' + H.map(x => '<button type="button" class="dc-hc' + (dcState.tab === x[0] ? ' on' : '') + (x[3] ? ' due' : '') + '" data-dctab="' + x[0] + '">'
           + '<i>' + x[1] + '</i><span><b>' + x[2] + '</b><small>' + x[4] + '</small></span>'
-          + '<em>' + (x[3] == null ? '…' : x[3] ? toFa(x[3]) : '✓') + '</em></button>').join('') + '</div>'
+          + '<em>' + (x[3] == null ? '…' : x[3] ? toFa(x[3]) : icon('check')) + '</em></button>').join('') + '</div>'
       + '<div class="dc-pane on" data-dcp="' + dcState.tab + '">' + pane + '</div>'
       + '</div>';
     if(box.dataset.dcw !== '1'){

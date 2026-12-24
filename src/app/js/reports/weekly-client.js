@@ -51,7 +51,7 @@
       + '<h2>موانع هفته</h2>' + (iss.length ? '<table class="wkr-t"><thead><tr><th>تاریخ</th><th>شرح</th><th>محل</th></tr></thead><tbody>' + iss.slice(0, 25).map(x => '<tr><td>' + esc(toFa(x.d)) + '</td><td>' + esc(x.t) + '</td><td>' + esc(x.z) + '</td></tr>').join('') + '</tbody></table>' : '<p class="wkr-e">در این هفته مانعی ثبت نشده است.</p>')
       + '<footer class="wkr-f">این گزارش خودکار از سامانهٔ پروژه تهیه شده است.</footer></section>';
     moDrop('wkrM'); const m = moGone(document.createElement('div')); m.id = 'wkrM'; m.className = 'modal-bg';
-    m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>گزارش هفتگی</b><span>پیش‌نمایش؛ برای فرستادن به کارفرما چاپ یا PDF بگیرید</span><button type="button" class="xlh-b pri" data-wkrp="1">چاپ / PDF</button><button type="button" class="ico-btn" data-wkrx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wkr-body">' + html + '</div></div>';
+    m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>گزارش هفتگی</b><span>پیش‌نمایش؛ برای فرستادن به کارفرما چاپ یا PDF بگیرید</span><button type="button" class="xlh-b pri" data-wkrp="1">چاپ / PDF</button><button type="button" class="ico-btn" data-wkrx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="wkr-body">' + html + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-wkrx]')){ m.remove(); return; }
       if(e.target.closest('[data-wkrp]')) prPrint(html, 'گزارش هفتگی - ' + (pj.name || '') + ' - ' + toFa(t0)); });

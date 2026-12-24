@@ -15,8 +15,7 @@
   }
   function umCardHtml(r){
     const t = umLive(r.k, r.id) || r.t || UM_KL(r.k);
-    return '<button type="button" class="um-ref k-' + esc(r.k) + '" data-umgo="' + esc(r.k + '|' + r.id) + '"><span class="um-ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>'
-      + '<span class="um-rt"><i>' + esc(UM_KL(r.k)) + '</i><b>' + esc(t) + '</b>' + (function(){ const st = cmDocSt(r.k, r.id); return st ? '<em class="um-st">' + esc(st) + '</em>' : ''; })() + '</span><span class="um-ra">‹</span></button>';
+    return '<button type="button" class="um-ref k-' + esc(r.k) + '" data-umgo="' + esc(r.k + '|' + r.id) + '"><span class="um-ri">' + icon('file-text') + '</span><span class="um-rt"><i>' + esc(UM_KL(r.k)) + '</i><b>' + esc(t) + '</b>' + (function(){ const st = cmDocSt(r.k, r.id); return st ? '<em class="um-st">' + esc(st) + '</em>' : ''; })() + '</span><span class="um-ra">‹</span></button>';
   }
   window.umCardHtml = umCardHtml;
   /* متن پیام یا نظر بدون خط‌های پیوست، و فهرست پیوست‌ها */
@@ -48,18 +47,14 @@
   }
   function umBoxHtml(refs){
     const have = new Set((refs || []).map(r => r.k + ':' + r.id)), rc = umRecent(have);
-    if(!(adminAll || []).length){ setTimeout(umPrime, 0); return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div>'
-      + '<label class="um-ql"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label>'
-      + '<div class="um-res"><small class="um-rl">در حال خواندن اسناد…</small></div></div>'; }
-    return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div>'
-      + '<label class="um-ql"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label>'
-      + '<div class="um-res">' + (rc.length ? '<small class="um-rl">تازه‌ترین اسناد</small>' + rc.map(umResRow).join('') : '') + '</div></div>';
+    if(!(adminAll || []).length){ setTimeout(umPrime, 0); return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div><label class="um-ql">' + icon('magnifying-glass') + '<input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label><div class="um-res"><small class="um-rl">در حال خواندن اسناد…</small></div></div>'; }
+    return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div><label class="um-ql">' + icon('magnifying-glass') + '<input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label><div class="um-res">' + (rc.length ? '<small class="um-rl">تازه‌ترین اسناد</small>' + rc.map(umResRow).join('') : '') + '</div></div>';
   }
   function umBoxRead(box){ return Array.from(box.querySelectorAll('.um-chip')).map(c => ({k: c.dataset.umk, id: c.dataset.umid, t: umLive(c.dataset.umk, c.dataset.umid) || c.dataset.umt})); }
   /* پنجرهٔ پیوست در گفت‌وگو */
   function umPickShow(on, refs){
     const p = document.getElementById('umPick'); if(!p) return;
-    if(refs || !p.querySelector('.um-box')) p.innerHTML = '<div class="um-ph"><span class="um-phi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></span><div><b>پیوست سند یا فعالیت</b><small>با پیام به شکل کارت می‌رود و با یک لمس باز می‌شود</small></div><button type="button" class="um-phx" data-umclose="1" aria-label="بستن">×</button></div>' + umBoxHtml(refs || []);
+    if(refs || !p.querySelector('.um-box')) p.innerHTML = '<div class="um-ph"><span class="um-phi">' + icon('tag') + '</span><div><b>پیوست سند یا فعالیت</b><small>با پیام به شکل کارت می‌رود و با یک لمس باز می‌شود</small></div><button type="button" class="um-phx" data-umclose="1" aria-label="بستن">×</button></div>' + umBoxHtml(refs || []);
     if(p.hidden !== !on) p.hidden = !on; const b = document.getElementById('cmRef'); if(b) b.classList.toggle('on', on);
     /* گوشی: بدون فوکوس خودکار، تا صفحه‌کلید فهرست را نپوشاند */
     if(on){ const i = p.querySelector('.um-q'); if(i && !refs && !matchMedia('(pointer:coarse)').matches) setTimeout(() => i.focus(), 30); try{ p.scrollIntoView({block:'nearest'}); }catch(e){} }
@@ -69,18 +64,18 @@
     const R = ibCanR(), cur = um.mode === 'ib' ? ib.tab : 'chat';
     const nIn = ib.list.filter(o => ibIn(o) && o.st === 'q' && !ibReadSet().has(o.id)).length, nQ = R ? ib.list.filter(o => o.st === 'q' && !o.to && !ibReadSet().has(o.id)).length : 0;
     /* پوشه‌های مکاتبات با آیکن، شمار و نوار یکپارچه؛ «ارسال تازه» دکمهٔ اصلی جدا */
-    const tb = (k, t, n, cls) => '<button type="button" role="tab" aria-selected="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + (cls ? ' ' + cls : '') + '" data-umtab="' + k + '">' + (k === 'new' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' : (IB_FI[k] || '')) + '<span>' + t + '</span>' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
+    const tb = (k, t, n, cls) => '<button type="button" role="tab" aria-selected="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + (cls ? ' ' + cls : '') + '" data-umtab="' + k + '">' + (k === 'new' ? icon('plus') : (IB_FI[k] || '')) + '<span>' + t + '</span>' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
     /* دو بخش جدا: گفت‌وگوها (پیام شخصی) و مکاتبات (دریافتی/ارسالی مدارک)؛ زیربخش‌ها فقط داخل مکاتبات */
     let nChat = 0; try{ const me = activeUserName(), mk = chatKey(me); nChat = (allMessages || []).filter(r => pick(r,N.kind) === MSG_KIND && pick(r,N.to) !== PUBLIC_ROOM && chatKey(pick(r,N.to)) === mk && chatKey(pick(r,N.from)) !== mk && pick(r,N.state) !== 'خوانده‌شده').length; }catch(e){}
     const isIb = um.mode === 'ib';
-    const IC_CH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>';
-    const IC_IB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>';
+    const IC_CH = icon('chats-circle');
+    const IC_IB = icon('tray');
     h.innerHTML = '<div class="um-seg" role="tablist">'
       + '<button type="button" role="tab" class="' + (isIb ? '' : 'on') + '" data-umtab="chat">' + IC_CH + '<span>گفت‌وگوها</span>' + (nChat ? '<i>' + toFa(nChat) + '</i>' : '') + '</button>'
       + '<button type="button" role="tab" class="' + (isIb ? 'on' : '') + '" data-umtab="ib">' + IC_IB + '<span>مکاتبات</span>' + ((nIn + nQ) ? '<i>' + toFa(nIn + nQ) + '</i>' : '') + '</button></div>'
       + (isIb ? '<div class="um-sub"><div class="um-fold" role="tablist">' + tb('in', 'دریافتی', nIn) + (R ? tb('q', 'صف بررسی', nQ) : '') + tb('mine', 'ارسالی') + (R ? tb('arc', 'بایگانی') : '') + '</div>'
       + tb('new', 'ارسال تازه', 0, 'um-new') + '</div>' : '')
-      + (um.pre && um.pre.length ? '<p class="um-hint">🏷 «' + esc(um.pre[0].t || '') + '» پیوست شد — گفت‌وگو را انتخاب کنید.</p>' : '');
+      + (um.pre && um.pre.length ? '<p class="um-hint">' + icon('link') + ' «' + esc(um.pre[0].t || '') + '» پیوست شد — گفت‌وگو را انتخاب کنید.</p>' : '');
     try{ const on = h.querySelector('.um-sub button.on'); if(on) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect(); if(r.left < hr.left || r.right > hr.right) on.scrollIntoView({inline: 'center', block: 'nearest'}); }); }catch(e){}
   }
   window.umTabsPaint = umTabsPaint;
@@ -114,7 +109,7 @@
         who = C.find(n => (typeof listNames === 'function' ? listNames() : []).some(m => nameKey(m) === nameKey(n))) || ''; } }catch(e){}
     openMessages(who);
     if(!who) try{ shrToast('مخاطب را انتخاب کنید؛ سند به پیام پیوست می‌شود'); }catch(e){} };
-  function umDiscussHtml(kind, r){ const id = pick(r,AD.id); return id ? '<button type="button" class="um-disc" data-umdisc="' + esc(kind + '|' + id) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 01-2 2H8.5L4 20V6a2 2 0 012-2h12a2 2 0 012 2z"/></svg>گفت‌وگو دربارهٔ این سند</button>' : ''; }
+  function umDiscussHtml(kind, r){ const id = pick(r,AD.id); return id ? '<button type="button" class="um-disc" data-umdisc="' + esc(kind + '|' + id) + '">' + icon('chat-circle') + 'گفت‌وگو دربارهٔ این سند</button>' : ''; }
   window.umDiscussHtml = umDiscussHtml;
   /* پیوستِ منتظر (سند) همین که گفت‌وگویی باز شد در کادر پیوست می‌نشیند */
   function umPreFlush(){ const inChat = !!(document.getElementById('msgTo') || {value: ''}).value.trim(); if(inChat && um.pre){ const L = um.pre; um.pre = null; umPickShow(true, L); umTabsPaint(); } }
@@ -159,7 +154,7 @@
       return;
     }
     /* نظرها: پیوست سند */
-    const cr = t.closest('.cm3 .cm-ref'); if(cr){ e.preventDefault(); const bx = cr.closest('.cm3').querySelector('.cm-refbox'); if(bx.hidden && !bx.querySelector('.um-box')) bx.innerHTML = '<div class="um-ph"><span class="um-phi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></span><div><b>اشاره به سند یا نامه</b><small>زیر نظر شما به شکل کارت می‌آید</small></div><button type="button" class="um-phx" data-cmrefx="1" aria-label="بستن">×</button></div>' + umBoxHtml([]); bx.hidden = !bx.hidden; cr.classList.toggle('on', !bx.hidden); if(!bx.hidden){ const i = bx.querySelector('.um-q'); if(i) setTimeout(() => i.focus(), 30); } return; }
+    const cr = t.closest('.cm3 .cm-ref'); if(cr){ e.preventDefault(); const bx = cr.closest('.cm3').querySelector('.cm-refbox'); if(bx.hidden && !bx.querySelector('.um-box')) bx.innerHTML = '<div class="um-ph"><span class="um-phi">' + icon('tag') + '</span><div><b>اشاره به سند یا نامه</b><small>زیر نظر شما به شکل کارت می‌آید</small></div><button type="button" class="um-phx" data-cmrefx="1" aria-label="بستن">×</button></div>' + umBoxHtml([]); bx.hidden = !bx.hidden; cr.classList.toggle('on', !bx.hidden); if(!bx.hidden){ const i = bx.querySelector('.um-q'); if(i) setTimeout(() => i.focus(), 30); } return; }
     if(t.closest('[data-cmrefx]')){ e.preventDefault(); const bx = t.closest('.cm-refbox'); bx.hidden = true; return; }
     const cs = t.closest('.cm3 .cm-send'); if(cs){ const c3 = cs.closest('.cm3'), bx = c3.querySelector('.cm-refbox .um-box'); if(bx){ const L = umBoxRead(bx); if(L.length){ const ta = c3.querySelector('.cm-input'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.map(umTok).join('\n'); c3.querySelector('.cm-refbox').innerHTML = ''; c3.querySelector('.cm-refbox').hidden = true; } } }
     /* ارسال پیام: پیوست‌ها به ته متن اضافه می‌شوند */

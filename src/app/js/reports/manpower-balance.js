@@ -363,27 +363,6 @@
   loadBtn.addEventListener('click', loadReports);
   document.getElementById('viewKind').addEventListener('change', () => { if(lastDate) loadReports(); });
 
-  // نشانهٔ هر کپسول نوع گزارش
-  (function(){
-    const HD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-             + 'stroke-linecap="round" stroke-linejoin="round">';
-    const KI = {
-      daily: HD + '<path d="M4 5h16v15H4z"/><path d="M4 9h16"/>'
-           + '<path d="M8 3v3M16 3v3"/><path d="M8 13h8M8 16.5h5"/></svg>',
-      admin: HD + '<path d="M3 8h18v11a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>'
-           + '<path d="M3 8l2-4h6l1.5 2H19l2 2"/></svg>',
-      crew:  HD + '<path d="M12 4.2c-3.8 0-6.8 3.2-6.8 7.1v3.3h13.6v-3.3c0-3.9-3-7.1-6.8-7.1z"/>'
-           + '<path d="M8.6 14.6v-4.1M15.4 14.6v-4.1"/><path d="M3 18.2h18"/></svg>',
-      all:   HD + '<path d="M9 11a3.2 3.2 0 100-6.4A3.2 3.2 0 009 11z"/>'
-           + '<path d="M2.5 20v-1.2A4.3 4.3 0 016.8 14.5h4.4a4.3 4.3 0 014.3 4.3V20"/>'
-           + '<path d="M16.5 11.2a2.6 2.6 0 100-5.2"/>'
-           + '<path d="M18 14.7a4 4 0 013.5 4V20"/></svg>'
-    };
-    document.querySelectorAll('#viewKindCaps .ki').forEach(el => {
-      el.innerHTML = KI[el.dataset.ki] || '';
-    });
-  })();
-
   // برجسته کردن کپسول بازهٔ فعال
   function syncRangeCaps(){
     document.querySelectorAll('#rangeCaps .kcap').forEach(x =>

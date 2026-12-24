@@ -63,7 +63,7 @@
   }
 
   /* ====== پنل ادمین: زنجیرهٔ تأیید داخلی ====== */
-  const RVC_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h6M9 17h6"/><rect x="3" y="4" width="6" height="6" rx="2"/><rect x="15" y="4" width="6" height="6" rx="2"/><rect x="3" y="14" width="6" height="6" rx="2"/><rect x="15" y="14" width="6" height="6" rx="2"/><path d="M18 10v4"/></svg>';
+  const RVC_I = icon('path');
   let rvcDraft = null;
   function rvcFlowHtml(steps){
     const node = (t, s, cls) => '<span class="rvc-n' + (cls ? ' ' + cls : '') + '"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>';
@@ -82,10 +82,10 @@
       +   '<input type="text" data-rvclabel="' + i + '" value="' + esc(s.label || '') + '" placeholder="عنوان پله (خالی = سمت شخص' + (s.name && roleOf(s.name) ? ': ' + esc(roleOf(s.name)) : '') + ')"></div>'
       + '<span class="rvc-acts"><button type="button" data-rvcup="' + i + '" title="بالاتر"' + (i ? '' : ' disabled') + '>↑</button>'
       +   '<button type="button" data-rvcdn="' + i + '" title="پایین‌تر"' + (i < rvcDraft.length - 1 ? '' : ' disabled') + '>↓</button>'
-      +   '<button type="button" class="del" data-rvcdel="' + i + '" title="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></span></div>';
+      +   '<button type="button" class="del" data-rvcdel="' + i + '" title="حذف">' + icon('x', 'xi') + '</button></span></div>';
     const dirty = JSON.stringify(rvcDraft.filter(s => s.name)) !== JSON.stringify(rvChain.steps);
     return '<div class="rvc" id="rvcBox">'
-      + '<div class="upc-hero"><span class="upc-hi">' + RVC_I + '</span><span><b>زنجیرهٔ تأیید داخلی</b>'
+      + '<div class="upc-hero"><span class="ict upc-hi">' + RVC_I + '</span><span><b>زنجیرهٔ تأیید داخلی</b>'
       +   '<small>وقتی همهٔ مسئولین بررسی داخلی (مهندسان) تأیید کردند، مورد به ترتیب زیر دست نفر بعدی می‌رود. هر پله یک دور جدا در گردش ثبت می‌شود. با تأیید آخرین پله «تأیید داخلی» می‌شود. اگر فهرست خالی باشد، مثل قبل مستقیم «تأیید داخلی» می‌شود.</small></span></div>'
       + rvcFlowHtml(rvcDraft)
       + '<div class="rvc-list">' + (rvcDraft.length ? rvcDraft.map(row).join('') : '<p class="rvc-empty">هنوز پله‌ای تعیین نشده.</p>') + '</div>'
@@ -134,7 +134,7 @@
      مرحله و کسی که کار دست اوست، موعد فعلی و منبعش (تعیین‌شده / مهلت استاندارد / مهلت اصلاح)، انتخاب مرحله (جاری یا بعدی)،
      میان‌بُر روز، تاریخ، توضیح برای مسئول؛ ثبت در تاریخچه و اعلان به مسئول. */
   const DUE_FLOW = ['در حال تنظیم', 'بررسی داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'تأیید پیمانکار', 'بررسی کارفرما', 'تایید شده'];
-  const DUE_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v3l2 1.2"/></svg>';
+  const DUE_I = icon('calendar-x');
   window.DUE_I = DUE_I;
   /* کار الان دست کیست (برای اجازهٔ سرپرست و اعلان) */
   function dueHolders(kind, r){
@@ -333,7 +333,7 @@
     const main = '<span class="rfb-track">' + segs + '</span>'
       + '<span class="rfb-tx"><u>' + esc(capTxt) + '</u><b>' + esc(label) + '</b></span>'
       + (days != null && days >= 0 ? '<span class="rfb-d' + (lateD ? ' late' : '') + '" title="' + toFa(days) + ' روز در این مرحله"><b>' + toFa(days) + '</b>روز</span>' : '')
-      + (editable && id ? '<span class="rfb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></span>' : '');
+      + (editable && id ? '<span class="rfb-go" aria-hidden="true">' + icon('caret-left') + '</span>' : '');
     const head = (editable && id)
       ? '<button type="button" class="rfb-main" data-rfopen="' + esc(id) + '" data-rfkind="' + kind + '" title="گردش رسیدگی: مرحله، تاریخ و مسئولین">' + main + '</button>'
       : '<span class="rfb-main">' + main + '</span>';
@@ -357,7 +357,7 @@
           + (who.length > 4 ? '<span class="ava xs rfb-more">+' + toFa(who.length - 4) + '</span>' : '') + '</span>'
           + '<span class="rfb-ring" style="--p:' + pc + '" title="' + toFa(nDone) + ' از ' + toFa(who.length) + ' تأیید کرده‌اند"><b>' + toFa(nDone) + '/' + toFa(who.length) + '</b></span></span>';
         if(who.some(n => nameKey(n) === meK) && !dn.has(meK) && id)
-          mine = '<button type="button" class="rfb-did" data-rvdid="' + esc(id) + '" data-rvkind="' + kind + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>انجام دادم</button>';
+          mine = '<button type="button" class="rfb-did" data-rvdid="' + esc(id) + '" data-rvkind="' + kind + '">' + icon('check') + 'انجام دادم</button>';
       }else if(editable && id){
         ppl = '<button type="button" class="rfb-pick" data-rvpick="' + esc(id) + '" data-rvkind="' + kind + '">+ انتخاب مسئولین</button>';
       }
@@ -449,7 +449,7 @@
     if(q) names = names.filter(n => (txNorm(n) + ' ' + txNorm(roleOf(n))).toLowerCase().indexOf(q) !== -1);
     const sug = S.sug ? S.sug.s.name : '';
     names.sort((a, b) => (nameKey(b) === nameKey(sug)) - (nameKey(a) === nameKey(sug)) || a.localeCompare(b, 'fa'));
-    const fin = S.rej ? '' : '<button type="button" class="rf-pp ho-fin' + (S.pick === '__fin' ? ' on' : '') + '" data-hofin="1"><span class="rf-av ho-fic">✓</span>'
+    const fin = S.rej ? '' : '<button type="button" class="rf-pp ho-fin' + (S.pick === '__fin' ? ' on' : '') + '" data-hofin="1"><span class="rf-av ho-fic">' + icon('check') + '</span>'
       + '<span class="rf-pt"><b>پایان گردش داخلی</b><small>«تأیید داخلی» می‌شود و از دست بررسی داخلی بیرون می‌رود</small></span><span class="rf-ck">' + (S.pick === '__fin' ? RF_I.ok : '') + '</span></button>';
     return fin + names.map(n => {
       const on = S.pick && nameKey(S.pick) === nameKey(n), sg = sug && nameKey(n) === nameKey(sug);
@@ -466,9 +466,7 @@
       const b = box.querySelector('[data-hogo]'); b.disabled = !S.pick; b.textContent = go;
       return;
     }
-    box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + RF_I.flow + '</span><div><b>' + (S.rej ? 'رد شد؛ برای اصلاح به چه کسی بسپارید؟' : 'تأیید شما ثبت می‌شود؛ به چه کسی بسپارید؟') + '</b><small>' + esc(S.title) + '</small></div>'
-      + '<button type="button" class="tx-x" data-hoclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="rf-body"><p class="rf-hint">' + (S.rej ? 'مورد به‌عنوان «رد داخلی» ثبت شد. انتخاب کنید چه کسی آن را اصلاح یا ریوایز کند؛ مسئول مورد می‌شود و برایش تلنگر می‌رود.</p>' : '') + (S.rej ? '' : 'همهٔ مسئولین این پله تأیید کرده‌اند و شما آخرین نفرید. انتخاب کنید مورد دست چه کسی برود؛ یک دور تازه در گردش ثبت می‌شود و برایش اعلان می‌رود.</p>')
+    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + RF_I.flow + '</span><div><b>' + (S.rej ? 'رد شد؛ برای اصلاح به چه کسی بسپارید؟' : 'تأیید شما ثبت می‌شود؛ به چه کسی بسپارید؟') + '</b><small>' + esc(S.title) + '</small></div><button type="button" class="tx-x" data-hoclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body"><p class="rf-hint">' + (S.rej ? 'مورد به‌عنوان «رد داخلی» ثبت شد. انتخاب کنید چه کسی آن را اصلاح یا ریوایز کند؛ مسئول مورد می‌شود و برایش تلنگر می‌رود.</p>' : '') + (S.rej ? '' : 'همهٔ مسئولین این پله تأیید کرده‌اند و شما آخرین نفرید. انتخاب کنید مورد دست چه کسی برود؛ یک دور تازه در گردش ثبت می‌شود و برایش اعلان می‌رود.</p>')
       + '<label class="rf-q">' + RF_I.search + '<input type="search" id="hoQ" placeholder="جست‌وجوی نام یا سمت…" autocomplete="off"></label>'
       + '<div class="rf-list ho-list">' + hoListHtml() + '</div></div>'
       + '<div class="rf-foot"><div class="rf-btns"><button type="button" class="mini" data-hoclose="1">انصراف</button>'
@@ -598,10 +596,9 @@
   }
   function rjPaint(){
     const S = rjS, box = S.box;
-    const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-    const head = '<div class="rf-head"><span class="rf-hic' + (S.mode === 'rj' ? ' rj-hic' : '') + '">' + (S.mode === 'rj' ? X : RF_I.flow) + '</span><div><b>'
-      + (S.mode === 'rj' ? 'ثبت رد — ' + esc(S.cap) : 'ارسال دوباره پس از اصلاح — ' + esc(S.cap)) + '</b><small>' + esc(S.title) + '</small></div>'
-      + '<button type="button" class="tx-x" data-rjclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>';
+    const X = icon('x');
+    const head = '<div class="rf-head"><span class="ict rf-hic' + (S.mode === 'rj' ? ' rj-hic' : '') + '">' + (S.mode === 'rj' ? X : RF_I.flow) + '</span><div><b>'
+      + (S.mode === 'rj' ? 'ثبت رد — ' + esc(S.cap) : 'ارسال دوباره پس از اصلاح — ' + esc(S.cap)) + '</b><small>' + esc(S.title) + '</small></div><button type="button" class="tx-x" data-rjclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div>';
     const dateSec = '<div class="rj-row"><label class="rj-f"><u>' + (S.mode === 'rj' ? 'تاریخ رد' : 'تاریخ ارسال دوباره') + '</u>'
       + '<input type="text" id="rjDate" class="date-in" inputmode="numeric" value="' + esc(toFa(S.date)) + '" autocomplete="off">'
       + '<small>' + (S.min ? 'از ' + esc(toFa(faDate(S.min))) + ' تا امروز' : 'تا امروز') + '</small></label>'

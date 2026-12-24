@@ -4,11 +4,11 @@
      آخر نکته‌های کلیدی که خودکار از داده‌ها درمی‌آید. با کشیدن، کلیدهای
      جهت یا دکمه‌ها جابه‌جا می‌شود؛ خودکار هم جلو می‌رود. */
   const RS_I = {
-    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
-    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    nx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    pv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+    play:icon('play'),
+    pause:icon('pause'),
+    x:icon('x'),
+    nx:icon('caret-left'),
+    pv:icon('caret-right')
   };
   const rsState = {i:0, n:0, timer:null, play:true, dur:9000, day:'', per:'day'};
   async function rsData(day){
@@ -313,7 +313,7 @@
       + '<div class="rs-cta"><button type="button" class="rs-go" data-rsgo="daily|week">گزارش کامل هفتگی</button><button type="button" class="rs-alt" data-rsgo="hr|day">نیروی انسانی</button></div>'});
     return S;
   }
-  const RS_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+  const RS_CAL = icon('calendar-blank');
   function rsDateLabel(d){
     const t = todayShamsi();
     return (d === t ? 'امروز · ' : d === prevDay(t) ? 'دیروز · ' : '') + (taskDate(d) || toFa(d));

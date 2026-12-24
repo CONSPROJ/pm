@@ -152,10 +152,10 @@
   }
   /* انتخاب وضعیت: چهار گزینهٔ بزرگ با نشانه و رنگ خودشان؛ وضعیت فعلی پررنگ */
   const ST_ICO = {
-    done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    doing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
-    todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>',
-    none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/></svg>'
+    done: icon('check'),
+    doing:icon('arrow-clockwise'),
+    todo: icon('warning-circle'),
+    none: icon('circle-dashed')
   };
   function stpBusy(b){
     const sm = b.querySelector('small');
@@ -190,11 +190,11 @@
     
     
     const I = {
-      all:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
-      done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-      doing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
-      todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></svg>',
-      none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><circle cx="12" cy="12" r="8.5"/></svg>'
+      all:  icon('list'),
+      done: icon('check'),
+      doing:icon('arrow-clockwise'),
+      todo: icon('warning-circle'),
+      none: icon('circle')
     };
     /* خلاصهٔ یک‌خطی: درصد پیشرفت، نوار رنگی و چند دکمهٔ وضعیت (هر کدام فیلتر همان وضعیت) */
     const chip = (st, cls, label, n, ico) => '<button type="button" class="tkc-c ' + cls + (cur === st ? ' on' : '') + (!n && st && cur !== st ? ' is-zero' : '') + '" data-tkst="' + st + '" title="' + (st ? 'فقط «' + label + '»' : 'همهٔ وضعیت‌ها') + '">'

@@ -14,7 +14,7 @@
           const rj = rjMap.get(nameKey(n));
           return '<span class="ms-av' + (rj ? ' rj' : (doneSet.has(nameKey(n)) ? ' ok' : '')) + '"'
             + (rj ? ' title="' + esc(rj.tip) + '"' : '') + '>'
-            + avatarHtml(n, '', true) + (rj ? '<i class="ms-rjx">✕</i>' : '') + '</span>';
+            + avatarHtml(n, '', true) + (rj ? '<i class="ms-rjx">' + icon('x') + '</i>' : '') + '</span>';
         }).join('')
       + (who.length > 3 ? '<span class="ms-more">+' + toFa(who.length - 3) + '</span>' : '')
       + '</span>';
@@ -112,7 +112,7 @@
            نشانش روی عکس خودش است و اینجا فقط تاریخ می‌آید */
         + (x.rejs || []).map(rj => {
             const onAva = x.who && rj.by && x.who.some(n => nameKey(n) === nameKey(rj.by));
-            return (onAva ? '' : '<span class="ms-rej" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">✕</span>')
+            return (onAva ? '' : '<span class="ms-rej" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">' + icon('x') + '</span>')
               + (rj.d ? '<span class="ms-rejd' + ((rj.pos < 30 || rj.pos > 70) ? ' up' : '') + '" style="inset-inline-start:' + rj.pos.toFixed(1) + '%" title="' + esc(rj.tip) + '">رد' + (rj.n ? ' ' + toFa(rj.n) : '') + ' · ' + esc(toFa(faDate(rj.d)).slice(5)) + '</span>' : '');
           }).join('')
         + '</span>';
@@ -184,8 +184,7 @@
       return ptHtml(x);
     }).join('');
     return '<div class="adm-ms' + (extraCls ? ' ' + extraCls : '') + '">' + head
-      + '<button type="button" class="ms-exp" data-msexp="1" title="نمایش کامل گردش" aria-label="نمایش کامل گردش"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>'
-      + '<div class="ms-track">' + body + '</div>' + (foot || '') + '</div>';
+      + '<button type="button" class="ms-exp" data-msexp="1" title="نمایش کامل گردش" aria-label="نمایش کامل گردش">' + icon('corners-out') + '</button><div class="ms-track">' + body + '</div>' + (foot || '') + '</div>';
   }
 
   /* مسیرهایی که از کارت بزرگ‌ترند: نشانِ ovf برای محو شدن لبه */
@@ -287,9 +286,7 @@
       : ((x.t || x.tip || x.ppl.length) ? '<div class="msv-l' + (x.tone ? ' t-' + x.tone : '') + (x.live ? ' live' : '') + '"><span>' + esc(x.t || '') + '</span>'
           + (x.ppl.length ? '<em>' + x.ppl.map(esc).join('، ') + '</em>' : '') + (x.tip && x.tip !== x.t ? '<small>' + esc(x.tip) + '</small>' : '') + '</div>' : '')
     ).join('');
-    m.querySelector('.msv').innerHTML = '<div class="rf-head"><div><b>' + esc(ttl && ttl.textContent.trim() ? ttl.textContent.trim() : 'گردش') + '</b><small>' + esc(title) + (tot ? ' · ' + esc(tot.textContent.trim()) : '') + '</small></div>'
-      + '<button type="button" class="tx-x" data-msvx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="msv-b"><div class="msv-chart"></div><div class="msv-steps">' + list + '</div></div>';
+    m.querySelector('.msv').innerHTML = '<div class="rf-head"><div><b>' + esc(ttl && ttl.textContent.trim() ? ttl.textContent.trim() : 'گردش') + '</b><small>' + esc(title) + (tot ? ' · ' + esc(tot.textContent.trim()) : '') + '</small></div><button type="button" class="tx-x" data-msvx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="msv-b"><div class="msv-chart"></div><div class="msv-steps">' + list + '</div></div>';
     m.querySelector('.msv-chart').appendChild(clone);
     m.hidden = false; document.body.style.overflow = 'hidden';
   }

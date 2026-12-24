@@ -2,8 +2,7 @@
      نام با پرونده‌های موجود سنجیده می‌شود تا تکراری ساخته نشود؛ بعد از ثبت،
      در فهرست‌های انتخاب گزارش روزانه و دفتر فنی هم می‌آید و پرونده‌اش باز می‌شود. */
   function ctcNewHtml(q){
-    return '<div class="ctc-ed cnw"><div class="ctc-edh"><span class="ctc-av">' + CDX_I.plus + '</span><span><b>پروندهٔ تازه</b><small class="ctx-sub">سه قدم کوتاه؛ بعد از ثبت، پرونده برای تکمیل (قرارداد، تخصص، اسناد) باز می‌شود</small></span><button type="button" class="ctc-x" data-ctcx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<section class="cnw-st"><div class="cnw-sh"><u>۱</u><b>نوع طرف</b></div>' + ctypHtml('') + '</section>'
+    return '<div class="ctc-ed cnw"><div class="ctc-edh"><span class="ctc-av">' + CDX_I.plus + '</span><span><b>پروندهٔ تازه</b><small class="ctx-sub">سه قدم کوتاه؛ بعد از ثبت، پرونده برای تکمیل (قرارداد، تخصص، اسناد) باز می‌شود</small></span><button type="button" class="ctc-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><section class="cnw-st"><div class="cnw-sh"><u>۱</u><b>نوع طرف</b></div>' + ctypHtml('') + '</section>'
       + '<section class="cnw-st"><div class="cnw-sh"><u>۲</u><b>نام و هویت</b><small>با پرونده‌های موجود سنجیده می‌شود تا تکراری ساخته نشود</small></div>'
       + (function(){ const P = ctrNameParts(q || '', {});
           return '<div class="cnm-g"><label class="ctc-f"><span>نام</span><input type="text" class="cnw-fn cnw-k" value="' + esc(P.fn) + '" placeholder="مثلاً حسین" autocomplete="off"></label><label class="ctc-f"><span>نام خانوادگی</span><input type="text" class="cnw-ln cnw-k" value="' + esc(P.ln) + '" placeholder="مثلاً ناظری" autocomplete="off"></label></div>'
@@ -868,7 +867,7 @@
     const n = pendingOps.length;
     if(!n) return '';
     return '<div class="save-bar">'
-      + '<span class="sb-ico">✎</span>'
+      + '<span class="sb-ico">' + icon('pencil-simple') + '</span>'
       + '<span class="sb-tx"><b>' + toFa(n) + '</b> تغییر ثبت‌نشده</span>'
       + '<button type="button" class="mini" data-mt-revert="1">انصراف</button>'
       + '<button type="button" class="mini go" data-mt-commit="1">ثبت تغییرات</button>'

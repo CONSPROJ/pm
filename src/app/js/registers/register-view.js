@@ -5,7 +5,7 @@
   const RV_G = {act: 'نیاز به اقدام', late: 'مهلت گذشته', run: 'در جریان', end: 'تمام‌شده'};
   /* نام دسته‌ها و کاشی‌های بالای هر دفتر؛ دفتر می‌تواند نام‌ها و دسته‌های خودش را بدهد (REG_FLOW.g) */
   const rgG = k => REG_FLOW[k].g || RV_G;
-  const RV_I = {q: AC_SVG('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>'), ch: AC_SVG('<path d="M15 6l-6 6 6 6"/>'), bk: AC_SVG('<path d="M9 6l6 6-6 6"/>'), pl: AC_SVG('<path d="M12 5v14M5 12h14"/>'), ok: AC_SVG('<path d="M6 12.5l4 4 8-9"/>'), x: AC_SVG('<path d="M7 7l10 10M17 7L7 17"/>'), up: AC_SVG('<path d="M12 7v6"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>')};
+  const RV_I = {q: icon('magnifying-glass'), ch: icon('caret-left'), bk: icon('caret-right'), pl: icon('plus'), ok: icon('check'), x: icon('x'), up: icon('warning-circle')};
   const regWhOn = () => !window.modIsOff('wh');
   /* قدم‌هایی که همین کاربر الان می‌تواند بردارد */
   function regNext(k, x){ const R = REGS[k], F = REG_FLOW[k], only = F.nx && F.nx(x.o); return (R.next[x.o.st] || []).filter(s => (!only || only.indexOf(s) !== -1) && R.may(s) && !(k === 'mrc' && regWhOn() && s === 'wh') && !(/^M:/.test(x.id) && !(x.o.st === 'down' && s === 'done'))); }
@@ -22,8 +22,8 @@
   const rgHold = (F, o) => { const h = F.hold[o.st]; return typeof h === 'function' ? h(o) : h; };
   const rgTitle = (k, o) => { const F = REG_FLOW[k]; return String((F.ti && F.ti(o)) || o.item || o.desc || REGS[k].t); };
   const rgNo = o => !(o.code || o.no) ? '' : '<span class="rg-no"' + (o.code ? ' dir="ltr"' : '') + '>' + esc(o.code || toFa(o.no || '')) + '</span>';
-  function rgTile(k, o, lg){ const t = REG_FLOW[k].tile && REG_FLOW[k].tile(o); return t ? '<span class="rv-tl ' + t.c + (lg ? ' lg' : '') + '" title="' + esc(t.a || '') + '"><b>' + t.t + '</b></span>'
-    : o.ph && !lg ? '<span class="rv-tl img"><img data-fximg="' + esc(o.ph) + '" alt=""></span>' : '<span class="rv-tl ic ' + rgSt1(k, o.st)[2] + (lg ? ' lg' : '') + '">' + (REG_I[k] || '') + '</span>'; }
+  function rgTile(k, o, lg){ const t = REG_FLOW[k].tile && REG_FLOW[k].tile(o); return t ? '<span class="' + (/^<svg/.test(t.t) ? 'ict ' : 'rv-tl ') + t.c + (lg ? ' lg xl' : '') + '" title="' + esc(t.a || '') + '">' + (/^<svg/.test(t.t) ? t.t : '<b>' + t.t + '</b>') + '</span>'
+    : o.ph && !lg ? '<span class="rv-tl img"><img data-fximg="' + esc(o.ph) + '" alt=""></span>' : '<span class="ict ' + rgSt1(k, o.st)[2] + (lg ? ' xl' : '') + '">' + secI(k) + '</span>'; }
   /* دکمهٔ کار: مهم‌ترین اول و پررنگ؛ رد و خراب‌شدن کم‌رنگ */
   function rgActs(k, E, max){ const F = REG_FLOW[k], L = [], id = esc(E.x.id);
     if(E.ir) L.push('<button type="button" class="mini go" data-rgir="' + esc(E.ir.no) + '">انجام بازرسی</button>');
@@ -53,7 +53,7 @@
     const bad = (R.bad ? R.bad() : fxBad.has(R.kind)) ? '<div class="rv-al nt">' + RV_I.up + '<span>' + (all.length ? 'همهٔ اطلاعات از سرور نرسید.' : 'اطلاعات این بخش از سرور نرسید؛ اینترنت را بررسی کنید.') + '</span><button type="button" class="mini" data-rgretry="1">تلاش دوباره</button></div>' : ''; if(bad && !all.length) return bad;
     return bad + (R.top ? R.top() : '') + '<div class="rv-top' + (tiles && viz ? '' : ' one') + '">' + tiles + viz + '</div>' + (all.length ? bar : '')
       + (L.length ? grp('act', R.sort ? L.filter(E => E.g === 'act') : act) + grp('run', L.filter(E => E.g === 'run').sort((a, b) => Math.max(0, b.late || 0) - Math.max(0, a.late || 0))) + grp('end', L.filter(E => E.g === 'end'))
-        : '<div class="rv-e"><span class="rv-tl ic lg">' + (REG_I[k] || '') + '</span><b>' + (all.length ? 'با این فیلتر چیزی پیدا نشد' : R.emptyT || 'هنوز چیزی ثبت نشده') + '</b><p>' + esc(all.length ? 'فیلتر یا جست‌وجو را بردارید تا همهٔ ' + toFa(all.length) + ' مورد را ببینید.' : R.empty || R.sub) + '</p>' + (all.length ? '<button type="button" class="mini" data-rgclr="1">نمایش همه</button>' : '<div class="rv-ea">' + (R.canNew() ? '<button type="button" class="mini go" data-rgnew>+ ثبت اولین مورد</button>' : '') + (R.tools ? R.tools() : '') + '</div>') + '</div>'); }
+        : '<div class="rv-e"><span class="ict xl">' + secI(k) + '</span><b>' + (all.length ? 'با این فیلتر چیزی پیدا نشد' : R.emptyT || 'هنوز چیزی ثبت نشده') + '</b><p>' + esc(all.length ? 'فیلتر یا جست‌وجو را بردارید تا همهٔ ' + toFa(all.length) + ' مورد را ببینید.' : R.empty || R.sub) + '</p>' + (all.length ? '<button type="button" class="mini" data-rgclr="1">نمایش همه</button>' : '<div class="rv-ea">' + (R.canNew() ? '<button type="button" class="mini go" data-rgnew>+ ثبت اولین مورد</button>' : '') + (R.tools ? R.tools() : '') + '</div>') + '</div>'); }
 
   /* ====== برگهٔ یک مورد: قدم‌ها، کار بعدی، مشخصات خواندنی و سابقه ====== */
   function regVal(k, F, o){ const v = o[F.k], M = REG_FLOW[k].money || [], five = (REG_FLOW[k].five || {})[F.k]; if(F.type === 'floor') return rgF(v); if(F.type === 'unit') return v ? spUnitLb(v) : ''; if(F.type === 'bool') return v ? 'بله' : ''; if(F.type === 'date') return toFa(v || '');
@@ -79,7 +79,7 @@
   /* ====== فرم: اول خانه‌های لازم؛ بقیه زیر «جزئیات بیشتر» ====== */
   function regForm(k, o){ const R = REGS[k], F = REG_FLOW[k], M = F.main.map(f => R.f.find(y => y.k === f)).filter(Boolean), X = R.f.filter(f => F.main.indexOf(f.k) === -1), full = f => { const v = o[f.k]; return v && (typeof v !== 'object' || Object.keys(v).length); };
     const xs = X.filter(f => !f.ro && (!f.late || o.__id)), open = RG.more || xs.some(f => f.req) || (o.__id && xs.some(full));
-    return '<div class="rv-pg"><div class="rv-nv"><button type="button" class="rv-bk" data-rgcancel="1">' + RV_I.bk + '<span>انصراف</span></button></div><div class="rg-form"><div class="rg-fh"><span class="rv-tl ic lg">' + (REG_I[k] || '') + '</span><div><b>' + (o.__id ? 'ویرایش ' : 'ثبت ') + F.one + '</b><small>' + (o.__id ? esc(o.code || toFa(o.no || '') || rgTitle(k, o)) : 'خانه‌های ستاره‌دار لازم‌اند؛ بقیه را بعداً هم می‌شود کامل کرد.') + '</small></div></div>'
+    return '<div class="rv-pg"><div class="rv-nv"><button type="button" class="rv-bk" data-rgcancel="1">' + RV_I.bk + '<span>انصراف</span></button></div><div class="rg-form"><div class="rg-fh"><span class="ict xl">' + secI(k) + '</span><div><b>' + (o.__id ? 'ویرایش ' : 'ثبت ') + F.one + '</b><small>' + (o.__id ? esc(o.code || toFa(o.no || '') || rgTitle(k, o)) : 'خانه‌های ستاره‌دار لازم‌اند؛ بقیه را بعداً هم می‌شود کامل کرد.') + '</small></div></div>'
       + '<div class="rg-grid">' + M.map(f => regFieldHtml(f, o, false)).join('') + '</div>' + (xs.length ? '<details class="rv-mr"' + (open ? ' open' : '') + '><summary>جزئیات بیشتر <small>اختیاری</small></summary><div class="rg-grid">' + xs.map(f => regFieldHtml(f, o, false)).join('') + '</div></details>' : '')
       + '<div class="rg-fa"><button type="button" class="mini" data-rgcancel="1">انصراف</button><button type="button" class="mini go" data-rgsave>' + (o.__id ? 'ذخیرهٔ تغییرات' : 'ثبت') + '</button></div></div></div>'; }
 

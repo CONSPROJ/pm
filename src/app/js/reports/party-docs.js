@@ -29,7 +29,7 @@
     const docTiles = '<div class="rc-tw cf-dtw"><div class="cf-docs">' + docs.map(x =>
         '<' + (x.cnt ? 'button type="button" data-rctile="d-' + x.tk + '"' : 'span')
         + ' class="cfd k-' + x.kd + (x.cnt ? '' : ' zero') + '">'
-        + '<span class="cfd-ic">' + (CF_I[x.kd] || '') + '</span>'
+        + '<span class="ict m cfd-ic">' + (CF_I[x.kd] || '') + '</span>'
         + '<span class="cfd-tx"><b>' + toFa(x.cnt) + '<u>' + x.lb + '</u></b>'
         + '<small>' + (x.cnt ? ((x.no ? 'آخرین ' + esc(toFa(x.no)) + ' · ' : '') + (x.d0 ? esc(faDate(x.d0)) : '')) : 'ثبت نشده') + '</small></span>'
         + (x.al ? '<em class="cfd-al" title="نیازمند پیگیری">' + toFa(x.al) + '</em>' : '')

@@ -103,8 +103,8 @@
     return nudgeMany(names, QC_NOTE_KIND, title, msg, ref, {raw: 1});
   }
   const QC_I = {
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'
+    ok:icon('check'),
+    no:icon('x')
   };
   const qcTone = st => st === QC_ST.ok || st === 'بسته' ? 'ok' : st === QC_ST.rej ? 'out' : st === QC_ST.cond || st === 'اقدام اصلاحی' ? 'adj' : st === QC_ST.cancel ? '' : st === 'باز' ? 'out' : 'run';
 
@@ -190,7 +190,7 @@
             + '<span class="qc-cv"><button type="button" class="ok' + (v === 'ok' ? ' on' : '') + '" data-qcv="' + i + ':ok" title="مطابق">' + QC_I.ok + '</button>'
             + '<button type="button" class="no' + (v === 'nok' ? ' on' : '') + '" data-qcv="' + i + ':nok" title="نامطابق">' + QC_I.no + '</button>'
             + '<button type="button" class="na' + (v === 'na' ? ' on' : '') + '" data-qcv="' + i + ':na">N/A</button>'
-            + '<button type="button" class="ph' + (((I.res[i] || {}).ph || []).length ? ' has' : '') + '" data-qcph="' + i + '" title="عکس این بند"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></span>'
+            + '<button type="button" class="ph' + (((I.res[i] || {}).ph || []).length ? ' has' : '') + '" data-qcph="' + i + '" title="عکس این بند">' + icon('camera') + '</button></span>'
             + (v === 'nok' ? '<input type="text" class="qc-cn" data-qcn="' + i + '" value="' + esc((I.res[i] || {}).n || '') + '" placeholder="ایراد چیست؟">' : '')
             + (((I.res[i] || {}).ph || []).length ? '<div class="qc-cph">' + I.res[i].ph.map((l, j) => '<figure><img data-fximg="' + esc(l) + '" alt=""><button type="button" data-qcphx="' + i + ':' + j + '" aria-label="حذف عکس">×</button></figure>').join('') + '</div>' : '') + '</div>'; }).join('') + '</div>'
         : '<div class="pc-none">برای این درخواست چک‌لیست انتخاب نشده؛ نتیجه و توضیح را بنویسید.</div>')

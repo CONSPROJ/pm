@@ -46,10 +46,10 @@
       pen: +o.rate ? (function(){ const B = amdEffOf(key, n), c = cendCfg.get(key) || {}; return {from: B.rate || +c.rate || 0, to: +o.rate}; })() : null};
   }
   const AMD_IC = {
-    t: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-    m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg>',
-    b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>',
-    o: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>'};
+    t: icon('calendar-blank'),
+    m: icon('money'),
+    b: icon('table'),
+    o: icon('file-text')};
   const amdMn = v => toFa(Math.round(cbhMoney(v)).toLocaleString('en-US'));
   function amdCardHtml(D, latest){
     const ch = [];
@@ -57,8 +57,7 @@
       + (D.time.d ? '<em>' + (D.time.d > 0 ? '+' + toFa(D.time.d) + ' روز' : '−' + toFa(-D.time.d) + ' روز') + '</em>' : '') + '</div>');
     if(D.money) ch.push('<div class="amd-c ' + (D.money.sign < 0 ? 'mn' : 'm') + '"><span class="amd-ci">' + AMD_IC.m + '</span><div><small>مبلغ · ' + (D.money.sign < 0 ? 'کاهش' : 'افزایش') + '</small><b><s>' + amdTm(D.money.from) + '</s><i>←</i>' + amdTm(D.money.to) + ' <u>تومان</u></b></div>'
       + '<em>' + (D.money.sign < 0 ? '−' : '+') + amdTm(D.money.amt) + '</em></div>');
-    if(D.adj) ch.push('<div class="amd-c ad"><span class="amd-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span>'
-      + '<div><small>تعدیل کلی بها</small><b>همهٔ ' + toFa(D.adjN) + ' ردیف ' + (D.adj > 0 ? 'افزایش' : 'کاهش') + ' یافت</b></div><em>' + (D.adj > 0 ? '+' : '−') + toFa(Math.abs(D.adj)) + '٪</em></div>');
+    if(D.adj) ch.push('<div class="amd-c ad"><span class="amd-ci">' + icon('percent') + '</span><div><small>تعدیل کلی بها</small><b>همهٔ ' + toFa(D.adjN) + ' ردیف ' + (D.adj > 0 ? 'افزایش' : 'کاهش') + ' یافت</b></div><em>' + (D.adj > 0 ? '+' : '−') + toFa(Math.abs(D.adj)) + '٪</em></div>');
     /* پیش‌پرداخت با برچسب روشن (مبلغ و درصدش، استهلاک)؛ مبلغ نامعتبر (احتمالاً درصد) هشدار */
     if(D.adv){ const A = D.adv, tot = +A.tot || 0, pr = v => tot && v ? ' <small class="amd-pc">' + toFa(Math.round(v / tot * 1000) / 10) + '٪ مبلغ قرارداد</small>' : '';
       const ln = [];
@@ -85,13 +84,12 @@
   /* سابقهٔ قرارداد مثل ویرایش‌های سند طراحی — همیشه دیده می‌شود؛ هر الحاقیه وضعیت ابلاغ/رسیدگی خودش
      (همان نوار قرارداد)، نمودار گردش، فایل‌های قابل دانلود و تغییراتش را دارد. */
   function amdHistHtml(grp, main, ed){
-    const I = p => svgIc(p, 2);
     const EXT_K = extKind;
     const filesH = (val, ttl, addId) => { let fl = []; try{ fl = attachList(val); }catch(e){}
-      if(!fl.length) return '<div class="dz2-files none">' + (addId ? '<button type="button" class="dz2-addf" data-amded="' + esc(addId) + '">' + I('<path d="M12 5v14M5 12h14"/>') + 'افزودن فایل</button>' : '<span>بدون فایل</span>') + '</div>';
+      if(!fl.length) return '<div class="dz2-files none">' + (addId ? '<button type="button" class="dz2-addf" data-amded="' + esc(addId) + '">' + icon('plus') + 'افزودن فایل</button>' : '<span>بدون فایل</span>') + '</div>';
       return '<div class="dz2-files">' + fl.slice(0, 6).map(f => '<span class="dz2-f k-' + EXT_K(f.ext) + '" role="button" tabindex="0" data-admdl="' + esc(f.full) + '" data-admttl="' + esc(ttl + ' — ' + (f.name || '')) + '" title="' + esc('نمایش و دانلود ' + (f.name || '')) + '"><i>' + esc(String(f.ext || 'file').toUpperCase().slice(0, 4)) + '</i><span>' + esc(f.name || 'فایل') + '</span></span>').join('')
         + (fl.length > 6 ? '<span class="dz2-f more" role="button" tabindex="0" data-admdl="' + esc(fl.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl) + '">+' + toFa(fl.length - 6) + '</span>' : '')
-        + (fl.length > 1 ? '<span class="dz2-all" role="button" tabindex="0" data-admdl="' + esc(fl.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl) + '">' + I('<path d="M12 5v10M8 11.5l4 4 4-4M6.5 19.5h11"/>') + 'دانلود همهٔ ' + toFa(fl.length) + ' فایل</span>' : '') + '</div>'; };
+        + (fl.length > 1 ? '<span class="dz2-all" role="button" tabindex="0" data-admdl="' + esc(fl.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl) + '">' + icon('download-simple') + 'دانلود همهٔ ' + toFa(fl.length) + ' فایل</span>' : '') + '</div>'; };
     const adds = grp.filter(x => cctAddV(x)).sort((a, b) => cctAddV(b) - cctAddV(a));
     const canW = (function(){ try{ return can('write.adm'); }catch(e){ return false; } })();
     const rows = adds.map((x, i) => {
@@ -106,10 +104,10 @@
       return '<div class="amh-r t-' + tone + (last ? ' cur' : '') + '" data-amh="' + esc(id) + '">'
         + '<span class="amh-n">' + toFa(D.n) + '</span>'
         + '<div class="amh-c"><div class="amh-top"><b class="amh-t">الحاقیهٔ ' + toFa(D.n) + '</b>' + (last ? '<em class="amd-lt">آخرین</em>' : '') + (D.date ? '<span class="amh-dt">' + esc(toFa(D.date)) + '</span>' : '') + '<span class="amh-sp"></span>'
-        +   (fl ? '<button type="button" class="amh-b" data-amhx="fl" aria-pressed="false">' + I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') + '<span>گردش</span></button>' : '')
-        +   (ch ? '<button type="button" class="amh-b" data-amhx="ch" aria-pressed="false">' + I('<path d="M4 6h16M4 12h10M4 18h7"/>') + '<span>جزئیات</span></button>' : '')
-        +   '<button type="button" class="amh-b" data-amhgo="' + esc(id) + '" title="کارت کامل این الحاقیه: گردش، رسیدگی، نظرات و ویرایش سند">' + I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>') + '<span>سند الحاقیه</span></button>'
-        +   (canW ? '<button type="button" class="amh-b pri" data-amded="' + esc(id) + '">' + I('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>') + '<span>تغییرات</span></button><button type="button" class="amh-b amh-del" data-amddel="' + esc(id) + '" title="حذف الحاقیه">' + I('<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>') + '</button>' : '') + '</div>'
+        +   (fl ? '<button type="button" class="amh-b" data-amhx="fl" aria-pressed="false">' + icon('chart-bar') + '<span>گردش</span></button>' : '')
+        +   (ch ? '<button type="button" class="amh-b" data-amhx="ch" aria-pressed="false">' + icon('text-align-right') + '<span>جزئیات</span></button>' : '')
+        +   '<button type="button" class="amh-b" data-amhgo="' + esc(id) + '" title="کارت کامل این الحاقیه: گردش، رسیدگی، نظرات و ویرایش سند">' + icon('arrow-square-out') + '<span>سند الحاقیه</span></button>'
+        +   (canW ? '<button type="button" class="amh-b pri" data-amded="' + esc(id) + '">' + icon('pencil-simple') + '<span>تغییرات</span></button><button type="button" class="amh-b amh-del" data-amddel="' + esc(id) + '" title="حذف الحاقیه">' + icon('trash') + '</button>' : '') + '</div>'
         +   (sm.length ? '<div class="amh-sm">' + sm.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '')
         +   (D.note ? '<div class="amh-dsc">' + esc(D.note) + '</div>' : '')
         +   (bar ? '<div class="amh-st">' + bar + '</div>' : '')
@@ -140,7 +138,7 @@
       const kpi = (t, v, sub, cls) => '<div class="amd-k' + (cls ? ' ' + cls : '') + '"><small>' + t + '</small><b>' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>';
       let h = '<div class="amd-blk" data-amdmain="' + esc(mid) + '">'
         + '<div class="amd-hd"><b>قرارداد و الحاقیه‌ها</b><small>' + (adds.length ? toFa(adds.length) + ' الحاقیه' : 'بدون الحاقیه') + '</small>'
-        + (ed ? '<button type="button" class="amd-add" data-amdnew="' + esc(mid) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>الحاقیهٔ تازه</button>' : '') + '</div>'
+        + (ed ? '<button type="button" class="amd-add" data-amdnew="' + esc(mid) + '">' + icon('plus') + 'الحاقیهٔ تازه</button>' : '') + '</div>'
         + '<div class="amd-ks">'
         +   kpi('مبلغ مؤثر', T.total ? amdTm(T.total) + ' <i>تومان</i>' : '—', T.add ? 'اصل ' + amdTm(T.base) + (T.add > 0 ? ' + ' : ' − ') + amdTm(Math.abs(T.add)) : '')
         +   kpi('اتمام مؤثر', E.end ? esc(toFa(E.end)) : '—', E.by && E.end !== E.base ? 'با الحاقیهٔ ' + esc(toFa(E.by)) : (E.base ? 'طبق اصل قرارداد' : ''))
@@ -179,8 +177,7 @@
     mid = mid || 'amdM';
     document.getElementById(mid) && document.getElementById(mid).remove();
     const bg = document.createElement('div'); bg.id = mid; bg.className = 'amd-bg';
-    bg.innerHTML = '<div class="amd-m" role="dialog" aria-modal="true"><div class="amd-mh"><span class="amd-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>'
-      + '<div><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div><button type="button" class="amd-x" data-amdx="1" aria-label="بستن">×</button></div><div class="amd-mb"></div><div class="amd-mf" hidden></div></div>';
+    bg.innerHTML = '<div class="amd-m" role="dialog" aria-modal="true"><div class="amd-mh"><span class="amd-mi">' + icon('file-text') + '</span><div><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div><button type="button" class="amd-x" data-amdx="1" aria-label="بستن">×</button></div><div class="amd-mb"></div><div class="amd-mf" hidden></div></div>';
     document.body.appendChild(bg);
     const close = () => { bg.remove(); document.removeEventListener('keydown', esc1, true); };
     /* Esc و × فقط همین پنجره را می‌بندند؛ پنجرهٔ زیرین (فرم ثبت تازه، کارت قرارداد) سر جایش می‌ماند */
@@ -223,14 +220,14 @@
     const pre = AE.n ? 'پیش از این الحاقیه' : 'فعلی';
     /* الحاقیه همان قالب فرم ثبت سند — بخش‌های شماره‌دار، نوار بخش‌ها، ستون کناری «ابلاغ و رسیدگی» و «پیوست» با همان اجزا */
     let amdDesk = false; try{ amdDesk = matchMedia('(min-width:1180px)').matches; }catch(e){}
-    const AI = {doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
-      list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
-      cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-      note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
-      flow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2"/></svg>',
-      clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.1-8.1a3.3 3.3 0 014.7 4.7l-8.1 8.1a1.7 1.7 0 01-2.4-2.4l7.4-7.4"/></svg>'};
+    const AI = {doc:icon('file-text'),
+      list:icon('list-bullets'),
+      cal:icon('calendar-blank'),
+      note:icon('pencil-simple'),
+      flow:icon('path'),
+      clip:icon('paperclip')};
     const AMD_SEC = ['مشخصات الحاقیه', 'تغییرات الحاقیه', 'زمان‌بندی و مسئول', 'شرح الحاقیه'];
-    const aso = (i, ic, cls) => '<section data-afs="' + i + '" class="af-sec ' + (cls || 'one') + '"><div class="af-h"><span class="af-hi">' + AI[ic] + '</span><b>' + (AMD_SEC[i] || (i === 4 ? 'ابلاغ و رسیدگی' : 'پیوست')) + '</b></div><div class="af-grid">';
+    const aso = (i, ic, cls) => '<section data-afs="' + i + '" class="af-sec ' + (cls || 'one') + '"><div class="af-h"><span class="ict m af-hi">' + AI[ic] + '</span><b>' + (AMD_SEC[i] || (i === 4 ? 'ابلاغ و رسیدگی' : 'پیوست')) + '</b></div><div class="af-grid">';
     const asc = '</div></section>';
     const amdOwn = AE.n ? AE.own : (String(pick(main, AD_OWNER.contract) || '') || (function(){ try{ return activeUserName(); }catch(e){ return ''; } })());
     const amdRv0 = AE.n ? (AE.rv || '') : 'در حال تنظیم';
@@ -238,7 +235,7 @@
     const amdNtfTx = v => { try{ return v ? notifyText(v) : '—'; }catch(e){ return v || '—'; } };
     const amdFlow = (function(){ const nv = AE.n ? (AE.ntf || amdNtf(amdRv0)) : (amdNtf(amdRv0) || 'درون‌سازمانی');
         let fr = ''; try{ fr = window.afrHtml('amd-rv', amdRv0).replace('<div class="field af-chips afr', '<div class="field af-chips afr afr-fold'); }catch(e){}
-        if(!AE.n) fr = fr.replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span><b>تغییر مرحله</b><small>برای ثبت الحاقیهٔ قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"');
+        if(!AE.n) fr = fr.replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false">' + icon('caret-down') + '<span><b>تغییر مرحله</b><small>برای ثبت الحاقیهٔ قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"');
         return '<div class="field af-autonf"><label>وضعیت ابلاغ <i>خودکار</i></label><span class="af-nf" data-afnf="1">' + esc(amdNtfTx(nv)) + '</span><small>از مرحلهٔ رسیدگی تعیین می‌شود</small></div>'
           + fr + '<small class="af-hint">' + (AE.n ? 'مرحله از نوار گردش روی کارت الحاقیه عوض می‌شود؛ مسئولین بررسی از «ویرایش سند».' : 'مسئولین بررسی بعد از ثبت، با «ویرایش سند» تعیین می‌شوند.') + '</small>'; })();
     m.body.innerHTML = '<div class="af ' + (amdDesk ? 'af-2c' : 'af-1c') + ' amd-af">' + (amdDesk ? '<div class="af-main">' : '')
@@ -251,11 +248,11 @@
       + asc + aso(1, 'list', 'one amd-c')
       + '<div class="amd-q">این الحاقیه چه چیزی را تغییر می‌دهد؟ <small>یک یا چند مورد</small></div>'
       + '<div class="amd-tgs">'
-      +   tg('t', 'زمان', 'تمدید یا تغییر تاریخ اتمام', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>')
-      +   tg('m', 'مبلغ', 'افزایش یا کاهش مبلغ قرارداد', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg>')
-      +   tg('b', 'جدول بها', 'ردیف تازه یا تغییر بهای واحد', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>')
-      +   tg('a', 'پیش‌پرداخت', 'مبلغ یا درصد استهلاک', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.2 5 1.4 5 3.3-2.2 3-5 3-5-1.1-5-3"/></svg>')
-      +   tg('j', 'جریمهٔ تأخیر', 'نرخ روزانهٔ جریمه', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>')
+      +   tg('t', 'زمان', 'تمدید یا تغییر تاریخ اتمام', icon('calendar-blank'))
+      +   tg('m', 'مبلغ', 'افزایش یا کاهش مبلغ قرارداد', icon('money'))
+      +   tg('b', 'جدول بها', 'ردیف تازه یا تغییر بهای واحد', icon('table'))
+      +   tg('a', 'پیش‌پرداخت', 'مبلغ یا درصد استهلاک', icon('coins'))
+      +   tg('j', 'جریمهٔ تأخیر', 'نرخ روزانهٔ جریمه', icon('timer'))
       + '</div>'
       + '<section class="amd-p" data-amdp="t" hidden><label class="amd-f"><span>تاریخ اتمام جدید</span><input type="text" class="date-in" data-amd="end" value="' + esc(AE.end ? toFa(AE.end) : '') + '" placeholder="' + esc(E.end ? toFa(E.end) : '۱۴۰۵/۱۲/۲۹') + '"></label><small class="amd-hint" data-amdh="t">' + (E.end ? 'اتمام ' + pre + ' ' + toFa(E.end) : '') + '</small></section>'
       + '<section class="amd-p" data-amdp="m" hidden><div class="amd-seg" role="group"><button type="button" class="' + (AE.sign === -1 ? '' : 'on') + '" data-amdsg="1">افزایش</button><button type="button" class="' + (AE.sign === -1 ? 'on' : '') + '" data-amdsg="-1">کاهش</button></div>'
@@ -265,10 +262,7 @@
       +   '<label class="amd-f"><span>مبلغ پیش‌پرداخت (ریال) <small>خودکار از درصد</small></span><input type="text" class="money-in" inputmode="numeric" data-amd="adv" value="' + (AE.adv ? toFa(Math.round(AE.adv).toLocaleString('en-US')) : '') + '" placeholder="' + (adv0 ? 'فعلی ' + toFa(Math.round(adv0).toLocaleString('en-US')) : 'بدون تغییر') + '"></label></div>'
       +   '<small class="amd-hint">' + (advP0 != null || adv0 ? 'فعلی: ' + [advP0 != null ? toFa(advP0) + '٪ استهلاک' : '', adv0 ? amdTm(adv0) + ' تومان' : ''].filter(Boolean).join(' · ') + (EF.advPBy || EF.advBy ? ' (طبق الحاقیهٔ ' + toFa(EF.advPBy || EF.advBy) + ')' : '') : 'پیش‌پرداختی برای این قرارداد ثبت نشده') + '</small></section>'
       + '<section class="amd-p" data-amdp="j" hidden><label class="amd-f"><span>جریمهٔ تأخیر روزانهٔ تازه (ریال)</span><input type="text" class="money-in" inputmode="numeric" data-amd="rate" value="' + (AE.rate ? toFa(Math.round(AE.rate).toLocaleString('en-US')) : '') + '" placeholder="' + (rate0 ? 'فعلی ' + toFa(Math.round(rate0).toLocaleString('en-US')) : 'مثلاً ۵٬۰۰۰٬۰۰۰') + '"></label>'
-      +   '<small class="amd-hint">' + (rate0 ? 'نرخ فعلی ' + amdTm(rate0) + ' تومان در روز' + (EF.rateBy ? ' (طبق الحاقیهٔ ' + toFa(EF.rateBy) + ')' : '') : '') + '</small></section>'
-      + '<section class="amd-p" data-amdp="b" hidden>'
-      +   '<div class="amd-adj"><span class="amd-adji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span>'
-      +   '<div><b>تعدیل کلی همهٔ بهاها</b><small>' + (eff.length ? 'روی هر ' + toFa(eff.filter(x => x.p !== '' && x.p != null).length) + ' ردیف؛ منفی = کاهش' : 'جدول بها هنوز خالی است') + '</small></div>'
+      +   '<small class="amd-hint">' + (rate0 ? 'نرخ فعلی ' + amdTm(rate0) + ' تومان در روز' + (EF.rateBy ? ' (طبق الحاقیهٔ ' + toFa(EF.rateBy) + ')' : '') : '') + '</small></section><section class="amd-p" data-amdp="b" hidden><div class="amd-adj"><span class="amd-adji">' + icon('percent') + '</span><div><b>تعدیل کلی همهٔ بهاها</b><small>' + (eff.length ? 'روی هر ' + toFa(eff.filter(x => x.p !== '' && x.p != null).length) + ' ردیف؛ منفی = کاهش' : 'جدول بها هنوز خالی است') + '</small></div>'
       +   '<label class="amd-adjf"><input type="text" inputmode="decimal" data-amd="adj" value="' + (AE.adj ? toFa(AE.adj) : '') + '" placeholder="۰"' + (eff.length ? '' : ' disabled') + '><i>٪</i></label></div>'
       +   '<small class="amd-hint" data-amdh="b"></small>'
       +   '<div class="amd-bsep"><span>جدول بها — اثر این الحاقیه روی هر ردیف</span></div><div class="amd-bl"></div><div class="amd-btot" data-amdbt="1" hidden></div><div class="amd-ba">'
@@ -298,7 +292,7 @@
     B.addEventListener('input', () => { if(B.querySelector('.amd-bad')) bad(''); });
     /* فایل الحاقیه همان لحظه بارگذاری می‌شود؛ پیوندش در ستون «لینک» همان ردیف الحاقیه */
     const ups = [];   // {name, url, st:'up'|'ok'|'bad', el}
-    const upIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+    const upIc = icon('x');
     const upAdd = files => Array.from(files || []).forEach(f => {
       const ext = (String(f.name).split('.').pop() || '').toUpperCase().slice(0, 4), o = {name: f.name, url: '', st: 'up'};
       const el = document.createElement('div'); el.className = 'amd-fi'; el.innerHTML = '<i>' + esc(ext) + '</i><b title="' + esc(f.name) + '">' + esc(f.name) + '</b><em>در حال بارگذاری…</em><button type="button" data-amdfrm="1" aria-label="برداشتن">' + upIc + '</button>';

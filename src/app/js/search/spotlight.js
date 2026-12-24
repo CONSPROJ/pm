@@ -6,21 +6,21 @@
   (function(){
     const SP_RECENT_KEY = 'siteLogM.spRecent.v1';
     const SP_I = {
-      file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5L12 18l2.5-2.5"/></svg>',
-      floor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>',
-      search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="M20 20l-4.2-4.2"/></svg>',
-      ctr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0116 0"/><path d="M2.5 11h19v2.5h-19z"/><path d="M12 3v4"/></svg>',
-      st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>',
-      ct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M14 18l1.5 1.5L19 16"/></svg>',
-      lt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>',
-      mn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.5v3M16 2.5v3M8 10h8M8 14h8M8 18h5"/></svg>',
-      dz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l3-1 11-11-2-2L4 18z"/><path d="M14 6l2-2 4 4-2 2"/></svg>',
-      task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2.5 2.5L11 5M4 17l2.5 2.5L11 15M14 7h6M14 17h6"/></svg>',
-      nav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
-      act:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
-      clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-      ret:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v6a3 3 0 01-3 3H5"/><path d="M9 10l-4 4 4 4"/></svg>',
-      x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      file:icon('file-arrow-down'),
+      floor:icon('stairs'),
+      search:icon('magnifying-glass'),
+      ctr:icon('hard-hat'),
+      st:icon('file-text'),
+      ct:icon('handshake'),
+      lt:icon('envelope-simple'),
+      mn:icon('clipboard-text'),
+      dz:icon('compass-tool'),
+      task:icon('list-checks'),
+      nav:icon('squares-four'),
+      act:icon('lightning'),
+      clock:icon('clock'),
+      ret:icon('arrow-elbow-down-left'),
+      x:icon('x')
     };
     const TYPES = {
       ctr:  {t:'پرونده‌ها',      one:'پرونده',   w:9},
@@ -116,33 +116,32 @@
           L.push([x.go ? 'act' : 'nav', x.t, 'میز کار — ' + x.s, x.k + ' میز کار ' + x.s, () => { if(x.go){ try{ x.go(); }catch(e){} } else { switchTab('tasks'); setTimeout(() => { try{ wsSet(x.k); }catch(e){} }, 0); } }]); }); }catch(e){}
       if(typeof can !== 'function' || can('rep.show'))
         L.push(['act', 'خلاصه گزارش پروژه', 'ارائهٔ تمام‌صفحه در چند اسلاید', 'slides اسلاید ارائه', () => { try{ openReportShow(); }catch(e){} }]);
-      const P = d => svgIc(d, '1.9');
       const NI = {
-        'ثبت گزارش روزانه': P('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
-        'گزارش زمانی': P('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
-        'گزارش هفتگی': P('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h9"/>'),
-        'گزارش ماهانه': P('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M11 14h2M14 14h2M8 17h2M11 17h2"/>'),
-        'گزارش مالی و اداری': P('<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>'),
-        'نیروی انسانی': P('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.3.2 4 1.6 4.7 4.4"/>'),
-        'نیروی کارگری': P('<path d="M4 13a8 8 0 0116 0"/><path d="M2.5 13h19v2.5h-19z"/><path d="M12 5v4M9 6.5l1 2.5M15 6.5l-1 2.5"/>'),
+        'ثبت گزارش روزانه': icon('pencil-simple'),
+        'گزارش زمانی': icon('chart-bar'),
+        'گزارش هفتگی': icon('calendar-blank'),
+        'گزارش ماهانه': icon('calendar-dots'),
+        'گزارش مالی و اداری': icon('coins'),
+        'نیروی انسانی': icon('users-three'),
+        'نیروی کارگری': icon('hard-hat'),
         'لیست فعالیت': SP_I.task,
-        'تقویم موعدها و ابلاغ‌ها': P('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="2"/>'),
-        'دفتر فنی': P('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),
+        'تقویم موعدها و ابلاغ‌ها': icon('calendar-check'),
+        'دفتر فنی': icon('folder'),
         'صورت وضعیت‌ها': SP_I.st, 'قراردادها': SP_I.ct, 'صورتجلسه‌ها': SP_I.mn, 'نامه‌ها': SP_I.lt, 'اسناد طراحی': SP_I.dz,
-        'کارتابل من': P('<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 12h18"/>'),
-        'کارت‌های فعالیت': P('<rect x="3" y="6" width="12" height="14" rx="2.5"/><path d="M17.5 8.5c1 .4 1.5 1.2 1.5 2.2V18M20.5 11c.9.5 1.3 1.3 1.3 2.2v3"/>'),
-        'پیام‌ها': P('<path d="M4 5h16v12H7l-3 3z"/>'),
-        'اعلان‌ها': P('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>'),
-        'حالت روز / شب': P('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/>'),
-        'ابلاغ فعالیت': P('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>'),
-        'یادآور': P('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/>'),
-        'جریمه‌ها': P('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>'),
+        'کارتابل من': icon('briefcase'),
+        'کارت‌های فعالیت': icon('cards'),
+        'پیام‌ها': icon('chats-circle'),
+        'اعلان‌ها': icon('bell'),
+        'حالت روز / شب': icon('circle-half'),
+        'ابلاغ فعالیت': icon('megaphone'),
+        'یادآور': icon('alarm'),
+        'جریمه‌ها': icon('gavel'),
         'کارهای باز من': SP_I.task,
-        'اسکن QR حضور': P('<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/>'),
-        'جایگاه من در چارت': P('<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/>'),
-        'مرخصی': P('<path d="M2.5 16.5l19-7-3.5-2-6 2-6-3.5-2 1 4.5 4-3.5 1.3-2.5-1.5-1.5.7z"/>'),
-        'تقویم من': P('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="2"/>'),
-        'خلاصه گزارش پروژه': P('<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M10 8.5v5l4-2.5z" fill="currentColor"/><path d="M8 21h8M12 17v4"/>')
+        'اسکن QR حضور': icon('scan'),
+        'جایگاه من در چارت': icon('tree-structure'),
+        'مرخصی': icon('airplane-tilt'),
+        'تقویم من': icon('calendar-check'),
+        'خلاصه گزارش پروژه': icon('presentation-chart')
       };
       return L.map(([type, title, sub, extra, run]) => ({type, id: 'n:' + title, title, sub, extra, run, ic: NI[title] || SP_I[type]}));
     }
@@ -432,7 +431,7 @@
       if(scroll){ const c = ov.querySelector('[data-spi].on'); if(c) c.scrollIntoView({block:'nearest'}); }
     }
     function rowHtml(o, i, q){
-      const lead = o.ava ? avatarHtml(o.ava, '', true) : '<span class="sp-gl t-' + o.type + '">' + (o.ic || SP_I.nav) + '</span>';
+      const lead = o.ava ? avatarHtml(o.ava, '', true) : '<span class="ict m sp-gl t-' + o.type + '">' + (o.ic || SP_I.nav) + '</span>';
       return '<button type="button" class="sp-it t-' + o.type + (i === st.sel ? ' on' : '') + '" role="option" data-spi="' + i + '">'
         + lead
         + '<span class="sp-tx"><b>' + hl(o.title, q) + '</b>' + (o.sub ? '<small>' + hl(o.sub, q) + '</small>' : '') + '</span>'
@@ -465,7 +464,7 @@
           ? TILES.map(t => idx.find(o => o.title === t && (o.type === 'nav' || o.type === 'act'))).filter(Boolean) : [];
         if(quick.length && (!st.scope || st.scope === 'nav')){
           html += '<div class="sp-h">' + SP_I.nav + '<span>میان‌برها</span></div><div class="sp-grid">';
-          quick.forEach(o => { st.list.push(o); html += '<button type="button" class="sp-tile' + (i === st.sel ? ' on' : '') + '" data-spi="' + (i++) + '"><span class="sp-gl t-' + o.type + '">' + o.ic + '</span><b>' + esc(o.title) + '</b></button>'; });
+          quick.forEach(o => { st.list.push(o); html += '<button type="button" class="sp-tile' + (i === st.sel ? ' on' : '') + '" data-spi="' + (i++) + '"><span class="ict m sp-gl t-' + o.type + '">' + o.ic + '</span><b>' + esc(o.title) + '</b></button>'; });
           html += '</div>';
         }
         if(st.scope && st.scope !== 'nav'){
@@ -535,7 +534,7 @@
         return c; }catch(e){ return 0; }
     }
     function pvHtml(o){
-      const big = o.ava ? avatarHtml(o.ava, '', true) : '<span class="sp-gl t-' + o.type + '">' + (o.ic || SP_I.nav) + '</span>';
+      const big = o.ava ? avatarHtml(o.ava, '', true) : '<span class="ict m sp-gl t-' + o.type + '">' + (o.ic || SP_I.nav) + '</span>';
       let facts = '', acts = '', rel = '';
       const r = o.r;
       if(o.type === 'doc' && r){
@@ -565,7 +564,7 @@
         facts += pvFact('نوع پرونده', o.tyl || 'پیمانکار') + pvFact('قرارداد', cnt('contract') ? toFa(cnt('contract')) : '') + pvFact('صورت وضعیت', cnt('statement') ? toFa(cnt('statement')) : '')
           + pvFact('نامه', cnt('letter') ? toFa(cnt('letter')) : '') + pvFact('کار باز', toFa(pvOpenTasks(o.id)) );
         const seenT = new Set(), DR = D.filter(x => x.kind !== 'minute').reverse().filter(x => !seenT.has(x.title) && seenT.add(x.title)).slice(0, 4);
-        if(DR.length){ rel = '<div class="sp-pr"><h5>آخرین اسناد</h5>' + DR.map(x => '<button type="button" data-sppa="item" data-v="' + esc(x.type + '|' + x.id) + '"><span class="sp-gl t-doc">' + x.ic + '</span><span>' + esc(x.title) + '</span></button>').join('') + '</div>'; }
+        if(DR.length){ rel = '<div class="sp-pr"><h5>آخرین اسناد</h5>' + DR.map(x => '<button type="button" data-sppa="item" data-v="' + esc(x.type + '|' + x.id) + '"><span class="ict m sp-gl t-doc">' + x.ic + '</span><span>' + esc(x.title) + '</span></button>').join('') + '</div>'; }
         try{ if(window.ptlOpen && typeof can === 'function' && can('ptl.view')) acts += '<button type="button" data-sppa="ptl" data-v="' + esc(o.id) + '">' + SP_I.nav + '<span>پورتال</span></button>'; }catch(e){}
       }else if(o.type === 'person'){
         facts += pvFact('سمت', o.sub) + pvFact('کار باز', toFa(pvOpenTasks(o.id)));

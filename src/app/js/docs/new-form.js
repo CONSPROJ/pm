@@ -50,8 +50,7 @@
       const els = af.querySelectorAll('.' + c); vals.forEach((v, i) => { const el = els[i]; if(el && (el.tagName === 'SELECT' ? el.value !== v : el.value !== v)) afSet(af, el, v); }); });
     af.__drApplying = false;
     let tm = ''; try{ const d0 = new Date(o.at); tm = toFa(String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0')); }catch(e){}
-    af.insertAdjacentHTML('afterbegin', '<div class="af-draft" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l2.5 2.5"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/></svg>'
-      + '<span><b>پیش‌نویس قبلی برگردانده شد</b><small>' + (Date.now() - o.at < 864e5 ? 'ذخیره‌شده ساعت ' + tm : 'از ' + toFa(Math.round((Date.now() - o.at) / 864e5)) + ' روز پیش') + ' — هر تغییری خودکار نگه داشته می‌شود</small></span>'
+    af.insertAdjacentHTML('afterbegin', '<div class="af-draft" role="status">' + icon('clock-counter-clockwise') + '<span><b>پیش‌نویس قبلی برگردانده شد</b><small>' + (Date.now() - o.at < 864e5 ? 'ذخیره‌شده ساعت ' + tm : 'از ' + toFa(Math.round((Date.now() - o.at) / 864e5)) + ' روز پیش') + ' — هر تغییری خودکار نگه داشته می‌شود</small></span>'
       + '<button type="button" data-afdrx="1">شروع از نو</button></div>');
     afSync(af);
   }
@@ -110,9 +109,9 @@
     const st = af.querySelector('[data-afst]'); if(!st) return;
     /* پیش از اولین تایپ یا تلاش ثبت، فقط راهنمای خنثی؛ هشدار نارنجی برای فرمی که کاربر هنوز شروعش نکرده عجیب است */
     if(miss.length && !af.__tried && !af.__touched){ st.className = 'af-st hint'; st.innerHTML = '<span>فیلدهای ستاره‌دار (*) لازم‌اند</span>'; }
-    else if(miss.length){ st.className = 'af-st need'; st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span>' + esc('«' + afLbl(miss[0]) + '» را وارد کنید') + '</span>'; }
+    else if(miss.length){ st.className = 'af-st need'; st.innerHTML = icon('warning-circle') + '<span>' + esc('«' + afLbl(miss[0]) + '» را وارد کنید') + '</span>'; }
     else { let desk = false; try{ desk = matchMedia('(hover:hover) and (min-width:760px)').matches; }catch(e){}
-      st.className = 'af-st ok'; st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>آمادهٔ ثبت</span>' + (desk ? '<kbd dir="ltr">Ctrl + Enter</kbd>' : ''); }
+      st.className = 'af-st ok'; st.innerHTML = icon('check') + '<span>آمادهٔ ثبت</span>' + (desk ? '<kbd dir="ltr">Ctrl + Enter</kbd>' : ''); }
   }
   let afT = 0; const afSyncAll = () => { clearTimeout(afT); afT = setTimeout(() => document.querySelectorAll('.af').forEach(af => { if(af.getClientRects().length) afSync(af); }), 90); };
   document.addEventListener('input', e => { const af = e.target.closest && e.target.closest('.af'); if(!af) return; af.__touched = true; const f = e.target.closest('.af-bad'); if(f && afVal(e.target)){ f.classList.remove('af-bad'); const m = f.querySelector('.af-errm'); if(m) m.remove(); } afSyncAll(); });
@@ -213,7 +212,7 @@
     if(no && (!no.value.trim() || no.dataset.ctAuto === '1')){ ts.push(set('a-sNo', toFa((c.st.mx || 0) + 1))); }
     ts.filter(Boolean).forEach(t => { t.dispatchEvent(new Event('input', {bubbles: true})); t.__ctFilling = false; });
     const sel = box.querySelector('.ctp-sel');
-    sel.innerHTML = '<span class="ctp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="ctp-t"><b>' + esc(c.s || '—') + '</b><small>' + ctpSub(c)
+    sel.innerHTML = '<span class="ctp-ic" aria-hidden="true">' + icon('check') + '</span><span class="ctp-t"><b>' + esc(c.s || '—') + '</b><small>' + ctpSub(c)
       + (c.st.c ? ' · صورت وضعیت بعدی: ' + toFa(c.st.mx + 1) : '') + '</small></span><button type="button" class="ctp-x" data-ctpx="1">تغییر</button>';
     box.classList.add('picked'); ctpClose(box);
   }

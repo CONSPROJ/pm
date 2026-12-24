@@ -1,11 +1,10 @@
   /* یک سازندهٔ آیکون خطی مشترک */
-  function svgIc(d, w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   /* نشان‌های کوچک رابط به‌جای اموجی (اموجی در هر گوشی شکل دیگری دارد و روی iOS رنگی و درشت می‌شود) */
   const UI_I = {
-    warn: svgIc('<path d="M10.3 3.9L2.4 17.6A2 2 0 004.1 20.6h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>', 2.2),
-    bell: svgIc('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>', 2.2),
-    mega: svgIc('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>', 2.2),
-    ext:  svgIc('<path d="M7 17L17 7M9 7h8v8"/>', 2.4)
+    warn: icon('warning'),
+    bell: icon('bell'),
+    mega: icon('megaphone'),
+    ext:  icon('arrow-up-right')
   };
   /* هماهنگ‌ساز یکتای رابط — به‌جای بیست setInterval جدا (هر ۳۰۰ تا ۲۰۰۰ میلی‌ثانیه) که هر کدام چیزی از صفحه را
      دوباره می‌سنجیدند (دکمهٔ مدیریت، نشان‌ها، برچسب‌ها…). هر کار ثبت‌شده: بلافاصله بعد از کلیک، تغییر زبانه، بارگذاری
@@ -35,8 +34,6 @@
     addRun(L, true); for(const n of L) addQ.push(n); if(!addT) addT = requestAnimationFrame(() => { addT = 0; const Q = addQ; addQ = []; addRun(Q, false); }); })
     .observe(document.documentElement, {childList: true, subtree: true});
   /* سازنده‌های مشترک */
-  const svgIcA19 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-  const svgIcA2 = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const pcKpi = (lb, v, sub, cls) => '<div class="pc-k ' + (cls || '') + '"><u>' + lb + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const whKpi = (v, l, s, c) => '<div class="wh-k ' + (c || '') + '"><b>' + v + '</b><u>' + l + '</u>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
   /* ۸۶۱: شاخص مشترک بخش‌های میز کار؛ با at (ویژگی data-*) دکمه می‌شود و همان فیلتر را می‌زند. توضیح زیر عدد خنثی است مگر شاخص هشدار داشته باشد */

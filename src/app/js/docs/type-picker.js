@@ -28,7 +28,7 @@
     G.forEach(x => x[1].forEach(v => used.add(v)));
     const rest = all.filter(x => !used.has(x)); if(cur && !used.has(cur) && rest.indexOf(cur) === -1) rest.push(cur); if(rest.length) G.push(['سایر', rest]);
     const opts = [''].concat(G.reduce((a, x) => a.concat(x[1]), []));
-    return '<div class="field dsp dsp-t"><label>نوع سند' + (all.length > 12 ? '<span class="dsp-tq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" data-dsptq="1" placeholder="جست‌وجوی نوع…" autocomplete="off" aria-label="جست‌وجوی نوع سند"></span>' : '') + '</label>'
+    return '<div class="field dsp dsp-t"><label>نوع سند' + (all.length > 12 ? '<span class="dsp-tq">' + icon('magnifying-glass') + '<input type="search" data-dsptq="1" placeholder="جست‌وجوی نوع…" autocomplete="off" aria-label="جست‌وجوی نوع سند"></span>' : '') + '</label>'
       + '<select class="a-dType" hidden>' + opts.map(v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>'
       + '<div class="dsp-gs">' + G.map(([g, L]) => '<div class="dsp-g"><u>' + esc(g) + '</u><div class="dsp-cs">' + L.map(v => { const c = dspCode('typ', v);
           return '<button type="button" class="dsp-c' + (v === cur ? ' on' : '') + '" data-dspt="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(v) + (c ? '<i dir="ltr">' + esc(c) + '</i>' : '') + '</button>'; }).join('') + '</div></div>').join('') + '</div></div>';

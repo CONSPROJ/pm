@@ -24,9 +24,8 @@
         const z = !!n && ZERO.test(n.textContent) && !b.classList.contains('on');
         if(z !== b.classList.contains('is-zero') && (z || b.dataset.cz)){ b.classList.toggle('is-zero', z); if(z) b.dataset.cz = '1'; } });
     }
-    const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
-    const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
-    const FB = [[/چاپ|PDF|پی‌دی‌اف/i, '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>'], [/دوره|بازه/, '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
+    const DOTS = icon('dots-three');
+    const FB = [[/چاپ|PDF|پی‌دی‌اف/i, 'printer'], [/دوره|بازه/, 'calendar-blank']];
     const vis = b => !b.hidden && getComputedStyle(b).display !== 'none';
     function items(g){ return Array.from(g.querySelectorAll('button, a')).filter(vis); }
     function label(b){ const sp = b.querySelector('span'); const t = ((sp ? sp.firstChild && sp.firstChild.nodeType === 3 ? sp.firstChild.textContent : sp.textContent : b.textContent) || '').trim(); return t || b.title || b.getAttribute('aria-label') || ''; }
@@ -38,10 +37,10 @@
       c.pop.classList.remove('in'); if(c.bd) c.bd.classList.remove('in');
       setTimeout(() => { c.pop.remove(); if(c.bd) c.bd.remove(); }, 330); }
     /* ۸۶۶ — هر کار «⋯» بر اساس کارش یک نوع دارد (خروجی PDF، اکسل، بارگذاری، چاپ، دانلود، ارائه): نماد، رنگ و برچسب یکتا در کل سایت */
-    const IO_IC = {pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-      xls: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 3v18"/>', up: '<path d="M12 20V9m-4.5 4.5L12 9l4.5 4.5M5 4h14"/>',
-      dl: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/>', print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
-      show: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
+    const IO_IC = {pdf: 'file-pdf',
+      xls: 'file-xls', up: 'upload-simple',
+      dl: 'download-simple', print: 'printer',
+      show: 'presentation-chart'};
     function ioKind(t){ t = String(t || ''); const xl = /اکسل|Excel|xlsx|CSV/i.test(t), csv = /CSV/i.test(t);
       if(/PDF|پی‌دی‌اف/i.test(t)) return {k: 'pdf', tag: 'PDF'};
       if(/بارگذاری|آپلود|ورود از|انتخاب فایل|وارد کردن/.test(t) && !/دانلود/.test(t)) return {k: 'up', tag: xl ? 'XLSX' : ''};
@@ -61,7 +60,7 @@
         if(G.length > 1){ const h = document.createElement('div'); h.className = 'cb-h' + (gi ? ' sep' : ''); h.textContent = IO_GT[rs[0].grp]; pop.appendChild(h); }
         rs.forEach(r => { const b = r.b, it = document.createElement('button'); it.type = 'button'; it.className = 'cb-it'; it.setAttribute('role', 'menuitem'); it.style.setProperty('--i', k++); if(!r.fake && b.disabled) it.disabled = true;
           const own = r.fake ? r.b.ic : (b.querySelector('svg') || {}).outerHTML; const fb = FB.find(x => x[0].test(r.tx));
-          const ic = r.K ? SV(IO_IC[r.K.k]) : (own || SV(fb ? fb[1] : '<circle cx="12" cy="12" r="3"/>'));
+          const ic = r.K ? icon(IO_IC[r.K.k]) : (own || icon(fb ? fb[1] : 'dot'));
           const badge = r.fake ? '' : (b.querySelector('span b') || {}).textContent;
           if(r.K) it.dataset.k = r.K.k;
           it.innerHTML = '<i>' + ic + '</i><span><b></b>' + (r.sub ? '<small></small>' : '') + '</span>' + (r.K && r.K.tag ? '<em class="cb-tag"></em>' : badge ? '<em></em>' : '');
@@ -112,7 +111,7 @@
        دکمه‌های سربرگ صفحه به «⋯»ی نوار جست‌وجوی همان صفحه می‌روند؛ بقیه «⋯»ی خود همان نوار را می‌گیرند. */
     const MX_ATTR = '[data-mxsel], [data-xlhub], [data-wup], [data-wdl], [data-admxtg], [data-hslpdf], [data-hsrep], .rvh-b:not(.rvh-pr), [data-rvprint], .ws-bxl, [data-mdrseed]';
     const MX_TX = /^(?:[+↓↑]\s*)?(?:اکسل|Excel|PDF|چاپ|دانلود|بارگذاری از|ورود از|خروجی|ارائه|پرینت)/i;
-    const MX_NO = 'form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .fx-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st';
+    const MX_NO = '#iosPr, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .fx-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st';
     const MX_HERO = '.wmh-a, .rvh-a';
     const isMx = b => { if(b.closest(MX_NO) || b.matches('.cb-more, .uf-btn, .uv-btn, .ur-btn, .rvh-pr:not([data-rvprint]), .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
       const t = (b.textContent || b.title || '').replace(/\s+/g, ' ').trim(); return t.length > 0 && t.length <= 28 && MX_TX.test(t); };
@@ -159,8 +158,8 @@
     const UF_Q = 'input[type="search"], input.sd-in, #wrkSearch';
     const UF_BOX = '.fdrawer, label, .arc-q, .wk-search, .la-q, .fxq-q, .prl-q, .ax-q';
     const UF_TT = {'cr-sort': 'ترتیب', 'arc-vw': 'نوع نما', 'wrk-caps': 'بازه'};
-    const FI = SV('<path d="M4 6h16M7 12h10M10 18h4"/>');
-    const VI = SV('<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>');
+    const FI = icon('funnel-simple');
+    const VI = icon('squares-four');
     /* ۸۶۵ — خلاصهٔ آمار (کاشی‌های شمارش بالای فهرست): هر کس از «نما» روشن/خاموش می‌کند؛ پیش‌فرض با can('ui.stats') */
     const UV_K = 'siteLogM.uvStats.v1';
     const stKey = s => { const a = s.closest('[id$="Area"], [id]'); let u = ''; try{ u = activeUserName(); }catch(e){} return u + '|' + (a ? a.id : 'x'); };
@@ -195,9 +194,9 @@
         const on = g.find(isOn) || allOf(g); g.forEach(b => pop.appendChild(it(b, b === on))); }));
       const act = S.act.length;
       if(S.adv || act){ add('cb-sep');
-        if(S.adv){ const t = S.adv.querySelector('.fd-toggle'); const n = ((t && t.querySelector('.fd-n')) || {}).textContent || ''; const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-more'; o.innerHTML = '<i>' + SV('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') + '</i><span><b>فیلترهای بیشتر</b></span>' + (n.trim() ? '<em></em>' : '');
+        if(S.adv){ const t = S.adv.querySelector('.fd-toggle'); const n = ((t && t.querySelector('.fd-n')) || {}).textContent || ''; const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-more'; o.innerHTML = '<i>' + icon('sliders-horizontal') + '</i><span><b>فیلترهای بیشتر</b></span>' + (n.trim() ? '<em></em>' : '');
           if(n.trim()) o.querySelector('em').textContent = n.trim(); o.addEventListener('click', () => { close(); if(t){ t.__ufok = 1; t.click(); t.__ufok = 0; } }); pop.appendChild(o); }
-        if(act){ const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-clr'; o.innerHTML = '<i>' + SV('<path d="M6 6l12 12M18 6L6 18"/>') + '</i><span><b>برداشتن فیلترها</b></span>'; o.addEventListener('click', () => { close(); btn.__uf.act.forEach(([, d]) => d.click()); }); pop.appendChild(o); } }
+        if(act){ const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-clr'; o.innerHTML = '<i>' + icon('x') + '</i><span><b>برداشتن فیلترها</b></span>'; o.addEventListener('click', () => { close(); btn.__uf.act.forEach(([, d]) => d.click()); }); pop.appendChild(o); } }
     }; }
     function uvFill(btn){ return pop => {
       const S = btn.__uf, add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if(html) d.textContent = html; pop.appendChild(d); return d; };
@@ -224,8 +223,8 @@
        دوره و جزئیاتش را می‌گوید و در همان پنجرهٔ مشترک باز می‌شود؛ هر گزینه همان دکمهٔ اصلی را می‌زند (رفتار و دسترسی دست نمی‌خورد).
        بازهٔ تازه = یک ردیف در RANGES: [ردیف دوره‌ها، ردیف‌های زیر، عنوان] */
     const RANGES = [['#rangeCaps', '#weekCaps, #monthCaps', 'بازهٔ گزارش']];
-    const RI = SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
-    const RCH = SV('<path d="M6 9l6 6 6-6"/>');
+    const RI = icon('calendar-blank');
+    const RCH = icon('caret-down');
     const rgName = b => (b.title || optLabel(b) || '').trim();
     function rgInfo(R){ const [ms, ss] = R.__rg, on = R.querySelector(':scope > [data-range].on') || R.querySelector(':scope > [data-range]');
       const sub = Array.from(document.querySelectorAll(ss)).find(x => x.isConnected); const so = sub && sub.querySelector('.on');
@@ -317,7 +316,7 @@
         if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !S.tok.length;
           S.tok.forEach(([o, d]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن این فیلتر'; const c = o.querySelector('[data-cn]');
             const cz = c && !ZERO.test(c.textContent) ? c : null; /* شمار صفر در نشانه نمی‌آید */
-            x.innerHTML = '<span></span>' + (cz ? '<em></em>' : '') + SV('<path d="M7 7l10 10M17 7L7 17"/>'); x.firstChild.textContent = optLabel(o); if(cz) x.querySelector('em').textContent = cz.textContent.trim();
+            x.innerHTML = '<span></span>' + (cz ? '<em></em>' : '') + icon('x'); x.firstChild.textContent = optLabel(o); if(cz) x.querySelector('em').textContent = cz.textContent.trim();
             x.addEventListener('click', e => { e.preventDefault(); d.click(); }); tk.appendChild(x); }); } });
       /* دکمه، نشانه و نوار یتیم (بخش عوض شد یا ردیفش رفت) */
       const live = new Set(Array.from(H.keys()));
@@ -360,7 +359,7 @@
     }
     /* ۸۶۶ — دکمه‌های دانلود/بارگذاری/چاپ بیرون از ⋯ (فرم‌ها، ردیف‌ها، پنجره‌ها): برچسب data-io تا همه‌جا یک شکل باشند؛ متن و رویداد دست نمی‌خورد */
     const IO_RX = /^(?:[+↓↑]\s*)?(دانلود|بارگذاری|آپلود|انتخاب فایل|از فایل‌های قبلی|خروجی\s*(?:PDF|Excel|اکسل|CSV)|چاپ|ورود از)/i;
-    const IO_NO = '.cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .rvh-a, .wmh-a, .fd-toggle, .up-box > .up-drop';
+    const IO_NO = '#iosPr, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .rvh-a, .wmh-a, .fd-toggle, .up-box > .up-drop';
     /* پیش‌فیلتر ارزان: innerText چیدمان را اندازه می‌گیرد؛ دکمه‌ای که هیچ‌کدام از واژه‌های IO_RX را ندارد و برچسب هم ندارد، به آن نمی‌رسد */
     const IO_PRE = /دانلود|بارگذاری|آپلود|فایل|خروجی|چاپ|ورود/;
     function ioScan(){
@@ -382,7 +381,7 @@
     function sScan(){ document.querySelectorAll(SQ).forEach(i => { const f = i.parentElement; if(f.closest('form, .nf, .cb-pop') || (i.type && !/^(search|text)$/.test(i.type))) return; if(f.dataset.ui !== 'search') f.dataset.ui = 'search'; if(f.matches(SQ_HERO) && f.dataset.us !== 'hero') f.dataset.us = 'hero';
       const own = f.querySelector(':scope > .sd-clear'); if(own){ own.classList.add('us-x'); }
       else if(!f.querySelector(':scope > .us-x')){ const x = document.createElement('button'); x.type = 'button'; x.className = 'us-x us-own'; x.setAttribute('aria-label', 'پاک کردن جست‌وجو'); x.tabIndex = -1;
-        x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'; f.appendChild(x); }
+        x.innerHTML = icon('x'); f.appendChild(x); }
       usV(f); }); }
     const usClear = i => { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); usV(i.parentElement); };
     document.addEventListener('input', e => { const f = e.target && e.target.parentElement; if(f && f.dataset && f.dataset.ui === 'search') usV(f); }, true);

@@ -15,7 +15,7 @@
     const SEL = '.block[id$="Head"] > .kind-caps.wrk-caps, #crewTabsBlk > .kind-caps.wrk-caps, #adminView.dvh-on > #admCats';
     const nextBody = blk => { let n = blk && blk.nextElementSibling; while(n && (n.hidden || getComputedStyle(n).display === 'none')) n = n.nextElementSibling; return n; };
     /* نشانهٔ «ادامه دارد»: محو شدن لبه و پیکان کوچک در هر سمتی که زبانهٔ دیگری مانده؛ لمس پیکان نوار را می‌لغزاند */
-    const PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    const PK = icon('caret-left');
     function arrows(bar){
       if(bar.__mo || !bar.dataset.ft || !bar.parentElement) return;
       bar.__mo = ['l', 'r'].map(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ft-mo'; b.dataset.d = d; b.tabIndex = -1;
@@ -40,30 +40,30 @@
       try{ bar.scrollBy({left: dx, behavior: smooth ? 'smooth' : 'auto'}); }catch(e){ bar.scrollLeft += dx; } setTimeout(() => ends(bar), smooth ? 380 : 0); }
     /* نشانهٔ کوچک هر زبانه از روی متنش؛ فقط یک span افزوده می‌شود و متن و رویداد زبانه دست نمی‌خورد */
     const IC = [
-      [/اضافه/, '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>'],
-      [/انتقال|جابه/, '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
-      [/روزانه/, '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/>'],
-      [/مدیریت|کارگران|اعضا|افراد/, '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 6M18 14.5c2 .6 3 2.6 3 5.5"/>'],
-      [/کارکرد|آمار|گزارش ماه/, '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
-      [/موجودی|انبار/, '<path d="M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8"/>'],
-      [/رسید|ورود/, '<path d="M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'],
-      [/حواله|امانت|خروج/, '<path d="M12 21V9m-4 4 4-4 4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>'],
-      [/گردش|سوابق|تاریخچه/, '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'],
-      [/من$|من\b/, '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>'],
-      [/بازرسی|چک/, '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/>'],
-      [/انطباق|NCR|ایراد|خطر|حادثه/, '<path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"/>'],
-      [/تازه|جدید/, '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],
-      [/درخواست/, '<path d="M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6l1-8z"/>'],
-      [/گزارش/, '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/>'],
-      [/خرید|سفارش/, '<path d="M3 4h2l2.4 11h11L21 7H6.2M9 20h.01M18 20h.01"/>'],
-      [/ماشین|تعمیر/, '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/>'],
-      [/مرخصی|حضور/, '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']
+      [/اضافه/, 'timer'],
+      [/انتقال|جابه/, 'arrows-left-right'],
+      [/روزانه/, 'notebook'],
+      [/مدیریت|کارگران|اعضا|افراد/, 'users'],
+      [/کارکرد|آمار|گزارش ماه/, 'chart-bar'],
+      [/موجودی|انبار/, 'package'],
+      [/رسید|ورود/, 'download-simple'],
+      [/حواله|امانت|خروج/, 'upload-simple'],
+      [/گردش|سوابق|تاریخچه/, 'clock-counter-clockwise'],
+      [/من$|من\b/, 'user'],
+      [/بازرسی|چک/, 'seal-check'],
+      [/انطباق|NCR|ایراد|خطر|حادثه/, 'warning'],
+      [/تازه|جدید/, 'plus-circle'],
+      [/درخواست/, 'tray'],
+      [/گزارش/, 'notebook'],
+      [/خرید|سفارش/, 'shopping-cart-simple'],
+      [/ماشین|تعمیر/, 'wrench'],
+      [/مرخصی|حضور/, 'calendar-blank']
     ];
     function icons(bar){
       Array.from(bar.children).forEach(t => { if(!(t.tagName === 'BUTTON' || t.tagName === 'A') || t.querySelector('svg, .ft-ic')) return;
         const tx = (t.textContent || '').trim(); const hit = IC.find(x => x[0].test(tx)); if(!hit) return;
         const s = document.createElement('span'); s.className = 'ft-ic'; s.setAttribute('aria-hidden', 'true');
-        s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + hit[1] + '</svg>';
+        s.innerHTML = icon(hit[1]);
         t.insertBefore(s, t.firstChild); });
     }
     function mark(bar){

@@ -28,7 +28,7 @@
        و همان ردیف دکمه‌های پایین فرم */
     return '<div class="rv adm-k adm-chore nf chore-box" id="choreBox" data-persist="1">'
       + '<button type="button" class="nf-toggle ch-toggle">'
-      +   '<span class="nf-plus">+</span><b>ثبت فعالیت تازه</b>'
+      +   '<span class="nf-plus">' + icon('plus') + '</span><b>ثبت فعالیت تازه</b>'
       +   '<span class="nf-hint">برای وارد کردن اطلاعات باز کنید</span>'
       +   '<span class="nf-ar">▾</span></button>'
       + '<div class="nf-body">'
@@ -260,11 +260,7 @@
     }
     wrap.innerHTML =
       '<span class="sec-alert" data-secjump="1" '
-      +   'title="' + toFa(n) + ' مورد نیازمند پیگیری — برای رفتن کلیک کنید">'
-      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      +   'stroke-width="2.2" stroke-linecap="round">'
-      +   '<path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></span>'
-      + '<span class="sec-count" title="تعداد موارد نیازمند پیگیری">'
+      +   'title="' + toFa(n) + ' مورد نیازمند پیگیری — برای رفتن کلیک کنید">' + icon('exclamation-mark') + '</span><span class="sec-count" title="تعداد موارد نیازمند پیگیری">'
       +   toFa(n) + '</span>';
     sec.classList.add('has-alert');
   }

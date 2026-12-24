@@ -6,7 +6,7 @@
      آیفون: اپل پنجرهٔ نصب ندارد، پس راهنمای سه‌مرحله‌ای «اشتراک ←
      افزودن به صفحهٔ اصلی» نشان داده می‌شود. لوگو از icons/apple-touch-icon.png
      و manifest.webmanifest خوانده می‌شود. */
-  const A2HS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M12 8v6M9 11h6"/><path d="M10.5 18.5h3"/></svg>';
+  const A2HS_ICON = icon('device-mobile');
   let a2hsEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); a2hsEvt = e; });
   window.addEventListener('appinstalled', () => { a2hsEvt = null; });
@@ -46,8 +46,8 @@
     }
     const old = document.getElementById('a2hsModal'); if(old) old.remove();
     const ios = isIOS();
-    const share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
-    const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    const share = icon('export');
+    const plus = icon('plus-circle');
     const steps = ios
       ? [[share, 'دکمهٔ <b>اشتراک‌گذاری</b> را بزنید', 'پایین صفحه در سافاری (در آیپد بالای صفحه)'],
          [plus, 'گزینهٔ <b>Add to Home Screen</b> را بزنید', 'در فهرست کمی پایین بروید تا پیدا شود'],
@@ -58,13 +58,10 @@
     const bg = document.createElement('div');
     bg.id = 'a2hsModal';
     bg.className = 'modal-bg a2hs';
-    bg.innerHTML = '<div class="modal-card a2hs-card" role="dialog" aria-label="افزودن به صفحهٔ اصلی">'
-      + '<div class="a2hs-top"><span class="a2hs-logo"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'
-      +   '<path d="M11 27V7.5A1.5 1.5 0 0 1 12.5 6h7A1.5 1.5 0 0 1 21 7.5V27"/><path d="M21 27V13h3.5A1.5 1.5 0 0 1 26 14.5V27"/><path d="M11 27V17H7.5A1.5 1.5 0 0 0 6 18.5V27"/></svg></span><b>سامانه پروژه روی صفحهٔ اصلی</b>'
-      +   '<small>مثل یک برنامه، تمام‌صفحه و با لوگوی خودش باز می‌شود.</small></div>'
+    bg.innerHTML = '<div class="modal-card a2hs-card" role="dialog" aria-label="افزودن به صفحهٔ اصلی"><div class="a2hs-top"><span class="a2hs-logo">' + icon('brand') + '</span><b>سامانه پروژه روی صفحهٔ اصلی</b><small>مثل یک برنامه، تمام‌صفحه و با لوگوی خودش باز می‌شود.</small></div>'
       + (ios && !/safari/i.test(navigator.userAgent.replace(/crios|fxios|edgios/i, 'x')) ? '<div class="a2hs-warn">در آیفون فقط از مرورگر <b>Safari</b> می‌شود این کار را کرد.</div>' : '')
       + '<ol class="a2hs-steps">' + steps.map(([ic, t, d], i) =>
-          '<li style="--i:' + i + '"><span class="a2hs-ic">' + ic + '</span><span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span></li>').join('') + '</ol>'
+          '<li style="--i:' + i + '"><span class="ict a2hs-ic">' + ic + '</span><span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span></li>').join('') + '</ol>'
       + (auto
           ? '<div class="a2hs-btns">'
             + (a2hsEvt ? '<button type="button" class="mini go a2hs-inst">نصب برنامه</button>' : '<button type="button" class="mini go a2hs-ok">متوجه شدم</button>')
@@ -126,8 +123,7 @@
       const p = host.querySelector(':scope > .pf3-pane.on'), tb = nav.querySelector('[data-pf3go="' + k + '"]');
       if(p && tb && nav.dataset.pf3 !== 'kart' && nav.dataset.pf3 !== 'person' && !p.querySelector(':scope > .kt-ph')){
         p.insertAdjacentHTML('afterbegin', '<div class="kt-ph"><span class="kt-phi">' + ((tb.querySelector('.p3-ic') || {}).innerHTML || '') + '</span>'
-          + '<b>' + esc((tb.querySelector('.p3-tx b') || {}).textContent || '') + '</b>'
-          + '<button type="button" class="kt-up" data-ktup="1">بخش‌ها<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>');
+          + '<b>' + esc((tb.querySelector('.p3-tx b') || {}).textContent || '') + '</b><button type="button" class="kt-up" data-ktup="1">بخش‌ها' + icon('caret-up') + '</button></div>');
       }
       if(k === 'reps') try{ ktRepState.dayOff = 0; ktRepPaint(); }catch(e){}
       if(k === 'ctr') try{ ktCtrPaint(); }catch(e){}

@@ -29,8 +29,8 @@
     }
     return h + '</div>';
   }
-  const FEED_COLOR = {critical:'var(--alert)', done:'var(--ok)', due:'#c0703a',
-    nudge:'var(--warn)', mention:'#6d5bb5', comment:'#2f6f8f', missing:'#a3485a', mine:'#3f7a52'};
+  const FEED_COLOR = {critical:'var(--alert)', done:'var(--ok)', due:'var(--hs-amber)',
+    nudge:'var(--warn)', mention:'var(--hs-violet)', comment:'var(--hs-blue)', missing:'var(--hs-rose)', mine:'var(--hs-green)'};
 
   /* فهرست اعلان‌ها تکه‌تکه: هر بخش ۲۵ کارت اول، بقیه با «نمایش بیشتر» */
   const feedLim = {};
@@ -181,7 +181,7 @@
   /* یک ردیف اعلان: آیکن رنگی، عنوان پررنگ، یک خط توضیح (نوع · کی · متن)، زمان؛ کلیک کل ردیف = رفتن به مورد */
   const FEED_KIND_LBL = {statement: 'صورت وضعیت', contract: 'قرارداد', design: 'سند طراحی', letter: 'نامه', minute: 'صورتجلسه', task: 'کار', daily: 'گزارش روزانه'};
   const FEED_SHORT = {nudge: 'تلنگر', mention: 'نام شما', comment: 'نظر', due: 'کار شما', missing: 'نقص گزارش', done: 'تکمیل', critical: 'بحرانی'};
-  const HSE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M12 8v4.5"/><path d="M12 15.8h.01"/></svg>';
+  const HSE_ICO = icon('first-aid-kit');
   function feedPartyOf(x){
     try{
       const g = x.goto || {}, k = String(g.kind || ''), id = String(g.id || '');
@@ -240,13 +240,13 @@
     return '<div class="nr' + (x.seen ? '' : ' new') + (isCr ? ' crit' + (crSev ? ' ' + crSev : '') : '') + (hz ? ' hse hs-' + (hz.sev || 'low') : '') + (feedOpen.has(String(x.fid)) ? ' open' : '') + '" style="--c:' + (FEED_COLOR[x.dcat] || 'var(--sky)') + ';--i:' + Math.min(i || 0, 12) + '" data-fid="' + esc(x.fid) + '" role="button" tabindex="0" aria-expanded="' + feedOpen.has(String(x.fid)) + '"'
       + (goto ? ' data-goto-kind="' + esc(x.goto.kind) + '" data-goto-id="' + esc(x.goto.id || 'general') + '" data-goto-who="' + esc(x.goto.who || '') + '"' + (x.openCm ? ' data-goto-cm="1"' : '') : '') + '>'
       + '<div class="nr-h">'
-      + (hz ? '<span class="nr-ic nr-hic">' + HSE_ICO + '</span>'
+      + (hz ? '<span class="ict m nr-ic nr-hic">' + HSE_ICO + '</span>'
         : isCr && crWho ? '<span class="nr-av nr-cav" title="' + esc(crWho) + '">' + (function(){ try{ const ic = (typeof window.isContractorName === 'function' ? window.isContractorName(crWho) : !!(window.avaOrg && window.avaOrg(crWho))); if(ic && window.ctrAva) return window.ctrAva(crWho); }catch(e){} return avatarHtml(crWho, '', true); })() + '</span>'
         : ppl && x.dcat !== 'critical' ? '<span class="nr-av nr-av2">' + ppl.slice(0, 2).map(n => avatarHtml(n, '', true)).join('') + '<i>' + (FEED_ICON[x.dcat] || '') + '</i></span>'
         : whoF && x.dcat !== 'critical' ? '<span class="nr-av">' + avatarHtml(whoF, '', true) + '<i>' + (FEED_ICON[x.dcat] || '') + '</i></span>'
         /* کار خودم روی یک سند (صورت وضعیت، قرارداد…): عکس طرف همان سند (پیمانکار) با نشان نوع اعلان، به‌جای آیکن خالی */
         : (function(){ const pty = feedPartyOf(x); return pty ? '<span class="nr-av nr-pav" title="' + esc(pty) + '">' + (window.ctrAva ? window.ctrAva(pty) : avatarHtml(pty, '', true)) + '<i>' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</i></span>' : ''; })()
-          || '<span class="nr-ic">' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</span>')
+          || '<span class="ict m nr-ic">' + (FEED_ICON[x.dcat] || FEED_ICON[x.cat] || '') + '</span>')
       + '<span class="nr-b"><span class="nr-l1">' + line1 + (grp.length ? ' <em>' + toFa(grp.length + 1) + ' پیام</em>' : '') + '</span>' + (hz ? '<small>' + esc(metaH) + '</small>' : meta ? '<small' + (quote ? ' class="q"' : '') + '>' + esc(crSev ? meta.split(faDur(x.od)).join('').split(toFa(x.od) + ' روز').join('').replace(/ · \s*·/g, ' ·').replace(/\s{2,}/g, ' ').trim() : meta) + '</small>' : '') + '</span>'
       + '<span class="nr-r">' + (crSev ? '<em class="nr-sev">' + esc(x.od >= 60 ? faDur(x.od) : toFa(x.od) + ' روز') + '</em>' : '<time>' + esc(tm) + '</time>') + '<i class="nr-chev" aria-hidden="true"></i></span></div>'
       + '<div class="nr-x">' + (tx ? '<p class="nr-msg">' + esc(quote ? '«' + tx + '»' : tx) + '</p>' : '')
@@ -323,11 +323,11 @@
   const fpkIsCtr = n => { try{ return typeof window.isContractorName === 'function' ? window.isContractorName(n) : !!(window.avaOrg && window.avaOrg(n)); }catch(e){ return false; } };
   const fpkFace = n => (fpkIsCtr(n) && window.ctrAva) ? window.ctrAva(n) : avatarHtml(n, '', true);
   const FPK_ICO = {
-    exec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg>',
-    minute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>',
+    exec: icon('hard-hat'),
+    minute: icon('clipboard-text'),
     site: HSE_ICO,
-    news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'};
+    news: icon('check'),
+    doc: icon('file-text')};
   const FPK_TONE = {exec: 'alert', minute: 'vi', site: 'warn', news: 'ok', statement: 'sky', contract: 'warn', letter: 'sky', design: 'vi'};
   const fpkDays = d => d >= 60 ? faDur(d) : toFa(d) + ' روز';
   function fpkHtml(o){

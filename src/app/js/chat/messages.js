@@ -84,7 +84,7 @@
     box.innerHTML = cmPinBarHtml(withName) + (list.length
       ? '<div class="chat-wrap" id="chatWrap">' + chatListHtml(list) + '</div>'
       : '<div class="chat-wrap cm-none" id="chatWrap"><div class="cm-hello">'
-        + '<span>👋</span><b>هنوز پیامی رد و بدل نشده</b>'
+        + '<span>' + icon('chats-circle') + '</span><b>هنوز پیامی رد و بدل نشده</b>'
         + '<small>اولین پیام را بنویسید؛ با Enter فرستاده می‌شود. با @ از کسی نام ببرید و با # سند پیوست کنید.</small></div></div>');
     const cw = document.getElementById('chatWrap');
     if(cw && stick) cw.scrollTop = cw.scrollHeight;
@@ -169,24 +169,23 @@
   /* ====== پیام‌ها: فیلتر، ستاره، اشاره، یادآوری، سنجاق، نقل‌قول و خلاصهٔ پیام‌ها ======
      ستاره‌دار کردن گفت‌وگو، سنجاق پیام و یادآوری برای هر کاربر روی همین دستگاه می‌ماند
      (مثل خوانده‌شدن اتاق‌ها)؛ پاسخ با نقل‌قول یک خط «⟦re:شناسه:فرستنده:متن⟧» در خود پیام است. */
-  const CMI = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const CM_IC = {
-    reply: CMI('<path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/>'),
-    rem: CMI('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>'),
-    pin: CMI('<path d="M12 17v5"/><path d="M9 3h6l-1 6 4 4H6l4-4z"/>'),
-    task: CMI('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
-    star: CMI('<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
-    clip: CMI('<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/>'),
-    at: CMI('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8"/>'),
-    doc: CMI('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),
-    ppl: CMI('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 4.6a3.2 3.2 0 010 6.2M18 20a6 6 0 00-2.5-4.9"/>'),
-    msg: CMI('<path d="M20 14.5a2 2 0 01-2 2H8.5L4 20V6a2 2 0 012-2h12a2 2 0 012 2z"/>'),
-    dot: CMI('<circle cx="12" cy="12" r="4"/>'),
-    x: CMI('<path d="M6 6l12 12M18 6L6 18"/>'),
-    ok: CMI('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-    down: CMI('<path d="M12 5v14M6 13l6 6 6-6"/>'),
-    plus: CMI('<path d="M12 5v14M5 12h14"/>'),
-    grp: CMI('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><path d="M19 8v6M16 11h6"/>')
+    reply: icon('arrow-bend-up-left'),
+    rem: icon('alarm'),
+    pin: icon('push-pin'),
+    task: icon('check-square'),
+    star: icon('star'),
+    clip: icon('paperclip'),
+    at: icon('at'),
+    doc: icon('file-text'),
+    ppl: icon('users'),
+    msg: icon('chat-circle'),
+    dot: icon('dot'),
+    x: icon('x'),
+    ok: icon('check'),
+    down: icon('arrow-down'),
+    plus: icon('plus'),
+    grp: icon('user-plus')
   };
   const cm4 = {f: '', nf: null, ft: 'all', fq: ''};
   const CM4_K = k => pjLs('siteLogM.chat' + k + '.' + nameKey(activeUserName()));
@@ -393,14 +392,12 @@
     const imgH = img.length ? '<div class="cmf-grid" data-fvl="' + esc(img.map(o => o.a.full).join('\n')) + '" data-fvtitle="عکس‌های گفت‌وگو">' + img.map((o, i) => '<button type="button" class="b-img" data-fv="' + i + '" title="' + esc(o.a.name) + '">' + (attThumb(o.a) || '<span class="b-imgx">' + esc(o.a.name) + '</span>') + '</button>').join('') + '</div>' : '';
     const fileH = (file.length ? '<div class="b-files up-list">' + file.map(o => attachItemHtml(o.a, false)).join('') + '</div>' : '')
       + voice.map(o => { const a = o.a, sec0 = (String(a.name || '').match(/-(\d+)s\./) || [])[1];
-        return '<div class="cmf-v"><small>' + esc(cmShortName(o.from)) + '</small><div class="b-voice" data-vfull="' + esc(a.full || '') + '" data-vkey="' + esc(a.key || '') + '" data-vslot="' + (a.slot || 1) + '" data-vname="' + esc(a.name || '') + '">'
-          + '<button type="button" class="bv-play" aria-label="پخش"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>'
-          + '<span class="bv-bar"><i></i></span><span class="bv-t">' + (sec0 ? toFa(Math.floor(sec0 / 60)) + ':' + toFa(String(sec0 % 60).padStart(2, '0')) : 'صدا') + '</span></div></div>'; }).join('');
+        return '<div class="cmf-v"><small>' + esc(cmShortName(o.from)) + '</small><div class="b-voice" data-vfull="' + esc(a.full || '') + '" data-vkey="' + esc(a.key || '') + '" data-vslot="' + (a.slot || 1) + '" data-vname="' + esc(a.name || '') + '"><button type="button" class="bv-play" aria-label="پخش">' + icon('play') + '</button><span class="bv-bar"><i></i></span><span class="bv-t">' + (sec0 ? toFa(Math.floor(sec0 / 60)) + ':' + toFa(String(sec0 % 60).padStart(2, '0')) : 'صدا') + '</span></div></div>'; }).join('');
     const seen = new Set(), docH = doc.filter(o => { const k = o.x.k + '|' + o.x.id; if(seen.has(k)) return false; seen.add(k); return true; }).map(o => umCardHtml(o.x)).join('');
     const body = sec('img', 'عکس‌ها', imgH) + sec('file', 'فایل‌ها و پیام‌های صوتی', fileH) + sec('doc', 'اسناد پیوست‌شده', docH ? '<div class="um-cards">' + docH + '</div>' : '');
     box.innerHTML = '<div class="cmf-h"><b>' + CM_IC.clip + 'پیوست‌های این گفت‌وگو</b><button type="button" class="cmf-x" data-cmfiles="0" aria-label="بستن">' + CM_IC.x + '</button></div>'
       + '<div class="cmf-tb"><div class="cmf-seg" role="tablist">' + T.map(o => '<button type="button" role="tab" aria-selected="' + (tab === o[0]) + '" class="' + (tab === o[0] ? 'on' : '') + '" data-cmft="' + o[0] + '">' + o[1] + (o[2] ? '<i>' + toFa(o[2]) + '</i>' : '') + '</button>').join('') + '</div>'
-      + '<label class="cmf-q">' + CMI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') + '<input type="search" id="cmFilesQ" placeholder="جست‌وجوی نام فایل، سند یا فرستنده…" value="' + esc(cm4.fq || '') + '" autocomplete="off"></label></div>'
+      + '<label class="cmf-q">' + icon('magnifying-glass') + '<input type="search" id="cmFilesQ" placeholder="جست‌وجوی نام فایل، سند یا فرستنده…" value="' + esc(cm4.fq || '') + '" autocomplete="off"></label></div>'
       + '<div class="cmf-b">' + (body || '<div class="cmf-0">' + CM_IC.clip + '<b>' + (q ? 'چیزی با این جست‌وجو پیدا نشد' : 'هنوز پیوستی در این گفت‌وگو نیست') + '</b><small>عکس، فایل، پیام صوتی و اسنادی که این‌جا فرستاده شود، همه در این صفحه جمع می‌شود.</small></div>') + '</div>';
   }
   function cmFilesShow(on){
@@ -459,7 +456,7 @@
     if(!r){ bar.hidden = true; bar.innerHTML = ''; delete bar.dataset.re; return; }
     const txt = cmPreview(cmReSplit(String(pick(r,N.msg) || '')).s);
     bar.dataset.re = cmReTok(pick(r,N.id), cmShortName(pick(r,N.from)), txt);
-    bar.innerHTML = '<span class="crb-i">' + CM_IC.reply + '</span><span class="crb-t"><small>پاسخ به ' + esc(cmShortName(pick(r,N.from))) + '</small><b>' + esc(txt.length > 80 ? txt.slice(0, 80) + '…' : txt) + '</b></span><button type="button" class="crb-x" data-cmrex="1" aria-label="لغو پاسخ">' + CM_IC.x + '</button>';
+    bar.innerHTML = '<span class="ict xs crb-i">' + CM_IC.reply + '</span><span class="crb-t"><small>پاسخ به ' + esc(cmShortName(pick(r,N.from))) + '</small><b>' + esc(txt.length > 80 ? txt.slice(0, 80) + '…' : txt) + '</b></span><button type="button" class="crb-x" data-cmrex="1" aria-label="لغو پاسخ">' + CM_IC.x + '</button>';
     bar.hidden = false;
     const ta = document.getElementById('msgText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(e){}
   }
@@ -625,7 +622,7 @@
     const sec = (t, ic, n, extra) => '<div class="rule cm-sec"><h3>' + (ic || '') + t + '</h3>' + (n ? '<span class="n">' + toFa(n) + '</span>' : '') + (extra || '') + '</div>';
     /* یادآوری‌های رسیده */
     const due = cmRems().filter(x => x.at <= Date.now()).sort((a, b) => a.at - b.at);
-    const remHtml = x => '<div class="cm-remr"><button type="button" class="cmrr-go" data-cmremgo="' + esc(x.id) + '"><span class="cmrr-i">' + CM_IC.rem + '</span><span class="pi"><b>' + esc(x.t || 'پیام') + '</b><span class="rl">' + esc((x.from ? cmShortName(x.from) + ' · ' : '') + 'یادآوری ' + cmRemWhen(x.at)) + '</span></span></button>'
+    const remHtml = x => '<div class="cm-remr"><button type="button" class="cmrr-go" data-cmremgo="' + esc(x.id) + '"><span class="ict m cmrr-i">' + CM_IC.rem + '</span><span class="pi"><b>' + esc(x.t || 'پیام') + '</b><span class="rl">' + esc((x.from ? cmShortName(x.from) + ' · ' : '') + 'یادآوری ' + cmRemWhen(x.at)) + '</span></span></button>'
       + '<button type="button" class="cmrr-ok" data-cmremdone="' + esc(x.id) + '" title="انجام شد" aria-label="انجام شد">' + CM_IC.ok + '</button></div>';
     const fl = document.getElementById('cmFlt');
     if(fl){ const chip = (k, t, ic) => '<button type="button" class="cmf-c' + (F === k ? ' on' : '') + (k === 'at' && cnt.at ? ' hot' : '') + '" data-cmf="' + k + '" aria-pressed="' + (F === k) + '">' + (ic || '') + '<span>' + t + '</span>' + (cnt[k] && k ? '<i>' + toFa(cnt[k]) + '</i>' : '') + '</button>';

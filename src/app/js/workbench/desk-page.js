@@ -1,5 +1,4 @@
   /* ====== میز کار: بالای صفحه با عکس کارگاه، «پرکاربردهای من» و جلد رنگی هر دسته ====== */
-  const WS_GC = k => { const g = WS_GRP.find(y => y.k === (WS_GOF[k] || 'etc')); return g ? g.c : '#5b6b7d'; };
   /* عکس با کیفیت کامل (نه نسخهٔ کوچک) برای پس‌زمینهٔ بالای صفحه */
   function wsImgFull(a){
     try{ if(!a || ATT_KIND(a.ext) !== 'img') return '';
@@ -12,7 +11,7 @@
   const WS_HERO_ART = '<svg viewBox="0 0 420 260" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M40 250h340"/><path d="M90 250V96h150v154"/><path d="M90 96h150M90 127h150M90 158h150M90 189h150M90 220h150"/><path d="M115 96v154M140 96v154M165 96v154M190 96v154M215 96v154" opacity=".55"/><path d="M90 96V74M115 96V80M140 96V74M165 96V80M190 96V74M215 96V80M240 96V74" opacity=".7"/><path d="M290 250V40"/><path d="M290 40H120M290 40h70"/><path d="M290 22l-170 18M290 22l70 18M290 22v18"/><path d="M290 70l12-30M290 100l12-30M290 130l12-30M290 160l12-30M290 190l12-30M290 220l12-30" opacity=".5"/><rect x="338" y="40" width="20" height="13"/><path d="M168 40v62"/><rect x="160" y="102" width="16" height="9"/></svg>';
   /* عنوان بالای میز کار: نام پروژه (بی سلام و نام شخص) */
   function wsHello(){ let p = null; try{ p = pjCur(); }catch(e){} return (p && p.name) || 'میز کار'; }
-  const WS_OK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const WS_OK_I = icon('check');
   function wsHero2Html(qrow, L, H){
     let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
     let hue = 205; try{ hue = pjHue(PJ.cur); }catch(e){}
@@ -47,8 +46,8 @@
     let pic = ''; try{ const g = (window.glPhotosNow ? window.glPhotosNow() : []).find(x => x.src === 'pg' || x.src === 'rep'); pic = g ? wsImgFull(g.a) : ''; }catch(e){}
     return '<div class="wp2"><div class="wp2-h">' + WS_STAR + '<b>' + (auto ? 'پرکاربردها' : 'پرکاربردهای من') + '</b><small>' + (auto ? 'با ستارهٔ کنار هر بخش، آن را این‌جا ثابت کنید' : 'با ستارهٔ کنار هر بخش اضافه یا برداشته می‌شود') + '</small></div><div class="wp2-g">'
       + P.map((x, i) => { const h = H.get(x.k) || wsHint(x.k), ic = x.ic() || '';
-          return '<div class="wp2-t" role="button" tabindex="0" data-ws="' + x.k + '" style="--gc:' + WS_GC(x.k) + ';--i:' + i + '"><span class="wp2-cv">' + (x.k === 'gl' && pic ? pic : '<span class="wp2-w" aria-hidden="true">' + ic + '</span>') + '</span>'
-            + (h && h.n ? '<em class="' + (h.hot ? 'hot' : '') + '">' + toFa(h.n) + '</em>' : '') + '<span class="wp2-i">' + ic + '</span><b title="' + esc(String(x.t).replace(/<[^>]+>/g, '')) + '">' + x.t + '</b><small class="' + (h ? (h.hot ? 'h' : h.ok ? 'ok' : '') : '') + '" title="' + esc(h ? h.t : x.s) + '">' + esc(h ? h.t : x.s) + '</small>'
+          return '<div class="wp2-t" role="button" tabindex="0" data-ws="' + x.k + '" style="--gc:' + x.c + ';--i:' + i + '"><span class="wp2-cv">' + (x.k === 'gl' && pic ? pic : '<span class="wp2-w" aria-hidden="true">' + ic + '</span>') + '</span>'
+            + (h && h.n ? '<em class="' + (h.hot ? 'hot' : '') + '">' + toFa(h.n) + '</em>' : '') + '<span class="ict wp2-i">' + ic + '</span><b title="' + esc(String(x.t).replace(/<[^>]+>/g, '')) + '">' + x.t + '</b><small class="' + (h ? (h.hot ? 'h' : h.ok ? 'ok' : '') : '') + '" title="' + esc(h ? h.t : x.s) + '">' + esc(h ? h.t : x.s) + '</small>'
             + window.starBtn('w', x.k, 'wp2-st') + '</div>'; }).join('') + '</div></div>';
   }
   function wsPaint(){
@@ -74,24 +73,24 @@
       /* میز کار ساده و یکدست: بی‌تفکیک «پروژه / مدیریت سامانه» و بی‌کارت خلاصه؛ هر دسته یک سرتیتر کوچک
          و زیرش کاشی‌های هم‌اندازهٔ بخش‌ها (آیکن، نام، یک خط وضعیت، عدد)؛ مدیریت سامانه آخرین دسته با یک کاشی کنسول */
       list.dataset.cat = 'mod';
-      const mt = (attr, c, ic, t, st, n, hot, pinK, i, addK) => { const ad = addK ? wsAddOf(addK) : null;
+      const mt = (attr, c, ic, t, st, n, hot, pinK, i, addK, cat) => { const ad = addK ? wsAddOf(addK) : null;
         return '<div class="ws-mt' + (hot ? ' hot' : '') + '" role="button" tabindex="0" ' + attr + ' style="--c:' + c + ';--i:' + (i || 0) + '">'
-        + '<span class="ws-mti">' + (ic || '') + '</span>' + (n ? '<em>' + toFa(n) + '</em>' : '')
+        + '<span class="ict m ws-mti' + (cat ? ' h-' + cat : '') + '">' + (ic || '') + '</span>' + (n ? '<em>' + toFa(n) + '</em>' : '')
         + '<b>' + t + '</b><small' + (hot ? ' class="h"' : '') + (st ? ' title="' + String(st).replace(/<[^>]+>/g, '') + '"' : '') + '>' + (st || '&nbsp;') + '</small>'
         + (pinK || ad ? '<span class="ws-acts">' + (ad ? '<button type="button" class="ws-add2" data-ws-add="' + addK + '" title="' + esc(ad.t) + '" aria-label="' + esc(ad.t) + '">' + WS_PLUS + '</button>' : '') + (pinK ? window.starBtn('w', pinK, 'ws-pin') : '') + '</span>' : '') + '</div>'; };
       const modT = (x, i) => { const h = H.get(x.k); return mt('data-ws="' + x.k + '"', x.c, x.ic(), x.t, esc(h ? h.t : x.s), h && h.n, h && h.hot, x.k, i, x.k); };
       /* کارت «بنتو» هر دسته: سربرگ رنگی با آیکن و شمار، بخش‌ها ردیف‌های زنده زیرش */
-      const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ws-cvi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
+      const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ict f m">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
       const GR2 = [];
       {
         if(ws.tools && ws.tools.fol && ws.tools.fol.length){ const F = ws.tools.fol;
-          GR2.push(sec({t: 'پیگیری و هماهنگی', c: '#2f8a5f', ic: WS_GI('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/>')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', wsToolC(x.c), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i)).join(''), F.length)); }
+          GR2.push(sec({t: 'پیگیری و هماهنگی', c: secC('g:fol'), ic: secI('g:fol')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', secC('g:fol'), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i, '', SEC_H['g:fol'])).join(''), F.length)); }
         wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
-        const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = WS_GI('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
-          GR2.push(sec({t: AT.t, c: '#c4553f', ic: AI}, 0, mt('data-acopen="1"', '#c4553f', AI, AT.t, esc(AT.d), 0, false, ''), 1)); }
+        const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = icon('shield-check', '', 'slate');
+          GR2.push(sec({t: AT.t, c: icS('slate'), ic: AI}, 0, mt('data-acopen="1"', icS('slate'), AI, AT.t, esc(AT.d), 0, false, ''), 1)); }
       }
-      const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
+      const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار">' + icon('sliders-horizontal') + '<span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
       const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), phTop(window.rxRole()), 6).map(wsMod).filter(Boolean);
       const wsHtml = wsHero2Html(qrow, L, H)
@@ -115,12 +114,12 @@
       const html = '<div class="wmh" style="--gc:' + c + '">'
         + '<span class="wmh-w" aria-hidden="true">' + ic + '</span>'
         + '<button type="button" class="ws-back" data-ws-back="1" aria-label="بازگشت به میز کار" title="میز کار">' + WS_BACK + '<span>میز کار</span></button>'
-        + '<span class="wmh-i">' + ic + '</span>'
+        + '<span class="ict g xl wmh-i">' + ic + '</span>'
         + '<span class="wmh-tx">' + (g ? '<small class="wmh-g">' + esc(g.t) + '</small>' : '') + '<b class="wmh-t" title="' + esc(x.t || '') + '">' + esc(x.t || '') + '</b>'
         + (x.s ? '<span class="wmh-s' + (h && h.t ? ' sub' : '') + '" title="' + esc(x.s) + '">' + esc(x.s) + '</span>' : '')
         + (h && h.t ? '<em class="wmh-h' + (h.hot ? ' hot' : h.ok ? ' ok' : '') + '"><i></i><span title="' + esc(h.t) + '">' + esc(h.t) + '</span></em>' : '') + '</span>'
         + '<span class="wmh-a">' + window.starBtn('w', ws.cur, 'wmh-st')
-        + '<button type="button" class="ws-bxl" data-xlhub="' + esc(ws.cur) + '" title="دانلود و ورود با اکسل (با راهنما)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/></svg><span>اکسل</span></button>'
+        + '<button type="button" class="ws-bxl" data-xlhub="' + esc(ws.cur) + '" title="دانلود و ورود با اکسل (با راهنما)">' + icon('file-xls') + '<span>اکسل</span></button>'
         + (ad && ws.cur !== 'tasks' ? '<button type="button" class="ws-badd" data-ws-add="' + ws.cur + '" style="--c:' + c + '">' + WS_PLUS + '<span>' + esc(ad.t) + '</span></button>' : '') + '</span>'
         + wsFamHtml(ws.cur) + '</div>';
       if(bar.__h !== html){
@@ -187,11 +186,8 @@
     let a = null; try{ a = f.animate([{transform: 'translate(0,0) scale(1) rotate(0)'}, {transform: 'translate(' + (dx * .5) + 'px,' + (dy * .5 - 120) + 'px) scale(1.5) rotate(-12deg)', offset: .5}, {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.1) rotate(0)'}], {duration: 780, easing: MO.ez, fill: 'forwards'}); }catch(er){}
     const land = () => { f.remove(); tg.style.opacity = ''; try{ tg.animate([{transform: 'scale(.86)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: MO.pop}); }catch(er){} const r2 = ti.getBoundingClientRect(); wfxBurst(r2.left + r2.width / 2, r2.top + r2.height / 2); };
     if(a) a.onfinish = land; else land(); });
-  /* دسته‌های گزارش‌ها (منوی کناری و صفحهٔ آغاز گزارش‌ها هر دو از همین): [کلید، عنوان، گزارش‌ها، رنگ، آیکن] */
-  window.VIEW_GROUPS = [
-    ['vg1', 'پروژه و کارگاه', ['intro', 'org', 'daily', 'hr', 'crew', 'dly'], '#3d7fb0', '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>'],
-    ['vg2', 'مالی و اسناد', ['admin', 'dcc', 'cf', 'cst', 'pf'], '#6d5bb5', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>'],
-    ['vg3', 'کنترل و کیفیت', ['pc', 'sch', 'rsk', 'eng', 'qc', 'site', 'prc', 'wh', 'rcn', 'mc', 'mnt', 'vnd'], '#2a8f86', '<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>']];
+  /* دسته‌های گزارش‌ها (منوی کناری و صفحهٔ آغاز گزارش‌ها هر دو از همین): [کلید، عنوان، گزارش‌ها]؛ گزارش‌های هر دسته، رنگ و نشانش در CATS */
+  window.VIEW_GROUPS = [['vg1', 'پروژه و کارگاه'], ['vg2', 'مالی و اسناد'], ['vg3', 'کنترل و کیفیت']].map(([k, t]) => [k, t, catKeys(k).map(v => v.slice(2))]);
   /* نوار بالای بخش‌ها — یک قالب برای همه (میز کار، اسناد، گزارش‌ها): عکس پروژه، «بخش · تاریخ» و نام پروژه،
      دکمهٔ «?» با چند نکتهٔ همان بخش، میانبرهای پرکاربرد همان بخش (شمارش `siteLogM.sbUse` منوی کناری) و دنبالهٔ اختیاری */
   const PG_HELP = new Set();

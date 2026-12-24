@@ -4,50 +4,49 @@
      سرپرست کارگری: گزارش کارگری و کارهای خودش. فقط‌مشاهده: شاخص‌ها و گزارش‌ها.
      همه‌چیز از داده‌های موجود ساخته می‌شود؛ هر بخش اگر داده‌اش نرسیده،
      اسکلت سبک نشان می‌دهد و بعد بی‌پرش پر می‌شود. */
-  const HM_P = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   const HM_I = {
-    crew: HM_P('<path d="M12 4.2c-3.8 0-6.8 3.2-6.8 7.1v3.3h13.6v-3.3c0-3.9-3-7.1-6.8-7.1z"/><path d="M12 4.2V2.6M8.6 14.6v-4.1M15.4 14.6v-4.1"/><path d="M3 18h18a1.3 1.3 0 001.3-1.3v-.4a1.3 1.3 0 00-1.3-1.3H3a1.3 1.3 0 00-1.3 1.3v.4A1.3 1.3 0 003 18z"/>'),
-    wrk: HM_P('<circle cx="9" cy="7.5" r="3"/><circle cx="17" cy="8.5" r="2.4"/><path d="M3.5 19.5c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5"/><path d="M14.8 14.9c.7-.3 1.4-.4 2.2-.4 2.2 0 3.8 1.3 4.5 4"/>'),
-    prc: HM_P('<path d="M12 2.8l8 4.4v9.6L12 21.2l-8-4.4V7.2z"/><path d="M4 7.2l8 4.5 8-4.5M12 11.7v9.5M8 5l8 4.5"/>'),
-    hse: HM_P('<path d="M12 2.8l7.5 3v5.6c0 4.6-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5.2-7.5-9.8V5.8z"/><path d="M12 8v5M12 16.2h.01"/>'),
-    prcList: HM_P('<path d="M4 6h3M4 12h3M4 18h3"/><path d="M10 6h10M10 12h10M10 18h6"/>'),
-    doc: HM_P('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M14 3v5h5"/>'),
-    st: HM_P('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/>'),
-    ct: HM_P('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 17c1.2-1.6 2.2-1.6 3 0s1.8 1.6 3 0"/>'),
-    lt: HM_P('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>'),
-    mn: HM_P('<path d="M8 4h8M9 2.8h6v2.4H9z"/><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/>'),
-    dz: HM_P('<path d="M4 19.5L9 6l5 9 2.5-4 3.5 8.5z"/><path d="M3 20.5h18"/>'),
-    task: HM_P('<path d="M4 7l2.5 2.5L11 5M4 17l2.5 2.5L11 15M14 7h6M14 17h6"/>'),
-    chart: HM_P('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
-    week: HM_P('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h9"/>'),
-    month: HM_P('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M11 14h2M14 14h2M8 17h2M11 17h2"/>'),
-    money: HM_P('<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>'),
-    people: HM_P('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.3.2 4 1.6 4.7 4.4"/>'),
-    cal: HM_P('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="2"/>'),
-    kart: HM_P('<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 12h18"/>'),
-    deck: HM_P('<rect x="3" y="6" width="12" height="14" rx="2.5"/><path d="M17.5 8.5c1 .4 1.5 1.2 1.5 2.2V18M20.5 11c.9.5 1.3 1.3 1.3 2.2v3"/>'),
-    msg: HM_P('<path d="M4 5h16v12H7l-3 3z"/>'),
-    show: HM_P('<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M10 8.5v5l4-2.5z" fill="currentColor"/><path d="M8 21h8M12 17v4"/>'),
-    warn: HM_P('<path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>'),
-    ok: HM_P('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>'),
-    clock: HM_P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-    flag: HM_P('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
-    draft: HM_P('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
-    go: HM_P('<path d="M15 6l-6 6 6 6"/>'),
-    plus: HM_P('<path d="M12 5v14M5 12h14"/>'),
-    wh: HM_P('<path d="M3 9.5L12 4l9 5.5V20H3z"/><path d="M7 20v-7h10v7M7 16.5h10"/>'),
-    qc: HM_P('<path d="M9 4h6v3H9z"/><path d="M15 5.5h2.5A1.5 1.5 0 0 1 19 7v12.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5V7a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M8.5 13.5l2.3 2.3 4.7-4.8"/>'),
-    search: HM_P('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.1-4.1"/>'),
-    compass: HM_P('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
-    help: HM_P('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/>'),
-    ib: HM_P('<path d="M3.5 13.5l2.6-7.2A2 2 0 018 5h8a2 2 0 011.9 1.3l2.6 7.2V18a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 18z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/>'),
-    qt: HM_P('<path d="M3 17l14-14 4 4L7 21H3z"/><path d="M14 6l1.5 1.5M11 9l1.5 1.5M8 12l1.5 1.5M5 15l1.5 1.5"/>'),
-    sp: HM_P('<path d="M4 21V5l8-3 8 3v16"/><path d="M4 21h16M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'),
-    co: HM_P('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 14h6M13 11v6"/><path d="M4 7v14h10"/>'),
-    mc: HM_P('<path d="M3 17h11V9h4l3 4v4h-2"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M5 9V5h6v4"/>'),
-    shield: HM_P('<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>'),
-    sun: HM_P('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
-    moon: HM_P('<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>')
+    crew: icon('hard-hat'),
+    wrk: icon('users-three'),
+    prc: icon('shopping-cart-simple'),
+    hse: icon('first-aid-kit'),
+    prcList: icon('list-checks'),
+    doc: icon('file-text'),
+    st: icon('receipt'),
+    ct: icon('handshake'),
+    lt: icon('envelope-simple'),
+    mn: icon('clipboard-text'),
+    dz: icon('compass-tool'),
+    task: icon('list-checks'),
+    chart: icon('chart-bar'),
+    week: icon('calendar-blank'),
+    month: icon('calendar-dots'),
+    money: icon('coins'),
+    people: icon('users-three'),
+    cal: icon('calendar-check'),
+    kart: icon('briefcase'),
+    deck: icon('cards'),
+    msg: icon('chats-circle'),
+    show: icon('presentation-chart'),
+    warn: icon('warning'),
+    ok: icon('check-circle'),
+    clock: icon('clock'),
+    flag: icon('flag'),
+    draft: icon('pencil-simple'),
+    go: icon('caret-left'),
+    plus: icon('plus'),
+    wh: icon('warehouse'),
+    qc: icon('seal-check'),
+    search: icon('magnifying-glass'),
+    compass: icon('compass'),
+    help: icon('question'),
+    ib: icon('tray'),
+    qt: icon('calculator'),
+    sp: icon('door-open'),
+    co: icon('swap'),
+    mc: icon('crane'),
+    shield: icon('shield-check'),
+    sun: icon('sun'),
+    moon: icon('moon')
   };
   const HM_KINDS = [
     {k:'statement', t:'صورت وضعیت', ic:'st'}, {k:'contract', t:'قرارداد', ic:'ct'},
@@ -92,55 +91,59 @@
   /* بخش میز کار هر فرم «ثبت تازه»؛ دفترها «reg-کلید» دارند */
   const HM_SEC = {crew: 'crew', wrk: 'wrk', hse: 'hse', hseList: 'hse', prc: 'prc', prcList: 'prc', whIn: 'wh', whOut: 'wh', whAsk: 'wh', qcNew: 'qc', qcIr: 'qc', coNew: 'co', mcLog: 'mc'};
   const hmSecOf = k => HM_SEC[k] || ({task: 'tasks', trn: 'trn', myu: 'myu', 'doc-design': 'mdr'})[k] || (/^reg-/.test(k) ? k.slice(4) : '');
+  /* رنگ هر فرم «ثبت تازه»: رنگ دستهٔ همان بخش */
+  const hmHc = x => hcOf(x.k === 'gal' ? 'gl' : hmSecOf(x.k) || String(x.k || '').replace(/^(doc|ib)-/, ''), 'blue');
   function homeAddList(){
     const L = [];
     /* فرم‌های کارگری، HSE، تدارکات و… در میز کار هستند؛ گزارش پیمانکاری در زبانهٔ ثبت */
     const tabD = tabOk('write'), tabW = tabD || panelOk('tasks');
-    if(tabD && hmCan('write.daily')) L.push({g:'گزارش روزانه', k:'crew', t:'گزارش پیمانکاری', s:'پیمانکاران، نفرات، ماشین‌آلات و موانع', ic:'crew', c:'hc-sky', run: () => homeWrite('crew')});
-    if(tabW && hmCan('write.crew')) L.push({g:'گزارش روزانه', k:'wrk', t:'گزارش کارگری', s:'حضور، کارکرد و اضافه‌کاری کارگران', ic:'wrk', c:'hc-grn', run: () => homeWrite('wrk')});
+    if(tabD && hmCan('write.daily')) L.push({g:'گزارش روزانه', k:'crew', t:'گزارش پیمانکاری', s:'پیمانکاران، نفرات، ماشین‌آلات و موانع', ic:'crew', run: () => homeWrite('crew')});
+    if(tabW && hmCan('write.crew')) L.push({g:'گزارش روزانه', k:'wrk', t:'گزارش کارگری', s:'حضور، کارکرد و اضافه‌کاری کارگران', ic:'wrk', run: () => homeWrite('wrk')});
     /* ۸۸۱: عکس پیشرفت (همان فرم «+ عکس تازه» گالری) */
-    try{ if(window.glCanAdd && window.glCanAdd() && window.glAddOpen) L.push({g:'گزارش روزانه', k:'gal', t:'عکس پیشرفت', s:'عکس یک فضا با تاریخ، محل و شرح فعالیت', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', c:'hc-vio', run: () => window.glAddOpen()}); }catch(e){}
+    try{ if(window.glCanAdd && window.glCanAdd() && window.glAddOpen) L.push({g:'گزارش روزانه', k:'gal', t:'عکس پیشرفت', s:'عکس یک فضا با تاریخ، محل و شرح فعالیت', ic:icon('camera'), run: () => window.glAddOpen()}); }catch(e){}
     if(tabW && hmCan('write.hse')){
-      L.push({g:'ایمنی (HSE)', k:'hse', t:'گزارش HSE', s:'حادثه، عامل، تصویر و جریمه', ic:'hse', c:'hc-amb', run: () => homeWrite('hse', 'new')});
-      L.push({g:'ایمنی (HSE)', k:'hseList', t:'گزارش‌های ثبت‌شده', s:'فهرست حوادث و جریمه‌ها', ic:'prcList', c:'hc-amb', run: () => homeWrite('hse', 'list')});
+      L.push({g:'ایمنی (HSE)', k:'hse', t:'گزارش HSE', s:'حادثه، عامل، تصویر و جریمه', ic:'hse', run: () => homeWrite('hse', 'new')});
+      L.push({g:'ایمنی (HSE)', k:'hseList', t:'گزارش‌های ثبت‌شده', s:'فهرست حوادث و جریمه‌ها', ic:'prcList', run: () => homeWrite('hse', 'list')});
     }
     if(tabW && hmCan('write.prc')){
-      L.push({g:'تدارکات', k:'prc', t:'درخواست خرید', s:'کالا یا خدمات تازه', ic:'prc', c:'hc-teal', run: () => homeWrite('prc', 'new')});
-      L.push({g:'تدارکات', k:'prcList', t:'پیگیری خریدها', s:'وضعیت درخواست‌های ثبت‌شده', ic:'prcList', c:'hc-teal', run: () => homeWrite('prc', 'list')});
+      L.push({g:'تدارکات', k:'prc', t:'درخواست خرید', s:'کالا یا خدمات تازه', ic:'prc', run: () => homeWrite('prc', 'new')});
+      L.push({g:'تدارکات', k:'prcList', t:'پیگیری خریدها', s:'وضعیت درخواست‌های ثبت‌شده', ic:'prcList', run: () => homeWrite('prc', 'list')});
     }
     let whOk = false; try{ whOk = tabW && window.whVisible && window.whVisible(); }catch(e){}
     if(whOk){
       let mgr = false; try{ mgr = hmCan('wh.manage'); }catch(e){}
       if(mgr){
-        L.push({g:'انبار', k:'whIn', t:'رسید کالا', s:'ورود کالا از خرید یا تحویل مستقیم', ic:'wh', c:'hc-amb', run: () => homeWrite('wh', 'in')});
-        L.push({g:'انبار', k:'whOut', t:'حواله و امانت', s:'خروج کالا به شخص یا پیمانکار', ic:'wh', c:'hc-amb', run: () => homeWrite('wh', 'out')});
-      }else L.push({g:'انبار', k:'whAsk', t:'درخواست کالا', s:'درخواست از انبار با محل مصرف', ic:'wh', c:'hc-amb', run: () => homeWrite('wh', 'ask')});
+        L.push({g:'انبار', k:'whIn', t:'رسید کالا', s:'ورود کالا از خرید یا تحویل مستقیم', ic:'wh', run: () => homeWrite('wh', 'in')});
+        L.push({g:'انبار', k:'whOut', t:'حواله و امانت', s:'خروج کالا به شخص یا پیمانکار', ic:'wh', run: () => homeWrite('wh', 'out')});
+      }else L.push({g:'انبار', k:'whAsk', t:'درخواست کالا', s:'درخواست از انبار با محل مصرف', ic:'wh', run: () => homeWrite('wh', 'ask')});
     }
     let qcOk = false; try{ qcOk = tabW && window.qcVisible && window.qcVisible(); }catch(e){}
     if(qcOk){
-      L.push({g:'کنترل کیفیت', k:'qcNew', t:'درخواست بازرسی', s:'با چک‌لیست، برای پیمانکار و طبقه', ic:'qc', c:'hc-sky', run: () => homeWrite('qc', 'new')});
-      L.push({g:'کنترل کیفیت', k:'qcIr', t:'بازرسی‌ها و NCR', s:'پیگیری نتیجه‌ها و عدم انطباق‌ها', ic:'qc', c:'hc-sky', run: () => homeWrite('qc', 'ir')});
+      L.push({g:'کنترل کیفیت', k:'qcNew', t:'درخواست بازرسی', s:'با چک‌لیست، برای پیمانکار و طبقه', ic:'qc', run: () => homeWrite('qc', 'new')});
+      L.push({g:'کنترل کیفیت', k:'qcIr', t:'بازرسی‌ها و NCR', s:'پیگیری نتیجه‌ها و عدم انطباق‌ها', ic:'qc', run: () => homeWrite('qc', 'ir')});
     }
-    try{ if(tabW && window.coVisible && window.coVisible()) L.push({g:'تغییرات و ادعاها', k:'coNew', t:'تغییر کار یا ادعا', s:'ثبت با اثر مالی و زمانی', ic:'co', c:'hc-amb', run: () => homeWrite('co', (function(){ try{ return coCanW() ? 'new' : 'list'; }catch(e){ return 'list'; } })())}); }catch(e){}
-    try{ if(tabW && window.mcVisible && window.mcVisible()) L.push({g:'ماشین‌آلات', k:'mcLog', t:'کارکرد ماشین‌آلات', s:'ساعت کار، خرابی و سرویس', ic:'mc', c:'hc-ind', run: () => homeWrite('mc', 'list')}); }catch(e){}
+    try{ if(tabW && window.coVisible && window.coVisible()) L.push({g:'تغییرات و ادعاها', k:'coNew', t:'تغییر کار یا ادعا', s:'ثبت با اثر مالی و زمانی', ic:'co', run: () => homeWrite('co', (function(){ try{ return coCanW() ? 'new' : 'list'; }catch(e){ return 'list'; } })())}); }catch(e){}
+    try{ if(tabW && window.mcVisible && window.mcVisible()) L.push({g:'ماشین‌آلات', k:'mcLog', t:'کارکرد ماشین‌آلات', s:'ساعت کار، خرابی و سرویس', ic:'mc', run: () => homeWrite('mc', 'list')}); }catch(e){}
     /* بخش خاموش پروژه (بخش‌های فعال) در «ثبت تازه» هم نمی‌آید */
     for(let i = L.length - 1; i >= 0; i--){ const m = HM_SEC[L[i].k]; if(m && window.wsCan && !window.wsCan(m)) L.splice(i, 1); }
     let ext = false; try{ ext = !!(window.ibIsExt && window.ibIsExt()); }catch(e){}
     if(ext) [['letter', 'نامه', 'نامهٔ رسمی به تیم پروژه', 'doc'], ['statement', 'صورت وضعیت', 'ارسال صورت وضعیت برای بررسی', 'doc'], ['design', 'ارسال نقشه و مدرک طراحی', 'ترانسمیتال با کدینگ پروژه، برای بررسی و تأیید', 'doc']].reverse().forEach(([k, t, sd, ic]) =>
-      L.unshift({g: 'ارسال به تیم پروژه', k: 'ib-' + k, t, s: sd, ic, c: 'hc-sky', run: () => window.ibNewOf(k)}));
+      L.unshift({g: 'ارسال به تیم پروژه', k: 'ib-' + k, t, s: sd, ic, run: () => window.ibNewOf(k)}));
     if(tabOk('admin') && hmCan('write.adm')) HM_KINDS.forEach(x => !ext &&
-      L.push({g:'اسناد دفتر فنی', k:'doc-' + x.k, t:x.t, s:'', ic:x.ic, c:'hc-vio', small:true, run: () => homeNewDoc(x.k)}));
+      L.push({g:'اسناد دفتر فنی', k:'doc-' + x.k, t:x.t, s:'', ic:x.ic, small:true, run: () => homeNewDoc(x.k)}));
     /* ترنسمیتال در «ثبت تازه» */
-    try{ if(window.trOpen && (tabOk('admin') || window.ibIsExt && window.ibIsExt())) L.push({g:'اسناد دفتر فنی', k:'trn', t:'ترنسمیتال تازه', s:'ارسال رسمی مدارک برای بررسی و تأیید', ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>', c:'hc-sky', run: () => { try{ window.trOpen(); }catch(e){} }}); }catch(e){}
+    try{ if(window.trOpen && (tabOk('admin') || window.ibIsExt && window.ibIsExt())) L.push({g:'اسناد دفتر فنی', k:'trn', t:'ترنسمیتال تازه', s:'ارسال رسمی مدارک برای بررسی و تأیید', ic:icon('paper-plane-tilt'), run: () => { try{ window.trOpen(); }catch(e){} }}); }catch(e){}
     let addT = false; try{ addT = tabOk('tasks') && canAddTask(); }catch(e){}
-    if(addT) L.push({g:'فعالیت', k:'task', t:'فعالیت اجرایی تازه', s:'ابلاغ کار به مسئول، با موعد', ic:'task', c:'hc-ind', run: () => homeNewTask()});
+    if(addT) L.push({g:'فعالیت', k:'task', t:'فعالیت اجرایی تازه', s:'ابلاغ کار به مسئول، با موعد', ic:'task', run: () => homeNewTask()});
     /* دفترهای کارگاهی (مجوز کار، ورود مصالح، RFI، ارسال مدارک، ITP، ریسک، تأخیرات، تعمیرات، بودجه، ارزیابی) */
-    if(window.wsCan && window.wsCan('myu')) L.push({g:'تحویل', k:'myu', t:'درخواست برای واحد من', s:'خرابی یا ایراد واحد خودتان', ic: REG_I.hov, c:'hc-grn', run: () => window.unMineOpen('', 1)});
+    if(window.wsCan && window.wsCan('myu')) L.push({g:'تحویل', k:'myu', t:'درخواست برای واحد من', s:'خرابی یا ایراد واحد خودتان', ic: secI('hov'), run: () => window.unMineOpen('', 1)});
     try{ const RG0 = [['dly','کارگاه','ثبت تأخیر یا وضع هوا','علت، ساعت توقف و روز تأخیر'], ['ptw','کیفیت و ایمنی','مجوز کار','درخواست مجوز کار در ارتفاع، گرم، حفاری…'], ['itp','کیفیت و ایمنی','درخواست بازرسی ITP','نقطهٔ توقف یا نظارت'], ['con','کیفیت و ایمنی','بتن‌ریزی','محل، رده، حجم و تعداد نمونه'],
         ['rfi','فنی و مهندسی','RFI تازه','سؤال فنی از مشاور یا طراح'], ['smt','فنی و مهندسی','ارسال مدرک فنی','نقشهٔ کارگاهی، نمونه، کاتالوگ'], ['mrc','تدارکات و انبار','ورود مصالح','بارنامه و بازرسی بار رسیده'],
         ['mnt','تدارکات و انبار','سرویس یا تعمیر دستگاه','کار انجام‌شده و سررسید بعدی'], ['rsk','برنامه‌ریزی','ریسک تازه','احتمال، اثر و اقدام کاهشی'], ['hov','تحویل','تحویل واحد','چک‌لیست، کنتورها و امضای مالک'], ['cc','مالی و قرارداد','کد هزینه','بودجهٔ یک سرفصل'], ['vnd','مالی و قرارداد','ارزیابی پیمانکار','امتیاز کیفیت، زمان، ایمنی و همکاری']];
       RG0.forEach(([k, g, t, sd]) => { const R = REGS[k]; if(!R) return; try{ if(window.modIsOff && window.modIsOff(k)) return; }catch(e){} let ok = false; try{ ok = !!(R.warm || R.canNew)(); }catch(e){} if(!ok) return;
-        L.push({g, k: 'reg-' + k, t, s: sd, ic: REG_I[k] || '', c: 'hc-ind', run: () => { regOpen(k).then(() => { try{ RG.draft = rgBlank(k); if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
+        L.push({g, k: 'reg-' + k, t, s: sd, ic: secI(k), run: () => { regOpen(k).then(() => { try{ RG.draft = rgBlank(k); if(k === 'dly' && window.wxGet) window.wxGet().then(c => { try{ Object.assign(RG.draft, wxDraft(c)); regPaint(); }catch(e){} }); regPaint(); const f = document.querySelector('#regM .rg-form input, #regM .rg-form select'); if(f) f.focus(); }catch(e){} }); }}); }); }catch(e){}
+    /* دستهٔ هر فرم همان دستهٔ میز کار است (WS_GRP)؛ سندها و «ارسال به تیم پروژه» دستهٔ خودشان را دارند */
+    L.forEach(x => { if(/^ib-|^doc-/.test(x.k) || x.k === 'trn') return; const c = WS_GOF[x.k === 'gal' ? 'gl' : hmSecOf(x.k)], w = c && WS_GRP.find(g => g.k === c); if(w) x.g = w.t; });
     return L;
   }
   /* ====== نشانهٔ ادامه در ردیف‌های لغزان ======
@@ -267,27 +270,22 @@
     bg.id = 'hmAddBg';
     const groups = [];
     if(top.length && !hmAddEd) groups.push({g: topT, top: true, items: top.map(k => Object.assign({}, L.find(x => x.k === k), {small: false}))});
-    /* یک دسته برای تدارکات و انبار؛ فهرست‌های پیگیری (نه ثبت) جدا و ته فهرست */
-    const GMAP = {'تدارکات': 'تدارکات و انبار', 'انبار': 'تدارکات و انبار'}, VIEWK = new Set(['hseList', 'prcList', 'qcIr']), VIEWG = 'مشاهده و پیگیری';
-    const gOf = x => VIEWK.has(x.k) ? VIEWG : (GMAP[x.g] || x.g);
+    /* فهرست‌های پیگیری (نه ثبت) جدا و ته فهرست */
+    const VIEWK = new Set(['hseList', 'prcList', 'qcIr']), VIEWG = 'مشاهده و پیگیری';
+    const gOf = x => VIEWK.has(x.k) ? VIEWG : x.g;
     L.filter(x => !VIEWK.has(x.k)).concat(L.filter(x => VIEWK.has(x.k))).forEach(x => { const gn = gOf(x); let g = groups.find(y => y.g === gn && !y.top); if(!g){ g = {g: gn, items: []}; groups.push(g); } g.items.push(x); });
     const roles = (function(){ try{ return Array.from(new Set((peopleRows || []).map(p => String(roleOf(p.name) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa')); }catch(e){ return []; } })();
     const pinSet = new Set(pinFor(hmAddRole));
     /* طراحی تازه — هر دسته رنگ خودش، فهرست دسته‌ها کنار، جستجو بالا */
-    const HUE = {'گزارش روزانه':'#2f7fa8', 'ایمنی (HSE)':'#c0702a', 'تدارکات':'#1f9a8e', 'انبار':'#9a6a1f', 'کنترل کیفیت':'#4a63b8', 'تغییرات و ادعاها':'#b5486b', 'ماشین‌آلات':'#5d6b7a', 'اسناد دفتر فنی':'#6d5bb5', 'فعالیت':'#3f7a52', 'ارسال به تیم پروژه':'#2f7fa8',
-      'کارگاه':'#7a6a2f', 'کیفیت و ایمنی':'#c0702a', 'فنی و مهندسی':'#4a63b8', 'تدارکات و انبار':'#1f9a8e', 'برنامه‌ریزی':'#3b7fa8', 'مالی و قرارداد':'#8a5fd6'};
-    const PAL = ['#2f7fa8', '#3f7a52', '#c0702a', '#1f9a8e', '#6d5bb5', '#4a63b8', '#b5486b'];
-    const hueOf = g => HUE[g] || PAL[Array.from(String(g)).reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
     const icOf = x => HM_I[x.ic] || (/^</.test(x.ic || '') ? x.ic : '') || HM_I.plus;
-    const SV = svgIcA2;
-    const EYE = SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), EYE0 = SV('<path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/>'),
-      STAR = SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'), CHV = SV('<path d="M14.5 6l-6 6 6 6"/>');
+    const EYE = icon('eye'), EYE0 = icon('eye-slash'),
+      STAR = icon('star'), CHV = icon('caret-left');
     const card = (x, g) => {
       const off = hide.has(x.k), pin = pinSet.has(x.k), sm = !!x.small && !g.top;
       const q = (x.t + ' ' + (x.s || '') + ' ' + x.g).toLowerCase();
-      return '<div class="hx3-c' + (sm ? ' sm' : '') + (g.top ? ' ft' : '') + (off ? ' off' : '') + '" data-hxq="' + esc(q) + '" style="--c:' + hueOf(x.g) + '">'
+      return '<div class="hx3-c ' + hmHc(x) + (sm ? ' sm' : '') + (g.top ? ' ft' : '') + (off ? ' off' : '') + '" data-hxq="' + esc(q) + '">'
         + '<button type="button" class="hma-it hx3-it" data-hma="' + esc(x.k) + '"' + (hmAddEd ? ' tabindex="-1"' : '') + '>'
-        +   '<span class="hma-ic">' + icOf(x) + '</span>'
+        +   '<span class="ict hma-ic">' + icOf(x) + '</span>'
         +   '<span class="hma-tx"><b>' + esc(x.t) + '</b>' + (x.s && !sm ? '<small>' + esc(x.s) + '</small>' : '') + (g.top ? '<em>' + esc(x.g) + '</em>' : '') + '</span>'
         +   (sm ? '' : '<i class="hx3-go">' + CHV + '</i>')
         + '</button>'
@@ -299,15 +297,15 @@
     bg.innerHTML = '<div class="hm-add hx3' + (hmAddEd ? ' ed' : '') + '" role="dialog" aria-modal="true" aria-label="ثبت تازه">'
       + '<div class="hma-grab" aria-hidden="true"></div>'
       + '<header class="hx3-h"><span class="hma-hi">' + HM_I.plus + '</span><div class="hx3-tt"><b>ثبت تازه</b><small>' + (hmAddEd ? 'سفارشی‌سازی منو برای این پروژه' : toFa(L.length) + ' فرم در ' + toFa(nav.length) + ' دسته') + '</small></div>'
-      +   '<label class="hx3-s">' + SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<input type="search" data-hxs="1" placeholder="جستجوی فرم… (مثلاً HSE، خرید، RFI)" autocomplete="off" value="' + esc(hmAddQ) + '"></label>'
-      +   (adm ? '<button type="button" class="hma-cz' + (hmAddEd ? ' on' : '') + '" data-hmacz="1">' + (hmAddEd ? SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>') + 'پایان ویرایش' : SV('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') + 'سفارشی‌سازی') + '</button>' : '')
-      +   '<button type="button" class="hma-x" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></header>'
+      +   '<label class="hx3-s">' + icon('magnifying-glass') + '<input type="search" data-hxs="1" placeholder="جستجوی فرم… (مثلاً HSE، خرید، RFI)" autocomplete="off" value="' + esc(hmAddQ) + '"></label>'
+      +   (adm ? '<button type="button" class="hma-cz' + (hmAddEd ? ' on' : '') + '" data-hmacz="1">' + (hmAddEd ? icon('check') + 'پایان ویرایش' : icon('sliders-horizontal') + 'سفارشی‌سازی') + '</button>' : '')
+      +   '<button type="button" class="hma-x" aria-label="بستن">' + icon('x', 'xi') + '</button></header>'
       + (hmAddEd ? '<div class="hma-edh"><p><b>' + EYE + ' نمایان/پنهان</b> برای همهٔ اعضای پروژه · <b>' + STAR + ' سنجاق</b> = بالای منو در «برای شما» برای سمت انتخاب‌شده</p><label>سمت <select data-hmarole="1"><option value="*"' + (hmAddRole === '*' ? ' selected' : '') + '>همهٔ سمت‌ها</option>' + roles.map(r => '<option' + (r === hmAddRole ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select></label></div>' : '')
-      + '<div class="hx3-b"><nav class="hx3-n" aria-label="دسته‌ها">' + nav.map((g, i) => '<button type="button" data-hxn="' + i + '" style="--c:' + hueOf(g.g) + '"><i>' + icOf(g.items[0]) + '</i><span>' + esc(g.g) + '</span><em>' + toFa(g.items.length) + '</em></button>').join('') + '</nav>'
+      + '<div class="hx3-b"><nav class="hx3-n" aria-label="دسته‌ها">' + nav.map((g, i) => '<button type="button" class="' + hmHc(g.items[0]) + '" data-hxn="' + i + '"><i class="ict xs">' + icOf(g.items[0]) + '</i><span>' + esc(g.g) + '</span><em>' + toFa(g.items.length) + '</em></button>').join('') + '</nav>'
       + '<div class="hx3-m">'
-      + groups.map(g => '<section class="hma-g hx3-g' + (g.top ? ' top' : '') + '"' + (g.top ? '' : ' data-hxg="' + nav.indexOf(g) + '"') + ' style="--c:' + (g.top ? '#b7791f' : hueOf(g.g)) + '"><u>' + (g.top ? STAR : '') + esc(g.g) + '<em>' + toFa(g.items.length) + '</em></u>'
+      + groups.map(g => '<section class="hma-g hx3-g' + (g.top ? ' top' : ' ' + hmHc(g.items[0])) + '"' + (g.top ? '' : ' data-hxg="' + nav.indexOf(g) + '"') + '><u>' + (g.top ? STAR : '') + esc(g.g) + '<em>' + toFa(g.items.length) + '</em></u>'
           + '<div class="hma-items hx3-i' + (g.items.every(x => x.small) && !g.top ? ' sm' : '') + '">' + g.items.map(x => card(x, g)).join('') + '</div></section>').join('')
-      + '<div class="hx3-0" hidden>' + SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<b>فرمی پیدا نشد</b><small>واژهٔ دیگری بنویسید.</small></div>'
+      + '<div class="hx3-0" hidden>' + icon('magnifying-glass') + '<b>فرمی پیدا نشد</b><small>واژهٔ دیگری بنویسید.</small></div>'
       + '</div></div>'
       + '<footer class="hx3-f"><span><kbd>Enter</kbd> بازکردن نخستین نتیجه</span><span><kbd>Esc</kbd> بستن</span></footer>'
       + '</div>';
@@ -359,16 +357,13 @@
     const pins = (((cfg.pin || {})[myRole] || []).length ? cfg.pin[myRole] : ((cfg.pin || {})['*'] || [])).filter(has);
     let rec = []; try{ rec = ractGet().map(r => r.k).filter(has); }catch(e){}
     const keys = []; pins.concat(rec, L.filter(x => !/List$/.test(x.k)).map(x => x.k)).forEach(k => { if(keys.indexOf(k) === -1 && keys.length < 5) keys.push(k); });
-    const HUE = {'گزارش روزانه':'#2f7fa8', 'ایمنی (HSE)':'#c0702a', 'تدارکات':'#1f9a8e', 'انبار':'#9a6a1f', 'کنترل کیفیت':'#4a63b8', 'تغییرات و ادعاها':'#b5486b'};
-    const PAL = ['#2f7fa8', '#3f7a52', '#c0702a', '#1f9a8e', '#6d5bb5', '#4a63b8', '#b5486b'];
-    const hueOf = g => HUE[g] || PAL[Array.from(String(g)).reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
     const icOf = x => HM_I[x.ic] || (/^</.test(x.ic || '') ? x.ic : '') || HM_I.plus;
-    const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
+    const DOTS = icon('dots-three');
     let i = 0;
     const bg = document.createElement('div'); bg.className = 'qa-bg'; bg.id = 'qaBg';
     bg.innerHTML = '<div class="qa" role="dialog" aria-modal="true" aria-label="ثبت تازه"><div class="qa-h"><b>ثبت تازه</b><small>' + (pins.length ? 'برای شما' : 'پرکاربرد شما') + '</small></div><div class="qa-g">'
-      + keys.map(k => { const x = L.find(y => y.k === k); return '<button type="button" class="qa-it" data-qa="' + esc(k) + '" style="--i:' + (i++) + ';--c:' + hueOf(x.g) + '"><span class="ic">' + icOf(x) + '</span><b>' + esc(x.t) + '</b></button>'; }).join('')
-      + '<button type="button" class="qa-it all" data-qaall="1" style="--i:' + (i++) + '"><span class="ic">' + DOTS + '</span><b>همهٔ فرم‌ها · ' + toFa(L.length) + '</b></button></div></div>';
+      + keys.map(k => { const x = L.find(y => y.k === k); return '<button type="button" class="qa-it ' + hmHc(x) + '" data-qa="' + esc(k) + '" style="--i:' + (i++) + '"><span class="ict l ic">' + icOf(x) + '</span><b>' + esc(x.t) + '</b></button>'; }).join('')
+      + '<button type="button" class="qa-it all" data-qaall="1" style="--i:' + (i++) + '"><span class="ict l ic">' + DOTS + '</span><b>همهٔ فرم‌ها · ' + toFa(L.length) + '</b></button></div></div>';
     document.body.appendChild(bg);
     const R = document.documentElement;
     requestAnimationFrame(() => requestAnimationFrame(() => { bg.classList.add('in'); R.classList.add('qa-on'); }));

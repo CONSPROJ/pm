@@ -17,7 +17,7 @@
   /* همان نوار بالای میز کار، بالای فهرست دسته‌های اسناد (گوشی و حالت فهرست) */
   function admHeroPaint(){
     const box = document.getElementById('adminView'), cats = document.getElementById('admCats'); if(!box || !cats || !window.pageHeroHtml) return;
-    const CH = {}; cats.querySelectorAll(':scope > .acat[data-admcat]').forEach(c => { const k = c.dataset.admcat; if(k === 'all') return; const b = c.querySelector('.acat-tx b'), ic = c.querySelector('.acat-ic'); CH[k] = {ic: ic ? ic.innerHTML : '', t: b ? b.textContent.trim() : k}; });
+    const CH = {}; cats.querySelectorAll(':scope > .acat[data-admcat]').forEach(c => { const k = c.dataset.admcat; if(k === 'all') return; const b = c.querySelector('.acat-tx b'); CH[k] = {ic: secI(k), t: b ? b.textContent.trim() : k}; });
     const top = window.pageHeroTop('a:', new Set(Object.keys(CH)), ['statement', 'contract', 'letter', 'minute', 'design'], 5);
     const h = window.pageHeroHtml({key: 'docs', section: 'اسناد و دفتر فنی', tips: (window.PG_TIPS || {}).docs, chips: top.map(k => ({attr: 'data-admherocat="' + k + '"', ic: CH[k].ic, t: CH[k].t}))});
     let el = box.querySelector(':scope > .adm-hero'); if(!el){ el = document.createElement('div'); el.className = 'adm-hero'; box.insertBefore(el, cats); }
@@ -40,15 +40,12 @@
     if(admHome.on) return;
     const k = admCat;
     const c = cats && cats.querySelector('[data-admcat="' + k + '"]');
-    const ic = c ? (c.querySelector('.acat-ic') || {}).innerHTML || '' : '';
+    const ic = secI(k);
     const t = c ? ((c.querySelector('.acat-tx b') || {}).textContent || '') : '';
-    const AC = window.__admCol || (window.__admCol = {});
-    if(c && AC[k] == null){ try{ AC[k] = getComputedStyle(c).getPropertyValue('--c').trim(); }catch(e){ AC[k] = ''; } }
-    const col = AC[k] || '';
+    const col = secC(k);
     const add = ADM_ORDER.indexOf(k) !== -1 && c && c.querySelector('[data-admquick]');
-    bar.innerHTML = '<button type="button" class="ws-back" data-adm-back="1" aria-label="بازگشت به اسناد" title="اسناد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>اسناد</span></button>'
-      + '<span class="ws-bt" style="--c:' + (col || 'var(--sky)') + '"><i>' + ic + '</i><b>' + esc(t) + '</b></span>'
-      + (add ? '<button type="button" class="ws-badd" data-admquick="' + k + '" style="--c:' + (col || 'var(--sky)') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg><span>' + esc(t) + ' تازه</span></button>' : '');
+    bar.innerHTML = '<button type="button" class="ws-back" data-adm-back="1" aria-label="بازگشت به اسناد" title="اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ws-bt" style="--c:' + col + '"><i>' + ic + '</i><b>' + esc(t) + '</b></span>'
+      + (add ? '<button type="button" class="ws-badd" data-admquick="' + k + '" style="--c:' + col + '">' + icon('plus') + '<span>' + esc(t) + ' تازه</span></button>' : '');
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#admBar [data-adm-back]'); if(!b) return;
@@ -265,9 +262,7 @@
                   + 'title="تلنگر به همهٔ کسانی که هنوز انجام نداده‌اند">' + UI_I.bell + 'تلنگر به همه</button>'
                 : '')
         +     '<button type="button" class="ico-btn" data-ghide="'
-        +       esc(String(t).trim() + '¦' + String(pick(rows[0],T.start) || '')) + '" '
-        +       'title="این ابلاغ را دیگر نشان نده" aria-label="پنهان"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-        +   '</span>'
+        +       esc(String(t).trim() + '¦' + String(pick(rows[0],T.start) || '')) + '" title="این ابلاغ را دیگر نشان نده" aria-label="پنهان">' + icon('x', 'xi') + '</button></span>'
         +   (may
               ? '<span class="adm-acts">'
                 + '<button type="button" class="ico-btn add-p" data-gadd="1" title="افزودن گیرنده" '
@@ -286,7 +281,7 @@
             const rid = pick(r,T.id) || '';
             const ok = st.cls === 'done';
             const markCls = 'mark ' + (ok ? 'ok' : 'no');
-            const markTxt = ok ? '✓' : '✕';
+            const markTxt = icon(ok ? 'check' : 'x');
             return '<div class="check-row gen-row-item">'
               + avatarHtml(who)
               + '<span class="who">' + personName(who, 'span') + '</span>'
@@ -452,9 +447,9 @@
         + 'data-gset="' + esc(rid) + '" data-st="' + cls + '" title="' + lbl + '">'
         + txt + '</button>';
       slot.innerHTML = '<span class="gset-menu">'
-        + opt('done', '✓', 'انجام شده')
-        + opt('doing', '↻', 'در حال اجرا')
-        + opt('todo', '✕', 'انجام نشده')
+        + opt('done', icon('check'), 'انجام شده')
+        + opt('doing', icon('arrow-clockwise'), 'در حال اجرا')
+        + opt('todo', icon('x'), 'انجام نشده')
         + '<button type="button" class="gset cancel" data-gsetcancel="1" title="انصراف">‹</button>'
         + '</span>';
       return true;
@@ -836,11 +831,7 @@
     if(wrap.dataset.n !== String(n)){
       wrap.dataset.n = String(n);
       wrap.innerHTML =
-        '<span class="sec-alert" data-secjump="1" title="' + txt + ' — برای رفتن کلیک کنید">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        + 'stroke-width="2.2" stroke-linecap="round">'
-        + '<path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></span>'
-        + '<span class="sec-count" title="' + txt + '">' + toFa(n) + '</span>';
+        '<span class="sec-alert" data-secjump="1" title="' + txt + ' — برای رفتن کلیک کنید">' + icon('exclamation-mark') + '</span><span class="sec-count" title="' + txt + '">' + toFa(n) + '</span>';
     }
     // کلاس has-alert عمداً گذاشته نمی‌شود: نشانِ شمارنده کافی است و
     // قابِ صورتی دور کارت‌ها رنگ کل بخش را عوض می‌کرد.

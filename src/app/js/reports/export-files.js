@@ -31,7 +31,7 @@
     const html = rcPdfHtml(m);
     moDrop('rcPv'); const w = moGone(document.createElement('div')); w.id = 'rcPv'; w.className = 'modal-bg rc-pv';
     w.innerHTML = '<div class="modal rc-pvm"><div class="rc-pvb"><b>' + esc(m.title) + '</b><span>پیش‌نمایش؛ «چاپ / PDF» را بزنید و در پنجرهٔ چاپ «ذخیره به PDF» را انتخاب کنید</span>'
-      + '<button type="button" class="xlh-b pri" data-rcprint>' + RC_I.pdf + 'چاپ / PDF</button><button type="button" class="x" data-rcpvx aria-label="بستن">×</button></div><div class="rc-pvbody">' + html + '</div></div>';
+      + '<button type="button" class="xlh-b pri" data-rcprint>' + icon('file-pdf') + 'چاپ / PDF</button><button type="button" class="x" data-rcpvx aria-label="بستن">×</button></div><div class="rc-pvbody">' + html + '</div></div>';
     document.body.appendChild(w);
     w.addEventListener('click', e => {
       if(e.target === w || e.target.closest('[data-rcpvx]')){ w.remove(); return; }
@@ -50,16 +50,16 @@
     const m = document.getElementById('rcModal'); if(!m) return;
     const L = RC_LIST.filter(x => rcCan(x.k)), xo = xlOk();
     m.querySelector('.rc-per').innerHTML = RC_PER.map(([v, t]) => '<button type="button" data-rcper="' + v + '" class="' + (RC.per === v ? 'on' : '') + '">' + t + '</button>').join('');
-    m.querySelector('.rc-grid').innerHTML = L.length ? L.map(x => '<div class="rc-c' + (x.k === 'debt' || x.k === 'all' ? ' big' : '') + '" style="--c:' + x.c + '"><span class="rc-ic">' + RC_I[x.ic] + '</span><span class="rc-tx"><b>' + x.t + '</b><small>' + x.d + '</small></span>'
-      + '<span class="rc-bt"><button type="button" class="rc-b pdf" data-rcgo="' + x.k + '|pdf">' + RC_I.pdf + 'PDF</button>'
-      + '<button type="button" class="rc-b xls' + (xo ? '' : ' off') + '" data-rcgo="' + x.k + '|xls" title="' + (xo ? 'اکسل با چند برگه و راهنما' : 'اکسل فقط با اجازهٔ مدیر') + '">' + RC_I.xls + 'اکسل</button></span></div>').join('')
+    m.querySelector('.rc-grid').innerHTML = L.length ? L.map(x => '<div class="rc-c' + (x.k === 'debt' || x.k === 'all' ? ' big' : '') + '" style="--c:' + secC(rcSec(x.k)) + '"><span class="ict rc-ic">' + secI(rcSec(x.k)) + '</span><span class="rc-tx"><b>' + x.t + '</b><small>' + x.d + '</small></span>'
+      + '<span class="rc-bt"><button type="button" class="rc-b pdf" data-rcgo="' + x.k + '|pdf">' + icon('file-pdf') + 'PDF</button>'
+      + '<button type="button" class="rc-b xls' + (xo ? '' : ' off') + '" data-rcgo="' + x.k + '|xls" title="' + (xo ? 'اکسل با چند برگه و راهنما' : 'اکسل فقط با اجازهٔ مدیر') + '">' + icon('file-xls') + 'اکسل</button></span></div>').join('')
       : '<div class="empty">گزارشی برای دسترسی شما تعریف نشده است.</div>';
-    m.querySelector('.rc-note').innerHTML = (function(){ try{ return can('tab.view') ? '<button type="button" class="rc-wk" data-wkrep="1">' + RC_I.pdf + 'گزارش هفتگی آمادهٔ کارفرما (هفتهٔ گذشته)</button>' : ''; }catch(e){ return ''; } })() + (xo ? '' : '<span>خروجی اکسل فعلاً فقط با اجازهٔ مدیر سامانه است؛ PDF برای همه آزاد است.</span>');
+    m.querySelector('.rc-note').innerHTML = (function(){ try{ return can('tab.view') ? '<button type="button" class="rc-wk" data-wkrep="1">' + icon('file-pdf') + 'گزارش هفتگی آمادهٔ کارفرما (هفتهٔ گذشته)</button>' : ''; }catch(e){ return ''; } })() + (xo ? '' : '<span>خروجی اکسل فعلاً فقط با اجازهٔ مدیر سامانه است؛ PDF برای همه آزاد است.</span>');
   }
   function rcOpen(){
     let m = document.getElementById('rcModal');
     if(!m){ m = document.createElement('div'); m.id = 'rcModal'; m.className = 'modal-bg rc-bg'; m.hidden = true;
-      m.innerHTML = '<div class="modal rc-m" role="dialog" aria-modal="true" aria-label="مرکز گزارش"><div class="modal-head rc-h"><span class="rc-hic">' + RC_I.all + '</span><span class="rc-ht"><b>مرکز گزارش و خروجی</b><small>هر گزارش را PDF یا اکسل بگیرید</small></span><button type="button" class="x" data-rcx aria-label="بستن">×</button></div>'
+      m.innerHTML = '<div class="modal rc-m" role="dialog" aria-modal="true" aria-label="مرکز گزارش"><div class="modal-head rc-h"><span class="ict rc-hic">' + icon('chart-bar') + '</span><span class="rc-ht"><b>مرکز گزارش و خروجی</b><small>هر گزارش را PDF یا اکسل بگیرید</small></span><button type="button" class="x" data-rcx aria-label="بستن">×</button></div>'
         + '<div class="modal-body rc-body"><div class="rc-bar"><span class="rc-pl">بازهٔ زمانی</span><span class="rc-per" role="radiogroup"></span></div><div class="rc-grid"></div><p class="rc-note"></p></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click', e => {
@@ -78,7 +78,7 @@
   (function(){
     const bar = document.getElementById('tabBar'), nb = document.getElementById('navBrand'); if(!bar || !nb) return;
     if(!nb.querySelector('.nb-sw')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'nb-sw'; b.dataset.pjsw = '1'; b.title = 'انتخاب پروژه'; b.setAttribute('aria-label', 'انتخاب پروژه');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>'; nb.appendChild(b); }
+      b.innerHTML = icon('caret-up-down'); nb.appendChild(b); }
     let ft = bar.querySelector('.sb-foot');
     if(!ft){ ft = document.createElement('div'); ft.className = 'sb-foot';
       ft.innerHTML = '<button type="button" class="sbf-me" title="پروفایل و تنظیمات"><span class="sbf-av"></span><span class="sbf-tx"><b></b><small></small></span></button>'
@@ -90,7 +90,7 @@
     }
     /* پای ستون: کارت کاربر + تنظیمات + جمع کردن ستون، همه در یک نوار */
     if(!ft.querySelector('.sbf-set')){ const g = document.createElement('button'); g.type = 'button'; g.className = 'sbf-set'; g.title = 'تنظیمات و پروفایل'; g.setAttribute('aria-label', 'تنظیمات');
-      g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
+      g.innerHTML = icon('gear');
       g.addEventListener('click', e => { e.stopPropagation(); const w = document.getElementById('whoChip'); if(w) w.click(); });
       ft.appendChild(g); }
     const sync = () => { try{ const me = activeUserName(); const av = ft.querySelector('.sbf-av'); const h = avatarHtml(me, 'sm', true);
@@ -114,7 +114,7 @@
     try{ if(localStorage.getItem(KEY) === '1') document.documentElement.classList.add('sb-mini'); }catch(e){}
     const ft = bar.querySelector('.sb-foot');
     if(ft && !ft.querySelector('.sbf-min')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'sbf-min'; b.title = 'جمع/باز کردن ستون (Ctrl+B)'; b.setAttribute('aria-label', 'جمع یا باز کردن ستون کناری');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M15 4v16"/></svg>';
+      b.innerHTML = icon('sidebar-simple');
       b.addEventListener('click', e => { e.stopPropagation(); setMini(!document.documentElement.classList.contains('sb-mini')); }); ft.insertBefore(b, ft.firstChild); }
     document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B' || e.key === 'ذ') && mq.matches){ e.preventDefault(); setMini(!document.documentElement.classList.contains('sb-mini')); } });
     /* شمارهٔ فوری روی بخش اصلی: جمع شماره‌های قرمز زیرمنو */

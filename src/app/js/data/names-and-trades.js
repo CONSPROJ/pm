@@ -15,7 +15,7 @@
   function gxPrev(k, o, v, I){
     v = gxClean(v);
     if(!v) return {h: '<i class="lf-er">املای درست را بنویسید</i>', ok: false};
-    if(v === o.n) return {h: '<i class="lf-ok">✓ درست است</i>', ok: false, same: true};
+    if(v === o.n) return {h: '<i class="lf-ok">' + icon('check') + ' درست است</i>', ok: false, same: true};
     const ex = I.find(x => x.n !== o.n && (x.n === v || gxNorm(x.n) === gxNorm(v)));
     if(ex) return {h: '<span class="lf-arw">←</span><b>' + esc(ex.n) + '</b><small>یکی می‌شود با موجود' + (ex.u ? ' · ' + toFa(ex.u) + ' کاربرد' : '') + '</small>', ok: true, to: ex.n};
     return {h: '<span class="lf-arw">←</span><b>' + esc(v) + '</b><small>املای تازه</small>', ok: true, to: v};
@@ -36,7 +36,7 @@
     const row = o => {
       const key = k + ':' + o.n, ck = gx.sel.has(key), d = gx.ed.get(key), v = d != null ? d : o.n, P = gxPrev(k, o, v, I), Sm = (S.get(o.n) || []).slice(0, 4);
       return '<div class="lf-r' + (ck ? ' ck' : '') + (P.ok ? ' dirty' : '') + '" data-gxk="' + esc(o.n) + '">'
-        + '<button type="button" class="lf-ck" data-gxck="1" aria-pressed="' + ck + '" aria-label="انتخاب">' + (ck ? '✓' : '') + '</button>'
+        + '<button type="button" class="lf-ck" data-gxck="1" aria-pressed="' + ck + '" aria-label="انتخاب">' + (ck ? icon('check') : '') + '</button>'
         + '<div class="lf-src"><b>' + esc(o.n) + (isNew(o) ? '<em class="lf-new">تازه</em>' : '') + '</b><small>' + esc(o.d || (o.u ? toFa(o.u) + ' کاربرد' : 'بی‌کاربرد')) + '</small>'
         +   '<span class="gx-ta">' + (A.open ? '<button type="button" data-gxfile="1">' + esc(A.openT || 'پرونده') + '</button>' : '') + (A.noDel ? '' : '<button type="button" class="dng" data-gxdel="1">حذف</button>') + '</span></div>'
         + '<input type="text" class="lf-n" value="' + esc(v) + '" placeholder="' + esc(A.ph) + '" list="gxL-' + k + '" autocomplete="off" aria-label="املای درست">'
@@ -58,7 +58,7 @@
       +   '<label class="lf-q">' + (typeof DC_I !== 'undefined' ? DC_I.search : '') + '<input type="search" data-gxq="1" value="' + esc(gx.q[k] || '') + '" placeholder="جست‌وجوی ' + esc(A.t) + '…" autocomplete="off"></label></div></div>'
       + (f === 'new' && nNew > 1 ? '<div class="lf-nwb"><span>' + toFa(nNew) + ' ' + esc(A.t) + ' تازه در سایت</span><button type="button" data-gxseenall="1">همهٔ این‌ها درست‌اند</button></div>' : '')
       + (selN ? '<div class="lf-bulk"><b>' + toFa(selN) + ' مورد</b><input type="text" class="lf-bn" list="gxL-' + k + '" placeholder="یکی کردن همه در… (' + esc(A.t) + ' درست)" autocomplete="off"><button type="button" class="lf-sv" data-gxbulk="merge">یکی کن</button>' + (A.noDel ? '' : '<button type="button" class="lf-sv dng" data-gxbulk="del">حذف</button>') + '<button type="button" class="lf-lnk" data-gxbulk="clr">لغو انتخاب</button></div>' : '')
-      + '<div class="lf-th gx-th"><button type="button" class="lf-ck" data-gxall="1" aria-label="انتخاب همه">' + (V.length && V.slice(0, lim).every(o => gx.sel.has(k + ':' + o.n)) ? '✓' : '') + '</button><span>' + esc(A.t) + ' ثبت‌شده</span><span>املای درست</span><span>نتیجه</span><span></span></div>'
+      + '<div class="lf-th gx-th"><button type="button" class="lf-ck" data-gxall="1" aria-label="انتخاب همه">' + (V.length && V.slice(0, lim).every(o => gx.sel.has(k + ':' + o.n)) ? icon('check') : '') + '</button><span>' + esc(A.t) + ' ثبت‌شده</span><span>املای درست</span><span>نتیجه</span><span></span></div>'
       + '<div class="lf-list sub">' + (V.length ? V.slice(0, lim).map(row).join('') : '<div class="phb-empty">' + (f === 'all' && !qq ? 'موردی نیست.' : 'موردی در این فهرست نمانده ✓') + '</div>')
       + (V.length > lim ? '<button type="button" class="lf-more" data-gxmore="1">نمایش بیشتر · ' + toFa(V.length - lim) + ' مورد دیگر</button>' : '') + '</div>'
       + '<datalist id="gxL-' + k + '">' + I.map(o => '<option value="' + esc(o.n) + '">').join('') + '</datalist></div>';
@@ -247,10 +247,10 @@
     ctdImport(e.target.files[0]);
   });
   const CDX_I = {
-    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-    prof:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9.5" cy="11" r="2.3"/><path d="M6 16.5c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6M15 10h3M15 13.5h3"/></svg>',
-    fix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h11M8 12h11M8 17h7"/><path d="M4 7h.01M4 12h.01M4 17h.01"/></svg>',
-    chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>'
+    plus:icon('plus'),
+    prof:icon('identification-card'),
+    fix:icon('list-bullets'),
+    chev:icon('caret-left')
   };
   /* شمار قرارداد و صورت وضعیت هر پرونده، یک بار برای کل فهرست */
   function ctdDocIndex(){

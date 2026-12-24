@@ -45,7 +45,6 @@
      هر ویرایش یک کارت روی خط زمان (تازه‌ترین بالا): سرتیتر (شماره، نتیجه، تاریخ، روزشمار گردش، اصلاح)،
      شرح کامل در سطر خودش و فایل‌ها به‌صورت تراشه با نام. */
   function dsRevListHtml(r, revs, editable, id){
-    const I = p => svgIc(p, 2);
     const EXT_K = extKind;
     const n = revs.length;
     const cards = revs.map((rv, ri) => {
@@ -65,17 +64,17 @@
       const st = fin ? '<span class="dz2-st t-' + tone + '" title="' + esc(fin.st) + '">' + esc(DS_CODE[fin.st] || fin.st) + '<small>' + esc(fin.st) + '</small></span>'
                : isCur ? '<span class="dz2-st t-open">جاری</span>' : (rv.sup ? '<span class="dz2-st t-old">جایگزین‌شده</span>' : '');
       const chBtn = chart ? '<button type="button" class="dz2-b dzl-ch" data-dzlch="1" title="نمودار گردش Rev ' + esc(rv.rev) + '" aria-label="نمودار گردش Rev ' + esc(rv.rev) + '">'
-          + I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') + (tot != null ? '<span>' + toFa(tot) + ' روز</span>' : '') + '</button>' : '';
+          + icon('chart-bar') + (tot != null ? '<span>' + toFa(tot) + ' روز</span>' : '') + '</button>' : '';
       const upBtn = (editable && id) ? '<button type="button" class="dz2-b dz2-up" data-dsfiles="' + esc(id) + '" data-dsri="' + ri + '" title="اصلاح Rev ' + esc(rv.rev) + ' — شرح و فایل‌ها" aria-label="اصلاح Rev ' + esc(rv.rev) + '">'
-          + I('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>') + '<span>اصلاح</span></button>' : '';
+          + icon('pencil-simple') + '<span>اصلاح</span></button>' : '';
       const drg = (editable && id && n > 1) ? ' draggable="true" data-dsdrag="' + esc(id) + '" data-dsri="' + ri + '"' : '';
       const files = fl.length
         ? '<div class="dz2-files">' + fl.slice(0, 6).map(f => '<span class="dz2-f k-' + EXT_K(f.ext) + '" role="button" tabindex="0" data-admdl="' + esc(f.full) + '" data-admttl="' + esc('Rev ' + rv.rev + ' — ' + (f.name || '')) + '" title="' + esc('نمایش و دانلود ' + (f.name || '')) + '">'
               + '<i>' + esc(String(f.ext || 'file').toUpperCase().slice(0, 4)) + '</i><span>' + esc(f.name || 'فایل') + '</span></span>').join('')
             + (fl.length > 6 ? '<span class="dz2-f more" role="button" tabindex="0" data-admdl="' + esc(fl.map(a2 => a2.full).join('\n')) + '" data-admttl="' + esc('Rev ' + rv.rev) + '">+' + toFa(fl.length - 6) + '</span>' : '')
-            + (fl.length > 1 ? '<span class="dz2-all" role="button" tabindex="0" data-admdl="' + esc(fl.map(a2 => a2.full).join('\n')) + '" data-admttl="' + esc('Rev ' + rv.rev) + '">' + I('<path d="M12 5v10M8 11.5l4 4 4-4M6.5 19.5h11"/>') + 'همهٔ ' + toFa(fl.length) + ' فایل</span>' : '')
+            + (fl.length > 1 ? '<span class="dz2-all" role="button" tabindex="0" data-admdl="' + esc(fl.map(a2 => a2.full).join('\n')) + '" data-admttl="' + esc('Rev ' + rv.rev) + '">' + icon('download-simple') + 'همهٔ ' + toFa(fl.length) + ' فایل</span>' : '')
           + '</div>'
-        : '<div class="dz2-files none">' + ((editable && id) ? '<button type="button" class="dz2-addf" data-dsfiles="' + esc(id) + '" data-dsri="' + ri + '">' + I('<path d="M12 5v14M5 12h14"/>') + 'افزودن فایل</button>' : '<span>بدون فایل</span>') + '</div>';
+        : '<div class="dz2-files none">' + ((editable && id) ? '<button type="button" class="dz2-addf" data-dsfiles="' + esc(id) + '" data-dsri="' + ri + '">' + icon('plus') + 'افزودن فایل</button>' : '<span>بدون فایل</span>') + '</div>';
       return '<div class="dzl-w dz2-r t-' + tone + (last ? ' cur' : '') + '"' + drg + '>'
         + '<span class="dz2-dot" aria-hidden="true"></span>'
         + '<div class="dz2-c">'
@@ -90,7 +89,7 @@
         + '</div>'
         + chart + '</div>';
     }).reverse();
-    const addPast = (editable && id) ? '<button type="button" class="dzl-add dz2-past" data-dspast="' + esc(id) + '">' + I('<path d="M12 5v14M5 12h14"/>') + '<span>افزودن ویرایش قبلی (سابقه)</span></button>' : '';
+    const addPast = (editable && id) ? '<button type="button" class="dzl-add dz2-past" data-dspast="' + esc(id) + '">' + icon('plus') + '<span>افزودن ویرایش قبلی (سابقه)</span></button>' : '';
     return '<div class="dzl-box dz2">'
       + '<div class="dz2-h"><b>ویرایش‌ها</b><small>' + toFa(n) + ' ویرایش' + (n ? ' · تازه‌ترین بالا' : '') + '</small></div>'
       + '<div class="dz2-tl">' + cards.join('') + '</div>' + addPast + '</div>';
@@ -339,8 +338,8 @@
       + '<div class="dsc-leg"><span><i class="t-gap"></i>اصلاح و ارسال مجدد (نزد طراح)</span><span><i class="t-info"></i>بررسی داخلی</span><span><i class="t-ext"></i>نزد مشاور/کارفرما</span><span><i class="t-bad"></i>اصلاح</span></div>'
       + '</div>';
   }
-  const DS_DISC_C = {'معماری':'#6d5bb5', 'سازه':'#b0632f', 'تأسیسات مکانیکی':'#2a8a86', 'تأسیسات الکتریکال':'#b8860b', 'محوطه':'#3f7a52', 'نما':'#2f6f8f'};
-  const dsDiscColor = d => { if(DS_DISC_C[d]) return DS_DISC_C[d]; let h = 0; String(d || '').split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 360; }); return 'hsl(' + h + ' 45% 42%)'; };
+  const DS_DISC_C = {'معماری': 'var(--hs-violet)', 'سازه': 'var(--hs-clay)', 'تأسیسات مکانیکی': 'var(--hs-teal)', 'تأسیسات الکتریکال': 'var(--hs-gold)', 'محوطه': 'var(--hs-green)', 'نما': 'var(--hs-blue)'};
+  const dsDiscColor = d => { if(DS_DISC_C[d]) return DS_DISC_C[d]; let h = 0; String(d || '').split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 997; }); return ['indigo', 'amber', 'rose', 'slate'].map(icS)[h % 4]; };
   /* ====== کارت سند طراحی v3 ======
      بالا: شمارهٔ مدرک، ویرایش، رشته و وضعیت. بعد یک جمله: سند الان دست کیست و
      چند روز. بعد مشخصات به شکل جدول کوچک، دو دکمهٔ هم‌اندازه، و خط گردش. */
@@ -399,7 +398,7 @@
       + '<span class="rfb-tx"><u>' + esc(cap) + '</u><b>' + (DS_CODE[st] ? '<i class="dsb-code">' + DS_CODE[st] + '</i>' : '') + esc(st || 'بدون گردش') + '</b></span>'
       + '<span class="dsb-pct" title="پیشرفت مدرک (DCC)"><b>' + toFa(dsPct(r)) + '٪</b></span>'
       + (days != null ? '<span class="rfb-d' + (lateD ? ' late' : '') + '" title="' + toFa(days) + ' روز در این مرحله"><b>' + toFa(days) + '</b>روز</span>' : '')
-      + (editable && id ? '<span class="rfb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></span>' : '');
+      + (editable && id ? '<span class="rfb-go" aria-hidden="true">' + icon('caret-left') + '</span>' : '');
     const head = (editable && id)
       ? '<button type="button" class="rfb-main" data-dsstep="' + esc(id) + '"' + (nx && nx.st ? ' data-dsto="' + esc(nx.st) + '"' : '') + ' title="ثبت مرحلهٔ جدید' + (nx ? ' — پیشنهاد: ' + esc(nx.t) : '') + '">' + main + '</button>'
       : '<span class="rfb-main">' + main + '</span>';
@@ -452,12 +451,11 @@
     if(revs.length > 1) add('ویرایش‌ها', toFa(revs.length) + ' ویرایش');
     if(pick(r,AD.link)){ try{ add('پیوست', attachChipsHtml(pick(r,AD.link), 3)); }catch(e){} }
     const act = (editable && id) ? (function(){
-      const I = p => svgIc(p, 2);
       /* دکمهٔ اصلی همیشه «ثبت مرحلهٔ جدید»؛ قدم معمولِ بعد از پیش انتخاب شده است */
-      const ln = (attr, ic, t, tip) => '<button type="button" class="dz-ln" ' + attr + '="' + esc(id) + '" title="' + tip + '" aria-label="' + tip + '">' + I(ic) + '<span>' + t + '</span></button>';
+      const ln = (attr, ic, t, tip) => '<button type="button" class="dz-ln" ' + attr + '="' + esc(id) + '" title="' + tip + '" aria-label="' + tip + '">' + icon(ic) + '<span>' + t + '</span></button>';
       return '<div class="dz-act3"><span class="dz-alt">'
-        + ln('data-dsedit', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'اصلاح', 'اصلاح همین مرحله: اگر تاریخ، مرحله یا نگه‌دارنده اشتباه ثبت شده؛ مرحلهٔ تازه‌ای اضافه نمی‌شود')
-        + ln('data-dsrev', '<path d="M12 5v14M5 12h14"/>', 'ویرایش جدید', 'ویرایش جدید (Rev ' + esc(dsNextRev(cur.rev)) + '): نسخهٔ تازهٔ سند رسیده است؛ گردش از «دریافت» شروع می‌شود')
+        + ln('data-dsedit', 'pencil-simple', 'اصلاح', 'اصلاح همین مرحله: اگر تاریخ، مرحله یا نگه‌دارنده اشتباه ثبت شده؛ مرحلهٔ تازه‌ای اضافه نمی‌شود')
+        + ln('data-dsrev', 'plus', 'ویرایش جدید', 'ویرایش جدید (Rev ' + esc(dsNextRev(cur.rev)) + '): نسخهٔ تازهٔ سند رسیده است؛ گردش از «دریافت» شروع می‌شود')
         + '</span></div>';
     })() : '';
     
@@ -476,8 +474,7 @@
         const f2 = (function(){ try{ return dsFlow2Html(r, revs); }catch(e){ return ''; } })();
         if(f2) return '<div class="dz-fdc" hidden>' + f2 + (revs.length > 1 ? (function(){ try{ return dsCycleChartHtml(revs); }catch(e){ return ''; } })() : '') + '</div>';
         return '<div class="dz-fdc" hidden>'
-          + (many ? '<div class="dz-fsum">' + '<div class="dz-flow dz-all">' + dsAllFlowHtml(r, revs, true) + '</div>'
-              + '<button type="button" class="dz-fmore" data-dzfull="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>نمایش کامل گردش · ' + toFa(nPts) + ' مرحله</button></div>'
+          + (many ? '<div class="dz-fsum">' + '<div class="dz-flow dz-all">' + dsAllFlowHtml(r, revs, true) + '</div><button type="button" class="dz-fmore" data-dzfull="1">' + icon('corners-out') + 'نمایش کامل گردش · ' + toFa(nPts) + ' مرحله</button></div>'
               + '<div class="dz-ffull" hidden>' + fullBox + '<button type="button" class="dz-fmore" data-dzfull="0">نمای خلاصه</button></div>'
             : fullBox)
           + (revs.length > 1 ? (function(){ try{ return dsCycleChartHtml(revs); }catch(e){ return ''; } })() : '')
@@ -485,7 +482,7 @@
       }catch(e){ return ''; }
     })();
     /* یک سطر جمع‌وجور زیر وضعیت: کارها در یک سو، «گردش» در سوی دیگر */
-    const fdBtn = flowDet ? '<button type="button" class="dz-fdb" data-dzfd="1" title="' + (tot != null ? toFa(tot) + ' روز از دریافت اول' : 'جزئیات گردش') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>گردش</span><i>▾</i></button>' : '';
+    const fdBtn = flowDet ? '<button type="button" class="dz-fdb" data-dzfd="1" title="' + (tot != null ? toFa(tot) + ' روز از دریافت اول' : 'جزئیات گردش') + '">' + icon('chart-bar') + '<span>گردش</span><i>▾</i></button>' : '';
     const foot = (act || fdBtn) ? '<div class="dz-foot">' + (act || '<span></span>') + fdBtn + '</div>' : '';
     return '<div class="dsx2 dz dz3" data-dsid="' + esc(id || pick(r,AD.id) || '') + '" data-dsed="' + (editable && id ? '1' : '') + '">'
       + '<div class="dz-panel dz-panel2 s-' + side + ' t-' + tone + '">' + (function(){ try{ return '<div class="dsb-wrap">' + dsBarHtml(r, editable, id) + '</div>'; }catch(e){ return top; } })() + foot + flowDet + '</div>'
@@ -608,9 +605,7 @@
       const ri = (preset !== '' && preset != null && !isNaN(+preset)) ? Math.max(0, Math.min(+preset, revs.length - 1)) : revs.length - 1;
       dsS.ri = ri; dsS.st = last;
       const rv = revs[ri], isCur = ri === revs.length - 1; dsS.isCur = isCur;
-      box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + UP_I.clip + '</span><div><b>اصلاح ویرایش Rev ' + esc(toFa(rv.rev)) + (isCur ? ' (جاری)' : '') + '</b><small>' + esc(title) + '</small></div>'
-        + '<button type="button" class="tx-x" data-dsclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-        + '<div class="rf-body ds-body">'
+      box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + UP_I.clip + '</span><div><b>اصلاح ویرایش Rev ' + esc(toFa(rv.rev)) + (isCur ? ' (جاری)' : '') + '</b><small>' + esc(title) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body">'
         + (function(){ const FIN = ['تأیید شده','تأیید مشروط','نیاز به اصلاح','رد شده']; const L = (rv.log || []).filter(x => x && FIN.indexOf(x.st) !== -1), fe = L[L.length - 1] || null;
             const rc = (rv.log || []).find(x => x && x.st === 'دریافت'); dsS.res0 = fe ? fe.st : ''; dsS.st = isCur ? last : dsS.res0;
             return '<div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش</u><input type="text" class="ds-erev" value="' + esc(String(rv.rev == null ? '' : rv.rev)) + '" dir="ltr"></label>'
@@ -638,11 +633,7 @@
       if(/^\d+$/.test(cn)){ for(let i = 0; i < +cn; i++){ if(!have.has(String(i))){ sug = String(i); break; } } }
       dsS.st = ''; dsS.cur = last;
       const finals = ['تأیید شده','تأیید مشروط','نیاز به اصلاح','رد شده'];
-      box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + DESIGN_ICON_SVG + '</span><div><b>افزودن ویرایش قبلی</b><small>' + esc(title) + ' · ویرایش جاری Rev ' + esc(toFa(cur.rev)) + '</small></div>'
-        + '<button type="button" class="tx-x" data-dsclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-        + '<div class="rf-body ds-body">'
-        + '<p class="rf-hint">برای ثبت سابقه: ویرایشی که قبلاً بوده ولی در سامانه ثبت نشده. ویرایش جاری و مرحله‌اش دست نمی‌خورد.</p>'
-        + '<div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش</u><input type="text" class="ds-rev" value="' + esc(sug) + '" dir="ltr" placeholder="مثلاً 1"></label>'
+      box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + secI('design') + '</span><div><b>افزودن ویرایش قبلی</b><small>' + esc(title) + ' · ویرایش جاری Rev ' + esc(toFa(cur.rev)) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body"><p class="rf-hint">برای ثبت سابقه: ویرایشی که قبلاً بوده ولی در سامانه ثبت نشده. ویرایش جاری و مرحله‌اش دست نمی‌خورد.</p><div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش</u><input type="text" class="ds-rev" value="' + esc(sug) + '" dir="ltr" placeholder="مثلاً 1"></label>'
         + '<label class="te-f"><u>تاریخ دریافت</u><input type="text" class="ds-date" inputmode="numeric" placeholder="۱۴۰۵/۰۵/۰۱"></label></div>'
         + '<div class="ds-blk"><u>نتیجهٔ بررسی (اگر داشت)</u><div class="ds-sts">'
         +   '<button type="button" class="ds-st on" data-dsst="">بدون نتیجه</button>' + finals.map(x => '<button type="button" class="ds-st t-' + dsTone(x) + '" data-dsst="' + esc(x) + '"><b>' + DS_CODE[x] + '</b>' + esc(x) + '</button>').join('') + '</div></div>'
@@ -658,9 +649,7 @@
     const hd = mode === 'rev' ? 'ویرایش جدید سند' : ed ? 'اصلاح مرحلهٔ فعلی' : 'ثبت مرحلهٔ جدید';
     const lastLine = last ? '<div class="ds-now"><span>مرحلهٔ فعلی</span><b class="t-' + dsTone(last) + '">' + (DS_CODE[last] ? '<i dir="ltr">' + DS_CODE[last] + '</i>' : '') + esc(last) + '</b>'
       + (lastE.d ? '<em>' + esc(toFa(lastE.d)) + '</em>' : '') + '</div>' : '';
-    box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + DESIGN_ICON_SVG + '</span><div><b>' + hd + '</b><small>' + esc(title) + ' · Rev ' + esc(toFa(cur.rev)) + '</small></div>'
-      + '<button type="button" class="tx-x" data-dsclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="rf-body ds-body">'
+    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + secI('design') + '</span><div><b>' + hd + '</b><small>' + esc(title) + ' · Rev ' + esc(toFa(cur.rev)) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body">'
       + (mode === 'rev'
           ? '<p class="rf-hint">Rev ' + esc(toFa(cur.rev)) + ' «جایگزین‌شده» می‌شود و گردش ویرایش تازه از «دریافت» شروع می‌شود. تاریخچهٔ ویرایش قبلی کامل می‌ماند.</p>'
             + '<div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش جدید</u><input type="text" class="ds-rev" value="' + esc(dsNextRev(cur.rev)) + '" dir="ltr"></label>'

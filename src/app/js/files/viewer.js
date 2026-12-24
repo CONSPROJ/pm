@@ -41,7 +41,7 @@
     });
     return m;
   }
-  const PR_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+  const PR_IC = icon('printer');
   window.PR_IC = PR_IC;
   /* ====== چاپ برگه ======
      prPrint(html, title, {cls, ready}): تنها راه چاپ یا PDF گرفتن از یک برگهٔ آماده (#printArea). تا بار شدن عکس‌ها صبر می‌کند (حداکثر ۴ ثانیه)،
@@ -96,9 +96,9 @@
     const STANDALONE = (function(){ try{ return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }catch(e){ return false; } })() || /[?&]iosprint=1/.test(location.search) && /[?&]sa=1/.test(location.search);
     const native = window.print.bind(window);
     const PI = {
-      share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
-      print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
-      x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      share:icon('export'),
+      print:icon('printer'),
+      x:icon('x')
     };
     /* قالب چاپ: قاعده‌های @media print باز می‌شوند، قاعده‌های فقط-صفحه‌نمایش کنار می‌روند */
     let cssCache = null;
@@ -150,9 +150,21 @@
       + 'html::before,body::before,html::after,body::after{display:none !important;}'
       /* فاصلهٔ حروف صفر: html2canvas در غیر این صورت متن را حرف‌به‌حرف می‌کشد و حروف فارسی از هم جدا می‌شوند */
       + '*,*::before,*::after{letter-spacing:normal !important;word-spacing:normal !important;}'
-      + 'html body > iframe.html2canvas-container:not(#z9):not(#z8), html body > div:not([id]):not([class]):not(#z9):not(#z8){display:block !important;}'
+      /* قاب کاری html2canvas نباید با قاعده‌های چاپ پنهان شود (وگرنه همه‌چیز بی‌اندازه می‌شود و PDF ساخته نمی‌شود) */
+      + ['iframe.html2canvas-container', 'div:not([id]):not([class])'].map(x => 'html body > ' + x + ':not(#z)'.repeat(14)).join(', ') + '{display:block !important;}'
       + (cap.live ? '' : '#printArea{display:block !important;}')
-      + '</style></head><body>' + cap.html + '</body></html>';
+      + '</style></head><body>' + iconSprite(cap.html) + cap.html + '</body></html>';
+    /* نشان‌های همین سند: در قاب چاپ، نمادها کنار متن گذاشته می‌شوند */
+    const iconSprite = h => { const N = new Set(Array.from(h.matchAll(/#(i-[a-z0-9-]+)"/g), m => m[1])), L = Array.from(N, n => (document.getElementById(n) || {}).outerHTML || '');
+      return N.size ? '<svg id="pmIcons" width="0" height="0" style="position:absolute">' + L.join('') + '</svg>' : ''; };
+    /* html2canvas هر svg را جدا می‌کشد (بی نماد و بی css): شکل و رنگ نشان داخل خودش نوشته می‌شود */
+    const flatIcons = d => { const w = d.defaultView, L = Array.from(d.querySelectorAll('svg.i2')).map(sv => [sv, d.getElementById((sv.querySelector('use') ? sv.querySelector('use').getAttribute('href') : '').slice(1))]).filter(x => x[1]);
+      L.forEach(([sv, sy]) => { sv.setAttribute('viewBox', sy.getAttribute('viewBox')); sv.innerHTML = sy.innerHTML; });
+      const T = L.map(([sv]) => { const c = w.getComputedStyle(sv); return [sv, c.color, Array.from(sv.querySelectorAll('.i2b'), b => { const x = w.getComputedStyle(b); return [b, x.fill, x.opacity]; }),
+        /* قاب رنگی نشان به یک لایهٔ جدا می‌رود؛ حاشیهٔ داخلی svg در تصویر جدا دوباره حساب می‌شد و نشان جابه‌جا درمی‌آمد */
+        parseFloat(c.paddingTop) ? ['width', 'height', 'padding', 'border-radius', 'background-image', 'box-shadow'].map(k => k + ':' + toRgba(c.getPropertyValue(k))).join(';') : '']; });
+      T.forEach(([sv, c, B, box]) => { sv.setAttribute('fill', toRgba(c)); B.forEach(([b, f, o]) => { b.style.cssText = 'fill:' + toRgba(f) + ';opacity:' + o; });
+        if(box){ const t = d.createElement('span'); t.style.cssText = 'display:block;flex:none;box-sizing:border-box;' + box; sv.replaceWith(t); t.append(sv); sv.style.cssText = 'display:block;width:100%;height:100%;padding:0'; } }); };
     const loadLib = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('کتابخانهٔ PDF بارگذاری نشد')); document.head.appendChild(sc); });
     let libs = null;
     const needLibs = () => libs || (libs = (window.jspdf ? Promise.resolve() : loadLib('lib/jspdf-2.5.1.umd.min.js')).catch(e => { libs = null; throw e; }));
@@ -200,12 +212,14 @@
       list.forEach(el => { let cs; try{ cs = w.getComputedStyle(el); }catch(e){ return; } if(cs.display === 'none') return;
         for(let n = 0; n < CPROPS.length; n++){ const pr = CPROPS[n]; const v = cs.getPropertyValue(pr); if(v && BAD.test(v)) todo.push([el, pr, v]); }
         /* آیکن‌هایی که با mask کشیده می‌شوند (html2canvas mask ندارد و مربع خاکستری می‌کشید) */
+        /* زمینهٔ رنگ‌به‌رنگ روی چیزی که اندازه ندارد، html2canvas را از کار می‌اندازد */
+        if(!sel && /gradient/.test(cs.backgroundImage) && !(el.offsetWidth || el.getBoundingClientRect().width)) todo.push([el, 'background-image', 'none']);
         const mk = cs.getPropertyValue('-webkit-mask-image') || cs.getPropertyValue('mask-image'); if(mk && mk !== 'none') todo.push([el, 'visibility', 'hidden']); });
       todo.forEach(([el, pr, v]) => { try{ el.style.setProperty(pr, pr === 'visibility' ? v : toRgba(v), 'important'); }catch(e){} }); };
     async function makePdf(fr, W, land, prog){
       await needLibs(); const h2c = await frLib(fr);
       const d = fr.contentDocument; try{ await d.fonts.ready; }catch(e){}
-      try{ fixColors(d); }catch(e){}
+      try{ flatIcons(d); fixColors(d); }catch(e){}
       const PH = Math.round(W * (land ? 210 / 297 : 297 / 210));
       const total = Math.ceil(d.documentElement.scrollHeight);
       /* حاشیهٔ بالا و پایین هر صفحه (body فقط یک حاشیهٔ بالا دارد) */
@@ -220,8 +234,8 @@
       const chunks = []; segs.forEach(sg => { const c = chunks[chunks.length - 1]; if(c && sg[1] - c[0][0] <= maxH) c.push(sg); else chunks.push([sg]); });
       const dw = d.defaultView;
       const opts = {scale: SC, backgroundColor: '#ffffff', x: 0, width: W, windowWidth: W, windowHeight: Math.max(PH, total), scrollX: 0, scrollY: 0, useCORS: true, logging: false,
-        /* بخش‌های پنهان (زبانه‌های غیرفعال و…) اصلاً کپی نمی‌شوند */
-        ignoreElements: el => { try{ return el.nodeType === 1 && !/^(HTML|HEAD|BODY|STYLE|LINK|META|TITLE|BASE|SCRIPT)$/.test(el.tagName) && !!el.closest('body') && dw.getComputedStyle(el).display === 'none'; }catch(e){ return false; } },
+        /* بخش‌های پنهان (زبانه‌های غیرفعال، کشوی بسته و…) اصلاً کپی نمی‌شوند */
+        ignoreElements: el => { try{ return el.nodeType === 1 && !/^(HTML|HEAD|BODY|STYLE|LINK|META|TITLE|BASE|SCRIPT)$/.test(el.tagName) && !!el.closest('body') && (el.checkVisibility ? !el.checkVisibility() : dw.getComputedStyle(el).display === 'none'); }catch(e){ return false; } },
         onclone: cd => { try{ fixColors(cd, '[class*="___html2canvas___pseudoelement"]'); }catch(e){} }};
       let pg = 0;
       for(const ch of chunks){
@@ -304,7 +318,7 @@
         }
       });
       if(o.blob){
-        el.querySelector('.ipr-pv').innerHTML = '<div style="display:grid;place-items:center;height:100%;text-align:center;color:var(--muted,#5f636b);font-size:13px;line-height:2">' + PI.print.replace('<svg', '<svg style="width:46px;height:46px;opacity:.5;display:block;margin:0 auto 8px"') + 'فایل PDF آماده است.</div>';
+        el.querySelector('.ipr-pv').innerHTML = '<div style="display:grid;place-items:center;height:100%;text-align:center;color:var(--muted,#5f636b);font-size:13px;line-height:2">' + PI.print.replace('<svg ', '<svg style="width:46px;height:46px;opacity:.5;display:block;margin:0 auto 8px" ') + 'فایل PDF آماده است.</div>';
         ready();
         return o;
       }
@@ -383,9 +397,9 @@
      محل (طبقه › فضا › محل جزء)، تاریخ، فعالیت، توضیح، ثبت‌کننده و پیمانکار */
   window.fvMeta = window.fvMeta || {};
   const FVI_I = {
-    d: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
-    fl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>',
-    s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>'};
+    d: icon('calendar-blank'),
+    fl: icon('stairs'),
+    s: icon('text-align-right')};
   function fvInfoHtml(M){
     const av = nm => { try{ return avatarHtml(nm, 'sm', true); }catch(e){ return ''; } };
     let dl = ''; try{ dl = M.d ? (faDateLong(M.d) || toFa(M.d)) : ''; }catch(e){ dl = M.d ? toFa(M.d) : ''; }

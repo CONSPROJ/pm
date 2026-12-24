@@ -22,10 +22,10 @@
   const pcNorm = v => faFold(toEn(String(v || ''))).replace(/\u200c/g, ' ').toLowerCase();
   const pcHit = (txt, q) => !q || pcNorm(q).split(/\s+/).filter(Boolean).every(w => pcNorm(txt).indexOf(w) !== -1);
   const PC_I = {
-    lv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="17" r="1.6" fill="currentColor"/></svg>',
-    usr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.8-5.4 7-5.4s6 1.8 7 5.4"/></svg>',
-    role:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="2.5"/><path d="M9 7V5h6v2"/></svg>',
-    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M13.7 20a2 2 0 01-3.4 0"/></svg>'
+    lv:icon('sliders-horizontal'),
+    usr:icon('user'),
+    role:icon('briefcase'),
+    bell:icon('bell')
   };
   const LV_DESC = {}; Object.keys(LEVEL_DEF).forEach(k => { LV_DESC[k] = LEVEL_DEF[k].d; });
   /* هر اجازه یک کارت با چهار دکمهٔ سطح؛ روی گوشی هم کامل دیده و ویرایش می‌شود

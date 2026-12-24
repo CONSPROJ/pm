@@ -1,18 +1,14 @@
+  /* دسته‌های اسناد: [کلید، عنوان، بخش‌ها]؛ بخش‌های هر دسته، رنگ و نشانش در CATS (js/ui/icons.js) */
+  const DS_G = [['dfin', 'قرارداد و مالی'], ['dlet', 'مکاتبات و جلسات'], ['dtec', 'فنی و طراحی'], ['darc', 'آرشیو و سایر']].map(([k, t]) => [k, t, catKeys(k)]);
   /* ====== صفحهٔ آغاز «اسناد» و «گزارش‌ها» (دسکتاپ) ======
      زدن خود «اسناد» یا «گزارش‌ها» در ستون کناری اول فهرستی از دسته‌ها/گزارش‌ها نشان می‌دهد (مثل میز کار)؛
      با انتخاب هر کدام همان صفحهٔ فعلی باز می‌شود. */
   (function landing(){
     const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
-    const KC = {statement:'#2f6f8f', contract:'#b0631c', minute:'#b8456b', letter:'#2a8a6a', design:'#6d5bb5', chore:'#3d7fb0', archive:'#6b7a8c', trn:'#3d6f9f'};
     const off = () => { document.querySelectorAll('.panel.lnd-on').forEach(p => p.classList.remove('lnd-on')); document.documentElement.classList.remove('lnd-v'); };
     window.lndOff = off;
-    const DS_G = [['fin', 'قرارداد و مالی', '#b0631c', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', ['contract', 'statement']],
-      ['let', 'مکاتبات و جلسات', '#2a8a6a', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ['letter', 'minute']],
-      ['tec', 'فنی و طراحی', '#6d5bb5', '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>', ['design', 'trn']],
-      ['arc', 'آرشیو و سایر', '#5b6b7d', '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/>', ['archive', 'chore']]];
-    window.DS_G = DS_G; window.DS_KC = KC;
     function dsLanding(AT, SA){
-      const GI = d => svgIc(d, 2), num = t => { const m = String(t || '').match(/[0-9۰-۹]+/); return m ? m[0] : ''; };
+      const num = t => { const m = String(t || '').match(/[0-9۰-۹]+/); return m ? m[0] : ''; };
       let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
       let ph = ''; try{ ph = window.pjPhaseLabel ? window.pjPhaseLabel() : ''; }catch(e){}
       const on = PG_HELP.has('docs'), tips = (window.PG_TIPS || {}).docs || [];
@@ -20,30 +16,29 @@
       let ld = true; try{ ld = !!adminLoaded; }catch(e){}
       const cnt = f => { try{ return window.dsCount ? window.dsCount(f) : 0; }catch(e){ return 0; } };
       const all = (() => { try{ return admColl((adminAll || []).filter(x => x && x.row)).length; }catch(e){ return 0; } })();
-      const ST = [['mine', 'منتظر من', 'بررسی یا پاسخ شما', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>'], ['alert', 'نیاز به توجه', 'هشدار و دیرکرد', '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
-        ['open', 'در گردش', 'هنوز بسته نشده', '<path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v4h-4"/>'], ['done', 'تمام‌شده', all ? 'از ' + toFa(all) + ' سند' : 'بسته و بایگانی', '<path d="M5 12.5l4.5 4.5L19 7.5"/>']];
+      const ST = [['mine', 'منتظر من', 'بررسی یا پاسخ شما', 'user'], ['alert', 'نیاز به توجه', 'هشدار و دیرکرد', 'warning'],
+        ['open', 'در گردش', 'هنوز بسته نشده', 'arrow-clockwise'], ['done', 'تمام‌شده', all ? 'از ' + toFa(all) + ' سند' : 'بسته و بایگانی', 'check']];
       const tile = x => { const n = ld ? cnt(x[0]) : null, hot = (x[0] === 'mine' || x[0] === 'alert') && n, ok = x[0] === 'done' && n;
-        return '<div class="lr-k ds-k' + (hot ? ' hot' : ok ? ' ok' : '') + (n === 0 ? ' z' : '') + '" role="button" tabindex="0" data-dsf="' + x[0] + '" title="' + esc(x[1] + ' — باز کردن فهرست') + '"><small><i>' + GI(x[3]) + '</i>' + esc(x[1]) + '</small><span class="lr-kv"><b>' + (n == null ? '…' : toFa(n)) + '</b><em><span>' + esc(x[2]) + '</span></em></span></div>'; };
-      const row = k => { const x = AT[k], c = KC[k] || '#5b6b7d', sub = [x.op, x.last].filter(Boolean).join(' · '), hn = num(x.hot);
-        return '<div class="lr-r ds-r' + (x.hot ? ' hot' : '') + '" role="button" tabindex="0" data-lndadm="' + esc(k) + '" data-q="' + esc((x.t + ' ' + sub).toLowerCase()) + '" style="--c:' + c + '"><i>' + x.ic + '</i>'
+        return '<div class="lr-k ds-k' + (hot ? ' hot' : ok ? ' ok' : '') + (n === 0 ? ' z' : '') + '" role="button" tabindex="0" data-dsf="' + x[0] + '" title="' + esc(x[1] + ' — باز کردن فهرست') + '"><small><i>' + icon(x[3]) + '</i>' + esc(x[1]) + '</small><span class="lr-kv"><b>' + (n == null ? '…' : toFa(n)) + '</b><em><span>' + esc(x[2]) + '</span></em></span></div>'; };
+      const row = k => { const x = AT[k], c = secC(k), sub = [x.op, x.last].filter(Boolean).join(' · '), hn = num(x.hot);
+        return '<div class="lr-r ds-r' + (x.hot ? ' hot' : '') + '" role="button" tabindex="0" data-lndadm="' + esc(k) + '" data-q="' + esc((x.t + ' ' + sub).toLowerCase()) + '" style="--c:' + c + '"><i class="ict m">' + x.ic + '</i>'
           + '<span class="lr-rt"><b>' + esc(x.t) + '</b><small' + (sub ? ' title="' + esc(sub) + '"' : '') + '>' + esc(sub || '\u00a0') + '</small></span>'
           + (hn ? '<s class="ds-hb" title="' + esc(x.hot) + '">' + esc(hn) + '</s>' : '') + (x.n ? '<em class="ds-n">' + esc(x.n) + '</em>' : '')
           + (k === 'trn' ? '' : window.starBtn('a', k, 'lr-pin'))
           + (k === 'trn' ? '<button type="button" class="ds-add" data-arctrnnew="1" title="ترنسمیتال تازه" aria-label="ترنسمیتال تازه">+</button>' : (ADM_ORDER.indexOf(k) !== -1 && k !== 'all' && k !== 'archive' && (!window.docNewOk || window.docNewOk(k)) ? '<button type="button" class="ds-add" data-admquick="' + esc(k) + '" title="ثبت ' + esc(x.t) + ' تازه" aria-label="ثبت ' + esc(x.t) + ' تازه">+</button>' : ''))
           + '</div>'; };
       const used = new Set();
-      const grp = (t, c, ic, ks, icRaw) => { const L = Array.from(new Set(ks)).filter(k => AT[k] && k !== 'all' && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
-        const I = icRaw || GI(ic), tot = L.reduce((a, k) => a + (+toEn(String(AT[k].n || '0')) || 0), 0);
-        return '<section class="lr-g ds-g" style="--gc:' + c + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + I + '</span><span class="lr-cvn">' + toFa(L.length) + ' بخش' + (tot ? ' · ' + toFa(tot) + ' سند' : '') + '</span><span class="lr-cvt"><i>' + I + '</i><b>' + esc(t) + '</b></span></div>'
+      const grp = (t, g, ks) => { const L = Array.from(new Set(ks)).filter(k => AT[k] && k !== 'all' && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
+        const I = secI('g:' + g), tot = L.reduce((a, k) => a + (+toEn(String(AT[k].n || '0')) || 0), 0);
+        return '<section class="lr-g ds-g" style="--gc:' + secC('g:' + g) + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + I + '</span><span class="lr-cvn">' + toFa(L.length) + ' بخش' + (tot ? ' · ' + toFa(tot) + ' سند' : '') + '</span><span class="lr-cvt"><i class="ict f m">' + I + '</i><b>' + esc(t) + '</b></span></div>'
           + '<div class="lr-gl">' + L.map(row).join('') + '</div></section>'; };
-      const star = SA.length ? (() => { const L = SA.filter(k => AT[k]); return L.length ? '<section class="lr-g ds-g" style="--gc:#c98a12"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + window.STAR_SVG + '</span><span class="lr-cvn">' + toFa(L.length) + ' بخش</span><span class="lr-cvt"><i>' + window.STAR_SVG + '</i><b>ستاره‌دار</b></span></div><div class="lr-gl">' + L.map(row).join('') + '</div></section>' : ''; })() : '';
-      const G = DS_G.map(g => grp(g[1], g[2], g[3], g[4])).join('') + grp('سایر', '#5b6b7d', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', Object.keys(AT));
+      const star = SA.length ? (() => { const L = SA.filter(k => AT[k]); return L.length ? '<section class="lr-g ds-g" style="--gc:' + icC('star') + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + window.STAR_SVG + '</span><span class="lr-cvn">' + toFa(L.length) + ' بخش</span><span class="lr-cvt"><i class="ict f m">' + window.STAR_SVG + '</i><b>ستاره‌دار</b></span></div><div class="lr-gl">' + L.map(row).join('') + '</div></section>' : ''; })() : '';
+      const G = DS_G.map(g => grp(g[1], g[0], g[2])).join('') + grp('سایر', 'etc', Object.keys(AT));
       const meta = [window.pjChipHtml ? '' : p && p.name, dl].filter(Boolean).join(' · ');
       return '<div class="rv2 ds2">'
         + '<section class="lr-h ds-h pg-hero' + (on ? ' help' : '') + '" data-pgkey="docs">' + (window.pgHeroPhHtml ? window.pgHeroPhHtml() : '')
         + (tips.length ? '<button type="button" class="pg-hg" data-pghelp="1" aria-expanded="' + on + '" title="راهنمای این بخش" aria-label="راهنمای این بخش">?</button>' : '')
-        + '<div class="lr-top"><div class="lr-tt"><div class="lr-hd">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span title="' + esc(meta) + '">' + esc(meta) + '</span></div><h2 class="lr-ht">اسناد پروژه</h2>' + (window.pgHeroCapHtml ? window.pgHeroCapHtml() : '') + '</div>'
-        + '<label class="lr-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.1-4.1"/></svg><input type="search" data-rvq="1" data-dsq="1" placeholder="پیدا کردن بخش یا جست‌وجو در اسناد…" aria-label="جست‌وجوی بخش یا سند" autocomplete="off"></label></div>' + (window.pjChipHtml ? window.pjChipHtml() : '')
+        + '<div class="lr-top"><div class="lr-tt"><div class="lr-hd">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span title="' + esc(meta) + '">' + esc(meta) + '</span></div><h2 class="lr-ht">اسناد پروژه</h2>' + (window.pgHeroCapHtml ? window.pgHeroCapHtml() : '') + '</div><label class="lr-q">' + icon('magnifying-glass') + '<input type="search" data-rvq="1" data-dsq="1" placeholder="پیدا کردن بخش یا جست‌وجو در اسناد…" aria-label="جست‌وجوی بخش یا سند" autocomplete="off"></label></div>' + (window.pjChipHtml ? window.pjChipHtml() : '')
         + (tips.length ? '<ul class="pg-tips">' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
         + '<div class="lr-kp">' + ST.map(tile).join('') + '</div></section>'
         + '<div class="lr-gg ds-gg">' + star + G + '</div>'
@@ -65,80 +60,36 @@
     function build(kind, quiet){
       const pn = document.getElementById(kind === 'adm' ? 'panelAdmin' : 'panelView'); if(!pn) return;
       let box = pn.querySelector(':scope > .lnd'); if(!box){ box = document.createElement('div'); box.className = 'lnd'; pn.prepend(box); }
-      /* مثل لانچر میز کار: گروه‌ها در ستون‌ها، هر مورد یک ردیف (آیکن، نام، توضیح، شمار) */
-      const row = (attr, c, ic, t, sub, n, hot) => '<button type="button" class="lnd-r' + (hot ? ' hot' : '') + '" ' + attr + ' style="--c:' + c + '"><i>' + ic + '</i><span class="lnd-t"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>';
-      void 0; 
-      let cols = ''; const CHadm = {}, CHview = {}, VC = {intro:'#2f6f9f', org:'#5b6b7d', daily:'#3d7fb0', hr:'#b07512', crew:'#3f7a52', pc:'#6d5bb5', admin:'#2a8a6a', dcc:'#2b6cb0', cf:'#b5527e', prc:'#6d5bb5', wh:'#b07f12', qc:'#2a8f86', mc:'#5b6b7d'};
-      let AT = {}, SA = [];
+      const AT = {}, CH = {}; let SA = [];
       if(kind === 'adm'){
-        const R = {};
         const DH = String(document.documentElement.dataset.dshide || '').split(' ');
-        document.querySelectorAll('#admCats > .acat[data-admcat]').forEach(c => { const k = c.dataset.admcat; if(k === 'all' || DH.indexOf(k) !== -1) return;
-          const b = c.querySelector('.acat-tx b'), sm = c.querySelector('.acat-tx small'), n = c.querySelector('.acat-n'), ic = c.querySelector('.acat-ic'), ls = c.querySelector('.acat-last');
-          const sub = [sm ? sm.textContent.trim() : '', ls && ls.querySelector('b') ? 'آخرین ' + ls.querySelector('b').textContent.trim() : ''].filter(Boolean).join(' · ');
-          R[k] = row('data-lndadm="' + esc(k) + '"', KC[k] || '#5b6b7d', ic ? ic.innerHTML : '', b ? b.textContent : k, sub, n ? n.textContent.trim() : '', c.classList.contains('hot'));
-          CHadm[k] = {ic: ic ? ic.innerHTML : '', t: b ? b.textContent.trim() : k}; });
-        /* مثل میز کار و گزارش‌ها — کارت «بنتو» برای هر دسته؛ هر نوع سند یک کاشی: شمار کل، باز، هشدار، آخرین شماره، ستاره */
-        AT = {};
+        /* هر نوع سند: شمار کل، باز، هشدار، آخرین شماره */
         document.querySelectorAll('#admCats > .acat[data-admcat]').forEach(c => { const k = c.dataset.admcat; if(DH.indexOf(k) !== -1) return;
-          const b = c.querySelector('.acat-tx b'), ic = c.querySelector('.acat-ic'), n = c.querySelector('.acat-n'), sb = c.querySelector('[data-acsub]'), la = c.querySelector('.acat-last');
+          const b = c.querySelector('.acat-tx b'), n = c.querySelector('.acat-n'), sb = c.querySelector('[data-acsub]'), la = c.querySelector('.acat-last');
           const op = sb && sb.querySelector('span') ? sb.querySelector('span').textContent.trim() : (sb ? sb.textContent.trim() : '');
           const hotT = sb && sb.querySelector('.acat-hot') ? sb.querySelector('.acat-hot').textContent.trim() : '';
           const lastT = la && la.querySelector('b') ? ((la.querySelector('u') || {}).textContent || 'آخرین') + ' ' + la.querySelector('b').textContent.trim() : '';
           const nT = n ? n.textContent.trim() : '';
-          AT[k] = {ic: ic ? ic.innerHTML : '', t: b ? b.textContent.trim() : (KIND_LABEL[k] || k), op: op === '…' ? '' : op, hot: hotT, last: lastT, n: nT === '…' ? '' : nT}; });
+          AT[k] = {ic: secI(k), t: b ? b.textContent.trim() : (KIND_LABEL[k] || k), op: op === '…' ? '' : op, hot: hotT, last: lastT, n: nT === '…' ? '' : nT}; });
         /* ترنسمیتال کنار اسناد طراحی (و فرم‌ها) */
         try{ const TA = window.ibTrAll ? window.ibTrAll() : [], wq = TA.filter(o => o.st === 'q').length, wm = TA.filter(o => window.ibTrWaitMe(o)).length;
-          if(DH.indexOf('design') === -1 && (TA.length || (window.trOpen && can('tab.admin')))) AT.trn = {ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>', t: 'ترنسمیتال', op: wq ? toFa(wq) + ' در صف بررسی' : 'ارسال رسمی مدارک', hot: wm ? toFa(wm) + ' منتظر شما' : '', last: '', n: TA.length ? toFa(TA.length) : ''}; }catch(e){}
-        const amt = k => { const x = AT[k], c = KC[k] || '#5b6b7d'; const sub = [x.op, x.last].filter(Boolean).join(' · ');
-          return '<div class="ws-mt adm-mt' + (x.hot ? ' hot' : '') + '" role="button" tabindex="0" data-lndadm="' + esc(k) + '" style="--c:' + c + '"><span class="ws-mti">' + x.ic + '</span>'
-            + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '<b>' + esc(x.t) + '</b><small' + (x.hot ? ' class="h"' : '') + (sub ? ' title="' + esc(sub) + '"' : '') + '>' + esc(sub || '\u00a0') + (x.hot ? ' · <i>' + esc(x.hot) + '</i>' : '') + '</small>'
-            + (k === 'trn' ? '' : window.starBtn('a', k, 'ws-pin')) + (k === 'trn' ? '<button type="button" class="adm-qk" data-arctrnnew="1" title="ترنسمیتال تازه" aria-label="ترنسمیتال تازه">+</button>' : '') + (ADM_ORDER.indexOf(k) !== -1 && k !== 'all' && k !== 'archive' ? '<button type="button" class="adm-qk" data-admquick="' + esc(k) + '" title="ثبت ' + esc(x.t) + ' تازه" aria-label="ثبت تازه">+</button>' : '') + '</div>'; };
-        const usedA = new Set(), GIa = d => svgIc(d, 2);
-        const cardA = (t, c, ic, ks, unit) => { const L = Array.from(new Set(ks)).filter(k => AT[k] && !usedA.has(k)); L.forEach(k => usedA.add(k)); if(!L.length) return '';
-          return '<section class="ws-bc" style="--gc:' + c + '"><div class="ws-bh"><span class="ws-bi">' + (ic.charAt(0) === '<' && ic.indexOf('<svg') === 0 ? ic : GIa(ic)) + '</span><span class="ws-bt"><b>' + esc(t) + '</b><small>' + toFa(L.length) + ' ' + (unit || 'بخش') + '</small></span></div><div class="ws-bl">' + L.map(amt).join('') + '</div></section>'; };
+          if(DH.indexOf('design') === -1 && (TA.length || (window.trOpen && can('tab.admin')))) AT.trn = {ic: secI('trn'), t: 'ترنسمیتال', op: wq ? toFa(wq) + ' در صف بررسی' : 'ارسال رسمی مدارک', hot: wm ? toFa(wm) + ' منتظر شما' : '', last: '', n: TA.length ? toFa(TA.length) : ''}; }catch(e){}
         SA = window.starList('a').filter(k => AT[k]);
-        const starA = SA.length ? '<section class="ws-bc" style="--gc:#d49b18"><div class="ws-bh"><span class="ws-bi">' + window.STAR_SVG + '</span><span class="ws-bt"><b>ستاره‌دار</b><small>' + toFa(SA.length) + ' بخش</small></span></div><div class="ws-bl">' + SA.map(amt).join('') + '</div></section>' : '';
-        cols = '<div class="ws-bento">' + starA
-          + cardA('قرارداد و مالی', '#b0631c', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', ['contract', 'statement'])
-          + cardA('مکاتبات و جلسات', '#2a8a6a', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', ['letter', 'minute'])
-          + cardA('فنی و طراحی', '#6d5bb5', '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>', ['design', 'trn'])
-          + cardA('همه، آرشیو و سایر', '#5b6b7d', '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/>', ['all', 'archive', 'chore'].concat(Object.keys(AT)))
-          + '</div>';
-        void R;
       }else{
-        const R = {};
         document.querySelectorAll('#viewKindCaps .kcap[data-kind]').forEach(c => { if(c.hidden || c.style.display === 'none') return;
-          const b = c.querySelector('.rk-tx b'), sm = c.querySelector('.rk-tx small'), ic = c.querySelector('.rk-ic');
-          CHview[c.dataset.kind] = {ic: ic ? ic.innerHTML : '', t: b ? b.textContent.trim() : '', s: sm ? sm.textContent.trim() : ''};
-          R[c.dataset.kind] = row('data-lndview="' + esc(c.dataset.kind) + '"', (VC)[c.dataset.kind] || '#2f6f9f',
-            ic ? ic.innerHTML : '', b ? b.textContent : '', sm ? sm.textContent : '', ''); });
-        /* مثل میز کار — کارت «بنتو» برای هر دسته، گزارش‌ها ردیف‌های زیرش */
-        const mt = k => { const x = CHview[k], c = VC[k] || '#2f6f9f'; return '<div class="ws-mt" role="button" tabindex="0" data-lndview="' + esc(k) + '" style="--c:' + c + '"><span class="ws-mti">' + x.ic + '</span><b>' + esc(x.t) + '</b><small' + (x.s ? ' title="' + esc(x.s) + '"' : '') + '>' + esc(x.s || '\u00a0') + '</small>' + window.starBtn('v', k, 'ws-pin') + '</div>'; };
-        const used = new Set(), GI = d => svgIc(d, 2);
-        const card = (t, c, ic, ks) => { const L = ks.filter(k => CHview[k] && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
-          return '<section class="ws-bc" style="--gc:' + c + '"><div class="ws-bh"><span class="ws-bi">' + GI(ic) + '</span><span class="ws-bt"><b>' + esc(t) + '</b><small>' + toFa(L.length) + ' گزارش</small></span></div><div class="ws-bl">' + L.map(mt).join('') + '</div></section>'; };
-        const SV = window.starList('v').filter(k => CHview[k]);
-        const starCard = SV.length ? '<section class="ws-bc" style="--gc:#d49b18"><div class="ws-bh"><span class="ws-bi">' + window.STAR_SVG + '</span><span class="ws-bt"><b>ستاره‌دار</b><small>' + toFa(SV.length) + ' گزارش</small></span></div><div class="ws-bl">' + SV.map(mt).join('') + '</div></section>' : '';
-        cols = '<div class="ws-bento">' + starCard + (window.VIEW_GROUPS || []).map(g => card(g[1], g[3], g[4], g[2])).join('')
-          + card('سایر گزارش‌ها', '#5b6b7d', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', Object.keys(CHview)) + '</div>';
+          const b = c.querySelector('.rk-tx b'), sm = c.querySelector('.rk-tx small'), k = c.dataset.kind;
+          CH[k] = {ic: secI('v:' + k), t: b ? b.textContent.trim() : '', s: sm ? sm.textContent.trim() : ''}; });
       }
-      /* همان نوار بالای میز کار (قالب مشترک) با راهنما و میانبرهای پرکاربرد همین بخش */
-      const CH = kind === 'adm' ? CHadm : CHview;
-      const top = window.pageHeroTop ? window.pageHeroTop(kind === 'adm' ? 'a:' : 'v:', new Set(Object.keys(CH)), kind === 'adm' ? ['statement', 'contract', 'letter', 'minute', 'design'] : ['daily', 'hr', 'admin', 'pc', 'cf'], 5) : [];
-      const heroH = window.pageHeroHtml ? window.pageHeroHtml({key: kind === 'adm' ? 'docs' : 'rep', section: kind === 'adm' ? 'اسناد و دفتر فنی' : 'گزارش‌ها', tips: (window.PG_TIPS || {})[kind === 'adm' ? 'docs' : 'rep'],
-        chips: top.map(k => ({attr: (kind === 'adm' ? 'data-lndadm="' : 'data-lndview="') + esc(k) + '"', ic: CH[k].ic, t: CH[k].t}))}) : '';
       if(kind === 'adm'){
         /* اسناد: «قفسهٔ رنگی» — سربرگ کوتاه با جست‌وجو و چهار عدد، و برای هر دسته یک کارت رنگی */
         const qi = box.querySelector('[data-rvq]'); if(quiet && qi && qi.value.trim()) return;
-        void heroH; void cols;
         const html = '<div class="ds-hub-slot"></div>' + dsLanding(AT, SA);
         if(box.__h !== html){ const was = box.__h; box.innerHTML = html; box.__h = html; try{ window.dsHubPaint && window.dsHubPaint(); }catch(er){} if(!quiet && !was) window.rvFx(box); }
       }
       else{
         /* گزارش‌ها: «نبض پروژه»؛ فقط اگر چیزی عوض شده دوباره کشیده می‌شود، و وقتی جست‌وجو نوشته شده دست نمی‌خورد */
         const qi = box.querySelector('[data-rvq]'); if(quiet && qi && qi.value.trim()) return;
-        const html = window.rvLanding(CHview);
+        const html = window.rvLanding(CH);
         if(box.__h !== html){ box.innerHTML = html; box.__h = html; if(!quiet) window.rvFx(box); }
         if(!quiet){ clearTimeout(box.__rt); const again = n => { box.__rt = setTimeout(() => { if(pn.classList.contains('lnd-on')){ try{ build('view', 1); }catch(er){} if(n) again(n - 1); } }, 2500); }; again(2); }
       }
@@ -167,10 +118,7 @@
   /* ====== گزارش‌ها: «نبض پروژه» (صفحهٔ آغاز) و سربرگ رنگی هر گزارش ======
      بالای صفحه چند عدد زندهٔ پروژه با نمودار کوچک (هر کدام گزارش خودش را باز می‌کند)، «گزارش‌های من» با پیش‌نمایش،
      و همهٔ گزارش‌ها در دسته‌های جلدرنگی مثل میز کار. عددها فقط از داده‌ای می‌آیند که همین حالا خوانده شده؛ نبودش یعنی کارتش نمی‌آید. */
-  const RVP_COL = {intro:'#2f6f9f', org:'#5b6b7d', daily:'#3d7fb0', hr:'#b07512', crew:'#3f7a52', dly:'#3d7fb0', atn:'#3d6f9f', admin:'#2a8a6a', dcc:'#2b6cb0', cf:'#b5527e', cst:'#8a5a9e', pf:'#4f6fa8',
-    pc:'#6d5bb5', sch:'#2f6f9f', rsk:'#c0392b', eng:'#4f6fa8', qc:'#2a8f86', site:'#2a8f86', prc:'#7a5bb5', wh:'#b07f12', rcn:'#8a6d3b', mc:'#5b6b7d', mnt:'#6b7a8c', vnd:'#b8860b', hse:'#c0392b'};
-  window.RVP_COL = RVP_COL;
-  const rvC = k => RVP_COL[k] || '#2f6f9f';
+  const rvC = k => secC('v:' + k);
   /* نمودار خطی کوچک (با سطح زیرش) و میله‌ای کوچک؛ pathLength=1 برای حرکت «کشیده شدن» خط */
   function rvSpark(pts, c){ if(!pts || pts.length < 3) return ''; const mx = Math.max(...pts), mn = Math.min(...pts), r = mx - mn || 1;
     const P = pts.map((v, i) => (i / (pts.length - 1) * 100).toFixed(1) + ',' + (29 - (v - mn) / r * 25).toFixed(1)).join(' ');
@@ -203,7 +151,7 @@
     return null;
   }
   const rvChart = (x, c) => x ? (x.pts ? rvSpark(x.pts, c) : x.bars ? rvBars(x.bars, c) : '') : '';
-  const RV_STAR_I = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  const RV_STAR_I = icon('star');
   /* صفحهٔ آغاز گزارش‌ها؛ CH: {کلید: {ic, t, s}} از کاشی‌های نوع گزارش (فقط آنچه این نفر می‌بیند) */
   function rvLanding(CH){
     const K = Object.keys(CH), LV = {}; K.forEach(k => { LV[k] = rvLive(k); });
@@ -217,8 +165,7 @@
     const hero = '<section class="lr-h pg-hero' + (on ? ' help' : '') + '" data-pgkey="rep">' + (window.pgHeroPhHtml ? window.pgHeroPhHtml() : '')
       + (tips.length ? '<button type="button" class="pg-hg" data-pghelp="1" aria-expanded="' + on + '" title="راهنمای این بخش" aria-label="راهنمای این بخش">?</button>' : '')
       + '<div class="lr-top"><div class="lr-tt"><div class="lr-hd">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span title="' + esc(dl) + '">' + esc(dl) + '</span></div>'
-      + '<h2 class="lr-ht">نبض پروژه</h2>' + (window.pgHeroCapHtml ? window.pgHeroCapHtml() : '') + '</div>'
-      + '<label class="lr-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.1-4.1"/></svg><input type="search" data-rvq="1" placeholder="جست‌وجوی گزارش… (مثلاً نفرات، صورت وضعیت، بتن)" aria-label="جست‌وجوی گزارش" autocomplete="off"></label></div>' + (window.pjChipHtml ? window.pjChipHtml() : '')
+      + '<h2 class="lr-ht">نبض پروژه</h2>' + (window.pgHeroCapHtml ? window.pgHeroCapHtml() : '') + '</div><label class="lr-q">' + icon('magnifying-glass') + '<input type="search" data-rvq="1" placeholder="جست‌وجوی گزارش… (مثلاً نفرات، صورت وضعیت، بتن)" aria-label="جست‌وجوی گزارش" autocomplete="off"></label></div>' + (window.pjChipHtml ? window.pjChipHtml() : '')
       + (tips.length ? '<ul class="pg-tips">' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
       + (kp.length ? '<div class="lr-kp">' + kp.map(tile).join('') + '</div>' : '')
       + '</section>';
@@ -227,20 +174,20 @@
     const PK = (auto ? pageHeroTop('v:', new Set(K), ['pc', 'hr', 'daily', 'admin', 'qc'], 4) : SV).slice(0, 8);
     const card = (k, i) => { const x = LV[k], c = rvC(k), ch = rvChart(x, c);
       return '<div class="lr-c' + (ch ? '' : ' nc') + '" role="button" tabindex="0" data-lndview="' + esc(k) + '" style="--c:' + c + ';--i:' + i + '">'
-        + '<div class="lr-ch"><i>' + CH[k].ic + '</i><span><b title="' + esc(CH[k].t) + '">' + esc(CH[k].t) + '</b><small title="' + esc(CH[k].s || '') + '">' + esc(CH[k].s || '') + '</small></span>' + window.starBtn('v', k, 'lr-st') + '</div>'
+        + '<div class="lr-ch"><i class="ict">' + CH[k].ic + '</i><span><b title="' + esc(CH[k].t) + '">' + esc(CH[k].t) + '</b><small title="' + esc(CH[k].s || '') + '">' + esc(CH[k].s || '') + '</small></span>' + window.starBtn('v', k, 'lr-st') + '</div>'
         + (x && x.v ? '<div class="lr-cv"><span><b>' + esc(x.v) + '</b><small>' + esc(x.l || '') + '</small></span>' + ch + '</div>' : '<div class="lr-cv0">' + (x && x.s ? '' : 'باز کردن گزارش') + '</div>')
         + '<div class="lr-cf' + (x && x.hot ? ' hot' : x && x.ok ? ' ok' : '') + '"><span title="' + esc((x && x.s) || '') + '">' + esc((x && x.s) || 'به‌روز با آخرین داده‌ها') + '</span><i aria-hidden="true">‹</i></div></div>'; };
     const mine = PK.length ? '<section class="lr-m"><h3 class="lr-sh">' + RV_STAR_I + '<b>' + (auto ? 'پرکاربردها' : 'گزارش‌های من') + '</b><small>' + (auto ? 'با ستارهٔ هر گزارش، آن را اینجا نگه دارید' : 'با ستاره عوض می‌شود') + '</small></h3>'
       + '<div class="lr-mg">' + PK.map(card).join('') + '</div></section>' : '';
     /* همهٔ گزارش‌ها در دسته‌های جلدرنگی */
-    const used = new Set(), GI = d => svgIc(d, 2);
+    const used = new Set();
     const row = (k, i) => { const x = LV[k], c = rvC(k), sub = x ? [x.v && x.l ? x.v + ' ' + x.l : '', x.s].filter(Boolean).join(' · ') : (CH[k].s || '');
-      return '<div class="lr-r" role="button" tabindex="0" data-lndview="' + esc(k) + '" data-q="' + esc((CH[k].t + ' ' + (CH[k].s || '')).toLowerCase()) + '" style="--c:' + c + ';--i:' + i + '"><i>' + CH[k].ic + '</i>'
+      return '<div class="lr-r" role="button" tabindex="0" data-lndview="' + esc(k) + '" data-q="' + esc((CH[k].t + ' ' + (CH[k].s || '')).toLowerCase()) + '" style="--c:' + c + ';--i:' + i + '"><i class="ict m">' + CH[k].ic + '</i>'
         + '<span class="lr-rt"><b>' + esc(CH[k].t) + '</b><small class="' + (x && x.hot ? 'h' : x && x.ok ? 'ok' : '') + '" title="' + esc(sub) + '">' + esc(sub || ' ') + '</small></span>' + (x ? '<span class="lr-rs">' + rvChart(x, c) + '</span>' : '') + window.starBtn('v', k, 'ws-pin lr-pin') + '</div>'; };
-    const grp = (t, c, ic, ks) => { const L = ks.filter(k => CH[k] && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
-      return '<section class="lr-g" style="--gc:' + c + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + GI(ic) + '</span><span class="lr-cvn">' + toFa(L.length) + ' گزارش</span><span class="lr-cvt"><i>' + GI(ic) + '</i><b>' + esc(t) + '</b></span></div>'
+    const grp = (t, g, ks) => { const L = ks.filter(k => CH[k] && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
+      return '<section class="lr-g" style="--gc:' + secC('g:' + g) + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + secI('g:' + g) + '</span><span class="lr-cvn">' + toFa(L.length) + ' گزارش</span><span class="lr-cvt"><i class="ict f m">' + secI('g:' + g) + '</i><b>' + esc(t) + '</b></span></div>'
         + '<div class="lr-gl">' + L.map(row).join('') + '</div></section>'; };
-    const groups = (window.VIEW_GROUPS || []).map(g => grp(g[1], g[3], g[4], g[2])).join('') + grp('سایر گزارش‌ها', '#5b6b7d', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', K);
+    const groups = (window.VIEW_GROUPS || []).map(g => grp(g[1], g[0], g[2])).join('') + grp('سایر گزارش‌ها', 'etc', K);
     return '<div class="rv2">' + hero + mine + '<h3 class="lr-sh lr-all">همهٔ گزارش‌ها<small>' + toFa(K.length) + ' گزارش</small></h3><div class="lr-gg">' + groups + '</div>'
       + '<div class="lr-none" hidden>گزارشی با این نام نیست؛ واژهٔ دیگری بنویسید.</div></div>';
   }
@@ -266,27 +213,25 @@
     /* بازهٔ هفته و ماه همیشه تا امروز است؛ قبل و بعد فقط در گزارش روزانه معنا دارد */
     { const rg = document.querySelector('#rangeCaps .kcap.on'), sw = document.querySelector('#panelView .lr-steps'); if(sw) sw.hidden = !!(rg && rg.offsetParent && rg.dataset.range !== 'day'); }
     if(h && h.__k === key) return;
-    const b = cap.querySelector('.rk-tx b'), sm = cap.querySelector('.rk-tx small'), ic = cap.querySelector('.rk-ic'), t = b ? b.textContent.trim() : '', c = rvC(k);
+    const b = cap.querySelector('.rk-tx b'), sm = cap.querySelector('.rk-tx small'), ic = secI('v:' + k), t = b ? b.textContent.trim() : '', c = rvC(k);
     const g = (window.VIEW_GROUPS || []).find(y => y[2].indexOf(k) !== -1);
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
     if(!h){ h = document.createElement('section'); h.className = 'rvh'; pn.prepend(h); }
     h.style.setProperty('--gc', c);
-    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + (ic ? ic.innerHTML : '') + '</span>'
-      + '<button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>همهٔ گزارش‌ها</span></button>'
-      + '<span class="rvh-i">' + (ic ? ic.innerHTML : '') + '</span>'
+    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها">' + icon('caret-right') + '<span>همهٔ گزارش‌ها</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'گزارش‌ها') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sm ? '<span class="rvh-s' + (x && x.s ? ' sub' : '') + '" title="' + esc(sm.textContent.trim()) + '">' + esc(sm.textContent.trim()) + '</span>' : '')
       + (x && x.s ? '<em class="rvh-h' + (x.hot ? ' hot' : x.ok ? ' ok' : '') + '"><i></i><span title="' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '">' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '</span></em>' : '') + '</span>'
       + '<span class="rvh-a">' + window.starBtn('v', k, 'rvh-st')
-      + (shOk ? '<button type="button" class="rvh-b" data-rvshow="1" title="خلاصهٔ گزارش در چند اسلاید"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>ارائه</span></button>' : '')
+      + (shOk ? '<button type="button" class="rvh-b" data-rvshow="1" title="خلاصهٔ گزارش در چند اسلاید">' + icon('play') + '<span>ارائه</span></button>' : '')
       + '<button type="button" class="rvh-b rvh-pr" data-rvprint="1" title="چاپ یا PDF همین گزارش">' + (window.PR_IC || '') + '<span>چاپ / PDF</span></button></span>';
     h.__k = key; h.__kind = k; pn.classList.add('rvh-on');
   }
   /* دکمه‌های قبل/بعد کنار تاریخ گزارش: روز، هفته یا ماه، بسته به بازهٔ انتخاب‌شده */
   function rvStepPut(){
     const vd = document.getElementById('viewDate'), w = vd && vd.closest('.vb-in'); if(!w || w.querySelector('.lr-step')) return;
-    const B = (d, t, p) => '<button type="button" class="lr-step" data-rvstep="' + d + '" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '"/></svg></button>';
-    w.insertAdjacentHTML('beforeend', '<span class="lr-steps">' + B(-1, 'دورهٔ قبل', 'M9 6l6 6-6 6') + B(1, 'دورهٔ بعد', 'M15 6l-6 6 6 6') + '</span>'); w.classList.add('lr-dw');
+    const B = (d, t, p) => '<button type="button" class="lr-step" data-rvstep="' + d + '" title="' + t + '" aria-label="' + t + '">' + icon(p) + '</button>';
+    w.insertAdjacentHTML('beforeend', '<span class="lr-steps">' + B(-1, 'دورهٔ قبل', 'caret-right') + B(1, 'دورهٔ بعد', 'caret-left') + '</span>'); w.classList.add('lr-dw');
   }
   function rvShift(fa, dir){
     const t = normDate(fa) || normDate(todayShamsi()); if(!t) return null; const [y, m, d] = toEn(t).split('/').map(Number);
@@ -329,9 +274,9 @@
     const S = (ld ? [['open', 'باز', cnt('open'), ''], ['alert', 'نیاز به توجه', cnt('alert'), 'hot'], ['mine', 'منتظر من', cnt('mine'), 'hot']] : []).filter(x => x[2] || fq === x[0]);
     const key = k + '|' + S.map(x => x[2]).join(',') + '|' + fq + '|' + addOk + addT + '|' + (window.starHas('a', k) ? 1 : 0);
     if(h && h.__k === key) return;
-    const b = cat.querySelector('.acat-tx b'), ic = cat.querySelector('.acat-ic'), n = cat.querySelector('.acat-n'), la = cat.querySelector('.acat-last');
-    const t = b ? b.textContent.trim() : k, c = (window.DS_KC || {})[k] || '#2f6f8f';
-    const g = (window.DS_G || []).find(y => y[4].indexOf(k) !== -1);
+    const b = cat.querySelector('.acat-tx b'), ic = secI(k), n = cat.querySelector('.acat-n'), la = cat.querySelector('.acat-last');
+    const t = b ? b.textContent.trim() : k, c = secC(k);
+    const g = DS_G.find(y => y[2].indexOf(k) !== -1);
     const tot = n ? n.textContent.trim() : '', last = la && la.querySelector('b') ? ((la.querySelector('u') || {}).textContent || 'آخرین') + ' ' + la.querySelector('b').textContent.trim() : '';
     const sub = [tot && tot !== '…' ? tot + ' سند' : '', last].filter(Boolean).join(' · ');
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
@@ -339,14 +284,12 @@
     /* ۸۶۲ — مثل میز کار: اول سربرگ رنگی، بعد نوار دسته‌ها به شکل زبانه‌های پوشه‌ای چسبیده به کارت فهرست */
     const C = av.querySelector('#admCats'); if(C && h.nextElementSibling !== C) C.before(h); else if(!C && h.parentNode !== av) av.prepend(h);
     h.style.setProperty('--gc', c);
-    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + (ic ? ic.innerHTML : '') + '</span>'
-      + '<button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>اسناد</span></button>'
-      + '<span class="rvh-i">' + (ic ? ic.innerHTML : '') + '</span>'
+    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'اسناد و دفتر فنی') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sub ? '<span class="rvh-s" title="' + esc(sub) + '">' + esc(sub) + '</span>' : '')
       + (S.length ? '<span class="dvh-st">' + S.map(x => '<button type="button" class="' + (x[2] && x[3] ? x[3] : '') + (fq === x[0] ? ' on' : '') + (x[2] ? '' : ' z') + '" data-dvf="' + x[0] + '" aria-pressed="' + (fq === x[0]) + '" title="' + esc(fq === x[0] ? 'برداشتن فیلتر «' + x[1] + '»' : 'فقط «' + x[1] + '»') + '"><b>' + toFa(x[2]) + '</b>' + esc(x[1]) + '</button>').join('') + '</span>' : '') + '</span>'
       + '<span class="rvh-a">' + window.starBtn('a', k, 'rvh-st')
-      + (addOk ? '<button type="button" class="rvh-b rvh-pr" data-dvadd="1" title="' + esc(addT || 'ثبت تازه') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>' + esc(addT || 'ثبت تازه') + '</span></button>' : '') + '</span>';
+      + (addOk ? '<button type="button" class="rvh-b rvh-pr" data-dvadd="1" title="' + esc(addT || 'ثبت تازه') + '">' + icon('plus') + '<span>' + esc(addT || 'ثبت تازه') + '</span></button>' : '') + '</span>';
     h.__k = key; h.__kind = k; av.classList.add('dvh-on');
   }
   document.addEventListener('click', e => { if(!e.target.closest) return;

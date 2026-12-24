@@ -124,18 +124,18 @@
   /* ====== حالت روز و شب ====== */
   const THEME_KEY = 'siteLogM.theme.v1';
   const THEME_ICONS = {
-    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor" stroke="none"/></svg>',
-    light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5" stroke-linecap="round"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" stroke-linejoin="round"/></svg>'
+    auto: icon('circle-half'),
+    light:icon('sun'),
+    dark: icon('moon')
   };
   const THEME_LABELS = {auto:'خودکار (طبق تنظیم گوشی)', light:'حالت روز', dark:'حالت شب'};
   const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   window.__setTheme = v => { try{ localStorage.setItem(THEME_KEY, v); }catch(e){} applyTheme(); };
   /* انتخاب‌گر تم برای ستون کناری دسکتاپ و کشوی گوشی */
-  const TH_I = {auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
-    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+  const TH_I = {auto: icon('circle-half'),
+    light: icon('sun'),
+    dark: icon('moon')};
   const thPref = () => { try{ return localStorage.getItem(THEME_KEY) || 'auto'; }catch(e){ return 'auto'; } };
   window.thPickHtml = () => {
     const cur = thPref(); let pal = '';

@@ -224,14 +224,14 @@
     if(sec && acQ){ acQ = ''; const qi = document.getElementById('acQ'); if(qi) qi.value = ''; }
     let m = document.getElementById('acM');
     if(!m){ m = document.createElement('div'); m.id = 'acM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'کنسول مدیریت');
-      const XI = AC_SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
+      const XI = icon('x');
       m.innerHTML = '<aside class="ac-nav"><div class="ac-brand"><span class="ac-bi">' + avatarHtml(activeUserName(), 'sm', true) + '</span><span class="ac-bt"><b>' + nm + '</b><small>' + esc((pjCur() || {}).name || '') + '</small></span>'
         + '<button type="button" class="ac-x" data-acclose="1" title="بستن کنسول" aria-label="بستن">' + XI + '</button></div>'
-        + (LS.length > 1 || acAdm() ? '<label class="ac-q" data-us="pill">' + AC_SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') + '<input type="search" id="acQ" placeholder="جست‌وجو: آدم، بخش، تنظیم…" autocomplete="off"></label>' : '')
+        + (LS.length > 1 || acAdm() ? '<label class="ac-q" data-us="pill">' + icon('magnifying-glass') + '<input type="search" id="acQ" placeholder="جست‌وجو: آدم، بخش، تنظیم…" autocomplete="off"></label>' : '')
         + AC_NAVG.map(([gt, ks]) => { const L = ks.map(k => LS.find(x => x.k === k)).filter(Boolean); if(!L.length) return '';
             return '<div class="ac-ng">' + (gt ? '<u>' + gt + '</u>' : '') + L.map(x => '<button type="button" data-acsec="' + x.k + '">' + acIc(x.k, '', AC_SIC) + (x.k === 'ov' ? '<span class="ac-nr"></span>' : '') + '<span class="ac-nt"><b>' + (acAdm() || LS.length > 1 ? x.t : nm) + '</b>' + (acAdm() ? '<small>' + x.d + '</small>' : '') + '</span><span class="ac-nc">' + WS_CHEV + '</span></button>').join('') + '</div>'; }).join('')
-        + '<button type="button" class="ac-back2" data-acclose="1">' + AC_SVG('<path d="M15 5l7 7-7 7M22 12H9"/>') + '<span>بازگشت به سایت</span></button></aside>'
-        + '<main class="ac-main"><div class="ac-mbar"><button type="button" class="ac-mb" data-acback="1" aria-label="همهٔ بخش‌ها">' + AC_SVG('<path d="M9 6l6 6-6 6"/>') + '<span>همهٔ بخش‌ها</span></button><b class="ac-mt"></b><button type="button" class="ac-mb" data-acclose="1" aria-label="بستن">' + XI + '</button></div><div class="ac-body"></div></main>';
+        + '<button type="button" class="ac-back2" data-acclose="1">' + icon('arrow-right') + '<span>بازگشت به سایت</span></button></aside>'
+        + '<main class="ac-main"><div class="ac-mbar"><button type="button" class="ac-mb" data-acback="1" aria-label="همهٔ بخش‌ها">' + icon('caret-right') + '<span>همهٔ بخش‌ها</span></button><b class="ac-mt"></b><button type="button" class="ac-mb" data-acclose="1" aria-label="بستن">' + XI + '</button></div><div class="ac-body"></div></main>';
       document.body.appendChild(m);
       m.addEventListener('input', e => { if(e.target.id !== 'acQ') return; acQ = e.target.value; if(document.querySelector('.modal-bg.fx-page:not([hidden]), #profileModal.pg-mode:not([hidden])')){ acCloseOver(); e.target.focus(); } acPaint(); });
       m.addEventListener('click', e => { const s2 = e.target.closest('[data-acsec]'); if(s2){ acCloseOver(); acQ = ''; const qi = m.querySelector('#acQ'); if(qi) qi.value = ''; acSec = s2.dataset.acsec; acIn = true; acPaint(); acSteps(); return; }
@@ -249,7 +249,7 @@
   const acTabSync = () => { try{ const bar = document.getElementById('tabBar'), v = document.getElementById('tabView'); if(!bar || !v) return; let a = false; try{ a = isAdminUser(); }catch(e){}
     let b = document.getElementById('tabAc'); if(!a){ if(b) b.remove(); return; } if(b) return;
     b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-ac'; b.id = 'tabAc'; b.dataset.acopen = '1'; b.title = 'کنسول مدیریت سامانه';
-    b.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="lb">مدیریت سامانه</span>';
+    b.innerHTML = '<span class="ic">' + icon('shield-check') + '</span><span class="lb">مدیریت سامانه</span>';
     v.after(b); sbTabPlace(); }catch(e){} };
   /* جای‌گذاری یکجا: «گزارش‌ها» (و زیرفهرستش) ← «حضور با QR» ← «مدیریت سامانه». */
   function sbTabPlace(){ try{ const v = document.getElementById('tabView'); if(!v) return;
@@ -258,8 +258,6 @@
   }catch(e){} }
   acTabSync(); setTimeout(acTabSync, 0); uiSync(() => { acTabSync(); sbTabPlace(); }, 3000);
   /* «مدیریت کل سامانه» جدا در ستون کناری نیست؛ اولین بخش همان «مدیریت سامانه» (کنسول) است — برای مدیر اصلی */
-  const WS_TC = {'hc-sky':'#3d7fb0', 'hc-grn':'#3f7a52', 'hc-amb':'#b07512', 'hc-ind':'#5560c0', 'hc-vio':'#6d5bb5', 'hc-teal':'#2a8f86', 'hc-red':'#c4553f'};
-  const wsToolC = c => WS_TC[c] || '#5b6b7d';
   function wsSet(k){
     /* «فضاها و واحدها» بخشی از مرکز پرونده‌ها و اطلاعات است */
     if(k === 'sp'){ try{ if(wsOk(wsMod('ctr'))){ ctdState.tab = 'sp'; k = 'ctr'; } }catch(e){} }
@@ -365,7 +363,7 @@
     const lb = btn.querySelector('.lb');
     const paint = () => {
       const wic = name === 'write' && document.querySelector('#wModeCaps .c-crew .wp-ic');
-      host.querySelector('.pt-ic').innerHTML = wic ? wic.innerHTML : ic ? ic.innerHTML : (function(){ const n = document.querySelector('[data-sbtab="' + name + '"] svg, .sb-nav [data-tab="' + name + '"] svg'); return n ? n.outerHTML : (name === 'home' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>' : ''); })();
+      host.querySelector('.pt-ic').innerHTML = wic ? wic.innerHTML : ic ? ic.innerHTML : (function(){ const n = document.querySelector('[data-sbtab="' + name + '"] svg, .sb-nav [data-tab="' + name + '"] svg'); return n ? n.outerHTML : (name === 'home' ? icon('house') : ''); })();
       host.querySelector('.pt-tx').textContent = btn.dataset.title || (lb ? lb.textContent.trim() : '');
     };
     if(!animate || uiReduced()){ paint(); return; }

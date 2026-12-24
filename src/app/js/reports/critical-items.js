@@ -4,10 +4,10 @@
      نیفتاده. زیر هر نفر، موارد به تفکیک نوع فعالیت بخش‌بندی و بسته
      می‌شوند. */
   const MG_ICO = {
-    day:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="3"/><path d="M8 3v3M16 3v3M4 10h16"/><path d="M12 14h.01"/></svg>',
-    week:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="3"/><path d="M8 3v3M16 3v3M4 10h16"/><path d="M7.5 14h9"/></svg>',
-    month: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="3"/><path d="M8 3v3M16 3v3M4 10h16"/><path d="M7.5 13.5h3M13.5 13.5h3M7.5 17h3M13.5 17h3"/></svg>',
-    hr:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 20a5.4 5.4 0 00-2-4.2"/></svg>'
+    day:   icon('calendar-blank'),
+    week:  icon('calendar-dots'),
+    month: icon('calendar-dots'),
+    hr:    icon('users-three')
   };
 
   function mgLinksHtml(){

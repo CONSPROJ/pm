@@ -103,7 +103,7 @@
   function msg(type, html){ statusMsg.className = 'msg ' + type; statusMsg.innerHTML = html; }
 
   /* ====== دونات ====== */
-  const PAL = ['#2f6f8f','#c0463a','#4e8a6b','#c99a2e','#2a8a86','#5f8fb0','#b06a4a','#3f7a52','#6f8a7a','#9aa3ab'];
+  const PAL = 'blue clay green gold teal indigo amber violet rose slate'.split(' ').map(icS);
   function donut(items, centerLabel){
     const total = items.reduce((s,i) => s+i.value, 0);
     if(total <= 0) return '<div class="empty">داده‌ای ثبت نشده است.</div>';

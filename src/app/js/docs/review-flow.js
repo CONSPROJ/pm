@@ -34,9 +34,9 @@
   ];
   const RF_INT = v => v === 'بررسی داخلی' || v === 'رد داخلی';
   const RF_I = {
-    flow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 014 4v5.5"/></svg>',
-    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    flow:icon('path'),
+    search:icon('magnifying-glass'),
+    ok:icon('check')
   };
   let rfS = null;   // {kind, id, row, cur, st, when, picked:[], before:[], q, focus, busy}
   function rfModal(){
@@ -118,7 +118,7 @@
     const dn = reviewersDoneOf(rfS.row);
     if(!rfS.picked.length) return '<span class="rf-none">هنوز کسی انتخاب نشده</span>';
     return rfS.picked.map(n => '<button type="button" class="rf-chip' + (dn.has(nameKey(n)) ? ' done' : '') + '" data-rfp="' + esc(n) + '" title="برداشتن">'
-      + rvAva(n, dn.has(nameKey(n))) + '<b>' + esc(n) + '</b><i>✕</i></button>').join('');
+      + rvAva(n, dn.has(nameKey(n))) + '<b>' + esc(n) + '</b><i>' + icon('x') + '</i></button>').join('');
   }
   /* خلاصهٔ تغییرات برای دکمهٔ ثبت */
   function rfDiff(){
@@ -164,10 +164,7 @@
       '<button type="button" class="rf-st t-' + rfToneOf(v) + (v === S.st ? ' on' : '') + (v === S.cur ? ' cur' : '') + '" data-rfst="' + esc(v) + '">'
       + '<i class="rf-dot"></i><b>' + esc(v) + '</b>' + (v === S.cur ? '<em>فعلی</em>' : '') + '</button>').join('') + '</div></div>';
     const notifyNow = String(pick(S.row, S.kind === 'statement' ? AD.sNotify : AD.cNotify) || '');
-    box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + RF_I.flow + '</span><div><b>گردش رسیدگی</b><small>' + esc(rfTitle(S.kind, S.row)) + '</small></div>'
-      + '<button type="button" class="tx-x" data-rfclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="rf-body">'
-      + '<div class="rf-now"><span class="rf-pill t-' + rfToneOf(S.cur) + '"><i class="rf-dot"></i>' + esc(S.cur || 'بدون وضعیت') + '</span>'
+    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + RF_I.flow + '</span><div><b>گردش رسیدگی</b><small>' + esc(rfTitle(S.kind, S.row)) + '</small></div><button type="button" class="tx-x" data-rfclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body"><div class="rf-now"><span class="rf-pill t-' + rfToneOf(S.cur) + '"><i class="rf-dot"></i>' + esc(S.cur || 'بدون وضعیت') + '</span>'
       +   (days != null && S.cur ? '<span class="rf-meta">' + toFa(days) + ' روز در این مرحله</span>' : '')
       +   (notifyNow ? '<span class="rf-meta">ابلاغ: ' + esc(notifyLabel(notifyNow)) + '</span>' : '') + '</div>'
       + '<section class="rf-sec"><h4>مرحلهٔ رسیدگی'
@@ -276,9 +273,7 @@
           + '<i class="dt"></i><b>'
           + esc(what === 'notify' ? notifyLabel(o.v) : o.v) + '</b></button>').join('')
       + '<button type="button" class="stat-chip pick off" data-fastset="" data-fast="'+what+'" '
-      +   'data-fid="'+esc(id)+'" data-fkind="'+kind+'"><i class="dt"></i><b>پاک کردن</b></button>'
-      + '<button type="button" class="ico-btn" data-fastcancel="1" title="انصراف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-      + '</span>';
+      +   'data-fid="'+esc(id)+'" data-fkind="'+kind+'"><i class="dt"></i><b>پاک کردن</b></button><button type="button" class="ico-btn" data-fastcancel="1" title="انصراف">' + icon('x', 'xi') + '</button></span>';
   }
 
   // بستن هشدار برای امروز

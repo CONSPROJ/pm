@@ -25,22 +25,8 @@
 
   const RC = {per: 'all', busy: false};
   const RC_PER = [['all', 'همه'], ['y', 'امسال'], ['q', 'سه ماه اخیر'], ['m', 'این ماه']];
-  const rcIc = d => svgIc(d, '1.9');
-  const RC_I = {
-    debt: rcIc('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
-    st: rcIc('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'),
-    ct: rcIc('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4M9 17h6"/>'),
-    task: rcIc('<path d="M4 7l2.5 2.5L11 5M4 17l2.5 2.5L11 15M14 7h6M14 17h6"/>'),
-    hse: rcIc('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M12 9v4M12 16h.01"/>'),
-    qc: rcIc('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>'),
-    prc: rcIc('<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>'),
-    wh: rcIc('<path d="M3 9l9-5 9 5v11H3z"/><path d="M8 20v-6h8v6"/>'),
-    co: rcIc('<path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
-    mc: rcIc('<rect x="2.5" y="11" width="13" height="6" rx="1.5"/><path d="M15.5 13h3l3 3v1h-6M6 20a2 2 0 100-4 2 2 0 000 4zM17 20a2 2 0 100-4 2 2 0 000 4zM5 11V7h6l2 4"/>'),
-    all: rcIc('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-    pdf: rcIc('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 16.5v-4h1.2a1.2 1.2 0 010 2.4H9.5"/>'),
-    xls: rcIc('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 8l7 8M15.5 8l-7 8"/>')
-  };
+  /* هر گزارش، نشان و رنگ همان بخشی را دارد که داده‌اش از آن می‌آید (دسته‌ها: CATS در ui/icons.js) */
+  const RC_SEC = {debt: 'statement', all: 'rc', cf: 'cc', bud: 'cc', st: 'statement', ct: 'contract', task: 'tasks', stq: 'qt', ctm: 'ctr'}, rcSec = k => RC_SEC[k] || k;
   const rcMoney = n => toFa(Math.round((+n || 0) / 10).toLocaleString('en-US'));     // تومان، کامل با جداکننده
   const rcToman = n => Math.round((+n || 0) / 10);
   const rcDk = v => { const d = normDate(v || ''); return d ? toEn(d) : ''; };

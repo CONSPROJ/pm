@@ -52,19 +52,19 @@
      مکث می‌کند، با کشیدن یا فلش‌ها عقب و جلو می‌شود. صحنه‌ی بخش‌هایی که
      کاربر دسترسی ندارد نشان داده نمی‌شود. */
   const IX_DUR = 6500;
-  const IX_LOGO = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M11 27V7.5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 21 7.5V27" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M21 27V13h3.5A1.5 1.5 0 0 1 26 14.5V27" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 27V17H7.5A1.5 1.5 0 0 0 6 18.5V27" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 11h1.5M17 11h1.5M14 15h1.5M17 15h1.5M14 19h1.5M17 19h1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 27h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const IX_LOGO = icon('brand');
   const IX_I = {
-    pen:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg>',
-    users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5a6 6 0 013.5 5.5"/></svg>',
-    chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/></svg>',
-    doc:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
-    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',
-    spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>',
-    arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    arrowR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+    pen:  icon('pencil-simple'),
+    users:icon('users'),
+    chart:icon('chart-bar'),
+    list: icon('list-checks'),
+    doc:  icon('file-text'),
+    bell: icon('bell'),
+    check:icon('check'),
+    send: icon('paper-plane-tilt'),
+    spark:icon('sparkle'),
+    arrow:icon('caret-left'),
+    arrowR:icon('caret-right')
   };
   const ixVis = sel => { const el = document.querySelector(sel); return !!(el && !el.hidden && el.offsetParent !== null); };
   const ixCan = k => { try{ return (typeof can !== 'function') || can(k); }catch(e){ return true; } };
@@ -191,28 +191,28 @@
        t:'اسناد دفتر فنی، از بررسی تا کارفرما',
        d:'صورت وضعیت، قرارداد، نامه، صورتجلسه و اسناد طراحی — با گردش بررسی هر کدام، از بررسی داخلی تا تأیید کارفرما.',
        p:['مسئول و موعد برای هر سند','بررسی داخلی چندنفره','دیدن مرحله‌ای که سند در آن است']},
-      {k:'home2', ic:IX_I.spark, kick:'خانه', big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 12h18"/></svg>', col:'#6aa9c9', chips:['دسترسی سریع','کارتابل من','اولویت‌ها'],
+      {k:'home2', ic:IX_I.spark, kick:'خانه', big:icon('briefcase'), col:'#6aa9c9', chips:['دسترسی سریع','کارتابل من','اولویت‌ها'],
        t:'هر کس، کارتابل خودش', d:'خانه برای هر نفر بنا به کارش چیده می‌شود: انباردار انبار را می‌بیند، بازرس بازرسی‌ها را. «دسترسی سریع» را باز کنید تا هر کار را با مسیرش ببینید.',
        p:['کاشی‌ها با عدد و هشدار','دسترسی سریع با مسیر هر کار','راهنمای کامل از همان‌جا']},
-      {k:'wh', ic:IX_I.list, kick:'انبار', show:() => window.whVisible && window.whVisible(), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5V20H3z"/><path d="M7 20v-7h10v7M7 16.5h10"/></svg>', col:'#d4bf74', chips:['رسید از تدارکات','حواله و امانت','کاردکس'],
+      {k:'wh', ic:IX_I.list, kick:'انبار', show:() => window.whVisible && window.whVisible(), big:icon('warehouse'), col:'#d4bf74', chips:['رسید از تدارکات','حواله و امانت','کاردکس'],
        t:'انبار و تدارکات، یکپارچه', d:'کالایی که خریده شده با یک رسید وارد انبار می‌شود؛ خروج کالا با حواله به شخص یا پیمانکار و محل مصرف، ابزار با امانت و موعد برگشت، و درخواست کالا با تأیید ثبت می‌شود.',
        p:['موجودی و هشدار حد سفارش','تأیید دریافت توسط تحویل‌گیرنده','انبارگردانی و گزارش مصرف']},
-      {k:'qc', ic:IX_I.check, kick:'کنترل کیفیت', show:() => window.qcVisible && window.qcVisible(), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M15 5.5h2.5A1.5 1.5 0 0 1 19 7v12.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5V7a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M8.5 13.5l2.3 2.3 4.7-4.8"/></svg>', col:'#7fc0e0', chips:['درخواست بازرسی','چک‌لیست','NCR'],
+      {k:'qc', ic:IX_I.check, kick:'کنترل کیفیت', show:() => window.qcVisible && window.qcVisible(), big:icon('seal-check'), col:'#7fc0e0', chips:['درخواست بازرسی','چک‌لیست','NCR'],
        t:'کیفیت، بند به بند', d:'پیمانکار درخواست بازرسی می‌دهد؛ بازرس با چک‌لیست بند به بند می‌سنجد. رد شد؟ NCR خودکار ساخته می‌شود تا اقدام اصلاحی و بستن.',
        p:['۱۰ چک‌لیست آماده','عکس بازرسی','درصد پذیرش هر پیمانکار']},
-      {k:'co', ic:IX_I.doc, kick:'تغییرات و ادعاها', show:() => window.coVisible && window.coVisible(), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 14h6M13 11v6"/><path d="M4 7v14h10"/></svg>', col:'#e3a07a', chips:['اثر مالی','اثر زمانی','اعمال در صورت وضعیت'],
+      {k:'co', ic:IX_I.doc, kick:'تغییرات و ادعاها', show:() => window.coVisible && window.coVisible(), big:icon('swap'), col:'#e3a07a', chips:['اثر مالی','اثر زمانی','اعمال در صورت وضعیت'],
        t:'هر تغییر، با اثرش', d:'دستور تغییر کار، ادعای پیمانکار و ادعا از کارفرما — با مبلغ، روز تمدید، تأیید یا تأیید جزئی، و اعمال در صورت وضعیت.',
        p:['سابقهٔ کامل تصمیم‌ها','وصل به قرارداد','در بودجه و پروندهٔ پیمانکار']},
-      {k:'mc', ic:IX_I.chart, kick:'ماشین‌آلات', show:() => window.mcVisible && window.mcVisible(), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h11V9h4l3 4v4h-2"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M5 9V5h6v4"/></svg>', col:'#aab4c3', chips:['کارکرد','خرابی','سرویس'],
+      {k:'mc', ic:IX_I.chart, kick:'ماشین‌آلات', show:() => window.mcVisible && window.mcVisible(), big:icon('crane'), col:'#aab4c3', chips:['کارکرد','خرابی','سرویس'],
        t:'ماشین‌آلات زیر نظر', d:'ساعت کار، خرابی و سرویس هر دستگاه؛ آمادگی به کار، هزینه و موعد سرویس بعدی، بدون دفترچه.',
        p:['هشدار سرویس و خرابی باز','هزینهٔ ماهانهٔ هر دستگاه','گزارش و خروجی اکسل']},
-      {k:'fin', ic:IX_I.chart, kick:'کنترل پروژه و مالی', show:() => ixVis('#tabView') && (ixCan('rep.cf') || ixCan('rep.pc')), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M4.5 18c3.5-.4 5-2.5 7-7s3.8-6.2 8-6.5"/></svg>', col:'#6fbf8a', chips:['منحنی S','بودجه','پیش‌بینی نقدی'],
+      {k:'fin', ic:IX_I.chart, kick:'کنترل پروژه و مالی', show:() => ixVis('#tabView') && (ixCan('rep.cf') || ixCan('rep.pc')), big:icon('chart-line-up'), col:'#6fbf8a', chips:['منحنی S','بودجه','پیش‌بینی نقدی'],
        t:'پروژه زیر ذره‌بین', d:'منحنی S برنامه و واقعی، تأخیرها و راندمان؛ بودجه، تعهد، پرداخت و نیاز نقدی ماه‌های آینده در یک نگاه.',
        p:['گزارش کنترل پروژه','بودجه و جریان نقدی','گزارش انبار، کیفیت و ماشین‌آلات']},
-      {k:'gal', ic:IX_I.doc, kick:'آرشیو و گالری', show:() => ixVis('#tabAdmin'), big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>', col:'#a898e6', chips:['همهٔ فایل‌ها','فرم‌های خام','گالری پیشرفت'],
+      {k:'gal', ic:IX_I.doc, kick:'آرشیو و گالری', show:() => ixVis('#tabAdmin'), big:icon('image'), col:'#a898e6', chips:['همهٔ فایل‌ها','فرم‌های خام','گالری پیشرفت'],
        t:'هر فایل و هر عکس، یک جا', d:'همهٔ پیوست‌ها، فرم‌های خام و عکس‌های پیشرفت کارگاه به ترتیب ماه و طبقه — با جست‌وجو و نمایش تمام‌صفحه.',
        p:['جدول جامع همهٔ اسناد','نمای جدولی مثل DCC','عکس پیشرفت با طبقه و فعالیت']},
-      {k:'safe', ic:IX_I.check, kick:'امنیت', big:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>', col:'#8ea2ec', chips:['کار آفلاین','پشتیبان رمزدار','خروج خودکار'],
+      {k:'safe', ic:IX_I.check, kick:'امنیت', big:icon('shield-check'), col:'#8ea2ec', chips:['کار آفلاین','پشتیبان رمزدار','خروج خودکار'],
        t:'امن، حتی بدون اینترنت', d:'اینترنت قطع شد؟ ثبت‌ها در صف می‌مانند و بعد خودکار فرستاده می‌شوند. پشتیبان روزانهٔ رمزدار و سابقهٔ هر ورود و تغییر.',
        p:['صف ارسال خودکار','پشتیبان رمزدار در فضای ابری','هشدار ورود ناموفق']},
       {k:'notif', ic:IX_I.bell, kick:'اعلان‌ها و کارت‌های فعالیت',
@@ -227,33 +227,32 @@
     /* معرفی متناسب با مرحلهٔ پروژه و کوتاه: فقط بخش‌هایی که در همین مرحله به کار می‌آیند (حداکثر ۵ صحنهٔ محتوا) */
     let dz = false; try{ dz = !!(window.pjIsDesign && window.pjIsDesign()); }catch(e){}
     const ph = (function(){ try{ return window.__pjPhase || ''; }catch(e){ return ''; } })();
-    const SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
     const DZ = [
-      {k:'dsn', ic:IX_I.doc, kick:'اسناد طراحی', show:() => ixVis('#tabAdmin'), big:SV + '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>', col:'#7fb2e5', chips:['MDR','ویرایش‌ها','ترنسمیتال'],
+      {k:'dsn', ic:IX_I.doc, kick:'اسناد طراحی', show:() => ixVis('#tabAdmin'), big:icon('file-text'), col:'#7fb2e5', chips:['MDR','ویرایش‌ها','ترنسمیتال'],
        t:'هر نقشه، با ویرایش و کدش', d:'سندهای هر رشته با کد استاندارد (ISO 19650 یا فازهای ایران) ثبت می‌شوند؛ هر ویرایش، وضعیت بررسی و ترنسمیتالش کنار سند می‌ماند.',
        p:['فهرست اسناد (MDR) هر رشته','گردش بررسی تا تأیید کارفرما','کدگذاری خودکار از بلوک، طبقه و فاز']},
-      {k:'dteam', ic:IX_I.users, kick:'تیم‌های طراحی', show:() => ixVis('#tabTasks'), big:SV + '<circle cx="12" cy="5.5" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 8v4M12 12l-6 3M12 12l6 3"/></svg>', col:'#8fd0b0', chips:['معماری','سازه','تأسیسات'],
+      {k:'dteam', ic:IX_I.users, kick:'تیم‌های طراحی', show:() => ixVis('#tabTasks'), big:icon('tree-structure'), col:'#8fd0b0', chips:['معماری','سازه','تأسیسات'],
        t:'رشته‌ها و مسئولیت‌ها، روشن', d:'چارت پروژه تیم هر رشته را نشان می‌دهد و دسترسی هر نفر از همان سمت می‌آید؛ هماهنگی بین رشته‌ها و استعلام‌ها (RFI) یک‌جاست.',
        p:['چارت سازمانی و سمت‌ها','استعلام فنی و پاسخ','هماهنگی بین رشته‌ها']}
     ];
     /* معرفی بر اساس نقش (تجربهٔ نقش‌ها): هر نقش فقط صحنه‌های کار خودش را می‌بیند */
     const RS = [
-      {k:'rcons1', ic:IX_I.doc, kick:'فضای تیم', big:SV + '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>', col:'#9b83e0',
+      {k:'rcons1', ic:IX_I.doc, kick:'فضای تیم', big:icon('buildings'), col:'#9b83e0',
        t:'جای خصوصی تیم شما، جدا از پروژه‌ها', d:'مدارک و کارهای تیم در «فضای تیم» است و فقط هم‌تیمی‌ها می‌بینند. تا وقتی مدرکی را برای پروژه نفرستید، تیم پروژه و کارفرما خبر ندارند.',
        p:['پیش‌نویس، بازبینی و تأیید در خود تیم','بایگانی مشترک برای همهٔ پروژه‌ها','کارهای تیم با مسئول و موعد']},
-      {k:'rcons2', ic:IX_I.check, kick:'ارسال به پروژه', big:SV + '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>', col:'#7fb2e5',
+      {k:'rcons2', ic:IX_I.check, kick:'ارسال به پروژه', big:icon('paper-plane-tilt'), col:'#7fb2e5',
        t:'یک کلیک تا پروژه', d:'سند تأییدشده را انتخاب و «ارسال به پروژه» را بزنید؛ ترانسمیتال خودش پر می‌شود و نتیجهٔ بررسی و نظرها کنار همان سند برمی‌گردد.',
        p:['ترانسمیتال پیش‌پر با کد و فایل','نتیجهٔ بررسی و نظر روی همان سند','ویرایش تازه برای ارسال دوباره']},
-      {k:'rctr', ic:IX_I.doc, kick:'اسناد من در پروژه', big:SV + '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>', col:'#e0a35b',
+      {k:'rctr', ic:IX_I.doc, kick:'اسناد من در پروژه', big:icon('file-text'), col:'#e0a35b',
        t:'صورت وضعیت و نامه، از یک جا', d:'از «اسناد» صورت وضعیت و نامه بفرستید؛ هر چه منتظر شماست و نتیجهٔ ارسالی‌هایتان همان‌جا دیده می‌شود.',
        p:['ثبت صورت وضعیت','مکاتبات منتظر من','کارهای ابلاغ‌شده با موعد']},
-      {k:'remp', ic:IX_I.check, kick:'کارتابل کارفرما', big:SV + '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>', col:'#6fbf8f',
+      {k:'remp', ic:IX_I.check, kick:'کارتابل کارفرما', big:icon('check-square'), col:'#6fbf8f',
        t:'تصمیم‌ها و وضعیت پروژه', d:'هر چه منتظر تأیید شماست در «کارتابل تأیید» جمع است؛ پیشرفت، تأخیر و گزارش هفتگی پروژه از خانه و گزارش‌ها.',
        p:['کارتابل تأیید','گزارش هفتگی آماده','نامه‌ها و مکاتبات']},
-      {k:'rsite', ic:IX_I.users, kick:'کارگاه', big:SV + '<path d="M4 17h16M6 17v-3a6 6 0 0112 0v3"/><path d="M3 20h18"/></svg>', col:'#6fbf8f',
+      {k:'rsite', ic:IX_I.users, kick:'کارگاه', big:icon('hard-hat'), col:'#6fbf8f',
        t:'کار امروز کارگاه، جلوی چشم', d:'گزارش روزانه، حضور نیروها، کیفیت و ایمنی از خانه و میز کار در دسترس است. میز کار با «نمای ساده» شروع می‌شود و «نمای کامل» بقیهٔ بخش‌ها را می‌آورد.',
        p:['ثبت سریع از گوشی','نمای ساده و کامل میز کار','هشدار موعدها و موانع']},
-      {k:'rcore', ic:IX_I.list, kick:'میز کار', big:SV + '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>', col:'#7fb2e5',
+      {k:'rcore', ic:IX_I.list, kick:'میز کار', big:icon('squares-four'), col:'#7fb2e5',
        t:'فقط آنچه به کارتان می‌آید', d:'میز کار با «نمای ساده» بخش‌های پرکاربرد نقش شما را نشان می‌دهد؛ هر وقت لازم شد «نمای کامل» را بزنید.',
        p:['نمای ساده و کامل','جست‌وجو در کل سامانه','کارهای منتظر شما بالای صفحه']}];
     let rr = ''; try{ rr = window.rxRole ? window.rxRole() : ''; }catch(e){}

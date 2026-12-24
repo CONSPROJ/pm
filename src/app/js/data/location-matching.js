@@ -219,11 +219,8 @@
     const CAT = {typo: 'احتمال اشتباه تایپی', floor: 'نام طبقه داخل نام محل', sub: 'یکی دقیق‌تر از دیگری'};
     if(P.length) h += '<div class="mr-ps">' + P.slice(0, 60).map(x => '<div class="mr-p c-' + x.cat + '" data-mra="' + esc(x.a.v) + '" data-mrb="' + esc(x.b.v) + '">'
         + '<div class="mr-pt"><i>' + CAT[x.cat] + '</i><small>' + esc(x.why) + '</small></div>'
-        + '<div class="mr-pv"><button type="button" class="mr-nm" data-mredit="' + esc(x.a.v) + '"><b>' + esc(x.a.v) + '</b><small>' + toFa(x.a.n) + ' ردیف</small></button><i class="mr-vs2">' + (x.cat === 'typo' ? '≈' : '⊂') + '</i><button type="button" class="mr-nm" data-mredit="' + esc(x.b.v) + '"><b>' + esc(x.b.v) + '</b><small>' + toFa(x.b.n) + ' ردیف</small></button></div>'
-        + '<div class="mr-q">این دو یک محل‌اند؟</div>'
-        + '<div class="mr-pa2">'
-        +   '<button type="button" class="mr-dist" data-mrok="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12M16 6v12"/></svg><b>دو محل جدا هستند</b><small>هر دو نام می‌مانند و دیگر پیشنهاد نمی‌شوند</small></button>'
-        +   (x.cat === 'floor' ? '<button type="button" class="mr-spl" data-mrsplit="' + esc(x.longer) + '" data-mrbase="' + esc(x.base) + '" data-mrxw="' + esc(x.ex) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><b>طبقه را جدا کن</b><small>«' + esc(x.longer) + '» ← طبقه + «' + esc(x.base) + '»</small></button>' : '')
+        + '<div class="mr-pv"><button type="button" class="mr-nm" data-mredit="' + esc(x.a.v) + '"><b>' + esc(x.a.v) + '</b><small>' + toFa(x.a.n) + ' ردیف</small></button><i class="mr-vs2">' + (x.cat === 'typo' ? '≈' : '⊂') + '</i><button type="button" class="mr-nm" data-mredit="' + esc(x.b.v) + '"><b>' + esc(x.b.v) + '</b><small>' + toFa(x.b.n) + ' ردیف</small></button></div><div class="mr-q">این دو یک محل‌اند؟</div><div class="mr-pa2"><button type="button" class="mr-dist" data-mrok="1">' + icon('columns') + '<b>دو محل جدا هستند</b><small>هر دو نام می‌مانند و دیگر پیشنهاد نمی‌شوند</small></button>'
+        +   (x.cat === 'floor' ? '<button type="button" class="mr-spl" data-mrsplit="' + esc(x.longer) + '" data-mrbase="' + esc(x.base) + '" data-mrxw="' + esc(x.ex) + '">' + icon('stairs') + '<b>طبقه را جدا کن</b><small>«' + esc(x.longer) + '» ← طبقه + «' + esc(x.base) + '»</small></button>' : '')
         +   '<div class="mr-same"><u>یکی‌اند؛ نام درست:</u><button type="button" data-mrto="a">' + esc(x.a.v) + '</button><button type="button" data-mrto="b">' + esc(x.b.v) + '</button><button type="button" class="ghost" data-mrren="1">نام تازه…</button></div>'
         + '</div></div>').join('') + '</div>';
     h += '<details class="mr-all"><summary>همهٔ محل‌ها' + (ff ? ' این طبقه' : '') + ' (' + toFa(N.length) + ')</summary><div class="mr-vs">' + N.sort((a, b) => b.n - a.n).map(x => { const c = canonicalZone(x.v); return '<button type="button" class="mr-chip" data-mredit="' + esc(x.v) + '" title="جدا کردن یا تغییر نام">' + esc(x.v) + (zmKey(c) !== zmKey(x.v) ? ' <em>← ' + esc(c) + '</em>' : '') + '<i>' + toFa(x.n) + '</i></button>'; }).join('') + '</div><small class="mr-tip">روی هر نام بزنید تا طبقه و نامش را جدا یا اصلاح کنید.</small></details>';
@@ -373,7 +370,7 @@
       if(!to){ return; }
       sv.disabled = true; sv.textContent = '…';
       try{ zmAliasPairs = zmAliasPairs.filter(x => zmKey(x.a) !== zmKey(z)).concat([{a: z, b: to}]); await zmSaveAlias();
-        r.classList.add('done'); r.innerHTML = '<span class="mt-z"><b>' + esc(z) + '</b></span><i class="mt-arw">←</i><b class="mt-tob">' + esc(to) + '</b><span class="mt-chk">✓</span>'; }
+        r.classList.add('done'); r.innerHTML = '<span class="mt-z"><b>' + esc(z) + '</b></span><i class="mt-arw">←</i><b class="mt-tob">' + esc(to) + '</b><span class="mt-chk">' + icon('check') + '</span>'; }
       catch(err){ sv.disabled = false; sv.textContent = 'وصل کن'; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
       return;
     }

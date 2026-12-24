@@ -313,7 +313,7 @@
     if(!R.length) return '';
     R.sort((a, b) => (b.late - a.late) || ((b.age || 0) - (a.age || 0)));
     const open = ADM_RQ_OPEN.has(k), L = open ? R : R.slice(0, 3);
-    return '<section class="rq' + (open ? ' open' : '') + '"><header><span class="rq-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg></span><b>صف بررسی</b><em>' + toFa(R.length) + ' منتظر شما</em>'
+    return '<section class="rq' + (open ? ' open' : '') + '"><header><span class="ict s rq-ic">' + icon('list-checks') + '</span><b>صف بررسی</b><em>' + toFa(R.length) + ' منتظر شما</em>'
       + (R.length > 3 ? '<button type="button" class="rq-more" data-rqtg="' + k + '">' + (open ? 'کمتر' : 'همه (' + toFa(R.length) + ')') + '</button>' : '') + '</header>'
       + '<div class="rq-l">' + L.map(x => '<button type="button" class="rq-r' + (x.late ? ' late' : '') + '" data-rqact="' + x.act + '" data-rqid="' + esc(x.id) + '" data-rqk="' + k + '"><span class="rq-tg">' + esc(x.tag) + '</span><span class="rq-tx"><b>' + esc(x.t) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>'
         + (x.age != null ? '<span class="rq-age">' + toFa(x.age) + ' روز</span>' : '') + '<span class="rq-go">بررسی ‹</span></button>').join('') + '</div></section>';
@@ -436,12 +436,12 @@
         
         /* همان کنترل تکه‌ای همیشگی؛ سه پوشه (ورودی، خروجی، رونوشت‌ها) با شمار «تازه»، و دامنه */
         const seg = (on, attr, d, t, n, un, cls) => '<button type="button" role="tab" class="lf-' + cls + (on ? ' on' : '') + (!n && !on ? ' is-zero' : '') + '" ' + attr + '>'
-          + '<span class="lf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' + (un ? '<em class="ltr-un">' + toFa(un) + '</em>' : '') + '</span>'
+          + '<span class="lf-ic">' + icon(d) + (un ? '<em class="ltr-un">' + toFa(un) + '</em>' : '') + '</span>'
           + '<span class="lf-t">' + t + '</span><i>' + toFa(n) + '</i></button>';
         ltrSeg = '<div class="lmx"><div class="ltr-seg ltr-seg3" role="tablist">'
-          + seg(admLtrDir === 'دریافتی' && admLtrSc !== 'cc', 'data-ltrseg="دریافتی"', 'M20 12H7M12 6l-6 6 6 6', '<span class="ltr-sw">صندوق </span>ورودی', nIn, unIn, 'in')
-          + seg(admLtrDir === 'ارسالی' && admLtrSc !== 'cc', 'data-ltrseg="ارسالی"', 'M4 12h13M12 6l6 6-6 6', '<span class="ltr-sw">صندوق </span>خروجی', nOut, 0, 'out')
-          + seg(admLtrSc === 'cc', 'data-ltrscf="cc"', 'M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a4 4 0 017.5-2M16 7a3 3 0 11-6 0 3 3 0 016 0z', 'رونوشت‌ها', nCc, unCc, 'cc') + '</div>'
+          + seg(admLtrDir === 'دریافتی' && admLtrSc !== 'cc', 'data-ltrseg="دریافتی"', 'arrow-down-left', '<span class="ltr-sw">صندوق </span>ورودی', nIn, unIn, 'in')
+          + seg(admLtrDir === 'ارسالی' && admLtrSc !== 'cc', 'data-ltrseg="ارسالی"', 'arrow-up-right', '<span class="ltr-sw">صندوق </span>خروجی', nOut, 0, 'out')
+          + seg(admLtrSc === 'cc', 'data-ltrscf="cc"', 'users', 'رونوشت‌ها', nCc, unCc, 'cc') + '</div>'
           + (admLtrSc === 'cc' ? '' : '<div class="ltr-scs" role="tablist">' + [['', 'همه', inDir.length], ['ex', 'برون‌سازمانی', inDir.filter(x => !ltrIsIn(x.row)).length], ['in', 'درون‌سازمانی', inDir.filter(x => ltrIsIn(x.row)).length]]
             .map(([v, t, n]) => '<button type="button" class="' + (admLtrSc === v ? 'on' : '') + (v === 'in' ? ' in' : '') + '" data-ltrscf="' + v + '">' + t + ' <i>' + toFa(n) + '</i></button>').join('') + '</div>') + '</div>';
       }
@@ -697,7 +697,7 @@
       if(F){ if(!nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'admNewBtn'; nb.className = 'adm-newbtn'; F.appendChild(nb); } else if(nb.parentNode !== F) F.appendChild(nb);
         /* «نمایش»: نوع نما، گروه‌بندی و ترتیب در یک منوی شناور (به‌جای یک ردیف کامل) */
         let vbb = document.getElementById('admViewBtn'); if(!vbb){ vbb = document.createElement('button'); vbb.type = 'button'; vbb.id = 'admViewBtn'; vbb.className = 'adm-tbtn'; vbb.setAttribute('aria-expanded', 'false'); vbb.setAttribute('aria-label', 'نما: نوع نمایش، گروه‌بندی و ترتیب'); vbb.title = 'نما';
-          vbb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>'; }
+          vbb.innerHTML = icon('squares-four'); }
         if(!F.contains(vbb)) F.appendChild(vbb); /* گروه ابزار (.ut) آن را کنار فیلتر می‌برد */ if(nb.parentNode === F && F.lastElementChild !== nb) F.appendChild(nb);
         let ck = ''; try{ ck = admCat || ''; }catch(e){} const lb = nf ? String((nf.querySelector('.nf-toggle b') || {}).textContent || '').replace(/\?/g, '').trim() : ''; nb.hidden = !nf || !!(ck && window.docNewOk && !window.docNewOk(ck)); const h = '<span>+</span>' + esc(lb || 'ثبت تازه'); if(nb.__h !== h){ nb.innerHTML = h; nb.__h = h; } } }catch(e){}
     if(!base) return;
@@ -708,7 +708,7 @@
       + (AQ.from || AQ.to ? '<span class="aq-dtx">' + esc((AQ.from ? 'از ' + toFa(AQ.from) : '') + (AQ.to ? ' تا ' + toFa(AQ.to) : '')) + '</span>' : '')
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
       + (function(){ try{ if(!(cat in ADM_SUB_OPTS)) return ''; const v = admSubOf(cat); if(v === 'none') return ''; const o = ADM_SUB_OPTS[cat].find(x => x[0] === v);
-          return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن زیرگروه" aria-label="برداشتن زیرگروه ' + esc(o ? o[1] : '') + '"><span>زیرگروه: <b>' + esc(o ? o[1] : v) + '</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'; }catch(e){ return ''; } })()
+          return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن زیرگروه" aria-label="برداشتن زیرگروه ' + esc(o ? o[1] : '') + '"><span>زیرگروه: <b>' + esc(o ? o[1] : v) + '</b></span>' + icon('x') + '</button>'; }catch(e){ return ''; } })()
       + (AQ.f || AQ.from || AQ.to ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
     try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });

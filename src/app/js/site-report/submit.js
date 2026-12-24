@@ -55,7 +55,7 @@
       if(old) moDrop('askConfirmModal');
       const bg = moGone(document.createElement('div'));
       bg.id = 'askConfirmModal'; bg.className = 'modal-bg';
-      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">📋</span><b class="mc-title"></b></div>'
+      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">' + icon('clipboard-text') + '</span><b class="mc-title"></b></div>'
         + '<div class="mc-text"></div><div class="mc-acts ac-col">'
         + opts.map((o, i) => '<button type="button" class="' + (o.main ? 'add' : 'mini') + '" data-ac="' + i + '">' + esc(o.t) + '</button>').join('')
         + '</div></div>';
@@ -81,7 +81,7 @@
     if(editReplace && (editReplace.date !== d || nameKey(editReplace.eng) !== nameKey(eng))) editReplace = null;
     if(editReplace){
       nb.hidden = false; nb.className = 'dup-note edit';
-      nb.innerHTML = '<span class="dn-ic">✎</span><span class="dn-tx"><b>در حال ویرایش گزارش ' + esc(toFa(editReplace.date)) + '</b>'
+      nb.innerHTML = '<span class="dn-ic">' + icon('pencil-simple') + '</span><span class="dn-tx"><b>در حال ویرایش گزارش ' + esc(toFa(editReplace.date)) + '</b>'
         + '<u>با «ثبت گزارش»، این نسخه جای گزارش قبلی همین روز می‌نشیند.</u></span>'
         + '<button type="button" class="mini" data-dupcancel="1">انصراف از ویرایش</button>';
     }

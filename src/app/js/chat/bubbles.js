@@ -25,9 +25,7 @@
     const imgs = att.filter(a => ATT_KIND(a.ext) === 'img'), files = att.filter(a => ATT_KIND(a.ext) !== 'img' && !isAud(a));
     return (imgs.length ? '<div class="b-imgs n' + Math.min(imgs.length, 4) + '" data-fvl="' + esc(imgs.map(a => a.full).join('\n')) + '" data-fvtitle="پیام">' + imgs.slice(0, 4).map((a, i) => '<button type="button" class="b-img" data-fv="' + i + '">' + (attThumb(a) || '<span class="b-imgx">' + esc(a.name) + '</span>') + (i === 3 && imgs.length > 4 ? '<em>+' + toFa(imgs.length - 4) + '</em>' : '') + '</button>').join('') + '</div>' : '')
       + auds.map(a => { const sec = (String(a.name || '').match(/-(\d+)s\./) || [])[1];
-          return '<div class="b-voice" data-vfull="' + esc(a.full || '') + '" data-vkey="' + esc(a.key || '') + '" data-vslot="' + (a.slot || 1) + '" data-vname="' + esc(a.name || '') + '">'
-          + '<button type="button" class="bv-play" aria-label="پخش"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>'
-          + '<span class="bv-bar"><i></i></span><span class="bv-t">' + (sec ? toFa(Math.floor(sec / 60)) + ':' + toFa(String(sec % 60).padStart(2, '0')) : 'صدا') + '</span></div>'; }).join('')
+          return '<div class="b-voice" data-vfull="' + esc(a.full || '') + '" data-vkey="' + esc(a.key || '') + '" data-vslot="' + (a.slot || 1) + '" data-vname="' + esc(a.name || '') + '"><button type="button" class="bv-play" aria-label="پخش">' + icon('play') + '</button><span class="bv-bar"><i></i></span><span class="bv-t">' + (sec ? toFa(Math.floor(sec / 60)) + ':' + toFa(String(sec % 60).padStart(2, '0')) : 'صدا') + '</span></div>'; }).join('')
       + (files.length ? '<div class="b-files up-list">' + files.map(a => attachItemHtml(a, false)).join('') + '</div>' : '')
       + (t ? '<div class="b-text' + (emoOnly ? ' emo' : '') + '">' + cmAtHl(esc(t)) + '</div>' : (only ? '' : ''));
   }
@@ -68,8 +66,7 @@
       + '<span class="b-time">' + esc(clockOf(t) || stampFa(t) || '') + '</span>'
       + (mine ? '<span class="b-tick' + (pick(r,N.state) === 'خوانده‌شده' ? ' seen' : '') + '" title="'
           + (pick(r,N.state) === 'خوانده‌شده' ? 'خوانده شد' : 'ارسال شد') + '">'
-          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.5 4.5L15 8.5"/>'
-          + (pick(r,N.state) === 'خوانده‌شده' ? '<path d="M11.5 16l1 1L21 8.5"/>' : '') + '</svg></span>' : '')
+          + icon(pick(r,N.state) === 'خوانده‌شده' ? 'checks' : 'check') + '</span>' : '')
 
       + (msgLogOf(r).length && String(pick(r,N.msg) || '') !== MSG_DELETED
           ? '<button type="button" class="b-hist" data-msg-hist="'+esc(pick(r,N.id))+'">'

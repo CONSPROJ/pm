@@ -61,7 +61,7 @@
   /* ====== نمای جدول کامل ======
      هر جدول (اسناد، انبار، پایگاه‌داده، برآورد متره…) تمام‌صفحه باز می‌شود: سرستون چسبان، جست‌وجوی
      ردیف‌ها و همان ویرایش درجا (عنصر جابه‌جا نمی‌شود، پس همهٔ دکمه‌ها و ورودی‌ها کار می‌کنند). */
-  const FT_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const FT_I = icon('corners-out');
   let ftCur = null;
   function fullTableClose(){
     if(!ftCur) return;
@@ -77,7 +77,7 @@
     const lifted = []; for(let p = el.parentElement; p && p !== document.body; p = p.parentElement){ p.classList.add('ft-lift'); lifted.push(p); }
     const rows = () => el.querySelector('tbody') ? Array.from(el.querySelectorAll('tbody > tr')) : Array.from(el.children).filter(c => !c.classList.contains('ft-bar') && !/(qx-th|qt-th|qx-tt|qx-tg)/.test(c.className));
     const bar = document.createElement('div'); bar.className = 'ft-bar';
-    bar.innerHTML = '<b>' + esc(title || 'جدول') + '</b><small class="ft-n">' + toFa(rows().length) + ' ردیف</small><input type="search" class="ft-q" placeholder="جست‌وجو در ردیف‌ها…" autocomplete="off"><button type="button" class="ft-x" aria-label="بستن">✕ بستن</button>';
+    bar.innerHTML = '<b>' + esc(title || 'جدول') + '</b><small class="ft-n">' + toFa(rows().length) + ' ردیف</small><input type="search" class="ft-q" placeholder="جست‌وجو در ردیف‌ها…" autocomplete="off"><button type="button" class="ft-x" aria-label="بستن">' + icon('x') + ' بستن</button>';
     el.insertBefore(bar, el.firstChild);
     el.classList.add('ft-on'); document.documentElement.classList.add('ft-open');
     ftCur = {el, bar, lifted, onClose};

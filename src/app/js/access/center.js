@@ -86,7 +86,7 @@
         + '<label class="axs-ck"><input type="checkbox" data-axsinh="' + esc(n) + '"' + (ogInhOn(cur) ? ' checked' : '') + '>اجازه‌های پایین‌دست‌هایش را هم داشته باشد</label>'
         + '<div class="axs-rows">' + ACC_MODULES.map(([m, t, ds]) => { const S = axsState(n, m), set = posIsSet(ix, n, m), op = axs.open === n + '|' + m, nt = axsNote(S, set);
             return '<div class="axs-r"><span class="axs-rt"><b>' + esc(t) + '</b><small>' + esc(ds) + '</small>' + (nt ? '<small class="axs-nt">' + esc(nt) + '</small>' : '') + '</span>' + axsSeg(n, m, S) + axsUpSel(n, m)
-              + '<button type="button" class="axs-x" data-axsopen="' + m + '" aria-expanded="' + op + '" title="ریز اجازه‌ها" aria-label="ریز اجازه‌های ' + esc(t) + '">' + svgIcA2('<path d="M6 9l6 6 6-6"/>') + '</button>' + (op ? axsCapsHtml(n, m, S, set) : '') + '</div>'; }).join('') + '</div>'; }
+              + '<button type="button" class="axs-x" data-axsopen="' + m + '" aria-expanded="' + op + '" title="ریز اجازه‌ها" aria-label="ریز اجازه‌های ' + esc(t) + '">' + icon('caret-down') + '</button>' + (op ? axsCapsHtml(n, m, S, set) : '') + '</div>'; }).join('') + '</div>'; }
     return '<div class="axs-chips">' + sides.map(([k, t]) => '<button type="button" class="' + (k === axs.side ? 'on' : '') + '" data-axsside="' + k + '">' + esc(t) + '</button>').join('') + '</div>'
       + '<div class="axs-g">' + axsListHtml(L.map(x => ({n: x.n, s: (x.dept ? x.dept + ' · ' : '') + ((H.get(x.n) || []).length ? toFa(H.get(x.n).length) + ' نفر' : 'بدون عضو')})), axs.sel, 'data-axspos', 'سمتی پیدا نشد') + '<section class="axs-d">' + d + '</section></div>';
   }

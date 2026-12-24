@@ -141,9 +141,7 @@
     const box = m.querySelector('.ltt');
     const paint = () => { const v = read(); box.querySelector('.ltt-pv b').textContent = ltrNextNo(v) || ltrFormat(v, 1); };
     const read = () => ({t: box.querySelector('.ltt-t').value.trim() || LTR_TPL_DEF.t, pad: +box.querySelector('.ltt-pad').value || 1, reset: box.querySelector('.ltt-rs').value});
-    box.innerHTML = '<div class="ccl-h"><span><b>کدینگ شمارهٔ نامه</b><small>قالب شمارهٔ نامه‌های ارسالی؛ برای همه یکی است</small></span><button type="button" class="ccl-x" data-lttx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="ltt-b">'
-      + '<label class="ctc-f"><span>قالب</span><input type="text" class="ltt-t" value="' + esc(T.t) + '" dir="rtl" autocomplete="off"></label>'
+    box.innerHTML = '<div class="ccl-h"><span><b>کدینگ شمارهٔ نامه</b><small>قالب شمارهٔ نامه‌های ارسالی؛ برای همه یکی است</small></span><button type="button" class="ccl-x" data-lttx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="ltt-b"><label class="ctc-f"><span>قالب</span><input type="text" class="ltt-t" value="' + esc(T.t) + '" dir="rtl" autocomplete="off"></label>'
       + '<div class="ltt-tok">' + ['{ماه}', '{سال}', '{سال۴}', '{شماره}'].map(x => '<button type="button" data-ltttok="' + x + '">' + x + '</button>').join('') + '</div>'
       + '<p class="ltt-h">{ماه}: دو رقم ماه · {سال}: دو رقم سال · {سال۴}: سال کامل · {شماره}: شمارهٔ ردیف. حرف‌ها و خط تیره همان‌طور می‌مانند؛ مثلاً «آ-{ماه}-{شماره}» یا «ف/{سال}/{شماره}».</p>'
       + '<div class="ltt-g"><label class="ctc-f"><span>تعداد رقم شماره</span><select class="ltt-pad">' + [1,2,3,4].map(n => '<option value="' + n + '"' + (+T.pad === n ? ' selected' : '') + '>' + toFa(n) + ' رقم</option>').join('') + '</select></label>'
@@ -334,27 +332,6 @@
   }
   window.dsTitle = dsTitle;
   const DOC_ORIGINS = ['پیمانکار','کارفرما','مشاور','داخل پروژه'];
-  const DESIGN_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/>'
-    + '<path d="M11.5 13h6M11.5 16.5h4"/></svg>';
-  const SVG_HEAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-                 + 'stroke-linecap="round" stroke-linejoin="round">';
-  const KIND_ICON = {
-    // صورت وضعیت: برگهٔ مالی
-    statement: SVG_HEAD + '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>'
-             + '<path d="M9.5 8h5M9.5 12h5"/></svg>',
-    // قرارداد: برگه با امضا
-    contract:  SVG_HEAD + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
-             + '<path d="M9 16c1.4-2.2 2.4-2.2 3.2 0 .6 1.6 1.4 1.6 2.8-.6"/></svg>',
-    // صورتجلسه: برگهٔ خط‌دار
-    minute:    SVG_HEAD + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
-             + '<path d="M9 13h7M9 17h5"/></svg>',
-    // نامه: پاکت
-    letter:    SVG_HEAD + '<path d="M3 6h18v13H3z"/><path d="M3 7l9 6.5L21 7"/></svg>',
-    // اسناد طراحی: برگهٔ نقشه با جدول مشخصات
-    design:    DESIGN_ICON_SVG
-  };
 
   // ورودی مبلغ همان لحظه قالب می‌گیرد
   document.addEventListener('input', e => {

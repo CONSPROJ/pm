@@ -661,15 +661,15 @@
   }
   /* ====== نوار فشردهٔ فعالیت و بند صورتجلسه ====== */
   function dkTaskBarHtml(x, i, kind, row, full){
-    const IC = {ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-      go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
-      more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'};
+    const IC = {ok: icon('check'),
+      go: icon('clock'),
+      more: icon('dots-three')};
     if(kind === 'minute'){
       const dn = mnDone(row), dd = daysSince(pick(row,AD.mDate));
       const meta = !dn && dd != null ? '<em' + (dd > 0 ? ' class="late"' : '') + '>' + (dd > 0 ? toFa(dd) + ' روز دیر' : dd === 0 ? 'موعد امروز' : toFa(-dd) + ' روز تا موعد') + '</em>' : '';
       return '<div class="dk4 t-' + (dn ? 'ok' : dd != null && dd > 0 ? 'bad' : 'go') + '"><div class="dk4-r">'
         + '<span class="dk4-st"><i></i><span><b>' + (dn ? 'انجام شد' : 'در جریان') + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + '</span></span>'
-        + '<span class="dk4-a">' + (dn ? (full ? '<button type="button" class="dk4b bad ic" data-dk-band="' + i + '" data-v="false" title="برگرداندن به «انجام نشده»" aria-label="انجام نشده">↺</button>' : '<span class="dk4-end">انجام شده</span>')
+        + '<span class="dk4-a">' + (dn ? (full ? '<button type="button" class="dk4b bad ic" data-dk-band="' + i + '" data-v="false" title="برگرداندن به «انجام نشده»" aria-label="انجام نشده">' + icon('arrow-counter-clockwise') + '</button>' : '<span class="dk4-end">انجام شده</span>')
           : '<button type="button" class="dk4b ok" data-dk-band="' + i + '" data-v="true">' + IC.ok + '<span>انجام شد</span></button>') + '</span></div></div>';
     }
     const st = taskStatus(row), done = st.cls === 'done';
@@ -718,10 +718,10 @@
     /* مسئول بررسی داخلی: «تأیید» یعنی سهم خودش (data-dk-rvdone)، نه تأیید کل مرحله */
     if(meRev && !full) nx = [['__me', doneMe ? 'تأیید شد' : 'تأیید سهم من', 'ok'], ['رد داخلی', 'نیاز به اصلاح', 'bad']];
     else if(meRev && full && !doneMe) nx = [['__me', 'تأیید سهم من', 'ok']].concat(nx.filter(o => o[2] !== 'ok'));
-    const IC = {ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-      bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
-      go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>',
-      more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'};
+    const IC = {ok: icon('check'),
+      bad: icon('x'),
+      go: icon('caret-left'),
+      more: icon('dots-three')};
     const btn = o => o[0] === '__me'
       ? '<button type="button" class="dk4b ok' + (doneMe ? ' did' : '') + '" data-dk-rvdone="' + i + '"' + (doneMe ? ' disabled' : '') + '>' + IC.ok + '<span>' + esc(o[1]) + '</span></button>'
       : o[2] === 'bad' ? '<button type="button" class="dk4b bad ic" data-dk-rv="' + i + '" data-v="' + esc(o[0]) + '" title="' + esc(o[1]) + '" aria-label="' + esc(o[1]) + '">' + IC.bad + '</button>'
@@ -780,10 +780,7 @@
     if(!full) return '';
 
     /* تغییر وضعیت جمع است: یک ردیف با وضعیت فعلی؛ با لمس باز می‌شود */
-    const wrapEdit = (inner, sum) => inner ? '<div class="dk-edit dk-edit2">'
-      + '<button type="button" class="dk-ehead" data-dk-eopen="1">'
-      +   '<span class="dk-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>'
-      +   '<span class="dk-etx">تغییر وضعیت</span>'
+    const wrapEdit = (inner, sum) => inner ? '<div class="dk-edit dk-edit2"><button type="button" class="dk-ehead" data-dk-eopen="1"><span class="ict xs dk-eic">' + icon('pencil-simple') + '</span><span class="dk-etx">تغییر وضعیت</span>'
       +   (sum ? '<span class="dk-esum">' + sum + '</span>' : '')
       +   '<span class="dk-ear">▾</span></button>'
       + '<div class="dk-ebody" hidden>' + inner + '</div></div>' : '';

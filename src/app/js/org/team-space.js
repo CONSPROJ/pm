@@ -68,7 +68,7 @@
   const tmNudge = (to, title, msg) => { if(!to || orgIsMe(to)) return; try{ nudgeTo(to, 'پیام', title, msg, '', {from: activeUserName()}); }catch(e){} };
 
   /* ---- صفحه ---- */
-  const OI = d => svgIc(d, '1.9'), OI_PLUS = '<path d="M12 5v14M5 12h14"/>', OI_TEAM = '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/>';
+  const OI_PLUS = 'plus', OI_TEAM = 'buildings';
   window.orgOpen = async function(o, tab, pj){ const L = tmMine(); if(!o){ let c = ''; try{ c = localStorage.getItem('siteLogM.org') || ''; }catch(e){} o = L.indexOf(c) !== -1 ? c : L[0]; }
     if(!o || (!org.list.has(o) && L.indexOf(o) === -1)){ showDialog('warn', 'فضای تیم', 'هنوز عضو تیمی نیستید.'); return; } try{ localStorage.setItem('siteLogM.org', o); }catch(e){}
     if(TM.o !== o){ TM.pj = ''; TM.P = null; CD.open = ''; CD.sel.clear(); } TM.o = o; if(pj != null) TM.pj = pj;
@@ -80,7 +80,7 @@
     const b = (id, t, c) => '<button type="button" class="' + (TM.pj === id ? 'on' : '') + '" data-tmpj="' + esc(id) + '" aria-pressed="' + (TM.pj === id) + '">' + esc(t) + ' <u>' + toFa(c) + '</u></button>';
     return '<div class="tm-sc" role="group" aria-label="محل">' + b('', 'همه', rows.length) + (own ? b('*', TM.tab === 'docs' ? 'بایگانی تیم' : 'کار خود تیم', n('*')) : '') + PJ.map(p => b(p.id, p.name || p.id, n(p.id))).join('') + '</div>'; }
   const tmIn = x => !TM.pj || x.project_id === TM.pj;
-  const tmEmpty = (ic, t, s) => '<div class="org-empty">' + OI(ic) + '<b>' + t + '</b><small>' + s + '</small></div>';
+  const tmEmpty = (ic, t, s) => '<div class="org-empty">' + icon(ic) + '<b>' + t + '</b><small>' + s + '</small></div>';
   function tmTeamHtml(o){ const M = tmMembers(o), adm = tmOwn(o) && orgIsAdmin(o), all = tmNames(), AN = new Set(all.map(nameKey)), sees = tmMine().indexOf(o) !== -1, open = tmOpenTasks(o);
     const role = u => { const L = tmPjs(o).map(p => { let r = ''; try{ r = p.id === tmPj() ? roleOf(u) || '' : (window.pjMembersOf(p.id).find(m => nameKey(m.name) === nameKey(u) && m.state === 'فعال') || {}).role || ''; }catch(e){} return r ? '<i class="org-pj in">' + esc((p.name || p.id) + ': ' + r) + '</i>' : ''; }).filter(Boolean); return L.length ? '<span class="tm-rl">' + L.join('') + '</span>' : ''; };
     const row = x => { const T = open.filter(t => nameKey(t.owner1) === nameKey(x.u)), lt = T.filter(t => tmLate(t)).length;
@@ -140,7 +140,7 @@
   const tmWait = o => { const D = TM.D.filter(r => (!o || r.co_space === o) && cdForMe(r)), T = TM.T.filter(t => (!o || t.co_space === o) && !t.done && orgIsMe(t.owner1)); return {D, T}; };
   window.orgHomeHtml = function(){ const o = tmMine()[0]; if(!o) return ''; const M = tmMembers(o), W = tmWait(o), ctr = coIsCtr(o), R = TM.D.filter(r => r.co_space === o && r.project_id !== '*' && cdSt(r) === 'ok').length, k = (n, t, to) => '<button type="button" data-orgopen="' + esc(o) + '" data-orgto="' + to + '"><b>' + (TM.at ? toFa(n) : '…') + '</b>' + t + '</button>';
     return '<section class="h3-sec org-card h3-a"><span class="org-ci lg">' + avatarHtml(o, 'md', true) + '</span><span class="org-cx"><small>فضای تیم · خصوصی</small><b>' + esc(o) + '</b><span class="org-av sm">' + M.slice(0, 6).map(x => avatarHtml(x.u, 'xs', true)).join('') + '<u>' + toFa(M.length) + ' عضو</u></span></span>'
-      + '<span class="tm-hk">' + (ctr ? '' : k(W.D.length, 'مدرک منتظر من', 'docs') + k(R, 'آمادهٔ ارسال', 'docs')) + k(W.T.length, 'کار من', 'tasks') + '</span><button type="button" class="org-new" data-orgopen="' + esc(o) + '">' + OI('<path d="M19 12H5M11 5l-7 7 7 7"/>') + 'ورود به فضای تیم</button></section>'; };
+      + '<span class="tm-hk">' + (ctr ? '' : k(W.D.length, 'مدرک منتظر من', 'docs') + k(R, 'آمادهٔ ارسال', 'docs')) + k(W.T.length, 'کار من', 'tasks') + '</span><button type="button" class="org-new" data-orgopen="' + esc(o) + '">' + icon('arrow-left') + 'ورود به فضای تیم</button></section>'; };
   window.orgFeedItems = lseen => { const W = tmWait(), it = (id, o, x) => Object.assign({cat: 'nudge', fid: 'org:' + id, level: 'warm', seen: !!(lseen && lseen.has('org:' + id)), forMe: true, goto: {kind: 'org', id: o}}, x);
     return W.T.map(t => { const d = tmDue(t); return it(t.id, t.co_space, {level: d != null && d < 0 ? 'hot' : 'warm', who: t.created_by || '', title: 'کار تیم «' + t.co_space + '»' + (d != null ? (d < 0 ? ' — ' + toFa(-d) + ' روز گذشته' : d === 0 ? ' — موعد امروز' : '') : ''), text: t.title || '', time: t.start_date || ''}); })
       .concat(W.D.filter(r => cdSt(r) === 'rev').map(r => it(r.id, r.co_space, {who: r.engineer || '', title: 'بازبینی مدرک تیم «' + r.co_space + '»', text: r.title || '', time: r.date_fa || ''}))); };
@@ -149,8 +149,8 @@
   /* ستون کناری: «پروژه | فضای تیم»؛ در گوشی فقط دکمهٔ «آن یکی» در نوار پایین دیده می‌شود */
   const tmSwitch = () => { try{ const bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw'); if(!tmMine().length){ if(sw) sw.remove(); return; }
     if(!sw){ sw = document.createElement('div'); sw.id = 'coSpSw'; sw.className = 'co-sw'; (bar.querySelector('#navBrand') || bar.firstElementChild).after(sw); }
-    const W = tmWait(), n = W.D.length + W.T.length, on = !!document.getElementById('orgM'); bar.classList.toggle('tm-on', on); const b = (cur, at, ic, t) => '<button type="button" class="' + (cur ? 'on' : '') + '" ' + at + ' aria-pressed="' + cur + '">' + OI(ic) + '<span>' + t + '</span>';
-    const h = b(!on, 'data-tmback="1"', '<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>', 'پروژه') + '</button>' + b(on, 'data-orgopen=""', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 5.8M17.5 14.8c2.1.7 3.5 2.6 3.5 5.2"/>', 'فضای تیم') + (n && !on ? '<i class="co-swn">' + toFa(n) + '</i>' : '') + '</button>'; if(sw.__h !== h){ sw.innerHTML = h; sw.__h = h; } }catch(e){} };
+    const W = tmWait(), n = W.D.length + W.T.length, on = !!document.getElementById('orgM'); bar.classList.toggle('tm-on', on); const b = (cur, at, ic, t) => '<button type="button" class="' + (cur ? 'on' : '') + '" ' + at + ' aria-pressed="' + cur + '">' + icon(ic) + '<span>' + t + '</span>';
+    const h = b(!on, 'data-tmback="1"', 'buildings', 'پروژه') + '</button>' + b(on, 'data-orgopen=""', 'users', 'فضای تیم') + (n && !on ? '<i class="co-swn">' + toFa(n) + '</i>' : '') + '</button>'; if(sw.__h !== h){ sw.innerHTML = h; sw.__h = h; } }catch(e){} };
   uiSync(tmSwitch, 2500); window.addEventListener('pm:navsync', tmSwitch);
   document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('[data-tmback]'))) return; const m = document.getElementById('orgM'); if(m) window.fxPageClose ? window.fxPageClose(m) : m.remove(); });
   setTimeout(function tick(){ if(!document.hidden && tmMine().length) tmLoad(true).then(() => { try{ if(!document.querySelector('#orgM .org-form:not([hidden]), #orgM input:focus')) tmPaint(); }catch(e){} }); setTimeout(tick, 4 * 60000); }, 3000);

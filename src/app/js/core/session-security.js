@@ -22,7 +22,7 @@
   /* تنظیم در بخش «امنیت و پشتیبان» مدیریت کاربران */
   function secBox(){
     const host = document.getElementById('secIdleBox'); if(!host) return;
-    host.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.shield + '</span><span class="bk-tx"><b>خروج خودکار پس از بی‌کاری</b><small>اگر کسی مدتی با سامانه کار نکند، روی همهٔ دستگاه‌ها خودکار خارج می‌شود (برای گوشی‌ها و رایانه‌های مشترک).</small></span></div>'
+    host.innerHTML = '<div class="bk-h"><span class="ict bk-ic">' + BK_I.shield + '</span><span class="bk-tx"><b>خروج خودکار پس از بی‌کاری</b><small>اگر کسی مدتی با سامانه کار نکند، روی همهٔ دستگاه‌ها خودکار خارج می‌شود (برای گوشی‌ها و رایانه‌های مشترک).</small></span></div>'
       + '<div class="wh-seg sec-seg">' + [[0,'خاموش'],[15,'۱۵ دقیقه'],[30,'۳۰ دقیقه'],[60,'۱ ساعت'],[240,'۴ ساعت']].map(([v, t]) => '<button type="button" data-secidle="' + v + '" class="' + (sec.idle === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   }
   new MutationObserver(() => { const h = document.getElementById('bkStatus'); if(h && !document.getElementById('secIdleBox')){ h.insertAdjacentHTML('afterend', '<div class="bk-card" id="secIdleBox"></div>'); secBox(); }
@@ -122,7 +122,7 @@
     const box = document.getElementById('bkCloudBox'); if(!box) return;
     if(load && !bkc.list){ bkc.list = []; bkCloudList().then(() => bkCloudPaint()); }
     const L = (bkc.list || []).filter(o => o.url);
-    box.innerHTML = '<div class="bk-h"><span class="bk-ic">' + BK_I.db + '</span><span class="bk-tx"><b>پشتیبان در فضای ابری</b><small>'
+    box.innerHTML = '<div class="bk-h"><span class="ict bk-ic">' + BK_I.db + '</span><span class="bk-tx"><b>پشتیبان در فضای ابری</b><small>'
       + (bkPrivate() ? 'یک نسخه در فضای ابری خصوصی می‌ماند و از هر دستگاهی می‌شود آن را گرفت و برگرداند.' : 'اول در «محل نگهداری فایل‌ها» یک فضای ابری خصوصی تنظیم کنید. فضای فعلی عمومی است و پشتیبان نباید آنجا برود.') + '</small></span>'
       + '<span class="bk-btns"><button type="button" class="mini go" data-bkcloud="1"' + (bkPrivate() && !bkc.busy ? '' : ' disabled') + '>' + (bkc.busy ? 'در حال ذخیره…' : 'ذخیره در فضای ابری') + '</button></span></div>'
       + (bkPrivate() ? '<div class="bkc-pw"><span>' + (bkPassGet() ? 'رمز پشتیبان روی این دستگاه تعیین شده؛ فایل‌ها رمزگذاری‌شده بارگذاری می‌شوند.' : 'رمز پشتیبان روی این دستگاه تعیین نشده. فایل‌ها پیش از بارگذاری با این رمز قفل می‌شوند.') + '</span><button type="button" class="mini" data-bkpass="1">' + (bkPassGet() ? 'تغییر رمز' : 'تعیین رمز') + '</button></div>'

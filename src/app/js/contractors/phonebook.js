@@ -97,15 +97,14 @@
       {name: 'راهنما', w: [18, 12, 70, 30], aoa: [['ستون', 'وضعیت', 'توضیح', 'نمونه']].concat(CTD_GUIDE).concat([[], ['قاعده‌ها'], ['سطر اول باید سرتیتر باشد؛ ترتیب ستون‌ها و ستون اضافه مهم نیست.'], ['خانهٔ خالی اطلاعات قبلی را پاک نمی‌کند.'], ['پیش از ذخیره، خلاصهٔ تغییرات نشان داده می‌شود و باید تأیید کنید.'], ['سطر نمونه را پیش از بارگذاری پاک یا با اطلاعات واقعی جایگزین کنید.']])}]);
   }
   function ctdXlHtml(ed, nAll){
-    const I = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-    const step = (n, ic, t, d, act) => '<div class="cxg-s"><span class="cxg-n">' + toFa(n) + '</span><span class="cxg-i">' + ic + '</span><b>' + t + '</b><small>' + d + '</small><div class="cxg-a">' + act + '</div></div>';
+    const step = (n, ic, t, d, act) => '<div class="cxg-s"><span class="cxg-n">' + toFa(n) + '</span><span class="ict cxg-i">' + ic + '</span><b>' + t + '</b><small>' + d + '</small><div class="cxg-a">' + act + '</div></div>';
     return '<div class="cxg">'
       + '<div class="cxg-hd"><b>ورود و خروج اطلاعات با اکسل</b><small>همهٔ پرونده‌ها را یک‌جا بگیرید، در اکسل کامل کنید و برگردانید. پیش از ذخیره، خلاصهٔ تغییرات را می‌بینید.</small></div>'
       + '<div class="cxg-steps">'
-      +   step(1, I('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'), 'فایل را بگیرید', 'یا فهرست فعلی (' + toFa(nAll) + ' پرونده) یا الگوی خالی با یک سطر نمونه و برگهٔ راهنما.',
+      +   step(1, icon('download-simple'), 'فایل را بگیرید', 'یا فهرست فعلی (' + toFa(nAll) + ' پرونده) یا الگوی خالی با یک سطر نمونه و برگهٔ راهنما.',
             '<button type="button" class="mini go" data-ctdxl="out">دانلود همهٔ پرونده‌ها</button><button type="button" class="mini" data-ctdxl="tpl">الگوی خالی</button>')
-      +   step(2, I('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>'), 'در اکسل کامل کنید', 'هر سطر یک پرونده. ستون «نام پیمانکار» الزامی است؛ بقیه اختیاری. خانهٔ خالی چیزی را پاک نمی‌کند.', '')
-      +   step(3, I('<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 5h14"/>'), 'برگردانید و تأیید کنید', 'شمار پرونده‌های تازه و به‌روزشده و خانه‌های نادرست (تلفن، ایمیل) پیش از ذخیره نشان داده می‌شود.',
+      +   step(2, icon('table'), 'در اکسل کامل کنید', 'هر سطر یک پرونده. ستون «نام پیمانکار» الزامی است؛ بقیه اختیاری. خانهٔ خالی چیزی را پاک نمی‌کند.', '')
+      +   step(3, icon('upload-simple'), 'برگردانید و تأیید کنید', 'شمار پرونده‌های تازه و به‌روزشده و خانه‌های نادرست (تلفن، ایمیل) پیش از ذخیره نشان داده می‌شود.',
             ed ? '<button type="button" class="mini go" data-ctdxl="in">بارگذاری فایل اکسل</button><input type="file" id="ctdFile" accept=".xlsx,.xls,.csv" hidden>' : '<small class="cxg-no">بارگذاری فقط برای کسانی است که اجازهٔ ویرایش پرونده‌ها را دارند.</small>')
       + '</div>'
       + '<div class="cxg-tbl"><div class="cxg-th"><span>ستون</span><span>وضعیت</span><span>توضیح</span><span>نمونه</span></div>'

@@ -250,23 +250,15 @@
     box.innerHTML = (state ? '' : '<div class="task-div"><span>تقویم تحویل</span></div>')
       + '<div class="tcal' + (isOpen ? ' open' : '') + '">'
       + '<button type="button" class="tcal-toggle">'
-      +   '<span class="tt-ico">📅</span>'
+      +   '<span class="tt-ico">' + icon('calendar-blank') + '</span>'
       +   '<b>' + (state
             ? (state.title || (only ? ('تقویم ' + esc(only)) : 'تقویم این شخص'))
             : (only ? ('تقویم ' + esc(only)) : 'تقویم موعدها و ابلاغ‌ها')) + '</b>'
       +   '<span class="tt-n">' + FA_MONTHS[m-1] + ' ' + toFa(y)
       +     (dueCount ? ' · ' + toFa(dueCount) + ' موعد' : '') + '</span>'
-      +   '<span class="tt-arrow">' + (isOpen ? '▴' : '▾') + '</span>'
-      + '</button>'
-      + '<div class="tcal-body tc2">'
-      + '<div class="tc2-top">'
-      +   '<div class="tc-head tc2-nav">'
-      +     '<button type="button" class="jc-nav" data-tc-nav="-1" aria-label="ماه قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
-      +     '<b>' + FA_MONTHS[m-1] + ' <span>' + toFa(y) + '</span></b>'
-      +     '<button type="button" class="jc-nav" data-tc-nav="1" aria-label="ماه بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'
+      +   '<span class="tt-arrow">' + (isOpen ? '▴' : '▾') + '</span></button><div class="tcal-body tc2"><div class="tc2-top"><div class="tc-head tc2-nav"><button type="button" class="jc-nav" data-tc-nav="-1" aria-label="ماه قبل">' + icon('caret-right') + '</button><b>' + FA_MONTHS[m-1] + ' <span>' + toFa(y) + '</span></b><button type="button" class="jc-nav" data-tc-nav="1" aria-label="ماه بعد">' + icon('caret-left') + '</button>'
       +     ((t[0] !== y || t[1] !== m) ? '<button type="button" class="tc2-today" data-tc-home="1">امروز</button>' : '')
-      +     '<button type="button" class="tc2-fs" data-tc-fs="1" title="تمام‌صفحه (Esc برای خروج)" aria-label="تمام‌صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'
-      +   '</div>'
+      +     '<button type="button" class="tc2-fs" data-tc-fs="1" title="تمام‌صفحه (Esc برای خروج)" aria-label="تمام‌صفحه">' + icon('corners-out') + '</button></div>'
       +   ((!state || state.showWho) ? '<div class="cal-kind" role="tablist">' + [['p','پرسنل'],['c','پیمانکار'],['e','کارفرما']].map(x => '<button type="button" data-calkind="' + x[0] + '" class="' + (ck === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' + (ck === 'e' ? '' : '<div class="cal-who" data-calwho="1"></div>') : '')
       + '</div>'
       + '<div class="tc2-stats">'

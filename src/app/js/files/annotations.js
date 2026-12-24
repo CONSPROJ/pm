@@ -6,30 +6,29 @@
      ذخیره: هر بار پیش از نوشتن، نسخهٔ تازهٔ سرور خوانده و ادغام می‌شود؛ پس نشانه‌های دیگران گم نمی‌شود. */
   const MK_KIND = 'نشانه‌گذاری فایل';
   const MK_COL = [['#e5484d', 'قرمز'], ['#2f6fde', 'آبی'], ['#1f9d55', 'سبز'], ['#f08c00', 'نارنجی'], ['#7c3aed', 'بنفش'], ['#111827', 'مشکی']];
-  const MK_SVG = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   const MK_IC = {
-    pan: MK_SVG('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-7a1.5 1.5 0 0 1 3 0V12M14 6.5a1.5 1.5 0 0 1 3 0V13M17 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1.2a7 7 0 0 1-5.6-2.8L3.6 15a1.6 1.6 0 0 1 2.5-2l1.9 2"/>'),
-    pen: MK_SVG('<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>'),
-    hl: MK_SVG('<path d="M9 11l-5 5v4h4l5-5"/><path d="M9 11l6-6 4 4-6 6z"/><path d="M14 20h6"/>'),
-    arr: MK_SVG('<path d="M5 19L19 5"/><path d="M10 5h9v9"/>'),
-    line: MK_SVG('<path d="M5 19L19 5"/>'),
-    rect: MK_SVG('<rect x="4" y="6" width="16" height="12" rx="1.5"/>'),
-    ell: MK_SVG('<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>'),
-    cloud: MK_SVG('<path d="M6 17a3 3 0 0 1-1-5.8 3.5 3.5 0 0 1 5-3.7 4 4 0 0 1 7.4 1.6A3.2 3.2 0 0 1 18 17z"/>'),
-    txt: MK_SVG('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
-    cm: MK_SVG('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/><path d="M9 11h6M9 14h4"/>'),
-    er: MK_SVG('<path d="M7 20h12"/><path d="M5.5 14.5l8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8.5z"/><path d="M9.5 10.5l5 5"/>'),
-    undo: MK_SVG('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
-    redo: MK_SVG('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
-    prev: MK_SVG('<path d="M9 6l6 6-6 6"/>'), next: MK_SVG('<path d="M15 6l-6 6 6 6"/>'),
-    zin: MK_SVG('<circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6M20 20l-4-4"/>'), zout: MK_SVG('<circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/>'),
-    fit: MK_SVG('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
-    dl: MK_SVG('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
-    side: MK_SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
-    x: MK_SVG('<path d="M6 6l12 12M18 6L6 18"/>'), ok: MK_SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-    eye: MK_SVG('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-    send: MK_SVG('<path d="M20 4L9 15"/><path d="M20 4l-6.5 16-3.5-5-5-3.5z"/>'),
-    del: MK_SVG('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')
+    pan: icon('hand'),
+    pen: icon('pencil-simple'),
+    hl: icon('highlighter'),
+    arr: icon('arrow-up-right'),
+    line: icon('line-segment'),
+    rect: icon('rectangle'),
+    ell: icon('circle'),
+    cloud: icon('cloud'),
+    txt: icon('text-t'),
+    cm: icon('chat-circle'),
+    er: icon('eraser'),
+    undo: icon('arrow-u-up-left'),
+    redo: icon('arrow-u-up-right'),
+    prev: icon('caret-right'), next: icon('caret-left'),
+    zin: icon('magnifying-glass-plus'), zout: icon('magnifying-glass-minus'),
+    fit: icon('corners-out'),
+    dl: icon('download-simple'),
+    side: icon('sidebar-simple'),
+    x: icon('x'), ok: icon('check'),
+    eye: icon('eye'),
+    send: icon('paper-plane-tilt'),
+    del: icon('trash')
   };
   const MK_TOOLS = [['pan', 'جابه‌جایی و بزرگ‌نمایی'], ['pen', 'قلم آزاد'], ['hl', 'ماژیک هایلایت'], ['arr', 'فلش'], ['line', 'خط'], ['rect', 'مستطیل'], ['ell', 'بیضی'], ['cloud', 'ابر بازنگری'], ['txt', 'متن'], ['cm', 'یادداشت (کامنت)'], ['er', 'پاک‌کن — روی نشانه بزنید']];
   const mkHash = s => { s = String(s || ''); let h = 5381, g = 7; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h = ((h << 5) + h + c) | 0; g = (g * 31 + c) | 0; } return 'f' + (h >>> 0).toString(36) + (g >>> 0).toString(36).slice(0, 4); };

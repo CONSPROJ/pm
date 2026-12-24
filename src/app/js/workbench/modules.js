@@ -3,75 +3,72 @@
      بخش‌هایی را می‌بیند که دسترسی‌اش را دارد (ادمین و مدیر همه را). هر
      بخش همان ماژول قبلی است — همان فرم‌ها و فهرست‌ها — که به‌جای زبانهٔ
      «ثبت» اینجا باز می‌شود؛ زبانهٔ «ثبت» برای ثبت سریع سر جایش است. */
-  const WS_I = {
-    tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2.5 2.5L11 5M4 17l2.5 2.5L11 15M14 7h6M14 17h6"/></svg>',
-    ctr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9.5" cy="11" r="2.3"/><path d="M6 16.5c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6M15 10h3M15 13.5h3"/></svg>'
-  };
   const WS_MODS = [
-    {k:'tasks', t:'فعالیت‌ها', s:'کارهای ابلاغ‌شده، مسئول، موعد و پیشرفت', c:'#3d7fb0', ic:() => WS_I.tasks, ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } },
+    {k:'tasks', t:'فعالیت‌ها', s:'کارهای ابلاغ‌شده، مسئول، موعد و پیشرفت', ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } },
       hint:() => { const e = document.getElementById('tkwTasksSub'); const t = e ? e.textContent.trim() : ''; return /[0-9۰-۹]/.test(t) ? t : ''; }},
-    {k:'crew', t:'گزارش روزانه', s:'نفرات، کار انجام‌شده، ماشین‌آلات و موانع هر پیمانکار', c:'#b07512', ic:() => HM_I.crew, ok:() => can('write.daily'),
+    {k:'crew', t:'گزارش روزانه', s:'نفرات، کار انجام‌شده، ماشین‌آلات و موانع هر پیمانکار', ok:() => can('write.daily'),
       go:() => { switchTab('write'); try{ window.wpickSetMode('crew'); }catch(e){} try{ window.scrollTo({top:0}); }catch(e){} }},
-    {k:'wrk', t:'حضور کارگران', s:'حضور و غیاب، اضافه‌کاری، جریمه و جابه‌جایی مصالح', c:'#3f7a52', area:'wrkArea', ic:() => HM_I.wrk, ok:() => can('write.crew')},
-    {k:'hse', t:'HSE', s:'حادثه، شبه‌حادثه، شرایط ناایمن و جریمه', c:'#c4553f', area:'hseArea', ic:() => HM_I.hse, ok:() => can('write.hse')},
-    {k:'prc', t:'خرید', s:'ثبت درخواست خرید و پیگیری تا تحویل', c:'#6d5bb5', area:'prcArea', ic:() => HM_I.prc, ok:() => can('write.prc')},
-    {k:'wh', t:'انبار', s:'موجودی، رسید، حواله، امانت و درخواست کالا', c:'#b07f12', area:'whArea', ic:() => HM_I.wh, ok:() => !!(window.whVisible && window.whVisible())},
-    {k:'qc', t:'کنترل کیفیت', s:'درخواست بازرسی، چک‌لیست و گزارش عدم انطباق', c:'#2a8f86', area:'qcArea', ic:() => HM_I.qc, ok:() => !!(window.qcVisible && window.qcVisible())},
-    {k:'team', t:'تیم من', s:'گزارش امروز، کارهای باز و دیرکرد هر نفر زیرمجموعه', c:'#7a5bc4', ic:() => HM_I.people, ok:() => { try{ return can('team.progress'); }catch(e){ return false; } }, go:() => window.teamOpen()},
-    {k:'mc', t:'ماشین‌آلات', s:'فهرست دستگاه‌ها، کارکرد روزانه و خرابی', c:'#5b6b7d', area:'mcArea', ic:() => HM_I.mc, ok:() => !!(window.mcVisible && window.mcVisible())},
-    {k:'co', t:'دستور تغییر', s:'تغییر کار، ادعای پیمانکار و تمدید مدت', c:'#b5527e', area:'coArea', ic:() => HM_I.co, ok:() => !!(window.coVisible && window.coVisible())},
-    {k:'iss', t:'ایرادها و موانع', s:'مانع، ایراد تحویل، NCR و ایمنی؛ هر چه باز مانده در یک فهرست', c:'#c4553f', ic:() => WS_GI('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/>'), ok:() => window.issVisible(), go:() => issOpen('')},
-    {k:'ptw', inside:'hse', t:'مجوز کار', s:'کار در ارتفاع، گرم، حفاری، فضای بسته و برق', c:'#c4553f', ic:() => REG_I.ptw, ok:() => regCan('reg.ptw') || regCan('reg.ptw.ok'), go:() => regOpen('ptw')},
-    {k:'mrc', inside:'wh', t:'ورود مصالح', s:'بارنامه، تطبیق با خرید، بازرسی و ورود به انبار', c:'#b07f12', ic:() => REG_I.mrc, ok:() => regCan('reg.mrc') || regCan('reg.qc.ok'), go:() => regOpen('mrc')},
-    {k:'rfi', t:'RFI', s:'سؤال فنی از مشاور یا طراح با مهلت پاسخ', c:'#3b6ea5', ic:() => REG_I.rfi, ok:() => regCan('reg.rfi') || regCan('reg.rfi.ok'), go:() => regOpen('rfi')},
-    {k:'trn', t:'ارسال مدارک و نقشه‌ها', s:'ترانسمیتال با کدینگ پروژه؛ بررسی، نظر و تأیید در مکاتبات', c:'#3d6f9f', ic:() => REG_I.trn, ok:() => true, go:() => { try{ window.trOpen(); }catch(e){} }},
-    {k:'smt', t:'تأیید مصالح و تجهیزات', s:'نمونهٔ مصالح، کاتالوگ و تجهیزات برای تأیید (نقشه‌ها از «ارسال مدارک و نقشه‌ها»)', c:'#5a6fb0', ic:() => REG_I.smt, ok:() => regCan('reg.smt') || regCan('reg.qc.ok'), go:() => regOpen('smt')},
-    {k:'itp', inside:'qc', t:'ITP', s:'نقطه‌های توقف و نظارت هر فعالیت', c:'#2f7d6b', ic:() => REG_I.itp, ok:() => regCan('reg.itp') || regCan('reg.qc.ok'), go:() => regOpen('itp')},
-    {k:'mdr', t:'MDR مدارک طراحی', s:'فهرست اصلی مدارک: برنامه و واقعی، کد پاسخ، تأخیر، پیشرفت و منحنی S', c:'#5a4cb0', ic:() => REG_I.rsk, ok:() => { try{ return docKindOk('design'); }catch(e){ return false; } }, go:() => mdrOpen()},
-    {k:'rsk', t:'ریسک‌ها', s:'شناسایی، امتیاز احتمال × اثر و اقدام کاهشی', c:'#b5523b', ic:() => REG_I.rsk, ok:() => regCan('reg.rsk'), go:() => regOpen('rsk')},
-    {k:'dly', t:'هوا و تأخیرات', s:'پیش‌بینی و تاریخچهٔ هوا، روزهای توقف و علت تأخیر', c:'#4f7fa3', ic:() => REG_I.dly, ok:() => regCan('reg.dly') || regCan('reg.dly.ok'), go:() => regOpen('dly')},
-    {k:'cc', t:'بودجه', s:'بودجهٔ هر کد، تعهدات و هزینهٔ واقعی', c:'#8a6a1f', ic:() => REG_I.cc, ok:() => regCan('reg.cc'), go:() => regOpen('cc')},
-    {k:'mnt', inside:'mc', t:'تعمیرات ماشین‌آلات', s:'سرویس دوره‌ای، تعمیر، بازرسی و سررسید', c:'#6b5b3e', ic:() => REG_I.mnt, ok:() => regCan('reg.mnt'), go:() => regOpen('mnt')},
-    {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', c:'#7a5bc4', ic:() => REG_I.vnd, ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
-    {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', c:'#9a6b12', ic:() => REG_I.rcn, ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
-    {k:'pf', t:'همهٔ پروژه‌ها', s:'همهٔ پروژه‌ها در یک نگاه: پیشرفت، ریسک، تأخیر و بودجه', c:'#24577a', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>', ok:() => regCan('reg.pf') && (function(){ try{ return (window.pjAllList ? window.pjAllList().length : 2) > 1; }catch(e){ return true; } })(), go:() => pfOpen()},
-    {k:'myu', t:'واحد من', s:'تحویل، ضمانت و درخواست تعمیر واحد خودم', c:'#2f7d6b', ic:() => HM_I.sp, ok:() => unMineOk(), go:() => unMineOpen()},
-    {k:'hov', t:'تحویل واحد', s:'ایرادها، امضای تحویل و درخواست مالک', c:'#2f7d6b', ic:() => REG_I.hov, ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
-    {k:'leave', inside:'att', t:'مرخصی', s:'درخواست، پیگیری و تأیید مرخصی', c:'#7a5bc4', ic:() => LV_I.plane, ok:() => true,
+    {k:'wrk', t:'حضور کارگران', s:'حضور و غیاب، اضافه‌کاری، جریمه و جابه‌جایی مصالح', area:'wrkArea', ok:() => can('write.crew')},
+    {k:'hse', t:'HSE', s:'حادثه، شبه‌حادثه، شرایط ناایمن و جریمه', area:'hseArea', ok:() => can('write.hse')},
+    {k:'prc', t:'خرید', s:'ثبت درخواست خرید و پیگیری تا تحویل', area:'prcArea', ok:() => can('write.prc')},
+    {k:'wh', t:'انبار', s:'موجودی، رسید، حواله، امانت و درخواست کالا', area:'whArea', ok:() => !!(window.whVisible && window.whVisible())},
+    {k:'qc', t:'کنترل کیفیت', s:'درخواست بازرسی، چک‌لیست و گزارش عدم انطباق', area:'qcArea', ok:() => !!(window.qcVisible && window.qcVisible())},
+    {k:'team', t:'تیم من', s:'گزارش امروز، کارهای باز و دیرکرد هر نفر زیرمجموعه', ok:() => { try{ return can('team.progress'); }catch(e){ return false; } }, go:() => window.teamOpen()},
+    {k:'mc', t:'ماشین‌آلات', s:'فهرست دستگاه‌ها، کارکرد روزانه و خرابی', area:'mcArea', ok:() => !!(window.mcVisible && window.mcVisible())},
+    {k:'co', t:'دستور تغییر', s:'تغییر کار، ادعای پیمانکار و تمدید مدت', area:'coArea', ok:() => !!(window.coVisible && window.coVisible())},
+    {k:'iss', t:'ایرادها و موانع', s:'مانع، ایراد تحویل، NCR و ایمنی؛ هر چه باز مانده در یک فهرست', ok:() => window.issVisible(), go:() => issOpen('')},
+    {k:'ptw', inside:'hse', t:'مجوز کار', s:'کار در ارتفاع، گرم، حفاری، فضای بسته و برق', ok:() => regCan('reg.ptw') || regCan('reg.ptw.ok'), go:() => regOpen('ptw')},
+    {k:'mrc', inside:'wh', t:'ورود مصالح', s:'بارنامه، تطبیق با خرید، بازرسی و ورود به انبار', ok:() => regCan('reg.mrc') || regCan('reg.qc.ok'), go:() => regOpen('mrc')},
+    {k:'rfi', t:'RFI', s:'سؤال فنی از مشاور یا طراح با مهلت پاسخ', ok:() => regCan('reg.rfi') || regCan('reg.rfi.ok'), go:() => regOpen('rfi')},
+    {k:'trn', t:'ارسال مدارک و نقشه‌ها', s:'ترانسمیتال با کدینگ پروژه؛ بررسی، نظر و تأیید در مکاتبات', ok:() => true, go:() => { try{ window.trOpen(); }catch(e){} }},
+    {k:'smt', t:'تأیید مصالح و تجهیزات', s:'نمونهٔ مصالح، کاتالوگ و تجهیزات برای تأیید (نقشه‌ها از «ارسال مدارک و نقشه‌ها»)', ok:() => regCan('reg.smt') || regCan('reg.qc.ok'), go:() => regOpen('smt')},
+    {k:'itp', inside:'qc', t:'ITP', s:'نقطه‌های توقف و نظارت هر فعالیت', ok:() => regCan('reg.itp') || regCan('reg.qc.ok'), go:() => regOpen('itp')},
+    {k:'mdr', t:'MDR مدارک طراحی', s:'فهرست اصلی مدارک: برنامه و واقعی، کد پاسخ، تأخیر، پیشرفت و منحنی S', ok:() => { try{ return docKindOk('design'); }catch(e){ return false; } }, go:() => mdrOpen()},
+    {k:'rsk', t:'ریسک‌ها', s:'شناسایی، امتیاز احتمال × اثر و اقدام کاهشی', ok:() => regCan('reg.rsk'), go:() => regOpen('rsk')},
+    {k:'dly', t:'هوا و تأخیرات', s:'پیش‌بینی و تاریخچهٔ هوا، روزهای توقف و علت تأخیر', ok:() => regCan('reg.dly') || regCan('reg.dly.ok'), go:() => regOpen('dly')},
+    {k:'cc', t:'بودجه', s:'بودجهٔ هر کد، تعهدات و هزینهٔ واقعی', ok:() => regCan('reg.cc'), go:() => regOpen('cc')},
+    {k:'mnt', inside:'mc', t:'تعمیرات ماشین‌آلات', s:'سرویس دوره‌ای، تعمیر، بازرسی و سررسید', ok:() => regCan('reg.mnt'), go:() => regOpen('mnt')},
+    {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
+    {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
+    {k:'pf', t:'همهٔ پروژه‌ها', s:'همهٔ پروژه‌ها در یک نگاه: پیشرفت، ریسک، تأخیر و بودجه', ok:() => regCan('reg.pf') && (function(){ try{ return (window.pjAllList ? window.pjAllList().length : 2) > 1; }catch(e){ return true; } })(), go:() => pfOpen()},
+    {k:'myu', t:'واحد من', s:'تحویل، ضمانت و درخواست تعمیر واحد خودم', ok:() => unMineOk(), go:() => unMineOpen()},
+    {k:'hov', t:'تحویل واحد', s:'ایرادها، امضای تحویل و درخواست مالک', ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
+    {k:'leave', inside:'att', t:'مرخصی', s:'درخواست، پیگیری و تأیید مرخصی', ok:() => true,
       go:() => { try{ lvState.view = leaveApprover() && leaveWaiting().length ? 'wait' : 'mine'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }},
-    {k:'pln', t:'نقشهٔ تعاملی', s:'ایراد، ایمنی و عکس پیشرفت روی پلان هر طبقه، با مسئول، مهلت و تأیید', c:'#d1493f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/><circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/></svg>',
+    {k:'pln', t:'نقشهٔ تعاملی', s:'ایراد، ایمنی و عکس پیشرفت روی پلان هر طبقه، با مسئول، مهلت و تأیید',
       ok:() => { try{ return !!(window.spVisible && window.spVisible()) || can('write.hse') || can('hse.notify') || can('sp.prog'); }catch(e){ return false; } }, go:() => { try{ window.fxPinsOpen(''); }catch(e){} }},
-    {k:'sp', t:'فضاها و واحدها', s:'طبقات، محل‌ها، کارت واحد و فروش', c:'#2f7d6b', area:'spArea', ic:() => HM_I.sp, ok:() => !!(window.spVisible && window.spVisible()), inside:'ctr'},
-    {k:'ib', t:'نامه‌ها و مکاتبات', s:'نامه، صورت وضعیت، قرارداد و مدارک دریافتی و ارسالی', c:'#2b6cb0', area:'ibArea', go:() => { try{ window.umOpenIb('in', ''); }catch(e){} }, ic:() => HM_I.ib, ok:() => !!(window.ibVisible && window.ibVisible())},
-    {k:'cad', t:'نقشه‌خوان', s:'باز کردن نقشه، اندازه‌گیری و مساحت محل‌ها', c:'#24577a', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h7v12M10 13h11M15 3v10"/></svg>',
+    {k:'sp', t:'فضاها و واحدها', s:'طبقات، محل‌ها، کارت واحد و فروش', area:'spArea', ok:() => !!(window.spVisible && window.spVisible()), inside:'ctr'},
+    {k:'ib', t:'نامه‌ها و مکاتبات', s:'نامه، صورت وضعیت، قرارداد و مدارک دریافتی و ارسالی', area:'ibArea', go:() => { try{ window.umOpenIb('in', ''); }catch(e){} }, ok:() => !!(window.ibVisible && window.ibVisible())},
+    {k:'cad', t:'نقشه‌خوان', s:'باز کردن نقشه، اندازه‌گیری و مساحت محل‌ها',
       ok:() => { try{ return canAny('tab.admin', 'qt.view', 'sp.view'); }catch(e){ return true; } },
       go:() => { try{ window.open('cad.html?theme=' + (document.documentElement.dataset.theme || ''), '_blank', 'noopener'); }catch(e){} }},
-    {k:'att', t:'ورود و خروج', s:'حضور و غیاب پرسنل: ثبت روزانه، شیفت و مرخصی', c:'#2f8a5f', area:'attArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', ok:() => { try{ return window.attCanAny ? window.attCanAny() : (canAny('att.rec')); }catch(e){ return false; } }},
-    {k:'pgp', t:'پیشرفت فیزیکی', s:'درصد پیشرفت هر تخصص در هر طبقه، محدوده و پیشرفت هر پیمانکار', c:'#2f7fa8', area:'pgArea', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', ok:() => { try{ return canAny('sp.prog', 'sp.view'); }catch(e){ return false; } }},
-    {k:'sch', t:'برنامهٔ زمان‌بندی', s:'گانت، مسیر بحرانی، منابع و خط مبنا · هم‌گام با فهرست فعالیت‌ها', c:'#3b6ea5', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7M8 10h9M6 15h6M13 20h7"/><path d="M3 3v18"/></svg>',
+    {k:'att', t:'ورود و خروج', s:'حضور و غیاب پرسنل: ثبت روزانه، شیفت و مرخصی', area:'attArea', ok:() => { try{ return window.attCanAny ? window.attCanAny() : (canAny('att.rec')); }catch(e){ return false; } }},
+    {k:'pgp', t:'پیشرفت فیزیکی', s:'درصد پیشرفت هر تخصص در هر طبقه، محدوده و پیشرفت هر پیمانکار', area:'pgArea', ok:() => { try{ return canAny('sp.prog', 'sp.view'); }catch(e){ return false; } }},
+    {k:'sch', t:'برنامهٔ زمان‌بندی', s:'گانت، مسیر بحرانی، منابع و خط مبنا · هم‌گام با فهرست فعالیت‌ها',
       ok:() => true,
       go:() => { let ed = false; try{ ed = canAny('tab.admin'); }catch(e){} try{ window.open('plan.html?r=' + Date.now().toString(36) + '&theme=' + (document.documentElement.dataset.theme || '') + (ed ? '&ed=1' : ''), '_blank', 'noopener'); }catch(e){} }},
-    {k:'cut', t:'برش ورق', s:'چیدمان قطعه‌ها روی ورق و کمترین پرت', c:'#8a5a2f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h11M14 4v16M14 14h7"/></svg>',
+    {k:'cut', t:'برش ورق', s:'چیدمان قطعه‌ها روی ورق و کمترین پرت',
       ok:() => true,
       go:() => { try{ window.open('cut.html?theme=' + (document.documentElement.dataset.theme || ''), '_blank', 'noopener'); }catch(e){} }},
-    {k:'gl', t:'عکس‌های کارگاه', s:'عکس‌ها با تاریخ، طبقه، محل و شرح', c:'#b5527e', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>',
+    {k:'gl', t:'عکس‌های کارگاه', s:'عکس‌ها با تاریخ، طبقه، محل و شرح',
       ok:() => { try{ return can('tab.admin') || glCanAdd(); }catch(e){ return false; } },
       go:() => { try{ switchTab('admin'); }catch(e){} setTimeout(() => { try{ window.admSetCat('archive'); window.arcSetTab && window.arcSetTab('gallery'); const el = document.getElementById('secAdmarchive'); if(el) el.scrollIntoView({block: 'start'}); }catch(e){} }, 120); }},
-    {k:'org', t:'چارت سازمانی', s:'ساختار تیم پروژه و جایگاه افراد', c:'#2f6f9f', ic:() => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>',
+    {k:'org', t:'چارت سازمانی', s:'ساختار تیم پروژه و جایگاه افراد',
       ok:() => !!(window.ogCanEdit && (window.ogCanEdit() || window.ogTeamLead())), go:() => { try{ window.ogDeskOpen(); }catch(e){} }},
-    {k:'qt', t:'متره و برآورد', s:'مقادیر کار، کارکرد صورت وضعیت و مصالح', c:'#8a5a2f', area:'qtArea', ic:() => HM_I.qt, ok:() => !!(window.qtVisible && window.qtVisible())},
-    {k:'apv', t:'کارتابل تأیید', s:'هر چه منتظر بررسی یا تأیید شماست', c:'#c0392b', ic:() => WS_GI('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>'), ok:() => true, go:() => wsFire('apvopen')},
+    {k:'qt', t:'متره و برآورد', s:'مقادیر کار، کارکرد صورت وضعیت و مصالح', area:'qtArea', ok:() => !!(window.qtVisible && window.qtVisible())},
+    {k:'apv', t:'کارتابل تأیید', s:'هر چه منتظر بررسی یا تأیید شماست', ok:() => true, go:() => wsFire('apvopen')},
     /* ابزارهای گزارش و تحلیل */
-    {k:'rc', t:'گزارش جامع و مالی', s:'گزارش جامع، بدهکاری‌ها و جریان نقدی به PDF یا اکسل', c:'#c0392b', ic:() => HM_I.money, ok:() => !!(window.rcCanAny && rcCanAny()), go:() => wsFire('rcopen')},
-    {k:'la', inside:'tasks', t:'برنامهٔ سه‌هفته‌ای', s:'کارهای ۲۱ روز آینده و آمادگی هرکدام', c:'#1f7a6a', ic:() => HM_I.task, ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('laopen')},
-    {k:'kpi', inside:'vnd', t:'عملکرد پیمانکاران', s:'امتیاز ۳۰ روز اخیر از حضور، موعد، کیفیت، ایمنی و موانع', c:'#b0631c', ic:() => REG_I.kpi, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => regOpen('kpi')},
-    {k:'fc', inside:'sch', t:'پیش‌بینی پایان کار', s:'روند پیشرفت و تاریخ و هزینهٔ تکمیل', c:'#2f6f9f', ic:() => HM_I.chart, ok:() => true, go:() => wsFire('fxgo', 'fc')},
-    {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', c:'#1f7a4a', ic:() => HM_I.st, ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
-    {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', c:'#6d5bb5', ic:() => REG_I.mtg, ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => regOpen('mtg')},
-    {k:'con', inside:'qc', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', c:'#5a6577', ic:() => REG_I.con, ok:() => true, go:() => regOpen('con')},
-    {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', c:'#4f63b8', ic:() => WS_I.ctr, ok:() => { try{ return canAny('ctr.contact', 'rep.hr'); }catch(e){ return false; } }},
-    {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', c:'#6d5bb5', ic:() => WS_GI('<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 6h-7z"/><rect x="14" y="14" width="7" height="7" rx="3.5"/>'), ok:() => false /* در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
+    {k:'rc', t:'گزارش جامع و مالی', s:'گزارش جامع، بدهکاری‌ها و جریان نقدی به PDF یا اکسل', ok:() => !!(window.rcCanAny && rcCanAny()), go:() => wsFire('rcopen')},
+    {k:'la', inside:'tasks', t:'برنامهٔ سه‌هفته‌ای', s:'کارهای ۲۱ روز آینده و آمادگی هرکدام', ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } }, go:() => wsFire('laopen')},
+    {k:'kpi', inside:'vnd', t:'عملکرد پیمانکاران', s:'امتیاز ۳۰ روز اخیر از حضور، موعد، کیفیت، ایمنی و موانع', ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => regOpen('kpi')},
+    {k:'fc', inside:'sch', t:'پیش‌بینی پایان کار', s:'روند پیشرفت و تاریخ و هزینهٔ تکمیل', ok:() => true, go:() => wsFire('fxgo', 'fc')},
+    {k:'wkr', inside:'rc', t:'گزارش هفتگی کارفرما', s:'گزارش PDF آماده از هفتهٔ گذشته', ok:() => { try{ return can('tab.view'); }catch(e){ return true; } }, go:() => wsFire('wkrep')},
+    {k:'mtg', t:'جلسات', s:'دستور جلسه، حاضران و مصوبات', ok:() => { try{ return can('tab.admin') || can('tab.tasks'); }catch(e){ return true; } }, go:() => regOpen('mtg')},
+    {k:'con', inside:'qc', t:'بتن و آزمایش', s:'بتن‌ریزی‌ها، نمونه‌گیری و نتیجهٔ آزمایش', ok:() => true, go:() => regOpen('con')},
+    {k:'ctr', t:'مرکز پرونده‌ها', s:'پروندهٔ پیمانکاران، مشاوران، کارفرما و مالکان؛ تطبیق نام‌ها و ورود و خروج اکسل', ok:() => { try{ return canAny('ctr.contact', 'rep.hr'); }catch(e){ return false; } }},
+    {k:'disc', t:'رشته‌ها و نشان‌ها', s:'آیکون و رنگ هر رشته و رشتهٔ هر پیمانکار', ok:() => false /* در «مرکز پرونده‌ها ← رشته‌ها و تخصص‌ها» */, go:() => window.discOpen()}
   ];
+  WS_MODS.forEach(x => { x.c = secC(x.k); x.ic = () => secI(x.k); });
   /* cur: '' یعنی فهرست بخش‌ها؛ وگرنه کلید بخشِ باز */
   const ws = {cur:'', home:new Map(), tap:false};
   /* ابزاری که با یک data-* در جای دیگر باز می‌شود: یک دکمهٔ موقت می‌سازد و می‌زند */
@@ -79,20 +76,20 @@
   window.wsFire = wsFire;
   /* جست‌وجوی سراسری: فقط بخش‌های روشن پروژه که این نفر اجازه‌اش را دارد (مثل میز کار) */
   window.__wsMods = () => WS_MODS.filter(x => { try{ return wsOk(x); }catch(e){ return false; } });
-  const WS_GI = p => svgIc(p, 2);
   /* دسته‌بندی میز کار بر اساس نوع کار (مثل نرم‌افزارهای مدیریت پروژهٔ ساخت):
      اجرا ← کیفیت و ایمنی ← تدارکات و انبار ← قرارداد و هزینه ← پایش پروژه ← نیروی انسانی ← فضا و نقشه */
   const WS_GRP = [
-    {k:'fld', t:'کارگاه', d:'فعالیت‌ها، گزارش روزانه، حضور نیرو، تأخیرات و تصاویر', c:'#3d7fb0', ic: WS_GI('<path d="M4 17h16M6 17v-3a6 6 0 0112 0v3"/><path d="M12 8V5M9.5 8.5l-1-2.5M14.5 8.5l1-2.5"/><path d="M3 20h18"/>')},
-    {k:'pln', t:'برنامه‌ریزی', d:'زمان‌بندی، برنامهٔ سه‌هفته‌ای، پیش‌بینی، ریسک و جلسات', c:'#2f6f9f', ic: WS_GI('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2.5v3M16 2.5v3M7 13h5M7 17h9"/>')},
-    {k:'qhs', t:'کیفیت و ایمنی', d:'کنترل کیفیت، ITP، آزمایش بتن، HSE و مجوز کار', c:'#2a8f86', ic: WS_GI('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>')},
-    {k:'eng', t:'فنی و مهندسی', d:'استعلام فنی، ارسال مدارک، نقشه‌خوان و بهینه‌سازی برش', c:'#4f6fa8', ic: WS_GI('<path d="M3 21l7-7M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>')},
-    {k:'res', t:'تدارکات و انبار', d:'خرید، ورود مصالح، انبار، مصرف و ماشین‌آلات', c:'#b07f12', ic: WS_GI('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>')},
-    {k:'fin', t:'مالی و قرارداد', d:'متره، دستور تغییر، بودجه، مکاتبات و ارزیابی پیمانکاران', c:'#6d5bb5', ic: WS_GI('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>')},
-    {k:'ana', t:'گزارش‌ها', d:'گزارش‌ها، گزارش هفتگی، عملکرد پیمانکاران و داشبورد', c:'#c0392b', ic: WS_GI('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>')},
-    {k:'hr', t:'منابع انسانی', d:'اشخاص، چارت سازمانی و مرخصی', c:'#7a5bc4', ic: WS_GI('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.3.2 4 1.6 4.7 4.4"/>')},
-    {k:'prj', t:'فضاها و تحویل', d:'فضاها و واحدها و تحویل به مالک', c:'#2f7d6b', ic: WS_GI('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>')},
-    {k:'etc', t:'سایر بخش‌ها', d:'', c:'#7c828c', ic: WS_GI('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>')}];
+    {k:'fld', t:'کارگاه', d:'فعالیت‌ها، گزارش روزانه، حضور نیرو، تأخیرات و تصاویر'},
+    {k:'pln', t:'برنامه‌ریزی', d:'زمان‌بندی، برنامهٔ سه‌هفته‌ای، پیش‌بینی، ریسک و جلسات'},
+    {k:'qhs', t:'کیفیت و ایمنی', d:'کنترل کیفیت، ITP، آزمایش بتن، HSE و مجوز کار'},
+    {k:'eng', t:'فنی و مهندسی', d:'استعلام فنی، ارسال مدارک، نقشه‌خوان و بهینه‌سازی برش'},
+    {k:'res', t:'تدارکات و انبار', d:'خرید، ورود مصالح، انبار، مصرف و ماشین‌آلات'},
+    {k:'fin', t:'مالی و قرارداد', d:'متره، دستور تغییر، بودجه، مکاتبات و ارزیابی پیمانکاران'},
+    {k:'ana', t:'گزارش‌ها', d:'گزارش‌ها، گزارش هفتگی، عملکرد پیمانکاران و داشبورد'},
+    {k:'hr', t:'منابع انسانی', d:'اشخاص، چارت سازمانی و مرخصی'},
+    {k:'prj', t:'فضاها و تحویل', d:'فضاها و واحدها و تحویل به مالک'},
+    {k:'etc', t:'سایر بخش‌ها', d:''}];
+  WS_GRP.forEach(x => { x.c = secC('g:' + x.k); x.ic = secI('g:' + x.k); });
   /* ====== چیدمان میز کار: ترتیب و نمایش دسته‌ها و بخش‌ها برای هر نفر در هر پروژه؛ الگوها هم‌نام الگوهای خانه ====== */
   const WSL_P = {mgr: {o: ['pln', 'fld', 'fin', 'ana', 'eng', 'qhs', 'res', 'hr', 'prj', 'etc'], h: []},
     des: {o: ['eng', 'pln', 'fin', 'ana', 'hr', 'prj', 'etc', 'fld', 'qhs', 'res'], h: ['fld', 'qhs', 'res']},
@@ -113,7 +110,7 @@
     const v = v0 || {p: sug, o: WSL_P[sug].o.slice(), h: WSL_P[sug].h.slice(), ih: []}; let o = v.o.concat(WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1)), hid = new Set(v.h || []), ih = new Set(v.ih || []), open = '';
     const items = gk => { try{ return WS_MODS.filter(x => wsOk(x) && (WS_GOF[x.k] || 'etc') === gk); }catch(e){ return []; } };
     const PN = {mgr: 'مدیریت', des: 'طراحی', site: 'اجرا', ext: 'تیم بیرونی', min: 'مینیمال'};
-    const paint = () => '<div class="hl-ed"><div class="hl-tp">' + Object.keys(WSL_P).map(k => '<button type="button" class="' + (k === v.p ? 'on' : '') + '" data-wslp="' + k + '" style="--c:#2a6fa0">' + PN[k] + (k === sug ? ' ★' : '') + '</button>').join('') + '</div>'
+    const paint = () => '<div class="hl-ed"><div class="hl-tp">' + Object.keys(WSL_P).map(k => '<button type="button" class="' + (k === v.p ? 'on' : '') + '" data-wslp="' + k + '" style="--c:#2a6fa0">' + PN[k] + (k === sug ? ' ' + icon('star') : '') + '</button>').join('') + '</div>'
       + '<ol class="hl-ls">' + o.map((k, i) => { const g = WS_GRP.find(x => x.k === k); if(!g) return ''; const I = items(k); if(!I.length) return ''; const nOn = I.filter(x => !ih.has(x.k)).length;
         return '<li class="hl-it ws-li' + (hid.has(k) ? ' off' : '') + '" draggable="true" data-wsk="' + k + '" style="--gc:' + g.c + '"><span class="hl-gr">⋮⋮</span><span class="ws-lgi">' + (g.ic || '') + '</span><span class="hl-tx"><b>' + esc(g.t) + '</b><small>' + toFa(nOn) + ' از ' + toFa(I.length) + ' بخش' + (g.d ? '، ' + esc(g.d) : '') + '</small></span>'
           + '<span class="hl-ac"><button type="button" data-wsx="' + k + '" title="بخش‌ها">' + (open === k ? '▾' : '▸') + '</button><button type="button" data-wsup="' + k + '"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-wsdn="' + k + '"' + (i === o.length - 1 ? ' disabled' : '') + '>▼</button><label class="org-sw"><input type="checkbox" data-wson="' + k + '"' + (hid.has(k) ? '' : ' checked') + '><span></span></label></span>'
@@ -133,7 +130,8 @@
     B.addEventListener('dragover', e => { if(dk) e.preventDefault(); });
     B.addEventListener('drop', e => { const li = e.target.closest('.ws-li'); if(!li || !dk || li.dataset.wsk === dk) return; e.preventDefault(); const to = o.indexOf(li.dataset.wsk); o.splice(o.indexOf(dk), 1); o.splice(to, 0, dk); dk = ''; re(); }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-wslay]')){ e.preventDefault(); e.stopPropagation(); window.wsLayEdit(); } }, true);
-  const WS_GOF = {admin:'eng', cf:'fin', att:'hr', pgp:'pln', disc:'eng', team:'hr', trn:'eng', mdr:'eng', dly:'fld', apv:'fld', tasks:'fld', crew:'fld', wrk:'fld', gl:'fld', sch:'pln', la:'pln', fc:'pln', rsk:'pln', mtg:'pln', iss:'fld', qc:'qhs', itp:'qhs', con:'qhs', hse:'qhs', ptw:'qhs', rfi:'eng', smt:'eng', cad:'eng', cut:'eng', prc:'res', mrc:'res', wh:'res', rcn:'res', mc:'res', mnt:'res', qt:'fin', co:'fin', cc:'fin', ib:'fin', vnd:'fin', rc:'ana', wkr:'ana', kpi:'ana', pf:'ana', ctr:'hr', org:'hr', leave:'hr', sp:'prj', hov:'prj', myu:'prj'};
+  /* هر بخش مال کدام دسته است و به چه ترتیبی می‌آید: CATS در js/ui/icons.js */
+  const WS_GOF = {}; WS_GRP.forEach(g => catKeys(g.k).forEach(k => { WS_GOF[k] = g.k; }));
   const WS_GOK = Object.keys(WS_GOF), wsGofOrd = (a, b) => { const i = WS_GOK.indexOf(a.k), j = WS_GOK.indexOf(b.k); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); };
   const wsMod = k => WS_MODS.find(x => x.k === k);
   /* ====== بخش‌های فعال پروژه ======
@@ -148,7 +146,7 @@
   window.modOptUnused = async () => { const u = await modUsed(MOD_OPT); return u ? MOD_OPT.filter(k => !u.has(k)) : []; };
   /* نام بخش پایه در میز کار؛ «دفتر فنی» و «جریان نقدی» کاشی میز کار ندارند و فقط در صفحهٔ بخش‌ها می‌آیند */
   const MOD_WS = {daily: 'crew', crew: 'wrk'}, modWsK = k => MOD_WS[k] || k, modPj = wk => PJ_MODS.find(m => modWsK(m.k) === wk);
-  const modExtra = () => PJ_MODS.filter(m => !wsMod(modWsK(m.k))).map(m => ({k: m.k, t: m.t, s: m.d, c: '#3d7fb0', ic: () => WS_I.tasks, ok: () => true}));
+  const modExtra = () => PJ_MODS.filter(m => !wsMod(modWsK(m.k))).map(m => ({k: m.k, t: m.t, s: m.d, c: secC('tasks'), ic: () => secI('tasks'), ok: () => true}));
   const modLS = () => { let id = ''; try{ id = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.modOff.' + id; };
   let modOff = new Set(); try{ modOff = new Set(JSON.parse(localStorage.getItem(modLS()) || '[]')); }catch(e){}
   window.modIsOff = k => { if(modOff.has(k)) return true; const m = modPj(k); try{ return !!m && pjModShut(pjCur(), m.k); }catch(e){ return false; } };
@@ -265,9 +263,9 @@
         + (st.phase ? phGroupsHtml(st.phase, off, gOpen) : '') + '</div>'
         + '<div class="mod-top"><b>' + toFa(all.length - all.filter(x => off.has(x.k)).length) + ' از ' + toFa(all.length) + ' بخش روشن</b><span><button type="button" class="mini" data-modslim="1" title="بخش‌های تخصصی که در این پروژه هیچ داده‌ای ندارند خاموش می‌شوند؛ داده‌ای پاک نمی‌شود">ساده‌سازی</button><button type="button" class="mini" data-modall="1">همه روشن</button></span></div>'
         + WS_GRP.map(g => { const G = all.filter(x => (WS_GOF[x.k] || 'etc') === g.k).sort(wsGofOrd); if(!G.length) return '';
-          return '<section class="mod-g" style="--gc:' + g.c + '"><div class="mod-gh"><span class="mod-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><small>' + toFa(G.filter(x => !off.has(x.k)).length) + '/' + toFa(G.length) + '</small></div>'
+          return '<section class="mod-g" style="--gc:' + g.c + '"><div class="mod-gh"><span class="ict s mod-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><small>' + toFa(G.filter(x => !off.has(x.k)).length) + '/' + toFa(G.length) + '</small></div>'
             + G.map(x => { const on = !off.has(x.k), fix = on && MOD_FIXED.indexOf(x.k) !== -1, fx = fix || (!isA && !modPj(x.k));
-              return '<label class="mod-r' + (on ? ' on' : '') + (fx ? ' fx' : '') + '" style="--c:' + x.c + '"><span class="mod-ri">' + (x.ic ? x.ic() : '') + '</span><span class="mod-rt"><b>' + x.t + (MOD_OPT.indexOf(x.k) !== -1 ? '&zwnj;<em class="mod-opt">تخصصی</em>' : modPj(x.k) ? '&zwnj;<em class="mod-opt">پایه</em>' : '') + '</b><small>' + esc(fix ? 'همیشه روشن' : x.s || '') + '</small></span>'
+              return '<label class="mod-r' + (on ? ' on' : '') + (fx ? ' fx' : '') + '" style="--c:' + x.c + '"><span class="ict s mod-ri">' + (x.ic ? x.ic() : '') + '</span><span class="mod-rt"><b>' + x.t + (MOD_OPT.indexOf(x.k) !== -1 ? '&zwnj;<em class="mod-opt">تخصصی</em>' : modPj(x.k) ? '&zwnj;<em class="mod-opt">پایه</em>' : '') + '</b><small>' + esc(fix ? 'همیشه روشن' : x.s || '') + '</small></span>'
                 + '<input type="checkbox" data-modk="' + x.k + '"' + (on ? ' checked' : '') + (fx ? ' disabled' : '') + '><i class="mod-sw" aria-hidden="true"></i></label>'; }).join('') + '</section>'; }).join('')
         + '<div class="mod-f"><small>تغییر برای همهٔ کاربران این پروژه اعمال می‌شود.</small><button type="button" class="mini go" data-modsave="1">ذخیره</button></div>');
     };
@@ -402,8 +400,8 @@
   function wsRestore(){
     ws.home.forEach((ph, id) => { const el = document.getElementById(id); if(el && ph.parentNode && el.previousSibling !== ph) ph.parentNode.insertBefore(el, ph.nextSibling); });
   }
-  const WS_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
-  const WS_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const WS_CHEV = icon('caret-left');
+  const WS_BACK = icon('caret-right');
   /* عدد زندهٔ هر بخش: آنچه همین حالا منتظر است. hot یعنی کاری که اقدام می‌خواهد */
   function wsHint(k){
     const me0 = nameKey(activeUserName());
@@ -476,13 +474,13 @@
   window.starHas = (sec, k) => window.starList(sec).indexOf(k) !== -1;
   window.starToggle = (sec, k) => { if(!STAR_KEY[sec] || !k) return; let P = window.starList(sec); P = P.indexOf(k) !== -1 ? P.filter(x => x !== k) : P.concat(k);
     try{ localStorage.setItem(STAR_KEY[sec], JSON.stringify(P)); }catch(e){} try{ document.dispatchEvent(new CustomEvent('starchange', {detail: {sec, k}})); }catch(e){} };
-  window.STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+  window.STAR_SVG = icon('star');
   window.starBtn = (sec, k, cls) => { const on = window.starHas(sec, k); return '<button type="button" class="' + (cls || 'st-b') + (on ? ' on' : '') + '" data-star="' + sec + ':' + esc(k) + '" title="' + (on ? 'برداشتن ستاره' : 'ستاره‌دار کردن') + '" aria-label="' + (on ? 'برداشتن ستاره' : 'ستاره‌دار کردن') + '" aria-pressed="' + on + '">' + window.STAR_SVG + '</button>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-star]'); if(!b) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     const i = b.dataset.star.indexOf(':'); window.starToggle(b.dataset.star.slice(0, i), b.dataset.star.slice(i + 1)); }, true);
   document.addEventListener('starchange', e => { if(e.detail && e.detail.sec === 'w'){ try{ wsPaint(); }catch(er){} } });
-  const WS_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
-  const WS_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
+  const WS_STAR = icon('star');
+  const WS_PLUS = icon('plus');
   /* میان‌برها: پیش‌بینی (fc)، سنجاق‌های نقشه (pin:) و ایرادهای واحد (snag:) از هر جای برنامه */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const k = b.dataset.fxgo; if(k === 'fc') fcOpen(); else if(k.indexOf('pin:') === 0) fxPinsOpen(k.slice(4)); else if(k.indexOf('snag:') === 0) fxSnagOpen(k.slice(5)); }, true);

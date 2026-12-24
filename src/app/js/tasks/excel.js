@@ -43,10 +43,10 @@
      محل کارکرد مثل «محل کارکرد» گزارش روزانه خوانده می‌شود (B4، GF، 501،
      North Façade …) و طبقه هیچ‌وقت به متن محل چسبانده نمی‌شود. */
   const TX_I = {
-    down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>',
-    xls:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 12.5l4 5M13.5 12.5l-4 5"/></svg>',
-    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>'
+    down:icon('download-simple'),
+    up:icon('upload-simple'),
+    xls:icon('file-xls'),
+    warn:icon('warning')
   };
   /* دانلود و بارگذاری اکسل فقط برای ادمین سامانه */
   const txCanBulk = () => { try{ return can('task.bulk'); }catch(e){ return false; } };
@@ -339,9 +339,7 @@
     const nCh = ok.reduce((t, p) => t + Object.keys(p.ch).length, 0);
     const chip = (cls, n, t) => '<span class="tx-k ' + cls + '"><b>' + toFa(n) + '</b>' + t + '</span>';
     const fa = (f, v) => (f === 'start' || f === 'due' || f === 'doneAt') && v ? toFa(v) : v;
-    box.innerHTML = '<div class="tx-head"><span class="tx-hic">' + TX_I.xls + '</span><div><b>بارگذاری اکسل فعالیت‌های اجرایی</b><small>' + esc(S.file) + '</small></div>'
-      + '<button type="button" class="tx-x" data-txclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="tx-sum">' + chip('', S.read, 'سطر خوانده شد') + chip('ch', ok.length, 'فعالیت تغییر کرده') + chip('ch', nCh, 'خانهٔ تغییر')
+    box.innerHTML = '<div class="tx-head"><span class="ict tx-hic">' + TX_I.xls + '</span><div><b>بارگذاری اکسل فعالیت‌های اجرایی</b><small>' + esc(S.file) + '</small></div><button type="button" class="tx-x" data-txclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="tx-sum">' + chip('', S.read, 'سطر خوانده شد') + chip('ch', ok.length, 'فعالیت تغییر کرده') + chip('ch', nCh, 'خانهٔ تغییر')
       +   chip('', S.same, 'بدون تغییر')
       +   (warnN ? chip('wr', warnN, 'هشدار') : '') + (S.unknown.length ? chip('bad', S.unknown.length, 'شناسهٔ ناشناخته') : '')
       +   (S.dup.length ? chip('bad', S.dup.length, 'شناسهٔ تکراری') : '') + '</div>'

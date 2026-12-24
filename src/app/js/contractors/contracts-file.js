@@ -99,7 +99,7 @@
         +   (ct.id && can('write.adm') ? '<button type="button" class="ctdk-go ed" data-ctdked="' + esc(ct.id) + '" title="ویرایش این قرارداد">' + CTC_I.edit + '</button>'
               + '<button type="button" class="ctdk-x rm" data-ctdkrm="' + esc(ct.id) + '" title="حذف این قرارداد از دفتر فنی">' + ADM_ICON.trash + '</button>' : '')
         +   (ct.id ? '<button type="button" class="ctdk-go" data-ctdkgo="contract" data-id="' + esc(ct.id) + '" title="باز کردن این قرارداد در دفتر فنی">' + CTX_I.open + '</button>' : '')
-        +   (ed && o.src !== 'auto' ? '<button type="button" class="ctdk-x" data-ctdkdel="' + esc(o.txt) + '" title="برداشتن از این پیمانکار"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '')
+        +   (ed && o.src !== 'auto' ? '<button type="button" class="ctdk-x" data-ctdkdel="' + esc(o.txt) + '" title="برداشتن از این پیمانکار">' + icon('x', 'xi') + '</button>' : '')
         + '</div>'
         + (o.src === 'ext' && !o.stm.length ? '' : '<div class="ctdk-m"><span><u>مبلغ قرارداد</u><b>' + tomanOrDash(ct.amt) + '</b></span><span><u>صورت وضعیت‌ها</u><b>' + tomanOrDash(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + tomanOrDash(paid) + '</b></span></div>'
         +   (base ? '<div class="ctdk-bar" title="صورت‌شده ' + toFa(Math.round(ctdkPct(billed, base))) + '٪ · پرداخت‌شده ' + toFa(Math.round(ctdkPct(paid, base))) + '٪"><i class="b" style="width:' + ctdkPct(billed, base).toFixed(1) + '%"></i><i class="p" style="width:' + ctdkPct(paid, base).toFixed(1) + '%"></i></div>' : ''))
@@ -163,8 +163,7 @@
     const x = isNew ? null : (adminAll || []).find(a => a.kind === 'contract' && String(pick(a.row, AD.id)) === String(id));
     const r = x ? x.row : {};
     return '<div class="ctdk-form adm-k adm-contract nf open" data-new-kind="contract" data-persist="0" data-ctdkid="' + esc(id || '') + '">'
-      + '<div class="ctdk-fh"><b>' + (isNew ? 'قرارداد تازه برای ' + esc(ctrCanon(name)) : 'ویرایش قرارداد') + '</b><button type="button" class="ctc-x" data-ctdkfx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="nf-body">' + admEditHtml('contract', r, isNew ? 'new' : id) + '</div></div>';
+      + '<div class="ctdk-fh"><b>' + (isNew ? 'قرارداد تازه برای ' + esc(ctrCanon(name)) : 'ویرایش قرارداد') + '</b><button type="button" class="ctc-x" data-ctdkfx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r, isNew ? 'new' : id) + '</div></div>';
   }
   /* Esc پنجرهٔ فرم قرارداد را می‌بندد (نه پنجرهٔ زیرینش را) */
   document.addEventListener('keydown', e => {
@@ -317,7 +316,7 @@
     return '<div class="ct-rep ct-reps"><small class="ct-rep-k">نمایندگان</small><span class="ct-rep-l">'
       + L.slice(0, 4).map(x => '<span class="ct-rp"><span class="ct-rep-av">' + avatarHtml(x.n, 'sm', true) + '</span><span class="ct-rep-t"><b>' + esc(x.n) + '</b><small>' + esc(x.r || 'نماینده') + '</small></span></span>').join('')
       + (L.length > 4 ? '<em>+' + toFa(L.length - 4) + '</em>' : '') + '</span>'
-      + (ed ? '<button type="button" class="ct-rep-ed" data-ctcedit="' + esc(n) + '" title="ویرایش نمایندگان" aria-label="ویرایش نمایندگان">✎</button>' : '') + '</div>';
+      + (ed ? '<button type="button" class="ct-rep-ed" data-ctcedit="' + esc(n) + '" title="ویرایش نمایندگان" aria-label="ویرایش نمایندگان">' + icon('pencil-simple') + '</button>' : '') + '</div>';
   }
   window.ctRepRow = ctRepRow;
   function ctOwnBadge0(n){
@@ -371,10 +370,10 @@
       + CTR_TYPES.map(([k, lb]) => '<button type="button" role="radio" class="ctyp-b t-' + k + (k === cur ? ' on' : '') + '" aria-checked="' + (k === cur) + '" data-ctyp="' + k + '">' + lb + '</button>').join('') + '</div></div>'
       /* کارفرما: خودِ کارفرما (صاحب‌کار) یا نیروی تیم کارفرما */
       + '<div class="ctyp-em" role="radiogroup" aria-label="جایگاه در طرف کارفرما"' + (cur === 'emp' ? '' : ' hidden') + '><span class="ctyp-eh">جایگاه در طرف کارفرما</span>'
-      +   [['1', 'صاحب‌کار', 'شخص یا شرکت کارفرما', '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>'],
-           ['', 'تیم کارفرما', 'نماینده، ناظر، مالی و…', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.3 1.8 4.8 4.4"/>']]
+      +   [['1', 'صاحب‌کار', 'شخص یا شرکت کارفرما', 'buildings'],
+           ['', 'تیم کارفرما', 'نماینده، ناظر، مالی و…', 'users-three']]
            .map(([v, t, sub, ic]) => '<label class="ctyp-ch"><input type="radio" name="ctEm" data-ctk="em" value="' + v + '"' + ((em ? '1' : '') === v ? ' checked' : '') + '>'
-             + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></i>'
+             + '<i>' + icon(ic) + '</i>'
              + '<b>' + t + '</b><small>' + sub + '</small><span class="ctyp-ck" aria-hidden="true"></span></label>').join('') + '</div>'
       + '<label class="ctc-f ctyp-ro"' + (cur === 'ctr' ? ' hidden' : '') + '><span>' + ctypRoLabel(cur, em) + '</span>'
       + '<input type="text" data-ctk="ro" data-list="ctrRoleList" autocomplete="off" value="' + esc(ro || '') + '" placeholder="انتخاب یا نوشتن"></label>'
@@ -545,7 +544,7 @@
     v = String(v || '').trim(); if(!v) return;
     if(Array.from(box.querySelectorAll('.ctg-t.on, .ctg-t.auto')).some(t => t.firstChild.textContent.trim() === v)) return;
     const inp = box.querySelector('.ctg-in');
-    inp.insertAdjacentHTML('beforebegin', '<span class="ctg-t on">' + esc(v) + '<i data-ctgdel="1">✕</i></span>');
+    inp.insertAdjacentHTML('beforebegin', '<span class="ctg-t on">' + esc(v) + '<i data-ctgdel="1">' + icon('x') + '</i></span>');
     ctgSync(box);
   }
   /* رونوشت نامه به تیم یا شرکت */
@@ -677,17 +676,14 @@
       +   '<i>=</i><label><u>در روز ۸ ساعته</u><input type="text" inputmode="decimal" data-pf="q" value="' + esc(x.q ? toFa(x.q) : '') + '" placeholder="۰"></label>'
       +   '<label class="pf-u"><u>واحد</u><input type="text" data-pf="u" list="pfUnitList" autocomplete="off" value="' + esc(x.u || 'm²') + '"></label></div>'
       + '<div class="pf-foot"><input type="text" class="pf-nt" data-pf="nt" value="' + esc(x.nt || '') + '" placeholder="توضیح: شرایط کار، ارتفاع، نوع مصالح… (اختیاری)">'
-      +   '<span class="pf-per" data-pfper>' + (per ? 'هر نفر ≈ <b>' + pfFmt(per) + '</b> ' + esc(x.u || '') : '') + '</span>'
-      +   '<button type="button" class="ctc-repx" data-pfx="1" aria-label="حذف ردیف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+      +   '<span class="pf-per" data-pfper>' + (per ? 'هر نفر ≈ <b>' + pfFmt(per) + '</b> ' + esc(x.u || '') : '') + '</span><button type="button" class="ctc-repx" data-pfx="1" aria-label="حذف ردیف">' + icon('x', 'xi') + '</button></div>'
       + (x.d ? '<input type="hidden" data-pf="d" value="' + esc(x.d) + '">' : '')
       + '</div>';
   }
   function ctPfEdHtml(name, c){
     if(!document.getElementById('pfUnitList')){ const dl = document.createElement('datalist'); dl.id = 'pfUnitList'; dl.innerHTML = PF_UNITS.map(v => '<option value="' + esc(v) + '">').join(''); document.body.appendChild(dl); }
     const L = Array.isArray(c.pf) ? c.pf : [], sk = ctrTagsOf(c.s);
-    return '<section class="ctx-s" data-ctxsec="pf"><div class="ctx-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>راندمان اکیپ</b></div>'
-      + '<small class="pf-hint">با یک اکیپ مشخص (چند استادکار و چند کارگر) در یک روز کاری ۸ ساعته چه مقدار کار انجام می‌شود. برای ترکیب‌های مختلف اکیپ، ردیف جدا بزنید.</small>'
-      + '<div class="pf-list">' + L.map(x => pfRowHtml(x, sk)).join('') + '</div>'
+    return '<section class="ctx-s" data-ctxsec="pf"><div class="ctx-h">' + icon('chart-bar') + '<b>راندمان اکیپ</b></div><small class="pf-hint">با یک اکیپ مشخص (چند استادکار و چند کارگر) در یک روز کاری ۸ ساعته چه مقدار کار انجام می‌شود. برای ترکیب‌های مختلف اکیپ، ردیف جدا بزنید.</small><div class="pf-list">' + L.map(x => pfRowHtml(x, sk)).join('') + '</div>'
       + '<button type="button" class="ctc-add" data-pfadd="1">+ راندمان تازه</button></section>';
   }
   function ctPfRead(box){
@@ -730,8 +726,7 @@
       + '<input type="text" data-ctr="r" data-list="ctcRoleList" autocomplete="off" value="' + esc(x.r || '') + '" placeholder="سمت: امور قراردادی، اجرایی…">'
       + '<input type="text" data-ctr="n" value="' + esc(x.n || '') + '" placeholder="نام">'
       + '<input type="tel" dir="ltr" inputmode="tel" data-ctr="p" value="' + esc(x.p || '') + '" placeholder="09xxxxxxxxx">'
-      + '<input type="text" inputmode="decimal" data-ctr="sh" class="ctc-rsh" value="' + esc(x.sh ? toFa(x.sh) : '') + '" placeholder="سهم ٪" title="سهم این شخص در مالکیت (اختیاری)">'
-      + '<button type="button" class="ctc-repx" data-ctcrepx="1" aria-label="حذف نماینده"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
+      + '<input type="text" inputmode="decimal" data-ctr="sh" class="ctc-rsh" value="' + esc(x.sh ? toFa(x.sh) : '') + '" placeholder="سهم ٪" title="سهم این شخص در مالکیت (اختیاری)"><button type="button" class="ctc-repx" data-ctcrepx="1" aria-label="حذف نماینده">' + icon('x', 'xi') + '</button>'
       + ctcRepAccHtml(x) + '</div>';
   }
   /* حساب کاربری هر نماینده — وضعیت و ساخت؛ دسترسی از «نوع تیم» همین طرف */

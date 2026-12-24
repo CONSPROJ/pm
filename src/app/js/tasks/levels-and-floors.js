@@ -1,11 +1,11 @@
   /* ====== سطح‌های لیست فعالیت: کاشی بالای فهرست + پنجرهٔ تاشوی هر سطح ======
      با لمس کاشی همان پنجره باز می‌شود (و بقیه بسته)؛ وضعیت باز بودن روی همین دستگاه می‌ماند. */
   const TKL_IC = {
-    flr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14M10 21v-3h4v3"/></svg>',
-    in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>',
-    emp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="11" height="18" rx="1.5"/><path d="M15 9h4.5a.5.5 0 0 1 .5.5V21"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4M3 21h18"/></svg>',
-    cons: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 4 9 3-5 4 10"/><path d="M3 19h18"/></svg>',
-    ctr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M10 8.3V5.5h4v2.8"/><path d="M2.5 16h19v2.5h-19z"/></svg>'
+    flr: icon('stairs'),
+    in: icon('users-three'),
+    emp: icon('buildings'),
+    cons: icon('compass-tool'),
+    ctr: icon('hard-hat')
   };
   let tklOpen = (function(){ try{ const v = JSON.parse(localStorage.getItem('siteLogM.tkLv') || 'null'); return Array.isArray(v) ? v : ['in']; }catch(e){ return ['in']; } })();
   function tkLevelsHtml(sp, people, blockFn, pre){
@@ -122,8 +122,8 @@
     return parts.map(x => { try{ return ctrCanonLoose(x) || x; }catch(e){ return x; } });
   }
 
-  const FLR_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0118.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
-  const FLR_BLD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>';
+  const FLR_PIN = icon('map-pin');
+  const FLR_BLD = icon('stairs');
   /* نشان‌های طبقه و محل برای سطر و کارت فعالیت */
   function taskPlaceBits(r){
     const out = [];
@@ -333,7 +333,7 @@
   }
   /* نمای کلی طبقه: الان چه کسانی در طبقه‌اند، توالی تخصص‌ها، نیروی ۳۰ روز، سیر عکس‌ها، موانع و ایرادها.
      همان قالب نمای کلی پیمانکار (کلاس‌های pp)، با داده‌های گزارش روزانه و لیست فعالیت همین طبقه */
-  const FLP_DIM = [['prog', 'پیشرفت', '#2f7fa8'], ['crew', 'حضور نیرو', '#2f9a6a'], ['flow', 'روانی کار', '#7a5bb0'], ['qhse', 'ایرادها', '#e5484d']];
+  const FLP_DIM = [['prog', 'پیشرفت', 'var(--hs-blue)'], ['crew', 'حضور نیرو', 'var(--hs-green)'], ['flow', 'روانی کار', 'var(--hs-violet)'], ['qhse', 'ایرادها', 'var(--hs-red)']];
   async function flpData(k){
     const end = flrEnd(), endK = dayKey(end) || end, n = 30;
     let D = null; try{ D = await flrLoad(end, n); }catch(e){ D = {dates: [], rows: [], issues: []}; }
@@ -401,9 +401,8 @@
     const nT = x.rows.length, pp = nT ? Math.round(x.done / nT * 100) : 0;
     const tab = flrS.tab === 'ds' ? 'ds' : flrS.tab === 'pf' && k !== 'ALL' ? 'pf' : flrS.tab === 'pp' && k !== 'ALL' ? 'pp' : 'rep';
     const seg = '<div class="flr-seg" role="tablist">' + Object.keys(FLR_PER).map(p => '<button type="button" data-flrper="' + p + '"' + (p === per ? ' class="on"' : '') + '>' + FLR_PER[p][0] + '</button>').join('') + '</div>';
-    const headHtml = endTxt => '<div class="flr-hd"><span class="flr-ic">' + FLR_BLD + '</span><div><b>' + esc(flrName(k)) + '</b><small>'
-      + (k !== 'ALL' ? '<em>' + esc(floorCode(k)) + '</em>' : '') + toFa(nT) + ' فعالیت' + (endTxt ? ' · گزارش تا ' + esc(toFa(endTxt)) : '') + '</small></div>'
-      + '<button type="button" class="tx-x" data-flrclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>';
+    const headHtml = endTxt => '<div class="flr-hd"><span class="ict flr-ic">' + FLR_BLD + '</span><div><b>' + esc(flrName(k)) + '</b><small>'
+      + (k !== 'ALL' ? '<em>' + esc(floorCode(k)) + '</em>' : '') + toFa(nT) + ' فعالیت' + (endTxt ? ' · گزارش تا ' + esc(toFa(endTxt)) : '') + '</small></div><button type="button" class="tx-x" data-flrclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div>';
     const tabsHtml = nDs => '<div class="flr-tabs" role="tablist">'
       + (k !== 'ALL' ? '<button type="button" data-flrtab="pp"' + (tab === 'pp' ? ' class="on"' : '') + '>نمای کلی</button>' : '')
       + '<button type="button" data-flrtab="rep"' + (tab === 'rep' ? ' class="on"' : '') + '>گزارش طبقه</button>'
@@ -570,7 +569,7 @@
     const L = BUILDING.slice().reverse().map(f => f.label);
     return n => { const i = L.indexOf(n); return i === -1 ? (n === TK_ALL_FLR ? 900 : 999) : i; };
   }
-  const TK_FLR_IC = '<span class="tk-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg></span>';
+  const TK_FLR_IC = '<span class="tk-gic">' + icon('stairs') + '</span>';
 
   function renderTasksByPerson(list){
     try{ TK_LAZY.clear(); }catch(e){}

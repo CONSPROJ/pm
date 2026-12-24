@@ -149,7 +149,7 @@
     if(!filtered){
       h += '<div class="td-hero" id="secStatus">'
         + '<div class="tdh-top">'
-        +   '<span class="tdh-ic">' + TD_I.cal + '</span>'
+        +   '<span class="ict l tdh-ic">' + secI('v:daily') + '</span>'
         +   '<div class="tdh-tx"><h2>گزارش روزانه</h2><small>' + esc(stampFa(dateLabel) || dateLabel) + '</small></div>'
         +   '<span class="exp-bar">' + exportBarHtml('pdfViewBtn','xlsViewBtn','copyViewBtn') + '</span>'
         + '</div>'
@@ -207,7 +207,7 @@
     };
     const skArr = Array.from(bySkill, ([label, value]) => ({label, value})).sort((x, y) => y.value - x.value).slice(0, 10);
     
-    h += '<div class="td-sh" id="secCharts"><span class="ic">' + TD_I.chart + '</span><h3>نمای کلی</h3></div>'
+    h += '<div class="td-sh" id="secCharts"><span class="ict m ic">' + TD_I.chart + '</span><h3>نمای کلی</h3></div>'
       + '<div class="td-charts">'
       + (filtered ? '' : tdTrendSlot(dateLabel))
       + (((opts && (opts.zone || opts.engineer))) ? '' :
@@ -218,7 +218,7 @@
       + '<div class="tdc"><div class="tdc-h"><b>نفرات به تفکیک طبقه</b><span>ریز محل‌ها در «پراکندگی نیرو در طبقات» پایین صفحه است</span></div>' + hbars(tdFloorItems(zItems), 'نفر', 'zn') + '</div>'
       + '</div>';
 
-    h += '<div class="td-sh" id="secReports"><span class="ic">' + TD_I.people + '</span><h3>گزارش‌ها به تفکیک گزارش‌دهنده</h3><span class="n">'+toFa(engs.length)+'</span></div>';
+    h += '<div class="td-sh" id="secReports"><span class="ict m ic">' + TD_I.people + '</span><h3>گزارش‌ها به تفکیک گزارش‌دهنده</h3><span class="n">'+toFa(engs.length)+'</span></div>';
     /* موانع هر گزارش‌دهنده، داخل کارت خودش و در پنجرهٔ بسته */
     const engIssHtml = eng => {
       const list = dIssues.filter(r => (pick(r,F.engineer) || 'گزارش‌دهنده ثبت‌نشده') === eng);
@@ -237,8 +237,8 @@
               + '</div>';
           }).join('') + '</div></div>';
     };
-    const RP_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
-    const RP_CLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    const RP_PIN = icon('map-pin');
+    const RP_CLK = icon('clock');
     h += engs.map((eng, ei) => {
       const g = groups.get(eng);
       /* یک ردیف گزارش: پیمانکار (قابل کلیک ← پروندهٔ پیمانکار)، شرح
@@ -281,7 +281,7 @@
         lines = Array.from(zMap, ([z, list]) => {
           const men = list.reduce((n,r) => n + r.o + r.s, 0);
           return '<div class="rp2-z">'
-            + '<div class="zone-head rp2-zh"><span class="rp2-zi">' + RP_PIN + '</span><b' + zoneLinkAttr(z) + (zoneLinkAttr(z) ? ' class="zlnk"' : '') + '>' + esc(z) + '</b>'
+            + '<div class="zone-head rp2-zh"><span class="ict xs rp2-zi">' + RP_PIN + '</span><b' + zoneLinkAttr(z) + (zoneLinkAttr(z) ? ' class="zlnk"' : '') + '>' + esc(z) + '</b>'
             + '<span class="n">' + toFa(list.length) + ' پیمانکار · ' + toFa(men) + ' نفر</span></div>'
             + list.map(lineHtml).join('') + '</div>';
         }).join('');
@@ -319,7 +319,7 @@
         if(!macByEng.has(eng)) macByEng.set(eng, []);
         macByEng.get(eng).push(r);
       });
-      h += '<div class="td-sh" id="secMachines"><span class="ic">' + TD_I.mach + '</span><h3>ماشین‌آلات</h3><span class="n">'+toFa(dMachines.length)+'</span></div>';
+      h += '<div class="td-sh" id="secMachines"><span class="ict m ic">' + TD_I.mach + '</span><h3>ماشین‌آلات</h3><span class="n">'+toFa(dMachines.length)+'</span></div>';
       h += '<div class="td-mach">' + Array.from(macByEng, ([eng, list]) =>
         list.map(r => machineCardHtml(r, 'view').replace('<div class="top">', '<div class="top"><span class="tdm-by" title="' + esc(eng) + '">' + avatarHtml(eng, 'xs', true) + '</span>')).join('')).join('') + '</div>';
     }

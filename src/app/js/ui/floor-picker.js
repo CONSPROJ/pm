@@ -13,12 +13,10 @@
       const v = sel.value;
       if(sel.dataset.flpm === '1' && /,/.test(v)){
         const L = v.split(',').map(k => { const f = BUILDING.find(x => x.key === k); return f ? String(f.label).replace(/^طبقهٔ\s*/, '') : k; });
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>'
-          + '<span>' + esc(toFa(L.length) + ' طبقه: ' + L.join('، ')) + '</span><i>▾</i>';
+        btn.innerHTML = icon('stairs') + '<span>' + esc(toFa(L.length) + ' طبقه: ' + L.join('، ')) + '</span><i>▾</i>';
         return;
       }
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>'
-        + '<span class="' + (v ? '' : 'ph') + '">' + esc(o ? o.textContent : '—') + '</span><i>▾</i>';
+      btn.innerHTML = icon('stairs') + '<span class="' + (v ? '' : 'ph') + '">' + esc(o ? o.textContent : '—') + '</span><i>▾</i>';
     };
     paint();
     sel.addEventListener('change', paint);

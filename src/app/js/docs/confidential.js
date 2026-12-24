@@ -19,7 +19,7 @@
   function scdHtml(kind, r){ const s = scdOf(kind, r), own = new Set(scdOwn(r).map(nameKey)), L = Array.from(new Map(scdOwn(r).concat(s.see || []).map(n => [nameKey(n), n])).values()), all = accPeople().filter(n => canUser(n, 'doc.secret') && !L.some(x => nameKey(x) === nameKey(n)));
     return '<div class="dsh-h"><b class="scd-t">' + SCD_I + 'محرمانه، فقط برای</b>' + (can('doc.secret') ? '<button type="button" class="dsh-b" data-scd="' + esc(kind + ':' + pick(r, AD.id)) + '">تغییر</button>' : '') + '</div>'
       + '<div class="dsh-l">' + L.map(n => '<span class="dsh-c ' + (own.has(nameKey(n)) ? 'own' : 'shr') + '"><i></i>' + esc(n) + '</span>').join('') + '<span class="dsh-c main" title="' + esc(['مدیر سامانه'].concat(all).join('، ')) + '"><i></i>مدیر سامانه' + (all.length ? ' و ' + toFa(all.length) + ' نفر با اجازهٔ اسناد محرمانه' : '') + '</span>' + '</div>'; }
-  const SCD_I = '<svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const SCD_I = icon('lock-key', 'xi');
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-scd]'); if(!b) return; e.preventDefault(); e.stopPropagation(); if(!can('doc.secret')) return;
     const [kind, id] = b.dataset.scd.split(':'), r = rowMap.get(id, kind); if(!r) return;
     const key = scdKey(kind, r), s = SCD.get(key), own = new Set(scdOwn(r).map(nameKey)), pre = new Set((s ? s.see || [] : kind === 'minute' ? mnAttOf(r) : []).map(nameKey));

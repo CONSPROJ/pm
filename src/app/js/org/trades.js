@@ -1,13 +1,13 @@
   /* رشته‌ها و نشان‌ها — فهرست قابل ویرایش (قوانین پروژه «disc.cfg»): نام، کلیدواژه‌ها، رنگ و آیکون هر رشته.
      صفحهٔ «رشته‌ها و نشان‌ها» (میز کار › فنی و مهندسی) هم همین فهرست را نشان می‌دهد و ویرایش می‌کند و رشتهٔ هر پیمانکار را تعیین می‌کند. */
   const DISC_SVG = {
-    bolt:'<path d="M13 2.5L5 13h6l-1 8.5L18 11h-6z"/>', wrench:'<path d="M14.5 6.5a4 4 0 00-5.4 5.2L3.5 17.3l3.2 3.2 5.6-5.6a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
-    beam:'<path d="M5 4h14M5 20h14M12 4v16M8 4v2M16 4v2M8 18v2M16 18v2"/>', facade:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16M12 3v18"/>',
-    brush:'<path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M13.5 7.5l3 3"/>', brick:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/>',
-    tree:'<path d="M12 21v-6M7 15a5 5 0 1110 0z"/>', lift:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9.5 9l2.5-2.5L14.5 9M9.5 15l2.5 2.5 2.5-2.5"/>',
-    drop:'<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>', earth:'<path d="M3 19h18M5 19l4-8h6l4 8M9 11l1-5h4l1 5"/>',
-    door:'<path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M4 21h16"/><circle cx="14.5" cy="12" r=".9"/>', fire:'<path d="M12 21a6 6 0 006-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7 10 6 12.5 6 15a6 6 0 006 6z"/>',
-    pipe:'<path d="M4 9h7a2 2 0 012 2v9M4 5h9a6 6 0 016 6v9"/>', ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>'
+    bolt:'lightning', wrench:'wrench',
+    beam:'crane-tower', facade:'grid-nine',
+    brush:'paint-brush', brick:'wall',
+    tree:'tree', lift:'elevator',
+    drop:'drop', earth:'shovel',
+    door:'door', fire:'fire',
+    pipe:'pipe', ruler:'ruler'
   };
   const DISC_DEF = [
     {t:'برق', k:'برق الکتر', h:46, i:'bolt'}, {t:'تأسیسات مکانیکی', k:'مکانیک تأسیسات تاسیسات لوله گاز تهویه سرمایش گرمایش', h:200, i:'wrench'},
@@ -19,7 +19,7 @@
   ];
   function discList(){ let v = ''; try{ v = window.pmRule ? window.pmRule('disc.cfg', '') : ''; }catch(e){} if(v){ try{ const a = typeof v === 'string' ? JSON.parse(v) : v; if(Array.isArray(a) && a.length) return a; }catch(e){} } return DISC_DEF; }
   window.discList = discList; window.DISC_SVG = DISC_SVG;
-  const discSvg = i => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (DISC_SVG[i] || DISC_SVG.ruler) + '</svg>';
+  const discSvg = i => icon(DISC_SVG[i] || DISC_SVG.ruler);
   function discFind(d){ const t = String(d || ''); if(!t) return null; const L = discList();
     /* اول نام دقیق رشته (رشتهٔ تعیین‌شده برای پیمانکار)، بعد زودترین کلیدواژه در متن */
     let m = L.find(x => x.t === t.trim()); if(m) return m;

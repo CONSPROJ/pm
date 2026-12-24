@@ -116,7 +116,7 @@
         ? sec('تطبیق پیمانکار با طرف قرارداد', pend.length, pend.map(mxPendHtml).join(''))
           + sec('املای تکراری یک نام', au.nc, au.clusters)
           + sec('یک نام با چند تخصص', au.nm, au.multi)
-        : '<div class="mx-done"><span>✓</span><b>صف بررسی خالی است</b><small>همهٔ نام‌های پیمانکاران با طرف قرارداد تطبیق دارند و نام تکراری مشکوکی نیست.</small></div>';
+        : '<div class="mx-done"><span>' + icon('check') + '</span><b>صف بررسی خالی است</b><small>همهٔ نام‌های پیمانکاران با طرف قرارداد تطبیق دارند و نام تکراری مشکوکی نیست.</small></div>';
     }else if(sub === 'dir') body = mxDirHtml();
     else if(sub === 'dec') body = decidedListHtml();
     else body = manualMatchHtml();
@@ -354,7 +354,7 @@
       body = nSug
         ? (sug.pairs.length ? '<div class="kx-sh"><b>نام‌های شبیه</b><span>' + toFa(sug.pairs.length) + '</span></div>' + sug.pairs.map(kxPairHtml).join('') : '')
           + (sug.multi.length ? '<div class="kx-sh"><b>یک نام، چند تخصص</b><span>' + toFa(sug.multi.length) + '</span></div>' + sug.multi.map(kxMultiHtml).join('') : '')
-        : '<div class="kx-done"><span>✓</span><b>پیشنهادی نمانده است</b><small>همهٔ نام‌های شبیه بررسی شده‌اند. برای ویرایش هر پیمانکار به زبانهٔ «پرونده‌ها» بروید.</small></div>';
+        : '<div class="kx-done"><span>' + icon('check') + '</span><b>پیشنهادی نمانده است</b><small>همهٔ نام‌های شبیه بررسی شده‌اند. برای ویرایش هر پیمانکار به زبانهٔ «پرونده‌ها» بروید.</small></div>';
     }else{
       const q = String(kxState.q || '').trim();
       const f = kxState.f;

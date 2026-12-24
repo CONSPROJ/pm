@@ -120,11 +120,7 @@
 
   /* خروجی دفتر فنی: یک دکمهٔ بسته؛ با زدنش انتخاب بخش و نوع فایل باز می‌شود */
   function admExportBarHtml(){
-    return '<div class="adm-xwrap">'
-      + '<button type="button" class="adm-xtg" data-admxtg="1" aria-expanded="false" aria-label="اکسل: خروجی و ورود" title="اکسل: خروجی و ورود">'
-      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>اکسل</span><i>▾</i></button>'
-      + '<div class="adm-xbar" hidden>'
-      +   '<b class="adm-xh">خروجی گرفتن از</b>'
+    return '<div class="adm-xwrap"><button type="button" class="adm-xtg" data-admxtg="1" aria-expanded="false" aria-label="اکسل: خروجی و ورود" title="اکسل: خروجی و ورود">' + icon('download-simple') + '<span>اکسل</span><i>▾</i></button><div class="adm-xbar" hidden><b class="adm-xh">خروجی گرفتن از</b>'
       /* انتخاب بخش با کپسول، نه فهرست کشویی */
       +   '<span class="adm-xchips" role="radiogroup" aria-label="بخش خروجی">'
       +     [['all', 'همهٔ بخش‌ها']].concat(ADM_ORDER.map(k => [k, KIND_LABEL[k]])).map(([k, lb]) =>
@@ -138,8 +134,7 @@
       +     PDF_ICON + '<span>PDF<small>نسخهٔ چاپی با سربرگ</small></span></button>'
       +   '</span>'
       /* ورود از اکسل داخل همین منو (یک دکمه به‌جای دو دکمه در نوار) */
-      +   '<button type="button" class="adm-xin2" data-xlhub="doc:cur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>ورود از اکسل<small>افزودن گروهی موارد از فایل</small></span></button>'
-      + '</div></div>';
+      +   '<button type="button" class="adm-xin2" data-xlhub="doc:cur">' + icon('upload-simple') + '<span>ورود از اکسل<small>افزودن گروهی موارد از فایل</small></span></button></div></div>';
   }
   document.addEventListener('click', e => {
     const c = e.target.closest('.adm-xchip');

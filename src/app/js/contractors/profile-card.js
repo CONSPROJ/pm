@@ -88,7 +88,7 @@
     return '<div class="cpp"><div class="rc-title">افراد' + '<span class="n">' + toFa(L.length) + '</span>' + (totSh ? '<small style="margin-inline-start:auto;font-weight:600;color:var(--muted)">جمع سهم ' + toFa(Math.round(totSh * 100) / 100) + '٪</small>' : '') + '</div><div class="cpp-l">'
       + L.slice().sort((a, b) => (+b.sh || 0) - (+a.sh || 0)).map(x => '<div class="cpp-r"><i>' + esc(String(x.n || x.r || '؟').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').charAt(0)) + '</i><span><b>' + esc(x.n || '—') + '</b><small>' + esc(x.r || 'نماینده') + '</small></span>'
         + (x.sh ? '<em>' + toFa(x.sh) + '٪</em>' : '')
-        + (tel && x.p ? '<a href="tel:' + esc(telOf(x.p)) + '" title="' + esc(toFa(x.p)) + '" aria-label="تماس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>' : '')
+        + (tel && x.p ? '<a href="tel:' + esc(telOf(x.p)) + '" title="' + esc(toFa(x.p)) + '" aria-label="تماس">' + icon('phone') + '</a>' : '')
         + '</div>').join('') + '</div></div>';
   }
   function ctPartyHtml(name){
@@ -198,7 +198,7 @@
   }
   function ctEmpSharesHtml(name){
     const {own} = ctEmpParts();
-    if(!own.length) return '<div class="esh-empty"><span class="esh-eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><b>هنوز سهم کارفرمایی ثبت نشده</b><small>در پروندهٔ هر کارفرما «جایگاه» را «صاحب‌کار» بگذارید و درصد سهمش را در بخش «سهام» بنویسید؛ نمودار سهم‌ها همین‌جا ساخته می‌شود.</small></div>';
+    if(!own.length) return '<div class="esh-empty"><span class="ict l esh-eic">' + icon('chart-pie-slice') + '</span><b>هنوز سهم کارفرمایی ثبت نشده</b><small>در پروندهٔ هر کارفرما «جایگاه» را «صاحب‌کار» بگذارید و درصد سهمش را در بخش «سهام» بنویسید؛ نمودار سهم‌ها همین‌جا ساخته می‌شود.</small></div>';
     const tot = own.reduce((t, x) => t + x.sh, 0), amt = own.reduce((t, x) => t + x.sa, 0);
     let ed = false; try{ ed = canAny('ctr.contact'); }catch(e){}
     return '<div class="cf emp-sh"><div class="rc-title">سهم کارفرمایان<span class="n">' + toFa(own.length) + '</span><small style="margin-inline-start:auto;font-weight:600;color:var(--muted)">جمع ' + toFa(Math.round(tot * 100) / 100) + '٪' + (amt ? ' · ' + esc(shTmn(amt)) : '') + '</small></div>'
@@ -250,7 +250,7 @@
     if(on) f.dataset.k = k; else delete f.dataset.k;
     const n = on ? f.querySelectorAll('.cff.k-' + k).length : f.querySelectorAll('.cff').length;
     let h = pn.querySelector('.cff-fl'); if(!h){ h = document.createElement('div'); h.className = 'cff-fl'; f.parentNode.insertBefore(h, f); }
-    h.innerHTML = on ? '<span>فقط <b>' + esc((t.querySelector('u') || {}).textContent || '') + '</b> · ' + toFa(n) + ' سند</span><button type="button" data-cffclr="1">نمایش همه ✕</button>' : ''; h.hidden = !on;
+    h.innerHTML = on ? '<span>فقط <b>' + esc((t.querySelector('u') || {}).textContent || '') + '</b> · ' + toFa(n) + ' سند</span><button type="button" data-cffclr="1">نمایش همه ' + icon('x') + '</button>' : ''; h.hidden = !on;
   }, true);
   /* کاشی سند در خلاصه ← زبانهٔ اسناد با همان فیلتر */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.rc-docs [data-rctile^="d-"]'); if(!t) return; e.preventDefault(); e.stopPropagation();
@@ -315,7 +315,7 @@
     if(!P.length) return;
     P.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
     const N = 7, S = P.slice(0, N), cap = x => [x.d ? toFa(x.d) : '', x.z].filter(Boolean).join(' · ');
-    const play = '<span class="ph-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>';
+    const play = '<span class="ph-play" aria-hidden="true">' + icon('play') + '</span>';
     pane.insertAdjacentHTML('beforeend', '<section class="ct-phs"><div class="rc-title">تصاویر کار<small>' + toFa(P.length) + ' تصویر در این بازه</small></div>'
       + '<div class="ct-phg" data-fvl="' + esc(P.map(x => x.a.full).join('\n')) + '" data-fvtitle="' + esc(name) + '">'
       + S.map((x, i) => '<button type="button" class="ct-ph' + (i ? '' : ' cv') + (x.v ? ' vid' : '') + '" data-fv="' + i + '" title="' + esc(cap(x)) + '">'
@@ -327,8 +327,8 @@
   /* نمای کلی کارفرما و مشاور/طراح: همان قالب نمای کلی پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
      کارفرما: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها. مشاور/طراح: زمان بررسی، نتیجه‌ها، صف، چرخهٔ اصلاح، تحویل رشته‌ها */
   const PX_DIM = {
-    emp: [['resp', 'پاسخ‌گویی', '#7a5bb0'], ['pay', 'پرداخت', '#d89a2b'], ['obl', 'تعهدات', '#2f7fa8']],
-    cons: [['speed', 'سرعت بررسی', '#7a5bb0'], ['qual', 'نتیجهٔ بررسی', '#2f9a6a'], ['queue', 'صف فعلی', '#e5484d'], ['dlv', 'تحویل نقشه‌ها', '#2f7fa8']]
+    emp: [['resp', 'پاسخ‌گویی', 'var(--hs-violet)'], ['pay', 'پرداخت', 'var(--hs-gold)'], ['obl', 'تعهدات', 'var(--hs-blue)']],
+    cons: [['speed', 'سرعت بررسی', 'var(--hs-violet)'], ['qual', 'نتیجهٔ بررسی', 'var(--hs-green)'], ['queue', 'صف فعلی', 'var(--hs-red)'], ['dlv', 'تحویل نقشه‌ها', 'var(--hs-blue)']]
   };
   const pxClamp = v => Math.max(0, Math.min(100, Math.round(v)));
   const pxMonth = d => { const s = String(toEn ? toEn(d || '') : d || '').replace(/-/g, '/'); const m = s.match(/(\d{4})\/(\d{1,2})/); return m ? m[1] + '/' + ('0' + m[2]).slice(-2) : ''; };
@@ -420,7 +420,7 @@
           + '<div class="pp-kp"><div><small>جمع صورت وضعیت‌ها</small><b>' + ppM(D.billed) + '</b></div><div><small>پرداخت‌شده</small><b>' + ppM(D.paid) + '</b></div><div><small>مانده</small><b class="' + (D.billed - D.paid > 0 ? 'wr' : '') + '">' + ppM(Math.max(0, D.billed - D.paid)) + '</b></div><div><small>صورت وضعیت پرداخت‌نشده</small><b>' + toFa(D.unpaid) + '</b></div></div>'
           : '<div class="pp-emp">صورت وضعیتی در پروژه ثبت نشده.</div>'); }
       { const O = D.obl.slice().sort((a, b) => (a.ok - b.ok) || (b.late - a.late));
-        h += sec('obl', 'تعهدات کارفرما از صورتجلسه‌ها', D.obl.length ? toFa(D.obl.filter(x => x.ok).length) + ' از ' + toFa(D.obl.length) + ' بند انجام شده' : '', O.length ? '<div class="pp-ls">' + O.slice(0, 10).map(x => '<div class="pp-dc" data-ppdoc="minute|' + esc(x.id || '') + '"><span>' + (x.ok ? '✓ ' : '') + esc(String(x.t).slice(0, 80)) + '</span><em class="' + (x.ok ? '' : x.late ? 'al' : 'wr') + '">' + (x.ok ? 'انجام شد' : x.late ? toFa(x.late) + ' روز تأخیر' : (x.due ? 'موعد ' + esc(toFa(x.due)) : 'باز')) + '</em></div>').join('') + '</div>' : '<div class="pp-emp">بندی از صورتجلسه‌ها به نام کارفرما ثبت نشده.</div>'); }
+        h += sec('obl', 'تعهدات کارفرما از صورتجلسه‌ها', D.obl.length ? toFa(D.obl.filter(x => x.ok).length) + ' از ' + toFa(D.obl.length) + ' بند انجام شده' : '', O.length ? '<div class="pp-ls">' + O.slice(0, 10).map(x => '<div class="pp-dc" data-ppdoc="minute|' + esc(x.id || '') + '"><span>' + (x.ok ? icon('check') + ' ' : '') + esc(String(x.t).slice(0, 80)) + '</span><em class="' + (x.ok ? '' : x.late ? 'al' : 'wr') + '">' + (x.ok ? 'انجام شد' : x.late ? toFa(x.late) + ' روز تأخیر' : (x.due ? 'موعد ' + esc(toFa(x.due)) : 'باز')) + '</em></div>').join('') + '</div>' : '<div class="pp-emp">بندی از صورتجلسه‌ها به نام کارفرما ثبت نشده.</div>'); }
     }else{
       { const mx = Math.max(1, ...D.hist.map(b => b[1]));
         if(D.done.length) h += sec('hist', 'زمان بررسی هر سند', D.avg != null ? 'میانگین ' + toFa(D.avg) + ' روز در ' + toFa(D.done.length) + ' بررسی' : '', D.done.length ? '<div class="px-hist">' + D.hist.map(b => '<div><b>' + toFa(b[1]) + '</b><span><i class="' + (b[2] >= 15 ? 'al' : b[2] >= 8 ? 'wr' : '') + '" style="height:' + (b[1] / mx * 100).toFixed(0) + '%"></i></span><small>' + b[0] + ' روز</small></div>').join('') + '</div>' : '<div class="pp-emp">هنوز بررسی تمام‌شده‌ای ثبت نشده.</div>'); }
@@ -438,7 +438,7 @@
     const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
     const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
     let H = ''; try{ H = pxHtml(pxData(name)); }catch(e){ return; }
-    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>نمای کلی</button>');
+    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass">' + icon('identification-card', 'tbi') + 'نمای کلی</button>');
     const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = H;
     const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
     try{ ppDetailize(sp, pn); ppTabNames(tabs); }catch(e){}
@@ -489,8 +489,8 @@
       /* پروندهٔ پیمانکار و (برای مشاور و کارفرما) دکمهٔ تماس، کنار دکمهٔ بستن؛ بخش یادداشت پایین کارت حذف شد */
       /* دکمهٔ تماس برای همه (پیمانکار، مشاور، کارفرما) در یک جا: سربرگ پنجره */
       +   (function(){ try{ return ctcMiniHtml(name); }catch(e){ return ''; } })()
-      +   (function(){ try{ return can('ctr.contact') ? '<button type="button" class="ico-btn ct-hfile" data-ctcedit="' + esc(name) + '" title="پروندهٔ پیمانکار: نام، قراردادها و تماس" aria-label="پروندهٔ پیمانکار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9.5" cy="11" r="2.3"/><path d="M6 16.5c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6M15 10h3M15 13.5h3"/></svg></button>' : ''; }catch(e){ return ''; } })()
-      +   '<button type="button" class="ico-btn" data-ctx aria-label="بستن" title="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+      +   (function(){ try{ return can('ctr.contact') ? '<button type="button" class="ico-btn ct-hfile" data-ctcedit="' + esc(name) + '" title="پروندهٔ پیمانکار: نام، قراردادها و تماس" aria-label="پروندهٔ پیمانکار">' + icon('identification-card') + '</button>' : ''; }catch(e){ return ''; } })()
+      +   '<button type="button" class="ico-btn" data-ctx aria-label="بستن" title="بستن">' + icon('x', 'xi') + '</button></div>'
       + (als.length
           ? '<div class="ct-alias2" data-ctalx="1" role="button" tabindex="0" title="نام‌هایی که در گزارش‌ها برای همین پیمانکار نوشته شده">با نام‌های' + (als.length > 1 ? ' (' + toFa(als.length) + ')' : '') + ': ' + als.map(a => esc(a)).join('، ') + '</div>'
           : '')
@@ -561,8 +561,8 @@
       if(v){ hd2.appendChild(v); ov2.appendChild(hd2); } if(k) ov2.appendChild(k);
       sm.insertBefore(ov2, sm.firstChild);
       /* آیکون زبانه‌ها */
-      const TI = {sum:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', work:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', fin:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>', docs:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'};
-      sp.querySelectorAll(':scope > .hr-tabs > [data-hrtab]').forEach(b => { const d = TI[b.dataset.hrtab]; if(d && !b.querySelector('svg.tbi')) b.insertAdjacentHTML('afterbegin', '<svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'); });
+      const TI = {sum:'squares-four', work:'chart-bar', fin:'wallet', docs:'file-text'};
+      sp.querySelectorAll(':scope > .hr-tabs > [data-hrtab]').forEach(b => { const d = TI[b.dataset.hrtab]; if(d && !b.querySelector('svg.tbi')) b.insertAdjacentHTML('afterbegin', icon(d, 'tbi')); });
     };
     /* مشاور و کارفرما گزارش کارگاهی ندارند: کارتشان بی‌درنگ ساخته می‌شود، بی انتظار برای دریافت گزارش‌ها */
     {

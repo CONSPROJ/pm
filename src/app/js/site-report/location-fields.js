@@ -72,7 +72,7 @@
     const L = fs.map(k => (slFloorByLabel(k) || {label: k}).label);
     return L.length > 2 ? esc(L.slice(0, 2).join('، ')) + ' <u>+' + toFa(L.length - 2) + '</u>' : esc(L.join('، '));
   }
-  const SL_FI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14"/></svg>';
+  const SL_FI = icon('stairs');
   /* HTML: طبقه (چندانتخابی) + محل + محل جزء + خانهٔ پنهانِ «محل کارکرد» */
   function slHtml(zoneCls, subCls, zone, sub, idz, idp, opt){
     const P = slParse(zone), multi = !!(opt && opt.multi), M = multi ? slSubSplit(P.l1) : [], unit = !!subCls && (multi ? M.length === 1 && slIsUnit(P.fs, M[0]) : slIsUnit(P.fs, P.l1));

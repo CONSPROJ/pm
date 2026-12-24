@@ -5,7 +5,7 @@
   function rangeDailyListHtml(rows){ let h = ''; if(!rows || !rows.length) return ''; try{
       const ctrs = Array.from(new Set(rows.map(r => String(pick(r,F.contractor) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
       const R2 = rows.slice().sort((a, b) => String(pick(b,F.date) || '').localeCompare(String(pick(a,F.date) || '')));
-      h += '<div class="td-sh" id="secRangeDaily"><span class="ic">' + (TD_I.mach ? TD_I.mach : '') + '</span><h3>گزارش‌های روزانه</h3><span class="n">' + toFa(R2.length) + '</span></div>'
+      h += '<div class="td-sh" id="secRangeDaily"><span class="ict m ic">' + (TD_I.mach ? TD_I.mach : '') + '</span><h3>گزارش‌های روزانه</h3><span class="n">' + toFa(R2.length) + '</span></div>'
         + '<div class="rdl"><div class="rdl-f"><select data-rdlctr="1"><option value="">همهٔ پیمانکاران</option>' + ctrs.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>'
         + '<input type="search" data-rdlq="1" placeholder="جست‌وجو: طبقه، محل، شرح کار…" autocomplete="off"></div>'
         + '<div class="rdl-l">' + R2.map(r => { const c = String(pick(r,F.contractor) || '').trim(), os = +toEn(String(pick(r,F.ostad) || 0)) || 0, sh = +toEn(String(pick(r,F.shagerd) || 0)) || 0, z = [pick(r,F.zone), pick(r,F.sub)].filter(Boolean).join(' › ');
@@ -181,7 +181,7 @@
           + (iL.length ? '<div class="rpd-iss"><b>موانع این روز</b>' + iL.map(r => '<span><i></i>' + esc(pick(r,I.text) || '') + (pick(r,I.zone) ? '<small>' + esc(pick(r,I.zone)) + '</small>' : '') + '</span>').join('') + '</div>' : '')
           + '</div></details>'; }).join('');
       const nDays = keys.filter(d => byD.get(d).length).length;
-      return '<div class="td-sh" id="secRangeDaily"><span class="ic">' + (TD_I.mach ? TD_I.mach : '') + '</span><h3>گزارش‌های دوره</h3><span class="n">' + toFa(rows.length) + '</span></div>'
+      return '<div class="td-sh" id="secRangeDaily"><span class="ict m ic">' + (TD_I.mach ? TD_I.mach : '') + '</span><h3>گزارش‌های دوره</h3><span class="n">' + toFa(rows.length) + '</span></div>'
         + '<div class="rdl rpd"><div class="rpd-hd"><span>' + toFa(nDays) + ' روز گزارش‌شده از ' + toFa(keys.length) + ' روز · روی هر روز بزنید تا گزارشش باز شود</span>'
         + '<button type="button" class="rpd-all" data-rpdall="1">باز کردن همه</button></div>' + strip
         + '<div class="rdl-f"><select data-rdlctr="1"><option value="">همهٔ پیمانکاران</option>' + ctrs.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>'
@@ -246,7 +246,7 @@
       +   (iss.length
           ? issZ.map(([z, arr]) =>
               '<div class="subsec"><button type="button" class="subsec-head">'
-              + '<span class="ss-ico">📍</span><b' + zoneLinkAttr(z) + (zoneLinkAttr(z) ? ' class="zlnk"' : '') + '>' + esc(z) + '</b>'
+              + '<span class="ss-ico">' + icon('map-pin') + '</span><b' + zoneLinkAttr(z) + (zoneLinkAttr(z) ? ' class="zlnk"' : '') + '>' + esc(z) + '</b>'
               + '<span class="n">' + toFa(arr.length) + ' مورد</span>'
               + '<span class="ss-ar">▾</span></button>'
               + '<div class="subsec-body">'
@@ -287,7 +287,7 @@
               });
               const cl = Array.from(cm.entries()).sort((x,y) => y[1].men - x[1].men);
               return '<div class="subsec"><button type="button" class="subsec-head">'
-                + '<span class="ss-ico">📍</span><b>' + esc(z) + '</b>'
+                + '<span class="ss-ico">' + icon('map-pin') + '</span><b>' + esc(z) + '</b>'
                 + '<span class="n">' + toFa(m2) + ' نفر · ' + toFa(cl.length) + ' پیمانکار</span>'
                 + '<span class="ss-ar">▾</span></button>'
                 + '<div class="subsec-body">'
@@ -426,10 +426,7 @@
     }).join('');
     /* لغزندهٔ زمان: نیروی هر طبقه در هر روزِ بازه (برای دیدن جابه‌جایی نیرو بین طبقه‌ها) */
     window.__B2T = {days: DL, per: Object.fromEntries(Array.from(perFloor.entries()).map(([k, o]) => [k, Object.fromEntries(o.byDay)]))};
-    const tlHtml = DL.length >= 2 ? '<div class="b2-tl"><button type="button" class="b2-play" data-b2play aria-label="پخش روز به روز"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>'
-      + '<span class="b2-tlw"><span class="b2-tlp" style="width:100%"></span><input type="range" min="0" max="' + DL.length + '" value="' + DL.length + '" step="any" data-b2tl dir="ltr" aria-label="روز"></span>'
-      + '<span class="b2-tlv" data-b2tlv>کل بازه</span>'
-      + '<button type="button" class="b2-fsb" data-b2fs title="تمام‌صفحه" aria-label="تمام‌صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' : '';
+    const tlHtml = DL.length >= 2 ? '<div class="b2-tl"><button type="button" class="b2-play" data-b2play aria-label="پخش روز به روز">' + icon('play') + '</button><span class="b2-tlw"><span class="b2-tlp" style="width:100%"></span><input type="range" min="0" max="' + DL.length + '" value="' + DL.length + '" step="any" data-b2tl dir="ltr" aria-label="روز"></span><span class="b2-tlv" data-b2tlv>کل بازه</span><button type="button" class="b2-fsb" data-b2fs title="تمام‌صفحه" aria-label="تمام‌صفحه">' + icon('corners-out') + '</button></div>' : '';
 
     return '<div class="tcal bview open b2wrap" id="visualChart">'
       + '<button type="button" class="tcal-toggle">'
@@ -475,17 +472,9 @@
       + '</div></div>';
   }
 
-  const PDF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
-    + '<path d="M9 12v6M9 12h1.8a1.4 1.4 0 010 2.8H9"/><path d="M13.5 18v-6h1.6"/></svg>';
-  const XLS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
-    + '<path d="M9.5 12l5 6M14.5 12l-5 6"/></svg>';
-  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M9 9h11v11H9z"/><path d="M15 9V4H4v11h5"/></svg>';
+  const PDF_ICON = icon('file-pdf');
+  const XLS_ICON = icon('file-xls');
+  const COPY_ICON = icon('copy');
 
   // خروجی PDF و Excel فقط برای ادمین؛ کپی متن برای همه
   function exportBarHtml(idPdf, idXls, idCopy){
@@ -501,16 +490,12 @@
           + 'title="کپی متن گزارش" aria-label="کپی متن گزارش">' + COPY_ICON + '</button>' : '');
   }
 
-  const BLD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    + 'stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M4 21V6l8-3 8 3v15"/><path d="M4 21h16"/>'
-    + '<path d="M9 21v-4h6v4"/><path d="M8 9h2M14 9h2M8 13h2M14 13h2"/></svg>';
+  const BLD_ICON = icon('buildings');
 
   const TD_I = {
-    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M8 17h6"/></svg>',
-    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></svg>',
-    chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 4.6a3.2 3.2 0 010 6.2M18 20a6 6 0 00-2.5-4.9"/></svg>',
-    mach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="17.5" r="2.5"/><path d="M4 14V8h5l3 4h5.5a2.5 2.5 0 012.5 2.5V15"/></svg>',
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>'
+    warn:icon('warning'),
+    chart:icon('chart-bar'),
+    people:icon('users'),
+    mach:icon('crane'),
+    ok:icon('check-circle')
   };

@@ -15,8 +15,8 @@
   const TQ_TB_K = () => 'siteLogM.tqTabs.v1.' + nameKey(activeUserName() || '');
   const tqTabOff = () => { try{ return new Set(JSON.parse(localStorage.getItem(TQ_TB_K()) || '[]')); }catch(e){ return new Set(); } };
   const TQ_LANE_OF = {all: 'act', apv: 'act', late: 'due', soon: 'due', fol: 'fol', sent: 'wait'};
-  const TQ_COL_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
-  const TQ_KB_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>';
+  const TQ_COL_I = icon('sliders-horizontal');
+  const TQ_KB_I = icon('kanban');
   /* tab: «kb» (کانبان کارها) یا یکی از ابزارها؛ more: ستون‌های بازشده */
   const tqSt = {tab: 'kb', more: {}, cat: {}, cfg: false};
   /* زمینهٔ هر بار ساختن خانه (homeRender پر می‌کند): گروه‌ها، آمار کارها، و اینکه صف در چیدمان هست یا نه */
@@ -34,7 +34,7 @@
     const I = [], mk = nameKey(activeUserName()), now0 = new Date(); now0.setHours(0, 0, 0, 0);
     const ttl = r => { const t0 = String(pick(r,T.title) || '').trim(); return t0 || 'بدون عنوان'; };
     const kindL = r => (r.__admKind && KIND_LABEL[r.__admKind]) || (function(){ try{ return taskGroupOf(r) || ''; }catch(e){ return ''; } })() || 'فعالیت';
-    const kindI = r => (r.__admKind && typeof KIND_ICON !== 'undefined' && KIND_ICON[r.__admKind]) || HM_I.task || HM_I.clock;
+    const kindI = r => secI(r.__admKind || 'tasks');
     /* موعد کوتاه («۲۶ آذر»)؛ سال فقط وقتی سال جاری نیست، تا در سر کارت بریده نشود */
     const durS = d => faDur(d).split(' و ')[0];   /* «۱۱ ماه» نه «۱۱ ماه و ۱۵ روز»: نشان کارت کوتاه می‌ماند */
     const dueS = d => { try{ const p = faParts(normDate(d)), t = faParts(todayShamsi()); return toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] + (p[0] !== t[0] ? ' ' + toFa(p[0]) : ''); }catch(e){ return toFa(d); } };
@@ -167,7 +167,7 @@
     try{ if(tabOk('view')){
       const R0 = Array.from(document.querySelectorAll('#viewKindCaps .kcap.rk[data-kind]')).filter(b => { const k = H3_RKP[b.dataset.kind]; return k && !b.hidden && b.style.display !== 'none' && (typeof can !== 'function' || can(k)); });
       const rows = R0.map(b => { const t = (b.querySelector('.rk-tx b') || {}).textContent || '', sm = (b.querySelector('.rk-tx small') || {}).textContent || '';
-        return '<button type="button" class="h3-td rk-r" data-h3rep="' + esc(b.dataset.kind) + '"><span class="h3-tdi">' + ((b.querySelector('.rk-ic') || {}).innerHTML || HM_I.chart) + '</span><span class="h3-tdx"><b>' + esc(t) + '</b><small>' + esc(sm) + '</small></span><span class="h3-tdb">باز کردن</span></button>'; });
+        return '<button type="button" class="h3-td rk-r" data-h3rep="' + esc(b.dataset.kind) + '"><span class="ict m h3-tdi">' + secI('v:' + b.dataset.kind) + '</span><span class="h3-tdx"><b>' + esc(t) + '</b><small>' + esc(sm) + '</small></span><span class="h3-tdb">باز کردن</span></button>'; });
       if(rows.length && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) X.push({k: 'rp', ic: 'rp', t: 'گزارش‌گیری', s: 'گزارش‌های پروژه', n: 0, body: '<div class="h3-tds">' + rows.join('') + '</div>'});
     } }catch(e){}
     return X;
@@ -183,7 +183,7 @@
       const P = x.pp && x.pp.n ? x.pp : x.who ? {l: '', n: x.who} : null, pn = P ? String(P.n).trim() : '';
       const pnS = pn.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '');
       return '<div class="tq-r tqt-' + x.tone + '"><button type="button" class="tq-rm" title="' + tt + '" ' + act + '>'
-        + '<span class="tq-rh"><span class="tq-ri">' + x.ic + '</span><small class="tq-rk">' + x.sub + '</small>' + (x.chip ? '<em class="tq-c ' + x.chip.c + '">' + x.chip.t + '</em>' : '') + '</span>'
+        + '<span class="tq-rh"><span class="ict xs tq-ri">' + x.ic + '</span><small class="tq-rk">' + x.sub + '</small>' + (x.chip ? '<em class="tq-c ' + x.chip.c + '">' + x.chip.t + '</em>' : '') + '</span>'
         + '<b class="tq-rt">' + x.t + '</b></button>'
         + '<span class="tq-ra">' + (P ? '<span class="tq-rp">' + avatarHtml(pn, 'sm', true) + '<span class="tq-rpn">' + (P.l ? '<i>' + P.l + '</i>' : '') + '<b title="' + esc(pn) + '">' + esc(pnS) + '</b></span></span>' : '<span class="tq-rp"></span>')
         + (x.pty ? '<span class="tq-rpt" title="' + esc('طرف قرارداد: ' + x.pty) + '">' + avatarHtml(x.pty, 'sm', true) + '</span>' : '')
@@ -247,13 +247,13 @@
     if(d.tqall){ try{ pushNavBack('خانه', () => switchTab('home')); }catch(e){} gotoAdminItem(d.tqall, ''); }
   }
   const H3_SEG_I = {
-    ap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
-    td: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    pr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/></svg>',
-    rp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    hse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
-    prc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>',
-    sc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/></svg>'};
+    ap: icon('check-circle'),
+    td: icon('clock'),
+    pr: icon('sort-ascending'),
+    rp: icon('chart-bar'),
+    hse: icon('first-aid-kit'),
+    prc: icon('shopping-cart-simple'),
+    sc: icon('squares-four')};
   /* خط وضعیت هر مورد، مثل اعلان‌ها: الان دست کیست و چند وقت، و موعدش */
   function h3WhoLine(x){
     try{

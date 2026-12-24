@@ -592,9 +592,7 @@
   function alertFlagHtml(id, reason, hot){
     if(!reason) return '';
     return '<button type="button" class="nudge-flag' + (hot ? ' hot' : '') + '" data-alert="' + esc(id) + '" '
-      + 'title="' + esc(reason) + ' — برای بستن تا پایان امروز کلیک کنید">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
-      + 'stroke-linecap="round"><path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></button>';
+      + 'title="' + esc(reason) + ' — برای بستن تا پایان امروز کلیک کنید">' + icon('exclamation-mark') + '</button>';
   }
 
   let notifAt = 0, notifTry = 0;

@@ -185,18 +185,18 @@
   const axShTxt = sh => '<span dir="ltr">' + esc(toFa(sh.s) + '–' + toFa(sh.e)) + '</span>';
   const axFltOk = (f, c) => !f || (f === 'pr' ? ['ok', 'late', 'in', 'warn'].indexOf(c) !== -1 : f === 'lv' ? ['lv', 'ms'].indexOf(c) !== -1 : f === 'ab' ? ['ab', 'none'].indexOf(c) !== -1 : f === c);
   const AXI = {
-    in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4M14 12H4"/></svg>',
-    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16l4-4-4-4M19 12H9"/></svg>',
-    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
-    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
-    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>',
-    pr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg>'
+    in: icon('sign-in'),
+    out: icon('sign-out'),
+    prev: icon('caret-right'),
+    next: icon('caret-left'),
+    del: icon('trash'),
+    note: icon('pencil-simple'),
+    clock: icon('clock'),
+    users: icon('users'),
+    gear: icon('gear'),
+    cal: icon('calendar-blank'),
+    dl: icon('download-simple'),
+    pr: icon('printer')
   };
   /* ---- کارت «حضور من» (att.self) ---- */
   function axSelfHtml(){
@@ -328,7 +328,7 @@
       + '<button type="button" ' + attr + '="1" aria-label="روز بعد">' + AXI.next + '</button>'
       + (isT ? '' : '<button type="button" class="ax-tdy" ' + attr + '="0">امروز</button>') + '</div>';
   }
-  const axTools = (md, ph, ex) => '<div class="ax-tools"><label class="ax-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" class="atn-q" data-atnq="' + md + '" placeholder="' + ph + '" value="' + esc(atn.q) + '"></label>'
+  const axTools = (md, ph, ex) => '<div class="ax-tools"><label class="ax-q">' + icon('magnifying-glass') + '<input type="search" class="atn-q" data-atnq="' + md + '" placeholder="' + ph + '" value="' + esc(atn.q) + '"></label>'
     + (axUnits().length ? '<select data-nons class="ax-us" data-axunit aria-label="واحد"><option value="">همهٔ واحدها</option>' + axUnits().map(u => '<option' + (u === atn.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select>' : '') + (ex || '') + '</div>';
   window.attRender = async function(){
     const A0 = document.getElementById('attArea'); if(!A0) return;
@@ -348,7 +348,7 @@
     if(atn.tab === 'day') main = '<section class="ax-card"><div class="ax-h"><div class="ax-tt"><b>' + esc(axLong(d)) + '</b>' + (isT ? '<small>امروز · <span class="ax-clk">' + esc(toFa(attNow())) + '</span></small>' : '') + '</div>' + axDateNav(d, 'data-atnrd') + '</div>'
       /* ۸۶۲ — ایستگاه QR دیگر یک جعبهٔ تبلیغی بزرگ نیست؛ یک دکمهٔ کنار جست‌وجو (مثل دکمهٔ ساختن در بقیهٔ بخش‌ها) */
       + axDayHtml(d, 'rec', axTools('rec', 'جست‌وجوی نام، سمت، کد…', isT && axqCanSt() ? '<button type="button" class="wh-pb ax-qrb" data-axqrst="1" title="این دستگاه را در ورودی کارگاه بگذارید؛ پرسنل با دوربین گوشی اسکن می‌کنند">' + AXQ_I.qr + '<span>ایستگاه QR</span></button>' : '')) + '</section>';
-    else if(atn.tab === 'ppl') main = '<section class="ax-card">' + axTools('rec', 'جست‌وجوی نام، سمت، واحد…', attCanP() && axStaff().length ? '<button type="button" class="wh-pb ax-qrb' + (atn.addOpen ? ' on' : '') + '" data-axaddtg="1" aria-expanded="' + (atn.addOpen ? 'true' : 'false') + '">' + (atn.addOpen ? '<span>بستن فرم</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg><span>افزودن نفر</span>') + '</button>' : '') + axPplHtml() + '</section>';
+    else if(atn.tab === 'ppl') main = '<section class="ax-card">' + axTools('rec', 'جست‌وجوی نام، سمت، واحد…', attCanP() && axStaff().length ? '<button type="button" class="wh-pb ax-qrb' + (atn.addOpen ? ' on' : '') + '" data-axaddtg="1" aria-expanded="' + (atn.addOpen ? 'true' : 'false') + '">' + (atn.addOpen ? '<span>بستن فرم</span>' : icon('plus') + '<span>افزودن نفر</span>') + '</button>' : '') + axPplHtml() + '</section>';
     else if(atn.tab === 'cfg') main = '<section class="ax-card">' + axCfgHtml() + axqCfgHtml() + '</section>';
     if(HD) HD.hidden = !tabs.length;
     if(TB){ const th = axTabsHtml(tabs); if(TB.__h !== th){ TB.innerHTML = th; TB.__h = th; } }
@@ -365,7 +365,7 @@
         s.cells.push({c: k, t: (c.r.i ? toFa(c.r.i) : '') + (c.r.o ? '–' + toFa(c.r.o) : '') + ' ' + c.st.t + (c.r.n ? ' · ' + c.r.n : '')}); });
       return {x, s}; });
     const LT = {ok: '✓', late: 'ت', in: '•', warn: '!', lv: 'م', ms: 'ء', ab: 'غ', off: '', none: '', fut: ''};
-    const legend = '<div class="ax-lg"><span><i class="ok">✓</i>حاضر</span><span><i class="late">ت</i>تأخیر</span><span><i class="warn">!</i>بی‌خروج</span><span><i class="lv">م</i>مرخصی</span><span><i class="ms">ء</i>مأموریت</span><span><i class="ab">غ</i>غایب</span><span><i class="off"></i>تعطیل</span></div>';
+    const legend = '<div class="ax-lg"><span><i class="ok">' + icon('check') + '</i>حاضر</span><span><i class="late">ت</i>تأخیر</span><span><i class="warn">!</i>بی‌خروج</span><span><i class="lv">م</i>مرخصی</span><span><i class="ms">ء</i>مأموریت</span><span><i class="ab">غ</i>غایب</span><span><i class="off"></i>تعطیل</span></div>';
     return legend + '<div class="ax-mx"><table><thead><tr><th class="nm">نام</th>' + '<th class="sm">حضور</th><th class="sm">تأخیر</th><th class="sm">مرخصی</th><th class="sm">مأموریت</th><th class="sm">غیبت</th><th class="sm w">کارکرد</th><th class="sm w">اضافه‌کار</th>' + days.map(dd => { const w = axWd(dd); return '<th class="' + (axOff(dd) ? 'off' : '') + (dd === T ? ' td' : '') + '"><b>' + toFa(+dd.slice(8)) + '</b><small>' + AX_WD[w].slice(0, 1) + '</small></th>'; }).join('')
       + '</tr></thead><tbody>'
       + S.map(({x, s}) => '<tr><th class="nm"><div class="ax-p">' + avatarHtml(x.n, 'sm') + '<div><b>' + esc(x.n) + '</b>' + (x.r ? '<small>' + esc(x.r) + '</small>' : '') + '</div></div></th>'

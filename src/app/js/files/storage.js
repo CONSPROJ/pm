@@ -42,7 +42,7 @@
     const mode = (k, t, d, ic) => '<label class="upc-m' + (c.mode === k ? ' on' : '') + '"><input type="radio" name="upcMode" value="' + k + '"' + (c.mode === k ? ' checked' : '') + '>'
       + '<span class="upc-mi">' + ic + '</span><span class="upc-mt"><b>' + t + '</b><small>' + d + '</small></span></label>';
     return '<div class="upc" data-mode="' + esc(c.mode) + '">'
-      + '<div class="upc-hero"><span class="upc-hi">' + UP_I.up + '</span><span><b>محل نگهداری فایل‌ها</b>'
+      + '<div class="upc-hero"><span class="ict upc-hi">' + UP_I.up + '</span><span><b>محل نگهداری فایل‌ها</b>'
       +   '<small>فایل‌هایی که از این به بعد در دفتر فنی پیوست می‌شوند کجا ذخیره شوند. فایل‌های قبلی سر جایشان می‌مانند.</small></span></div>'
       + '<div class="upc-modes">'
       +   mode('s3', 'فضای ابری S3 (پیشنهادی)', 'آروان، لیارا و…؛ حجم زیاد، فایل تا ۲ گیگ، خصوصی', UP_I.up)
@@ -114,16 +114,16 @@
     }
   });
   const UP_I = {
-    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V15"/></svg>',
-    dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7.5 11.5L12 16l4.5-4.5"/><path d="M5 20h14"/></svg>',
-    open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 19V7.5A1.5 1.5 0 015.5 6H10"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.1-8.1a3.3 3.3 0 014.7 4.7l-8.1 8.1a1.7 1.7 0 01-2.4-2.4l7.4-7.4"/></svg>',
-    cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 015.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0120 8.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-    retry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>',
-    prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-    next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>'
+    up:icon('upload-simple'),
+    dl:icon('download-simple'),
+    open:icon('arrow-square-out'),
+    x:icon('x'),
+    clip:icon('paperclip'),
+    cam:icon('camera'),
+    plus:icon('plus'),
+    retry:icon('arrows-clockwise'),
+    prev:icon('caret-right'),
+    next:icon('caret-left')
   };
   function attachList(val){
     return String(val || '').split(/\s*\n\s*|\s+(?=https?:\/\/|s3b?:)/).map(s => s.trim()).filter(s => /^(https?:\/\/|s3b?:[a-z]+\/)/.test(s)).map(u => {
@@ -220,7 +220,7 @@
       + '<div class="up-box" role="button" tabindex="0" aria-label="افزودن فایل">'
       +   '<input type="file" class="a-file" multiple hidden>'
       +   '<input type="file" class="a-file a-cam" accept="image/*" capture="environment" hidden>'
-      +   '<span class="up-ic">' + UP_I.up + '</span>'
+      +   '<span class="ict up-ic">' + UP_I.up + '</span>'
       +   '<span class="up-tx"><b>افزودن فایل</b><small class="up-hint2">بکشید و رها کنید، یا بچسبانید (Ctrl+V) · چند فایل با هم، هر کدام تا ' + upMaxTxt() + '</small>'
       +     '<small class="up-prog" hidden></small></span>'
       +   '<span class="up-acts"><button type="button" class="mini up-pick">انتخاب فایل</button>'
@@ -407,7 +407,7 @@
     if(!L.length) return '';
     const n = max || 4;
     return '<span class="ph-strip" data-fvl="' + esc(L.map(a => a.full).join('\n')) + '"' + (title ? ' data-fvtitle="' + esc(title) + '"' : '') + (meta ? ' data-fvmeta="' + window.fvMetaReg(meta) + '"' : '') + '>'
-      + L.slice(0, n).map((a, i) => '<button type="button" class="ph-s' + (ATT_KIND(a.ext) === 'vid' ? ' vid' : '') + '" data-fv="' + i + '" title="' + esc(a.name) + '">' + (ATT_KIND(a.ext) === 'vid' ? '<span class="ph-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>' : attThumb(a)) + '</button>').join('')
+      + L.slice(0, n).map((a, i) => '<button type="button" class="ph-s' + (ATT_KIND(a.ext) === 'vid' ? ' vid' : '') + '" data-fv="' + i + '" title="' + esc(a.name) + '">' + (ATT_KIND(a.ext) === 'vid' ? '<span class="ph-play" aria-hidden="true">' + icon('play') + '</span>' : attThumb(a)) + '</button>').join('')
       + (L.length > n ? '<button type="button" class="ph-s more" data-fv="' + n + '">+' + toFa(L.length - n) + '</button>' : '')
       + '</span>';
   }

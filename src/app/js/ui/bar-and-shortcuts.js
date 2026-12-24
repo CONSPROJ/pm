@@ -56,7 +56,7 @@
     if(!window.matchMedia) return; const mq = window.matchMedia('(max-width:1179px)');
     const sp = () => document.getElementById('spBtn');
     const ind = document.createElement('div'); ind.className = 'pull-s'; ind.setAttribute('aria-hidden', 'true');
-    ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><b>رها کنید برای جست‌وجو</b>';
+    ind.innerHTML = icon('magnifying-glass') + '<b>رها کنید برای جست‌وجو</b>';
     document.body.appendChild(ind);
     const TH = 92; let y0 = null, x0 = 0, k = 0, rd = false, on = false;
     const paint = () => { const v = Math.min(1, k); ind.style.opacity = v ? Math.min(1, v * 1.4) : 0; ind.style.transform = 'translateY(' + (-40 + v * 52) + 'px) scale(' + (.5 + v * .5) + ') rotate(' + (v * 90 - 90) + 'deg)'; };
@@ -97,7 +97,6 @@
   (function(){
     const bar = document.getElementById('tabBar'); if(!bar) return;
     const DEF = ['w:tasks', 'w:crew', 'w:wrk', 'a:statement', 'a:contract', 'w:prc', 'w:wh', 'v:time', 'w:qc', 'w:hse'];
-    const AC = {statement:'#2f6f8f', contract:'#b0631c', minute:'#b8456b', letter:'#2a8a6a', design:'#6d5bb5', archive:'#6b7a8c'};
     let box = null, rec = null, sig = '';
     const keyOf = b => b.dataset.sbws ? 'w:' + b.dataset.sbws : b.dataset.sbadm ? 'a:' + b.dataset.sbadm : b.dataset.sbview ? 'v:' + b.dataset.sbview : '';
     function paint(){
@@ -113,12 +112,12 @@
 
       const opn = k => { try{ return localStorage.getItem('siteLogM.sbqo.' + k) === '1'; }catch(e){ return false; } };
       box.classList.toggle('open', opn('q'));
-      const AR = '<svg class="sbq-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+      const AR = icon('caret-left', 'sbq-ar');
       box.innerHTML = top.length ? '<button type="button" class="sbq-h" data-sbqt="q">پرکاربرد' + AR + '</button><div class="sbq-g">' + top.map(k => { const b = items.get(k), sv = b.querySelector('svg'), em = b.querySelector('em');
           const lb = (b.querySelector('span') || b).textContent.replace(em ? em.textContent : '', '').trim();
-          const m = k[0] === 'w' ? (WS_MODS.find(x => x.k === k.slice(2)) || {}) : {}; const c = m.c || AC[k.slice(2)] || 'var(--vz1, #3d7fb0)';
+          const c = secC(k[0] === 'v' ? k : k.slice(2));
           const at = k[0] === 'w' ? 'data-sbws' : k[0] === 'a' ? 'data-sbadm' : 'data-sbview';
-          return '<button type="button" class="sbq-t" ' + at + '="' + esc(k.slice(2)) + '" style="--c:' + c + '" title="' + esc(lb) + '"><i>' + (sv ? sv.outerHTML : '') + '</i><span>' + esc(lb) + '</span>'
+          return '<button type="button" class="sbq-t" ' + at + '="' + esc(k.slice(2)) + '" style="--c:' + c + '" title="' + esc(lb) + '"><i class="ict s">' + (sv ? sv.outerHTML : '') + '</i><span>' + esc(lb) + '</span>'
             + (em && em.textContent.trim() ? '<em class="' + (em.classList.contains('hot') ? 'hot' : '') + '">' + esc(em.textContent.trim()) + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
       if(!rec){ rec = document.createElement('div'); rec.className = 'sbr'; }
       rec.classList.toggle('open', opn('r'));
@@ -128,7 +127,7 @@
       else{ if(!box.isConnected) bar.appendChild(box); if(!rec.isConnected) bar.appendChild(rec); }
       rec.innerHTML = R2.length ? '<button type="button" class="sbq-h" data-sbqt="r">اخیر<em>' + toFa(R2.length) + '</em>' + AR + '</button><div class="sbr-l">' + R2.map((x, i) => x.t === 'c'
           ? '<button type="button" class="sbr-i" data-sbrec="' + i + '"><span class="sbr-av">' + ctrAvaIn(x.n) + '</span><span class="sbr-tx"><b>' + esc(x.n) + '</b><small>پرونده</small></span></button>'
-          : '<button type="button" class="sbr-i" data-sbrec="' + i + '"><span class="sbr-av doc" style="--c:' + (AC[x.k] || '#6b7a8c') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sbr-tx"><b>' + esc(x.l || '') + '</b><small>' + esc(KIND_LABEL[x.k] || 'سند') + '</small></span></button>').join('') + '</div>' : '';
+          : '<button type="button" class="sbr-i" data-sbrec="' + i + '"><span class="sbr-av doc" style="--c:' + secC(x.k) + '">' + icon('file') + '</span><span class="sbr-tx"><b>' + esc(x.l || '') + '</b><small>' + esc(KIND_LABEL[x.k] || 'سند') + '</small></span></button>').join('') + '</div>' : '';
     }
     window.sbQuickPaint = () => { clearTimeout(bar.__qt); bar.__qt = setTimeout(paint, 80); };
     new MutationObserver(ms => { if(ms.some(m => !(box && box.contains(m.target)) && !(rec && rec.contains(m.target)))) window.sbQuickPaint(); }).observe(bar, {childList: true, subtree: true, characterData: true});

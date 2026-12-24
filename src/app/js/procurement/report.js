@@ -112,10 +112,7 @@
       const m = pyModal(), box = m.querySelector('.py');
       const L = payLogOf(row);
       const no = pick(row,AD.sNo), party = pick(row,AD.sParty) || pick(row,AD.sName) || '';
-      box.innerHTML = '<div class="rf-head"><span class="rf-hic py-hic">' + DECK_CAT_ICON['n-pay'] + '</span><div><b>ثبت پرداخت</b><small>صورت وضعیت' + (no ? ' ' + esc(toFa(no)) : '') + (party ? ' — ' + esc(party) : '') + '</small></div>'
-        + '<button type="button" class="tx-x" data-pyclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-        + '<div class="rf-body">'
-        + '<div class="py-kpi"><div><small>مبلغ صورت وضعیت</small><b>' + (amount ? esc(arToman(amount)) : '—') + '</b><u>تومان</u></div>'
+      box.innerHTML = '<div class="rf-head"><span class="ict rf-hic py-hic">' + DECK_CAT_ICON['n-pay'] + '</span><div><b>ثبت پرداخت</b><small>صورت وضعیت' + (no ? ' ' + esc(toFa(no)) : '') + (party ? ' — ' + esc(party) : '') + '</small></div><button type="button" class="tx-x" data-pyclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body"><div class="py-kpi"><div><small>مبلغ صورت وضعیت</small><b>' + (amount ? esc(arToman(amount)) : '—') + '</b><u>تومان</u></div>'
         +   '<div><small>پرداخت‌شده تا امروز</small><b>' + esc(arToman(prev) || '۰') + '</b><u>تومان</u></div>'
         +   '<div class="rest"><small>مانده</small><b>' + esc(arToman(rest) || '۰') + '</b><u>تومان</u></div></div>'
         + (L.length ? '<div class="py-hist"><h4>پرداخت‌های قبلی</h4>' + L.map((e, k) => '<div class="py-row"><i>' + toFa(k + 1) + '</i><span>' + esc(toFa(faDate(e.date) || e.date)) + '</span><b>' + esc(arToman(moneyNum(e.amount))) + ' تومان</b><small>' + esc(e.by || '') + '</small></div>').join('') + '</div>' : '')
@@ -163,8 +160,7 @@
     return '<div class="pye-r" data-by="' + esc((e && e.by) || '') + '"><span class="pye-n">' + toFa(i + 1) + '</span>'
       + '<label class="pye-f1"><small>تاریخ واریز</small><input type="text" class="date-in pye-d" inputmode="text" dir="ltr" value="' + esc(e && e.date ? toFa(normDate(e.date) || e.date) : '') + '" placeholder="تاریخ را بنویسید"></label>'
       + '<label class="pye-f1"><small>مبلغ (ریال)</small><input type="text" class="pye-a money-in" inputmode="numeric" dir="ltr" value="' + esc(e && moneyNum(e.amount) ? toFa(Number(moneyNum(e.amount)).toLocaleString('en-US')) : '') + '"></label>'
-      + '<label class="pye-fin"><input type="checkbox" class="pye-f"' + (e && e.final ? ' checked' : '') + '><span>تسویه</span></label>'
-      + '<button type="button" class="pye-del" data-pyedel aria-label="حذف این پرداخت" title="حذف این پرداخت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></button></div>';
+      + '<label class="pye-fin"><input type="checkbox" class="pye-f"' + (e && e.final ? ' checked' : '') + '><span>تسویه</span></label><button type="button" class="pye-del" data-pyedel aria-label="حذف این پرداخت" title="حذف این پرداخت">' + icon('trash') + '</button></div>';
   }
   function pyeHtml(r){
     let L = []; try{ L = payLogOf(r) || []; }catch(e){}
@@ -219,7 +215,7 @@
           + (e.final ? '<em>تسویه</em>' : '') + '<small>' + esc(e.by || '') + '</small></div>').join('');
     const last = L[L.length - 1];
     if(fin && L.length <= 1)
-      return '<div class="pyb fin one"><i class="pyb-ok">✓</i><b>تسویه شد</b><span>' + esc(arToman(paid)) + ' تومان' + (last && last.date ? ' · ' + esc(toFa(faDate(last.date) || last.date)) : '') + '</span>'
+      return '<div class="pyb fin one"><i class="pyb-ok">' + icon('check') + '</i><b>تسویه شد</b><span>' + esc(arToman(paid)) + ' تومان' + (last && last.date ? ' · ' + esc(toFa(faDate(last.date) || last.date)) : '') + '</span>'
         + (last && last.by ? '<small>' + esc(last.by) + '</small>' : '') + '</div>';
     return '<div class="pyb' + (fin ? ' fin' : '') + '">'
       + '<div class="pyb-h"><b>' + (fin ? 'تسویه شد' : 'پرداخت جزئی') + '</b>'

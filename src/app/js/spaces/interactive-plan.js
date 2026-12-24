@@ -29,7 +29,7 @@
   function fxPick(accept){ return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept || 'image/*'; i.onchange = () => res(i.files && i.files[0] || null); i.click(); }); }
   function fxModal(id, title, sub, body, wide){
     moDrop(id); const m = moGone(document.createElement('div')); m.id = id; m.className = 'modal-bg fx-bg';
-    m.innerHTML = '<div class="modal fx-m' + (wide ? ' wide' : '') + '"><div class="fx-hd"><div><b>' + title + '</b>' + (sub ? '<small class="fx-sub">' + sub + '</small>' : '') + '</div><button type="button" class="ico-btn" data-fxx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="fx-bd">' + body + '</div></div>';
+    m.innerHTML = '<div class="modal fx-m' + (wide ? ' wide' : '') + '"><div class="fx-hd"><div><b>' + title + '</b>' + (sub ? '<small class="fx-sub">' + sub + '</small>' : '') + '</div><button type="button" class="ico-btn" data-fxx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="fx-bd">' + body + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-fxx]')){ m.remove(); } });
     return m;
@@ -37,7 +37,7 @@
 
   /* صفحهٔ کامل = یک الگوی برگشت: دکمهٔ بستنِ سربرگ به «‹ بازگشت» در ابتدای سربرگ تبدیل می‌شود (همان کار را می‌کند) و در حالت پنجره‌ای برمی‌گردد */
   const PG_X = '[data-fxx], [data-ogdx], #profileX, [data-lax], [data-rcx], [data-wkrx], .modal-head > .x, .modal-head > button.x, .fx-hd > .ico-btn, button[aria-label="بستن"]';
-  const PG_BACK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const PG_BACK_I = icon('caret-right');
   window.pgBackOn = m => { try{ const hd = m.querySelector('.fx-hd, .modal-head, .rc-h, .la-h, .og-desk-h'); const x = hd && hd.querySelector(PG_X); if(!x || x.classList.contains('as-back')) return;
       x.__pgHtml = x.innerHTML; x.__pgNext = x.nextSibling; x.__pgPar = x.parentNode; x.classList.add('as-back'); x.innerHTML = PG_BACK_I + '<span>بازگشت</span>';
       const par = x.parentNode, rev = /reverse/.test(getComputedStyle(par).flexDirection); if(rev) par.appendChild(x); else par.insertBefore(x, par.firstChild); }catch(e){} };
@@ -76,11 +76,10 @@
      ایراد و ایمنی گردش دارند: باز ← رفع شد (مسئول) ← تأیید شد (ناظر)، با مسئول، اولویت، مهلت، عکس و سابقه.
      بزرگ‌نمایی با چرخ/دو انگشت/دکمه، جابه‌جایی با کشیدن، فیلتر لایه و وضعیت و جست‌وجو، و چاپ پلان با فهرست.
      سنجاق‌های قدیمی (بدون نوع) همان «پیشرفت» هستند. */
-  const FXQ_I = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   const FXQ_T = {
-    snag: {t: 'ایراد', tt: 'ایراد (Snag)', c: '#d1493f', ic: FXQ_I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/>')},
-    hse:  {t: 'ایمنی', tt: 'مشاهدهٔ ایمنی (HSE)', c: '#e08a12', ic: FXQ_I('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M12 9v4M12 16h.01"/>')},
-    prog: {t: 'پیشرفت', tt: 'عکس پیشرفت', c: '#2f7fa8', ic: FXQ_I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}
+    snag: {t: 'ایراد', tt: 'ایراد (Snag)', c: '#d1493f', ic: icon('warning')},
+    hse:  {t: 'ایمنی', tt: 'مشاهدهٔ ایمنی (HSE)', c: '#e08a12', ic: icon('first-aid-kit')},
+    prog: {t: 'پیشرفت', tt: 'عکس پیشرفت', c: '#2f7fa8', ic: icon('camera')}
   };
   const FXQ_TK = ['snag', 'hse', 'prog'];
   const FXQ_ST = [['open', 'باز'], ['fixed', 'رفع شد'], ['ok', 'تأیید شد']];
@@ -123,15 +122,15 @@
       + '<div class="fxq-top"><label class="fxq-fl"><span>طبقه</span><select data-fxqf="1" data-nons="1">' + (F.length ? F.map(f => '<option value="' + esc(f.key) + '"' + (f.key === fxPin.f ? ' selected' : '') + '>' + esc(f.label || f.key) + (opn(f.key) ? ' — ' + toFa(opn(f.key)) + ' باز' : '') + '</option>').join('') : '<option value="">طبقه‌ای تعریف نشده</option>') + '</select></label>'
       +   '<div class="fxq-add" data-fxqaddw="1"></div>'
       +   '<span class="fxq-sp"></span>'
-      +   (plan.im ? '<button type="button" class="fxq-tb" data-fxqprint="1" title="چاپ پلان با سنجاق‌ها و فهرست">' + FXQ_I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>') + '<span>چاپ</span></button>' : '')
-      +   (planEd ? '<button type="button" class="fxq-tb" data-fxqds="1" title="پلان از فایل‌های اسناد طراحی">' + FXQ_I('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>') + '<span>از اسناد طراحی</span></button>' : '')
-      +   (planEd ? '<button type="button" class="fxq-tb" data-fxplan="1">' + FXQ_I('<path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/><path d="M12 4v12M7 9l5-5 5 5"/>') + '<span>' + (plan.im ? 'عوض کردن پلان' : 'بارگذاری پلان') + '</span></button>' : '')
+      +   (plan.im ? '<button type="button" class="fxq-tb" data-fxqprint="1" title="چاپ پلان با سنجاق‌ها و فهرست">' + icon('printer') + '<span>چاپ</span></button>' : '')
+      +   (planEd ? '<button type="button" class="fxq-tb" data-fxqds="1" title="پلان از فایل‌های اسناد طراحی">' + icon('file-text') + '<span>از اسناد طراحی</span></button>' : '')
+      +   (planEd ? '<button type="button" class="fxq-tb" data-fxplan="1">' + icon('upload-simple') + '<span>' + (plan.im ? 'عوض کردن پلان' : 'بارگذاری پلان') + '</span></button>' : '')
       + '</div>'
       + '<div class="fxq-flt" data-fxqflt="1"></div>'
       + (plan.src && (plan.src.no || plan.src.t) ? '<small class="fxq-src">پلان از سند طراحی <b dir="ltr">' + esc(plan.src.no || '') + '</b> ' + esc(plan.src.t || '') + (plan.src.rev !== '' && plan.src.rev != null ? ' · ویرایش ' + esc(toFa(plan.src.rev)) : '') + (plan.src.pg ? ' · صفحهٔ ' + toFa(plan.src.pg) : '') + '</small>' : '')
       + '<div class="fxq-w">'
       +   (plan.im ? '<div class="fxq-stage" data-fxqstage="1"><div class="fxq-cv" data-fxqcv="1"><img data-fximg="' + esc(plan.im) + '" data-full="1" alt="پلان طبقه" draggable="false"><div class="fxq-pl" data-fxqpl="1"></div></div>'
-      +     '<div class="fxq-zm"><button type="button" data-fxqz="in" aria-label="بزرگ‌نمایی">' + FXQ_I('<path d="M12 5v14M5 12h14"/>') + '</button><button type="button" data-fxqz="out" aria-label="کوچک‌نمایی">' + FXQ_I('<path d="M5 12h14"/>') + '</button><button type="button" data-fxqz="fit" aria-label="اندازهٔ کامل">' + FXQ_I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + '</button></div>'
+      +     '<div class="fxq-zm"><button type="button" data-fxqz="in" aria-label="بزرگ‌نمایی">' + icon('plus') + '</button><button type="button" data-fxqz="out" aria-label="کوچک‌نمایی">' + icon('minus') + '</button><button type="button" data-fxqz="fit" aria-label="اندازهٔ کامل">' + icon('corners-out') + '</button></div>'
       +     '<div class="fxq-hint" data-fxqhint="1" hidden></div></div>'
           : '<div class="fxq-stage empty"><div class="fx-empty"><b>هنوز پلانی برای این طبقه نیست</b><small>یک تصویر از پلان طبقه (عکس، اسکرین‌شات نقشه یا PNG خروجی نقشه‌خوان) بارگذاری کنید تا بتوانید ایراد، ایمنی و پیشرفت را روی آن سنجاق کنید.</small>' + (planEd ? '<div class="fxq-eb"><button type="button" class="xlh-b pri" data-fxqds="1">انتخاب از اسناد طراحی</button><button type="button" class="xlh-b" data-fxplan="1">بارگذاری فایل تصویر</button></div>' : '') + '</div></div>')
       +   '<aside class="fxq-side" data-fxqside="1"></aside>'
@@ -143,7 +142,7 @@
     const w = document.querySelector('#fxPinM [data-fxqaddw]'); if(!w) return;
     const plan = ((fxC.get(FX_PLAN) || []).find(x => x.id === fxPin.f) || {}).o || {};
     if(!plan.im){ w.innerHTML = ''; return; }
-    w.innerHTML = FXQ_TK.filter(fxqCanAdd).map(t => '<button type="button" class="fxq-ab t-' + t + (fxPin.add === t ? ' on' : '') + '" data-fxqadd="' + t + '" style="--c:' + FXQ_T[t].c + '">' + (fxPin.add === t ? FXQ_I('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>') + '<span>لغو</span>' : FXQ_T[t].ic + '<span>' + FXQ_T[t].t + '</span>') + '</button>').join('');
+    w.innerHTML = FXQ_TK.filter(fxqCanAdd).map(t => '<button type="button" class="fxq-ab t-' + t + (fxPin.add === t ? ' on' : '') + '" data-fxqadd="' + t + '" style="--c:' + FXQ_T[t].c + '">' + (fxPin.add === t ? icon('x') + '<span>لغو</span>' : FXQ_T[t].ic + '<span>' + FXQ_T[t].t + '</span>') + '</button>').join('');
     const h = document.querySelector('#fxPinM [data-fxqhint]'); if(h){ h.hidden = !fxPin.add; if(fxPin.add) h.innerHTML = '<i style="--c:' + FXQ_T[fxPin.add].c + '"></i>جای «' + FXQ_T[fxPin.add].tt + '» را روی پلان بزنید'; }
     const st = document.querySelector('#fxPinM [data-fxqstage]'); if(st) st.classList.toggle('adding', !!fxPin.add);
   }
@@ -152,13 +151,13 @@
     const n = t => P.filter(x => fxqT(x) === t).length, ns = s => P.filter(x => fxqSt(x) === s).length, nl = P.filter(fxqLate).length;
     w.innerHTML = '<div class="fxq-lay">' + FXQ_TK.map(t => '<button type="button" class="fxq-lc' + (fxPin.lay[t] ? ' on' : '') + '" data-fxqlay="' + t + '" style="--c:' + FXQ_T[t].c + '" aria-pressed="' + (fxPin.lay[t] ? 'true' : 'false') + '"><i></i>' + FXQ_T[t].t + (n(t) ? '<b>' + toFa(n(t)) + '</b>' : '') + '</button>').join('') + '</div>'
       + '<div class="fxq-seg">' + [['all', 'همه', P.length]].concat(FXQ_ST.map(s => [s[0], s[1], ns(s[0])])).concat([['late', 'دیرکرد', nl]]).map(s => '<button type="button" class="' + (fxPin.st === s[0] ? 'on' : '') + (s[0] === 'late' && s[2] ? ' hot' : '') + '" data-fxqst="' + s[0] + '">' + s[1] + (s[2] ? ' <b>' + toFa(s[2]) + '</b>' : '') + '</button>').join('') + '</div>'
-      + '<label class="fxq-q">' + FXQ_I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>') + '<input type="search" data-fxqq="1" placeholder="جست‌وجو در عنوان، شرح، مسئول…" value="' + esc(fxPin.q) + '"></label>';
+      + '<label class="fxq-q">' + icon('magnifying-glass') + '<input type="search" data-fxqq="1" placeholder="جست‌وجو در عنوان، شرح، مسئول…" value="' + esc(fxPin.q) + '"></label>';
   }
   function fxqPinsPaint(){
     const L = document.querySelector('#fxPinM [data-fxqpl]'); if(!L) return; const P = fxqPins();
     L.innerHTML = P.filter(fxqVis).sort((a, b) => (a.id === fxPin.open) - (b.id === fxPin.open)).map(p => { const t = fxqT(p), st = fxqSt(p), n = fxqNum(P, p);
       return '<button type="button" class="fxq-pin t-' + t + (st ? ' s-' + st : '') + (fxqLate(p) ? ' late' : '') + (p.o.pr === 'h' && st !== 'ok' ? ' hi' : '') + (p.id === fxPin.open ? ' on' : '') + '" style="left:' + (p.o.x * 100) + '%;top:' + (p.o.y * 100) + '%;--c:' + FXQ_T[t].c + '" data-fxpin="' + esc(p.id) + '" title="' + esc(FXQ_T[t].t + ' ' + toFa(n) + (p.o.n ? ' — ' + p.o.n : '')) + '">'
-        + (st === 'ok' ? FXQ_I('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : t === 'prog' ? FXQ_T.prog.ic : '<b>' + toFa(n) + '</b>') + '</button>'; }).join('');
+        + (st === 'ok' ? icon('check') : t === 'prog' ? FXQ_T.prog.ic : '<b>' + toFa(n) + '</b>') + '</button>'; }).join('');
   }
   function fxqSide(){
     const S = document.querySelector('#fxPinM [data-fxqside]'); if(!S) return; const P = fxqPins(), cur = P.find(p => p.id === fxPin.open);
@@ -169,15 +168,15 @@
     const V = P.filter(fxqVis).sort((a, b) => fxqLate(b) - fxqLate(a) || (fxqSt(a) === 'ok') - (fxqSt(b) === 'ok') || (a.o.pr === 'h' ? 0 : 1) - (b.o.pr === 'h' ? 0 : 1) || String(b.o.d || '').localeCompare(String(a.o.d || '')));
     return '<div class="fxq-kpi"><div class="k-o"><b>' + toFa(op) + '</b><small>باز</small></div><div class="k-f"><b>' + toFa(fx) + '</b><small>منتظر تأیید</small></div><div class="k-l' + (lt ? ' hot' : '') + '"><b>' + toFa(lt) + '</b><small>دیرکرد</small></div><div class="k-p"><b>' + toFa(pg) + '</b><small>نقطهٔ پیشرفت</small></div></div>'
       + (V.length ? '<div class="fxq-ls">' + V.map(p => { const t = fxqT(p), st = fxqSt(p), n = fxqNum(P, p), sh = (p.o.sh || []).length;
-          return '<button type="button" class="fxq-li" data-fxpin="' + esc(p.id) + '" data-fxqfocus="1"><span class="fxq-dot t-' + t + (st ? ' s-' + st : '') + '" style="--c:' + FXQ_T[t].c + '">' + (st === 'ok' ? FXQ_I('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : toFa(n)) + '</span>'
+          return '<button type="button" class="fxq-li" data-fxpin="' + esc(p.id) + '" data-fxqfocus="1"><span class="fxq-dot t-' + t + (st ? ' s-' + st : '') + '" style="--c:' + FXQ_T[t].c + '">' + (st === 'ok' ? icon('check') : toFa(n)) + '</span>'
             + '<span class="fxq-lt"><b>' + esc(p.o.n || (FXQ_T[t].tt + ' ' + toFa(n))) + '</b><small>' + esc([t === 'prog' ? (sh ? toFa(sh) + ' عکس' : 'بدون عکس') : p.o.who, p.o.due ? 'مهلت ' + toFa(p.o.due) : '', !p.o.due && p.o.d ? toFa(p.o.d) : ''].filter(Boolean).join(' · ')) + '</small></span>'
             + (st ? '<em class="fxq-sc s-' + st + (fxqLate(p) ? ' late' : '') + '">' + (fxqLate(p) ? 'دیرکرد' : FXQ_ST.find(s => s[0] === st)[1]) + '</em>' : '') + '</button>'; }).join('') + '</div>'
         : '<div class="fx-empty sm"><small>' + (P.length ? 'با این فیلترها موردی نیست.' : 'هنوز سنجاقی روی این طبقه نیست. از دکمه‌های بالا نوع را انتخاب کنید و روی پلان بزنید.') + '</small></div>');
   }
   function fxqDetail(p, n){
     const t = fxqT(p), T = FXQ_T[t], st = fxqSt(p), ed = fxqCanEd(p) || (t === 'prog' && fxqCanAdd('prog'));
-    const hd = '<div class="fxq-dh"><button type="button" class="fxq-bk" data-fxqback="1" aria-label="بازگشت به فهرست">' + FXQ_I('<path d="M9 6l6 6-6 6"/>') + '</button><span class="fxq-tg" style="--c:' + T.c + '">' + T.ic + T.tt + ' ' + toFa(n) + '</span>' + (fxqLate(p) ? '<em class="fxq-sc late">دیرکرد</em>' : '') + '<span class="fxq-sp"></span>'
-      + (fxqCanEd(p) ? '<button type="button" class="fxq-del" data-fxpdel="' + esc(p.id) + '" title="حذف سنجاق">' + FXQ_I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + '</button>' : '') + '</div>';
+    const hd = '<div class="fxq-dh"><button type="button" class="fxq-bk" data-fxqback="1" aria-label="بازگشت به فهرست">' + icon('caret-right') + '</button><span class="fxq-tg" style="--c:' + T.c + '">' + T.ic + T.tt + ' ' + toFa(n) + '</span>' + (fxqLate(p) ? '<em class="fxq-sc late">دیرکرد</em>' : '') + '<span class="fxq-sp"></span>'
+      + (fxqCanEd(p) ? '<button type="button" class="fxq-del" data-fxpdel="' + esc(p.id) + '" title="حذف سنجاق">' + icon('trash') + '</button>' : '') + '</div>';
     const ttl = ed ? '<input type="text" class="fxq-ti" data-fxqk="n" data-id="' + esc(p.id) + '" value="' + esc(p.o.n || '') + '" placeholder="' + (t === 'prog' ? 'نام نقطه (مثلاً راهرو شمالی)' : t === 'hse' ? 'عنوان (مثلاً نبود نردهٔ لبهٔ بازشو)' : 'عنوان ایراد (مثلاً ترک کاشی کف)') + '" maxlength="90">' : '<b class="fxq-tiro">' + esc(p.o.n || T.tt) + '</b>';
     const meta = '<small class="fxq-by">' + esc(['ثبت ' + toFa(p.o.d || ''), p.o.by].filter(Boolean).join(' · ')) + '</small>';
     const S = (p.o.sh || []).slice().sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
@@ -189,7 +188,7 @@
     }
     const idx = FXQ_ST.findIndex(s => s[0] === st);
     const step = '<div class="fxq-step">' + FXQ_ST.map((s, i) => { const can2 = s[0] === 'ok' ? fxqCanOk(t) : s[0] === 'fixed' ? fxqCanFix(p) : fxqCanOk(t) || fxqCanEd(p);
-        return '<button type="button" class="' + (i < idx ? 'done' : i === idx ? 'on s-' + s[0] : '') + '" data-fxqset="' + s[0] + '"' + (can2 && i !== idx ? '' : ' disabled') + '><i>' + (i < idx ? FXQ_I('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : toFa(i + 1)) + '</i><span>' + s[1] + '</span></button>'; }).join('') + '</div>';
+        return '<button type="button" class="' + (i < idx ? 'done' : i === idx ? 'on s-' + s[0] : '') + '" data-fxqset="' + s[0] + '"' + (can2 && i !== idx ? '' : ' disabled') + '><i>' + (i < idx ? icon('check') : toFa(i + 1)) + '</i><span>' + s[1] + '</span></button>'; }).join('') + '</div>';
     const fld = (lb, h) => '<label class="fxq-f"><span>' + lb + '</span>' + h + '</label>';
     const ro = !fxqCanEd(p);
     const fields = '<div class="fxq-g">'
@@ -289,7 +288,7 @@
       const r = a.row; return {r, L, no: String(pick(r, AD.dNo) || ''), t: String(pick(r, AD.dTitle) || ''), disc: String(pick(r, AD.dDisc) || ''), rev: String(pick(r, AD.dRev) || ''), fl: String(pick(r, AD.dFloor) || ''),
         hot: fl && String(pick(r, AD.dFloor) || '').replace(/\s+/g, '').indexOf(fl) >= 0 ? 1 : 0, pl: /پلان|plan/i.test(String(pick(r, AD.dTitle) || '')) ? 1 : 0}; }).filter(x => x.L.length)
       .sort((a, b) => (b.hot - a.hot) || (b.pl - a.pl) || a.no.localeCompare(b.no));
-    const m = fxModal('fxqDsM', 'پلان از اسناد طراحی', 'نقشهٔ PDF یا تصویر را انتخاب کنید؛ PDF به تصویر با کیفیت بالا تبدیل می‌شود. اسناد مربوط به همین طبقه بالاتر آمده‌اند.', '<div class="fxqd"><label class="fxq-q">' + FXQ_I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>') + '<input type="search" data-fxqdq="1" placeholder="کد، عنوان، رشته یا طبقه…"></label><div class="fxqd-l" data-fxqdl="1"></div><small class="fxqd-n">فایل‌های DWG را از نقشه‌خوان به PDF خروجی بگیرید و بارگذاری کنید.</small></div>');
+    const m = fxModal('fxqDsM', 'پلان از اسناد طراحی', 'نقشهٔ PDF یا تصویر را انتخاب کنید؛ PDF به تصویر با کیفیت بالا تبدیل می‌شود. اسناد مربوط به همین طبقه بالاتر آمده‌اند.', '<div class="fxqd"><label class="fxq-q">' + icon('magnifying-glass') + '<input type="search" data-fxqdq="1" placeholder="کد، عنوان، رشته یا طبقه…"></label><div class="fxqd-l" data-fxqdl="1"></div><small class="fxqd-n">فایل‌های DWG را از نقشه‌خوان به PDF خروجی بگیرید و بارگذاری کنید.</small></div>');
     const paint = q => { const L = m.querySelector('[data-fxqdl]'); const Q = String(q || '').trim(); const V = D.filter(x => !Q || [x.no, x.t, x.disc, x.fl].join(' ').indexOf(Q) >= 0).slice(0, 120);
       L.innerHTML = V.length ? V.map((x, i) => '<div class="fxqd-r' + (x.hot ? ' hot' : '') + '"><div class="fxqd-h">' + (x.no ? '<u dir="ltr">' + esc(x.no) + '</u>' : '') + '<b>' + esc(x.t || 'بدون عنوان') + '</b>' + (x.hot ? '<em>همین طبقه</em>' : '') + '</div><small>' + esc([x.disc, x.fl, x.rev !== '' ? 'ویرایش ' + toFa(x.rev) : ''].filter(Boolean).join(' · ')) + '</small>'
         + '<div class="fxqd-fs">' + x.L.map((f, j) => '<button type="button" data-fxqdf="' + D.indexOf(x) + ':' + j + '"><i class="' + (/pdf/i.test(f.ext) ? 'pdf' : 'img') + '">' + esc(String(f.ext || '').toUpperCase()) + '</i><span>' + esc(f.name || 'فایل') + '</span></button>').join('') + '</div></div>').join('')

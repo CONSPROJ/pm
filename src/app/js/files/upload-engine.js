@@ -59,7 +59,7 @@
     if(!L.length){
       if(!upHud.ok && !upHud.bad){ el.classList.remove('on'); return; }
       el.className = 'on done' + (upHud.bad ? ' bad' : '');
-      el.innerHTML = '<span class="uh-ic">' + (upHud.bad ? '!' : '✓') + '</span><span class="uh-t"><b>' + (upHud.bad ? (upHud.ok ? toFa(upHud.ok) + ' فایل آپلود شد، ' + toFa(upHud.bad) + ' ناموفق' : 'آپلود ناموفق بود') : (upHud.ok > 1 ? toFa(upHud.ok) + ' فایل' : 'فایل') + ' کامل آپلود شد') + '</b><small>' + (upHud.bad ? 'دوباره تلاش کنید' : 'برای ثبت در سند، ذخیره را بزنید (اگر در فرم هستید)') + '</small></span>';
+      el.innerHTML = '<span class="uh-ic">' + (upHud.bad ? '!' : icon('check')) + '</span><span class="uh-t"><b>' + (upHud.bad ? (upHud.ok ? toFa(upHud.ok) + ' فایل آپلود شد، ' + toFa(upHud.bad) + ' ناموفق' : 'آپلود ناموفق بود') : (upHud.ok > 1 ? toFa(upHud.ok) + ' فایل' : 'فایل') + ' کامل آپلود شد') + '</b><small>' + (upHud.bad ? 'دوباره تلاش کنید' : 'برای ثبت در سند، ذخیره را بزنید (اگر در فرم هستید)') + '</small></span>';
       upHud.t = setTimeout(() => { el.classList.remove('on'); upHud.ok = 0; upHud.bad = 0; }, 4500);
       return;
     }

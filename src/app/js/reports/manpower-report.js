@@ -200,7 +200,7 @@
             '<button type="button" class="hrd-c' + (hrState === k ? ' on' : '') + '" data-hrchip="' + k + '">' + lb + (cnt[k] != null ? '<i>' + toFa(cnt[k]) + '</i>' : '') + '</button>').join('')
         + '</div>';
       return '<div class="td-hero hr-hero hrdb" id="secHr">'
-        + '<div class="tdh-top"><span class="tdh-ic">' + TD_I.people + '</span>'
+        + '<div class="tdh-top"><span class="ict l tdh-ic">' + secI('v:hr') + '</span>'
         +   '<div class="tdh-tx"><h2>نیروی انسانی</h2><small>' + toFa(days.length) + ' روز منتهی به '
         +     esc(stampFa(endFa) || endFa || '') + ' · ' + toFa(cArr.length) + ' پیمانکار</small></div></div>'
         + kpis + '<div class="hrd-grid">' + trend + share + '</div>' + follow + chips
@@ -338,11 +338,7 @@
         +     (cNo ? hs(cNos.length > 1 ? toFa(cNos.length) + ' قرارداد' : 'قرارداد', toFa(cNo), cNos.length > 1 ? 'multi' : '').replace('<span class="hv-s', '<span title="' + esc(cNos.map(toFa).join('، ')) + '" class="hv-s') : '')
         +   '</span>'
         +   (crit
-              ? '<span class="sec-alert-wrap" title="' + esc(critWhy) + '">'
-                + '<span class="sec-alert"><svg viewBox="0 0 24 24" fill="none" '
-                + 'stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
-                + '<path d="M12 7.5v6"/><path d="M12 17h.01"/></svg></span>'
-                + '<span class="sec-count">' + toFa(admCrit || 1) + '</span></span>'
+              ? '<span class="sec-alert-wrap" title="' + esc(critWhy) + '"><span class="sec-alert">' + icon('exclamation-mark') + '</span><span class="sec-count">' + toFa(admCrit || 1) + '</span></span>'
               : '')
         +   '<span class="hr-ar">▾</span>'
         + '</div>'
@@ -367,8 +363,8 @@
             let vAbs = 0; for(let k = vWork.length - 1; k >= 0 && !vWork[k].men; k--) vAbs++;
             const vLast = series.length ? series[series.length - 1] : null;
             /* خط وضعیت — کاشی‌های هشدار: آیکون در مربع رنگی، عدد درشت و توضیح کوتاه زیرش، کل کاشی کلیک‌خور به زبانهٔ خودش */
-            const VI = {work:'<path d="M8 7V3M16 7V3M4 11h16"/><rect x="4" y="5" width="16" height="16" rx="2.5"/>', fin:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>', docs:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 12v3M12 18h.01"/>', '':'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v4M12 16h.01"/>'};
-            const vp = (tone, big, sm, go) => '<button type="button" class="ctv ctv2 t-' + tone + '"' + (go ? ' data-hrtabgo="' + go + '"' : '') + '><span class="ctv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (VI[go] || VI['']) + '</svg></span><span class="ctv-tx"><b>' + big + '</b><small>' + sm + '</small></span></button>';
+            const VI = {work:'calendar-blank', fin:'wallet', docs:'file-dashed', '':'warning-circle'};
+            const vp = (tone, big, sm, go) => '<button type="button" class="ctv ctv2 t-' + tone + '"' + (go ? ' data-hrtabgo="' + go + '"' : '') + '><span class="ict m ctv-ic">' + icon(VI[go] || VI['']) + '</span><span class="ctv-tx"><b>' + big + '</b><small>' + sm + '</small></span></button>';
             const verdict = '<div class="ctv-row">'
               + (o.onlyAdm ? vp('mute', 'بدون گزارش', 'گزارش کارگاهی در این بازه نیست', '')
                  : vAbs >= 2 ? vp('bad', toFa(vAbs) + ' روز', 'غیبت پیاپی در روزهای کاری', 'work')
@@ -537,13 +533,12 @@
                         + (late ? ' <em>دیرکرد</em>' : '') + '</small></span><i>‹</i></button>';
                     }).join('') + '</div>'
                     : '<div class="hr-note">فعالیت اجرایی‌ای در لیست فعالیت به این پیمانکار ابلاغ نشده است.</div>';
-                  const I2 = p => svgIc(p, 2);
                   const tile2 = (key, ic, n, lb, sub, al) => '<button type="button" class="cfd rct-t' + (n ? '' : ' zero') + '" data-rctile="' + key + '">'
-                    + '<span class="cfd-ic">' + ic + '</span><span class="cfd-tx"><b>' + toFa(n) + '<u>' + lb + '</u></b><small>' + sub + '</small></span>'
+                    + '<span class="ict m cfd-ic">' + ic + '</span><span class="cfd-tx"><b>' + toFa(n) + '<u>' + lb + '</u></b><small>' + sub + '</small></span>'
                     + (al ? '<em class="cfd-al">' + toFa(al) + '</em>' : '') + '</button>';
                   return '<div class="rc-tw"><div class="rc-title">موانع و فعالیت‌ها</div><div class="cf-docs rct-row">'
-                    + tile2('act', I2('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'), tOpen, 'فعالیت اجرایی باز', tks.length ? 'از ' + toFa(tks.length) + ' فعالیت' + (tLate ? ' · ' + toFa(tLate) + ' دیرکرد' : '') : 'ابلاغ نشده', tLate)
-                    + tile2('blk', I2('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'), blkN, 'مانع', blkN ? 'در این بازه و لیست فعالیت' : 'مانعی نیست ✓', act.filter(x => x.open).length)
+                    + tile2('act', icon('list-checks'), tOpen, 'فعالیت اجرایی باز', tks.length ? 'از ' + toFa(tks.length) + ' فعالیت' + (tLate ? ' · ' + toFa(tLate) + ' دیرکرد' : '') : 'ابلاغ نشده', tLate)
+                    + tile2('blk', icon('warning'), blkN, 'مانع', blkN ? 'در این بازه و لیست فعالیت' : 'مانعی نیست ✓', act.filter(x => x.open).length)
                     + '</div><div class="rc-pane" data-rcp="act" hidden>' + actList + '</div><div class="rc-pane" data-rcp="blk" hidden>' + blkBody + '</div></div>';
                 })()
               /* اسناد دوباره در خلاصه (به خواست کاربر)، فشرده زیر نمودار */
@@ -594,7 +589,7 @@
                     const issN = new Map(); rel.forEach(r => { const dk = dayKey(pick(r,F.date)); if(dk) issN.set(dk, (issN.get(dk) || 0) + 1); });
                     const D = Array.from(byD.keys()).sort().reverse();
                     /* فهرست گزارش روزانه — خط زمانی در یک قاب؛ هر روز: برگهٔ تقویم، تخصص‌ها و محل‌ها، نفرات؛ جست‌وجو با شمار نتیجه */
-                    const daily = D.length ? '<label class="cwk-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>' + '<input type="search" data-cwkq="1" placeholder="جست‌وجو: طبقه، محل، تخصص، شرح کار یا تاریخ…" autocomplete="off"><span class="cwk-qn">' + toFa(D.length) + ' روز</span></label><div class="ctd-log cwk-l">' + D.map((dk, i) => {
+                    const daily = D.length ? '<label class="cwk-q">' + icon('magnifying-glass') + '<input type="search" data-cwkq="1" placeholder="جست‌وجو: طبقه، محل، تخصص، شرح کار یا تاریخ…" autocomplete="off"><span class="cwk-qn">' + toFa(D.length) + ' روز</span></label><div class="ctd-log cwk-l">' + D.map((dk, i) => {
                         const L = byD.get(dk), men = L.reduce((t, r) => t + menOf(r), 0), ni = issN.get(dk) || 0;
                         const sk = Array.from(new Set(L.map(r => String(pick(r,F.skill) || '').trim()).filter(Boolean)));
                         const qq = [dk, dayLabel2(dk)].concat(L.map(r => [pick(r,F.skill), pick(r,F.zone), pick(r,F.sub), pick(r,F.activity), (F.floor ? pick(r,F.floor) : '')].join(' '))).join(' ');

@@ -332,11 +332,11 @@
   }
   const gtCanImport = () => { try{ return can('sch.import') || can('write.adm'); }catch(e){ return false; } };
   const GT_I = {
-    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/></svg>',
-    dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>',
-    tod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M7 7l5-4 5 4"/></svg>',
-    chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-    q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
+    up:icon('upload-simple'),
+    dn:icon('download-simple'),
+    tod:icon('arrow-up'),
+    chev:icon('caret-right'),
+    q:icon('magnifying-glass')
   };
   /* ساخت فهرست ردیف‌ها (گروه + آیتم) */
   function gtBuild(){
@@ -502,7 +502,7 @@
     const r = S.rows.find(x => String(x.gk || x.id + (x.bid ? '#' + x.bid : '')) === String(id)); const tip = box.querySelector('.gt-tip'); if(!r || !tip) return;
     const dur = Math.round((r.e - r.s) / GT_DAY) + 1;
     const left = Math.round((r.e - gtD0(new Date())) / GT_DAY);
-    tip.innerHTML = '<button type="button" class="gt-tx" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><b>' + esc(r.t) + '</b>'
+    tip.innerHTML = '<button type="button" class="gt-tx" aria-label="بستن">' + icon('x', 'xi') + '</button><b>' + esc(r.t) + '</b>'
       + '<div class="gt-tg"><span>شروع<b>' + esc(gtFa(r.s)) + '</b></span><span>پایان<b>' + esc(gtFa(r.e)) + '</b></span><span>مدت<b>' + toFa(dur) + ' روز</b></span><span>پیشرفت<b>' + toFa(r.p) + '٪</b></span></div>'
       + '<div class="gt-tbar"><i style="width:' + Math.min(100, r.p) + '%"></i></div>'
       + '<small class="' + (r.late ? 'bad' : '') + '">' + (r.cls === 'done' ? 'انجام شده' : left < 0 ? faDur(-left) + ' از پایان گذشته' : left === 0 ? 'پایان امروز است' : faDur(left) + ' مانده') + (r.who ? ' · ' + esc(r.who) : '') + (r.blk ? ' · گیر: ' + esc(r.blk) : '') + '</small>'

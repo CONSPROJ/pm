@@ -150,9 +150,7 @@
                   + '<button type="button" class="pp-sw' + (has(c) ? ' on' : ih ? ' ih' : '') + '" role="switch" aria-checked="' + has(c) + '" aria-label="' + esc(c.t) + '" data-pcr="' + esc(c.k) + '" data-role="' + esc(cur.n) + '"' + (ih ? ' title="از زیرمجموعه دارد؛ روشن کردن یعنی مستقیم هم داشته باشد"' : '') + '><i></i></button></div>'; }).join('') + '</section>'; }).join('') + '</div>'
             : '<div class="pc-none">موردی نیست.</div>') + '</div>';
     }
-    return '<div class="pp"><aside class="pp-l"><div class="pp-lh"><b>سمت‌ها</b><em>' + toFa(L.length) + '</em><button type="button" class="pp-btn" data-oglib="1">کتابخانه</button><button type="button" class="pp-btn" data-ognew="1">+ سمت تازه</button></div>'
-      + '<label class="pp-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" data-ppq placeholder="فیلتر سمت‌ها…" autocomplete="off"></label>'
-      + '<div class="pp-ls">' + list + '</div></aside><section class="pp-d">' + det + '</section></div>';
+    return '<div class="pp"><aside class="pp-l"><div class="pp-lh"><b>سمت‌ها</b><em>' + toFa(L.length) + '</em><button type="button" class="pp-btn" data-oglib="1">کتابخانه</button><button type="button" class="pp-btn" data-ognew="1">+ سمت تازه</button></div><label class="pp-q">' + icon('magnifying-glass') + '<input type="search" data-ppq placeholder="فیلتر سمت‌ها…" autocomplete="off"></label><div class="pp-ls">' + list + '</div></aside><section class="pp-d">' + det + '</section></div>';
   }
   document.addEventListener('input', e => { const q = e.target; if(!q.matches || !q.matches('[data-ppq]')) return; const v = pcNorm(q.value).trim();
     const box = q.closest('.pp-l'); box.querySelectorAll('.pp-it').forEach(b => { b.hidden = !!v && pcNorm(b.dataset.ppn).indexOf(v) === -1; });

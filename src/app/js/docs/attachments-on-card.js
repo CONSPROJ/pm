@@ -297,8 +297,7 @@
     return new Promise(res => {
       let m = document.getElementById('ctChooseModal');
       if(!m){ m = document.createElement('div'); m.id = 'ctChooseModal'; m.className = 'modal-bg'; document.body.appendChild(m); }
-      m.innerHTML = '<div class="modal-card ctch"><div class="mc-head"><b class="mc-title">' + esc(title) + '</b><button type="button" class="ico-btn" data-ctch="-1"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-        + '<div class="ctch-l">' + cands.map((c, i) => '<button type="button" class="ctch-i" data-ctch="' + i + '"><b>' + esc(c.s || '—') + '</b>'
+      m.innerHTML = '<div class="modal-card ctch"><div class="mc-head"><b class="mc-title">' + esc(title) + '</b><button type="button" class="ico-btn" data-ctch="-1">' + icon('x', 'xi') + '</button></div><div class="ctch-l">' + cands.map((c, i) => '<button type="button" class="ctch-i" data-ctch="' + i + '"><b>' + esc(c.s || '—') + '</b>'
           + '<small>' + [c.n ? 'شماره ' + toFa(c.n) : '', c.p, c.src === 'صورت وضعیت' ? 'از صورت وضعیت‌های قبلی' : ''].filter(Boolean).map(esc).join(' · ') + '</small></button>').join('')
         + '<button type="button" class="ctch-i none" data-ctch="-1"><b>هیچ‌کدام</b><small>خودم پر می‌کنم</small></button></div></div>';
       try{ closePop(); }catch(e){}

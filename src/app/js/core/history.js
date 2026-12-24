@@ -46,7 +46,7 @@
       const h = ov.querySelector('h1, h2, h3, .mc-title, [class*="-title"], b');
       lastIn = {el: ov, t: Date.now(), label: h ? String(h.textContent || '').trim().slice(0, 40) : ''};
     }, true);
-    const BK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+    const BK_I = icon('caret-right');
     function addBack(o){
       const el = o.el;
       if(el.matches(NO_BACK)) return;

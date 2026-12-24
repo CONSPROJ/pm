@@ -273,14 +273,14 @@
   const wrkHs = (kind, w) => wrkLog.get(wrkLogKey(kind, (w && (w.code || w.name)) || '')) || [];
   const wrkEvs = (kind, w) => wrkHs(kind, w).filter(h => h.ev);
   const WSH_I = {
-    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
-    disc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
-    fine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 21h8"/></svg>',
-    bonus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>',
-    del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-    hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.5 2.7L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    ok:icon('check'),
+    off:icon('x'),
+    disc:icon('warning'),
+    fine:icon('gavel'),
+    bonus:icon('medal'),
+    del:icon('trash'),
+    hist:icon('clock-counter-clockwise'),
+    x:icon('x')
   };
   /* برچسب‌های کوچکِ روی سطر: جریمه/تشویقِ امروز و دلیل غیبت */
   function wrkEvChips(kind, w, cur){
@@ -303,7 +303,7 @@
     const lab = WRK_LAB(kind);
     const cur = wrkData[kind].get(key) || {};
     const gone = !cur.engineer;
-    const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+    const pen = icon('pencil-simple');
     const items = a.map((h, i) => {
       const when = toFa(clockOf(h.at) || '');
       const who = '<div class="wcx-h"><b>' + esc(h.by || '—') + '</b><span>' + when + '</span>';

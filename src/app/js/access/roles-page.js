@@ -4,16 +4,16 @@
      ===================================================================== */
   const accUi = {tab: 'secs', sel: '', role: '', q: '', review: false, old: false, busy: false};
   const AX_I = {
-    ppl: svgIcA19('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 4.6a3 3 0 010 5.8M18 14.4c1.6.6 2.6 2.2 3 4.6"/>'),
-    role: svgIcA19('<rect x="4" y="7" width="16" height="12" rx="2.5"/><path d="M9 7V5.4A1.4 1.4 0 0110.4 4h3.2A1.4 1.4 0 0115 5.4V7M4 12.5h16"/>'),
-    pos: svgIcA19('<rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="3" y="16" width="6" height="5" rx="1.2"/><rect x="15" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M6 16v-2h12v2"/>'),
-    log: svgIcA19('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-    shield: svgIcA19('<path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6z"/><path d="M9 12l2 2 4-4"/>'),
-    reset: svgIcA19('<path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
-    plus: svgIcA19('<path d="M12 5v14M5 12h14"/>'), copy: svgIcA19('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/>'),
-    del: svgIcA19('<path d="M5 7h14M10 11v6M14 11v6M6.5 7l1 12.5a1.5 1.5 0 001.5 1.5h6a1.5 1.5 0 001.5-1.5l1-12.5M9.5 7V4.5h5V7"/>'),
-    srch: svgIcA19('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
-    sec: svgIcA19('<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><circle cx="17" cy="17" r="3.3"/>')
+    ppl: icon('users'),
+    role: icon('briefcase'),
+    pos: icon('tree-structure'),
+    log: icon('clock'),
+    shield: icon('shield-check'),
+    reset: icon('arrow-counter-clockwise'),
+    plus: icon('plus'), copy: icon('copy'),
+    del: icon('trash'),
+    srch: icon('magnifying-glass'),
+    sec: icon('squares-four')
   };
   const axCanEdit = () => { try{ return canAny('users.manage'); }catch(e){ return false; } };
   /* ویژگی جداگانه: مدیر کاربران برای دیگران؛ برای خودش فقط ادمین (تا کسی اجازهٔ خودش را بالا نبرد) */
@@ -130,7 +130,7 @@
   }
   /* ---------- بخش‌ها: تیم و سمت‌های هر بخش ---------- */
   const axt = {pick: null, pq: '', edit: '', org: 'pm', all: false};
-  const AXT_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  const AXT_X = icon('x');
   function axtPickList(m, id){
     const P = accTeam(m).find(o => o.id === id), cur = new Set(((P && P.p) || []).map(nameKey)), q = axt.pq.trim(), org = accSkO(m);
     const A = accPeople().filter(n => !cur.has(nameKey(n))), mine = A.filter(n => accSideOf(n) === org), useAll = axt.all || !mine.length;

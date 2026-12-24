@@ -79,7 +79,7 @@
           + (function(){ const lv = ogLvOf(n), O = ogOvOf(n); return ((og.edit || lv.set) && lv.t ? '<em class="ogc-lvb l' + lv.i + (lv.set ? '' : ' auto') + '" title="سطح سازمانی' + (lv.set ? '' : ' (خودکار از جایگاه)') + '">' + esc(lv.t) + '</em>' : '')
             + (O.length ? '<em class="ogc-ovb" title="ناظر (نظارت کارکردی): ' + esc(O.map(ogNameOfKey).join('، ')) + '">ناظر: ' + esc(ogNameOfKey(O[0])) + (O.length > 1 ? ' +' + toFa(O.length - 1) : '') + '</em>' : ''); })()
           + (K.length ? '<button type="button" class="ogc-tg' + (shut ? ' shut' : '') + '" data-ogtg="' + esc(n) + '" aria-label="' + (shut ? 'باز کردن' : 'جمع کردن') + ' زیرمجموعه">' + (shut ? '+' + toFa(cnt(n)) : '−') + '</button>' : '')
-          + addB('p:' + nameKey(n)) + (og.edit ? '<button type="button" class="ogc-ed" data-ogpedit="1" title="ویرایش سمت، تیم و جایگاه">✎</button>' : '') + '</div>' + ul(K.length && !shut ? K.slice().reverse().map(k => card(k, d + 1)).join('') : '', 'p:' + nameKey(n), OG_SC[dsd(n)] || '#777') + '</li>'; };
+          + addB('p:' + nameKey(n)) + (og.edit ? '<button type="button" class="ogc-ed" data-ogpedit="1" title="ویرایش سمت، تیم و جایگاه">' + icon('pencil-simple') + '</button>' : '') + '</div>' + ul(K.length && !shut ? K.slice().reverse().map(k => card(k, d + 1)).join('') : '', 'p:' + nameKey(n), OG_SC[dsd(n)] || '#777') + '</li>'; };
       cardFn = card;
       
       /* تیم مدیریت پیمان: قابی که مدیریت پروژه و زیرمجموعه‌اش داخل آن است (نه گرهی بالای آن) */

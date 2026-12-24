@@ -14,8 +14,8 @@
   function permSetupHtml(people){ return permSetupHtml0(people) + '<div class="psu-exp"><button type="button" class="pp-btn" data-permexp>خروجی دسترسی‌ها برای انتقال</button><small>فایل دسترسی مؤثر هر نفر، برای مقایسه با سرور تازه پیش از روز انتقال</small></div>'; }
   function permSetupHtml0(people){
     const miss = ogTplMissing(), pos = permPosMode();
-    if(!miss.length && pos) return '<div class="psu done"><span class="psu-ok">✓</span><b>دسترسی‌ها سمت‌محورند</b><small>هر نفر اجازه‌هایش را از سمتش (و زیرمجموعه) می‌گیرد.</small><button type="button" class="pp-btn" data-pmode="">برگشت به «سطح + سمت»</button></div>';
-    const st = (n, done, t, d, act) => '<div class="psu-s' + (done ? ' ok' : '') + '"><span class="psu-n">' + (done ? '✓' : toFa(n)) + '</span><div><b>' + t + '</b><small>' + d + '</small></div>' + (done ? '' : act) + '</div>';
+    if(!miss.length && pos) return '<div class="psu done"><span class="psu-ok">' + icon('check') + '</span><b>دسترسی‌ها سمت‌محورند</b><small>هر نفر اجازه‌هایش را از سمتش (و زیرمجموعه) می‌گیرد.</small><button type="button" class="pp-btn" data-pmode="">برگشت به «سطح + سمت»</button></div>';
+    const st = (n, done, t, d, act) => '<div class="psu-s' + (done ? ' ok' : '') + '"><span class="psu-n">' + (done ? icon('check') : toFa(n)) + '</span><div><b>' + t + '</b><small>' + d + '</small></div>' + (done ? '' : act) + '</div>';
     return '<div class="psu"><div class="psu-h"><b>راه‌اندازی دسترسی‌ها</b><small>روش سامانه‌های بزرگ: منبع اصلی دسترسی «سمت» است</small></div>'
       + st(1, !miss.length, 'قالب اجازهٔ سمت‌ها', miss.length ? toFa(miss.length) + ' سمت قالب کامل ندارند. قالب = کارهای خاص سمت + آنچه اعضایش امروز دارند؛ کسی چیزی از دست نمی‌دهد.' : 'همهٔ سمت‌ها قالب کامل دارند.', '<button type="button" class="pp-btn pri" data-ogtplall="1">روشن کردن قالب‌ها</button>')
       + st(2, pos, 'حالت سمت‌محور', 'الگوی پایه فقط کارهای مشترک را بدهد و بقیه از خود سمت بیاید. قبل از روشن کردن، اثرش را نفربه‌نفر ببینید.', '<button type="button" class="pp-btn" data-pmpv="1">' + (pcState.mpv ? 'بستن پیش‌نمایش' : 'پیش‌نمایش') + '</button>')

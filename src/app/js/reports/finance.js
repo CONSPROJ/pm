@@ -3,11 +3,11 @@
      هر پیمانکار، گلوگاه رسیدگی و موعدها. پایین‌تر هر نوع سند یک
      فهرست فشرده دارد که با لمس هر سطر، کارت کاملش باز می‌شود. */
   const CF_I = {
-    design:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V8l6-4 6 4v12"/><path d="M10 20v-5h4v5"/><path d="M9 10h6"/></svg>',
-    contract:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 16c1.2-1.6 2.2-1.6 3 0s1.8 1.6 3 0"/></svg>',
-    statement:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>',
-    letter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
-    minute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 2.5h6v3H9z"/><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 11l2 2 4-4M9 17h6"/></svg>'
+    design:icon('compass-tool'),
+    contract:icon('handshake'),
+    statement:icon('receipt'),
+    letter:icon('envelope-simple'),
+    minute:icon('clipboard-text')
   };
   /* روند تجمعی صورت‌وضعیت‌شده و پرداخت‌شدهٔ یک پیمانکار، زمان از چپ به راست.
      خط آبی: جمع صورت‌وضعیت‌ها؛ خط سبز: جمع پرداخت‌ها؛ نوار قرمز کم‌رنگ میان دو خط:
@@ -115,13 +115,13 @@
   document.addEventListener('mouseout', e => { const pl = e.target.closest && e.target.closest('.cf-plot[data-cftip]'); if(!pl || (e.relatedTarget && pl.contains(e.relatedTarget))) return;
     const xh = pl.querySelector('.cf-xh'), tp = pl.querySelector('.cf-tip'); if(xh) xh.hidden = true; if(tp) tp.hidden = true; });
   const AR_I = {
-    money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
-    paid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>',
-    due:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>',
-    doc:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
-    flow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2"/></svg>',
-    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+    money:icon('money'),
+    paid: icon('check-circle'),
+    due:  icon('alarm'),
+    doc:  icon('file-text'),
+    flow: icon('path'),
+    warn: icon('warning'),
+    chev: icon('caret-down')
   };
   const AR_STAGES = ['در حال تنظیم','بررسی داخلی','تأیید داخلی','بررسی پیمانکار','تأیید پیمانکار','بررسی کارفرما','تایید شده','پرداخت شده'];
   const arReview = r => String((typeof effectiveReview === 'function' ? effectiveReview(r) : pick(r,AD.review)) || '');
@@ -160,7 +160,7 @@
     
     const row = (k, r) => { arCards.set(k + '|' + String(pick(r,AD.id) || ''), r); return admFastRow(k, r); };
     const kpi = (l, v, sub, cls) => '<div class="arx-k' + (cls ? ' ' + cls : '') + '"><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-    const head = (ic, t, sub) => '<div class="ar-hero arx" id="secAdmSum"><div class="arh-top"><span class="arh-ic">' + ic + '</span>'
+    const head = (ic, t, sub) => '<div class="ar-hero arx" id="secAdmSum"><div class="arh-top"><span class="ict l arh-ic">' + ic + '</span>'
       + '<div class="arh-tx"><h2>' + t + '</h2><small>' + (dateLabel ? 'تا ' + esc(toFa(dateLabel)) + ' · ' : '') + sub + '</small></div>'
       + '<span class="exp-bar">' + exportBarHtml('pdfViewBtn','xlsViewBtn', null) + '</span></div>';
     const blk = (id, t, body, more) => body ? '<section class="arx-b" id="' + id + '"><div class="arx-bh"><b>' + t + '</b>' + (more || '') + '</div>' + body + '</section>' : '';
@@ -200,7 +200,7 @@
       try{ h += adminChartsHtml(Object.assign({}, a, {statements: st}), 'fin'); }catch(e){}
       h += ptd
         + blk('secPays', 'آخرین پرداخت‌ها', payH ? '<div class="arx-rs">' + payH + '</div>' : '')
-        + '<div class="ar-sec-h" id="secReceivable"><span class="ic">' + AR_I.money + '</span><h3>مطالبات هر طرف قرارداد</h3></div>'
+        + '<div class="ar-sec-h" id="secReceivable"><span class="ict m ic">' + AR_I.money + '</span><h3>مطالبات هر طرف قرارداد</h3></div>'
         + receivablesHtml(a.statements, true);
     }else{
       /* ---- DCC: کنترل مدارک ---- */
@@ -253,7 +253,7 @@
       });
       rvAvg = computeRvAvg(k, list);
       h += '<section class="ar-kind k-' + k + '" id="sec' + k.charAt(0).toUpperCase() + k.slice(1) + '">'
-        + '<div class="ar-kh"><span class="ic">' + (KIND_ICON[k] || AR_I.doc) + '</span>'
+        + '<div class="ar-kh"><span class="ict m ic">' + secI(k) + '</span>'
         +   '<h3>' + KIND_LABEL[k] + '</h3><span class="n">' + toFa(list.length) + '</span>'
         +   '<span class="ar-kstat">'
         +     (openN ? '<i class="op">' + toFa(openN) + ' باز</i>' : '<i class="ok">همه بسته</i>')

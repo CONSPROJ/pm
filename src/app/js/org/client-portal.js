@@ -5,16 +5,15 @@
      کاربر بیرونی فقط پورتال تیم خودش را می‌بیند (ptl.self)؛ مدیر با ptl.view پیش‌نمایش پورتال هر طرف را از پروندهٔ همان طرف باز می‌کند.
      داده همان است که سرور برای این کاربر فرستاده (company_scope)؛ پورتال چیزی بیش از آن نشان نمی‌دهد. */
   const PTL_I = {
-    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
-    st: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
-    pay: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
-    pg: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
-    tk: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-    ml: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-    pr: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
-    rest: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    doc: 'file-text',
+    st: 'receipt',
+    pay: 'wallet',
+    pg: 'chart-line-up',
+    tk: 'check-square',
+    ml: 'envelope-simple',
+    pr: 'printer',
+    rest: 'clock'
   };
-  const ptlSvg = svgIcA19;
   /* مبلغ کوتاه برای کاشی‌ها: ۱۳٫۹ میلیارد تومان (ریال ← تومان) */
   const ptlShort = n => { const t = Math.round((n || 0) / 10); if(!t) return '—'; const f = (v, u) => toFa(String(+v.toFixed(v >= 100 ? 0 : 1))).replace('.', '٫') + '<small class="u">' + u + '</small>';
     return t >= 1e9 ? f(t / 1e9, 'میلیارد تومان') : t >= 1e6 ? f(t / 1e6, 'میلیون تومان') : toFa(t.toLocaleString('en-US')) + '<small class="u">تومان</small>'; };
@@ -45,8 +44,8 @@
     return A.length ? Math.round(A.reduce((t, x) => t + x, 0) / A.length) : null;
   }
   /* ---- اجزای مشترک ---- */
-  const ptlKpi = (ic, l, v, sub, cls) => '<div class="ptl-k ' + (cls || '') + '"><i>' + ptlSvg(PTL_I[ic]) + '</i><span><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
-  const ptlSec = (ic, t, n, body, sub) => '<section class="ptl-s"><div class="ptl-sh"><i>' + ptlSvg(PTL_I[ic]) + '</i><b>' + t + '</b>' + (n != null ? '<em>' + toFa(n) + '</em>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + body + '</section>';
+  const ptlKpi = (ic, l, v, sub, cls) => '<div class="ptl-k ' + (cls || '') + '"><i>' + icon(PTL_I[ic]) + '</i><span><u>' + l + '</u><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
+  const ptlSec = (ic, t, n, body, sub) => '<section class="ptl-s"><div class="ptl-sh"><i>' + icon(PTL_I[ic]) + '</i><b>' + t + '</b>' + (n != null ? '<em>' + toFa(n) + '</em>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + body + '</section>';
   const ptlEmpty = t => '<div class="ptl-e">' + t + '</div>';
   const ptlRing = pc => { const v = Math.max(0, Math.min(100, pc || 0)), C = 2 * Math.PI * 26;
     return '<span class="ptl-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" style="stroke-dasharray:' + (C * v / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><b>' + toFa(Math.round(v)) + '٪</b></span>'; };
@@ -62,7 +61,7 @@
     const ct = o.ct, billed = o.stm.reduce((t, s) => t + s.amt, 0), paid = o.stm.reduce((t, s) => t + s.paid, 0), base = ct.amt || billed;
     return '<div class="ptl-ct"><div class="ptl-cth"><span class="no">' + esc(ct.no ? toFa(ct.no) : '—') + '</span><span class="t"><b>' + esc(ct.t || 'بی‌عنوان') + '</b><small>'
       + esc([ct.d, ct.add ? 'الحاقیه ' + toFa(ct.add) : '', o.stm.length ? toFa(o.stm.length) + ' صورت وضعیت' : ''].filter(Boolean).join(' · ')) + '</small></span>'
-      + (ct.id ? '<button type="button" class="ptl-go" data-ptlgo="contract" data-id="' + esc(ct.id) + '" aria-label="باز کردن قرارداد">' + ptlSvg('<path d="M15 6l-6 6 6 6"/>') + '</button>' : '') + '</div>'
+      + (ct.id ? '<button type="button" class="ptl-go" data-ptlgo="contract" data-id="' + esc(ct.id) + '" aria-label="باز کردن قرارداد">' + icon('caret-left') + '</button>' : '') + '</div>'
       + '<div class="ptl-cm"><span><u>مبلغ</u><b>' + tomanOrDash(ct.amt) + '</b></span><span><u>صورت‌شده</u><b>' + tomanOrDash(billed) + '</b></span><span><u>پرداخت‌شده</u><b>' + tomanOrDash(paid) + '</b></span></div>'
       + (base ? '<div class="ptl-bar" title="صورت‌شده ' + toFa(Math.round(ptlPct(billed, base))) + '٪ · پرداخت‌شده ' + toFa(Math.round(ptlPct(paid, base))) + '٪"><i class="b" style="width:' + ptlPct(billed, base).toFixed(1) + '%"></i><i class="p" style="width:' + ptlPct(paid, base).toFixed(1) + '%"></i></div>' : '')
       + '</div>';
@@ -156,7 +155,7 @@
     const ext = !!mine, acts = ext ? extSendHtml(p, 'ptl-ab') : '';
     const html = '<div class="ptl" data-ptl="' + esc(p) + '"><div class="ptl-hd"><span class="ptl-av">' + avatarHtml(p, 'lg', true) + '</span>'
       + '<span class="ptl-ht"><small>پورتال ' + esc(PTL_TL[t] || 'طرف') + (ext ? '' : ' · پیش‌نمایش مدیر') + '</small><b>' + esc(p) + '</b><em>به‌روز تا ' + esc(toFa(todayShamsi())) + '</em></span>'
-      + '<span class="ptl-ha">' + acts + '<button type="button" class="ptl-ab" data-ptlprint="1">' + ptlSvg(PTL_I.pr) + '<span>چاپ</span></button></span></div>'
+      + '<span class="ptl-ha">' + acts + '<button type="button" class="ptl-ab" data-ptlprint="1">' + icon(PTL_I.pr) + '<span>چاپ</span></button></span></div>'
       + body + '</div>';
     const m = fxModal('ptlM', 'پورتال ' + esc(p), '', html, true); m.classList.add('ptl-bg');
     m.addEventListener('click', e => {
@@ -179,7 +178,7 @@
     const mine = ptlMine();
     if(mine){ if(!ptlCanSelf() || (p && coNk(p) !== coNk(mine))) return ''; }
     else if(!p || !ptlCanView()) return '';
-    return '<button type="button" class="ptl-btn ' + (cls || '') + '" data-ptlopen="' + esc(p || mine) + '">' + ptlSvg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>') + '<span>' + (mine ? 'خلاصهٔ مالی و کارها' : 'پورتال') + '</span></button>';
+    return '<button type="button" class="ptl-btn ' + (cls || '') + '" data-ptlopen="' + esc(p || mine) + '">' + icon('squares-four') + '<span>' + (mine ? 'خلاصهٔ مالی و کارها' : 'پورتال') + '</span></button>';
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ptlopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); window.ptlOpen(b.dataset.ptlopen); }, true);
   /* نشانی مستقیم ?portal=1 برای کاربر بیرونی */

@@ -92,10 +92,7 @@
     const ppl = listNames().filter(x => nameKey(x) !== nameKey(name));
     bg.innerHTML = '<div class="hm-add stf" role="dialog" aria-modal="true" aria-label="پایان همکاری">'
       + '<div class="hma-grab" aria-hidden="true"></div>'
-      + '<div class="hma-h"><span class="hma-hi stf-hi">' + (HM_I.people || '') + '</span><b>پایان همکاری</b><small>' + esc(name) + '</small>'
-      +   '<button type="button" class="hma-x" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="stf-b">'
-      +   '<div class="stf-g"><label class="field"><span>آخرین روز همکاری</span><input type="text" class="date-in stf-to" inputmode="numeric" value="' + esc(toFa(s.to || todayShamsi())) + '"></label>'
+      + '<div class="hma-h"><span class="hma-hi stf-hi">' + (HM_I.people || '') + '</span><b>پایان همکاری</b><small>' + esc(name) + '</small><button type="button" class="hma-x" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="stf-b"><div class="stf-g"><label class="field"><span>آخرین روز همکاری</span><input type="text" class="date-in stf-to" inputmode="numeric" value="' + esc(toFa(s.to || todayShamsi())) + '"></label>'
       +   '<label class="field"><span>کارها سپرده شود به</span><select class="stf-rep"><option value="">— انتخاب کنید —</option>'
       +     ppl.map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('') + '</select></label></div>'
       +   '<div class="stf-w"><div class="stf-ld"><i class="hm-dots"></i> در حال یافتن کارهای باز…</div></div>'

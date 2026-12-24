@@ -1,7 +1,7 @@
   /* ====== کارتابل شخص (پروفایل دیگران) ====== */
   /* نمای کلی شخص (کارت پرسنل): کارنامهٔ موعدها، بار کاری نسبت به تیم، حوزه‌های مسئولیت و الگوی حضور.
      همان قالب نمای کلی پیمانکار؛ الگوی حضور بعد از خواندن تاریخ گزارش‌ها از سرور پر می‌شود */
-  const PS_DIM = [['due', 'سر موعد', '#2f9a6a'], ['load', 'بار کاری', '#2f7fa8'], ['rep', 'گزارش‌دهی', '#7a5bb0']];
+  const PS_DIM = [['due', 'سر موعد', 'var(--hs-green)'], ['load', 'بار کاری', 'var(--hs-blue)'], ['rep', 'گزارش‌دهی', 'var(--hs-violet)']];
   function psData(name){
     const all = profileState.calList || [], now0 = new Date(); now0.setHours(0, 0, 0, 0);
     const open = all.filter(r => taskStatus(r).cls !== 'done'), done = all.filter(r => taskStatus(r).cls === 'done');
@@ -143,7 +143,7 @@
     /* نمای کلی شخص: اولین بخش کارت و باز در ورود؛ بقیهٔ بخش‌ها جزئیات‌اند */
     let psH = ''; try{ psH = psHtml(psData(name)); setTimeout(() => { psAttFill(name).catch(() => {}); }, 0); }catch(e){}
     h += pf3NavHtml('person', [
-      ...(psH ? [['pass', 'نمای کلی', 0, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/></svg>', 'شاخص‌ها، موعدها، بار کاری و حضور', 'sky']] : []),
+      ...(psH ? [['pass', 'نمای کلی', 0, icon('identification-card'), 'شاخص‌ها، موعدها، بار کاری و حضور', 'sky']] : []),
       ['sum', 'خلاصه', 0, KT_I.bolt, 'فوری‌ترین کارها و وضعیت امروز', 'sky'],
       ['mine', 'کارها و تقویم', m.open, KT_I.mine, m.warn ? toFa(m.warn) + ' مورد بحرانی' : 'همهٔ کارهای باز', m.warn ? 'bad' : 'sky'],
       ['rep', 'گزارش‌ها', myRows.length, KT_I.rep, 'گزارش روزانهٔ این شخص', 'ok'],

@@ -84,23 +84,23 @@
   const coIsCtr = co => { { const t0 = coTeamT.get(co); if(t0) return t0 === 'ctr'; } let t = ''; try{ t = ctrTypeOf(co) || ''; }catch(e){} if(t) return t === 'ctr'; return !dqDesigns().some(x => coMatch(pick(x.row, AD.dParty), co)); };
   window.coIsCtr = coIsCtr;
   /* ارسال رسمی یک شرکت بیرونی: خانه، بالای «اسناد» و پورتال همه از همین فهرست می‌خوانند و فقط آنچه برای نوع آن شرکت باز است می‌آید (docNew.*) */
-  const EXT_SEND = [['design', 'ارسال نقشه و مدارک', '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>'], ['statement', 'ارسال صورت وضعیت', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'], ['letter', 'ارسال نامه', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>']];
+  const EXT_SEND = [['design', 'ارسال نقشه و مدارک', 'paper-plane-tilt'], ['statement', 'ارسال صورت وضعیت', 'file-text'], ['letter', 'ارسال نامه', 'envelope-simple']];
   const extType = co => coTeamT.get(co) || (coIsCtr(co) ? 'ctr' : coTypeOf(co));
-  const extSendHtml = (co, cls) => EXT_SEND.filter(([k]) => docNewRule(k, extType(co))).map(([k, t, d]) => '<button type="button" class="' + (cls || '') + (k === 'letter' ? '' : ' pri') + '" data-ibnew="' + k + '">' + svgIc(d, '1.9') + '<span>' + t + '</span></button>').join('');
+  const extSendHtml = (co, cls) => EXT_SEND.filter(([k]) => docNewRule(k, extType(co))).map(([k, t, d]) => '<button type="button" class="' + (cls || '') + (k === 'letter' ? '' : ' pri') + '" data-ibnew="' + k + '">' + icon(d) + '<span>' + t + '</span></button>').join('');
   /* «شرکت من» روی خانه: یک پنل برای همهٔ شرکت‌های بیرونی (پیمانکار، طراح و مشاور، کارفرما، مالک) و نمایندهٔ پیمانکار */
   window.coPanelHtml = function(){ const co = coScopeMe() || ctrOfRep(activeUserName()); if(!co) return '';
     const ctr = extType(co) === 'ctr', D = ctr ? [] : dqDesigns().filter(x => coMatch(pick(x.row, AD.dParty), co)), n = c => D.filter(x => dqCls(dqSt(x.row)) === c).length, S = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
-    const b = (at, t, d) => '<button type="button" ' + at + '>' + svgIc(d, '1.9') + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>';
+    const b = (at, t, d) => '<button type="button" ' + at + '>' + icon(d) + '<span>' + t + '</span></button>', k = (c, at, v, t) => '<button type="button" class="' + c + '" ' + at + '><b>' + toFa(v) + '</b>' + t + '</button>';
     return '<section class="h3-sec co-pn co-pn2 h3-a" style="--i:2"><div class="co-h"><span class="co-av">' + avatarHtml(co, 'sm', true) + '</span><span class="co-t"><small>' + esc(co) + ' در این پروژه</small><b>' + (PTL_TL[extType(co)] || 'طرف پروژه') + '</b></span>'
       + '<span class="co-k2">' + (D.length ? k('q', 'data-copo="mine"', n('q'), 'نقشه در بررسی') + k('bad', 'data-copo="mine"', n('bad'), 'نیاز به اصلاح') + k('ok', 'data-copo="mine"', n('ok'), 'تأییدشده') : k('q', 'data-dshw="mine"', S.q, 'ارسالی در بررسی') + (S.news ? k('ok', 'data-dshw="news"', S.news, 'نتیجهٔ تازه') : '')) + '</span></div>'
-      + '<div class="co-a2">' + extSendHtml(co) + b('data-dshw="mine"', 'ارسالی‌های ما', '<path d="M4 6h16M4 12h16M4 18h10"/>')
-      + (ctr ? b('data-copo="work"', 'کارکرد ما', '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>')
-        : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + b('data-copo="mine"', 'اسناد ما', '<path d="M4 4h6l2 3h8v13H4z"/>'))
+      + '<div class="co-a2">' + extSendHtml(co) + b('data-dshw="mine"', 'ارسالی‌های ما', 'list')
+      + (ctr ? b('data-copo="work"', 'کارکرد ما', 'chart-line-up')
+        : b('data-copo="latest"', 'آخرین نقشه‌های پروژه', 'blueprint') + b('data-copo="mine"', 'اسناد ما', 'folder'))
       + window.ptlBtnHtml('', 'co-ptl') + '</div></section>'; };
   /* نوار «اسناد من در پروژه» بالای اسناد برای تیم‌های بیرونی: کارِ بعدی با نام خودش، و آنچه منتظر اوست */
   window.dsHubPaint = function(){ const BB = document.querySelectorAll('.ds-hub-slot'); if(!BB.length) return; const co = coScopeMe();
     if(!co){ BB.forEach(B => { if(B.innerHTML){ B.innerHTML = ''; B.__h = ''; } }); return; }
-    const acts = extSendHtml(co) + (coTypeOf(co) === 'cons' ? '<button type="button" data-cdgo="1">' + svgIc('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>', '1.9') + 'مدارک تیم</button>' : '');
+    const acts = extSendHtml(co) + (coTypeOf(co) === 'cons' ? '<button type="button" data-cdgo="1">' + icon('file') + 'مدارک تیم</button>' : '');
     const apv = window.apvCount ? window.apvCount('ib') : 0, cor = (window.ibCorPending ? window.ibCorPending() : []).length + (window.ibTrPending ? window.ibTrPending() : []).length, me = window.ibMineStat ? window.ibMineStat() : {all: 0, q: 0, news: 0};
     const W = [['apv', 'منتظر تأیید من', apv, apv ? 'hot' : ''], ['in', 'مکاتبات منتظر من', cor, cor ? 'hot' : ''], ['mine', 'ارسالی‌های من', me.all, '', me.q ? toFa(me.q) + ' در بررسی' : ''], ['news', 'نتیجهٔ تازه', me.news, me.news ? 'ok' : '']].filter(x => x[0] !== 'news' || x[2]);
     const h = '<section class="dsh-hub"><div class="dsh-hh"><span class="dsh-av">' + avatarHtml(co, 'sm', true) + '</span><span><b>اسناد من در پروژه</b><small>' + esc(co) + ' · فقط اسناد مربوط به تیم شما و آنچه با شما به اشتراک گذاشته شده</small></span></div>'
@@ -131,14 +131,13 @@
   window.dsDeskHtml = function(){ if(!dsIsDesigner()) return ''; const me = activeUserName(), C = dsdCfg();
     const all = dqDesigns(), mine = all.filter(x => nameKey(String(pick(x.row, AD.eng) || '')) === nameKey(me)), n = c => mine.filter(x => dqCls(dqSt(x.row)) === c).length;
     let rev = false; try{ rev = can('tab.admin') && all.some(x => dqExt(x.row)); }catch(e){}
-    const I = d => svgIc(d, '1.9');
     const ST = {q: 'در بررسی', bad: 'نیاز به اصلاح', ok: 'تأییدشده', mut: 'سایر'};
     const recent = mine.slice().sort((x, y) => String(dqDate(y.row) || '').localeCompare(String(dqDate(x.row) || ''))).slice(0, 5);
     const D = new Map(); all.forEach(x => { String(pick(x.row, AD.dDisc) || 'بدون رشته').split(/[،,|]/).map(v => v.trim()).filter(Boolean).forEach(d => { const o = D.get(d) || {t: 0, ok: 0}; o.t++; if(dqCls(dqSt(x.row)) === 'ok') o.ok++; D.set(d, o); }); });
     const disc = Array.from(D.entries()).sort((x, y) => y[1].t - x[1].t).slice(0, 6);
     return '<section class="h3-sec dsk h3-a" style="--i:2">'
-      + '<header class="dsk-h"><span class="dsk-ic">' + I('<path d="M3 21l3-1 11-11-2-2L4 18z"/><path d="M14 6l2 2M15 3l6 6"/>') + '</span><span class="dsk-t"><small>میز طراحی</small><b>' + toFa(n('q') + n('bad')) + ' نقشه در جریان</b></span>'
-      + '<button type="button" class="dsk-send" data-dsd="send">' + I('<path d="M12 19V5M5 12l7-7 7 7"/>') + 'ارسال نقشه</button><button type="button" class="dsk-cfg" data-dsdcfg="1" title="چیدمان میز طراحی">' + I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.6 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>') + '</button></header>'
+      + '<header class="dsk-h"><span class="ict dsk-ic">' + icon('compass-tool') + '</span><span class="dsk-t"><small>میز طراحی</small><b>' + toFa(n('q') + n('bad')) + ' نقشه در جریان</b></span>'
+      + '<button type="button" class="dsk-send" data-dsd="send">' + icon('arrow-up') + 'ارسال نقشه</button><button type="button" class="dsk-cfg" data-dsdcfg="1" title="چیدمان میز طراحی">' + icon('gear') + '</button></header>'
       + (C.kpi ? '<div class="dsk-k">' + [['q', 'در بررسی'], ['bad', 'نیاز به اصلاح'], ['ok', 'تأییدشده']].map(([c, t]) => '<button type="button" class="dsk-k1 ' + c + '" data-dsd="mine"><b>' + toFa(n(c)) + '</b><u>' + t + '</u></button>').join('') + '<div class="dsk-k1 all"><b>' + toFa(mine.length) + '</b><u>کل نقشه‌های من</u></div></div>' : '')
       + ((C.recent || C.disc) ? '<div class="dsk-g' + (C.recent && C.disc ? '' : ' one') + '">'
         + (C.recent ? '<div class="dsk-b"><h5>نقشه‌های اخیر من</h5>' + (recent.length ? recent.map(x => { const r = x.row, st = dqSt(r), c = dqCls(st);
@@ -146,8 +145,8 @@
         + (C.disc ? '<div class="dsk-b"><h5>پیشرفت رشته‌ها <small>تأییدشده از کل</small></h5>' + (disc.length ? disc.map(([d, o]) => { const pc = o.t ? Math.round(o.ok / o.t * 100) : 0;
             return '<div class="dsk-d"><span><b>' + esc(d) + '</b><small>' + toFa(o.ok) + ' از ' + toFa(o.t) + '</small></span><i class="dsk-bar"><i style="width:' + pc + '%"></i></i><em>' + toFa(pc) + '٪</em></div>'; }).join('') : '<p class="dsk-e">هنوز سند طراحی ثبت نشده.</p>') + '</div>' : '')
         + '</div>' : '')
-      + (C.links ? '<div class="dsk-l"><button type="button" data-dsd="mine">' + I('<path d="M4 6h16M4 12h16M4 18h10"/>') + 'همهٔ نقشه‌ها</button><button type="button" data-copo="latest">' + I('<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/>') + 'آخرین منتشرشده‌ها</button><button type="button" data-dsd="tr">' + I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/>') + 'ترانسمیتال‌ها</button>'
-          + (rev ? '<button type="button" data-dqopen="1">' + I('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>') + 'صف بررسی</button>' : '') + '</div>' : '')
+      + (C.links ? '<div class="dsk-l"><button type="button" data-dsd="mine">' + icon('list') + 'همهٔ نقشه‌ها</button><button type="button" data-copo="latest">' + icon('blueprint') + 'آخرین منتشرشده‌ها</button><button type="button" data-dsd="tr">' + icon('paper-plane-tilt') + 'ترانسمیتال‌ها</button>'
+          + (rev ? '<button type="button" data-dqopen="1">' + icon('check-square') + 'صف بررسی</button>' : '') + '</div>' : '')
       + '</section>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dsdcfg]'); if(!b) return; e.preventDefault(); const C = dsdCfg();
     const m = fxModal('dsdCfgM', 'چیدمان میز طراحی', 'بخش‌هایی که می‌خواهید روی خانه ببینید', '<div class="dsk-cf">' + DSD_B.map(([k, t]) => '<label><input type="checkbox" data-dsdk="' + k + '"' + (C[k] ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div><div class="mod-f"><button type="button" class="mini go" data-dsdok="1">ذخیره</button></div>', false);

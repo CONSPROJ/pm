@@ -90,7 +90,7 @@
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-heropick]'); if(b){ e.preventDefault(); e.stopPropagation(); window.heroPick(); return; }
     const h = e.target.closest && e.target.closest('[data-hsego]'); if(h){ e.preventDefault(); e.stopPropagation(); window.hseGoRep && window.hseGoRep(); } }, true);
-  const HT_CFG_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  const HT_CFG_I = icon('sliders-horizontal');
   /* ====== خانهٔ گوشی v5: یک قاب آرام — سلام و تاریخ، پروژه، چهار عدد کلیدی، و فقط فوری‌ترین کار ====== */
   function h5Hero(work, tk, day, dDate, adm){
     const AP = (function(){ try{ return window.apvHome ? window.apvHome(3) : {n: 0, html: ''}; }catch(e){ return {n: 0, html: ''}; } })();
@@ -115,7 +115,7 @@
     return '<section class="h5 h3-a' + (h5ph ? ' h5-photo' : '') + '" style="--i:0;--h:' + pjHue(PJ.cur) + '">' + (h5ph ? '<div class="h5-ph" aria-hidden="true">' + h5ph + '</div>' : '')
       + '<div class="h5-top"><button type="button" class="h5-cfg" data-heropick="1" title="چیدمان کاشی‌های بالا" aria-label="چیدمان کاشی‌های بالا">' + HT_CFG_I + '</button><div class="h5-hi"><small>' + (dayT ? HM_I.sun : HM_I.moon) + (pp ? wd + ' ' + toFa(pp[2]) + ' ' + FA_MONTHS[pp[1] - 1] : '') + '</small><h2><button type="button" class="h5-pjt" data-pjopen="1" title="معرفی پروژه">' + esc(((function(){ try{ return pjCur(); }catch(e){ return null; } })() || {}).name || 'خانه') + '</button></h2></div>' + (window.wxHeroHtml ? window.wxHeroHtml() : wxChipHtml()) + '</div>'
       + '<button type="button" class="h5-pj" data-pjopen="1"><span class="h5-pc">' + pjCoverHtml(pj, 'h5-pcv') + '</span><span class="h5-pt"><b>' + esc(pj.name || 'پروژه') + '</b><small>' + esc([pj.status || '', pjN > 1 ? toFa(pjN) + ' پروژه' : ''].filter(Boolean).join(' · ') || 'پروژهٔ فعال') + '</small></span>'
-      +   (pgA != null ? '<span class="h5-pg"><i style="width:' + pgA + '%"></i></span><em>' + toFa(pgA) + '٪</em>' : '') + '<span class="h5-pch">' + PJ_I.go.replace('M15 6l-6 6 6 6', 'M6 9l6 6 6-6') + '</span></button>'
+      +   (pgA != null ? '<span class="h5-pg"><i style="width:' + pgA + '%"></i></span><em>' + toFa(pgA) + '٪</em>' : '') + '<span class="h5-pch">' + icon('caret-down') + '</span></button>'
       + h5c + '<div class="h5-ks n' + K.length + '">' + K.join('') + '</div>'
       /* با صف «کارهای امروز من» در چیدمان، هشدار و کارتابل تأیید همان‌جا با دکمهٔ اقدام می‌آیند و اینجا تکرار نمی‌شوند */
       + (tqCtx.on ? '' : fx + AP.html) + '</section>';
@@ -209,7 +209,7 @@
     const me = activeUserName();
     /* هر کارت ساختارش را هم نگه می‌دارد تا صف «کارهای امروز من» همان موارد را بی‌تکرار بخواند */
     const CM = new Map();
-    const card = (cls, ic, t, sub, btn, attr) => { const h = '<button type="button" class="h3-td ' + cls + '" ' + attr + '><span class="h3-tdi">' + ic + '</span>'
+    const card = (cls, ic, t, sub, btn, attr) => { const h = '<button type="button" class="h3-td ' + cls + '" ' + attr + '><span class="ict m h3-tdi">' + ic + '</span>'
       + '<span class="h3-tdx"><b>' + t + '</b><small>' + sub + '</small></span>' + (btn ? '<span class="h3-tdb">' + btn + '</span>' : '') + '</button>'; CM.set(h, {cls, ic, t, sub, btn, attr}); return h; };
     /* بدون تکرار: هر کارت یک بار (بر اساس عنوان و مقصد) */
     const push0 = C.push.bind(C);
@@ -266,19 +266,19 @@
       coNew:['ثبت تازه +','تغییرات و ادعاها','ثبت تازه'], mcLog:['ثبت تازه +','ماشین‌آلات','کارکرد'], task:['میز کار','افزودن فعالیت']};
     L.forEach(x => { x.w = W[x.k] || ['ثبت تازه +', x.g]; });
     const nav = [];
-    if(tabOk('tasks')) nav.push({k:'nTasks', t:'لیست فعالیت‌ها', s:'کارهای ابلاغ‌شده، موانع و پیشرفت', ic:'task', c:'hc-ind', w:['نوار پایین','میز کار'], run: () => switchTab('tasks')});
-    if(tabOk('admin')) nav.push({k:'nDocs', t:'اسناد و دفتر فنی', s:'صورت وضعیت، قرارداد، نامه، آرشیو و گالری', ic:'doc', c:'hc-vio', w:['نوار پایین','اسناد'], run: () => switchTab('admin')});
-    if(tabOk('view')) nav.push({k:'nRep', t:'گزارش‌ها', s:'روزانه، مالی، کنترل پروژه، بودجه و انبار', ic:'chart', c:'hc-grn', w:['نوار پایین','گزارش‌ها'], run: () => switchTab('view')});
-    nav.push({k:'nFind', t:'جست‌وجو', s:'هر سند، شخص یا پیمانکار را پیدا کنید', ic:'search', c:'hc-teal', w:['بالای صفحه','ذره‌بین'], run: () => { const b = document.getElementById('spBtn'); if(b) b.click(); }});
-    nav.push({k:'nHelp', t:'راهنمای کامل سامانه', s:'هر بخش چه کاری می‌کند و قدم‌به‌قدم چطور', ic:'help', c:'hc-amb', w:['دسترسی سریع','راهنما'], run: () => helpOpen()});
+    if(tabOk('tasks')) nav.push({k:'nTasks', t:'لیست فعالیت‌ها', s:'کارهای ابلاغ‌شده، موانع و پیشرفت', ic:'task', w:['نوار پایین','میز کار'], run: () => switchTab('tasks')});
+    if(tabOk('admin')) nav.push({k:'nDocs', t:'اسناد و دفتر فنی', s:'صورت وضعیت، قرارداد، نامه، آرشیو و گالری', ic:'doc', w:['نوار پایین','اسناد'], run: () => switchTab('admin')});
+    if(tabOk('view')) nav.push({k:'nRep', t:'گزارش‌ها', s:'روزانه، مالی، کنترل پروژه، بودجه و انبار', ic:'chart', w:['نوار پایین','گزارش‌ها'], run: () => switchTab('view')});
+    nav.push({k:'nFind', t:'جست‌وجو', s:'هر سند، شخص یا پیمانکار را پیدا کنید', ic:'search', w:['بالای صفحه','ذره‌بین'], run: () => { const b = document.getElementById('spBtn'); if(b) b.click(); }});
+    nav.push({k:'nHelp', t:'راهنمای کامل سامانه', s:'هر بخش چه کاری می‌کند و قدم‌به‌قدم چطور', ic:'help', w:['دسترسی سریع','راهنما'], run: () => helpOpen()});
     homeQuickList = L.slice(0, 10).concat(nav);
     if(!homeQuickList.length) return '';
     let open = false; try{ open = localStorage.getItem('siteLogM.hq.open') === '1'; }catch(e){}
     /* فقط چند کار اصلی پیدا؛ بقیه و موضوع‌های راهنما با جست‌وجو */
     const top = new Set(L.slice(0, 4).map(x => x.k).concat(['nHelp']));
     let H = []; try{ H = HELP(); }catch(e){}
-    const row = (x, i) => '<button type="button" class="h3-qr ' + (x.c || 'hc-sky') + (top.has(x.k) ? '' : ' x') + '" data-h3q="' + i + '" data-qs="' + esc([x.t, x.s, (x.w || []).join(' ')].join(' ')) + '">'
-      + '<span class="h3-qi">' + (HM_I[x.ic] || HM_I.plus) + '</span><span class="h3-qx"><b>' + esc(x.t) + '</b><span class="h3-qp">' + (x.w || []).map(p => '<i>' + esc(p) + '</i>').join('<u>' + HM_I.go + '</u>') + '</span></span>'
+    const row = (x, i) => '<button type="button" class="h3-qr ' + hmHc(x) + (top.has(x.k) ? '' : ' x') + '" data-h3q="' + i + '" data-qs="' + esc([x.t, x.s, (x.w || []).join(' ')].join(' ')) + '">'
+      + '<span class="ict m h3-qi">' + (HM_I[x.ic] || HM_I.plus) + '</span><span class="h3-qx"><b>' + esc(x.t) + '</b><span class="h3-qp">' + (x.w || []).map(p => '<i>' + esc(p) + '</i>').join('<u>' + HM_I.go + '</u>') + '</span></span>'
       + '<span class="h3-qg">' + HM_I.go + '</span></button>';
     return '<section class="h3-sec h3-q h3-a' + (open ? ' open' : '') + '" style="--i:1.5">'
       + '<button type="button" class="h3-qh" data-h3qt="1" aria-expanded="' + open + '"><span class="h3-qhi">' + HM_I.compass + '</span>'
@@ -287,7 +287,7 @@
       + '<div class="h3-qw"><div class="h3-qin">'
       +   '<label class="h3-qsrch">' + HM_I.search + '<input type="search" data-h3qs placeholder="دنبال چه کاری هستید؟ مثلاً حواله، مرخصی، NCR…" autocomplete="off"></label>'
       +   '<div class="h3-qrs">' + homeQuickList.map(row).join('')
-      +     H.map(x => '<button type="button" class="h3-qr hlp x ' + x.c + '" data-h3help="' + x.k + '" data-qs="' + esc([x.t, x.s, x.steps.join(' ')].join(' ')) + '"><span class="h3-qi">' + HM_I.help + '</span><span class="h3-qx"><b>راهنما: ' + esc(x.t) + '</b><span class="h3-qp"><i>' + esc(x.s) + '</i></span></span><span class="h3-qg">' + HM_I.go + '</span></button>').join('')
+      +     H.map(x => '<button type="button" class="h3-qr hlp x ' + hcOf(HC_SEC[x.k] || x.k, 'blue') + '" data-h3help="' + x.k + '" data-qs="' + esc([x.t, x.s, x.steps.join(' ')].join(' ')) + '"><span class="ict m h3-qi">' + HM_I.help + '</span><span class="h3-qx"><b>راهنما: ' + esc(x.t) + '</b><span class="h3-qp"><i>' + esc(x.s) + '</i></span></span><span class="h3-qg">' + HM_I.go + '</span></button>').join('')
       +     '<div class="h3-qnone" hidden>چیزی پیدا نشد؛ «راهنمای کامل» را ببینید.</div>'
       +   '</div>'
       +   '<button type="button" class="h3-qmore" data-h3qmore="1">همهٔ کارها <em>' + toFa(homeQuickList.length) + '</em></button>'

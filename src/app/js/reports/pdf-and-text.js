@@ -497,13 +497,7 @@
         + '</tr>';
     }).join('')).join('');
 
-    let h = '<div class="pr-head">'
-      + '<div class="pr-logo"><svg viewBox="0 0 32 32" fill="none">'
-      + '<rect x="1" y="1" width="30" height="30" rx="8" stroke="#000" stroke-width="1.5"/>'
-      + '<path d="M7 24V13.5l7-4.5 7 4.5V24" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>'
-      + '<path d="M14 24v-5.5h4V24" stroke="#000" stroke-width="1.8"/></svg></div>'
-      + '<div>'
-      + '<h1>گزارش روزانه پروژه'+(m.project ? ' — '+esc(m.project) : '')+'</h1>'
+    let h = '<div class="pr-head"><div class="pr-logo">' + icon('brand') + '</div><div><h1>گزارش روزانه پروژه'+(m.project ? ' — '+esc(m.project) : '')+'</h1>'
       + '<div class="sub">DAILY SITE REPORT</div></div>'
       + '<div class="pr-id">تاریخ گزارش: <b>'+esc(m.date)+'</b><br>تاریخ چاپ: '+esc(printedAt)+'</div></div>';
 

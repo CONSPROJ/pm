@@ -149,17 +149,17 @@
      همان علامت دانلود. نام فایل در راهنمای دکمه می‌ماند. */
   /* نشان قالب فایل: مربع گرد کم‌رنگ با نقش ساده، کنارش فلش دانلود باریک */
   const DLF_I = {
-    pdf: {c:'#e0463a', p:'<path d="M7.9 16.6c2-2.7 3.4-6.1 3.7-9.3.6 3.3 2.5 5.7 4.7 6.7-3.1-.3-6 .6-8.4 2.6z"/>'},
-    xls: {c:'#1d8f50', p:'<path d="M8.6 7.6l6.8 8.8M15.4 7.6l-6.8 8.8"/>'},
-    doc: {c:'#2c6bd6', p:'<path d="M6.9 8l1.9 8.2 2.3-6.2 2.3 6.2L15.3 8"/>'},
-    ppt: {c:'#d75b25', p:'<path d="M9.6 16.6V7.4h3.3a2.8 2.8 0 010 5.6H9.6"/>'},
-    img: {c:'#1f8a84', p:'<circle cx="9.3" cy="9" r="1.4" fill="#fff" stroke="none"/><path d="M6.2 16.8l3.9-4.3 2.6 2.6 1.9-1.9 3.2 3.6z" fill="#fff" stroke="none"/>'},
-    cad: {c:'#5f4fc0', p:'<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="1.2"/><path d="M12.4 6.4v4.4M12.4 10.8h5.2M6.4 13.4h2.6"/><path d="M9 13.4a3 3 0 013 3v1.2" stroke-dasharray="1.6 1.4"/>'},
-    zip: {c:'#b07a12', p:'<path d="M12 5.2h1.7M10.3 7.1H12M12 9h1.7M10.3 10.9H12" stroke-width="1.5"/><rect x="10.3" y="12.7" width="3.4" height="4.6" rx="1.2"/><path d="M12 14.6v1" stroke-width="1.3"/>'},
-    vid: {c:'#5257cc', p:'<path d="M10 8.2v7.6l6.3-3.8z" fill="#fff"/>'},
-    any: {c:'#8a9099', p:'<path d="M8.4 6.2h4.8l2.8 2.8v8.8H8.4z"/><path d="M13 6.2v3h3"/>'}
+    pdf: {p:'file-pdf', h:'h-red'},
+    xls: {p:'file-xls', h:'h-green'},
+    doc: {p:'file-doc', h:'h-blue'},
+    ppt: {p:'file-ppt', h:'h-amber'},
+    img: {p:'file-image', h:'h-teal'},
+    cad: {p:'blueprint', h:'h-violet'},
+    zip: {p:'file-zip', h:'h-gold'},
+    vid: {p:'file-video', h:'h-indigo'},
+    any: {p:'file', h:'h-slate'}
   };
-  const DLF_ARROW = '<svg class="dla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 11.5l4 4 4-4M6.5 19.5h11"/></svg>';
+  const DLF_ARROW = icon('download-simple', 'dla');
   const DLF_EXT = {pdf:'pdf', xls:'xls', xlsx:'xls', xlsm:'xls', csv:'xls', ods:'xls', doc:'doc', docx:'doc', odt:'doc', rtf:'doc',
     ppt:'ppt', pptx:'ppt', jpg:'img', jpeg:'img', png:'img', heic:'img', heif:'img', webp:'img', gif:'img', bmp:'img', tif:'img', tiff:'img',
     dwg:'cad', dxf:'cad', dwf:'cad', dwfx:'cad', swf:'cad', rvt:'cad', ifc:'cad', skp:'cad', zip:'zip', rar:'zip', '7z':'zip',
@@ -168,11 +168,7 @@
     const kinds = Array.from(new Set(L.map(a => DLF_EXT[String(a.ext || '').toLowerCase()] || '')));
     const k = kinds.length === 1 ? kinds[0] : '';
     const F = DLF_I[k] || DLF_I.any;
-    /* نشان لوگووار: مربع گرد پررنگ با برق ملایم بالا و نقش سفید */
-    return '<svg class="dlf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:' + F.c + '">'
-      + '<rect x="1.5" y="1.5" width="21" height="21" rx="6.2" fill="currentColor" stroke="none"/>'
-      + '<path d="M1.5 9.5V7.7a6.2 6.2 0 016.2-6.2h8.6a6.2 6.2 0 016.2 6.2v1.8C18 7.6 6 7.6 1.5 9.5z" fill="#fff" fill-opacity=".16" stroke="none"/>'
-      + F.p + '</svg>'
+    return icon(F.p, 'dlf ' + F.h)
       + DLF_ARROW + (L.length > 1 ? '<em>' + toFa(L.length) + '</em>' : '');
   }
   function admDlBtnHtml(kind, r, cls){
@@ -362,13 +358,13 @@
 
           }catch(e){} return ''; })();
           /* طبقه و محل صورت وضعیت و قرارداد */
-          if(kind === 'statement' || kind === 'contract'){ try{ const lc = docLocOf(kind, r); if(lc) tg += '<em class="afr-tg loc" title="طبقه و محل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>' + esc(lc.length > 40 ? lc.slice(0, 38) + '…' : lc) + '</em>'; }catch(e){} }
+          if(kind === 'statement' || kind === 'contract'){ try{ const lc = docLocOf(kind, r); if(lc) tg += '<em class="afr-tg loc" title="طبقه و محل">' + icon('map-pin') + esc(lc.length > 40 ? lc.slice(0, 38) + '…' : lc) + '</em>'; }catch(e){} }
           /* نامه — درون‌سازمانی و رونوشت */
           /* نامه — همان ردیف مشترک فهرست‌ها؛ جهت، دامنه، رونوشت (شخص/تیم/شرکت) و «تازه» به شکل برچسب‌های همیشگی */
           if(kind === 'letter'){ try{ const dir = ltrDirOf(r), cc = ltrCcOf(r);
             const un = window.ltrUnread && window.ltrUnread(r);
             tg = (un ? '<em class="afr-tg lnew">تازه</em>' : '')
-              + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir === 'دریافتی' ? 'M17 7L7 17M7 9v8h8' : 'M7 17L17 7M9 7h8v8') + '"/></svg>' + (dir === 'دریافتی' ? 'دریافتی' : 'ارسالی') + '</em>'
+              + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + icon(dir === 'دریافتی' ? 'arrow-down-left' : 'arrow-up-right') + (dir === 'دریافتی' ? 'دریافتی' : 'ارسالی') + '</em>'
               + (cc.length ? '<em class="afr-tg lcc" title="رونوشت: ' + esc(cc.join('، ')) + '">رونوشت: ' + esc(cc.slice(0, 2).map(x => window.ccParse ? window.ccParse(x).label : x).join('، ')) + (cc.length > 2 ? ' +' + toFa(cc.length - 2) : '') + '</em>' : '') + tg; }catch(e){} }
           if(scdOf(kind, r)) tg = '<em class="afr-tg ex">محرمانه</em>' + tg;
           /* صورتجلسه — متن بند زیر موضوع */
@@ -513,9 +509,7 @@
         +     (cn ? '<i class="mn3-cn" title="نظر">' + toFa(cn) + '</i>' : '')
         +     (owner ? '<span class="mn3-ava" title="مسئول انجام: ' + esc(owner) + '">' + avatarHtml(owner) + '</span>' : '')
         +     st
-        +     '<svg class="mn3-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
-        +   '</span>'
-        + '</button>'
+        +     icon('caret-down', 'mn3-ch') + '</span></button>'
         + (op ? '<div class="mb-det" data-filled="1">' + minuteDetailHtml(r) + '</div>' : '<div class="mb-det" hidden></div>')
         + '</div>';
     }).join('');
@@ -537,7 +531,7 @@
     const cat0 = String(pick(first,AD.mCat) || '').trim();
     return '<div class="rv adm-k adm-minute mn2' + (allDone ? ' m-done' : '') + (lateN ? ' has-late' : '') + '">'
       + '<div class="mn2-h">'
-      +   '<span class="mn2-ic">' + ADM_SEC_ICON.minute + '</span>'
+      +   '<span class="ict mn2-ic">' + secI('minute') + '</span>'
       +   '<div class="mn2-t"><h4 class="adm-title">' + esc(mTitle) + '</h4>'
       +     '<small><span>صورتجلسه' + (cat0 ? ' ' + esc(cat0) : '') + '</span>' + (meet ? '<i></i><span>' + esc(faDate(meet)) + '</span>' : '')
       +     '<i></i><span>' + toFa(total) + ' بند</span>'
@@ -561,54 +555,15 @@
       + '</div>';
   }
 
-  /* نشان هر دستهٔ اداری، کنار عنوانش */
-  const ADM_SEC_ICON = {
-    design: DESIGN_ICON_SVG,
-    statement:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round">'
-      + '<path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/>'
-      + '<path d="M14 3v6h6"/><path d="M9 14h6M9 17h4"/></svg>',
-    contract:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round">'
-      + '<path d="M4 6h16v13a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M4 6l3-3h10l3 3"/>'
-      + '<path d="M8 12h8M8 16h5"/></svg>',
-    minute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round">'
-      + '<circle cx="9" cy="8" r="2.4"/><circle cx="16" cy="9" r="2"/>'
-      + '<path d="M4 19c0-2.6 2.2-4.5 5-4.5s5 1.9 5 4.5"/>'
-      + '<path d="M15 19c0-1.9 1.2-3.4 3-3.9"/></svg>',
-    letter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>',
-    chore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-      + 'stroke-linecap="round" stroke-linejoin="round">'
-      + '<path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 16l1.6 1.6L23 14"/></svg>'
-  };
 
   const ADM_ICON = {
-    down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>',
-    edit:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M12 20h9"/><path d="M16.8 3.7a2.1 2.1 0 013 3L7.5 19l-4.1 1.1L4.5 16z"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/>'
-         + '<path d="M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13"/><path d="M9 7V4h6v3"/></svg>',
-    pay:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.4 2.4 4.6-4.9"/></svg>',
-    bell:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M18 8a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/>'
-         + '<path d="M13.7 20a2 2 0 01-3.4 0"/></svg>',
-    hash:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M9 3L7 21M17 3l-2 18M3.5 8.5h17M3 15.5h17"/></svg>',
-    party: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 21v-5h4v5"/></svg>'
+    down:  icon('download-simple'),
+    edit:  icon('pencil-simple'),
+    trash: icon('trash'),
+    pay:   icon('money'),
+    bell:  icon('bell'),
+    hash:  icon('hash'),
+    party: icon('buildings')
   };
 
   // دکمه‌های نشانه‌ای ویرایش و حذف — یک‌شکل در همهٔ بخش‌ها
@@ -637,7 +592,7 @@
       track = '<span class="rfb-track">' + steps.map((t, i) => '<span class="rfb-s ' + (at < 0 ? 'ahead' : i < at ? 'done' : i === at ? (tone === 'bad' ? 'bad' : (i === steps.length - 1 ? 'done' : 'now')) : 'ahead') + '" title="' + t + '"><i></i></span>').join('') + '</span>';
     }
     const inner = track + '<span class="rfb-tx"><u>' + esc(o.cap) + '</u><b>' + esc(o.txt) + '</b></span>' + (o.extra || '')
-      + (o.live ? '<span class="rfb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></span>' : '');
+      + (o.live ? '<span class="rfb-go" aria-hidden="true">' + icon('caret-left') + '</span>' : '');
     return '<span class="chip-set rfb sc-one t-' + tone + '">'
       + (o.live
           ? '<button type="button" class="rfb-main" data-fast="' + o.what + '" data-fid="' + esc(o.id) + '" data-fkind="' + o.kind + '" title="برای تغییر کلیک کنید">' + inner + '</button>'

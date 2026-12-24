@@ -96,7 +96,7 @@
       +     '<label class="w"><u>توضیح</u><input type="text" class="pr-n" placeholder="برند، مشخصات، فوریت…" value="' + esc(it.n || '') + '"></label>'
       +   '</div>'
       + '</div>'
-      + '<button type="button" class="prf-x" data-prrm="' + i + '" aria-label="حذف قلم" title="حذف قلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+      + '<button type="button" class="prf-x" data-prrm="' + i + '" aria-label="حذف قلم" title="حذف قلم">' + icon('x') + '</button></div>';
   }
   function prListsEnsure(){
     const mk = dlFill;
@@ -123,9 +123,7 @@
       + '</div></details>'
       + '<div class="prf-items"><div class="prf-ih"><b>اقلام</b></div>'
       +   D.items.map(prItemRowHtml).join('')
-      +   '<button type="button" class="prf-add" data-pradd="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>قلم دیگر</button>'
-      + '</div>'
-      + '<label class="te-f"><u>توضیح درخواست</u><textarea class="pr-note" rows="2" placeholder="اختیاری — مثلاً برای کدام فعالیت یا تا چه تاریخی لازم است">' + esc(D.note) + '</textarea></label>'
+      +   '<button type="button" class="prf-add" data-pradd="1">' + icon('plus') + 'قلم دیگر</button></div><label class="te-f"><u>توضیح درخواست</u><textarea class="pr-note" rows="2" placeholder="اختیاری — مثلاً برای کدام فعالیت یا تا چه تاریخی لازم است">' + esc(D.note) + '</textarea></label>'
       + '<div class="te-f prf-ph"><u>عکس و پیوست <em>اختیاری — عکس کالا، نمونه یا پیش‌فاکتور</em></u>' + attachFieldHtml(D.files || '', 'prc') + '</div>'
       + '<div class="prf-foot"><button type="button" class="mini" data-prclear="1">پاک کردن</button>'
       +   '<button type="button" class="send rf-go" data-prsave="1"' + (prcState.busy ? ' disabled' : '') + '>' + (prcState.busy ? 'در حال ثبت…' : (ed ? 'ذخیرهٔ تغییرات' : 'ثبت درخواست خرید')) + '</button></div>'
@@ -174,7 +172,7 @@
     const ed = can('write.prc') ? (prcState.fed === key
       ? '<div class="prf-ed" data-prfed="' + esc(key) + '"><div class="prfe-h">ویرایش گردش <small>مرحله، تاریخ هر مرحله؛ مرحلهٔ اشتباه را حذف کنید</small></div>'
         + (it.log || []).map((x, j) => '<div class="prf-er" data-j="' + j + '"><select class="prf-es">' + PR_ST.map(s1 => '<option' + (s1 === x.st ? ' selected' : '') + '>' + esc(s1) + '</option>').join('') + '</select>'
-          + '<input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(x.d || '')) + '"><button type="button" class="prf-ex" data-prfdel="' + j + '" title="حذف این مرحله"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>').join('')
+          + '<input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(x.d || '')) + '"><button type="button" class="prf-ex" data-prfdel="' + j + '" title="حذف این مرحله">' + icon('x', 'xi') + '</button></div>').join('')
         + '<div class="prf-ea"><button type="button" class="mini" data-prfadd="1">+ مرحله</button><span></span><button type="button" class="mini" data-prfx="1">انصراف</button><button type="button" class="mini pri" data-prfsave="1">ذخیره</button></div></div>'
       : '<button type="button" class="prf-eb" data-prfopen="' + esc(key) + '">ویرایش گردش و تاریخ‌ها</button>') : '';
     return msTrackHtml(msHeadHtml('گردش قلم', '', '', total), items, 'pr-ms') + ed;
@@ -215,7 +213,7 @@
           return '<div class="prc-card' + (hotN ? ' hot' : '') + (openN(r) ? '' : ' closed') + '">'
             + '<div class="prc-h"><span class="prc-code">' + esc(toFa(r.code)) + '</span><div class="prc-t"><b>' + esc(r.unit || 'درخواست خرید') + (r.requester ? ' · ' + esc(r.requester) : '') + (r.by && r.requester && nameKey(r.by) !== nameKey(r.requester) ? '<em class="prc-by" title="کسی که در سامانه ثبت کرد">ثبت: ' + esc(r.by) + '</em>' : '') + '</b>'
             +   '<small>' + esc(toFa(faDate(r.date) || r.date)) + ' · ' + toFa(r.items.length) + ' قلم · ' + toFa(openN(r)) + ' باز' + (hotN ? ' · <em>' + toFa(hotN) + ' بحرانی</em>' : '') + '</small></div>'
-            +   (canEd ? '<button type="button" class="prc-ph" data-pred="' + esc(r.id) + '" title="ویرایش درخواست (کد، تاریخ، اقلام…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/></svg></button><button type="button" class="prc-ph" data-prph="' + esc(r.id) + '" title="افزودن عکس یا پیوست">' + UP_I.cam + '</button>' : '') + '</div>'
+            +   (canEd ? '<button type="button" class="prc-ph" data-pred="' + esc(r.id) + '" title="ویرایش درخواست (کد، تاریخ، اقلام…)">' + icon('pencil-simple') + '</button><button type="button" class="prc-ph" data-prph="' + esc(r.id) + '" title="افزودن عکس یا پیوست">' + UP_I.cam + '</button>' : '') + '</div>'
             + (r.note ? '<div class="prc-note">' + esc(r.note) + '</div>' : '')
             + (attachList(r.files).length ? '<div class="prc-files">' + filePillsHtml(r.files, {max: 6, cls: 'sm'}) + '</div>' : '')
             + its.map(({it, i}) => {

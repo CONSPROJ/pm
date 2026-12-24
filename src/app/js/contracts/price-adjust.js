@@ -1,8 +1,8 @@
   /* ====== تعدیل درصدی و اکسل جدول بها ====== */
   const CBH_IC = {
-    sw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg>',
-    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>',
-    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19h14"/></svg>'};
+    sw: icon('arrows-down-up'),
+    dl: icon('download-simple'),
+    up: icon('upload-simple')};
   /* SheetJS معمولی (خواندن) و نسخهٔ قالب‌دار xlsx-js-style (فقط ساختن فرم) — جدا از هم؛ نسخهٔ قالب‌دار در دامنهٔ خودش بارگذاری می‌شود تا XLSX سایت عوض نشود */
   let xlStyled = null;
   function xlStyle(){ return xlStyled || (xlStyled = fetch('lib/xlsx-js-style-1.2.0.min.js').then(r => { if(!r.ok) throw new Error('کتابخانهٔ اکسل بارگذاری نشد'); return r.text(); })
@@ -184,8 +184,7 @@
       + '<div class="ctdk-fh"><b>' + (id ? 'ویرایش قرارداد' + (pick(r, AD.cNo) ? ' <small class="nf-eno">' + esc(toFa(String(pick(r, AD.cNo)))) + '</small>' : '') : 'قرارداد تازه') + '</b>'
       + (id ? '<span class="cct-a"><button type="button" class="mx-btn" data-cctgo="' + esc(id) + '">در دفتر فنی</button>'
         + (can('write.adm') ? '<button type="button" class="mx-btn dng" data-cctdel="' + esc(id) + '">حذف</button>' : '') + '</span>' : '')
-      + '<button type="button" class="ctc-x" data-cctx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div></div>';
+      + '<button type="button" class="ctc-x" data-cctx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div></div>';
   }
   function cctHtml(){
     const q = String(cct.q || '').trim(), qq = toEn(q).toLowerCase();
@@ -243,7 +242,7 @@
     const v = String(inp.value || '').trim(); if(!v) return;
     const box = inp.closest('.cct-ps');
     if(!Array.from(box.querySelectorAll('.cct-p')).some(x => x.firstChild.textContent.trim() === v))
-      inp.insertAdjacentHTML('beforebegin', '<span class="cct-p">' + esc(v) + '<i data-cctpx="1" title="برداشتن">✕</i></span>');
+      inp.insertAdjacentHTML('beforebegin', '<span class="cct-p">' + esc(v) + '<i data-cctpx="1" title="برداشتن">' + icon('x') + '</i></span>');
     inp.value = '';
   }
   document.addEventListener('input', e => { if(e.target && e.target.id === 'cctQ'){ cct.q = e.target.value; clearTimeout(cctHtml.__t); cctHtml.__t = setTimeout(() => ctcRepaint('cctQ'), 220); } });

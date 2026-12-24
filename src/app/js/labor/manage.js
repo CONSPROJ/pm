@@ -32,14 +32,8 @@
             ? '<span class="mw-chip">' + avatarHtml(who, '', true) + '<b>' + esc(who) + '</b></span>'
             : '<b class="ph">مسئولی انتخاب نشده</b>')
       +   (can ? '<button type="button" class="mini" data-matwho="' + i + '">مسئول ▾</button>' : '<span class="mw-lock">فقط ' + esc(who) + ' می‌تواند تغییر دهد</span>')
-      +   '<button type="button" class="mini mw-pdf" data-matpdf="' + i + '" title="پی‌دی‌اف همین ردیف">'
-      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-      +     'stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/>'
-      +     '<path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>پی‌دی‌اف</span></button>'
-      +   (can ? '<button type="button" class="mr-del" data-matdel="' + i + '" title="حذف این ردیف" '
-      +     'aria-label="حذف این ردیف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      +     'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3"/>'
-      +     '<path d="M6 7l1 13h10l1-13"/></svg></button>' : '')
+      +   '<button type="button" class="mini mw-pdf" data-matpdf="' + i + '" title="پی‌دی‌اف همین ردیف">' + icon('file-pdf') + '<span>پی‌دی‌اف</span></button>'
+      +   (can ? '<button type="button" class="mr-del" data-matdel="' + i + '" title="حذف این ردیف" aria-label="حذف این ردیف">' + icon('trash') + '</button>' : '')
       + '</span>'
       + f('material', 'نوع مصالح', r.material, true)
       + f('qty', 'مقدار', r.qty)
@@ -59,10 +53,10 @@
   function wrkMatHtml(){
     
     const ic = {
-      dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-      up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
-      pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-      send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'
+      dl:icon('download-simple'),
+      up:icon('upload-simple'),
+      pdf:icon('file-pdf'),
+      send:icon('paper-plane-tilt')
     };
     const n = wrkMat.filter(r => String(r.material || '').trim()).length;
     return '<div class="wk-top">'
@@ -73,13 +67,7 @@
       +   '<button type="button" class="wk-tool" data-wpdf="mat" title="پی‌دی‌اف همهٔ ردیف‌ها">' + ic.pdf + '<span>پی‌دی‌اف</span></button>'
       + '</div>'
       + '</div>'
-      + '<div id="matRows">' + wrkMat.map(wrkMatRowHtml).join('') + '</div>'
-      + '<button type="button" class="add mat-add" id="matAdd">'
-      +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-      +   'افزودن ردیف مصالح</button>'
-      + '<div class="wk-savebar">'
-      +   '<span class="wk-sb-tx"><b>انتقال مصالح</b>'
-      +     '<u>' + (n ? toFa(n) + ' ردیف' : 'هنوز ردیفی پر نشده') + ' · ' + esc(toFa(wrkDateVal())) + '</u></span>'
+      + '<div id="matRows">' + wrkMat.map(wrkMatRowHtml).join('') + '</div><button type="button" class="add mat-add" id="matAdd">' + icon('plus') + 'افزودن ردیف مصالح</button><div class="wk-savebar"><span class="wk-sb-tx"><b>انتقال مصالح</b><u>' + (n ? toFa(n) + ' ردیف' : 'هنوز ردیفی پر نشده') + ' · ' + esc(toFa(wrkDateVal())) + '</u></span>'
       +   '<button type="button" class="wk-save" data-wsave="mat">' + ic.send + '<span>ثبت انتقال مصالح</span></button>'
       + '</div>';
   }
@@ -104,8 +92,7 @@
           +   '<input type="text" data-wmp="role" data-peri="' + i + '" list="wmRoleList" '
           +     'value="' + esc(p2.role || '') + '" placeholder="همان سمت اصلی"></label>'
           + (list.length > 1
-              ? '<button type="button" class="wp-x" data-perdel="' + i + '" '
-                + 'title="حذف این دور"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '')
+              ? '<button type="button" class="wp-x" data-perdel="' + i + '" title="حذف این دور">' + icon('x', 'xi') + '</button>' : '')
           + '</div>').join('')
       + '<button type="button" class="wp-add" data-peradd="1">+ دور تازه</button>'
       + '</div>';
@@ -121,9 +108,7 @@
     return '<div class="wm2-body">'
       + '<div class="wm3-dh"><span class="wm2-ava">' + (isNew ? '+' : esc(initialsOf(w.name))) + '</span><span class="wm3-dt"><b>' + esc(isNew ? 'کارگر تازه' : w.name) + '</b><small>'
       +   esc(isNew ? 'مشخصات را وارد کنید و ثبت بزنید' : [w.role || 'بدون سمت', w.pno ? 'کد ' + toFa(w.pno) : '', here ? '' : 'جدا شده'].filter(Boolean).join(' · ')) + '</small></span>'
-      +   '<button type="button" class="wm3-x" ' + (isNew ? 'data-wmcancel="1"' : 'data-wmedit="' + esc(id) + '"') + ' aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="wm3-sc">'
-      + '<section class="wm3-s"><h4>مشخصات</h4><div class="wm3-g">'
+      +   '<button type="button" class="wm3-x" ' + (isNew ? 'data-wmcancel="1"' : 'data-wmedit="' + esc(id) + '"') + ' aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="wm3-sc"><section class="wm3-s"><h4>مشخصات</h4><div class="wm3-g">'
       +   f('نام و نام خانوادگی', '<input type="text" class="wm-name" value="' + esc(w.name || '') + '" data-wmk="name" placeholder="نام کامل" autocomplete="off">', 'w2')
       +   f('سمت', '<input type="text" class="wm-role" value="' + esc(w.role || '') + '" data-wmk="role" placeholder="مثلاً بنا، کارگر فنی، شاگرد …" list="wmRoleList" autocomplete="off">')
       +   f('کد پرسنلی', '<input type="text" class="wm-code" value="' + esc(w.pno || '') + '" data-wmk="pno" placeholder="—" inputmode="numeric" dir="ltr">')
@@ -248,10 +233,10 @@
        که با «ویرایش» باز می‌شود. ورودی‌ها و data-*ها همان قبلی‌اند تا
        منطق ثبت دست نخورد. */
     const WM_I = {
-      edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
-      cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-      pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg>',
-      id:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 10h3M14.5 13.5h3"/></svg>'
+      edit:icon('pencil-simple'),
+      cal:icon('calendar-blank'),
+      pay:icon('money'),
+      id:icon('identification-card')
     };
     const perTxt = w => {
       const ps = wrkPeriodsOf(w);
@@ -328,17 +313,7 @@
       +   (wrkPending.length ? '<span class="warn"><b>' + toFa(wrkPending.length) + '</b><u>در انتظار تأیید</u></span>' : '')
       + '</div></div>';
     return hero + pend
-      + '<div class="wrk-bar wm2-bar">'
-      +   '<label class="wm2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
-      +   '<input type="search" class="wrk-search" id="wmSearch" value="' + esc(String(wrkManQ || '')) + '" '
-      +     'placeholder="جست‌وجوی نام، سمت یا کد پرسنلی"></label>'
-      +   '<details class="wm3-xl"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M9 12l6 6M15 12l-6 6"/></svg><span>اکسل</span></summary>'
-      +     '<div class="wm3-xm"><u>فهرست کارگران</u><button type="button" data-wdl="man">دانلود اکسل فهرست</button><button type="button" data-wup="man">آپلود اکسل فهرست</button>'
-      +     '<u>اطلاعات مالی (شبا، صاحب حساب، پرداخت)</u><button type="button" data-wfdl="1">دانلود اکسل مالی</button><button type="button" data-wfup="1">آپلود اکسل مالی</button></div></details>'
-      +   '<button type="button" class="mini go" id="wmAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>افزودن کارگر</span></button>'
-      + '</div>'
-      + '<div class="wm2-roles">'
-      +   '<button type="button" data-wmrole=""' + (wrkManRole ? '' : ' class="on"') + '>همه<i>' + toFa(allHere.length) + '</i></button>'
+      + '<div class="wrk-bar wm2-bar"><label class="wm2-q">' + icon('magnifying-glass') + '<input type="search" class="wrk-search" id="wmSearch" value="' + esc(String(wrkManQ || '')) + '" placeholder="جست‌وجوی نام، سمت یا کد پرسنلی"></label><details class="wm3-xl"><summary>' + icon('file-xls') + '<span>اکسل</span></summary><div class="wm3-xm"><u>فهرست کارگران</u><button type="button" data-wdl="man">دانلود اکسل فهرست</button><button type="button" data-wup="man">آپلود اکسل فهرست</button><u>اطلاعات مالی (شبا، صاحب حساب، پرداخت)</u><button type="button" data-wfdl="1">دانلود اکسل مالی</button><button type="button" data-wfup="1">آپلود اکسل مالی</button></div></details><button type="button" class="mini go" id="wmAdd">' + icon('plus') + '<span>افزودن کارگر</span></button></div><div class="wm2-roles"><button type="button" data-wmrole=""' + (wrkManRole ? '' : ' class="on"') + '>همه<i>' + toFa(allHere.length) + '</i></button>'
       +   Array.from(roles.entries()).sort((x, y) => y[1] - x[1]).map(([r, n]) =>
             '<button type="button" data-wmrole="' + esc(r === 'بدون سمت' ? '-' : r) + '"' + ((wrkManRole === (r === 'بدون سمت' ? '-' : r)) ? ' class="on"' : '') + '>'
             + esc(r) + '<i>' + toFa(n) + '</i></button>').join('')

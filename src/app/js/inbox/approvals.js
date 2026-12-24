@@ -21,7 +21,7 @@
         const no = pick(r, AD[ADM_NO_KEYS[a.kind]] || []) || '', party = admParty(a.kind, r) || '';
         let dl = null; try{ dl = daysSince(rvStartOf(r, 'rvIS')); }catch(e){}
         R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party}); });
-      R.sort((x, y) => y.d - x.d); add('doc', 'بررسی داخلی اسناد', (typeof KIND_ICON !== 'undefined' && KIND_ICON.statement) || '', R); }catch(e){}
+      R.sort((x, y) => y.d - x.d); add('doc', 'بررسی داخلی اسناد', secI('statement'), R); }catch(e){}
     try{ add('ib', 'مکاتبات', HM_I.ib, window.ibTqRows().inn.map(o => ({t: o.t, sub: [o.k, o.party].filter(Boolean).join(' · '), s: o.d ? faDur(o.d).split(' و ')[0] + ' منتظر' : 'تازه', hot: o.d > 7, d: o.d, w: o.by, fresh: !o.d, go: () => window.ibTrOpen(o.id)}))); }catch(e){}
     try{ if(wrkFineApprover()){ const F = (wrkPending || []).filter(isFineAny);
       add('fine', 'جریمه‌ها', TD_I.warn, F.map(c => ({t: String((c.payload && (c.payload.name || c.payload.who || c.payload.title)) || c.title || c.who || 'جریمه'), s: String(c.date || c.date_fa || ''), go: () => h3Open('kart', 'fine', 'جریمه‌ها')}))); } }catch(e){}
@@ -29,9 +29,9 @@
     /* دفترها: آنچه تصمیمش با این کاربر است (REGS.apv)، و آنچه خودش ثبت کرده و قدم بعدی‌اش با اوست (پاسخ آمده، رد شده، مهلتش گذشته) */
     Object.keys(REGS).forEach(k => { const R = REGS[k], A = R.apv, F = REG_FLOW[k]; try{ const dec = !!A && A.ok(), me = nameKey(fxMe());
       const X = (fxC.has(R.kind) ? regList(k) : RGP.get(k) || []).filter(x => (dec && A.st.indexOf(x.o.st) !== -1 && !(A.skip && A.skip(x))) || ((nameKey(x.o.by) === me || nameKey(x.o.own) === me) && (F.pend || F.act).indexOf(x.o.st) !== -1 && regEval(k, x).g === 'act'));
-      add(k, R.t, REG_I[k] || '', X.map(x => { const n = F.due(x.o) ? rgLate(F.due(x.o)) : null; return {w: String(x.o.ctr || ''), t: [x.o.no ? toFa(x.o.no) : '', rgTitle(k, x.o)].filter(Boolean).join(' · '), s: n > 0 ? toFa(n) + ' روز از مهلت گذشته' : (dec && A.s && A.s(x.o)) || rgSt1(k, x.o.st)[1], hot: n > 0 || !!(dec && A.hot && A.hot(x.o)), go: () => window.regGo(k, x.id)}; })); }catch(e){} });
-    try{ if(qcCanInsp() && !window.modIsOff('qc')) add('qc', 'درخواست بازرسی', REG_I.itp, qc.irs.filter(r => r.st === QC_ST.wait).map(r => ({t: [r.no, r.act].filter(Boolean).join(' · '), s: [r.fl, r.ctr].filter(Boolean).join(' · '), go: () => window.qcGo(r.no)}))); }catch(e){}
-    try{ if(unCanDo()) add('unit', 'درخواست مالک', REG_I.hov, sugList.filter(x => x.k === 'unit' && x.st === 'open').map(x => ({w: x.by, t: [spUnitLb(x.id), x.txt].filter(Boolean).join(' · '), s: x.hot ? 'فوری' : toFa(x.d || ''), hot: !!x.hot, go: () => fxSnagOpen(x.id)}))); }catch(e){}
+      add(k, R.t, secI(k), X.map(x => { const n = F.due(x.o) ? rgLate(F.due(x.o)) : null; return {w: String(x.o.ctr || ''), t: [x.o.no ? toFa(x.o.no) : '', rgTitle(k, x.o)].filter(Boolean).join(' · '), s: n > 0 ? toFa(n) + ' روز از مهلت گذشته' : (dec && A.s && A.s(x.o)) || rgSt1(k, x.o.st)[1], hot: n > 0 || !!(dec && A.hot && A.hot(x.o)), go: () => window.regGo(k, x.id)}; })); }catch(e){} });
+    try{ if(qcCanInsp() && !window.modIsOff('qc')) add('qc', 'درخواست بازرسی', secI('itp'), qc.irs.filter(r => r.st === QC_ST.wait).map(r => ({t: [r.no, r.act].filter(Boolean).join(' · '), s: [r.fl, r.ctr].filter(Boolean).join(' · '), go: () => window.qcGo(r.no)}))); }catch(e){}
+    try{ if(unCanDo()) add('unit', 'درخواست مالک', secI('hov'), sugList.filter(x => x.k === 'unit' && x.st === 'open').map(x => ({w: x.by, t: [spUnitLb(x.id), x.txt].filter(Boolean).join(' · '), s: x.hot ? 'فوری' : toFa(x.d || ''), hot: !!x.hot, go: () => fxSnagOpen(x.id)}))); }catch(e){}
     try{ if(typeof ogCanEdit === 'function' && ogCanEdit() && og.req && og.req.size) add('org', 'جایگاه در چارت', OG_PL_IC, Array.from(og.req.values()).map(q => ({t: String(q.n || q.name || ''), s: 'درخواست جایگاه', go: () => ogDeskOpen()}))); }catch(e){}
     try{ const h = wsHint('wh'); if(h && h.hot) add('wh', 'تحویل کالا از انبار', HM_I.wh, [{t: h.t, s: '', go: () => { switchTab('tasks'); wsSet('wh'); }}]); }catch(e){}
     return G;
@@ -48,7 +48,7 @@
     const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
     uiView(B, '<div class="apv">'
       + '<div class="apv-sum ' + (n ? 'due' : 'ok') + '"><b>' + (n ? toFa(n) + ' مورد منتظر شما' : 'چیزی منتظر شما نیست ✓') + '</b>' + (n ? '<small>' + G.map(g => g.t + ' ' + toFa(g.rows.length)).join(' · ') + '</small>' : '') + '</div>'
-      + G.map(g => '<section class="apv-g"><div class="apv-gh"><span class="apv-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><em>' + toFa(g.rows.length) + '</em></div><div class="apv-l">'
+      + G.map(g => '<section class="apv-g"><div class="apv-gh"><span class="ict s apv-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><em>' + toFa(g.rows.length) + '</em></div><div class="apv-l">'
         + g.rows.map(r => { const i = apvCache.push(r.go) - 1; return '<button type="button" class="apv-r' + (r.hot ? ' hot' : '') + '" data-apvgo="' + i + '"><span><b>' + esc(r.t) + '</b>' + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span><i>بررسی ›</i></button>'; }).join('')
         + '</div></section>').join('') + '</div>');
   }
@@ -60,8 +60,8 @@
   window.apvHome = (max, G0) => { let G = G0 || []; if(!G0){ try{ G = apvItems(); }catch(e){} } const n = G.reduce((a, g) => a + g.rows.length, 0); if(!n) return {n: 0, sub: '', html: ''};
     apvCache = []; const R = []; G.forEach(g => g.rows.forEach(r => R.push({g, r}))); R.sort((a, b) => (b.r.hot ? 1 : 0) - (a.r.hot ? 1 : 0));
     /* کارت شیشه‌ای روی کادر تیره (هیروی خانهٔ گوشی و کارت «کارهای من» دسکتاپ): هر مورد یک ردیف کامل قابل لمس */
-    const CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>';
-    const CHV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    const CHK = icon('check-square');
+    const CHV = icon('caret-left');
     const mx = max || 4, more = Math.max(0, R.length - mx);
     const html = '<section class="apx"><div class="apx-h"><span class="apx-i">' + CHK + '<u>' + toFa(n) + '</u></span>'
       + '<span class="apx-t"><b>کارتابل تأیید</b><small>' + toFa(n) + ' مورد منتظر تصمیم شما</small></span>'

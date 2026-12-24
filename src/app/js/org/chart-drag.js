@@ -258,9 +258,7 @@
       const pplShown = byPerson ? pplHit : people;
       const who = pcState.who && pplShown.some(n => nameKey(n) === nameKey(pcState.who)) ? pcState.who : (pplShown[0] || '');
       pcState.who = who;
-      const list = '<aside class="pp-l"><div class="pp-lh"><b>افراد</b><em>' + toFa(pplShown.length) + '</em></div>'
-        + '<label class="pp-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" data-ppq placeholder="فیلتر افراد…" autocomplete="off"></label>'
-        + '<div class="pp-ls"><div class="pp-g" style="--sc:var(--accent)">' + pplShown.map(n => { const no = Object.keys(permUserMap[nameKey(n)] || {}).length;
+      const list = '<aside class="pp-l"><div class="pp-lh"><b>افراد</b><em>' + toFa(pplShown.length) + '</em></div><label class="pp-q">' + icon('magnifying-glass') + '<input type="search" data-ppq placeholder="فیلتر افراد…" autocomplete="off"></label><div class="pp-ls"><div class="pp-g" style="--sc:var(--accent)">' + pplShown.map(n => { const no = Object.keys(permUserMap[nameKey(n)] || {}).length;
             return '<button type="button" class="pp-it pp-pi' + (nameKey(n) === nameKey(who) ? ' on' : '') + '" data-pcp="' + esc(n) + '" data-ppn="' + esc(n + ' ' + (roleOf(n) || '')) + '">' + avatarHtml(n, '', true).replace(' data-person=', ' data-np=').replace('role="button" tabindex="0"', '') + '<span class="pp-in"><b>' + esc(n) + '</b><small>' + esc(roleOf(n) || LEVEL_SHORT[levelOf(n)] || '') + '</small></span>' + (no ? '<em title="استثنای فردی">' + toFa(no) + '</em>' : '') + '</button>'; }).join('') + '</div></div></aside>';
       let det = '<div class="pc-none">کاربری نیست.</div>';
       if(who){
@@ -312,9 +310,8 @@
       +   '<div class="pc-lvls2">' + PERM_LEVELS.map(L => '<div class="pc-lv2"><b>' + esc(LEVEL_SHORT[L] || '') + '<i>' + toFa(cntL[L] || 0) + ' نفر</i></b><small>' + esc(LV_DESC[L] || '') + '</small></div>').join('') + '</div></details>'
       + '<div class="pc-acts">' + (changed ? '<button type="button" class="mini" id="pmReset">بازگرداندن الگوها به پیش‌فرض</button>' : '')
       +   '<span class="pc-st">' + (changed ? toFa(changed) + ' اجازهٔ تغییرکرده' : 'الگوها پیش‌فرض') + '</span></div>' : '')
-      + '<label class="pc-q pc2-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
-      +   '<input type="search" id="pcQ" placeholder="جست‌وجوی اجازه' + (pcState.tab === 'us' ? '، نام یا سمت' : '') + '… (مثلاً یادآور، اکسل، جریمه)" value="' + esc(q) + '" autocomplete="off">'
-      +   (q ? '<button type="button" class="pc-qx" data-pcqx="1" aria-label="پاک کردن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' : '') + '</label>'
+      + '<label class="pc-q pc2-q">' + icon('magnifying-glass') + '<input type="search" id="pcQ" placeholder="جست‌وجوی اجازه' + (pcState.tab === 'us' ? '، نام یا سمت' : '') + '… (مثلاً یادآور، اکسل، جریمه)" value="' + esc(q) + '" autocomplete="off">'
+      +   (q ? '<button type="button" class="pc-qx" data-pcqx="1" aria-label="پاک کردن">' + icon('x', 'xi') + '</button>' : '') + '</label>'
       + '<div class="pc-body">' + body + '</div>'
       + '</div>';
   }

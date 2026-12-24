@@ -9,7 +9,7 @@
   let tfrScope = false;
   const tfrCards = new Map();   // کارت کامل هر سطر؛ فقط با باز شدن سطر ساخته می‌شود
   let tfrSeq = 0;
-  const TFR_AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const TFR_AR = icon('caret-down');
   function tfrDue(r, st){
     if(st.cls === 'done') return {t:'', c:''};
     /* سند اداری‌ای که نزد پیمانکار یا کارفرماست، از دست ما خارج است؛
@@ -77,9 +77,7 @@
     if(!m){ m = document.createElement('div'); m.id = 'pdModal'; m.className = 'modal-bg ho-bg'; m.hidden = true;
       m.innerHTML = '<div class="modal rf pdm" role="dialog" aria-modal="true"></div>'; document.body.appendChild(m); }
     const box = m.querySelector('.pdm');
-    box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + avatarHtml(name, '', true) + '</span><div><b>رشتهٔ ' + esc(name) + '</b><small>' + esc(roleOf(name) || '') + '</small></div>'
-      + '<button type="button" class="tx-x" data-pdx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="rf-body"><div class="te-cats">' + tkCatsAll().map(c => '<button type="button" class="te-cat' + (c === cur ? ' on' : '') + '" data-pdv="' + esc(c) + '" style="--c:' + tkCatColor(c) + '">' + esc(c) + '</button>').join('') + '</div>'
+    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + avatarHtml(name, '', true) + '</span><div><b>رشتهٔ ' + esc(name) + '</b><small>' + esc(roleOf(name) || '') + '</small></div><button type="button" class="tx-x" data-pdx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body"><div class="te-cats">' + tkCatsAll().map(c => '<button type="button" class="te-cat' + (c === cur ? ' on' : '') + '" data-pdv="' + esc(c) + '" style="--c:' + tkCatColor(c) + '">' + esc(c) + '</button>').join('') + '</div>'
       + '<div class="te-catnew"><input type="text" id="pdNew" placeholder="رشتهٔ دیگر…"><button type="button" class="mini" data-pdv="__new">ثبت</button></div>'
       + (cur ? '<button type="button" class="te-add" data-pdv="">برداشتن رشته</button>' : '') + '</div>';
     m.hidden = false;
@@ -99,7 +97,7 @@
     const used = (typeof tasksAll !== 'undefined' ? tasksAll : []).map(r => String(pick(r,T.cat) || '').trim()).filter(Boolean);
     return Array.from(new Set(tkCatList.concat(used)));
   }
-  const TK_CAT_COLORS = ['#2f6f8f','#b0631c','#6b4fb8','#2a8a6a','#b8456b','#7a7a1f','#3f62c4','#8a5a3c'];
+  const TK_CAT_COLORS = 'blue amber green violet clay gold indigo teal rose'.split(' ').map(icS);
   function tkCatColor(c){
     const i = tkCatsAll().indexOf(String(c || ''));
     let h = 0; String(c || '').split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
@@ -348,7 +346,7 @@
       + '<select class="te-dt">' + teTaskOpts(d.id) + '</select>'
       + '<select class="te-dk">' + Object.keys(TK_DEP_T).map(k => '<option value="' + k + '"' + (k === d.t ? ' selected' : '') + '>' + k + ' — ' + TK_DEP_T[k] + '</option>').join('') + '</select>'
       + '<label class="te-lag"><input type="text" class="te-dl" inputmode="numeric" value="' + esc(d.lag ? toFa(d.lag) : '') + '" placeholder="۰"><u>روز فاصله</u></label>'
-      + '<button type="button" class="te-x" data-tedeprm="' + i + '" aria-label="حذف"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>').join('')
+      + '<button type="button" class="te-x" data-tedeprm="' + i + '" aria-label="حذف">' + icon('x', 'xi') + '</button></div>').join('')
       + (teS.deps.length ? '' : '<p class="te-empty">پیش‌نیازی ثبت نشده است.</p>');
   }
   function openTaskEdit(id){
@@ -363,10 +361,7 @@
     const exec = isNew || String(pick(r,T.side) || '').trim() === EXEC_SIDE || !isNoteSide(r);
     /* پیمانکارِ فعالیت اجرایی همان «طرف عملیات» است؛ «اجرایی» یعنی بدون پیمانکار */
     const ctrNow = (function(){ const k = taskCtrKeys(r)[0]; return k && k !== TK_NO_CTR ? k : ''; })();
-    box.innerHTML = '<div class="rf-head"><span class="rf-hic">' + RF_I.flow + '</span><div><b>' + (isNew ? 'فعالیت اجرایی تازه' : 'ویرایش فعالیت') + '</b><small>' + esc(isNew ? 'به مسئول اعلان می‌رود و در لیست فعالیت می‌نشیند' : (pick(r,T.title) || '')) + '</small></div>'
-      + '<button type="button" class="tx-x" data-teclose="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
-      + '<div class="rf-body te-body">'
-      + '<label class="te-f wide"><u>عنوان فعالیت</u><input type="text" class="te-title" value="' + esc(pick(r,T.title) || '') + '"></label>'
+    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + RF_I.flow + '</span><div><b>' + (isNew ? 'فعالیت اجرایی تازه' : 'ویرایش فعالیت') + '</b><small>' + esc(isNew ? 'به مسئول اعلان می‌رود و در لیست فعالیت می‌نشیند' : (pick(r,T.title) || '')) + '</small></div><button type="button" class="tx-x" data-teclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body te-body"><label class="te-f wide"><u>عنوان فعالیت</u><input type="text" class="te-title" value="' + esc(pick(r,T.title) || '') + '"></label>'
       + '<div class="te-g2"><label class="te-f"><u>مسئول</u>' + nameSel('te-m1', pick(r,T.m1), !pick(r,T.m1)) + '</label>'
       +   '<label class="te-f"><u>مسئول دوم</u>' + nameSel('te-m2', pick(r,T.m2), true) + '</label></div>'
       + '<div class="te-g2"><label class="te-f"><u>تاریخ ابلاغ</u><input type="text" class="te-start" inputmode="numeric" value="' + esc(toFa(faDateOf(pick(r,T.start)) || '')) + '" placeholder="۱۴۰۵/۰۷/۰۱"></label>'
@@ -497,7 +492,7 @@
     const sd = String(pick(r,T.side) || '').trim(); if(sd) bits.push(esc(sd));
     if(!r.__adm && pick(r,T.cat)) bits.push('<span class="tk-disc sm" style="--c:' + tkCatColor(pick(r,T.cat)) + '">' + esc(pick(r,T.cat)) + '</span>');
     taskPlaceBits(r).forEach(x => bits.push(x));
-    if(!r.__adm){ const dv = tkDepViolations(r); if(dv.length) bits.push('<span class="tk-depwarn">⛓ پیش‌نیاز</span>'); }
+    if(!r.__adm){ const dv = tkDepViolations(r); if(dv.length) bits.push('<span class="tk-depwarn">' + icon('link') + ' پیش‌نیاز</span>'); }
     let hot = false;
     try{
       hot = !!criticalOf(pick(r,T.id) || r.__admId, pick(r,T.due), st.cls === 'done',
@@ -508,7 +503,7 @@
       + ' data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
       + '<div class="tfr" role="button" tabindex="0" aria-expanded="false">'
       +   '<span class="tfr-mark">' + (st.cls === 'done'
-            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span>'
+            ? icon('check') : '') + '</span>'
       +   '<span class="tfr-main"><b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>'
       +     (bits.length ? '<small>' + bits.join('<i></i>') + '</small>' : '') + '</span>'
       +   (hot ? '<span class="tfr-hot" title="نیازمند پیگیری">!</span>' : '')
@@ -605,7 +600,7 @@
       pick(row,AD.dZone) ? '<span>' + esc(pick(row,AD.dZone)) + '</span>' : '',
       party ? '<button type="button" class="dz-lk" data-hrprof="' + esc(party) + '">' + esc(party) + '</button>' : ''
     ].filter(Boolean).join('<i></i>');
-    const foot = '<button type="button" class="tkd2-go" data-gotodoc="design¦' + esc(id) + '"><span>باز کردن در دفتر فنی</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7l-5 5 5 5"/></svg></button>';
+    const foot = '<button type="button" class="tkd2-go" data-gotodoc="design¦' + esc(id) + '"><span>باز کردن در دفتر فنی</span>' + icon('caret-left') + '</button>';
     if(inRow) return '<div class="tkd2 in-row" data-go-kind="design" data-go-id="' + esc(id) + '">'
       + (meta ? '<div class="tkd2-meta">' + meta + '</div>' : '')
       + body + foot
@@ -668,8 +663,7 @@
           && (nameKey(pick(r,T.m1)) === nameKey(activeUserName()) || isAdminUser()))
           ? '<span class="row-act">' + editIcons(pick(r,T.id)) + '</span>' : '')
       + ((!r.__adm && pick(r,T.id) && canEditTask())
-          ? '<button type="button" class="tk-edbtn" data-tkedit="' + esc(pick(r,T.id)) + '" title="ویرایش فعالیت" aria-label="ویرایش فعالیت">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>ویرایش</span></button>' : '')
+          ? '<button type="button" class="tk-edbtn" data-tkedit="' + esc(pick(r,T.id)) + '" title="ویرایش فعالیت" aria-label="ویرایش فعالیت">' + icon('pencil-simple') + '<span>ویرایش</span></button>' : '')
       + '</div>'
 
       /* ====== سطر دو: شناسه به‌صورت متن، مثل کارت اداری ====== */
@@ -728,29 +722,13 @@
   /* نشان‌های ساده و خطی برای انواع فعالیت */
   const SEC_ICON = {
     // کلاه ایمنی کارگاه
-    exec:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M12 5.2c-3.6 0-6.5 3.1-6.5 6.9v3.4h13v-3.4c0-3.8-2.9-6.9-6.5-6.9z"/>'
-         + '<path d="M12 5.2V3.4"/>'
-         + '<path d="M8.6 15.5v-4.2M15.4 15.5v-4.2"/>'
-         + '<path d="M3 18.6h18a1.4 1.4 0 001.4-1.4v-.3a1.4 1.4 0 00-1.4-1.4H3a1.4 1.4 0 00-1.4 1.4v.3A1.4 1.4 0 003 18.6z"/></svg>',
-    minute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
-         + '<path d="M9 13h7M9 17h5"/></svg>',
-    adm:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M3 8h18v11a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>'
-         + '<path d="M3 8l2-4h6l1.5 2H19l2 2"/></svg>',
+    exec:  icon('hard-hat'),
+    minute:icon('clipboard-text'),
+    adm:   icon('folder'),
     // بلندگو — فعالیت ابلاغی
-    general:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M4 10v4a1 1 0 001 1h3l5 4V5L8 9H5a1 1 0 00-1 1z"/>'
-         + '<path d="M17.5 8.5a5 5 0 010 7"/></svg>',
+    general:icon('megaphone'),
     // فهرست تیک‌خورده — فعالیت عمومی
-    chore:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-         + 'stroke-linecap="round" stroke-linejoin="round">'
-         + '<path d="M9 11l2 2 4-4"/><path d="M6 3h12v18H6z"/></svg>'
+    chore:  icon('check-square')
   };
 
   // زیر نام هر فرد: اجرایی، صورتجلسه، اداری — و داخل هرکدام گروه‌بندی طبقه یا شاخه

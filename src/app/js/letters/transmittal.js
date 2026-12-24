@@ -13,7 +13,7 @@
   /* mid: جای فرم کد (فضای تیم برای بایگانی یا پروژهٔ دیگر فرم ساده می‌گذارد) */
   function trDocHtml(i, party, poi, d, mid){ d = d || {};
     return '<form class="trd" data-trd="' + i + '" onsubmit="return false"><div class="trd-h"><span class="trd-n">' + toFa(i + 1) + '</span><label class="trd-ti"><u>' + enL('عنوان مدرک', 'Document Title') + ' <i class="ib-req">*</i></u><input type="text" class="a-dTitle" value="' + esc(d.ti || '') + '" placeholder="مثلاً پلان معماری طبقهٔ سوم" autocomplete="off"></label>'
-      + '<button type="button" class="trd-x" data-trdx title="حذف این مدرک" aria-label="حذف">✕</button></div>'
+      + '<button type="button" class="trd-x" data-trdx title="حذف این مدرک" aria-label="حذف">' + icon('x') + '</button></div>'
       + '<input type="hidden" class="a-dParty" value="' + esc(party || '') + '"><input type="hidden" class="a-dStatus" value="' + esc(TR_POI[poi] || '') + '">'
       + (mid || trCodeHtml(d))
       + '<div class="trd-f"><div class="ib-up"><u>' + enL('فایل اصلی', 'Issue file · PDF') + '</u>' + attachFieldHtml(d.files || '', 'design') + '</div>'
@@ -36,8 +36,7 @@
       + '</div><div class="trx-poi" role="radiogroup" aria-label="هدف ارسال"><u>' + enL('هدف ارسال', 'Purpose of Issue') + '</u>' + IB_POI.map(x => '<button type="button" role="radio" aria-checked="' + (x === poi) + '" class="' + (x === poi ? 'on' : '') + '" data-trpoi="' + esc(x) + '"><b>' + esc(x.replace(/\s*\(.*\)$/, '')) + '</b><em dir="ltr">' + esc(POI_EN[x] || '') + '</em></button>').join('') + '</div></div>'
       + '<div class="trx-docs"><div class="trx-dh"><b>' + enL('فهرست مدارک', 'Document Register') + '</b><small class="trx-cnt"></small><button type="button" class="ib-sv" data-tradd>+ مدرک دیگر</button></div>' + (PF && PF.docs.length ? PF.docs.map((d, i) => trDocHtml(i, party, poi, d)).join('') : trDocHtml(0, party, poi)) + '</div>'
       + '<div class="ibx-card"><div class="ib-form"><label class="te-f wide"><u>توضیحات (اختیاری)</u><textarea data-ibk="desc" rows="2"></textarea></label></div></div>'
-      + '<div class="trx-bar"><div class="trx-sum"><b class="trx-sn">۱ مدرک · ۰ فایل</b><small>ثبت با وضعیت <i class="trx-st">' + esc(TR_POI[poi] || '') + '</i> در اسناد طراحی و اعلان به بررسی‌کنندگان</small></div>'
-      + '<button type="button" class="trx-go" data-trsend="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>ارسال ترانسمیتال</span><em dir="ltr">Issue Transmittal</em></button></div></div>';
+      + '<div class="trx-bar"><div class="trx-sum"><b class="trx-sn">۱ مدرک · ۰ فایل</b><small>ثبت با وضعیت <i class="trx-st">' + esc(TR_POI[poi] || '') + '</i> در اسناد طراحی و اعلان به بررسی‌کنندگان</small></div><button type="button" class="trx-go" data-trsend="1">' + icon('paper-plane-tilt') + '<span>ارسال ترانسمیتال</span><em dir="ltr">Issue Transmittal</em></button></div></div>';
   }
   /* ارسال نقشه همیشه در همان مکاتبات (یک جا) */
   window.trOpen = function(){ try{ ib.kind = 'design'; window.umOpenIb('new', ''); setTimeout(() => { const b = document.querySelector('#ibArea .trx'); if(b) trSeq(b); }, 250); }catch(e){} };

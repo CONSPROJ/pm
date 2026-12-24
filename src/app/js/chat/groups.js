@@ -73,7 +73,7 @@
   window.chatHeadPaint = chatHeadPaint;
 
   /* ---- ساخت و ویرایش گروه ---- */
-  const GRP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2a5 5 0 016 4.8"/></svg>';
+  const GRP_IC = icon('users-three');
   function grpAva(g, cls){ const h = [...String(g && g.n || 'گ')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 360; return '<span class="ava ' + (cls || '') + ' cm-grp" style="--gh:' + h + '">' + esc(String(g && g.n || 'گ').trim().slice(0, 1)) + '</span>'; }
   window.grpAva = grpAva;
   const grpCanEdit = g => !!g && (nameKey(g.by) === nameKey(activeUserName()) || isAdminUser());
@@ -285,7 +285,7 @@
     /* پخش پیام صوتی داخل حباب */
     const vAud = new Audio(); let vCur = null;
     const vPaint = () => { document.querySelectorAll('.b-voice').forEach(v => { const on = v === vCur && !vAud.paused; if(v.classList.contains('on') === on) return; v.classList.toggle('on', on);
-      const pp = v.querySelector('.bv-play path'); if(pp) pp.setAttribute('d', on ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z'); }); };
+      const pp = v.querySelector('.bv-play'); if(pp) pp.innerHTML = icon(on ? 'pause' : 'play'); }); };
     vAud.addEventListener('timeupdate', () => { if(!vCur) return; const i = vCur.querySelector('.bv-bar i'); if(i && vAud.duration) i.style.width = (vAud.currentTime / vAud.duration * 100) + '%';
       const t = vCur.querySelector('.bv-t'); if(t && isFinite(vAud.duration)){ const r = Math.max(0, Math.round(vAud.duration - vAud.currentTime)); t.textContent = toFa(Math.floor(r / 60)) + ':' + toFa(String(r % 60).padStart(2, '0')); } });
     vAud.addEventListener('ended', () => { if(vCur){ const i = vCur.querySelector('.bv-bar i'); if(i) i.style.width = '0'; } vPaint(); });

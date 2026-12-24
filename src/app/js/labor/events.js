@@ -489,8 +489,7 @@
           +   'data-wmp="to" data-peri="' + n + '" placeholder="تا امروز"></label>'
           + '<label class="wp-role"><span>سمت در این دور</span><input type="text" '
           +   'data-wmp="role" data-peri="' + n + '" list="wmRoleList" placeholder="همان سمت اصلی"></label>'
-          + '<button type="button" class="wp-x" data-perdel="' + n + '" title="حذف این دور"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-          + '</div>');
+          + '<button type="button" class="wp-x" data-perdel="' + n + '" title="حذف این دور">' + icon('x', 'xi') + '</button></div>');
         return;
       }
       const perDel = e.target.closest('[data-perdel]');

@@ -4,13 +4,13 @@
   const WX_CODE = c => c === 0 ? ['صاف', 'sun'] : c <= 2 ? ['کمی ابری', 'pc'] : c === 3 ? ['ابری', 'cl'] : (c === 45 || c === 48) ? ['مه', 'fog']
     : (c >= 51 && c <= 57) ? ['نم‌نم باران', 'rain'] : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? ['باران', 'rain'] : (c >= 71 && c <= 77) || c === 85 || c === 86 ? ['برف', 'snow'] : c >= 95 ? ['رعد و برق', 'storm'] : ['—', 'cl'];
   const WX_I = {
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
-    pc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.5A3.5 3.5 0 0114.5 6"/><path d="M7 19a4 4 0 01-.5-8 5 5 0 019.6 1.2A3.5 3.5 0 0117 19z"/></svg>',
-    cl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.6 1.3A3.5 3.5 0 0117 18z"/></svg>',
-    fog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
-    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 01-.5-8 5.5 5.5 0 0110.6 1.3A3.5 3.5 0 0117 14z"/><path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/></svg>',
-    snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 13a4 4 0 01-.5-8 5.5 5.5 0 0110.6 1.3A3.5 3.5 0 0117 13z"/><path d="M9 17h.01M12 19h.01M15 17h.01M12 15.5h.01"/></svg>',
-    storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 01-.5-8 5.5 5.5 0 0110.6 1.3A3.5 3.5 0 0117 14z"/><path d="M12.5 14l-2 3.5h3l-2 3.5"/></svg>'};
+    sun: icon('sun'),
+    pc: icon('cloud-sun'),
+    cl: icon('cloud'),
+    fog: icon('cloud-fog'),
+    rain: icon('cloud-rain'),
+    snow: icon('cloud-snow'),
+    storm: icon('cloud-lightning')};
   function wxLoc(){ let p = {}; try{ p = (window.pjCur && window.pjCur()) || {}; }catch(e){}
     const lat = parseFloat(toEn(p.lat || '')), lng = parseFloat(toEn(p.lng || ''));
     return {lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null, city: String(p.city || '').trim(), prov: String(p.province || '').trim(), pid: p.id || 'p1'}; }
@@ -70,7 +70,7 @@
     return '<i class="wxh-i wxk-' + k[1] + '">' + (WX_I[k[1]] || '') + '</i>'
       + '<b class="wxh-t" dir="ltr">' + wxNum(c.cur.temperature_2m) + '</b>'
       + '<span class="wxh-x"><span class="wxh-c">' + esc(k[0]) + (c.place ? '<small>' + esc(c.place) + '</small>' : '') + '</span>' + hl + '</span>'
-      + (w.length ? '<span class="wxh-w" title="' + esc(w.join('، ')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17h.01"/></svg>' + esc(String(w[0]).split('؛')[0]) + '</span>' : ''); }
+      + (w.length ? '<span class="wxh-w" title="' + esc(w.join('، ')) + '">' + icon('warning') + esc(String(w[0]).split('؛')[0]) + '</span>' : ''); }
   function wxHeroHtml(){ const c = wxCache(); setTimeout(wxFill, 0);
     return '<button type="button" class="wx-hero" data-wxopen="1" title="وضع هوای کارگاه"' + (c && c.cur ? '>' + wxHeroIn(c) : ' hidden>') + '</button>'; }
   /* نشان کوتاه هشدار فقط در سربرگ خانه دیده می‌شود */

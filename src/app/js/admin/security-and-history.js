@@ -6,14 +6,14 @@
        بازگردانی، خودکار یک پشتیبان از وضعیت فعلی گرفته می‌شود.
      رمزها در جدول بستهٔ people_auth اند و در پشتیبان نمی‌آیند. */
   const BK_I = {
-    shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></svg>',
-    db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>',
-    restore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-6 2.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l3 2"/></svg>'
+    shield:icon('shield-check'),
+    db:icon('database'),
+    restore:icon('clock-counter-clockwise')
   };
   const BK_APP = 'site-pm-backup';
   const bkTables = () => { const out = []; try{ DBX_TABLES.forEach(g => g[1].forEach(([t, lb]) => out.push([t, lb]))); }catch(e){} return out; };
   function bkPanelHtml(){
-    const root = (function(){ try{ return isRootUser(); }catch(e){ return false; } })(), card = (cls, id, ic, t, d, btn, more) => '<div class="bk-card' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><div class="bk-h"><span class="bk-ic">' + ic + '</span><span class="bk-tx"><b>' + t + '</b><small>' + d + '</small></span>' + (btn ? '<span class="bk-btns">' + btn + '</span>' : '') + '</div>' + more + '</div>';
+    const root = (function(){ try{ return isRootUser(); }catch(e){ return false; } })(), card = (cls, id, ic, t, d, btn, more) => '<div class="bk-card' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><div class="bk-h"><span class="ict bk-ic">' + ic + '</span><span class="bk-tx"><b>' + t + '</b><small>' + d + '</small></span>' + (btn ? '<span class="bk-btns">' + btn + '</span>' : '') + '</div>' + more + '</div>';
     setTimeout(srvPaint, 0);
     return '<div class="bk">'
       + card('', '', BK_I.db, 'گرفتن پشتیبان', 'همهٔ داده‌ها در یک فایل. آن را جایی بیرون از این سایت نگه دارید؛ رمزها در فایل نیستند.',
@@ -30,7 +30,7 @@
     const tbl = DH_TBL[kind]; if(!tbl) return;
     let m = document.getElementById('docHistM');
     if(!m){ m = document.createElement('div'); m.id = 'docHistM'; m.className = 'modal-bg'; m.hidden = true;
-      m.innerHTML = '<div class="modal dh-m" role="dialog" aria-modal="true" aria-label="سابقهٔ تغییرات"><div class="modal-head"><span class="dh-ht"><b>سابقهٔ تغییرات</b><small></small></span><button type="button" class="x" data-dhx aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="modal-body dh-body"></div></div>';
+      m.innerHTML = '<div class="modal dh-m" role="dialog" aria-modal="true" aria-label="سابقهٔ تغییرات"><div class="modal-head"><span class="dh-ht"><b>سابقهٔ تغییرات</b><small></small></span><button type="button" class="x" data-dhx aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="modal-body dh-body"></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-dhx]')) m.hidden = true; });
       document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden) m.hidden = true; }); }

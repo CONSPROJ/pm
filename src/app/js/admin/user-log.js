@@ -156,7 +156,7 @@
       x.dev ? ['دستگاه', x.dev] : null, x.ip ? ['IP', x.ip] : null, x.n ? ['تلاش ناموفق', toFa(x.n) + ' از ۵'] : null,
       x.src === 'srv' && x.t !== 'auth' ? ['مورد', (ULX_TLB[x.t] || x.t) + (x.rid ? ' · شناسهٔ ' + x.rid : '')] : null,
       ['شمارهٔ رویداد', x.src === 'srv' ? toFa(x.id.slice(1)) : '—']].filter(Boolean);
-    h += '<div class="ulx-proof"><span class="ulx-seal ' + (x.src === 'srv' ? 'ok' : '') + '">' + (x.src === 'srv' ? '✓ ثبت سرور — غیرقابل ویرایش' : 'از روی ردیف ثبت‌شده (ثبت سرور نیست)') + '</span>'
+    h += '<div class="ulx-proof"><span class="ulx-seal ' + (x.src === 'srv' ? 'ok' : '') + '">' + (x.src === 'srv' ? icon('check') + ' ثبت سرور — غیرقابل ویرایش' : 'از روی ردیف ثبت‌شده (ثبت سرور نیست)') + '</span>'
       + proof.map(p => '<div><u>' + esc(p[0]) + '</u><b dir="auto">' + esc(p[1]) + '</b></div>').join('')
       + '<div class="ulx-acts"><button type="button" class="ulx-ib" data-ulcopy="' + esc(x.id) + '">کپی متن مستند</button>'
       + (DH_KIND_OF[x.t] && x.rid && x.op !== 'DELETE' ? '<button type="button" class="ulx-ib" data-dochist="' + esc(DH_KIND_OF[x.t] + '|' + x.rid) + '" data-dochist-t="' + esc(x.title || '') + '">سابقهٔ کامل این سند</button>' : '') + '</div></div>';
@@ -241,7 +241,7 @@
         const cnt = k => acts.filter(y => y.op === k).length;
         det = '<div class="ulx-det2">'
           + (V.length ? '<div class="ulx-secs"><small>بخش‌هایی که باز کرد</small>' + V.map(k => '<span>' + esc(k) + (x.views[k] > 1 ? '<u>×' + toFa(x.views[k]) + '</u>' : '') + '</span>').join('') + '</div>' : '')
-          + '<div class="ulx-proof"><span class="ulx-seal ok">✓ ثبت سرور — ساعت‌ها از سرور</span>'
+          + '<div class="ulx-proof"><span class="ulx-seal ok">' + icon('check') + ' ثبت سرور — ساعت‌ها از سرور</span>'
           + [['ورود', stampFa(x.started_at) + ' — ' + ulxClock(x.started_at, true)], ['خروج / آخرین فعالیت', x.online ? 'هنوز در سایت (آخرین علامت ' + ulxAgo(x.last_at) + ')' : stampFa(x.ended_at || x.last_at) + ' — ' + ulxClock(x.ended_at || x.last_at, true) + ' · ' + st[1]],
              ['زمان فعال', ulxDur(x.active_sec)], ['کل بازه', ulxDur(span)], ['کارها در این نشست', acts.length ? [cnt('INSERT') ? toFa(cnt('INSERT')) + ' ثبت' : '', cnt('UPDATE') ? toFa(cnt('UPDATE')) + ' ویرایش' : '', cnt('DELETE') ? toFa(cnt('DELETE')) + ' حذف' : '', cnt('UPLOAD') ? toFa(cnt('UPLOAD')) + ' آپلود' : ''].filter(Boolean).join(' · ') || toFa(acts.length) : 'فقط مشاهده'],
              ['دستگاه', audDevice(x.ua) || '—'], ['IP', x.ip || '—'], ['شناسهٔ نشست', String(x.sid).slice(0, 8)]].map(p => '<div><u>' + esc(p[0]) + '</u><b dir="auto">' + esc(p[1]) + '</b></div>').join('')
@@ -297,23 +297,21 @@
     const mx = Math.max(1, ...dayKeys.map(d => byDay.get(d)));
     let h = '<div class="ulx-head"><div class="ulx-ttl"><b>' + (ulx.busy ? 'در حال خواندن…' : toFa(list.length) + ' رویداد' + (list.length !== rows.length ? ' از ' + toFa(rows.length) : '')) + '</b><small>' + (ulx.busy ? '' : 'از ' + toFa(ppl.length) + ' نفر') + '</small></div>'
       + '<button type="button" class="ulx-ib" data-ulx="xls" title="خروجی اکسل با قبل/بعد، IP و دستگاه">اکسل</button>'
-      + '<button type="button" class="ulx-ib" data-ulx="reload" title="بازخوانی" aria-label="بازخوانی">↻</button></div>';
+      + '<button type="button" class="ulx-ib" data-ulx="reload" title="بازخوانی" aria-label="بازخوانی">' + icon('arrow-clockwise') + '</button></div>';
     { const nOn = new Set((ulx.ses || []).filter(x => x.online).map(x => nameKey(x.who))).size;
       h += '<div class="ulx-seg ulx-vw">' + [['ev', 'رویدادها'], ['ses', 'ورود و خروج'], ['ppl', 'افراد']].map(([k, t]) => '<button type="button" class="' + (ulx.view === k ? 'on' : '') + '" data-ulv="' + k + '">' + t
         + (k === 'ppl' && nOn ? '<i class="ulx-dot on"></i><u>' + toFa(nOn) + '</u>' : '') + '</button>').join('') + '</div>'; }
     if(ulx.view !== 'ev'){
       h += '<div class="ulx-seg">' + seg + '</div>';
-      if(ulx.view === 'ses' && ulx.who) h += '<div class="ulx-win"><span>فقط <b>' + esc(ulx.who) + '</b></span><button type="button" data-ulw="" aria-label="همهٔ افراد">✕</button></div>';
+      if(ulx.view === 'ses' && ulx.who) h += '<div class="ulx-win"><span>فقط <b>' + esc(ulx.who) + '</b></span><button type="button" data-ulw="" aria-label="همهٔ افراد">' + icon('x') + '</button></div>';
       h += ulx.busy && !ulx.rows ? '<div class="ulx-empty">در حال خواندن…</div>' : ulx.view === 'ses' ? ulxSesHtml() : ulxPplHtml();
       box.innerHTML = h; return;
     }
     if(!ulx.busy && ulx.rows) h += ulx.src === 'srv'
       ? '<div class="ulx-src ok"><i></i><span><b>ثبت کامل است</b><small>هر کار با نام، ساعت، دستگاه و مقدار قبل و بعد می‌ماند و کسی نمی‌تواند پاکش کند.</small></span></div>'
       : '<div class="ulx-src warn"><i></i><span><b>این فهرست کامل نیست</b><small>فقط ثبت‌ها دیده می‌شود؛ ویرایش، حذف و ورود نه. یک به‌روزرسانی سرور مانده است.</small></span><button type="button" class="mini" data-acrun="sec" data-acat="srv">راهنما</button></div>';
-    h += '<div class="ulx-seg">' + seg + '</div>'
-      + '<div class="ulx-fr"><label class="ulx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>'
-      + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، سند، فیلد یا مقدار…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
-      + (ulx.win ? '<div class="ulx-win"><span>فقط کارهای نشست <b>' + esc(ulx.win.t) + '</b></span><button type="button" data-ulwin="" aria-label="برداشتن">✕</button></div>' : '')
+    h += '<div class="ulx-seg">' + seg + '</div><div class="ulx-fr"><label class="ulx-q">' + icon('magnifying-glass') + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، سند، فیلد یا مقدار…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
+      + (ulx.win ? '<div class="ulx-win"><span>فقط کارهای نشست <b>' + esc(ulx.win.t) + '</b></span><button type="button" data-ulwin="" aria-label="برداشتن">' + icon('x') + '</button></div>' : '')
       + '<div class="ulx-chips ulx-ops">' + ULX_OPS.map(([k, t]) => { const n = k ? rows.filter(x => k === 'auth' ? x.c === 'auth' : x.op === k).length : rows.length;
           return (k && !n) ? '' : '<button type="button" class="o-' + (k || 'all') + (ulx.op === k ? ' on' : '') + '" data-ulop="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>'; }).join('') + '</div>'
       + '<div class="ulx-chips">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همهٔ بخش‌ها</button>'

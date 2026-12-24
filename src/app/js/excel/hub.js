@@ -5,10 +5,10 @@
      هر بخش یک «مشخصه» دارد (XL_SPECS[k]): cols، rows()، save(rows) — یا برای بخش‌هایی که ورود
      دقیق خودشان را دارند، custom: {exp, imp}. بخش بی‌مشخصه: جدول‌های همان صفحه با راهنما دانلود می‌شوند. */
   const XL_SPECS = window.XL_SPECS = window.XL_SPECS || {};
-  const XL_I = {xl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
-    dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
-    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'};
+  const XL_I = {xl:icon('file-xls'),
+    dl:icon('download-simple'),
+    up:icon('upload-simple'),
+    doc:icon('file-text')};
   const XL_T = {text:'متن', num:'عدد', money:'مبلغ به ریال (اگر سرستون «تومان» دارد خودکار ×۱۰)', date:'تاریخ شمسی، مثل ۱۴۰۵/۰۸/۱۴', sel:'یکی از مقادیر مجاز', who:'نام و نام خانوادگی یکی از افراد سامانه'};
   const xlNk = v => normKey(String(v == null ? '' : v)).replace(/[*✎\s‌:]/g, '');
   function xlGuide(spec, extra){
@@ -159,7 +159,7 @@
   function xlModal(){
     let m = document.getElementById('xlHubM'); if(m) return m;
     m = document.createElement('div'); m.id = 'xlHubM'; m.className = 'modal-bg'; m.hidden = true;
-    m.innerHTML = '<div class="modal xlh"><div class="xlh-hd"><span class="xlh-ic">' + XL_I.xl + '</span><div><b id="xlhT"></b><small id="xlhS"></small></div><button type="button" class="ico-btn" data-xlx aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="xlh-bd" id="xlhB"></div></div>';
+    m.innerHTML = '<div class="modal xlh"><div class="xlh-hd"><span class="ict xlh-ic">' + XL_I.xl + '</span><div><b id="xlhT"></b><small id="xlhS"></small></div><button type="button" class="ico-btn" data-xlx aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="xlh-bd" id="xlhB"></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-xlx]')){ if(!xl.busy){ m.hidden = true; xl.res = null; xl.src = null; } return; }
       const b = e.target.closest('[data-xla]'); if(!b) return; xlAct(b.dataset.xla, b); });
@@ -186,9 +186,9 @@
     const subs = S.subs ? '<div class="xlh-subs">' + S.subs.map(([k, t]) => '<button type="button" class="' + (xl.k === k ? 'on' : '') + '" data-xla="sub" data-k="' + k + '">' + esc(t) + '</button>').join('') + '</div>' : '';
     if(xl.res){ B.innerHTML = subs + xlPreviewHtml(); return; }
     B.innerHTML = subs + '<div class="xlh-cards">'
-      + '<div class="xlh-c"><span class="xlh-ci">' + XL_I.dl + '</span><b>دانلود داده‌ها</b><small>همهٔ ردیف‌های این بخش در یک فایل اکسل، همراه برگهٔ «راهنما» که هر ستون را توضیح می‌دهد.</small>'
+      + '<div class="xlh-c"><span class="ict m xlh-ci">' + XL_I.dl + '</span><b>دانلود داده‌ها</b><small>همهٔ ردیف‌های این بخش در یک فایل اکسل، همراه برگهٔ «راهنما» که هر ستون را توضیح می‌دهد.</small>'
       +   '<button type="button" class="xlh-b pri" data-xla="exp">' + XL_I.dl + '<span>دانلود اکسل</span></button></div>'
-      + '<div class="xlh-c' + (canImp ? '' : ' off') + '"><span class="xlh-ci up">' + XL_I.up + '</span><b>ورود از اکسل</b>'
+      + '<div class="xlh-c' + (canImp ? '' : ' off') + '"><span class="ict m xlh-ci up">' + XL_I.up + '</span><b>ورود از اکسل</b>'
       +   (canImp ? (S.custom && S.custom.imp ? '<small>فایل را اینجا بدهید؛ پیش از ثبت همه‌چیز را می‌بینید.</small>'
                   : '<small>همان فایل قدیمی خودتان را بدهید؛ لازم نیست شکلش را عوض کنید. سامانه ستون‌ها (پیمانکار، شماره، مبلغ، تاریخ…) را خودش پیدا می‌کند و پیش از ثبت همه‌چیز را نشان می‌دهد.</small>')
                + '<div class="xlh-steps"><label class="xlh-drop"><input type="file" accept=".xlsx,.xls,.xlsm,.csv" data-xlfile hidden>' + XL_I.up + '<span>انتخاب فایل یا رها کردن اینجا</span></label>'
@@ -227,7 +227,7 @@
             const tx = c.type === 'money' && typeof v === 'number' ? toFa(v.toLocaleString('en')) : toFa(String(v == null ? '' : v));
             return er ? '<td class="er"><span contenteditable="true" spellcheck="false" data-xle="' + i + '|' + esc(c.k) + '" title="برای اصلاح بزنید و بنویسید">' + esc(String(r.raw[c.k] || '')) + '</span><em>' + esc(er) + '</em></td>'
               : '<td' + (nt ? ' class="nt' + (nt.charAt(0) === '!' ? ' w' : '') + '"' : '') + '>' + esc(tx) + (nt ? '<em>' + esc(nt.replace(/^!/, '')) + '</em>' : '') + '</td>'; }).join('')
-            + '<td class="st">' + (r.done ? '✓' : e ? '✕' : r.dup ? (xl.dupMode === 'update' && r.ex
+            + '<td class="st">' + (r.done ? icon('check') : e ? icon('x') : r.dup ? (xl.dupMode === 'update' && r.ex
                 ? (r.diff && r.diff.n ? '<em class="up" title="' + esc(r.diff.lines.join('\n')) + '">به‌روز می‌شود</em>' : '<em>بدون تغییر</em>')
                 : '<em title="' + esc(r.dup) + '">' + esc(xl.dupMode === 'add' ? 'تکراری · ثبت می‌شود' : r.dup) + '</em>') : '') + '</td></tr>'
             /* تغییرات به‌روزرسانی در یک سطر تمام‌عرض زیر همان ردیف */

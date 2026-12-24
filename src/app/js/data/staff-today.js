@@ -17,7 +17,7 @@
       let open = 0, od = 0; if(wl){ try{ kartWorkOf(n, tasks, adm).forEach(r => { if(taskStatus(r).cls === 'done') return; open++; const du = taskDue(r); if(du && du < now0) od++; }); }catch(e){} }
       return {n, st, rows: repN.get(k) || 0, open, od}; });
     const cnt = s => P.filter(x => x.st === s).length;
-    const ST = {rep: ['گزارش داده', '#2f9a6a'], lv: ['مرخصی', '#7a5bc4'], miss: [late ? 'گزارش نداده' : 'هنوز گزارش نداده', late ? '#c94b3f' : '#d89a2b'], na: ['بی‌گزارش روزانه', '#8a94a0']};
+    const ST = {rep: ['گزارش داده', 'var(--hs-green)'], lv: ['مرخصی', 'var(--hs-violet)'], miss: [late ? 'گزارش نداده' : 'هنوز گزارش نداده', late ? 'var(--hs-red)' : 'var(--hs-gold)'], na: ['بی‌گزارش روزانه', 'var(--hs-slate)']};
     const ava = x => '<button type="button" class="phs-p s-' + x.st + '" data-hrprof="' + esc(x.n) + '" title="' + esc(x.n + ' — ' + ST[x.st][0] + (x.rows ? ' · ' + toFa(x.rows) + ' ردیف' : '')) + '">' + (function(){ try{ return avatarHtml(x.n, 'sm', true); }catch(e){ return esc(x.n.charAt(0)); } })() + '<span>' + esc(String(x.n).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').split(' ')[0]) + '</span></button>';
     const ord = {miss: 0, rep: 1, lv: 2, na: 3};
     let h = '<section class="phs-c phs-rc"><h4>حضور و گزارش امروز<small>' + esc(toFa(today)) + (fri ? ' · جمعه' : '') + '</small></h4>'

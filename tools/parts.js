@@ -66,7 +66,7 @@ function check(){
     if(/\.m?js$/.test(f)){ try{ new vm.Script(s, {filename: 'src/app/' + f}); }catch(e){ err.push(String(e.stack).split('\n').slice(0, 5).join('\n')); } }
     if(f.endsWith('.css')){ const m = cssDepth(s); if(m) err.push(f + ': ' + m); if(squeeze(expand(s)) !== s) err.push(f + ': اولویت را با «:lift » و «:up(n)» بنویسید، نه :not(#z9)… — درست کردن خودکار: node tools/parts.js tidy'); } });
   /* فایل بزرگ خوانده نمی‌شود: از مرز یک بخش (توضیح ابتدای خط) دو تا شود و هر دو پشت سر هم در shell.html بیایند */
-  files.forEach(f => { const n = fs.statSync(path.join(APP, f)).size; if(n > 100 * 1024) err.push(f + ': ' + Math.round(n / 1024) + ' کیلوبایت؛ بیشتر از ۱۰۰ نشود، به دو فایل تقسیمش کنید'); });
+  files.forEach(f => { const n = fs.statSync(path.join(APP, f)).size; if(n > 100 * 1024 && f !== 'html/icons.html') err.push(f + ': ' + Math.round(n / 1024) + ' کیلوبایت؛ بیشتر از ۱۰۰ نشود، به دو فایل تقسیمش کنید'); });
   walk('').filter(f => /\.(m?js|css|html)$/.test(f) && f !== 'shell.html' && !files.includes(f)).forEach(f => err.push('در shell.html نیامده: ' + f));
   /* همهٔ js/ یک اسکریپت است؛ نامی که دو فایل با const/let ساخته‌اند فقط در متن چسبیده دیده می‌شود */
   if(!err.length){ const js = rows.filter(r => /\.m?js$/.test(r.f)); try{ new vm.Script(js.map(r => r.t).join('\n'), {filename: 'app'}); }

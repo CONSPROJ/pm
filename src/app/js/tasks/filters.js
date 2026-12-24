@@ -6,8 +6,8 @@
   (function(){
     /* همهٔ فهرست‌های کشویی سایت (به‌جز طبقه که انتخابگر خودش را دارد) */
     const NS_SEL = 'select:not([multiple]):not([size]):not([data-flp]):not([data-nons])';
-    const CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    const CHK = icon('check');
+    const CHEV = icon('caret-down');
     let open = null;   // {sel, btn, pop, q}
     const labelOf = sel => { const o = sel.options[sel.selectedIndex]; return o ? o.textContent.trim() : ''; };
     const isEmpty = sel => !sel.value;
@@ -98,7 +98,7 @@
       pop.setAttribute('role', 'listbox');
       const t = (btn.getAttribute('aria-label') || '').trim();
       pop.innerHTML = (t ? '<div class="ns-h">' + esc(t) + '</div>' : '')
-        + (many ? '<label class="ns-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="جست‌وجو…" autocomplete="off"></label>' : '')
+        + (many ? '<label class="ns-q">' + icon('magnifying-glass') + '<input type="search" placeholder="جست‌وجو…" autocomplete="off"></label>' : '')
         + '<div class="ns-l">' + listHtml(sel, '') + '</div>';
       document.body.appendChild(pop);
       const mob = window.matchMedia('(hover:none)').matches;
@@ -206,10 +206,8 @@
      جست‌وجوهای اخیر هر بخش جدا نگه داشته می‌شوند. */
   function makeSearchDrawer(afterEl, id, placeholder, onType){
     if(!afterEl || document.getElementById(id)) return document.getElementById(id);
-    const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      + 'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
-      + '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
-    const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    const SEARCH = icon('magnifying-glass');
+    const CLOCK = icon('clock');
     const RKEY = 'siteLogM.sdRecent.' + id;
     const recent = () => { try{ return JSON.parse(localStorage.getItem(RKEY) || '[]') || []; }catch(e){ return []; } };
     const remember = q => {
@@ -227,11 +225,7 @@
       + '<div class="fd-body"><div class="sd-row">'
       +   '<span class="sd-ic" aria-hidden="true">' + SEARCH + '</span>'
       +   '<input type="text" class="sd-in" inputmode="search" enterkeyhint="search" autocomplete="off" '
-      +     'placeholder="' + esc(placeholder || 'جست‌وجو…') + '" aria-label="جست‌وجو">'
-      +   '<button type="button" class="sd-clear" aria-label="پاک کردن" title="پاک کردن" hidden><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-      + '</div>'
-      + '<div class="sd-foot"><div class="sd-rec"></div><span class="sd-hint">چند کلمه را با فاصله بنویسید؛ مواردی می‌آیند که همه را داشته باشند.</span></div>'
-      + '</div>';
+      +     'placeholder="' + esc(placeholder || 'جست‌وجو…') + '" aria-label="جست‌وجو"><button type="button" class="sd-clear" aria-label="پاک کردن" title="پاک کردن" hidden>' + icon('x', 'xi') + '</button></div><div class="sd-foot"><div class="sd-rec"></div><span class="sd-hint">چند کلمه را با فاصله بنویسید؛ مواردی می‌آیند که همه را داشته باشند.</span></div></div>';
     afterEl.parentNode.insertBefore(d, afterEl.nextSibling);
     /* همه‌جا یک‌شکل: کادر جست‌وجو همیشه باز است و دکمهٔ فیلتر کنارش در همان
        ردیف؛ برچسب‌ها و پنل فیلتر زیر هر دو، تمام‌عرض. */
@@ -265,7 +259,7 @@
       clr.hidden = !inp.value;
       d.classList.toggle('active', !!q);
       d.querySelector('.fd-n').textContent = q ? '۱' : '';
-      chips.innerHTML = q ? '<button type="button" class="fd-chip sd-chip" title="پاک کردن جست‌وجو"><u>جست‌وجو</u><b>«' + esc(q) + '»</b><i>✕</i></button>' : '';
+      chips.innerHTML = q ? '<button type="button" class="fd-chip sd-chip" title="پاک کردن جست‌وجو"><u>جست‌وجو</u><b>«' + esc(q) + '»</b><i>' + icon('x') + '</i></button>' : '';
       return q;
     };
     /* وقتی جای دیگری مقدار کادر را عوض می‌کند (مثلاً رفتن به فعالیت‌های یک نفر) */
@@ -313,9 +307,7 @@
 
   function wrapFilterDrawer(barId, drawerId, label){
     // نشانهٔ قیف داخل خود تابع ساخته می‌شود تا به ترتیب اجرا وابسته نباشد
-    const FUNNEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      + 'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
-      + '<path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
+    const FUNNEL = icon('funnel');
     const bar = document.getElementById(barId);
     if(!bar || bar.closest('.fdrawer')) return document.getElementById(drawerId);
     const d = document.createElement('div');
@@ -382,7 +374,7 @@
     d.__fdA = A;
     c.innerHTML = A.length
       ? A.map((a, i) => '<button type="button" class="fd-chip" data-fdx="' + i + '" title="برداشتن این فیلتر">'
-          + (a.lab ? '<u>' + esc(a.lab) + '</u>' : '') + '<b>' + esc(a.txt) + '</b><i>✕</i></button>').join('')
+          + (a.lab ? '<u>' + esc(a.lab) + '</u>' : '') + '<b>' + esc(a.txt) + '</b><i>' + icon('x') + '</i></button>').join('')
         + (A.length > 1 ? '<button type="button" class="fd-clear" data-fdclear="1">پاک کردن همه</button>' : '')
       : '';
     const n = d.querySelector('.fd-n');

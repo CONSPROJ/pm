@@ -10,7 +10,7 @@
   const OG_NODE_KIND = 'چارت گره';
   const OG_SIDES = [['pm', 'تیم مدیریت پیمان'], ['emp', 'کارفرما'], ['own', 'مالک و سرمایه‌گذار'], ['cons', 'مشاور و ناظر'], ['ctr', 'پیمانکاران']];
   window.OG_SIDES_T = OG_SIDES;
-  const OG_SC = {pm:'#2f6f9f', emp:'#c07a24', own:'#7a5bc4', cons:'#2f8a5f', ctr:'#8a6a4a'};
+  const OG_SC = {pm:'var(--hs-blue)', emp:'var(--hs-gold)', own:'var(--hs-violet)', cons:'var(--hs-green)', ctr:'var(--hs-clay)'};
   const OG_SIDE_T = k => (OG_SIDES.find(x => x[0] === k) || ['', 'سایر'])[1];
   /* گروه‌های اصلی چارت برای هر پروژه: نام و نمایش از og.nodes «cfg:sides»؛ پروژهٔ طراحی پیش‌فرض خودش را دارد */
   const OG_SIDES0 = OG_SIDES.map(x => x.slice());
@@ -306,7 +306,7 @@
     if(!ogCanEdit() && !ogTeamLead()) return;
     let bg = document.getElementById('ogDeskModal'); if(bg) bg.remove();
     bg = document.createElement('div'); bg.id = 'ogDeskModal'; bg.className = 'modal-bg og-desk';
-    bg.innerHTML = '<div class="og-desk-card"><div class="og-desk-h"><b>چارت سازمانی</b><small>ساخت و ویرایش چارت، جایگاه افراد و تأیید درخواست‌ها</small><button type="button" class="ico-btn" data-ogdx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div id="ogDeskBody"></div></div>';
+    bg.innerHTML = '<div class="og-desk-card"><div class="og-desk-h"><b>چارت سازمانی</b><small>ساخت و ویرایش چارت، جایگاه افراد و تأیید درخواست‌ها</small><button type="button" class="ico-btn" data-ogdx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div id="ogDeskBody"></div></div>';
     document.body.appendChild(bg);
     og.ctx = 'desk'; og.view = 'chart';
     Promise.all([ogReqLoad(true), onbLoad(true)]).then(() => ogRepaintChart());
@@ -358,7 +358,7 @@
     await ogReqLoad();
     const me = ogMe(); if(!me) return;
     moDrop('ogPlaceModal'); const bg = moGone(document.createElement('div')); bg.id = 'ogPlaceModal'; bg.className = 'modal-bg';
-    bg.innerHTML = '<div class="modal-card ogp-card"><div class="mc-head"><b class="mc-title">جایگاه من در چارت پروژه</b><button type="button" class="ico-btn" data-ogpx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' + ogPlaceHtml(me) + '</div>';
+    bg.innerHTML = '<div class="modal-card ogp-card"><div class="mc-head"><b class="mc-title">جایگاه من در چارت پروژه</b><button type="button" class="ico-btn" data-ogpx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div>' + ogPlaceHtml(me) + '</div>';
     document.body.appendChild(bg);
     const sideSel = bg.querySelector('[data-ogpq="side"]'), rlSel = bg.querySelector('[data-ogpq="rl"]');
     const flt = () => { const sd = sideSel.value; Array.from(rlSel.options).forEach(o => { if(o.value) o.hidden = !!o.dataset.sd && o.dataset.sd !== sd; }); };
@@ -411,7 +411,7 @@
   }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ogplace]'); if(!b) return; e.preventDefault(); e.stopPropagation(); ogPlaceOpen(); }, true);
   /* کارت‌های خانه: «جایگاه من» برای بی‌جایگاه‌ها، «درخواست‌های جایگاه» برای ادمین */
-  const OG_PL_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/></svg>';
+  const OG_PL_IC = icon('tree-structure');
   window.ogHomeCards = card => { const out = []; try{
     if(!ogSetupOn() && !ogCanEdit() && !((localStorage.getItem('siteLogM.project.v1') || 'p1') !== 'p1')) return out;
     if(!og.req || !og.prop){ Promise.all([ogReqLoad(), onbLoad()]).then(() => { /* از صف خانه (نه کشیدن فوری وسط موج‌های بارگذاری) */ try{ if(window.homeSoon) window.homeSoon(); else homeRender(); }catch(e){} }); return out; }
@@ -496,7 +496,7 @@
     const onBtn = () => { let o = document.getElementById('admSelOn'); const F = document.querySelector('#adminView .adm-srch .ftb');
       if(!isA() || !F){ if(o) o.remove(); return null; }
       if(!o){ o = document.createElement('button'); o.type = 'button'; o.id = 'admSelOn'; o.dataset.admsel = 'on'; o.dataset.mxsel = '1'; o.dataset.mx = '1'; o.title = 'علامت زدن چند سند برای کار گروهی';
-        o.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>انتخاب چند مورد'; }
+        o.innerHTML = icon('check-square') + 'انتخاب چند مورد'; }
       if(o.parentNode !== F) F.appendChild(o); return o; };
     const paint = () => { const b = bar(); onBtn(); if(!b) return; if(!isA() || !st.on){ b.hidden = true; b.className = 'adm-selbar'; b.innerHTML = ''; document.body.classList.remove('adm-selon'); return; } b.hidden = false;
       const av = document.getElementById('adminView'); if(av && b.parentNode !== av) av.appendChild(b);

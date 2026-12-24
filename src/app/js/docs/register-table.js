@@ -159,7 +159,7 @@
     const dt = b.closest('details'); if(dt) dt.open = false;
     vdSave();
   }, true);
-  const VD_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v4M8.5 3.5h7l-1 6 3 3.5h-11l3-3.5z"/></svg>';
+  const VD_PIN = icon('push-pin');
   /* دکمهٔ ادمین در نوار نمای اسناد */
   setTimeout(function vdBtn(){
     const bar = document.getElementById('admViewBar'); if(!bar) return;
@@ -269,7 +269,7 @@
      هر دسته یک جدول واحد با ستون‌های کاربردی همان دسته: شمارهٔ سند ثابت در
      کنار، سرستون چسبان، چیپ وضعیت، مبلغ، موعد و روزهای گردش؛ با زدن هر سطر
      کارت کامل همان سند زیرش باز می‌شود. گروه‌بندی و ترتیب نوار نما رعایت می‌شود. */
-  const ATB_I = {clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg>'};
+  const ATB_I = {clip:icon('paperclip')};
   function atbChip(v, tone){ return v ? '<span class="atb-chip ' + (tone || '') + '">' + esc(v) + '</span>' : '<span class="atb-mute">—</span>'; }
   function atbNotifyTone(v){ v = String(v || ''); return /برون/.test(v) ? 'out' : /درون/.test(v) ? 'in' : /تنظیم/.test(v) ? 'draft' : /hold|بن‌بست/i.test(v) ? 'hold' : ''; }
   function atbReviewTone(v){ v = String(v || ''); return /تایید|تأیید|پرداخت/.test(v) ? 'ok' : /رد|اصلاح/.test(v) ? 'bad' : v ? 'run' : ''; }
@@ -362,7 +362,7 @@
     const body = rows.map((r, i) => {
       const id = String(pick(r,AD.id) || '');
       const E = ATB_EDIT[k] || {};
-      return '<tr class="atb-r' + (hot.has(r) ? ' hot' : '') + '" data-atr="' + esc(id) + '" data-atrk="' + k + '" tabindex="0"><td class="atb-i"><button type="button" class="atb-op" title="باز کردن کارت سند" aria-label="باز کردن کارت"><span>' + toFa(i + 1) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-4"/></svg></button></td>'
+      return '<tr class="atb-r' + (hot.has(r) ? ' hot' : '') + '" data-atr="' + esc(id) + '" data-atrk="' + k + '" tabindex="0"><td class="atb-i"><button type="button" class="atb-op" title="باز کردن کارت سند" aria-label="باز کردن کارت"><span>' + toFa(i + 1) + '</span>' + icon('arrow-square-out') + '</button></td>'
         + C.map((c, j) => { let v = ''; try{ v = c[1](r); }catch(e){ v = '<span class="atb-mute">—</span>'; } return '<td class="' + (c[2] || '') + (E[c[0]] ? ' atb-ce' : '') + '"' + (E[c[0]] ? ' data-atc="' + j + '"' : '') + '>' + v + '</td>'; }).join('') + '</tr>';
     }).join('');
     /* جمع مبلغ‌ها برای صورت وضعیت و قرارداد */
@@ -519,7 +519,6 @@
   const ALL_LS = 'siteLogM.allTbl.v1';
   const allS = (function(){ const d = {q: '', kinds: [], sort: 'date', dir: -1, hide: [], grp: ''}; try{ return Object.assign(d, JSON.parse(localStorage.getItem(ALL_LS) || '{}')); }catch(e){ return d; } })();
   const allSave = () => { try{ const o = Object.assign({}, allS); delete o.q; localStorage.setItem(ALL_LS, JSON.stringify(o)); }catch(e){} };
-  const ALL_KC = {statement:'#2f6f8f', contract:'#b0631c', minute:'#b8456b', letter:'#2a8a6a', design:'#6d5bb5'};
   function allNo(k, r){ try{ return k === 'minute' ? String(pick(r,AD.mId) || '') : String(pick(r, AD[ADM_NO_KEYS[k]] || []) || ''); }catch(e){ return ''; } }
   function allTitle(k, r){ return String((k === 'design' ? pick(r,AD.dTitle) : k === 'letter' ? pick(r,AD.lSubject) : k === 'contract' ? (pick(r,AD.cTitle) || pick(r,AD.cSubject)) : k === 'statement' ? pick(r,AD.sName) : (pick(r,AD.mText) || pick(r,AD.mSubject))) || ''); }
   function allParty(k, r){ return String((k === 'statement' ? pick(r,AD.sParty) : k === 'contract' ? pick(r,AD.cParty) : k === 'letter' ? pick(r,AD.lParty) : k === 'design' ? pick(r,AD.dParty) : '') || ''); }
@@ -534,7 +533,7 @@
   /* ستون‌ها: [کلید، عنوان، html، مقدار مرتب‌سازی، کلاس] */
   const ALL_COLS = [
     ['title', 'عنوان', (k, r) => atbTitle(allTitle(k, r), k === 'minute' ? pick(r,AD.mSubject) : k === 'design' ? pick(r,AD.dDisc) : ''), (k, r) => allTitle(k, r), 'wide'],
-    ['kind', 'نوع', (k) => '<span class="all-k" style="--c:' + ALL_KC[k] + '"><i></i>' + KIND_LABEL[k] + '</span>', (k) => KIND_LABEL[k]],
+    ['kind', 'نوع', (k) => '<span class="all-k" style="--c:' + secC(k) + '"><i></i>' + KIND_LABEL[k] + '</span>', (k) => KIND_LABEL[k]],
     ['no', 'شماره', (k, r) => atbNo(allNo(k, r), k === 'design' && pick(r,AD.dRev) ? 'Rev ' + esc(toFa(pick(r,AD.dRev))) : k === 'contract' && cctAddV(r) ? 'الحاقیه ' + toFa(cctAddV(r)) : ''), (k, r) => toEn(allNo(k, r)), 'no'],
     ['party', 'طرف / طراح', (k, r) => atbTx(allParty(k, r)), (k, r) => allParty(k, r)],
     ['date', 'تاریخ', (k, r) => atbDate(exact(r, 'تاریخ ارسال') || pick(r,AD.date) || exact(r, 'تاریخ صورتجلسه')), (k, r) => toEn(faDateOf(exact(r, 'تاریخ ارسال') || pick(r,AD.date) || exact(r, 'تاریخ صورتجلسه')) || '')],
@@ -580,7 +579,7 @@
       + '<details class="all-dd"><summary>گروه: <b>' + (ALL_GRP.find(g => g[0] === allS.grp) || ALL_GRP[0])[1] + '</b></summary><div class="all-pop">' + ALL_GRP.map(([k, t]) => '<button type="button" data-allgrp="' + k + '" class="' + (allS.grp === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></details>'
       + '<details class="all-dd"><summary>ستون‌ها <b>' + toFa(cols.length) + '</b></summary><div class="all-pop">' + ALL_COLS.filter(c => c[0] !== 'title').map(c => '<label><input type="checkbox" data-allcol="' + c[0] + '"' + (allS.hide.indexOf(c[0]) === -1 ? ' checked' : '') + '>' + c[1] + '</label>').join('') + '</div></details></div>'
       + '<div class="arc-chips">' + '<button type="button" data-allk="" class="' + (!allS.kinds.length ? 'on' : '') + '">همه <em>' + toFa(all.length) + '</em></button>'
-      + Object.keys(KIND_LABEL).filter(k => cnt(k)).map(k => '<button type="button" data-allk="' + k + '" class="' + (allS.kinds.indexOf(k) !== -1 ? 'on' : '') + '"><i class="all-dot" style="--c:' + ALL_KC[k] + '"></i>' + KIND_LABEL[k] + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
+      + Object.keys(KIND_LABEL).filter(k => cnt(k)).map(k => '<button type="button" data-allk="' + k + '" class="' + (allS.kinds.indexOf(k) !== -1 ? 'on' : '') + '"><i class="all-dot" style="--c:' + secC(k) + '"></i>' + KIND_LABEL[k] + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
       + '<div class="all-meta">' + toFa(L.length) + ' سند' + (L.length !== all.length ? ' از ' + toFa(all.length) : '') + ' · مرتب‌شده بر اساس «' + ((ALL_COLS.find(c => c[0] === allS.sort) || [])[1] || '') + '» ' + (allS.dir > 0 ? 'صعودی' : 'نزولی') + '</div>'
       + tables;
     const n = document.querySelector('[data-acn="all"]'); if(n) n.textContent = toFa(all.length);

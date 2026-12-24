@@ -12,9 +12,7 @@
     try{ if(!can('adm.path')) return ''; }catch(e){ return ''; }
     const id = pick(r, AD.id);
     if(!id) return '';
-    return '<button type="button" class="ms-pedit" data-pathedit="' + esc(id) + '" data-pkind="' + kind + '" title="اصلاح مراحل و تاریخ‌های گردش">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
-      + '<span>ویرایش مسیر</span></button>';
+    return '<button type="button" class="ms-pedit" data-pathedit="' + esc(id) + '" data-pkind="' + kind + '" title="اصلاح مراحل و تاریخ‌های گردش">' + icon('pencil-simple') + '<span>ویرایش مسیر</span></button>';
   }
   /* مسیر ویرایش‌شده ← مقدارهای ذخیره */
   function pathToValues(kind, row, steps){
@@ -121,9 +119,7 @@
           const rds = (function(){ try{ return reviewRoundsOf(row); }catch(e){ return []; } })();
           const rr = (x, i) => '<div class="pe-rd" data-i="' + i + '"' + (x.open ? ' data-open="1"' : '') + '>'
             + '<div class="pe-rh"><span class="pe-rn">دور <b>' + toFa(i + 1) + '</b>' + (x.open ? ' <i>جاری</i>' : '') + '</span>'
-            +   '<button type="button" class="pe-rdx" data-perdx="1" title="' + (x.open ? 'حذف دور جاری (مسئولین بررسی فعلی پاک می‌شوند)' : 'حذف این دور از تاریخچه') + '">'
-            +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف دور</button></div>'
-            + '<div class="pe-f pe-fw"><span>مسئولین بررسی</span>' + peMpHtml('pe-rw', x.who || [], '+ افزودن بررسی‌کننده') + '</div>'
+            +   '<button type="button" class="pe-rdx" data-perdx="1" title="' + (x.open ? 'حذف دور جاری (مسئولین بررسی فعلی پاک می‌شوند)' : 'حذف این دور از تاریخچه') + '">' + icon('trash') + 'حذف دور</button></div><div class="pe-f pe-fw"><span>مسئولین بررسی</span>' + peMpHtml('pe-rw', x.who || [], '+ افزودن بررسی‌کننده') + '</div>'
             + '<div class="pe-f pe-fw"><span>تأیید کرده‌اند</span>' + peMpHtml('pe-rdn', x.done || [], '+ افزودن تأییدکننده', x.who || []) + '</div>'
             + '<label class="pe-f"><span>از</span><input type="text" class="pe-rf date-in" value="' + esc(x.from ? toFa(normDate(x.from) || x.from) : '') + '"></label>'
             + '<label class="pe-f"><span>تا</span><input type="text" class="pe-rt date-in" value="' + esc(x.to ? toFa(normDate(x.to) || x.to) : '') + '" placeholder="' + (x.open ? 'هنوز باز' : '—') + '"></label>'

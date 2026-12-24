@@ -1,14 +1,14 @@
   /* ====== کارتابل: سربرگ خلاصه و کاشی‌ها ====== */
   const KT_I = {
-    mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2.5 2.5L11 5M4 17l2.5 2.5L11 15M14 7h6M14 17h6"/></svg>',
-    rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-    deck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="15" rx="2"/><path d="M3.5 7v11.5a2 2 0 002 2H15"/></svg>',
-    bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/></svg>',
-    site:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18M5 20.5V9l7-5 7 5v11.5"/><path d="M9.5 20.5v-6h5v6"/></svg>',
-    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></svg>',
-    chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    ctr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><path d="M5 18.5V14a7 7 0 0114 0v4.5"/><path d="M10 7.5V5.5h4v2M12 7v4"/></svg>',
-    open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>'
+    mine:icon('list-checks'),
+    rep:icon('receipt'),
+    deck:icon('cards'),
+    bolt:icon('lightning'),
+    site:icon('hard-hat'),
+    cal:icon('calendar-dots'),
+    chart:icon('chart-bar'),
+    ctr:icon('hard-hat'),
+    open:icon('arrow-square-out')
   };
   /* کارهای کارتابل یک نفر (همان شمارشی که خانه و کارتابل هر دو نشان می‌دهند) */
   function kartWorkOf(name, tasks, adm){
@@ -40,7 +40,7 @@
     let g = ''; try{ g = taskGroupOf(r) || ''; }catch(e){}
     return '<button type="button" class="kt-it' + (crit ? ' crit' : '') + (dleft != null && dleft < 0 ? ' late' : dleft != null && dleft <= 7 ? ' soon' : '') + '"'
       + ' data-ktkind="' + esc(r.__admKind || 'task') + '" data-ktid="' + esc(id) + '">'
-      + '<span class="kt3-ic k-' + esc(r.__admKind || 'task') + '">' + ((typeof KIND_ICON !== 'undefined' && KIND_ICON[r.__admKind]) || (typeof SEC_ICON !== 'undefined' && SEC_ICON.chore) || '') + '</span>'
+      + '<span class="ict m kt3-ic k-' + esc(r.__admKind || 'task') + '">' + secI(r.__admKind || 'tasks') + '</span>'
       + '<span class="kt-t"><b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>'
       +   (function(){ const kd = (r.__admKind && KIND_LABEL[r.__admKind]) || g || 'اجرایی'; /* دسته یک بار */
             return '<small><em class="kd">' + esc(kd) + '</em>' + esc(st.label) + (g && g !== kd ? ' · ' + esc(g) : '') + '</small>'; })() + '</span>'

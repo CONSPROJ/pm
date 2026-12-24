@@ -253,7 +253,7 @@
     const html = '<section class="qrs"><header><b>' + esc(pj.name || 'پروژه') + '</b><small>کد QR فضاها — اسکن کنید تا کارت همین فضا در سامانه باز شود</small></header><div class="qrs-g">'
       + list.map(x => '<div class="qrs-c"><div class="qrs-q">' + qrSvg(spLink(x.f, x.u)) + '</div><b>' + esc(x.t) + '</b><small>' + esc(x.s || '') + '</small></div>').join('') + '</div></section>';
     moDrop('qrM'); const m = moGone(document.createElement('div')); m.id = 'qrM'; m.className = 'modal-bg';
-    m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>کد QR فضاها</b><span>' + toFa(list.length) + ' برچسب · چاپ کنید و در کارگاه نصب کنید</span><button type="button" class="xlh-b pri" data-qrp="1">چاپ</button><button type="button" class="ico-btn" data-qrx="1" aria-label="بستن"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wkr-body">' + html + '</div></div>';
+    m.innerHTML = '<div class="modal wkr-m"><div class="wkr-bar"><b>کد QR فضاها</b><span>' + toFa(list.length) + ' برچسب · چاپ کنید و در کارگاه نصب کنید</span><button type="button" class="xlh-b pri" data-qrp="1">چاپ</button><button type="button" class="ico-btn" data-qrx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="wkr-body">' + html + '</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-qrx]')){ m.remove(); return; }
       if(e.target.closest('[data-qrp]')) prPrint(html, 'QR فضاها - ' + (pj.name || '')); });
@@ -377,8 +377,7 @@
   function spFindHtml(){
     const U = []; try{ spFloors().forEach(f => (f.units || []).forEach(u => { let own = ''; try{ const o = (window.spPPOf && spPPOf(u)) || {}; own = o.own || o.owner || ''; }catch(e){} U.push([u, spUnitLb(u) + ' · ' + floorLabel(f.key) + (own ? ' · ' + own : '')]); })); }catch(e){}
     if(!U.length) return '';
-    return '<div class="sp-find"><label class="la-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" list="spFindList" data-spfind placeholder="برو به واحد: شماره، طبقه یا مالک…" autocomplete="off"></label>'
-      + '<datalist id="spFindList">' + U.map(([u, l]) => '<option value="' + esc(l) + '"></option>').join('') + '</datalist></div>';
+    return '<div class="sp-find"><label class="la-q">' + icon('magnifying-glass') + '<input type="search" list="spFindList" data-spfind placeholder="برو به واحد: شماره، طبقه یا مالک…" autocomplete="off"></label><datalist id="spFindList">' + U.map(([u, l]) => '<option value="' + esc(l) + '"></option>').join('') + '</datalist></div>';
   }
   document.addEventListener('change', e => { const i = e.target; if(!i.matches || !i.matches('[data-spfind]')) return; const v = String(i.value || '').trim(); if(!v) return;
     let hit = null; try{ spFloors().forEach(f => (f.units || []).forEach(u => { if(hit) return; const l = spUnitLb(u) + ' · ' + floorLabel(f.key); if(v.indexOf(l) === 0 || toEn(v) === toEn(String(u))) hit = u; })); }catch(er){}
