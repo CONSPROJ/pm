@@ -518,7 +518,7 @@
         if(vis(hv)){ hv.__h = ''; homeRender(); }
         else{ const w = document.querySelector('#wsList .wh2'); if(vis(w)) wsPaint(); }
         document.querySelectorAll('.pg-ph').forEach(el => { el.classList.remove('art'); el.innerHTML = P.h; const H = el.parentElement, old = H && H.querySelector('.pg-cap'); if(old) old.remove();
-          const t = H && H.querySelector('.rv-tt'); if(t) t.insertAdjacentHTML('beforeend', h3HeroCap(P, 'pg-cap')); }); }).catch(() => {}); }, 1200);
+          const t = H && H.querySelector('.lr-tt'); if(t) t.insertAdjacentHTML('beforeend', h3HeroCap(P, 'pg-cap')); }); }).catch(() => {}); }, 1200);
   }
   function h3HeroPic(pj){ const P = h3HeroPick(pj); return P ? P.h : ''; }
   window.h3HeroPic = h3HeroPic; window.h3HeroPick = h3HeroPick;

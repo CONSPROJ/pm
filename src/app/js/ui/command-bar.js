@@ -375,7 +375,7 @@
     }
     /* ۸۶۷ — جست‌وجوی یکتا (docs/TOOLBAR_UNIFY.md): قاب هر کادر جست‌وجوی فهرست data-ui="search" می‌گیرد و همه‌جا یک شکل است
        (۴۴px، قاب نازک، نماد ثابت)؛ کادر تازه = یک کلاس در SQ. ورودی و رویدادش دست نمی‌خورد. */
-    const SQ = ':is(.arc-q, .wk-search, .wm2-q, .la-q, .fxq-q, .prl-q, .ax-q, .sd-row, .ac-q, .ws-q, .rv-q) > input', SQ_HERO = '.ws-q, .rv-q';
+    const SQ = ':is(.arc-q, .wk-search, .wm2-q, .la-q, .fxq-q, .prl-q, .ax-q, .sd-row, .ac-q, .ws-q, .lr-q) > input', SQ_HERO = '.ws-q, .lr-q';
     /* ۸۶۸ — رفتار یکتای جست‌وجو: data-us-v وقتی متن دارد (نماد و قاب رنگی، دکمهٔ پاک کردن)، «/» روی دسکتاپ جست‌وجوی صفحه را باز می‌کند،
        Esc متن را پاک می‌کند. دکمهٔ پاک کردن خود بخش (sd-clear) اگر هست همان می‌ماند و فقط شکل یکتا می‌گیرد. */
     const usV = f => { const i = f.querySelector(':scope > input'); const v = !!(i && i.value); if(v !== f.hasAttribute('data-us-v')){ if(v) f.setAttribute('data-us-v', ''); else f.removeAttribute('data-us-v'); } };

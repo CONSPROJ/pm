@@ -10,6 +10,8 @@ const A = process.argv.slice(3);
 
 const SCENES0 = [
   ['home', () => switchTab('home')],
+  ['docs0', () => { document.getElementById('tabAdmin').click(); }],
+  ['rep0', () => { document.getElementById('tabView').click(); }],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
   ['contract', () => { switchTab('admin'); admSetCat('contract'); }],
   ['letter', () => { switchTab('admin'); admSetCat('letter'); }],
@@ -95,6 +97,9 @@ function audit(){
   /* R14 (۸۶۶): فیلتر، نما و ⋯ هر نوار در یک گروه ابزار (.ut)؛ کاری که به ⋯ رفته (data-mx) دیده نشود؛ دو گروه هم‌ردیف کنار هم نباشد */
   Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .wmh-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
+  /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
+  Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
+    if(x.bottom < y.top - 6 || x.right > y.left && x.left < y.right) add('R15', norm(b.innerText)); });
   Array.from(document.querySelectorAll('.ut')).filter(vis).forEach(g => { const n = g.nextElementSibling; if(n && n.classList.contains('ut') && vis(n)) add('R14', 'دو گروه ابزار کنار هم'); });
   return {c: out, ex};
 }
