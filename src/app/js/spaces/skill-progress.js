@@ -1,7 +1,7 @@
   /* ====== پیشرفت تخصص‌ها در فضاها: داده و حساب (صفحه‌اش: progress-page.js) ======
      برای هر تخصص (گچ‌کاری، کاشی، برق…) درصد پیشرفت در هر طبقه، و اگر لازم
      بود در هر محل سطح ۱ (واحد یا محل دیگر طبقه).
-       «پیشرفت تخصص»      تخصص¦کد طبقه¦محل¦{"p":۷۵,"d":"۱۴۰۵/۰۷/۲۵","by":"…"}   (محل خالی = کل طبقه)
+       «پیشرفت تخصص»      تخصص¦کد طبقه¦محل¦{"p":۷۵,"d":"۱۴۰۵/۰۷/۲۵","by":"…"}   (محل خالی = کل طبقه؛ برای واحد، pt درصد هر فضای آن)
        «محدودهٔ پیمانکار»  پیمانکار¦تخصص¦{"f":["5","6"]}
      درصد طبقه: اگر برای محل‌هایش عدد ثبت شده، میانگین همهٔ محل‌های طبقه (محل
      بی‌عدد = عدد کل طبقه یا صفر)؛ وگرنه عدد کل طبقه. درصد پیمانکار: میانگین
@@ -81,9 +81,10 @@
   window.pgFloorSkills = pgFloorSkills;
   window.pgFloorPct = (s, fk) => pgFloor(s, fk);
   const pgBar = (p, cls) => '<span class="pg-bar' + (cls ? ' ' + cls : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></span><b class="pg-n">' + toFa(Math.round(p)) + '٪</b>';
-  async function pgSave(s, f, l, p){
+  /* rm: درصد هر فضای واحد، {b: درصد فضاهای بی‌عدد، pt: {فضا: درصد یا null = این کار این‌جا نیست}}؛ p همیشه درصد کل واحد است */
+  async function pgSave(s, f, l, p, rm){
     const k = pgKey(s, f, l);
-    const o = p == null ? null : {p, d: todayShamsi(), by: activeUserName()};
+    const o = p == null ? null : Object.assign({p, d: todayShamsi(), by: activeUserName()}, rm);
     await recSave(PG_KIND, k, o);
     if(o) pg.v.set(k, o); else pg.v.delete(k);
     try{ clearNetCache(); }catch(e){}

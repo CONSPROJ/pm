@@ -81,7 +81,7 @@ function audit(){
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
   if(innerWidth < 700) Array.from(document.querySelectorAll('.smy[data-ui="stats"]:not(.mix)')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
   /* R11 (۸۶۳، docs/FILTERS_UNIFY.md): کپسول فیلتر و «⋯» یکتا */
-  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
   Array.from(document.querySelectorAll(REG)).filter(vis).forEach(r => { if(r.dataset.ui !== 'chips') add('R11', 'ردیف فیلتر بی‌برچسب ' + String(r.className).split(' ')[0]); });
   const H0 = []; Array.from(document.querySelectorAll('[data-ui="chips"] > button')).filter(vis).forEach(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b);
     H0.push(Math.round(r.height)); if(parseFloat(c.borderTopLeftRadius) < r.height / 2 - 1) add('R11', 'کپسول نیمه‌گرد ' + norm(b.innerText).slice(0, 20));
@@ -90,7 +90,7 @@ function audit(){
   Array.from(document.querySelectorAll('details.tk-more')).filter(vis).forEach(() => add('R11', '«⋯» قدیمی فعالیت‌ها'));
   Array.from(document.querySelectorAll('.cb-more')).filter(vis).forEach(m => { if(m.parentElement && m.parentElement.querySelectorAll(':scope > .cb-more').length > 1) add('R11', 'دو «⋯» در یک نوار'); });
   /* R12 (۸۶۴): همهٔ فیلترهای فهرست داخل دکمهٔ یکتای «فیلتر»؛ یک دکمه در هر نوار؛ دکمهٔ پنل قدیمی کنارش دیده نشود */
-  const UF = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .spf-locs, .gt-vw';
+  const UF = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .gt-vw';
   Array.from(document.querySelectorAll(UF)).filter(vis).forEach(r => { if(!r.closest('form, .fd-body, .lv-grid, .ib-form, .nf, .cb-pop')) add('R12', 'ردیف فیلتر بیرون از دکمهٔ فیلتر ' + String(r.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('.uf-btn')).filter(vis).forEach(u => { const p = u.parentElement; if(p.querySelectorAll(':scope > .uf-btn').length > 1) add('R12', 'دو دکمهٔ فیلتر در یک نوار');
     Array.from(p.querySelectorAll(':scope > .fdrawer:not(.sd2) > .fd-toggle')).filter(vis).forEach(() => add('R12', 'دکمهٔ فیلتر قدیمی کنار دکمهٔ یکتا')); });

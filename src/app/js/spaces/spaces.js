@@ -61,7 +61,7 @@
     if(L.img){ try{ q.im = await spImgSave(L.k, L.img); }catch(e){ imgErr = (e && e.message) || 'تصویر ذخیره نشد'; } }
     await spPPSave(L.k, q);
     if(imgErr) try{ shrToast('مساحت ثبت شد؛ تصویر ذخیره نشد (' + imgErr + ')'); }catch(e){}
-    try{ spwRepaint(); }catch(e){}
+    ckfSync();
     const o = window.spCadLocs().find(x => x.k === L.k); return o ? o.t : L.k;
   };
   /* تصویر کوچک ریز محل در کارت فضا: بعد از رندر، از سرور (یک بار) پر می‌شود */

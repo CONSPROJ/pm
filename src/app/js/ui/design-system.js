@@ -74,7 +74,7 @@
     return true;
   }
   const closeSheet = (bg, c) => {
-    const x = c.querySelector('[data-ctx], .dk-modal .x, .tx-x, .sp-x, [data-x], [data-ucdx], [data-fvx], .mc-x, [data-close], .modal-close, button[aria-label="بستن"], button.x');
+    const x = c.querySelector('[data-ctx], .dk-modal .x, .tx-x, .sp-x, [data-x], [data-fvx], .mc-x, [data-close], .modal-close, button[aria-label="بستن"], button.x');
     if(x){ x.click(); }
     else { bg.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
     setTimeout(() => { c.style.transform = ''; c.classList.remove('ds-drag', 'ds-back'); if(document.body.contains(bg) && !bg.hidden && bg.offsetParent !== null && getComputedStyle(bg).display !== 'none'){ c.classList.add('ds-back'); } }, 60);

@@ -22,41 +22,19 @@
   const unReqLoad = () => fxList(SUG_KIND, true).then(L => { sugList = L.map(x => Object.assign({key: x.id}, x.o)).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); });
   const unLoad = force => Promise.all([fxSnagLoad(force), fxList(REGS.hov.kind, force), force ? unReqLoad() : null]);
   const unInfo = u => { const x = unHov(u), h = x && x.o, open = fxSnagOpenN(u), st = unitStage(h, open, fxSnagOf(u).length + fxSnagPins(u).length); return {x, h, open, st, war: h && h.st === 'done' ? warrantyOf(h, todayShamsi()) : null, req: unReqs(u).filter(q => q.st === 'open')}; };
-  const unWarT = w => !w ? '' : w.left >= 0 ? 'ضمانت تا ' + toFa(w.to) + (w.left < 60 ? '، ' + (w.left ? toFa(w.left) + ' روز مانده' : 'امروز روز آخر') : '') : 'ضمانت ' + toFa(w.to) + ' تمام شد';
+  const unWarT = (w, day) => !w ? '' : w.left >= 0 ? 'ضمانت تا ' + (day || toFa)(w.to) + (w.left < 60 ? '، ' + (w.left ? toFa(w.left) + ' روز مانده' : 'امروز روز آخر') : '') : 'ضمانت ' + (day || toFa)(w.to) + ' تمام شد';
   const unOwnTel = n => { try{ return (ctcPeople(ctrContactOf(n))[0] || {}).p || ''; }catch(e){ return ''; } };
   const unTel = v => v ? '<a class="un-tel" dir="ltr" href="tel:' + esc(telOf(v)) + '">' + esc(toFa(v)) + '</a>' : '';
   const unCanDo = () => regCan('reg.hov') || sugCanDecide();
   /* پر کردن برگه از کارت واحد: مالک، تلفن و مدت معمول ضمانت؛ همه در خود فرم قابل تغییر است */
   const unHovFill = u => { const own = spSplit((sp.units.get(String(u)) || {}).own); return {own: own.join('، '), tel: unOwnTel(own[0]), war: '۱۲'}; };
 
-  /* ---- پنجرهٔ یک واحد برای تیم: برگهٔ تحویل، درخواست‌های مالک و ایرادها ---- */
-  const UW = {key: '', ph: ''};     /* درخواستی که فرم پذیرشش باز است؛ عکس ایراد تازه */
-  async function fxSnagOpen(u){
-    const f = spFloorOf(u), m = fxModal('fxSnagM', 'تحویل ' + esc(spUnitLb(u)), esc(f ? f.label : '') + ' · ایراد را به پیمانکار بسپارید؛ پس از رفع، ناظر تأیید می‌کند', '<div class="fx-wait">در حال خواندن…</div>');
-    UW.key = UW.ph = ''; m.dataset.u = u; m.addEventListener('click', unClick); await unLoad(true); fxSnagPaint();
-  }
+  /* ---- کار تیم روی تحویل یک واحد: زبانهٔ «ایرادها و تحویل» در کارت واحد (نمایش: js/spaces/unit-view.js) ---- */
+  const UW = {key: '', ph: '', see: ''};     /* درخواستی که فرم پذیرشش باز است؛ عکس ایراد تازه؛ واحدی که از دفتر تحویل باز شده */
+  function fxSnagOpen(u){ UW.key = UW.ph = ''; UW.see = u; ckuOpen(u, 'snag'); }
   window.fxSnagOpen = fxSnagOpen;
-  function fxSnagPaint(){
-    const m = document.getElementById('fxSnagM'); if(!m) return; const u = m.dataset.u, B = m.querySelector('.fx-bd'), I = unInfo(u), ro = window.extIsExt();
-    const L = fxSnagOf(u).slice().sort((a, b) => (a.o.st === 'ok') - (b.o.st === 'ok') || (b.o.hot ? 1 : 0) - (a.o.hot ? 1 : 0) || String(b.o.d).localeCompare(String(a.o.d))), P = fxSnagPins(u).filter(p => fxqSt(p) !== 'ok');
-    const n = k => L.filter(x => x.o.st === k).length, pc = L.length ? Math.round(n('ok') / L.length * 100) : 0, done = I.st === 'done', own = done ? I.h.own : (sp.units.get(u) || {}).own;
-    const row = x => { const st = FX_SNAG_ST.find(s => s[0] === x.o.st) || FX_SNAG_ST[0], late = x.o.st === 'open' && x.o.due && daysSince(x.o.due) > 0;
-      return '<div class="fxs-r ' + st[2] + (x.o.ph ? '' : ' np') + '">' + (x.o.ph ? '<img data-fximg="' + esc(x.o.ph) + '" alt="">' : '') + '<div class="fxs-t"><b>' + (x.o.hot ? '<i class="un-hot">فوری</i> ' : '') + esc(x.o.t) + '</b><small>' + esc([x.o.af ? 'پس از تحویل' : '', x.o.cat, x.o.ctr, toFa(x.o.d || ''), x.o.by].filter(Boolean).join(' · ')) + (x.o.due ? ' · <span class="' + (late ? 'un-late' : '') + '">مهلت ' + esc(toFa(x.o.due)) + '</span>' : '') + '</small>' + (x.o.n ? '<small>پیگیری مالک: ' + esc(x.o.n) + '</small>' : '') + '</div>'
-        + (ro ? '<span class="rg-st ' + st[2] + '">' + st[1] + '</span>' : '<div class="fxs-st">' + FX_SNAG_ST.map(s => '<button type="button" class="' + (s[0] === x.o.st ? 'on ' + s[2] : '') + '" data-fxsst="' + esc(x.id) + '|' + s[0] + '">' + s[1] + '</button>').join('') + '</div>') + '</div>'; };
-    const req = q => '<div class="un-q"><b>' + (q.hot ? '<i class="un-hot">فوری</i> ' : '') + esc(q.txt) + '</b><small>' + esc([q.re ? 'پیگیری درخواست قبلی' : '', q.cat, q.by, toFa(q.d || '')].filter(Boolean).join(' · ')) + (q.tel ? ' · ' + unTel(q.tel) : '') + '</small>'
-      + (!unCanDo() ? '' : UW.key === q.key ? '<div class="un-qf"><label class="rg-f"><u>پیمانکار مسئول</u><input type="text" data-unf="ctr" list="contractorList" placeholder="می‌توانید بعداً تعیین کنید"></label><label class="rg-f"><u>مهلت رفع</u><input type="text" data-unf="due" value="' + esc(faAddDays(todayShamsi(), q.hot ? 2 : 7)) + '" placeholder="۱۴۰۵/۰۸/۱۵"></label><div class="un-qa"><button type="button" class="mini go" data-unok="' + esc(q.key) + '">ثبت</button><button type="button" class="mini" data-unacc="">انصراف</button></div></div>'
-        : '<div class="un-qa"><button type="button" class="mini go" data-unacc="' + esc(q.key) + '">پذیرش و سپردن</button><button type="button" class="mini" data-unno="' + esc(q.key) + '">نپذیرفتن</button></div>') + '</div>';
-    uiView(B, '<div class="fxs-sum">' + (done ? '<span class="ict l un-ok" aria-hidden="true">' + secI('hov') + '</span>' : '<span class="pv-ring" style="--p:' + pc + '"><b>' + toFa(pc) + '<small>٪</small></b></span>')
-        + '<div><b>' + (done ? 'تحویل شد · ' + esc(toFa(I.h.date || '')) : L.length || P.length ? (I.open ? toFa(I.open) + ' ایراد باز' : 'همهٔ ایرادها بسته شد') : 'هنوز ایرادی ثبت نشده') + '</b><small>' + esc([own, done ? unWarT(I.war) : L.length ? toFa(n('fixed')) + ' منتظر تأیید · ' + toFa(n('ok')) + ' از ' + toFa(L.length) + ' تأیید شده' : ''].filter(Boolean).join(' · ')) + '</small></div>'
-        + (regCan('reg.hov') && !window.modIsOff('hov') ? '<button type="button" class="mini' + (I.st === 'ready' ? ' go' : '') + '" data-unhov="1">' + (done ? 'برگهٔ تحویل' : I.h ? 'ادامهٔ برگهٔ تحویل' : 'برگهٔ تحویل') + '</button>' : '') + '</div>'
-      + (I.req.length ? '<section class="un-s"><h5>درخواست مالک <em>' + toFa(I.req.length) + '</em></h5>' + I.req.map(req).join('') + '</section>' : '')
-      + (ro ? '' : '<div class="fxs-new"><input type="text" data-fxsn="t" placeholder="' + (done ? 'ایراد پس از تحویل (مثلاً نشت شیر آشپزخانه)' : 'شرح ایراد (مثلاً ترک کاشی کف آشپزخانه)') + '"><select data-fxsn="cat" data-nons="1" aria-label="دسته">' + FX_SNAG_CAT.map(c => '<option>' + c + '</option>').join('') + '</select><input type="text" data-fxsn="ctr" list="contractorList" placeholder="پیمانکار مسئول"><button type="button" class="xlh-b' + (UW.ph ? ' pri' : '') + '" data-fxsph="1">' + icon(UW.ph ? 'check' : 'camera') + ' عکس' + '</button><button type="button" class="xlh-b pri" data-fxsadd="1">ثبت ایراد</button></div>')
-      + (L.length ? '<div class="fxs-l">' + L.map(row).join('') + '</div>' : '')
-      + (P.length ? '<div class="fxs-pin"><b>روی نقشهٔ طبقه</b>' + P.map(p => '<button type="button" data-fxsgo="' + esc(p.id) + '"><span>' + esc(p.o.n || p.o.ds || 'ایراد') + '</span><small>' + (fxqSt(p) === 'fixed' ? 'منتظر تأیید' : 'باز') + ' ›</small></button>').join('') + '</div>' : ''));
-    fxImgFill(B);
-  }
   /* پس از هر تغییر، هر جا که همین واحد دیده می‌شود نو می‌شود */
-  const unRe = () => { fxSnagPaint(); try{ regPaint(); }catch(e){} try{ spRender(); }catch(e){} try{ window.wsRefresh(); }catch(e){} };
+  const unRe = () => { ckfSync(); try{ regPaint(); }catch(e){} try{ spRender(); }catch(e){} try{ window.wsRefresh(); }catch(e){} };
   /* خبر به کسی که درخواست داده؛ نرسیدنش جلوی کار را نمی‌گیرد */
   const unTell = (who, t, msg) => { if(who && nameKey(who) !== nameKey(activeUserName())) nudgeTo(who, 'تلنگر', t, msg).catch(() => null); };
   /* برگهٔ تحویل همان واحد: باز شدن برگهٔ موجود، یا برگهٔ تازه با اطلاعات کارت واحد */
@@ -69,37 +47,33 @@
       : Object.assign({u, t: q.txt.slice(0, 160), cat: q.cat || '', ctr, due, st: 'open', d: todayShamsi(), by: q.by, src: q.key}, q.hot ? {hot: 1} : {}, h && h.o.st === 'done' ? {af: 1} : {}));
     await sugDecide(q.key, 'done'); unTell(q.by, spUnitLb(u) + ': درخواست شما پذیرفته شد', 'مهلت رسیدگی: ' + toFa(due || 'اعلام می‌شود'));
   }
-  async function unClick(e){
-    const t = e.target, m = document.getElementById('fxSnagM'); if(!m) return; const u = m.dataset.u, on = a => t.closest('[data-' + a + ']'), v = k => String((m.querySelector(k) || {}).value || '').trim();
-    const g = on('fxsgo'); if(g){ const p = fxSnagPins(u).find(x => x.id === g.dataset.fxsgo); if(p){ m.remove(); await fxPinGo(p); } return; }
-    if(on('unhov')){ m.remove(); await unHovGo(u); return; }
-    const ac = on('unacc'); if(ac){ UW.key = ac.dataset.unacc; fxSnagPaint(); const i = m.querySelector('[data-unok]'); if(i) i.focus({preventScroll: true}); return; }   /* نه روی «پیمانکار»: فهرست پیشنهادش روی مهلت و دکمه‌ها باز می‌شد */
+  const UN_ACT = ['fxsgo', 'unhov', 'unacc', 'unok', 'unno', 'fxsph', 'fxsadd', 'fxsst'].map(a => '[data-' + a + ']').join(',');
+  async function unClick(q0, me, back){
+    const m = me.bg, u = me.D.u, on = a => q0('[data-' + a + ']'), v = k => String((m.querySelector(k) || {}).value || '').trim();
+    const g = on('fxsgo'); if(g){ const p = fxSnagPins(u).find(x => x.id === g.dataset.fxsgo); if(p){ back(); await fxPinGo(p); } return; }
+    if(on('unhov')){ back(); await unHovGo(u); return; }
+    const ac = on('unacc'); if(ac){ UW.key = ac.dataset.unacc; ckPaint(); const i = m.querySelector('[data-unok]'); if(i) i.focus({preventScroll: true}); return; }   /* نه روی «پیمانکار»: فهرست پیشنهادش روی مهلت و دکمه‌ها باز می‌شد */
     const ok = on('unok'), no = on('unno'), q = (ok || no) && sugList.find(x => x.key === (ok ? ok.dataset.unok : no.dataset.unno));
     if(q){ let why = ''; const due = ok ? normDate(v('[data-unf="due"]')) : '';
       if(ok && v('[data-unf="due"]') && !due){ showDialog('warn', 'مهلت رفع', 'تاریخ را مثل ۱۴۰۵/۰۸/۱۵ بنویسید.'); return; }
       if(no){ why = await sugAsk('نپذیرفتن درخواست', q.txt, 'دلیل را برای مالک بنویسید؛ همین متن را می‌بیند.', 'ثبت'); if(!why) return; }
       try{ if(ok){ const b = on('unok'); b.disabled = true; try{ await unAccept(q, v('[data-unf="ctr"]').slice(0, 60), due || ''); }finally{ b.disabled = false; } } else { await sugDecide(q.key, 'rejected', why.slice(0, 200)); unTell(q.by, spUnitLb(u) + ': درخواست شما پذیرفته نشد', why.slice(0, 200)); }
         UW.key = ''; shrToast(ok ? 'درخواست پذیرفته و در فهرست ایرادها ثبت شد' : 'پاسخ برای مالک ثبت شد'); unRe(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } return; }
-    const ph = on('fxsph'); if(ph){ const f = await fxPick('image/*'); if(!f) return; ph.textContent = 'در حال بارگذاری…'; try{ UW.ph = await uploadS3Any(f, null, 'snag'); }catch(er){ showDialog('err', 'بارگذاری نشد', friendlyErr(er)); } fxSnagPaint(); return; }
+    const ph = on('fxsph'); if(ph){ const f = await fxPick('image/*'); if(!f) return; ph.textContent = 'در حال بارگذاری…'; try{ UW.ph = await uploadS3Any(f, null, 'snag'); }catch(er){ showDialog('err', 'بارگذاری نشد', friendlyErr(er)); } ckPaint(); return; }
     const ad = on('fxsadd'); if(ad){ const tx = v('[data-fxsn="t"]'); if(!tx){ m.querySelector('[data-fxsn="t"]').focus(); shrToast('شرح ایراد را بنویسید'); return; } const h = unHov(u);
-      const o = {u, t: tx.slice(0, 160), cat: v('[data-fxsn="cat"]'), ctr: v('[data-fxsn="ctr"]').slice(0, 60), st: 'open', d: todayShamsi(), by: fxMe()}; if(UW.ph) o.ph = UW.ph; if(h && h.o.st === 'done') o.af = 1;
+      const o = {u, t: tx.slice(0, 160), cat: v('[data-fxsn="cat"]'), ctr: v('[data-fxsn="ctr"]').slice(0, 60), st: 'open', d: todayShamsi(), by: fxMe()}; if(v('[data-fxsn="pt"]')) o.pt = v('[data-fxsn="pt"]'); if(UW.ph) o.ph = UW.ph; if(h && h.o.st === 'done') o.af = 1;
       ad.disabled = true; try{ await fxPut(FX_SNAG, fxId(), o); UW.ph = ''; m.querySelector('[data-fxsn="t"]').value = ''; shrToast('ایراد ثبت شد'); unRe(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } ad.disabled = false; return; }
     const sb = on('fxsst'); if(sb){ const [id, st] = sb.dataset.fxsst.split('|'), x = (fxC.get(FX_SNAG) || []).find(y => y.id === id); if(!x || x.o.st === st) return;
       try{ await fxPut(FX_SNAG, id, Object.assign({}, x.o, {st, [st === 'fixed' ? 'fx' : st === 'ok' ? 'okd' : 'rd']: todayShamsi(), [st + 'By']: fxMe()})); if(x.o.src && st === 'fixed') unTell(x.o.by, spUnitLb(u) + ': کار انجام شد', x.o.t); unRe(); }catch(er){ showDialog('err', 'ثبت نشد', friendlyErr(er)); } }
   }
 
-  /* ---- همهٔ واحدها در یک نگاه (بالای «تحویل واحد») و یک خط در کارت واحد ---- */
+  /* ---- همهٔ واحدها در یک نگاه (بالای «تحویل واحد») ---- */
   function unMapHtml(){
     const F = spFloors().filter(f => (f.units || []).length), n = {done: 0, ready: 0, snag: 0, none: 0}; let rq = 0, all = 0; if(!F.length) return '';
     const R = F.map(f => '<div class="ub-f has-u"><span class="ub-lb">' + esc(f.label) + '</span><span class="ub-us">' + f.units.map(u => { const I = unInfo(u), S = UN_ST[I.st], q = I.req.length; n[I.st]++; all++; rq += q;
       return '<button type="button" class="ub-u st-' + S[1] + '" data-fxgo="snag:' + esc(u) + '" title="' + esc([spUnitLb(u), S[0], I.st === 'done' && I.open ? toFa(I.open) + ' مورد باز' : '', q ? toFa(q) + ' درخواست تازهٔ مالک' : ''].filter(Boolean).join(' · ')) + '"><b>' + esc(toFa(u)) + '</b>' + (I.open ? '<small>' + toFa(I.open) + ' باز</small>' : '') + (q ? '<em aria-hidden="true"></em>' : '') + '</button>'; }).join('') + '</span></div>').join('');
     return '<section class="un-map"><h5>' + toFa(n.done) + ' از ' + toFa(all) + ' واحد تحویل شد' + (rq ? ' <em>' + toFa(rq) + ' درخواست تازهٔ مالک</em>' : '') + '</h5><div class="ub-leg">' + Object.keys(UN_ST).map(k => '<span class="st-' + UN_ST[k][1] + '"><i></i>' + UN_ST[k][0] + ' <b>' + toFa(n[k]) + '</b></span>').join('') + '</div><div class="ub">' + R + '</div></section>';
   }
-  /* در کارت واحد: جای خالی همان لحظه، متن پس از خواندن داده */
-  window.unCardHtml = u => { if(!(window.spVisible && window.spVisible())) return ''; const id = 'unc' + fxId();
-    unLoad().then(() => { const el = document.getElementById(id); if(!el) return; const I = unInfo(u);
-      el.innerHTML = '<div class="uc-sh">تحویل</div><button type="button" class="un-c" data-fxgo="snag:' + esc(u) + '"><b>' + UN_ST[I.st][0] + '</b><small>' + esc([I.st === 'done' ? toFa(I.h.date || '') : '', unWarT(I.war), I.open ? toFa(I.open) + ' مورد باز' : '', I.req.length ? toFa(I.req.length) + ' درخواست تازهٔ مالک' : ''].filter(Boolean).join(' · ') || 'ایراد و برگهٔ تحویل این واحد') + '</small><i>›</i></button>'; }).catch(() => null);
-    return '<div class="uc-sec" id="' + id + '"></div>'; };
 
   /* ====== واحد من ======
      برای کسی که نام خودش یا طرفش در کارت واحد «مالک» است: تاریخ تحویل، ضمانت، و درخواست‌هایش با وضعیت هر کدام. فقط واحد خودش. */

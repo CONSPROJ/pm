@@ -34,7 +34,6 @@
     addRun(L, true); for(const n of L) addQ.push(n); if(!addT) addT = requestAnimationFrame(() => { addT = 0; const Q = addQ; addQ = []; addRun(Q, false); }); })
     .observe(document.documentElement, {childList: true, subtree: true});
   /* سازنده‌های مشترک */
-  const flrSec = (t, sub, body) => '<section class="flr-sec spf-s"><h4>' + t + (sub ? '<span class="flr-sub">' + sub + '</span>' : '') + '</h4>' + body + '</section>';
   const dlFill = (id, vals) => { let dl = document.getElementById(id); if(!dl){ dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); } dl.innerHTML = Array.from(new Set(vals.filter(Boolean))).map(v => '<option value="' + esc(v) + '">').join(''); };
   const usersWithPerm = perm => { let all = []; try{ all = listNames(); }catch(e){} return all.filter(n => { try{ return canUser(n, perm); }catch(e){ return false; } }); };
   const extKind = x => { const e = String(x || '').toLowerCase(); return e === 'pdf' ? 'pdf' : /^(dwg|dxf|dwf|dwfx)$/.test(e) ? 'cad' : /^(jpe?g|png|webp|heic|gif)$/.test(e) ? 'img' : /^(xlsx?|csv)$/.test(e) ? 'xls' : /^(docx?)$/.test(e) ? 'doc' : 'any'; };

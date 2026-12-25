@@ -258,7 +258,7 @@
       m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-msvx]')){ m.hidden = true; document.body.style.overflow = ''; } });
       document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden){ m.hidden = true; document.body.style.overflow = ''; } });
     }
-    const card = ms.closest('.rv, .line, .dk-card, .flr-it, .hr-card, .modal');
+    const card = ms.closest('.rv, .line, .dk-card, .hr-card, .modal');
     const tEl = card && card.querySelector('.adm-title, .top > b, .dk-ttl, h4, b');
     const title = (tEl && tEl.textContent.trim()) || 'گردش';
     const head = ms.querySelector('.ms-head'), ttl = head && head.querySelector('.ms-ttl'), tot = head && head.querySelector('.ms-total');

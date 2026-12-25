@@ -7,8 +7,8 @@
   const pgScope = x => x.f.length ? x.f.map(k => { const f = spFloors().find(y => y.key === k); return f ? f.label : k; }).join('، ') : 'همهٔ طبقات';
   /* تازه‌ترین ثبت یک تخصص (یا یک طبقه از آن، یا همه) */
   function pgLast(s, fk){ let b = null; pg.v.forEach((o, k) => { const a = k.split('¦'); if((s && a[0] !== s) || (fk && a[1] !== fk) || a[1] === '_' || !o.d) return; if(!b || String(toEn(o.d)) > String(toEn(b.d))) b = o; }); return b; }
-  /* هر [تخصص، طبقه، محل، درصد یا null] یک ردیف؛ چندتایی هم‌زمان */
-  async function pgPut(R){ for(let i = 0; i < R.length; i += 6) await Promise.all(R.slice(i, i + 6).map(r => pgSave(r[0], r[1], r[2], r[3]))); }
+  /* هر [تخصص، طبقه، محل، درصد یا null، فضاهای واحد] یک ردیف؛ چندتایی هم‌زمان */
+  async function pgPut(R){ for(let i = 0; i < R.length; i += 6) await Promise.all(R.slice(i, i + 6).map(r => pgSave(r[0], r[1], r[2], r[3], r[4]))); }
 
   /* کارهای رایج ساختمان؛ برای پروژه‌ای که هنوز فهرست تخصص ندارد */
   const PG_TRADES = ['گودبرداری', 'آرماتوربندی', 'قالب‌بندی', 'بتن‌ریزی', 'اسکلت فلزی', 'دیوارچینی', 'بلوک‌چینی', 'کف‌سازی', 'گچ‌کاری', 'نازک‌کاری', 'کاشی‌کاری', 'سرامیک‌کاری', 'سنگ‌کاری', 'نقاشی', 'سقف کاذب', 'عایق‌کاری', 'لوله‌کشی', 'برق‌کشی', 'کابل‌کشی', 'داکت', 'آسانسور', 'نما', 'درب و پنجره', 'آهنگری', 'محوطه‌سازی'];
@@ -72,25 +72,33 @@
   window.pgRender = pgRender;
   window.spGoSkill = (sk, fk) => { pg.sk = pgSkills().includes(sk) ? sk : ''; try{ switchTab('tasks'); window.wsSet('pgp'); }catch(e){} pgRender(); if(fk && pg.sk) pgCell(pg.sk, fk); };
 
-  /* ====== ثبت درصد یک طبقه، و اگر لازم بود هر محلش جدا ====== */
-  function pgCell(s, fk){
-    const f = spFloors().find(x => x.key === fk); if(!f) return; const ed = pgCanE(), L1 = spL1(fk), base = pgVal(s, fk, ''), own = L1.filter(o => pgVal(s, fk, o.v) != null), w = pgWho(s, fk), u = pgLast(s, fk);
-    const m = fxModal('pgM', esc(s), esc([f.label].concat(w).join(' · ')), '<form class="pgm rv-m" novalidate><div class="pgm-t"><b data-pgo></b><small>' + esc(u ? 'آخرین ثبت: ' + toFa(u.d) + (u.by ? '، ' + u.by : '') : 'هنوز عددی ثبت نشده') + '</small></div>'
-      + (ed ? '<input type="range" min="0" max="100" step="5" value="' + (base || 0) + '" data-pgr aria-label="درصد پیشرفت ' + esc(f.label) + '"><div class="ask-w one">' + [0, 25, 50, 75, 100].map(p => '<button type="button" data-pgq="' + p + '">' + toFa(p) + '٪</button>').join('') + '</div>' : '')
-      + (L1.length && (ed || own.length) ? '<details class="mtg-s"' + (own.length ? ' open' : '') + '><summary>هر محل جدا <em>' + toFa(L1.length) + '</em></summary><p class="rv-hd">خانهٔ خالی یعنی همان درصد کل طبقه.</p><ul class="pgm-l">' + L1.map(o => { const v = pgVal(s, fk, o.v); return '<li><span>' + esc(toFa(o.t)) + '</span>' + (ed ? '<input type="text" inputmode="numeric" data-pgl="' + esc(o.v) + '" value="' + (v != null ? toFa(v) : '') + '" placeholder="٪" aria-label="درصد ' + esc(o.t) + '">' : '<b>' + (v != null ? toFa(v) + '٪' : '—') + '</b>') + '</li>'; }).join('') + '</ul></details>' : '')
+  /* ====== ثبت درصد یک کار: در طبقه (و اگر لازم بود هر محلش جدا) یا در یک واحد (و هر فضایش جدا) ======
+     u: واحد · any: انتخاب کار هم در همین پنجره است (از کارت طبقه و واحد) */
+  function pgCell(s, fk, u, any){
+    const f = spFloors().find(x => x.key === fk); if(!f) return; const ed = pgCanE(), rec = u && pg.v.get(pgKey(s, fk, u)) || {}, RM = rec.pt || {}, L1 = u ? spPartsOf(u).map(t => ({v: t, t})) : spL1(fk), NO = 'ندارد';
+    const val = v => u ? RM[v] : pgVal(s, fk, v) == null ? undefined : pgVal(s, fk, v), base = u ? (rec.b != null ? rec.b : rec.p != null ? +rec.p : pgVal(s, fk, '')) : pgVal(s, fk, ''), own = L1.filter(o => val(o.v) !== undefined), w = pgWho(s, fk), last = u ? (rec.d ? rec : null) : pgLast(s, fk);
+    const SK = any ? Array.from(new Set(pgFloorSkills(fk).concat(pgSkills()))) : [], txt = v => v === undefined ? '' : v === null ? NO : toFa(v);
+    const m = fxModal('pgM', any ? 'ثبت پیشرفت' : esc(s), esc([u ? spUnitLb(u) : f.label].concat(w).join('، ')), '<form class="pgm rv-m" novalidate>' + (SK.length > 1 ? '<label class="ask-f"><u>کار</u><select data-pgs aria-label="کار">' + SK.map(x => '<option' + (x === s ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' : '')
+      + '<div class="pgm-t"><b data-pgo></b><small>' + esc(last ? 'آخرین ثبت: ' + toFa(last.d) + (last.by ? '، ' + last.by : '') : 'هنوز عددی ثبت نشده') + '</small></div>'
+      + (ed ? '<input type="range" min="0" max="100" step="5" value="' + (base || 0) + '" data-pgr aria-label="درصد پیشرفت ' + esc(u ? spUnitLb(u) : f.label) + '"><div class="ask-w one">' + [0, 25, 50, 75, 100].map(p => '<button type="button" data-pgq="' + p + '">' + toFa(p) + '٪</button>').join('') + '</div>' : '')
+      + (L1.length && (ed || own.length) ? '<details class="mtg-s"' + (own.length || u && any ? ' open' : '') + '><summary>' + (u ? 'هر فضا جدا' : 'هر محل جدا') + ' <em>' + toFa(L1.length) + '</em></summary><p class="rv-hd">خانهٔ خالی یعنی همان درصد کل ' + (u ? 'واحد' : 'طبقه') + '.</p><ul class="pgm-l">' + L1.map(o => { const v = val(o.v); return '<li><span>' + esc(toFa(o.t)) + '</span>'
+          + (ed ? (u ? '<button type="button" class="pgm-n" data-pgna aria-pressed="' + (v === null) + '" title="این کار در این فضا انجام نمی‌شود">' + NO + '</button>' : '') + '<input type="text" inputmode="numeric" data-pgl="' + esc(o.v) + '" value="' + txt(v) + '" placeholder="٪" aria-label="درصد ' + esc(o.t) + '">' : '<b>' + (v === undefined ? '—' : v === null ? NO : toFa(v) + '٪') + '</b>') + '</li>'; }).join('') + '</ul></details>' : '')
       + '<p class="ask-e" role="alert" hidden></p>' + (ed ? '<div class="ask-a"><button type="button" class="mini" data-fxx="1">انصراف</button><button type="submit" class="mini go">ثبت</button></div>' : '') + '</form>');
-    m.classList.add('ask-bg'); const q = m.querySelector('form'), rg = q.querySelector('[data-pgr]'), er = q.querySelector('.ask-e'); let set = base != null;
-    const num = i => { const t = toEn(i.value).replace(/[٪%\s]/g, ''); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) && +t <= 100 ? Math.round(+t) : NaN; };
-    const now = () => { const b0 = rg ? +rg.value : base || 0, V = ed ? Array.from(q.querySelectorAll('[data-pgl]')).map(num) : L1.map(o => pgVal(s, fk, o.v)); return V.some(v => v != null) ? V.reduce((t, v) => t + (v != null && !isNaN(v) ? v : b0), 0) / V.length : b0; };
-    const show = () => { const p = pgRd(now()); q.querySelector('[data-pgo]').textContent = toFa(p) + '٪'; if(rg) rg.style.setProperty('--p', rg.value + '%'); q.querySelectorAll('[data-pgq]').forEach(b => b.classList.toggle('on', set && +b.dataset.pgq === +rg.value)); }; show();
-    q.addEventListener('input', e => { if(e.target === rg) set = true; er.hidden = true; show(); });
-    q.addEventListener('click', e => { const b = e.target.closest('[data-pgq]'); if(b){ rg.value = b.dataset.pgq; set = true; show(); } });
-    q.addEventListener('submit', async e => { e.preventDefault(); const R = [], I = Array.from(q.querySelectorAll('[data-pgl]')), bad = I.find(i => { const v = num(i); return v !== null && isNaN(v); });
+    m.classList.add('ask-bg'); const q = m.querySelector('form'), rg = q.querySelector('[data-pgr]'), er = q.querySelector('.ask-e'); let set = u ? rec.p != null : base != null;
+    /* undefined خالی، null «ندارد»، NaN نامعتبر */
+    const num = i => { const t = toEn(i.value).replace(/[٪%\s]/g, ''); return t === '' ? undefined : u && t === NO ? null : /^\d+(\.\d+)?$/.test(t) && +t <= 100 ? Math.round(+t) : NaN; }, all = () => ed ? Array.from(q.querySelectorAll('[data-pgl]')).map(num) : L1.map(o => val(o.v));
+    const now = () => { const b0 = rg ? +rg.value : base || 0, V = all().map(v => v !== v ? b0 : v).filter(v => v !== null); return V.some(v => v !== undefined) ? V.reduce((t, v) => t + (v === undefined ? b0 : v), 0) / V.length : b0; };
+    const show = () => { q.querySelector('[data-pgo]').textContent = toFa(pgRd(now())) + '٪'; if(rg) rg.style.setProperty('--p', rg.value + '%'); q.querySelectorAll('[data-pgq]').forEach(b => b.classList.toggle('on', set && +b.dataset.pgq === +rg.value)); }; show();
+    q.addEventListener('input', e => { if(e.target === rg) set = true; er.hidden = true; if(e.target.matches('[data-pgl]') && u) e.target.parentNode.querySelector('[data-pgna]').setAttribute('aria-pressed', num(e.target) === null); show(); });
+    q.addEventListener('change', e => { if(e.target.matches('[data-pgs]')) pgCell(e.target.value, fk, u, any); });
+    q.addEventListener('click', e => { const b = e.target.closest('[data-pgq]'), n = e.target.closest('[data-pgna]'); if(b){ rg.value = b.dataset.pgq; set = true; show(); } if(n){ const i = n.parentNode.querySelector('input'), on = n.getAttribute('aria-pressed') !== 'true'; i.value = on ? NO : ''; n.setAttribute('aria-pressed', on); show(); } });
+    q.addEventListener('submit', async e => { e.preventDefault(); const R = [], I = Array.from(q.querySelectorAll('[data-pgl]')), bad = I.find(i => { const v = num(i); return v !== v; });
       if(bad){ er.textContent = 'درصد باید عددی از ۰ تا ۱۰۰ باشد.'; er.hidden = false; bad.focus(); return; }
-      if(set && +rg.value !== base) R.push([s, fk, '', +rg.value]); I.forEach(i => { const v = num(i); if(v !== pgVal(s, fk, i.dataset.pgl)) R.push([s, fk, i.dataset.pgl, v]); });
+      if(u){ const pt = {}; I.forEach(i => { const v = num(i); if(v !== undefined) pt[i.dataset.pgl] = v; }); const n = Object.keys(pt).length; if((n || set) && (JSON.stringify(pt) !== JSON.stringify(RM) || +rg.value !== base || rec.p == null)) R.push([s, fk, u, n ? roomsAvg(L1.map(o => o.v), pt, +rg.value) : +rg.value, n ? {b: +rg.value, pt} : null]); }
+      else { if(set && +rg.value !== base) R.push([s, fk, '', +rg.value]); I.forEach(i => { const v = num(i); if(v !== val(i.dataset.pgl)) R.push([s, fk, i.dataset.pgl, v === undefined ? null : v]); }); }
       if(!R.length){ m.remove(); return; } const b = q.querySelector('[type=submit]'); b.disabled = true;
-      try{ await pgPut(R); }catch(err){ b.disabled = false; er.textContent = friendlyErr(err); er.hidden = false; pgRender(); return; }
-      m.remove(); pgRender(); shrToast(s + '، ' + f.label + ': ' + toFa(pgRd(pgFloor(s, fk))) + '٪'); });
+      try{ await pgPut(R); }catch(err){ b.disabled = false; er.textContent = friendlyErr(err); er.hidden = false; pgRender(); ckfSync(); return; }
+      m.remove(); pgRender(); ckfSync(); shrToast(s + '، ' + (u ? spUnitLb(u) + ': ' + toFa(R[0][3]) : f.label + ': ' + toFa(pgRd(pgFloor(s, fk)))) + '٪'); });
   }
   /* یک درصد برای چند طبقه با هم */
   async function pgMany(){

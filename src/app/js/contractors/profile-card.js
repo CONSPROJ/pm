@@ -166,7 +166,6 @@
     const [k, id] = b.dataset.ctpgo.split('¦');
     const m = document.getElementById('ctProfModal');
     if(m){ ckcNav(m); m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
-    const fm = document.getElementById('flrModal'); if(fm && !fm.hidden){ fm.hidden = true; document.body.style.overflow = ''; }
     /* سند در همان کارت شناور باز می‌شود؛ صفحهٔ زیر جابه‌جا نمی‌شود */
     const y0 = window.scrollY;
     try{ if(window.deckOpenAt && window.deckOpenAt(k, id)){ requestAnimationFrame(() => window.scrollTo(0, y0)); return; } }catch(err){}

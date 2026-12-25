@@ -234,9 +234,6 @@
     catch(err){ showDialog('err', 'ارسال نشد', friendlyErr(err)); }
     btn.disabled = false;
   }
-  /* خلاصهٔ داده پایهٔ یک واحد برای کارت واحد */
-  window.mqUnitHtml = (fk, u) => {
-    const L = mqElsUnder({f: fk, z: u}); if(!L.length) return '';
-    let na = 0, sa = 0, no = 0; L.forEach(e => { const g = mqGeo(e); if(e.t === 'wall'){ na += g.na; no += (e.op || []).length; } else if(e.t === 'slab' || e.t === 'floor') sa += g.a; });
-    return '<div class="uc-sec"><div class="uc-sh">متره (داده پایه)<em>' + toFa(L.length) + ' ردیف</em></div>' + sumBar([[qtFmt(na) + ' m²', 'دیوار خالص'], [qtFmt(sa) + ' m²', 'سقف و کف'], [toFa(no), 'بازشو']]) + '</div>';
-  };
+  /* مترهٔ یک واحد برای کارت واحد: [[عنوان، مقدار]] */
+  const mqUnitSum = (fk, u) => { let na = 0, sa = 0, no = 0; const L = mqElsUnder({f: fk, z: u}); L.forEach(e => { const g = mqGeo(e); if(e.t === 'wall'){ na += g.na; no += (e.op || []).length; } else if(e.t === 'slab' || e.t === 'floor') sa += g.a; });
+    return L.length ? [['دیوار خالص', qtFmt(na) + ' متر مربع'], ['سقف و کف', qtFmt(sa) + ' متر مربع'], ['در و پنجره', toFa(no) + ' عدد']] : []; };

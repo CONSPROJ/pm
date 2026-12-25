@@ -3,7 +3,7 @@
     const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba'], ['#tkViewBar', '.tk-tba']];
     /* ۸۶۳ — کپسول فیلتر یونیورسال: هر ردیف فیلتر فهرست در هر جای سایت برچسب data-ui="chips" می‌گیرد و فقط یک شکل دارد
        (docs/FILTERS_UNIFY.md). ردیف تازه = یک کلاس در این فهرست، یا مستقیم data-ui="chips" در HTML. */
-    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw, .sp-scopes, .cr-sort';
+    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
     const CHIP_KIDS = '.dc-f, .hrd-c, .ds-st, .adm-xchip';
     const CHIPS = '[data-ui="chips"]';
     const NUM = /^[\s۰-۹0-9٬,+]+$/, ZERO = /^[\s۰0]+$/;
@@ -146,7 +146,7 @@
     /* ۸۶۴ — دکمهٔ یکتای «فیلتر» (docs/FILTERS_UNIFY.md): هر ردیف کپسول فیلتر فهرست و هر سوییچ نما در کل سایت
        داخل یک دکمه کنار جست‌وجوی همان بخش جمع می‌شود. ردیف اصلی دست نمی‌خورد (فقط پنهان، data-uf)؛ هر گزینهٔ پنجره
        همان دکمهٔ اصلی را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» کنار دکمه. */
-    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .spf-locs, .gt-vw';
+    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
     const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .cr-sort, .arc-vw, #wrkHrsCaps';
     /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
     const UF_SORT = 'select[data-ui="sort"]';
