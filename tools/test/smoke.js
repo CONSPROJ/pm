@@ -53,7 +53,16 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
           h.click(); await w(400); const a = Array.from(document.querySelectorAll('.modal-bg')).pop(), ok = Array.from(a.querySelectorAll('button')).filter(x => x.textContent.trim() === 'سپردن').pop(); if(!ok) return 'پرسش سپردن باز نشد'; ok.click(); await w(1500);
           const L = (staffOf(M) || {}).h || []; return L.length === 1 && nameKey(L[0].to) === nameKey(P[1]) ? '' : 'تحویل کار در سابقه نماند'; };
         const r = await go(); fetchBundle = f0; bundleCache.data = b0; if(s0) staffSpan[nameKey(M)] = s0; else delete staffSpan[nameKey(M)]; return r; });
-      if(pc) errs.push('person-card: ' + pc); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
+      if(pc) errs.push('person-card: ' + pc);
+      /* کارت کارگر: تقویم ماه، ثبت واقعی دستمزد، مساعده و پرداخت، و جمع درست فیش */
+      const wk = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), till = async f => { for(let i = 0; i < 30; i++){ const x = f(); if(x) return x; await w(200); } return null; }; await wrkLoadWorkers(); const x0 = workersAll.find(x => wrkIsHere(x) && ckwKey(x)); if(!x0) return 'کارگری نیست'; await ckwOpen(ckwKey(x0));
+        const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !await till(() => b.querySelector('.ckw-m .c.t'))) return 'تقویم ماه نیست';
+        const go = async (k, F) => { ckc.bg.querySelector('[data-ckwgo="' + k + '"]').click(); const a = await till(() => Array.from(document.querySelectorAll('.ask-bg')).pop()); if(!a) return 'فرم ' + k + ' باز نشد'; Object.keys(F).forEach(q => { a.querySelector('[data-askx="' + q + '"]').value = F[q]; }); a.querySelector('[type=submit]').click(); return await till(() => !a.isConnected) ? (await w(900), '') : 'فرم ' + k + ' ثبت نشد'; };
+        const D = () => ckwMonth(ckc.D, ckc.D.ms[ckc.D.ms.length - 1]), step = async (k, F) => { ckTab(k === 'pay' ? 'all' : 'fin'); await w(200); if(!ckc.bg.querySelector('[data-ckwgo="' + k + '"]')){ const t = document.createElement('button'); t.dataset.ckwgo = k; b.appendChild(t); } return go(k, F); };
+        let r = await step('pay', {p: '12000000'}); if(r) return r; if(D().p !== 12000000) return 'دستمزد در حساب نیامد'; const n0 = D().rest;
+        r = await step('adv', {n: '1000000'}); if(r) return r; if(D().rest !== n0 - 1000000) return 'مساعده کم نشد'; r = await step('payout', {n: '500000'}); if(r) return r; if(D().rest !== n0 - 1500000 || D().x.length < 2) return 'پرداخت کم نشد';
+        for(const k of ['work', 'fin', 'docs', 'log']){ m.querySelector('[data-ckct="' + k + '"]').click(); await w(300); if(b.textContent.trim().length < 20) return 'زبانهٔ ' + k + ' خالی است'; } return ''; });
+      if(wk) errs.push('worker-card: ' + wk); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
     /* ویرایش پرداخت‌های صورت وضعیت — ذخیرهٔ واقعی (بدنهٔ PATCH) و بازتاب در کارت؛ پرداخت قدیمی بی‌تاریخ نباید گم شود */
     if(dev === 'desktop'){ const PB = []; const onR = r => { if(r.method() === 'PATCH' && /statements\?id=eq\.1\b/.test(r.url())) try{ PB.push(JSON.parse(r.postData() || '{}')); }catch(e){} }; p.on('request', onR);
       const H = '[data-scope="admin"][data-id="1"]';

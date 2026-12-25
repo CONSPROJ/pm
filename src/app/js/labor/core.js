@@ -390,7 +390,7 @@
     const nh = wrkHs(kind, w).length;
     return '<div class="wsh-grab"></div>'
       + '<div class="wsh-h"><span class="w-id">' + esc(toFa(w.pno || w.code || '—')) + '</span>'
-      +   '<span class="wsh-who"><b>' + esc(w.name) + '</b><u>' + esc(wrkRole(w) || '') + (cur.engineer ? ' · ' + esc(cur.engineer) : '') + '</u></span>'
+      +   '<span class="wsh-who">' + ckwNm(s.key, w.name) + '<u>' + esc(wrkRole(w) || '') + (cur.engineer ? ' · ' + esc(cur.engineer) : '') + '</u></span>'
       +   (nh ? '<button type="button" class="wsh-hist" data-whist="' + esc(s.key) + '">' + WSH_I.hist + toFa(nh) + '</button>' : '')
       +   '<button type="button" class="wh-x" data-wshx="1" aria-label="بستن">' + WSH_I.x + '</button></div>'
       + '<div class="wsh-body">' + presence + ev + del + '</div>'
@@ -425,35 +425,33 @@
     const n = wrkDirty[wrkTab].size + wrkGone[wrkTab].size;
     document.querySelectorAll('[data-wkdirty="' + wrkTab + '"]').forEach(x => { x.hidden = !n; x.textContent = toFa(n) + ' تغییر ثبت‌نشده'; });
   }
-  async function wshSaveEv(){
-    const s = wsh, kind = s.kind;
-    const w = (workersLive || []).find(x => (x.code || x.name) === s.key);
-    if(!w) return;
-    const why = String(s.ewhy || '').trim();
-    if(!why){ shrToast('دلیل را انتخاب کنید یا بنویسید'); return; }
-    const me = wrkMe(), d = wrkDateVal();
-    const n = s.n;
-    let st = 'done';
-    if(s.tab === 'fine'){
+  /* جریمه یا تشویق یک کارگر برای یک روز: درخواست یا اعمال، خبر، و رویداد در تاریخچه. پنجرهٔ وضعیت و کارت کارگر هر دو از همین */
+  async function wrkEvSave(w, kind, d, e){
+    const me = wrkMe(); let st = 'done';
+    if(e.t === 'fine'){
       const base = Number(toEn(String(w.fine == null ? '' : w.fine)).replace(/[^\d.]/g, '')) || 0;
-      const r = await wrkFineRequest(w, String(Math.round((base + n) * 10) / 10), w.code, w.name);
+      const r = await wrkFineRequest(w, String(Math.round((base + e.n) * 10) / 10), w.code, w.name);
       st = r === 'pending' ? 'pending' : 'done';
     }else{
       /* تشویقی به سرپرست کارگاه و ادمین‌ها خبر داده می‌شود */
       const pool = (ADMIN_USERS || []).concat((peopleRows || []).filter(p => p.active !== false).map(p => p.name));
       const to = Array.from(new Map(pool.filter(x => x && (canUser(x, 'fine.approve') || canUser(x, 'notif.fine')) && nameKey(x) !== nameKey(me)).map(x => [nameKey(x), x])).values());
       if(to.length){ try{ await supaFetch('nudges', {method:'POST', body: to.map(x => ({date_fa: todayShamsi(), from_name: me, to_name: x, kind: FINE_KIND, item_id:'',
-        title: 'تشویقی — ' + w.name, message: 'تشویقی ' + toFa(n) + ' ' + s.u + ' برای ' + w.name + ' (' + why + ') ثبت شد.', seen:false}))}); }catch(e){} }
+        title: 'تشویقی — ' + w.name, message: 'تشویقی ' + toFa(e.n) + ' ' + e.u + ' برای ' + w.name + ' (' + e.why + ') ثبت شد.', seen:false}))}); }catch(er){} }
     }
-    const text = (s.tab === 'fine' ? 'جریمهٔ ' : 'تشویقی ') + toFa(n) + ' ' + s.u + ' — دلیل: ' + why;
-    const ev = {t: s.tab, n, u: s.u, why, st};
+    const text = (e.t === 'fine' ? 'جریمهٔ ' : 'تشویقی ') + toFa(e.n) + ' ' + e.u + ' — دلیل: ' + e.why, ev = {t: e.t, n: e.n, u: e.u, why: e.why, st}, k = wrkLogKey(kind, w.code || w.name);
     await supaFetch('nudges', {method:'POST', body:[{date_fa: todayShamsi(), from_name: me, to_name: me, kind: WRK_LOG_KIND,
-      item_id: wrkLogKey(kind, w.code || w.name), title: toEn(d), message: text + WRK_EV_SEP + JSON.stringify(ev), seen: true}]});
-    const k = wrkLogKey(kind, w.code || w.name);
-    if(!wrkLog.has(k)) wrkLog.set(k, []);
-    wrkLog.get(k).push({by: me, at: new Date().toISOString(), text, prev: null, ev});
+      item_id: k, title: toEn(d), message: text + WRK_EV_SEP + JSON.stringify(ev), seen: true}]});
+    if(dayKey(d) === dayKey(wrkDateVal())){ if(!wrkLog.has(k)) wrkLog.set(k, []); wrkLog.get(k).push({by: me, at: new Date().toISOString(), text, prev: null, ev}); }
     if(typeof invalidateNudges === 'function') invalidateNudges();
-    shrToast(s.tab === 'fine' ? (st === 'pending' ? 'جریمه برای تأیید فرستاده شد' : 'جریمه اعمال شد') : 'تشویقی ثبت شد');
+    shrToast(e.t === 'fine' ? (st === 'pending' ? 'جریمه برای تأیید فرستاده شد' : 'جریمه اعمال شد') : 'تشویقی ثبت شد');
+    return st;
+  }
+  async function wshSaveEv(){
+    const s = wsh, w = (workersLive || []).find(x => (x.code || x.name) === s.key), why = String(s.ewhy || '').trim();
+    if(!w) return;
+    if(!why){ shrToast('دلیل را انتخاب کنید یا بنویسید'); return; }
+    await wrkEvSave(w, s.kind, wrkDateVal(), {t: s.tab, n: s.n, u: s.u, why});
     if(s.hse && s.tab === 'fine'){ await hseFineDone(s.hse); s.hse = null; }
     s.tab = ''; s.ewhy = ''; s.n = 1; s.u = 'روز';
     wshPaint(); wrkRepaintList(s.key);
@@ -634,12 +632,13 @@
 
   /* ---- اطلاعات مالی کارگر: شماره شبا و تغییر دریافتی روزانه «از ماهِ … به بعد» ----
      در lists با نوع «مالی کارگر»:  کد کارگر¦{"iban":"IR…","ph":[{"m":"1405/08","p":12000000}]}
+     ردیف‌های «کد|…» از کارت کارگرند (js/labor/worker-card-data.js) و همان‌جا، فقط برای یک نفر، خوانده می‌شوند.
      دریافتی هر روز = آخرین تغییری که ماهش تا آن روز رسیده، وگرنه دریافتی پایهٔ خود کارگر. */
   const WF_KIND = 'مالی کارگر';
   const wf = {m: new Map(), t: 0};
   async function wfLoad(force){
     if(!force && wf.t && Date.now() - wf.t < 60000) return wf.m;
-    try{ const R = await supaFetch('lists?kind=eq.' + encodeURIComponent(WF_KIND) + '&select=value', {prefer:'return=representation'});
+    try{ const R = await supaFetch('lists?kind=eq.' + encodeURIComponent(WF_KIND) + '&value=not.like.*%7C*&select=value', {prefer:'return=representation'});
       if(Array.isArray(R)){ wf.m.clear(); R.forEach(r => { const v = String(r.value || ''), i = v.indexOf('¦'); if(i < 1) return; try{ wf.m.set(v.slice(0, i), JSON.parse(v.slice(i + 1)) || {}); }catch(e){} }); wf.t = Date.now(); } }catch(e){}
     return wf.m;
   }

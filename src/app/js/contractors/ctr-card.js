@@ -1,7 +1,7 @@
   /* ====== کارت پیمانکار و تأمین‌کننده: نما ======
      یک طرح برای همهٔ رشته‌ها؛ نشان و رنگ رشته ندارد. سرصفحه (نام، تماس، زبانه‌ها) با آخرین عکس کار محو در کنارش،
      زیرش یک زبانه در هر زمان. داده: js/contractors/ctr-card-data.js · ظاهر: css/678-ctr-card.css
-     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js.
+     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js، کارگر در js/labor/worker-card.js.
      رنگ سرصفحه رنگ تعریف‌شدهٔ همان نوع است (--ty). مالک هنوز کارت قبلی را دارد (js/contractors/profile-card.js). */
   const CKC_KIND = {}, CKC_T = [['all', 'نمای کلی'], ['work', 'پیشرفت کار'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نیروی انسانی'], ['log', 'تاریخچه']];
   const CKC_R = [['week', '۷ روز'], ['month', '۳۰ روز'], ['quarter', '۳ ماه'], ['year', '۱ سال']];
@@ -144,7 +144,7 @@
     return '<div class="ckc-g"><div class="ckc-m">' + ckChips('l', [['all', 'همه', E.length], ['ok', ckc.kind.okT, n('ok')], ['fin', 'قرارداد و پول', n('fin')], ['work', 'کار و ایراد', n('work')], ['doc', 'نامه و جلسه', n('doc')]].concat((ckc.kind.lg || []).map(x => [x[0], x[1], n(x[0])])).filter(x => x[2] || x[0] === 'all'))
       + (L.length ? '<div class="ckc-tl">' + ckCut('ev', L, 20, e => { const p = faParts(e.d), k = p[0] + '/' + p[1], h = k === mo ? '' : '<h4>' + FA_MONTHS[p[1] - 1] + ' ' + toFa(p[0]) + '</h4>'; mo = k; const tg = e.at ? 'button type="button"' + e.at : 'div';
         return h + '<' + tg + ' class="r"><i>' + icon(e.ic) + '</i><span><b>' + e.t + '</b>' + (e.s ? '<small>' + esc(e.s) + '</small>' : '') + '</span><em>' + ckDay(e.d) + '</em></' + (e.at ? 'button' : 'div') + '>'; }) + '</div>' : ckNone('هنوز اتفاقی ثبت نشده')) + '</div>'
-      + '<div class="ckc-s"><section>' + ckH(ckc.kind.phs, P.length ? toFa(P.length) + ' عکس' : '') + (P.length ? '<div class="ckc-pg" data-fvl="' + esc(P.map(x => x.a.full).join('\n')) + '" data-fvtitle="' + esc(D.name) + '">' + P.slice(0, 10).map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc([ckDay(x.d), x.z].filter(Boolean).join('، ')) + '">' + (x.v ? icon('play') : wsImgFull(x.a)) + '<small>' + ckDay(x.d) + '</small></button>').join('') + '</div>' : ckNone('عکسی ثبت نشده')) + '</section></div></div>';
+      + '<div class="ckc-s">' + (ckc.kind.phs ? '<section>' + ckH(ckc.kind.phs, P.length ? toFa(P.length) + ' عکس' : '') + (P.length ? '<div class="ckc-pg" data-fvl="' + esc(P.map(x => x.a.full).join('\n')) + '" data-fvtitle="' + esc(D.name) + '">' + P.slice(0, 10).map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc([ckDay(x.d), x.z].filter(Boolean).join('، ')) + '">' + (x.v ? icon('play') : wsImgFull(x.a)) + '<small>' + ckDay(x.d) + '</small></button>').join('') + '</div>' : ckNone('عکسی ثبت نشده')) + '</section>' : '') + '</div></div>';
   }
 
   /* ---- سرصفحه ---- */
@@ -178,7 +178,7 @@
   function ckTab(k){ if(!ckc || ckc.tab === k) return; const ix = x => ckc.kind.tabs.findIndex(t => t[0] === x), how = ix(k) > ix(ckc.tab) ? 'next' : 'prev'; ckc.tab = k;
     ckc.bg.querySelectorAll('[data-ckct]').forEach(b => { const on = b.dataset.ckct === k; b.setAttribute('aria-selected', on); if(on) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); }); ckPaint(how); }
   /* رفتن از کارت به جای دیگر: دکمهٔ «برگشت» همین کارت را دوباره باز می‌کند */
-  function ckcNav(m){ const n = m.dataset.ctname || '', k = CKC_KIND[m.dataset.ctk]; if(n) ckT(() => pushNavBack((k ? 'کارت ' : 'پروندهٔ ') + n, () => (k && k.open || openContractorProfile)(n))); }
+  function ckcNav(m){ const n = m.dataset.ctname || '', k = CKC_KIND[m.dataset.ctk]; if(n) ckT(() => pushNavBack((k ? 'کارت ' : 'پروندهٔ ') + (m.dataset.cttitle || n), () => (k && k.open || openContractorProfile)(n))); }
   async function ckRange(mode){ const me = ckc, tk = me.tk = (me.tk || 0) + 1; me.mode = mode; me.C = null; me.more.lg = me.more.gb = 0; ckPaint(); let C = null; try{ C = await ckCrewLoad(me.D.name, mode); }catch(e){ C = ckCrew({}, me.D.name); } if(ckc === me && me.tk === tk){ me.C = C; ckPaint(); } }
 
   /* ty: نوع کارت وقتی از پروندهٔ طرف نمی‌آید (شخص) */
@@ -187,8 +187,8 @@
     moDrop('ctProfModal');
     const bg = moGone(document.createElement('div')); bg.id = 'ctProfModal'; bg.className = 'modal-bg ckc-bg'; bg.dataset.ctname = name; if(ty) bg.dataset.ctk = ty;
     ckc = {bg, kind, tab: kind.view[tab] ? tab : 'all', mode: 'month', f: {w: 'all', k: '', d: 'all', b: 'zone', l: 'all', o: 'all', q: ''}, more: {}, D: null, X: null, C: null, C0: null};
-    const me = ckc; me.D = kind.data(name);
-    bg.innerHTML = '<div class="ckc" style="--ty:var(--ty-' + (me.D.ty === 'sup' ? 'sup' : me.D.tint || kind.ty) + ')" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="ckc-h">' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
+    const me = ckc; me.D = kind.data(name); if(me.D.name !== name) bg.dataset.cttitle = me.D.name;   /* کارگر با کدش باز می‌شود، نه نام */
+    bg.innerHTML = '<div class="ckc" style="--ty:var(--ty-' + (me.D.ty === 'sup' ? 'sup' : me.D.tint || kind.ty) + ')" role="dialog" aria-modal="true" aria-label="' + esc(me.D.name) + '"><div class="ckc-h">' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
     document.body.appendChild(bg); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckPaint();
     const close = () => { document.removeEventListener('keydown', esc1, true); bg.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); };
     const menu = on => { const m = bg.querySelector('.ckc-mu'); if(!m) return; m.hidden = !on; bg.querySelector('[data-ckcmenu]').setAttribute('aria-expanded', on); };

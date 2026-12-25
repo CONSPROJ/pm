@@ -25,6 +25,7 @@
     const TYPES = {
       ctr:  {t:'پرونده‌ها',      one:'پرونده',   w:9},
       person:{t:'افراد',           one:'شخص',       w:8},
+      worker:{t:'کارگران',        one:'کارگر',      w:6},
       doc:  {t:'اسناد دفتر فنی',  one:'سند',        w:7},
       task: {t:'فعالیت‌ها',        one:'فعالیت',     w:5},
       nav:  {t:'بخش‌ها',           one:'بخش',        w:6},
@@ -33,7 +34,7 @@
       form: {t:'فرم‌ها و اسناد عمومی', one:'فرم',    w:7},
       act:  {t:'کارهای سریع',     one:'کار سریع',   w:6}
     };
-    const SCOPES = [['', 'همه'], ['ctr', 'پیمانکار'], ['person', 'افراد'], ['doc', 'اسناد'], ['task', 'فعالیت'], ['file', 'فایل'], ['form', 'فرم'], ['floor', 'طبقه'], ['nav', 'بخش‌ها']];
+    const SCOPES = [['', 'همه'], ['ctr', 'پیمانکار'], ['person', 'افراد'], ['worker', 'کارگر'], ['doc', 'اسناد'], ['task', 'فعالیت'], ['file', 'فایل'], ['form', 'فرم'], ['floor', 'طبقه'], ['nav', 'بخش‌ها']];
 
     /* ---------- یکسان‌سازی متن فارسی برای جست‌وجو ---------- */
     const DIG = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
@@ -275,6 +276,8 @@
             extra: [pick(r,T.m2), pick(r,T.side), pick(r,T.floor), pick(r,T.cat), pick(r,T.blockers)].filter(Boolean).join(' '),
             run: () => gotoAdminItem('task', id)});
         });
+        // کارگران، برای کسی که مدیریتشان را دارد
+        if(wrkCanManage()){ try{ await wrkLoadWorkers(); }catch(e){} workersAll.forEach(w => { const k = ckwKey(w); add({type: 'worker', id: k, title: w.name, sub: [w.role || 'کارگر', w.pno && 'کد ' + toFa(w.pno), wrkIsHere(w) ? '' : 'جدا شده'].filter(Boolean).join(' · '), extra: [toEn(w.pno || ''), 'کارگر'].join(' '), ic: icon('user'), run: () => ckwOpen(k)}); }); }
         idx = idxW; idxSrc = memA ? adminAll : b; idxAt = Date.now();
       })();
       try{ await idxBusy; }finally{ idxBusy = null; idxW = null; }
@@ -357,6 +360,7 @@
       const o = {type:x.type, id:x.id, title:x.title, sub:x.sub, kind:x.kind, rid:x.rid};
       if(x.type === 'ctr'){ o.ava = x.id; o.run = () => openContractorProfile(x.id); }
       else if(x.type === 'person'){ o.ava = x.id; o.run = () => openProfile(x.id); }
+      else if(x.type === 'worker'){ if(!wrkCanManage()) return null; o.ic = icon('user'); o.run = () => ckwOpen(x.id); }
       else if(x.type === 'doc'){ o.ic = SP_I[KIND_IC[x.kind]] || SP_I.st; o.run = () => gotoAdminItem(x.kind, x.rid); }
       else if(x.type === 'task'){ o.ic = SP_I.task; o.run = () => gotoAdminItem('task', x.id); }
       else if(x.type === 'floor'){ o.ic = SP_I.floor; o.run = () => spOpenFloor(x.id); }
@@ -379,7 +383,7 @@
         +   '<button type="button" class="sp-clr" aria-label="پاک کردن" hidden>' + SP_I.x + '</button>'
         +   '<button type="button" class="sp-close" aria-label="بستن"><kbd>Esc</kbd><span>بستن</span></button>'
         + '</div>'
-        + '<div class="sp-scopes" role="tablist">' + SCOPES.map(([k, t]) => '<button type="button" data-spscope="' + k + '"' + (k === '' ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>'
+        + '<div class="sp-scopes" role="tablist">' + SCOPES.filter(x => x[0] !== 'worker' || wrkCanManage()).map(([k, t]) => '<button type="button" data-spscope="' + k + '"' + (k === '' ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>'
         + '<div class="sp-body"><div class="sp-res" role="listbox"></div><aside class="sp-pv" aria-live="polite"></aside></div>'
         + '<div class="sp-foot"><span><kbd>↑</kbd><kbd>↓</kbd> حرکت</span><span><kbd>↵</kbd> باز کردن</span><span><kbd>Tab</kbd> دسته</span><span class="sp-cnt"></span></div>'
         + '</div>';
@@ -487,7 +491,7 @@
           html = '<div class="sp-empty">' + SP_I.search + '<b>نتیجه‌ای برای «' + esc(q) + '» پیدا نشد</b><span>نام را کوتاه‌تر بنویسید یا دستهٔ «همه» را انتخاب کنید.</span></div>';
           if(idxBusy) html += '<div class="sp-load"><i></i><i></i><i></i><span>هنوز همهٔ داده‌ها نیامده…</span></div>';
         }else{
-          const order = st.scope ? [st.scope, 'act'] : ['floor', 'ctr', 'person', 'doc', 'file', 'task', 'nav', 'act'];
+          const order = st.scope ? [st.scope, 'act'] : ['floor', 'ctr', 'person', 'worker', 'doc', 'file', 'task', 'nav', 'act'];
           if(!exact.length){
             html += '<div class="sp-fz">' + SP_I.search + '<span>نتیجهٔ دقیقی برای «' + esc(q) + '» نبود؛ نزدیک‌ترین موارد:</span></div>';
             res.forEach(o => { st.list.push(o); html += rowHtml(o, i++, ''); });

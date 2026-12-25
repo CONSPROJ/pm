@@ -697,29 +697,7 @@
         const id = back ? wb.dataset.wmback : wd.dataset.wmdel;
         const w = workersAll.find(x => (x.id && x.id === id) || (x.code && x.code === id));
         if(!w) return;
-        let when = '';
-        if(!back){
-          when = await wrkAskDate('جدا شدن کارگر',
-            esc(w.name) + ' از چه تاریخی از پروژه جدا شد؟ در پایگاه‌داده می‌ماند'
-            + ' و فقط از فرم‌های روزانه بیرون می‌رود.');
-          if(!when) return;
-        }else{
-          when = await wrkAskDate('برگرداندن کارگر',
-            esc(w.name) + ' از چه تاریخی دوباره سر کار آمده؟ یک دور تازهٔ حضور'
-            + ' برایش باز می‌شود و دورهای قبلی‌اش سر جایشان می‌مانند.');
-          if(!when) return;
-        }
-        try{
-          const st = await wrkRequest({kind: back ? 'back' : 'remove', worker_id: w.id || null,
-            worker_code: w.code || '', worker_name: w.name, date_fa: when || todayShamsi()});
-          showDialog('ok', st === 'done' ? 'انجام شد' : 'ثبت شد',
-            st === 'done'
-              ? (back ? 'دور تازهٔ حضور از ' + when + ' باز شد.'
-                      : 'دور حضورش در ' + when + ' بسته شد.')
-              : 'درخواست برای تأیید ادمین ثبت شد.');
-          if(st === 'done') await wrkLoadWorkers(true);
-          await wrkRender();
-        }catch(err){ showDialog('err','انجام نشد', friendlyErr(err)); }
+        if(await wrkMove(w, back)) await wrkRender();
         return;
       }
       const ok2 = e.target.closest('[data-wok]');

@@ -501,6 +501,18 @@
 
   /* پنجرهٔ کوچک گرفتن تاریخ شمسی */
   /* پرسیدن تاریخ با پنجرهٔ یکسان سایت (fxModal)؛ بالاتر از کشوی ویرایش کارگر */
+  /* جدا شدن (back=false) یا برگشت به کار؛ فهرست مدیریت و کارت کارگر هر دو از همین. true = درخواست ثبت شد */
+  async function wrkMove(w, back, def){
+    const when = await wrkAskDate(back ? 'برگرداندن کارگر' : 'جدا شدن کارگر', w.name + (back ? ' از چه تاریخی دوباره سر کار آمده؟ یک دور تازهٔ حضور برایش باز می‌شود و دورهای قبلی‌اش سر جایشان می‌مانند.'
+      : ' از چه تاریخی از پروژه جدا شد؟ در پایگاه‌داده می‌ماند و فقط از فرم‌های روزانه بیرون می‌رود.'), def);
+    if(!when) return false;
+    try{
+      const st = await wrkRequest({kind: back ? 'back' : 'remove', worker_id: w.id || null, worker_code: w.code || '', worker_name: w.name, date_fa: when});
+      showDialog('ok', st === 'done' ? 'انجام شد' : 'ثبت شد', st !== 'done' ? 'درخواست برای تأیید ادمین ثبت شد.' : back ? 'دور تازهٔ حضور از ' + toFa(when) + ' باز شد.' : 'دور حضورش در ' + toFa(when) + ' بسته شد.');
+      if(st === 'done') await wrkLoadWorkers(true);
+      return true;
+    }catch(err){ showDialog('err', 'انجام نشد', friendlyErr(err)); return false; }
+  }
   function wrkAskDate(title, text, def){
     return new Promise(resolve => {
       const m = fxModal('wrkAskM', esc(title), '', '<div class="wad"><p class="wad-q">' + esc(text) + '</p><label class="wad-f"><span>تاریخ (شمسی)</span><input type="text" id="wrkAskIn" class="date-in" dir="ltr" value="' + esc(def || wrkDateVal()) + '"></label>'

@@ -254,7 +254,7 @@
         + '<div class="wm2-h" data-wmrow="' + esc(id) + '">'
         +   '<label class="wm3-ck" title="انتخاب برای کار گروهی"><input type="checkbox" data-wmsel="' + esc(id) + '"' + (wrkManSel.has(id) ? ' checked' : '') + '></label>'
         +   '<span class="wm3-who"><span class="wm2-ava">' + esc(initialsOf(w.name)) + '</span>'
-        +     '<span class="wm3-nm"><b>' + esc(w.name) + '</b><small>' + esc([w.role || 'بدون سمت', w.pno ? 'کد ' + toFa(w.pno) : ''].filter(Boolean).join(' · ')) + '</small></span></span>'
+        +     '<span class="wm3-nm"><button type="button" class="ckw-nm" data-ckwopen="' + esc(ckwKey(w)) + '" title="کارت کارگر">' + esc(w.name) + '</button><small>' + esc([w.role || 'بدون سمت', w.pno ? 'کد ' + toFa(w.pno) : ''].filter(Boolean).join(' · ')) + '</small></span></span>'
         +   '<span class="wm3-c wm3-role">' + (w.role ? '<i>' + esc(w.role) + '</i>' : '<i class="none">بدون سمت</i>') + '</span>'
         +   '<span class="wm3-c wm3-pno">' + (w.pno ? esc(toFa(w.pno)) : '<u>—</u>') + '</span>'
         +   '<span class="wm3-c wm3-per">' + (here ? '' : '<i class="g">جدا شده</i> ') + esc(perTxt(w)) + '</span>'

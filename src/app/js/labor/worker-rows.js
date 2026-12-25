@@ -470,6 +470,15 @@
       let d = D.get(r.date_fa); if(!d) D.set(r.date_fa, d = normDate(r.date_fa) || r.date_fa); const k = wrkRowKey(r); let m = M.get(d); if(!m) M.set(d, m = new Map()); const pre = m.get(k); r.__pre = pre && pre.date_fa === r.date_fa ? pre : null; m.set(k, r); }
     return M;
   }
+  /* حساب یک روز یک کارگر (جدول ماهانه، حقوق و کارت کارگر از همین): ساعت، روز شمرده‌شده و اضافه‌کاری.
+     null یعنی آن روز به حساب نمی‌آید: بیرون از دورهٔ حضور یا جمعهٔ بی‌ثبت. روز بی‌ثبت، حاضر با ساعت پیش‌فرض (auto) */
+  function wrkDayOf(w, d, rec, ot){
+    if(!wrkOnDay(w, d) || !wrkCountsAt(d, rec || ot)) return null;
+    const fri = isFridayFa(d), st = rec ? String(rec.state || 'ok') : 'ok', def = wrkDefTimes(d, w) || []; let o = 0;
+    const h = st === 'off' ? 0 : (rec && (rec.t_in || rec.t_out) ? wrkDayHours(rec.t_in, rec.t_out) : wrkDayHours(def[0], def[1])) || 0;
+    for(let r = ot; r; r = r.__pre) o += (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r);
+    return {st, fri, h, o, hc: wrkDayCount(d, h), on: st !== 'off' && (h > 0 || !fri), auto: !rec, rec, ot};
+  }
   /* جمع‌بندی بازه برای هر کارگر یکتا: جدول ماهانه، اکسل و لیست حقوق همه از همین می‌خوانند */
   async function wrkRangeAgg(dates){
     const from = dates[0], to = dates[dates.length - 1];
@@ -483,22 +492,13 @@
     const dBy = await wrkByDay(daily), oBy = await wrkByDay(ot), none = new Map();
     for(const d of dates){
       await xlsBreath();
-      const isF = isFridayFa(d), dMap = dBy.get(d) || none, oMap = oBy.get(d) || none;
+      const dMap = dBy.get(d) || none, oMap = oBy.get(d) || none;
       (workersAll || []).forEach(w => {
-        if(!wrkOnDay(w, d)) return;
-        const key = String(w.code || '');
-        const rec = dMap.get(key), o = oMap.get(key);
-        if(!wrkCountsAt(d, rec || o)) return;
+        const key = String(w.code || ''), x = wrkDayOf(w, d, dMap.get(key), oMap.get(key));
+        if(!x) return;
         const g = get(w);
-        const st = rec ? String(rec.state || 'ok') : 'ok';
-        if(st === 'off'){ g.off++; }
-        else{
-          const def = wrkDefTimes(d, w) || [];
-          const h = (rec && (rec.t_in || rec.t_out)) ? (wrkDayHours(rec.t_in, rec.t_out) || 0) : (wrkDayHours(def[0], def[1]) || 0);
-          if(h > 0 || !isF){ g.days++; if(isF) g.fri++; }
-          g.hrs += wrkDayCount(d, h);
-        }
-        for(let r = o; r; r = r.__pre) g.oth += (wrkHours(r.t_start, r.t_end) || 0) + wrkOtX(r);
+        if(x.st === 'off') g.off++; else if(x.on){ g.days++; if(x.fri) g.fri++; }
+        g.hrs += x.hc; g.oth += x.o;
       });
     }
     /* شروع و ترک کار در بازه، از دوره‌های همکاری */
@@ -526,7 +526,7 @@
               .map((c, i2) => '<th' + (i2 >= 4 ? ' class="c"' : '') + '>' + c + '</th>').join('')
           + '</tr></thead><tbody>'
           + rows.map((g, i) => '<tr' + (g.left ? ' class="hrs-gone"' : '') + '><td class="c">' + toFa(i + 1) + '</td>'
-              + '<td class="c">' + esc(toFa(g.pno)) + '</td><td>' + esc(g.name) + '</td><td>' + esc(g.role) + '</td>'
+              + '<td class="c">' + esc(toFa(g.pno)) + '</td><td>' + ckwNm(ckwKey(g.w), g.name, 1) + '</td><td>' + esc(g.role) + '</td>'
               + '<td class="c">' + toFa(g.days) + '</td>'
               + '<td class="c' + (g.off ? ' bad' : '') + '">' + (g.off ? toFa(g.off) : '') + '</td>'
               + '<td class="c">' + (g.fri ? toFa(g.fri) : '') + '</td>'

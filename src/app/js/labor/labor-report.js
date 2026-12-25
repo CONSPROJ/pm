@@ -244,7 +244,7 @@
                   + '<span class="cr-dt">' + (x && x.st !== 'off' && (x.tin || x.tout) ? esc(toFa(x.tin || '')) + ' تا ' + esc(toFa(x.tout || '')) : esc(st)) + (x && (x.zone || x.act) ? '<small>' + esc([x.zone, x.act].filter(Boolean).join(' · ')) + '</small>' : '') + '</span>'
                   + '<span class="cr-dh">' + (x && x.st !== 'off' ? toFa(crR1(x.h)) + (x.o ? '<em dir="ltr">+' + toFa(crR1(x.o)) + '</em>' : '') : '—') + '</span></div>';
               }).join('') + '</div>' : '')
-            + '</div>';
+            + (op && wrkCanManage() ? '<button type="button" class="mini ckw-go" data-ckwopen="' + esc(g.code) + '">کارت کارگر</button>' : '') + '</div>';
         }).join('') : '<div class="cr-empty">کارگری با این جست‌وجو پیدا نشد.</div>') + '</div>';
     }else{
       const list = crShown();
