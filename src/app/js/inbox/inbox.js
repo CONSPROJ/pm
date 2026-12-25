@@ -1,10 +1,10 @@
   /* ====== کارتابل: سربرگ خلاصه و کاشی‌ها ====== */
   const KT_I = {
     mine:icon('list-checks'),
-    rep:icon('receipt'),
+    rep:icon('file-text'),
     deck:icon('cards'),
     bolt:icon('lightning'),
-    site:icon('hard-hat'),
+    site:icon('site'),
     cal:icon('calendar-dots'),
     chart:icon('chart-bar'),
     ctr:icon('hard-hat'),

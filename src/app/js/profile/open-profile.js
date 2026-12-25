@@ -256,7 +256,7 @@
 
   const PF_TAB_ICON = {
     settings: icon('gear'),
-    reports:  icon('receipt'),
+    reports:  icon('file-text'),
     tasks:    icon('list-checks'),
     mgreport: icon('warning'),
     general:  icon('chart-bar'),

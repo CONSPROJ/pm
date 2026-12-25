@@ -19,7 +19,7 @@
     dc: ['blue', 'hash'],
     crit: ['red', 'alarm'],
     chain: ['violet', 'path'],
-    drv: ['teal', 'seal-check'],
+    drv: ['teal', 'clipboard-check'],
     sec: ['green', 'shield-check'],
     log: ['gray', 'clock-counter-clockwise'],
     errs: ['red', 'warning'],

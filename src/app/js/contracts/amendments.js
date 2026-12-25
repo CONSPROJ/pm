@@ -248,7 +248,7 @@
       +   tg('t', 'زمان', 'تمدید یا تغییر تاریخ اتمام', icon('calendar-blank'))
       +   tg('m', 'مبلغ', 'افزایش یا کاهش مبلغ قرارداد', icon('money'))
       +   tg('b', 'جدول بها', 'ردیف تازه یا تغییر بهای واحد', icon('table'))
-      +   tg('a', 'پیش‌پرداخت', 'مبلغ یا درصد استهلاک', icon('coins'))
+      +   tg('a', 'پیش‌پرداخت', 'مبلغ یا درصد استهلاک', icon('money'))
       +   tg('j', 'جریمهٔ تأخیر', 'نرخ روزانهٔ جریمه', icon('timer'))
       + '</div>'
       + '<section class="amd-p" data-amdp="t" hidden><label class="amd-f"><span>تاریخ اتمام جدید</span><input type="text" class="date-in" data-amd="end" value="' + esc(AE.end ? toFa(AE.end) : '') + '" placeholder="' + esc(E.end ? toFa(E.end) : '۱۴۰۵/۱۲/۲۹') + '"></label><small class="amd-hint" data-amdh="t">' + (E.end ? 'اتمام ' + pre + ' ' + toFa(E.end) : '') + '</small></section>'

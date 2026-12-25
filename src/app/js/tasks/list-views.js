@@ -722,8 +722,8 @@
   /* نشان‌های ساده و خطی برای انواع فعالیت */
   const SEC_ICON = {
     // کلاه ایمنی کارگاه
-    exec:  icon('hard-hat'),
-    minute:icon('clipboard-text'),
+    exec:  icon('site'),
+    minute:icon('meeting'),
     adm:   icon('folder'),
     // بلندگو — فعالیت ابلاغی
     general:icon('megaphone'),

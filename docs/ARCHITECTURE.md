@@ -58,7 +58,7 @@
 | داده‌های جانبی (`lists`) | جایگزینی: `recSave` / `listsSwap` / `listsMove` (هرگز «حذف، بعد درج» دستی) · افزودن و حذف: `listsPut` / `listsDel` / `recDel` |
 | سند تازه | `docCreate` و اطلاعات کناری‌اش `docSide` |
 | اعلان | `nudgeTo(to, kind, title, msg, itemId, opt)` / `nudgeMany(names, …)` |
-| نشان‌ها و رنگ بخش‌ها | `js/ui/icons.js`: `SEC_I` (نشان هر بخش)، `CATS` (دسته‌ها با رنگ و ترتیب نمایش؛ میز کار، اسناد، گزارش‌ها و «ثبت تازه» همه از همین)، `icon`، `iconTile`، `secI`، `secT`، `hcOf`. شکل‌ها: `html/icons.html` با `tools/icon.js` (نام‌ها و طرح‌های خودمان: `tools/icon-shapes.js`)؛ قاب و رنگ دسته‌ها: `css/007-icons.css` (همه با `oklch`: روشنی و غلظت یکسان، فقط زاویه فرق دارد) |
+| نشان‌ها و رنگ بخش‌ها | `js/ui/icons.js`: `SEC_I` (نشان هر بخش)، `CATS` (دسته‌ها با رنگ و ترتیب نمایش؛ میز کار، اسناد، گزارش‌ها و «ثبت تازه» همه از همین)، `icon`، `iconTile`، `secI`، `secT`، `hcOf`. شکل‌ها: `tools/icon-shapes.js`، که `node tools/icon.js build` از آن `html/icons.html` را می‌سازد؛ قاب و رنگ دسته‌ها: `css/007-icons.css` (همه با `oklch`: روشنی و غلظت یکسان، فقط زاویه فرق دارد) |
 | خلاصهٔ عددهای بالای صفحه | `sumBar(ردیف‌ها, {fig, mix, sw})` در `ui/summary`؛ ظاهر در `css/505-summary.css` |
 | پالت‌های سایت | `css/006-themes.css`: هر پالت یک خط (دو رنگ سربرگ، تأکید، رنگ اصلی، غلظت، زمینه)؛ `js/ui/palette.js`: نام‌ها، انتخاب شخصی و پیش‌فرض پروژه. نمونه‌های پنجرهٔ انتخاب همان `data-pal` را می‌گیرند، پس رنگ دوم‌باره‌ای در JS نیست |
 | خروجی اکسل | `xlsSave(نام، برگه‌ها, {free})` در `excel/save` — تنها راه؛ فایل در `lib/xls-worker.js` بیرون از صفحه ساخته می‌شود و اجازهٔ «ورود و خروج اکسل» همان‌جا سنجیده می‌شود. خواندن فایل: اول `await xlEnsure()` |

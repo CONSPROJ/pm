@@ -136,7 +136,7 @@
     const D = new Map(); all.forEach(x => { String(pick(x.row, AD.dDisc) || 'بدون رشته').split(/[،,|]/).map(v => v.trim()).filter(Boolean).forEach(d => { const o = D.get(d) || {t: 0, ok: 0}; o.t++; if(dqCls(dqSt(x.row)) === 'ok') o.ok++; D.set(d, o); }); });
     const disc = Array.from(D.entries()).sort((x, y) => y[1].t - x[1].t).slice(0, 6);
     return '<section class="h3-sec dsk h3-a" style="--i:2">'
-      + '<header class="dsk-h"><span class="ict dsk-ic">' + icon('compass-tool') + '</span><span class="dsk-t"><small>میز طراحی</small><b>' + toFa(n('q') + n('bad')) + ' نقشه در جریان</b></span>'
+      + '<header class="dsk-h"><span class="ict dsk-ic">' + icon('drafting') + '</span><span class="dsk-t"><small>میز طراحی</small><b>' + toFa(n('q') + n('bad')) + ' نقشه در جریان</b></span>'
       + '<button type="button" class="dsk-send" data-dsd="send">' + icon('arrow-up') + 'ارسال نقشه</button><button type="button" class="dsk-cfg" data-dsdcfg="1" title="چیدمان میز طراحی">' + icon('gear') + '</button></header>'
       + (C.kpi ? '<div class="dsk-k">' + [['q', 'در بررسی'], ['bad', 'نیاز به اصلاح'], ['ok', 'تأییدشده']].map(([c, t]) => '<button type="button" class="dsk-k1 ' + c + '" data-dsd="mine"><b>' + toFa(n(c)) + '</b><u>' + t + '</u></button>').join('') + '<div class="dsk-k1 all"><b>' + toFa(mine.length) + '</b><u>کل نقشه‌های من</u></div></div>' : '')
       + ((C.recent || C.disc) ? '<div class="dsk-g' + (C.recent && C.disc ? '' : ' one') + '">'

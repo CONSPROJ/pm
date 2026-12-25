@@ -6,8 +6,8 @@
   const AB_I = {
     gen:icon('users-three'),
     exec:icon('hard-hat'),
-    statement:icon('receipt'),
-    contract:icon('file-signature'),
+    statement:icon('file-text'),
+    contract:icon('file-contract'),
     ok:icon('check'),
     x:icon('x'),
     search:icon('magnifying-glass'),

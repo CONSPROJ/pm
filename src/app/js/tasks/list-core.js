@@ -3,9 +3,9 @@
 
   // دکمهٔ وضعیت؛ با کلیک، چهار گزینه باز می‌شود
   const BLOCK_ICO = {
-    'طراحی':   icon('compass-tool'),
+    'طراحی':   icon('drafting'),
     'متریال':  icon('package'),
-    'قراردادی':icon('receipt'),
+    'قراردادی':icon('file-text'),
     'پیمانکار':icon('hard-hat')
   };
 

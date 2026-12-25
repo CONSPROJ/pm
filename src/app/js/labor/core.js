@@ -276,7 +276,7 @@
     ok:icon('check'),
     off:icon('x'),
     disc:icon('warning'),
-    fine:icon('gavel'),
+    fine:icon('scales'),
     bonus:icon('medal'),
     del:icon('trash'),
     hist:icon('clock-counter-clockwise'),

@@ -116,7 +116,7 @@
             try{ if(window.wsCan && window.wsCan('vnd')) tool('data-phtool="vnd"', 'star', 'ارزیابی پیمانکاران', 'امتیاز کیفیت، زمان، ایمنی و همکاری'); }catch(e){}
             tool('data-phtool="kpi"', 'chart-bar', 'عملکرد پیمانکاران', 'حضور، ایمنی، کیفیت و موعد هر پیمانکار');
             try{ if(window.ogCanEdit && (window.ogCanEdit() || window.ogTeamLead())) tool('data-phtool="chart"', 'tree-structure', 'چارت سازمانی', 'جایگاه افراد و گروه‌ها'); }catch(e){}
-            if(adm){ tool('data-acrun="users"', 'user-check', 'حساب کاربران', 'کاربر سامانه، سمت و نوع دسترسی هر نفر');
+            if(adm){ tool('data-acrun="users"', 'users', 'حساب کاربران', 'کاربر سامانه، سمت و نوع دسترسی هر نفر');
               tool('data-acrun="inv"', 'envelope-simple', 'دعوت‌ها و درخواست‌ها', 'افزودن نفر تازه به پروژه');
               tool('data-acrun="rpt"', 'clock', 'مسئولان ثبت روزانه', 'چه کسانی هر روز باید گزارش ثبت کنند'); }
             return T.length ? '<section class="phb-card phb-rts"><h4>ابزارهای مرتبط</h4><div class="phb-rtg">' + T.join('') + '</div></section>' : ''; })()

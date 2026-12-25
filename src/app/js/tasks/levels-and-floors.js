@@ -1,10 +1,10 @@
   /* ====== سطح‌های لیست فعالیت: کاشی بالای فهرست + پنجرهٔ تاشوی هر سطح ======
      با لمس کاشی همان پنجره باز می‌شود (و بقیه بسته)؛ وضعیت باز بودن روی همین دستگاه می‌ماند. */
   const TKL_IC = {
-    flr: icon('stairs'),
+    flr: icon('floors'),
     in: icon('users-three'),
     emp: icon('buildings'),
-    cons: icon('compass-tool'),
+    cons: icon('drafting'),
     ctr: icon('hard-hat')
   };
   let tklOpen = (function(){ try{ const v = JSON.parse(localStorage.getItem('siteLogM.tkLv') || 'null'); return Array.isArray(v) ? v : ['in']; }catch(e){ return ['in']; } })();
@@ -123,7 +123,7 @@
   }
 
   const FLR_PIN = icon('map-pin');
-  const FLR_BLD = icon('stairs');
+  const FLR_BLD = icon('floors');
   /* نشان‌های طبقه و محل برای سطر و کارت فعالیت */
   function taskPlaceBits(r){
     const out = [];
@@ -563,7 +563,7 @@
     const L = BUILDING.slice().reverse().map(f => f.label);
     return n => { const i = L.indexOf(n); return i === -1 ? (n === TK_ALL_FLR ? 900 : 999) : i; };
   }
-  const TK_FLR_IC = '<span class="tk-gic">' + icon('stairs') + '</span>';
+  const TK_FLR_IC = '<span class="tk-gic">' + icon('floors') + '</span>';
 
   function renderTasksByPerson(list){
     try{ TK_LAZY.clear(); }catch(e){}

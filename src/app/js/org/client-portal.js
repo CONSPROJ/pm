@@ -6,7 +6,7 @@
      داده همان است که سرور برای این کاربر فرستاده (company_scope)؛ پورتال چیزی بیش از آن نشان نمی‌دهد. */
   const PTL_I = {
     doc: 'file-text',
-    st: 'receipt',
+    st: 'file-text',
     pay: 'wallet',
     pg: 'chart-line-up',
     tk: 'check-square',

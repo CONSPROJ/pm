@@ -134,9 +134,9 @@
   const ibMarkRead = id => { try{ const S = ibReadSet(); if(S.has(id)) return; S.add(id); localStorage.setItem(IB_RD, JSON.stringify(Array.from(S).slice(-600))); }catch(e){} };
   const IB_TI = {
     design: icon('blueprint'),
-    statement: icon('receipt'),
+    statement: icon('file-text'),
     letter: icon('envelope-simple'),
-    contract: icon('file-signature'),
+    contract: icon('file-contract'),
     file: icon('paperclip')};
   const IB_FI = {
     in: icon('tray'),

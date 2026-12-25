@@ -3,11 +3,11 @@
      هر پیمانکار، گلوگاه رسیدگی و موعدها. پایین‌تر هر نوع سند یک
      فهرست فشرده دارد که با لمس هر سطر، کارت کاملش باز می‌شود. */
   const CF_I = {
-    design:icon('compass-tool'),
-    contract:icon('file-signature'),
-    statement:icon('receipt'),
+    design:icon('drafting'),
+    contract:icon('file-contract'),
+    statement:icon('file-text'),
     letter:icon('envelope-simple'),
-    minute:icon('clipboard-text')
+    minute:icon('meeting')
   };
   /* روند تجمعی صورت‌وضعیت‌شده و پرداخت‌شدهٔ یک پیمانکار، زمان از چپ به راست.
      خط آبی: جمع صورت‌وضعیت‌ها؛ خط سبز: جمع پرداخت‌ها؛ نوار قرمز کم‌رنگ میان دو خط:

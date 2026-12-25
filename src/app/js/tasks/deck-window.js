@@ -41,14 +41,14 @@
     return deckSubsOf(b).reduce((a, z) => a.concat(deckGrpAll(z.g)), []);
   }
   const DECK_CAT_ICON = {
-    'k-ds':icon('compass-tool'),
+    'k-ds':icon('drafting'),
     'k-pr':icon('shopping-cart-simple'),
-    'k-st':icon('receipt'),
-    'k-ct':icon('file-signature'),
+    'k-st':icon('file-text'),
+    'k-ct':icon('file-contract'),
     'k-lt':icon('envelope-simple'),
-    'k-mn':icon('clipboard-text'),
+    'k-mn':icon('meeting'),
     'k-gen':icon('megaphone'),
-    'k-ex':icon('hard-hat'),
+    'k-ex':icon('site'),
     'k-miss':icon('file-dashed'),
     'n-stuck':icon('prohibit'),
     'n-rv':icon('clock'),
@@ -65,11 +65,11 @@
     'follow-exec':icon('clock'),
     adm:icon('file-text'),
     gen:icon('users-three'),
-    exec:icon('hard-hat'),
+    exec:icon('site'),
     'done-adm':icon('check-circle'),
     'done-exec':icon('check-circle'),
     'b-adm':icon('file-text'),
-    'b-exec':icon('hard-hat')
+    'b-exec':icon('site')
   };
 
   /* ====== صفحهٔ دسته‌ها (یک‌سطحی) ======

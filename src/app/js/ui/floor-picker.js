@@ -13,10 +13,10 @@
       const v = sel.value;
       if(sel.dataset.flpm === '1' && /,/.test(v)){
         const L = v.split(',').map(k => { const f = BUILDING.find(x => x.key === k); return f ? String(f.label).replace(/^طبقهٔ\s*/, '') : k; });
-        btn.innerHTML = icon('stairs') + '<span>' + esc(toFa(L.length) + ' طبقه: ' + L.join('، ')) + '</span><i>▾</i>';
+        btn.innerHTML = icon('floors') + '<span>' + esc(toFa(L.length) + ' طبقه: ' + L.join('، ')) + '</span><i>▾</i>';
         return;
       }
-      btn.innerHTML = icon('stairs') + '<span class="' + (v ? '' : 'ph') + '">' + esc(o ? o.textContent : '—') + '</span><i>▾</i>';
+      btn.innerHTML = icon('floors') + '<span class="' + (v ? '' : 'ph') + '">' + esc(o ? o.textContent : '—') + '</span><i>▾</i>';
     };
     paint();
     sel.addEventListener('change', paint);

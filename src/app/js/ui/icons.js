@@ -4,33 +4,33 @@
      secI(k)، secT(k)، secC(k)  نشان، قاب و رنگ هر بخش از روی کلیدش؛ رنگ هر بخش همیشه رنگ دستهٔ آن است (CATS) */
   /* نشان هر بخش (کلید میز کار، نوع سند، گزارش‌ها با «v:») */
   const SEC_I = {
-    tasks: 'list-checks', crew: 'clipboard-pen', wrk: 'user-check', att: 'clock-user', hse: 'vest', ptw: 'file-check', iss: 'traffic-cone', qc: 'clipboard-search', itp: 'clipboard-check', con: 'core',
-    prc: 'shopping-cart-simple', wh: 'warehouse', mrc: 'truck', rcn: 'chart-pie-slice', mc: 'excavator', mnt: 'wrench', rfi: 'question', trn: 'paper-plane-tilt', smt: 'package-check', mdr: 'stack', cad: 'ruler', cut: 'scissors',
-    sch: 'chart-gantt', la: 'calendar-check', fc: 'flag-checkered', rsk: 'warning', dly: 'cloud-rain', mtg: 'presentation-chart', pgp: 'floors', pln: 'map-trifold', gl: 'images', sp: 'door-open', hov: 'key', myu: 'key',
-    cc: 'wallet', co: 'swap', qt: 'calculator', rc: 'chart-bar', kpi: 'gauge', vnd: 'medal', wkr: 'newspaper', pf: 'buildings', ib: 'envelope-simple', apv: 'stamp', org: 'tree-structure', team: 'users', leave: 'airplane-tilt', ctr: 'folder-user', disc: 'shapes',
-    statement: 'receipt', contract: 'file-signature', letter: 'envelope-simple', minute: 'clipboard-text', design: 'blueprint', archive: 'archive', chore: 'check-square', alert: 'megaphone', rem: 'alarm', fine: 'gavel',
-    'v:intro': 'buildings', 'v:org': 'tree-structure', 'v:daily': 'clipboard-pen', 'v:hr': 'users-three', 'v:crew': 'users', 'v:dly': 'cloud-rain', 'v:admin': 'receipt', 'v:dcc': 'stack', 'v:cf': 'coins', 'v:cst': 'wallet', 'v:pf': 'buildings', 'v:pc': 'floors',
-    'v:sch': 'chart-gantt', 'v:rsk': 'warning', 'v:eng': 'question', 'v:qc': 'clipboard-search', 'v:site': 'truck', 'v:prc': 'shopping-cart-simple', 'v:wh': 'warehouse', 'v:rcn': 'chart-pie-slice', 'v:mc': 'excavator', 'v:mnt': 'wrench', 'v:vnd': 'medal', 'v:hse': 'vest', 'v:atn': 'clock-user'
+    tasks: 'list-checks', crew: 'hard-hat', wrk: 'users', att: 'clock', hse: 'shield-warning', ptw: 'shield-check', iss: 'warning', qc: 'clipboard-check', itp: 'clipboard-list', con: 'cube',
+    prc: 'package', wh: 'warehouse', mrc: 'truck', rcn: 'chart-rise', mc: 'excavator', mnt: 'wrench', rfi: 'question', trn: 'paper-plane-tilt', smt: 'file-check', mdr: 'files', cad: 'floor-plan', cut: 'cut-sheet',
+    sch: 'chart-gantt', la: 'list-checks', fc: 'chart-bar', rsk: 'warning', dly: 'cloud-rain', mtg: 'user-group', pgp: 'chart-bar', pln: 'map-spot', gl: 'image', sp: 'building', hov: 'house-check', myu: 'building',
+    cc: 'wallet', co: 'files-plus', qt: 'ruler', rc: 'money', kpi: 'gauge', vnd: 'star', wkr: 'newspaper', pf: 'squares-plus', ib: 'tray', apv: 'check-square', org: 'tree-structure', team: 'users', leave: 'paper-plane-tilt', ctr: 'folder-user', disc: 'shapes',
+    statement: 'file-text', contract: 'file-contract', letter: 'envelope-simple', minute: 'meeting', design: 'blueprint', archive: 'archive', chore: 'list-check', alert: 'megaphone', rem: 'alarm', fine: 'scales',
+    'v:intro': 'buildings', 'v:org': 'tree-structure', 'v:daily': 'calendar-dots', 'v:hr': 'user-group', 'v:crew': 'hard-hat', 'v:dly': 'cloud-rain', 'v:admin': 'folder', 'v:dcc': 'files', 'v:cf': 'money', 'v:cst': 'wallet', 'v:pf': 'squares-plus', 'v:pc': 'chart-line-up',
+    'v:sch': 'chart-gantt', 'v:rsk': 'warning', 'v:eng': 'question', 'v:qc': 'clipboard-check', 'v:site': 'shield-check', 'v:prc': 'package', 'v:wh': 'warehouse', 'v:rcn': 'cube', 'v:mc': 'excavator', 'v:mnt': 'wrench', 'v:vnd': 'star', 'v:hse': 'shield-check', 'v:atn': 'clock'
   };
   /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (vg…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
   const CATS = {
     fol: ['violet', 'bell', 'alert rem fine'],
-    fld: ['blue', 'hard-hat', 'dly apv tasks crew wrk gl iss'],
+    fld: ['blue', 'hard-hat-lamp', 'dly apv tasks crew wrk gl iss'],
     pln: ['indigo', 'calendar-dots', 'pgp sch la fc rsk mtg'],
     qhs: ['green', 'shield-check', 'qc itp con hse ptw'],
-    eng: ['teal', 'compass-tool', 'disc trn mdr rfi smt cad cut'],
-    res: ['amber', 'wall', 'prc mrc wh rcn mc mnt'],
-    fin: ['gold', 'coins', 'qt co cc ib vnd'],
-    ana: ['slate', 'presentation-chart', 'rc wkr kpi pf'],
-    hr: ['violet', 'users-three', 'att team ctr org leave'],
-    prj: ['slate', 'buildings', 'pln sp hov myu'],
+    eng: ['teal', 'drafting', 'disc trn mdr rfi smt cad cut'],
+    res: ['amber', 'cube', 'prc mrc wh rcn mc mnt'],
+    fin: ['gold', 'file-text', 'qt co cc ib vnd'],
+    ana: ['slate', 'chart-bar', 'rc wkr kpi pf'],
+    hr: ['violet', 'users', 'att team ctr org leave'],
+    prj: ['slate', 'building', 'pln sp hov myu'],
     etc: ['slate', 'squares-four', ''],
-    dfin: ['gold', 'file-signature', 'contract statement'],
+    dfin: ['gold', 'file-contract', 'contract statement'],
     dlet: ['violet', 'envelope-simple', 'letter minute'],
-    dtec: ['teal', 'compass-tool', 'design trn'],
+    dtec: ['teal', 'blueprint', 'design trn'],
     darc: ['slate', 'archive', 'archive chore'],
     vg1: ['blue', 'hard-hat', 'v:intro v:org v:daily v:hr v:crew v:atn v:dly'],
-    vg2: ['gold', 'coins', 'v:admin v:dcc v:cf v:cst v:pf'],
+    vg2: ['gold', 'money', 'v:admin v:dcc v:cf v:cst v:pf'],
     vg3: ['green', 'shield-check', 'v:pc v:sch v:rsk v:eng v:qc v:hse v:site v:prc v:wh v:rcn v:mc v:mnt v:vnd']
   };
   const catKeys = c => CATS[c][2].split(' ').filter(Boolean), SEC_H = {};

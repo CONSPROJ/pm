@@ -2,7 +2,7 @@
      صفحهٔ «رشته‌ها و نشان‌ها» (میز کار › فنی و مهندسی) هم همین فهرست را نشان می‌دهد و ویرایش می‌کند و رشتهٔ هر پیمانکار را تعیین می‌کند. */
   const DISC_SVG = {
     bolt:'lightning', wrench:'wrench',
-    beam:'crane-tower', facade:'grid-nine',
+    beam:'i-beam', facade:'grid-nine',
     brush:'paint-brush', brick:'wall',
     tree:'tree', lift:'elevator',
     drop:'drop', earth:'shovel',

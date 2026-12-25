@@ -55,7 +55,7 @@
       if(old) moDrop('askConfirmModal');
       const bg = moGone(document.createElement('div'));
       bg.id = 'askConfirmModal'; bg.className = 'modal-bg';
-      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">' + icon('clipboard-text') + '</span><b class="mc-title"></b></div>'
+      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">' + icon('meeting') + '</span><b class="mc-title"></b></div>'
         + '<div class="mc-text"></div><div class="mc-acts ac-col">'
         + opts.map((o, i) => '<button type="button" class="' + (o.main ? 'add' : 'mini') + '" data-ac="' + i + '">' + esc(o.t) + '</button>').join('')
         + '</div></div>';

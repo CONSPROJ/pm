@@ -181,7 +181,7 @@
   /* یک ردیف اعلان: آیکن رنگی، عنوان پررنگ، یک خط توضیح (نوع · کی · متن)، زمان؛ کلیک کل ردیف = رفتن به مورد */
   const FEED_KIND_LBL = {statement: 'صورت وضعیت', contract: 'قرارداد', design: 'سند طراحی', letter: 'نامه', minute: 'صورتجلسه', task: 'کار', daily: 'گزارش روزانه'};
   const FEED_SHORT = {nudge: 'تلنگر', mention: 'نام شما', comment: 'نظر', due: 'کار شما', missing: 'نقص گزارش', done: 'تکمیل', critical: 'بحرانی'};
-  const HSE_ICO = icon('vest');
+  const HSE_ICO = icon('shield-warning');
   function feedPartyOf(x){
     try{
       const g = x.goto || {}, k = String(g.kind || ''), id = String(g.id || '');
@@ -323,8 +323,8 @@
   const fpkIsCtr = n => { try{ return typeof window.isContractorName === 'function' ? window.isContractorName(n) : !!(window.avaOrg && window.avaOrg(n)); }catch(e){ return false; } };
   const fpkFace = n => (fpkIsCtr(n) && window.ctrAva) ? window.ctrAva(n) : avatarHtml(n, '', true);
   const FPK_ICO = {
-    exec: icon('hard-hat'),
-    minute: icon('clipboard-text'),
+    exec: icon('site'),
+    minute: icon('meeting'),
     site: HSE_ICO,
     news: icon('check'),
     doc: icon('file-text')};

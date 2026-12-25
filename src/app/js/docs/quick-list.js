@@ -149,15 +149,15 @@
      همان علامت دانلود. نام فایل در راهنمای دکمه می‌ماند. */
   /* نشان قالب فایل: مربع گرد کم‌رنگ با نقش ساده، کنارش فلش دانلود باریک */
   const DLF_I = {
-    pdf: {p:'file-pdf', h:'h-red'},
-    xls: {p:'file-xls', h:'h-green'},
-    doc: {p:'file-doc', h:'h-blue'},
-    ppt: {p:'file-ppt', h:'h-amber'},
-    img: {p:'file-image', h:'h-teal'},
-    cad: {p:'blueprint', h:'h-violet'},
-    zip: {p:'file-zip', h:'h-gold'},
-    vid: {p:'file-video', h:'h-indigo'},
-    any: {p:'file', h:'h-slate'}
+    pdf: {p:'ft-pdf', h:'red'},
+    xls: {p:'ft-xls', h:'green'},
+    doc: {p:'ft-doc', h:'blue'},
+    ppt: {p:'ft-ppt', h:'amber'},
+    img: {p:'ft-img', h:'teal'},
+    cad: {p:'ft-cad', h:'violet'},
+    zip: {p:'ft-zip', h:'gold'},
+    vid: {p:'ft-vid', h:'indigo'},
+    any: {p:'ft-any', h:'slate'}
   };
   const DLF_ARROW = icon('download-simple', 'dla');
   const DLF_EXT = {pdf:'pdf', xls:'xls', xlsx:'xls', xlsm:'xls', csv:'xls', ods:'xls', doc:'doc', docx:'doc', odt:'doc', rtf:'doc',
@@ -168,7 +168,7 @@
     const kinds = Array.from(new Set(L.map(a => DLF_EXT[String(a.ext || '').toLowerCase()] || '')));
     const k = kinds.length === 1 ? kinds[0] : '';
     const F = DLF_I[k] || DLF_I.any;
-    return icon(F.p, 'dlf ' + F.h)
+    return icon(F.p, 'dlf', F.h)
       + DLF_ARROW + (L.length > 1 ? '<em>' + toFa(L.length) + '</em>' : '');
   }
   function admDlBtnHtml(kind, r, cls){

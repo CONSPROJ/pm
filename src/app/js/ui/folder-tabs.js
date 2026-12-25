@@ -50,7 +50,7 @@
       [/حواله|امانت|خروج/, 'upload-simple'],
       [/گردش|سوابق|تاریخچه/, 'clock-counter-clockwise'],
       [/من$|من\b/, 'user'],
-      [/بازرسی|چک/, 'seal-check'],
+      [/بازرسی|چک/, 'clipboard-check'],
       [/انطباق|NCR|ایراد|خطر|حادثه/, 'warning'],
       [/تازه|جدید/, 'plus-circle'],
       [/درخواست/, 'tray'],

@@ -334,7 +334,7 @@
     const kOf = a => { const e = exOf(a); return /dwg|dxf/.test(e) ? 'cad' : ATT_KIND(e); };
     const side = '<aside class="arc-side">'
       + '<div class="arc-sg"><h6>نوع سند</h6>' + kinds.map(([k, t]) => '<button type="button" data-arck="' + k + '" class="arc-sf' + (k ? ' c-' + k : '') + (arc.k === k ? ' on' : '') + '"><i></i><span>' + t + '</span><em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
-      + (tyOpts.length > 2 ? '<div class="arc-sg"><h6>نوع فایل</h6>' + tyOpts.map(([t, l]) => '<button type="button" data-arctyb="' + t + '" class="arc-sf ft' + ((arc.t || '') === t ? ' on' : '') + '"><b class="arc-ft k-' + (t || 'all') + '">' + (t ? esc(l.slice(0, 4)) : icon('stack')) + '</b><span>' + l + '</span><em>' + toFa(t ? tc(t) : F.length) + '</em></button>').join('') + '</div>' : '')
+      + (tyOpts.length > 2 ? '<div class="arc-sg"><h6>نوع فایل</h6>' + tyOpts.map(([t, l]) => '<button type="button" data-arctyb="' + t + '" class="arc-sf ft' + ((arc.t || '') === t ? ' on' : '') + '"><b class="arc-ft k-' + (t || 'all') + '">' + (t ? esc(l.slice(0, 4)) : icon('files')) + '</b><span>' + l + '</span><em>' + toFa(t ? tc(t) : F.length) + '</em></button>').join('') + '</div>' : '')
       + '</aside>';
     const tools = '<div class="arc-tools"><label class="arc-q">' + CTX_I.search + '<input type="search" data-arcq placeholder="جست‌وجوی نام فایل، شماره، طرف…" value="' + esc(arc.q) + '"></label>'
       + '<label class="arc-so"><span>ترتیب</span><select data-arcso="1" data-nons="1" data-ui="sort">' + [['new', 'تازه‌ترین'], ['old', 'قدیمی‌ترین'], ['name', 'نام']].map(([v, l]) => '<option value="' + v + '"' + (S === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>'

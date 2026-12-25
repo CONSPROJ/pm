@@ -400,7 +400,7 @@
   window.fvMeta = window.fvMeta || {};
   const FVI_I = {
     d: icon('calendar-blank'),
-    fl: icon('stairs'),
+    fl: icon('floors'),
     s: icon('text-align-right')};
   function fvInfoHtml(M){
     const av = nm => { try{ return avatarHtml(nm, 'sm', true); }catch(e){ return ''; } };
