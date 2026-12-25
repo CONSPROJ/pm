@@ -304,20 +304,6 @@
   function ctrDiscOf(n){ try{ const c = ctrContactOf(n); return (c && c.d) || ''; }catch(e){ return ''; } }
   /* «مالک هم هست» روی کارت کسی که نوع اصلی‌اش مالک نیست */
   function ctOwnBadge(n){ return ctOwnBadge0(n); }
-  /* ردیف «نمایندهٔ پیمانکار · سرپرست کارگاه» زیر سرتیتر کارت پیمانکار */
-  function ctRepRow(n){
-    let c = {}; try{ c = ctrContactOf(n) || {}; }catch(e){}
-    try{ const t = ctrTypeOf(n); if(t && t !== 'ctr' && t !== 'sup') return ''; }catch(e){}
-    let ed = false; try{ ed = canAny('ctr.contact'); }catch(e){}
-    const L = ctrRepsOf(c).filter(x => x.n);
-    if(!L.length) return ed ? '<div class="ct-rep none">' + CTC_I.user + '<span><b>نماینده تعیین نشده</b><small>سرپرست کارگاه و نمایندگان را در «تماس» پرونده اضافه کنید</small></span><button type="button" class="mini" data-ctcedit="' + esc(n) + '">افزودن</button></div>' : '';
-    /* شماره‌ها در دکمهٔ «تماس» بالای کارت‌اند؛ اینجا فقط کیست و چه سمتی دارد */
-    return '<div class="ct-rep ct-reps"><small class="ct-rep-k">نمایندگان</small><span class="ct-rep-l">'
-      + L.slice(0, 4).map(x => '<span class="ct-rp"><span class="ct-rep-av">' + avatarHtml(x.n, 'sm', true) + '</span><span class="ct-rep-t"><b>' + esc(x.n) + '</b><small>' + esc(x.r || 'نماینده') + '</small></span></span>').join('')
-      + (L.length > 4 ? '<em>+' + toFa(L.length - 4) + '</em>' : '') + '</span>'
-      + (ed ? '<button type="button" class="ct-rep-ed" data-ctcedit="' + esc(n) + '" title="ویرایش نمایندگان" aria-label="ویرایش نمایندگان">' + icon('pencil-simple') + '</button>' : '') + '</div>';
-  }
-  window.ctRepRow = ctRepRow;
   function ctOwnBadge0(n){
     try{ const c = ctrContactOf(n) || {}; if(c.t === 'own') return '';
       if(c.ow || (window.unitsOfOwner && window.unitsOfOwner(n).length)) return '<em class="ct-ownb">مالک هم هست</em>'; }catch(e){}
@@ -665,18 +651,6 @@
       x.d = v('d') || todayShamsi();
       return x;
     }).filter(x => x.a && x.q > 0 && (x.o + x.k) > 0);
-  }
-  /* نمایش در کارت پیمانکار */
-  function ctPfViewHtml(name){
-    let c = null; try{ c = ctrContactOf(name); }catch(e){}
-    const L = (c && Array.isArray(c.pf)) ? c.pf : [];
-    if(!L.length) return '';
-    return '<div class="pf-view"><div class="pf-vh"><b>راندمان اکیپ</b><small>در روز کاری ۸ ساعته</small></div>'
-      + L.map(x => { const per = pfPer(x);
-          return '<div class="pf-vr"><span class="pf-va"><b>' + esc(x.a) + '</b>' + (x.nt ? '<small>' + esc(x.nt) + '</small>' : '') + '</span>'
-            + '<span class="pf-vc">' + (x.o ? toFa(x.o) + ' استادکار' : '') + (x.o && x.k ? ' + ' : '') + (x.k ? toFa(x.k) + ' کارگر' : '') + '</span>'
-            + '<span class="pf-vq"><b>' + pfFmt(x.q) + '</b> ' + esc(x.u || '') + '<small>' + (per ? 'هر نفر ' + pfFmt(per) : '') + '</small></span></div>'; }).join('')
-      + '</div>';
   }
   document.addEventListener('click', e => {
     const t = e.target; if(!t.closest) return;

@@ -145,9 +145,6 @@
   let ctrLooseC = {sig: '', m: null};
   /* آیا دو نام به یک طرف (پیمانکار/مشاور/…) اشاره دارند؟ — نام یکسان یا نام رسمی (ctrCanon) یکسان */
   function ctrSame(a, b){ if(!a || !b) return false; if(nameKey(a) === nameKey(b)) return true; try{ return nameKey(ctrCanon(a)) === nameKey(ctrCanon(b)); }catch(e){ return false; } }
-  /* پرکنندهٔ تنبل جاهای خالی پروندهٔ طرف (انبار، کیفیت، تغییرات…): داده یک بار خوانده و هر جا یک بار پر می‌شود */
-  async function fillSlots(attr, load, render){ const slots = Array.from(document.querySelectorAll('[data-' + attr + ']:not([data-done])')); if(!slots.length) return; try{ await load(); }catch(e){ return; }
-    slots.forEach(el => { el.dataset.done = '1'; let h = ''; try{ h = render(el.getAttribute('data-' + attr)); }catch(e){} if(h) el.innerHTML = h; }); }
   function ctrCanonLoose(v){
     const x = String(v || '').trim(); if(!x) return x;
     let c = x; try{ c = ctrCanon(canonicalName(x)) || x; }catch(e){}

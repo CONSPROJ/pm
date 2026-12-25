@@ -118,8 +118,3 @@
   window.pgSetFloors = pgSetFloors;
   window.pgSaveOne = (s, f, l, p) => pgSave(s, f, l, p);
   window.spL1 = spL1;
-  /* درصد پیشرفت روی کارت پیمانکار */
-  window.pgCtrHtml = c => {
-    const A = pg.a.filter(x => normName(x.c) === normName(c)); if(!A.length) return '';
-    return '<div class="pg-cc"><div class="rc-title">پیشرفت کار در محدوده</div>' + A.map(x => '<div class="pg-c"><span class="pg-cx"><b>' + esc(x.s) + '</b><small>' + (x.f.length ? x.f.map(f => { const fl = spFloors().find(y => y.key === f); return esc(fl ? fl.label : f); }).join('، ') : 'همهٔ طبقات') + '</small></span>' + pgBar(pgCtrPct(x.c, x.s)) + '</div>').join('') + '</div>';
-  };

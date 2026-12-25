@@ -445,22 +445,6 @@
     qcQT = setTimeout(() => { qc.q = v; qcRender().then(() => { const i = document.querySelector('#qcArea [data-qcq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }); }, 220);
   });
 
-  /* ---- پروندهٔ پیمانکار: کیفیت ---- */
-  function qcCtrSlot(name){ return '<div class="qc-ctr" data-qcctr="' + esc(name) + '"></div>'; }
-  function qcCtrFill(){
-    return fillSlots('qcctr', qcLoad, nm => {
-      const I = qc.irs.filter(r => qcSame(r.ctr, nm) && r.st !== QC_ST.cancel), NC = qc.ncrs.filter(n => qcSame(n.ctr, nm));
-      if(!I.length && !NC.length) return '';
-      const done = I.filter(r => r.insp), pass = done.length ? Math.round(100 * done.filter(r => r.st === QC_ST.ok).length / done.length) : null;
-      const open = NC.filter(n => n.st !== 'بسته');
-      return '<div class="pf-view"><div class="pf-vh"><b>کنترل کیفیت</b><small>' + toFa(I.length) + ' بازرسی · ' + toFa(NC.length) + ' NCR</small></div>'
-        + '<div class="qc-cs"><span><b>' + (pass == null ? '—' : toFa(pass) + '٪') + '</b><u>پذیرش در بازرسی</u></span><span><b class="' + (open.length ? 'bad' : '') + '">' + toFa(open.length) + '</b><u>NCR باز</u></span><span><b>' + toFa(I.filter(r => r.st === QC_ST.wait).length) + '</b><u>در انتظار</u></span></div>'
-        + open.slice(0, 4).map(n => '<div class="pf-vr"><span class="pf-va"><b>' + esc(String(n.desc || '').split('\n')[0].slice(0, 70)) + '</b><small dir="ltr">' + esc(n.no) + '</small></span><span class="pf-vc"></span><span class="pf-vq"><span class="qc-sev s' + QC_SEV.indexOf(n.sev || 'عمده') + '">' + esc(n.sev || 'عمده') + '</span></span></div>').join('')
-        + '</div>';
-    });
-  }
-  window.qcCtrFill = qcCtrFill;
-
   /* ---- گزارش کیفیت ---- */
   async function qcReportHtml(){
     await qcLoad(true);

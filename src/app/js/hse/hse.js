@@ -470,47 +470,6 @@
     return {ld: true, inc: M.filter(r => r.type === 'inc').length, uns: M.filter(r => r.type === 'act' || r.type === 'cond').length, near: M.filter(r => r.type === 'near').length, ev: M.filter(r => r.type !== 'fine').length, all: M.length, fineN: fines.length, amt: fines.reduce((t, r) => t + hseAmt(r), 0), open: open.length, late: open.filter(r => hseActLate(r)).length};
   };
   window.hseGoRep = () => { hrp.init = 0; hrp.ctr = ''; hrp.type = 'all'; try{ switchTab('view'); }catch(e){} setTimeout(() => { const k = document.querySelector('#viewKindCaps [data-kind="hse"]'); if(k){ k.hidden = false; k.click(); } }, 250); };
-  window.hseCtrSlot = name => '<div class="hse-ctr" data-hsectr="' + esc(name) + '"></div>';
-  window.hseCtrFill = async function(){
-    const slots = Array.from(document.querySelectorAll('[data-hsectr]:not([data-done])')); if(!slots.length) return;
-    try{ await hseLoad(); }catch(e){ return; }
-    const money = hseRepCan();
-    slots.forEach(el => {
-      el.dataset.done = '1'; const nm = el.dataset.hsectr, k = nameKey(nm);
-      const L = hseState.list.filter(r => nameKey(r.ctr || '') === k || (r.fine && r.fine.on && r.fine.target === 'پیمانکار' && nameKey(r.fine.name || '') === k))
-        .sort((a, b) => hseD(b.date).localeCompare(hseD(a.date)));
-      if(!L.length) return;
-      const inc = L.filter(r => r.type === 'inc'), fines = L.filter(r => r.fine && r.fine.on), open = L.filter(hseActOpen), late = open.filter(r => hseActLate(r));
-      const amt = fines.reduce((t, r) => t + hseAmt(r), 0);
-      let free = null; if(inc.length){ try{ free = daysSince(inc[0].date); }catch(e){} }
-      const show = open.concat(L.filter(r => !hseActOpen(r))).slice(0, 4);
-      el.innerHTML = '<div class="pf-view hse-cv"><div class="pf-vh"><b>ایمنی (HSE)</b><small>' + toFa(L.length) + ' گزارش' + (money ? ' · <button type="button" class="hse-cvl" data-hsecrep="' + esc(nm) + '">گزارش کامل ›</button>' : '') + '</small></div>'
-        + '<div class="qc-cs hse-cs"><span><b class="' + (inc.length ? 'bad' : '') + '">' + toFa(inc.length) + '</b><u>حادثه' + (free != null ? ' · ' + toFa(free) + ' روز بی‌حادثه' : '') + '</u></span>'
-        +   '<span><b>' + toFa(fines.length) + '</b><u>جریمه' + (money && amt ? ' · ' + toFa(amt.toLocaleString('en-US')) + ' ت' : '') + '</u></span>'
-        +   '<span><b class="' + (late.length ? 'bad' : '') + '">' + toFa(open.length) + '</b><u>اقدام باز' + (late.length ? ' · ' + toFa(late.length) + ' دیرکرد' : '') + '</u></span></div>'
-        + show.map(r => '<div class="hse-cr t-' + esc(r.type) + '"><em class="hr-ty t-' + esc(r.type) + '">' + esc(hseTypeT(r.type)) + '</em><span class="hse-crd"><b>' + esc(String(r.desc || '').split('\n')[0].slice(0, 80) || '—') + '</b><small>' + esc(toFa(r.date)) + (r.zone ? ' · <bdi>' + esc(r.zone) + '</bdi>' : '') + ' · <bdi dir="ltr">' + esc(toFa(r.code)) + '</bdi></small></span>'
-          + (String(r.action || '').trim() ? '<i class="hse-cst ' + (!hseActOpen(r) ? 'ok' : hseActLate(r) ? 'bad' : 'open') + '">' + esc(hseActTxt(r)) + '</i>' : '') + '</div>').join('')
-        + '</div>';
-      /* در کارت پیمانکار، ایمنی زبانهٔ خودش را دارد؛ در «خلاصه» فقط یک خط */
-      try{
-        const sp = el.closest('.ct-body') && el.closest('.ct-body').querySelector('.hr-split.ct2'), tabs = sp && sp.querySelector(':scope > .hr-tabs');
-        if(sp && tabs){
-          sp.querySelectorAll(':scope > .hr-pane[data-pane="hse"]').forEach(x => x.remove());
-          tabs.querySelectorAll(':scope > [data-hrtab="hse"]').forEach(x => x.remove());
-          const pane = document.createElement('div'); pane.className = 'hr-pane'; pane.dataset.pane = 'hse'; pane.appendChild(el); sp.appendChild(pane);
-          const bad = inc.length || late.length;
-          tabs.insertAdjacentHTML('beforeend', '<button type="button" data-hrtab="hse">ایمنی<i' + (bad ? ' class="bad"' : '') + '>' + toFa(L.length) + '</i></button>');
-          const sm = sp.querySelector(':scope > .hr-pane[data-pane="sum"]');
-          if(sm){ sm.querySelectorAll(':scope > .hse-sum').forEach(x => x.remove());
-            sm.insertAdjacentHTML('beforeend', '<button type="button" class="hse-sum" data-hsetab="1"><span class="hse-si">' + (typeof HSE_ICO !== 'undefined' ? HSE_ICO : '') + '</span><b>ایمنی (HSE)</b>'
-              + '<span class="' + (inc.length ? 'bad' : '') + '"><em>' + toFa(inc.length) + '</em> حادثه</span><span><em>' + toFa(fines.length) + '</em> جریمه</span>'
-              + '<span class="' + (late.length ? 'bad' : '') + '"><em>' + toFa(open.length) + '</em> اقدام باز' + (late.length ? ' · ' + toFa(late.length) + ' دیرکرد' : '') + '</span>'
-              + (free != null ? '<small>' + toFa(free) + ' روز بی‌حادثه</small>' : '') + '<i class="hse-sa">جزئیات ›</i></button>'); }
-        }
-      }catch(e){}
-    });
-  };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hsetab]'); if(!b) return; const sp = b.closest('.hr-split'); const t = sp && sp.querySelector(':scope > .hr-tabs > [data-hrtab="hse"]'); if(t) t.click(); });
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-hsecrep]'); if(!b) return;
     e.preventDefault(); e.stopPropagation();

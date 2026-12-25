@@ -503,22 +503,6 @@
     whQT = setTimeout(() => { wh.q = v; whRender().then(() => { const i = document.querySelector('#whArea [data-whq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }); }, 220);
   });
 
-  /* ---- پروندهٔ پیمانکار: مصالح تحویلی ---- */
-  function whCtrSlot(name){ return '<div class="wh-ctr" data-whctr="' + esc(name) + '"></div>'; }
-  function whCtrFill(){
-    return fillSlots('whctr', whLoad, nm => {
-      const same = v => ctrSame(v, nm);
-      const M = wh.moves.filter(m => (m.t === 'out' || m.t === 'loan' || m.t === 'ret') && (same(m.to) || same(m.from)));
-      if(!M.length) return '';
-      const sum = new Map(); M.forEach(m => m.lines.forEach(l => { const s = m.t === 'ret' ? -1 : 1; sum.set(l.c, (sum.get(l.c) || 0) + s * moneyNum(l.q)); }));
-      const loans = whLoansOpen().filter(x => same(x.m.to));
-      return '<div class="pf-view"><div class="pf-vh"><b>مصالح تحویلی از انبار</b><small>' + toFa(M.length) + ' سند' + (loans.length ? ' · ' + toFa(loans.length) + ' امانت باز' : '') + '</small></div>'
-        + Array.from(sum.entries()).filter(([, q]) => q).map(([c, q]) => { const it = whItem(c); return '<div class="pf-vr"><span class="pf-va"><b>' + esc(it ? it.n : c) + '</b><small dir="ltr">' + esc(c) + '</small></span><span class="pf-vc"></span><span class="pf-vq"><b>' + whFmt(q) + '</b> ' + esc((it && it.u) || '') + '</span></div>'; }).join('')
-        + '</div>';
-    });
-  }
-  window.whCtrFill = whCtrFill;
-
   /* ---- گزارش انبار ---- */
   async function whReportHtml(){
     await whLoad(true);

@@ -319,12 +319,4 @@
     clearTimeout(coQT); const v = e.target.value;
     coQT = setTimeout(() => { co.q = v; coRender().then(() => { const i = document.querySelector('#coArea [data-coq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }); }, 220);
   });
-  function coCtrSlot(name){ return '<div data-coctr="' + esc(name) + '"></div>'; }
-  function coCtrFill(){
-    return fillSlots('coctr', coLoad, nm => { const L = co.list.filter(x => qcSame(x.ctr, nm)); if(!L.length) return '';
-      const ok = L.filter(coOk), pend = L.filter(coOpen);
-      return '<div class="pf-view"><div class="pf-vh"><b>تغییرات و ادعاها</b><small>' + toFa(L.length) + ' مورد' + (pend.length ? ' · ' + toFa(pend.length) + ' در انتظار' : '') + '</small></div>'
-        + '<div class="qc-cs"><span><b>' + esc(arToman(ok.filter(x => x.t === 'co').reduce((a, x) => a + coAmt(x), 0))) + '</b><u>تغییرات تأییدشده (تومان)</u></span><span><b>' + esc(arToman(ok.filter(x => x.t === 'cl').reduce((a, x) => a + coAmt(x), 0))) + '</b><u>ادعای پذیرفته</u></span><span><b>' + toFa(ok.reduce((a, x) => a + coDays(x), 0)) + '</b><u>روز تمدید</u></span></div>'
-        + pend.slice(0, 3).map(x => '<div class="pf-vr"><span class="pf-va"><b>' + esc(x.title) + '</b><small dir="ltr">' + esc(x.no) + '</small></span><span class="pf-vc"></span><span class="pf-vq">' + esc(tmn(x.amt)) + '</span></div>').join('') + '</div>'; });
-  }
 

@@ -408,16 +408,6 @@
     return '<div class="spf">' + h + '</div>';
   }
   window.spwHtml = spwHtml;
-  /* کارهای یک پیمانکار در همهٔ فضاها (کارت پیمانکار): هر ردیف نمای کلی همان فضا را باز می‌کند */
-  window.spwCtrHtml = c => {
-    const k0 = normName(c), R = [];
-    spw.m.forEach((o, k) => { if(!o.c || normName(o.c) !== k0) return; const p = k.split('¦'); const x = spwPkg(p[0], p[1], p[2]); R.push(x); });
-    if(!R.length) return '';
-    R.sort((a, b) => (a.p >= 100) - (b.p >= 100) || b.p - a.p);
-    return '<div class="spw-cc"><div class="rc-title">کار در فضاهای پروژه <small>' + toFa(R.length) + ' مورد</small></div>' + R.slice(0, 12).map(x => { const sc = spwSched(x), q = spwN(x.o.q);
-      return '<button type="button" class="spw-cr" data-spwgo="' + esc(x.fk + '¦' + x.loc) + '">' + spwRing(x.p, 30) + '<span class="spw-ct"><b>' + esc(x.s) + '</b><small>' + esc([spwLocLb(x.fk, x.loc) + (x.loc ? ' · ' + floorLabel(x.fk) : ''), q ? spwF(q * x.p / 100) + ' از ' + spwF(q) + ' ' + (x.o.u || '') : ''].filter(Boolean).join(' · ')) + '</small></span>'
-        + '<span class="spw-cp"><b>' + toFa(Math.round(x.p)) + '٪</b>' + (sc ? '<em class="' + sc.cls + '">' + esc(sc.st) + '</em>' : '') + '</span></button>'; }).join('') + '</div>';
-  };
   document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-spwgo]'); if(!g) return; e.preventDefault(); e.stopPropagation(); const [fk, loc] = g.dataset.spwgo.split('¦'); window.spfOpen(fk, loc || ''); }, true);
   /* حضورِ شش ماه اخیر یک‌بار برای هر طبقه خوانده می‌شود */
   async function spwData(fk){

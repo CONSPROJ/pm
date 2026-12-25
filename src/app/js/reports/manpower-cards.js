@@ -30,50 +30,6 @@
   }
 
   /* پروفایل پیمانکار: همان کارت، در یک پنجرهٔ مستقل و کاملاً باز */
-  /* کارت پیمانکار را در هر تبی پیدا می‌کند؛ اگر داده در دست نباشد، خودش می‌گیرد.
-     نام‌های تطبیق‌داده‌شده («حسینی» ↔ «غیور حسینی») هم به هم وصل می‌شوند. */
-  async function findHrCard(name){
-    // ۱) همین صفحه
-    const inPage = Array.from(document.querySelectorAll('.hr-card'))
-      .find(c => sameEntity(c.dataset.hr || '', name));
-    if(inPage) return inPage;
-
-    // ۲) از دادهٔ موجود یا دادهٔ تازه
-    const d = lastDate || normDate(dateInput.value) || todayShamsi();
-    let dates = rangeCache.dates || null;
-    let adm = lastAdminDay;
-
-    /* پروندهٔ اداری همیشه لازم است: وقتی کارت از نمودار ماهانه باز
-       می‌شد، این هنوز خالی بود و کارت بی‌محتوا درمی‌آمد. */
-    if(!adm){
-      try{ const b = await fetchBundle(d); adm = b.admin; }catch(e){}
-    }
-    if(!dates) dates = rangeDates(d, 'month');
-
-    const build = (rws, dts) => {
-      const tmp = document.createElement('div');
-      const keepOnly = hrOnly; hrOnly = name;
-      try{ tmp.innerHTML = hrReportHtml(rws || [], adm, dts || [], d); }catch(e){ return null; }
-      finally{ hrOnly = keepOnly; }
-      return Array.from(tmp.querySelectorAll('.hr-card'))
-        .find(c => sameEntity(c.dataset.hr || '', name)) || null;
-    };
-
-    /* اول با آنچه در دست است، و اگر پیدا نشد با بازهٔ بازتر. یک
-       پیمانکار ممکن است در همین چند روز کار نکرده باشد ولی پرونده
-       داشته باشد. */
-    let hit = build((lastRows && lastRows.length) ? lastRows : [], dates);
-    if(hit) return hit;
-
-    /* و اگر نبود، یک ماه کامل را می‌خوانیم. پیمانکاری که فقط پروندهٔ
-       اداری دارد هم در همین ساخت کارت می‌گیرد. */
-    try{
-      const rc = await fetchRangeFor(name, d, 'month');
-      hit = build(rc.rows || [], rc.dates || dates);
-      if(hit) return hit;
-    }catch(e){}
-    return null;
-  }
 
   /* کارت یک پیمانکار برای یک بازهٔ دلخواه (امروز، ۷ یا ۳۰ روز) */
   document.addEventListener('click', e => {
@@ -94,9 +50,6 @@
   let hrIssuesCtx = null;       // موانع بازهٔ جاری برای کارت‌های پیمانکار
   /* یک درخواست در جریان برای هر کارت: پیش‌بارگیری با لمس و خودِ باز شدن کار را دوبار نمی‌کنند */
   const hrCardPending = new Map();
-  /* سرعت کارت پیمانکار: دریافت داده از لحظهٔ لمس شروع می‌شود، نه بعد از رها کردن انگشت */
-  document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-hrprof]'); const n = el && el.dataset.hrprof; if(!n) return;
-    try{ const t = ctrTypeOf(n); if(t === 'cons' || t === 'emp' || t === 'own') return; hrCardFor(n, 'month', todayShamsi()).catch(() => {}); }catch(err){} }, {capture: true, passive: true});
   function hrCardFor(name, mode, ref){
     const d0 = ref || lastDate || normDate(dateInput.value) || todayShamsi();
     const mk = name + '|' + mode + '|' + d0;
@@ -164,7 +117,7 @@
       if(!n || (n === last && Date.now() - lastAt < 5000)) return;
       last = n; lastAt = Date.now();
       try{ const t = ctrTypeOf(n); if(t === 'cons' || t === 'emp' || t === 'own') return; }catch(err){}
-      hrCardFor(n, 'month', todayShamsi()).catch(() => {});
+      ckCrewLoad(n, 'month').catch(() => {});
     };
     document.addEventListener('pointerdown', warm, {passive:true, capture:true});
     document.addEventListener('pointerover', e => { if(e.pointerType !== 'mouse') return; clearTimeout(warm.t); warm.t = setTimeout(() => warm(e), 160); }, {passive:true});
@@ -243,79 +196,6 @@
       cb.click();
     });
   }, true);
-  /* کارت «پیشرفت کار» زیر نمودار نیروی کارگاه (خلاصهٔ کارت پیمانکار؛ دسکتاپ و گوشی) */
-  const PRG_I = icon('chart-line-up');
-  function ctPrgChart(S){
-    /* محور افقی: زمان واقعی صورت‌وضعیت‌ها (نه فاصلهٔ برابر)؛ محور عمودی ۰ تا ۱۰۰٪؛ خط پله‌ای تجمعی با سطح زیرش */
-    const W = 600, H = 150;
-    const grid = [0, 25, 50, 75, 100].map(v => '<span class="prg-gl" style="bottom:' + v + '%"><u>' + toFa(v) + '٪</u></span>').join('');
-    if(!S || !S.length) return '<div class="prg-ch empty" dir="ltr"><div class="prg-pl">' + grid + '<div class="prg-emp" dir="rtl">' + PRG_I + '<b>هنوز داده‌ای نیست</b></div></div></div>';
-    const T = S.map(x => { const d = faToDate(x.dt); return d ? d.getTime() : NaN; });
-    const ok = T.every(isFinite);
-    const t0 = ok ? Math.min.apply(null, T) : 0, t1 = ok ? Math.max.apply(null, T) : S.length - 1;
-    const X = i => { const f = ok ? (t1 > t0 ? (T[i] - t0) / (t1 - t0) : 1) : (S.length > 1 ? i / (S.length - 1) : 1); return 18 + f * (W - 36); };
-    const Y = v => H - v / 100 * H;
-    let d = 'M' + X(0).toFixed(1) + ' ' + H;
-    S.forEach((x, i) => { d += ' L' + X(i).toFixed(1) + ' ' + (i ? Y(S[i - 1].pct) : H).toFixed(1) + ' L' + X(i).toFixed(1) + ' ' + Y(x.pct).toFixed(1); });
-    d += ' L' + (W - 6) + ' ' + Y(S[S.length - 1].pct).toFixed(1);
-    const area = d + ' L' + (W - 6) + ' ' + H + ' Z';
-    const dots = S.map((x, i) => '<i class="prg-dot' + (i === S.length - 1 ? ' last' : '') + '" style="left:' + (X(i) / W * 100).toFixed(2) + '%;bottom:' + x.pct.toFixed(2) + '%" title="' + esc(toFa(x.dt || '')) + ' · ' + toFa(Math.round(x.pct)) + '٪"></i>').join('');
-    const lb = [0, S.length - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => '<span style="left:' + (X(i) / W * 100).toFixed(2) + '%">' + esc(toFa(S[i].dt || ('#' + (i + 1)))) + '</span>').join('');
-    return '<div class="prg-ch" dir="ltr"><div class="prg-pl">' + grid
-      + '<div class="prg-in"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + area + '"/><path class="ln" d="' + d + '" vector-effect="non-scaling-stroke"/></svg>' + dots + '</div></div>'
-      + '<div class="prg-xl" dir="ltr">' + lb + '</div></div>';
-  }
-  window.ctPrgMount = function(body, name){
-    const pane = body && body.querySelector('.hr-pane[data-pane="sum"]');
-    const host = pane || body; if(!host || host.querySelector('.ct-prg')) return;
-    const box = document.createElement('div'); box.className = 'ct-prg';
-    box.innerHTML = '<div class="rc-title">' + PRG_I + '<span>پیشرفت کار</span><small>بر پایهٔ متره و برآورد و صورت‌وضعیت‌ها</small></div><div class="prg-b"><div class="prg-ld">در حال محاسبه…</div></div>';
-    const aw = pane && pane.querySelector(':scope > .att-wrap');
-    /* «مالی» و «پیشرفت» زبانه‌های همان کارت نمودار (نه کارت‌های جدا و تکراری) */
-    if(aw){
-      const sw = aw.querySelector('.att-sw');
-      if(sw && !sw.querySelector('[data-attv="fn"]')) sw.insertAdjacentHTML('beforeend', '<i class="att-sep" aria-hidden="true"></i><button type="button" data-attv="fn">مالی</button><button type="button" data-attv="pg">پیشرفت</button>');
-      const fn = document.createElement('div'); fn.className = 'att-v-fn';
-      const src = body.querySelector('.hr-pane[data-pane="fin"] .cf-box .cf-tr2'); const fb = src && src.closest('.cf-box');
-      /* ستون هر صورت‌وضعیت (مبلغ) با بخش پرداخت‌شده — با یک صورت‌وضعیت هم؛ روند تجمعی (اگر هست) کنارش */
-      const stBars = (function(){
-        const L = Array.from(body.querySelectorAll('.hr-pane[data-pane="fin"] .cf-sts > .cf-st')).map(st => {
-          const a = (st.querySelector('.cfs-amt b') || {}).textContent || '', m = /([\d۰-۹.,٫]+)\s*(میلیارد|میلیون|هزار)?/.exec(a);
-          const v = m ? parseFloat(toEn(m[1]).replace(/[,٬]/g, '').replace('٫', '.')) * (m[2] === 'میلیارد' ? 1e3 : m[2] === 'هزار' ? 1e-3 : 1) : 0;
-          const bi = st.querySelector('.cfs-bar i'), pc = bi ? parseFloat(bi.style.width) || 0 : 0;
-          return {no: (st.querySelector('.cfs-no') || {}).textContent || '', a: a.trim(), v, pc, st: (st.querySelector('.cfs-chip') || {}).textContent || '', cls: st.classList.contains('ok') ? 'ok' : st.classList.contains('bad') ? 'bad' : 'warn'}; }).filter(x => x.v > 0);
-        if(!L.length) return '';
-        const S = L.slice(0, 14).reverse(), mxv = Math.max.apply(null, S.map(x => x.v));
-        return '<div class="fn-sb"><div class="fn-sbh"><b>صورت‌وضعیت‌ها</b><span class="fn-lg"><i class="p"></i>پرداخت‌شده<i class="r"></i>مانده</span></div><div class="fn-cols">'
-          + S.map(x => '<div class="fn-c ' + x.cls + '" title="' + esc(x.no + ' · ' + x.a + ' · ' + x.st) + '"><em>' + esc(x.a) + '</em><span class="fn-b" style="height:' + Math.max(6, x.v / mxv * 100).toFixed(1) + '%"><i style="height:' + Math.min(100, x.pc).toFixed(1) + '%"></i></span><u>' + esc(x.no) + '</u></div>').join('')
-          + '</div></div>';
-      })();
-      fn.innerHTML = (stBars || fb) ? stBars + (fb ? fb.outerHTML : '') : '<div class="prg-ch empty"><div class="prg-pl"><div class="prg-emp">' + PRG_I + '<b>صورت‌وضعیت یا پرداختی ثبت نشده</b></div></div></div>';
-      const pg2 = document.createElement('div'); pg2.className = 'att-v-pg'; pg2.appendChild(box);
-      aw.appendChild(fn); aw.appendChild(pg2);
-      let sv = ''; try{ sv = localStorage.getItem('siteLogM.attv') || ''; }catch(e){}
-      if(sv === 'fn' || sv === 'pg') aw.dataset.v = sv;
-      /* عنوان کارت با زبانه عوض می‌شود */
-      const rt = aw.querySelector(':scope > .rc-title'), tn = rt && Array.from(rt.childNodes).find(x => x.nodeType === 3 && x.nodeValue.trim());
-      if(tn){ const sp = document.createElement('span'); sp.className = 'att-ttl'; tn.replaceWith(sp);
-        const TT = {fn: 'صورت‌وضعیت و پرداخت', pg: 'پیشرفت کار'}; const setT = () => { sp.textContent = TT[aw.dataset.v] || 'نیروی کارگاه'; aw.classList.toggle('att-nw', !!TT[aw.dataset.v]); };
-        setT(); new MutationObserver(setT).observe(aw, {attributes: true, attributeFilter: ['data-v']}); }
-    } else host.appendChild(box);
-    const fill = D => {
-      const b = box.querySelector('.prg-b'); if(!b) return;
-      if(!D || D.none){
-        const why = !D ? '' : D.none === 'ct' ? 'قراردادی به نام این پیمانکار ثبت نشده است.' : D.none === 'w' ? 'برای قراردادهای او هنوز صورت‌وضعیتی در «متره و برآورد» ثبت نشده است.' : 'برای تخصص‌های قراردادهای او هنوز متره و برآوردی ثبت نشده است.';
-        b.innerHTML = '<div class="prg-g"><div class="prg-k none"><span class="prg-ring" style="--p:0"><b>—</b></span><span><b>بدون داده</b><small>' + esc(why) + '</small></span></div>' + ctPrgChart(null) + '</div>';
-        return;
-      }
-      const pc = Math.round(D.pct * 10) / 10;
-      b.innerHTML = '<div class="prg-g"><div class="prg-k"><span class="prg-ring" style="--p:' + Math.round(D.pct) + '"><b>' + toFa(pc) + '<small>٪</small></b></span>'
-        + '<span><b>' + toFa(pc) + '٪ انجام شده</b><small>' + (D.money ? toFa(Math.round(D.C).toLocaleString('en-US')) + ' از ' + toFa(Math.round(D.E).toLocaleString('en-US')) + ' ریال برآورد' : 'نسبت مقدار اجراشده به مقدار برآورد') + ' · ' + toFa(D.series.length) + ' صورت‌وضعیت</small></span></div>'
-        + ctPrgChart(D.series) + '</div>'
-        + (D.parts.length > 1 || (D.parts[0] && D.parts[0].sub) ? '<div class="prg-ps">' + D.parts.slice(0, 6).map(x => '<div class="prg-p"><span class="prg-pn"><b>' + esc(x.lb) + '</b><small>' + esc(x.sub) + '</small></span><span class="prg-pb"><i style="width:' + x.pct.toFixed(1) + '%"></i></span><em>' + toFa(Math.round(x.pct)) + '٪</em></div>').join('') + '</div>' : '');
-    };
-    (window.ctrPrgData ? window.ctrPrgData(name) : Promise.resolve(null)).then(fill, () => fill(null));
-  };
   /* بستن فهرست بازه: با انتخاب، کلیک بیرون یا Escape */
   document.addEventListener('click', e => { const pk = e.target.closest && e.target.closest('.ct-rmenu [data-ctrange]');
     document.querySelectorAll('details.ct-rdd[open]').forEach(d => { if(pk ? d.contains(pk) : !d.contains(e.target)) d.removeAttribute('open'); });
