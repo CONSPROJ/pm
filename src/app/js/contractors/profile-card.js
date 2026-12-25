@@ -27,7 +27,7 @@
     setTimeout(() => { try{ ptbFill(name); }catch(e){} }, 0);
     return '<div class="ptb" data-ptb="' + esc(name) + '"><div class="rc-title">موانع مرتبط</div><div class="hr-note">در حال خواندن موانع…</div></div>';
   }
-  async function ptbFill(name){
+  async function ptbFind(name){
     const t = ctrTypeOf(name) || 'ctr';
     const names = new Set([name]); try{ aliasesOf(name).forEach(a => names.add(a)); }catch(e){}
     try{ const c = ctrContactOf(name); if(c && c.cn) names.add(c.cn); }catch(e){}
@@ -55,13 +55,16 @@
       const byDs = it.kind === 'طراحی' && (t === 'emp' || t === 'cons') && window.pjDesignSide && window.pjDesignSide() === t;
       if(byCtr || byTxt || byDs) act.push(it); })); }catch(e){}
     act.sort((x, y) => (y.open - x.open) || String(dayKey(faDateOf(y.date) || '')).localeCompare(String(dayKey(faDateOf(x.date) || ''))));
+    return {act, iss, issG: issGroup(iss, x => x.text, x => x.date_fa, x => x.zone)};
+  }
+  async function ptbFill(name){
+    const {act, iss, issG} = await ptbFind(name);
     const box = document.querySelector('[data-ptb="' + CSS.escape(name) + '"]'); if(!box) return;
     const nOpen = act.filter(x => x.open).length;
     const row = (cls, tx, sub, attr) => '<div class="hri-r ' + cls + '"' + (attr || '') + '><i></i><span>' + esc(tx || '—') + '</span><small>' + sub + '</small></div>';
     const actH = act.slice(0, 20).map(it => { const tr = taskById(it.task);
       return row('act' + (it.open ? ' open' : ' done') + (tr ? ' go' : ''), it.text, esc(toFa(faDate(faDateOf(it.date)) || '')) + (it.kind ? ' · ' + esc(it.kind) : '') + (tr ? ' · ' + esc(pick(tr,T.title) || '') : '') + ' · ' + (it.open ? 'باز' : 'رفع شده'),
         tr ? ' role="button" tabindex="0" data-ptbtask="' + esc(it.task) + '"' : ''); }).join('');
-    const issG = issGroup(iss, x => x.text, x => x.date_fa, x => x.zone);
     const issH = issG.slice(0, 30).map((g, i) => { const x = g.r; return row((i >= 6 ? 'more' : '') + (g.n > 1 ? ' rep' : ''), x.text, esc(toFa(faDate(x.date_fa) || x.date_fa || '')) + (x.zone ? ' · ' + esc(x.zone) : '') + (x.engineer ? ' · ' + esc(x.engineer) : '') + issRepHtml(g)); }).join('');
     box.innerHTML = '<div class="rc-title">موانع مرتبط<span class="n' + (nOpen ? ' bad' : '') + '">' + toFa(act.length + issG.length) + '</span></div>'
       + (!act.length && !iss.length ? '<div class="hr-note">در شش ماه اخیر مانعی مربوط به «' + esc(name) + '» ثبت نشده است. ✓</div>'
@@ -95,21 +98,13 @@
     const t = ctrTypeOf(name) || 'ctr', D = ctPartyDocs(name), S = ctPartyStints(name);
     const c = (function(){ try{ return ctrContactOf(name) || {}; }catch(e){ return {}; } })();
     const now = S.filter(x => x.open).sort((p, q) => (q.days || 0) - (p.days || 0));
-    /* کارفرما: صورت وضعیت‌ها و قراردادهایی که در مرحلهٔ «بررسی کارفرما» هستند هم «الان نزد او»ند */
-    if(t === 'emp'){ try{ (adminAll || []).forEach(a => { if((a.kind !== 'statement' && a.kind !== 'contract') || !a.row) return;
-      if(String(pick(a.row,AD.review) || '') !== 'بررسی کارفرما') return;
-      let dd = null; try{ dd = rvEmployerDays(a.row); }catch(e){}
-      now.push({kind: a.kind, row: a.row, id: pick(a.row,AD.id), open: true, days: dd, lim: [7, 14],
-        t: a.kind === 'statement' ? 'صورت وضعیت ' + (pick(a.row,AD.sNo) ? toFa(pick(a.row,AD.sNo)) + ' — ' : '') + (pick(a.row,AD.sParty) || pick(a.row,AD.sName) || '') : (pick(a.row,AD.cTitle) || 'قرارداد') + (pick(a.row,AD.cParty) ? ' — ' + pick(a.row,AD.cParty) : ''),
-        no: a.kind === 'contract' ? (pick(a.row,AD.cNo) || '') : '', st: 'بررسی کارفرما'}); }); }catch(e){}
-      now.sort((p, q) => (q.days || 0) - (p.days || 0)); }
     const done = S.filter(x => !x.open && x.days != null);
     const avg = done.length ? Math.round(done.reduce((p, x) => p + x.days, 0) / done.length) : null;
     const R = {A:0, B:0, C:0, D:0}; S.forEach(x => { if(x.res === 'IFC') R.A++; else if(R[x.res] != null) R[x.res]++; });
     const rTot = R.A + R.B + R.C + R.D;
     const okPct = rTot ? Math.round((R.A + R.B) / rTot * 100) : null;
     const tone = x => (x.lim && x.days != null) ? (x.days > x.lim[1] ? 'bad' : x.days > x.lim[0] ? 'warn' : 'ok') : '';
-    const them = t === 'emp' ? 'آن‌ها' : 'او';
+    const them = 'او';
     /* پروندهٔ اسناد: همان سازندهٔ کارت پیمانکار، به‌اضافهٔ اسنادی که به هر شکل به این طرف مربوط‌اند */
     const KEY = {contracts:'contract', statements:'statement', letters:'letter', minutes:'minute', designs:'design'};
     const list = key => (adminAll || []).filter(x => x.kind === KEY[key]).map(x => x.row);
@@ -140,8 +135,7 @@
     const res = rTot ? '<div class="rc-title">نتیجهٔ بررسی‌ها<span class="n">' + toFa(rTot) + '</span></div><div class="ptx-res">'
       + '<div class="ptx-rbar">' + ['A','B','C','D'].filter(k => R[k]).map(k => '<span class="r-' + k + '" style="flex:' + R[k] + '" title="' + k + ': ' + toFa(R[k]) + '"></span>').join('') + '</div>'
       + '<div class="ptx-rl">' + [['A','تأیید'],['B','مشروط'],['C','اصلاح'],['D','رد']].map(([k, l]) => '<span class="r-' + k + '"><i></i>' + l + ' <b>' + toFa(R[k]) + '</b></span>').join('') + '</div></div>' : '';
-    const ownH = (t === 'emp' ? ctEmpTeamHtml(name) : ctPeopleHtml(c)) + (window.spOwnerHtml ? window.spOwnerHtml(name) : '');
-    const shPane = t === 'emp' ? ctEmpSharesHtml(name) : '';
+    const ownH = ctPeopleHtml(c) + (window.spOwnerHtml ? window.spOwnerHtml(name) : '');
     const sumPane = '<div class="cf">' + ownH + ptbSlot(name) + nowH + res
       + (P.feed ? '<div class="rc-title">آخرین اسناد<span class="n">' + toFa(P.feedRows.length) + '</span></div>' + P.feed : '')
       + '</div>';
@@ -154,14 +148,12 @@
       +   '<div class="hr-tabs" role="tablist">'
       +     '<button type="button" class="on" data-hrtab="sum">خلاصه' + (now.length ? '<i' + (now.some(x => tone(x) === 'bad') ? ' class="bad"' : '') + '>' + toFa(now.length) + '</i>' : '') + '</button>'
       +     '<button type="button" data-hrtab="docs">اسناد<i>' + toFa(nDocs) + '</i></button>'
-      +     (shPane ? '<button type="button" data-hrtab="sh">کارفرمایان و سهام</button>' : '')
       +   '</div>'
       +   '<div class="hr-pane on" data-pane="sum">' + sumPane + '</div>'
       +   '<div class="hr-pane" data-pane="docs">' + docPane + '</div>'
-      +   (shPane ? '<div class="hr-pane" data-pane="sh">' + shPane + '</div>' : '')
       + '</div>';
   }
-  /* کارفرما یک طرف است با چند نفر: همهٔ «صاحب‌کار»ها کنار هم، بعد تیم کارفرما (پرونده‌ها و کاربرانِ سمت‌های کارفرما) */
+  /* برای کارت کارفرما (js/contractors/emp-card.js). کارفرما یک طرف است با چند نفر: همهٔ «صاحب‌کار»ها کنار هم، بعد تیم کارفرما (پرونده‌ها و کاربرانِ سمت‌های کارفرما) */
   function ctEmpParts(){
     const own = [], team = [], seen = new Set();
     try{ ctrContacts.forEach(c => { if(!c || !c.name || c.t !== 'emp') return; const k = normName(c.name); if(seen.has(k)) return; seen.add(k);
@@ -170,38 +162,6 @@
     try{ (peopleRows || []).forEach(p => { if(!p || !p.name || p.active === false) return; const k = normName(p.name); if(seen.has(k)) return;
       let I = null; try{ I = ogPersonInfo(p.name); }catch(e){} if(!I || I.side !== 'emp') return; seen.add(k); team.push({n: p.name, ro: I.rl || 'تیم کارفرما', user: true}); }); }catch(e){}
     return {own, team};
-  }
-  function ctEmpTeamHtml(name){
-    const {own, team} = ctEmpParts(); if(!own.length && !team.length) return '';
-    const row = x => '<div class="cpp-r"' + (x.file ? ' data-hrprof="' + esc(x.n) + '" role="button" tabindex="0"' : '') + '><i class="cpp-av">' + avatarHtml(x.n, 'sm', true) + '</i><span><b>' + esc(x.n) + '</b><small>' + esc(x.ro) + '</small></span>'
-      + (x.sh ? '<em>' + toFa(x.sh) + '٪</em>' : '') + '</div>';
-    /* نیروی هر کارفرما (طبق چارت) زیر نام خودش؛ بقیه «تیم کارفرما» */
-    const by = new Map(), rest = [];
-    team.forEach(x => { let B = null; try{ B = window.ogBoss && ogBoss(x.n); }catch(e){} const o = B && own.find(z => normName(z.n) === normName(B.n)); if(o){ if(!by.has(o.n)) by.set(o.n, []); by.get(o.n).push(x); } else rest.push(x); });
-    if(by.size){
-      return '<div class="cpp emp-t">'
-        + '<div class="rc-title">کارفرمایان و نیروی هر کدام<span class="n">' + toFa(own.length) + '</span></div>'
-        + own.map(o => { const L = by.get(o.n) || []; return '<div class="emp-og' + (normName(o.n) === normName(name) ? ' me' : '') + '"><div class="emp-ogh" data-hrprof="' + esc(o.n) + '" role="button" tabindex="0">' + avatarHtml(o.n, 'sm', true) + '<span><b>' + esc(o.n) + '</b><small>' + esc(o.ro || 'کارفرما') + (o.sh ? ' · ' + toFa(o.sh) + '٪' : '') + '</small></span>' + (L.length ? '<em>' + toFa(L.length) + ' نفر</em>' : '') + '</div>'
-          + (L.length ? '<div class="cpp-l">' + L.map(row).join('') + '</div>' : '') + '</div>'; }).join('')
-        + (rest.length ? '<div class="rc-title">تیم مشترک کارفرما<span class="n">' + toFa(rest.length) + '</span></div><div class="cpp-l">' + rest.map(row).join('') + '</div>' : '')
-        + '</div>';
-    }
-    return '<div class="cpp emp-t">'
-      + (own.length ? '<div class="rc-title">کارفرمایان<span class="n">' + toFa(own.length) + '</span></div><div class="emp-own">' + own.map(x => '<span class="emp-o' + (normName(x.n) === normName(name) ? ' me' : '') + '"' + ' data-hrprof="' + esc(x.n) + '">' + avatarHtml(x.n, '', true) + '<b>' + esc(x.n) + '</b><small>' + esc(x.ro) + (x.sh ? ' · ' + toFa(x.sh) + '٪' : '') + '</small></span>').join('') + '</div>' : '')
-      + (team.length ? '<div class="rc-title">تیم کارفرما<span class="n">' + toFa(team.length) + '</span></div><div class="cpp-l">' + team.map(row).join('') + '</div>' : '')
-      + '</div>';
-  }
-  function ctEmpSharesHtml(name){
-    const {own} = ctEmpParts();
-    if(!own.length) return '<div class="esh-empty"><span class="ict l esh-eic">' + icon('chart-pie-slice') + '</span><b>هنوز سهم کارفرمایی ثبت نشده</b><small>در پروندهٔ هر کارفرما «جایگاه» را «صاحب‌کار» بگذارید و درصد سهمش را در بخش «سهام» بنویسید؛ نمودار سهم‌ها همین‌جا ساخته می‌شود.</small></div>';
-    const tot = own.reduce((t, x) => t + x.sh, 0), amt = own.reduce((t, x) => t + x.sa, 0);
-    let ed = false; try{ ed = canAny('ctr.contact'); }catch(e){}
-    return '<div class="cf emp-sh"><div class="rc-title">سهم کارفرمایان<span class="n">' + toFa(own.length) + '</span><small style="margin-inline-start:auto;font-weight:600;color:var(--muted)">جمع ' + toFa(Math.round(tot * 100) / 100) + '٪' + (amt ? ' · ' + esc(shTmn(amt)) : '') + '</small></div>'
-      + '<div class="esh-bar">' + own.filter(x => x.sh).map((x, i) => '<i style="flex:' + x.sh + ';--h:' + ((i * 67) % 360) + '" title="' + esc(x.n) + ' ' + toFa(x.sh) + '٪"></i>').join('') + (tot < 100 ? '<i class="rest" style="flex:' + (100 - tot) + '" title="تعریف‌نشده"></i>' : '') + '</div>'
-      + own.slice().sort((a, b) => b.sh - a.sh).map((x, i) => '<div class="esh-r"><i class="esh-av">' + avatarHtml(x.n, 'sm', true) + '</i><span><b>' + esc(x.n) + '</b><small>' + esc([x.sn, x.sa ? shTmn(x.sa) : ''].filter(Boolean).join(' · ') || x.ro) + '</small></span>'
-        + '<em>' + (x.sh ? toFa(x.sh) + '٪' : '—') + '</em>' + (ed ? '<button type="button" class="mini" data-ctcedit="' + esc(x.n) + '">ویرایش</button>' : '') + '</div>').join('')
-      + (tot > 100 ? '<div class="hr-note bad">جمع سهم‌ها از ۱۰۰٪ بیشتر است.</div>' : '')
-      + '</div>';
   }
   document.addEventListener('click', e => {
     const k = e.target.closest && e.target.closest('[data-ptxk]'); if(!k) return;
@@ -292,8 +252,8 @@
     const b = tabs && tabs.querySelector('[data-hrtab="sum"]'); if(!b || b.dataset.ppnm) return; b.dataset.ppnm = '1';
     const t = Array.from(b.childNodes).find(n => n.nodeType === 3 && n.nodeValue.trim() === 'خلاصه'); if(t) t.nodeValue = 'شاخص‌ها';
   }
-  /* نمای کلی کارفرما و مشاور/طراح: همان قالب نمای کلی پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
-     کارفرما: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها. مشاور/طراح: زمان بررسی، نتیجه‌ها، صف، چرخهٔ اصلاح، تحویل رشته‌ها */
+  /* نمای کلی مالک و مشاور/طراح: همان قالب نمای کلی پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
+     مالک: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها. مشاور/طراح: زمان بررسی، نتیجه‌ها، صف، چرخهٔ اصلاح، تحویل رشته‌ها */
   const PX_DIM = {
     emp: [['resp', 'پاسخ‌گویی', 'var(--hs-violet)'], ['pay', 'پرداخت', 'var(--hs-gold)'], ['obl', 'تعهدات', 'var(--hs-blue)']],
     cons: [['speed', 'سرعت بررسی', 'var(--hs-violet)'], ['qual', 'نتیجهٔ بررسی', 'var(--hs-green)'], ['queue', 'صف فعلی', 'var(--hs-red)'], ['dlv', 'تحویل نقشه‌ها', 'var(--hs-blue)']]
@@ -401,7 +361,7 @@
     h += '</div></div></div>';
     return h;
   }
-  /* زبانهٔ «نمای کلی» برای کارفرما و مشاور، مثل پیمانکار */
+  /* زبانهٔ «نمای کلی» برای مالک و مشاور */
   function pxMount(body, name, open){
     const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
     const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
@@ -442,8 +402,8 @@
     if(!nm0) return;
     name = nm0;
     try{ window.sbRecent && window.sbRecent({t: 'c', n: name}); }catch(e){}
-    /* پیمانکار و تأمین‌کننده کارت خودشان را دارند (js/contractors/ctr-card.js) */
-    if(!ckIsParty(ckT(() => ctrTypeOf(name), ''))){ ckcOpen(name); return; }
+    /* کارت تازه (js/contractors/ctr-card.js) برای هر نوعی جز آن‌ها که هنوز کارت قبلی دارند */
+    if(!ckIsOld(ckT(() => ctrTypeOf(name), ''))){ ckcOpen(name); return; }
     const old = document.getElementById('ctProfModal');
     if(old) moDrop('ctProfModal');
 
@@ -504,7 +464,7 @@
       try{ const ty = tyD || 'ctr', w0 = String(ctrTypeLabel(ty)).split(/[\s\/]+/)[0], sm = m.querySelector(':scope > small');
         if(sm && w0 && sm.textContent.indexOf(w0) !== -1) sm.remove(); }catch(e){}
     };
-    /* کارفرما، مشاور و مالک گزارش کارگاهی ندارند: کارت بی‌درنگ ساخته می‌شود */
+    /* مشاور و مالک گزارش کارگاهی ندارند: کارت بی‌درنگ ساخته می‌شود */
     const hd = bg.querySelector('.mc-head'), mt = bg.querySelector('.mc-title'), body = bg.querySelector('.ct-body');
     try{ hd.insertAdjacentHTML('afterbegin', ctAvaHtml(name)); mt.insertAdjacentHTML('beforeend', '<small>' + esc(ctrRoleLabel(name)) + '</small>' + (ctOwnBadge(name) || '')); }catch(e){}
     body.classList.add('ct-ready'); body.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '');

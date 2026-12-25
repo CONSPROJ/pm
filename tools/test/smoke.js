@@ -26,7 +26,14 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         if(!b.querySelector('.ckc-cl') || !b.querySelector('.ckc-mb')) return 'کارت پیمانکار بی‌خلاصه'; const tab = async k => { m.querySelector('[data-ckct="' + k + '"]').click(); await w(500); };
         await tab('men'); if(/حضوری ثبت نشده/.test(b.textContent) || !b.querySelector('.ckc-bs.big i:not(.z)') || !b.querySelector('.ckc-dl2 > div')) return 'کارت پیمانکار گزارش‌هایش را نشان نمی‌دهد';
         await tab('fin'); if(!b.querySelector('.ckc-tr1')) return 'کارت پیمانکار صورت وضعیت‌هایش را نشان نمی‌دهد'; await tab('docs'); if(!b.querySelector('.ckc-dc:not(.no)')) return 'کارت پیمانکار اسنادش را نشان نمی‌دهد'; return ''; });
-      if(ct) errs.push('ctr-card: ' + ct); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
+      if(ct) errs.push('ctr-card: ' + ct); 
+      /* کارت کارفرما: صف تصمیم‌ها، یادآوری واقعی و زبانه‌ها */
+      const em = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), E = 'شرکت توسعهٔ آریا'; empHolderNames = () => [listNames().find(n => nameKey(n) !== nameKey(activeUserName()))];
+        adminAll.filter(x => x.kind === 'statement' && pick(x.row, AD.review) === 'بررسی کارفرما').forEach((x, i) => { x.row.rvCSent = faAddDays(todayShamsi(), i ? -2 : -40); }); openContractorProfile(E); await w(900);
+        const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !b.querySelector('.cke-q .ag i') || !b.querySelector('.ckc-mb')) return 'صف تصمیم‌ها یا پول نیست';
+        const R = b.querySelector('[data-ckerm]'); if(R) R.click(); else if(!nudgeCache.rows.some(x => /^یادآوری: /.test(pick(x, N.msg)))) return 'دکمهٔ یادآوری نیست'; await w(1200);   /* گوشی پس از دسکتاپ: یادآوری امروز پیش‌تر رفته */ if(b.querySelector('[data-ckerm]') || !b.querySelector('.cke-q .ckc-bt:disabled')) return 'یادآوری فرستاده نشد';
+        for(const k of ['ok', 'fin', 'docs', 'men', 'log']){ m.querySelector('[data-ckct="' + k + '"]').click(); await w(400); if(b.textContent.trim().length < 40) return 'زبانهٔ ' + k + ' خالی است'; } return ''; });
+      if(em) errs.push('emp-card: ' + em); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
     /* ویرایش پرداخت‌های صورت وضعیت — ذخیرهٔ واقعی (بدنهٔ PATCH) و بازتاب در کارت؛ پرداخت قدیمی بی‌تاریخ نباید گم شود */
     if(dev === 'desktop'){ const PB = []; const onR = r => { if(r.method() === 'PATCH' && /statements\?id=eq\.1\b/.test(r.url())) try{ PB.push(JSON.parse(r.postData() || '{}')); }catch(e){} }; p.on('request', onR);
       const H = '[data-scope="admin"][data-id="1"]';

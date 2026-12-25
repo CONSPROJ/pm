@@ -5,7 +5,7 @@
   /* تاریخ کوتاه: «۴ دی»؛ سال فقط وقتی سال جاری نیست */
   const ckDay = v => { const p = ckT(() => faParts(v)); if(!p || !p[1]) return ''; const y = faParts(todayShamsi())[0]; return toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] + (p[0] === y ? '' : ' ' + toFa(p[0])); };
   const ckIn = (v, t) => { const n = tfLeft(v); return n == null ? '' : n < 0 ? toFa(-n) + ' روز گذشته' : n === 0 ? 'امروز' : n > 60 ? 'تا ' + ckDay(v) : toFa(n) + (t || ' روز'); };
-  const ckIsParty = t => t === 'cons' || t === 'emp' || t === 'own';
+  const ckIsOld = t => t === 'cons' || t === 'own';
   const ckId = r => String(pick(r, AD.id) || '');
 
   /* قراردادها: هر قرارداد با الحاقیه‌هایش یک ردیف */
@@ -114,6 +114,7 @@
       else add(dt, 'doc', g.kd === 'letter' ? 'envelope-simple' : g.kd === 'minute' ? 'users' : 'compass', esc(toFa(g.kd === 'letter' ? (g.tk === 'letter-in' ? 'نامه رسید: ' : 'نامه فرستاده شد: ') + (pick(r, AD.lSubject) || '') : g.kd === 'minute' ? 'جلسه: ' + mnTitleOf(r, 70) : 'نقشه: ' + dsTitle(r))), '', at); }));
     D.W.forEach(w => { if(w.p >= 100 && w.e) add(w.e, 'work', 'check', esc(w.t) + ' تمام شد', w.pl, w.at); });
     if(X){ X.iss.forEach(x => add(x.date, 'work', 'warning', esc(x.t || 'ایراد'), x.no || '', '')); X.ch.forEach(x => add(x.d || x.date, 'fin', 'path', esc(x.title || 'تغییر'), x.st, '')); }
+    (D.ev || []).forEach(e => add(e.d, e.k, e.ic, e.t, e.s, e.at));
     D.gen.forEach(f => add(f.d, 'doc', 'file', esc(f.t), f.ty || '', ''));
     return E.sort((a, b) => dayKey(b.d).localeCompare(dayKey(a.d)));
   }

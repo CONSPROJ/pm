@@ -1,4 +1,12 @@
 /* صحنه‌های مشترک آزمون‌های ظاهر (overlap.js، ux.js): [نام، کاری که صفحه را به آن حالت می‌برد، ریشهٔ سنجش (اختیاری)]. کارت یا پنجرهٔ تازه این‌جا اضافه شود. */
+/* کارت کارفرما با صف واقعی: موردهای در مهلت و گذشته، نماینده، تعهد جلسه. تابع با متن خودش به مرورگر می‌رود، پس زبانه و مرحله در متنش نوشته می‌شود */
+const empScene = (tab, st) => new Function(`const E = 'شرکت توسعهٔ آریا', c = ctrContactOf(E);
+  Object.assign(c, {em: 1, sh: 60, c: 'آرش کاظمی', p: ['02188776655'], r: [{n: 'آرش کاظمی', r: 'نمایندهٔ تام‌الاختیار کارفرما در پروژه', p: '09121112233'}, {n: 'مینا نادری', r: 'مدیر مالی', p: '09124445566'}]});
+  empHolderNames = () => [listNames()[2]];
+  adminAll.filter(x => x.kind === 'statement' && pick(x.row, AD.review) === 'بررسی کارفرما').forEach((x, i) => { x.row.rvCSent = faAddDays(todayShamsi(), -[22, 17, 11, 5, 4, 2, 60][i % 7]); });
+  adminAll.filter(x => x.kind === 'minute').slice(0, 3).forEach((x, i) => { x.row['مسئول'] = E; x.row['تاریخ اقدام'] = faAddDays(todayShamsi(), [-6, 8, 16][i]); x.row['انجام شده'] = ''; });
+  ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
+  openContractorProfile(E); ${tab ? `setTimeout(() => ckTab('${tab}'), 900);` : ''}`);
 const SCENES = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
@@ -86,9 +94,9 @@ const SCENES = [
   ['ctr-card-docs', () => { openContractorProfile('پیمانکار حسینی'); setTimeout(() => ckTab('docs'), 900); }, '#ctProfModal'],
   ['ctr-card-men', () => { openContractorProfile('پیمانکار حسینی'); setTimeout(() => ckTab('men'), 900); }, '#ctProfModal'],
   ['ctr-card-log', () => { openContractorProfile('پیمانکار حسینی'); setTimeout(() => ckTab('log'), 900); }, '#ctProfModal'],
-  /* کارت کارفرما و مشاور (نوع ثبت‌شده در پرونده؛ دادهٔ mock) */
-  ['client-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'شرکت توسعهٔ آریا'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
-  ['cons-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'مهندسین مشاور پارس طرح'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); }, 600); }, '#ctProfModal'],
+  /* کارت کارفرما در هر زبانه و هر مرحلهٔ پروژه، و کارت مشاور (نوع ثبت‌شده در پرونده؛ دادهٔ mock) */
+  ...[['emp-card', ''], ['emp-card-ok', 'ok'], ['emp-card-fin', 'fin'], ['emp-card-docs', 'docs'], ['emp-card-men', 'men'], ['emp-card-log', 'log'], ['emp-card-start', '', 'طراحی تفصیلی و اجرایی (فاز ۲)'], ['emp-card-end', '', 'تحویل موقت']].map(([n, tab, st]) => [n, empScene(tab, st), '#ctProfModal']),
+  ['cons-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'مهندسین مشاور پارس طرح'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
   /* کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
   ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', '5'); }, 500); }, '#deckModal'],
   ['person-card', () => { switchTab('home'); setTimeout(() => { window.openProfile ? openProfile('آقای بهرام نیک‌پور') : 0; }, 300); }, '#profileModal'],
