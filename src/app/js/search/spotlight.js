@@ -11,7 +11,7 @@
       search:icon('magnifying-glass'),
       ctr:icon('hard-hat'),
       st:icon('file-text'),
-      ct:icon('handshake'),
+      ct:icon('file-signature'),
       lt:icon('envelope-simple'),
       mn:icon('clipboard-text'),
       dz:icon('compass-tool'),

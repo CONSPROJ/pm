@@ -136,7 +136,7 @@
     design: icon('blueprint'),
     statement: icon('receipt'),
     letter: icon('envelope-simple'),
-    contract: icon('handshake'),
+    contract: icon('file-signature'),
     file: icon('paperclip')};
   const IB_FI = {
     in: icon('tray'),

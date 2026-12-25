@@ -79,6 +79,7 @@
   /* دسته‌بندی میز کار بر اساس نوع کار (مثل نرم‌افزارهای مدیریت پروژهٔ ساخت):
      اجرا ← کیفیت و ایمنی ← تدارکات و انبار ← قرارداد و هزینه ← پایش پروژه ← نیروی انسانی ← فضا و نقشه */
   const WS_GRP = [
+    {k:'fol', t:'پیگیری و هماهنگی', d:'ابلاغ، یادآورها و جریمه‌ها'},   /* ردیف‌هایش ابزارند، نه بخش: h3FolTools */
     {k:'fld', t:'کارگاه', d:'فعالیت‌ها، گزارش روزانه، حضور نیرو، تأخیرات و تصاویر'},
     {k:'pln', t:'برنامه‌ریزی', d:'زمان‌بندی، برنامهٔ سه‌هفته‌ای، پیش‌بینی، ریسک و جلسات'},
     {k:'qhs', t:'کیفیت و ایمنی', d:'کنترل کیفیت، ITP، آزمایش بتن، HSE و مجوز کار'},
@@ -91,29 +92,33 @@
     {k:'etc', t:'سایر بخش‌ها', d:''}];
   WS_GRP.forEach(x => { x.c = secC('g:' + x.k); x.ic = secI('g:' + x.k); });
   /* ====== چیدمان میز کار: ترتیب و نمایش دسته‌ها و بخش‌ها برای هر نفر در هر پروژه؛ الگوها هم‌نام الگوهای خانه ====== */
-  const WSL_P = {mgr: {o: ['pln', 'fld', 'fin', 'ana', 'eng', 'qhs', 'res', 'hr', 'prj', 'etc'], h: []},
-    des: {o: ['eng', 'pln', 'fin', 'ana', 'hr', 'prj', 'etc', 'fld', 'qhs', 'res'], h: ['fld', 'qhs', 'res']},
-    site: {o: ['fld', 'qhs', 'res', 'pln', 'eng', 'fin', 'hr', 'prj', 'ana', 'etc'], h: ['ana']},
-    ext: {o: ['eng', 'fin', 'pln', 'fld', 'qhs', 'res', 'hr', 'prj', 'ana', 'etc'], h: ['hr', 'ana', 'res']},
-    min: {o: ['fld', 'eng', 'pln', 'fin', 'hr', 'qhs', 'res', 'prj', 'ana', 'etc'], h: ['qhs', 'res', 'ana', 'prj', 'etc']}};
+  const WSL_P = {mgr: {o: ['fol', 'pln', 'fld', 'fin', 'ana', 'eng', 'qhs', 'res', 'hr', 'prj', 'etc'], h: []},
+    des: {o: ['fol', 'eng', 'pln', 'fin', 'ana', 'hr', 'prj', 'etc', 'fld', 'qhs', 'res'], h: ['fld', 'qhs', 'res']},
+    site: {o: ['fol', 'fld', 'qhs', 'res', 'pln', 'eng', 'fin', 'hr', 'prj', 'ana', 'etc'], h: ['ana']},
+    ext: {o: ['fol', 'eng', 'fin', 'pln', 'fld', 'qhs', 'res', 'hr', 'prj', 'ana', 'etc'], h: ['hr', 'ana', 'res']},
+    min: {o: ['fol', 'fld', 'eng', 'pln', 'fin', 'hr', 'qhs', 'res', 'prj', 'ana', 'etc'], h: ['qhs', 'res', 'ana', 'prj', 'etc']}};
   const wslKey = () => { let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.wsLay.' + pj + '.' + nameKey(activeUserName() || ''); };
   const wslGet = () => { try{ const v = JSON.parse(localStorage.getItem(wslKey()) || 'null'); if(v && Array.isArray(v.o)) return v; }catch(e){} return null; };
   const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} };
+  /* چیدمان ذخیره‌شده ممکن است دسته‌ای را نداشته باشد: «پیگیری» همیشه بالا بوده، بقیه ته فهرست می‌آیند */
+  const wslAll = o => (o.includes('fol') ? [] : ['fol']).concat(o, WS_GRP.map(g => g.k).filter(k => k !== 'fol' && !o.includes(k)));
   /* چیدمانی که هنوز همان الگوست (خود شخص دستش نزده) دنبال الگوی خانه و مرحلهٔ پروژه می‌رود */
-  const wslPure = v => { const P = WSL_P[v.p]; return !!P && !(v.ih || []).length && v.o.join() === P.o.join() && (v.h || []).slice().sort().join() === P.h.slice().sort().join(); };
+  const wslPure = v => { const P = WSL_P[v.p]; return !!P && !(v.ih || []).length && wslAll(v.o).join() === P.o.join() && (v.h || []).slice().sort().join() === P.h.slice().sort().join(); };
   window.wsLayPreset = k => { const v = wslGet(), P = WSL_P[k] || WSL_P.mgr; if(v && (v.p === k || !wslPure(v))) return; wslSet({p: k, o: P.o.slice(), h: P.h.slice(), ih: []}); };
   /* دسته‌ها به ترتیب و بدون پنهان‌ها؛ بخش پنهان */
-  const wsGrpList = () => { const v = wslGet(); if(!v) return WS_GRP; const H = new Set(v.h || []), ld = wslPure(v) && (phOf(phNow()) || {}).lead, o = (ld ? [ld] : []).concat(v.o.filter(k => k !== ld), WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1 && k !== ld)); return o.map(k => WS_GRP.find(g => g.k === k)).filter(g => g && !H.has(g.k)); };
+  const wsGrpList = () => { const v = wslGet(); if(!v) return WS_GRP; const H = new Set(v.h || []), ld = wslPure(v) && (phOf(phNow()) || {}).lead, o = wslAll(v.o); if(ld) o.splice(1, 0, o.splice(o.indexOf(ld), 1)[0]); return o.map(k => WS_GRP.find(g => g.k === k)).filter(g => g && !H.has(g.k)); };
   const wsItemOff = k => { const v = wslGet(); return !!(v && (v.ih || []).indexOf(k) !== -1); };
   window.wsGrpListG = wsGrpList; window.wsItemOffG = wsItemOff;
   window.wsLayEdit = function(){ const v0 = wslGet(), sug = (function(){ try{ return hlSuggest(); }catch(e){ return 'mgr'; } })();
-    const v = v0 || {p: sug, o: WSL_P[sug].o.slice(), h: WSL_P[sug].h.slice(), ih: []}; let o = v.o.concat(WS_GRP.map(g => g.k).filter(k => v.o.indexOf(k) === -1)), hid = new Set(v.h || []), ih = new Set(v.ih || []), open = '';
-    const items = gk => { try{ return WS_MODS.filter(x => wsOk(x) && (WS_GOF[x.k] || 'etc') === gk); }catch(e){ return []; } };
+    const v = v0 || {p: sug, o: WSL_P[sug].o.slice(), h: WSL_P[sug].h.slice(), ih: []}; let o = wslAll(v.o), hid = new Set(v.h || []), ih = new Set(v.ih || []), open = '';
+    const items = gk => { try{ return gk === 'fol' ? h3FolTools().filter(x => x.k !== 'ctr').map(x => ({k: 'fol.' + x.k, t: x.t})) : WS_MODS.filter(x => wsOk(x) && (WS_GOF[x.k] || 'etc') === gk); }catch(e){ return []; } };
+    /* جابه‌جایی فقط میان دسته‌هایی که دیده می‌شوند؛ وگرنه فلش از روی دستهٔ پنهان می‌پرید و انگار کاری نمی‌کرد */
+    const shown = () => o.filter(k => items(k).length);
     const PN = {mgr: 'مدیریت', des: 'طراحی', site: 'اجرا', ext: 'تیم بیرونی', min: 'مینیمال'};
     const paint = () => '<div class="hl-ed"><div class="hl-tp">' + Object.keys(WSL_P).map(k => '<button type="button" class="' + (k === v.p ? 'on' : '') + '" data-wslp="' + k + '" style="--c:#2a6fa0">' + PN[k] + (k === sug ? ' ' + icon('star') : '') + '</button>').join('') + '</div>'
-      + '<ol class="hl-ls">' + o.map((k, i) => { const g = WS_GRP.find(x => x.k === k); if(!g) return ''; const I = items(k); if(!I.length) return ''; const nOn = I.filter(x => !ih.has(x.k)).length;
+      + '<ol class="hl-ls">' + shown().map((k, i, V) => { const g = WS_GRP.find(x => x.k === k); if(!g) return ''; const I = items(k), nOn = I.filter(x => !ih.has(x.k)).length;
         return '<li class="hl-it ws-li' + (hid.has(k) ? ' off' : '') + '" draggable="true" data-wsk="' + k + '" style="--gc:' + g.c + '"><span class="hl-gr">⋮⋮</span><span class="ws-lgi">' + (g.ic || '') + '</span><span class="hl-tx"><b>' + esc(g.t) + '</b><small>' + toFa(nOn) + ' از ' + toFa(I.length) + ' بخش' + (g.d ? '، ' + esc(g.d) : '') + '</small></span>'
-          + '<span class="hl-ac"><button type="button" data-wsx="' + k + '" title="بخش‌ها">' + (open === k ? '▾' : '▸') + '</button><button type="button" data-wsup="' + k + '"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-wsdn="' + k + '"' + (i === o.length - 1 ? ' disabled' : '') + '>▼</button><label class="org-sw"><input type="checkbox" data-wson="' + k + '"' + (hid.has(k) ? '' : ' checked') + '><span></span></label></span>'
+          + '<span class="hl-ac"><button type="button" data-wsx="' + k + '" title="بخش‌ها">' + icon(open === k ? 'caret-down' : 'caret-left') + '</button><button type="button" data-wsup="' + k + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="بالا">' + icon('caret-up') + '</button><button type="button" data-wsdn="' + k + '"' + (i === V.length - 1 ? ' disabled' : '') + ' aria-label="پایین">' + icon('caret-down') + '</button><label class="org-sw"><input type="checkbox" data-wson="' + k + '"' + (hid.has(k) ? '' : ' checked') + '><span></span></label></span>'
           + (open === k ? '<div class="ws-lit">' + I.map(x => '<label class="' + (ih.has(x.k) ? 'off' : '') + '"><input type="checkbox" data-wsit="' + x.k + '"' + (ih.has(x.k) ? '' : ' checked') + '><span>' + esc(x.t) + '</span></label>').join('') + '</div>' : '') + '</li>'; }).join('') + '</ol>'
       + '<p class="hl-nt">دسته‌ها و بخش‌های پنهان فقط از میز کار و ستون کناری شما برداشته می‌شوند؛ دسترسی‌تان عوض نمی‌شود و از جست‌وجو هم پیدا می‌شوند.</p></div>';
     const m = fxModal('wsLayM', 'چیدمان میز کار', 'دسته‌ها را بکشید یا جابه‌جا کنید، هر دسته یا بخش را روشن و خاموش کنید', paint() + '<div class="mod-f"><button type="button" class="mini" data-wslreset="1">بازگشت به الگو</button><button type="button" class="mini go" data-wslsave="1">ذخیره</button></div>', false), B = m.querySelector('.fx-bd');
@@ -121,7 +126,7 @@
     B.addEventListener('click', e => { const t = e.target;
       const pr = t.closest('[data-wslp]'); if(pr){ v.p = pr.dataset.wslp; const P = WSL_P[v.p]; o = P.o.slice(); hid = new Set(P.h); ih = new Set(); re(); return; }
       const x = t.closest('[data-wsx]'); if(x){ open = open === x.dataset.wsx ? '' : x.dataset.wsx; const L = B.querySelector('.hl-ed'); if(L) L.outerHTML = paint(); return; }
-      const up = t.closest('[data-wsup]'), dn = t.closest('[data-wsdn]'); if(up || dn){ const k = (up || dn).dataset[up ? 'wsup' : 'wsdn'], i = o.indexOf(k), j = up ? i - 1 : i + 1; if(j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); re(); return; }
+      const up = t.closest('[data-wsup]'), dn = t.closest('[data-wsdn]'); if(up || dn){ const k = (up || dn).dataset[up ? 'wsup' : 'wsdn'], V = shown(), to = V[V.indexOf(k) + (up ? -1 : 1)]; if(!to) return; const j = o.indexOf(to); o.splice(o.indexOf(k), 1); o.splice(j, 0, k); re(); return; }
       if(t.closest('[data-wslreset]')){ const P = WSL_P[v.p] || WSL_P.mgr; o = P.o.slice(); hid = new Set(P.h); ih = new Set(); re(); return; }
       if(t.closest('[data-wslsave]')){ wslSet({p: v.p, o, h: Array.from(hid), ih: Array.from(ih)}); m.remove(); try{ shrToast('چیدمان میز کار ذخیره شد'); }catch(er){} } });
     B.addEventListener('change', e => { const c = e.target.closest('[data-wson]'); if(c){ c.checked ? hid.delete(c.dataset.wson) : hid.add(c.dataset.wson); re(); return; }
@@ -131,7 +136,7 @@
     B.addEventListener('drop', e => { const li = e.target.closest('.ws-li'); if(!li || !dk || li.dataset.wsk === dk) return; e.preventDefault(); const to = o.indexOf(li.dataset.wsk); o.splice(o.indexOf(dk), 1); o.splice(to, 0, dk); dk = ''; re(); }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-wslay]')){ e.preventDefault(); e.stopPropagation(); window.wsLayEdit(); } }, true);
   /* هر بخش مال کدام دسته است و به چه ترتیبی می‌آید: CATS در js/ui/icons.js */
-  const WS_GOF = {}; WS_GRP.forEach(g => catKeys(g.k).forEach(k => { WS_GOF[k] = g.k; }));
+  const WS_GOF = {}; WS_GRP.forEach(g => g.k !== 'fol' && catKeys(g.k).forEach(k => { WS_GOF[k] = g.k; }));
   const WS_GOK = Object.keys(WS_GOF), wsGofOrd = (a, b) => { const i = WS_GOK.indexOf(a.k), j = WS_GOK.indexOf(b.k); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); };
   const wsMod = k => WS_MODS.find(x => x.k === k);
   /* ====== بخش‌های فعال پروژه ======

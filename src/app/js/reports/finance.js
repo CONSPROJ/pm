@@ -4,7 +4,7 @@
      فهرست فشرده دارد که با لمس هر سطر، کارت کاملش باز می‌شود. */
   const CF_I = {
     design:icon('compass-tool'),
-    contract:icon('handshake'),
+    contract:icon('file-signature'),
     statement:icon('receipt'),
     letter:icon('envelope-simple'),
     minute:icon('clipboard-text')

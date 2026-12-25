@@ -7,7 +7,7 @@
     gen:icon('users-three'),
     exec:icon('hard-hat'),
     statement:icon('receipt'),
-    contract:icon('handshake'),
+    contract:icon('file-signature'),
     ok:icon('check'),
     x:icon('x'),
     search:icon('magnifying-glass'),

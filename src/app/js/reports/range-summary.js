@@ -492,6 +492,6 @@
     warn:icon('warning'),
     chart:icon('chart-bar'),
     people:icon('users'),
-    mach:icon('crane'),
+    mach:icon('excavator'),
     ok:icon('check-circle')
   };

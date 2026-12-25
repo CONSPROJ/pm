@@ -107,8 +107,8 @@
     let gen = false; try{ gen = canSendGeneral(); }catch(e){}
     if(gen){ add('gen', 'ابلاغ', 'فعالیت، صورت وضعیت، قرارداد', PF_I.mega); /* «تقویم موعدها» همان زبانهٔ «تقویم» فعالیت‌هاست؛ تکرار نمی‌شود */ }
     else if(tabOk('tasks')) add('cal2', 'تقویم موعدها', 'موعدهای فعالیت‌ها', KT_I.cal, null, false, 'data-hm="cal"');
-    try{ if(canRemind()) add('rem', 'یادآورها', 'ثبت و فهرست', PF_I.log); }catch(e){}
-    try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; add('fine', 'جریمه‌ها', nf ? 'منتظر تأیید شما' : 'جریمهٔ تازه‌ای نیست', TD_I.warn, nf || null, nf); } }catch(e){}
+    try{ if(canRemind()) add('rem', 'یادآورها', 'ثبت و فهرست', secI('rem')); }catch(e){}
+    try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; add('fine', 'جریمه‌ها', nf ? 'منتظر تأیید شما' : 'جریمهٔ تازه‌ای نیست', secI('fine'), nf || null, nf); } }catch(e){}
     /* «پیام‌ها» دکمهٔ ثابت سربرگ است؛ در میز کار تکرار نمی‌شود */
     /* گزارش‌های پروژه در ردیف «گزارش‌ها» هست */
     if(hmCan('rep.hr')) add('ctr', 'پیمانکاران', 'جست‌وجو و پرونده', KT_I.ctr);

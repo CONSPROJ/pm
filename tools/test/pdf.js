@@ -13,7 +13,7 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
     const done = await p.waitForFunction(() => { const s = document.querySelector('#iosPr .ipr-st'), t = s ? s.textContent : ''; return /آماده است|نشد/.test(t) && t; }, null, {timeout: 60000}).then(h => h.jsonValue(), () => 'بی‌پاسخ');
     ok(kind + ': فایل ساخته شد (' + String(done).slice(0, 80) + ')', /آماده است/.test(done)); if(!/آماده است/.test(done)) return c.close();
     ok(kind + ': دکمهٔ ذخیره دیده می‌شود', await p.locator('[data-iprs]').isVisible());
-    ok(kind + ': نشان‌ها دولایه و رنگی به فایل رسیده‌اند', await p.evaluate(() => { const d = document.querySelector('#iosPr iframe').contentDocument, L = Array.from(d.querySelectorAll('svg.i2')); return L.length > 2 && !L.some(s => s.querySelector('use')) && L.filter(s => s.checkVisibility()).every(s => /^rgba?\(/.test(s.getAttribute('fill'))); }));
+    ok(kind + ': نشان‌ها با شکل و رنگ خود به فایل رسیده‌اند', await p.evaluate(() => { const d = document.querySelector('#iosPr iframe').contentDocument, L = Array.from(d.querySelectorAll('svg.i2')); return L.length > 2 && !L.some(s => s.querySelector('use')) && L.filter(s => s.checkVisibility()).every(s => s.innerHTML && [s.getAttribute('fill'), s.getAttribute('stroke')].some(x => /^rgba?\(/.test(x)) && !/currentColor/.test(s.getAttribute('fill') + s.getAttribute('stroke'))); }));
     const [f] = await Promise.all([p.waitForEvent('download'), p.locator('[data-iprs]').tap()]); const B = fs.readFileSync(await f.path());
     ok(kind + ': فایل PDF سالم است', B.slice(0, 5).toString() === '%PDF-' && B.length > 60000); await c.close(); };
   await Promise.all([one('daily'), one('hr')]);

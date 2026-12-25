@@ -18,7 +18,7 @@
       rows: () => (wsCan('hse') ? hseState.list.filter(hseActOpen).map(r => ({id: r.id, no: r.code, t: r.action, ctr: r.ctr, fl: r.zone, s: hseTypeT(r.type), date: r.date, due: r.aDue, st: 'open', hot: r.sev === 'high', code: r.code})) : []).concat(wsCan('pln') ? issPin('hse') : []),
       go: x => { if(x.p) return fxPinGo(x.p); switchTab('tasks'); wsSet('hse'); window.hseSetTab('list'); hseState.f = 'open'; hseState.q = x.code; return hseRender(); }, add: () => { switchTab('tasks'); wsSet('hse'); window.hseSetTab('new'); return hseRender(); }}
   ];
-  const ISS_I = {tb: 'prohibit', snag: 'warning-octagon', pin: 'map-pin', ncr: 'file-x', hse: 'first-aid-kit'};
+  const ISS_I = {tb: 'prohibit', snag: 'traffic-cone', pin: 'map-pin', ncr: 'file-x', hse: 'vest'};
   /* صفحه: دفتر REGS.iss. فقط می‌خواند؛ شناسهٔ ردیف «نوع:شناسه» و خود مورد در iss.M است */
   const iss = {t: 0, bad: 0, M: new Map()};
   const issSrc = () => ISS_SRC.filter(s => issOk(s.ok));

@@ -181,7 +181,7 @@
   /* یک ردیف اعلان: آیکن رنگی، عنوان پررنگ، یک خط توضیح (نوع · کی · متن)، زمان؛ کلیک کل ردیف = رفتن به مورد */
   const FEED_KIND_LBL = {statement: 'صورت وضعیت', contract: 'قرارداد', design: 'سند طراحی', letter: 'نامه', minute: 'صورتجلسه', task: 'کار', daily: 'گزارش روزانه'};
   const FEED_SHORT = {nudge: 'تلنگر', mention: 'نام شما', comment: 'نظر', due: 'کار شما', missing: 'نقص گزارش', done: 'تکمیل', critical: 'بحرانی'};
-  const HSE_ICO = icon('first-aid-kit');
+  const HSE_ICO = icon('vest');
   function feedPartyOf(x){
     try{
       const g = x.goto || {}, k = String(g.kind || ''), id = String(g.id || '');
@@ -328,7 +328,7 @@
     site: HSE_ICO,
     news: icon('check'),
     doc: icon('file-text')};
-  const FPK_HUE = {exec: 'clay', minute: 'rose', site: 'green', news: 'slate', statement: 'gold', contract: 'gold', letter: 'rose', design: 'blue'};
+  const FPK_HUE = {exec: SEC_H.tasks, minute: SEC_H.minute, site: SEC_H.hse, news: 'slate', statement: SEC_H.statement, contract: SEC_H.contract, letter: SEC_H.letter, design: SEC_H.design};
   const FPK_TONE = {exec: 'alert', minute: 'vi', site: 'warn', news: 'ok', statement: 'sky', contract: 'warn', letter: 'sky', design: 'vi'};
   const fpkDays = d => d >= 60 ? faDur(d) : toFa(d) + ' روز';
   function fpkHtml(o){

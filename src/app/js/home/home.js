@@ -5,14 +5,14 @@
      همه‌چیز از داده‌های موجود ساخته می‌شود؛ هر بخش اگر داده‌اش نرسیده،
      اسکلت سبک نشان می‌دهد و بعد بی‌پرش پر می‌شود. */
   const HM_I = {
-    crew: icon('hard-hat'),
-    wrk: icon('users-three'),
+    crew: icon('clipboard-pen'),
+    wrk: icon('user-check'),
     prc: icon('shopping-cart-simple'),
-    hse: icon('first-aid-kit'),
+    hse: icon('vest'),
     prcList: icon('list-checks'),
     doc: icon('file-text'),
     st: icon('receipt'),
-    ct: icon('handshake'),
+    ct: icon('file-signature'),
     lt: icon('envelope-simple'),
     mn: icon('clipboard-text'),
     dz: icon('compass-tool'),
@@ -35,7 +35,7 @@
     go: icon('caret-left'),
     plus: icon('plus'),
     wh: icon('warehouse'),
-    qc: icon('seal-check'),
+    qc: icon('clipboard-search'),
     search: icon('magnifying-glass'),
     compass: icon('compass'),
     help: icon('question'),
@@ -43,7 +43,7 @@
     qt: icon('calculator'),
     sp: icon('door-open'),
     co: icon('swap'),
-    mc: icon('crane'),
+    mc: icon('excavator'),
     shield: icon('shield-check'),
     sun: icon('sun'),
     moon: icon('moon')

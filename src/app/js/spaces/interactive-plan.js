@@ -78,7 +78,7 @@
      سنجاق‌های قدیمی (بدون نوع) همان «پیشرفت» هستند. */
   const FXQ_T = {
     snag: {t: 'ایراد', tt: 'ایراد (Snag)', c: '#d1493f', ic: icon('warning')},
-    hse:  {t: 'ایمنی', tt: 'مشاهدهٔ ایمنی (HSE)', c: '#e08a12', ic: icon('first-aid-kit')},
+    hse:  {t: 'ایمنی', tt: 'مشاهدهٔ ایمنی (HSE)', c: '#e08a12', ic: icon('vest')},
     prog: {t: 'پیشرفت', tt: 'عکس پیشرفت', c: '#2f7fa8', ic: icon('camera')}
   };
   const FXQ_TK = ['snag', 'hse', 'prog'];

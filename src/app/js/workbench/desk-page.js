@@ -83,9 +83,10 @@
       const sec = (g, n, body, cnt) => '<section class="ws-bc ws-bc2 ' + hcOf('g:' + g.k) + '" data-g="' + esc(g.k || g.t) + '" style="--gc:' + g.c + '"><div class="ws-cv"><span class="ws-cvw" aria-hidden="true">' + (g.ic || '') + '</span><span class="ws-cvn">' + toFa(cnt) + ' بخش' + (n ? ' · ' + toFa(n) + ' منتظر' : '') + '</span><span class="ws-cvt"><span class="ict g m">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b></span></div><div class="ws-bl">' + body + '</div></section>';
       const GR2 = [];
       {
-        if(ws.tools && ws.tools.fol && ws.tools.fol.length){ const F = ws.tools.fol;
-          GR2.push(sec({k: 'fol', t: 'پیگیری و هماهنگی', c: secC('g:fol'), ic: secI('g:fol')}, F.filter(x => x.alert && x.n).length, F.map((x, i) => mt('data-wst="fol:' + i + '"', secC('g:fol'), x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i, '', SEC_H['g:fol'])).join(''), F.length)); }
-        wsGrpList().forEach(g => { const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
+        const F = ws.tools && ws.tools.fol || [];
+        wsGrpList().forEach(g => {
+          if(g.k === 'fol'){ const Q = F.map((x, i) => ({x, i})).filter(o => !wsItemOff('fol.' + o.x.k)); if(Q.length) GR2.push(sec(g, Q.filter(o => o.x.alert && o.x.n).length, Q.map(({x, i}) => mt('data-wst="fol:' + i + '"', g.c, x.ic, esc(x.t), x.sub, x.n, x.alert && x.n, '', i, '', SEC_H['g:fol'])).join(''), Q.length)); return; }
+          const G = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd); if(!G.length) return;
           GR2.push(sec(g, G.filter(x => H.get(x.k) && H.get(x.k).hot).length, G.map(modT).join(''), G.length)); });
         const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = icon('shield-check', '', 'slate');
           GR2.push(sec({t: AT.t, c: icS('slate'), ic: AI}, 0, mt('data-acopen="1"', icS('slate'), AI, AT.t, esc(AT.d), 0, false, ''), 1)); }

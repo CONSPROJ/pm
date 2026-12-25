@@ -251,7 +251,7 @@
     td: icon('clock'),
     pr: icon('sort-ascending'),
     rp: icon('chart-bar'),
-    hse: icon('first-aid-kit'),
+    hse: icon('vest'),
     prc: icon('shopping-cart-simple'),
     sc: icon('squares-four')};
   /* خط وضعیت هر مورد، مثل اعلان‌ها: الان دست کیست و چند وقت، و موعدش */

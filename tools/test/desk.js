@@ -33,6 +33,15 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
   await as(ADM, devices['iPhone 13']); await open(); await p.waitForSelector('#pgArea .rv-b'); await p.waitForTimeout(500); await p.locator('#pgArea .rv-b').first().click(); await p.waitForSelector('#pgArea .rv-bk'); await p.waitForTimeout(500); await p.goBack(); ok('برگشت گوشی: تخصص ← نمای کل', await until(async () => !!(await p.$('#pgArea .pgt'))));
   ok('صفحه به پهلو نمی‌لغزد', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
+  /* چیدمان میز کار: «پیگیری و هماهنگی» هم مثل بقیه جابه‌جا و پنهان می‌شود، و هر فلش واقعاً یک ردیف جابه‌جا می‌کند */
+  await as(ADM, DESK); await p.evaluate(() => { switchTab('tasks'); wsSet(''); }); await p.waitForSelector('#wsList [data-g="fol"]');
+  const cards = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsList .ws-bc2[data-g]'), x => x.dataset.g)), lis = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsLayM .ws-li'), x => x.dataset.wsk));
+  ok('پیش از تغییر، پیگیری اول است', (await cards())[0] === 'fol'); await p.evaluate(() => wsLayEdit()); await p.waitForSelector('#wsLayM .ws-li'); const L0 = await lis(); ok('پیگیری در فهرست چیدمان هست', L0[0] === 'fol');
+  for(let i = 1; i < L0.length; i++){ await p.click('#wsLayM [data-wsdn="fol"]'); ok('فلش پایین، ردیف ' + (i + 1), (await lis()).indexOf('fol') === i); }
+  ok('ته فهرست فلش پایین خاموش است', await p.isDisabled('#wsLayM [data-wsdn="fol"]')); await p.click('#wsLayM [data-wsup="fol"]'); await p.click('#wsLayM [data-wslsave]');
+  const want = L0.slice(1); want.splice(want.length - 1, 0, 'fol'); ok('میز کار همان ترتیب را گرفت', await until(async () => (await cards()).filter(k => L0.includes(k)).join() === want.join()));
+  await p.evaluate(() => wsLayEdit()); await p.locator('#wsLayM [data-wson="fol"]').evaluate(c => c.click()); await p.click('#wsLayM [data-wslsave]'); ok('پیگیری پنهان شد', await until(async () => !(await cards()).includes('fol')));
+
   /* همهٔ پروژه‌ها: بی‌سرور واژهٔ فنی دیده نشود؛ با سرور آن‌که مشکل دارد اول باشد */
   await as(ADM, DESK); await p.evaluate(() => pfOpen()); await p.waitForSelector('#pfM .pfc'); ok('بی‌سرور: کارت پروژه هست و نام فایل فنی نیست', !/sql|undefined|NaN/i.test(await p.innerText('#pfM')));
   await p.evaluate(() => { document.getElementById('pfM').remove(); const f = supaFetch; supaFetch = (u, o) => /pm_portfolio/.test(u) ? Promise.resolve({ok: true, projects: [{id: 'p1', name: 'الف', sch_pct: 40, budget: 0}, {id: 'p2', name: 'ب', risk_hi: 4, delay_days: 12, budget: 10, actual: 13}]}) : f(u, o); return pfOpen(); });

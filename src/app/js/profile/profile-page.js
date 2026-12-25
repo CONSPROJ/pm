@@ -281,10 +281,10 @@
                                 ['news', 'اخبار و تغییرات', 0, NEWS_IC, 'دو هفتهٔ اخیر', 'sky']);
       if(canSendGeneral()) subs.push(['gen', 'ابلاغ', 0, PF_I.mega, 'فعالیت، صورت وضعیت، قرارداد', 'ok'],
         ['cal', 'تقویم فعالیت‌ها', 0, KT_I.cal, 'همهٔ موعدها روی تقویم', 'sky']);
-      if(canRemind()) subs.push(['rem', 'یادآورها', 0, PF_I.log, 'ثبت و فهرست یادآورها', 'warn']);
+      if(canRemind()) subs.push(['rem', 'یادآورها', 0, secI('rem'), 'ثبت و فهرست یادآورها', 'warn']);
       if(wrkFineApprover()){
         const nF = (wrkPending || []).filter(isFineAny).length;
-        subs.push(['fine', 'جریمه‌ها', nF, TD_I.warn, nF ? 'در انتظار تأیید شما' : 'جریمهٔ تازه‌ای نیست', nF ? 'bad' : 'ink']);
+        subs.push(['fine', 'جریمه‌ها', nF, secI('fine'), nF ? 'در انتظار تأیید شما' : 'جریمهٔ تازه‌ای نیست', nF ? 'bad' : 'ink']);
       }
       /* این دو بخشی در پنل ندارند و مستقیم باز می‌شوند */
       subs.push(['deck', 'کارت‌های فعالیت', 0, SEC_ICON.adm, 'مرور کارت‌به‌کارت همه', 'vio', 'deck']);

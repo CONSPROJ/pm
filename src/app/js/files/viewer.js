@@ -159,11 +159,11 @@
       return N.size ? '<svg id="pmIcons" width="0" height="0" style="position:absolute">' + L.join('') + '</svg>' : ''; };
     /* html2canvas هر svg را جدا می‌کشد (بی نماد و بی css): شکل و رنگ نشان داخل خودش نوشته می‌شود */
     const flatIcons = d => { const w = d.defaultView, L = Array.from(d.querySelectorAll('svg.i2')).map(sv => [sv, d.getElementById((sv.querySelector('use') ? sv.querySelector('use').getAttribute('href') : '').slice(1))]).filter(x => x[1]);
-      L.forEach(([sv, sy]) => { sv.setAttribute('viewBox', sy.getAttribute('viewBox')); sv.innerHTML = sy.innerHTML; });
-      const T = L.map(([sv]) => { const c = w.getComputedStyle(sv); return [sv, c.color, Array.from(sv.querySelectorAll('.i2b'), b => { const x = w.getComputedStyle(b); return [b, x.fill, x.opacity]; }),
+      L.forEach(([sv, sy]) => { sv.setAttribute('viewBox', sy.getAttribute('viewBox')); ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'].forEach(k => sv.setAttribute(k, sy.getAttribute(k) || 'none')); sv.innerHTML = sy.innerHTML; });
+      const T = L.map(([sv]) => { const c = w.getComputedStyle(sv); return [sv, c.color,
         /* قاب رنگی نشان به یک لایهٔ جدا می‌رود؛ حاشیهٔ داخلی svg در تصویر جدا دوباره حساب می‌شد و نشان جابه‌جا درمی‌آمد */
         parseFloat(c.paddingTop) ? ['width', 'height', 'padding', 'border-radius', 'background-image', 'box-shadow'].map(k => k + ':' + toRgba(c.getPropertyValue(k))).join(';') : '']; });
-      T.forEach(([sv, c, B, box]) => { sv.setAttribute('fill', toRgba(c)); B.forEach(([b, f, o]) => { b.style.cssText = 'fill:' + toRgba(f) + ';opacity:' + o; });
+      T.forEach(([sv, c, box]) => { ['fill', 'stroke'].forEach(k => { if(sv.getAttribute(k) === 'currentColor') sv.setAttribute(k, toRgba(c)); });
         if(box){ const t = d.createElement('span'); t.style.cssText = 'display:block;flex:none;box-sizing:border-box;' + box; sv.replaceWith(t); t.append(sv); sv.style.cssText = 'display:block;width:100%;height:100%;padding:0'; } }); };
     const loadLib = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('کتابخانهٔ PDF بارگذاری نشد')); document.head.appendChild(sc); });
     let libs = null;
@@ -362,8 +362,10 @@
       const b = document.createElement('button'); b.type = 'button'; b.id = 'vbPrint'; b.className = 'vb-print'; b.title = 'چاپ یا PDF همین گزارش';
       b.innerHTML = PR_IC + '<span>چاپ / PDF</span>'; vb.appendChild(b); return true; };
     if(!put()) document.addEventListener('DOMContentLoaded', put, {once: true});
-    document.addEventListener('click', e => {
-      if(!(e.target.closest && e.target.closest('#vbPrint'))) return;
+    document.addEventListener('click', async e => {
+      const pb = e.target.closest && e.target.closest('#vbPrint'); if(!pb || pb.disabled) return;
+      /* گزارش هنوز در راه است: تا رسیدنش صبر می‌شود، وگرنه فایل خالی ساخته می‌شد */
+      if(loadBtn.disabled){ pb.disabled = true; try{ for(let i = 0; i < 300 && loadBtn.disabled; i++) await new Promise(r => setTimeout(r, 100)); }finally{ pb.disabled = false; } if(loadBtn.disabled) return; }
       const k = document.querySelector('#viewKindCaps [data-kind].on, #viewKindCaps [data-kind][aria-selected="true"]');
       const t = k ? (k.querySelector('b') || k).textContent.trim().split('\n')[0] : 'گزارش';
       const rg = document.querySelector('#rangeCaps .on'); const rv = document.getElementById('reportView');

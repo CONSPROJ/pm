@@ -45,8 +45,8 @@ L.push({kind: 'دسترسی فرد', value: EDT + '¦pj.edit=1'}, {kind: 'مجو
   /* خانه و میز کار دنبال مرحله */
   await as(TEAM); { const r = await p.evaluate(() => { const o = {}, lay = () => [hlGet() && hlGet().p, wslGet() && wslGet().p].join(), P = HL_P0.find(x => x.k === 'des');
       window.__pjPhase = 'design2'; localStorage.setItem(hlKey(), JSON.stringify({v: 3, p: 'des', o: P.o, h: P.h})); localStorage.setItem(wslKey(), JSON.stringify({p: 'des', o: WSL_P.des.o, h: WSL_P.des.h, ih: []}));
-      homeFollow(); o.old = lay() === 'des,des'; window.__pjPhase = 'build'; homeFollow(); o.auto = lay() === 'site,site'; o.first = wsGrpList()[0].k; window.__pjPhase = 'handover'; o.lead = wsGrpList()[0].k;
-      window.__pjPhase = 'build'; hlSet({p: 'min', o: P.o, h: [], a: 0}); wslSet({p: 'site', o: ['eng', 'fld'], h: [], ih: []}); window.__pjPhase = 'design1'; homeFollow(); o.mine = lay() === 'min,site' && wsGrpList()[0].k === 'eng' && wslGet().o[0] === 'eng'; return o; });
+      homeFollow(); o.old = lay() === 'des,des'; window.__pjPhase = 'build'; homeFollow(); o.auto = lay() === 'site,site'; o.first = wsGrpList().filter(g => g.k !== 'fol')[0].k; window.__pjPhase = 'handover'; o.lead = wsGrpList().filter(g => g.k !== 'fol')[0].k;
+      window.__pjPhase = 'build'; hlSet({p: 'min', o: P.o, h: [], a: 0}); wslSet({p: 'site', o: ['eng', 'fld'], h: [], ih: []}); window.__pjPhase = 'design1'; homeFollow(); o.mine = lay() === 'min,site' && wsGrpList().filter(g => g.k !== 'fol')[0].k === 'eng' && wslGet().o[0] === 'eng'; return o; });
     ok('چیدمان دست‌نخورده دنبال مرحله می‌آید', r.old && r.auto && r.first === 'fld' && r.lead === 'prj'); ok('چیدمان شخصی می‌ماند', r.mine); }
 
   /* ویراستارِ غیرمدیر */
