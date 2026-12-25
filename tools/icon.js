@@ -28,7 +28,7 @@ const lines = f => fs.writeFileSync(SF, f(fs.readFileSync(SF, 'utf8')));
 if(cmd === 'add'){
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'ic-')); cp.execSync('npm pack ' + PACK + ' --silent && tar xzf *.tgz', {cwd: t, shell: '/bin/sh'});
   names.forEach(x => { const [n, l] = x.split('='), f = path.join(t, 'package', 'icons', (l || n) + '.svg'); if(I.names.includes(n) || !fs.existsSync(f)){ console.log('✗ ' + (I.names.includes(n) ? 'هست: ' : 'در Lucide نیست: ') + x); process.exitCode = 1; return; }
-    const b = fs.readFileSync(f, 'utf8').replace(/^[\s\S]*?<svg[\s\S]*?>|<\/svg>\s*$/g, '').replace(/\s*\n\s*/g, '').replace(/ \/>/g, '/>'); lines(s => s.replace('const SHAPES = {\n', m => m + "  '" + n + "': [1.9, '" + b + "'],\n")); });
+    const b = fs.readFileSync(f, 'utf8').replace(/^[\s\S]*?<svg[\s\S]*?>|<\/svg>\s*$/g, '').replace(/\s*\n\s*/g, '').replace(/ \/>/g, '/>'); lines(s => s.replace('const SHAPES = {\n', m => m + "  '" + n + "': [1.6, '" + b + "'],\n")); });
   fs.rmSync(t, {recursive: true, force: true}); if(!process.exitCode) cp.execFileSync('node', [__filename, 'build'], {stdio: 'inherit'});
 }else if(cmd === 'build'){ fs.writeFileSync(F, HTML); const c = cssIcons(); fs.writeFileSync(CM, c.css); console.log('نشان‌ها: ' + I.names.length + '، css: ' + c.used.size + (c.miss.length ? '، ناموجود: ' + c.miss.join('، ') : '')); }
 else if(cmd === 'hue') src().filter(([p]) => p.endsWith('.html')).forEach(([p, t]) => { const n = hued(t); if(n !== t){ fs.writeFileSync(path.join(R, p), n); console.log('رنگ نشان‌ها: ' + p); } });
