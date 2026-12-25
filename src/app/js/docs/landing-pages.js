@@ -245,7 +245,7 @@
     const st = e.target.closest('[data-rvstep]');
     if(st){ e.preventDefault(); const vd = document.getElementById('viewDate'); const nv = vd && rvShift(vd.value, +st.dataset.rvstep); if(!nv) return;
       vd.value = nv; vd.dispatchEvent(new Event('input', {bubbles: true})); vd.dispatchEvent(new Event('change', {bubbles: true}));
-      const lb = document.getElementById('loadBtn'); if(lb && !lb.disabled) lb.click(); return; }
+      loadReports(); return; }
     if(e.target.closest('[data-rvback]')){ e.preventDefault(); const tv = document.getElementById('tabView'); if(tv) tv.click(); try{ window.scrollTo({top: 0}); }catch(er){} return; }
     if(e.target.closest('[data-rvprint]')){ e.preventDefault(); const p = document.getElementById('vbPrint'); if(p) p.click(); return; }
     if(e.target.closest('[data-rvshow]')){ e.preventDefault(); const s = document.querySelector('#viewKindCaps .rk-show'); if(s) s.click(); return; }

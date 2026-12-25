@@ -170,7 +170,11 @@
     return out;
   }
 
+  /* همیشه آخرین گزارشی که خواسته شده می‌ماند: خواندنِ قبلی (مثلاً روی اینترنت کند گوشی) اگر دیرتر برسد کنار گذاشته می‌شود */
+  let rvRun = 0;
   async function loadReports0(){
+    const run = ++rvRun, old = () => run !== rvRun, put = async h => { const x = await h; if(!old()) box.innerHTML = x; };
+    loadBtn.disabled = false;
     const box = document.getElementById('reportView');
     if(document.getElementById('viewKind').value === 'intro'){ try{ showViewDrawers([]); }catch(e){} box.innerHTML = pjIntroHtml(); return; }
     if(document.getElementById('viewKind').value === 'org'){ try{ showViewDrawers([]); }catch(e){} box.innerHTML = ogChartHtml(); ogCenter(); return; }
@@ -186,32 +190,32 @@
       let kind = document.getElementById('viewKind').value;
       if(kind === 'prc'){
         showViewDrawers([]);
-        box.innerHTML = await prcReportHtml();
+        await put(prcReportHtml());
         return;
       }
       if(kind === 'pc'){
         showViewDrawers([]);
-        box.innerHTML = await pcReportHtml();
+        await put(pcReportHtml());
         return;
       }
       if(kind === 'wh'){
         showViewDrawers([]);
-        box.innerHTML = await whReportHtml();
+        await put(whReportHtml());
         return;
       }
       if(kind === 'qc'){
         showViewDrawers([]);
-        box.innerHTML = await qcReportHtml();
+        await put(qcReportHtml());
         return;
       }
-      if(kind === 'mc'){ showViewDrawers([]); box.innerHTML = await mcReportHtml(); return; }
+      if(kind === 'mc'){ showViewDrawers([]); await put(mcReportHtml()); return; }
       if(kind === 'pf' && window.pfOpen){ showViewDrawers([]); box.innerHTML = '<div class="pc"><div class="pc-head"><div><b>همهٔ پروژه‌ها</b><small>پیشرفت، ریسک، تأخیر، کارهای منتظر و بودجهٔ هر پروژه</small></div></div><div class="pf-host"><div class="fx-wait">در حال دریافت…</div></div></div>'; window.pfOpen(box.querySelector('.pf-host')); return; }
       if(kind === 'wx') kind = 'dly';
       
-      if(['rsk', 'eng', 'dly', 'sch', 'cst', 'mnt', 'vnd', 'rcn', 'site'].indexOf(kind) !== -1 && window.regRepHtml){ showViewDrawers([]); box.innerHTML = await window.regRepHtml(kind);
+      if(['rsk', 'eng', 'dly', 'sch', 'cst', 'mnt', 'vnd', 'rcn', 'site'].indexOf(kind) !== -1 && window.regRepHtml){ showViewDrawers([]); await put(window.regRepHtml(kind)); if(old()) return;
         if(kind === 'dly' && window.wxOpen){ const pc = document.createElement('div'); pc.className = 'pc'; pc.innerHTML = '<div class="pc-head"><div><b>وضع هوای کارگاه</b><small>گذشته از پایگاه دادهٔ پروژه · آینده از پیش‌بینی</small></div></div><div class="wx-host"><div class="fx-wait">در حال دریافت…</div></div>'; box.insertBefore(pc, box.firstChild); window.wxOpen('pw', pc.querySelector('.wx-host')); }
         return; }
-      if(kind === 'cf'){ showViewDrawers([]); box.innerHTML = await cfReportHtml(); return; }
+      if(kind === 'cf'){ showViewDrawers([]); await put(cfReportHtml()); return; }
       const pdDate = prevDay(d);
       // همهٔ درخواست‌ها هم‌زمان فرستاده می‌شوند تا انتظار کوتاه‌تر شود
       const bundle = await fetchBundle(d);
@@ -221,11 +225,12 @@
           ? {rows: bundle.prevRows, issues: [], machines: []}
           : await fetchDay(pdDate).catch(() => null);
       }
+      if(old()) return;
       let day = (kind === 'admin' || kind === 'dcc') ? {rows:[], issues:[], machines:[]} : bundle.day;
       // در بازهٔ هفتگی و ماهانه، همهٔ روزها با هم خوانده می‌شوند
       if(kind !== 'admin' && rangeMode !== 'day'){
         try{
-          const rg = await fetchRange(d, rangeMode);
+          const rg = await fetchRange(d, rangeMode); if(old()) return;
           if(rg.rows.length || rg.issues.length || rg.machines.length){
             day = {rows: rg.rows, issues: dedupeIssues(rg.issues), machines: rg.machines};
             prevDayData = null;
@@ -233,7 +238,7 @@
             rangeCache.dates = rangeDates(d, rangeMode);
             day = {rows: [], issues: [], machines: []};
           }
-        }catch(e2){
+        }catch(e2){ if(old()) return;
           showDialog('warn','بازه خوانده نشد',
             'داده‌های بازه دریافت نشد؛ فقط همین روز نمایش داده می‌شود. '
             + String(e2 && e2.message ? e2.message : e2));
@@ -260,6 +265,7 @@
           try{ prevDayData = Object.assign({}, prevDayData, {rows: await withBalanceRows(byProj(prevDayData.rows), [pdDate])}); }catch(e5){}
         }
       }
+      if(old()) return;
       const admCount = lastAdminDay
         ? (lastAdminDay.statements.length + lastAdminDay.contracts.length
            + lastAdminDay.minutes.length + lastAdminDay.letters.length) : 0;
@@ -286,8 +292,8 @@
         showViewDrawers([]);
         box.innerHTML = '<div class="empty">در حال دریافت گزارش کارگری…</div>';
         try{
-          box.innerHTML = await crewReportHtml(d, rangeMode);
-        }catch(e4){
+          await put(crewReportHtml(d, rangeMode));
+        }catch(e4){ if(old()) return;
           box.innerHTML = '<div class="empty">دریافت گزارش کارگری انجام نشد. '
             + esc(String(e4 && e4.message || e4)) + '</div>';
         }
@@ -349,11 +355,11 @@
         box.innerHTML = '<div class="empty">اطلاعات دریافت شد ولی نمایش گزارش با خطا مواجه شد: '
           + esc(friendlyErr(err)) + '</div>';
       }
-    }catch(e){
+    }catch(e){ if(old()) return;
       box.innerHTML = '<div class="empty load-fail"><b>دریافت اطلاعات انجام نشد</b>'
         + '<span>' + esc(friendlyErr(e)) + '</span>'
         + '<button type="button" class="mini go" data-retry="reports">تلاش دوباره</button></div>';
-    }finally{ loadBtn.disabled = false; }
+    }finally{ if(!old()) loadBtn.disabled = false; }
   }
   /* گزارش تازه (نوع، بازه یا تاریخ دیگر) با همان ورود یکدست می‌آید؛ تازه‌سازیِ همان گزارش بی‌حرکت */
   async function loadReports(){ const r = await loadReports0.apply(this, arguments);
@@ -482,7 +488,7 @@
     rangeContractor = '';
     document.querySelectorAll('#rangeCaps .kcap').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
-    if(lastDate) loadReports(); else document.getElementById('loadBtn').click();
+    loadReports();
   });
 
   // کپسول‌های نوع گزارش
@@ -555,9 +561,9 @@
     if(b.dataset.kind === 'admin' || b.dataset.kind === 'dcc') rangeMode = 'day';
     syncRangeCaps();
     syncMonthCaps();
-    if(sel.value === b.dataset.kind && lastDate) return;
+    if(sel.value === b.dataset.kind && lastDate && !document.querySelector('#reportView > .load-fail')) return;
     sel.value = b.dataset.kind;
-    if(lastDate) loadReports(); else document.getElementById('loadBtn').click();
+    loadReports();   /* نه loadBtn.click(): تا گزارش قبلی در راه است آن دکمه خاموش است و لمس بی‌اثر می‌شد */
   });
 
   const SEC_LABELS = {

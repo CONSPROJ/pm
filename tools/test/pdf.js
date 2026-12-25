@@ -16,6 +16,22 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
     ok(kind + ': نشان‌ها با شکل و رنگ خود به فایل رسیده‌اند', await p.evaluate(() => { const d = document.querySelector('#iosPr iframe').contentDocument, L = Array.from(d.querySelectorAll('svg.i2')); return L.length > 2 && !L.some(s => s.querySelector('use')) && L.filter(s => s.checkVisibility()).every(s => s.innerHTML && [s.getAttribute('fill'), s.getAttribute('stroke')].some(x => /^rgba?\(/.test(x)) && !/currentColor/.test(s.getAttribute('fill') + s.getAttribute('stroke'))); }));
     const [f] = await Promise.all([p.waitForEvent('download'), p.locator('[data-iprs]').tap()]); const B = fs.readFileSync(await f.path());
     ok(kind + ': فایل PDF سالم است', B.slice(0, 5).toString() === '%PDF-' && B.length > 60000); await c.close(); };
-  await Promise.all([one('daily'), one('hr')]);
+  /* اینترنت کند گوشی: گزارش اول هنوز در راه است و گزارش دیگری لمس می‌شود؛ همان دومی باز شود و رسیدنِ دیرِ اولی عوضش نکند */
+  const slow = async () => { const c = await b.newContext(devices['iPhone 13']), p = await c.newPage(); p.on('pageerror', e => ok('کند: خطای صفحه: ' + e.message, false)); await M.install(p);
+    let free, hold = null, got = 0; await p.route(/rest\/v1\/(rpc\/(bundle|day)|reports)/, async r => { if(hold){ got++; await hold; } await r.fallback(); });
+    /* آیفون گاهی کلیکِ پس از لمس را نمی‌فرستد: __eat همان را می‌سازد؛ __n شمار بازشدن هر کارت است */
+    await p.addInitScript(() => { window.__n = 0; window.addEventListener('click', e => { if(e.isTrusted && window.__eat){ e.stopImmediatePropagation(); e.preventDefault(); } }, true); document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.lnd [data-lndview]')) window.__n++; }, true); });
+    await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
+      const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; }, ADM);
+    await p.goto(URL_); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot'), null, {timeout: 25000}); await p.waitForTimeout(1500);
+    const tab = () => p.evaluate(() => document.getElementById('tabView').click()), open = async k => { await p.waitForSelector('#panelView .lnd [data-lndview="' + k + '"]'); await p.waitForTimeout(300); await p.evaluate(k => document.querySelector('#panelView .lnd [data-lndview="' + k + '"]').click(), k); };
+    const pc = () => p.evaluate(() => /^\s*کنترل پروژه/.test(document.getElementById('reportView').innerText));
+    hold = new Promise(r => { free = r; }); await tab(); await open('daily'); await p.waitForTimeout(600); ok('کند: گزارش اول در راه است', got > 0 && await p.evaluate(() => loadBtn.disabled));
+    await tab(); await open('pc'); ok('کند: گزارش دوم همان لحظه باز شد', await p.waitForFunction(() => /^\s*کنترل پروژه/.test(document.getElementById('reportView').innerText), null, {timeout: 8000}).then(() => true, () => false));
+    free(); hold = null; await p.waitForTimeout(2500); ok('کند: گزارش اول دیر رسید و جای دومی ننشست', await pc()); ok('کند: دکمهٔ گزارش روشن است', await p.evaluate(() => !loadBtn.disabled));
+    for(const eat of [false, true]){ await p.evaluate(() => { window.__eat = false; }); await tab(); await p.waitForTimeout(500); await p.evaluate(e => { window.__eat = e; window.__n = 0; }, eat); await p.locator('#panelView .lnd .lr-c').nth(eat ? 1 : 0).tap();
+      await p.waitForTimeout(1300); ok('لمس کارت گزارش' + (eat ? '، وقتی مرورگر کلیک را نفرستد' : '') + ': یک بار و درست باز شد', await p.evaluate(() => !document.getElementById('panelView').classList.contains('lnd-on') && window.__n === 1)); }
+    await c.close(); };
+  await Promise.all([one('daily'), one('hr'), slow()]);
   await b.close(); console.log('pdf: ' + n + ' بررسی، ' + bad + ' ایراد'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('✗ ' + e.message.split('\n')[0]); process.exit(1); });

@@ -167,7 +167,7 @@
       hrCardFor(n, 'month', todayShamsi()).catch(() => {});
     };
     document.addEventListener('pointerdown', warm, {passive:true, capture:true});
-    document.addEventListener('mouseover', e => { clearTimeout(warm.t); warm.t = setTimeout(() => warm(e), 160); }, {passive:true});
+    document.addEventListener('pointerover', e => { if(e.pointerType !== 'mouse') return; clearTimeout(warm.t); warm.t = setTimeout(() => warm(e), 160); }, {passive:true});
   })();
   /* انتخاب بازه به شکل یک دکمهٔ جمع‌وجور («۳۰ روز اخیر · ۲۹/۷–۲۸/۸ ▾») با فهرست کوچک، به‌جای پنج دکمهٔ کنار هم
      که روی گوشی بریده می‌شد. همان data-ctrange و .ctr می‌ماند تا رسیدگی‌ها دست نخورند. */

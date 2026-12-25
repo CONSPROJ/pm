@@ -396,7 +396,7 @@ html:is(#z0,html) body:is(#z1,body) [data-ui="seg"] > button:focus-visible:not(#
 :lift .rv2.lr-qon .lr-m{display:none;}
 :lift .rv2 .lr-mg{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:12px;}
 :lift .rv2 .lr-c{position:relative;display:flex;flex-direction:column;min-width:0;padding:14px;border-radius:var(--r-16);background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:box-shadow .3s, transform .3s var(--ez), border-color .3s;}
-:lift .rv2 .lr-c:hover, :lift .rv2 .lr-c:focus-visible{box-shadow:var(--sh-7);border-color:color-mix(in srgb, var(--c) 30%, var(--line));transform:translateY(-2px);}
+:lift .rv2 .lr-c:focus-visible{box-shadow:var(--sh-7);border-color:color-mix(in srgb, var(--c) 30%, var(--line));transform:translateY(-2px);}
 :lift .rv2 .lr-ch{display:flex;align-items:center;gap:9px;min-width:0;}
 :lift .rv2 .lr-ch > span{flex:1;min-width:0;}
 :lift .rv2 .lr-ch b{display:block;font-size:var(--fs-13-5);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -404,7 +404,6 @@ html:is(#z0,html) body:is(#z1,body) [data-ui="seg"] > button:focus-visible:not(#
 :lift .rv2 .lr-st{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-8);color:var(--muted);cursor:pointer;}
 :lift .rv2 .lr-st svg{width:15px;height:15px;}
 :lift .rv2 .lr-st.on{color:var(--amber-68);} :lift .rv2 .lr-st.on svg{fill:currentColor;}
-:lift .rv2 .lr-st:hover{background:var(--field);color:var(--amber-68);}
 :lift .rv2 .lr-cv{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;min-height:44px;}
 :lift .rv2 .lr-cv > span{min-width:0;}
 :lift .rv2 .lr-cv b{display:block;font-size:var(--fs-22);font-weight:900;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums;}
@@ -414,7 +413,6 @@ html:is(#z0,html) body:is(#z1,body) [data-ui="seg"] > button:focus-visible:not(#
 :lift .rv2 .lr-cf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:9px;border-top:1px dashed var(--line);font-size:var(--fs-11-5);color:var(--muted);}
 :lift .rv2 .lr-cf span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 :lift .rv2 .lr-cf i{font-style:normal;font-size:var(--fs-16);line-height:1;color:var(--c);transition:transform .3s var(--ez);}
-:lift .rv2 .lr-c:hover .lr-cf i{transform:translateX(-4px);}
 :lift .rv2 .lr-cf.hot span{color:var(--alert, var(--red-45));font-weight:700;}
 :lift .rv2 .lr-cf.ok span{color:var(--ok, var(--green-52));}
 :lift .rv2 .lr-all{margin-top:4px;}
@@ -424,7 +422,7 @@ html:is(#z0,html) body:is(#z1,body) [data-ui="seg"] > button:focus-visible:not(#
 :lift .rv2 .lr-gl{padding:6px;}
 :lift .rv2 .lr-r{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:var(--r-10);cursor:pointer;transition:background .15s;}
 :lift .rv2 .lr-r[hidden], :lift .rv2 .lr-g[hidden]{display:none;}
-:lift .rv2 .lr-r:hover, :lift .rv2 .lr-r:focus-visible{background:var(--field);}
+:lift .rv2 .lr-r:focus-visible{background:var(--field);}
 :lift .rv2 .lr-rt{flex:1;min-width:0;}
 :lift .rv2 .lr-rt b{display:block;font-size:var(--fs-13);font-weight:700;color:var(--ink);}
 :lift .rv2 .lr-rt small{display:block;font-size:var(--fs-11-5);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -434,8 +432,16 @@ html:is(#z0,html) body:is(#z1,body) [data-ui="seg"] > button:focus-visible:not(#
 :lift .rv2 .lr-r > .lr-pin{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-8);color:var(--muted);cursor:pointer;opacity:0;transition:opacity .2s, color .2s;}
 :lift .rv2 .lr-r > .lr-pin svg{width:14px;height:14px;}
 :lift .rv2 .lr-r > .lr-pin.on{opacity:1;color:var(--amber-68);} :lift .rv2 .lr-r > .lr-pin.on svg{fill:currentColor;}
-:lift .rv2 .lr-r:is(:hover, :focus-within) > .lr-pin{opacity:1;}
-:lift .rv2 .lr-r > .lr-pin:hover{color:var(--amber-68);background:var(--surface);}
+:lift .rv2 .lr-r:focus-within > .lr-pin{opacity:1;}
+/* فقط با ماوس: روی آیفون، عوض شدن کارت زیر انگشت جلوی کلیک را می‌گیرد (js/ui/tap.js) */
+@media (hover:hover){
+  :lift .rv2 .lr-c:hover{box-shadow:var(--sh-7);border-color:color-mix(in srgb, var(--c) 30%, var(--line));transform:translateY(-2px);}
+  :lift .rv2 .lr-c:hover .lr-cf i{transform:translateX(-4px);}
+  :lift .rv2 .lr-r:hover{background:var(--field);}
+  :lift .rv2 .lr-r:hover > .lr-pin{opacity:1;}
+  :lift .rv2 .lr-r > .lr-pin:hover{color:var(--amber-68);background:var(--surface);}
+  :lift .rv2 .lr-st:hover{background:var(--field);color:var(--amber-68);}
+}
 :lift .rv2 .lr-none{padding:28px 16px;text-align:center;font-size:var(--fs-13);color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-16);}
 /* حرکت‌های ورود */
 @keyframes rvDraw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
