@@ -1,8 +1,8 @@
   /* ====== کارت پیمانکار و تأمین‌کننده: نما ======
      یک طرح برای همهٔ رشته‌ها؛ نشان و رنگ رشته ندارد. سرصفحه (نام، تماس، زبانه‌ها) با آخرین عکس کار محو در کنارش،
      زیرش یک زبانه در هر زمان. داده: js/contractors/ctr-card-data.js · ظاهر: css/678-ctr-card.css
-     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js.
-     مشاور و مالک هنوز کارت قبلی را دارند (js/contractors/profile-card.js). */
+     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js.
+     رنگ سرصفحه رنگ تعریف‌شدهٔ همان نوع است (--ty). مالک هنوز کارت قبلی را دارد (js/contractors/profile-card.js). */
   const CKC_KIND = {}, CKC_T = [['all', 'نمای کلی'], ['work', 'پیشرفت کار'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نیروی انسانی'], ['log', 'تاریخچه']];
   const CKC_R = [['week', '۷ روز'], ['month', '۳۰ روز'], ['quarter', '۳ ماه'], ['year', '۱ سال']];
   let ckc = null;
@@ -141,7 +141,7 @@
   /* ---- سابقه ---- */
   function ckLog(){
     const D = ckc.D, E = ckEvents(D, ckc.X), f = ckc.f.l, L = E.filter(e => f === 'all' || e.k === f), P = ckc.C0 ? ckc.C0.ph : [], n = k => E.filter(e => e.k === k).length; let mo = '';
-    return '<div class="ckc-g"><div class="ckc-m">' + ckChips('l', [['all', 'همه', E.length], ['ok', 'تصمیم‌ها', n('ok')], ['fin', 'قرارداد و پول', n('fin')], ['work', 'کار و ایراد', n('work')], ['doc', 'نامه و جلسه', n('doc')]].filter(x => x[2] || x[0] === 'all'))
+    return '<div class="ckc-g"><div class="ckc-m">' + ckChips('l', [['all', 'همه', E.length], ['ok', ckc.kind.okT, n('ok')], ['fin', 'قرارداد و پول', n('fin')], ['work', 'کار و ایراد', n('work')], ['doc', 'نامه و جلسه', n('doc')]].filter(x => x[2] || x[0] === 'all'))
       + (L.length ? '<div class="ckc-tl">' + ckCut('ev', L, 20, e => { const p = faParts(e.d), k = p[0] + '/' + p[1], h = k === mo ? '' : '<h4>' + FA_MONTHS[p[1] - 1] + ' ' + toFa(p[0]) + '</h4>'; mo = k; const tg = e.at ? 'button type="button"' + e.at : 'div';
         return h + '<' + tg + ' class="r"><i>' + icon(e.ic) + '</i><span><b>' + e.t + '</b>' + (e.s ? '<small>' + esc(e.s) + '</small>' : '') + '</span><em>' + ckDay(e.d) + '</em></' + (e.at ? 'button' : 'div') + '>'; }) + '</div>' : ckNone('هنوز اتفاقی ثبت نشده')) + '</div>'
       + '<div class="ckc-s"><section>' + ckH(ckc.kind.phs, P.length ? toFa(P.length) + ' عکس' : '') + (P.length ? '<div class="ckc-pg" data-fvl="' + esc(P.map(x => x.a.full).join('\n')) + '" data-fvtitle="' + esc(D.name) + '">' + P.slice(0, 10).map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc([ckDay(x.d), x.z].filter(Boolean).join('، ')) + '">' + (x.v ? icon('play') : wsImgFull(x.a)) + '<small>' + ckDay(x.d) + '</small></button>').join('') + '</div>' : ckNone('عکسی ثبت نشده')) + '</section></div></div>';
@@ -154,7 +154,7 @@
   /* تماس: اگر شماره‌ای هست؛ وگرنه ثبتش برای کسی که پرونده را ویرایش می‌کند */
   const ckActTel = D => ctcPeople(D.c).length ? ckAct('تماس', 'phone', ' data-ctcall="' + esc(D.name) + '"', 1) : ckCan.ed() ? ckAct('ثبت شماره', 'phone', ' data-ctcedit="' + esc(D.name) + '"', 1) : '';
   const ckMnBase = D => (ckCan.ed() ? [['identification-card', 'ویرایش پرونده', ' data-ctcedit="' + esc(D.name) + '"']] : []), ckMnAva = D => ckT(() => canAny('ctr.contact', 'ctr.edit', 'write.adm'), false) ? [['camera', 'تغییر عکس', ' data-ctava="' + esc(D.name) + '"']] : [];
-  CKC_KIND.ctr = {tabs: CKC_T, view: {all: ckAll, work: ckWork, fin: ckFin, docs: ckDocs, men: ckMen, log: ckLog}, data: ckcData, who: 'پیمانکار', ph: 'آخرین عکس کار', phs: 'تصاویر کار',
+  CKC_KIND.ctr = {ty: 'ctr', tabs: CKC_T, view: {all: ckAll, work: ckWork, fin: ckFin, docs: ckDocs, men: ckMen, log: ckLog}, data: ckcData, who: 'پیمانکار', ph: 'آخرین عکس کار', phs: 'تصاویر کار',
     sub: D => { const R = ctrRepsOf(D.c)[0]; return [ckT(() => ctrDiscInfo(D.name).t, '') || D.c.d || (D.ty === 'sup' ? 'تأمین‌کننده' : 'پیمانکار'), R && R.n, R && R.n && R.r]; },
     act: D => { const u = ckUser(D.name); return ckActTel(D) + (u ? ckAct('پیام', 'chat-circle', ' data-ckcmsg="' + esc(u) + '"') : ckCan.ed() ? ckAct('پرونده', 'identification-card', ' data-ctcedit="' + esc(D.name) + '"') : ''); },
     menu: D => ckMnBase(D).concat(ckCan.ed() ? [['compass', 'رشتهٔ کار', ' data-discfor="' + esc(D.name) + '"']] : [], ckMnAva(D), ckCan.doc('statement') ? [['money', 'صورت وضعیت تازه', ' data-ckcnew="statement"']] : [], ckCan.doc('contract') ? [['file-plus', 'قرارداد تازه', ' data-ckcnew="contract"']] : []),
@@ -185,7 +185,7 @@
     const bg = moGone(document.createElement('div')); bg.id = 'ctProfModal'; bg.className = 'modal-bg ckc-bg'; bg.dataset.ctname = name;
     ckc = {bg, kind, tab: kind.view[tab] ? tab : 'all', mode: 'month', f: {w: 'all', k: '', d: 'all', b: 'zone', l: 'all', o: 'all', q: ''}, more: {}, D: null, X: null, C: null, C0: null};
     const me = ckc; me.D = kind.data(name);
-    bg.innerHTML = '<div class="ckc" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="ckc-h">' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
+    bg.innerHTML = '<div class="ckc" style="--ty:var(--ty-' + (me.D.ty === 'sup' ? 'sup' : kind.ty) + ')" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="ckc-h">' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
     document.body.appendChild(bg); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckPaint();
     const close = () => { document.removeEventListener('keydown', esc1, true); bg.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); };
     const menu = on => { const m = bg.querySelector('.ckc-mu'); if(!m) return; m.hidden = !on; bg.querySelector('[data-ckcmenu]').setAttribute('aria-expanded', on); };
@@ -204,6 +204,8 @@
       if((b = q('[data-ckcmsg]'))) return openNudge(b.dataset.ckcmsg, 'ctr', '', kind.who + ' ' + name);
       const back = () => { try{ pushNavBack('پروندهٔ ' + name, () => openContractorProfile(name)); }catch(er){} close(); };
       if(kind.click && kind.click(q, me, back)) return;
+      /* یک مورد دفتر (سؤال فنی، مدرک پیمانکار)، خود دفتر، یا فرم تازهٔ آن */
+      if((b = q('[data-ckcreg]'))){ const [k, id] = b.dataset.ckcreg.split('¦'); back(); if(id === '+') regOpen(k).then(() => { RG.draft = rgBlank(k); regPaint(); }); else if(id) window.regGo(k, id); else regOpen(k); return; }
       if((b = q('[data-ckcnew]'))){ back(); return homeNewDoc(b.dataset.ckcnew); }
       if((b = q('[data-ckcsk]'))){ back(); return window.spGoSkill(b.dataset.ckcsk); }
       if((b = q('[data-ckciss]'))){ const i = b.dataset.ckciss.indexOf(':'), k = b.dataset.ckciss.slice(0, i), x = me.X && me.X.iss.find(y => y.k === k && String(y.id) === b.dataset.ckciss.slice(i + 1)); if(x){ back(); issTry(() => ISS_SRC.find(s => s.k === k).go(x)); } }

@@ -95,7 +95,7 @@
         + '</div>').join('') + '</div></div>';
   }
   function ctPartyHtml(name){
-    const t = ctrTypeOf(name) || 'ctr', D = ctPartyDocs(name), S = ctPartyStints(name);
+    const D = ctPartyDocs(name), S = ctPartyStints(name);
     const c = (function(){ try{ return ctrContactOf(name) || {}; }catch(e){ return {}; } })();
     const now = S.filter(x => x.open).sort((p, q) => (q.days || 0) - (p.days || 0));
     const done = S.filter(x => !x.open && x.days != null);
@@ -113,15 +113,7 @@
     const hs = (lb, v, cls) => [esc(v), esc(lb), '', cls === 'ok' ? '' : cls || ''];
     const nDocs = P.docs.reduce((p, x) => p + x.cnt, 0);
     const stats = sumBar([hs('الان نزد ' + them, toFa(now.length) + ' سند', now.some(x => tone(x) === 'bad') ? 'bad' : ''),
-      avg != null && hs('میانگین هر بررسی', toFa(avg) + ' روز'), okPct != null && hs('تأیید یا مشروط', toFa(okPct) + '٪'), hs('اسناد و مکاتبات', toFa(nDocs))]
-      /* تیم طراحی / مشاور: کارنامهٔ طراحی — میانگین زمان اصلاح و ارسال مجدد، ویرایش در هر مدرک، تأیید بار اول */
-      .concat((function(){ if(t !== 'cons') return []; try{
-          const nk = nameKey(ctrCanon(name)); const R = (adminAll || []).filter(a => a.kind === 'design' && a.row && nameKey(ctrCanon(pick(a.row, AD.dParty) || '')) === nk);
-          if(!R.length) return []; let gs = 0, gn = 0, rv = 0, ftr = 0, fin = 0;
-          R.forEach(a => { let V = []; try{ V = dsRevsOf(a.row) || []; }catch(e){} rv += V.length; for(let i = 1; i < V.length; i++){ const g = dsGapDays(V, i); if(g != null){ gs += g; gn++; } }
-            const f0 = V[0] && (V[0].log || []).find(x => x && dsIsFinal(x.st)); if(f0){ fin++; if(['A','B','IFC'].indexOf(DS_CODE[f0.st]) !== -1) ftr++; } });
-          return [hs('مدارک طراحی', toFa(R.length)), hs('ویرایش در هر مدرک', toFa(Math.round(rv / R.length * 10) / 10)),
-            gn && hs('میانگین اصلاح و ارسال مجدد', toFa(Math.round(gs / gn)) + ' روز', gs / gn > 21 ? 'bad' : ''), fin && hs('تأیید در ارسال اول', toFa(Math.round(ftr / fin * 100)) + '٪')]; }catch(e){ return []; } })()), {fig: 1, cls: 'ct-stats'});
+      avg != null && hs('میانگین هر بررسی', toFa(avg) + ' روز'), okPct != null && hs('تأیید یا مشروط', toFa(okPct) + '٪'), hs('اسناد و مکاتبات', toFa(nDocs))], {fig: 1, cls: 'ct-stats'});
     /* خلاصه: آنچه الان نزد اوست + نتیجهٔ بررسی‌ها */
     const nowH = now.length
       ? '<div class="rc-title">الان نزد ' + them + '<span class="n">' + toFa(now.length) + '</span></div>'
@@ -226,7 +218,7 @@
     if(ab){ e.preventDefault(); const L = ab.closest('.cwk-iss'); if(L) L.classList.add('all'); ab.remove(); }
   });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cdlall]'); if(!b) return; e.preventDefault(); const L = b.closest('.ctd-log'); if(L) L.classList.add('all'); b.remove(); });
-  /* مبلغ کوتاه (میلیون/میلیارد) برای نمای کلی کارفرما و مشاور */
+  /* مبلغ کوتاه (میلیون/میلیارد) برای نمای کلی مالک */
   const ppM = v => { v = +v || 0; if(!v) return '۰'; const b = v / 1e9; return b >= 1 ? toFa(b >= 10 ? Math.round(b) : Math.round(b * 10) / 10) + ' میلیارد' : toFa(Math.round(v / 1e6)) + ' میلیون'; };
   /* نمای کلی چهرهٔ کامل کارت است: نوار زبانه‌ها پنهان می‌شود و زبانه‌های قبلی (کارکرد، مالی، اسناد، …) به‌صورت «جزئیات کامل»
      از درون همان بخش نمای کلی و از پایین فهرست کناری باز می‌شوند؛ چیزی از کارت قبلی حذف نمی‌شود */
@@ -252,116 +244,73 @@
     const b = tabs && tabs.querySelector('[data-hrtab="sum"]'); if(!b || b.dataset.ppnm) return; b.dataset.ppnm = '1';
     const t = Array.from(b.childNodes).find(n => n.nodeType === 3 && n.nodeValue.trim() === 'خلاصه'); if(t) t.nodeValue = 'شاخص‌ها';
   }
-  /* نمای کلی مالک و مشاور/طراح: همان قالب نمای کلی پیمانکار با شاخص‌ها و بخش‌های مخصوص هر طرف.
-     مالک: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها. مشاور/طراح: زمان بررسی، نتیجه‌ها، صف، چرخهٔ اصلاح، تحویل رشته‌ها */
-  const PX_DIM = {
-    emp: [['resp', 'پاسخ‌گویی', 'var(--hs-violet)'], ['pay', 'پرداخت', 'var(--hs-gold)'], ['obl', 'تعهدات', 'var(--hs-blue)']],
-    cons: [['speed', 'سرعت بررسی', 'var(--hs-violet)'], ['qual', 'نتیجهٔ بررسی', 'var(--hs-green)'], ['queue', 'صف فعلی', 'var(--hs-red)'], ['dlv', 'تحویل نقشه‌ها', 'var(--hs-blue)']]
-  };
+  /* نمای کلی مالک: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها */
+  const PX_DIM = [['resp', 'پاسخ‌گویی', 'var(--hs-violet)'], ['pay', 'پرداخت', 'var(--hs-gold)'], ['obl', 'تعهدات', 'var(--hs-blue)']];
   const pxClamp = v => Math.max(0, Math.min(100, Math.round(v)));
   const pxMonth = d => { const s = String(toEn ? toEn(d || '') : d || '').replace(/-/g, '/'); const m = s.match(/(\d{4})\/(\d{1,2})/); return m ? m[1] + '/' + ('0' + m[2]).slice(-2) : ''; };
   function pxData(name){
-    const t = (ctrTypeOf(name) || 'cons') === 'cons' ? 'cons' : 'emp', S = ctPartyStints(name), Dc = ctPartyDocs(name);
+    const S = ctPartyStints(name), Dc = ctPartyDocs(name);
     const tone = x => (x.lim && x.days != null) ? (x.days > x.lim[1] ? 'al' : x.days > x.lim[0] ? 'wr' : '') : '';
     const now = S.filter(x => x.open).map(x => Object.assign({kind: 'design'}, x));
-    if(t === 'emp'){ try{ (adminAll || []).forEach(a => { if((a.kind !== 'statement' && a.kind !== 'contract') || !a.row) return;
+    try{ (adminAll || []).forEach(a => { if((a.kind !== 'statement' && a.kind !== 'contract') || !a.row) return;
       if(String(pick(a.row,AD.review) || '') !== 'بررسی کارفرما') return;
       let dd = null; try{ dd = rvEmployerDays(a.row); }catch(e){}
       now.push({kind: a.kind, row: a.row, id: pick(a.row,AD.id), open: true, days: dd, lim: [7, 14],
         t: a.kind === 'statement' ? 'صورت وضعیت ' + (pick(a.row,AD.sNo) ? toFa(pick(a.row,AD.sNo)) + ' — ' : '') + (pick(a.row,AD.sParty) || pick(a.row,AD.sName) || '') : (pick(a.row,AD.cTitle) || 'قرارداد') + (pick(a.row,AD.cParty) ? ' — ' + pick(a.row,AD.cParty) : ''),
-        amt: a.kind === 'statement' ? (function(){ try{ return moneyNum(pick(a.row, AD.sAmount)); }catch(e){ return 0; } })() : 0}); }); }catch(e){} }
+        amt: a.kind === 'statement' ? (function(){ try{ return moneyNum(pick(a.row, AD.sAmount)); }catch(e){ return 0; } })() : 0}); }); }catch(e){}
     now.forEach(x => { x.tone = tone(x); });
     now.sort((p, q) => (q.days || 0) - (p.days || 0));
-    const done = S.filter(x => !x.open && x.days != null);
-    const avg = done.length ? Math.round(done.reduce((p, x) => p + x.days, 0) / done.length) : null;
-    const R = {A: 0, B: 0, C: 0, D: 0}; S.forEach(x => { if(x.res === 'IFC') R.A++; else if(R[x.res] != null) R[x.res]++; });
-    const D = {t, name, now, avg, done, R, S};
-    if(t === 'emp'){
-      /* تعهد در برابر واریز: همهٔ صورت وضعیت‌های پروژه، ماه‌به‌ماه */
-      let St = []; try{ St = ctrAllStatements(); }catch(e){}
-      const M = new Map(); St.forEach(s => { const k = pxMonth(s.d); if(!k) return; const o = M.get(k) || {amt: 0, paid: 0}; o.amt += +s.amt || 0; o.paid += +s.paid || 0; M.set(k, o); });
-      D.months = Array.from(M.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
-      D.billed = St.reduce((p, s) => p + (+s.amt || 0), 0); D.paid = St.reduce((p, s) => p + (+s.paid || 0), 0);
-      D.unpaid = St.filter(s => !s.done && (+s.amt || 0) > (+s.paid || 0)).length;
-      /* تعهدات صورتجلسه‌ها: بندهایی که مسئول انجام یا پیگیری‌اش همین طرف است */
-      D.obl = Dc.filter(x => x.kind === 'minute' && (x.rel === 'مسئول انجام' || x.rel === 'مسئول پیگیری')).map(x => {
-        let ok = false, late = null; try{ ok = mnDone(x.row); }catch(e){} try{ late = daysSince(pick(x.row, AD.mDate)); }catch(e){}
-        return {id: x.id, t: x.t || 'بند صورتجلسه', ok, due: pick(x.row, AD.mDate) || '', late: !ok && late != null && late > 0 ? late : 0, rel: x.rel}; });
-    }else{
-      /* مدارک طراحی‌ای که این طرف ارسال‌کننده‌شان است (طراح) */
-      const nk = (function(){ try{ return nameKey(ctrCanon(name)); }catch(e){ return ''; } })();
-      const mineD = (adminAll || []).filter(a => a.kind === 'design' && a.row && nk && nameKey(ctrCanon(pick(a.row, AD.dParty) || '')) === nk).map(a => a.row);
-      const seen = new Map(); mineD.forEach(r => seen.set(String(pick(r, AD.id) || Math.random()), r)); S.forEach(x => { const k = String(x.id || ''); if(k && !seen.has(k)) seen.set(k, x.row); });
-      D.loops = Array.from(seen.values()).map(r => { let V = []; try{ V = dsRevsOf(r) || []; }catch(e){}
-        const codes = V.map(rv => { const L = (rv.log || []).filter(y => y && y.st && DS_CODE[y.st]); return L.length ? DS_CODE[L[L.length - 1].st] : ''; });
-        return {id: pick(r, AD.id), t: pick(r, AD.dTitle) || 'سند طراحی', no: pick(r, AD.dNo) || '', n: V.length, codes}; })
-        .filter(x => x.n > 1).sort((a, b) => b.n - a.n).slice(0, 6);
-      const G = new Map(); mineD.forEach(r => { let st = ''; try{ st = dqCls(dqSt(r)); }catch(e){}
-        String(pick(r, AD.dDisc) || 'بدون رشته').split(/[،,|]/).map(v => v.trim()).filter(Boolean).forEach(d => { const o = G.get(d) || {t: 0, ok: 0, q: 0}; o.t++; if(st === 'ok') o.ok++; else if(st === 'q') o.q++; G.set(d, o); }); });
-      D.disc = Array.from(G.entries()).sort((a, b) => b[1].t - a[1].t).slice(0, 8);
-      D.nDes = mineD.length; D.nOk = Array.from(G.values()).reduce((p, o) => p + o.ok, 0);
-      D.hist = [[0, 3, '۰–۳'], [4, 7, '۴–۷'], [8, 14, '۸–۱۴'], [15, 21, '۱۵–۲۱'], [22, 1e9, '۲۲+']].map(b => [b[2], done.filter(x => x.days >= b[0] && x.days <= b[1]).length, b[0]]);
-    }
+    const D = {now};
+    /* تعهد در برابر واریز: همهٔ صورت وضعیت‌های پروژه، ماه‌به‌ماه */
+    let St = []; try{ St = ctrAllStatements(); }catch(e){}
+    const M = new Map(); St.forEach(s => { const k = pxMonth(s.d); if(!k) return; const o = M.get(k) || {amt: 0, paid: 0}; o.amt += +s.amt || 0; o.paid += +s.paid || 0; M.set(k, o); });
+    D.months = Array.from(M.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
+    D.billed = St.reduce((p, s) => p + (+s.amt || 0), 0); D.paid = St.reduce((p, s) => p + (+s.paid || 0), 0);
+    D.unpaid = St.filter(s => !s.done && (+s.amt || 0) > (+s.paid || 0)).length;
+    /* تعهدات صورتجلسه‌ها: بندهایی که مسئول انجام یا پیگیری‌اش همین طرف است */
+    D.obl = Dc.filter(x => x.kind === 'minute' && (x.rel === 'مسئول انجام' || x.rel === 'مسئول پیگیری')).map(x => {
+      let ok = false, late = null; try{ ok = mnDone(x.row); }catch(e){} try{ late = daysSince(pick(x.row, AD.mDate)); }catch(e){}
+      return {id: x.id, t: x.t || 'بند صورتجلسه', ok, due: pick(x.row, AD.mDate) || '', late: !ok && late != null && late > 0 ? late : 0, rel: x.rel}; });
     return D;
   }
   function pxScore(D){
     const S = {}, Y = {};
     const late = D.now.filter(x => x.tone === 'al').length, warn = D.now.filter(x => x.tone === 'wr').length;
-    if(D.t === 'emp'){
-      if(!D.now.length || D.now.some(x => x.days != null)) S.resp = pxClamp(100 - late * 18 - warn * 7); Y.resp = [['سند منتظر تصمیم', toFa(D.now.length)], ['گذشته از مهلت', late ? '−' + toFa(late * 18) : ''], ['نزدیک مهلت', warn ? '−' + toFa(warn * 7) : '']];
-      if(D.billed){ const p = D.paid / D.billed * 100; S.pay = pxClamp(p); Y.pay = [['پرداخت‌شده از کل صورت وضعیت‌ها', toFa(Math.round(p)) + '٪'], ['صورت وضعیت پرداخت‌نشده', toFa(D.unpaid)]]; }
-      if(D.obl.length){ const ok = D.obl.filter(x => x.ok).length, lt = D.obl.filter(x => x.late).length; S.obl = pxClamp(ok / D.obl.length * 100 - lt * 5);
-        Y.obl = [['بند انجام‌شده', toFa(ok) + ' از ' + toFa(D.obl.length)], ['بند گذشته از موعد', lt ? '−' + toFa(lt * 5) : '']]; }
-    }else{
-      if(D.avg != null){ S.speed = pxClamp(D.avg <= 7 ? 100 : 100 - (D.avg - 7) * 100 / 21); Y.speed = [['میانگین هر بررسی', toFa(D.avg) + ' روز'], ['هدف', '۷ روز یا کمتر']]; }
-      const rT = D.R.A + D.R.B + D.R.C + D.R.D; if(rT){ S.qual = pxClamp((D.R.A + D.R.B) / rT * 100); Y.qual = [['تأیید یا مشروط', toFa(D.R.A + D.R.B) + ' از ' + toFa(rT)], ['اصلاح یا رد', toFa(D.R.C + D.R.D)]]; }
-      if(D.done.length || D.now.some(x => x.days != null)){ S.queue = pxClamp(100 - late * 18 - warn * 7); Y.queue = [['الان در صف', toFa(D.now.length)], ['گذشته از مهلت', late ? '−' + toFa(late * 18) : ''], ['نزدیک مهلت', warn ? '−' + toFa(warn * 7) : '']]; }
-      if(D.nDes){ S.dlv = pxClamp(D.nOk / D.nDes * 100); Y.dlv = [['نقشهٔ تأییدشده', toFa(D.nOk) + ' از ' + toFa(D.nDes)]]; }
-    }
+    if(!D.now.length || D.now.some(x => x.days != null)) S.resp = pxClamp(100 - late * 18 - warn * 7); Y.resp = [['سند منتظر تصمیم', toFa(D.now.length)], ['گذشته از مهلت', late ? '−' + toFa(late * 18) : ''], ['نزدیک مهلت', warn ? '−' + toFa(warn * 7) : '']];
+    if(D.billed){ const p = D.paid / D.billed * 100; S.pay = pxClamp(p); Y.pay = [['پرداخت‌شده از کل صورت وضعیت‌ها', toFa(Math.round(p)) + '٪'], ['صورت وضعیت پرداخت‌نشده', toFa(D.unpaid)]]; }
+    if(D.obl.length){ const ok = D.obl.filter(x => x.ok).length, lt = D.obl.filter(x => x.late).length; S.obl = pxClamp(ok / D.obl.length * 100 - lt * 5);
+      Y.obl = [['بند انجام‌شده', toFa(ok) + ' از ' + toFa(D.obl.length)], ['بند گذشته از موعد', lt ? '−' + toFa(lt * 5) : '']]; }
     const v = Object.values(S); return {S, Y, all: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null};
   }
   function pxHtml(D){
-    const DIM = PX_DIM[D.t === 'emp' ? 'emp' : 'cons'], sc = pxScore(D);
-    const C = 2 * Math.PI * 34, dims = DIM.filter(x => sc.S[x[0]] != null), seg = dims.length ? C / dims.length : 0;
+    const sc = pxScore(D);
+    const C = 2 * Math.PI * 34, dims = PX_DIM.filter(x => sc.S[x[0]] != null), seg = dims.length ? C / dims.length : 0;
     const ring = '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="pp-rb"/>' + dims.map((x, i) => '<circle cx="42" cy="42" r="34" data-dm="' + x[0] + '" stroke="' + x[2] + '" stroke-dasharray="' + (sc.S[x[0]] / 100 * (seg - 3)).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-i * seg).toFixed(1) + '"/>').join('') + '</svg>';
-    const them = D.t === 'emp' ? 'کارفرما' : 'مشاور';
+    const them = 'کارفرما';
     const late = D.now.filter(x => x.tone === 'al').length;
     const chip = D.now.length ? '<span class="pp-live' + (late ? ' al' : '') + '"><i></i>' + toFa(D.now.length) + ' سند الان نزد ' + them + (late ? ' · ' + toFa(late) + ' گذشته از مهلت' : '') + '</span>' : '<span class="pp-live off">سندی منتظر ' + them + ' نیست</span>';
     const sec = (k, t, sub, body) => '<section class="pp-sec" data-ppsec="' + k + '"><h4>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>' + body + '</section>';
-    const SEC = D.t === 'emp'
-      ? [['q', 'صف تصمیم‌ها', D.now.length], ['cash', 'تعهد و واریز'], ['obl', 'تعهدات جلسه‌ها', D.obl.filter(x => !x.ok).length]]
-      : [['hist', 'زمان بررسی'], ['res', 'نتیجهٔ بررسی‌ها'], ['q', 'صف فعلی', D.now.length], ['loop', 'چرخهٔ اصلاح', D.loops.length], ['dlv', 'تحویل رشته‌ها']]
-        .filter(x => (x[0] !== 'hist' || D.done.length) && (x[0] !== 'res' || D.R.A + D.R.B + D.R.C + D.R.D) && (x[0] !== 'dlv' || D.disc.length));
+    const SEC = [['q', 'صف تصمیم‌ها', D.now.length], ['cash', 'تعهد و واریز'], ['obl', 'تعهدات جلسه‌ها', D.obl.filter(x => !x.ok).length]];
     const docRow = x => '<div class="pp-dc" data-ppdoc="' + esc(x.kind || 'design') + '|' + esc(x.id || '') + '"><span>' + esc(String(x.t || '').slice(0, 70)) + (x.amt ? ' · ' + esc(ppM(x.amt)) + ' تومان' : '') + '</span>' + (x.days != null ? '<em class="' + x.tone + '">' + toFa(x.days) + ' روز</em>' : '') + '</div>';
     let h = '<div class="pp px">';
     h += '<div class="pp-cv art"><div class="pp-cvt">' + chip + '</div></div>';
-    h += '<div class="pp-hs"><div class="pp-ring">' + ring + '<b>' + (sc.all == null ? '—' : toFa(sc.all)) + '</b></div><div class="pp-hsb"><div class="pp-hsh"><b>' + (D.t === 'emp' ? 'شاخص همکاری کارفرما' : 'شاخص عملکرد مشاور') + '</b><small>برای دیدن دلیل، هر بُعد را بزنید</small></div><div class="pp-dims">'
+    h += '<div class="pp-hs"><div class="pp-ring">' + ring + '<b>' + (sc.all == null ? '—' : toFa(sc.all)) + '</b></div><div class="pp-hsb"><div class="pp-hsh"><b>شاخص همکاری کارفرما</b><small>برای دیدن دلیل، هر بُعد را بزنید</small></div><div class="pp-dims">'
       + dims.map(x => '<button type="button" data-ppdim="' + x[0] + '"><i style="background:' + x[2] + '"></i>' + x[1] + '<b>' + toFa(sc.S[x[0]]) + '</b></button>').join('') + '</div>'
       + dims.map(x => '<div class="pp-why" data-ppwhy="' + x[0] + '" hidden><h5>چرا «' + x[1] + '» ' + toFa(sc.S[x[0]]) + ' شد؟</h5>' + (sc.Y[x[0]] || []).filter(y => y[1]).map(y => '<div><span>' + esc(y[0]) + '</span><em class="' + (/^−/.test(y[1]) ? 'm' : '') + '">' + esc(y[1]) + '</em></div>').join('') + '</div>').join('')
       + (dims.length ? '' : '<div class="pp-emp">هنوز دادهٔ کافی برای شاخص ثبت نشده است.</div>') + '</div></div>';
     h += '<div class="pp-bd"><nav class="pp-nav">' + SEC.map((x, i) => '<button type="button" data-ppgo="' + x[0] + '"' + (i ? '' : ' class="on"') + '>' + x[1] + (x[2] ? '<u>' + toFa(x[2]) + '</u>' : '') + '</button>').join('') + '</nav><div class="pp-mn">';
     const qBody = D.now.length ? '<div class="pp-ls px-q">' + D.now.slice(0, 12).map(docRow).join('') + '</div>' + (D.now.length > 12 ? '<div class="pp-emp">و ' + toFa(D.now.length - 12) + ' سند دیگر در زبانهٔ «خلاصه»</div>' : '') : '<div class="pp-emp">الان سندی منتظر ' + them + ' نیست. ✓</div>';
-    if(D.t === 'emp'){
-      h += sec('q', 'صف تصمیم‌های کارفرما', 'قدیمی‌ترین اول · رنگ = گذشتن از مهلت بررسی', qBody);
-      { const mx = Math.max(1, ...D.months.map(m => Math.max(m[1].amt, m[1].paid)));
-        h += sec('cash', 'تعهد در برابر واریز', 'صورت وضعیت‌های کل پروژه به تفکیک ماه', D.months.length ? '<div class="px-cash">' + D.months.map(m => '<div><span class="px-bars"><i class="a" style="height:' + (m[1].amt / mx * 100).toFixed(0) + '%" title="مبلغ صورت وضعیت‌ها ' + esc(ppM(m[1].amt)) + '"></i><i class="p" style="height:' + (m[1].paid / mx * 100).toFixed(0) + '%" title="پرداخت‌شده ' + esc(ppM(m[1].paid)) + '"></i></span><small>' + esc(toFa(m[0])) + '</small></div>').join('') + '</div><div class="px-lg"><span><i class="a"></i>مبلغ صورت وضعیت‌ها</span><span><i class="p"></i>پرداخت‌شده</span></div>'
-          + '<div class="pp-kp"><div><small>جمع صورت وضعیت‌ها</small><b>' + ppM(D.billed) + '</b></div><div><small>پرداخت‌شده</small><b>' + ppM(D.paid) + '</b></div><div><small>مانده</small><b class="' + (D.billed - D.paid > 0 ? 'wr' : '') + '">' + ppM(Math.max(0, D.billed - D.paid)) + '</b></div><div><small>صورت وضعیت پرداخت‌نشده</small><b>' + toFa(D.unpaid) + '</b></div></div>'
-          : '<div class="pp-emp">صورت وضعیتی در پروژه ثبت نشده.</div>'); }
-      { const O = D.obl.slice().sort((a, b) => (a.ok - b.ok) || (b.late - a.late));
-        h += sec('obl', 'تعهدات کارفرما از صورتجلسه‌ها', D.obl.length ? toFa(D.obl.filter(x => x.ok).length) + ' از ' + toFa(D.obl.length) + ' بند انجام شده' : '', O.length ? '<div class="pp-ls">' + O.slice(0, 10).map(x => '<div class="pp-dc" data-ppdoc="minute|' + esc(x.id || '') + '"><span>' + (x.ok ? icon('check') + ' ' : '') + esc(String(x.t).slice(0, 80)) + '</span><em class="' + (x.ok ? '' : x.late ? 'al' : 'wr') + '">' + (x.ok ? 'انجام شد' : x.late ? toFa(x.late) + ' روز تأخیر' : (x.due ? 'موعد ' + esc(toFa(x.due)) : 'باز')) + '</em></div>').join('') + '</div>' : '<div class="pp-emp">بندی از صورتجلسه‌ها به نام کارفرما ثبت نشده.</div>'); }
-    }else{
-      { const mx = Math.max(1, ...D.hist.map(b => b[1]));
-        if(D.done.length) h += sec('hist', 'زمان بررسی هر سند', D.avg != null ? 'میانگین ' + toFa(D.avg) + ' روز در ' + toFa(D.done.length) + ' بررسی' : '', D.done.length ? '<div class="px-hist">' + D.hist.map(b => '<div><b>' + toFa(b[1]) + '</b><span><i class="' + (b[2] >= 15 ? 'al' : b[2] >= 8 ? 'wr' : '') + '" style="height:' + (b[1] / mx * 100).toFixed(0) + '%"></i></span><small>' + b[0] + ' روز</small></div>').join('') + '</div>' : '<div class="pp-emp">هنوز بررسی تمام‌شده‌ای ثبت نشده.</div>'); }
-      { const R = D.R, rT = R.A + R.B + R.C + R.D;
-        if(rT) h += sec('res', 'نتیجهٔ بررسی‌ها', rT ? toFa(rT) + ' نتیجه' : '', rT ? '<div class="ptx-res"><div class="ptx-rbar">' + ['A','B','C','D'].filter(k => R[k]).map(k => '<span class="r-' + k + '" style="flex:' + R[k] + '"></span>').join('') + '</div><div class="ptx-rl">' + [['A','تأیید'],['B','مشروط'],['C','اصلاح'],['D','رد']].map(([k, l]) => '<span class="r-' + k + '"><i></i>' + l + ' <b>' + toFa(R[k]) + '</b></span>').join('') + '</div></div>' : '<div class="pp-emp">نتیجه‌ای ثبت نشده.</div>'); }
-      h += sec('q', 'صف فعلی به ترتیب قدمت', 'رنگ = گذشتن از مهلت بررسی', qBody);
-      h += sec('loop', 'چرخهٔ اصلاح نقشه‌ها', 'نقشه‌هایی که بیش از یک ویرایش داشته‌اند', D.loops.length ? '<div class="pp-ls">' + D.loops.map(x => '<div class="pp-dc" data-ppdoc="design|' + esc(x.id || '') + '"><span><b dir="ltr">' + esc(x.no) + '</b> ' + esc(String(x.t).slice(0, 50)) + '</span><span class="px-rv">' + x.codes.map((c, i) => '<i class="r-' + (c === 'IFC' ? 'A' : c || 'n') + '" title="Rev ' + i + (c ? ': ' + c : '') + '">' + (c || '·') + '</i>').join('') + '</span></div>').join('') + '</div>' : '<div class="pp-emp">نقشه‌ای بیش از یک بار به اصلاح نرفته. ✓</div>');
-      if(D.disc.length) h += sec('dlv', 'پیشرفت تحویل نقشه‌ها', D.nDes ? toFa(D.nOk) + ' از ' + toFa(D.nDes) + ' نقشه تأیید شده' : '', D.disc.length ? '<div class="pp-fl">' + D.disc.map(([d, o]) => '<div><span>' + esc(d) + '</span><em><i style="width:' + (o.t ? o.ok / o.t * 100 : 0).toFixed(0) + '%"></i></em><b>' + toFa(o.ok) + ' / ' + toFa(o.t) + '</b></div>').join('') + '</div>' : '<div class="pp-emp">نقشه‌ای با نام این طرف ثبت نشده.</div>');
-    }
+    h += sec('q', 'صف تصمیم‌های کارفرما', 'قدیمی‌ترین اول · رنگ = گذشتن از مهلت بررسی', qBody);
+    { const mx = Math.max(1, ...D.months.map(m => Math.max(m[1].amt, m[1].paid)));
+      h += sec('cash', 'تعهد در برابر واریز', 'صورت وضعیت‌های کل پروژه به تفکیک ماه', D.months.length ? '<div class="px-cash">' + D.months.map(m => '<div><span class="px-bars"><i class="a" style="height:' + (m[1].amt / mx * 100).toFixed(0) + '%" title="مبلغ صورت وضعیت‌ها ' + esc(ppM(m[1].amt)) + '"></i><i class="p" style="height:' + (m[1].paid / mx * 100).toFixed(0) + '%" title="پرداخت‌شده ' + esc(ppM(m[1].paid)) + '"></i></span><small>' + esc(toFa(m[0])) + '</small></div>').join('') + '</div><div class="px-lg"><span><i class="a"></i>مبلغ صورت وضعیت‌ها</span><span><i class="p"></i>پرداخت‌شده</span></div>'
+        + '<div class="pp-kp"><div><small>جمع صورت وضعیت‌ها</small><b>' + ppM(D.billed) + '</b></div><div><small>پرداخت‌شده</small><b>' + ppM(D.paid) + '</b></div><div><small>مانده</small><b class="' + (D.billed - D.paid > 0 ? 'wr' : '') + '">' + ppM(Math.max(0, D.billed - D.paid)) + '</b></div><div><small>صورت وضعیت پرداخت‌نشده</small><b>' + toFa(D.unpaid) + '</b></div></div>'
+        : '<div class="pp-emp">صورت وضعیتی در پروژه ثبت نشده.</div>'); }
+    { const O = D.obl.slice().sort((a, b) => (a.ok - b.ok) || (b.late - a.late));
+      h += sec('obl', 'تعهدات کارفرما از صورتجلسه‌ها', D.obl.length ? toFa(D.obl.filter(x => x.ok).length) + ' از ' + toFa(D.obl.length) + ' بند انجام شده' : '', O.length ? '<div class="pp-ls">' + O.slice(0, 10).map(x => '<div class="pp-dc" data-ppdoc="minute|' + esc(x.id || '') + '"><span>' + (x.ok ? icon('check') + ' ' : '') + esc(String(x.t).slice(0, 80)) + '</span><em class="' + (x.ok ? '' : x.late ? 'al' : 'wr') + '">' + (x.ok ? 'انجام شد' : x.late ? toFa(x.late) + ' روز تأخیر' : (x.due ? 'موعد ' + esc(toFa(x.due)) : 'باز')) + '</em></div>').join('') + '</div>' : '<div class="pp-emp">بندی از صورتجلسه‌ها به نام کارفرما ثبت نشده.</div>'); }
     h += '</div></div></div>';
     return h;
   }
-  /* زبانهٔ «نمای کلی» برای مالک و مشاور */
+  /* زبانهٔ «نمای کلی» برای مالک */
   function pxMount(body, name, open){
     const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
     const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
@@ -464,7 +413,7 @@
       try{ const ty = tyD || 'ctr', w0 = String(ctrTypeLabel(ty)).split(/[\s\/]+/)[0], sm = m.querySelector(':scope > small');
         if(sm && w0 && sm.textContent.indexOf(w0) !== -1) sm.remove(); }catch(e){}
     };
-    /* مشاور و مالک گزارش کارگاهی ندارند: کارت بی‌درنگ ساخته می‌شود */
+    /* مالک گزارش کارگاهی ندارد: کارت بی‌درنگ ساخته می‌شود */
     const hd = bg.querySelector('.mc-head'), mt = bg.querySelector('.mc-title'), body = bg.querySelector('.ct-body');
     try{ hd.insertAdjacentHTML('afterbegin', ctAvaHtml(name)); mt.insertAdjacentHTML('beforeend', '<small>' + esc(ctrRoleLabel(name)) + '</small>' + (ctOwnBadge(name) || '')); }catch(e){}
     body.classList.add('ct-ready'); body.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '');

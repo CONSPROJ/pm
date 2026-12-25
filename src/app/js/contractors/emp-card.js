@@ -1,10 +1,11 @@
   /* ====== کارت کارفرما: نما ======
      همان اسکلت کارت پیمانکار (سرصفحه، زبانه‌ها، ستون کناری در js/contractors/ctr-card.js) با محتوای کارفرما.
+     سطر صف، مرحله‌ها، چک‌لیست، افراد و یادآوری را کارت مشاور هم به کار می‌برد؛ واژه‌های هر نوع در CKC_KIND.x.q است.
      نمای کلی به مرحلهٔ پروژه نگاه می‌کند: پیش از اجرا «تکمیل پرونده»، در اجرا «صف تصمیم‌ها»، در تحویل «آنچه پیش از تحویل مانده». ظاهر ویژه: css/679-emp-card.css */
   const ckeLead = (b, s, x) => '<div class="cke-h"><b>' + b + '</b>' + (s ? '<span>' + s + '</span>' : '') + (x || '') + '</div>';
   const ckeStep = L => '<ol class="cke-st">' + L.map(x => '<li class="' + x[0] + '"><b>' + x[1] + '</b><small>' + (x[2] || '') + '</small></li>').join('') + '</ol>';
   const ckeChk = x => '<div class="cke-ck"><i class="' + (x[0] ? 'y' : '') + '">' + (x[0] ? icon('check') : '') + '</i><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span>' + (!x[0] && x[3] ? ckBtn(x[3][0], x[3][1]) : '') + '</div>';
-  const ckeGo = (k, id) => ' data-ctpgo="' + k + '¦' + esc(id) + '"';
+  const ckeGo = (k, id) => (REGS[k] ? ' data-ckcreg="' : ' data-ctpgo="') + k + '¦' + esc(id) + '"';
   /* یادآوری‌های همین نشست، تا با باز کردن دوبارهٔ کارت پیام تکراری نرود */
   const ckeSent = new Set();
   const ckeCanRm = x => ckc.D.nud && x.to.length > 0;
@@ -20,26 +21,26 @@
   const ckeMax = Q => { const L = Q.filter(x => x.days != null).map(x => Math.max(x.days, x.lim)).sort((a, b) => a - b); return L.length ? Math.max(8, Math.min(L[L.length - 1], L[Math.floor((L.length - 1) / 2)] * 2.5) * 1.06) : 10; };
   const ckeList = (k, L, n) => { const mx = ckeMax(ckc.D.Q); return ckCut(k, L, n, x => ckeRow(x, mx)); };
   function ckeHead(){
-    const D = ckc.D, n = D.Q.length, l = D.late.length, un = D.Q.filter(x => x.days == null).length, me = D.mine ? 'شما' : 'کارفرما', rm = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0);
-    /* کسی که صورت وضعیت و قرارداد را نمی‌بیند نباید «چیزی نمانده» بخواند */
-    if(!n && !D.seeM && !docKindOk('contract')) return '';
-    if(!n) return ckeLead('تصمیمی نزد ' + me + ' نمانده', D.pay.length ? toFa(D.pay.length) + ' صورت وضعیت منتظر پرداخت' : '');
-    return ckeLead(toFa(n) + ' تصمیم نزد ' + me + 'ست', l ? toFa(l) + ' مورد از مهلت گذشته' + (D.nud && !D.H.length ? '، کارفرما هنوز حساب کاربری ندارد' : '') : un ? 'تاریخ ارسال ' + (un === n ? '' : toFa(un) + ' مورد ') + 'ثبت نشده' : 'همه در مهلت',
+    const D = ckc.D, V = ckc.kind.q, n = D.Q.length, l = D.late.length, un = D.Q.filter(x => x.days == null).length, me = D.mine ? 'شما' : V.w, rm = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0);
+    /* کسی که اسنادش را نمی‌بیند نباید «چیزی نمانده» بخواند */
+    if(!n && !D.seeQ) return '';
+    if(!n) return ckeLead(V.one + 'ی نزد ' + me + ' نمانده', D.pay.length ? toFa(D.pay.length) + ' صورت وضعیت منتظر پرداخت' : '');
+    return ckeLead(toFa(n) + ' ' + V.one + ' نزد ' + (D.mine ? 'شماست' : V.at), l ? toFa(l) + ' مورد از مهلت گذشته' + (D.nud && !D.H.length ? '، ' + V.w + ' هنوز حساب کاربری ندارد' : '') : un ? 'تاریخ ارسال ' + (un === n ? '' : toFa(un) + ' مورد ') + 'ثبت نشده' : 'همه در مهلت',
       rm.length ? '<button type="button" class="ckc-bt pr" data-ckermall>' + (rm.length === 1 ? 'یادآوری' : rm.length === l ? 'یادآوری هر ' + toFa(l) + ' مورد' : 'یادآوری ' + toFa(rm.length) + ' مورد') + '</button>' : '');
   }
   /* ---- بخش‌های مشترک ---- */
   const ckeMoney = D => D.seeM && D.S.length ? '<section>' + ckH('وضعیت پرداخت', ckAmt(D), ckMore('جزئیات', 'fin')) + ckMon(D) + '</section>' : '';
-  const ckeOwe = (D, n) => D.obl.length ? '<section>' + ckH('تعهدات کارفرما', 'از صورتجلسه‌ها') + ckCut('ob', D.obl, n, x => '<button type="button" class="cke-ob"' + ckeGo('minute', x.id) + '><span><b>' + esc(toFa(x.t)) + '</b><small>' + (x.md ? 'جلسهٔ ' + ckDay(x.md) : '') + '</small></span><em class="' + (x.late ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز تأخیر' : x.due ? 'تا ' + ckDay(x.due) : '') + '</em></button>') + '</section>' : '';
+  const ckeOwe = (D, n) => D.obl.length ? '<section>' + ckH('تعهدات ' + ckc.kind.q.w, 'از صورتجلسه‌ها') + ckCut('ob', D.obl, n, x => '<button type="button" class="cke-ob"' + ckeGo('minute', x.id) + '><span><b>' + esc(toFa(x.t)) + '</b><small>' + (x.md ? 'جلسهٔ ' + ckDay(x.md) : '') + '</small></span><em class="' + (x.late ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز تأخیر' : x.due ? 'تا ' + ckDay(x.due) : '') + '</em></button>') + '</section>' : '';
   const ckePay = (D, n, all) => D.pay.length ? '<section>' + ckH('منتظر پرداخت', ckTm(D.M.due) + ' تومان', all ? '' : ckMore('همه', 'fin')) + ckCut('py', D.pay, n, x => '<button type="button" class="cke-ob"' + ckeGo('statement', x.id) + '><span><b>' + esc(x.t) + '</b><small>' + ckTm(x.rest) + ' تومان' + (x.at ? '، تأیید ' + ckDay(x.at) : '') + '</small></span><em class="' + (x.late || x.n > 30 ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز گذشته' : x.n != null ? toFa(x.n) + ' روز' : '') + '</em></button>') + '</section>' : '';
   /* افراد: تماس اگر شماره هست، وگرنه پیام اگر حساب دارد */
   function ckePpl(D){
     const tel = can('ctr.contact') || can('ctr.callmgmt'), P = [], has = n => P.some(x => nameKey(x.n) === nameKey(n));
     /* یک نفر با دو سمت یا دو شماره یک ردیف است؛ همهٔ شماره‌ها در دکمهٔ «تماس» سرصفحه هست */
     ctcPeople(D.c).sort((a, b) => (b.rep ? 1 : 0) - (a.rep ? 1 : 0)).forEach(x => { const n = x.n || D.name; if(!has(n)) P.push({n, r: x.role, p: x.p}); });
-    D.R.forEach(x => { if(x.n && !has(x.n)) P.push({n: x.n, r: x.r}); }); if(D.ap && !has(D.ap)) P.push({n: D.ap, r: 'تأییدکنندهٔ صورت وضعیت'}); D.H.forEach(h => { if(!has(h)) P.push({n: h, r: ckT(() => ogPersonInfo(h).rl, '') || 'تیم کارفرما'}); });
+    D.R.forEach(x => { if(x.n && !has(x.n)) P.push({n: x.n, r: x.r}); }); if(D.ap && !has(D.ap)) P.push({n: D.ap, r: 'تأییدکنندهٔ صورت وضعیت'}); D.H.forEach(h => { if(!has(h)) P.push({n: h, r: ckT(() => ogPersonInfo(h).rl, '') || 'تیم ' + ckc.kind.q.w}); });
     return P.map(x => { const u = D.H.find(h => nameKey(h) === nameKey(x.n)); return ckPp(esc(initialsOf(x.n)), esc(x.n), esc(x.r || ''), x.p && tel ? ckTel(x.p, x.n) : u && nameKey(u) !== nameKey(activeUserName()) ? '<button type="button" class="ckc-bt i" data-ckcmsg="' + esc(u) + '" aria-label="پیام به ' + esc(x.n) + '">' + icon('chat-circle') + '</button>' : ''); });
   }
-  const ckeMen3 = D => { const L = ckePpl(D); return '<section>' + ckH('نمایندگان کارفرما', '', L.length ? ckMore('همه', 'men') : '') + (L.length ? L.slice(0, 3).join('') : ckNone('نماینده‌ای ثبت نشده', '', ckCan.ed() ? ckBtn('ثبت', ' data-ctcedit="' + esc(D.name) + '"') : '')) + '</section>'; };
+  const ckeMen3 = D => { const L = ckePpl(D); return '<section>' + ckH(ckc.kind.q.ppl, '', L.length ? ckMore('همه', 'men') : '') + (L.length ? L.slice(0, 3).join('') : ckNone(ckc.kind.q.nop, '', ckCan.ed() ? ckBtn('ثبت', ' data-ctcedit="' + esc(D.name) + '"') : '')) + '</section>'; };
   const ckeKv = D => { const k = D.K[0], v = x => tfVal(D.spec, 'em', x); return ckSec('قرارداد', [['عنوان', k && esc(k.t)], ['شماره', k && k.no && ckB(k.no)], ['نوع', k && esc(k.cost)], ['مبلغ', k && k.amt && ckTm(k.amt) + ' تومان'], ['شروع', k && ckDay(k.b)], ['پایان', k && ckDay(k.e)], ['امضاکننده', esc(v('sg'))]]); };
   const ckeTerm = D => { const v = x => tfVal(D.spec, 'em', x), rp = v('rp'); return ckSec('شرایط تأیید و پرداخت', [['تأییدکننده', esc(D.ap)], ['مهلت بررسی', v('rd') && toFa(v('rd')) + ' روز'], ['پرداخت پس از تأیید', v('pd') && toFa(v('pd')) + ' روز'], ['روز پرداخت', esc(v('wt'))], ['گزارش لازم', esc([].concat(rp || []).join('، '))]]); };
   const ckeNews = D => { const E = ckEvents(D, ckc.X); return E.length ? '<section>' + ckH('آخرین رویدادها', '', ckMore('همه', 'log')) + '<div class="ckc-nz">' + E.slice(0, 5).map(ckNews).join('') + '</div></section>' : ''; };
@@ -54,7 +55,7 @@
       m = ckeLead(miss.length ? 'پرونده ' + toFa(miss.length) + ' مورد کم دارد' : 'پرونده کامل است', st ? 'شروع اجرا ' + ckDay(st) : esc(p.status || '')) + ckeStep(T1.map((x, i) => [on[i] ? 'ok' : i === nx ? 'now' : '', x[0], x[1]])) + two([file('تکمیل پرونده'), D.Q.length ? '<section>' + ckH('منتظر تأیید کارفرما', toFa(D.Q.length) + ' مورد', ckMore('همه', 'ok')) + D.Q.slice(0, 5).map(x => '<button type="button" class="cke-ob"' + ckeGo(x.k, x.id) + '><span><b>' + esc(x.t) + '</b><small>' + (x.who ? 'نزد ' + esc(x.who) : '') + (x.sent ? (x.who ? '، ' : '') + 'ارسال ' + ckDay(x.sent) : '') + '</small></span><em class="' + (x.late ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز گذشته' : x.left != null ? toFa(x.left) + ' روز مهلت' : '') + '</em></button>').join('') + '</section>' : ckeNews(D)]);
       s = ckeKv(D) + ckeOwe(D, 3) + ckeMen3(D);
     }else if(D.st === 'end'){
-      const U = ckc.X && ckc.X.un, fin = /قطعی/.test(D.p.status || ''), e = normDate(D.p.end || '') || '', hov = ckT(() => regCan('reg.hov'), false) ? ['دیدن', ' data-ckehov'] : null, L = [];
+      const U = ckc.X && ckc.X.un, fin = /قطعی/.test(D.p.status || ''), e = normDate(D.p.end || '') || '', hov = ckT(() => regCan('reg.hov'), false) ? ['دیدن', ' data-ckcreg="hov"'] : null, L = [];
       if(U){ L.push([U.done === U.n, 'تحویل واحدها', toFa(U.done) + ' از ' + toFa(U.n) + ' واحد', hov], [!U.open, 'رفع ایرادهای تحویل', U.open ? toFa(U.open) + ' مورد باز است' : 'موردی باز نیست', hov]); }
       if(docKindOk('statement')) L.push([!D.Q.length, 'تأییدهای مانده', D.Q.length ? toFa(D.Q.length) + ' مورد نزد کارفرما' : 'چیزی منتظر تأیید نیست', ['دیدن', ' data-ckcgo="ok"']], [!D.pay.length, 'پرداخت صورت وضعیت‌ها', D.pay.length ? arToman(D.M.due) + ' تومان مانده' : 'همه پرداخت شده', ['دیدن', ' data-ckcgo="fin"']]);
       if(docKindOk('minute')) L.push([!D.obl.length, 'تعهدات کارفرما', D.obl.length ? toFa(D.obl.length) + ' مورد باز در صورتجلسه‌ها' : 'مورد بازی نیست', null]);
@@ -68,15 +69,33 @@
     }
     return '<div class="ckc-g"><div class="ckc-m">' + m + '</div><div class="ckc-s">' + s + '</div></div>';
   }
+  const ckeDur = v => v == null ? '' : 'میانگین ' + (v ? toFa(v) + ' روز' : 'همان روز');
+  /* موانع گزارش‌ها و فعالیت‌ها که گیر این طرف است */
+  function ckeObs(){
+    const O = ckc.X && ckc.X.ob, ob = O ? O.act.filter(x => x.open).map(x => ({t: x.text, s: [ckDay(faDateOf(x.date)), pick(taskById(x.task) || {}, T.title)], at: ' data-ctpgo="task¦' + esc(x.task) + '"'})).concat(O.issG.map(g => ({t: g.r.text, s: [ckDay(g.last), g.r.zone, g.n > 1 && toFa(g.n) + ' بار'], at: ''}))) : [];
+    return '<section>' + ckH('موانع مربوط به ' + ckc.kind.q.w, ob.length ? 'شش ماه گذشته' : '') + (!ckc.X ? '<div class="ckc-wt"></div>' : ob.length ? '<div class="ckc-nz">' + ckCut('bl', ob, 5, x => (x.at ? '<button type="button"' + x.at + '>' : '<div>') + '<span>' + esc(toFa(x.t || '—')) + '<small>' + esc(x.s.filter(Boolean).join('، ')) + '</small></span>' + (x.at ? '</button>' : '</div>')) + '</div>' : ckNone('مانعی ثبت نشده')) + '</section>';
+  }
+  /* عکس سرصفحهٔ طرفی که کار اجرایی ندارد: آخرین عکس‌های خود پروژه */
+  async function ckePhotos(me, live, n){
+    const L = await window.glHeroLoad().catch(() => null); if(!live()) return; if(!L && n) return setTimeout(() => ckePhotos(me, live, n - 1), 900);
+    me.C0 = {ph: (L || []).filter(p => p.d).map(p => ({a: p.a, d: p.d, z: p.fl || '', v: false}))}; ckPhoto(); if(me.tab === 'log') ckPaint();
+  }
+  /* یادآوری از روی کارت: یکی، یا همهٔ گذشته‌ها با هم */
+  function ckeClick(q, me){
+    const D = me.D; let b;
+    const send = async (L, btn) => { btn.disabled = true; const n = await ckeRemind(L); if(!n){ btn.disabled = false; showDialog('warn', 'یادآوری فرستاده نشد', friendlyErr(lastServerError || '')); return; } L.forEach(x => ckeSent.add(x.id)); if(ckc === me) ckPaint(); const W = Array.from(new Set(L.flatMap(x => x.to))); shrToast('یادآوری برای ' + (W.length === 1 ? W[0] : toFa(W.length) + ' نفر') + ' فرستاده شد'); };
+    if((b = q('[data-ckerm]'))){ const x = D.Q.find(y => y.id === b.dataset.ckerm); if(x) send([x], b); return true; }
+    if((b = q('[data-ckermall]'))){ const L = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0), W = Array.from(new Set(L.flatMap(x => x.to))); if(L.length === 1) send(L, b); else askConfirm('یادآوری ' + toFa(L.length) + ' مورد', 'برای ' + W.slice(0, 3).join('، ') + (W.length > 3 ? ' و ' + toFa(W.length - 3) + ' نفر دیگر' : '') + ' یک پیام با فهرست این موارد فرستاده می‌شود.', 'فرستادن').then(ok => { if(ok) send(L, b); }); return true; }
+    return false;
+  }
   /* ---- تأییدها ---- */
   function ckeOk(){
-    const D = ckc.D, f = ckc.f.o, FN = {all: () => 1, late: x => x.late, statement: x => x.k === 'statement', contract: x => x.k === 'contract', design: x => x.k === 'design'}, L = D.Q.filter(FN[f] || FN.all), n = k => D.Q.filter(FN[k]).length, O = ckc.X && ckc.X.ob;
-    const by = k => ckeAvg(D.done.filter(x => x.k === k).map(x => x.days)), d = v => v == null ? '' : 'میانگین ' + (v ? toFa(v) + ' روز' : 'همان روز');
-    const ob = O ? O.act.filter(x => x.open).map(x => ({t: x.text, s: [ckDay(faDateOf(x.date)), pick(taskById(x.task) || {}, T.title)], at: ' data-ctpgo="task¦' + esc(x.task) + '"'})).concat(O.issG.map(g => ({t: g.r.text, s: [ckDay(g.last), g.r.zone, g.n > 1 && toFa(g.n) + ' بار'], at: ''}))) : [];
+    const D = ckc.D, f = ckc.f.o, FN = {all: () => 1, late: x => x.late, statement: x => x.k === 'statement', contract: x => x.k === 'contract', design: x => x.k === 'design'}, L = D.Q.filter(FN[f] || FN.all), n = k => D.Q.filter(FN[k]).length;
+    const by = k => ckeAvg(D.done.filter(x => x.k === k).map(x => x.days)), d = ckeDur;
     return '<div class="ckc-g"><div class="ckc-m">' + ckeHead() + (D.Q.length ? ckChips('o', [['all', 'همه', D.Q.length], ['late', 'گذشته از مهلت', n('late')], ['statement', 'صورت وضعیت', n('statement')], ['contract', 'قرارداد', n('contract')], ['design', 'نقشه و نمونه', n('design')]].filter(x => x[2] || x[0] === 'all')) + '<section>' + (L.length ? ckeList('q1', L, 12) : ckNone('موردی در این دسته نیست')) + '</section>' : D.seeM || docKindOk('contract') ? '' : ckNone('صورت وضعیت و قرارداد برای شما باز نیست'))
       + (D.done.length ? '<section>' + ckH('تصمیم‌های گرفته‌شده', toFa(D.done.length) + ' مورد') + '<div class="ckc-nz">' + ckCut('dn', D.done, 6, x => '<button type="button"' + ckeGo(x.k, x.id) + '><span>' + esc(x.t) + '</span><small class="' + (x.no ? 'r' : '') + '">' + (x.no ? 'برگشت' : 'تأیید شد') + (x.days != null ? '، ' + toFa(x.days) + ' روز' : '') + '</small></button>') + '</div></section>' : '') + '</div>'
       + '<div class="ckc-s">' + ckSec('سرعت پاسخ‌گویی', [['تأیید صورت وضعیت', d(by('statement'))], ['تأیید قرارداد', d(by('contract'))], ['تأیید نقشه و نمونه', d(by('design'))], ['پرداخت پس از تأیید', D.seeM && d(D.paidIn)]]) + ckeTerm(D)
-      + '<section>' + ckH('موانع مربوط به کارفرما', ob.length ? 'شش ماه گذشته' : '') + (!ckc.X ? '<div class="ckc-wt"></div>' : ob.length ? '<div class="ckc-nz">' + ckCut('bl', ob, 5, x => (x.at ? '<button type="button"' + x.at + '>' : '<div>') + '<span>' + esc(toFa(x.t || '—')) + '<small>' + esc(x.s.filter(Boolean).join('، ')) + '</small></span>' + (x.at ? '</button>' : '</div>')) + '</div>' : ckNone('مانعی ثبت نشده')) + '</section></div></div>';
+      + ckeObs() + '</div></div>';
   }
   /* ---- مالی ---- */
   function ckeFin(){
@@ -102,16 +121,12 @@
       + '<div class="ckc-s">' + ckIdent(D, 'مشخصات کارفرما', [['جایگاه', D.c.em ? 'صاحب‌کار' : 'تیم کارفرما'], ['سهم در پروژه', D.c.sh && toFa(D.c.sh) + '٪' + (D.c.sa ? '، ' + esc(shTmn(D.c.sa)) : '')]]) + ckProjects(D) + '</div></div>';
   }
 
-  CKC_KIND.emp = {tabs: [['all', 'نمای کلی'], ['ok', 'تأییدها'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نمایندگان'], ['log', 'تاریخچه']], view: {all: ckeAll, ok: ckeOk, fin: ckeFin, docs: ckDocs, men: ckeMen, log: ckLog}, data: ckeData, who: 'کارفرما', ph: 'آخرین عکس پروژه', phs: 'تصاویر پروژه',
+  CKC_KIND.emp = {ty: 'emp', okT: 'تصمیم‌ها', q: {w: 'کارفرما', at: 'کارفرماست', one: 'تصمیم', ppl: 'نمایندگان کارفرما', nop: 'نماینده‌ای ثبت نشده'}, tabs: [['all', 'نمای کلی'], ['ok', 'تأییدها'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نمایندگان'], ['log', 'تاریخچه']], view: {all: ckeAll, ok: ckeOk, fin: ckeFin, docs: ckDocs, men: ckeMen, log: ckLog}, data: ckeData, who: 'کارفرما', ph: 'آخرین عکس پروژه', phs: 'تصاویر پروژه',
     sub: D => { const R = D.R[0]; return ['کارفرما', R && R.n, R && R.n && R.r, D.c.ow || ckT(() => unitsOfOwner(D.name).length, 0) ? 'مالک هم هست' : '']; },
     act: D => ckActTel(D) + (ckCan.doc('letter') ? ckAct('نامه', 'envelope-simple', ' data-ckcnew="letter"') : D.H.length && !D.mine ? ckAct('پیام', 'chat-circle', ' data-ckcmsg="' + esc(D.H[0]) + '"') : ''),
     menu: D => ckMnBase(D).concat(ckMnAva(D), D.H.length && !D.mine && ckCan.doc('letter') ? [['chat-circle', 'پیام', ' data-ckcmsg="' + esc(D.H[0]) + '"']] : [], ckCan.doc('contract') ? [['file-plus', 'قرارداد تازه', ' data-ckcnew="contract"']] : []),
     load(me, live){ ckeLate(me.D).then(X => { if(live()){ me.X = X; ckPaint(); } });
-      const ph = async n => { const L = await window.glHeroLoad().catch(() => null); if(!live()) return; if(!L && n) return setTimeout(() => ph(n - 1), 900); me.C0 = {ph: (L || []).filter(p => p.d).map(p => ({a: p.a, d: p.d, z: p.fl || '', v: false}))}; ckPhoto(); if(me.tab === 'log') ckPaint(); }; ph(5); },
-    click(q, me, back){ const D = me.D; let b;
-      const send = async (L, btn) => { btn.disabled = true; const n = await ckeRemind(L); if(!n){ btn.disabled = false; showDialog('warn', 'یادآوری فرستاده نشد', friendlyErr(lastServerError || '')); return; } L.forEach(x => ckeSent.add(x.id)); if(ckc === me) ckPaint(); const W = Array.from(new Set(L.flatMap(x => x.to))); shrToast('یادآوری برای ' + (W.length === 1 ? W[0] : toFa(W.length) + ' نفر') + ' فرستاده شد'); };
-      if((b = q('[data-ckerm]'))){ const x = D.Q.find(y => y.id === b.dataset.ckerm); if(x) send([x], b); return true; }
-      if((b = q('[data-ckermall]'))){ const L = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0), W = Array.from(new Set(L.flatMap(x => x.to))); if(L.length === 1) send(L, b); else askConfirm('یادآوری ' + toFa(L.length) + ' مورد', 'برای ' + W.slice(0, 3).join('، ') + (W.length > 3 ? ' و ' + toFa(W.length - 3) + ' نفر دیگر' : '') + ' یک پیام با فهرست این موارد فرستاده می‌شود.', 'فرستادن').then(ok => { if(ok) send(L, b); }); return true; }
-      if(q('[data-ckehov]')){ back(); regOpen('hov'); return true; }
+      ckePhotos(me, live, 5); },
+    click(q, me, back){ if(ckeClick(q, me)) return true;
       if(q('[data-ckepj]')){ back(); pjOpen('info', PJ.cur); return true; }
       return false; }};

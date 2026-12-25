@@ -5,7 +5,7 @@
   /* تاریخ کوتاه: «۴ دی»؛ سال فقط وقتی سال جاری نیست */
   const ckDay = v => { const p = ckT(() => faParts(v)); if(!p || !p[1]) return ''; const y = faParts(todayShamsi())[0]; return toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] + (p[0] === y ? '' : ' ' + toFa(p[0])); };
   const ckIn = (v, t) => { const n = tfLeft(v); return n == null ? '' : n < 0 ? toFa(-n) + ' روز گذشته' : n === 0 ? 'امروز' : n > 60 ? 'تا ' + ckDay(v) : toFa(n) + (t || ' روز'); };
-  const ckIsOld = t => t === 'cons' || t === 'own';
+  const ckIsOld = t => t === 'own';
   const ckId = r => String(pick(r, AD.id) || '');
 
   /* قراردادها: هر قرارداد با الحاقیه‌هایش یک ردیف */

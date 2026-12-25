@@ -7,6 +7,14 @@ const empScene = (tab, st) => new Function(`const E = 'شرکت توسعهٔ آ�
   adminAll.filter(x => x.kind === 'minute').slice(0, 3).forEach((x, i) => { x.row['مسئول'] = E; x.row['تاریخ اقدام'] = faAddDays(todayShamsi(), [-6, 8, 16][i]); x.row['انجام شده'] = ''; });
   ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
   openContractorProfile(E); ${tab ? `setTimeout(() => ckTab('${tab}'), 900);` : ''}`);
+/* کارت مشاور با صف واقعی: نقشهٔ در مهلت، گذشته و برگشتی، سؤال فنی، کارشناس و قرارداد. */
+const consScene = (tab, st) => new Function(`const M = 'مهندسین مشاور پارس طرح', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), S0 = 'نزد مشاور/کارفرما';
+  Object.assign(ctrContactOf(M), {t: 'cons', c: 'سارا امینی', p: ['02188990011'], r: [{n: 'سارا امینی', r: 'سازه، مدیر پروژه و نمایندهٔ مشاور در کارگاه', p: '09121112233'}, {n: 'نیما راد', r: 'تأسیسات مکانیکی و برق', p: '09127778899'}]});
+  adminAll.filter(x => x.kind === 'design').slice(0, 6).forEach((x, i) => { const r = x.row, lg = [[{st: 'دریافت', d: D(-40)}, {st: 'نیاز به اصلاح', d: D(-16), side: 'cons', at: M}], [{st: 'دریافت', d: D(-9)}, {st: S0, d: D(-4), side: 'cons', at: M}], [{st: 'دریافت', d: D(-90)}, {st: 'تأیید شده', d: D(-80)}]][i % 3];
+    Object.assign(r, {[AD.dParty[0]]: M, [AD.dTitle[0]]: ['نقشهٔ کارگاهی کانال هوای طبقات زیرزمین', 'دیتیل درز انبساط', 'پلان فونداسیون'][i % 3], [AD.dStatus[0]]: lg[1].st}); r['ویرایش‌ها'] = JSON.stringify([{rev: String(i), log: lg}]); delete r.revs; });
+  const K = adminAll.find(x => x.kind === 'contract'); K && Object.assign(K.row, {[AD.cParty[0]]: M, [AD.cTitle[0]]: 'طراحی و نظارت'}); adminAll.filter(x => x.kind === 'statement').slice(0, 3).forEach(x => { x.row[AD.sParty[0]] = M; });
+  ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
+  openContractorProfile(M); ${tab ? `setTimeout(() => { try{ (fxC.get(REGS.rfi.kind) || []).forEach(x => { x.o.to = M; }); }catch(e){} ckTab('${tab}'); }, 1100);` : ''}`);
 const SCENES = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
@@ -96,7 +104,8 @@ const SCENES = [
   ['ctr-card-log', () => { openContractorProfile('پیمانکار حسینی'); setTimeout(() => ckTab('log'), 900); }, '#ctProfModal'],
   /* کارت کارفرما در هر زبانه و هر مرحلهٔ پروژه، و کارت مشاور (نوع ثبت‌شده در پرونده؛ دادهٔ mock) */
   ...[['emp-card', ''], ['emp-card-ok', 'ok'], ['emp-card-fin', 'fin'], ['emp-card-docs', 'docs'], ['emp-card-men', 'men'], ['emp-card-log', 'log'], ['emp-card-start', '', 'طراحی تفصیلی و اجرایی (فاز ۲)'], ['emp-card-end', '', 'تحویل موقت']].map(([n, tab, st]) => [n, empScene(tab, st), '#ctProfModal']),
-  ['cons-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'مهندسین مشاور پارس طرح'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
+  ...[['cons-card', ''], ['cons-card-dwg', 'dwg'], ['cons-card-rfi', 'rfi'], ['cons-card-fin', 'fin'], ['cons-card-men', 'men'], ['cons-card-docs', 'docs'], ['cons-card-log', 'log'], ['cons-card-start', '', 'طراحی تفصیلی و اجرایی (فاز ۲)'], ['cons-card-end', '', 'تحویل موقت']].map(([n, tab, st]) => [n, consScene(tab, st), '#ctProfModal']),
+  ['own-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'آقای رضایی (مالک)'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
   /* کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
   ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', '5'); }, 500); }, '#deckModal'],
   ['person-card', () => { switchTab('home'); setTimeout(() => { window.openProfile ? openProfile('آقای بهرام نیک‌پور') : 0; }, 300); }, '#profileModal'],

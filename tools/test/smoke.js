@@ -33,7 +33,15 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !b.querySelector('.cke-q .ag i') || !b.querySelector('.ckc-mb')) return 'صف تصمیم‌ها یا پول نیست';
         const R = b.querySelector('[data-ckerm]'); if(R) R.click(); else if(!nudgeCache.rows.some(x => /^یادآوری: /.test(pick(x, N.msg)))) return 'دکمهٔ یادآوری نیست'; await w(1200);   /* گوشی پس از دسکتاپ: یادآوری امروز پیش‌تر رفته */ if(b.querySelector('[data-ckerm]') || !b.querySelector('.cke-q .ckc-bt:disabled')) return 'یادآوری فرستاده نشد';
         for(const k of ['ok', 'fin', 'docs', 'men', 'log']){ m.querySelector('[data-ckct="' + k + '"]').click(); await w(400); if(b.textContent.trim().length < 40) return 'زبانهٔ ' + k + ' خالی است'; } return ''; });
-      if(em) errs.push('emp-card: ' + em); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
+      if(em) errs.push('emp-card: ' + em); 
+      /* کارت مشاور: صف پاسخ‌ها، یادآوری واقعی و زبانه‌ها */
+      const cn = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), M = 'مهندسین مشاور پارس طرح', D = n => normDate(faAddDays(todayShamsi(), n));
+        ckmHolders = () => [listNames().find(n => nameKey(n) !== nameKey(activeUserName()))]; adminAll.filter(x => x.kind === 'design').slice(0, 4).forEach((x, i) => { Object.assign(x.row, {[AD.dParty[0]]: M, [AD.dStatus[0]]: 'نزد مشاور/کارفرما'}); x.row['ویرایش‌ها'] = JSON.stringify([{rev: '0', log: [{st: 'دریافت', d: D(-50)}, {st: 'نزد مشاور/کارفرما', d: D(i ? -2 : -45), side: 'cons', at: M}]}]); delete x.row.revs; });
+        openContractorProfile(M); await w(1500);
+        const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !b.querySelector('.cke-q .ag i')) return 'صف پاسخ‌ها نیست';
+        const R = b.querySelector('[data-ckerm]'); if(R) R.click(); else if(!nudgeCache.rows.some(x => /^یادآوری: /.test(pick(x, N.msg)))) return 'دکمهٔ یادآوری نیست'; await w(1200); if(!b.querySelector('.cke-q .ckc-bt:disabled')) return 'یادآوری فرستاده نشد';
+        for(const k of ['dwg', 'rfi', 'fin', 'men', 'docs', 'log']){ const t = m.querySelector('[data-ckct="' + k + '"]'); if(!t) return 'زبانهٔ ' + k + ' نیست'; t.click(); await w(400); if(b.textContent.trim().length < 40) return 'زبانهٔ ' + k + ' خالی است'; } return ''; });
+      if(cn) errs.push('cons-card: ' + cn); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
     /* ویرایش پرداخت‌های صورت وضعیت — ذخیرهٔ واقعی (بدنهٔ PATCH) و بازتاب در کارت؛ پرداخت قدیمی بی‌تاریخ نباید گم شود */
     if(dev === 'desktop'){ const PB = []; const onR = r => { if(r.method() === 'PATCH' && /statements\?id=eq\.1\b/.test(r.url())) try{ PB.push(JSON.parse(r.postData() || '{}')); }catch(e){} }; p.on('request', onR);
       const H = '[data-scope="admin"][data-id="1"]';

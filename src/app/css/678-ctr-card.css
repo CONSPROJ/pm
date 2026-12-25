@@ -1,11 +1,15 @@
 /* ====== کارت پیمانکار و تأمین‌کننده (js/contractors/ctr-card.js) ======
-   سرصفحهٔ رنگ پالت با عکس محو، بدنهٔ روشن، ستون کناری با سطح جدا. رنگ و نشان رشته ندارد. */
+   سرصفحه به رنگ نوع طرف (--ty از js/org/avatars.js، قابل تغییر برای مدیر) با عکس محو، بدنهٔ روشن، ستون کناری با سطح جدا. رنگ و نشان رشته ندارد. */
 .ckc-bg:up(3){display:grid;place-items:center;padding:0;overflow:clip;} .ckc-bg[hidden]:up(4){display:none;}
 .ckc{--hx:36px;min-width:0;--hc:var(--ph1,var(--blue-44));--hd:var(--ph0,#173548);--ac:var(--sky);--so:color-mix(in srgb,var(--cvb) 55%,var(--surface));position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:min(1260px, calc(100vw - 72px));height:min(780px, calc(100dvh - 56px));border-radius:var(--r-28);overflow:clip;background:var(--surface);color:var(--ink);font-family:var(--f);font-size:var(--fs-13);line-height:1.75;box-shadow:var(--sh-11);} [data-theme="dark"] .ckc{box-shadow:var(--sh-11),0 0 0 1px rgba(255,255,255,.09);}
 .ckc :where(button, input){font-family:inherit;} .ckc [hidden]:up(5){display:none !important;} .ckc :is(h2, h3, h4, p, dl, dd, dt){margin:0;} .ckc b{font-weight:600;} .ckc small{font-size:var(--fs-12);color:var(--muted);font-weight:400;}
 .ckc .r:is(em, i, dd, p, small){color:var(--red-45);} .ckc .a{color:var(--amber-53);} .ckc .g{color:var(--ok);} [data-theme="dark"] .ckc .r:is(em, i, dd, p, small), [data-theme="dark"] .ckc-tr1 > .r:up(3){color:#ff8a80;} [data-theme="dark"] .ckc .a{color:var(--amber-77);}
 .ckc :is(button, a):focus-visible{outline:2px solid var(--ac);outline-offset:2px;} .ckc-h :is(button, a):focus-visible:up(2){outline-color:#fff;}
 /* ---- سرصفحه ---- */
+/* روشنایی و اشباع ثابت است و فقط ته‌رنگ از رنگ نوع می‌آید؛ با هر رنگی نوشتهٔ سفید خوانا می‌ماند */
+/* کارت مالک هنوز قالب قبلی را دارد؛ سرصفحه‌اش هم رنگ نوع خودش را می‌گیرد */
+.ct-t-own{--ty:var(--ty-own);--hc:var(--ph1);--hd:var(--ph0);}
+@supports (color:oklch(from red l c h)){ :is(.ckc,.ct-t-own){--hc:oklch(from var(--ty,var(--ph1)) .47 min(c, .088) h);--hd:oklch(from var(--ty,var(--ph0)) .3 min(calc(c * .55), .052) h);} [data-theme="dark"] :is(.ckc,.ct-t-own){--hc:oklch(from var(--ty,var(--ph1)) .4 min(calc(c * .8), .072) h);--hd:oklch(from var(--ty,var(--ph0)) .245 min(calc(c * .42), .04) h);} }
 .ckc-h{position:relative;flex:none;border-radius:var(--r-28) var(--r-28) 0 0;padding:26px var(--hx) 0;color:#fff;background:linear-gradient(255deg,color-mix(in srgb,var(--hc) 78%,var(--hd)),var(--hd));z-index:2;}
 [data-theme="dark"] .ckc-h{background:linear-gradient(255deg,color-mix(in srgb,var(--hc) 62%,var(--hd)),var(--hd));box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);}
 .ckc-h small{color:rgba(255,255,255,.8);}
@@ -25,7 +29,7 @@
 /* ---- بدنه ---- */
 .ckc-b:up(3){flex:1;min-height:0;overflow:auto;padding:0;background:var(--surface);scrollbar-width:thin;overscroll-behavior:contain;}
 .ckc-g{display:grid;grid-template-columns:minmax(0,1fr) 364px;min-height:100%;} .ckc-m{min-width:0;padding:24px var(--hx) 32px;} .ckc-s{min-width:0;padding:24px 30px 32px;background:var(--so);}
-.ckc section{min-width:0;} .ckc section + section, .ckc-no + section, .ckc-tb + section{margin-top:26px;} .ckc-2:first-child{margin-top:0 !important;} .ckc-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:26px;} .ckc-ch + *, .ckc-cl + *{margin-top:18px;}
+.ckc section{min-width:0;} .ckc section + section, .ckc-2 + section, .ckc-no + section, .ckc-tb + section{margin-top:26px;} .ckc-2:first-child{margin-top:0 !important;} .ckc-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:26px;} .ckc-ch + *, .ckc-cl + *{margin-top:18px;}
 .ckc h3{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px;min-height:28px;margin-bottom:8px;font-size:var(--fs-14);font-weight:700;color:var(--ink);line-height:1.6;} .ckc-lk{all:unset;cursor:pointer;margin-inline-start:auto;font-size:var(--fs-12-5);font-weight:600;color:var(--ac);} .ckc-lk:hover{text-decoration:underline;text-underline-offset:4px;} .ckc-hb{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;} h3 .ckc-sg{margin-inline-start:auto;}
 .ckc-g:has(> .ckc-s:empty){grid-template-columns:minmax(0,1fr);} .ckc-s:empty{display:none;}
 /* خط قرارداد */
@@ -86,3 +90,8 @@
   .ckc-fb{display:block;} .ckc-fb .ckc-sr{margin-top:14px;} .ckc-sr{width:auto;height:44px;} .ckc-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .ckc-dc .o{padding:13px;} .ckc-dc .tp{padding-inline-end:0;} .ckc-dl{top:auto !important;bottom:9px;inset-inline-end:9px;} .ckc-dc .o:has(+ .ckc-dl){padding-bottom:46px;} .ckc-dc.no .ckc-bt{position:static;margin-top:10px;} .ckc-vl > div{grid-template-columns:minmax(0,1fr);}
   .ckc-hb2 > div:not(.ckc-no){grid-template-columns:minmax(0,104px) minmax(0,1fr) 42px;gap:10px;} .ckc-bs.big{height:120px;gap:1px;}
 }
+:lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head:up(2){background:linear-gradient(200deg,color-mix(in srgb,var(--hc) 78%,var(--hd)),var(--hd)) !important;color:#fff !important;}
+:lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head :is(.ct-nm,small,.ct-ty,.ct-ownb):up(2){color:#fff !important;}
+:lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head :is(.ct-ty,.ct-hfile,.ctc-mb,[data-ctx]):up(4){background:rgba(255,255,255,.16) !important;border-color:transparent !important;color:#fff !important;box-shadow:none !important;}
+:lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head :is(.ct-hfile,.ctc-mb,[data-ctx]) :is(svg,span,b):up(4){color:#fff !important;} :lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head .ct-ty > i:up(3){background:#fff !important;}
+@media (min-width:1100px){ :lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head [data-ctx]:up(5){background:var(--field) !important;color:var(--ink) !important;} :lift #ctProfModal#ctProfModal .ct-card.ct4.ct-t-own > .mc-head [data-ctx] svg:up(5){color:var(--ink) !important;} }
