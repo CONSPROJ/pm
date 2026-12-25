@@ -44,7 +44,7 @@ const FORM = {
       const openForm = async () => { for(let i = 0; i < 4; i++){
         if(kind === 'report') await p.evaluate(() => switchTab('write'));
         else { await goList(); await p.evaluate(k => { const q = {task: 'فعالیت', hse: 'گزارش HSE'}[k];
-          if(q){ const e = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === q && !x.closest('#tabBar')); e && e.click(); }
+          if(q){ const e = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === q && !x.closest('#tabBar, .fr')); e && e.click(); }
           else { const x = document.createElement('button'); x.dataset.admquick = k; document.body.appendChild(x); x.click(); x.remove(); } }, kind); }
         if(await until(seen, first, 5000)){ await p.waitForTimeout(700); if(await p.evaluate(seen, first)) return; } }
         throw new Error('فرم باز نشد'); };

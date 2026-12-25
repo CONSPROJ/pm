@@ -381,7 +381,7 @@
     const bg = document.getElementById('notifModal');
     /* جای پاپ‌اوور از روی زنگ: دسکتاپ کارت ۴۲۰ پیکسلی زیر زنگ، گوشی کارت تمام‌عرض (۸ پیکسل حاشیه) زیر سربرگ */
     function nfPlace(){
-      const bb = document.getElementById('bellBtn'), R = bb && bb.getBoundingClientRect();
+      const fb = document.querySelector('#frTop [data-frb="bellBtn"]'), bb = fb && fb.getClientRects().length ? fb : document.getElementById('bellBtn'), R = bb && bb.getBoundingClientRect();
       if(!R || !R.width || R.bottom > innerHeight * .5){ bg.classList.remove('nfpop'); return; }
       const vw = document.documentElement.clientWidth, vh = innerHeight, cx = R.left + R.width / 2, phone = vw <= 640;
       const w = phone ? vw - 16 : Math.min(420, vw - 24), l = phone ? 8 : Math.max(12, Math.min(vw - w - 12, cx - w / 2)), t = R.bottom + 10;

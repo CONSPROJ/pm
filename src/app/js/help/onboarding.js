@@ -421,10 +421,12 @@
 
   function tourWelcome(){ introShow(); }
 
+  /* همان دکمه، آنجا که الان دیده می‌شود: نوار گوشی یا قاب دسکتاپ */
+  const tourEl = st => { const id = st.sel.slice(1), k = FR_K.find(x => FR_TAB[x] === id);
+    return [document.querySelector(st.sel), document.querySelector('.fr [data-frb="' + CSS.escape(id) + '"]'), k && document.querySelector('.fr-ns [data-fr="' + k + '"]')].find(e => e && !e.hidden && e.getClientRects().length); };
   function tourStart(){
     const steps = TOUR_STEPS.filter(st => {
-      const el = document.querySelector(st.sel);
-      return el && !el.hidden && el.offsetParent !== null;
+      return !!tourEl(st);
     });
     if(!steps.length){ tourMark(); return; }
     const veil = document.createElement('div'); veil.className = 'tour-veil';
@@ -437,7 +439,7 @@
     let scrolledFor = -1;
     const place = () => {
       const st = steps[i];
-      const el = document.querySelector(st.sel);
+      const el = tourEl(st);
       if(!el){ return; }
       let r = el.getBoundingClientRect();
       /* هدفِ بیرون از دید: اول به وسط صفحه می‌آید، بعد سوراخ و کارت جا می‌گیرند */

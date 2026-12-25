@@ -148,10 +148,11 @@
   document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-goto-kind="org"]'); if(!z) return; e.preventDefault(); e.stopPropagation(); try{ const nm = document.getElementById('notifModal'); if(nm) nm.hidden = true; }catch(er){}
     const id = z.dataset.gotoId; window.orgOpen(id, tmWait(id).T.length ? 'tasks' : 'docs'); }, true);
   /* ستون کناری: «پروژه | فضای تیم»؛ در گوشی فقط دکمهٔ «آن یکی» در نوار پایین دیده می‌شود */
-  const tmSwitch = () => { try{ const bar = document.getElementById('tabBar'); if(!bar) return; let sw = document.getElementById('coSpSw'); if(!tmMine().length){ if(sw) sw.remove(); return; }
-    if(!sw){ sw = document.createElement('div'); sw.id = 'coSpSw'; sw.className = 'co-sw'; (bar.querySelector('#navBrand') || bar.firstElementChild).after(sw); }
-    const W = tmWait(), n = W.D.length + W.T.length, on = !!document.getElementById('orgM'); bar.classList.toggle('tm-on', on); const b = (cur, at, ic, t) => '<button type="button" class="' + (cur ? 'on' : '') + '" ' + at + ' aria-pressed="' + cur + '">' + icon(ic) + '<span>' + t + '</span>';
-    const h = b(!on, 'data-tmback="1"', 'buildings', 'پروژه') + '</button>' + b(on, 'data-orgopen=""', 'users', 'فضای تیم') + (n && !on ? '<i class="co-swn">' + toFa(n) + '</i>' : '') + '</button>'; if(sw.__h !== h){ sw.innerHTML = h; sw.__h = h; } }catch(e){} };
+  window.tmSwHtml = () => { if(!tmMine().length) return '';
+    const W = tmWait(), n = W.D.length + W.T.length, on = !!document.getElementById('orgM'), b = (cur, at, ic, t) => '<button type="button" class="' + (cur ? 'on' : '') + '" ' + at + ' aria-pressed="' + cur + '">' + icon(ic) + '<span>' + t + '</span>';
+    return '<div class="co-sw' + (on ? ' tm-on' : '') + '">' + b(!on, 'data-tmback="1"', 'buildings', 'پروژه') + '</button>' + b(on, 'data-orgopen=""', 'users', 'فضای تیم') + (n && !on ? '<i class="co-swn">' + toFa(n) + '</i>' : '') + '</button></div>'; };
+  const tmSwitch = () => { try{ const bar = document.getElementById('tabBar'), h = window.tmSwHtml(); if(!bar) return; let sw = bar.querySelector('.co-sw'); if(sw && sw.__h === h) return; if(sw) sw.remove(); if(!h) return;
+    bar.insertAdjacentHTML('afterbegin', h); sw = bar.firstElementChild; sw.__h = h; bar.classList.toggle('tm-on', sw.classList.contains('tm-on')); }catch(e){} };
   uiSync(tmSwitch, 2500); window.addEventListener('pm:navsync', tmSwitch);
   document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('[data-tmback]'))) return; const m = document.getElementById('orgM'); if(m) window.fxPageClose ? window.fxPageClose(m) : m.remove(); });
   setTimeout(function tick(){ if(!document.hidden && tmMine().length) tmLoad(true).then(() => { try{ if(!document.querySelector('#orgM .org-form:not([hidden]), #orgM input:focus')) tmPaint(); }catch(e){} }); setTimeout(tick, 4 * 60000); }, 3000);

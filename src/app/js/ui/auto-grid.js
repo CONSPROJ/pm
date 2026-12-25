@@ -84,11 +84,9 @@
       requestAnimationFrame(() => {
         /* ۸۶۹: صفحه هرگز افقی جابه‌جا نماند — overflow-x روی ریشه جلوی چرخ را می‌گیرد ولی scrollIntoView هنوز می‌تواند آن را چند پیکسل کنار بزند */
         if(window.scrollX) window.scrollTo(0, window.scrollY);
-        /* کلاس‌ها روی خود سربرگ و عنوان، نه روی <html>: تغییر کلاس ریشه کل صفحه را دوباره محاسبه می‌کند و در فهرست‌های بلند اسکرول را کند می‌کرد */
-        const sc = window.scrollY > 6, hd = document.querySelector('.app-head'), pt = document.getElementById('pageTitle');
+        /* کلاس روی خود سربرگ، نه روی <html>: تغییر کلاس ریشه کل صفحه را دوباره محاسبه می‌کند و در فهرست‌های بلند اسکرول را کند می‌کرد */
+        const sc = window.scrollY > 6, hd = document.querySelector('.app-head');
         if(hd && hd.classList.contains('scrolled') !== sc) hd.classList.toggle('scrolled', sc);
-        /* سربرگ رایانه با صفحه بالا می‌رود ولی عنوان صفحه ثابت است؛ بعد از رفتن سربرگ عنوان هم پنهان */
-        { const ph = window.scrollY > 52; if(pt && pt.classList.contains('past-head') !== ph) pt.classList.toggle('past-head', ph); }
         /* نوار پرش: پایین رفتن ← کنار می‌رود؛ بالا آمدن ← برمی‌گردد */
         const y = window.scrollY; onScroll.__y = y;
         

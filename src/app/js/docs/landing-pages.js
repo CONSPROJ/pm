@@ -7,6 +7,9 @@
     const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
     const off = () => { document.querySelectorAll('.panel.lnd-on').forEach(p => p.classList.remove('lnd-on')); document.documentElement.classList.remove('lnd-v'); };
     window.lndOff = off;
+    /* یک دستهٔ گزارش از زبانه‌های نوار بالا (js/ui/frame.js): فقط همان دسته، تمام‌عرض. بی‌آرگومان، دستهٔ انتخاب‌شده را می‌گوید */
+    let one = ''; const oneSet = () => { const R = document.querySelector('#panelView > .lnd > .rv2'); if(!R) return; if(one && !R.querySelector('.lr-g[data-g="' + one + '"]')) one = ''; R.classList.toggle('one', !!one); if(one || R.__one) R.querySelectorAll('.lr-g').forEach(g => { g.hidden = !!one && g.dataset.g !== one; }); R.__one = one; };
+    window.lndGroup = g => { if(g === undefined) return one; if(one !== g){ one = g; oneSet(); } return one; };
     function dsLanding(AT, SA){
       const num = t => { const m = String(t || '').match(/[0-9۰-۹]+/); return m ? m[0] : ''; };
       let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
@@ -90,7 +93,7 @@
         /* گزارش‌ها: «نبض پروژه»؛ فقط اگر چیزی عوض شده دوباره کشیده می‌شود، و وقتی جست‌وجو نوشته شده دست نمی‌خورد */
         const qi = box.querySelector('[data-rvq]'); if(quiet && qi && qi.value.trim()) return;
         const html = window.rvLanding(CH);
-        if(box.__h !== html){ box.innerHTML = html; box.__h = html; if(!quiet) window.rvFx(box); }
+        if(box.__h !== html){ box.innerHTML = html; box.__h = html; oneSet(); if(!quiet) window.rvFx(box); }
         if(!quiet){ clearTimeout(box.__rt); const again = n => { box.__rt = setTimeout(() => { if(pn.classList.contains('lnd-on')){ try{ build('view', 1); }catch(er){} if(n) again(n - 1); } }, 2500); }; again(2); }
       }
       if(!build.__st){ build.__st = 1; document.addEventListener('starchange', e => { if(!e.detail) return; if(e.detail.sec === 'v'){ const pv = document.getElementById('panelView'); if(pv && pv.classList.contains('lnd-on')) try{ build('view', 1); }catch(er){} }
@@ -101,17 +104,17 @@
     document.addEventListener('click', e => {
       if(!e.target.closest) return;
       /* گوشی فقط گزارش‌ها صفحهٔ آغاز می‌گیرد (اسناد روی گوشی فهرست دسته‌های خودش را دارد) */
-      if(!mq.matches && !e.target.closest('#tabView, [data-lndview], [data-lndadm], .lnd [data-admquick], #admCats .acat, [data-sbview], [data-sbadm], [data-sbws], #tabHome, #tabTasks, #tabAdmin, #viewKindCaps .kcap')) return;
+      if(!mq.matches && !e.target.closest('#tabView, [data-lndview], [data-lndadm], .lnd [data-admquick], #admCats .acat, #tabHome, #tabTasks, #tabAdmin, #viewKindCaps .kcap')) return;
       /* گوشی هم صفحهٔ آغاز اسناد را می‌گیرد (مثل میز کار و گزارش‌ها) */
       const t = e.target.closest('#tabAdmin, #tabView');
-      if(t && !e.target.closest('.sb-it, .sb-sub')){ const k = t.id === 'tabAdmin' ? 'adm' : 'view';
+      if(t){ const k = t.id === 'tabAdmin' ? 'adm' : 'view';
         /* صفحهٔ آغاز همان لحظه (با محتوای قبلی‌اش) — پیش‌تر ۱۲۰ms محتوای قبلی بخش دیده می‌شد و بعد این صفحه می‌پرید */
         try{ const pn = document.getElementById(k === 'adm' ? 'panelAdmin' : 'panelView'); if(pn && pn.querySelector(':scope > .lnd')){ if(!pn.classList.contains('lnd-on')){ pn.classList.add('lnd-on'); if(!pn.hidden) moIn(pn, 'back'); } document.documentElement.classList.toggle('lnd-v', k !== 'adm'); } else build(k); }catch(er){}
         setTimeout(() => { try{ build(k); }catch(er){} }, 120); return; }
       if(e.target.closest('.lnd [data-admquick]')){ off(); return; }
       const a = e.target.closest('[data-lndadm]'); if(a){ e.preventDefault(); try{ window.sbUse && window.sbUse('a:' + a.dataset.lndadm); }catch(er){} off(); try{ admSetCat(a.dataset.lndadm); }catch(er){} try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelAdmin'), 'to'); return; }
       const v = e.target.closest('[data-lndview]'); if(v){ e.preventDefault(); try{ window.sbUse && window.sbUse('v:' + v.dataset.lndview); }catch(er){} off(); const c = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v.dataset.lndview) + '"]'); if(c) c.click(); try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelView'), 'to'); return; }
-      if(e.target.closest('[data-sbadm], [data-sbview], [data-sbws], [data-hzgo], #tabHome, #tabTasks, #viewKindCaps .kcap, #admCats .acat')) off();
+      if(e.target.closest('[data-hzgo], #tabHome, #tabTasks, #viewKindCaps .kcap, #admCats .acat')) off();
     }, true);
   })();
 
@@ -184,9 +187,9 @@
       return '<div class="lr-r" role="button" tabindex="0" data-lndview="' + esc(k) + '" data-q="' + esc((CH[k].t + ' ' + (CH[k].s || '')).toLowerCase()) + '" style="--c:' + c + ';--i:' + i + '"><i class="ict m">' + CH[k].ic + '</i>'
         + '<span class="lr-rt"><b>' + esc(CH[k].t) + '</b><small class="' + (x && x.hot ? 'h' : x && x.ok ? 'ok' : '') + '" title="' + esc(sub) + '">' + esc(sub || ' ') + '</small></span>' + (x ? '<span class="lr-rs">' + rvChart(x, c) + '</span>' : '') + window.starBtn('v', k, 'ws-pin lr-pin') + '</div>'; };
     const grp = (t, g, ks) => { const L = ks.filter(k => CH[k] && !used.has(k)); L.forEach(k => used.add(k)); if(!L.length) return '';
-      return '<section class="lr-g ' + hcOf('g:' + g) + '" style="--gc:' + secC('g:' + g) + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + secI('g:' + g) + '</span><span class="lr-cvn">' + toFa(L.length) + ' گزارش</span><span class="lr-cvt"><i class="ict g m">' + secI('g:' + g) + '</i><b>' + esc(t) + '</b></span></div>'
+      return '<section class="lr-g ' + hcOf('g:' + g) + '" data-g="' + g + '" style="--gc:' + secC('g:' + g) + '"><div class="lr-gcv"><span class="lr-cvw" aria-hidden="true">' + secI('g:' + g) + '</span><span class="lr-cvn">' + toFa(L.length) + ' گزارش</span><span class="lr-cvt"><i class="ict g m">' + secI('g:' + g) + '</i><b>' + esc(t) + '</b></span></div>'
         + '<div class="lr-gl">' + L.map(row).join('') + '</div></section>'; };
-    const groups = (window.VIEW_GROUPS || []).map(g => grp(g[1], g[0], g[2])).join('') + grp('سایر گزارش‌ها', 'etc', K);
+    const groups = (window.VIEW_GROUPS || []).map(g => grp(g[1], g[0], g[2])).join('') + grp('سایر گزارش‌ها', 'vetc', K);
     return '<div class="rv2">' + hero + mine + '<h3 class="lr-sh lr-all">همهٔ گزارش‌ها<small>' + toFa(K.length) + ' گزارش</small></h3><div class="lr-gg">' + groups + '</div>'
       + '<div class="lr-none" hidden>گزارشی با این نام نیست؛ واژهٔ دیگری بنویسید.</div></div>';
   }

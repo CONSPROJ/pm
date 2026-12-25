@@ -297,3 +297,7 @@
     };
     setTimeout(window.filesSync, 1200); setTimeout(window.filesSync, 4000);
   })();
+  /* هر تغییر داده‌ای که کارت‌ها را به‌روز می‌کند، خانه را هم (اگر دیده می‌شود) */
+  setInterval(() => { if(homeVisible() && !document.hidden) homeRefresh(); }, 120000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && homeVisible()) homeRefresh(); });
+  setTimeout(() => { if(homeVisible()) homeRefresh(true); }, 0);

@@ -155,7 +155,7 @@
     vt.ready.then(() => { document.documentElement.animate({clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)']}, {duration: 560, easing: MO.ez, pseudoElement: '::view-transition-new(root)'}); }).catch(() => {});
   }, true);
   /* اگر تم از جای دیگری (دکمهٔ نوار بالا) عوض شد، انتخاب‌گرها همگام شوند */
-  try{ uiSync(() => { document.querySelectorAll('.sbf-th').forEach(el => { const h = window.thPickHtml(); if(el.__h !== h){ el.__h = h; el.innerHTML = h; } }); }, 3000); }catch(e){}
+  try{ uiSync(() => { document.querySelectorAll('.fr-th').forEach(el => { const h = window.thPickHtml(); if(el.__h !== h){ el.__h = h; el.innerHTML = h; } }); }, 3000); }catch(e){}
   try{ uiSync(() => { const v = thPref(); document.querySelectorAll('.th-pk [data-thset]').forEach(x => { const on = x.dataset.thset === v; if(x.classList.contains('on') !== on){ x.classList.toggle('on', on); x.setAttribute('aria-checked', on); } }); }, 1500); }catch(e){}
 
   function applyTheme(){

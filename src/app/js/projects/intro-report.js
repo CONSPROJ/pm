@@ -1,6 +1,6 @@
   
   document.addEventListener('click', e => {
-    const o = e.target.closest && e.target.closest('[data-pjopen], #navProject, #brandProject');
+    const o = e.target.closest && e.target.closest('[data-pjopen], #brandProject');
     if(!o) return; e.stopPropagation(); e.preventDefault(); pjOpen('list');
   }, true);
 

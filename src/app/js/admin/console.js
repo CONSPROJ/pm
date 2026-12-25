@@ -6,11 +6,12 @@
     {k:'ov',   t:'نمای کلی',          d:'کارهای منتظر شما و وضعیت سایت'},
     {k:'ppl',  t:'افراد و تیم‌ها',      d:'حساب‌ها، دعوت، تیم‌ها و چارت', ks:['inv','users','org','chart','rpt','bc']},
     {k:'acc',  t:'دسترسی‌ها',          d:'هر سمت، هر نفر و هر شرکت چه ببیند'},
-    {k:'prj',  t:'پروژه',              d:'مشخصات، مرحله، بخش‌های روشن، قوانین و رنگ', ks:['pj','mods','hmadd','rx','pal','ptyc','rules','pct','up']},
+    {k:'prj',  t:'پروژه',              d:'مشخصات، مرحله، بخش‌های روشن، قوانین و رنگ', ks:['pj','mods','hmadd','rx','pal','frame','ptyc','rules','pct','up']},
     {k:'docs', t:'اسناد و گردش کار',   d:'شماره‌گذاری، مهلت‌ها و ترتیب تأیید', ks:['dc','crit','chain','drv']},
     {k:'sec',  t:'نگهداری',            d:'پشتیبان، ورودها، خطاها، نسخهٔ سایت و اصلاح داده', ks:['sec','log','errs','maint','ver','data','db']}];
   const AC_EXTRA = {
     pal: {t:'رنگ سایت', sub:'رنگ سربرگ‌ها، پس‌زمینه و نمودارها'},
+    frame: {t:'چیدمان نوارها', sub:'نوار بالا و ستون کناری: چه بخش‌هایی دیده شود، برای همه'},
     org: {t:'ساختار تیم‌ها و سمت‌ها', sub:'واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد بین تیم‌ها'},
     chart: {t:'چارت سازمانی', sub:'جایگاه افراد و گروه‌ها، ویرایش چارت', run: () => window.ogDeskOpen()},
     hmadd: {t:'منوی «ثبت تازه»', sub:'برای هر سمت: کدام فرم‌ها سنجاق یا پنهان باشند'},
@@ -23,7 +24,7 @@
   let acSec = (function(){ try{ return sessionStorage.getItem('siteLogM.acSec') || 'ov'; }catch(e){ return 'ov'; } })();
   /* گروه‌بندی ابزارهای هر بخش و منوی کناری */
   const AC_GS = {ppl: [['حساب‌ها', ['inv', 'users']], ['تیم‌ها و چارت', ['org', 'chart']], ['ارتباط با تیم', ['rpt', 'bc']]],
-    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'rx', 'hmadd']], ['ظاهر', ['pal', 'ptyc']], ['قوانین و محاسبه', ['rules', 'pct']]],
+    prj: [['مشخصات پروژه', ['pj', 'up']], ['بخش‌ها و منوها', ['mods', 'rx', 'hmadd']], ['ظاهر', ['pal', 'frame', 'ptyc']], ['قوانین و محاسبه', ['rules', 'pct']]],
     docs: [['شماره‌گذاری و مهلت', ['dc', 'crit']], ['ترتیب تأیید', ['chain', 'drv']]],
     sec: [['پشتیبان و ورودها', ['sec', 'log']], ['سایت', ['errs', 'maint', 'ver']], ['اصلاح داده', ['data', 'db']]]};
   const AC_NAVG = [['', ['ov']], ['این پروژه', ['ppl', 'acc', 'prj', 'docs']], ['همهٔ سایت', ['sec', 'all']]];
@@ -98,6 +99,7 @@
     if(k === 'mods'){ try{ window.modOpen(); }catch(e){} return; }
     if(k === 'rules'){ try{ window.rulesOpen(); }catch(e){} return; }
     if(k === 'pal'){ try{ window.palOpen('all'); }catch(e){} return; }
+    if(k === 'frame'){ window.frameCfgOpen('all'); return; }
     if(k === 'data' || k === 'db' || k === 'org'){ acGoHub({data: 'match', db: 'db', org: 'org'}[k], k === 'org' ? 'ppl' : 'sec'); return; }
     if(k === 'sec' && at === 'srv') setTimeout(() => acFlash('#bkStatus'), 0);
     if(k === 'hmadd'){ try{ window.homeAddCustomize(); }catch(e){} return; }
@@ -251,9 +253,9 @@
     b = document.createElement('button'); b.type = 'button'; b.className = 'tab tab-ac'; b.id = 'tabAc'; b.dataset.acopen = '1'; b.title = 'کنسول مدیریت سامانه';
     b.innerHTML = '<span class="ic">' + icon('shield-check') + '</span><span class="lb">مدیریت سامانه</span>';
     v.after(b); sbTabPlace(); }catch(e){} };
-  /* جای‌گذاری یکجا: «گزارش‌ها» (و زیرفهرستش) ← «حضور با QR» ← «مدیریت سامانه». */
+  /* جای‌گذاری یکجا: «گزارش‌ها» ← «حضور با QR» ← «مدیریت سامانه». */
   function sbTabPlace(){ try{ const v = document.getElementById('tabView'); if(!v) return;
-    let at = v.parentElement.querySelector('.sb-sub[data-for="tabView"]') || v;
+    let at = v;
     ['tabQr', 'tabAc'].forEach(id => { const b = document.getElementById(id); if(!b) return; if(at.nextElementSibling !== b) at.after(b); at = b; });
   }catch(e){} }
   acTabSync(); setTimeout(acTabSync, 0); uiSync(() => { acTabSync(); sbTabPlace(); }, 3000);
@@ -484,9 +486,8 @@
   // پرش دقیق: ارتفاع واقعی نوارهای چسبان کم می‌شود
   function stickyOffset(){
     let h = 0;
-    document.querySelectorAll('.app-head, .tabs, .jump-bar').forEach(el => {
-      if(!el.offsetParent) return;
-      if(getComputedStyle(el).position !== 'sticky') return;
+    document.querySelectorAll('.app-head, .tabs, .jump-bar, #frTop').forEach(el => {
+      if(!el.offsetHeight || (el.id !== 'frTop' && getComputedStyle(el).position !== 'sticky')) return;
       h += el.getBoundingClientRect().height;
     });
     return h + 10;
@@ -592,10 +593,10 @@
 
   // ارتفاع سربرگ، تب‌ها و نوار پرش برای چسبندگی لایه‌ای
   (function(){
-    const head = document.querySelector('.app-head');
+    const head = document.querySelector('.app-head'), fr = document.getElementById('frTop');
     const set = () => {
       const root = document.documentElement.style;
-      if(head) root.setProperty('--headH', head.offsetHeight + 'px');
+      if(head) root.setProperty('--headH', ((fr && fr.offsetHeight) || head.offsetHeight) + 'px');
       const tabs = document.querySelector('.tabs');
       let barH = 0;
       if(tabs){

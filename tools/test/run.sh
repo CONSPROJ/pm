@@ -16,7 +16,7 @@ trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
 U="http://localhost:$PORT/index.html"
 OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
-# بیست و یک آزمون؛ شکست هر کدام = توقف انتشار. سه‌تای اول هم‌زمان؛ crud و overlap خودشان چند صفحهٔ موازی دارند و تنها
+# بیست و دو آزمون؛ شکست هر کدام = توقف انتشار. سه‌تای اول هم‌زمان؛ crud و overlap خودشان چند صفحهٔ موازی دارند و تنها
 # اجرا می‌شوند (همه با هم، پردازنده را پر می‌کند و خطای دروغین «هنوز بار نشده» می‌دهد)
 # smoke: همهٔ بخش‌ها بی‌خطا باز شوند · crud: ثبت، ویرایش، حذف و رد سرور از روی خود فرم‌ها
 # access: درجهٔ هر سمت در هر بخش، بالادست و پایین‌دست، بازخوانی و رد سرور
@@ -37,15 +37,16 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # excel: فایل اکسل بیرون از صفحه و کامل ساخته شود، از «⋯» گوشی هم بیاید و بی‌اجازه بسته باشد؛ همهٔ خروجی‌های سایت
 # pdf: گزارش روی گوشی با لمس و با اینترنت کند باز شود، واقعاً فایل PDF شود، دکمهٔ «ذخیره» دیده شود و نشان‌ها رنگ خودشان را داشته باشند
 # palette: نوشته و نشان هر دسته در همهٔ پالت‌ها، روز و شب، خوانا بماند
+# frame: قاب دسکتاپ؛ دو نوار بالا، پنهان و ترتیب ستون کناری، پیش‌فرض مدیر، و پیدا شدن بخش پنهان
 # uxrules: قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…) از خط مبنا بدتر نشود
 run(){ local n=$1; shift; if node "tools/test/$n.js" "$U" "$@" >"$OUT/$n" 2>&1; then echo ok >"$OUT/$n.rc"; else echo bad >"$OUT/$n.rc"; fi; }
 run smoke & A=$!; run offline & B=$!; run uxrules --gate & C=$!; run pdf & D=$!; wait $A $B $C $D
-run crud & A=$!; run access & B=$!; run palette & C=$!; wait $A $B $C
+run crud & A=$!; run access & B=$!; run palette & C=$!; run frame & D=$!; wait $A $B $C $D
 run steady & A=$!; run newproject & B=$!; run handover & C=$!; run desk & D=$!; wait $A $B $C $D
 run idle & A=$!; run excel & B=$!; run phase & C=$!; run console & D=$!; wait $A $B $C $D
 run login & A=$!; run team & B=$!; run roles & C=$!; run registers & D=$!; wait $A $B $C $D
 run motion
 run overlap
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk motion excel pdf palette offline overlap uxrules; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

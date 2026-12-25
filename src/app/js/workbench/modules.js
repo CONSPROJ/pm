@@ -70,7 +70,7 @@
   ];
   WS_MODS.forEach(x => { x.c = secC(x.k); x.ic = () => secI(x.k); });
   /* cur: '' یعنی فهرست بخش‌ها؛ وگرنه کلید بخشِ باز */
-  const ws = {cur:'', home:new Map(), tap:false};
+  const ws = {cur:'', home:new Map(), tap:false, fg:''};  /* fg: دستهٔ انتخاب‌شده در زبانه‌های نوار بالا (js/ui/frame.js) */
   /* ابزاری که با یک data-* در جای دیگر باز می‌شود: یک دکمهٔ موقت می‌سازد و می‌زند */
   function wsFire(k, v){ const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset[k] = v == null ? '1' : v; document.body.appendChild(b); try{ b.click(); }finally{ setTimeout(() => b.remove(), 0); } }
   window.wsFire = wsFire;
@@ -99,7 +99,7 @@
     min: {o: ['fol', 'fld', 'eng', 'pln', 'fin', 'hr', 'qhs', 'res', 'prj', 'ana', 'etc'], h: ['qhs', 'res', 'ana', 'prj', 'etc']}};
   const wslKey = () => { let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.wsLay.' + pj + '.' + nameKey(activeUserName() || ''); };
   const wslGet = () => { try{ const v = JSON.parse(localStorage.getItem(wslKey()) || 'null'); if(v && Array.isArray(v.o)) return v; }catch(e){} return null; };
-  const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} };
+  const wslSet = v => { try{ localStorage.setItem(wslKey(), JSON.stringify(v)); }catch(e){} try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.frameBuild && window.frameBuild(); }catch(e){} };
   /* چیدمان ذخیره‌شده ممکن است دسته‌ای را نداشته باشد: «پیگیری» همیشه بالا بوده، بقیه ته فهرست می‌آیند */
   const wslAll = o => (o.includes('fol') ? [] : ['fol']).concat(o, WS_GRP.map(g => g.k).filter(k => k !== 'fol' && !o.includes(k)));
   /* چیدمانی که هنوز همان الگوست (خود شخص دستش نزده) دنبال الگوی خانه و مرحلهٔ پروژه می‌رود */
@@ -168,7 +168,7 @@
     }
     if(ch){ p.mods = M; await pjSaveReg(p); }
     wsCapsC = null;
-    [() => window.pjReapply(), () => window.wsRefresh(), () => window.sbBuild(), () => window.syncKindCaps(), () => window.homeRefresh()].forEach(f => { try{ f(); }catch(e){} });
+    [() => window.pjReapply(), () => window.wsRefresh(), () => window.frameBuild(), () => window.syncKindCaps(), () => window.homeRefresh()].forEach(f => { try{ f(); }catch(e){} });
   }
   /* خاموشیِ «قطعی» (ادمین ذخیره کرده یا مرحلهٔ طراحی)، نه پیش‌فرضِ «بخش تخصصی بی‌داده» — برای گزارش‌ها */
   window.modHardOff = k => { if(!modOff.has(k)) return window.modIsOff(k); try{ return !!window.__modCfgSaved || !!(window.pjIsDesign && window.pjIsDesign() && phOf('design1').off.indexOf(k) !== -1); }catch(e){ return false; } };
@@ -182,7 +182,7 @@
       if(!ph0){ let dz = false; try{ dz = window.pjIsDesign(); }catch(e){} if(dz) a = Array.from(new Set(a.concat(phOf('design1').off))); }
       try{ window.pjReapply && window.pjReapply(); }catch(e){}
       const ch = a.join() !== Array.from(modOff).join(); modOff = new Set(a); try{ localStorage.setItem(modLS(), JSON.stringify(a)); }catch(e){}
-      if(ch){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.sbBuild && window.sbBuild(); }catch(e){} try{ window.syncKindCaps && window.syncKindCaps(); }catch(e){} try{ window.homeRefresh && window.homeRefresh(); }catch(e){} }
+      if(ch){ try{ window.wsRefresh && window.wsRefresh(); }catch(e){} try{ window.frameBuild && window.frameBuild(); }catch(e){} try{ window.syncKindCaps && window.syncKindCaps(); }catch(e){} try{ window.homeRefresh && window.homeRefresh(); }catch(e){} }
       if(phW !== undefined && phW !== window.__pjPhase) window.homeFollow(); }catch(e){}
   }
   window.modLoad = modLoad;
@@ -213,7 +213,7 @@
       return o; }
   setTimeout(() => { if(!rulesSeen) rulesLoad(); }, 4000);
   /* قاعده‌ها هنگام استفاده خوانده می‌شوند (pmRule)؛ پس با تغییرشان کافی است صفحه‌های باز تازه شوند، نه کل سایت */
-  function rulesNow(){ [() => setDueRules(window.pmRule), () => window.wsRefresh(), () => window.sbBuild(), () => homeSoon()].forEach(f => { try{ f(); }catch(e){} }); }
+  function rulesNow(){ [() => setDueRules(window.pmRule), () => window.wsRefresh(), () => window.frameBuild(), () => homeSoon()].forEach(f => { try{ f(); }catch(e){} }); }
   /* تغییر چند قاعدهٔ همین پروژه؛ null یعنی برگشت به پیش‌فرض. تنها راه نوشتن قاعدهٔ پروژه همین است.
      پشت سر هم اجرا می‌شود: هر تغییر روی آخرین نسخه می‌نشیند و دو تغییر هم‌زمان همدیگر را پاک نمی‌کنند */
   let ruleQ = Promise.resolve();
@@ -340,7 +340,7 @@
   window.rxToggleHtml = () => { const r = rxMe(); if(!rxCanFull(r)) return ''; const n = window.rxHiddenN(), f = rxFull(); if(!n && !f) return '';
     return '<div class="rx-sw" role="group" aria-label="نمای میز کار" title="' + (f ? 'همهٔ بخش‌هایی که اجازه دارید' : toFa(n) + ' بخش کم‌کاربرد برای «' + (RX_ROLES.find(x => x[0] === r) || [])[1] + '» پنهان است') + '"><button type="button" class="' + (f ? '' : 'on') + '" data-rxfull="0">نمای ساده</button><button type="button" class="' + (f ? 'on' : '') + '" data-rxfull="1">نمای کامل' + (!f && n ? ' <i>+' + toFa(n) + '</i>' : '') + '</button></div>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rxfull]'); if(!b) return; e.preventDefault(); e.stopPropagation(); try{ b.dataset.rxfull === '1' ? localStorage.setItem(rxFullK(), '1') : localStorage.removeItem(rxFullK()); }catch(er){}
-    try{ window.wsRefresh && window.wsRefresh(); }catch(er){} try{ wsPaint(); }catch(er){} try{ window.sbBuild && window.sbBuild(); }catch(er){} try{ shrToast(b.dataset.rxfull === '1' ? 'نمای کامل: همهٔ بخش‌هایی که اجازه دارید' : 'نمای ساده: فقط بخش‌های پرکاربرد نقش شما'); }catch(er){} }, true);
+    try{ window.wsRefresh && window.wsRefresh(); }catch(er){} try{ wsPaint(); }catch(er){} try{ window.frameBuild && window.frameBuild(); }catch(er){} try{ shrToast(b.dataset.rxfull === '1' ? 'نمای کامل: همهٔ بخش‌هایی که اجازه دارید' : 'نمای ساده: فقط بخش‌های پرکاربرد نقش شما'); }catch(er){} }, true);
   /* ویرایشگر «خانه و میز کار هر نقش» (کنسول مدیریت ← پروژه و قوانین) */
   const RX_E = ['site', 'core', 'cons', 'ctr', 'emp'];
   window.rxOpen = function(r0){ let cur = r0 || 'site'; const st = {};

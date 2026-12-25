@@ -94,10 +94,10 @@
       const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار">' + icon('sliders-horizontal') + '<span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
       /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
       const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), phTop(window.rxRole()), 6).map(wsMod).filter(Boolean);
-      const wsHtml = wsHero2Html(qrow, L, H)
-        + wsPins2Html(AP, !P.length, H)
+      const one = ws.fg && GR2.find(h => h.includes(' data-g="' + ws.fg + '"')); if(ws.fg && !one) ws.fg = '';
+      const wsHtml = (one ? '' : wsHero2Html(qrow, L, H) + wsPins2Html(AP, !P.length, H))
         + '<div class="ws-cg ws-cg2" data-cat="mod">'
-        +   '<div class="ws-bento">' + GR2.join('') + '</div>'
+        +   '<div class="ws-bento' + (one ? ' one' : '') + '">' + (one || GR2.join('')) + '</div>'
         + '</div>';
       /* وقتی داده‌های بخش‌ها یکی‌یکی می‌رسند، فهرست فقط اگر واقعاً عوض شده
          دوباره کشیده می‌شود و آن هم بی‌انیمیشن ورود (همان لرزش میز کار) */

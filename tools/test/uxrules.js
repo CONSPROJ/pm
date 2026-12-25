@@ -40,7 +40,7 @@ function audit(){
   const modal = Array.from(document.querySelectorAll('.modal-bg:not([hidden]), .fx-bg')).filter(vis).pop();
   const root = modal || document.querySelector('main') || document.body;
   const out = {}, ex = {}; const add = (k, s) => { out[k] = (out[k] || 0) + 1; (ex[k] = ex[k] || []).length < 4 && ex[k].push(String(s).slice(0, 70)); };
-  const inChrome = el => !modal && el.closest('#tabBar, .sb-nav, #nbSide, .app-header, header.top, #topBar, .hdr, .bnav, #bottomNav');
+  const inChrome = el => !modal && el.closest('#tabBar, .fr, .sb-nav, #nbSide, .app-header, header.top, #topBar, .hdr, .bnav, #bottomNav');
   const btns = Array.from(root.querySelectorAll('button, a[role="button"], [role="tab"]')).filter(b => vis(b) && !inChrome(b));
   /* R1: «اکسل» یا یک دکمهٔ ثبت با همان برچسب دو بار در یک صفحه (بیرون از ردیف‌های فهرست) */
   const solo = btns.filter(b => !b.closest('tr, li, .afr, .afr-row, [data-id], .ws-li, .h3-r, .hl-it, .tk-r, .kt-card, .ws-bl, .rv, .ws-fam, .wrow'));

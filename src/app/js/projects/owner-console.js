@@ -59,7 +59,7 @@
     /* نام پروژه در سربرگ، فرم‌ها و صفحهٔ ورود */
     const nm = p.name || 'پروژه';
     /* صفحهٔ ورود نام هیچ پروژه‌ای را نشان نمی‌دهد (پیش از ورود معلوم نیست کاربر عضو کدام پروژه است) */
-    ['brandProject', 'navProject'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = nm; });
+    { const el = document.getElementById('brandProject'); if(el) el.textContent = nm; }
     /* فیلد «پروژه» در ثبت گزارش و گزارش‌ها همیشه همین پروژه است */
     ['projectName', 'wrkProject', 'viewProject'].forEach(id => { const el = document.getElementById(id); if(el){ el.value = nm; el.readOnly = true; el.classList.add('pj-fixed'); el.removeAttribute('data-list'); } });
     try{ document.title = String(nm || '').trim() || 'سامانهٔ پروژه'; }catch(e){}   /* عنوان زبانه فقط نام پروژه */

@@ -40,10 +40,6 @@
   let t = 0; const soon = () => { if(!t) t = setTimeout(scan, 60); };
   new MutationObserver(soon).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden']});
   scan();
-  /* مسیر صفحه: زدن روی نام بخش = برگشت به صفحهٔ آغاز همان بخش */
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pageTitle.has-crumb .pt-tx'); if(!t) return;
-    const cur = (document.getElementById('tabBar') || {dataset: {}}).dataset.cur; const id = {tasks: 'tabTasks', admin: 'tabAdmin', view: 'tabView'}[cur];
-    if(cur === 'tasks' && window.wsSet){ window.wsSet(''); return; } const b = id && document.getElementById(id); if(b) b.click(); });
   /* جدول اسناد: مرتب‌سازی با زدن سرستون (دوباره = برعکس) — ترتیب برای هر نوع سند یادش می‌ماند */
   const ATS = {}; const faN = v => String(v || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
   const cellKey = td => { const t = faN(td ? td.textContent : ''); if(/^\d{4}\/\d{1,2}\/\d{1,2}/.test(t)) return t.replace(/\/(\d)(?=\/|$)/g, '/0$1'); const n = parseFloat(t.replace(/[,٬\s]/g, '').replace(/[^\d.\-]/g, '')); return /\d/.test(t) && !isNaN(n) && /^[\d\s,٬.\-]+(\s*(میلیون|میلیارد|هزار|تومان|ریال|روز|٪|%))?/.test(t) ? n * (/میلیارد/.test(t) ? 1e9 : /میلیون/.test(t) ? 1e6 : /هزار/.test(t) ? 1e3 : 1) : t; };

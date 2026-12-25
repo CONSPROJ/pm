@@ -42,7 +42,7 @@
       x.__pgHtml = x.innerHTML; x.__pgNext = x.nextSibling; x.__pgPar = x.parentNode; x.classList.add('as-back'); x.innerHTML = PG_BACK_I + '<span>بازگشت</span>';
       const par = x.parentNode, rev = /reverse/.test(getComputedStyle(par).flexDirection); if(rev) par.appendChild(x); else par.insertBefore(x, par.firstChild); }catch(e){} };
   window.pgBackOff = m => { try{ m.querySelectorAll('.as-back').forEach(x => { x.classList.remove('as-back'); if(x.__pgHtml != null) x.innerHTML = x.__pgHtml; try{ if(x.__pgPar) x.__pgPar.insertBefore(x, x.__pgNext && x.__pgNext.parentNode === x.__pgPar ? x.__pgNext : null); }catch(e){} }); }catch(e){} };
-  function fxPagePos(m){ try{ const W = window.innerWidth, H = window.innerHeight, h = document.querySelector('.app-head'), t = document.getElementById('tabBar');
+  function fxPagePos(m){ try{ const W = window.innerWidth, H = window.innerHeight, fr = document.getElementById('frTop'), on = fr && fr.offsetHeight, h = on ? fr : document.querySelector('.app-head'), t = document.getElementById(on ? 'frSide' : 'tabBar');
     let top = h && h.offsetHeight ? Math.max(0, h.getBoundingClientRect().bottom) : 0, r = 0, l = 0, b = 0;
     const tr = t && t.offsetWidth ? t.getBoundingClientRect() : null;
     if(tr && tr.height > H * .6){ if(tr.left > W / 2) r = W - tr.left; else l = tr.right; }     /* ستون کناری دسکتاپ */
@@ -55,7 +55,7 @@
   function fxPageUnset(m){ try{ window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); moCut(m); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
   /* پنجره همان لحظهٔ ساخته شدن (پیش از اولین نقاشی، با MutationObserver) صفحه می‌شود */
   window.fxPageWatch = k => { const before = new Set(Array.from(document.querySelectorAll('.modal-bg')).filter(fxVis)); let done = false, mo = null;
-    const tick = () => { if(done) return true; const m = Array.from(document.querySelectorAll('.modal-bg')).reverse().find(x => fxVis(x) && !before.has(x) && x.id !== 'profileModal' && x.id !== 'confirmModal');
+    const tick = () => { if(done) return true; const m = Array.from(document.querySelectorAll('.modal-bg')).reverse().find(x => fxVis(x) && !before.has(x) && x.id !== 'profileModal' && x.id !== 'confirmModal' && x.id !== 'frcM');
       if(!m) return false; done = true; if(mo) mo.disconnect();
       m.classList.add('fx-page'); document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
       moIn(m.firstElementChild, 'to'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); }catch(e){}
@@ -67,8 +67,7 @@
   window.fxPageClose = one => { const L = one ? [one] : Array.from(document.querySelectorAll('.modal-bg.fx-page'));
     L.forEach(x => { if(x.classList.contains('fx-bg')) x.remove(); else { x.hidden = true; fxPageUnset(x); } }); if(L.length) fxPageSync(); };
   window.addEventListener('resize', () => document.querySelectorAll('.modal-bg.fx-page').forEach(fxPagePos));
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabBar'); if(!t || !document.querySelector('.modal-bg.fx-page')) return;
-    if(e.target.closest('.sb-ght, [data-sbtg], input')) return; window.fxPageClose(); }, true);
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabBar'); if(!t || !document.querySelector('.modal-bg.fx-page')) return; window.fxPageClose(); }, true);
   const fxMe = () => activeUserName() || '';
 
   /* ---------- ۱) نقشهٔ تعاملی طبقه ----------

@@ -53,15 +53,6 @@
   });
   /* زدن زبانهٔ اسناد: از زبانهٔ دیگر همان حالت قبلی؛ زدن دوباره روی همین زبانه: فهرست */
   window.admTap = () => { admHome.tap = true; };
-  /* دسکتاپ: بخش اول مسیر سربرگ («میز کار ›»، «اسناد ›») همان دکمهٔ بازگشت است */
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('#pageTitle.has-crumb .pt-tx, #pageTitle.has-crumb .pt-ic'); if(!t) return;
-    const cur = (document.getElementById('tabBar') || {dataset:{}}).dataset.cur;
-    if(cur === 'tasks'){ try{ window.wsSet(''); }catch(err){} }
-    else if(cur === 'admin'){ try{ admHomeSet(true); }catch(err){} }
-    else return;
-    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(err){}
-  });
   window.admOnTab = changed => { const t = admHome.tap; admHome.tap = false; if(t && !changed) admHomeSet(true); };
   setTimeout(() => { try{ admHomeSet(admHome.on); }catch(e){} }, 0);
   /* آخرین شمارهٔ هر دسته: جدیدترین سند بر اساس تاریخ و بعد شماره */

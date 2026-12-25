@@ -12,7 +12,7 @@
     mods: ['green', 'toggle-right'],
     rx: ['violet', 'house-line'],
     hmadd: ['blue', 'plus-circle'],
-    pal: ['pink', 'palette'],
+    pal: ['pink', 'palette'], frame: ['blue', 'sidebar-simple'],
     ptyc: ['orange', 'circles-three'],
     rules: ['gray', 'sliders-horizontal'],
     pct: ['teal', 'chart-pie-slice'],

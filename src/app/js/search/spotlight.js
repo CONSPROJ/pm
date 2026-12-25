@@ -116,7 +116,9 @@
           L.push([x.go ? 'act' : 'nav', x.t, 'میز کار — ' + x.s, x.k + ' میز کار ' + x.s, () => { if(x.go){ try{ x.go(); }catch(e){} } else { switchTab('tasks'); setTimeout(() => { try{ wsSet(x.k); }catch(e){} }, 0); } }]); }); }catch(e){}
       if(typeof can !== 'function' || can('rep.show'))
         L.push(['act', 'خلاصه گزارش پروژه', 'ارائهٔ تمام‌صفحه در چند اسلاید', 'slides اسلاید ارائه', () => { try{ openReportShow(); }catch(e){} }]);
+      if(frMQ.matches) L.push(['act', 'چیدمان نوارها', 'نوار بالا و ستون کناری: چه بخش‌هایی دیده شود', 'سایدبار ستون کناری نوار بالا شخصی سازی پنهان منو sidebar', () => window.frameCfgOpen()]);
       const NI = {
+        'چیدمان نوارها': icon('sidebar-simple'),
         'ثبت گزارش روزانه': icon('pencil-simple'),
         'گزارش زمانی': icon('chart-bar'),
         'گزارش هفتگی': icon('calendar-blank'),

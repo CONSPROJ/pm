@@ -1,9 +1,9 @@
-  /* ستون کناری دسکتاپ: «پرکاربرد» (کاشی‌های بخش‌هایی که هر کس بیشتر باز می‌کند) و «اخیر» (آخرین پرونده‌ها و اسناد) */
+  /* شمارش بخش‌های پرکاربرد هر کس و پنج پرونده و سند آخر؛ ستون کناری (js/ui/frame.js) و سربرگ بخش‌ها از همین می‌خوانند */
   const SB_USE = 'siteLogM.sbUse', SB_REC = 'siteLogM.sbRec';
   const sbJ = (k, d) => { try{ return JSON.parse(localStorage.getItem(k) || '') || d; }catch(e){ return d; } };
-  function sbUse(key){ if(!key) return; const u = sbJ(SB_USE, {}); u[key] = (u[key] || 0) + 1; try{ localStorage.setItem(SB_USE, JSON.stringify(u)); }catch(e){} try{ window.sbQuickPaint && sbQuickPaint(); }catch(e){} }
+  function sbUse(key){ if(!key) return; const u = sbJ(SB_USE, {}); u[key] = (u[key] || 0) + 1; try{ localStorage.setItem(SB_USE, JSON.stringify(u)); }catch(e){} }
   function sbRecent(o){ let L = sbJ(SB_REC, []); const id = o.t + ':' + (o.n || (o.k + '/' + o.id)); L = L.filter(x => (x.t + ':' + (x.n || (x.k + '/' + x.id))) !== id); L.unshift(o); L = L.slice(0, 5);
-    try{ localStorage.setItem(SB_REC, JSON.stringify(L)); }catch(e){} try{ window.sbQuickPaint && sbQuickPaint(); }catch(e){} }
+    try{ localStorage.setItem(SB_REC, JSON.stringify(L)); }catch(e){} if(window.frameBuild) window.frameBuild(); }
   window.sbUse = sbUse; window.sbRecent = sbRecent;
   /* گوشی: کشوی کناری با دکمهٔ ☰ — همهٔ بخش‌ها (فقط آن‌هایی که زبانه‌شان برای این نفر پیداست)، پیام‌ها، کارت‌ها، تم و زبان */
   (function(){
