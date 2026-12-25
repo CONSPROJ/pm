@@ -15,21 +15,21 @@
   /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (vg…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
   const CATS = {
     fol: ['violet', 'bell', 'alert rem fine'],
-    fld: ['clay', 'hard-hat', 'dly apv tasks crew wrk gl iss'],
+    fld: ['blue', 'hard-hat', 'dly apv tasks crew wrk gl iss'],
     pln: ['indigo', 'calendar-dots', 'pgp sch la fc rsk mtg'],
     qhs: ['green', 'seal-check', 'qc itp con hse ptw'],
-    eng: ['blue', 'compass-tool', 'disc trn mdr rfi smt cad cut'],
+    eng: ['teal', 'compass-tool', 'disc trn mdr rfi smt cad cut'],
     res: ['amber', 'package', 'prc mrc wh rcn mc mnt'],
     fin: ['gold', 'handshake', 'qt co cc ib vnd'],
     ana: ['slate', 'presentation-chart', 'rc wkr kpi pf'],
     hr: ['violet', 'users-three', 'att team ctr org leave'],
-    prj: ['teal', 'door-open', 'pln sp hov myu'],
+    prj: ['slate', 'door-open', 'pln sp hov myu'],
     etc: ['slate', 'squares-four', ''],
     dfin: ['gold', 'handshake', 'contract statement'],
     dlet: ['violet', 'envelope-simple', 'letter minute'],
-    dtec: ['blue', 'compass-tool', 'design trn'],
+    dtec: ['teal', 'compass-tool', 'design trn'],
     darc: ['slate', 'archive', 'archive chore'],
-    vg1: ['clay', 'hard-hat', 'v:intro v:org v:daily v:hr v:crew v:atn v:dly'],
+    vg1: ['blue', 'hard-hat', 'v:intro v:org v:daily v:hr v:crew v:atn v:dly'],
     vg2: ['gold', 'coins', 'v:admin v:dcc v:cf v:cst v:pf'],
     vg3: ['green', 'shield-check', 'v:pc v:sch v:rsk v:eng v:qc v:hse v:site v:prc v:wh v:rcn v:mc v:mnt v:vnd']
   };
@@ -38,15 +38,15 @@
   /* رنگ نشان‌های دیگر (نوع فایل، هشدار، آدم‌ها…)؛ نشانی که مال یک بخش است رنگ دستهٔ همان بخش را می‌گیرد */
   const IC_HUE = {}; Object.keys(SEC_I).reverse().forEach(k => { IC_HUE[SEC_I[k]] = SEC_H[k]; });
   Object.entries({
-    blue: 'file-doc house info cloud-sun cloud globe image newspaper paper-plane-tilt',
-    teal: 'clock drop compass qr-code scan database toggle-right pulse elevator grid-nine kanban file-image',
+    blue: 'file-doc house info cloud-sun cloud globe image newspaper',
+    teal: 'paper-plane-tilt question clock drop compass qr-code scan database toggle-right pulse elevator grid-nine kanban file-image',
     green: 'check-circle tree file-xls',
     gold: 'money coins star trophy lightning sun sparkle thumbs-up',
     amber: 'file-zip briefcase wall file-ppt',
     red: 'warning warning-octagon warning-circle prohibit fire file-pdf file-x trash calendar-x',
     rose: 'palette heart paint-brush camera',
     violet: 'users user user-plus chat-circle chats-circle identification-card share-network circles-three',
-    indigo: 'question map-pin file-video',
+    indigo: 'map-pin file-video',
     slate: 'archive table chart-bar'
   }).forEach(([h, L]) => L.split(' ').forEach(n => { IC_HUE[n] = h; }));
   const icHue = n => IC_HUE[n] || 'slate', icS = h => 'var(--hs-' + h + ')', icC = n => icS(icHue(n));

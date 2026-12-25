@@ -8,7 +8,7 @@
   const HL_P0 = [
     {k: 'mgr', t: 'مدیریت پروژه', d: 'نمای کلان: وضعیت پروژه، کارتابل و صف بررسی', c: 'var(--hs-blue)', o: ['hero', 'kart', 'band', 'prj', 'dq', 'quick', 'org', 'dsk', 'co'], h: ['dsk']},
     {k: 'des', t: 'طراحی', d: 'میز طراحی جلوی چشم: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: 'var(--hs-violet)', o: ['hero', 'kart', 'band', 'dsk', 'dq', 'org', 'quick', 'prj', 'co'], h: ['prj']},
-    {k: 'site', t: 'اجرا و کارگاه', d: 'کار امروز و پیگیری‌ها و میان‌برهای کارگاه', c: 'var(--hs-clay)', o: ['hero', 'kart', 'band', 'dq', 'quick', 'prj', 'org', 'dsk', 'co'], h: ['dsk']},
+    {k: 'site', t: 'اجرا و کارگاه', d: 'کار امروز و پیگیری‌ها و میان‌برهای کارگاه', c: 'var(--hs-teal)', o: ['hero', 'kart', 'band', 'dq', 'quick', 'prj', 'org', 'dsk', 'co'], h: ['dsk']},
     {k: 'ext', t: 'تیم بیرونی', d: 'سازمان و شرکت شما، اسناد و کارهای سپرده‌شده', c: 'var(--hs-gold)', o: ['hero', 'dq', 'org', 'co', 'dsk', 'kart', 'quick', 'band', 'prj'], h: ['prj', 'band']},
     {k: 'min', t: 'مینیمال', d: 'فقط خوش‌آمد و کارتابل من؛ ساده و آرام', c: 'var(--hs-slate)', o: ['hero', 'dq', 'kart', 'org', 'dsk', 'co', 'quick', 'band', 'prj'], h: ['quick', 'prj', 'band']}];
   /* الگوها را ادمین پروژه اصلاح می‌کند: قانون homePresets = {کلید: {o, h}}؛ پیش‌فرض همهٔ پروژه‌ها از لایهٔ سامانه */
