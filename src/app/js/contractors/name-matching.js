@@ -255,6 +255,7 @@
       if(lists[CTR_CONTACT_KIND] || lists[CTR_PRIMARY_KIND] || lists[CTR_HIDE_KIND]) ctrSetHidden(lists[CTR_HIDE_KIND] || []);
       if(lists[CTR_CONTACT_KIND] || lists[SK_HIDE_KIND] || lists[SK_NO_KIND]){ skHidden = new Set((lists[SK_HIDE_KIND] || []).map(x => String(x).trim())); skNo = new Set(lists[SK_NO_KIND] || []); skPersist(); }
       if(lists[CTR_CONTACT_KIND]) ctrSetContacts(lists[CTR_CONTACT_KIND]);
+      if(lists[TF_KIND] || lists[CTR_CONTACT_KIND]) tfSet(lists[TF_KIND]);
       ctrPersist(); ctrInvalidate();
     }catch(e){}
     if(typeof pendingOps !== 'undefined' && pendingOps.length) return;   // تغییرهای ثبت‌نشده حفظ شوند

@@ -101,6 +101,7 @@
         +     [['part', 'پروندهٔ ناقص', cnt.part, 'w'], ['tel', 'بی‌شمارهٔ تماس', cnt.tel, 'w'], ['ct', 'بی‌قرارداد', cnt.ct, ''], ['ok', 'پروندهٔ کامل', cnt.ok, 'ok']].map(([f, t, n, c]) => '<button type="button" class="phb-hr ' + c + '" data-phgo="f:' + f + '"><span>' + t + '</span><b>' + toFa(n) + '</b></button>').join('')
         +     (canMatch ? '<button type="button" class="phb-hr ' + (nMatch ? 'r' : 'ok') + '" data-cdxtab="match"><span>منتظر تطبیق (نام، محل، تخصص)</span><b>' + toFa(nMatch) + '</b></button>' : '') + '</div></div></section>'
         +   '<section class="phb-card phb-qa"><h4>کارهای سریع</h4>'
+        +     (ed && cnt.part ? '<button type="button" data-fdkrun="1"><i class="ict m">' + icon('list-checks') + '</i><span><b>تکمیل پرونده‌ها</b><small>' + toFa(cnt.part) + ' پروندهٔ ناقص، پشت سر هم در یک صفحه</small></span></button>' : '')
         +     (ed ? '<button type="button" data-cdxnew="1"><i class="ict m">' + IC.plus + '</i><span><b>پروندهٔ تازه</b><small>پیمانکار، مشاور، کارفرما، مالک یا تأمین‌کننده</small></span></button>' : '')
         +     (ed ? '<button type="button" data-cdxtab="xl"><i class="ict m">' + IC.up + '</i><span><b>ورود گروهی از اکسل</b><small>الگو، راهنمای ستون‌ها و پیش‌نمایش تغییرات</small></span></button>' : '')
         +     '<button type="button" data-ctdxl="out"><i class="ict m">' + IC.down + '</i><span><b>خروجی اکسل</b><small>همهٔ پرونده‌ها با تماس، قرارداد و مالی</small></span></button>'
@@ -195,7 +196,7 @@
         + (ed && !ctdState.selOn ? '<button type="button" class="phb-b" data-ctdsel="1" data-mxsel="1" data-mx="1" title="علامت زدن چند طرف برای کار گروهی">انتخاب چند مورد</button>' : '')
         + (ed ? '<input type="file" id="ctdFile" accept=".xlsx,.xls,.csv" hidden>' : '') + '</div>'
         + '<div class="phb-cs">' + chip('', 'همه', live.length) + CTR_TYPES.map(([k, lb]) => chip(k, lb, live.filter(e => k === 'own' ? e.own : e.ty === k).length, TYC[k])).join('') + (nHid && ed ? chip('hid', 'حذف‌شده', nHid, '#a33b3b') : '') + '</div>'
-        + '<div class="phb-fs2">' + fchip('all', 'همه', live.length) + fchip('part', 'ناقص', cnt.part) + fchip('tel', 'بی‌تلفن', cnt.tel) + fchip('ct', 'بی‌قرارداد', cnt.ct) + fchip('ok', 'کامل', cnt.ok) + '<span class="phb-cnt">' + toFa(list.length) + ' پرونده</span></div>'
+        + '<div class="phb-fs2">' + fchip('all', 'همه', live.length) + fchip('part', 'ناقص', cnt.part) + fchip('tel', 'بی‌تلفن', cnt.tel) + fchip('ct', 'بی‌قرارداد', cnt.ct) + fchip('ok', 'کامل', cnt.ok) + '<span class="phb-cnt">' + toFa(list.length) + ' پرونده</span>' + (ed && cnt.part ? '<button type="button" class="phb-b" data-fdkrun="1">' + icon('list-checks') + '<span>تکمیل پرونده‌ها</span></button>' : '') + '</div>'
         + (ctdState.selOn ? (function(){ ctdState.sel = ctdState.sel || new Set(); ctdState.__vis = list.map(e => e.canon); const all = list.length && list.every(e => ctdState.sel.has(e.canon));
             return '<div class="cdx-selbar"><b><span data-ctdselcnt="1">' + toFa(ctdState.sel.size) + '</span> انتخاب‌شده</b>'
               + '<button type="button" class="mini" data-ctdselall="' + (all ? '0' : '1') + '">' + (all ? 'برداشتن همه' : 'انتخاب همه (' + toFa(list.length) + ')') + '</button>'
@@ -245,6 +246,7 @@
     const ty = t.closest('[data-cdxty]'); if(ty){ ctdState.ty = ty.dataset.cdxty; ctdState.lim = 60; ctcRepaint(); return; }
     const f = t.closest('[data-ctdf]'); if(f){ ctdState.tab = 'list'; ctdState.f = ctdState.f === f.dataset.ctdf ? 'all' : f.dataset.ctdf; ctdState.lim = 60; ctcRepaint(); return; }
     if(t.closest('[data-cdxsort]')){ ctdState.sort = ctdState.sort === 'az' ? '' : 'az'; ctcRepaint(); return; }
+    if(t.closest('[data-fdkrun]')){ e.stopPropagation(); fdkStart(); return; }
     const nw = t.closest('[data-cdxnew]'); if(nw){ e.stopPropagation(); ctcNewOpen(nw.dataset.cdxnew === '1' ? '' : nw.dataset.cdxnew); return; }
     const pf = t.closest('[data-cdxprof]'); if(pf){ e.stopPropagation(); try{ openContractorProfile(pf.dataset.cdxprof); }catch(err){} return; }
     if(t.closest('a[href^="tel:"]')) return;

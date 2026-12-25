@@ -230,6 +230,7 @@
       for(const n of names){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
       const c = ctrContactOf(canon);
       if(c && c.name){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+      for(const n of names) await tfDrop(n);
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(err){}
       for(const n of names){ for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} } }
       ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(names.some(n => normName(n) === normName(o.value))) o.remove(); }); });
@@ -251,6 +252,7 @@
     if(!sameKey){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
     const c = sameKey ? null : ctrContacts.get(normName(n));
     if(c && c.name && normName(c.name) === normName(n)){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+    if(!sameKey) await tfDrop(n);
     for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} }
     ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(normName(o.value) === normName(n)) o.remove(); }); });
     ctrPersist(); clearNetCache(); try{ ctrInvalidate(); }catch(err){} ctrNamesChanged();
@@ -267,6 +269,7 @@
       for(const n of names){ ctrHideAdd(n); try{ await kxListAdd(CTR_HIDE_KIND, n); }catch(err){} }
       const c = ctrContactOf(canon);
       if(c && c.name){ await recDel(CTR_CONTACT_KIND, c.name).catch(() => {}); ctrContacts.delete(normName(c.name)); }
+      for(const n of names) await tfDrop(n);
       for(const n of names){ for(const kd of ['پیمانکار', 'طرف قرارداد']){ try{ await kxListDel(kd, n); }catch(err){} } }
       ['contractorList', 'contractPartyList'].forEach(id => { const dl = document.getElementById(id); if(dl) Array.from(dl.options).forEach(o => { if(names.some(n => normName(n) === normName(o.value))) o.remove(); }); });
       ok++;

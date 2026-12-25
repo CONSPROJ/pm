@@ -191,10 +191,10 @@
       const old = ctrContactOf(canon) || {};
       const prev = plan.get(normName(canon));
       const base = prev ? prev.o : old;
-      const m = {c: o.c || base.c || '', p: o.p.length ? Array.from(new Set(o.p)) : (base.p || []), w: o.w || base.w || '', e: o.e || base.e || '', a: o.a || base.a || '', n: o.n || base.n || '',
+      const m = Object.assign({}, base, {c: o.c || base.c || '', p: o.p.length ? Array.from(new Set(o.p)) : (base.p || []), w: o.w || base.w || '', e: o.e || base.e || '', a: o.a || base.a || '', n: o.n || base.n || '',
         cn: o.cn || base.cn || '', d: o.d || base.d || '', s: o.s || base.s || '', ct: o.ct || base.ct || '',
         fn: base.fn || '', ln: base.ln || '', co: base.co || '', ad: base.ad || '', t: o.t || base.t || '',
-        nid: o.nid || base.nid || '', eco: o.eco || base.eco || '', iban: o.iban || base.iban || '', bank: o.bank || base.bank || '', hol: o.hol || base.hol || ''};
+        nid: o.nid || base.nid || '', eco: o.eco || base.eco || '', iban: o.iban || base.iban || '', bank: o.bank || base.bank || '', hol: o.hol || base.hol || ''}); delete m.name;     /* نمایندگان، راندمان، سهام و سمت در اکسل نیستند و همان می‌مانند */
       /* نام‌های تازه برای یکی شدن، و نام منتخب */
       ctdNameOps.push({canon, al: (x.al || []).filter(n => normName(n) !== normName(canon) && !ctrNamesOf(canon).some(y => normName(y) === normName(n))), pn: x.pn});
       const same = JSON.stringify([m.c, m.p, m.w, m.e, m.a, m.n, m.cn, m.d, m.s, m.ct, m.t, m.nid, m.eco, m.iban, m.bank, m.hol]) === JSON.stringify([old.c || '', old.p || [], old.w || '', old.e || '', old.a || '', old.n || '', old.cn || '', old.d || '', old.s || '', old.ct || '', old.t || '', old.nid || '', old.eco || '', old.iban || '', old.bank || '', old.hol || '']);

@@ -49,13 +49,13 @@
     ex.machines.length ? toFa(ex.machines.length) + ' ماشین' : ''].filter(Boolean).join('، ');
 
   /* پنجرهٔ چندگزینه‌ای، هم‌شکل پنجرهٔ تأیید */
-  function askChoice(title, text, opts){
+  function askChoice(title, text, opts, ic){
     return new Promise(resolve => {
       const old = document.getElementById('askConfirmModal');
       if(old) moDrop('askConfirmModal');
       const bg = moGone(document.createElement('div'));
       bg.id = 'askConfirmModal'; bg.className = 'modal-bg';
-      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">' + icon('meeting') + '</span><b class="mc-title"></b></div>'
+      bg.innerHTML = '<div class="modal-card ac-choice"><div class="mc-head"><span class="mc-ic">' + icon(ic || 'meeting') + '</span><b class="mc-title"></b></div>'
         + '<div class="mc-text"></div><div class="mc-acts ac-col">'
         + opts.map((o, i) => '<button type="button" class="' + (o.main ? 'add' : 'mini') + '" data-ac="' + i + '">' + esc(o.t) + '</button>').join('')
         + '</div></div>';

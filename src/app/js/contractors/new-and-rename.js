@@ -2,27 +2,16 @@
      نام با پرونده‌های موجود سنجیده می‌شود تا تکراری ساخته نشود؛ بعد از ثبت،
      در فهرست‌های انتخاب گزارش روزانه و دفتر فنی هم می‌آید و پرونده‌اش باز می‌شود. */
   function ctcNewHtml(q){
-    return '<div class="ctc-ed cnw"><div class="ctc-edh"><span class="ctc-av">' + CDX_I.plus + '</span><span><b>پروندهٔ تازه</b><small class="ctx-sub">سه قدم کوتاه؛ بعد از ثبت، پرونده برای تکمیل (قرارداد، تخصص، اسناد) باز می‌شود</small></span><button type="button" class="ctc-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><section class="cnw-st"><div class="cnw-sh"><u>۱</u><b>نوع طرف</b></div>' + ctypHtml('') + '</section>'
-      + '<section class="cnw-st"><div class="cnw-sh"><u>۲</u><b>نام و هویت</b><small>با پرونده‌های موجود سنجیده می‌شود تا تکراری ساخته نشود</small></div>'
-      + (function(){ const P = ctrNameParts(q || '', {});
-          return '<div class="cnm-g"><label class="ctc-f"><span>نام</span><input type="text" class="cnw-fn cnw-k" value="' + esc(P.fn) + '" placeholder="مثلاً حسین" autocomplete="off"></label><label class="ctc-f"><span>نام خانوادگی</span><input type="text" class="cnw-ln cnw-k" value="' + esc(P.ln) + '" placeholder="مثلاً ناظری" autocomplete="off"></label></div>'
-            + '<label class="ctc-f"><span>نام شرکت <small>اختیاری؛ اگر پیمانکار شرکت است، فقط همین را هم می‌شود نوشت</small></span><input type="text" class="cnw-co cnw-k" value="' + esc(P.co) + '" placeholder="مثلاً آسمان بالابر توان" autocomplete="off"></label>'
-            + '<input type="hidden" class="cnw-n" value="' + esc(q || '') + '"><div class="cnm-pv"><u>روی کارت</u><b>' + esc(q || '—') + '</b></div>'; })()
-      + '<div class="cnw-dup"></div>'
-      + '<label class="ctc-f"><span>نام قراردادی <small>اگر در قرارداد و صورت وضعیت به نام دیگری آمده</small></span><input type="text" class="cnw-cn" data-list="contractPartyList" autocomplete="off" placeholder="اختیاری"></label>'
-
-      + '</section><section class="cnw-st"><div class="cnw-sh"><u>۳</u><b>تماس اولیه</b><small>اختیاری؛ بعداً هم در «تماس و نمایندگان» تکمیل می‌شود</small></div>'
-      + '<div class="ctc-phs"><label class="ctc-f"><span>نام نماینده / مسئول</span><input type="text" class="cnw-c" placeholder="اختیاری"></label><label class="ctc-f"><span>تلفن همراه</span><input type="tel" dir="ltr" inputmode="tel" class="cnw-p" placeholder="09xxxxxxxxx"></label></div></section>'
-      + '<div class="ctc-eact"><button type="button" class="mx-btn pri" data-cnwsave="1">ثبت و تکمیل پرونده</button><button type="button" class="mx-btn" data-ctcx="1">انصراف</button></div></div>';
-  }
-  function ctcSheet(){
-    let m = document.getElementById('ctcModal');
-    if(!m){ ctcOpen.__mk = true; ctcOpen(''); m = document.getElementById('ctcModal'); }
-    return m;
+    const P = ctrNameParts(q || '', {}), f = (c, t, o) => '<label class="fdk-f' + (o.w ? ' w' : '') + '"><span>' + t + '</span><input type="' + (o.ty || 'text') + '" class="' + c + '" value="' + esc(o.v || '') + '" placeholder="' + (o.ph || '') + '" autocomplete="off"' + (o.x || '') + '></label>';
+    return '<div class="ctc-ed cnw"><div class="fdk-fh"><div><b>پروندهٔ تازه</b><small>پس از ثبت، بقیهٔ پرونده برای تکمیل باز می‌شود</small></div><button type="button" class="fdk-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="fdk-sc">' + ctypHtml('')
+      + '<div class="fdk-g">' + f('cnw-fn cnw-k', 'نام', {v: P.fn, ph: 'مثلاً حسین'}) + f('cnw-ln cnw-k', 'نام خانوادگی', {v: P.ln, ph: 'مثلاً ناظری'}) + f('cnw-co cnw-k', 'نام شرکت', {v: P.co, w: 1, ph: 'اگر شخص ندارد فقط همین را بنویسید'}) + '</div>'
+      + '<input type="hidden" class="cnw-n" value="' + esc(q || '') + '"><div class="cnm-pv"><u>روی کارت</u><b>' + esc(q || '—') + '</b></div><div class="cnw-dup"></div>'
+      + '<h4 class="fdk-gt">اختیاری</h4><div class="fdk-g">' + f('cnw-c', 'نام نماینده', {}) + f('cnw-p', 'تلفن همراه', {ty: 'tel', ph: '09xxxxxxxxx', x: ' dir="ltr" inputmode="tel"'}) + f('cnw-cn', 'نام قراردادی', {w: 1, ph: 'اگر در قرارداد نام دیگری آمده', x: ' data-list="contractPartyList"'}) + '</div></div>'
+      + '<div class="fdk-b"><button type="button" class="mx-btn pri" data-cnwsave="1">ثبت و تکمیل پرونده</button><button type="button" class="mx-btn" data-ctcx="1">انصراف</button></div></div>';
   }
   function ctcNewOpen(q){
     if(!can('ctr.contact')) return;
-    const m = ctcSheet();
+    const m = fdkShell('fdk-bg fdk-w fdk-new');
     m.querySelector('.modal-body').innerHTML = ctcNewHtml(q);
     m.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('ctc-open');
     const i = m.querySelector('.cnw-n'); m.querySelector('.cnw-fn').focus(); if(q) ctcNewDup(i);

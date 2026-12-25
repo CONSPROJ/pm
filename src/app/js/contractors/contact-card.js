@@ -54,6 +54,9 @@
         try{ const dl = document.getElementById('contractorList'); if(dl && !Array.from(dl.options).some(op => op.value === n)){ const op = document.createElement('option'); op.value = n; dl.appendChild(op); } }catch(er){} });
       try{ localStorage.setItem(('siteLogM.ctrContacts.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })()), JSON.stringify(Array.from(ctrContacts.values()))); }catch(er){}
       try{ clearNetCache(); }catch(er){}
+      /* مشخصات کار همان‌ها هم می‌آید (بیمه، صلاحیت و فیلدهای رشته) */
+      try{ const R2 = await supaFetch('lists?select=value&kind=eq.' + encodeURIComponent(TF_KIND) + '&limit=1000', {headers: {'x-pm-project': src}}) || [], V = R2.map(r => String(r.value || '')).filter(v => pick.has(normName(v.split('\u00a6')[0])));
+        if(V.length){ await listsPut(V.map(value => ({kind: TF_KIND, value})), 'merge'); tfSet(Array.from(tfSpecs.values()).map(o => { const x = Object.assign({}, o); delete x.name; return o.name + '\u00a6' + JSON.stringify(x); }).concat(V)); } }catch(er){}
       m.remove(); try{ shrToast(toFa(body.length) + ' مورد به این پروژه آمد'); }catch(er){} try{ ctcRepaint(); }catch(er){} };
     load();
   };
@@ -290,7 +293,6 @@
     sug.sort((x, y) => y.sim - x.sim);
     /* همان الگوی «تطبیق و اصلاح داده‌ها»، فقط برای همین طرف */
     return '<div class="ctm" data-ctm="' + esc(canon) + '">'
-      + '<div class="ctm-h"><b>املاها و تطبیق نام</b><small>همان الگوی «تطبیق و اصلاح داده‌ها»، فقط برای همین طرف</small></div>'
       + (ed ? '<section class="gm-s ctm-s"><div class="gm-sh"><b>منتظر تصمیم</b><em class="' + (sug.length ? 'due' : 'ok') + '">' + (sug.length ? toFa(Math.min(6, sug.length)) : icon('check')) + '</em><small>' + (sug.length ? 'این نام‌ها شبیه همین طرف‌اند؛ اگر همان است یکی کنید، وگرنه «جدا هستند».' : 'نام شبیهِ تصمیم‌نگرفته‌ای نیست.') + '</small></div>'
           + (sug.length ? '<div class="gm-ps">' + sug.slice(0, 6).map(x => '<div class="gm-p gm-q ctm-sr"><span class="gm-qn"><b>' + esc(x.o.name) + '</b><small>' + toFa(Math.round(x.sim * 100)) + '٪ شبیه' + ctmSrcHtml(x.o) + '</small></span>'
               + '<button type="button" class="gm-k ok ctm-y" data-ctmlink="' + esc(x.o.name) + '"><b>همین است</b><small>یکی با «' + esc(canon) + '»</small><u>یکی کن</u></button>'
@@ -313,7 +315,7 @@
     if(cur == null) cur = c.cn || '';
     if(cur && !ps.some(o => ctrExK(o.p) === ctrExK(cur))) ps.unshift({p: cur, nc: 0, ns: 0});
     const cnt = o => [o.nc ? toFa(o.nc) + ' قرارداد' : '', o.ns ? toFa(o.ns) + ' صورت وضعیت' : ''].filter(Boolean).join(' · ') || 'در اسناد این پیمانکار نیامده';
-    return '<div class="ctcn" data-ctcnbox="1"><div class="ctx-sh"><b>نام قراردادی</b><small>نامی که در قرارداد و صورت وضعیت آمده؛ می‌تواند همان نامِ روی کارت هم باشد</small></div>'
+    return '<div class="ctcn" data-ctcnbox="1"><h4 class="fdk-gt">نام قراردادی<small>نامی که در قرارداد و صورت وضعیت آمده</small></h4>'
       + '<input type="hidden" data-ctk="cn" value="' + esc(cur) + '">'
       + '<div class="ctcn-l">' + (ps.length ? ps.map(o => { const on = ctrExK(o.p) === ctrExK(cur), oc = ctrExK(o.p) === ctrExK(canon);
           return '<div class="ctcn-r' + (on ? ' on' : '') + '"><button type="button" class="ctm-pick" data-ctcn="' + esc(o.p) + '"><i class="ctm-rd"></i><span><b>' + esc(o.p) + '</b><small>' + cnt(o) + (oc ? '<i class="ctm-s on">روی کارت</i>' : '') + '</small></span></button>'
@@ -399,7 +401,6 @@
     open:icon('arrow-square-out'),
     search:icon('magnifying-glass')
   };
-  const ctxSubTxt = D => (D && (D.tot.nc || D.tot.ns)) ? [D.tot.nc ? toFa(D.tot.nc) + ' قرارداد' : '', D.tot.ns ? toFa(D.tot.ns) + ' صورت وضعیت' : ''].filter(Boolean).join(' · ') : 'مشخصات، قراردادها و اطلاعات تماس';
   /* ====== سهام و مالکیت ======
      برای مالک و سرمایه‌گذار (و هر طرفی که «مالک هم هست»): درصد سهم، مقدار آورده به تومان و نوع سهم.
      همین عددها در کارت طرف، کارت واحد، «اطلاعات پروژه» و کارت پروژهٔ خانه دیده می‌شوند. */
@@ -433,76 +434,9 @@
     const H = shHolders().filter(x => normName(x.n) !== normName(name)), other = H.reduce((t, x) => t + x.sh, 0);
     if(!document.getElementById('shTypeList')){ const dl = document.createElement('datalist'); dl.id = 'shTypeList'; dl.innerHTML = SH_TYPES.map(v => '<option value="' + esc(v) + '">').join(''); document.body.appendChild(dl); }
     let U = []; try{ U = window.unitsOfOwner ? window.unitsOfOwner(name) : []; }catch(e){}
-    return '<section class="ctx-s" data-ctxsec="share"><div class="ctx-h">' + icon('chart-pie-slice') + '<b>سهام و مالکیت</b></div><div class="cnm-g"><label class="ctc-f"><span>درصد سهم از پروژه</span><input type="text" inputmode="decimal" data-ctk="sh" value="' + esc(c.sh ? toFa(c.sh) : '') + '" placeholder="مثلاً ۲۵"></label>'
-      + '<label class="ctc-f"><span>مقدار سهم / آورده (تومان)</span><input type="text" inputmode="numeric" data-ctk="sa" data-money="1" value="' + esc(c.sa ? toFa(Number(c.sa).toLocaleString('en-US')) : '') + '" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰٬۰۰۰"></label></div>'
-      + '<label class="ctc-f"><span>نوع سهم</span><input type="text" data-ctk="sn" list="shTypeList" autocomplete="off" value="' + esc(c.sn || '') + '" placeholder="سهم‌الشرکه، آوردهٔ نقدی، زمین…"></label>'
-      + '<div class="sh-sum"><span><u>سهم سایر سهام‌داران</u><b>' + toFa(Math.round(other * 100) / 100) + '٪</b></span><span><u>باقی‌ماندهٔ تعریف‌نشده</u><b' + (other >= 100 ? ' class="bad"' : '') + '>' + toFa(Math.max(0, Math.round((100 - other) * 100) / 100)) + '٪</b></span>'
-      +   (U.length ? '<span><u>واحدهای ثبت‌شده</u><b>' + toFa(U.length) + ' واحد</b></span>' : '') + '</div>'
-      + (U.length ? '<div class="sh-us">' + U.map(u => '<i>واحد ' + esc(toFa(u)) + '</i>').join('') + '</div>' : '<small class="sh-hint">واحدهای هر مالک در «فضاها و واحدها ← کارت واحد» به نام او ثبت می‌شود.</small>')
-      + '</section>';
-  }
-  /* برچسب‌ها و بخش‌های پرونده بر اساس نوع طرف */
-  function ctcTypeLabels(ed){
-    const t = ed.dataset.pty || 'ctr', L = {ctr:'کارت پیمانکار', cons:'کارت مشاور', emp:'کارت کارفرما', own:'کارت مالک'};
-    const pf = ed.querySelector('[data-ctcprof] span'); if(pf) pf.textContent = L[t] || 'کارت';
+    return '<section data-ctxsec="share"><div class="fdk-g">' + fdkF('sh', 'درصد سهم از پروژه', c.sh ? toFa(c.sh) : '', {im: 'decimal', ph: 'مثلاً ۲۵'})
+      + '<label class="fdk-f"><span>مقدار سهم یا آورده (تومان)</span><input type="text" inputmode="numeric" data-ctk="sa" data-money="1" value="' + esc(c.sa ? toFa(Number(c.sa).toLocaleString('en-US')) : '') + '" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰٬۰۰۰"></label>' + fdkF('sn', 'نوع سهم', c.sn, {w: 1, list: 'shTypeList', ph: 'سهم‌الشرکه، آوردهٔ نقدی، زمین…'}) + '</div>'
+      + sumBar([[toFa(Math.round(other * 100) / 100) + '٪', 'سهم سایر سهام‌داران'], [toFa(Math.max(0, Math.round((100 - other) * 100) / 100)) + '٪', 'باقی‌ماندهٔ تعریف‌نشده', '', other >= 100 ? 'bad' : ''], [toFa(U.length), 'واحد ثبت‌شده']])
+      + (U.length ? '<div class="sh-us">' + U.map(u => '<i>واحد ' + esc(toFa(u)) + '</i>').join('') + '</div>' : '<p class="fdk-hint">واحدهای هر مالک در «فضاها و واحدها ← کارت واحد» به نام او ثبت می‌شود.</p>') + '</section>';
   }
   document.addEventListener('change', e => { const i = e.target; if(!i || !i.matches || !i.matches('.ctc-ed [data-ctk="ow"]')) return; i.closest('.ctc-ed').dataset.pow = i.checked ? '1' : ''; });
-  function ctcEditorHtml(name, loading){
-    { let dl = document.getElementById('ctcRoleList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'ctcRoleList'; document.body.appendChild(dl); }
-      /* سمت‌های «دسترسی‌ها» (کارفرما، مشاور، مالک) هم پیشنهاد می‌شوند تا سمت هر نیرو همان سمت دسترسی‌اش باشد */
-      let pos = []; try{ pos = ogPositions().filter(x => ['emp', 'cons', 'own'].indexOf(x.side) !== -1).map(x => x.n); }catch(e){}
-      dl.innerHTML = Array.from(new Set(pos.concat(CTC_ROLES))).map(v => '<option value="' + esc(v) + '">').join(''); }
-    const c = ctrContactOf(name) || {};
-    const ph = (c.p || []).concat(['']).slice(0, Math.max(2, (c.p || []).length + 1));
-    const man = ctrTagsOf(c.ct), D = ctrDocsCalc(name, man);
-    const pty = c.t || 'ctr';
-    return '<div class="ctc-ed ctx-tabbed" data-tab="names" data-ctced="' + esc(name) + '" data-pty="' + esc(pty) + '" data-pow="' + (c.ow ? '1' : '') + '" data-pem="' + (c.em ? '1' : '') + '">'
-      + '<div class="ctc-edh"><span class="ctc-av">' + (window.ctrAvaIn ? ctrAvaIn(ctrCanon(name)) : esc(initialsOf(ctrCanon(name)))) + '</span><span><b>' + esc(ctrCanon(name)) + '</b><small class="ctx-sub">' + esc(ctxSubTxt(D)) + '</small></span><button type="button" class="ctc-pf" data-ctcprof="1" title="کارت پیمانکار، گزارش‌ها و یادداشت‌ها">' + CDX_I.prof + '<span>' + ({ctr:'کارت پیمانکار', cons:'کارت مشاور', emp:'کارت کارفرما', own:'کارت مالک'}[pty] || 'کارت') + '</span></button><button type="button" class="ctc-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button>'
-      /* کامل بودن پرونده و کمبودها (کلیک = زبانهٔ همان مورد) */
-      + (function(){ try{ const cn = ctrCanon(name), I = ctdInfoOf({canon: cn, k: normName(cn), skills: null}, ctdDocIndex()); const TAB = {'تلفن': 'contact', 'دیسیپلین': 'skill', 'تخصص': 'skill', 'قرارداد': 'docs', 'نام قراردادی': 'names', 'سمت': 'names', 'واحد': 'share'};
-          return '<div class="ctx-need' + (I.miss.length ? '' : ' ok') + '"><span class="ctx-ring" style="--p:' + (I.score * 20) + '"><b>' + toFa(I.score * 20) + '٪</b></span><span class="ctx-nt"><b>' + (I.miss.length ? 'پرونده کامل نیست' : 'پرونده کامل است') + '</b>'
-            + (I.miss.length ? '<span class="ctx-nc">' + I.miss.map(m => '<button type="button" data-ctxjump="' + (TAB[m] || 'names') + '">+ ' + esc(m) + '</button>').join('') + '</span>' : '<small>همهٔ اقلام لازم برای این نوع طرف ثبت شده است</small>') + '</span></div>'; }catch(e){ return ''; } })()
-      +   '<nav class="ctx-nav"><button type="button" data-ctxjump="names" class="on">مشخصات</button><button type="button" class="nx-sh" data-ctxjump="share">سهام</button><button type="button" data-ctxjump="contact">تماس و نمایندگان</button><button type="button" class="nx-ctr" data-ctxjump="skill">تخصص</button><button type="button" data-ctxjump="docs">قراردادها</button><button type="button" data-ctxjump="fin">مالی و رسمی</button><button type="button" data-ctxjump="gdocs">اسناد عمومی</button><button type="button" class="nx-ctr" data-ctxjump="pf">راندمان</button></nav></div>'
-      + '<section class="ctx-s" data-ctxsec="names">' + cnmHtml(name, c) + ctmHtml(name) + ctcnHtml(name, c, D) + '</section>'
-      + ctShareEdHtml(name, c)
-      + ctdkHtml(name, man, D, loading)
-      + '<section class="ctx-s" data-ctxsec="skill"><div class="ctx-h">' + CTX_I.tool + '<b>دیسیپلین و تخصص</b></div>'
-      + '<label class="ctc-f"><span>دیسیپلین</span><input type="text" data-ctk="d" data-list="ctdDiscList" autocomplete="off" value="' + esc(c.d || '') + '" placeholder="ابنیه، مکانیکال، الکتریکال…"></label>'
-      + (function(){
-          /* تخصص‌ها به شکل تگ؛ تخصص‌هایی که در گزارش‌ها آمده ولی ثبت نشده، پیشنهاد می‌شوند */
-          const cur = ctrTagsOf(c.s), seen = ctrSkillsSeen(name).filter(x => cur.indexOf(x) === -1);
-          return '<div class="ctc-f ctg-box"><span>تخصص‌ها</span><input type="hidden" data-ctk="s" value="' + esc(cur.join('، ')) + '">'
-            + '<div class="ctg" data-ctgfor="s">' + cur.map(x => '<span class="ctg-t on">' + esc(x) + '<i data-ctgdel="1">' + icon('x') + '</i></span>').join('')
-            + seen.map(x => '<button type="button" class="ctg-t sug" data-ctgadd="' + esc(x) + '" title="در گزارش‌ها آمده؛ برای افزودن بزنید">+ ' + esc(x) + '</button>').join('')
-            + '<input type="text" class="ctg-in" data-ctgnew="s" data-list="ctdSkillList" autocomplete="off" placeholder="+ انتخاب یا نوشتن تخصص"></div></div>';
-        })()
-      + '</section>'
-      + ctPfEdHtml(name, c)
-      /* اسناد عمومی همین طرف داخل پرونده (بیمه، ضمانت‌نامه، مجوز، …) */
-      + '<section class="ctx-s" data-ctxsec="gdocs"><div class="ctx-h">' + icon('file-text') + '<b>اسناد عمومی</b></div>'
-      +   ((window.arcGenFor && window.arcGenFor(name)) || '<p class="ctx-e">هنوز سند عمومی (بیمه، ضمانت‌نامه، مجوز، گواهی…) برای این طرف ثبت نشده.</p>')
-      +   (canAny('write.adm') ? '<button type="button" class="ctc-add" data-ctgnew="' + esc(ctrCanon(name)) + '">+ ثبت سند عمومی برای همین طرف</button>' : '') + '</section>'
-      /* مالی و رسمی جدا از تماس */
-      + '<section class="ctx-s" data-ctxsec="fin"><div class="ctx-h">' + icon('wallet') + '<b>مالی و رسمی</b></div><div class="ctc-grp"><b>شناسه‌های رسمی</b><small>برای تنظیم قرارداد و صورت‌حساب</small></div><label class="ctc-f ctc-h2"><span>کد ملی / شناسهٔ ملی شرکت</span><input type="text" dir="ltr" inputmode="numeric" data-ctk="nid" value="' + esc(c.nid || '') + '" placeholder="۱۰ یا ۱۱ رقم"></label>'
-      + '<label class="ctc-f ctc-h2"><span>کد اقتصادی</span><input type="text" dir="ltr" inputmode="numeric" data-ctk="eco" value="' + esc(c.eco || '') + '" placeholder="اختیاری"></label>'
-      + '<div class="ctc-grp"><b>حساب بانکی</b><small>برای پرداخت صورت وضعیت</small></div>'
-      + '<label class="ctc-f ctc-h2"><span>شمارهٔ شبا</span><input type="text" dir="ltr" data-ctk="iban" value="' + esc(c.iban || '') + '" placeholder="IR000000000000000000000000"></label>'
-      + '<label class="ctc-f ctc-h2"><span>بانک و صاحب حساب</span><span class="ctc-bh"><input type="text" data-ctk="bank" value="' + esc(c.bank || '') + '" placeholder="بانک"><input type="text" data-ctk="hol" value="' + esc(c.hol || '') + '" placeholder="به نام"></span></label>'
-      + '<p class="ctx-e2">مبلغ قراردادها، صورت وضعیت‌ها، پرداخت‌ها، جریمه و جدول بها در زبانهٔ «قراردادها» است.</p></section>'
-      + '<section class="ctx-s" data-ctxsec="contact"><div class="ctx-h">' + CTC_I.tel + '<b>تماس و نشانی</b></div>'
-      + '<div class="ctc-grp"><b>مدیرعامل / شخص اصلی</b><small>فقط کسانی که اجازهٔ «تماس با مدیریت» دارند این شماره را می‌بینند</small></div>'
-      + '<label class="ctc-f"><span>نام مدیرعامل یا شخص اصلی</span><input type="text" data-ctk="c" value="' + esc(c.c || '') + '" placeholder="مثلاً مهندس احمدی"></label>'
-      + '<div class="ctc-phs">' + ph.map((v, i) => '<label class="ctc-f"><span>' + (i ? 'تلفن دیگر' : 'تلفن مدیریت') + '</span><input type="tel" dir="ltr" inputmode="tel" data-ctk="p" value="' + esc(v) + '" placeholder="09xxxxxxxxx"></label>').join('')
-      +   '<button type="button" class="ctc-add" data-ctcph="1">+ تلفن دیگر</button></div>'
-      + '<div class="ctc-grp"><b>' + (pty === 'emp' ? 'نیروهای کارفرما و سمت هر نفر' : (!pty || pty === 'ctr' || pty === 'sup') ? 'نمایندگان و سرپرست کارگاه' : 'افراد و نمایندگان') + '</b><small>' + (pty === 'own' ? 'سمت هر نفر و در صورت نیاز درصد سهم او' : 'سمت و شمارهٔ هر نفر؛ کارشناسان فقط با این افراد تماس می‌گیرند') + '</small></div>'
-      + ((function(){ try{ return isAdminUser(); }catch(e){ return false; } })() ? '<p class="ctx-e2">هر نماینده می‌تواند حساب کاربری بگیرد؛ حساب به تیم همین طرف وصل می‌شود و فقط سهم همین طرف را می‌بیند. <button type="button" class="ctx-lk" data-axpgo="' + esc(({emp: 'emp', cons: 'cons', own: 'own'})[pty] || 'ctr') + '">دسترسی این نوع طرف ›</button></p>' : '')
-      + '<div class="ctc-reps">' + ctrRepsOf(c).map(ctcRepRowHtml).join('') + '</div>'
-      + '<button type="button" class="ctc-add" data-ctcrep="1">+ شخص دیگر</button>'
-      + '<label class="ctc-f"><span>واتساپ (اگر با تلفن فرق دارد)</span><input type="tel" dir="ltr" inputmode="tel" data-ctk="w" value="' + esc(c.w || '') + '" placeholder="همان تلفن همراه"></label>'
-      + '<label class="ctc-f"><span>ایمیل</span><input type="email" dir="ltr" inputmode="email" data-ctk="e" value="' + esc(c.e || '') + '" placeholder="name@company.com"></label>'
-      + '<label class="ctc-f"><span>نشانی</span><input type="text" data-ctk="a" value="' + esc(c.a || '') + '"></label>'
-      + '<label class="ctc-f"><span>یادداشت</span><textarea data-ctk="n" rows="2">' + esc(c.n || '') + '</textarea></label>'
-      + '</section>'
-      + '<div class="ctc-eact"><button type="button" class="mx-btn pri" data-ctcsave="1">ذخیره</button><button type="button" class="mx-btn" data-ctcclose="1">انصراف</button>'
-      + (can('ctr.contact') ? '<button type="button" class="mx-btn dng" data-ctrdel="1" title="حذف این پرونده از پرونده‌ها و فهرست‌ها">حذف پرونده</button>' : '') + '</div></div>';
-  }

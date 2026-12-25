@@ -184,7 +184,7 @@
       + '<div class="ctdk-fh"><b>' + (id ? 'ویرایش قرارداد' + (pick(r, AD.cNo) ? ' <small class="nf-eno">' + esc(toFa(String(pick(r, AD.cNo)))) + '</small>' : '') : 'قرارداد تازه') + '</b>'
       + (id ? '<span class="cct-a"><button type="button" class="mx-btn" data-cctgo="' + esc(id) + '">در دفتر فنی</button>'
         + (can('write.adm') ? '<button type="button" class="mx-btn dng" data-cctdel="' + esc(id) + '">حذف</button>' : '') + '</span>' : '')
-      + '<button type="button" class="ctc-x" data-cctx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div></div>';
+      + '<button type="button" class="fdk-x" data-cctx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r || {}, id ? id : 'new') + '</div></div>';
   }
   function cctHtml(){
     const q = String(cct.q || '').trim(), qq = toEn(q).toLowerCase();

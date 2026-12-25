@@ -124,11 +124,11 @@
     const nm = new Set(D.names.map(ctrExK));
     const card = o => ctdkCardHtml(o, nm, ed);
     const empty = !D.list.length && !D.orph.length;
-    return '<section class="ctx-s ctdk" data-ctxsec="docs" data-ctdk="1"><div class="ctx-h">' + CTX_I.doc + '<b>قراردادها و صورت وضعیت‌ها</b><small>مبالغ به تومان</small>'
+    return '<section class="ctdk" data-ctxsec="docs" data-ctdk="1"><div class="fdk-dh">'
       + (window.ptlBtnHtml ? window.ptlBtnHtml(name, 'ctdk-ptl') : '')
       + (can('write.adm') && (!window.docNewOk || window.docNewOk('contract')) ? '<button type="button" class="ctdk-new" data-ctdknew="1">+ قرارداد تازه</button>' : '') + '</div>'
       + '<input type="hidden" data-ctk="ct" value="' + esc((man || []).join(' | ')) + '">'
-      + (empty ? '' : '<div class="ctdk-k"><span><b>' + toFa(T.nc) + '</b><u>قرارداد</u></span><span><b>' + tomanOrDash(T.amt) + '</b><u>جمع قراردادها</u></span><span><b>' + toFa(T.ns) + '</b><u>صورت وضعیت</u></span><span class="ok"><b>' + tomanOrDash(T.paid) + '</b><u>پرداخت‌شده</u></span><span class="' + (T.rest ? 'warn' : '') + '"><b>' + tomanOrDash(T.rest) + '</b><u>مانده</u></span></div>')
+      + (empty ? '' : sumBar([[toFa(T.nc), 'قرارداد'], [tomanOrDash(T.amt), 'جمع قراردادها'], [toFa(T.ns), 'صورت وضعیت'], [tomanOrDash(T.paid), 'پرداخت‌شده', '', 'ok'], [tomanOrDash(T.rest), 'مانده', '', T.rest ? 'warn' : '']]))
       + (empty ? '<div class="ctdk-empty">' + (loading ? '<i class="ctdk-spin"></i>در حال خواندن قراردادها و صورت وضعیت‌های دفتر فنی…' : 'قرارداد یا صورت وضعیتی به نام این پیمانکار پیدا نشد.' + (ed ? ' اگر به نام دیگری ثبت شده، از پیشنهادهای زیر یکی کنید یا از جست‌وجو اضافه کنید.' : '')) + '</div>' : '')
       + D.list.map(card).join('')
       + (D.orph.length ? '<div class="ctdk-or"><div class="ctx-sh"><b>صورت وضعیت‌های بدون قرارداد</b><small>شمارهٔ قرارداد این صورت وضعیت‌ها در قراردادهای بالا نیست</small></div>'
@@ -163,7 +163,7 @@
     const x = isNew ? null : (adminAll || []).find(a => a.kind === 'contract' && String(pick(a.row, AD.id)) === String(id));
     const r = x ? x.row : {};
     return '<div class="ctdk-form adm-k adm-contract nf open" data-new-kind="contract" data-persist="0" data-ctdkid="' + esc(id || '') + '">'
-      + '<div class="ctdk-fh"><b>' + (isNew ? 'قرارداد تازه برای ' + esc(ctrCanon(name)) : 'ویرایش قرارداد') + '</b><button type="button" class="ctc-x" data-ctdkfx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r, isNew ? 'new' : id) + '</div></div>';
+      + '<div class="ctdk-fh"><b>' + (isNew ? 'قرارداد تازه برای ' + esc(ctrCanon(name)) : 'ویرایش قرارداد') + '</b><button type="button" class="fdk-x" data-ctdkfx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="nf-body">' + admEditHtml('contract', r, isNew ? 'new' : id) + '</div></div>';
   }
   /* Esc پنجرهٔ فرم قرارداد را می‌بندد (نه پنجرهٔ زیرینش را) */
   document.addEventListener('keydown', e => {
@@ -196,7 +196,7 @@
       sec.querySelectorAll('.ctdk-form').forEach(f => f.remove());
       const html = ctdkFormHtml(name, ed ? ed.dataset.ctdked : '');
       if(ed) ed.closest('.ctdk-c').insertAdjacentHTML('afterend', html);
-      else sec.querySelector('.ctx-h').insertAdjacentHTML('afterend', html);
+      else sec.querySelector('.fdk-dh').insertAdjacentHTML('afterend', html);
       const f = sec.querySelector('.ctdk-form');
       if(nw){ const c = ctrContactOf(name) || {}; const pi = f.querySelector('.a-cParty'); if(pi) pi.value = c.cn || ctrCanon(name); }
       try{ f.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(err){}
@@ -247,14 +247,13 @@
     const man = ctrTagsOf(ctI ? ctI.value : (ctrContactOf(nm) || {}).ct);
     const c = Object.assign({}, ctrContactOf(nm) || {}, {ct: man.join(' | ')});
     const D = ctrDocsCalc(nm, man), want = k => !only || only.indexOf(k) !== -1;
-    const h = box.querySelector('.ctc-edh b'); if(h) h.textContent = ctrCanon(nm);
-    const av = box.querySelector('.ctc-edh .ctc-av'); if(av) av.textContent = initialsOf(ctrCanon(nm));
-    const sub = box.querySelector('.ctx-sub'); if(sub) sub.textContent = ctxSubTxt(D);
+    const wasDirty = fdkDirty(box);
     if(want('names')){ const m = box.querySelector('.ctm'); if(m) m.outerHTML = ctmHtml(nm); }
     if(want('names') || want('cn')){ const s1 = box.querySelector('.ctcn'); if(s1) s1.outerHTML = ctcnHtml(nm, c, D, cnI ? cnI.value : ''); }
     if(want('docs')){ const s2 = box.querySelector('[data-ctdk]'); if(s2){ const op = Array.from(s2.querySelectorAll('details[open]')).map(d => d.dataset.k);
       s2.outerHTML = ctdkHtml(nm, man, D, false);
-      const n2 = box.querySelector('[data-ctdk]'); if(n2) n2.querySelectorAll('details[data-k]').forEach(d => { if(op.indexOf(d.dataset.k) !== -1) d.open = true; }); } }
+      const n2 = box.querySelector('[data-ctdk]'); if(n2) n2.querySelectorAll('details[data-k]').forEach(d => { if(op.indexOf(d.dataset.k) !== -1) d.open = true; }); n2.hidden = box.dataset.tab !== 'docs'; } }
+    if(wasDirty) fdkTick(box); else fdkClean(box); fdkSide(box); fdkQueue();
   }
   /* نامی را روی کارت می‌نشاند؛ اگر هنوز از نام‌های این پیمانکار نیست، اول یکی می‌شود */
   async function ctxMakeCardName(box, nm, opt){
@@ -284,7 +283,7 @@
       if(oldC && oldC.name && normName(oldC.name) !== normName(nm)){ const cp = Object.assign({}, oldC); delete cp.name; try{ await ctrContactSave(nm, cp); }catch(e){} }
       ctxRefresh(box, nm);
       /* خانه‌های نام هم با نام تازهٔ روی کارت پر می‌شوند (نوع طرف دست نمی‌خورد) */
-      if(!opt.rename){ try{ const nb = box.querySelector('.cnm'); if(nb){ const tv = (nb.querySelector('[data-ctk="t"]') || {}).value || ''; nb.outerHTML = cnmHtml(nm, {t: tv}); } }catch(e){} }
+      if(!opt.rename){ try{ const nb = box.querySelector('.cnm'); if(nb){ const o = ctcRead(box), dz = fdkDirty(box); delete o.fn; delete o.ln; delete o.co; nb.outerHTML = cnmHtml(nm, o); if(!dz) fdkClean(box); } }catch(e){} }
       try{ cnmPaint(box); }catch(e){}
       try{ ctcRefreshDom(''); ctcRepaint(); }catch(e){}
       try{ mergeIntoList('contractorList', [nm]); }catch(e){}
@@ -383,7 +382,7 @@
       + '<label class="ctc-f ctyp-un"' + (cur === 'cons' ? '' : ' hidden') + '><span>زیر نظرِ <small>در چارت سازمانی و دسترسی‌ها زیر همین بخش می‌آید</small></span><select data-ctk="un" data-nons="1">'
       +   [['', 'مستقل'], ['emp', 'کارفرما'], ['pm', 'تیم مدیریت پیمان']].map(([v, t]) => '<option value="' + v + '"' + ((un || '') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
       /* دیسیپلین کنار نوع: برای پیمانکار و مشاور (مثلاً مشاور سازه ← سازه) */
-      + '<label class="ctc-f ctyp-d"' + (cur === 'emp' || cur === 'own' ? ' hidden' : '') + '><span>دیسیپلین</span><input type="text" data-ctk="d2" data-list="ctdDiscList" autocomplete="off" value="' + esc(d || '') + '" placeholder="ابنیه، سازه، مکانیکال، الکتریکال…"></label>';
+      + (d == null ? '' : '<label class="ctc-f ctyp-d"' + (cur === 'emp' || cur === 'own' ? ' hidden' : '') + '><span>دیسیپلین</span><input type="text" data-ctk="d2" data-list="ctdDiscList" autocomplete="off" value="' + esc(d || '') + '" placeholder="ابنیه، سازه، مکانیکال، الکتریکال…"></label>');
   }
   document.addEventListener('input', e => {
     const i = e.target; if(!i || !i.dataset || (i.dataset.ctk !== 'd2' && i.dataset.ctk !== 'd')) return;
@@ -400,7 +399,7 @@
     { const un = box.parentElement && box.parentElement.querySelector('.ctyp-un'); if(un) un.hidden = t !== 'cons'; }
     { const dd = box.parentElement && box.parentElement.querySelector('.ctyp-d'); if(dd) dd.hidden = t === 'emp' || t === 'own'; }
     { const ow = box.parentElement && box.parentElement.querySelector('.ctyp-ow'); if(ow) ow.hidden = t === 'own'; }
-    { const ed = box.closest('.ctc-ed'); if(ed){ ed.dataset.pty = t; ctcTypeLabels(ed); } }
+    { const ed = box.closest('.ctc-ed'); if(ed) ed.dataset.pty = t; }
     if(ro){ ro.hidden = t === 'ctr'; try{ ctrRoleListFor(t); }catch(err){}
       { const ce = box.parentElement.querySelector('[data-ctk="em"]:checked'); ro.querySelector('span').innerHTML = ctypRoLabel(t, !!(ce && ce.value === '1')); } }
   }, true);
@@ -440,11 +439,10 @@
   function cnmHtml(name, c){
     const canon = ctrCanon(name), P = ctrNameParts(canon, c), ed = can('ctr.contact');
     const f = (k, lb, v, ph) => '<label class="ctc-f"><span>' + lb + '</span><input type="text" data-ctk="' + k + '" class="cnm-in" value="' + esc(v) + '" placeholder="' + ph + '" autocomplete="off"' + (ed ? '' : ' disabled') + '></label>';
-    return '<div class="cnm" data-cnm="' + esc(canon) + '"><div class="ctx-sh"><b>نام و نوع پرونده</b><small>با تغییر نام و «ذخیره»، نام روی همهٔ کارت‌ها، گزارش‌ها و فهرست‌ها عوض می‌شود؛ نام قبلی هم به همین پرونده وصل می‌ماند</small></div>'
-      + ctypHtml((c && c.t) || '', ctrLinkedRole(canon, c), (c && c.d) || '', !!(c && c.ow), !!(c && c.em), (c && c.un) || '')
+    return '<div class="cnm" data-cnm="' + esc(canon) + '">' + ctypHtml((c && c.t) || '', ctrLinkedRole(canon, c), null, !!(c && c.ow), !!(c && c.em), (c && c.un) || '')
       + (ctrIsUser(canon) ? '<p class="ctyp-lk">' + CTC_I.user + 'این شخص کاربر سامانه است؛ «سمت» همین‌جا و در «دسترسی‌ها» یکی است و با ذخیره، هر دو جا عوض می‌شود.</p>' : '')
       + '<div class="cnm-g">' + f('fn', 'نام', P.fn, 'مثلاً حسین') + f('ln', 'نام خانوادگی', P.ln, 'مثلاً ناظری') + '</div>'
-      + f('co', 'نام شرکت <small>اختیاری؛ اگر طرف شرکت است و نام شخص ندارد، فقط همین را بنویسید</small>', P.co, 'مثلاً آسمان بالابر توان')
+      + f('co', 'نام شرکت <small>اگر شخص ندارد فقط همین را بنویسید</small>', P.co, 'مثلاً آسمان بالابر توان')
       + '<div class="cnm-pv"><u>روی کارت</u><b>' + esc(canon) + '</b><i hidden>تغییر می‌کند</i></div></div>';
   }
   function cnmPaint(box){
@@ -482,12 +480,7 @@
     const t = e.target; if(!t.closest) return;
     const nav = t.closest('[data-ctxjump]');
     if(nav){
-      const box = nav.closest('.ctc-ed'), sec = box.querySelector('[data-ctxsec="' + nav.dataset.ctxjump + '"]'), body = box.closest('.modal-body'), hd = box.querySelector('.ctc-edh');
-      /* در پنجرهٔ پرونده، زبانه‌ها واقعی‌اند: هر بار فقط یک بخش (نه یک صفحهٔ بلند که باید از روی قراردادها رد شد) */
-      if(box.classList.contains('ctx-tabbed') && box.closest('#ctcModal')){ box.dataset.tab = nav.dataset.ctxjump; if(body) body.scrollTop = 0;
-        box.querySelectorAll('[data-ctxjump]').forEach(b => b.classList.toggle('on', !!b.closest('.ctx-nav') && b.dataset.ctxjump === nav.dataset.ctxjump)); return; }
-      if(sec && body){ body.scrollTo({top: body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - (hd ? hd.offsetHeight : 0) - 6, behavior:'smooth'}); }
-      box.querySelectorAll('[data-ctxjump]').forEach(b => b.classList.toggle('on', b === nav));
+      fdkGo(nav.closest('.ctc-ed'), nav.dataset.ctxjump, true);
       return;
     }
     const go = t.closest('[data-ctdkgo]');
@@ -616,7 +609,7 @@
     const other = Array.from(document.querySelectorAll('.modal-bg')).some(x => x.id !== 'ctcModal' && !x.hidden && x.isConnected && getComputedStyle(x).display !== 'none');
     document.body.style.overflow = other ? 'hidden' : '';
     document.body.classList.remove('ctc-open');
-    const m = document.getElementById('ctcModal'); if(m){ m.style.top = ''; m.style.height = ''; m.classList.remove('kb'); }
+    const m = document.getElementById('ctcModal'); if(m && m.classList.contains('kb')){ [m.style.top, m.style.height] = m.__vv || ['', '']; m.classList.remove('kb'); }
   }
   /* گوشی: وقتی صفحه‌کلید باز است، پنجره درست به اندازهٔ بخشِ دیدنیِ صفحه
      می‌شود و نوار پایین و زبانه‌ها جمع می‌شوند تا خانهٔ در حال تایپ دیده شود */
@@ -624,9 +617,11 @@
     const m = document.getElementById('ctcModal'), vv = window.visualViewport;
     if(!m || m.hidden || !vv) return;
     const kb = (window.innerHeight - vv.height) > 120;
+    if(!kb && !m.classList.contains('kb')) return;
+    /* جای صفحه (زیر نوار بالا) را صفحهٔ کامل خودش می‌دهد؛ با بسته شدن صفحه‌کلید همان برمی‌گردد */
+    if(!m.classList.contains('kb')) m.__vv = [m.style.top, m.style.height];
     m.classList.toggle('kb', kb);
-    if(kb){ m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; }
-    else{ m.style.top = ''; m.style.height = ''; }
+    [m.style.top, m.style.height] = kb ? [vv.offsetTop + 'px', vv.height + 'px'] : (m.__vv || ['', '']);
   }
   try{ if(window.visualViewport){ visualViewport.addEventListener('resize', ctcVV); visualViewport.addEventListener('scroll', ctcVV); } }catch(e){}
   document.addEventListener('focusin', e => {
@@ -634,30 +629,6 @@
     setTimeout(() => { ctcVV(); try{ i.scrollIntoView({block:'center', behavior:'smooth'}); }catch(err){} }, 320);
   });
   document.addEventListener('focusout', e => { if(e.target && e.target.closest && e.target.closest('#ctcModal')) setTimeout(ctcVV, 320); });
-  function ctcOpen(name){
-    let m = document.getElementById('ctcModal');
-    if(!m){ m = document.createElement('div'); m.id = 'ctcModal'; m.className = 'modal-bg ctc-sheet-bg'; m.innerHTML = '<div class="modal ctc-modal ctc-sheet" role="dialog" aria-modal="true"><div class="modal-body"></div></div>'; document.body.appendChild(m);
-      m.addEventListener('click', e => {
-        if(e.target === m || e.target.closest('[data-ctcx]')){ m.hidden = true; ctcUnlock(); return; }
-        if(e.target.closest('[data-ctcprof]')){ const ed = m.querySelector('.ctc-ed'); m.hidden = true; ctcUnlock(); try{ openContractorProfile(ctrCanon(ed.dataset.ctced)); }catch(err){} } });
-      /* نوار بخش‌ها با اسکرول همراه می‌شود */
-      const mb = m.querySelector('.modal-body');
-      mb.addEventListener('scroll', () => { cancelAnimationFrame(mb.__raf); mb.__raf = requestAnimationFrame(() => {
-        const hd = mb.querySelector('.ctc-edh'); if(!hd || hd.closest('.ctx-tabbed')) return;
-        const lim = hd.getBoundingClientRect().bottom + 24; let cur = 'names';
-        mb.querySelectorAll('[data-ctxsec]').forEach(x => { if(x.getBoundingClientRect().top <= lim) cur = x.dataset.ctxsec; });
-        if(mb.scrollTop + mb.clientHeight >= mb.scrollHeight - 4) cur = 'contact';
-        mb.querySelectorAll('[data-ctxjump]').forEach(b => b.classList.toggle('on', b.dataset.ctxjump === cur)); }); }, {passive:true}); }
-    if(ctcOpen.__mk){ ctcOpen.__mk = false; m.hidden = true; return; }
-    document.body.classList.add('ctc-open');
-    const need = !ctrDocRows().length;
-    try{ ctdSkillListFill(); }catch(e){}
-    m.querySelector('.modal-body').innerHTML = ctcEditorHtml(name, need);
-    m.hidden = false;
-    document.body.style.overflow = 'hidden';
-    m.querySelector('.modal-body').scrollTop = 0;
-    if(need) ctrEnsureDocs().then(() => { const box = m.querySelector('.ctc-ed'); if(box && !m.hidden) ctxRefresh(box); });
-  }
   /* ====== راندمان اکیپ در پروندهٔ پیمانکار ======
      برای هر کار: ترکیب اکیپ (استادکار و کارگر)، مقدار کاری که در یک روز ۸ ساعته
      انجام می‌دهند و واحدش. سهم هر نفر خودکار حساب می‌شود؛ برای برآورد نیرو و
@@ -683,8 +654,8 @@
   function ctPfEdHtml(name, c){
     if(!document.getElementById('pfUnitList')){ const dl = document.createElement('datalist'); dl.id = 'pfUnitList'; dl.innerHTML = PF_UNITS.map(v => '<option value="' + esc(v) + '">').join(''); document.body.appendChild(dl); }
     const L = Array.isArray(c.pf) ? c.pf : [], sk = ctrTagsOf(c.s);
-    return '<section class="ctx-s" data-ctxsec="pf"><div class="ctx-h">' + icon('chart-bar') + '<b>راندمان اکیپ</b></div><small class="pf-hint">با یک اکیپ مشخص (چند استادکار و چند کارگر) در یک روز کاری ۸ ساعته چه مقدار کار انجام می‌شود. برای ترکیب‌های مختلف اکیپ، ردیف جدا بزنید.</small><div class="pf-list">' + L.map(x => pfRowHtml(x, sk)).join('') + '</div>'
-      + '<button type="button" class="ctc-add" data-pfadd="1">+ راندمان تازه</button></section>';
+    return '<section data-ctxsec="pf"><p class="fdk-hint">برای هر ترکیب اکیپ (چند استادکار و چند کارگر) یک ردیف بنویسید.</p><div class="pf-list">' + L.map(x => pfRowHtml(x, sk)).join('') + '</div>'
+      + '<button type="button" class="ctc-add" data-pfadd="1">' + icon('plus') + 'راندمان تازه</button></section>';
   }
   function ctPfRead(box){
     return Array.from(box.querySelectorAll('.pf-r')).map(rw => {
@@ -789,35 +760,32 @@
     if(t.closest('[data-ctcrep]')){ e.stopPropagation();
       const L = box.querySelector('.ctc-reps'); L.insertAdjacentHTML('beforeend', ctcRepRowHtml()); const f = L.lastElementChild.querySelector('input'); if(f) f.focus(); return; }
     if(t.closest('[data-ctcrepx]')){ e.stopPropagation(); t.closest('.ctc-rep').remove(); return; }
-    if(t.closest('[data-ctcph]')){ e.stopPropagation(); t.closest('[data-ctcph]').insertAdjacentHTML('beforebegin', '<label class="ctc-f"><span>تلفن دیگر</span><input type="tel" dir="ltr" inputmode="tel" data-ctk="p" placeholder="09xxxxxxxxx"></label>'); return; }
-    if(t.closest('[data-ctcclose]')){ const m = box.closest('#ctcModal'); if(m){ m.hidden = true; ctcUnlock(); } return; }
-    const sv = t.closest('[data-ctcsave]'), dl = t.closest('[data-ctcdel]');
-    if(!sv && !dl) return;
+    if(t.closest('[data-ctcph]')){ e.stopPropagation(); t.closest('[data-ctcph]').insertAdjacentHTML('beforebegin', fdkF('p', 'تلفن دیگر', '', {ty: 'tel', ltr: 1, im: 'tel', ph: '09xxxxxxxxx'})); return; }
+    const sv = t.closest('[data-ctcsave]'); if(!sv) return;
     e.stopPropagation();
-    const o = dl ? {} : ctcRead(box);
-    if(o.e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.e)){ showDialog('warn','ایمیل درست نیست','ایمیل را مثل name@company.com بنویسید.'); return; }
-    const bad = (o.p || []).concat(o.w ? [o.w] : [], (o.r || []).map(x => x.p).filter(Boolean)).find(v => telOf(v).replace(/^\+/, '').length < 7);
-    if(!bad && (o.r || []).some(x => !x.p && !x.n)){ showDialog('warn','نماینده','برای هر ردیف نام یا شماره بنویسید.'); return; }
-    if(bad){ showDialog('warn','شماره درست نیست','«' + bad + '» شمارهٔ تلفن معتبری نیست.'); return; }
-    if(o.iban){ const ib = toEn(String(o.iban)).toUpperCase().replace(/[^\dA-Z]/g, '').replace(/^IR/, ''); if(!/^\d{24}$/.test(ib)){ showDialog('warn','شمارهٔ شبا','شبا باید ۲۴ رقم بعد از IR باشد (مثلاً IR۰۶۲۰۰…).'); return; } }
-    if(o.nid){ const n = toEn(String(o.nid)).replace(/[^\d]/g, ''); if(n.length !== 10 && n.length !== 11){ showDialog('warn','کد / شناسهٔ ملی','کد ملی ۱۰ رقم و شناسهٔ ملی شرکت ۱۱ رقم است.'); return; } }
-    if(dl && !(await askConfirm('حذف اطلاعات تماس', 'اطلاعات تماس «' + box.dataset.ctced + '» پاک شود؟', 'حذف'))) return;
-    if(sv){ const nb = box.querySelector('.cnm');
-      if(nb){ const nn = ctrNameJoin({fn: o.fn, ln: o.ln, co: o.co});
-        if(!nn){ showDialog('warn','نام پیمانکار','نام و نام خانوادگی، یا نام شرکت را بنویسید.'); return; }
-        if(ctrExK(nn) !== ctrExK(ctrCanon(box.dataset.ctced))){ sv.disabled = true; const ok = await ctxMakeCardName(box, nn, {rename: true}); sv.disabled = false; if(!ok) return; } } }
-    (sv || dl).disabled = true;
+    const o = ctcRead(box), spec = tfRead(box, box.__spec), k0 = normName(ctrCanon(box.dataset.ctced)), left = box.__done || (() => {}); box.__done = null;
+    const fail = (k, sel, msg) => { left(false); fdkGo(box, k, true); const L = Array.from(box.querySelectorAll(sel.q || sel)); needField(sel.f ? L.find(sel.f) || L[0] : L[0], msg); };
+    const badTel = v => !!v && telOf(v).replace(/^\+/, '').length < 7;
+    if(o.e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.e)) return fail('contact', '[data-ctk="e"]', 'ایمیل را مثل name@company.com بنویسید');
+    if((o.p || []).concat([o.w]).some(badTel)) return fail('contact', {q: '[data-ctk="p"], [data-ctk="w"]', f: i => badTel(i.value.trim())}, 'شمارهٔ تلفن درست نیست');
+    if((o.r || []).some(x => badTel(x.p))) return fail('contact', {q: '[data-ctr="p"]', f: i => badTel(i.value.trim())}, 'شمارهٔ تلفن درست نیست');
+    if(o.iban && !/^\d{24}$/.test(toEn(String(o.iban)).toUpperCase().replace(/[^\dA-Z]/g, '').replace(/^IR/, ''))) return fail('fin', '[data-ctk="iban"]', 'شبا باید ۲۴ رقم بعد از IR باشد');
+    if(o.nid && !/^\d{10,11}$/.test(toEn(String(o.nid)).replace(/[^\d]/g, ''))) return fail('fin', '[data-ctk="nid"]', 'کد ملی ۱۰ رقم و شناسهٔ ملی شرکت ۱۱ رقم است');
+    const nn = ctrNameJoin({fn: o.fn, ln: o.ln, co: o.co}); if(!nn) return fail('names', '[data-ctk="ln"]', 'نام و نام خانوادگی، یا نام شرکت را بنویسید');
+    sv.disabled = true;
+    if(ctrExK(nn) !== ctrExK(ctrCanon(box.dataset.ctced)) && !(await ctxMakeCardName(box, nn, {rename: true}))){ sv.disabled = false; left(false); return; }
     let svU0 = ''; try{ svU0 = ((ctrContactOf(ctrCanon(box.dataset.ctced)) || {}).sv || {}).u || ''; }catch(e0){}
-    try{ await ctrContactSave(box.dataset.ctced, o);
+    try{ await tfSave(box.dataset.ctced, spec); await ctrContactSave(box.dataset.ctced, o);
       try{ const k = await ctrSyncRoles(ctrCanon(box.dataset.ctced), o); if(k) try{ shrToast(toFa(k) + ' سمت در دسترسی‌ها هم عوض شد'); }catch(er){} }catch(er2){}
       /* حساب کاربری نمایندهٔ قدیمی (اگر ثبت شده بود) به «حساب طرف» منتقل می‌شود؛ تعیین حساب فقط با ادمین و در «کاربران» است */
       try{ const u = svU0; if(u && isAdminUser() && window.extSaveParty && !window.extPartyOf(u)) await window.extSaveParty(u, ctrCanon(box.dataset.ctced)); }catch(er2){}
-      /* پنجره همان لحظه بسته می‌شود؛ فهرست پشت آن بعد از بسته شدن (یک بار) تازه می‌شود؛ تأیید با پیام کوتاه، نه پنجرهٔ دیگری که باید بست */
-      const m = box.closest('.modal-bg'); if(m && m.id === 'ctcModal'){ m.hidden = true; ctcUnlock(); }
-      const okMsg = dl ? 'اطلاعات تماس برداشته شد' : '«' + ctrCanon(box.dataset.ctced) + '» ذخیره شد';
-      try{ shrToast(okMsg); }catch(er){ showDialog('ok', 'ذخیره شد', okMsg); }
-      setTimeout(() => { try{ if(typeof ctcRepaint === 'function') ctcRepaint(); }catch(e2){} }, 80); }
-    catch(err){ showDialog('err','ذخیره نشد', friendlyErr(err)); (sv || dl).disabled = false; }
+      shrToast('«' + ctrCanon(box.dataset.ctced) + '» ذخیره شد');
+      /* روی پنجرهٔ دیگر: کار همین یک پرونده بود، پس بسته می‌شود؛ در صفحهٔ میز: همان‌جا می‌ماند یا سراغ نفر بعدی می‌رود */
+      if(FDK.win){ box.classList.remove('dirty'); box.closest('#ctcModal').hidden = true; ctcUnlock(); } else fdkSaved(box, k0, e.detail === 'next');
+      left(true);
+      setTimeout(() => { try{ ctcRepaint(); }catch(e2){} }, 80); }
+    catch(err){ showDialog('err','ذخیره نشد', friendlyErr(err)); left(false); }
+    sv.disabled = false;
   }, true);
   /* ====== قراردادها در اطلاعات پیمانکاران ======
      همهٔ قراردادهای دفتر فنی در یک فهرست: شماره، عنوان، طرف‌ها (یک یا چند نفر)، مبلغ و

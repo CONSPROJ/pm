@@ -15,7 +15,7 @@
   const frJ = v => { try{ const o = typeof v === 'string' ? JSON.parse(v || 'null') : v; return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } };
   const frMine = () => { try{ return frJ(localStorage.getItem(frMeKey())); }catch(e){ return {}; } };
   const frDef = () => { try{ return frJ(window.pmRule('frame', '')); }catch(e){ return {}; } };
-  const FR_BASE = {top: 'tabs', o: [], h: ['recent'], pins: []};
+  const FR_BASE = {top: 'tabs', mk: 'join', o: [], h: ['recent'], pins: []};
   function frCfg(){ if(FR.draft) return Object.assign({}, FR_BASE, FR.draft); const d = frDef(), m = frMine(), c = {}; Object.keys(FR_BASE).forEach(k => { c[k] = m[k] !== undefined ? m[k] : d[k] !== undefined ? d[k] : FR_BASE[k]; }); return c; }
 
   /* ---- بخش‌ها، دسته‌ها و زیربخش‌ها (فقط آنچه این شخص اجازه‌اش را دارد) ---- */
@@ -136,17 +136,18 @@
     return FR_B.map(([id, ic, t, c, soft]) => { const b = document.getElementById(id); if(!b || b.hidden) return ''; const v = n(c);
       return '<button type="button" class="fr-ib' + (id === 'tabWrite' ? ' add' : '') + '" data-frb="' + id + '" title="' + t + '" aria-label="' + t + (v ? '، ' + esc(v) : '') + '">' + icon(ic) + (v ? '<em' + (soft ? ' class="q"' : '') + '>' + esc(v) + '</em>' : id === 'msgBtn' && dot && !dot.hidden ? '<em class="d"></em>' : '') + '</button>'; }).join(''); }
   function frTopPaint(cfg, at){
+    document.documentElement.classList.toggle('fr-pl', cfg.mk === 'pill');
     const box = FR.top.querySelector('.fr-main'), day = cfg.top === 'day'; frPut(FR.top.querySelector('.fr-acts'), frBtns());
     if(day){ if(frPut(box, '<div class="fr-day">' + frCells(cfg) + '</div>')) FR.tab = ''; try{ wxGet().then(() => { if(!FR.wx){ FR.wx = 1; frSoon(50); } }).catch(() => {}); }catch(e){} return; }
     const L = frTabs(cfg, at), sig = L.map(x => x.k).join('|'), same = FR.tab === sig;
-    const ch = frPut(box, '<div class="fr-tabs"><i class="fr-tmk" aria-hidden="true"></i>' + L.map(x => '<button type="button" class="fr-t' + (x.lead ? ' lead' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"' + '>' + (x.lead ? x.ic : '<span data-t="' + esc(x.t) + '">' + esc(x.t) + '</span>') + '</button>').join('') + '<button type="button" class="fr-t more" data-frmore="1" hidden><span>بیشتر</span>' + icon('caret-down') + '</button></div>');
+    const ch = frPut(box, '<div class="fr-tabs' + (L.length < 2 ? ' one' : '') + '"><i class="fr-tmk" aria-hidden="true"></i>' + L.map(x => '<button type="button" class="fr-t' + (x.lead ? ' lead' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"' + '>' + (x.lead ? x.ic : '<span data-t="' + esc(x.t) + '">' + esc(x.t) + '</span>') + '</button>').join('') + '<button type="button" class="fr-t more" data-frmore="1" hidden><span>بیشتر</span>' + icon('caret-down') + '</button></div>');
     const T = box.querySelector('.fr-tabs'), B = Array.from(T.querySelectorAll('.fr-t[data-fr]')); B.forEach((b, i) => { const on = !!(L[i] && L[i].on); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if(ch || FR.w !== box.clientWidth){ FR.w = box.clientWidth; frFit(T, B, box.clientWidth); } else { const a = T.querySelector('.on'); if(a && a.hidden) frFit(T, B, box.clientWidth); }
     const mk = T.querySelector('.fr-tmk'), a = T.querySelector('.on'); mk.hidden = !a; if(a){ mk.style.width = a.offsetWidth + 'px'; mk.style.transform = 'translateX(' + a.offsetLeft + 'px)'; }
     if(!same || ch) requestAnimationFrame(() => mk.classList.add('mv')); FR.tab = sig; }
   /* زبانه‌هایی که جا نمی‌شوند زیر «بیشتر» می‌روند؛ زبانهٔ باز همیشه دیده می‌شود */
-  function frFit(T, B, W){ const more = T.querySelector('.more'); B.forEach(b => { b.hidden = false; }); more.hidden = true; const w = B.map(b => b.offsetWidth), tot = w.reduce((a, x) => a + x, 0); if(tot <= W - 36) return;
-    more.hidden = false; let left = W - 36 - more.offsetWidth; const on = B.findIndex(b => b.classList.contains('on')); if(on >= 0) left -= w[on]; let full = false; B.forEach((b, i) => { if(i === on) return; if(!full && w[i] <= left) left -= w[i]; else { full = true; b.hidden = true; } }); }
+  function frFit(T, B, W){ const more = T.querySelector('.more'); B.forEach(b => { b.hidden = false; }); more.hidden = true; const w = B.map(b => b.offsetWidth), tot = w.reduce((a, x) => a + x, 0); if(tot <= W - 64) return;
+    more.hidden = false; let left = W - 64 - more.offsetWidth; const on = B.findIndex(b => b.classList.contains('on')); if(on >= 0) left -= w[on]; let full = false; B.forEach((b, i) => { if(i === on) return; if(!full && w[i] <= left) left -= w[i]; else { full = true; b.hidden = true; } }); }
 
   /* ---- ساخت و به‌روز شدن ---- */
   function frBuild(){ clearTimeout(FR.t); FR.t = 0; if(!frMQ.matches || !FR.side || !activeUserName()) return;
