@@ -79,7 +79,7 @@
     const mr = t.closest('[data-ptbmore]'); if(mr){ const b = mr.closest('.ptb'); if(b) b.classList.add('all'); mr.remove(); return; }
     const tk = t.closest('[data-ptbtask]'); if(!tk) return;
     const m = document.getElementById('ctProfModal');
-    if(m){ const nm = m.dataset.ctname || ''; try{ if(nm) pushNavBack('پروندهٔ ' + nm, () => openContractorProfile(nm)); }catch(err){} m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
+    if(m){ ckcNav(m); m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
     try{ if(window.deckOpenAt && window.deckOpenAt('task', tk.dataset.ptbtask)) return; }catch(err){}
     try{ gotoAdminItem('task', tk.dataset.ptbtask); }catch(err){}
   });
@@ -165,7 +165,7 @@
     const b = e.target.closest && e.target.closest('[data-ctpgo]'); if(!b) return;
     const [k, id] = b.dataset.ctpgo.split('¦');
     const m = document.getElementById('ctProfModal');
-    if(m){ const nm = m.dataset.ctname || ''; try{ if(nm) pushNavBack('پروندهٔ ' + nm, () => openContractorProfile(nm)); }catch(err){} m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
+    if(m){ ckcNav(m); m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
     const fm = document.getElementById('flrModal'); if(fm && !fm.hidden){ fm.hidden = true; document.body.style.overflow = ''; }
     /* سند در همان کارت شناور باز می‌شود؛ صفحهٔ زیر جابه‌جا نمی‌شود */
     const y0 = window.scrollY;

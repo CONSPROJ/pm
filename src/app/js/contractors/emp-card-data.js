@@ -73,7 +73,7 @@
   }
   /* یادآوری‌های قبلی همین مورد؛ چند روز پیش (null یعنی نفرستاده‌ایم) */
   const CKE_RM = 'یادآوری: ';
-  const ckeReminded = x => ckT(() => { const L = ((nudgeCache && nudgeCache.rows) || []).filter(r => { const m = String(pick(r, N.msg) || ''); return m.indexOf(CKE_RM) === 0 && (String(pick(r, N.itemId) || '') === (x.ni || x.id) || m.indexOf('«' + x.t + '»') !== -1); }).map(r => daysSince(pick(r, N.date))).filter(n => n != null); return L.length ? Math.max(0, Math.min(...L)) : null; }, null);
+  const ckeReminded = x => ckT(() => { const L = ((nudgeCache && nudgeCache.rows) || []).filter(r => { const m = String(pick(r, N.msg) || ''); return m.indexOf(CKE_RM) === 0 && ((String(pick(r, N.itemId) || '') === String(x.ni || x.id) && (pick(r, N.kind) || '') === (x.nk || x.k)) || m.indexOf('«' + x.t + '»') !== -1); }).map(r => daysSince(pick(r, N.date))).filter(n => n != null); return L.length ? Math.max(0, Math.min(...L)) : null; }, null);
   /* یک نفر، یک پیام: چند مورد دیرکرد در یک یادآوری جمع می‌شود */
   async function ckeRemind(L){
     const by = new Map(); let n = 0; L.forEach(x => x.to.forEach(w => { if(!by.has(w)) by.set(w, []); by.get(w).push(x); }));

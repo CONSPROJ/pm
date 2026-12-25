@@ -34,10 +34,12 @@
     return !!((s.to && k > staffDk(s.to)) || (s.from && k < staffDk(s.from)));
   }
   window.staffGone = staffGone;
-  async function staffSave(n, from, to, note){
+  /* x: h کارهای تحویل‌شده {t,k,id,to,d}، dp جانشین؛ an روز اعلام رفتن؛ آنچه داده نشود همان قبلی می‌ماند */
+  async function staffSave(n, from, to, note, x){
+    const s = staffOf(n) || {}, o = {from: from || '', to: to || '', note: note || '', by: activeUserName()}, h = (x && x.h) || s.h || [], dp = x && x.dp != null ? x.dp : s.dp; if(h.length) o.h = h.slice(-60); if(dp) o.dp = dp; if(o.to) o.an = (s.to && s.an) || todayShamsi();
     await supaFetch('nudges', {method:'POST', body:[{date_fa: todayShamsi(), from_name: activeUserName(), to_name: n, kind: STAFF_KIND,
-      item_id: '', title: 'دوره همکاری', message: JSON.stringify({from: from || '', to: to || '', note: note || '', by: activeUserName()}), seen: true}]});
-    staffSpan[nameKey(n)] = {from: from || '', to: to || '', note: note || '', by: activeUserName()};
+      item_id: '', title: 'دوره همکاری', message: JSON.stringify(o), seen: true}]});
+    staffSpan[nameKey(n)] = Object.assign({}, o, {at: new Date().toISOString()});
   }
   /* کارهای باز یک نفر: فعالیت‌ها (مسئول ۱/۲) و اسناد دفتر فنی (مسئول، پیگیری، بررسی داخلی) */
   async function staffOpenWork(n){
@@ -84,8 +86,10 @@
     try{ clearNetCache(); }catch(e){}
     return {n, errs};
   }
-  /* پنجرهٔ «پایان همکاری»: تاریخ پایان، جانشین و فهرست کارهای باز */
-  async function staffLeaveOpen(name){
+  /* ردیف‌های تحویل برای سابقهٔ شخص */
+  const staffHand = (W, to) => W.tasks.map(x => ['task', x]).concat(W.docs.map(x => [x.kind, x])).map(([k, x]) => ({t: String(x.t).slice(0, 90), k, id: String(x.id), to, d: todayShamsi()}));
+  /* پنجرهٔ «پایان همکاری»: تاریخ پایان، جانشین و فهرست کارهای باز. تا روز آخر می‌شود کارها را یکی‌یکی از کارت شخص سپرد */
+  async function staffLeaveOpen(name, after){
     moDrop('stfBg'); const bg = moGone(document.createElement('div'));
     bg.className = 'modal-bg hm-add-bg'; bg.id = 'stfBg';
     const s = staffOf(name) || {};
@@ -93,21 +97,21 @@
     bg.innerHTML = '<div class="hm-add stf" role="dialog" aria-modal="true" aria-label="پایان همکاری">'
       + '<div class="hma-grab" aria-hidden="true"></div>'
       + '<div class="hma-h"><span class="hma-hi stf-hi">' + (HM_I.people || '') + '</span><b>پایان همکاری</b><small>' + esc(name) + '</small><button type="button" class="hma-x" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="stf-b"><div class="stf-g"><label class="field"><span>آخرین روز همکاری</span><input type="text" class="date-in stf-to" inputmode="numeric" value="' + esc(toFa(s.to || todayShamsi())) + '"></label>'
-      +   '<label class="field"><span>کارها سپرده شود به</span><select class="stf-rep"><option value="">— انتخاب کنید —</option>'
-      +     ppl.map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('') + '</select></label></div>'
+      +   '<label class="field"><span>کارها سپرده شود به</span><select class="stf-rep"><option value="">بعداً، یکی‌یکی از کارت شخص</option>'
+      +     ppl.map(p => '<option value="' + esc(p) + '"' + (s.dp && nameKey(s.dp) === nameKey(p) ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select></label></div>'
       +   '<div class="stf-w"><div class="stf-ld"><i class="hm-dots"></i> در حال یافتن کارهای باز…</div></div>'
       +   '<label class="stf-ck"><input type="checkbox" class="stf-off" checked><span>بعد از این تاریخ حساب ورودش بسته شود و از همهٔ فهرست‌ها برداشته شود</span></label>'
       +   '<div class="stf-a"><button type="button" class="mini go stf-go">ثبت پایان همکاری</button><button type="button" class="mini stf-cancel">انصراف</button></div>'
       + '</div></div>';
     document.body.appendChild(bg);
     document.body.style.overflow = 'hidden';
-    const close = () => { document.body.style.overflow = ''; bg.remove(); };
+    const close = () => { document.body.style.overflow = document.getElementById('ctProfModal') ? 'hidden' : ''; bg.remove(); };
     bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('.hma-x, .stf-cancel')) close(); });
     const W = await staffOpenWork(name);
     const wbox = bg.querySelector('.stf-w');
     const all = W.tasks.map(x => ({t: x.t, g: 'فعالیت'})).concat(W.docs.map(x => ({t: x.t, g: x.inRv && !x.own ? 'بررسی داخلی' : 'دفتر فنی'})));
     if(wbox) wbox.innerHTML = all.length
-      ? '<div class="stf-wh"><b>' + toFa(all.length) + ' کار باز</b><small>همه به جانشین سپرده می‌شود؛ کارهای بسته‌شده به نام خودش می‌ماند.</small></div>'
+      ? '<div class="stf-wh"><b>' + toFa(all.length) + ' کار باز</b><small>با انتخاب یک نفر، همه همین الان به او سپرده می‌شود؛ کارهای بسته‌شده به نام خودش می‌ماند.</small></div>'
         + '<ul class="stf-l">' + all.slice(0, 40).map(x => '<li><em>' + esc(x.g) + '</em>' + esc(x.t) + '</li>').join('') + (all.length > 40 ? '<li class="more">و ' + toFa(all.length - 40) + ' مورد دیگر</li>' : '') + '</ul>'
       : '<div class="stf-wh ok"><b>کار بازی ندارد</b><small>فقط دورهٔ همکاری بسته می‌شود.</small></div>';
     bg.querySelector('.stf-go').addEventListener('click', async ev => {
@@ -115,12 +119,12 @@
       const to = normDate(bg.querySelector('.stf-to').value);
       const rep = bg.querySelector('.stf-rep').value;
       if(!to){ showDialog('warn', 'تاریخ لازم است', 'آخرین روز همکاری را وارد کنید.'); return; }
-      if(all.length && !rep){ showDialog('warn', 'جانشین را انتخاب کنید', 'کارهای باز باید به کسی سپرده شود.'); return; }
+      if(all.length && !rep && staffDk(to) < staffDk(todayShamsi())){ showDialog('warn', 'یک نفر را انتخاب کنید', 'آخرین روز گذشته است؛ کارهای باز باید به کسی سپرده شود.'); return; }
       btn.disabled = true; btn.textContent = 'در حال ثبت…';
       try{
         let r = {n: 0, errs: []};
-        if(all.length) r = await staffTransfer(name, rep, W);
-        await staffSave(name, s.from || '', to, rep ? 'کارها به ' + rep : '');
+        if(all.length && rep) r = await staffTransfer(name, rep, W);
+        await staffSave(name, s.from || '', to, s.to ? s.note : '', {h: (s.to ? s.h || [] : []).concat(r.n ? staffHand(W, rep).filter(x => r.errs.indexOf(x.t) === -1) : [])});
         const off = bg.querySelector('.stf-off').checked;
         if(off && staffDk(to) < staffDk(todayShamsi())) await savePerson(name, {active: false});
         if(rep && r.n) try{ await nudgeTo(rep, MSG_KIND, '', toFa(r.n) + ' کار باز ' + name + ' (پایان همکاری: ' + toFa(to) + ') به شما سپرده شد. در کارتابل و دفتر فنی می‌بینید.'); }catch(e){}
@@ -131,6 +135,7 @@
         try{ await loadPeople(true); }catch(e){}
         try{ renderAdminPanel(); }catch(e){}
         try{ homeSoon(); }catch(e){}
+        if(after) after();
       }catch(e){
         btn.disabled = false; btn.textContent = 'ثبت پایان همکاری';
         showDialog('err', 'ثبت نشد', String(e && e.message || e));

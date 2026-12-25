@@ -832,6 +832,7 @@
       setTimeout(() => { tx.textContent = old; }, 2000);
     }
     if(!ok) askForm('متن گزارش', {text: 'مرورگر اجازهٔ کپی نداد؛ متن را از اینجا بردارید.', kind: 'area', v: text, ok: 'بستن'});
+    return ok;
   }
 
   document.getElementById('copyFormBtn').addEventListener('click', e => {

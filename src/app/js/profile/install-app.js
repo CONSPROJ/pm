@@ -86,7 +86,7 @@
     /* سطری که کلیدش با # شروع شود، سرتیتر یک گروه از کاشی‌هاست */
     const real = subs.filter(x => x[0].charAt(0) !== '#' && !x[6]);
     /* کارتابل: کاشی‌ها بسته می‌آیند و با لمس باز و بسته می‌شوند */
-    if(tab === 'kart' || tab === 'person' || tab === 'settings'){
+    if(tab === 'kart' || tab === 'settings'){
       if(!real.some(x => x[0] === pf3Sub[tab])) pf3Sub[tab] = '';
     }else if(!real.some(x => x[0] === pf3Sub[tab])) pf3Sub[tab] = (real[0] || subs[0])[0];
     /* کارتابل: نوار کپسولی خلوت (آیکون، نام و شمارنده)؛ گروه‌ها با یک خط باریک جدا می‌شوند */
@@ -102,7 +102,7 @@
     }
     /* با آیکون و توضیح، به شکل کاشی؛ بدون آن، نوار کپسولی */
     const tiles = subs.some(x => x[3]);
-    return '<div class="pf3-nav' + (tiles ? ' tiles' : '') + ((tab === 'kart' || tab === 'person' || tab === 'settings') ? ' kt-nav' : '') + (tab === 'settings' ? ' st-nav' : '') + '" role="tablist" data-pf3="' + tab + '">'
+    return '<div class="pf3-nav' + (tiles ? ' tiles' : '') + ((tab === 'kart' || tab === 'settings') ? ' kt-nav' : '') + (tab === 'settings' ? ' st-nav' : '') + '" role="tablist" data-pf3="' + tab + '">'
       + subs.map(([k, t, n, ic, d, c, act]) => k.charAt(0) === '#' ? '<div class="p3-gh"><span>' + t + '</span></div>' : '<button type="button" role="tab" ' + (act ? 'data-pfq="' + act + '"' : 'data-pf3go="' + k + '"')
         + ' class="' + (!act && pf3Sub[tab] === k ? 'on' : '') + (c ? ' c-' + c : '') + (act ? ' act' : '') + '">'
         + (tiles
@@ -119,9 +119,9 @@
     nav.querySelectorAll('[data-pf3go]').forEach(b => b.classList.toggle('on', b.dataset.pf3go === k));
     host.querySelectorAll(':scope > .pf3-pane').forEach(p => p.classList.toggle('on', p.dataset.pf3p === k));
     { const cd = host.querySelector(':scope > .pf3-pane.on #ctDir'); if(cd && (cd.__stale || !cd.firstChild)) setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 0); }
-    if(nav.dataset.pf3 === 'kart' || nav.dataset.pf3 === 'person' || nav.dataset.pf3 === 'settings'){
+    if(nav.dataset.pf3 === 'kart' || nav.dataset.pf3 === 'settings'){
       const p = host.querySelector(':scope > .pf3-pane.on'), tb = nav.querySelector('[data-pf3go="' + k + '"]');
-      if(p && tb && nav.dataset.pf3 !== 'kart' && nav.dataset.pf3 !== 'person' && !p.querySelector(':scope > .kt-ph')){
+      if(p && tb && nav.dataset.pf3 !== 'kart' && !p.querySelector(':scope > .kt-ph')){
         p.insertAdjacentHTML('afterbegin', '<div class="kt-ph"><span class="kt-phi">' + ((tb.querySelector('.p3-ic') || {}).innerHTML || '') + '</span>'
           + '<b>' + esc((tb.querySelector('.p3-tx b') || {}).textContent || '') + '</b><button type="button" class="kt-up" data-ktup="1">بخش‌ها' + icon('caret-up') + '</button></div>');
       }
@@ -135,7 +135,6 @@
     const b = e.target.closest('[data-pf3go]');
     if(!b) return;
     const nav = b.closest('.pf3-nav');
-    if(nav.dataset.pf3 === 'person' && b.classList.contains('on')) return;
     if((nav.dataset.pf3 === 'kart' || nav.dataset.pf3 === 'settings') && b.classList.contains('on')){
       pf3Show(nav.parentElement, '');
       return;

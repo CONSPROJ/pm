@@ -41,7 +41,19 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !b.querySelector('.cke-q .ag i')) return 'صف پاسخ‌ها نیست';
         const R = b.querySelector('[data-ckerm]'); if(R) R.click(); else if(!nudgeCache.rows.some(x => /^یادآوری: /.test(pick(x, N.msg)))) return 'دکمهٔ یادآوری نیست'; await w(1200); if(!b.querySelector('.cke-q .ckc-bt:disabled')) return 'یادآوری فرستاده نشد';
         for(const k of ['dwg', 'rfi', 'fin', 'men', 'docs', 'log']){ const t = m.querySelector('[data-ckct="' + k + '"]'); if(!t) return 'زبانهٔ ' + k + ' نیست'; t.click(); await w(400); if(b.textContent.trim().length < 40) return 'زبانهٔ ' + k + ' خالی است'; } return ''; });
-      if(cn) errs.push('cons-card: ' + cn); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
+      if(cn) errs.push('cons-card: ' + cn);
+      /* کارت شخص: صف کارها، یادآوری واقعی، زبانه‌ها، سپردن کار و خبر گیرنده */
+      const pc = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), P = listNames().filter(n => nameKey(n) !== nameKey(activeUserName())), M = P[0], D = n => normDate(faAddDays(todayShamsi(), n)), f0 = fetchBundle, b0 = bundleCache.data, s0 = staffOf(M);
+        const B = {tasks: ['یکم', 'دوم'].map((t, i) => fromSupa('tasks', {id: 'pc' + i, title: 'کار ' + t, owner1: M, owner2: '', side: 'اجرایی', doing: true, start_date: D(-14), due_date: D(i ? 4 : -5), approved: true})), admin: {}}; fetchBundle = async () => B; bundleCache.data = B; const old = document.getElementById('ctProfModal'); if(old) old.remove();
+        const go = async () => { staffSpan[nameKey(M)] = {from: D(-90), to: ''};   /* گوشی پس از دسکتاپ: پایان همکاری آن دور مانده */ openProfile(M); await w(1500);
+          const m = document.getElementById('ctProfModal'), b = m && m.querySelector('.ckc-b'); if(!b || !b.querySelector('.cke-q .ag i')) return 'صف کارها نیست';
+          const R = b.querySelector('[data-ckerm]'); if(R) R.click(); await w(1200); if(!b.querySelector('.cke-q .ckc-bt:disabled') && !nudgeCache.rows.some(x => /^یادآوری: /.test(pick(x, N.msg)))) return 'یادآوری فرستاده نشد';
+          for(const k of ['work', 'att', 'rep', 'docs', 'log']){ m.querySelector('[data-ckct="' + k + '"]').click(); await w(300); if(b.textContent.trim().length < 20) return 'زبانهٔ ' + k + ' خالی است'; }
+          staffSpan[nameKey(M)] = {from: D(-90), to: D(5), dp: P[1]}; ckTab('all'); await ckpSync(); await w(1200); const h = b.querySelector('[data-ckphand]:not([data-ckphand="*"])'); if(!h) return can('users.manage') ? 'تحویل کارها نیست' : '';
+          h.click(); await w(400); const a = Array.from(document.querySelectorAll('.modal-bg')).pop(), ok = Array.from(a.querySelectorAll('button')).filter(x => x.textContent.trim() === 'سپردن').pop(); if(!ok) return 'پرسش سپردن باز نشد'; ok.click(); await w(1500);
+          const L = (staffOf(M) || {}).h || []; return L.length === 1 && nameKey(L[0].to) === nameKey(P[1]) ? '' : 'تحویل کار در سابقه نماند'; };
+        const r = await go(); fetchBundle = f0; bundleCache.data = b0; if(s0) staffSpan[nameKey(M)] = s0; else delete staffSpan[nameKey(M)]; return r; });
+      if(pc) errs.push('person-card: ' + pc); await p.evaluate(() => { const m = document.getElementById('ctProfModal'); if(m) m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }); }
     /* ویرایش پرداخت‌های صورت وضعیت — ذخیرهٔ واقعی (بدنهٔ PATCH) و بازتاب در کارت؛ پرداخت قدیمی بی‌تاریخ نباید گم شود */
     if(dev === 'desktop'){ const PB = []; const onR = r => { if(r.method() === 'PATCH' && /statements\?id=eq\.1\b/.test(r.url())) try{ PB.push(JSON.parse(r.postData() || '{}')); }catch(e){} }; p.on('request', onR);
       const H = '[data-scope="admin"][data-id="1"]';

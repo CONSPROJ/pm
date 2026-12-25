@@ -432,13 +432,3 @@
       if(Math.abs(dx) > 50) rsGo(rsState.i + (dx > 0 ? 1 : -1), dx < 0);
     }, {passive:true});
   })();
-  /* سرعت: به‌جای ده‌ها قانون «.modal-body:has(> .pc2.pv)» (که با هر تغییر صفحه، حتی وقتی کارت بسته است،
-     هزینهٔ سبک‌دهی داشت) یک کلاس روی بدنه و پنجره گذاشته می‌شود */
-  function pbMark(body){
-    if(!body) return;
-    const pc = !!body.querySelector(':scope > .pc2'), pv = pc && !!body.querySelector(':scope > .pc2.pv');
-    if(body.classList.contains('mb-pc2') !== pc) body.classList.toggle('mb-pc2', pc);
-    if(body.classList.contains('mb-pv') !== pv) body.classList.toggle('mb-pv', pv);
-    const m = body.closest('.modal-bg'); if(m && m.classList.contains('mb-pv') !== pv) m.classList.toggle('mb-pv', pv);
-  }
-  (function(){ const b = document.getElementById('profileBody'); if(b) try{ new MutationObserver(() => pbMark(b)).observe(b, {childList:true}); }catch(e){} })();

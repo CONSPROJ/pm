@@ -11,14 +11,14 @@
     open:icon('arrow-square-out')
   };
   /* کارهای کارتابل یک نفر (همان شمارشی که خانه و کارتابل هر دو نشان می‌دهند) */
-  function kartWorkOf(name, tasks, adm){
+  function kartWorkOf(name, tasks, adm, pre){
     const myTasks = tasks.filter(r =>
       nameKey(pick(r,T.m1)) === nameKey(name) || nameKey(pick(r,T.m2)) === nameKey(name));
     /* کارتابل: مورد اداری فقط تا وقتی اینجاست که توپ در زمین همین شخص
        است — مسئول بررسی داخلیِ هنوز تأییدنکرده، یا مسئول پیگیری. وقتی
        سند در بررسی داخلی دیگران است، از کارتابل مسئولش بیرون می‌رود و با
        برگشتنش دوباره می‌آید. بند صورتجلسه برای مسئول پیگیری هم می‌آید. */
-    const admTasks = (typeof adminAsTasks === 'function' ? adminAsTasks(adm) : [])
+    const admTasks = (pre || adminAsTasks(adm))   /* pre: همان فهرست، وقتی برای چند نفر پشت هم خوانده می‌شود */
       .filter(r => {
         const k = nameKey(name);
         const isMine = nameKey(pick(r,T.m1)) === k || (r.__admKind === 'minute' && mnHas(r.__admRow, k));

@@ -8,6 +8,13 @@ const empScene = (tab, st) => new Function(`const E = 'شرکت توسعهٔ آ�
   ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
   openContractorProfile(E); ${tab ? `setTimeout(() => ckTab('${tab}'), 900);` : ''}`);
 /* کارت مشاور با صف واقعی: نقشهٔ در مهلت، گذشته و برگشتی، سؤال فنی، کارشناس و قرارداد. */
+/* کارت شخص: در حال کار، عضو تازه (start) و در حال رفتن (end) */
+const persScene = (tab, st) => new Function(`const M = 'آقای بهرام نیک‌پور', D = n => normDate(faAddDays(todayShamsi(), n)), W = listNames().find(n => n !== M && n !== activeUserName()), st = '${st || ''}';
+  personRow(M).must_change = st === 'start'; const B = {tasks: (st === 'start' ? [['چیدمان انبار موقت', '', -8, -1], ['کنترل تراز طبقه ۶', '', -2, 5]] : [['پیگیری تأمین میلگرد طبقه ۷', M, -14, -5], ['تهیهٔ برنامهٔ سه‌هفته‌ای نازک‌کاری و هماهنگی با تأمین‌کنندهٔ سنگ نما', M, -9, 3], ['بازدید نمونهٔ سنگ', M, 2, 9], ['پیگیری نشتی سرویس', M, -3, null], ['کنترل ابعادی چاهک', M, -20, -6, 1], ['برنامهٔ ماهانه', W, -20, 4]]).map((x, i) => fromSupa('tasks', {id: 'pt' + i, title: x[0], owner1: x[1], owner2: '', side: 'اجرایی', position: 'طبقه ۵', done: !!x[4], doing: !x[4], start_date: D(x[2]), due_date: x[3] == null ? '' : D(x[3]), approved: true, category: 'سفت‌کاری'})), admin: {}};
+  window.__fb = window.__fb || fetchBundle; fetchBundle = async () => B; bundleCache.data = B;
+  leaveRows.splice(0, leaveRows.length, ...(st === 'start' ? [] : [{id: 'sv1', who: M, t: 'day', from: D(6), to: D(7), why: 'کار شخصی', st: 'pending'}, {id: 'sv2', who: M, t: 'day', from: D(-18), to: D(-17), why: 'سفر', st: 'ok'}])); leaveLoad = async () => leaveRows;
+  staffSpan[nameKey(M)] = st === 'end' ? {from: D(-300), to: D(6), an: D(-4), by: W, dp: W, h: [{t: 'پیگیری مجوز جرثقیل', k: 'task', id: 'z1', to: W, d: D(-2)}]} : {from: D(st === 'start' ? -2 : -300), to: ''};
+  switchTab('home'); setTimeout(() => { openProfile(M); setTimeout(() => { if('${tab}') ckTab('${tab}'); if(st === 'cal'){ ckc.f.v = 'cal'; ckPaint(); } }, 900); }, 300);`);
 const consScene = (tab, st) => new Function(`const M = 'مهندسین مشاور پارس طرح', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), S0 = 'نزد مشاور/کارفرما';
   Object.assign(ctrContactOf(M), {t: 'cons', c: 'سارا امینی', p: ['02188990011'], r: [{n: 'سارا امینی', r: 'سازه، مدیر پروژه و نمایندهٔ مشاور در کارگاه', p: '09121112233'}, {n: 'نیما راد', r: 'تأسیسات مکانیکی و برق', p: '09127778899'}]});
   adminAll.filter(x => x.kind === 'design').slice(0, 6).forEach((x, i) => { const r = x.row, lg = [[{st: 'دریافت', d: D(-40)}, {st: 'نیاز به اصلاح', d: D(-16), side: 'cons', at: M}], [{st: 'دریافت', d: D(-9)}, {st: S0, d: D(-4), side: 'cons', at: M}], [{st: 'دریافت', d: D(-90)}, {st: 'تأیید شده', d: D(-80)}]][i % 3];
@@ -108,7 +115,7 @@ const SCENES = [
   ['own-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'آقای رضایی (مالک)'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
   /* کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
   ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', '5'); }, 500); }, '#deckModal'],
-  ['person-card', () => { switchTab('home'); setTimeout(() => { window.openProfile ? openProfile('آقای بهرام نیک‌پور') : 0; }, 300); }, '#profileModal'],
+  ...[['person-card', ''], ['person-card-work', 'work'], ['person-card-cal', 'work', 'cal'], ['person-card-att', 'att'], ['person-card-rep', 'rep'], ['person-card-docs', 'docs'], ['person-card-log', 'log'], ['person-card-start', '', 'start'], ['person-card-end', '', 'end']].map(([n, tab, st]) => [n, persScene(tab, st), '#ctProfModal']),
   ['admin-console', () => { window.acOpen && acOpen(); }, '#acM'],
   ['hse', () => { switchTab('tasks'); wsSet('hse'); }],
   ['wh', () => { switchTab('tasks'); wsSet('wh'); }],

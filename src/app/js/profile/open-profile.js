@@ -231,16 +231,18 @@
       openContractorProfile(name);
       return;
     }
+    /* دیگران کارت خودشان را دارند؛ پروفایل فقط برای خود کاربر است */
+    if(!mineProfile) return ckcOpen(name, '', 'pm');
     try{ abState.done = null; }catch(e){}
     /* هر بار ورود به کارتابل، کاشی‌ها بسته‌اند؛ مگر از اعلانی که بخش خاصی را می‌خواهد */
-    if(!window.__pf3Keep){ pf3Sub.kart = ''; pf3Sub.person = 'pass'; pf3Sub.settings = ''; }
+    if(!window.__pf3Keep){ pf3Sub.kart = ''; pf3Sub.settings = ''; }
     window.__pf3Keep = false;
     /* کارتابل و ابزارهای مدیریت حالا در خانه‌اند (به شکل صفحه)؛ پروفایل خودِ آدم فقط تنظیمات حساب */
     const pfTab0 = window.__pfTab || ''; window.__pfTab = '';
     const pfPage = window.__pfPage || null; window.__pfPage = null;
     { const pm = document.getElementById('profileModal'); if(pm){ pm.classList.toggle('pg-mode', !!pfPage); if(pfPage){ pm.classList.remove('ds-sheet'); const c0 = pm.firstElementChild; if(c0){ c0.classList.remove('ds-card'); c0.style.transform = ''; } } pm.dataset.pgt = pfPage ? pfPage.t : ''; pm.dataset.pgAt = String(Date.now()); (pfPage ? window.pgBackOn : window.pgBackOff)(pm); } }
     profileState = {name,
-      tab: pfTab0 || (mineProfile ? 'settings' : 'person'),
+      tab: pfTab0 || 'settings',
                     /* کارتابل خودِ شخص همیشه امروز را نشان می‌دهد، نه روزِ مانده در حافظه */
                     date: todayShamsi()};
     document.getElementById('profileTitle').textContent = pfPage ? pfPage.t : 'پروفایل ' + name;
@@ -253,16 +255,6 @@
     ? '<span class="pill" style="background:var(--ink);color:var(--surface);">ادمین</span>' : roleTagHtml(n);
 
   const WARN_ICON = icon('warning');
-
-  const PF_TAB_ICON = {
-    settings: icon('gear'),
-    reports:  icon('file-text'),
-    tasks:    icon('list-checks'),
-    mgreport: icon('warning'),
-    general:  icon('chart-bar'),
-    kart:     icon('briefcase'),
-    msgs:     icon('chat-circle')
-  };
 
   /* نام سطح‌ها فقط از LEVEL_DEF */
   const PF_I = {

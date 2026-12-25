@@ -136,26 +136,17 @@
     const p = pfCoverSplit(pfCoverOf(name)); if(!p.url) return;
     pfCoverAdjust(name, p.url, p.y);
   }, true);
-  function profileHeader(name, st){
-    const me = (nameKey(name) === nameKey(activeUserName()));
+  /* سربرگ پروفایل خود کاربر؛ برای دیگران کارت شخص است (js/people/person-card.js) */
+  function profileHeader(name){
     const L = (typeof levelOf === 'function') ? levelOf(name) : 3;
-    /* برای خودِ شخص فقط دو زبانه: «کارتابل» (پنل من، پنل مدیریتی، گزارش‌ها
-       و مرخصی یک‌جا) و «تنظیمات» */
-    const tabs = (me
-          ? []
-          : []);
-    const k = st ? [
-        ['ردیف گزارش', st.rows, ''],
-        ['نفر ثبت‌شده در گزارش‌ها', st.men, '']
-      ] : null;
     return '<div class="pf2-hero lv' + L + '" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
       + '<div class="pf2-cover' + (pfCoverOf(name) ? ' has-img' : '') + '" data-cover-for="' + esc(name) + '"' + pfCoverStyle(pfCoverOf(name)) + '>'
-      +   ((me || pfCanAdmin()) ? '<span class="pf2-cv-acts">' + (pfCoverOf(name) ? '<button type="button" class="pf2-cv-b" data-pf-cover-move="' + esc(name) + '" title="جابه‌جایی کاور">' + PF_COVER_MV + '<span>جابه‌جایی</span></button>' : '') + '<button type="button" class="pf2-cv-b" data-pf-cover="' + esc(name) + '" title="تغییر کاور">' + PF_I.cam + '<span>کاور</span></button>'
-      +     '' + '</span>' : '')
+      +   ('<span class="pf2-cv-acts">' + (pfCoverOf(name) ? '<button type="button" class="pf2-cv-b" data-pf-cover-move="' + esc(name) + '" title="جابه‌جایی کاور">' + PF_COVER_MV + '<span>جابه‌جایی</span></button>' : '') + '<button type="button" class="pf2-cv-b" data-pf-cover="' + esc(name) + '" title="تغییر کاور">' + PF_I.cam + '<span>کاور</span></button>'
+      +     '</span>')
       + '</div>'
       + '<div class="pf2-id">'
       +   '<span class="pf2-ava">' + avatarHtml(name, 'lg', true)
-      +     ((me || pfCanAdmin()) ? '<button type="button" class="pf2-cam" data-pf-ava="1" title="تغییر عکس" aria-label="تغییر عکس">' + PF_I.cam + '</button>' : '')
+      +     '<button type="button" class="pf2-cam" data-pf-ava="1" title="تغییر عکس" aria-label="تغییر عکس">' + PF_I.cam + '</button>'
       +   '</span>'
       +   '<span class="pf2-nm"><b>' + esc(name) + '</b>'
       /* فقط سمت (و طرفِ سمت) نشان داده می‌شود؛ سطح دسترسی جای پروفایل نیست */
@@ -167,19 +158,8 @@
               let og2 = ''; try{ const co = window.extPartyOf ? window.extPartyOf(name) : ''; const L = (window.orgAll ? window.orgAll() : []).filter(o => o.m.some(x => nameKey(x.u) === nameKey(name))).map(o => o.n);
                 const N = Array.from(new Set(L.concat(co ? [co] : []))); og2 = N.map(o => '<i class="pf2-org"' + ((window.orgHas && window.orgHas(o)) ? ' data-orgopen="' + esc(o) + '"' : '') + ' title="سازمان / تیم">' + icon('buildings') + esc(o) + '</i>').join(''); }catch(e){}
               return '<i class="pf2-pc">' + esc(roleOf(name) || 'سمت تعیین نشده') + '</i>' + og2 + (sd ? '<i class="pf2-sd">' + esc(sd) + '</i>' : '') + bs + tm; })()
-      +       (me ? '<i class="pf2-me">شما</i>' : '') + '</small></span>'
-      +   (!me ? '<button type="button" class="pf2-chat" id="pfChatBtn">' + PF_I.msg + '<span>ارسال پیام</span></button>' : '')
+      +       '<i class="pf2-me">شما</i>' + '</small></span>'
       + '</div>'
-      + (me ? '' : k ? sumBar(k.map(x => [toFa(x[1] || 0), x[0], '', x[2]]), {cls: 'pf2-sm'}) : '<div class="smy pf2-sm wait"></div>')
-      + '</div>'
-      + (tabs.length ? '<div class="pf-tabs pf2-tabs" role="tablist">' : '<div hidden>')
-      + tabs.map(([t, l]) => '<button type="button" class="pf-tab'
-            + (profileState.tab === t ? ' on' : '') + '" data-ptab="' + t + '">'
-            + '<span class="pf-ico">' + (PF_TAB_ICON[t] || '') + '</span>'
-            + '<span class="pf-lbl">' + l + '</span>'
-            + ((t === 'tasks' || t === 'kart') && profileState.warnCount
-                ? '<span class="pf-tab-warn">' + toFa(profileState.warnCount) + '</span>' : '')
-            + '</button>').join('')
       + '</div>';
   }
   /* سرتیتر بخش داخل پروفایل، هم‌شکل بقیهٔ برنامه */

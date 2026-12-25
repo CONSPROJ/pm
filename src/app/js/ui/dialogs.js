@@ -297,8 +297,7 @@
     if(d.closest('#profileModal')){ const pm = document.getElementById('profileModal'); if(pm) pm.hidden = true; }
     const m = document.getElementById('ctProfModal');
     if(m){
-      const name = m.dataset.ctname || '';
-      if(name) pushNavBack('پروندهٔ ' + name, () => openContractorProfile(name));
+      ckcNav(m);
       m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open');
     }
     try{ gotoAdminItem(d.dataset.gotoKind || 'statement', d.dataset.gotoId, ''); }catch(err){}

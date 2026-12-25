@@ -7,21 +7,21 @@
   const ckeChk = x => '<div class="cke-ck"><i class="' + (x[0] ? 'y' : '') + '">' + (x[0] ? icon('check') : '') + '</i><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span>' + (!x[0] && x[3] ? ckBtn(x[3][0], x[3][1]) : '') + '</div>';
   const ckeGo = (k, id) => (REGS[k] ? ' data-ckcreg="' : ' data-ctpgo="') + k + '¦' + esc(id) + '"';
   /* یادآوری‌های همین نشست، تا با باز کردن دوبارهٔ کارت پیام تکراری نرود */
-  const ckeSent = new Set();
+  const ckeSent = new Set(), ckeKey = x => x.k + ':' + x.id;   /* شمارهٔ سند در هر نوع از یک شروع می‌شود */
   const ckeCanRm = x => ckc.D.nud && x.to.length > 0;
   /* یک تصمیم: چه چیزی، نزد چه کسی، از کی، و نوار گذشت زمان که خط مهلت رویش است */
   function ckeRow(x, mx){
-    const D = ckc.D, w = v => Math.max(0, Math.min(100, v / mx * 100)).toFixed(1), rm = ckeSent.has(x.id) ? 0 : ckeReminded(x), go = ckeGo(x.k, x.id);
-    const b = D.mine ? ckBtn('بررسی', go) : x.late && ckeCanRm(x) ? (rm === 0 ? '<button type="button" class="ckc-bt" disabled>فرستاده شد</button>' : ckBtn('یادآوری', ' data-ckerm="' + esc(x.id) + '"')) : ckBtn('دیدن', go);
-    return '<div class="cke-q"><button type="button" class="t"' + go + '><b>' + esc(x.t) + '</b><small>' + esc([toFa(x.s || ''), x.who && 'نزد ' + x.who].filter(Boolean).join('، ')) + '</small></button>'
-      + '<span class="g">' + (x.days == null ? '<small>تاریخ ارسال ثبت نشده</small>' : '<span class="d"><span>ارسال ' + ckDay(x.sent) + (rm > 0 ? '، یادآوری ' + toFa(rm) + ' روز پیش' : '') + '</span><em class="' + (x.late ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز گذشته از مهلت' : x.left ? toFa(x.left) + ' روز مهلت دارد' : 'امروز روز آخر') + '</em></span>'
+    const D = ckc.D, w = v => Math.max(0, Math.min(100, v / mx * 100)).toFixed(1), rm = ckeSent.has(ckeKey(x)) ? 0 : ckeReminded(x), go = ckeGo(x.k, x.id);
+    const b = D.mine ? ckBtn('بررسی', go) : x.late && ckeCanRm(x) ? (rm === 0 ? '<button type="button" class="ckc-bt" disabled>فرستاده شد</button>' : ckBtn('یادآوری', ' data-ckerm="' + esc(ckeKey(x)) + '"')) : ckBtn('دیدن', go);
+    return '<div class="cke-q"><button type="button" class="t"' + go + '><b>' + esc(toFa(x.t)) + '</b><small>' + esc([toFa(x.s || ''), x.who && 'نزد ' + x.who].filter(Boolean).join('، ')) + '</small></button>'
+      + '<span class="g">' + (x.days == null ? '<span class="d"><span>' + esc(x.note || 'تاریخ ارسال ثبت نشده') + '</span>' + (x.late ? '<em class="r">' + toFa(x.late) + ' روز گذشته از مهلت</em>' : '') + '</span>' : '<span class="d"><span>' + (ckc.kind.q.sn || 'ارسال') + ' ' + ckDay(x.sent) + (rm > 0 ? '، یادآوری ' + toFa(rm) + ' روز پیش' : '') + '</span><em class="' + (x.late ? 'r' : '') + '">' + (x.late ? toFa(x.late) + ' روز گذشته از مهلت' : x.left ? toFa(x.left) + ' روز مهلت دارد' : 'امروز روز آخر') + '</em></span>'
         + '<span class="ag"><u style="width:' + w(Math.min(x.days, x.lim)) + '%"></u>' + (x.late ? '<i style="inset-inline-start:' + w(x.lim) + '%;width:' + w(Math.min(x.late, mx - x.lim)) + '%"></i>' : '') + '<s style="inset-inline-start:' + w(x.lim) + '%"></s></span>') + '</span>' + b + '</div>';
   }
   /* مقیاس نوارها یکی است تا طول‌ها با هم سنجیده شوند؛ یک مورد خیلی کهنه بقیه را ریز نمی‌کند */
   const ckeMax = Q => { const L = Q.filter(x => x.days != null).map(x => Math.max(x.days, x.lim)).sort((a, b) => a - b); return L.length ? Math.max(8, Math.min(L[L.length - 1], L[Math.floor((L.length - 1) / 2)] * 2.5) * 1.06) : 10; };
   const ckeList = (k, L, n) => { const mx = ckeMax(ckc.D.Q); return ckCut(k, L, n, x => ckeRow(x, mx)); };
   function ckeHead(){
-    const D = ckc.D, V = ckc.kind.q, n = D.Q.length, l = D.late.length, un = D.Q.filter(x => x.days == null).length, me = D.mine ? 'شما' : V.w, rm = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0);
+    const D = ckc.D, V = ckc.kind.q, n = D.Q.length, l = D.late.length, un = D.Q.filter(x => x.days == null).length, me = D.mine ? 'شما' : V.w, rm = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(ckeKey(x)) && ckeReminded(x) !== 0);
     /* کسی که اسنادش را نمی‌بیند نباید «چیزی نمانده» بخواند */
     if(!n && !D.seeQ) return '';
     if(!n) return ckeLead(V.one + 'ی نزد ' + me + ' نمانده', D.pay.length ? toFa(D.pay.length) + ' صورت وضعیت منتظر پرداخت' : '');
@@ -83,9 +83,9 @@
   /* یادآوری از روی کارت: یکی، یا همهٔ گذشته‌ها با هم */
   function ckeClick(q, me){
     const D = me.D; let b;
-    const send = async (L, btn) => { btn.disabled = true; const n = await ckeRemind(L); if(!n){ btn.disabled = false; showDialog('warn', 'یادآوری فرستاده نشد', friendlyErr(lastServerError || '')); return; } L.forEach(x => ckeSent.add(x.id)); if(ckc === me) ckPaint(); const W = Array.from(new Set(L.flatMap(x => x.to))); shrToast('یادآوری برای ' + (W.length === 1 ? W[0] : toFa(W.length) + ' نفر') + ' فرستاده شد'); };
-    if((b = q('[data-ckerm]'))){ const x = D.Q.find(y => y.id === b.dataset.ckerm); if(x) send([x], b); return true; }
-    if((b = q('[data-ckermall]'))){ const L = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(x.id) && ckeReminded(x) !== 0), W = Array.from(new Set(L.flatMap(x => x.to))); if(L.length === 1) send(L, b); else askConfirm('یادآوری ' + toFa(L.length) + ' مورد', 'برای ' + W.slice(0, 3).join('، ') + (W.length > 3 ? ' و ' + toFa(W.length - 3) + ' نفر دیگر' : '') + ' یک پیام با فهرست این موارد فرستاده می‌شود.', 'فرستادن').then(ok => { if(ok) send(L, b); }); return true; }
+    const send = async (L, btn) => { btn.disabled = true; const n = await ckeRemind(L); if(!n){ btn.disabled = false; showDialog('warn', 'یادآوری فرستاده نشد', friendlyErr(lastServerError || '')); return; } L.forEach(x => ckeSent.add(ckeKey(x))); if(ckc === me) ckPaint(); const W = Array.from(new Set(L.flatMap(x => x.to))); shrToast('یادآوری برای ' + (W.length === 1 ? W[0] : toFa(W.length) + ' نفر') + ' فرستاده شد'); };
+    if((b = q('[data-ckerm]'))){ const x = D.Q.find(y => ckeKey(y) === b.dataset.ckerm); if(x) send([x], b); return true; }
+    if((b = q('[data-ckermall]'))){ const L = D.late.filter(x => ckeCanRm(x) && !ckeSent.has(ckeKey(x)) && ckeReminded(x) !== 0), W = Array.from(new Set(L.flatMap(x => x.to))); if(L.length === 1) send(L, b); else askConfirm('یادآوری ' + toFa(L.length) + ' مورد', 'برای ' + W.slice(0, 3).join('، ') + (W.length > 3 ? ' و ' + toFa(W.length - 3) + ' نفر دیگر' : '') + ' یک پیام با فهرست این موارد فرستاده می‌شود.', 'فرستادن').then(ok => { if(ok) send(L, b); }); return true; }
     return false;
   }
   /* ---- تأییدها ---- */

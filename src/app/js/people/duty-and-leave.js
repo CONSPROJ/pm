@@ -230,6 +230,7 @@
     return first ? h + form : h;
   }
   function leaveRepaint(){
+    try{ ckpSync(); }catch(e){}
     const host = document.getElementById('lvHost');
     if(host){
       const keep = {};
@@ -300,7 +301,7 @@
   }
   document.addEventListener('click', e => {
     const t = e.target;
-    if(!t.closest || !t.closest('#lvHost')) return;
+    if(!t.closest || !t.closest('#lvHost, .ckp-lv')) return;   /* .ckp-lv: همین درخواست در کارت شخص */
     const a = t.closest('[data-lvt]'); if(a){ lvState.t = a.dataset.lvt; leaveRepaint(); return; }
     const v = t.closest('[data-lvview]'); if(v){ lvState.view = v.dataset.lvview; leaveRepaint(); return; }
     if(t.closest('#lvSend')){ if(!lvState.busy) leaveSubmit(); return; }

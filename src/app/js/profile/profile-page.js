@@ -1,13 +1,47 @@
+  /* کارهای یک نفر در فهرست فعالیت‌ها (tasks) یا کارت به کارت (deck) */
+  async function pfGoWork(k, who){
+    if(k === 'tasks'){
+      switchTab('tasks');
+      try{
+        /* فیلتر «مسئول» فهرست را جدولی می‌کند؛ به‌جایش از جست‌وجو
+           استفاده می‌کنیم تا همان فهرست گروهی همیشگی بماند. */
+        const f = document.getElementById('taskWho');
+        if(f) f.value = '';
+        if(personCombos && personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');
+        qTask = who;
+        const si = document.querySelector('#taskSearch .sd-in');
+        if(si) si.value = who;
+        const sd = document.getElementById('taskSearch');
+        if(sd){ sd.classList.add('open','active'); if(sd.sdSync) sd.sdSync(); }
+        /* پنجرهٔ فعالیت‌های باز، باز باشد و روی همان شخص بایستد. */
+        tasksPanelOpen = true;
+        if(!tasksLoaded) await loadTasks(); else applyTaskFilters();
+        setTimeout(() => {
+          document.querySelectorAll('#taskView .tcal.tpanel:not(.donep)').forEach(c => {
+            c.classList.add('open');
+            const a = c.querySelector('.tt-arrow'); if(a) a.textContent = '▴';
+          });
+          document.querySelectorAll('#taskView .eng.foldable:not(.open)').forEach(c => {
+            c.classList.add('open');
+            const a = c.querySelector(':scope > .eng-head .eng-ar'); if(a) a.textContent = '▴';
+          });
+          document.querySelectorAll('#taskView .subsec:not(.open)').forEach(c => {
+            c.classList.add('open');
+            const a = c.querySelector(':scope > .subsec-head .ss-ar'); if(a) a.textContent = '▴';
+          });
+          const first = document.querySelector('#taskView .eng, #taskView .line');
+          if(first) scrollToSection(first);
+        }, 500);
+      }catch(e){}
+    }else{
+      try{ deckWho = who; }catch(e){}
+      openDeck();
+    }
+  }
   async function renderProfile(){
     const name = profileState.name;
     const body = document.getElementById('profileBody');
     const me = (nameKey(name) === nameKey(activeUserName()));
-    /* پروفایل دیگران: یک «کارتابل شخص» به‌جای دو زبانهٔ قدیمی */
-    if(!me && profileState.tab !== 'person'){
-      if(profileState.tab === 'reports') pf3Sub.person = 'rep';
-      else if(profileState.tab === 'tasks') pf3Sub.person = 'mine';
-      profileState.tab = 'person';
-    }
     // تب‌های برداشته‌شده به کارتابل می‌روند (همه حالا یک‌جا هستند)
     if(me && ['msgs','mgreport','general','tasks','reports'].indexOf(profileState.tab) !== -1){
       const old = profileState.tab;
@@ -55,16 +89,7 @@
       profileState.warnCount = 0;
     }
 
-    const pfSt = (() => {
-      try{
-        const rr = day.rows.filter(r => pick(r,F.engineer) === name);
-        const menN = rr.reduce((n, r) => n + num(pick(r,F.ostad)) + num(pick(r,F.shagerd)), 0);
-        const mine = tasks.filter(r => nameKey(pick(r,T.m1)) === nameKey(name) || nameKey(pick(r,T.m2)) === nameKey(name))
-          .concat((typeof adminAsTasks === 'function' ? adminAsTasks(adm) : []).filter(r => nameKey(pick(r,T.m1)) === nameKey(name)));
-        return {rows: rr.length, men: menN, open: mine.filter(r => taskStatus(r).cls !== 'done').length, warn: profileState.warnCount || 0};
-      }catch(e){ return {rows:0, men:0, open:0, warn:0}; }
-    })();
-    let h = fastSt ? profileHeader(name) : profileHeader(name, pfSt);
+    let h = profileHeader(name);
 
     if(profileState.tab === 'settings'){
       let workers = 0;
@@ -129,10 +154,9 @@
        یک «پنجره» (pf3-pane) جمع می‌شود و کاشی‌ها بینشان جابه‌جا می‌کنند.
        دسترسی‌ها دقیقاً همان قبلی است: بخش‌های مدیریتی با همان شرط‌ها. */
     const K = me && profileState.tab === 'kart';
-    const PK = !me && profileState.tab === 'person';
     let kRep = '', kMine = '', kMgrPanes = '', kMgrReps = '', kSubs = [];
     profileState.kProj = null; profileState.kMine = null;
-    if(profileState.tab === 'reports' || K || PK){
+    if(K){
       const h0 = h; h = '';
       const mineRows = day.rows.filter(r => pick(r,F.engineer) === name);
       const mineIss  = day.issues.filter(r => pick(r,F.engineer) === name);
@@ -188,70 +212,7 @@
         h += pfSh(TD_I.mach, 'ماشین‌آلات', toFa(mineMac.length))
           + '<div class="pf2-mach">' + mineMac.map(r => machineCardHtml(r, 'view')).join('') + '</div>';
       }
-      if(K || PK){ kRep = h; h = h0; } else h = h0 + h;
-    }
-
-    if(!me){
-      /* دکمهٔ «ارسال پیام» حالا داخل سربرگ پروفایل است */
-    }
-
-    if(profileState.tab === 'msgs' && me){
-      await loadMessages();
-      const meNow2 = activeUserName();
-
-      // آخرین پیام هر گفت‌وگو
-      const lastBy = new Map();
-      allMessages.forEach(r => {
-        if(pick(r,N.kind) !== MSG_KIND) return;
-        const to = pick(r,N.to), from = pick(r,N.from);
-        const involved = nameKey(to) === nameKey(meNow2) || nameKey(from) === nameKey(meNow2)
-          || to === PUBLIC_ROOM;
-        if(!involved) return;
-        const key = (to === PUBLIC_ROOM) ? PUBLIC_ROOM
-          : (nameKey(from) === nameKey(meNow2) ? to : from);
-        const prev = lastBy.get(key);
-        if(!prev || String(pick(r,N.time)) > String(pick(prev,N.time))) lastBy.set(key, r);
-      });
-
-      const rows2 = Array.from(lastBy.entries())
-        .sort((a,b) => String(pick(b[1],N.time)).localeCompare(String(pick(a[1],N.time))));
-
-      h += '<div class="rule"><h3>آخرین پیام‌ها</h3><span class="n">'+toFa(rows2.length)+'</span></div>';
-      h += rows2.length
-        ? rows2.map(([who, r]) => {
-            const mineMsg = nameKey(pick(r,N.from)) === nameKey(meNow2);
-            const unread = !mineMsg && pick(r,N.state) !== 'خوانده‌شده';
-            const txt = String(pick(r,N.msg) || '');
-            return '<button type="button" class="p-card'+(unread ? ' has-new' : '')+'" '
-              + 'data-open-chat="'+esc(who)+'">'
-              + (who === PUBLIC_ROOM
-                  ? '<span class="ava lg" style="background:var(--sky-soft);color:var(--sky);">' + icon('users') + '</span>'
-                  : avatarHtml(who, 'lg'))
-              + '<span class="pi"><b>'+esc(who)+'</b>'
-              + '<span class="rl">' + (mineMsg ? 'شما: ' : '')
-              + esc(txt.length > 46 ? txt.slice(0,46) + '…' : txt) + '</span></span>'
-              + '<span class="rl" style="margin-inline-start:auto;white-space:nowrap;">'
-              + esc(clockOf(pick(r,N.time)) || '') + '</span>'
-              + '</button>';
-          }).join('')
-        : '<div class="empty">پیامی رد و بدل نشده است.</div>';
-
-      // کسانی که هنوز با آن‌ها گفت‌وگویی نشده
-      const had = new Set(rows2.map(x => nameKey(x[0])));
-      const fresh = allPeopleNames()
-        .filter(n2 => nameKey(n2) !== nameKey(meNow2) && !had.has(nameKey(n2)))
-        .sort((a2,b2) => a2.localeCompare(b2,'fa'));
-      if(fresh.length){
-        h += '<div class="rule"><h3>شروع گفت‌وگوی تازه</h3>'
-          + '<span class="n">' + toFa(fresh.length) + '</span></div>'
-          + fresh.map(n2 =>
-              '<button type="button" class="p-card slim" data-open-chat="' + esc(n2) + '">'
-              + avatarHtml(n2, 'lg')
-              + '<span class="pi"><b>' + esc(n2) + '</b>'
-              +   (roleOf(n2) ? '<span class="rl">' + esc(roleOf(n2)) + '</span>' : '')
-              + '</span>'
-              + '<span class="pc-go">پیام</span></button>').join('');
-      }
+      kRep = h; h = h0;
     }
 
     if(K && (canSendGeneral() || isMgrView())){
@@ -337,7 +298,7 @@
       kMgrPanes = h; h = h0;
     }
 
-    if(profileState.tab === 'tasks' || K || PK){
+    if(K){
       /* ====== پنل من ======
          این تب پیش‌تر همهٔ فهرست فعالیت‌ها را دوباره می‌ساخت (و کند و
          شلوغ بود). حالا فقط تقویم شخص را نشان می‌دهد و دو میان‌بر:
@@ -348,73 +309,47 @@
       const warn = open.filter(r => wIds.has(String(pick(r,T.id) || r.__admId || ''))).length;
 
       const doneN = all.length - open.length;
-      if(K || PK){
-        /* کارهای من: موعددارها به ترتیب نزدیکی موعد، بعد بقیه */
-        const now0 = new Date(); now0.setHours(0,0,0,0);
-        const dl = r => { const d = taskDue(r); return d ? Math.round((d - now0) / 86400000) : null; };
-        const ord = open.slice().sort((a, b) => {
-          const wa = wIds.has(String(pick(a,T.id) || a.__admId || '')) ? 0 : 1, wb = wIds.has(String(pick(b,T.id) || b.__admId || '')) ? 0 : 1;
-          if(wa !== wb) return wa - wb;
-          const da = dl(a), db = dl(b);
-          return (da == null ? 1e6 : da) - (db == null ? 1e6 : db);
-        });
-        /* بخش‌بندی: بحرانی و عقب‌افتاده، موعد تا ۷ روز، بعدتر، بی‌موعد — هر بخش با شمار و رنگ خودش */
-        const SEC = [['late', 'عقب از موعد و بحرانی', r => dl(r) != null && dl(r) < 0 || wIds.has(String(pick(r,T.id) || r.__admId || ''))],
-          ['soon', 'موعد تا یک هفته', r => dl(r) != null && dl(r) >= 0 && dl(r) <= 7], ['later', 'موعد بعدتر', r => dl(r) != null && dl(r) > 7], ['none', 'بی‌موعد', () => true]];
-        /* دسکتاپ: بخش‌ها ستون‌های یک بورد کنار هم‌اند و همه باز */
-        const ktDsk = window.matchMedia && matchMedia('(min-width:1180px)').matches;
-        const used = new Set(), secH = SEC.map(([k, t, f]) => { const L = ord.filter(r => !used.has(r) && f(r)); L.forEach(r => used.add(r)); if(!L.length) return '';
-          const docN = L.filter(r => r.__admKind).length, exN = L.length - docN;
-          return '<details class="kt-g g-' + k + '"' + (ktDsk || !(k === 'later' || k === 'none') || L.length <= 4 ? ' open' : '') + '><summary><i></i><b>' + t + '</b><span class="n">' + toFa(L.length) + '</span>'
-            + '<small>' + [docN ? toFa(docN) + ' سند' : '', exN ? toFa(exN) + ' اجرایی' : ''].filter(Boolean).join(' · ') + '</small></summary>'
-            + '<div class="kt-list">' + L.slice(0, 30).map(r => kartItemHtml(r, wIds, dl(r))).join('') + '</div>'
-            + (L.length > 30 ? '<button type="button" class="kt-more" data-pf-go="tasks" data-who="' + esc(name) + '">همهٔ ' + toFa(L.length) + ' مورد در لیست فعالیت‌ها ›</button>' : '') + '</details>'; }).join('');
-        const nLate = ord.filter(r => dl(r) != null && dl(r) < 0).length, nSoon = ord.filter(r => dl(r) != null && dl(r) >= 0 && dl(r) <= 7).length, nDoc = ord.filter(r => r.__admKind).length;
-        const sumH = '<div class="kt3-sum"><span><b>' + toFa(open.length) + '</b><u>کار باز</u></span><span class="' + (nLate ? 'bad' : '') + '"><b>' + toFa(nLate) + '</b><u>عقب از موعد</u></span>'
-          + '<span class="' + (nSoon ? 'warn' : '') + '"><b>' + toFa(nSoon) + '</b><u>موعد این هفته</u></span><span class="' + (warn ? 'bad' : '') + '"><b>' + toFa(warn) + '</b><u>بحرانی</u></span></div>'
-          + (nDoc && nDoc < ord.length ? '<div class="kt3-f" role="tablist"><button type="button" data-ktf="all" class="on">همه <em>' + toFa(ord.length) + '</em></button><button type="button" data-ktf="doc">اسناد <em>' + toFa(nDoc) + '</em></button><button type="button" data-ktf="task">اجرایی <em>' + toFa(ord.length - nDoc) + '</em></button></div>' : '');
-        kMine = (K && window.sugHtml ? window.sugHtml() : '') + '<div class="pf-sch" data-pfsch="' + esc(name) + '"></div><div class="kt-sec kt3"><div class="mg3-h">' + (K ? 'کارهای باز من' : 'کارهای باز') + '<span class="n">' + toFa(open.length) + '</span></div>'
-          + (ord.length ? sumH + '<div class="kt-gs" data-f="all" data-n="' + (secH.match(/<details/g) || []).length + '">' + secH + '</div>'
-            : '<div class="pf2-empty">' + SEC_ICON.chore + '<b>' + (K ? 'کار بازی در کارتابل شما نیست' : 'کار بازی برای این شخص ثبت نشده') + '</b>' + (K ? '<small>هر فعالیتی که به شما ابلاغ شود اینجا می‌آید.</small>' : '') + '</div>')
-          + '</div>'
-                    + '<div class="mg3-h">' + (K ? 'تقویم من' : 'تقویم این شخص') + '</div><div id="pfCal"></div>';
-        profileState.calList = all;
-        profileState.kMine = {all: all.length, open: open.length, warn: warn, done: doneN,
-          soon: open.filter(r => { const d = dl(r); return d != null && d >= 0 && d <= 7; }).length,
-          late: open.filter(r => { const d = dl(r); return d != null && d < 0; }).length,
-          top: ord.slice(0, 3)};
-      }else{
-      h += '<div class="pf2-prog">'
-        + '<div class="pf2-pr"><span style="--p:' + (all.length ? Math.round(doneN / all.length * 100) : 0) + '"><b>' + toFa(all.length ? Math.round(doneN / all.length * 100) : 0) + '٪</b></span></div>'
-        + '<div class="pf2-pt"><b>پیشرفت فعالیت‌ها</b><small>' + toFa(doneN) + ' انجام‌شده از ' + toFa(all.length) + ' مورد</small>'
-        +   '<span class="pf2-pc"><em>' + toFa(open.length) + ' باز</em>' + (warn ? '<em class="bad">' + toFa(warn) + ' بحرانی</em>' : '') + '</span></div>'
-        + '</div>';
-      h += '<div class="pf-links">'
-        + '<button type="button" class="pf-link" data-pf-go="tasks" data-who="' + esc(name) + '">'
-        +   '<span class="ict m pl-ic">' + SEC_ICON.chore + '</span>'
-        +   '<span class="pl-tx"><b>لیست فعالیت‌ها</b>'
-        +     '<span>' + toFa(open.length) + ' مورد باز'
-        +       (warn ? '، ' + toFa(warn) + ' بحرانی' : '') + '</span></span>'
-        +   '<span class="pl-ar">›</span></button>'
-        + '<button type="button" class="pf-link" data-pf-go="deck" data-who="' + esc(name) + '">'
-        +   '<span class="ict m pl-ic">' + SEC_ICON.adm + '</span>'
-        +   '<span class="pl-tx"><b>کارت‌های فعالیت</b>'
-        +     '<span>مرور کارت‌به‌کارت موارد این شخص</span></span>'
-        +   '<span class="pl-ar">›</span></button>'
-        + '</div>';
-
-      h += '<div id="pfCal" style="margin-top:12px;"></div>';
+      /* کارهای من: موعددارها به ترتیب نزدیکی موعد، بعد بقیه */
+      const now0 = new Date(); now0.setHours(0,0,0,0);
+      const dl = r => { const d = taskDue(r); return d ? Math.round((d - now0) / 86400000) : null; };
+      const ord = open.slice().sort((a, b) => {
+        const wa = wIds.has(String(pick(a,T.id) || a.__admId || '')) ? 0 : 1, wb = wIds.has(String(pick(b,T.id) || b.__admId || '')) ? 0 : 1;
+        if(wa !== wb) return wa - wb;
+        const da = dl(a), db = dl(b);
+        return (da == null ? 1e6 : da) - (db == null ? 1e6 : db);
+      });
+      /* بخش‌بندی: بحرانی و عقب‌افتاده، موعد تا ۷ روز، بعدتر، بی‌موعد — هر بخش با شمار و رنگ خودش */
+      const SEC = [['late', 'عقب از موعد و بحرانی', r => dl(r) != null && dl(r) < 0 || wIds.has(String(pick(r,T.id) || r.__admId || ''))],
+        ['soon', 'موعد تا یک هفته', r => dl(r) != null && dl(r) >= 0 && dl(r) <= 7], ['later', 'موعد بعدتر', r => dl(r) != null && dl(r) > 7], ['none', 'بی‌موعد', () => true]];
+      /* دسکتاپ: بخش‌ها ستون‌های یک بورد کنار هم‌اند و همه باز */
+      const ktDsk = window.matchMedia && matchMedia('(min-width:1180px)').matches;
+      const used = new Set(), secH = SEC.map(([k, t, f]) => { const L = ord.filter(r => !used.has(r) && f(r)); L.forEach(r => used.add(r)); if(!L.length) return '';
+        const docN = L.filter(r => r.__admKind).length, exN = L.length - docN;
+        return '<details class="kt-g g-' + k + '"' + (ktDsk || !(k === 'later' || k === 'none') || L.length <= 4 ? ' open' : '') + '><summary><i></i><b>' + t + '</b><span class="n">' + toFa(L.length) + '</span>'
+          + '<small>' + [docN ? toFa(docN) + ' سند' : '', exN ? toFa(exN) + ' اجرایی' : ''].filter(Boolean).join(' · ') + '</small></summary>'
+          + '<div class="kt-list">' + L.slice(0, 30).map(r => kartItemHtml(r, wIds, dl(r))).join('') + '</div>'
+          + (L.length > 30 ? '<button type="button" class="kt-more" data-pf-go="tasks" data-who="' + esc(name) + '">همهٔ ' + toFa(L.length) + ' مورد در لیست فعالیت‌ها ›</button>' : '') + '</details>'; }).join('');
+      const nLate = ord.filter(r => dl(r) != null && dl(r) < 0).length, nSoon = ord.filter(r => dl(r) != null && dl(r) >= 0 && dl(r) <= 7).length, nDoc = ord.filter(r => r.__admKind).length;
+      const sumH = '<div class="kt3-sum"><span><b>' + toFa(open.length) + '</b><u>کار باز</u></span><span class="' + (nLate ? 'bad' : '') + '"><b>' + toFa(nLate) + '</b><u>عقب از موعد</u></span>'
+        + '<span class="' + (nSoon ? 'warn' : '') + '"><b>' + toFa(nSoon) + '</b><u>موعد این هفته</u></span><span class="' + (warn ? 'bad' : '') + '"><b>' + toFa(warn) + '</b><u>بحرانی</u></span></div>'
+        + (nDoc && nDoc < ord.length ? '<div class="kt3-f" role="tablist"><button type="button" data-ktf="all" class="on">همه <em>' + toFa(ord.length) + '</em></button><button type="button" data-ktf="doc">اسناد <em>' + toFa(nDoc) + '</em></button><button type="button" data-ktf="task">اجرایی <em>' + toFa(ord.length - nDoc) + '</em></button></div>' : '');
+      kMine = (window.sugHtml ? window.sugHtml() : '') + '<div class="pf-sch" data-pfsch="' + esc(name) + '"></div><div class="kt-sec kt3"><div class="mg3-h">' + 'کارهای باز من' + '<span class="n">' + toFa(open.length) + '</span></div>'
+        + (ord.length ? sumH + '<div class="kt-gs" data-f="all" data-n="' + (secH.match(/<details/g) || []).length + '">' + secH + '</div>'
+          : '<div class="pf2-empty">' + SEC_ICON.chore + '<b>' + 'کار بازی در کارتابل شما نیست' + '</b>' + '<small>هر فعالیتی که به شما ابلاغ شود اینجا می‌آید.</small>' + '</div>')
+        + '</div>'
+                  + '<div class="mg3-h">' + 'تقویم من' + '</div><div id="pfCal"></div>';
       profileState.calList = all;
-      }
+      profileState.kMine = {all: all.length, open: open.length, warn: warn, done: doneN,
+        soon: open.filter(r => { const d = dl(r); return d != null && d >= 0 && d <= 7; }).length,
+        late: open.filter(r => { const d = dl(r); return d != null && d < 0; }).length,
+        top: ord.slice(0, 3)};
     }
 
     if(K) h += kartHtml(name, day, {rep: kRep, mine: kMine, mgrPanes: kMgrPanes, mgrReps: kMgrReps, subs: kSubs});
-    if(PK) h += personHtml(name, day, {rep: kRep, mine: kMine});
 
     body.innerHTML = h;
-    pbMark(body);
     body.dataset.ptab = profileState.tab;
-    body.querySelectorAll(':scope > .pf3-nav').forEach(n => pf3Show(body, pf3Sub[n.dataset.pf3] || (n.dataset.pf3 === 'person' ? 'sum' : pf3Sub[n.dataset.pf3])));
+    body.querySelectorAll(':scope > .pf3-nav').forEach(n => pf3Show(body, pf3Sub[n.dataset.pf3]));
 
     markAlertCards('#profileBody');
 
@@ -427,50 +362,7 @@
       });
     });
 
-    body.querySelectorAll('[data-pf-go]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const who = btn.dataset.who || '';
-        const pm = document.getElementById('profileModal');
-        if(pm) pm.hidden = true;
-        if(btn.dataset.pfGo === 'tasks'){
-          switchTab('tasks');
-          try{
-            /* فیلتر «مسئول» فهرست را جدولی می‌کند؛ به‌جایش از جست‌وجو
-               استفاده می‌کنیم تا همان فهرست گروهی همیشگی بماند. */
-            const f = document.getElementById('taskWho');
-            if(f) f.value = '';
-            if(personCombos && personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');
-            qTask = who;
-            const si = document.querySelector('#taskSearch .sd-in');
-            if(si) si.value = who;
-            const sd = document.getElementById('taskSearch');
-            if(sd){ sd.classList.add('open','active'); if(sd.sdSync) sd.sdSync(); }
-            /* پنجرهٔ فعالیت‌های باز، باز باشد و روی همان شخص بایستد. */
-            tasksPanelOpen = true;
-            if(!tasksLoaded) await loadTasks(); else applyTaskFilters();
-            setTimeout(() => {
-              document.querySelectorAll('#taskView .tcal.tpanel:not(.donep)').forEach(c => {
-                c.classList.add('open');
-                const a = c.querySelector('.tt-arrow'); if(a) a.textContent = '▴';
-              });
-              document.querySelectorAll('#taskView .eng.foldable:not(.open)').forEach(c => {
-                c.classList.add('open');
-                const a = c.querySelector(':scope > .eng-head .eng-ar'); if(a) a.textContent = '▴';
-              });
-              document.querySelectorAll('#taskView .subsec:not(.open)').forEach(c => {
-                c.classList.add('open');
-                const a = c.querySelector(':scope > .subsec-head .ss-ar'); if(a) a.textContent = '▴';
-              });
-              const first = document.querySelector('#taskView .eng, #taskView .line');
-              if(first) scrollToSection(first);
-            }, 500);
-          }catch(e){}
-        }else{
-          try{ deckWho = who; }catch(e){}
-          openDeck();
-        }
-      });
-    });
+    body.querySelectorAll('[data-pf-go]').forEach(btn => btn.addEventListener('click', () => { const pm = document.getElementById('profileModal'); if(pm) pm.hidden = true; pfGoWork(btn.dataset.pfGo, btn.dataset.who || ''); }));
 
     if(document.getElementById('mgChanges')) renderMgChanges();
     /* «نیازمند توجه» همان اول باز و پر می‌شود */
@@ -545,10 +437,6 @@
     }
 
     // رویدادها
-    body.querySelectorAll('[data-ptab]').forEach(b2 => b2.addEventListener('click', () => {
-      profileState.tab = b2.dataset.ptab;
-      renderProfile();
-    }));
     body.querySelectorAll('#pfAva, [data-pf-ava]').forEach(ava => ava.addEventListener('click', e => {
       e.stopPropagation();
       document.getElementById('profileModal').hidden = true;
@@ -631,16 +519,6 @@
       document.body.style.overflow = '';
       setTimeout(() => { try{ tourWelcome(); }catch(e){} }, 150);
     });
-    const pfChatBtn = document.getElementById('pfChatBtn');
-    if(pfChatBtn) pfChatBtn.addEventListener('click', () => {
-      document.getElementById('profileModal').hidden = true;
-      openMessages(name);
-    });
-
-    body.querySelectorAll('[data-open-chat]').forEach(b4 => b4.addEventListener('click', () => {
-      document.getElementById('profileModal').hidden = true;
-      openMessages(b4.dataset.openChat);
-    }));
 
 
     const nm = document.getElementById('pfName');
