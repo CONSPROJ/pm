@@ -148,7 +148,7 @@
     if(it && it.closest('#profileBody')){
       /* همین‌جا کارت فعالیت باز می‌شود (با گزینهٔ «رفتن به مورد» داخل کارت)؛ بستن کارت = بازگشت به کارهای من */
       let ok = false; try{ ok = window.deckOpenAt && window.deckOpenAt(it.dataset.ktkind || 'task', it.dataset.ktid); }catch(err){}
-      if(ok){ document.documentElement.classList.add('deck-over-pf'); return; }
+      if(ok) return;
       document.getElementById('profileModal').hidden = true;
       gotoAdminItem(it.dataset.ktkind || 'task', it.dataset.ktid);
     }

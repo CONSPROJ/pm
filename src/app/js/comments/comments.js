@@ -1100,7 +1100,7 @@
     const ob = e.target.closest('.cm-open');
     if(ob){ e.preventDefault(); e.stopPropagation(); await openCommentPanel(ob);
       /* پنل باز شده در دید می‌آید (در کارت‌های فعالیت زیر نوار پایین می‌ماند) */
-      try{ const host = ob.closest('.rv, .dk-card'); const pn = host && host.querySelector('.cm-panel:not([hidden])'); if(pn && pn.offsetParent) requestAnimationFrame(() => pn.scrollIntoView({block:'nearest'})); }catch(err){}
+      try{ const host = ob.closest('.rv'); const pn = host && host.querySelector('.cm-panel:not([hidden])'); if(pn && pn.offsetParent) requestAnimationFrame(() => pn.scrollIntoView({block:'nearest'})); }catch(err){}
       return; }
     const cf = e.target.closest('.cm3-seg [data-cmf]');
     if(cf){

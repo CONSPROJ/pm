@@ -1,1261 +1,231 @@
-  /* ====== سه نمای پنجره ======
-       cats  : سه دستهٔ اصلی
-       list  : فهرست موارد همان دسته
-       cards : کارت‌های همان دسته، با تب دسته‌ها در بالا
-     deckView فهرست موارد دستهٔ جاری است و deckIdx در همین فهرست می‌چرخد. */
-  let deckMode = 'cats', deckGrp = 'k-st', deckView = [], deckWho = '';
-  /* '' یعنی صفحهٔ دو دستهٔ اصلی؛ وگرنه شناسهٔ شاخهٔ باز شده */
-  let deckBranch = '';
+  /* ====== میز رسیدگی: پنجرهٔ «کارت‌های فعالیت» ======
+     فهرست کارها یک طرف، خود کار طرف دیگر. فهرست از deckBuild (deck.js) می‌آید و گروه‌بندی‌اش از lib/desk-list.mjs.
+     خود کار همان کارت سند یا کارت فعالیت است (ckcOpen با host)، پس هر دکمه و هر اجازه یک جا نوشته شده؛
+     کار اصلیِ کارت در نوار پایین می‌آید و پس از ثبت، مورد بعدی باز می‌شود. موردی که کارت ندارد (گزارش ثبت‌نشده، مانع گزارش روزانه) نمای ساده دارد.
+     ظاهر: css/689-review-desk.css (پیشوند ckq) */
+  let deckWho = '', ckq = null;
+  const CKQ_TABS = [['all', 'همه'], ['b-adm', 'دفتر فنی'], ['b-exec', 'اجرایی'], ['b-mgr', 'اخبار مدیریت'], ['done', 'انجام‌شده']], CKQ_BY = [['due', 'موعد'], ['who', 'مسئول'], ['cat', 'نوع کار']], CKQ_LTR = [[1, 'فردا'], [3, 'سه روز دیگر'], [7, 'هفتهٔ بعد']];
+  const CKQ_SH = {'k-st': 'صورت وضعیت', 'k-ct': 'قرارداد', 'k-lt': 'نامه', 'k-mn': 'صورتجلسه', 'k-ds': 'نقشه', 'k-gen': 'ابلاغ و اداری', 'k-eng': 'طراحی', 'k-ex': 'اجرا', 'k-pm': 'مجوز و تحویل', 'k-pr': 'تدارکات', 'k-miss': 'گزارش', 'done-adm': 'دفتر فنی', 'done-exec': 'اجرایی'};
+  const DECK_CAT_ICON = Object.fromEntries(Object.entries({'k-ds': 'drafting', 'k-pr': 'shopping-cart-simple', 'k-st': 'file-text', 'k-ct': 'file-contract', 'k-lt': 'envelope-simple', 'k-mn': 'meeting', 'k-gen': 'megaphone', 'k-eng': 'compass', 'k-ex': 'site', 'k-pm': 'shield-check', 'k-miss': 'file-dashed',
+    'n-stuck': 'prohibit', 'n-rv': 'clock', 'n-ok': 'check-circle', 'n-blk': 'warning', 'n-emp': 'user', 'n-due': 'calendar-x', 'n-pay': 'money', 'done-adm': 'check-circle', 'done-exec': 'check-circle'}).map(([k, v]) => [k, icon(v)]));
+  /* رنگ هر دسته همان رنگ بخش خودش در همه‌جای سامانه است */
+  const CKQ_SEC = {'k-st': 'statement', 'k-ct': 'contract', 'k-lt': 'letter', 'k-mn': 'minute', 'k-ds': 'design', 'k-gen': 'alert', 'k-eng': 'disc', 'k-pm': 'ptw', 'k-ex': 'tasks', 'k-pr': 'prc', 'k-miss': 'crew', 'n-emp': 'g:hr', 'n-rv': 'smt', 'n-pay': 'cc'}, CKQ_ST = {'n-stuck': 'red', 'n-due': 'amber', 'n-blk': 'amber', 'n-ok': 'green', 'done-adm': 'green', 'done-exec': 'green'};
+  const ckqIc = g => '<span class="ict m h-' + (SEC_H[CKQ_SEC[g]] || CKQ_ST[g] || 'blue') + '">' + (DECK_CAT_ICON[g] || icon('cards')) + '</span>';
+  const ckqGrp = g => DECK_GROUPS.find(z => z.g === g) || {}, ckqSh = g => CKQ_SH[g] || ckqGrp(g).t || '', ckqTx = s => toFa(String(s || '').replace(/\s+[—–-]\s+/g, '، ').replace(/\s*·\s*/g, '، '));
+  const deckBranchOf = g => ckqGrp(g).p || 'b-adm', ckqBox = () => document.getElementById('deckModal'), ckqOn = () => { const m = ckqBox(); return !!(m && !m.hidden && ckq); }, ckqPh = () => matchMedia('(max-width:820px)').matches;
+  function deckWhosOf(x){ const seen = new Set(); return ((x.whos && x.whos.length) ? x.whos : [x.who]).filter(n => { const k = nameKey(n); if(!n || seen.has(k)) return false; seen.add(k); return true; }); }
 
-  /* همهٔ موارد یک دسته، بدون فیلتر شخص (برای شمارنده‌ها و فهرست افراد) */
-  /* دستهٔ مجازی «بحرانی‌ها»: همهٔ کارهای بحرانیِ باز، از هر نوع، به
-     همان ترتیبِ فوریت — برای مرور سریعِ مهم‌ترین‌ها با یک دکمه. */
-  const deckIsWork = x => { const z = DECK_GROUPS.find(y => y.g === x.grp) || {}; return !z.news && !z.doneGrp && !z.virt; };
-  function deckGrpAll(g){
-    if(g === 'x-hot') return deckItems.filter(x => x.level === 'hot' && deckIsWork(x));
-    return deckItems.filter(x => (x.grp || 'k-ex') === g);
-  }
-  function deckWhosOf(x){
-    const arr = (x && x.whos && x.whos.length) ? x.whos : [x && x.who];
-    const seen = new Set(), out = [];
-    arr.filter(Boolean).forEach(n => {
-      const k = nameKey(n); if(!seen.has(k)){ seen.add(k); out.push(n); }
-    });
-    return out;
-  }
-  function deckGrpItems(g){
-    const all = deckGrpAll(g);
-    if(!deckWho) return all;
-    return all.filter(x => deckWhosOf(x).some(n => nameKey(n) === nameKey(deckWho)));
-  }
-  /* زیردسته‌های یک شاخه، به ترتیبِ خودِ DECK_GROUPS */
-  function deckSubsOf(b){
-    return DECK_GROUPS.filter(z => (z.p || 'b-adm') === b);
-  }
-  function deckBranchOf(g){
-    const z = DECK_GROUPS.find(y => y.g === g);
-    return (z && z.p) || 'b-adm';
-  }
-  /* همهٔ موارد یک شاخه (برای شمارندهٔ کپسول اصلی) */
-  function deckBranchAll(b){
-    return deckSubsOf(b).reduce((a, z) => a.concat(deckGrpAll(z.g)), []);
-  }
-  const DECK_CAT_ICON = {
-    'k-ds':icon('drafting'),
-    'k-pr':icon('shopping-cart-simple'),
-    'k-st':icon('file-text'),
-    'k-ct':icon('file-contract'),
-    'k-lt':icon('envelope-simple'),
-    'k-mn':icon('meeting'),
-    'k-gen':icon('megaphone'),
-    'k-ex':icon('site'),
-    'k-miss':icon('file-dashed'),
-    'n-stuck':icon('prohibit'),
-    'n-rv':icon('clock'),
-    'n-ok':icon('check-circle'),
-    'b-mgr':icon('chart-bar'),
-    'n-hold':icon('prohibit'),
-    'n-rej':icon('arrow-u-up-left'),
-    'n-blk':icon('warning'),
-    'n-emp':icon('user'),
-    'n-due':icon('calendar-x'),
-    'n-pay':icon('money'),
-    follow:icon('clock'),
-    'follow-adm':icon('clock'),
-    'follow-exec':icon('clock'),
-    adm:icon('file-text'),
-    gen:icon('users-three'),
-    exec:icon('site'),
-    'done-adm':icon('check-circle'),
-    'done-exec':icon('check-circle'),
-    'b-adm':icon('file-text'),
-    'b-exec':icon('site')
-  };
+  /* ---- «بعداً»: هر کار تا روزی که خود کاربر گفته ته فهرست می‌ماند ---- */
+  const ckqLtKey = () => 'siteLogM.deckLater.' + nameKey(activeUserName());
+  function ckqLt(m){ try{ if(m) localStorage.setItem(ckqLtKey(), JSON.stringify(m)); else return deskLater(JSON.parse(localStorage.getItem(ckqLtKey()) || '{}') || {}, todayShamsi()); }catch(e){} return m || {}; }
 
-  /* ====== صفحهٔ دسته‌ها (یک‌سطحی) ======
-     بالای صفحه خلاصهٔ فوریت و یک دکمه برای مرور بحرانی‌ها؛ زیرش هر
-     بخش (دفتر فنی، اجرایی، اخبار مدیریت) با ردیف‌های ساده که فوری‌ترین
-     موردِ هر دسته را هم نشان می‌دهند — بی‌آنکه لازم باشد واردش شوی. */
-  function deckLateTxt(x){
-    if(!x || x.done) return '';
-    const d = deckLateOf(x);
-    if(d == null) return '';
-    if(d > 0) return toFa(d) + ' روز دیرکرد';
-    if(d === 0) return 'موعد امروز';
-    if(d >= -DUE_LIM.near) return faDur(-d) + ' مانده';
-    return '';
+  /* ---- فهرست ---- */
+  function ckqNorm(x){
+    const z = ckqGrp(x.grp), me = nameKey(activeUserName()), g = x.goto || {}, who = deckWhosOf(x), k = x.cat === 'missing' ? '' : ckT(() => deckKindOf(x), '');
+    return {id: (z.news ? 'n:' : z.doneGrp ? 'd:' : '') + (k && g.id ? k + ':' + g.id : x.fid), x, k, tab: z.news ? 'b-mgr' : z.doneGrp ? 'done' : z.p || 'b-exec', mine: !!x.forMe || who.some(n => nameKey(n) === me), hot: x.level === 'hot', late: z.news || z.doneGrp ? null : deckLateOf(x), who, cat: x.grp, date: x.__when || '', t: ckqTx(x.title)}; }
+  function ckqLoad(){ deckItems = deckBuild(true); const s = new Set(); ckq.L = deckItems.map(ckqNorm).filter(N => !s.has(N.id) && s.add(N.id)); ckq.later = ckqLt(); }
+  const ckqGet = id => ckq.L.find(N => N.id === id), ckqSolo = () => deckMineOnly() || !!deckWho;
+  /* موردهای یک زبانه با صافی شخص. خبرهای مدیریت مال یک نفر نیستند؛ «فقط من» آن‌ها را پنهان نمی‌کند */
+  function ckqPool(tab, all){ const w = all ? '' : nameKey(deckWho), me = nameKey(activeUserName()); return ckq.L.filter(N => (tab === 'all' ? N.tab !== 'b-mgr' && N.tab !== 'done' : N.tab === tab) && (!w || (w === me ? N.mine || N.tab === 'b-mgr' : N.who.some(n => nameKey(n) === w)))); }
+  const ckqMsg = x => x.cat === 'missing' && x.goto && x.goto.id ? 'گزارش روزانهٔ ' + ckDay(x.goto.id) + ' ثبت نشده' : ckqTx(x.text);
+  /* نوبت شماست را سرگروه گفته است؛ سطرش نوع سند یا جای کار را می‌گوید */
+  function ckqSub(N, me){ const x = N.x, w = N.who.map(n => esc(n)), n = w.length > 2 ? w[0] + ' و ' + toFa(w.length - 1) + ' نفر دیگر' : w.join(' و ');
+    if(N.tab === 'done') return [n, N.date ? 'پایان ' + ckDay(N.date) : ''].filter(Boolean).join('، ');
+    if(N.tab === 'b-mgr' || x.cat === 'missing') return esc(ckqMsg(x));
+    if(N.k && N.k !== 'task' && N.k !== 'minute') return me ? esc(ckqSh(N.cat)) : N.mine ? 'نزد شما' : n ? 'نزد ' + n : '';
+    const r = N.k === 'task' ? deckRowOf(x, 'task') : null, p = r && !r.__adm ? String(pick(r, T.pos) || '') : ''; return [me ? '' : N.mine && N.who.length < 2 ? 'با شما' : n, esc(toFa(p))].filter(Boolean).join('، ') || esc(ckqSh(N.cat)); }
+  function ckqLate(N){ if(ckq.later[N.id]) return ['', ckDay(ckq.later[N.id])]; const d = N.late; return d > 0 ? ['r', toFa(d) + ' روز گذشته'] : N.tab === 'b-mgr' || N.tab === 'done' ? ['', ''] : N.hot ? ['r', 'فوری'] : d === 0 ? ['t', 'امروز'] : d === -1 ? ['t', 'فردا'] : d != null ? ['', toFa(-d) + ' روز مانده'] : ['', '']; }
+  function ckqGroups(){
+    let P = ckqPool(ckq.tab); if(ckq.cat) P = P.filter(N => N.cat === ckq.cat);
+    if(ckq.q){ const q = faFold(ckq.q).split(/\s+/).filter(Boolean); P = P.filter(N => { const h = faFold([N.t, N.who.join(' '), ckqSh(N.cat), ckqTx(N.x.text)].join(' ')); return q.every(w => h.includes(w)); }); }
+    if(ckq.tab === 'done') return deskDone(P, todayShamsi());
+    if(ckq.tab === 'b-mgr' && ckq.by !== 'who') return deskGroups(P, {by: 'cat', later: new Set(Object.keys(ckq.later))}).map(g => [g[0], g[0] === 'later' ? g[1] : ckqGrp(g[0]).t || g[1], g[2]]);
+    return deskGroups(P, {by: ckq.by, solo: ckqSolo(), later: new Set(Object.keys(ckq.later))}).map(g => [g[0], ckq.by === 'cat' && g[0] !== 'later' ? ckqGrp(g[0]).t || g[1] : g[1], g[2]]);
   }
-  let deckHubB = '';
-  /* صفحهٔ کارت‌های فعالیت — طراحی تازه: هر بخش و هر دسته رنگ خودش، نوار فوریت، مسئولان و دیرترین مورد */
-  const DH4_SEC = {'b-adm': 'g:dfin', 'b-exec': 'g:fld', 'b-mgr': 'g:ana', 'k-st': 'statement', 'k-ct': 'contract', 'k-lt': 'letter', 'k-mn': 'minute', 'k-ds': 'design', 'k-gen': 'alert', 'k-eng': 'disc', 'k-pm': 'ptw', 'k-ex': 'tasks', 'k-pr': 'prc', 'k-miss': 'crew', 'n-emp': 'g:hr', 'n-rv': 'smt', 'n-pay': 'cc'};
-  const DH4_ST = {'n-stuck': 'red', 'n-due': 'amber', 'n-blk': 'amber', 'n-ok': 'green'}, dh4H = g => SEC_H[DH4_SEC[g]] || DH4_ST[g] || 'blue', dh4Hue = g => icS(dh4H(g));
-  function dh4Ppl(arr){
-    const cnt = new Map();
-    arr.forEach(x => { let w = []; try{ w = deckWhosOf(x); }catch(e){} w.forEach(n => { const k = nameKey(n); const o = cnt.get(k) || {n, c: 0}; o.c++; cnt.set(k, o); }); });
-    const L = Array.from(cnt.values()).sort((a, b) => b.c - a.c);
-    if(!L.length) return '';
-    const one = o => { let im = ''; try{ im = avatarOf(o.n); }catch(e){} let hv = ''; try{ hv = avaVars(o.n); }catch(e){}
-      const ini = String(o.n).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').trim().charAt(0);
-      return '<i class="dh4-p" style="--ah:' + hv + '" title="' + esc(o.n) + ' — ' + toFa(o.c) + ' مورد">' + (im ? '<img src="' + esc(im) + '" alt="">' : esc(ini)) + '</i>'; };
-    return '<span class="dh4-ps">' + L.slice(0, 4).map(one).join('') + (L.length > 4 ? '<i class="dh4-p more">+' + toFa(L.length - 4) + '</i>' : '') + '</span>';
+  const ckqAt = (k, v) => ' data-ckq="' + k + (v == null ? '' : ':' + esc(v)) + '"', ckqIb = (ic, t, at, on) => '<button type="button" class="ckc-bt i' + (on ? ' on' : '') + '"' + at + ' title="' + t + '" aria-label="' + t + '">' + icon(ic) + '</button>';
+  function ckqRow(N, me){ const [c, t] = ckqLate(N), s = ckq.sel, on = s ? s.has(N.id) : N.id === ckq.cur;
+    return '<button type="button" class="ckq-i' + (on ? ' on' : '') + '"' + ckqAt('go', N.id) + (s ? ' role="checkbox" aria-checked="' + on + '"' : on ? ' aria-current="true"' : '') + '>' + (s ? '<i class="ckq-ck">' + (on ? icon('check') : '') + '</i>' : ckqIc(N.cat)) + '<span><b>' + esc(N.t) + '</b><small>' + ckqSub(N, me) + '</small></span>' + (t ? '<em class="' + c + '">' + t + '</em>' : '') + '</button>'; }
+  function ckqListHtml(){
+    const R = ckqGroups(); ckq.ids = [];
+    if(!R.length) return ckNone(ckq.q || ckq.cat ? 'چیزی پیدا نشد' : ckq.tab === 'done' ? 'در ۴۵ روز گذشته کاری تمام نشده' : deckLoading && !ckq.L.length ? 'در حال خواندن کارها' : 'کار بازی نمانده', ckq.q || ckq.cat ? '' : 'کار تازه که برسد، همین‌جا می‌آید.', ckq.q || ckq.cat ? ckBtn('پاک کردن صافی', ckqAt('clr')) : '');
+    return R.map(([k, t, L]) => { const shut = k === 'later' && !ckq.open.later, at = shut ? -1 : L.findIndex(N => N.id === ckq.cur), n = Math.max(ckq.lim[k] || 40, at < 0 ? 0 : at + 6), V = shut ? [] : L.slice(0, n); if(!shut) L.forEach(N => ckq.ids.push(N.id));
+      const rem = ckq.by === 'who' && k && k !== 'later' && nameKey(k) !== nameKey(activeUserName()) && ckq.tab !== 'done';
+      return '<section><h4>' + (k === 'later' ? '<button type="button"' + ckqAt('fold') + ' aria-expanded="' + !shut + '">' + t + '<small>' + toFa(L.length) + '</small>' + icon('caret-down') + '</button>' : '<span>' + esc(t) + '</span><small>' + toFa(L.length) + '</small>') + (rem ? '<button type="button" class="ckc-lk"' + ckqAt('rem', k) + '>یادآوری</button>' : '') + '</h4>' + V.map(N => ckqRow(N, k === 'me')).join('') + (!shut && L.length > n ? '<button type="button" class="ckc-mr"' + ckqAt('more', k) + '>' + toFa(L.length - n) + ' مورد دیگر</button>' : '') + '</section>'; }).join('')
+      + (ckq.fin.length && ckq.tab !== 'done' && !ckq.q && !ckq.cat ? '<section><h4><span>همین حالا انجام شد</span></h4>' + ckq.fin.map((f, i) => '<div class="ckq-i fin"><span class="ict m h-green">' + icon('check-circle') + '</span><span><b>' + esc(f.N.t) + '</b><small>' + f.s + '</small></span>' + (f.undo ? '<button type="button" class="ckc-lk"' + ckqAt('undo', i) + '>برگرداندن</button>' : '') + '</div>').join('') + '</section>' : '');
   }
-  function deckCatsHtml(){
-    const me = activeUserName();
-    let mineOnly = true; try{ mineOnly = deckMineOnly(); }catch(e){}
-    const subsOf = b => deckSubsOf(b).filter(z => !z.doneGrp && !z.virt && deckGrpItems(z.g).length);
-    const brs = DECK_BRANCHES.map(b => {
-      const subs = subsOf(b.g);
-      const all = subs.reduce((a, z) => a.concat(deckGrpItems(z.g)), []);
-      return {b, subs, n: all.length, hot: all.filter(x => x.level === 'hot').length, warm: all.filter(x => x.level === 'warm').length};
-    }).filter(o => !o.b.mgr || o.n);
-    if(!brs.some(o => o.b.g === deckHubB && o.n)){
-      const f = brs.find(o => o.hot) || brs.find(o => o.n) || brs[0];
-      deckHubB = f ? f.b.g : '';
-    }
-    const work = deckItems.filter(x => deckIsWork(x) && (!deckWho || deckWhosOf(x).some(n => nameKey(n) === nameKey(deckWho))));
-    const hot = work.filter(x => x.level === 'hot').length, warm = work.filter(x => x.level === 'warm').length;
-    const cur = brs.find(o => o.b.g === deckHubB);
-    const dn = DECK_GROUPS.filter(z => z.doneGrp && z.p === deckHubB && deckGrpItems(z.g).length);
-    const dnN = dn.reduce((t, z) => t + deckGrpItems(z.g).length, 0);
-    /* طراحی آرام — بخش‌ها یک ردیف سبک بی‌نوار؛ خلاصهٔ فوریت یک خط (فقط «بحرانی» رنگ دارد)؛ کارت‌ها با ته‌رنگ کارت سرآیند
-       (هالهٔ رنگ دسته در گوشهٔ بالا)، بی‌عدد بزرگ قرمز و بی‌حاشیهٔ قرمز؛ هر کارت: آیکن، نام، یک خط وضعیت، مسئولان و دیرترین مورد */
-    const CHEV = '<i class="dh5-go">' + icon('caret-left') + '</i>';
-    let h = '<div class="dh5" style="--bh:' + dh4Hue(deckHubB) + '">';
-    /* ۱) بخش‌ها */
-    h += '<div class="dh5-bs" role="tablist" style="--n:' + brs.length + '">' + brs.map(o =>
-        '<button type="button" role="tab" aria-selected="' + (o.b.g === deckHubB) + '" class="dh5-b' + (o.b.g === deckHubB ? ' on' : '') + (o.n ? '' : ' z') + '" data-dh-b="' + o.b.g + '" style="--c:' + dh4Hue(o.b.g) + '">'
-        + '<span class="ict m h-' + dh4H(o.b.g) + '">' + (DECK_CAT_ICON[o.b.g] || '') + '</span>'
-        + '<span class="dh5-bt"><b>' + esc(o.b.t) + '</b><small>' + (o.n ? toFa(o.n) + ' مورد' : 'خالی') + (o.hot ? '<em>' + toFa(o.hot) + ' بحرانی</em>' : '') + '</small></span>'
-        + '</button>').join('') + '</div>';
-    /* ۲) خلاصهٔ فوریت + همه/من */
-    const who = !mineOnly
-      ? '<span class="dh5-who" role="group" aria-label="نمایش"><button type="button" class="' + (!deckWho ? 'on' : '') + '" data-dh-who="">همه</button>'
-        + '<button type="button" class="' + (deckWho && nameKey(deckWho) === nameKey(me) ? 'on' : '') + '" data-dh-who="me">فقط من</button></span>' : '';
-    const sm = (cls, n, t) => '<span class="dh5-s ' + cls + '"><i></i><b>' + toFa(n) + '</b> ' + t + '</span>';
-    h += '<div class="dh5-sum">'
-      + (hot ? '<button type="button" class="dh5-hot" data-dk-cat="x-hot"><i></i><b>' + toFa(hot) + '</b> بحرانی<u>مرور</u></button>' : sm('ok', 0, 'بحرانی'))
-      + '<span class="dh5-ss">' + sm('w', warm, 'نزدیک موعد') + sm('o', Math.max(0, work.length - hot - warm), 'در جریان') + sm('d', dnN, 'انجام‌شده') + '</span>'
-      + who + '</div>';
-    /* ۳) دسته‌های بخش انتخاب‌شده */
-    h += '<div class="dh5-sh"><b>' + esc(cur ? cur.b.t : '') + '</b><small>در جریان</small><em>' + toFa(cur ? cur.n : 0) + '</em></div>';
-    if(cur && cur.subs.length){
-      h += '<div class="dh5-grid dh-box">' + cur.subs.map((z, k) => {
-          const arr = deckGrpItems(z.g);
-          const nh = arr.filter(y => y.level === 'hot').length, nw = arr.filter(y => y.level === 'warm').length;
-          const top = arr[0];
-          const lt = z.news ? '' : deckLateTxt(top);
-          const sub = top ? (z.news && top.text ? String(top.text).replace(/<[^>]+>/g, '').split(' — ')[0] + ' — ' : '') + String(top.title || '') : '';
-          const meta = (nh ? '<em class="h">' + toFa(nh) + ' بحرانی</em>' : nw ? '<em class="w">' + toFa(nw) + (z.news ? ' نیاز به پیگیری' : ' نزدیک موعد') + '</em>' : '<em>' + (z.news ? (/^n-(due|emp|stuck|blk|rv)$/.test(z.g) ? 'در جریان' : 'برای اطلاع') : 'در جریان') + '</em>')
-            + '<span>' + toFa(arr.length) + ' مورد</span>';
-          return '<button type="button" class="dh5-c' + (nh ? ' hot' : nw ? ' warm' : '') + '" data-dk-cat="' + z.g + '" style="--i:' + k + ';--c:' + dh4Hue(z.g) + '">'
-            + '<span class="dh5-ch"><span class="ict h-' + dh4H(z.g) + '">' + (DECK_CAT_ICON[z.g] || '') + '</span>'
-            +   '<span class="dh5-ct"><b>' + esc(z.t) + '</b><small>' + meta + '</small></span>'
-            +   dh4Ppl(arr).replace('class="dh4-ps"', 'class="dh4-ps dh5-ps"') + CHEV + '</span>'
-            + (sub ? '<span class="dh5-top">' + (lt ? '<em' + (/دیرکرد/.test(lt) ? ' class="h"' : '') + '>' + lt + '</em>' : '') + '<span>' + esc(sub.replace(/\s+/g, ' ').slice(0, 90)) + '</span></span>' : '')
-            + '</button>';
-        }).join('') + '</div>';
-    }else h += '<div class="dh5-empty"><b>در این بخش موردی در جریان نیست</b><small>همه‌چیز مرتب است.</small></div>';
-    h += '<div class="dh5-sh done"><b>انجام‌شده</b><small>۴۵ روز گذشته</small><em>' + toFa(dnN) + '</em></div>';
-    h += dn.length ? '<div class="dh5-dn">' + dn.map((z, k) => { const arr = deckGrpItems(z.g), top = arr[0];
-        return '<button type="button" class="dh5-d" data-dk-cat="' + z.g + '" style="--i:' + k + '"><span class="dh5-dic">' + icon('check') + '</span><span class="dh5-ct"><b>' + esc(z.t) + '</b><small>' + esc(String((top && top.title) || '').replace(/\s+/g, ' ').slice(0, 80)) + '</small></span>'
-          + '<span class="dh5-dn-n">' + toFa(arr.length) + '</span></button>'; }).join('') + '</div>'
-      : '<div class="dh5-empty sm">در ۴۵ روز گذشته موردی در این بخش تمام نشده است.</div>';
-    return h + '</div>';
-  }
-  /* انتخاب شخص: به‌جای ردیف بلند کپسول‌ها، یک دکمه که فهرست را
-     باز می‌کند. هر مورد ممکن است چند مسئول داشته باشد. */
-  function deckPeopleNames(){
-    const m = new Map();
-    deckGrpAll(deckGrp).forEach(x => deckWhosOf(x).forEach(n => {
-      const k = String(n).trim();
-      if(k) m.set(k, (m.get(k) || 0) + 1);
-    }));
-    /* «کارفرما» هم یک ردیف است: مواردی که توپ در زمین کارفرماست.
-       همیشه اول فهرست می‌آید تا سریع فیلتر شود. */
-    const arr = Array.from(m.entries())
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fa'));
-    const ci = arr.findIndex(([n]) => n === 'کارفرما');
-    if(ci > 0){ const row = arr.splice(ci, 1)[0]; arr.unshift(row); }
-    return arr;
-  }
-  function deckPeopleHtml(){
-    if(deckMineOnly()) return '';
-    const names = deckPeopleNames();
-    if(!names.length) return '';
-    /* فهرست افراد افقی و درجا باز می‌شود (نه کشوی شناور)، چون نوار
-       بالای کارت‌ها اسکرول افقی دارد و کشو زیرش بریده می‌شد و انتخاب
-       ممکن نبود. */
-    return '<div class="dk-pwrap">'
-      + '<button type="button" class="dk-pbtn' + (deckWho ? ' on' : '') + '" data-dk-popen="1" title="' + (deckWho ? esc(deckWho) : 'فیلتر بر اساس شخص') + '" aria-label="فیلتر بر اساس شخص">'
-      +   (deckWho ? avatarHtml(deckWho, '', true)
-          : icon('users', 'dk-pic'))
-      +   '<span>' + (deckWho ? esc(deckWho) : 'همهٔ افراد') + '</span>'
-      +   '</button>'
-      + '<div class="dk-prow-wrap" hidden id="deckPeopleWrap">'
-      + '<button type="button" class="dk-parrow r" data-dk-pscroll="1" aria-label="راست">›</button>'
-      + '<div class="dk-prow-h" id="deckPeople">'
-      +   '<button type="button" class="dk-pchip' + (deckWho ? '' : ' on') + '" data-dk-who="">'
-      +     '<span class="dk-pico">' + icon('users') + '</span><span>همه</span>'
-      +     '<em>' + toFa(deckGrpAll(deckGrp).length) + '</em></button>'
-      +   names.map(([n, c]) => '<button type="button" class="dk-pchip'
-          + (nameKey(deckWho) === nameKey(n) ? ' on' : '') + '" data-dk-who="' + esc(n) + '">'
-          + avatarHtml(n, '', true) + '<span>' + esc(n) + '</span>'
-          + '<em>' + toFa(c) + '</em></button>').join('')
-      + '</div>'
-      + '<button type="button" class="dk-parrow l" data-dk-pscroll="-1" aria-label="چپ">‹</button>'
-      + '</div></div>';
-  }
-  function deckTabsHtml(){
-    /* دستهٔ خالی بج نمی‌گیرد. اگر فقط یک دسته پر باشد، ردیف بج‌ها
-       هم لازم نیست. */
-    const bnow = deckBranch || deckBranchOf(deckGrp);
-    const full = deckSubsOf(bnow).filter(z => deckGrpAll(z.g).length);
-    if(full.length < 2) return '';
-    return full.map(z => {
-      const arr = deckGrpAll(z.g);
-      /* برچسب کوتاه در نوار تکه‌ای؛ نام کامل در راهنما */
-      const sh = ({'k-st':'صورت وضعیت', 'k-ct':'قرارداد', 'k-lt':'نامه', 'k-mn':'صورتجلسه',
-                   'k-gen':'ابلاغ', 'k-eng':'طراحی', 'k-pm':'مجوز', 'k-ex':'فعالیت', 'k-ds':'طراحی', 'k-pr':'تدارکات', 'k-miss':'گزارش', 'done-adm':'تمام‌شده',
-                   'done-exec':'تمام‌شده', 'n-stuck':'ردشده', 'n-due':'منتظر پرداخت', 'n-emp':'کارفرما', 'n-rv':'بررسی',
-                   'n-blk':'موانع', 'n-pay':'پرداخت‌ها', 'n-ok':'تأییدها'})[z.g] || z.t;
-      const nh = arr.filter(y => y.level === 'hot').length, dn = /^done-/.test(z.g);
-      return '<button type="button" class="dk-tab dk4' + (z.g === deckGrp ? ' on' : '') + (nh ? ' hot' : '') + (dn ? ' dn' : '')
-        + '" data-dk-tab="' + z.g + '" title="' + esc(z.t) + (nh ? ' — ' + toFa(nh) + ' بحرانی' : '') + '" style="--c:' + (dn ? icS('green') : dh4Hue(z.g)) + '">'
-        + '<i class="ict xs dk4-ic h-' + dh4H(z.g) + '">' + (DECK_CAT_ICON[z.g] || '') + '</i>' + esc(sh) + '<span>' + toFa(arr.length) + '</span></button>';
-    }).join('');
-  }
-  function deckRowHtml(x, i){
-    const kind = deckKindOf(x);
-    const row = deckRowOf(x, kind);
-    const m = x.cat === 'missing' ? DECK_META.missing
-      : {t: (DECK_GROUPS.find(z => z.g === x.grp) || {}).t || (DECK_META[x.cat] || {}).t || 'مورد'};
-    let days = null;
-    if(row){
-      const d1 = (kind === 'task') ? daysSince(pick(row,T.due))
-               : (kind === 'minute') ? daysSince(pick(row,AD.mDate))
-               : daysSince(pick(row,AD.due));
-      if(d1 != null && d1 > 0) days = d1;
-      else if(kind !== 'task' && kind !== 'minute'){
-        const rv = rvInternalDays(row);
-        if(rv != null && rv > 0) days = rv;
-      }
-    }
-    const lvl = x.level === 'hot' ? 'hot' : (x.level === 'warm' ? 'warm' : 'calm');
-    return '<button type="button" class="dk-row ' + lvl + '" data-dk-open="' + i + '" '
-      + 'style="animation-delay:' + (i * 55) + 'ms">'
-      + '<span class="dk-rdot"></span>'
-      + '<span class="dk-rbody">'
-      +   '<span class="dk-rtop">'
-      +     '<span class="dk-rkind">' + esc(m.t) + '</span>'
-      +     ((x.level === 'hot' && (x.side === 'employer' || x.who === 'کارفرما'))
-              ? '<span class="dk-rlvl emp">بحرانی کارفرما</span>'
-            : x.level === 'hot' ? '<span class="dk-rlvl">بحرانی</span>'
-            : (x.level === 'warm' ? '<span class="dk-rlvl warm">نزدیک موعد</span>' : ''))
-      +     (x.role ? '<span class="dk-rrole">' + esc(x.role) + '</span>' : '')
-      +     (deckWhosOf(x).length
-              ? '<span class="dk-rwho">' + esc(deckWhosOf(x).join('، ')) + '</span>' : '')
-      +   '</span>'
-      +   '<b class="dk-rtitle">' + esc(x.title || 'مورد باز') + '</b>'
-      +   (x.text ? '<span class="dk-rtext">' + esc(String(x.text).slice(0, 90)) + '</span>' : '')
-      + '</span>'
-      + (days != null ? '<span class="dk-rdays"><b>' + toFa(days) + '</b><u>روز</u></span>' : '')
-      + '<span class="dk-rgo">دیدن</span>'
-      + '</button>';
-  }
+  /* ---- سرصفحه، صافی‌ها ---- */
+  function ckqTop(){
+    const me = activeUserName(), mineOnly = deckMineOnly(), w = nameKey(deckWho), other = deckWho && w !== nameKey(me), p = ckT(() => (pjCur() || {}).name, ''), seg = (v, t, on) => '<button type="button" class="' + (on ? 'on' : '') + '"' + ckqAt('who', v) + ' aria-pressed="' + on + '">' + t + '</button>';
+    return '<div class="ckc-t"><span class="ckc-av">' + icon('cards') + '</span><div class="ckc-n"><h2>کارت‌های فعالیت</h2><small>' + esc([faDateLong(todayShamsi()).replace(/\s\S+$/, ''), p].filter(Boolean).join('، ')) + '</small></div><div class="ckc-x">'
+      + (mineOnly ? '' : '<span class="ckq-sg">' + seg('', 'همه', !deckWho) + seg(me, 'فقط من', w === nameKey(me)) + '<button type="button" class="' + (other ? 'on' : '') + '"' + ckqAt('menu', 'who') + ' aria-label="کارهای یک نفر" title="کارهای یک نفر">' + icon('users') + (other ? '<span>' + esc(deckWho) + '</span>' : '') + '</button></span>')
+      + '<button type="button" class="ckc-bt i cl" data-ckqx aria-label="بستن کارت‌ها">' + icon('x') + '</button>' + ckqWhoMenu() + '</div></div>'
+      + '<div class="ckc-tbs" role="tablist">' + CKQ_TABS.map(([k, t]) => { const n = ckqPool(k).filter(N => !ckq.later[N.id]).length; return (k === 'b-mgr' && !ckqPool(k, 1).length) || (k !== 'all' && k !== 'done' && !n && !ckqPool(k, 1).length) ? '' : '<button type="button" role="tab"' + ckqAt('tab', k) + ' aria-selected="' + (k === ckq.tab) + '">' + t + (n && k !== 'done' ? '<i>' + toFa(n) + '</i>' : '') + '</button>'; }).join('') + '</div>'; }
+  /* منوی باز با تازه شدن داده بسته نمی‌شود */
+  const ckqHid = k => ckq.menu === k ? '' : ' hidden';
+  function ckqWhoMenu(){
+    const M = new Map(); ckqPool(ckq.tab, 1).forEach(N => N.who.forEach(n => { const k = nameKey(n), o = M.get(k) || {n, c: 0}; o.c++; M.set(k, o); }));
+    const L = Array.from(M.values()).sort((a, b) => (b.n === 'کارفرما' ? 1 : 0) - (a.n === 'کارفرما' ? 1 : 0) || b.c - a.c || a.n.localeCompare(b.n, 'fa')); if(deckMineOnly()) return '';
+    return '<div class="ckq-mu who" role="menu" data-ckqm="who"' + ckqHid('who') + '>' + (L.length ? L.map(o => '<button type="button" role="menuitem"' + ckqAt('who', o.n) + (nameKey(o.n) === nameKey(deckWho) ? ' aria-current="true"' : '') + '><span class="av">' + ckpAv(o.n) + '</span><span>' + esc(o.n) + '</span><em>' + toFa(o.c) + '</em></button>').join('') : '<p>در این زبانه مسئولی نیست</p>') + '</div>'; }
+  function ckqBarTop(){
+    const C = new Map(); ckqPool(ckq.tab).forEach(N => C.set(N.cat, (C.get(N.cat) || 0) + 1)); const L = DECK_GROUPS.filter(z => C.has(z.g));
+    return '<div class="ckq-f"><label class="ckc-sr">' + icon('magnifying-glass') + '<input type="search" data-ckqq placeholder="جست‌وجو در کارها" aria-label="جست‌وجو در کارها" value="' + esc(ckq.q) + '"></label>'
+      + (ckq.tab === 'done' ? '' : ckqIb('sort-ascending', 'گروه‌بندی فهرست', ckqAt('menu', 'by')) + ckqIb('list-checks', 'انتخاب چند مورد', ckqAt('sel'), !!ckq.sel)) + '<div class="ckq-mu" role="menu" data-ckqm="by"' + ckqHid('by') + '>' + CKQ_BY.map(([k, t]) => '<button type="button" role="menuitemradio" aria-checked="' + (k === ckq.by) + '"' + ckqAt('by', k) + '><span>بر اساس ' + t + '</span>' + (k === ckq.by ? icon('check') : '') + '</button>').join('') + '</div></div>'
+      + (L.length > 1 ? '<div class="ckc-ch ckq-ch"><button type="button"' + ckqAt('cat', '') + ' aria-pressed="' + !ckq.cat + '">همه</button>' + L.map(z => '<button type="button"' + ckqAt('cat', z.g) + ' aria-pressed="' + (ckq.cat === z.g) + '">' + DECK_CAT_ICON[z.g] + esc(ckqSh(z.g)) + '<em>' + toFa(C.get(z.g)) + '</em></button>').join('') + '</div>' : ''); }
+  function ckqSelBar(){ const n = ckq.sel ? ckq.sel.size : 0, d = n ? ckqCan().length : 0; return !ckq.sel ? '' : '<b>' + (n ? toFa(n) + ' مورد' : 'کارها را انتخاب کنید') + '</b>' + (n ? ckBtn('یادآوری', ckqAt('srem')) + ckBtn('بعداً', ckqAt('slt')) + (d ? ckBtn('انجام شد', ckqAt('sdone'), 1) : '') : ckBtn('انصراف', ckqAt('sel'))); }
+  function ckqPaint(part){ if(!ckqOn()) return; const m = ckqBox(), q = s => m.querySelector(s);
+    if(ckq.cat && !ckqPool(ckq.tab).some(N => N.cat === ckq.cat)) ckq.cat = ''; if(!part){ uiPaint(q('[data-ckqtop]'), ckqTop()); uiPaint(q('.ckq-ft'), ckqBarTop()); }
+    uiPaint(q('.ckq-r'), ckqListHtml()); const sb = q('.ckq-sb'); sb.hidden = !ckq.sel; uiPaint(sb, ckqSelBar()); ckqNav(); }
 
-  function deckSetMode(mode){
-    const bg = document.getElementById('deckModal');
-    if(!bg) return;
-    deckMode = mode;
-    bg.classList.toggle('cats-mode', mode === 'cats');
-    bg.classList.toggle('list-mode', mode === 'list');
-  }
-  function deckShowCats(quiet){
-    const box = document.getElementById('deckCats');
-    if(box){
-      /* تازه‌سازی پس‌زمینه: اگر چیزی عوض نشده دست نمی‌خورد، و اگر
-         عوض شده بی‌انیمیشن جایگزین می‌شود — پیش‌تر هر بار رسیدن داده
-         همهٔ کپسول‌ها را از نو با حرکت ورود می‌کشید و صفحه می‌پرید. */
-      const html = deckCatsHtml();
-      if(!(quiet && box.__html === html)){
-        box.classList.toggle('dk-still', !!quiet);
-        if(quiet) uiPaint(box, html); else box.innerHTML = html;
-        box.__html = html;
-      }
-    }
-    deckSetMode('cats');
-    const bg = document.getElementById('deckModal');
-    if(bg) bg.classList.remove('sub-mode');
-    const pos = document.getElementById('deckPos');
-    if(pos) pos.textContent = '';
-  }
-  function deckShowList(g, quiet){
-    deckGrp = g || deckGrp || 'k-st';
-    deckView = deckGrpItems(deckGrp);
-    const lst = document.getElementById('deckList');
-    if(lst){
-      const meta = DECK_GROUPS.find(z => z.g === deckGrp) || {t:''};
-      let body;
-      if(!deckView.length) body = '<div class="dk-empty">در این دسته موردی نیست.</div>';
-      else if(deckMineOnly()) body = deckView.map((x, i) => deckRowHtml(x, i)).join('');
-      else{
-        /* ادمین و مدیریت: همان فهرست، ولی به تفکیک افراد */
-        const byWho = new Map();
-        deckView.forEach((x, i) => {
-          const w = String(x.who || 'بدون مسئول').trim() || 'بدون مسئول';
-          if(!byWho.has(w)) byWho.set(w, []);
-          byWho.get(w).push(i);
-        });
-        const order = Array.from(byWho.entries()).sort((a, b) => {
-          const hot = k => deckView[k].level === 'hot' ? 1 : 0;
-          return b[1].reduce((t, k) => t + hot(k), 0) - a[1].reduce((t, k) => t + hot(k), 0)
-              || b[1].length - a[1].length;
-        });
-        body = order.map(([w, idxs]) => {
-          const hot = idxs.filter(k => deckView[k].level === 'hot').length;
-          return '<div class="dk-phd">'
-            + avatarHtml(w === 'بدون مسئول' ? '' : w, '', true)
-            + '<b>' + esc(w) + '</b>'
-            + '<span class="dk-ghn">' + toFa(idxs.length) + ' مورد</span>'
-            + (hot ? '<span class="dk-ghh">' + toFa(hot) + ' بحرانی</span>' : '')
-            + '</div>'
-            + idxs.map(k => deckRowHtml(deckView[k], k)).join('');
-        }).join('');
-      }
-      const lhtml = '<div class="dk-ghd"><b>' + esc(meta.t) + '</b>'
-        + '<span class="dk-ghn">' + toFa(deckView.length) + ' مورد</span></div>' + body;
-      if(quiet && lst.__html === lhtml){ deckSetMode('list'); return; }
-      lst.classList.toggle('dk-still', !!quiet);
-      lst.innerHTML = lhtml; lst.__html = lhtml;
-      deckSel = 0;
-      const first = lst.querySelector('.dk-row');
-      if(first) first.classList.add('sel');
-    }
-    deckSetMode('list');
-    const pos = document.getElementById('deckPos');
-    if(pos) pos.textContent = toFa(deckView.length) + ' مورد';
-  }
-  function deckBuildCards(){
-    const wrap = document.getElementById('deckTrack');
-    const dots = document.getElementById('deckDots');
-    const tabs = document.getElementById('deckTabs');
-    if(tabs){
-      const th = deckTabsHtml();
-      tabs.innerHTML = (th ? '<div class="dk-seg">' + th + '</div>' : ('<div class="dk-seg solo"><span class="dk-segt">' + esc((DECK_GROUPS.find(z => z.g === deckGrp) || {}).t || '') + '<i>' + toFa(deckView.length) + '</i></span></div>')) + deckPeopleHtml();
-      const on = tabs.querySelector('.dk-tab.on');
-      const sg = tabs.querySelector('.dk-seg');
-      /* لبهٔ محو فقط وقتی هنوز تکه‌ای پنهان مانده */
-      const ovf = () => { if(!sg) return; const mx = sg.scrollWidth - sg.clientWidth; sg.classList.toggle('ovf', mx > 4); sg.classList.toggle('at-end', Math.abs(sg.scrollLeft) >= mx - 4); };
-      if(sg) sg.addEventListener('scroll', ovf, {passive:true});
-      requestAnimationFrame(() => { try{ if(on) on.scrollIntoView({block:'nearest', inline:'center'}); }catch(e){} ovf(); });
-    }
-    if(!wrap) return;
-    const n = deckView.length;
-    /* فقط کارت‌های نزدیک ساخته می‌شوند؛ بقیه قالب خالی‌اند و هنگام
-       رسیدن پر می‌شوند. با ۳۰ کارتِ سنگین، کشیدن چپ و راست کند بود. */
-    /* مجازی: فقط پنجره‌ای ۵تایی از کارت‌ها در صفحه است (با ۵۰۰ کارت، هر ورق ۲۰۰ms طول می‌کشید) */
-    wrap.innerHTML = n
-      ? ''
-      : '<article class="dk-card calm"><h3 class="dk-title">موردی در این دسته نیست</h3>'
-        + '<div class="dk-acts"><button type="button" class="mini go" data-dk-cats="1">دسته‌ها</button></div></article>';
-    /* تا ۱۲ مورد: یک تکه برای هر کارت. بیشتر از آن تکه‌ها ریز و خالی‌نما
-       می‌شدند؛ پس یک نوار پیوسته که تا کارتِ جاری پر می‌شود */
-    if(dots){
-      dots.classList.toggle('bar', n > 12);
-      dots.innerHTML = n > 12
-        ? '<span class="dk-pbar"><b style="width:' + (100 / n).toFixed(2) + '%"></b></span>'
-        : (n > 1 ? deckView.map((x, i) => '<i class="' + (i === 0 ? 'on ' : '')
-            + (x.level === 'hot' ? 'hot' : '') + '" data-dk-dot="' + i + '"></i>').join('') : '');
-    }
-  }
-  function deckShowCards(i, g, quiet){
-    if(g && g !== deckGrp){ deckGrp = g; }
-    deckView = deckGrpItems(deckGrp);
-    if(!deckView.length && deckWho){
-      // این شخص در این دسته موردی ندارد: نخستین دستهٔ پرِ خودش
-      const inB = deckSubsOf(deckBranch || deckBranchOf(deckGrp)).map(z => z.g);
-      const alt = inB.concat(DECK_GROUPS.map(z => z.g))
-        .find(g2 => deckGrpItems(g2).length);
-      if(alt){ deckGrp = alt; deckView = deckGrpItems(alt); }
-    }
-    deckSetMode('cards');
-    deckBuildCards();
-    /* بعد از عوض شدن نما، عرض کارت‌ها تازه محاسبه می‌شود؛ پس پرش
-       را به فریم بعد می‌سپاریم، وگرنه همیشه روی کارت اول می‌ماند —
-       همان دلیلی که «دیدن مورد» بی‌اثر به نظر می‌رسید. */
-    const target = Math.max(0, Math.min(deckView.length - 1, i || 0));
-    deckIdx = target;
-    deckFillAround(target);
-    if(quiet){ deckQuiet = true; requestAnimationFrame(() => { deckGo(target); deckQuiet = false; }); }
-    else requestAnimationFrame(() => { deckGo(target); });
-  }
-  let deckQuiet = false;
+  /* ---- خود کار ---- */
+  /* کارتِ این مورد: ['doc' | 'tsk', کلید]؛ خالی یعنی کارت ندارد و نمای ساده می‌گیرد */
+  function ckqKey(N){
+    const x = N.x, me = nameKey(activeUserName()); let k = N.k, id = String((x.goto && x.goto.id) || ''); if(!k || !id) return null;
+    if(k === 'task'){ const m = (x.genAll || []).find(y => nameKey(y.who) === me && (!y.done || x.done)); if(m && m.id) id = m.id; const r = cktRow(id); if(!r) return null; if(!r.__adm) return ['tsk', id]; k = r.__admKind; id = String(r.__admId || ''); }
+    const r = ckdIs(k) && ckdRow(k, id); return r && docRowOk({kind: k, row: r}) ? ['doc', k + '¦' + id] : null; }
+  function ckqShow(id, how){
+    if(!ckqOn()) return; const m = ckqBox(), el = m.querySelector('.ckq-dp'), N = id && ckqGet(id); ckq.cur = N ? id : ''; ckq.adv = null; ckq.menu = '';
+    if(!N){ ckc = ckc && ckc.host ? null : ckc; el.innerHTML = '<div class="ckq-e">' + (ckq.L.length || !deckLoading ? '<i>' + icon('check') + '</i><b>' + (ckqPool(ckq.tab).length ? 'یک کار را از فهرست باز کنید' : 'کار بازی نمانده') + '</b>' : '<div class="ckc-wt big"></div>') + '</div>'; ckqInner(false); return ckqPaint(1); }
+    const K = ckqKey(N); if(K) ckcOpen(K[1], 'all', K[0], ckqHost(el)); else{ if(ckc && ckc.host) ckc = null; el.innerHTML = ckqPlain(N); ckqFoot(ckqPlainB(N)); }
+    if(how) moIn(el.firstElementChild, how === 'open' ? 'next' : how); if(how === 'open') ckqInner(true); ckqPaint(1); ckqSee(); }
+  const ckqSee = () => { const r = ckqBox().querySelector('.ckq-i.on'); if(r) r.scrollIntoView({block: 'nearest'}); };
+  /* گوشی: خود کار روی فهرست می‌آید و «برگشت» گوشی اول به فهرست برمی‌گردد */
+  function ckqInner(on){ ckqBox().querySelector('.ckq').classList.toggle('open', on); if(on && ckqPh() && window.navStep) window.navStep('ckq', () => ckqOn() && ckqBox().querySelector('.ckq').classList.contains('open'), () => ckqInner(false)); }
+  const ckqHost = el => ({el, close: ckqDrop, leave: ckqLeave,
+    paint(me){ me.bg.dataset.t = me.tab; const s = me.kind.lead(me.D), D = me.D, a = ckq && ckq.adv; if(!ckqOn()) return;
+      if(a && a.id === ckq.cur && Date.now() - a.t < 300000 && a.sig !== ckqSig(D)){ ckq.adv = null; return setTimeout(() => ckqDone(a, D), 60); } ckqFoot(s); },
+    /* کارتی که روی میز باز شده بود بسته شد؛ اگر کاربر از آن‌جا به بخش دیگری رفته، میز هم بسته می‌شود */
+    back(shut){ setTimeout(() => { if(!ckqOn() || ckqTopCard()) return; if(!shut) return closeDeck(1); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckqRefill(); }, 0); }});
+  const ckqTopCard = () => { const c = document.getElementById('ctProfModal'); return !!c && c.isConnected && !c.hidden; };
+  function ckqLeave(){ const id = ckq.cur; setTimeout(() => { if(!ckqOn() || ckqTopCard()) return; ckT(() => pushNavBack('کارت‌های فعالیت', () => openDeck({id}))); closeDeck(1); }, 0); }
+  /* سند یا کار حذف شده */
+  function ckqDrop(){ const nx = deskNext(ckq.ids, ckq.cur); ckqLoad(); ckqPaint(); ckqShow(ckqGet(nx) ? nx : '', 'up'); if(!ckqGet(nx)) ckqInner(false); }
 
-  function deckRender(){
-    /* اول دو دستهٔ اصلی؛ با کلیک، زیردسته‌ها و بعد کارت‌ها */
-    deckBranch = '';
-    if(!DECK_GROUPS.some(z => z.g === deckGrp))
-      deckGrp = (DECK_GROUPS.find(z => deckGrpAll(z.g).length) || DECK_GROUPS[0]).g;
-    deckView = deckGrpItems(deckGrp);
-    deckIdx = 0;
-    deckShowCats();
-  }
-  /* دکمه‌های ‹ › : وقتی جای رفتن نیست، خاموش می‌شوند */
-  function deckArrowState(){
-    const lst = document.getElementById('deckPeople');
-    const wrap = document.getElementById('deckPeopleWrap');
-    if(!lst || !wrap) return;
-    const max = lst.scrollWidth - lst.clientWidth;
-    const pos = Math.abs(lst.scrollLeft);
-    const need = max > 4;
-    wrap.querySelectorAll('.dk-parrow').forEach(a => { a.hidden = !need; });
-    const r = wrap.querySelector('.dk-parrow.r');
-    const l = wrap.querySelector('.dk-parrow.l');
-    if(r) r.disabled = pos <= 2;
-    if(l) l.disabled = pos >= max - 2;
-  }
-  function deckSyncDots(){
-    const dots = document.getElementById('deckDots');
-    if(dots){
-      const pb = dots.querySelector('.dk-pbar b');
-      if(pb) pb.style.width = (((deckIdx + 1) / Math.max(1, deckView.length)) * 100).toFixed(2) + '%';
-      else Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i === deckIdx));
-    }
-    const cnt = document.getElementById('deckPos');
-    if(cnt && deckMode === 'cards'){
-      /* به‌جای شمارنده، نشان شدتِ همین مورد */
-      /* شمارندهٔ ساده به‌جای علامت تعجب و ستاره */
-      cnt.textContent = deckView.length ? toFa(deckIdx + 1) + ' از ' + toFa(deckView.length) : '';
-    }
-  }
-  /* کارت‌های i-1 تا i+1 را پر می‌کند و دورترها را خالی می‌کند */
-  const DK_W = 2;
-  function deckHolderHtml(k){ const x = deckView[k] || {};
-    return '<article class="dk-card holder ' + (x.level === 'hot' ? 'hot' : (x.level === 'warm' ? 'warm' : 'calm'))
-      + '" data-dk="' + k + '" data-dk-lazy="1"><div class="dk-skel"><b>' + esc(x.title || '') + '</b><span>در حال آماده‌سازی…</span></div></article>'; }
-  function deckEl(i){ const t = document.getElementById('deckTrack'); return t ? t.querySelector(':scope > [data-dk="' + i + '"]') : null; }
-  /* پنجره را دور i می‌چیند: کارت‌های موجود (پرشده) نگه داشته می‌شوند، بقیه قالب سبک */
-  function deckWindow(i){
-    const track = document.getElementById('deckTrack'); if(!track) return;
-    const n = deckView.length; if(!n) return;
-    const a = Math.max(0, i - DK_W), b = Math.min(n - 1, i + DK_W);
-    const keep = new Map(); Array.from(track.children).forEach(c => { const k = +c.dataset.dk; if(c.dataset.dk != null && k >= a && k <= b) keep.set(k, c); else c.remove(); });
-    let prev = null;
-    for(let k = a; k <= b; k++){
-      let el = keep.get(k);
-      if(!el){ const tmp = document.createElement('div'); tmp.innerHTML = deckHolderHtml(k); el = tmp.firstChild; }
-      if(prev){ if(prev.nextSibling !== el) prev.after(el); } else if(track.firstChild !== el) track.prepend(el);
-      prev = el;
-    }
-    /* حذف کارت‌های پیشین جای نوار را جابه‌جا می‌کند؛ کارت جاری بی‌حرکت سر جایش برمی‌گردد */
-    const cur = track.querySelector(':scope > [data-dk="' + i + '"]'); if(cur){ const r = track.getBoundingClientRect(), c = cur.getBoundingClientRect(); const dx = (c.left + c.width / 2) - (r.left + r.width / 2); if(Math.abs(dx) > 2){ const sn = track.style.scrollSnapType, sb = track.style.scrollBehavior; track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto'; cur.scrollIntoView({behavior:'instant', block:'nearest', inline:'center'}); track.style.scrollSnapType = sn; track.style.scrollBehavior = sb; } }
-  }
-  function deckFillAround(i){
-    deckWindow(i);
-    for(let k = i - 1; k <= i + 1; k++) if(k >= 0 && k < deckView.length) deckFillOne(k);
-  }
-  function deckGo(i){
-    const track = document.getElementById('deckTrack');
-    if(!track || !deckView.length) return;
-    deckIdx = Math.max(0, Math.min(deckView.length - 1, i));
-    /* کارتی که از قبل (به‌عنوان همسایه) ساخته و دیده شده، دوباره
-       حرکت ورود نمی‌گیرد؛ همین حرکتِ تکراری هنگام ورق زدن پرش داشت. */
-    deckWindow(deckIdx);
-    const was = deckEl(deckIdx);
-    const fresh0 = !(was && was.dataset.dkFilled === '1');
-    /* فقط کارت جاری همین الان ساخته می‌شود؛ همسایه‌ها وقتی مرورگر بیکار شد (ورق زدن روی دستگاه ضعیف کند بود) */
-    deckFillOne(deckIdx);
-    clearTimeout(deckFillT); const want = deckIdx;
-    deckFillT = setTimeout(() => { const run = () => { if(deckIdx === want) deckFillAround(want); }; if(window.requestIdleCallback) requestIdleCallback(run, {timeout: 600}); else run(); }, 260);
-    const card = deckEl(deckIdx);
-    if(card){
-      /* در چیدمان راست‌به‌چپ، scrollLeft منفی است و محاسبهٔ دستی کار
-         نمی‌کرد؛ خودِ مرورگر کارت را وسط می‌آورد. پرش مستقیم + یک محو کوتاه (اسکرول نرم کل نوار سنگین بود) */
-      try{ card.scrollIntoView({behavior: 'instant', block:'nearest', inline:'center'}); }
-      catch(e){ track.scrollLeft = card.offsetLeft - track.offsetLeft; }
-      if(!deckQuiet) deckAnimate(card, fresh0);
-    }
-    deckSyncDots();
-  }
-  /* هر بار که کارت عوض می‌شود، اجزایش پشت سر هم می‌آیند */
-  /* یک محو کوتاه روی خود کارت */
-  function deckAnimate(card){
-    if(!card) return;
-    card.classList.remove('dk-in'); requestAnimationFrame(() => card.classList.add('dk-in'));
-  }
-  let deckFillT = 0;
-  function deckFillOne(i){
-    const track = document.getElementById('deckTrack'); if(!track) return;
-    const el = deckEl(i); if(!el || el.dataset.dkFilled === '1') return;
-    const html = deckCardHtml(deckView[i], i, deckView.length);
-    /* یک ذخیره دو بار خبر می‌دهد (همان لحظه و پس از خواندن از سرور)؛ بار دومِ یکسان کارت را از نو نمی‌سازد */
-    if(el.__dkH === html && Date.now() - el.__dkT < 4000){ el.dataset.dkFilled = '1'; return; }
-    const tmp = document.createElement('div'); tmp.innerHTML = html;
-    const fresh = tmp.firstElementChild; if(!fresh) return; fresh.dataset.dkFilled = '1'; fresh.__dkH = html; fresh.__dkT = Date.now(); el.replaceWith(fresh);
-  }
-  /* کارت باز همین حالا از دادهٔ تازه دوباره ساخته می‌شود (بی‌بارگذاری دوباره) */
-  window.deckRefill = () => { try{ const dm = document.getElementById('deckModal'); if(!dm || dm.hidden) return; const el = deckEl(deckIdx); if(!el) return; el.dataset.dkFilled = '0'; deckFillOne(deckIdx); }catch(e){} };
-  function deckMarkSeenToday(){
-    try{ localStorage.setItem(DECK_SEEN_KEY, todayShamsi()); }catch(e){}
-  }
-  /* چرخش خودکار: اگر کاربر کاری نکند، هر ۹ ثانیه کارت بعدی */
-  let deckTimer = null, deckPausedAt = 0;
-  function deckTouch(){ deckPausedAt = Date.now(); }
-  function deckAutoStart(){
-    clearInterval(deckTimer);
-    deckTimer = setInterval(() => {
-      const bg = document.getElementById('deckModal');
-      if(!bg || bg.hidden) return;
-      if(deckMode !== 'cards') return;
-      if(Date.now() - deckPausedAt < 9000) return;
-      if(document.activeElement && document.activeElement.classList
-         && document.activeElement.classList.contains('dk-cmin')) return;
-      if(deckIdx >= deckItems.length - 1) return;   // روی آخرین کارت می‌ایستد
-      deckGo(deckIdx + 1);
-    }, 9000);
-  }
-  /* داده‌های لازم کارت‌ها را یک‌جا می‌آورد.؛ برای همین بعد از چند بار باز و
-     بسته کردن «ظاهر» می‌شدند. */
-  let deckLoading = false;
-  /* مسیر سریع: یک درخواستِ بستهٔ روز کافی است.
-     loadTasks و loadAdmin کارهای اضافه دارند (ادغام ستون‌های بررسی،
-     کشیدن دوبارهٔ برگه‌ها) و همان‌ها «موارد اجرایی» را کند می‌کردند. */
-  async function deckPrime(){
-    /* موانع و بستهٔ اصلی هم‌زمان */
-    const blP = loadTaskBlockers().catch(() => {});
-    const needT = !(tasksAll || []).length;
-    const needA = !(adminAll || []).length;
-    if(!needT && !needA){ await blP; return; }
-    let b = null;
-    try{ b = await fetchBundle(normDate(dateInput.value) || todayShamsi()); }catch(e){ return; }
-    finally{ blP.then(() => { try{ homeSoon(); }catch(e){} }); }
-    if(!b) return;
-    if(needT){
-      let all = Array.isArray(b.tasks) ? b.tasks.slice() : [];
-      try{ all = all.concat(adminAsTasks(b.admin) || []); }catch(e){}
-      if(all.length){
-        tasksAll = all;
-        if(!lastTasks || !lastTasks.all) lastTasks = {all: all};
-      }
-    }
-    if(needA && b.admin){
-      const out = [];
-      DOC_LISTS.forEach(([k, kind]) => {
-        (b.admin[k] || []).forEach(row => {
-          const x = {kind: kind, row: row}; if(!docRowOk(x)) return;
-          out.push(x);
-          try{ const id = pick(row,AD.id); if(id) rowMap.setK(kind, id, row); }catch(e){}
-        });
-      });
-      if(out.length) adminAll = out.filter(docRowOk);
-    }
-  }
-  async function deckEnsureData(){
-    if(deckLoading) return;
-    deckLoading = true;
-    try{ await Promise.all([deckPrime(), deckMineOnly() ? null : dkIssLoad()]); }catch(e){}
-    /* نظرها برای نمایش اولیه لازم نیستند؛ بعد از ساخت کارت‌ها می‌آیند
-       و اگر همین حالا در حافظه هستند، دوباره درخواست نمی‌شود. */
-    try{
-      if(typeof loadComments === 'function'
-         && (!commentCache.rows || !commentCache.rows.length)) loadComments(false);
-    }catch(e){}
-    deckLoading = false;
-    const bg = document.getElementById('deckModal');
-    if(bg && !bg.hidden){
-      const mode = deckMode, g = deckGrp, keep = deckIdx;
-      const sig = arr => (arr || []).map(x => x.fid + ':' + x.level).join('|');
-      const before = sig(deckView);
-      deckItems = deckBuild(true);
-      if(mode === 'cards'){
-        /* کارت‌ها فقط وقتی از نو ساخته می‌شوند که فهرستشان واقعاً عوض شده */
-        if(sig(deckGrpItems(g)) !== before){
-          const cur = deckView[keep] && deckView[keep].fid;
-          deckShowCards(keep, g, true);
-          const k2 = cur ? deckView.findIndex(x => x.fid === cur) : -1;
-          if(k2 > 0 && k2 !== deckIdx) deckGo(k2);
-        }
-      }
-      else if(mode === 'list'){ deckShowList(g, true); }
-      else if(deckWantCards && deckStartCards()){ /* داده رسید: مستقیم اسلاید */ }
-      else deckShowCats(true);
-      deckWantCards = false;
-    }
-  }
-  /* کارت‌ها از همان اول اسلایدی باز می‌شوند (نه صفحهٔ فهرست دسته‌ها)، روی نخستین دستهٔ کارِ باز */
-  let deckWantCards = false;
-  function deckStartCards(){
-    const z = DECK_GROUPS.find(z0 => !z0.news && !z0.doneGrp && !z0.virt && deckGrpItems(z0.g).length)
-      || DECK_GROUPS.find(z0 => !z0.virt && deckGrpItems(z0.g).length);
-    if(!z) return false;
-    deckBranch = deckBranchOf(z.g);
-    deckShowCards(0, z.g, true);
-    return true;
-  }
-  function openDeck(cats){
-    const bg = document.getElementById('deckModal');
-    if(!bg) return;
-    /* اگر در برگهٔ فعالیت شخصی انتخاب شده، کارت‌ها همان شخص را
-       نشان می‌دهند، نه همهٔ افراد را. */
-    try{
-      const pt = document.getElementById('panelTasks');
-      const tw = (document.getElementById('taskWho') || {}).value;
-      if(pt && !pt.hidden && tw && String(tw).trim()) deckWho = String(tw).trim();
-    }catch(e){}
-    if(!deckWho && deckMineFirst() && !deckMineOnly()) deckWho = activeUserName();
-    deckItems = deckBuild(true);
-    deckRender();
-    deckWantCards = false;
-    deckEnsureData();
-    bg.hidden = false;
-    document.body.style.overflow = 'hidden';
-    deckMarkSeenToday();
-    deckBadge();
-    deckTouch();
-    deckAutoStart();
-  }
-  /* باز کردن کارت‌ها روی کارتِ یک مورد مشخص (از اعلان‌ها). اگر مورد در
-     کارت‌ها نیست (بسته شده، یا مال شخص دیگری است)، false برمی‌گرداند تا
-     همان مسیر «رفتن به مورد» اجرا شود. */
+  /* نوار پایین: کار اصلی همین مورد، «بعداً» و قبلی و بعدی. دکمه‌ها همان دکمه‌های کارت‌اند و شنونده‌شان خود کارت است */
+  const CKQ_ADV = '[data-ckdst], [data-rvdid], [data-ckdmn], [data-ckdlt], [data-rfopen], [data-pay], [data-cka="done"], [data-cka="ok"]';
+  const ckqSig = D => D.k ? [D.rv, D.cx, D.full, D.k === 'minute' && mnDone(D.r), admNotify(D.k, D.r), D.k !== 'design' && ckT(() => Array.from(reviewersDoneOf(D.r)).join(), '')].join('|') : [D.S.cls, D.wait, D.dn].join('|');
+  function ckqFoot(html){
+    const f = ckqBox().querySelector('.ckq-b') || ckqBox().querySelector('.ckq-c').appendChild(Object.assign(document.createElement('div'), {className: 'ckq-b'})), t = document.createElement('template'); t.innerHTML = html; const N = ckqGet(ckq.cur) || {}, B = Array.from(t.content.querySelectorAll('.ckd-bs > *')), nx = deskNext(ckq.ids || [], ckq.cur);
+    const p = B.find(b => b.matches('.pr')); if(p && nx && p.matches('[data-ckdst], [data-rvdid], [data-ckdmn], [data-ckdlt], [data-cka="done"], [data-cka="ok"]')) p.insertAdjacentHTML('beforeend', '<span class="ckq-nx"> و مورد بعدی</span>');
+    uiPaint(f, '<div class="ckq-bs">' + B.map(b => b.outerHTML).join('') + (N.id && N.tab !== 'done' && N.tab !== 'b-mgr' ? ckq.later[N.id] ? ckBtn('برگشت به فهرست', ckqAt('unlt')) : ckBtn('بعداً', ckqAt('menu', 'lt') + ' aria-haspopup="menu"') : '') + '<div class="ckq-mu up" role="menu" data-ckqm="lt"' + ckqHid('lt') + '>' + CKQ_LTR.map(([n, s]) => '<button type="button" role="menuitem"' + ckqAt('lt', n) + '><span>' + s + '</span><em>' + ckDay(deskLaterDay(todayShamsi(), n)) + '</em></button>').join('') + '</div></div><span class="ckq-n"></span>'); ckqNav(); }
+  function ckqNav(){ const i = ckq.ids.indexOf(ckq.cur), n = ckq.ids.length; ckqBox().querySelectorAll('.ckq-n').forEach(e => uiPaint(e, ckqIb('caret-right', 'مورد قبلی', ckqAt('step', -1) + (i > 0 ? '' : ' disabled')) + '<small>' + (i < 0 ? '' : toFa(i + 1) + ' از ' + toFa(n)) + '</small>' + ckqIb('caret-left', 'مورد بعدی', ckqAt('step', 1) + (i < n - 1 ? '' : ' disabled')))); }
+  function ckqStep(d){ const i = ckq.ids.indexOf(ckq.cur), id = ckq.ids[i < 0 ? 0 : i + d]; if(id) ckqShow(id, d > 0 ? 'next' : 'prev'); }
+
+  /* موردی که سند و فعالیت ندارد: گزارش روزانهٔ ثبت‌نشده، مانعی که در گزارش‌ها آمده */
+  function ckqPlain(N){ const x = N.x, m = x.cat === 'missing', W = N.who;
+    return '<div class="ckq-c"><div class="ckq-h"><div class="ckc-t"><span class="ckc-av">' + (DECK_CAT_ICON[N.cat] || icon('cards')) + '</span><div class="ckc-n"><h2>' + esc(N.t) + '</h2><small>' + esc(ckqGrp(N.cat).t || '') + '</small></div></div></div><div class="ckc-b"><div class="ckc-m">' + (ckqMsg(x) ? '<section>' + ckH(m ? 'چه چیزی کم است' : 'شرح') + '<p class="ckd-tx">' + esc(ckqMsg(x)) + '</p></section>' : '')
+      + (W.length ? '<section>' + ckH(m ? 'گزارش با' : N.cat === 'n-blk' ? 'گزارش‌کننده' : 'مسئول') + W.map(n => ckPp(ckpAv(n), '<button type="button" class="cka-a"' + ckqAt('prof', n) + '>' + esc(n) + '</button>', esc(ckT(() => roleOf(n), '')))).join('') + '</section>' : '') + '</div></div></div>'; }
+  function ckqPlainB(N){ const x = N.x, me = nameKey(activeUserName()), o = N.who.find(n => nameKey(n) !== me), g = x.goto && x.goto.id, L = [];
+    if(x.cat === 'missing' && N.mine) L.push(ckBtn('نوشتن گزارش', ckqAt('out'), 1)); else if(g) L.push(ckBtn(x.cat === 'missing' ? 'گزارش آن روز' : 'رفتن به مورد', ckqAt('out'), !o)); else if(N.cat === 'n-blk') L.push(ckBtn('همهٔ مانع‌ها', ckqAt('iss'), !o));
+    if(o) L.unshift(ckBtn('یادآوری', ckqAt('rem1'), 1)); return '<span class="ckd-bs">' + L.join('') + '</span>'; }
+
+  /* ---- پس از ثبت ---- */
+  const CKQ_SAY = {r: 'برگردانده شد', y: 'ثبت شد'};
+  function ckqDone(a, D){ if(!ckqOn()) return; const N = a.N, nx = deskNext(ckq.ids, a.id), stay = ckq.cur !== a.id;
+    ckqLoad(); ckq.fin = [{N, s: D.k ? D.k === 'minute' ? 'انجام شد' : /^رد/.test(D.rv) ? CKQ_SAY.r : D.full ? 'پرداخت شد' : esc(D.rv) || CKQ_SAY.y : D.wait ? 'منتظر تأیید' : 'انجام شد', undo: D.k ? D.k === 'minute' && mnDone(D.r) && {k: 'doc', id: D.key} : !D.wait && !a.app && {k: 'tsk', id: D.id, was: a.was, p: a.p}}].concat(ckq.fin.filter(f => f.N.id !== N.id)).slice(0, 6);
+    ckqPaint(); if(!stay) ckqShow(ckqGet(nx) ? nx : (ckq.ids.find(i => i !== a.id) || ''), 'next'); }
+  async function ckqUndo(i, b){ const f = ckq.fin[i], u = f && f.undo; if(!u) return; b.disabled = true;
+    if(u.k === 'doc'){ const D = ckdData(u.id); await ckdPatch(D, {'انجام شده': false, 'تاریخ تکمیل': ''}, null, 'برگشت'); if(mnDone(D.r)) return ckqPaint(1); }
+    else{ const D = cktData(u.id); await cktSet(D, u.was === 'doing' ? 'doing' : 'todo', null, 'برگشت'); if(taskStatus(D.r).cls === 'done') return ckqPaint(1); if(!D.note && u.p != null) await ckT(() => tpSet(u.id, u.p)); }
+    ckq.fin.splice(i, 1); ckqLoad(); ckqPaint(); ckqShow(ckqGet(f.N.id) ? f.N.id : ckq.cur); }
+  function ckqPut(ids, n){ const m = ckqLt(), d = deskLaterDay(todayShamsi(), n); ids.forEach(id => { const N = ckqGet(id), g = N && N.x.goto; m[id] = d;
+      /* هشدار امروزِ همین مورد هم بسته می‌شود */
+      if(g && g.id && N.k) ckT(() => { const s = alertOffSet(); s.add(String(g.id)); localStorage.setItem(alertKey(), JSON.stringify(Array.from(s))); }); if(N && N.x.fid) ckT(() => feedMarkSeen([N.x.fid])); });
+    const nx = deskNext(ckq.ids, ckq.cur, new Set(ids)), move = ids.includes(ckq.cur); ckqLt(m); ckqLoad(); ckqPaint(); shrToast((ids.length > 1 ? toFa(ids.length) + ' مورد' : 'این مورد') + ' ' + ckDay(d) + ' دوباره بالا می‌آید'); if(move) ckqShow(ckqGet(nx) ? nx : '', 'next'); if(move && !nx) ckqInner(false); }
+
+  /* یادآوری: هر نفر یک پیام با همهٔ کارهایش می‌گیرد */
+  async function ckqRemind(L){
+    const R = deskRemind(L, nameKey, nameKey(activeUserName())); if(!R.length) return shrToast('این کارها نزد خود شماست');
+    const one = R.length === 1 && R[0].items.length === 1 ? R[0].items[0] : null, q = await askForm('یادآوری', {sub: one ? one.t : R.map(r => r.who + (r.items.length > 1 ? ' (' + toFa(r.items.length) + ' مورد)' : '')).join('، '), kind: 'area', label: 'متن پیام', need: 1, ok: R.length > 1 ? 'فرستادن به ' + toFa(R.length) + ' نفر' : 'فرستادن', v: one ? one.x.cat === 'missing' ? 'گزارش روزانه ثبت نشده است؛ لطفاً ثبتش کنید.' : 'لطفاً وضعیت این مورد را به‌روز کنید.' : 'لطفاً وضعیت این کارها را به‌روز کنید.'}); if(!q) return;
+    let n = 0; for(const r of R){ const to = r.who === 'کارفرما' ? ckT(() => empHolderNames()[0], '') || r.who : r.who, a = r.items[0], g = a.x.goto || {}, many = r.items.length > 1; try{ if(await nudgeTo(to, 'تلنگر', many ? toFa(r.items.length) + ' کار باز' : a.t, q.v + (many ? '\n' + r.items.map(x => '• ' + x.t).join('\n') : ''), many || a.x.cat === 'missing' ? '' : g.id || '')) n++; }catch(e){} }
+    ckT(() => invalidateNudges()); if(!n) return showDialog('err', 'یادآوری نرفت', lastServerError || 'اتصال را بررسی کنید و دوباره بزنید.'); shrToast(n < R.length ? 'برای ' + toFa(n) + ' از ' + toFa(R.length) + ' نفر رفت' : 'یادآوری فرستاده شد'); if(ckq && ckq.sel){ ckq.sel = null; ckqPaint(); } }
+  /* کارهای انتخاب‌شده‌ای که با «انجام شد» بسته می‌شوند: فعالیت و بند صورتجلسه، اگر خود کاربر اجازه‌اش را دارد */
+  function ckqCan(){ return Array.from(ckq.sel || []).map(ckqGet).filter(Boolean).map(N => { const K = N.tab !== 'done' && ckqKey(N); if(!K) return null; if(K[0] === 'tsk'){ const D = cktData(K[1]); return D && !D.dn && !D.wait && (D.mine || D.ed) ? {N, D} : null; } if(N.k !== 'minute') return null; const D = ckdData(K[1]); return D.ed && !mnDone(D.r) ? {N, D} : null; }).filter(Boolean); }
+  async function ckqBatch(b){ const L = ckqCan(), n = ckq.sel.size; if(!await askConfirm(toFa(L.length) + ' کار انجام شد؟', (L.length < n ? toFa(n - L.length) + ' مورد دیگر سند است و باید در کارت خودش رسیدگی شود. ' : '') + L.slice(0, 4).map(x => x.N.t).join('، ') + (L.length > 4 ? ' و ' + toFa(L.length - 4) + ' مورد دیگر' : ''), 'انجام شد')) return; b.disabled = true; let ok = 0;
+    for(const {N, D} of L){ const was = D.k ? '' : D.S.cls, p = D.p; if(D.k) await ckdPatch(D, {'انجام شده': true, 'تاریخ تکمیل': todayShamsi()}, null, ''); else await cktSet(D, 'done', null, ''); if(D.k ? !mnDone(D.r) : taskStatus(D.r).cls !== 'done') break; ok++; ckq.fin = [{N, s: 'انجام شد', undo: D.k ? {k: 'doc', id: D.key} : {k: 'tsk', id: D.id, was, p}}].concat(ckq.fin).slice(0, 6); }
+    if(ok) shrToast(toFa(ok) + ' کار انجام شد'); ckq.sel = null; ckqLoad(); ckqPaint(); if(!ckqGet(ckq.cur)) ckqShow(ckqPh() ? '' : ckq.ids[0]); }
+
+  /* ---- باز، بسته و تازه شدن ---- */
+  function ckqRefill(){ if(!ckqOn()) return; ckqLoad(); ckqPaint(); const N = ckqGet(ckq.cur); if(!N && !ckq.cur && !ckqPh() && ckq.ids.length) return ckqShow(ckq.ids[0]); if(ckc && ckc.host){ ckdSync(); cktSync(); } else if(!N && ckq.cur) ckqShow(ckqPh() ? '' : ckq.ids[0]); }
+  let ckqT = 0; window.deckRefill = () => { clearTimeout(ckqT); ckqT = setTimeout(ckqRefill, 80); };
+  /* o: {id} یا {fid} مورد، {grp} دسته، {all} کارهای همه از فوری‌ها؛ بی‌آن‌ها روی نخستین کار باز می‌شود */
+  function openDeck(o){
+    const m = ckqBox(), me = activeUserName(); o = o && (o.id || o.fid || o.grp || o.all) ? o : {}; if(!m) return;
+    /* در برگهٔ فعالیت شخصی انتخاب شده: کارهای همان شخص */
+    const pt = document.getElementById('panelTasks'), tw = ((document.getElementById('taskWho') || {}).value || '').trim(); if(pt && !pt.hidden && tw) deckWho = tw;
+    if(!deckWho && !deckMineOnly() && deckMineFirst()) deckWho = me;
+    ckq = {tab: 'all', cat: '', q: '', by: ckT(() => upref('deskBy'), '') || 'due', sel: null, cur: '', L: [], ids: [], later: {}, open: {}, lim: {}, fin: [], adv: null, menu: ''}; ckqLoad();
+    const N = (o.id || o.fid) && ckq.L.find(y => y.id === o.id || (o.fid && y.x.fid === o.fid)); if(N){ if(!ckqPool('all').includes(N)) deckWho = ''; if(N.tab === 'b-mgr' || N.tab === 'done') ckq.tab = N.tab; }
+    if(o.all && !deckMineOnly()) deckWho = '';
+    if(o.grp){ if(!ckq.L.some(y => y.cat === o.grp && ckqPool(y.tab).includes(y))) deckWho = ''; const z = ckqGrp(o.grp); ckq.tab = z.news ? 'b-mgr' : z.doneGrp ? 'done' : 'all'; ckq.cat = o.grp; }
+    m.innerHTML = '<div class="ckc ckq" style="--ty:var(--sky)" role="dialog" aria-modal="true" aria-label="کارت‌های فعالیت"><div class="ckc-h" data-ckqtop></div><div class="ckq-m"><div class="ckq-l"><div class="ckq-ft"></div><div class="ckq-r"></div><div class="ckq-sb" hidden></div></div><div class="ckq-d no-sheet-drag"><div class="ckq-pb"><button type="button"' + ckqAt('back') + '>' + icon('caret-right') + 'همهٔ کارها</button><span class="ckq-n"></span></div><div class="ckq-dp"></div></div></div></div>';
+    m.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckT(() => markAlertCards('#adminView')); ckqPaint();
+    if(N) ckqShow(N.id, 'open'); else{ const h = o.all && ckqGroups().find(g => g[0] === 'late'); ckqShow(ckqPh() ? '' : h ? h[2][0].id : ckq.ids[0]); }
+    deckEnsureData(); try{ localStorage.setItem(DECK_SEEN_KEY, todayShamsi()); }catch(e){} deckBadge(); }
+  function closeDeck(left){
+    const m = ckqBox(); if(!m || m.hidden) return; if(ckc && ckc.host) ckc = null; ckq = null; m.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); deckBadge(); if(!left) notifBack(); }
+  /* کارت از فهرست اعلان‌ها باز شده بود: با بستنش اعلان‌ها همان‌جا که بودید دوباره باز می‌شوند */
+  function notifBack(){ const r = window.__notifRet; window.__notifRet = null; if(r && r.until > Date.now()){ window.__notifRetNow = r; setTimeout(() => { const b = document.getElementById('bellBtn'); if(b) b.click(); }, 80); } }
+  /* باز کردن یک مورد از هر جای سامانه. سند و فعالیت کارت خودشان را دارند؛ بقیه روی میز باز می‌شوند.
+     false یعنی پیدا نشد و همان مسیر «رفتن به مورد» اجرا شود */
   function deckOpenAt(kind, id){
-    id = String(id || '');
-    if(!id || id === 'general') return false;
-    try{ if(KIND_LABEL[kind] && window.sbRecent){ const r = admRowById(id, kind); if(r){ const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k2 => exact(r, k2)).find(Boolean) || '';
-      const no = exact(r, 'شماره صورت وضعیت') || exact(r, 'شماره قرارداد') || exact(r, 'شماره نامه') || exact(r, 'شماره مدرک') || '';
-      window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + noFa(no) + ' — ' : '') + (t || noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
-    /* سند دفتر فنی کارت خودش را دارد (docs/doc-card.js) */
+    id = String(id || ''); if(!id || id === 'general') return false;
+    ckT(() => { const r = KIND_LABEL[kind] && window.sbRecent && admRowById(id, kind); if(!r) return; const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k => exact(r, k)).find(Boolean) || '', no = exact(r, 'شماره صورت وضعیت') || exact(r, 'شماره قرارداد') || exact(r, 'شماره نامه') || exact(r, 'شماره مدرک') || '';
+      window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + noFa(no) + ' — ' : '') + (t || noFa(no) || KIND_LABEL[kind])}); });
     if(ckdIs(kind)) return ckdOpen(kind, id);
     if(kind === 'task' && cktOpen(id)) return true;
-    let items = [];
-    try{ deckReindex(); items = deckBuild() || []; }catch(e){ return false; }
-    const meta = new Map(DECK_GROUPS.map(z => [z.g, z]));
-    /* نوع هم باید بخواند؛ وگرنه صورت وضعیت ۱۲ کارت نامه یا فعالیت ۱۲ را باز می‌کرد */
-    const kOk = x => { if(!kind) return true; let k = ''; try{ k = deckKindOf(x); }catch(e){} return !k || k === kind; };
-    const hasId = x => (String((x.goto && x.goto.id) || '') === id && kOk(x))
-      || (kind === 'task' && ((x.genRows || []).some(r => String(r) === id)
-      || (x.genAll || []).some(r => r && String(r.id) === id)));
-    /* کارِ باز اول، بعد خبرها، بعد تمام‌شده‌ها */
-    const rk = x => { const m = meta.get(x.grp) || {}; return m.doneGrp ? 2 : (m.news ? 1 : 0); };
-    const hit = items.filter(hasId).sort((a, b) => rk(a) - rk(b))[0];
-    if(!hit) return false;
-    deckWho = '';
-    openDeck(false);
-    deckBranch = deckBranchOf(hit.grp);
-    deckGrp = hit.grp;
-    const view = deckGrpItems(hit.grp);
-    /* مورد در فهرست این دسته نیست (فیلتر شده): پیش‌تر کارت اول اشتباه باز می‌شد؛ حالا خود سند در صفحهٔ اسناد باز می‌شود */
-    const k = view.findIndex(x => x.fid === hit.fid || hasId(x));
-    if(k < 0){ try{ closeDeck(); }catch(e){} return false; }
-    deckShowCards(k, hit.grp);
-    return true;
-  }
+    const x = (ckT(() => deckBuild(), []) || []).find(y => String((y.goto && y.goto.id) || '') === id && (!kind || [kind, ''].includes(ckT(() => deckKindOf(y), '')))); if(!x) return false; openDeck({fid: x.fid}); return true; }
   window.deckOpenAt = deckOpenAt;
-  function closeDeck(){
-    const bg = document.getElementById('deckModal');
-    if(!bg) return;
-    document.documentElement.classList.remove('deck-over-pf');
-    clearInterval(deckTimer);
-    bg.hidden = true;
-    document.body.style.overflow = '';
-    deckBadge();
-    /* کارت از فهرست اعلان‌ها باز شده بود: با بستنش، اعلان‌ها همان‌جا که بودید دوباره باز می‌شوند */
-    try{ const r = window.__notifRet; window.__notifRet = null;
-      if(r && r.until > Date.now()){ window.__notifRetNow = r; setTimeout(() => { const bb = document.getElementById('bellBtn'); if(bb) bb.click(); }, 80); } }catch(e){}
+
+  /* ---- داده ---- */
+  let deckLoading = false;
+  /* مسیر سریع: یک درخواستِ بستهٔ روز کافی است؛ loadTasks و loadAdmin کارهای اضافه دارند */
+  async function deckPrime(){
+    const blP = loadTaskBlockers().catch(() => {}), needT = !(tasksAll || []).length, needA = !(adminAll || []).length; if(!needT && !needA){ await blP; return; }
+    let b = null; try{ b = await fetchBundle(normDate(dateInput.value) || todayShamsi()); }catch(e){ return; } finally{ blP.then(() => { try{ homeSoon(); }catch(e){} }); }
+    if(!b) return;
+    if(needT){ let all = Array.isArray(b.tasks) ? b.tasks.slice() : []; try{ all = all.concat(adminAsTasks(b.admin) || []); }catch(e){} if(all.length){ tasksAll = all; if(!lastTasks || !lastTasks.all) lastTasks = {all: all}; } }
+    if(needA && b.admin){ const out = []; DOC_LISTS.forEach(([k, kind]) => (b.admin[k] || []).forEach(row => { const x = {kind, row}; if(!docRowOk(x)) return; out.push(x); try{ const id = pick(row, AD.id); if(id) rowMap.setK(kind, id, row); }catch(e){} })); if(out.length) adminAll = out; }
   }
-  /* بازخورد کوتاه روی خود دکمه */
-  function deckDone(btn, txt){
-    const old = btn.textContent;
-    btn.classList.add('ok');
-    btn.textContent = '✓ ' + txt;
-    setTimeout(() => { btn.classList.remove('ok'); btn.textContent = old; }, 1600);
-  }
-  /* دکمهٔ انتخاب‌شده در همان گروه روشن می‌ماند */
-  function dkMarkOn(btn){
-    const g = btn.closest('.dk-gbtns');
-    if(g) Array.from(g.children).forEach(b2 => b2.classList.toggle('on', b2 === btn));
-  }
+  async function deckEnsureData(){
+    if(deckLoading) return; deckLoading = true; try{ await Promise.all([deckPrime(), deckMineOnly() ? null : dkIssLoad()]); }catch(e){} deckLoading = false;
+    if(!commentCache.rows || !commentCache.rows.length) loadComments(false).catch(() => {}); ckqRefill(); if(ckqOn() && !ckq.cur) ckqShow(ckqPh() ? '' : ckq.ids[0]); }
+  /* شمارندهٔ دکمه: کارهای باز خود شخص؛ بعد از اولین باز کردن در روز پنهان می‌شود */
   function deckBadge(){
-    const el = document.getElementById('deckCount');
-    if(!el) return;
-    /* عدد نمی‌نویسیم؛ فقط اگر مورد بحرانی هست، علامت تعجب */
-    let n = 0;
-    try{ n = deckBuild().filter(x => x.level === 'hot').length; }catch(e){}
-    /* علامت روی آیکن کارت‌ها برداشته شد؛ بحرانی‌ها در خود کارت‌ها و خانه پیداست */
-    /* شمارنده: تعداد کارت‌های خود شخص (یا همه برای مدیران)؛ بعد از اولین باز کردن در روز پنهان می‌شود */
-    let seen = ''; try{ seen = localStorage.getItem(DECK_SEEN_KEY) || ''; }catch(e){}
-    let cnt = 0; try{ const me = nameKey(activeUserName()); const L = deckBuild() || [];
-      /* برای همه: فقط کارهای باز خود شخص (دستش است، مسئولش است یا در بررسی‌اش است) */
-      const meta = new Map(DECK_GROUPS.map(g => [g.g, g]));
-      cnt = L.filter(x => { const m = meta.get(x.grp) || {}; if(m.news || m.doneGrp) return false;
-        return [].concat(x.whos || [], x.who || [], x.owner || [], x.avatars || []).some(w => w && nameKey(w) === me); }).length; }catch(e){}
-    const show = cnt > 0 && seen !== todayShamsi();
-    el.hidden = !show; if(show) el.textContent = cnt > 99 ? '۹۹+' : toFa(cnt);
-    el.parentNode && (el.parentNode.title = n ? 'کارت‌های فعالیت — ' + toFa(n) + ' مورد بحرانی' : 'کارت‌های فعالیت');
-  }
-  /* کاربرانی که مدیر نیستند، کارت‌ها را اول با کارهای خودشان می‌بینند */
-  function deckMineFirst(){
-    try{ if(isAdminUser()) return false; }catch(e){}
-    try{ return !can('deck.allFirst'); }catch(e){ return true; }
-  }
-  /* یک بار در هر روز، پس از بالا آمدن اطلاعات، خودش باز می‌شود */
-  /* ترجیحات «شروع کار»: صفحهٔ آغاز و کارت‌های روزانه. بعد از ورود و
-     رسیدن داده، فقط یک بار. */
+    const el = document.getElementById('deckCount'); if(!el) return; const L = ckT(() => deckBuild(), []) || [], me = nameKey(activeUserName()); let seen = ''; try{ seen = localStorage.getItem(DECK_SEEN_KEY) || ''; }catch(e){}
+    const hot = L.filter(x => x.level === 'hot').length, n = L.filter(x => { const m = ckqGrp(x.grp); return !m.news && !m.doneGrp && [].concat(x.whos || [], x.who || [], x.owner || [], x.avatars || []).some(w => w && nameKey(w) === me); }).length, show = n > 0 && seen !== todayShamsi();
+    el.hidden = !show; if(show) el.textContent = n > 99 ? '۹۹+' : toFa(n); if(el.parentNode) el.parentNode.title = hot ? 'کارت‌های فعالیت، ' + toFa(hot) + ' مورد فوری' : 'کارت‌های فعالیت'; }
+  /* کاربرانی که مدیر نیستند، اول کارهای خودشان را می‌بینند */
+  function deckMineFirst(){ try{ if(isAdminUser()) return false; }catch(e){} try{ return !can('deck.allFirst'); }catch(e){ return true; } }
+  /* ترجیحات «شروع کار»: صفحهٔ آغاز و باز شدن خودکار کارت‌ها، روزی یک بار پس از رسیدن داده */
   (function upStartup(){
     let tries = 0, tabDone = false;
-    const tick = () => {
-      tries++;
-      const who = (typeof activeUserName === 'function') && activeUserName();
-      const ix = document.documentElement.classList.contains('ix-open');
-      if(who && !ix && !tabDone){
-        tabDone = true;
-        try{
-          const st = window.upref ? window.upref('start') : 'home';
-          const ph = document.getElementById('panelHome');
-          if(st && st !== 'home' && ph && !ph.hidden) switchTab(st);
-        }catch(e){}
-      }
-      const ready = (adminAll || []).length || (tasksAll || []).length;
-      if(tabDone && ready){
-        try{ if(window.upref && window.upref('deck')) setTimeout(deckAutoOpen, 600); }catch(e){}
-        return;
-      }
-      if(tries < 60) setTimeout(tick, 500);
-    };
+    const tick = () => { tries++; const who = activeUserName(), ix = document.documentElement.classList.contains('ix-open');
+      if(who && !ix && !tabDone){ tabDone = true; try{ const st = upref('start'), ph = document.getElementById('panelHome'); if(st && st !== 'home' && ph && !ph.hidden) switchTab(st); }catch(e){} }
+      if(tabDone && ((adminAll || []).length || (tasksAll || []).length)){ if(upref('deck')) setTimeout(deckAutoOpen, 600); return; }
+      if(tries < 60) setTimeout(tick, 500); };
     setTimeout(tick, 900);
   })();
-  async function deckAutoOpen(){
-    let last = '';
-    try{ last = localStorage.getItem(DECK_SEEN_KEY) || ''; }catch(e){}
-    if(last === todayShamsi()) { deckBadge(); return; }
-    if(!activeUserName()){ return; }
-    const items = deckBuild();
-    if(!items.length){ deckBadge(); return; }
-    openDeck();
-  }
+  function deckAutoOpen(){ let last = ''; try{ last = localStorage.getItem(DECK_SEEN_KEY) || ''; }catch(e){} if(last === todayShamsi()) return deckBadge(); if(!activeUserName()) return; if(deckBuild().length) openDeck(); else deckBadge(); }
 
-  (function deckInit(){
-    const bg = document.createElement('div');
-    bg.className = 'modal-bg dk-bg';
-    bg.id = 'deckModal';
-    bg.hidden = true;
-    bg.innerHTML = '<div class="modal dk-modal" role="dialog" aria-modal="true" aria-label="کارت‌های فعالیت"><div class="dk-head"><span class="ict dk-hic h-blue" aria-hidden="true">' + icon('cards') + '</span>'
-      /* نوار پایین در نمای کارت‌ها حذف شد؛ «دسته‌ها» = فلش برگشت سربرگ، «فهرستی» = آیکن کنار بستن، قبلی/بعدی دو طرف شمارنده (کارت با کشیدن هم عوض می‌شود)؛ «دیدن مورد» همان آیکن گوشهٔ کارت است */
-      +   '<button type="button" class="dk-hb dk-hback" data-dk-cats="1" aria-label="دسته‌ها" title="دسته‌ها">' + icon('caret-right') + '</button><span class="dk-htx"><b>کارت‌های فعالیت</b><span class="dk-hnav"><button type="button" class="dk-hn" data-dk-prev="1" aria-label="قبلی" title="قبلی">' + icon('caret-right') + '</button><span class="dk-pos" id="deckPos"></span><button type="button" class="dk-hn" data-dk-next="1" aria-label="بعدی" title="بعدی">' + icon('caret-left') + '</button></span></span><button type="button" class="dk-hb dk-hlist" data-dk-list="1" aria-label="نمای فهرستی" title="نمای فهرستی">' + icon('list-bullets') + '</button><button type="button" class="x" data-dk-close="1" aria-label="بستن">' + icon('x') + '</button></div><div class="dk-cats" id="deckCats"></div><div class="dk-tabs" id="deckTabs"></div><div class="dk-dots" id="deckDots"></div><div class="dk-list" id="deckList"></div><div class="dk-track" id="deckTrack"></div><div class="dk-foot"><button type="button" class="mini go dk-open" data-dk-opensel="1">دیدن مورد</button><button type="button" class="mini dk-catsbtn" data-dk-cats="1">دسته‌ها</button><button type="button" class="mini dk-back" data-dk-list="1">دیدن فهرستی</button><button type="button" class="mini dk-cardsbtn" data-dk-cardsback="1">بازگشت به کارت‌ها</button><span class="dk-nav"><button type="button" class="dk-arrow" data-dk-prev="1" aria-label="قبلی" title="قبلی">' + icon('caret-right') + '</button><button type="button" class="dk-arrow" data-dk-next="1" aria-label="بعدی" title="بعدی">' + icon('caret-left') + '</button></span><button type="button" class="mini go dk-closebtn" data-dk-close="1">بستن</button></div></div>';
-    document.body.appendChild(bg);
-
-    const track = () => document.getElementById('deckTrack');
-    bg.addEventListener('click', async e => {
-      if(e.target === bg){ closeDeck(); return; }
-      if(e.target.closest('[data-dk-close]')){ closeDeck(); return; }
-      const dhb = e.target.closest('[data-dh-b]');
-      if(dhb){ deckHubB = dhb.dataset.dhB; deckShowCats(true); const bx = document.querySelector('#deckCats .dh-box'); if(bx){ bx.classList.remove('dh-fade'); void bx.offsetWidth; bx.classList.add('dh-fade'); } return; }
-      const dw = e.target.closest('[data-dh-who]');
-      if(dw){ deckWho = dw.dataset.dhWho === 'me' ? activeUserName() : ''; deckShowCats(); return; }
-      const cat = e.target.closest('[data-dk-cat]');
-      if(cat){
-        const g0 = cat.dataset.dkCat;
-        /* کپسول دستهٔ اصلی: به زیردسته‌هایش می‌رود، نه مستقیم به کارت‌ها */
-        if(String(g0).indexOf('b-') === 0){
-          if(!deckBranchAll(g0).length) return;
-          deckBranch = g0;
-          deckShowCats();
-          return;
-        }
-        if(!deckGrpItems(g0).length) return;
-        deckBranch = deckBranchOf(g0);
-        /* همه‌جا (دسکتاپ هم) یکراست کارت‌های اسلایدی؛ فهرست با «دیدن فهرستی» */
-        deckShowCards(0, g0);
-        return;
-      }
-      const tab = e.target.closest('[data-dk-tab]');
-      if(tab){ deckBranch = deckBranchOf(tab.dataset.dkTab); deckShowCards(0, tab.dataset.dkTab); return; }
-      if(e.target.closest('[data-dk-popen]')){
-        const wrap = document.getElementById('deckPeopleWrap');
-        if(wrap){
-          wrap.hidden = !wrap.hidden;
-          if(!wrap.hidden) setTimeout(deckArrowState, 30);
-        }
-        return;
-      }
-      const ps = e.target.closest('[data-dk-pscroll]');
-      if(ps){
-        const lst = document.getElementById('deckPeople');
-        if(lst){
-          const dir = +ps.dataset.dkPscroll;   // ۱ راست، ‎-۱ چپ
-          const rtl = getComputedStyle(lst).direction === 'rtl';
-          lst.scrollBy({left: (rtl ? dir : -dir) * Math.round(lst.clientWidth * 0.7),
-            behavior:'smooth'});
-          setTimeout(deckArrowState, 380);
-        }
-        return;
-      }
-      const pw = e.target.closest('[data-dk-who]');
-      if(pw){
-        deckWho = pw.dataset.dkWho || '';
-        deckView = deckGrpItems(deckGrp);
-        deckIdx = 0;
-        if(deckMode === 'list') deckShowList(deckGrp);
-        else deckShowCards(0, deckGrp);
-        // فهرست افراد باز می‌ماند تا بتوان بین آن‌ها جابه‌جا شد
-        const wrap2 = document.getElementById('deckPeopleWrap');
-        if(wrap2) wrap2.hidden = false;
-        return;
-      }
-      if(e.target.closest('[data-dk-cats]')){ deckShowCats(); return; }
-      if(e.target.closest('[data-dk-cardsback]')){ deckShowCards(deckSel || 0, deckGrp); return; }
-      const op = e.target.closest('[data-dk-open]');
-      if(op){
-        const one = e.target.closest('.dk-rgo');
-        deckSel = +op.dataset.dkOpen;
-        if(one){ deckShowCards(deckSel); return; }
-        const lst = document.getElementById('deckList');
-        if(lst) lst.querySelectorAll('.dk-row').forEach((c2, k2) => c2.classList.toggle('sel', k2 === deckSel));
-        return;
-      }
-      if(e.target.closest('[data-dk-opensel]')){
-        /* روی کارت‌ها: «دیدن مورد» یعنی رفتن به خودِ سند همین کارت */
-        if(deckMode === 'cards'){ const x = deckView[deckIdx]; const gb = document.querySelector('#deckTrack .dk-card [data-dk-go="' + deckIdx + '"]');
-          if(gb){ gb.click(); return; } if(x && x.goto && x.goto.id){ closeDeck(); try{ gotoAdminItem(x.goto.kind, x.goto.id, x.goto.who, true); }catch(err){} } return; }
-        deckShowCards(deckSel || 0); return; }
-      if(e.target.closest('[data-dk-list]')){ deckShowList(deckGrp); return; }
-      if(e.target.closest('[data-dk-next]')){ deckGo(deckIdx + 1); return; }
-      if(e.target.closest('[data-dk-prev]')){ deckGo(deckIdx - 1); return; }
-      const dot = e.target.closest('[data-dk-dot]');
-      if(dot){ deckGo(+dot.dataset.dkDot); return; }
-      deckTouch();
-      /* تغییر وضعیت فعالیت */
-      const ts = e.target.closest('[data-dk-task]');
-      if(ts){
-        const x = deckView[+ts.dataset.dkI];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          try{
-            setTaskStatus(id, ts.dataset.dkTask);
-            await commitTasks({quiet:true});
-            deckDone(ts, 'ثبت شد');
-          }catch(err){ showDialog('warn','ثبت نشد', friendlyErr(err)); }
-        }
-        return;
-      }
-      /* تسویهٔ صورت وضعیت */
-      const pb = e.target.closest('[data-dk-pay]');
-      if(pb){
-        const x = deckView[+pb.dataset.dkPay];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          const row = (adminAll || []).map(a => a.row).find(r => String(pick(r,AD.id)) === String(id));
-          const vals = {'وضعیت پرداخت':'پرداخت شده', 'تاریخ پرداخت': todayShamsi()};
-          if(row && moneyNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(moneyNum(pick(row,AD.sAmount)));
-          pb.disabled = true;
-          const ok = await sendAction({action:'update', target:'statement', id:id, values: vals});
-          pb.disabled = false;
-          if(ok){ deckDone(pb, 'تسویه شد'); }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* بند صورتجلسه */
-      const bb = e.target.closest('[data-dk-band]');
-      if(bb){
-        const x = deckView[+bb.dataset.dkBand];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          bb.disabled = true;
-          const ok = await sendAction({action:'update', target:'minute', id:id,
-            values:{'انجام شده':'true', 'تاریخ انجام': todayShamsi()}});
-          bb.disabled = false;
-          if(ok){ deckDone(bb, 'انجام شد'); }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* ثبت نظر از روی کارت */
-      const cb = e.target.closest('[data-dk-cm]');
-      if(cb){
-        const i2 = +cb.dataset.dkCm;
-        const x = deckView[i2] || deckItems[i2];
-        const ta = document.querySelector('.dk-cmin[data-dk-i="' + i2 + '"]');
-        const txt = ta ? ta.value.trim() : '';
-        if(!txt){ if(ta) ta.focus(); return; }
-        const me = activeUserName();
-        const g = x.goto || {};
-        cb.disabled = true;
-        const ok = await nudgeTo((x.who && nameKey(x.who) !== nameKey(me)) ? x.who : '', COMMENT_KIND, String(g.kind || 'task') + CM_SEP + '' + CM_SEP + (x.title || ''), txt, g.id, {from: me});
-        cb.disabled = false;
-        if(ok){
-          if(ta) ta.value = '';
-          deckDone(cb, 'ثبت شد');
-          /* همان لحظه در بالای فهرست نظرها دیده شود (بدون انتظار برای
-             دریافت دوبارهٔ نظرها از سرور). */
-          try{
-            const row = {};
-            row[N.id[0]]     = 'tmp-' + Date.now();
-            row[N.kind[0]]   = COMMENT_KIND;
-            row[N.from[0]]   = me;
-            row[N.to[0]]     = (x.who && nameKey(x.who) !== nameKey(me)) ? x.who : '';
-            row[N.itemId[0]] = g.id;
-            row[N.title[0]]  = String(g.kind || 'task') + CM_SEP + '' + CM_SEP + (x.title || '');
-            row[N.msg[0]]    = txt;
-            row[N.time[0]]   = new Date().toISOString();
-            if(!commentCache || !commentCache.rows) commentCache = {t: Date.now(), rows: []};
-            commentCache.rows = commentCache.rows.concat([row]);
-            if(typeof cmIndex !== 'undefined' && cmIndex && cmIndex.set) cmIndex = null;
-            const card = cb.closest('.dk-card');
-            const box  = card && card.querySelector('.dk-cmlist');
-            if(box){
-              const html = deckCommentsHtml(x, i2);
-              box.outerHTML = html;
-              const fresh = card.querySelector('.dk-cmlist .dk-cmrow');
-              if(fresh){
-                fresh.classList.add('dk-new');
-                setTimeout(() => fresh.classList.remove('dk-new'), 1800);
-              }
-            }
-          }catch(e3){}
-          if(typeof invalidateNudges === 'function') invalidateNudges();
-        }else showDialog('warn','ثبت نظر انجام نشد', lastServerError || 'اتصال برقرار نشد.');
-        return;
-      }
-      const eh = e.target.closest('[data-dk-eopen]');
-      if(eh){
-        const bd = eh.parentElement.querySelector('.dk-ebody') || (eh.closest('.dk4') && eh.closest('.dk4').querySelector(':scope > .dk-ebody'));
-        if(bd){
-          bd.hidden = !bd.hidden;
-          eh.classList.toggle('open', !bd.hidden);
-          const ar = eh.querySelector('.dk-ear');
-          if(ar) ar.textContent = bd.hidden ? '▾' : '▴';
-          /* باز شدن پایین کارت زیر نوار پایین گم می‌شد: بدنه در دید آورده می‌شود */
-          if(!bd.hidden) requestAnimationFrame(() => { try{ bd.scrollIntoView({block:'nearest', behavior:'auto'}); }catch(err){} });
-        }
-        return;
-      }
-      /* کپسول نوع مانع */
-      const kb = e.target.closest('[data-dk-blk]');
-      if(kb){
-        const x = deckView[+kb.dataset.dkBlk];
-        const row = deckRowOf(x, 'task');
-        const id = x && x.goto && x.goto.id;
-        if(id && row){
-          const cur = new Set((typeof blockersOf === 'function') ? blockersOf(row) : []);
-          const v = kb.dataset.v;
-          if(cur.has(v)) cur.delete(v); else cur.add(v);
-          kb.classList.toggle('on', cur.has(v));
-          kb.disabled = true;
-          const ok = await sendAction({action:'taskUpdate', id:id,
-            values:{'نوع مانع': Array.from(cur).join('، ')}});
-          kb.disabled = false;
-          if(ok){ deckDone(kb, ''); if(typeof loadTasks === 'function'){ tasksLoaded = false; loadTasks(); } }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* ثبت شرح مانع */
-      const bt = e.target.closest('[data-dk-blktx]');
-      if(bt){
-        const i3 = bt.dataset.dkBlktx;
-        const x = deckView[+i3];
-        const inp = document.querySelector('.dk-blktxt[data-dk-i="' + i3 + '"]');
-        const id = x && x.goto && x.goto.id;
-        if(id && inp){
-          bt.disabled = true;
-          const ok = await sendAction({action:'taskUpdate', id:id,
-            values:{'موانع فعلی': inp.value.trim()}});
-          bt.disabled = false;
-          if(ok){ deckDone(bt, 'ثبت شد'); if(typeof loadTasks === 'function'){ tasksLoaded = false; loadTasks(); } }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* تیکِ کنار عکس هر مسئول بررسی */
-      const tk = e.target.closest('[data-dk-rvtick]');
-      if(tk){
-        const who = tk.dataset.dkRvtick, kind = tk.dataset.kind, id = tk.dataset.id;
-        const hit = deckGet(id, kind);
-        const row = hit ? hit.row : null;
-        if(!row) return;
-        const cur = reviewersOf(row).filter(n => reviewersDoneOf(row).has(nameKey(n)));
-        const on = cur.some(n => nameKey(n) === nameKey(who));
-        const next = on ? cur.filter(n => nameKey(n) !== nameKey(who)) : cur.concat([who]);
-        tk.disabled = true;
-        const ok = (!on && window.rvSaveDone && kind !== 'task') ? await window.rvSaveDone(kind, id, row, next)
-          : await sendAction({action:'update', target:kind, id:id, values:{'rvDone': next.join('|')}});
-        tk.disabled = false;
-        if(ok){
-          row['rvDone'] = next.join('|');
-          tk.classList.toggle('on', !on);
-          const chip = tk.closest('.dk-rvn'); if(chip) chip.classList.toggle('ok', !on);
-        }else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        return;
-      }
-      /* «انجام دادم» نوار گردش سند (rfb-did) داخل کارت: پیش‌تر در کارت‌ها هیچ کاری نمی‌کرد */
-      const rfd = e.target.closest('[data-rvdid]');
-      if(rfd){
-        e.stopPropagation();
-        const id = rfd.dataset.rvdid, kind = rfd.dataset.rvkind;
-        const hit = deckGet(id, kind); let row = hit ? hit.row : null;
-        if(!row){ try{ const a0 = (adminAll || []).find(a => a && a.kind === kind && String(a.id) === String(id)); row = a0 ? a0.row : null; }catch(er){} }
-        if(!row || !window.rvSaveDone) return;
-        const me2 = activeUserName();
-        const names = String(row['rvDone'] || pick(row, AD.rvDone) || '').split('|').map(x => x.trim()).filter(Boolean);
-        if(!names.some(n => nameKey(n) === nameKey(me2))) names.push(me2);
-        const html0 = rfd.innerHTML; rfd.disabled = true; rfd.textContent = '…';
-        const ok = await window.rvSaveDone(kind, id, row, names);
-        if(ok){ row['rvDone'] = names.join('|'); deckDone(rfd, 'ثبت شد'); }
-        else { rfd.disabled = false; rfd.innerHTML = html0; }
-        return;
-      }
-      /* «انجام دادم»: نام من به فهرست تأییدکنندگان اضافه می‌شود */
-      const rd = e.target.closest('[data-dk-rvdone]');
-      if(rd){
-        const x = deckView[+rd.dataset.dkRvdone];
-        const kind = deckKindOf(x);
-        const row = deckRowOf(x, kind);
-        const id = x && x.goto && x.goto.id;
-        if(id && row){
-          const me2 = activeUserName();
-          const done = Array.from(reviewersDoneOf(row));
-          const names = reviewersOf(row).filter(n => done.indexOf(nameKey(n)) !== -1);
-          if(!names.some(n => nameKey(n) === nameKey(me2))) names.push(me2);
-          rd.disabled = true;
-          /* همان مسیر دفتر فنی: آخرین تأییدکننده فرم «سپردن به نفر بعد» را می‌بیند */
-          const useRv = !!window.rvSaveDone && kind !== 'task';
-          const ok = useRv ? await window.rvSaveDone(kind, id, row, names)
-            : await sendAction({action:'update', target:kind, id:id, values:{'rvDone': names.join('|')}});
-          rd.disabled = false;
-          if(ok){ row['rvDone'] = names.join('|'); deckDone(rd, 'ثبت شد'); }
-          else if(!useRv) showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* مرحلهٔ رسیدگی */
-      const rb = e.target.closest('[data-dk-rv]');
-      if(rb){
-        const x = deckView[+rb.dataset.dkRv];
-        const kind = deckKindOf(x);
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          rb.disabled = true;
-          const row2 = deckRowOf(x, kind);
-          const vals2 = {'وضعیت رسیدگی': rb.dataset.v};
-          try{ Object.assign(vals2, reviewStamp(kind, row2, rb.dataset.v, '')); }catch(e2){}
-          try{ Object.assign(vals2, stageSideValues(kind, row2, rb.dataset.v)); }catch(e2){}
-          /* نوشتهٔ کادر نظر، پیش‌نویسِ شرح رد می‌شود؛ پنجرهٔ «ثبت رد» بقیه را می‌پرسد و یادداشت رد را خودش می‌فرستد */
-          const cmIn = rb.closest('.dk-card') && rb.closest('.dk-card').querySelector('.dk-cmin');
-          const hint = (RJ_SIDE[rb.dataset.v] && cmIn) ? cmIn.value.trim() : '';
-          const ok = await sendAction({action:'update', target:kind, id:id, values: vals2, __rjHint: hint});
-          if(ok && hint && cmIn) cmIn.value = '';
-          rb.disabled = false;
-          if(ok){ deckDone(rb, 'ثبت شد'); dkMarkOn(rb); }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* وضعیت پرداخت (هر سه حالت) */
-      const p2 = e.target.closest('[data-dk-pay2]');
-      if(p2){
-        const x = deckView[+p2.dataset.dkPay2];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          const row = deckRowOf(x, 'statement');
-          const v = p2.dataset.v;
-          const vals = {'وضعیت پرداخت': v};
-          if(v === 'پرداخت شده'){
-            vals['تاریخ پرداخت'] = todayShamsi();
-            if(row && moneyNum(pick(row,AD.sAmount)) > 0) vals['مبلغ پرداختی'] = String(moneyNum(pick(row,AD.sAmount)));
-          }
-          if(v === 'پرداخت نشده'){ vals['تاریخ پرداخت'] = ''; vals['مبلغ پرداختی'] = ''; }
-          p2.disabled = true;
-          const ok = await sendAction({action:'update', target:'statement', id:id, values: vals});
-          p2.disabled = false;
-          if(ok){ deckDone(p2, 'ثبت شد'); dkMarkOn(p2); }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* تأیید فعالیت ابلاغی */
-      const ab = e.target.closest('[data-dk-appr]');
-      if(ab){
-        const x = deckView[+ab.dataset.dkAppr];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          ab.disabled = true;
-          const ok = await sendAction({action:'taskUpdate', id:id, values:{'تأیید شده':'1'}});
-          ab.disabled = false;
-          if(ok){ deckDone(ab, 'تأیید شد'); if(typeof loadTasks === 'function'){ tasksLoaded = false; loadTasks(); } }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* تلنگر به مسئول */
-      const ndb = e.target.closest('[data-dk-nudge]');
-      if(ndb){
-        const x = deckView[+ndb.dataset.dkNudge];
-        const ta = document.querySelector('.dk-cmin[data-dk-i="' + ndb.dataset.dkNudge + '"]');
-        const txt = (ta && ta.value.trim())
-          || (x.cat === 'missing'
-              ? 'گزارش روزانه ثبت نشده است؛ لطفاً ثبتش کنید.'
-              : 'لطفاً وضعیت این مورد را به‌روز کنید.');
-        ndb.disabled = true;
-        const ok = await nudgeTo(x.who || '', 'تلنگر', x.title || '', txt, (x.goto && x.goto.id) || '');
-        ndb.disabled = false;
-        if(ok){ deckDone(ndb, 'رفت'); if(ta) ta.value = ''; if(typeof invalidateNudges === 'function') invalidateNudges(); }
-        else showDialog('warn','تلنگر نرفت', lastServerError || 'اتصال برقرار نشد.');
-        return;
-      }
-      /* تگ کردن افراد روی نظر */
-      const tg = e.target.closest('[data-dk-tag]');
-      if(tg){
-        const i2 = tg.dataset.dkTag;
-        const bar = document.querySelector('[data-dk-tb="' + i2 + '"]');
-        if(bar){
-          if(bar.hidden){
-            const me2 = activeUserName();
-            bar.innerHTML = listNames().filter(n => nameKey(n) !== nameKey(me2))
-              .map(n => '<button type="button" class="dk-tg" data-dk-tgp="' + esc(n) + '" '
-                + 'data-dk-i="' + i2 + '">' + avatarHtml(n, '', true)
-                + '<span>' + esc(n) + '</span></button>').join('');
-            bar.hidden = false;
-          }else bar.hidden = true;
-        }
-        return;
-      }
-      const tgp = e.target.closest('[data-dk-tgp]');
-      if(tgp){
-        const ta = document.querySelector('.dk-cmin[data-dk-i="' + tgp.dataset.dkI + '"]');
-        if(ta){
-          const at = '@' + tgp.dataset.dkTgp;
-          if(ta.value.indexOf(at) === -1) ta.value = (ta.value ? ta.value.replace(/\s*$/, ' ') : '') + at + ' ';
-          ta.focus();
-        }
-        tgp.classList.add('on');
-        return;
-      }
-      /* دیدن همهٔ نظرها */
-      const ca = e.target.closest('[data-dk-cmall]');
-      if(ca){
-        const x = deckView[+ca.dataset.dkCmall];
-        const id = x && x.goto && x.goto.id;
-        const box = ca.closest('.dk-cmlist');
-        if(box && id){
-          const rows2 = (commentCache.rows || [])
-            .filter(r => String(pick(r,N.itemId)) === String(id))
-            .sort((p1, p2) => String(pick(p1,N.time)).localeCompare(String(pick(p2,N.time))));
-          box.innerHTML = '<span class="dk-cmcap">همهٔ نظرها (' + toFa(rows2.length) + ')</span>'
-            + rows2.slice().reverse().map(r => '<div class="dk-cmrow">'
-                + avatarHtml(pick(r,N.from), '', true)
-                + '<div><b>' + esc(pick(r,N.from) || '') + '</b><span>'
-                + esc(String(cmParts(r).text || pick(r,N.msg) || '')) + '</span>'
-                + '<span class="dk-react">'
-                + (typeof reactOpsHtml === 'function' ? reactOpsHtml(pick(r,N.id)) : '')
-                + '</span></div></div>').join('');
-          box.classList.add('all');
-        }
-        return;
-      }
-      /* ابلاغ سریع قرارداد و نامه */
-      const nb = e.target.closest('[data-dk-notify]');
-      if(nb){
-        const x = deckView[+nb.dataset.dkNotify];
-        const kind = deckKindOf(x);
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          nb.disabled = true;
-          const rowN = deckRowOf(x, kind);
-          const toWho = rowN ? (pick(rowN, AD_OWNER[kind] || AD_OWNER.statement) || '') : '';
-          /* یادداشت خودکار زیر نظرها: این مورد به چه کسی و از سوی چه
-             کسی ابلاغ شد (به‌جای نوشتن این خط روی خودِ کارت). */
-          try{
-            const noteN = 'این مورد به ' + (toWho || '—') + ' توسط ' + (activeUserName() || '—')
-              + ' ابلاغ شد (' + notifyLabel(nb.dataset.v) + ').';
-            if(!autoNoteExists(id, noteN))
-              await nudgeTo(toWho, COMMENT_KIND, String(kind) + CM_SEP + '' + CM_SEP + (x.title || ''), noteN, id);
-          }catch(e2){}
-          const ok = await sendAction({action:'update', target:kind, id:id,
-            values:{'وضعیت ابلاغ': nb.dataset.v, 'تاریخ ارسال': todayShamsi()}});
-          nb.disabled = false;
-          if(ok){ deckDone(nb, 'ثبت شد'); }
-          else showDialog('warn','ثبت نشد', lastServerError || 'اتصال برقرار نشد.');
-        }
-        return;
-      }
-      /* بستن هشدار این مورد برای امروز */
-      const mb = e.target.closest('[data-dk-mute]');
-      if(mb){
-        const x = deckView[+mb.dataset.dkMute];
-        const id = x && x.goto && x.goto.id;
-        if(id){
-          try{
-            const st = alertOffSet(); st.add(String(id));
-            localStorage.setItem(alertKey(), JSON.stringify(Array.from(st)));
-          }catch(err){}
-        }
-        if(x && x.fid){ try{ feedMarkSeen([x.fid]); }catch(err){} }
-        deckDone(mb, 'بسته شد');
-        deckGo(deckIdx + 1);
-        return;
-      }
-      const go = e.target.closest('[data-dk-go]');
-      if(go){
-        const x = deckView[+go.dataset.dkGo];
-        const keepI = deckIdx, keepG = deckGrp;
-        pushNavBack('کارت‌های فعالیت', () => { openDeck(false); try{ deckShowCards(keepI, keepG); }catch(e2){} });
-        closeDeck();
-        if(x && x.goto && x.goto.id){
-          try{ await gotoAdminItem(x.goto.kind, x.goto.id, x.goto.who, true); }catch(err){}
-        }
-        return;
-      }
-    });
-    // اسکرول افقی: شمارنده و نقطه‌ها با کارتِ روی صفحه هماهنگ می‌مانند
-    bg.addEventListener('scroll', () => {}, true);
-    ['touchstart','pointerdown','wheel','keydown'].forEach(ev =>
-      bg.addEventListener(ev, deckTouch, {passive:true}));
-    /* زدن روی نیمهٔ راست = مورد قبلی، نیمهٔ چپ = مورد بعدی */
-    bg.addEventListener('click', e => {
-      const card = e.target.closest('.dk-card');
-      if(!card) return;
-      if(e.target.closest('button, textarea, input, a, summary, details, .dk-cmlist, .dk-stats, .dk-dsb')) return;
-      const r = card.getBoundingClientRect();
-      if(e.clientX > r.left + r.width / 2) deckGo(deckIdx - 1);
-      else deckGo(deckIdx + 1);
-    });
-    /* ساخت کارت‌های همسایه فقط بعد از ایستادن اسکرول انجام می‌شود؛
-       جابه‌جایی DOM در میانهٔ اسکرول، خودِ اسکرول را قطع می‌کرد و
-       صفحه قفل می‌شد. */
-    let scrollT = null;
-    const deckSettle = () => { clearTimeout(scrollT); try{ const t = track(); if(!t) return; const before = Array.from(t.children).map(c => c.dataset.dk).join(',');
-        deckFillAround(deckIdx); const after = Array.from(t.children).map(c => c.dataset.dk).join(',');
-        const c = deckEl(deckIdx); if(c && before !== after){ const sb = t.style.scrollSnapType; t.style.scrollSnapType = 'none'; c.scrollIntoView({behavior:'instant', block:'nearest', inline:'center'}); t.style.scrollSnapType = sb; } }catch(err){} };
-    document.addEventListener('scrollend', e => { const t = track(); if(t && e.target === t) deckSettle(); }, true);
-    document.addEventListener('scroll', e => {
-      if(e.target && e.target.id === 'deckPeople'){ deckArrowState(); return; }
-      const t = track();
-      if(!t || e.target !== t) return;
-      /* کارتی که مرکزش به مرکز نوار نزدیک‌تر است، کارت جاری است */
-      const r = t.getBoundingClientRect();
-      const mid = r.left + r.width / 2;
-      let idx = deckIdx, best = Infinity;
-      Array.from(t.children).forEach(c => {
-        if(c.dataset.dk == null) return;
-        const cr = c.getBoundingClientRect();
-        const d = Math.abs((cr.left + cr.width / 2) - mid);
-        if(d < best){ best = d; idx = +c.dataset.dk; }
-      });
-      if(idx !== deckIdx){ deckIdx = idx; deckSyncDots(); }
-      /* فقط بعد از ایستادن کامل اسکرول (نه وسط حرکت چسبیدن): پنجره دوباره چیده و کارت دقیقاً وسط می‌نشیند
-         — پیش‌تر وسط انیمیشن چسبیدن اجرا می‌شد و کارت چند پیکسل کج می‌ماند و لبهٔ کارت کناری پیدا بود */
-      clearTimeout(scrollT);
-      scrollT = setTimeout(deckSettle, 'onscrollend' in window ? 400 : 220);
-    }, true);
-    document.addEventListener('keydown', e => {
-      { const dm = document.getElementById('deckModal'); if(!dm || dm.hidden) return; }
-      if(e.key === 'Escape') closeDeck();
-      if(e.key === 'ArrowLeft') deckGo(deckIdx + 1);
-      if(e.key === 'ArrowRight') deckGo(deckIdx - 1);
-    });
-    const btn = document.getElementById('deckBtn');
-    if(btn) btn.addEventListener('click', openDeck);
-    setTimeout(() => { try{ deckBadge(); }catch(e){} }, 4000);
-    uiSync(deckBadge, 60000, {lazy: true});
+  (function ckqInit(){
+    const m = document.createElement('div'); m.className = 'modal-bg ckc-bg'; m.id = 'deckModal'; m.hidden = true; document.body.appendChild(m);
+    const menus = k => { const was = ckq.menu; ckq.menu = was === k ? '' : k; m.querySelectorAll('[data-ckqm]').forEach(x => { x.hidden = x.dataset.ckqm !== ckq.menu; }); return !!was; };
+    /* پیش از خود دکمه: وضع فعلی نگه داشته می‌شود تا پس از ثبت، رفتن به مورد بعدی معلوم باشد */
+    m.addEventListener('click', e => { const b = e.target.closest('.ckq-b button, .ckq-c .ckc-mu button, .ckq-c .ckd-ch button'); if(!b || !ckc || !ckc.host || !ckq || !b.matches(CKQ_ADV)) return; const D = ckc.D; ckq.adv = {id: ckq.cur, N: ckqGet(ckq.cur) || {id: ckq.cur, t: D.name}, t: Date.now(), sig: ckqSig(D), was: D.S ? D.S.cls : '', p: D.p, app: b.dataset.cka === 'ok'}; }, true);
+    m.addEventListener('click', e => { if(!ckq) return; if(e.target === m || e.target.closest('[data-ckqx]')) return closeDeck(); const b = e.target.closest('[data-ckq]'), i = b ? b.dataset.ckq.indexOf(':') : -1, k = b ? i < 0 ? b.dataset.ckq : b.dataset.ckq.slice(0, i) : '', v = i < 0 ? '' : b.dataset.ckq.slice(i + 1), cur = b && ckqGet(ckq.cur);
+      menus(k === 'menu' ? v : ''); if(!b) return; if(k === 'menu') return;
+      if(k === 'go'){ if(!ckq.sel) return ckqShow(v, 'open'); if(!ckq.sel.delete(v)) ckq.sel.add(v); return ckqPaint(1); }
+      if(k === 'tab' || k === 'who' || k === 'cat'){ if(k === 'tab'){ ckq.tab = v; ckq.cat = ''; ckq.sel = null; } else if(k === 'who') deckWho = v && nameKey(v) === nameKey(deckWho) && nameKey(v) !== nameKey(activeUserName()) ? '' : v; else ckq.cat = v; ckq.lim = {}; ckqPaint(); m.querySelector('.ckq-r').scrollTop = 0; moIn(m.querySelector('.ckq-r'), 'up'); const st = m.querySelector('[data-ckqtop] [aria-selected="true"]'); if(k === 'tab' && st) st.scrollIntoView({block: 'nearest', inline: 'center'}); if(!ckqPh() && !ckq.ids.includes(ckq.cur)) ckqShow(ckq.ids[0]); return; }
+      if(k === 'by'){ ckq.by = v; uprefSet('deskBy', v); return ckqPaint(); } if(k === 'clr'){ ckq.q = ckq.cat = ''; return ckqPaint(); } if(k === 'more'){ ckq.lim[v] = (ckq.lim[v] || 40) + 80; return ckqPaint(1); } if(k === 'fold'){ ckq.open.later = !ckq.open.later; return ckqPaint(1); }
+      if(k === 'sel'){ ckq.sel = ckq.sel ? null : new Set(); return ckqPaint(); } if(k === 'step') return ckqStep(+v); if(k === 'back') return ckqInner(false); if(k === 'undo') return ckqUndo(+v, b);
+      if(k === 'lt') return ckqPut([ckq.cur], +v); if(k === 'unlt'){ const x = ckqLt(); delete x[ckq.cur]; ckqLt(x); ckqLoad(); ckqPaint(); return ckqShow(ckq.cur); }
+      if(k === 'slt'){ const s = Array.from(ckq.sel); ckq.sel = null; return ckqPut(s, 1); } if(k === 'srem') return ckqRemind(Array.from(ckq.sel).map(ckqGet).filter(Boolean)); if(k === 'sdone') return ckqBatch(b);
+      if(k === 'rem') return ckqRemind(ckqGroups().find(g => g[0] === v)[2]); if(k === 'prof') return openContractorProfile(v); if(k === 'rem1') return cur && ckqRemind([cur]); if(k === 'iss'){ ckqLeave(); return window.issOpen && window.issOpen(); }
+      if(k === 'out' && cur){ const g = cur.x.goto; ckqLeave(); gotoAdminItem(g.kind, g.id, g.who, true); } });
+    m.addEventListener('input', e => { if(!e.target.matches('[data-ckqq]')) return; ckq.q = e.target.value.trim(); clearTimeout(ckq.qt); ckq.qt = setTimeout(() => { if(ckqOn()){ ckq.lim = {}; ckqPaint(1); } }, 160); });
+    document.addEventListener('keydown', e => { if(!ckqOn() || ckUnder(m) || document.documentElement.classList.contains('nf-dr')) return; const ty = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]');
+      if(e.key === 'Escape'){ e.stopImmediatePropagation(); const x = m.querySelector('.ckc-mu:not([hidden])'); if(x){ x.hidden = true; return; } if(menus('')) return; if(ty && ty.value && ty.matches('[data-ckqq]')){ ty.value = ''; ckq.q = ''; return ckqPaint(1); } if(ckq.sel){ ckq.sel = null; return ckqPaint(); } if(ckqPh() && m.querySelector('.ckq.open')) return ckqInner(false); return closeDeck(); }
+      if(ty || e.altKey || e.ctrlKey || e.metaKey) return; const d = {ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1}[e.key]; if(d && !(e.key.length > 7 && e.target.closest('[role="tablist"], .ckc-tbs'))){ e.preventDefault(); ckqStep(d); } }, true);
+    const btn = document.getElementById('deckBtn'); if(btn) btn.addEventListener('click', openDeck);
+    setTimeout(() => ckT(deckBadge), 4000); uiSync(deckBadge, 60000, {lazy: true});
   })();
-

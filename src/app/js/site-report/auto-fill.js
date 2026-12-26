@@ -2,8 +2,8 @@
      روی وب، ردیف‌های افقی (افراد، بج دسته‌ها، نوار پرش) با گرفتن و
      کشیدن ماوس هم اسکرول می‌شوند، نه فقط با چرخ یا لمس. */
   (function(){
-    const SEL = '.dk-prow-h, .dk-tabs, .jump-bar, #adminView .gen-people-list, .dk-track,'
-      + ' .kind-caps, .month-caps, .dk-tagbar, .rm-people';
+    const SEL = '.jump-bar, #adminView .gen-people-list,'
+      + ' .kind-caps, .month-caps, .rm-people';
     let el = null, startX = 0, startLeft = 0, moved = false;
     const isScrollable = n => n && n.scrollWidth - n.clientWidth > 4;
     document.addEventListener('pointerdown', e => {
@@ -41,8 +41,8 @@
     /* چرخ ماوس فقط روی ردیف‌های کپسولی افقی کار می‌کند.
        نوار کارت‌ها (dk-track) از این قاعده بیرون است، وگرنه چرخ ماوس
        به‌جای اسکرول عمودیِ محتوای کارت، کارت‌ها را افقی می‌برد. */
-    const SEL_WHEEL = '.dk-prow-h, .dk-tabs, .jump-bar, #adminView .gen-people-list,'
-      + ' .kind-caps, .month-caps, .dk-tagbar, .rm-people';
+    const SEL_WHEEL = '.jump-bar, #adminView .gen-people-list,'
+      + ' .kind-caps, .month-caps, .rm-people';
     const canScrollY = n => {
       let el2 = n;
       while(el2 && el2 !== document.body){
@@ -244,7 +244,7 @@
   (function(){
     if(typeof IntersectionObserver !== 'function') return;
     /* سطر اسناد (.afr) و گروه‌ها حذف شدند — انیمیشنی ندارند و جابه‌جایی کلاس روی صدها سطر هر بار محاسبهٔ دوبارهٔ سبک همه را می‌خواست */
-    const SEL = '.rv, .tfr-item, .dk-card, .prc-card, .cct-r, .ctdk-c, .tkp, .hr-card, .dzl-w';
+    const SEL = '.rv, .tfr-item, .prc-card, .cct-r, .ctdk-c, .tkp, .hr-card, .dzl-w';
     const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), {rootMargin: '200px 0px'});
     const add = el => { if(el.__io) return; el.__io = 1; io.observe(el); };
     onAdded(SEL, add);

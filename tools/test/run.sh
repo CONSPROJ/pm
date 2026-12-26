@@ -36,6 +36,7 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # task: کارت فعالیت؛ شروع، درصد، مانع، نظر، پایان، برگشت و تأیید واقعاً ثبت شود، کارت همان لحظه عوض شود و جای خود را نگه دارد
 # machine: ماشین‌آلات؛ دستگاه تازه، کارکرد، خرابی و تعمیر، هزینه، مدرک و تحویل از روی کارت دستگاه
 # owner: کارت مالک؛ واحد، قسط و پرداخت، انتخاب مصالح با رفت‌وبرگشت مالک و تیم، و ندیدن حساب مالک دیگر
+# review: میز رسیدگی (کارت‌های فعالیت)؛ تأیید و برگرداندن با رفتن به مورد بعدی، «بعداً»، یادآوری گروهی، انتخاب چندتایی، برگشت گوشی
 # motion: هر جابه‌جایی یک حرکت کوتاه، پنجره واقعاً بسته شود، و «کاهش حرکت» همه را خاموش کند
 # excel: فایل اکسل بیرون از صفحه و کامل ساخته شود، از «⋯» گوشی هم بیاید و بی‌اجازه بسته باشد؛ همهٔ خروجی‌های سایت
 # pdf: گزارش روی گوشی با لمس و با اینترنت کند باز شود، واقعاً فایل PDF شود، دکمهٔ «ذخیره» دیده شود و نشان‌ها رنگ خودشان را داشته باشند
@@ -48,9 +49,9 @@ run crud & A=$!; run access & B=$!; run palette & C=$!; run frame & D=$!; wait $
 run steady & A=$!; run newproject & B=$!; run handover & C=$!; run desk & D=$!; wait $A $B $C $D
 run idle & A=$!; run excel & B=$!; run phase & C=$!; run console & D=$!; wait $A $B $C $D
 run login & A=$!; run team & B=$!; run roles & C=$!; run registers & D=$!; run task & E=$!; wait $A $B $C $D $E
-run machine & A=$!; run owner & B=$!; wait $A $B
+run machine & A=$!; run owner & B=$!; run review & C=$!; wait $A $B $C
 run motion
 run overlap
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task machine owner motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task machine owner review motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

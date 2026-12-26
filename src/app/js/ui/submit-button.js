@@ -1,6 +1,6 @@
   /* ۸۵۳: موتور دکمهٔ ثبت یکدست — بدون دست زدن به متن یا رویداد دکمه‌ها؛ فقط برچسب data-sb/data-sbf/data-sbx */
   (function(){
-    const SEL = '#submitBtn, [data-amdsave], .wk-save, .af-foot .go, .prf-foot .send, .rf-go, .wh-foot .send, .lv-send, .rf-foot .go, .mx-foot .pri, .modal-foot .go, .org-new, .ch-save, .pe-save, .nd2-send, .rx-save, .ib-go, .ib-sv, .dk-send';
+    const SEL = '#submitBtn, [data-amdsave], .wk-save, .af-foot .go, .prf-foot .send, .rf-go, .wh-foot .send, .lv-send, .rf-foot .go, .mx-foot .pri, .modal-foot .go, .org-new, .ch-save, .pe-save, .nd2-send, .rx-save, .ib-go, .ib-sv';
     /* ۸۸۵: «ثبت» هر ردیف جدول اصلاح نام/محل (.lf-sv) دکمهٔ اصلی فرم نیست؛ موتور به آن پهنای ۲۶۰ و جای اول ردیف می‌داد و از جدول بیرون می‌زد */
     const TX = /^\s*(ثبت|ذخیره|ارسال|ابلاغ|فرستادن|اعمال|ساخت|درخواست|تأیید و|بررسی و)/;
     const NO = /^\s*ثبت (تازه|جدید)\s*$/;

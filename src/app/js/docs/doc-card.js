@@ -28,6 +28,13 @@
     return '<section>' + ckH('مسیر سند', t, due || pe ? '<span class="ckc-hb">' + (due ? '<button type="button" class="ckc-lk"' + ckdAt('dueset', D) + ' data-duekind="' + D.k + '">تعیین موعد</button>' : '') + (pe ? '<button type="button" class="ckc-lk"' + ckdAt('pathedit', D) + ' data-pkind="' + D.k + '">اصلاح مسیر</button>' : '') + '</span>' : '') + D.R.map((x, i) => ckdRow1(D, x, mx, D.R[i - 1])).join('') + '</section>';
   }
 
+  /* نتیجهٔ مرحله با یک لمس: تأیید یا برگرداندن. ویرایشگر سند، یا همان طرفی که سند الان دست اوست (شرکت پیمانکار، تیم کارفرما)؛
+     برگرداندن پنجرهٔ علت و مهلت را باز می‌کند (sendAction در long-lists.js) */
+  const CKD_NX = {'بررسی داخلی': ['تأیید داخلی', 'رد داخلی'], 'بررسی پیمانکار': ['تأیید پیمانکار', 'رد پیمانکار'], 'بررسی کارفرما': ['تایید شده', 'رد کارفرما']};
+  const ckdHold = D => D.ed || ckT(() => can('deck.editAny'), false) || ckT(() => { const s = avaSide(D.me), p = nameKey(extPartyOf(D.me) || ''); return D.rv === 'بررسی پیمانکار' ? !!p && String(admParty(D.k, D.r) || '').split(/[،,]/).some(v => nameKey(v.trim()) === p) : D.rv === 'بررسی کارفرما' && ['emp', 'cons', 'own'].includes(s); }, false);
+  const ckdRes = (to, t, main) => ckBtn(t, ' data-ckdst="' + to + '"', main);
+  function ckdStep(D, to, b){ const V = {'وضعیت رسیدگی': to}; ckT(() => Object.assign(V, reviewStamp(D.k, D.r, to, ''))); ckT(() => Object.assign(V, stageSideValues(D.k, D.r, to))); return ckdPatch(D, V, b, /^رد/.test(to) ? 'برگردانده شد' : 'تأیید شد'); }
+
   /* ---- حال سند در یک جمله و مهم‌ترین کار ---- */
   function ckdLead(D){
     const x = D.now, l = x && routeLate(x), k = D.k, r = D.r, red = t => '<i class="r">' + t + '</i>', left = x && x.lim != null && x.days != null ? x.lim - x.days : null;
@@ -40,8 +47,8 @@
     if(k === 'statement' && D.full) return ckeLead('پرداخت شد', ckdTm(D.paid) + (payLastDate(r) ? '، ' + ckDay(payLastDate(r)) : ''));
     if(k === 'statement' && x && x.k === 'pay') return ckeLead(D.paid > 0 && D.amt ? ckPc(D.paid / D.amt * 100) + ' پرداخت شد' : 'آمادهٔ پرداخت', (x.days ? toFa(x.days) + ' روز از تأیید' : 'امروز تأیید شد') + (l ? '، ' + red(toFa(l) + ' روز دیر') : ''), ckdBs([D.ed && ckBtn('ثبت پرداخت', ckdAt('pay', D), 1), l && ckdNudge(D, !D.ed)]));
     if(k === 'contract' && !x){ const E = D.E; return ckeLead(!E ? 'تأیید و ابلاغ شد' : E.done ? 'کار این قرارداد تمام شد' : E.over ? red(toFa(E.over) + ' روز از پایان گذشته') : E.left ? toFa(E.left) + ' روز تا پایان' : 'امروز پایان قرارداد است', E && E.over && E.pen && !E.done ? 'جریمهٔ تأخیر تا امروز ' + ckdTm(E.pen) : E && E.done ? ckDay(E.doneAt) : D.amt ? ckdTm(D.amt) : '', ckdBs([E && E.over && !E.done && D.ed && ckBtn('اعلام تکمیل', ckdAt('ctendack', D), 1)])); }
-    const mine = x && x.k === 'i' && (x.names || []).some(n => nameKey(n) === nameKey(D.me)) && !(x.done || []).some(n => nameKey(n) === nameKey(D.me)), wait = /^تأیید /.test(D.rv);
-    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ckdRf(D, wait ? 'فرستادن به مرحلهٔ بعد' : 'ثبت نتیجه', !mine), ckdNudge(D, !mine && !D.ed)]));
+    const mine = x && x.k === 'i' && (x.names || []).some(n => nameKey(n) === nameKey(D.me)) && !(x.done || []).some(n => nameKey(n) === nameKey(D.me)), wait = /^تأیید /.test(D.rv), nx = CKD_NX[D.rv], ok = nx && ckdHold(D), rv = D.rv === 'بررسی داخلی' && (x && x.names || []).some(n => nameKey(n) === nameKey(D.me));
+    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ok && !mine && ckdRes(nx[0], 'تأیید', 1), (ok || rv) && nx && ckdRes(nx[1], 'برگرداندن'), !nx && ckdRf(D, wait ? 'فرستادن به مرحلهٔ بعد' : 'ثبت نتیجه', 1), ckdNudge(D, !mine && !ok && !rv)]));
   }
 
   /* ---- ستون کناری ---- */
@@ -129,7 +136,7 @@
   }
 
   /* ---- سرصفحه و کارها ---- */
-  CKC_KIND.doc = {ty: 'dst', who: 'سند', ph: '', pnt: {own: '.cm-panel, .crs'}, data: ckdData, open: k => { const i = k.indexOf('¦'); ckdOpen(k.slice(0, i), k.slice(i + 1)); },
+  CKC_KIND.doc = {lead: ckdLead, ty: 'dst', who: 'سند', ph: '', pnt: {own: '.cm-panel, .crs'}, data: ckdData, open: k => { const i = k.indexOf('¦'); ckdOpen(k.slice(0, i), k.slice(i + 1)); },
     tabs: [['all', 'نمای کلی'], ['rev', 'بازنگری‌ها'], ['files', 'فایل‌ها'], ['pay', 'مبلغ و پرداخت'], ['rel', 'وابسته‌ها'], ['cm', 'نظرها'], ['log', 'تاریخچه']],
     view: {all: ckdAll, rev: ckdRevTab, files: ckdFileTab, pay: ckdPayTab, rel: ckdRelTab, cm: ckdCmTab, log: ckdLog},
     sub: D => [D.k === 'statement' || D.k === 'contract' ? D.party : D.k === 'design' ? [D.no && noFa(D.no), pick(D.r, AD.dDisc)].filter(Boolean).join('، ') : D.k === 'letter' ? 'نامهٔ ' + ltrDirOf(D.r) + (D.no ? ' ' + noFa(D.no) : '') : noFa(pick(D.r, AD.mSubject) || ''), D.amt ? ckdTm(D.amt) : D.k === 'letter' ? D.party : '', D.cx ? 'کنسل شده' : ckdStT(D.k, D.r)],
@@ -146,12 +153,13 @@
     click(q, me, back){ let b; const D = me.D;
       if((b = q('[data-ckdgo]'))){ back(); CKC_KIND.doc.open(b.dataset.ckdgo); return 1; }
       if(q('[data-ckded]')){ ckdEdit(D, 'edit'); return 1; } if(q('[data-ckddel]')){ ckdEdit(D, 'del'); return 1; }
+      if((b = q('[data-ckdst]'))){ ckdStep(D, b.dataset.ckdst, b); return 1; }
       if((b = q('[data-ckdmn]'))){ ckdPatch(D, mnDone(D.r) ? {'انجام شده': false, 'تاریخ تکمیل': ''} : {'انجام شده': true, 'تاریخ تکمیل': todayShamsi()}, b, mnDone(D.r) ? 'دوباره باز شد' : 'انجام شد'); return 1; }
       if((b = q('[data-ckdlt]'))){ ckdPatch(D, {'وضعیت ابلاغ': 'برون‌سازمانی'}, b, 'ثبت شد'); return 1; }
       if(q('[data-ckdlist]')){ back(); gotoAdminItem(D.k, D.id, '', 'list'); return 1; }
       if((b = q('[data-hrprof], [data-flr], [data-ctcedit]'))){ ckcNav(me.bg); return 0; } return 0; }};
   async function ckdPatch(D, V, b, t){ if(b) b.disabled = true; const ok = await sendAction({action: 'update', target: D.k, id: D.id, values: V}); if(b) b.disabled = false;
-    if(!ok){ showDialog('err', 'ثبت نشد', lastServerError || 'اتصال را بررسی کنید و دوباره بزنید.'); lastServerError = ''; return; } Object.keys(V).forEach(k => setCell(D.r, k, V[k])); clearNetCache(); shrToast(t); ckdSync(); setTimeout(loadAdmin, 350); }
+    if(!ok){ showDialog('err', 'ثبت نشد', lastServerError || 'اتصال را بررسی کنید و دوباره بزنید.'); lastServerError = ''; return; } Object.keys(V).forEach(k => setCell(D.r, k, V[k])); clearNetCache(); if(t) shrToast(t); ckdSync(); setTimeout(loadAdmin, 350); }
 
   /* ویرایش و حذف همان فرم و همان راه دفتر فنی است (long-lists.js)؛ فرم روی کارت باز می‌شود و کارت زیرش می‌ماند */
   function ckdEdit(D, how){ let h = document.getElementById('ckdEd'); if(h) h.remove(); h = document.createElement('div'); h.id = 'ckdEd'; h.className = 'adm-host';

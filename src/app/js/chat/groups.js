@@ -570,7 +570,7 @@
      (پس از آرام شدن چیدمان) دوباره وسط‌چین می‌شود. */
   function centerOn(el){
     if(!el || !document.body.contains(el)) return;
-    const box = el.closest('.modal, .dk-card, .mg-changes');
+    const box = el.closest('.modal, .mg-changes');
     if(box && box.scrollHeight > box.clientHeight){
       try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){ el.scrollIntoView(); }
       return;

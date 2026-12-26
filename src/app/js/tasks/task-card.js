@@ -124,7 +124,7 @@
   }
 
   /* ---- سرصفحه و کارها ---- */
-  CKC_KIND.tsk = {ty: 'tsk', who: 'فعالیت', ph: 'آخرین عکس کار', pnt: {own: '.cm-panel'}, data: cktData, open: id => cktOpen(id), load: cktFetch,
+  CKC_KIND.tsk = {lead: cktLead, ty: 'tsk', who: 'فعالیت', ph: 'آخرین عکس کار', pnt: {own: '.cm-panel'}, data: cktData, open: id => cktOpen(id), load: cktFetch,
     tabs: [['all', 'نمای کلی'], ['plan', 'برنامه و پیش‌نیاز'], ['days', 'کار روزها'], ['blk', 'مانع‌ها'], ['docs', 'نقشه و عکس'], ['cm', 'نظرها'], ['log', 'تاریخچه']],
     view: {all: cktAll, plan: cktPlan, days: cktDayV, blk: cktBlkV, docs: cktDocV, cm: cktCmV, log: cktLogV},
     sub: D => D.note ? [D.chore ? 'کار اداری' : 'فعالیت عمومی', D.mates.length ? toFa(D.mates.length) + ' نفر' : D.own.join(' و '), cktStT(D)] : [D.ctr || D.own[0], D.pl, cktStT(D)],

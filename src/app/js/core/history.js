@@ -4,7 +4,7 @@
      نه این‌که از سایت بیرون ببرد. */
   (function(){
     const SEL = '.modal-bg, .fv-bg, .s3s-bg';
-    const CLOSE = '[data-fvx], [data-s3sx], [data-ctcx], [data-ctcclose], [data-cclx], [data-flrclose], [data-lttx], [data-ctx], [data-ctch="-1"], #shareX, .sx-x, .tx-x, .ccl-x, .modal-x, .mx-x, .hma-x, [aria-label="بستن"]';
+    const CLOSE = '[data-ckqx], [data-fvx], [data-s3sx], [data-ctcx], [data-ctcclose], [data-cclx], [data-flrclose], [data-lttx], [data-ctx], [data-ctch="-1"], #shareX, .sx-x, .tx-x, .ccl-x, .modal-x, .mx-x, .hma-x, [aria-label="بستن"]';
     /* دکمهٔ بستن هر پنجره: از فهرست بالا، وگرنه هر دکمه‌ای که فقط «✕» دارد */
     const findClose = el => el.querySelector(CLOSE) || Array.from(el.querySelectorAll('button')).find(b => /^[✕×✖]$/.test(String(b.textContent || '').trim()) || !!b.querySelector(':scope > svg.xi:only-child'));
     const OV = []; let busy = 0;

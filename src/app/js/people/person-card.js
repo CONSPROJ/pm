@@ -112,7 +112,7 @@
 
   /* ---- سرصفحه و کارها ---- */
   /* داده که رسید فقط نوشته‌های سرصفحه نو می‌شود؛ عکس، زبانه و منوی باز دست نمی‌خورد */
-  function ckpTop(me){ const x = document.createElement('div'); x.innerHTML = ckHead(me.D); ['.ckc-n', '.ckc-act', '.ckc-mu'].forEach(s => { const a = me.bg.querySelector('.ckc-h ' + s), b = x.querySelector(s); if(a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; }); }
+  function ckpTop(me){ const x = document.createElement('div'); x.innerHTML = ckHead(me.D); ['.ckc-n', '.ckc-act', '.ckc-mu'].forEach(s => { const a = me.bg.querySelector('[data-ckh] ' + s), b = x.querySelector(s); if(a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; }); }
   /* کاور خودش، وگرنه آخرین عکس گزارشش */
   function ckpPhoto(me){ const u = pfCoverSplit(pfCoverOf(me.D.name)), bx = me.bg.querySelector('.ckc-ph'); if(!bx) return; if(!u.url){ bx.classList.remove('on'); bx.innerHTML = ''; return ckPhoto(); }
     bx.innerHTML = '<img src="' + esc(u.url) + '" alt="" style="object-position:50% ' + u.y + '%">'; delete bx.dataset.fvl; bx.classList.add('on'); }

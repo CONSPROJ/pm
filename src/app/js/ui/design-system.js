@@ -74,7 +74,7 @@
     return true;
   }
   const closeSheet = (bg, c) => {
-    const x = c.querySelector('[data-ctx], .dk-modal .x, .tx-x, .sp-x, [data-x], [data-fvx], .mc-x, [data-close], .modal-close, button[aria-label="بستن"], button.x');
+    const x = c.querySelector('[data-ckqx], [data-ctx], .tx-x, .sp-x, [data-x], [data-fvx], .mc-x, [data-close], .modal-close, button[aria-label="بستن"], button.x');
     if(x){ x.click(); }
     else { bg.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
     setTimeout(() => { c.style.transform = ''; c.classList.remove('ds-drag', 'ds-back'); if(document.body.contains(bg) && !bg.hidden && bg.offsetParent !== null && getComputedStyle(bg).display !== 'none'){ c.classList.add('ds-back'); } }, 60);
@@ -87,7 +87,7 @@
        (همیشه ۰، چون اسکرول در modal-body است) و برگشتن به بالای محتوا برگه را می‌بست */
     const inHead = y - r.top < 64, top = sheetAtTop(e.target, c);
     if(!inHead && !top) return;
-    if(e.target.closest('input, textarea, select, [contenteditable], .no-sheet-drag, .dk-track, .pf3-nav, [style*="overflow-x"]')) return;
+    if(e.target.closest('input, textarea, select, [contenteditable], .no-sheet-drag, .pf3-nav, [style*="overflow-x"]')) return;
     drag = {c, bg: c.parentElement, y0: y, x0: e.touches[0].clientX, dy: 0, head: inHead, t0: Date.now(), tg: e.target};
   }, {passive: true});
   document.addEventListener('touchmove', e => {

@@ -1,9 +1,8 @@
   /* ۸۵۵: زبانه‌های پوشه‌ای — نوار زبانهٔ سربرگ بخش‌ها (data-ft) و کارت زیرش (data-ftb)؛ بدون دست زدن به رویدادهای خود زبانه‌ها */
   /* ۸۸۳: تغییرهای DOM که فقط داخل پنجرهٔ اعلان‌ها، گفت‌وگو، نوار کناری یا شمارنده‌های سربرگ است، اسکن‌های سراسری نوار فرمان را وسط انیمیشن باز شدن اجرا نکنند؛
      همان اسکن کمی بعد (پس از انیمیشن) انجام می‌شود، پس نتیجه همان است. پیش‌تر هر بار باز شدن اعلان‌ها دو فریم ۲۰۰ تا ۴۰۰ میلی‌ثانیه‌ای داشت. */
-  /* ۸۸۵: ورق زدن کارت‌های فعالیت: هر قدم یک اسکن سراسری کل صفحه (۳۰۰ تا ۵۰۰ میلی‌ثانیه روی گوشی) راه می‌انداخت که در خود کارت‌ها چیزی را عوض نمی‌کرد؛
-     تغییرهای فقط داخل نوار کارت‌ها دیگر اسکنی راه نمی‌اندازند */
-  window.moSkip = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#deckTrack, #deckPos, #deckDots')) return false; } return true; };
+  /* ۸۸۵، ۹۵۷: رفتن از یک کار به کار دیگر در میز رسیدگی چیزی برای پویش‌های سراسری ندارد؛ پیش‌تر هر قدم ۳۰۰ تا ۵۰۰ میلی‌ثانیه روی گوشی می‌برد */
+  window.moSkip = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#deckModal')) return false; } return true; };
   window.moQuiet = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#notifModal, #chatModal, #tabBar, header.app-head')) return false; } return true; };
   window.moLater = fn => { clearTimeout(fn.__mlT); fn.__mlT = setTimeout(fn, 480); };
   /* پویش‌های سراسری (نوار ⋯، برچسب‌ها، فیلترها) با هر تغییر صفحه: حداکثر هر ۲۵۰ میلی‌ثانیه یک بار و همیشه یک بار پس از آخرین تغییر.

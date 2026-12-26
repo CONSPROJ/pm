@@ -167,7 +167,7 @@
       ckSite(name).then(X => { if(live()){ me.X = X; ckPaint(); } });
       if(!me.D.W.some(w => w.p > 0) && window.ctrPrgData) window.ctrPrgData(name).then(P => { if(live() && P && P.pct > 0){ me.D.by = 'w'; me.D.p = Math.round(P.pct); ckPaint(); } }).catch(() => {}); }};
   function ckHead(D){
-    const k = ckc.kind, img = D.av ? '' : ckT(() => avatarOf(D.name), ''), N = esc(D.name), mn = k.menu(D);
+    const k = ckc.kind, img = D.av ? '' : ckT(() => avatarOf(D.name), ''), N = esc(toFa(D.name)), mn = k.menu(D);
     return '<div class="ckc-ph"></div><div class="ckc-t"><span class="ckc-av">' + (img ? '<img src="' + esc(img) + '" alt="">' : D.av || esc(initialsOf(D.name))) + '</span><div class="ckc-n"><h2>' + N + '</h2><small>' + esc(k.sub(D).filter(Boolean).join('، ')) + '</small></div><div class="ckc-x"><span class="ckc-act">' + k.act(D) + '</span>'
       + (mn.length ? '<button type="button" class="ckc-bt i" data-ckcmenu aria-label="کارهای دیگر" aria-expanded="false">' + icon('dots-three') + '</button><div class="ckc-mu" role="menu" hidden>' + mn.map(x => '<button type="button" role="menuitem"' + x[2] + '>' + icon(x[0]) + x[1] + '</button>').join('') + '</div>' : '')
       + '<button type="button" class="ckc-bt i cl" data-ctx aria-label="بستن کارت">' + icon('x') + '</button></div></div>'
@@ -176,31 +176,37 @@
   /* آخرین عکس کارش، محو در کنار سرصفحه؛ با زدنش نمایشگر باز می‌شود. بی‌عکس، سرصفحه ساده می‌ماند */
   function ckPhoto(){ const bx = ckc.bg.querySelector('.ckc-ph'), x = ckc.C0 && ckc.C0.ph.find(p => !p.v && wsImgFull(p.a)); if(!bx || !x) return;
     bx.innerHTML = wsImgFull(x.a) + '<button type="button" data-fv="0" title="' + esc(x.z) + '">' + icon('camera') + '<span>' + ckc.kind.ph + '، ' + ckDay(x.d) + '</span></button>'; bx.dataset.fvl = x.a.full; bx.dataset.fvtitle = ckc.D.name; bx.classList.add('on'); }
-  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.kind.view[ckc.tab](), ckc.kind.pnt); if(ckc.kind.after) ckc.kind.after(b); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
+  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.kind.view[ckc.tab](), ckc.kind.pnt); if(ckc.kind.after) ckc.kind.after(b); if(ckc.host) ckc.host.paint(ckc); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
   function ckTab(k){ if(!ckc || ckc.tab === k) return; const ix = x => ckc.kind.tabs.findIndex(t => t[0] === x), how = ix(k) > ix(ckc.tab) ? 'next' : 'prev'; ckc.tab = k;
     ckc.bg.querySelectorAll('[data-ckct]').forEach(b => { const on = b.dataset.ckct === k; b.setAttribute('aria-selected', on); if(on) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); }); ckPaint(how); }
   /* رفتن از کارت به جای دیگر: دکمهٔ «برگشت» همین کارت را دوباره باز می‌کند */
-  function ckcNav(m){ const n = m.dataset.ctname || '', k = CKC_KIND[m.dataset.ctk]; if(n) ckT(() => pushNavBack((k ? 'کارت ' : 'پروندهٔ ') + (m.dataset.cttitle || n), () => (k && k.open || openContractorProfile)(n))); }
+  function ckcNav(m){ if(ckc && ckc.host && ckc.bg === m) return ckc.host.leave(); const n = m.dataset.ctname || '', k = CKC_KIND[m.dataset.ctk]; if(n) ckT(() => pushNavBack((k ? 'کارت ' : 'پروندهٔ ') + (m.dataset.cttitle || n), () => (k && k.open || openContractorProfile)(n))); }
   async function ckRange(mode){ const me = ckc, tk = me.tk = (me.tk || 0) + 1; me.mode = mode; me.C = null; me.more.lg = me.more.gb = 0; ckPaint(); let C = null; try{ C = await ckCrewLoad(me.D.name, mode); }catch(e){ C = ckCrew({}, me.D.name); } if(ckc === me && me.tk === tk){ me.C = C; ckPaint(); } }
 
-  /* ty: نوع کارت وقتی از پروندهٔ طرف نمی‌آید (شخص) */
-  function ckcOpen(name, tab, ty){
+  /* پنجرهٔ دیگری روی bg باز است؟ */
+  const ckUnder = bg => { const zi = x => +getComputedStyle(x).zIndex || 0; return Array.from(document.querySelectorAll('.modal-bg, .fv-bg')).some(x => x !== bg && !x.hidden && x.getClientRects().length && (zi(x) > zi(bg) || (zi(x) === zi(bg) && bg.compareDocumentPosition(x) & 4))); };
+  /* ty: نوع کارت وقتی از پروندهٔ طرف نمی‌آید (شخص)
+     host: کارت به‌جای پنجرهٔ خودش در قاب دیگری می‌نشیند (میز رسیدگی): {el, close، leave برای رفتن به جای دیگر، paint پس از هر نقاشی، back وقتی پنجرهٔ رویی بسته شد} */
+  function ckcOpen(name, tab, ty, host){
     const kind = CKC_KIND[ty] || CKC_KIND[ckT(() => ctrTypeOf(name), '')] || CKC_KIND.ctr;
-    moDrop('ctProfModal');
-    const bg = moGone(document.createElement('div')); bg.id = 'ctProfModal'; bg.className = 'modal-bg ckc-bg'; if(ty) bg.dataset.ctk = ty;
-    ckc = {bg, kind, tab: kind.view[tab] ? tab : 'all', mode: 'month', f: {w: 'all', k: '', d: 'all', b: 'zone', l: 'all', o: 'all', q: ''}, more: {}, D: null, X: null, C: null, C0: null};
+    const prev = ckc && (ckc.host ? ckc : ckc.prev), bg = host ? document.createElement('div') : moGone(document.createElement('div')); moDrop('ctProfModal'); if(ty) bg.dataset.ctk = ty;
+    if(host) bg.className = 'ckq-c'; else{ bg.id = 'ctProfModal'; bg.className = 'modal-bg ckc-bg';
+      /* با بسته شدن این پنجره، کارت قاب زیرین دوباره کارت فعال است */
+      const rm = bg.remove; bg.remove = () => { rm.call(bg); if(ckc === me && me.prev && me.prev.bg.isConnected){ ckc = me.prev; ckc.host.back(me.shut); } }; }
+    ckc = {host: host || null, prev: !host && prev && prev.bg.isConnected ? prev : null, bg, kind, tab: kind.view[tab] ? tab : 'all', mode: 'month', f: {w: 'all', k: '', d: 'all', b: 'zone', l: 'all', o: 'all', q: ''}, more: {}, D: null, X: null, C: null, C0: null};
     const me = ckc, tl = () => { me.D = kind.data(name); bg.dataset.ctname = name; if(me.D.name !== name) bg.dataset.cttitle = me.D.name; if(me.D.tabs && !me.D.tabs.includes(me.tab)) me.tab = me.D.tabs[0]; }; tl();   /* کارگر و طبقه با کدشان باز می‌شوند، نه نام */
-    bg.innerHTML = '<div class="ckc" style="--ty:var(--ty-' + (me.D.ty === 'sup' ? 'sup' : me.D.tint || kind.ty) + ')" role="dialog" aria-modal="true" aria-label="' + esc(me.D.name) + '"><div class="ckc-h">' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
-    document.body.appendChild(bg); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckPaint();
-    const close = () => { document.removeEventListener('keydown', esc1, true); bg.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); };
+    const tint = '--ty:var(--ty-' + (me.D.ty === 'sup' ? 'sup' : me.D.tint || kind.ty) + ')';
+    if(host){ bg.setAttribute('style', tint); bg.innerHTML = '<div class="ckq-h" data-ckh>' + ckHead(me.D) + '</div><div class="ckc-b"></div>'; host.el.replaceChildren(bg); }
+    else bg.innerHTML = '<div class="ckc" style="' + tint + '" role="dialog" aria-modal="true" aria-label="' + esc(me.D.name) + '"><div class="ckc-h" data-ckh>' + ckHead(me.D) + '</div><div class="ct-body ckc-b"></div></div>';
+    if(!host){ document.body.appendChild(bg); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); } ckPaint();
+    const close = () => { if(host) return host.close(); me.shut = 1; document.removeEventListener('keydown', esc1, true); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); bg.remove(); };
     const menu = on => { const m = bg.querySelector('.ckc-mu'); if(!m) return; m.hidden = !on; bg.querySelector('[data-ckcmenu]').setAttribute('aria-expanded', on); };
     /* در فاز capture: با منوی باز، Escape فقط منو را می‌بندد؛ با پنجرهٔ دیگری روی کارت، کاری نمی‌کند */
-    const zi = x => +getComputedStyle(x).zIndex || 0;
     function esc1(e){ if(!bg.isConnected){ document.removeEventListener('keydown', esc1, true); return; } if(e.key !== 'Escape' || document.documentElement.classList.contains('nf-dr')) return; const m = bg.querySelector('.ckc-mu');
-      if(m && !m.hidden){ e.stopImmediatePropagation(); menu(false); return; } if(!Array.from(document.querySelectorAll('.modal-bg, .fv-bg')).some(x => x !== bg && !x.hidden && x.getClientRects().length && (zi(x) > zi(bg) || (zi(x) === zi(bg) && bg.compareDocumentPosition(x) & 4)))) close(); }
-    document.addEventListener('keydown', esc1, true);
+      if(m && !m.hidden){ e.stopImmediatePropagation(); menu(false); return; } if(!ckUnder(bg)) close(); }
+    if(!host) document.addEventListener('keydown', esc1, true);
     bg.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let b;
-      if(t === bg || q('[data-ctx]')) return close();
+      if((t === bg && !host) || q('[data-ctx]')) return close();
       if((b = q('[data-ckcmenu]'))) return menu(b.getAttribute('aria-expanded') !== 'true'); menu(false);
       if((b = q('[data-ckct]'))) return ckTab(b.dataset.ckct); if(q('[data-ckcown]')){ const n = me.D.name; ckcNav(bg); return ckcOpen(n, 'all', 'own'); }
       if((b = q('[data-ckcgo]'))){ const s = (b.dataset.ckcset || '').split(':'); if(s[1]) me.f[s[0]] = s[1]; ckTab(b.dataset.ckcgo); if(b.dataset.ckcat === 'iss'){ const x = bg.querySelector('#ckcIss'); if(x) x.scrollIntoView({block: 'start'}); } return; }
@@ -208,7 +214,7 @@
       if((b = q('[data-ckcmore]'))){ const s = b.dataset.ckcmore.split(':'); me.more[s[0]] = +s[1]; return ckPaint(); }
       if((b = q('[data-ctrange]'))){ if(b.dataset.ctrange !== me.mode) ckRange(b.dataset.ctrange); return; }
       if((b = q('[data-ckcmsg]'))) return openNudge(b.dataset.ckcmsg, 'ctr', '', kind.who + ' ' + name);
-      const back = () => { ckcNav(bg); close(); };
+      const back = () => { ckcNav(bg); if(!host) close(); };
       if(kind.click && kind.click(q, me, back)) return;
       /* یک مورد دفتر (سؤال فنی، مدرک پیمانکار)، خود دفتر، یا فرم تازهٔ آن */
       if((b = q('[data-ckcreg]'))){ const [k, id] = b.dataset.ckcreg.split('¦'); back(); if(id === '+') regOpen(k).then(() => { RG.draft = rgBlank(k); regPaint(); }); else if(id) window.regGo(k, id); else regOpen(k); return; }
@@ -219,6 +225,6 @@
     bg.addEventListener('input', e => { if(!e.target.matches('[data-ckcq]')) return; me.f.q = e.target.value; clearTimeout(me.qt); me.qt = setTimeout(ckPaint, 180); });
     const load = () => { const n0 = name; kind.load(me, () => ckc === me && bg.isConnected && name === n0); };
     /* همان کارت برای یکی دیگر از همین نوع (طبقهٔ بالاتر، واحد بعدی) بی‌آن‌که بسته شود */
-    me.go = (n, how) => { name = n; me.X = me.C = me.C0 = null; me.more = {}; tl(); bg.querySelector('.ckc').setAttribute('aria-label', me.D.name); bg.querySelector('.ckc-h').innerHTML = ckHead(me.D); ckPaint(how); load(); };
+    me.go = (n, how) => { name = n; me.X = me.C = me.C0 = null; me.more = {}; tl(); if(!host) bg.querySelector('.ckc').setAttribute('aria-label', me.D.name); bg.querySelector('[data-ckh]').innerHTML = ckHead(me.D); ckPaint(how); load(); };
     load();
   }

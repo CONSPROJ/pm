@@ -97,7 +97,7 @@
       const on = feedExecOn();
       const byK = new Map(); crit.forEach(x => { const k = (x.goto && x.goto.kind) || 'other'; const kk = FEED_DOC_K.indexOf(k) !== -1 ? k : 'exec'; if(!byK.has(kk)) byK.set(kk, []); byK.get(kk).push(x); });
       h += '<div class="nr-bar"><label class="nr-sw"><input type="checkbox" data-fexec="1"' + (on ? ' checked' : '') + '><i></i>نمایش موارد اجرایی' + (!on && execN ? ' <small>(' + toFa(execN) + ' پنهان)</small>' : '') + '</label>'
-        + '<button type="button" class="nr-lk" data-fzdeck="x-hot">مرور در کارت‌ها ›</button></div>';
+        + '<button type="button" class="nr-lk" data-fzdeck>مرور در کارت‌ها ›</button></div>';
       if(!crit.length) h += feedEmptyHtml('مورد بحرانی نیست', execN ? 'موارد اجرایی پنهان‌اند؛ با کلید بالا نمایش داده می‌شوند.' : 'سندی از موعد یا مرحله‌اش عقب نمانده است.');
       byK.forEach(L => L.sort((a, b) => odOf(b) - odOf(a) || String(a.title).localeCompare(String(b.title), 'fa')));
       Array.from(byK.entries()).sort((a, b) => (a[0] === 'design') - (b[0] === 'design') || (a[0] === 'minute') - (b[0] === 'minute') || odOf(b[1][0]) - odOf(a[1][0]) || b[1].length - a[1].length).forEach(([k, L]) => {
@@ -440,7 +440,7 @@
 
     document.getElementById('notifBody').addEventListener('click', e => {
       const dg = e.target.closest('[data-fzdeck]');
-      if(dg){ e.stopImmediatePropagation(); try{ window.__closeNotif && window.__closeNotif(); openDeck(false); deckBranch = deckBranchOf(dg.dataset.fzdeck); deckShowCards(0, dg.dataset.fzdeck); }catch(err){ try{ openDeck(); }catch(e2){} } return; }
+      if(dg){ e.stopImmediatePropagation(); try{ window.__closeNotif && window.__closeNotif(); openDeck({all: 1}); }catch(err){} return; }
       const mo = e.target.closest('[data-fzmore]');
       if(mo){ e.stopImmediatePropagation(); const c = mo.dataset.fzmore; feedLim[c] = (feedLim[c] || (c === 'me' ? 30 : /^gg:/.test(c) ? 4 : /^g:[^:]+:[^:]+:/.test(c) ? 3 : /^g:/.test(c) ? 6 : /^c:/.test(c) ? 5 : 25)) + 50; renderNotif(); return; }
       /* بسته‌ها: باز/بسته شدن، زبانهٔ داخل بسته */

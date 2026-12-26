@@ -191,7 +191,7 @@
     const sb = e.target.closest && e.target.closest('[data-sugsend]');
     if(sb){ e.preventDefault(); e.stopPropagation(); sugSend(sb.dataset.sugkind || '', sb.dataset.sugsend, sb.dataset.sugtitle || ''); return; }
     const op = e.target.closest && e.target.closest('[data-sugopen]');
-    if(op){ const o = sugList.find(x => x.key === op.dataset.sugopen); if(o){ let ok = false; try{ ok = window.deckOpenAt && window.deckOpenAt(o.k || 'task', o.id); }catch(er){} if(ok) document.documentElement.classList.add('deck-over-pf'); else try{ gotoAdminItem(o.k || 'task', o.id); }catch(er){} } return; }
+    if(op){ const o = sugList.find(x => x.key === op.dataset.sugopen); if(o){ let ok = false; try{ ok = window.deckOpenAt && window.deckOpenAt(o.k || 'task', o.id); }catch(er){} if(!ok) try{ gotoAdminItem(o.k || 'task', o.id); }catch(er){} } return; }
     const ok = e.target.closest && e.target.closest('[data-sugok],[data-sugno]');
     if(ok){ const key = ok.dataset.sugok || ok.dataset.sugno, st = ok.dataset.sugok ? 'done' : 'rejected'; ok.disabled = true;
       try{ await sugDecide(key, st); const row = ok.closest('.sug-r'); if(row) row.remove(); try{ shrToast(st === 'done' ? 'اعمال‌شده ثبت شد' : 'پیشنهاد رد شد'); }catch(er){} }
