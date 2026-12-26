@@ -616,13 +616,15 @@
   }
   /* باز کردن کارت‌ها روی کارتِ یک مورد مشخص (از اعلان‌ها). اگر مورد در
      کارت‌ها نیست (بسته شده، یا مال شخص دیگری است)، false برمی‌گرداند تا
-     همان مسیر قدیمی «رفتن به مورد» اجرا شود. */
+     همان مسیر «رفتن به مورد» اجرا شود. */
   function deckOpenAt(kind, id){
     id = String(id || '');
     if(!id || id === 'general') return false;
     try{ if(KIND_LABEL[kind] && window.sbRecent){ const r = admRowById(id, kind); if(r){ const t = ['عنوان قرارداد', 'نام قرارداد', 'موضوع نامه', 'عنوان مدرک', 'شرح بند', 'موضوع صورتجلسه'].map(k2 => exact(r, k2)).find(Boolean) || '';
       const no = exact(r, 'شماره صورت وضعیت') || exact(r, 'شماره قرارداد') || exact(r, 'شماره نامه') || exact(r, 'شماره مدرک') || '';
       window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + noFa(no) + ' — ' : '') + (t || noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
+    /* سند دفتر فنی کارت خودش را دارد (docs/doc-card.js) */
+    if(ckdIs(kind)) return ckdOpen(kind, id);
     let items = [];
     try{ deckReindex(); items = deckBuild() || []; }catch(e){ return false; }
     const meta = new Map(DECK_GROUPS.map(z => [z.g, z]));

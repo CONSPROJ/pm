@@ -37,7 +37,7 @@
             || document.querySelector('#adminView .nf[data-new-kind="' + CSS.escape(k) + '"]'));
           try{ admReopen((st.open || []).filter(secOnly)); }catch(e){}
           /* فقط همان موردی که تازه (۳۰ دقیقهٔ اخیر) تغییر کرده، و فقط یک
-             بار باز می‌شود. */
+             بار نشان داده می‌شود. */
           const fresh = st.last && st.last.id && Date.now() - (st.last.at || 0) < 30 * 60000;
           const ids = new Set(fresh ? [String(st.last.id)] : []);
           if(!fresh) st.last = null;
@@ -51,7 +51,6 @@
               if(p.classList && (p.classList.contains('tcal') || p.classList.contains('nf')) && !p.classList.contains('open')) p.classList.add('open');
               p = p.parentElement;
             }
-            try{ wrkOpenFastRow(fr, true); }catch(e){}
           });
           if(fresh){
             setTimeout(() => {

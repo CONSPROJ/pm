@@ -48,10 +48,38 @@ const consScene = (tab, st) => new Function(`const M = 'مهندسین مشاو�
   const K = adminAll.find(x => x.kind === 'contract'); K && Object.assign(K.row, {[AD.cParty[0]]: M, [AD.cTitle[0]]: 'طراحی و نظارت'}); adminAll.filter(x => x.kind === 'statement').slice(0, 3).forEach(x => { x.row[AD.sParty[0]] = M; });
   ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
   openContractorProfile(M); ${tab ? `setTimeout(() => { try{ (fxC.get(REGS.rfi.kind) || []).forEach(x => { x.o.to = M; }); }catch(e){} ckTab('${tab}'); }, 1100);` : ''}`);
+const docScene = (kind, st, tab) => new Function(`const k = '${kind}', st = '${st}', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), P = listNames(), me = activeUserName(), x = adminAll.find(y => y.kind === k); if(!x) return; const r = x.row, id = String(pick(r, AD.id)), put = o => Object.assign(r, o), CO = 'شرکت نمای پارس';
+  const s3 = L => L.map(n => 's3:doc/1405/09/f.' + n.split('.').pop() + '#' + encodeURIComponent(n)).join('\\n'), lg = L => L.map(([a, b, d, o]) => Object.assign({from: a, to: b, date: D(d), by: P[0]}, o || {})), rs = (n, d) => ({type: 'rv-start', date: D(d), who: P.slice(0, n), by: me});
+  if(k === 'statement'){ put({'نام قرارداد': 'نماکاری ضلع شمالی و شرقی', 'طرف قرارداد': CO, 'شماره صورت وضعیت': '7', 'شماره قرارداد': st === 'start' ? '' : 'C-104', 'مبلغ صورت وضعیت': st === 'start' ? '' : '48600000000', 'تاریخ ارسال': D(-31), 'مسئول': P[0], 'توضیحات': 'کارکرد مهر و آبان، طبق متره و صورتجلسهٔ تحویل موقت طبقات ۴ تا ۹.', 'لینک': st === 'start' ? '' : s3(['صورت وضعیت ۷.pdf', 'متره نما.xlsx', 'عکس نما.jpg'])});
+    const c = adminAll.find(y => y.kind === 'contract'); if(c) Object.assign(c.row, {'شماره قرارداد': 'C-104', 'عنوان قرارداد': 'نماکاری', 'طرف قرارداد': CO, 'وضعیت رسیدگی': 'تایید شده'});
+    const L = lg([['در حال تنظیم', 'بررسی داخلی', -30], ['بررسی داخلی', 'رد داخلی', -26, {rj: {why: 'متره طبقهٔ ۶ با کارکرد نمی‌خواند', fix: P[1], cats: []}}], ['رد داخلی', 'بررسی داخلی', -22], ['بررسی داخلی', 'بررسی کارفرما', -15]]); if(st !== 'start') [[1, 2, -30, -26], [2, 2, -22, -15]].forEach(([n, c, a, b]) => L.push({type: 'rv-round', n, who: P.slice(0, c), done: P.slice(0, c), from: D(a), to: D(b), days: b - a}));
+    const R = st === 'start' ? 'در حال تنظیم' : st === 'run' ? 'بررسی کارفرما' : 'تایید شده'; if(st === 'pay' || st === 'end') L.push(...lg([['بررسی کارفرما', 'تایید شده', -6]]), {type: 'pay', amount: 20000000000, date: D(-3), by: me}); if(st === 'end') L.push({type: 'pay', amount: 28600000000, date: D(-1), by: me, final: true});
+    put({'وضعیت رسیدگی': R, 'تاریخ وضعیت رسیدگی': D(st === 'run' ? -15 : -6), rvStageLog: st === 'start' ? [] : L, 'مبلغ پرداختی': st === 'end' ? '48600000000' : st === 'pay' ? '20000000000' : '', 'وضعیت پرداخت': st === 'end' ? 'پرداخت شده' : ''}); }
+  if(k === 'contract'){ put({'عنوان قرارداد': 'نماکاری ضلع شمالی و شرقی', 'شماره قرارداد': 'C-104', 'طرف قرارداد': CO, 'مبلغ قرارداد': '186000000000', 'تاریخ ارسال': D(-162), 'تاریخ شروع قرارداد': D(-140), 'تاریخ اتمام قرارداد': D(38), 'مسئول': P[0], 'وضعیت رسیدگی': 'تایید شده', 'لینک': s3(['قرارداد C-104.pdf']), rvStageLog: lg([['در حال تنظیم', 'بررسی داخلی', -160], ['بررسی داخلی', 'بررسی کارفرما', -154], ['بررسی کارفرما', 'تایید شده', -141]])});
+    adminAll.filter(y => y.kind === 'statement').slice(0, 5).forEach((y, i) => Object.assign(y.row, {'شماره قرارداد': 'C-104', 'شماره صورت وضعیت': String(5 - i), 'مبلغ صورت وضعیت': String(9e9 + i * 3e9), 'مبلغ پرداختی': i > 1 ? String(9e9 + i * 3e9) : '', 'وضعیت رسیدگی': i > 1 ? 'پرداخت شده' : 'بررسی کارفرما'})); }
+  if(k === 'design'){ const S0 = 'نزد مشاور/کارفرما'; put({[AD.dTitle[0]]: 'نقشهٔ کارگاهی کانال هوای زیرزمین', [AD.dNo[0]]: 'SHD-MEC-018', [AD.dDisc[0]]: 'تأسیسات مکانیکی', [AD.dParty[0]]: 'مهندسین مشاور پارس طرح', [AD.dStatus[0]]: S0, [AD.dRev[0]]: '2', 'مسئول': P[0], 'لینک': s3(['SHD-018 R2.jpg', 'SHD-018 R2.pdf']), 'توضیحات': 'عبور کانال از تیر محور ۴ با ارتفاع ۴۲ سانتی‌متر.',
+    'ویرایش‌ها': JSON.stringify([{rev: '0', date: D(-58), note: 'صدور اولیه', log: [{st: 'دریافت', d: D(-58), by: P[0]}, {st: S0, d: D(-56), side: 'cons', at: 'مهندس امینی', by: P[0]}, {st: 'نیاز به اصلاح', d: D(-46), side: 'cons', at: 'مهندس امینی', note: 'تداخل با لولهٔ اسپرینکلر', by: P[0]}], link: s3(['SHD-018 R0.pdf'])}, {rev: '1', date: D(-34), note: 'جابه‌جایی مسیر در محور ۴', log: [{st: 'دریافت', d: D(-34), by: P[0]}, {st: S0, d: D(-32), side: 'cons', at: 'مهندس امینی', by: P[0]}, {st: 'نیاز به اصلاح', d: D(-20), side: 'cons', at: 'مهندس امینی', note: 'اندازهٔ دریچه‌ها', by: P[0]}], link: s3(['SHD-018 R1.jpg'])}, {rev: '2', date: D(-6), note: 'اصلاح دریچه‌ها', log: [{st: 'دریافت', d: D(-6), by: P[0]}, {st: S0, d: D(-3), side: 'cons', at: 'مهندس امینی', by: P[0]}]}])}); }
+  if(k === 'letter') put({'موضوع نامه': 'اعلام تأخیر در تحویل سنگ نما و درخواست تمدید', 'شماره نامه': 'CON-205-L-0143', 'طرف مقابل': CO, 'وضعیت ابلاغ': 'درون‌سازمانی', 'مسئول': P[0], 'تاریخ ارسال': D(-6), 'لینک': s3(['نامه ۱۴۳.pdf'])});
+  if(k === 'minute') put({'شرح بند': 'تحویل نقشهٔ کارگاهی نمای شرقی و برنامهٔ نصب زیرسازی به دفتر فنی', 'موضوع صورتجلسه': 'جلسهٔ هماهنگی نما', 'ردیف بند': '3', 'تاریخ صورتجلسه': D(-12), 'تاریخ اقدام': D(-3), 'مسئول': P[0], 'مسئول پیگیری': P[1], 'انجام شده': false});
+  commentCache.t = Date.now(); commentCache.rows = [['نرخ آیتم ۴ با قرارداد فرق دارد؛ لطفاً متره طبقهٔ ۶ دوباره نگاه شود.', 1, -4], ['اصلاح شد، فایل تازه پیوست است.', 0, -3]].map(([m, i, d], n) => ({[N.id[0]]: 'cq' + n, [N.kind[0]]: COMMENT_KIND, [N.title[0]]: k + CM_SEP, [N.itemId[0]]: id, [N.msg[0]]: m, [N.from[0]]: P[i], [N.date[0]]: D(d), [N.time[0]]: ''}));
+  cmIndex = null; loadComments = async () => commentCache.rows; ckdOpen(k, id, '${tab || ''}');`);
 const SCENES = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
-  ['doc-card', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { const r = [...document.querySelectorAll('#adminView button.afr')].find(e => e.offsetParent); r && r.click(); }, 600); }, '#adminView'],
+  /* کارت سند: هر نوع در هر مرحله */
+  ['doc-card', docScene('statement', 'run'), '#ctProfModal'],
+  ['doc-start', docScene('statement', 'start'), '#ctProfModal'],
+  ['doc-pay', docScene('statement', 'pay', 'pay'), '#ctProfModal'],
+  ['doc-end', docScene('statement', 'end'), '#ctProfModal'],
+  ['doc-files', docScene('statement', 'run', 'files'), '#ctProfModal'],
+  ['doc-cm', docScene('statement', 'run', 'cm'), '#ctProfModal'],
+  ['doc-log', docScene('statement', 'end', 'log'), '#ctProfModal'],
+  ['doc-contract', docScene('contract', 'run'), '#ctProfModal'],
+  ['doc-contract-pay', docScene('contract', 'run', 'pay'), '#ctProfModal'],
+  ['doc-drawing', docScene('design', 'run'), '#ctProfModal'],
+  ['doc-drawing-rev', docScene('design', 'run', 'rev'), '#ctProfModal'],
+  ['doc-letter', docScene('letter', 'run'), '#ctProfModal'],
+  ['doc-minute', docScene('minute', 'run'), '#ctProfModal'],
   ['contract', () => { switchTab('admin'); admSetCat('contract'); }],
   ['design', () => { switchTab('admin'); admSetCat('design'); }],
   ['minute', () => { switchTab('admin'); admSetCat('minute'); }],
@@ -140,7 +168,7 @@ const SCENES = [
   ...[['cons-card', ''], ['cons-card-dwg', 'dwg'], ['cons-card-rfi', 'rfi'], ['cons-card-fin', 'fin'], ['cons-card-men', 'men'], ['cons-card-docs', 'docs'], ['cons-card-log', 'log'], ['cons-card-start', '', 'طراحی تفصیلی و اجرایی (فاز ۲)'], ['cons-card-end', '', 'تحویل موقت']].map(([n, tab, st]) => [n, consScene(tab, st), '#ctProfModal']),
   ['own-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'آقای رضایی (مالک)'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
   /* کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
-  ['deck', () => { switchTab('admin'); admSetCat('statement'); setTimeout(() => { window.deckOpenAt && deckOpenAt('statement', '5'); }, 500); }, '#deckModal'],
+  ['deck', () => { switchTab('tasks'); wsSet('tasks'); setTimeout(() => { deckOpenAt('task', '3'); }, 500); }, '#deckModal'],
   ...[['person-card', ''], ['person-card-work', 'work'], ['person-card-cal', 'work', 'cal'], ['person-card-att', 'att'], ['person-card-rep', 'rep'], ['person-card-docs', 'docs'], ['person-card-log', 'log'], ['person-card-start', '', 'start'], ['person-card-end', '', 'end']].map(([n, tab, st]) => [n, persScene(tab, st), '#ctProfModal']),
   ...[['worker-card', ''], ['worker-card-work', 'work'], ['worker-card-fin', 'fin'], ['worker-card-docs', 'docs'], ['worker-card-log', 'log'], ['worker-card-start', '', 'start'], ['worker-card-end', '', 'end']].map(([n, tab, st]) => [n, wrkScene(tab, st), '#ctProfModal']),
   ['admin-console', () => { window.acOpen && acOpen(); }, '#acM'],

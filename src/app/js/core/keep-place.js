@@ -40,7 +40,7 @@
   function kpOwn(el){
     if(el.id) return '#' + el.id;
     const d = el.dataset || {};
-    const v = d.id || d.taskId || d.afr || d.afrbody || d.admcat || d.who || d.person || d.k || d.key || d.grp || d.sec || d.newKind;
+    const v = d.id || d.taskId || d.afr || d.admcat || d.who || d.person || d.k || d.key || d.grp || d.sec || d.newKind;
     if(v) return kpSig(el) + '=' + v;
     const lb = kpLabel(el);
     if(lb) return kpSig(el) + '~' + lb;
@@ -99,9 +99,7 @@
     root.querySelectorAll(KP_TOGGLE + ', .open').forEach(el => {
       const want = snap.state.get(kpKey(el, root));
       if(want == null || el.classList.contains('open') === want) return;
-      // سطر فهرستی و کارت فعالیت، محتوای بازشان را خودشان می‌سازند
-      if(el.dataset.afr != null){ try{ if(want) wrkOpenFastRow(el, true); else wrkOpenFastRow(el); }catch(e){} return; }
-      if(el.dataset.afrbody != null) return;
+      // کارت فعالیت محتوای بازش را خودش می‌سازد
       if(el.classList.contains('tfr-item')){ try{ tfrToggle(el, want); }catch(e){} return; }
       el.classList.toggle('open', want);
       el.querySelectorAll(KP_ARROWS).forEach(ar => { ar.textContent = want ? '▴' : '▾'; });

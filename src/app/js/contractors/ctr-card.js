@@ -1,7 +1,7 @@
   /* ====== کارت پیمانکار و تأمین‌کننده: نما ======
      یک طرح برای همهٔ رشته‌ها؛ نشان و رنگ رشته ندارد. سرصفحه (نام، تماس، زبانه‌ها) با آخرین عکس کار محو در کنارش،
      زیرش یک زبانه در هر زمان. داده: js/contractors/ctr-card-data.js · ظاهر: css/678-ctr-card.css
-     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js، کارگر در js/labor/worker-card.js، طبقه و واحد در js/spaces/floor-card.js و unit-view.js.
+     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js، کارگر در js/labor/worker-card.js، طبقه و واحد در js/spaces/floor-card.js و unit-view.js، سند در js/docs/doc-card.js.
      رنگ سرصفحه رنگ تعریف‌شدهٔ همان نوع است (--ty). مالک هنوز کارت قبلی را دارد (js/contractors/profile-card.js). */
   const CKC_KIND = {}, CKC_T = [['all', 'نمای کلی'], ['work', 'پیشرفت کار'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نیروی انسانی'], ['log', 'تاریخچه']];
   const CKC_R = [['week', '۷ روز'], ['month', '۳۰ روز'], ['quarter', '۳ ماه'], ['year', '۱ سال']];
@@ -176,7 +176,7 @@
   /* آخرین عکس کارش، محو در کنار سرصفحه؛ با زدنش نمایشگر باز می‌شود. بی‌عکس، سرصفحه ساده می‌ماند */
   function ckPhoto(){ const bx = ckc.bg.querySelector('.ckc-ph'), x = ckc.C0 && ckc.C0.ph.find(p => !p.v && wsImgFull(p.a)); if(!bx || !x) return;
     bx.innerHTML = wsImgFull(x.a) + '<button type="button" data-fv="0" title="' + esc(x.z) + '">' + icon('camera') + '<span>' + ckc.kind.ph + '، ' + ckDay(x.d) + '</span></button>'; bx.dataset.fvl = x.a.full; bx.dataset.fvtitle = ckc.D.name; bx.classList.add('on'); }
-  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.kind.view[ckc.tab]()); if(ckc.kind.after) ckc.kind.after(b); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
+  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.kind.view[ckc.tab](), ckc.kind.pnt); if(ckc.kind.after) ckc.kind.after(b); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
   function ckTab(k){ if(!ckc || ckc.tab === k) return; const ix = x => ckc.kind.tabs.findIndex(t => t[0] === x), how = ix(k) > ix(ckc.tab) ? 'next' : 'prev'; ckc.tab = k;
     ckc.bg.querySelectorAll('[data-ckct]').forEach(b => { const on = b.dataset.ckct === k; b.setAttribute('aria-selected', on); if(on) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); }); ckPaint(how); }
   /* رفتن از کارت به جای دیگر: دکمهٔ «برگشت» همین کارت را دوباره باز می‌کند */
@@ -195,8 +195,9 @@
     const close = () => { document.removeEventListener('keydown', esc1, true); bg.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); };
     const menu = on => { const m = bg.querySelector('.ckc-mu'); if(!m) return; m.hidden = !on; bg.querySelector('[data-ckcmenu]').setAttribute('aria-expanded', on); };
     /* در فاز capture: با منوی باز، Escape فقط منو را می‌بندد؛ با پنجرهٔ دیگری روی کارت، کاری نمی‌کند */
-    function esc1(e){ if(!bg.isConnected){ document.removeEventListener('keydown', esc1, true); return; } if(e.key !== 'Escape') return; const m = bg.querySelector('.ckc-mu');
-      if(m && !m.hidden){ e.stopImmediatePropagation(); menu(false); return; } if(Array.from(document.querySelectorAll('.modal-bg')).filter(x => !x.hidden && x.getClientRects().length).pop() === bg) close(); }
+    const zi = x => +getComputedStyle(x).zIndex || 0;
+    function esc1(e){ if(!bg.isConnected){ document.removeEventListener('keydown', esc1, true); return; } if(e.key !== 'Escape' || document.documentElement.classList.contains('nf-dr')) return; const m = bg.querySelector('.ckc-mu');
+      if(m && !m.hidden){ e.stopImmediatePropagation(); menu(false); return; } if(!Array.from(document.querySelectorAll('.modal-bg, .fv-bg')).some(x => x !== bg && !x.hidden && x.getClientRects().length && (zi(x) > zi(bg) || (zi(x) === zi(bg) && bg.compareDocumentPosition(x) & 4)))) close(); }
     document.addEventListener('keydown', esc1, true);
     bg.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let b;
       if(t === bg || q('[data-ctx]')) return close();

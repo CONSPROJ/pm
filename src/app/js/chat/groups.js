@@ -507,11 +507,6 @@
           /* کارت داخلش تازه ساخته می‌شود */
           try{ tfrToggle(n, true); }catch(e){}
         }
-        /* نمای فهرستی: سطرِ فشرده را باز می‌کند تا کارت کاملش دیده شود */
-        if(n.classList.contains('afr')){
-          try{ if(typeof arFill === 'function') arFill(n); }catch(e){}
-          try{ wrkOpenFastRow(n); }catch(e){}
-        }
         if(n.classList.contains('adm-fast')){
           const holder = n.parentElement;
           if(holder && holder.classList.contains('adm-grp')) holder.classList.add('open');
@@ -695,8 +690,14 @@
       }catch(e){}
     }
     /* هر جا که باشیم: خودِ کارت همان‌جا باز می‌شود؛ رفتن به صفحهٔ فهرست فقط اگر در کارت‌ها نبود */
-    /* noDeck = 'doc' (از اعلان‌ها): سند دفتر فنی در خود دفتر فنی باز می‌شود، فعالیت در کارت‌ها */
-    const skipDeck = noDeck === 'doc' ? ['statement', 'contract', 'letter', 'minute', 'design', 'transmittal'].indexOf(String(kind)) !== -1 : !!noDeck;
+    /* سند دفتر فنی کارت خودش را دارد. noDeck: 'cm' کارت را روی نظرها باز می‌کند، 'list' سطرش را در فهرست نشان می‌دهد */
+    if(ckdIs(kind) && noDeck !== 'list'){
+      if(!adminLoaded) await loadAdmin();
+      if(!window.deckOpenAt(kind, id)) showDialog('warn', 'یافت نشد', 'این مورد دیگر در فهرست نیست.');
+      else if(noDeck === 'cm') ckTab('cm');
+      return null;
+    }
+    const skipDeck = !!noDeck && noDeck !== 'cm' || kind === 'transmittal';
     try{ if(!skipDeck && window.deckOpenAt && window.deckOpenAt(TASK_KINDS.indexOf(String(kind)) !== -1 ? 'task' : kind, id)) return null; }catch(e){}
     if(TASK_KINDS.indexOf(String(kind)) !== -1){
       /* فیلتر شخص یا جست‌وجو ممکن است مورد را پنهان کرده باشد */
@@ -743,12 +744,6 @@
       el = await revealItem(id, '#adminView');
     }
     if(el){
-      /* از جست‌وجوی اصلی یا اعلان: خود کارت باز می‌شود، نه فقط سطر فهرست */
-      try{
-        let card = el.classList.contains('rv') ? el : el.closest('.rv.adm-k');
-        if(!card && el.classList.contains('afr')){ wrkOpenFastRow(el, true); const b = el.parentNode.querySelector('[data-afrbody="' + CSS.escape(String(id)) + '"]'); card = b && b.querySelector('.rv.adm-k'); }
-        if(card) admExpandCard(card, true);
-      }catch(e){}
       flashItem(el);
       /* زیر سربرگ چسبان پنهان نماند (گوشی) */
       setTimeout(() => { try{ const r = el.getBoundingClientRect(); if(r.top < 80 || r.top > innerHeight - 80) window.scrollBy({top: r.top - 96, behavior: 'smooth'}); }catch(e){} }, 120);

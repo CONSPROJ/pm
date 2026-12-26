@@ -517,23 +517,9 @@
       + '<div class="tfr-body"><div class="tfr-in"></div></div>'
       + '</div>';
   }
-  document.addEventListener('click', e => {
-    const g = e.target.closest('[data-tkgoadm]');
-    if(!g) return;
-    e.preventDefault(); e.stopPropagation();
-    const [k, id] = String(g.dataset.tkgoadm).split('|');
-    try{ pushNavBack('لیست فعالیت', () => switchTab('tasks')); }catch(err){}
-    gotoAdminItem(k, id);
-  }, true);
   /* محتوای کارت باز فعالیت؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
   function tfrInnerHtml(r){
     if(!r) return '';
-    const goAdm = '<button type="button" class="tk-goadm" data-tkgoadm="' + esc(r.__admKind || '') + '|' + esc(r.__admId || '') + '">باز کردن در دفتر فنی ‹</button></div>';
-    /* سندِ دفتر فنی همان کارت دفتر فنی را می‌گیرد، نه نسخهٔ قدیمی کارت اداری */
-    if(r.__admKind === 'design' && r.__admRow){ try{ return taskDesignCardHtml(r, true); }catch(e){ return taskCardHtml(r); } }
-    /* بند صورتجلسه: همان کارت صورتجلسهٔ دفتر فنی (با همهٔ اختیارات کاربر) */
-    if(r.__adm && r.__admRow && r.__admKind === 'minute'){ try{ return '<div class="adm-host tk-admhost">' + minuteCard([r.__admRow]) + goAdm; }catch(e){ return taskCardHtml(r); } }
-    if(r.__adm && r.__admRow && ['statement','contract','letter'].indexOf(r.__admKind) !== -1) return '<div class="adm-host tk-admhost">' + admCard(r.__admKind, r.__admRow) + goAdm;
     if(r.__admKind === 'prc' && r.__prc){
       const req = r.__prc;
       return '<div class="tk-prc">' + req.items.filter(prIsOpen).map(it =>
@@ -550,6 +536,8 @@
   }
   function tfrToggle(item, force){
     if(!item) return;
+    /* سطر سند، کارت سند را باز می‌کند */
+    const d = tfrCards.get(item.dataset.tfr); if(d && d.__adm && ckdIs(d.__admKind)){ if(force == null) gotoAdminItem(d.__admKind, d.__admId); return; }
     const open = (force === true) ? true : (force === false ? false : !item.classList.contains('open'));
     const inn = item.querySelector(':scope > .tfr-body > .tfr-in');
     if(open && inn && !inn.firstChild) tfrFill(item, inn);
@@ -581,7 +569,7 @@
   // یک ردیف فعالیت (کارت کامل)
   /* سند طراحی در لیست فعالیت: وضعیت سند (نه «در حال اجرا»)، نزد کیست و چند روز،
      گردش کل سند به جای خط ابلاغ تا انجام، فایل‌های آخرین ویرایش و اقدام بعدی */
-  function taskDesignCardHtml(r, inRow){
+  function taskDesignCardHtml(r){
     const row = r.__admRow, id = r.__admId || pick(row,AD.id);
     const revs = dsRevsOf(row); revs.forEach(x => { try{ Object.defineProperty(x, '__r', {value: row, enumerable: false, configurable: true}); }catch(e){} });
     const cur = revs[revs.length - 1], L = (cur.log || []).filter(x => x && x.st), st = L.length ? L[L.length - 1].st : (pick(row,AD.dStatus) || '');
@@ -601,11 +589,6 @@
       party ? '<button type="button" class="dz-lk" data-hrprof="' + esc(party) + '">' + esc(party) + '</button>' : ''
     ].filter(Boolean).join('<i></i>');
     const foot = '<button type="button" class="tkd2-go" data-gotodoc="design¦' + esc(id) + '"><span>باز کردن در دفتر فنی</span>' + icon('caret-left') + '</button>';
-    if(inRow) return '<div class="tkd2 in-row" data-go-kind="design" data-go-id="' + esc(id) + '">'
-      + (meta ? '<div class="tkd2-meta">' + meta + '</div>' : '')
-      + body + foot
-      + commentBarHtml('design', id, ttl)
-      + '</div>';
     return '<div class="line tkd2" data-task-id="' + esc(id) + '" data-go-kind="design" data-go-id="' + esc(id) + '">'
       + '<div class="top"><b>' + esc(ttl) + '</b>'
       +   alertFlagHtml(id, criticalOf(id, '', dsDone(st), {kind: 'design', startRaw: pick(r,T.start)}))

@@ -599,8 +599,8 @@
           else document.getElementById('notifModal').hidden = true;   // پشتیبان
           const wantCm = card.dataset.gotoCm === '1';
           const cmId = card.dataset.gotoId;
-          /* اعلانِ فعالیت، کارت فعالیت همان مورد را باز می‌کند؛ اعلانِ سند دفتر فنی (صورت وضعیت، قرارداد، نامه…) خود سند را در دفتر فنی */
-          const itemEl = await gotoAdminItem(card.dataset.gotoKind, cmId, card.dataset.gotoWho, fg.dataset.fgo === 'doc' ? true : 'doc');
+          /* اعلانِ فعالیت، کارت فعالیت همان مورد را باز می‌کند و اعلانِ سند، کارت سند را */
+          const itemEl = await gotoAdminItem(card.dataset.gotoKind, cmId, card.dataset.gotoWho, fg.dataset.fgo === 'doc' ? true : wantCm ? 'cm' : '');
           /* برای نظرها پنجرهٔ نظرهای همان کارت هم باز می‌شود؛
              دکمه‌ای انتخاب می‌شود که واقعاً روی صفحه دیده می‌شود. */
           if(wantCm && cmId){
@@ -652,7 +652,7 @@
         else document.getElementById('notifModal').hidden = true;   // پشتیبان
         const go = gt.querySelector('[data-fgo="1"]');
         if(go){ go.click(); return; }
-        gotoAdminItem(gt.dataset.gotoKind, gt.dataset.gotoId, gt.dataset.gotoWho, 'doc');
+        gotoAdminItem(gt.dataset.gotoKind, gt.dataset.gotoId, gt.dataset.gotoWho);
         return;
       }
       // یادآوری مستقیم به کسی که گزارش نداده

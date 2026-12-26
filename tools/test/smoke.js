@@ -82,13 +82,12 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       const setv = (sel, v) => p.evaluate(([sel, v]) => { const i = document.querySelector(sel); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); }, [sel, v]);
       for(let k = 0; k < 3; k++){ try{ await p.goto(URL); break; }catch(e){ await p.waitForTimeout(1500); } } await p.waitForTimeout(7000); /* حالت تمیز، مثل کاربری که تازه وارد شده */
       const until = async (fn, arg) => { for(let k = 0; k < 24; k++){ if(await p.evaluate(fn, arg)) return true; await p.waitForTimeout(400); } return false; };
-      const openEd = async () => { await p.evaluate(() => { switchTab('admin'); admSetCat('statement'); });
-        await until(H => { if(document.querySelector(H + ' [data-edit]')) return true; const r = document.querySelector('.afr[data-id="1"]'); if(r && !r.classList.contains('open')) r.click(); return false; }, H);
-        await p.evaluate(H => { const e = document.querySelector(H + ' [data-edit]'); e && e.click(); }, H); await until(H => !!document.querySelector(H + ' .pye'), H); };
-      const card = async () => { for(let i = 0; i < 20; i++){ await p.waitForTimeout(500); if(!await p.$(H + ' .adm-edit')) break; } await p.waitForTimeout(1500);
-        await until(H => { if(document.querySelector(H + ' .pyb')) return true; const r = document.querySelector('.afr[data-id="1"]'); if(r && !document.querySelector(H)) r.click(); return false; }, H);
-        /* فهرست ممکن است همان لحظه از نو ساخته شود: متن خالی = هنوز نیامده */
-        let t = ''; for(let i = 0; i < 12 && !t; i++){ if(i) await p.waitForTimeout(400); t = await p.evaluate(H => { const h = document.querySelector(H), r = !h && document.querySelector('.afr[data-id="1"]'); if(r) r.click(); return h ? ((h.querySelector('.pyb') || {}).textContent || '') : ''; }, H); } return t; };
+      /* از کارت سند: سطر فهرست ← کارت ← «⋯ ویرایش» ← فرم روی همان کارت */
+      const CARD = '#ctProfModal[data-ctk="doc"]', openCard = async () => { await p.evaluate(() => { switchTab('admin'); admSetCat('statement'); });
+        await until(C => { if(document.querySelector(C)) return true; const r = document.querySelector('.afr[data-id="1"]'); if(r) r.click(); return false; }, CARD); };
+      const openEd = async () => { if(!await p.$(CARD)) await openCard(); await p.evaluate(C => { document.querySelector(C + ' [data-ckcmenu]').click(); document.querySelector(C + ' [data-ckded]').click(); }, CARD); await until(H => !!document.querySelector('#ckdEd ' + H + ' .pye'), H); };
+      const card = async () => { for(let i = 0; i < 20; i++){ await p.waitForTimeout(500); if(!await p.$('#ckdEd')) break; } await p.waitForTimeout(1500); await openCard(); await p.evaluate(() => ckTab('pay')); await p.waitForTimeout(500);
+        return p.evaluate(C => (document.querySelector(C + ' .ckc-b') || {}).textContent || '', CARD); };
       try{
         await openEd(); if(!await p.$(H + ' .pye-r')) throw new Error('فهرست پرداخت‌ها در فرم ویرایش نیامد');
         await setv(H + ' .pye-r:nth-child(1) .pye-a', '1000000000'); await p.evaluate(H => document.querySelector(H + ' [data-pyeadd]').click(), H);
@@ -109,6 +108,12 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         if(b2.pay_status !== 'پرداخت شده' || +b2.paid !== 1700000000) errs.push('pay-edit: تسویه ذخیره نشد ' + JSON.stringify({n: PB.length, paid: b2.paid, st: b2.pay_status, rows: (b2.stage_log || []).map(e => e.final)}));
         if(!/تسویه شد/.test(c2)) errs.push('pay-edit: کارت «تسویه شد» نشان نمی‌دهد: ' + c2.slice(0, 80));
       }catch(e){ errs.push('pay-edit: ' + e.message.split('\n')[0]); }
+      /* کارت سند: پنجرهٔ گردش روی کارت می‌آید و Escape فقط همان بالا را هدف دارد؛ رفتن به سند وابسته و برگشت؛ هیچ زبانه‌ای خالی نیست */
+      const dc = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), till = async f => { for(let i = 0; i < 40; i++){ const x = f(); if(x) return x; await w(150); } return null; }, M = () => document.getElementById('ctProfModal'), q = s => M() && M().querySelector(s), z = x => +getComputedStyle(x).zIndex; document.querySelectorAll('#ctProfModal').forEach(x => x.remove());
+        const r = adminAll.find(x => x.kind === 'statement' && String(pick(x.row, AD.id)) === '1').row, cNo = pick(r, AD.sCno); if(!ckdOpen('statement', '1')) return 'باز نشد'; for(const t of ckc.D.tabs || ['all', 'files', 'pay', 'cm', 'log']){ ckTab(t); await w(250); if(q('.ckc-b').textContent.trim().length < 5) return 'زبانهٔ ' + t + ' خالی است'; } ckTab('all');
+        q('[data-ckcmenu]').click(); q('.ckc-mu [data-rfopen]').click(); const rf = await till(() => { const x = document.getElementById('rfModal'); return x && !x.hidden && x; }); if(!rf) return 'گردش باز نشد'; if(z(rf) <= z(M())) return 'گردش زیر کارت ماند'; document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); await w(200); if(!M()) return 'Escape کارت زیر پنجره را بست'; rf.hidden = true;
+        const g = await till(() => q('[data-ckdgo]')); if(!g) return cNo ? 'سند وابسته نیست' : ''; const k = g.dataset.ckdgo; g.click(); if(!await till(() => ckc.D.key === k)) return 'به سند وابسته نرفت'; const b = await till(() => q('.ckc-h .ov-back')); if(!b) return 'بازگشت نیست'; b.click(); if(!await till(() => ckc.D.key === 'statement¦1' && M() && M().isConnected)) return 'به سند قبلی برنگشت'; M().querySelector('[data-ctx]').click(); await w(300); return M() ? 'بسته نشد' : ''; }).catch(e => e.message.split('\n')[0]);
+      if(dc) errs.push('doc-card: ' + dc);
       p.off('request', onR); }
     /* «منتظر من» یک منبع دارد: کارتابل، میز کار و خانه یک عدد؛ مرحلهٔ پروژه از «وضعیت فعلی»؛ فرم مرخصی نوار دکمه نیست */
     { const r = await p.evaluate(async () => { document.querySelectorAll('.modal-bg').forEach(m => { m.hidden = true; });

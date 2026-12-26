@@ -175,7 +175,7 @@
   /* گزارش مالی و اداری: سطرهای فهرست، مطالبات و پرش از نمودارها */
   document.getElementById('reportView').addEventListener('click', e => {
     const fr = e.target.closest('.ar-kind [data-afr]');
-    if(fr && !e.target.closest('.afr-body')){ arFill(fr); try{ wrkOpenFastRow(fr); }catch(err){} return; }
+    if(fr){ gotoAdminItem(fr.dataset.afrkind, fr.dataset.afr); return; }
     const rh = e.target.closest('.rc2-h');
     if(rh){
       const it = rh.parentElement; const on = !it.classList.contains('is-open');
@@ -194,8 +194,6 @@
     if(aj){
       const row = document.querySelector('#reportView .ar-kind [data-afr="' + CSS.escape(aj.dataset.arjump) + '"]');
       if(row){
-        arFill(row);
-        try{ wrkOpenFastRow(row, true); }catch(err){}
         try{ scrollToSection(row); }catch(err){ row.scrollIntoView({behavior:'smooth', block:'center'}); }
         row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
       }

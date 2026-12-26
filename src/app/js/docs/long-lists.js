@@ -31,13 +31,13 @@
   /* پرش به سند یا برگشت به سر جای قبلی: سطرهای ساخته‌نشده اول ساخته می‌شوند */
   window.admLzAll = root => { (root || document).querySelectorAll('.afr-lzmore').forEach(b => admLzMore(b, true)); };
   function admLiveOne(kind, id){
+    ckdSync(kind, id);
     const row = admRowById(id, kind); if(!row) return;
     const sel = CSS.escape(id);
     const frag = html => { const t = document.createElement('div'); t.innerHTML = html; return t; };
     document.querySelectorAll('.afr[data-afr="' + sel + '"]').forEach(b => {
       if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
       const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.afr'); if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
-      if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });
     if(kind !== 'minute') document.querySelectorAll('#adminView .rv.adm-k.adm-' + kind + '[data-id="' + sel + '"]').forEach(c => {
@@ -431,6 +431,8 @@
         const rNow = rowMap.get(id, target);
         if(rNow) Object.keys(vals).forEach(kk => setCell(rNow, kk, vals[kk]));
         pendingAdmin.delete(id);
+        /* فرم روی کارت سند: بسته می‌شود و کارت با دادهٔ تازه زیرش است */
+        if(host.parentNode && host.parentNode.id === 'ckdEd'){ host.parentNode.remove(); window.nfDrSync(); }
         if(typeof clearNetCache === 'function') clearNetCache();
         msg('ok', 'ذخیره شد.');
         setTimeout(loadAdmin, 350);

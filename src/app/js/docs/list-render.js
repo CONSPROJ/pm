@@ -278,18 +278,6 @@
     admGrpOpen.set(g.dataset.grp, open);
   });
 
-  /* کارت دفتر فنی را کامل باز می‌کند (و در صورت خواست، «جزئیات بیشتر» را هم) */
-  function admExpandCard(card, more){
-    if(!card || !card.classList) return;
-    card.classList.add('open');
-    const ax = card.querySelector('.adm-exp .ax'); if(ax) ax.textContent = '▴';
-    if(more && !card.classList.contains('more')){
-      card.classList.add('more');
-      const t = card.querySelector(':scope > .adm-toggle');
-      if(t){ const txt = t.querySelector('.tg-txt'), ar = t.querySelector('.tg-ar');
-        if(txt && ar){ txt.textContent = 'بستن جزئیات'; ar.textContent = '▴'; } else t.textContent = 'بستن جزئیات ▴'; }
-    }
-  }
   function renderAdminList(items){
     /* جست‌وجو: نتیجه‌ها به شکل کارتِ باز، نه سطر فهرست */
     /* جست‌وجو: نتیجه‌ها در همان نمای فهرستی */
@@ -323,11 +311,9 @@
     if(t.dataset.rqact === 'ib'){ try{ window.ibOpenAny(t.dataset.rqid); }catch(er){} return; }
     try{ gotoAdminItem(t.dataset.rqk, t.dataset.rqid); }catch(er){} }, true);
   /* رسیدن دادهٔ تازه (مثلاً رسیدگی صورت وضعیت‌ها چند صد میلی‌ثانیه بعد از باز شدن) کل فهرست را از نو نمی‌سازد؛ همان html یعنی هیچ کاری */
-  function admSetHtml(box, html){ if(uiPainted(box, html)) uiFresh(box, ADM_PNT); else uiPaint(box, html, ADM_PNT); }
-  /* کارت و گروهی که کاربر باز کرده باز می‌ماند و محتوای کارت باز از دادهٔ تازه درجا به‌روز می‌شود */
-  const ADM_PNT = {open: '.afr, .afr-body, .adm-grp, .foldable, .subsec, .rv', lazy: '.afr-body', own: '.cm-panel, .cm-open',
-    refresh: b => { if(!b.classList.contains('open')){ b.replaceChildren(); return; } admBodyFill(b, admKindOfBody(b)); }};
-  const admKindOfBody = b => { const p = b.previousElementSibling; return p && p.dataset.afr != null ? p.dataset.afrkind || '' : ''; };
+  const admSetHtml = (box, html) => { if(!uiPainted(box, html)) uiPaint(box, html, ADM_PNT); };
+  /* گروه و کارتی که کاربر باز کرده باز می‌ماند */
+  const ADM_PNT = {open: '.adm-grp, .foldable, .subsec, .rv', own: '.cm-panel, .cm-open'};
   function renderAdminListIn(items){
     adminOpenSnap = snapAdminOpen();
     if(!document.getElementById('admList-statement')) renderAdminSkeleton();

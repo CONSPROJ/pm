@@ -667,10 +667,10 @@
   }
   wireAdminNew(document.getElementById('admNewBox'));
   wireAdminNew(document.getElementById('adminView'));
-  /* کارت دفتر فنی بیرون از خود دفتر فنی (کارت‌های فعالیت، پرونده‌ها): مرحله، مسئولین بررسی و منوهای سریع همان رفتار را دارند */
+  /* کارت سند و کارت‌های دفتر فنی بیرون از خود دفتر فنی: مرحله، مسئولین بررسی و منوهای سریع همان رفتار را دارند */
   document.addEventListener('click', async e => {
     if(!e.target.closest || e.target.closest('#adminView, #admNewBox')) return;
-    if(!e.target.closest('.adm-host, .rv.adm-k')) return;
+    if(!e.target.closest('.adm-host, .rv.adm-k, .ckc')) return;
     try{ await wireFastEdit(e); }catch(er){ console.warn(er); }
   });
   /* دکمهٔ «پرداخت» روی کارت‌هایی که بیرون از دفتر فنی دیده می‌شوند (کارت‌های فعالیت، پرونده‌ها) */
@@ -687,7 +687,7 @@
   (function(){
     const av = document.getElementById('adminView'); if(!av) return;
     let back = null, raf = 0;
-    const openForm = () => av.querySelector('.nf[data-persist="1"].open');
+    const openForm = () => document.querySelector(':is(#adminView, #ckdEd) .nf[data-persist="1"].open');
     const sync = () => { raf = 0; const f = openForm(), on = !!(f && f.getClientRects().length);
       document.documentElement.classList.toggle('nf-dr', on);
       if(on && !back){ back = document.createElement('div'); back.className = 'nf-back'; document.body.appendChild(back);
@@ -698,9 +698,9 @@
       av.querySelectorAll('.nf[data-persist="1"]:not(.open)').forEach(x => { x.__drIn = 0; }); };
     try{ new MutationObserver(() => { if(!raf) raf = requestAnimationFrame(sync); }).observe(av, {subtree:true, attributes:true, attributeFilter:['class']}); }catch(e){}
     document.addEventListener('keydown', e => { if(e.key !== 'Escape' || !document.documentElement.classList.contains('nf-dr')) return;
-      if(document.querySelector('.combo-pop:not([hidden]), .dp-pop:not([hidden]), .modal-bg:not([hidden])')) return;
+      if(document.querySelector('.combo-pop:not([hidden]), .dp-pop:not([hidden]), .modal-bg:not([hidden]):not(#ctProfModal)')) return;
       const g = openForm(); const tg = g && g.querySelector(':scope > .nf-toggle'); if(tg){ e.preventDefault(); tg.click(); } });
-    window.addEventListener('hashchange', sync); document.addEventListener('click', () => { if(!raf) raf = requestAnimationFrame(sync); });
+    window.nfDrSync = sync; window.addEventListener('hashchange', sync); document.addEventListener('click', () => { if(!raf) raf = requestAnimationFrame(sync); });
   })();
 
   // فرم‌های خالی بلافاصله نشان داده می‌شوند تا کاربر معطل دریافت داده نماند

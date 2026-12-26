@@ -140,17 +140,8 @@
     return (k === 'design' ? 'سند' : KIND_LABEL[k]) + (no ? ' ' + noFa(no) : '') + ' — ' + t;
   }
 
-  const arCards = new Map();
-  function arFill(fr){
-    const body = fr && fr.nextElementSibling;
-    if(!body || !body.classList.contains('afr-body') || body.firstChild) return;
-    const r = arCards.get(fr.dataset.afrkind + '|' + fr.dataset.afr);
-    if(r) body.innerHTML = '<div class="adm-host tk-admhost">' + admCard(fr.dataset.afrkind, r)
-      + '<button type="button" class="tk-goadm" data-tkgoadm="' + esc(fr.dataset.afrkind) + '|' + esc(String(pick(r,AD.id) || '')) + '">باز کردن در دفتر فنی ‹</button></div>';
-  }
   function adminSectionHtml(a, dateLabel){
     if(!a) return '';
-    arCards.clear();
     /* دو گزارش جدا: «مالی» فقط پول (صورت وضعیت، قرارداد، پرداخت، مطالبات) و «DCC» کنترل مدارک
        (نامه، صورتجلسه، اسناد طراحی، تأییدها و گردش) */
     const dcc = (document.getElementById('viewKind') || {}).value === 'dcc';
@@ -158,7 +149,7 @@
       ? [['letter', a.letters], ['minute', a.minutes], ['design', a.designs || []]]
       : [['statement', a.statements], ['contract', a.contracts]];
     
-    const row = (k, r) => { arCards.set(k + '|' + String(pick(r,AD.id) || ''), r); return admFastRow(k, r); };
+    const row = admFastRow;
     const head = (ic, t, sub) => '<div class="td-hero" id="secAdmSum"><div class="tdh-top"><span class="ict l tdh-ic">' + ic + '</span>'
       + '<div class="tdh-tx"><h2>' + t + '</h2><small>' + (dateLabel ? 'تا ' + esc(toFa(dateLabel)) + ' · ' : '') + sub + '</small></div>'
       + '<span class="exp-bar">' + exportBarHtml('pdfViewBtn','xlsViewBtn', null) + '</span></div>';
@@ -261,7 +252,7 @@
       const last = list.slice().sort((x, y) => String(dayKey(admSentDate(k, y) || pick(y,AD.date) || '')).localeCompare(String(dayKey(admSentDate(k, x) || pick(x,AD.date) || '')))).slice(0, 8);
       h += '<div class="ar-sg"><div class="ar-sgh"><b>آخرین ' + esc(KIND_LABEL[k] || '') + '‌ها</b><span>' + toFa(last.length) + ' از ' + toFa(list.length) + '</span>'
         + '<button type="button" class="ar-allk" data-hzgo="adm:' + k + '">همه در دفتر فنی ‹</button></div>'
-        + '<div class="adm-fast ar-fast">' + last.map(r => { arCards.set(k + '|' + String(pick(r,AD.id) || ''), r); return admFastRow(k, r); }).join('') + '</div></div>';
+        + '<div class="adm-fast ar-fast">' + last.map(r => admFastRow(k, r)).join('') + '</div></div>';
       void byStatus;
       h += '</section>';
     });
