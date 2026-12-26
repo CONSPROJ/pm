@@ -51,7 +51,9 @@ add('سازمان', O + '¦' + JSON.stringify({n: O, t: 'cons', by: LEAD, at: '1
   /* فهرست وقتی پنجره باز است تازه می‌شود و یک بار هم وسط ثبت؛ پاسخ کهنه نباید روی تغییر تازه بنشیند */
   await p.evaluate(async () => { await tmLoad(true); const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); if(/team_docs\?select=\*/.test(String(a[0].url || a[0]))){ window.fetch = f; await new Promise(z => setTimeout(z, 1500)); } return r; }; window.__ld = tmLoad(true); });
   await p.waitForTimeout(500); await p.click('#askM [type=submit]'); ok('تأیید تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'تأیید داخلی'));
-  await p.evaluate(async () => { await window.__ld; tmPaint(); }); ok('تازه شدن فهرست تأیید را برنمی‌گرداند', await p.locator('#orgM [data-cdact="send"]').count() === 1);
+  /* پاسخ ثبت شاید کمی پس از پاسخ کهنه برسد؛ پس از آن که دکمهٔ مرحلهٔ بعد آمد، بازکشیدن هم نباید آن را بردارد */
+  const sent = async () => await p.locator('#orgM [data-cdact="send"]').count() === 1; await p.evaluate(() => window.__ld); for(let i = 0; i < 12 && !await sent(); i++) await p.waitForTimeout(100);
+  await p.evaluate(() => tmPaint()); await p.waitForTimeout(200); ok('تازه شدن فهرست تأیید را برنمی‌گرداند', await sent());
   await p.click('#orgM [data-cdact="send"]'); await p.waitForSelector('#trM .a-dTitle'); await p.waitForTimeout(500);
   ok('فرم ارسال پیش‌پر', await p.inputValue('#trM .a-dTitle') === 'پلان طبقهٔ سوم'); ok('پیش از دکمهٔ ارسال چیزی نرفته', !L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم')) && doc('پلان طبقهٔ سوم').status === 'تأیید داخلی');
 
