@@ -141,7 +141,7 @@
     more.hidden = false; let left = W - 64 - more.offsetWidth; const on = B.findIndex(b => b.classList.contains('on')); if(on >= 0) left -= w[on]; let full = false; B.forEach((b, i) => { if(i === on) return; if(!full && w[i] <= left) left -= w[i]; else { full = true; b.hidden = true; } }); }
 
   /* ---- ساخت و به‌روز شدن ---- */
-  function frBuild(){ clearTimeout(FR.t); FR.t = 0; if(!frMQ.matches || !FR.side || !activeUserName()) return;
+  function frBuild(){ clearTimeout(FR.t); FR.t = 0; if(!frMQ.matches || !FR.side || !activeUserName()) return; document.documentElement.classList.add('fr-on');
     let at, cfg; try{ cfg = frCfg(); at = frAt(); }catch(e){ console.warn(e); return; }
     if(cfg.top === 'day' && (ws.fg || window.lndGroup())){ ws.fg = ''; window.lndGroup(''); wsPaint(); }
     try{ const H = frSideHtml(cfg, at); frPut(FR.side.querySelector('.fr-hd'), H.hd); frPut(FR.top.querySelector('.fr-pj'), H.pj); frPut(FR.side.querySelector('.fr-ns'), H.nav); frPut(FR.side.querySelector('.fr-ex'), H.ex); frPut(FR.side.querySelector('.fr-ft'), H.ft); frState(at); }catch(e){ console.warn(e); }

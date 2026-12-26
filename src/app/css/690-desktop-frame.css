@@ -8,19 +8,22 @@ html[data-theme="dark"]{--cvb:color-mix(in srgb,var(--ph0,#173548) 10%,var(--gra
   html body:up(3){background:var(--cvb) !important;}
   html body .page:up(3){padding-top:calc(var(--hdh) + 22px) !important;}
   html{scroll-padding-top:calc(var(--hdh) + 12px);}
+  /* نوار اسکرول همیشه هست تا ستون میان صفحهٔ کوتاه و بلند نپرد؛ در فارسی کنار ستون می‌افتد، پس هم‌رنگ آن است و با باز شدن پنجره مثل آن تیره می‌شود */
+  html.fr-on:not(.locked){overflow-y:scroll;scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) var(--cvb);} html.fr-on:not(.locked)[dir="rtl"]{scrollbar-color:rgba(255,255,255,.3) var(--frc);} html.fr-on:not(.locked)[dir="rtl"]:has(> body > .modal-bg:not([hidden])){scrollbar-color:rgba(255,255,255,.12) color-mix(in srgb,var(--frc) 60%,var(--gray-6));}
   .app-head:up(9), #tabBar:up(9), #pageTitle:up(9){display:none !important;}
   html .modal-bg.fx-page:up(3), html #profileModal.pg-mode:up(3){background:var(--cvb) !important;}
   /* روز: همان رنگ سربرگ پالت، میان دو سر آن؛ با عوض شدن پالت قاب هم عوض می‌شود */
-  .fr{--dk:color-mix(in srgb,var(--ph0) 48%,var(--ph1));--fg:#fff;--on:var(--ph0);--pl:var(--cvb);--mu:color-mix(in srgb,var(--fg) 84%,transparent);--ln:color-mix(in srgb,var(--fg) 13%,transparent);--hv:color-mix(in srgb,var(--fg) 8%,transparent);--red:var(--red-45);box-sizing:border-box;font-family:var(--f);color:var(--fg);-webkit-user-select:none;user-select:none;}
+  html{--frc:color-mix(in srgb,var(--ph0,#173548) 48%,var(--ph1,var(--blue-44)));} html[data-theme="dark"]{--frc:color-mix(in srgb,var(--ph0,#173548) 84%,#fff);}
+  .fr{--dk:var(--frc);--fg:#fff;--on:var(--ph0);--pl:var(--cvb);--mu:color-mix(in srgb,var(--fg) 84%,transparent);--ln:color-mix(in srgb,var(--fg) 13%,transparent);--hv:color-mix(in srgb,var(--fg) 8%,transparent);--red:var(--red-45);box-sizing:border-box;font-family:var(--f);color:var(--fg);-webkit-user-select:none;user-select:none;}
   /* شب: قاب از صفحه روشن‌تر است (روشنایی یکسان در همهٔ پالت‌ها) و کپسول بخش باز ته‌رنگ تأکید پالت را دارد */
-  html[data-theme="dark"] .fr{--dk:color-mix(in srgb,var(--ph0) 84%,#fff);--on:#fff;--pl:color-mix(in srgb,var(--pac) 20%,var(--dk));--mu:rgba(255,255,255,.8);--ln:rgba(255,255,255,.16);}
-  @supports (color:oklab(from red l a b)){ html[data-theme="dark"] .fr{--dk:oklab(from var(--ph0) .335 a b);} }
+  html[data-theme="dark"] .fr{--on:#fff;--pl:color-mix(in srgb,var(--pac) 20%,var(--dk));--mu:rgba(255,255,255,.8);--ln:rgba(255,255,255,.16);}
+  @supports (color:oklab(from red l a b)){ html[data-theme="dark"]{--frc:oklab(from var(--ph0,#173548) .335 a b);} }
   :where(.fr) button{all:unset;box-sizing:border-box;cursor:pointer;} .fr [hidden]{display:none !important;}
   .fr button:focus-visible{outline:2px solid var(--pac);outline-offset:-2px;border-radius:var(--r-12);}
   .fr svg{width:18px;height:18px;flex:none;display:block;color:inherit;}
   .fr em{font-style:normal;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:var(--r-8);display:inline-grid;place-items:center;background:color-mix(in srgb,var(--fg) 15%,transparent);color:var(--fg);font-size:var(--fs-10);font-weight:700;line-height:1;flex:none;} .fr em.hot{background:var(--red);color:#fff;}
   /* ---- ستون کناری ---- */
-  .fr-side{display:flex;flex-direction:column;align-items:center;position:fixed;top:0;bottom:0;inset-inline-start:0;width:calc(var(--sbw) + 1px);z-index:51;background:var(--dk);transition:width var(--d2) var(--ez);}
+  .fr-side{display:flex;flex-direction:column;align-items:center;position:fixed;top:0;bottom:0;inset-inline-start:0;width:calc(var(--sbw) + 1px);z-index:51;background:var(--dk);box-shadow:-7px 0 16px -8px rgba(4,14,24,.42);transition:width var(--d2) var(--ez);} html[dir="ltr"] .fr-side{box-shadow:7px 0 16px -8px rgba(4,14,24,.42);}
   .fr-hd{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:9px 0 4px;}
   .fr button.fr-lg{width:34px;height:34px;border-radius:var(--r-10);overflow:hidden;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--pac);display:grid;place-items:center;}
   .fr-cv{position:relative;width:100%;height:100%;display:grid;place-items:center;} .fr-cv i{font:700 var(--fs-14)/1 var(--f);} .fr-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}

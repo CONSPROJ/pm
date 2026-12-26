@@ -8,6 +8,8 @@ const names = p => p.evaluate(() => Array.from(document.querySelectorAll('.fr-n'
 (async () => { const b = await chromium.launch(), WHO = process.env.WHO || 'آقای کاوه رستمی'; process.env.WHO = WHO;
   const p = await open(b, WHO), vis = s => p.locator(s).first().isVisible(), at = () => p.evaluate(() => frAt());
   ok(!await vis('#tabBar') && !await vis('.app-head') && await vis('#frTop'), 'نوار قدیمی هنوز روی دسکتاپ دیده می‌شود');
+  { const m = await p.evaluate(() => ({oy: getComputedStyle(document.documentElement).overflowY, col: getComputedStyle(document.documentElement).scrollbarColor.includes('rgba(255, 255, 255'), sh: getComputedStyle(document.getElementById('frSide')).boxShadow !== 'none'}));
+    ok(m.oy === 'scroll' && m.col, 'جای نوار اسکرول ثابت نیست؛ ستون میان صفحهٔ کوتاه و بلند می‌پرد'); ok(m.sh, 'سایهٔ نرم ستون نیست'); }
   /* رفتن با کلیک واقعی: بخش، زیربخش، زبانهٔ بالا */
   await p.click('.fr-n[data-frn="tasks"] > .fr-r'); await p.waitForTimeout(700); ok((await at()).sec === 'tasks' && !(await at()).it, 'میز کار باز نشد');
   ok(await p.evaluate(() => document.querySelector('.fr-t.on').textContent.includes('همهٔ بخش‌ها')), 'زبانهٔ «همهٔ بخش‌ها» باز نشد');
