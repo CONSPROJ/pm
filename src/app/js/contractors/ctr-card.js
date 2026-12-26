@@ -19,7 +19,7 @@
   const ckChips = (k, L) => '<div class="ckc-ch" role="group">' + L.map(x => '<button type="button" data-ckcf="' + k + ':' + esc(x[0]) + '" aria-pressed="' + (ckc.f[k] === x[0]) + '">' + x[1] + (x[2] != null ? '<em>' + toFa(x[2]) + '</em>' : '') + '</button>').join('') + '</div>';
   const ckCan = { ed: () => can('ctr.contact'), doc: k => can('write.adm') && docNewOk(k) && docKindOk(k) };
   /* فهرست بلند: اول n مورد، بقیه با یک دکمه */
-  const ckCut = (k, L, n, f) => { const m = ckc.more[k] || n; return L.slice(0, m).map(f).join('') + (L.length > m ? '<button type="button" class="ckc-mr" data-ckcmore="' + k + ':' + (m + Math.max(n, 20)) + '">' + toFa(L.length - m) + ' مورد دیگر</button>' : ''); };
+  const ckCut = (k, L, n, f) => { const m = ckc && ckc.more[k] || n; return L.slice(0, m).map(f).join('') + (L.length > m ? '<button type="button" class="ckc-mr" data-ckcmore="' + k + ':' + (m + Math.max(n, 20)) + '">' + toFa(L.length - m) + ' مورد دیگر</button>' : ''); };
 
   const ckPp = (av, t, s, e) => '<div class="ckc-pp"><span class="av">' + av + '</span><span><b>' + t + '</b><small>' + s + '</small></span>' + (e || '') + '</div>';
   const ckTel = (p, n) => '<a class="ckc-bt i" href="tel:' + esc(telOf(p)) + '" aria-label="تماس با ' + esc(n) + '" title="' + esc(toFa(p)) + '">' + icon('phone') + '</a>';

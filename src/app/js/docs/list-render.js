@@ -460,41 +460,13 @@
       const noVal = t => (toEn(String(t || '')).match(/\d+/g) || [])
         .reduce((n, x) => n * 10000 + (+x), 0);
 
-      /* قرارداد: الحاقیه‌ها زیر قرارداد اصلی (همان شماره)، مثل ویرایش‌های سند طراحی؛
-         هر جا قرارداد اصلی هست الحاقیه‌اش همان‌جا می‌آید، نه جدا در گروه دیگر */
+      /* هر سند یک ردیف: الحاقیه‌ها و رویژن‌های قبلی در جدول داخل پنل همان ردیف‌اند (doc-history.js) */
       const cAdds = new Map();
-      if(k === 'contract'){
-        const mains = new Map();
-        rows.forEach(row => { const nk = cctNoK(row); if(nk && !cctAddV(row) && !mains.has(nk)) mains.set(nk, row); });
-        rows = rows.filter(row => { const nk = cctNoK(row); if(!nk || !cctAddV(row) || !mains.has(nk)) return true;
-          const m = mains.get(nk); if(!cAdds.has(m)) cAdds.set(m, []); cAdds.get(m).push(row); return false; });
-        cAdds.forEach(L => L.sort((a2, b2) => cctAddV(b2) - cctAddV(a2)));   // جدیدترین الحاقیه اول
-      }
-      /* صورت وضعیت: نسخه‌های اصلاحی (Rev) یک صورت وضعیت زیر آخرین نسخه */
-      if(k === 'statement'){
-        const rv = row => +(toEn(sRevRaw(row)).match(/\d+/) || [0])[0];
-        const keyOf = row => { const no = toEn(String(pick(row,AD.sNo) || '')).replace(/\s+/g, ''); if(!no) return ''; let p0 = ''; try{ p0 = normName(ctrCanon(String(pick(row,AD.sParty) || ''))); }catch(e){} return p0 + '|' + toEn(String(pick(row,AD.sCno) || '')).replace(/\s+/g, '') + '|' + no; };
-        const G = new Map();
-        rows.forEach(row => { const kk = keyOf(row); if(!kk) return; if(!G.has(kk)) G.set(kk, []); G.get(kk).push(row); });
-        const drop = new Set();
-        G.forEach(L => { if(L.length < 2 || !L.some(x => rv(x) > 0)) return; L.sort((a2, b2) => rv(b2) - rv(a2)); cAdds.set(L[0], L.slice(1)); L.slice(1).forEach(x => drop.add(x)); });
-        if(drop.size) rows = rows.filter(row => !drop.has(row));
-      }
-      const fastOf = row => {
-        const ad = cAdds.get(row);
-        if(!ad || !ad.length) return admFastRow(k, row);
-        let E = null; try{ if(k === 'contract') E = cctEndOf(row); }catch(e){}
-        /* الحاقیه‌ها/نسخه‌ها بسته‌اند؛ با دکمهٔ «N الحاقیه» باز می‌شوند */
-        const gk = k + ':' + String(pick(row,AD.id) || ''), op = (window.__afrAddOpen || (window.__afrAddOpen = new Set())).has(gk);
-        const tgl = t => '<button type="button" class="dql-adt" data-afradt="' + esc(gk) + '" aria-expanded="' + op + '">' + icon('caret-down') + '<b>' + t + '</b></button>';
-        if(k === 'statement') return '<div class="dql-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
-          + '<div class="dql-ad"><div class="dql-adh">' + tgl(toFa(ad.length) + ' نسخهٔ قبلی') + '</div>'
-          + '<div class="dql-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="dql ', 'class="dql dql-add ')).join('') + '</div></div></div>';
-        return '<div class="dql-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
-          + '<div class="dql-ad"><div class="dql-adh">' + tgl(toFa(ad.length) + ' الحاقیه') + (E && E.end ? '<span>اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' (الحاقیه ' + esc(toFa(E.by)) + ')' : '') + '</span>' : '')
-          + ((function(){ try{ return canEditAdm(k, row); }catch(e){ return false; } })() ? '<button type="button" class="dql-adn" data-ctaddend="' + esc(pick(row,AD.id)) + '">+ الحاقیهٔ تازه</button>' : '') + '</div>'
-          + '<div class="dql-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="dql ', 'class="dql dql-add ')).join('') + '</div></div></div>';
-      };
+      if(k === 'contract' || k === 'statement'){ const here = new Set(rows), drop = new Set();
+        rows.forEach(row => { if(drop.has(row)) return; const G = dhGroup(k, row).filter(x => here.has(x)), top = k === 'statement' ? G[0] : G.find(x => !cctAddV(x)); if(!top || G.length < 2) return;
+          const L = G.filter(x => x !== top && (k === 'statement' || cctAddV(x))); if(L.length && !cAdds.has(top)){ cAdds.set(top, L); L.forEach(x => drop.add(x)); } });
+        if(drop.size) rows = rows.filter(row => !drop.has(row)); }
+      const fastOf = row => admFastRow(k, row);
       // در قرارداد و نامه، زیر نام هر فرد بر اساس شمارهٔ سند هم تیتر می‌خورد
       /* زیرگروه انتخابی، بعد همان بدنهٔ قبلی */
       const subK = (k in ADM_SUB_OPTS) ? admSubOf(k) : 'none';

@@ -79,7 +79,7 @@
     if(!no) return '';
     const add = (kind === 'contract' && AD.cAdd) ? String(pick(best.row, AD.cAdd) || '').trim() : '';
     void F2[2];
-    return '<u>آخرین شماره</u><b><bdi>' + esc(toFa(no)) + '</bdi>' + (add ? '<i>الحاقیه ' + esc(toFa(add)) + '</i>' : '') + '</b>';
+    return '<u>آخرین شماره</u><b>\u2066' + esc(/[A-Za-z]/.test(no) ? toEn(no) : toFa(no)) + '\u2069' + (add ? '<i>، الحاقیهٔ ' + esc(toFa(add)) + '</i>' : '') + '</b>';
   }
   function admCatsPaint(items, found){
     const fin = x => {

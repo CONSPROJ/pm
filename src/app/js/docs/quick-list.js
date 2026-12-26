@@ -175,8 +175,8 @@
     const L = attachList(t); if(!L.length) return '';
     const tip = (an ? 'فایل الحاقیهٔ ' + toFa(an) + ' (آخرین) — ' : '') + (L.length === 1 ? 'نمایش و دانلود ' + L[0].name : 'نمایش و دانلود ' + toFa(L.length) + ' فایل');
     let ttl = ''; try{ ttl = (KIND_LABEL[kind] || '') + ' ' + (pick(r, AD[ADM_NO_KEYS[kind]] || []) || '') + (an ? ' — الحاقیهٔ ' + toFa(an) : ''); }catch(e){}
-    return '<span class="dlc ' + cls + (an ? ' dlc-amd' : '') + '" role="button" tabindex="0" data-admdl="' + esc(L.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl.trim()) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
-      + dlcInner(L) + (an ? '<em class="dlc-an" title="فایل الحاقیهٔ ' + toFa(an) + ' (آخرین)">الحاقیه ' + toFa(an) + '</em>' : '') + '</span>';
+    return '<span class="dlc ' + cls + (an && !/\bdql-dl\b/.test(cls) ? ' dlc-amd' : '') + '" role="button" tabindex="0" data-admdl="' + esc(L.map(a => a.full).join('\n')) + '" data-admttl="' + esc(ttl.trim()) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">'
+      + dlcInner(L) + (an && !/\bdql-dl\b/.test(cls) ? '<em class="dlc-an" title="فایل الحاقیهٔ ' + toFa(an) + ' (آخرین)">الحاقیه ' + toFa(an) + '</em>' : '') + '</span>';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-admdl]'); if(!b) return;

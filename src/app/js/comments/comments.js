@@ -631,7 +631,7 @@
       + (function(){ try{ if(target !== 'task' || !id || !canEditTask()) return ''; const r0 = taskById(id); if(!r0 || r0.__adm || r0.__admKind) return '';
           return '<button type="button" class="cm-act cm-edit" data-tkedit="' + esc(id) + '" title="ویرایش فعالیت">' + icon('pencil-simple') + '<span>ویرایش</span></button>'; }catch(e){ return ''; } })()
       /* سابقهٔ تغییرات همین سند (فقط ادمین؛ از audit_log) */
-      + (id && DH_TBL[target] && (function(){ try{ return isAdminUser(); }catch(e){ return false; } })()
+      + (id && !o.noHist && DH_TBL[target] && (function(){ try{ return isAdminUser(); }catch(e){ return false; } })()
           ? '<button type="button" class="cm-act" data-dochist="' + esc(target) + '|' + esc(id) + '" data-dochist-t="' + esc(itemTitle || '') + '" title="سابقهٔ تغییرات این سند">' + icon('clock-counter-clockwise') + '<span>سابقه</span></button>' : '')
       + (id && window.extIsExt && window.extIsExt() ? '<button type="button" class="cm-act cm-sug" data-sugsend="' + esc(id) + '" data-sugkind="' + esc(target) + '" data-sugtitle="' + esc(itemTitle || '') + '">' + icon('pencil-simple') + '<span>پیشنهاد اصلاح</span></button>' : '')
       + (id && window.sugCountFor && window.sugCountFor(id) && !(window.extIsExt && window.extIsExt()) ? '<span class="cm-act cm-sugn" title="پیشنهاد اصلاح باز">' + icon('pencil-simple') + ' ' + toFa(window.sugCountFor(id)) + '</span>' : '')

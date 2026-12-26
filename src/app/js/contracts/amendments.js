@@ -53,7 +53,7 @@
   const amdMn = v => toFa(Math.round(cbhMoney(v)).toLocaleString('en-US'));
   function amdCardHtml(D, latest){
     const ch = [];
-    if(D.time) ch.push('<div class="amd-c t"><span class="amd-ci">' + AMD_IC.t + '</span><div><small>زمان</small><b>' + (D.time.from ? '<s>' + esc(toFa(D.time.from)) + '</s><i>←</i>' : '') + esc(toFa(D.time.to)) + '</b></div>'
+    if(D.time && D.time.from !== D.time.to) ch.push('<div class="amd-c t"><span class="amd-ci">' + AMD_IC.t + '</span><div><small>زمان</small><b>' + (D.time.from ? '<s>' + esc(toFa(D.time.from)) + '</s><i>←</i>' : '') + esc(toFa(D.time.to)) + '</b></div>'
       + (D.time.d ? '<em>' + (D.time.d > 0 ? '+' + toFa(D.time.d) + ' روز' : '−' + toFa(-D.time.d) + ' روز') + '</em>' : '') + '</div>');
     if(D.money) ch.push('<div class="amd-c ' + (D.money.sign < 0 ? 'mn' : 'm') + '"><span class="amd-ci">' + AMD_IC.m + '</span><div><small>مبلغ · ' + (D.money.sign < 0 ? 'کاهش' : 'افزایش') + '</small><b><s>' + amdTm(D.money.from) + '</s><i>←</i>' + amdTm(D.money.to) + ' <u>تومان</u></b></div>'
       + '<em>' + (D.money.sign < 0 ? '−' : '+') + amdTm(D.money.amt) + '</em></div>');
@@ -478,9 +478,6 @@
   }
   window.amdDelete = amdDelete;
   document.addEventListener('click', e => {
-    const tg = e.target.closest && e.target.closest('[data-afradt]');
-    if(tg){ e.preventDefault(); e.stopPropagation(); const S = window.__afrAddOpen || (window.__afrAddOpen = new Set()), g = tg.closest('.dql-cg'), on = !S.has(tg.dataset.afradt);
-      on ? S.add(tg.dataset.afradt) : S.delete(tg.dataset.afradt); if(g) g.classList.toggle('op', on); tg.setAttribute('aria-expanded', on); return; }
     const n = e.target.closest && e.target.closest('[data-amdnew]'); if(n){ e.preventDefault(); e.stopPropagation(); ctAmdOpen(n.dataset.amdnew); return; }
     const t = e.target.closest && e.target.closest('[data-amdtbl]'); if(t){ e.preventDefault(); e.stopPropagation(); amdTblOpen(t.dataset.amdtbl); }
   }, true);

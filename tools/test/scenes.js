@@ -135,6 +135,7 @@ const SCENES = [
   ['task-log', tskScene('end', 'log'), '#ctProfModal'],
   /* اسناد: سطر باز، پنل همان سند زیرش */
   ['row-statement', new Function(`switchTab('admin'); admSetCat('statement'); setTimeout(() => { const r = document.querySelector('#adminView .dql[data-afr]'); if(r) r.click(); }, 700);`)],
+  ['row-flow', new Function(`switchTab('admin'); admSetCat('statement'); setTimeout(() => { const x = adminAll.filter(x => x.kind === 'statement').sort((a, b) => rjListOf(b.row).length - rjListOf(a.row).length)[0]; const b = document.createElement('button'); b.dataset.dhbig = 'statement¦' + pick(x.row, AD.id); b.hidden = true; document.body.append(b); b.click(); b.remove(); }, 700);`)],
   ['row-contract', new Function(`switchTab('admin'); admSetCat('contract'); setTimeout(() => { const r = document.querySelector('#adminView .dql[data-afr]'); if(r) r.click(); }, 700);`)],
   ['row-letter', new Function(`switchTab('admin'); admSetCat('letter'); setTimeout(() => { const r = document.querySelector('#adminView .dql[data-afr]'); if(r) r.click(); }, 700);`)],
   ['row-minute', new Function(`switchTab('admin'); admSetCat('minute'); setTimeout(() => { const r = document.querySelector('#adminView .dql[data-afr]'); if(r) r.click(); }, 700);`)],

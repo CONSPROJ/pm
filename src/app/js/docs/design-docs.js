@@ -254,7 +254,7 @@
           + '</div></div>').join('') + '</div>' : '')
       + (crsCanReview()
         ? '<div class="crs-add"><div class="crs-me">' + avatarHtml(activeUserName(), 'xs', true) + '<span>نظر شما به‌عنوان <b>' + esc(lb(crsMySide())) + '</b>' + (crsMyPos() ? ' (' + esc(crsMyPos()) + ')' : '') + ' · ' + esc(activeUserName()) + '</span></div>'
-          + '<textarea data-crstxt="1" rows="2" placeholder="نظر تازه برای Rev ' + esc(toFa(rev)) + ' — هر نظر جدا (Enter + Shift برای خط تازه)"></textarea><button type="button" class="mini go" data-crsadd="1">افزودن نظر</button></div>'
+          + '<textarea data-crstxt="1" rows="2" placeholder="نظر تازه برای رویژن ' + esc(toFa(rev)) + ' — هر نظر جدا (Enter + Shift برای خط تازه)"></textarea><button type="button" class="mini go" data-crsadd="1">افزودن نظر</button></div>'
         : '<p class="crs-note">' + (crsMySide() === 'des' ? 'شما طراح این سند هستید: به نظرها پاسخ دهید.' : 'نظر بررسی را مشاور، کارفرما و مدیریت پروژه ثبت می‌کنند.') + '</p>');
   }
   function crsPaintAll(){

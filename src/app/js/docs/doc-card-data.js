@@ -4,7 +4,7 @@
   const CKD_IC = {statement: 'money', contract: 'file-contract', letter: 'envelope-simple', design: 'compass', minute: 'meeting'}, CKD_TY = {statement: 'dst', contract: 'dst', letter: 'dlt', design: 'ddr', minute: 'dlt'};
   const CKD_TABS = {statement: ['all', 'files', 'pay', 'cm', 'log'], contract: ['all', 'files', 'pay', 'cm', 'log'], letter: ['all', 'files', 'rel', 'cm', 'log'], design: ['all', 'rev', 'rel', 'cm', 'log'], minute: ['all', 'rel', 'cm', 'log']};
   const CKD_IDEA = {statement: 'صورت وضعیت', contract: 'قرارداد', letter: 'نامه', design: 'نقشه', minute: 'بند صورتجلسه'};
-  const ckdTm = v => arToman(v) + ' تومان', ckdOwn = (k, r) => String(pick(r, AD_OWNER[k] || AD_OWNER.statement) || '').trim(), ckdNo = (k, r) => String(pick(r, {statement: AD.sNo, contract: AD.cNo, letter: AD.lNo, design: AD.dNo, minute: AD.mIdx}[k]) || '').trim();
+  const ckdTm = v => (dqlMoney(v) || '۰') + ' تومان', ckdOwn = (k, r) => String(pick(r, AD_OWNER[k] || AD_OWNER.statement) || '').trim(), ckdNo = (k, r) => String(pick(r, {statement: AD.sNo, contract: AD.cNo, letter: AD.lNo, design: AD.dNo, minute: AD.mIdx}[k]) || '').trim();
   const ckdRow = (k, id) => { const h = (adminAll || []).find(x => x.kind === k && String(pick(x.row, AD.id)) === String(id)); return (h && h.row) || rowMap.get(String(id), k) || null; };
   const ckdEmp = () => ckT(() => String((pjCur() || {}).employer || '').split(/[،,|]/)[0].trim(), '') || 'کارفرما';
   /* نام کارت: «صورت وضعیت ۷، قرارداد نماکاری» */
@@ -15,6 +15,8 @@
   function ckdDue(k, r){ const S = ckT(() => stageDueOf(k, r)); return S && S.left != null ? S : null; }
   function ckdRtDoc(k, r){
     const M = msPtsOf(k, r), own = ckdOwn(k, r), party = String(admParty(k, r) || ''), A = DUE_LIM.a, ro = /^رد/.test(M.rv) ? ckT(() => rjOpenOf(r)) : null, rj = ckT(() => rjListOf(r), []);
+    /* تاریخ ارسال گاهی دیرتر از شروع بررسی نوشته شده؛ آغاز مسیر هیچ‌وقت بعد از مرحلهٔ بعدش نیست */
+    const n0 = M.pts[0], e0 = [M.pts[1] && normDate(M.pts[1].d)].concat(stageLogOf(r).filter(e => e && !e.type).map(e => normDate(e.date))).filter(Boolean).sort()[0]; if(n0 && n0.k === 'n' && e0 && faDiff(e0, normDate(n0.d)) > 0) n0.d = e0;
     ckdRjIn(r, M.pts); M.pts.forEach(x => { if(x.rej){ const j = rj.find(y => y.d && normDate(y.d) === normDate(x.d)); if(j && j.fix) x.fix = j.fix; if(j && j.why && !x.why) x.why = j.why; } });
     const R = docRoute({kind: k, pts: M.pts, rounds: ckT(() => reviewRoundsOf(r), []), finished: M.finished, today: todayShamsi(), withP: ckT(() => rvCtrOn(k, r), true), due: ckdDue(k, r), rejNow: M.rv === 'رد داخلی' && !(ro && ro.d) ? {d: '', why: '', fix: ''} : null,
       lim: {i: DUE_LIM.rv, p: (A['بررسی پیمانکار'] || [])[1], c: DUE_LIM.emp, pay: (A['تایید شده'] || [])[1], td: (A['رد کارفرما'] || [])[1]},
@@ -74,7 +76,9 @@
     D.R = ckT(() => k === 'design' ? ckdRtDrawing(r, revs) : k === 'letter' ? ckdRtLetter(r) : k === 'minute' ? ckdRtMinute(r) : ckdRtDoc(k, r), []);
     D.now = D.R.find(x => x.st === 'now') || null; D.draft = rv === RV_DRAFT; D.done = !D.now && !D.draft; D.due = ckdDue(k, r);
     D.amt = k === 'statement' ? moneyNum(pick(r, AD.sAmount)) : k === 'contract' ? ckT(() => ctTotalAmt(r).total, 0) || moneyNum(pick(r, AD.cAmount)) : 0; D.paid = k === 'statement' ? paidOf(r) : k === 'contract' ? moneyNum(pick(r, AD.cPaid)) : 0; D.full = k === 'statement' && isPaid(r);
-    D.E = k === 'contract' ? ckT(() => ctrEndState(r)) : null; D.rel = ckdRel(k, r, id); D.need = D.draft ? ckdNeed(k, r, F) : [];
+    D.E = k === 'contract' ? ckT(() => ctrEndState(r)) : null; D.rel = ckdRel(k, r, id);
+    /* رویژن‌ها و الحاقیه‌های خود سند جدول خودشان را دارند */
+    if(k === 'contract' || k === 'statement') ckT(() => { const own = new Set(dhGroup(k, r).map(x => k + '¦' + pick(x, AD.id))); D.rel.L = D.rel.L.filter(x => !own.has(x.k + '¦' + x.id)); }); D.need = D.draft ? ckdNeed(k, r, F) : [];
     D.cm = ckT(() => commentsOf(k, id).filter(c => !cmIsSys(c)), []);
     return D;
   }

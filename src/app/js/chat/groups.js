@@ -732,6 +732,8 @@
     else{ await loadAdmin(); try{ admSetCat(KIND_LABEL[kind] ? kind : 'statement', true); admHomeSet(false); }catch(e){} }
     /* نامه: فهرست فقط یک جهت (ارسالی یا دریافتی) را نشان می‌دهد؛ جهت همان نامه انتخاب می‌شود */
     try{ const h0 = (adminAll || []).find(x => x.kind === 'letter' && String(pick(x.row,AD.id)) === String(id)); if(h0){ const d0 = ltrDirOf(h0.row); if(d0 && d0 !== admLtrDir){ admLtrDir = d0; try{ localStorage.setItem('siteLogM.ltrDir', d0); }catch(e){} applyAdminFilters(); try{ window.__admBarPaint && window.__admBarPaint(); }catch(e){} } } }catch(e){}
+    /* رویژن قبلی و الحاقیه ردیف جدا ندارند؛ ردیف خود سند نشان داده می‌شود */
+    try{ const h1 = (adminAll || []).find(x => String(pick(x.row,AD.id)) === String(id)); if(h1 && (h1.kind === 'statement' || h1.kind === 'contract')){ const G = dhGroup(h1.kind, h1.row); id = String(pick(h1.kind === 'statement' ? G[0] : G[G.length - 1], AD.id)); } }catch(e){}
     // اگر فیلتر یا جست‌وجویی مورد را پنهان کرده، اول پاکش کن
     let el = await revealItem(id, '#adminView');
     if(!el && (qAdmin || elVal('fAdmOwner') || elVal('fAdmParty') || elVal('fAdmNotify'))){

@@ -254,7 +254,7 @@
     const n = o.max || L.length;
     return '<span class="dzl-fs fpills' + (o.cls ? ' ' + o.cls : '') + '" data-fvl="' + esc(L.map(a => a.full).join('\n')) + '"' + (o.title ? ' data-fvtitle="' + esc(o.title) + '"' : '') + '>'
       + L.slice(0, n).map((a, i) => '<span class="dzl-f k-' + ATT_KIND(a.ext) + '">'
-          + '<button type="button" class="dzl-fn" data-fv="' + i + '" title="نمایش ' + esc(a.name) + (a.note ? ' — ' + esc(a.note) : '') + '"><i>' + esc((a.ext || 'فایل').toUpperCase()) + '</i><span>' + esc(a.name) + '</span>' + (a.note ? '<em class="dzl-nt">' + esc(a.note) + '</em>' : '') + '</button>'
+          + '<button type="button" class="dzl-fn" data-fv="' + i + '" title="نمایش ' + esc(a.name) + (a.note ? ' — ' + esc(a.note) : '') + '"><i>' + esc((a.ext || 'فایل').toUpperCase()) + '</i><span><bdi>' + esc(a.name) + '</bdi></span>' + (a.note ? '<em class="dzl-nt">' + esc(a.note) + '</em>' : '') + '</button>'
           + '<a class="dzl-dl" href="' + esc(attachDownloadUrl(a)) + '" download="' + esc(a.name) + '" target="_blank" rel="noopener" title="دانلود ' + esc(a.name) + '" aria-label="دانلود ' + esc(a.name) + '">' + UP_I.dl + '</a></span>').join('')
       + (L.length > n ? '<button type="button" class="fp-more" data-fv="' + n + '" title="همهٔ پیوست‌ها">+' + toFa(L.length - n) + '</button>' : '')
       + '</span>';
