@@ -112,7 +112,7 @@
       f: [{k: 'code', t: 'کد', type: 'text', req: 1}, {k: 'item', t: 'شرح', type: 'text', req: 1}, {k: 'grp', t: 'سرفصل', type: 'sel', opts: () => ['تجهیز و بالاسری', 'گود و فونداسیون', 'اسکلت', 'سفت‌کاری', 'تأسیسات مکانیکی', 'تأسیسات الکتریکال', 'نما', 'نازک‌کاری', 'محوطه', 'طراحی و نظارت', 'عوارض و مجوز', 'سایر'], req: 1},
         {k: 'bud', t: 'بودجه (تومان)', type: 'num', req: 1}, {k: 'com', t: 'تعهد شده / قرارداد (تومان)', type: 'num', ph: o => ccPh(o, 'com')}, {k: 'act', t: 'هزینهٔ واقعی تاکنون (تومان)', type: 'num', ph: o => ccPh(o, 'act')}, {k: 'ctr', t: 'پیمانکار / تأمین‌کننده', type: 'ctr'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}],
       st: [['act', 'فعال', 'ok'], ['closed', 'بسته شد', 'off']], next: {act: ['closed'], closed: ['act']}, may: () => regCan('reg.cc'), edAny: 1,
-      /* تعهد و واقعی خالی از قرارداد و پرداخت‌های طرف همین کد می‌آید (machinery-and-budget: ccEff) */
+      /* تعهد و واقعی خالی از قرارداد و پرداخت‌های طرف همین کد می‌آید (budget.js: ccEff) */
       also: () => ccLoad(), rows: norm => norm ? ccEff().map(x => ({id: x.id, o: Object.assign({}, x.o, {bud: x.v.bud, com: x.v.com, act: x.v.act})})) : fxC.get(REGS.cc.kind) || [],
       warn: o => { const {bud: b, com: c, act: a} = ccVal(o); return b && a > b ? 'هزینهٔ واقعی از بودجه گذشته' : b && c > b ? 'تعهد بیش از بودجه' : ''; }, canNew: () => regCan('reg.cc'),
       },

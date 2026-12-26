@@ -32,6 +32,7 @@
         const ck = {}; f.querySelectorAll('[data-askck]').forEach(x => { if(x.checked) ck[x.dataset.askck] = 1; });
         const x = {}; for(const d of o.more || []){ const t = f.querySelector('[data-askx="' + d.k + '"]').value.trim(); x[d.k] = d.kind === 'num' || d.kind === 'money' ? toEn(t).replace(/[^\d.]/g, '') : d.kind === 'date' ? normDate(t) || '' : t; if(d.need && !x[d.k]){ say('«' + d.t + '» را ' + (d.kind === 'date' ? 'مثل ۱۴۰۵/۰۸/۱۵ ' : '') + 'بنویسید.'); return; } }
         out = {v, x, file, pick: (f.querySelector('[data-askp].on') || {dataset: {}}).dataset.askp || '', ck}; m.remove(); });
-      setTimeout(() => { if(i && m.isConnected && !(o.why && window.matchMedia('(max-width:700px)').matches)){ i.focus(); if(kind === 'line') i.select(); } }, 60);
+      /* کسی که زودتر روی خانهٔ دیگری زده، نشانگرش جابه‌جا نمی‌شود */
+      setTimeout(() => { if(i && m.isConnected && !m.contains(document.activeElement && document.activeElement.closest('input, select, textarea')) && !(o.why && window.matchMedia('(max-width:700px)').matches)){ i.focus(); if(kind === 'line') i.select(); } }, 60);
     }); }
   const askText = async (title, o) => { const r = await askForm(title, o); return r && r.v; };

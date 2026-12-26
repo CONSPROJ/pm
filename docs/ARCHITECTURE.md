@@ -70,6 +70,7 @@
 | کارت طبقه و واحد | `lib/space-plan.mjs` (نقشه از روی مساحت، مرحله، عقب‌ماندگی)، `spaces/floor-card-data.js` (داده)، `spaces/floor-card.js` (طبقه و تکه‌های مشترک) و `spaces/unit-view.js` (واحد، ایراد و تحویل)؛ اسکلت از `contractors/ctr-card.js` |
 | کارت سند | `lib/doc-route.mjs` (مسیر سند و مسیر بازنگری نقشه، روز و مهلت)، `docs/doc-card-data.js` (داده، سندهای وابسته، حال)، `docs/doc-card.js` (زبانه‌ها، ویرایش و تازه شدن با `ckdSync`)؛ اسکلت از `contractors/ctr-card.js`. همهٔ راه‌ها از `deckOpenAt` یا `gotoAdminItem` به `ckdOpen(kind, id, tab)` می‌رسند |
 | کارت فعالیت | `lib/task-plan.mjs` (پایان تخمینی، عقب‌ماندگی، محور زمان، روزهای مانع)، `tasks/task-card-data.js` (داده و تازه شدن با `cktSync(id)`)، `tasks/task-card.js` (زبانه‌ها و ثبت‌ها)؛ اسکلت از `contractors/ctr-card.js`. هر جا `data-ckago="شناسه"` یا `cktOpen(id, tab)`؛ عکس کارت در `lists` با نوع «عکس فعالیت» |
+| کارت دستگاه | `lib/machine-plan.mjs` (سررسیدها، روزهای کار و خرابی، هزینهٔ هر ماه، مرحله)، `registers/machinery.js` (داده، فرم‌ها، فهرست)، `registers/machine-card-data.js` (داده و تازه شدن با `ckvSync()`)، `registers/machine-card.js` (زبانه‌ها)؛ باز کردن: `mcOpen(کد، زبانه)`؛ استایل `css/687-machine-card.css`، پیشوند `ckv` |
 | دستهٔ اسناد | `docs/doc-cats.js` (`docCats`: ردیف دسته‌ها با نشان، رنگ و تعداد؛ `dcIcon` و `dcTone` نشان و رنگ هر نوع)، `css/685-doc-cats.css` |
 | پیش‌بینی و امتیاز پیمانکار | حساب: `lib/forecast`؛ نمایش: `reports/forecast` (`fcOpen`) و `reports/contractor-kpi` (`kpiLoad`) |
 | نمودار خطی درصد روی زمان | `pctLines` در `ui/pct-lines` |

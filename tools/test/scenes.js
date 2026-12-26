@@ -52,6 +52,20 @@ const consScene = (tab, st) => new Function(`const M = 'مهندسین مشاو�
   const K = adminAll.find(x => x.kind === 'contract'); K && Object.assign(K.row, {[AD.cParty[0]]: M, [AD.cTitle[0]]: 'طراحی و نظارت'}); adminAll.filter(x => x.kind === 'statement').slice(0, 3).forEach(x => { x.row[AD.sParty[0]] = M; });
   ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
   openContractorProfile(M); ${tab ? `setTimeout(() => { try{ (fxC.get(REGS.rfi.kind) || []).forEach(x => { x.o.to = M; }); }catch(e){} ckTab('${tab}'); }, 1100);` : ''}`);
+/* کارت دستگاه: تاورکرینی با پنج ماه سابقه؛ st: start پیش از شروع، down خراب، near نزدیک پایان اجاره */
+const mchScene = (tab, st, page) => new Function(`const T = normDate(todayShamsi()), D = n => normDate(faAddDays(T, n)), st = '${st || ''}', by = 'آقای کاوه رستمی', J = [['آرماتورگذاری سقف طبقهٔ ۱۲', 'آرماتوربندی فولادین', 'طبقهٔ ۱۲'], ['بالا بردن قالب و میلگرد', 'قالب‌بندی پارس', 'طبقهٔ ۱۱'], ['بتن‌ریزی ستون‌ها', 'بتن آریا', 'طبقهٔ ۱۲'], ['نصب دیوار پیش‌ساخته', 'دیوار نوین', 'نمای شمالی']], op = ['رضا نوری', 'حمید صالحی'];
+  const L = [], add = o => L.push(Object.assign({id: 'g' + L.length, no: 'ML-' + (1000 + L.length), m: 'MC-0003', by, at: ''}, o)), from = D(st === 'near' ? -350 : -140);
+  if(st !== 'start') for(let i = 140; i >= (st === 'down' ? 2 : 0); i--){ const d = D(-i); if(isFridayFa(d) || i % 13 === 5 || (i > 11 && i < 16)) continue; const j = J[Math.floor(i / 2) % 4]; add({t: 'work', date: d, h: [9, 8, 10, 7, 9, 8][i % 6], op: op[i % 5 === 3 ? 1 : 0], act: j[0], ctr: j[1], fl: j[2]}); }
+  if(st !== 'start'){ add({t: 'down', date: D(-15), fixed: D(-12), h: 28, note: 'ترمز بوم نمی‌گیرد', cost: 220000000}); add({t: 'down', date: D(-76), fixed: D(-75), h: 9, note: 'تابلو برق اتصالی دارد', cost: 60000000}); add({t: 'svc', tp: 'سرویس دوره‌ای', date: D(-28), cost: 90000000, note: 'روغن، فیلتر و گریس‌کاری'}); add({t: 'svc', tp: 'بازرسی ایمنی', date: D(-12), nx: D(18), note: 'بدون ایراد', ph: 's3:machine/1405/09/b.pdf#bazresi.pdf'}); add({t: 'svc', tp: 'تعویض قطعه', date: D(-60), cost: 140000000, note: 'سیم بکسل قلاب'}); [120, 90, 60, 30, 5].forEach(n => { add({t: 'exp', tp: 'اپراتور', date: D(-n), cost: 170000000}); add({t: 'exp', tp: 'سوخت و برق', date: D(-n), cost: 90000000}); }); }
+  if(st === 'down') add({t: 'down', date: D(-1), note: 'موتور گردش صدا می‌دهد و می‌ایستد', rp: 'خدمات آسمان بالابر', rt: '02188001122', rd: D(1), sg: {see: D(-1)}});
+  const svg = (a, b) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="' + a + '"/><path d="M120 360V60M120 80H430M120 80L60 130M150 360V80M120 140l30 40M120 220l30 40M330 80v90" stroke="' + b + '" stroke-width="7" fill="none"/></svg>');
+  const doc = [['گواهی سلامت', -170, 190], ['بیمهٔ مسئولیت', -300, 65], ['قرارداد اجاره', -140, st === 'near' ? 6 : 112]].slice(0, st === 'start' ? 2 : 3).map((x, i) => ({i: 'k' + i, t: x[0], d: D(x[1]), e: D(x[2]), by, u: 's3:machine/1405/09/' + i + '.pdf#d.pdf'}));
+  if(st !== 'start') [['#9db4c4', '#33424e', -3], ['#c9b48e', '#54431f', -20], ['#a9bfae', '#2f4a37', -44]].forEach((x, i) => { const k = 's3:machine/p' + i + '.jpg'; ckT(() => s3Local.set('machine/p' + i + '.jpg', svg(x[0], x[1]))); doc.push({i: 'f' + i, t: 'عکس', d: D(x[2]), by, u: k + '#p' + i + '.jpg'}); });
+  const mk = (c, n, type, o) => Object.assign({id: 'i' + c, c, n, type, owner: '', plate: '', rate: 0, svc: 0, off: false}, o);
+  mc.items = [mk('MC-0003', 'تاورکرین شمالی', 'تاورکرین', {owner: 'شرکت آسمان بالابر', plate: 'TC-6013-228', loc: 'محور ۳، جبههٔ شمالی', svc: 250, mo: 580000000, from, to: D(st === 'near' ? 6 : 112), doc, ops: st === 'start' ? [] : [{n: op[0], sh: 'روز', ce: D(290), tel: '09121112233'}, {n: op[1], sh: 'شب', ce: D(12), tel: '09123334455'}], chk: st === 'start' ? {fix: {d: D(-2), by}} : {last: {d: D(-1), by}}, ok: st === 'start' ? undefined : {d: from, by}}),
+    mk('MC-0007', 'تاورکرین جنوبی', 'تاورکرین', {owner: 'شرکت آسمان بالابر', svc: 250}), mk('MC-0001', 'بالابر نفری ضلع شرقی', 'بالابر', {svc: 200, rate: 900000}), mk('MC-0002', 'پمپ بتن زمینی', 'پمپ بتن', {owner: 'بتن آریا'}), mk('MC-0005', 'دیزل ژنراتور ۲۰۰ کاوا', 'دیزل ژنراتور', {svc: 300, rate: 400000}), mk('MC-0004', 'لودر قدیمی', 'لودر', {off: true, ret: D(-50)})];
+  for(let i = 40; i >= 0; i--) if(i % 3) add({t: 'work', m: 'MC-0001', date: D(-i), h: 9, act: 'جابه‌جایی نفر و مصالح'}); add({t: 'down', m: 'MC-0002', date: D(-4), note: 'لولهٔ خروجی ترک خورده'}); add({t: 'work', m: 'MC-0007', date: D(-2), h: 6, act: 'تخلیهٔ بار'}); add({t: 'work', m: 'MC-0005', date: D(-6), h: 5});
+  mc.logs = L; mc.t = Date.now() + 9e8; mcLoad = async () => mc; ${page ? "mc.tab = '" + page + "'; switchTab('tasks'); wsSet('mc');" : "mcOpen('MC-0003', '" + (tab || '') + "');"}`);
 /* کارت فعالیت در هر مرحله: start پیش از شروع، run در حال کار، end تمام‌شده، wait فعالیت عمومی منتظر تأیید */
 const tskScene = (st, tab) => new Function(`const st = '${st}', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), me = activeUserName(), A = tasksAll.filter(r => !r.__adm).slice(0, 7), CO = 'تأسیسات نوین', P = listNames(), idOf = i => String(pick(A[i], T.id)), W = {start: [4, 40], run: [-24, 9], end: [-40, -6], wait: [-9, -2]}[st];
   const put = (i, o) => Object.assign(A[i], {'مسئول 2': '', 'موانع فعلی': '', 'نوع مانع': '', 'پیش‌نیازها': [], 'طرف عملیات': 'اجرایی', 'انجام شده': '', 'انجام نشده': '', 'در حال اجرا': '', 'تاریخ تکمیل': ''}, o), ok = d => ({'انجام شده': '1', 'تاریخ تکمیل': D(d)});
@@ -84,6 +98,17 @@ const SCENES = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
   /* کارت فعالیت: هر مرحله و هر زبانه */
+  ['machine-card', mchScene('', ''), '#ctProfModal'],
+  ['machine-work', mchScene('work', ''), '#ctProfModal'],
+  ['machine-svc', mchScene('svc', ''), '#ctProfModal'],
+  ['machine-fin', mchScene('fin', ''), '#ctProfModal'],
+  ['machine-docs', mchScene('docs', ''), '#ctProfModal'],
+  ['machine-log', mchScene('log', ''), '#ctProfModal'],
+  ['machine-start', mchScene('', 'start'), '#ctProfModal'],
+  ['machine-down', mchScene('', 'down'), '#ctProfModal'],
+  ['machine-near', mchScene('', 'near'), '#ctProfModal'],
+  ['machine-list', mchScene('', '', 'list')],
+  ['machine-hist', mchScene('', '', 'hist')],
   ['task-card', tskScene('run'), '#ctProfModal'],
   ['task-start', tskScene('start'), '#ctProfModal'],
   ['task-end', tskScene('end'), '#ctProfModal'],
