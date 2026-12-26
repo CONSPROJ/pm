@@ -172,4 +172,4 @@ async function install(page){
     return json(route, []);
   });
 }
-module.exports = {install, T0, tables: {statements: st, contracts: ct, letters: lt, minutes: mn, designs: ds, tasks: tk, activities, issues, lists, people}};
+module.exports = {install, T0, addDays, tables: {statements: st, contracts: ct, letters: lt, minutes: mn, designs: ds, tasks: tk, activities, issues, lists, people}};

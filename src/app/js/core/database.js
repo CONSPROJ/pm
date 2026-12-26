@@ -180,6 +180,7 @@
       let v = obj[k];
       if(LOC_COLS.indexOf(col) !== -1 && typeof v === 'string') v = col === 'floor' ? normLocTxt(v) : zmRight(v, col === 'subzone');
       if(table === 'tasks' && ['done','not_done','doing'].indexOf(col) !== -1) v = (String(v).trim() === '1');
+      if(table === 'tasks' && col === 'approved') v = v === true || /^(1|true)$/.test(String(v).trim());
       if(table === 'minutes' && col === 'done') v = (v === true || String(v) === 'true' || String(v).trim() === '1');
       if(table === 'nudges' && col === 'seen') v = (String(v) === 'خوانده‌شده');
       if(['amount','paid','ostad','shagerd','idx',

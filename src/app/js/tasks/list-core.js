@@ -221,6 +221,7 @@
     return tl ? (pg ? tl.replace(/<\/div>$/, pg + '</div>') : tl) : pg;
   }
   function tbRepaint(taskId){
+    cktSync(taskId);
     const row = taskById(taskId);
     document.querySelectorAll('[data-tbsec="' + CSS.escape(String(taskId)) + '"]').forEach(sec => {
       const hist = !!(sec.querySelector('details.tb-hist') && sec.querySelector('details.tb-hist').open);

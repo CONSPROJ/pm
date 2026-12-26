@@ -74,10 +74,10 @@
     D.st = D.seeK && !D.K.length && !D.S.length && !D.W.length ? 'new' : D.K.length && !D.W.some(w => w.p < 100 || w.p == null) && (D.K.every(k => k.done) || (D.by === 'w' && D.p >= 100)) ? 'end' : 'run';
     return D;
   }
-  /* نیروی یک بازه: نفر هر روز، جمع به تفکیک محل و تخصص و فعالیت، دفتر روزانه و عکس‌ها */
+  /* نیروی یک بازه: نفر هر روز، جمع به تفکیک محل و تخصص و فعالیت، دفتر روزانه و عکس‌ها. name نام طرف است یا تابعی که ردیف‌های لازم را جدا کند */
   function ckCrew(R, name){
     const o = {dates: (R.dates || []).map(d => normDate(d) || d), by: {}, zone: {}, skill: {}, act: {}, log: [], ph: [], n: 0, days: 0, os: 0, max: 0, last: ''}, put = (m, k, v) => { k = String(k || '').trim(); if(k) m[k] = (m[k] || 0) + v; };
-    (R.rows || []).forEach(r => { if(!sameEntity(String(pick(r, F.contractor) || ''), name)) return; const d = normDate(pick(r, F.date) || '') || '', n = menOf(r), z = String(pick(r, F.zone) || '').trim();
+    (R.rows || []).forEach(r => { if(typeof name === 'function' ? !name(r) : !sameEntity(String(pick(r, F.contractor) || ''), name)) return; const d = normDate(pick(r, F.date) || '') || '', n = menOf(r), z = String(pick(r, F.zone) || '').trim();
       put(o.by, d, n); put(o.zone, z, n); put(o.skill, pick(r, F.skill), n); put(o.act, pick(r, F.activity), n); o.n += n; o.os += +toEn(String(pick(r, F.ostad) || 0)) || 0;
       o.log.push({d, n, z: [z, String(pick(r, F.sub) || '').trim()].filter(Boolean).join('، '), a: String(pick(r, F.activity) || '').trim() || String(pick(r, F.skill) || '').trim() || 'حضور در کارگاه'});
       ckT(() => attachList(pick(r, F.photos)).forEach(a => { const k = ATT_KIND(a.ext); if(k === 'img' || k === 'vid') o.ph.push({a, d, z, v: k === 'vid'}); })); });

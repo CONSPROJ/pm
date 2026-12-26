@@ -175,19 +175,14 @@
     paintRowStatus(id);
     refreshPendingBar();
   }
+  /* ستون‌های هر وضعیت؛ «none» هر سه را خالی می‌کند. روز پایان واقعی می‌ماند، برای خبرهای مدیر و گزارش‌ها */
+  const tkStVals = (r, code) => ({'انجام شده': code === 'done' ? 1 : '', 'در حال اجرا': code === 'doing' ? 1 : '', 'انجام نشده': code === 'todo' ? 1 : '',
+    'تاریخ تکمیل': code === 'done' ? (taskStatus(r).cls === 'done' && pick(r, ['تاریخ تکمیل'])) || todayShamsi() : ''});
   function setTaskStatus(id, code){
     // وضعیت پیش از تغییر، تا فقط «تازه انجام‌شده»ها اعلان بگیرند
     const was = (() => { try{ return taskStatus(taskById(id) || {}).cls; }catch(e){ return ''; } })();
     if(code === 'done' && was !== 'done') doneQueue.add(id); else doneQueue.delete(id);
-    stage(id, {
-      'انجام شده':  code === 'done'  ? 1 : '',
-      'در حال اجرا': code === 'doing' ? 1 : '',
-      'انجام نشده':  code === 'todo'  ? 1 : '',
-      /* روز واقعی انجام؛ برای اخبار مدیر و گزارش‌ها */
-      'تاریخ تکمیل': code === 'done' ? (was === 'done'
-                        ? (pick(taskById(id) || {}, ['تاریخ تکمیل']) || todayShamsi())
-                        : todayShamsi()) : ''
-    });   // code === 'none' هر سه را خالی می‌کند
+    stage(id, tkStVals(taskById(id) || {}, code));
   }
 
   function pendingBar(){
@@ -539,7 +534,7 @@
     tfrScope = (taskView === 'list');
     tfrCards.clear();
     try{ return renderTasksCore(listRaw, who); }
-    finally{ tfrScope = false; }
+    finally{ tfrScope = false; cktSync(); }
   }
   function renderTasksCore(listRaw, who){
     const box = document.getElementById('taskView');

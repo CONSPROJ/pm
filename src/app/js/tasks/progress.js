@@ -57,6 +57,7 @@
     return p;
   }
   function tpRepaint(taskId){
+    cktSync(taskId);
     const row = taskById(taskId);
     if(!row) return;
     document.querySelectorAll('[data-tpsec="' + CSS.escape(String(taskId)) + '"]').forEach(sec => {

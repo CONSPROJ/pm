@@ -1,9 +1,9 @@
   /* ====== تیپ سامانه (پالت رنگ) ======
      مدیر اصلی برای همهٔ پروژه‌ها (پیش‌فرض سامانه) یا مدیر پروژه برای همان پروژه یکی را برمی‌گزیند؛
      قاعدهٔ «pal» در «قوانین سامانه». ساختار سربرگ‌ها همان می‌ماند؛ رنگ سربرگ‌ها، جلد گروه‌ها، پس‌زمینه، دکمهٔ اصلی و نمودارها عوض می‌شود. */
-  /* [کلید، نام، نام انگلیسی]؛ رنگ‌های هر پالت در css/006-themes.css و نمونه‌ها با data-pal همان را می‌گیرند */
-  const PAL_DEFS = [['', 'کلاسیک', 'Classic'], ['A', 'زمرد و برنج', 'Emerald & Brass'], ['B', 'سرمه‌ای و شامپاینی', 'Midnight & Champagne'], ['C', 'گرافیت و مس', 'Graphite & Copper'], ['D', 'نفتی و عاج', 'Petrol & Ivory'], ['E', 'آلو و رزگلد', 'Plum & Rose Gold'], ['F', 'سنگ و زیتون', 'Stone & Olive'], ['G', 'اقیانوس و مروارید', 'Ocean & Pearl'], ['H', 'قهوه و کرم', 'Espresso & Cream'], ['I', 'یاقوت و دود', 'Garnet & Smoke'], ['J', 'نیلی و نقره', 'Indigo & Silver'], ['K', 'آجری و شنی', 'Terracotta & Sand'], ['L', 'مریمی و کتان', 'Sage & Linen'], ['M', 'زغالی و کهربا', 'Charcoal & Amber'], ['N', 'خاکستری و کاغذی', 'Slate & Paper'], ['O', 'گردویی و شیری', 'Walnut & Oat'], ['P', 'مه و فولاد', 'Fog & Steel'], ['Q', 'طاووسی و طلایی', 'Peacock & Gold'], ['R', 'بادمجانی و لیمویی', 'Aubergine & Citron'], ['S', 'شفق', 'Dusk & Coral'], ['T', 'جنگل و مس', 'Forest & Copper'], ['U', 'لاجورد و فیروزه', 'Lapis & Turquoise']];
-  window.PAL_NAMES = Object.fromEntries(PAL_DEFS.map(p => [p[0], p[2]]));
+  /* [کلید، نام]؛ نام پالت‌ها در همهٔ زبان‌ها انگلیسی است؛ رنگ‌های هر پالت در css/006-themes.css و نمونه‌ها با data-pal همان را می‌گیرند */
+  const PAL_DEFS = [['', 'Classic'], ['A', 'Emerald & Brass'], ['B', 'Midnight & Champagne'], ['C', 'Graphite & Copper'], ['D', 'Petrol & Ivory'], ['E', 'Plum & Rose Gold'], ['F', 'Stone & Olive'], ['G', 'Ocean & Pearl'], ['H', 'Espresso & Cream'], ['I', 'Garnet & Smoke'], ['J', 'Indigo & Silver'], ['K', 'Terracotta & Sand'], ['L', 'Sage & Linen'], ['M', 'Charcoal & Amber'], ['N', 'Slate & Paper'], ['O', 'Walnut & Oat'], ['P', 'Fog & Steel'], ['Q', 'Peacock & Gold'], ['R', 'Aubergine & Citron'], ['S', 'Dusk & Coral'], ['T', 'Forest & Copper'], ['U', 'Lapis & Turquoise']];
+  window.PAL_NAMES = Object.fromEntries(PAL_DEFS.map(p => [p[0], p[1]]));
   const PAL_ME = 'siteLogM.pal.me';
   const palMine = () => { try{ return localStorage.getItem(PAL_ME) || ''; }catch(e){ return ''; } };
   const palProj = () => { try{ return String(window.pmRule('pal', '') || ''); }catch(e){ return ''; } };
@@ -16,20 +16,20 @@
   /* نمونه‌های پالت در تنظیمات (بخش ظاهر) */
   window.palSwHtml = () => { const cur = palEff() || '';
     return '<span class="pal-sw" role="radiogroup" aria-label="پالت رنگ">' + PAL_DEFS.map(p => { const on = (p[0] || '') === cur;
-      return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-palq="' + (p[0] || '0') + '" title="' + esc(p[1] + ' — ' + p[2]) + '" aria-label="' + esc(p[1]) + '">'
+      return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-palq="' + (p[0] || '0') + '" title="' + esc(p[1]) + '" aria-label="' + esc(p[1]) + '">'
         + '<i data-pal="' + (p[0] || '0') + '"><b></b></i></button>'; }).join('') + '</span>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-palq]'); if(!b) return; e.preventDefault();
     const k = b.dataset.palq; try{ localStorage.setItem(PAL_ME, k); }catch(er){}
     palApply(); const box = b.closest('.pal-sw'); if(box) box.querySelectorAll('[data-palq]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     try{ document.querySelectorAll('[data-palnm]').forEach(x => x.textContent = palName(palEff())); }catch(er){} });
-  const palName = k => { const p = PAL_DEFS.find(x => x[0] === k); return p ? p[2] : 'Classic'; };
+  const palName = k => { const p = PAL_DEFS.find(x => x[0] === k); return p ? p[1] : 'Classic'; };
   /* هر کاربر پالت خودش را روی همین دستگاه برمی‌گزیند؛ مدیر در زبانهٔ «برای همه» پالت پیش‌فرض پروژه (یا همهٔ پروژه‌ها) را تعیین می‌کند */
   window.palOpen = function(md0){
     let isA = false; try{ isA = isAdminUser(); }catch(e){}
     const root = isA && isRootUser();
     let mode = isA && md0 === 'all' ? 'all' : 'me';
     const cur = () => mode === 'me' ? (palMine() || 'def') : palProj();
-    const sw = (p, t) => '<span class="pal-hv"><i></i>' + (t ? '<b>' + t + '<small dir="ltr">' + esc(p[2]) + '</small></b>' : '<b>' + esc(p[1]) + '<small dir="ltr">' + esc(p[2]) + '</small></b>') + '</span>'
+    const sw = (p, t) => '<span class="pal-hv"><i></i>' + '<b>' + (t ? t + '<small dir="ltr">' + esc(p[1]) + '</small>' : '<bdi dir="ltr">' + esc(p[1]) + '</bdi>') + '</b>' + '</span>'
       + '<span class="pal-gs">' + ['clay', 'amber', 'gold', 'green', 'teal', 'blue', 'indigo', 'violet', 'rose'].map(c => '<i style="background:' + icS(c) + '"></i>').join('') + '</span>';
     const card = (k, p, t) => { const on = k === cur(); return '<button type="button" class="pal-c' + (on ? ' on' : '') + '" data-palk="' + k + '" data-pal="' + (p[0] || '0') + '" aria-pressed="' + on + '">' + sw(p, t) + '<span class="pal-ok">' + (on ? (mode === 'me' ? 'انتخاب من' : 'پالت فعلی') : 'انتخاب') + '</span></button>'; };
     const grid = () => { let h = '';

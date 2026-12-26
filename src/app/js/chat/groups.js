@@ -698,7 +698,7 @@
       return null;
     }
     const skipDeck = !!noDeck && noDeck !== 'cm' || kind === 'transmittal';
-    try{ if(!skipDeck && window.deckOpenAt && window.deckOpenAt(TASK_KINDS.indexOf(String(kind)) !== -1 ? 'task' : kind, id)) return null; }catch(e){}
+    try{ if(!skipDeck && window.deckOpenAt && window.deckOpenAt(TASK_KINDS.indexOf(String(kind)) !== -1 ? 'task' : kind, id)){ if(noDeck === 'cm' && ckc && ckc.bg.isConnected && ckc.kind === CKC_KIND.tsk) ckTab('cm'); return null; } }catch(e){}
     if(TASK_KINDS.indexOf(String(kind)) !== -1){
       /* فیلتر شخص یا جست‌وجو ممکن است مورد را پنهان کرده باشد */
       try{

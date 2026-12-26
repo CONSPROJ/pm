@@ -48,6 +48,19 @@ const consScene = (tab, st) => new Function(`const M = 'مهندسین مشاو�
   const K = adminAll.find(x => x.kind === 'contract'); K && Object.assign(K.row, {[AD.cParty[0]]: M, [AD.cTitle[0]]: 'طراحی و نظارت'}); adminAll.filter(x => x.kind === 'statement').slice(0, 3).forEach(x => { x.row[AD.sParty[0]] = M; });
   ${st ? `pjCur().status = '${st}'; pjCur().start = faAddDays(todayShamsi(), 20);` : ''}
   openContractorProfile(M); ${tab ? `setTimeout(() => { try{ (fxC.get(REGS.rfi.kind) || []).forEach(x => { x.o.to = M; }); }catch(e){} ckTab('${tab}'); }, 1100);` : ''}`);
+/* کارت فعالیت در هر مرحله: start پیش از شروع، run در حال کار، end تمام‌شده، wait فعالیت عمومی منتظر تأیید */
+const tskScene = (st, tab) => new Function(`const st = '${st}', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), me = activeUserName(), A = tasksAll.filter(r => !r.__adm).slice(0, 7), CO = 'تأسیسات نوین', P = listNames(), idOf = i => String(pick(A[i], T.id)), W = {start: [4, 40], run: [-24, 9], end: [-40, -6], wait: [-9, -2]}[st];
+  const put = (i, o) => Object.assign(A[i], {'مسئول 2': '', 'موانع فعلی': '', 'نوع مانع': '', 'پیش‌نیازها': [], 'طرف عملیات': 'اجرایی', 'انجام شده': '', 'انجام نشده': '', 'در حال اجرا': '', 'تاریخ تکمیل': ''}, o), ok = d => ({'انجام شده': '1', 'تاریخ تکمیل': D(d)});
+  put(0, Object.assign({'عنوان فعالیت': 'لوله‌کشی آب سرد و گرم', 'طرف عملیات': CO, 'مسئول 1': P[1], 'موقعیت': 'طبقه 5', 'طبقه': '5', 'رشته': 'تأسیسات', 'ابلاغ‌کننده': P[2], 'تاریخ ابلاغ': D(W[0]), 'موعد اتمام': D(W[1]), 'پیش‌نیازها': [{id: idOf(1), t: 'FS', lag: 0}, {id: idOf(2), t: 'FS', lag: 0}, {id: idOf(3), t: 'SS', lag: 0}]}, st === 'end' ? ok(0) : st === 'run' ? {'در حال اجرا': '1'} : {'انجام نشده': '1'}));
+  put(1, Object.assign({'عنوان فعالیت': 'دیوارچینی طبقهٔ ۵', 'مسئول 1': 'شرکت آرمان سازه', 'موعد اتمام': D(W[0] - 2)}, ok(W[0] - 3))); put(2, Object.assign({'عنوان فعالیت': 'شیارزنی و جای لوله', 'مسئول 1': 'شرکت آرمان سازه', 'موعد اتمام': D(W[0] - 1)}, st === 'start' ? {'در حال اجرا': '1'} : ok(W[0] - 1))); put(3, Object.assign({'عنوان فعالیت': 'تأیید نقشهٔ مکانیکال', 'مسئول 1': P[0], 'موعد اتمام': D(W[0] - 4)}, st === 'start' ? {'انجام نشده': '1'} : ok(W[0] - 4)));
+  put(4, {'عنوان فعالیت': 'گچ‌کاری دیوار و سقف', 'مسئول 1': 'پیمانکار حسینی', 'انجام نشده': '1', 'تاریخ ابلاغ': D(W[1] + 1), 'موعد اتمام': D(W[1] + 20), 'پیش‌نیازها': [{id: idOf(0), t: 'FS', lag: 0}]}); put(5, {'عنوان فعالیت': 'کاشی‌کاری سرویس‌ها و آشپزخانه', 'مسئول 1': 'شرکت آرمان سازه', 'انجام نشده': '1', 'تاریخ ابلاغ': D(W[1] + 6), 'موعد اتمام': D(W[1] + 30), 'پیش‌نیازها': [{id: idOf(0), t: 'FS', lag: 2}]});
+  const id = idOf(0), Z = 'طبقه 5', rows = st === 'start' ? [] : Array.from({length: st === 'end' ? 38 : 22}, (_, i) => i).filter(i => i % 6 !== 5).map(i => ({[F.contractor[0]]: CO, [F.zone[0]]: Z, [F.sub[0]]: ['واحد ۵۰۱', 'واحد ۵۰۲', 'رایزر'][i % 3], [F.skill[0]]: 'لوله‌کش', [F.activity[0]]: ['لوله‌کشی آب گرم سرویس‌ها', 'نصب کلکتور و شیر قطع‌کن', 'تست فشار خط رایزر'][i % 3], [F.date[0]]: D(-i), [F.ostad[0]]: String(2 + i % 3), [F.shagerd[0]]: String(1 + i % 2), [F.photos[0]]: ''}));
+  const B = (n, k, t, a, b) => ({id: 'b' + n, task: id, kind: k, text: t, ctr: '', skill: '', by: P[1], at: '', date: D(a), open: b == null, events: b == null ? [] : [{id: 'e' + n, type: 'رفع', by: P[1], date: D(b), note: 'با انبار هماهنگ شد'}]});
+  const bl = st === 'start' ? [] : st === 'run' ? [B(1, 'متریال', 'لولهٔ سایز ۲۵ در انبار نیست', -3), B(2, 'طراحی', 'مسیر رایزر در نقشه مشخص نیست', -16, -12)] : [B(1, 'متریال', 'لولهٔ سایز ۲۵ در انبار نبود', -30, -26), B(2, 'پیمانکار', 'گروه دوم لوله‌کش نیامد', -16, -13)], pc = st === 'run' ? [[-20, 10], [-13, 25], [-2, 42]] : st === 'end' ? [[-30, 20], [-15, 60], [0, 100]] : [];
+  window.loadTaskBlockers = loadTaskBlockers = async () => {}; tbCache.items.set(id, bl); tpCache.set(id, pc.map(x => ({p: x[1], by: P[1], date: D(x[0]), at: ''}))); const f0 = fetchRangeFor; window.fetchRangeFor = fetchRangeFor = async (n, d, m) => n === CO && rows.length ? {dates: Array.from({length: st === 'end' ? 41 : 25}, (_, i) => D(i - (st === 'end' ? 40 : 24))), rows} : f0(n, d, m);
+  const svg = c => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="' + c + '"/><path d="M0 220h400M80 0v300M250 0v300" stroke="#fff" stroke-opacity=".35" stroke-width="16"/></svg>'); window.cktPhotos = cktPhotos = async () => st === 'start' ? [] : ['#7f9aa6', '#a58f74', '#7c8f7a', '#9a8b9c'].map((c, i) => ({a: {full: svg(c), url: svg(c), ext: 'jpg', name: 'عکس ' + i + '.jpg'}, d: D(-i * 3), z: P[1], key: id + '~p' + i, by: P[1]}));
+  if(st === 'wait'){ ['آقای کاوه رستمی', P[1], P[2]].forEach((n, i) => put([0, 1, 2][i], Object.assign({'عنوان فعالیت': 'ارسال برنامهٔ هفتگی کارگاه', 'طرف عملیات': 'فعالیت عمومی', 'مسئول 1': n, 'مسئول 2': '', 'موقعیت': '', 'طبقه': '', 'رشته': '', 'تاریخ ابلاغ': D(-9), 'موعد اتمام': D(-2), 'تأیید شده': false, 'موانع فعلی': 'برنامهٔ شش روز آینده با نفرات و مصالح لازم تا پایان هر چهارشنبه فرستاده شود.'}, i === 2 ? {'انجام نشده': '1'} : ok(-3)))); }
+  cktOpen(id, '${tab || 'all'}');`);
 const docScene = (kind, st, tab) => new Function(`const k = '${kind}', st = '${st}', T0 = todayShamsi(), D = n => normDate(faAddDays(T0, n)), P = listNames(), me = activeUserName(), x = adminAll.find(y => y.kind === k); if(!x) return; const r = x.row, id = String(pick(r, AD.id)), put = o => Object.assign(r, o), CO = 'شرکت نمای پارس';
   const s3 = L => L.map(n => 's3:doc/1405/09/f.' + n.split('.').pop() + '#' + encodeURIComponent(n)).join('\\n'), lg = L => L.map(([a, b, d, o]) => Object.assign({from: a, to: b, date: D(d), by: P[0]}, o || {})), rs = (n, d) => ({type: 'rv-start', date: D(d), who: P.slice(0, n), by: me});
   if(k === 'statement'){ put({'نام قرارداد': 'نماکاری ضلع شمالی و شرقی', 'طرف قرارداد': CO, 'شماره صورت وضعیت': '7', 'شماره قرارداد': st === 'start' ? '' : 'C-104', 'مبلغ صورت وضعیت': st === 'start' ? '' : '48600000000', 'تاریخ ارسال': D(-31), 'مسئول': P[0], 'توضیحات': 'کارکرد مهر و آبان، طبق متره و صورتجلسهٔ تحویل موقت طبقات ۴ تا ۹.', 'لینک': st === 'start' ? '' : s3(['صورت وضعیت ۷.pdf', 'متره نما.xlsx', 'عکس نما.jpg'])});
@@ -66,6 +79,16 @@ const docScene = (kind, st, tab) => new Function(`const k = '${kind}', st = '${s
 const SCENES = [
   ['home', () => switchTab('home')],
   ['docs', () => { switchTab('admin'); admSetCat('statement'); }],
+  /* کارت فعالیت: هر مرحله و هر زبانه */
+  ['task-card', tskScene('run'), '#ctProfModal'],
+  ['task-start', tskScene('start'), '#ctProfModal'],
+  ['task-end', tskScene('end'), '#ctProfModal'],
+  ['task-wait', tskScene('wait'), '#ctProfModal'],
+  ['task-plan', tskScene('run', 'plan'), '#ctProfModal'],
+  ['task-days', tskScene('run', 'days'), '#ctProfModal'],
+  ['task-blk', tskScene('run', 'blk'), '#ctProfModal'],
+  ['task-docs', tskScene('run', 'docs'), '#ctProfModal'],
+  ['task-log', tskScene('end', 'log'), '#ctProfModal'],
   /* کارت سند: هر نوع در هر مرحله */
   ['doc-card', docScene('statement', 'run'), '#ctProfModal'],
   ['doc-start', docScene('statement', 'start'), '#ctProfModal'],

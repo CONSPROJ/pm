@@ -625,6 +625,7 @@
       window.sbRecent({t: 'd', k: kind, id, l: (kind === 'statement' && no ? 'ص.و ' + noFa(no) + ' — ' : '') + (t || noFa(no) || KIND_LABEL[kind])}); } } }catch(e){}
     /* سند دفتر فنی کارت خودش را دارد (docs/doc-card.js) */
     if(ckdIs(kind)) return ckdOpen(kind, id);
+    if(kind === 'task' && cktOpen(id)) return true;
     let items = [];
     try{ deckReindex(); items = deckBuild() || []; }catch(e){ return false; }
     const meta = new Map(DECK_GROUPS.map(z => [z.g, z]));

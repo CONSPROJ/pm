@@ -437,7 +437,7 @@
       clearNetCache();
       m.hidden = true; teS = null;
       try{ applyTaskFilters(); }catch(e){}
-      setTimeout(() => { try{ const el = document.querySelector('#taskView [data-task-id="' + CSS.escape(String(S.id)) + '"]'); if(el){ const it = el.closest('.tfr-item') || el; if(it.classList.contains('tfr-item')) tfrToggle(it, true); flashItem(it); } }catch(e){} }, 250);
+      cktSync(); setTimeout(() => { try{ const el = document.querySelector('#taskView [data-task-id="' + CSS.escape(String(S.id)) + '"]'); if(el && !(ckc && ckc.bg.isConnected)) flashItem(el.closest('.tfr-item') || el); }catch(e){} }, 250);
     }catch(err){
       S.busy = false; if(b){ b.disabled = false; b.textContent = 'ذخیرهٔ تغییرات'; }
       showDialog('err','ذخیره نشد', friendlyErr(err));
@@ -473,8 +473,8 @@
         if(pick(row,AD.dNo)) b2.push('<span dir="ltr">' + esc(pick(row,AD.dNo)) + '</span>');
         b2.push('<span dir="ltr">Rev ' + esc(cur.rev) + '</span>');
         if(hn) b2.push('نزد ' + esc(hn.txt));
-        return '<div class="tfr-item tfr-ds' + (dT === 'bad' ? ' late' : '') + '" data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
-          + '<div class="tfr" role="button" tabindex="0" aria-expanded="false">'
+        return '<div class="tfr-item crd tfr-ds' + (dT === 'bad' ? ' late' : '') + '" data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
+          + '<div class="tfr" role="button" tabindex="0" aria-haspopup="dialog">'
           +   '<span class="tfr-mark"></span>'
           +   '<span class="tfr-main"><b>' + esc(pick(row,AD.dTitle) || pick(r,T.title) || 'سند طراحی') + '</b><small>' + b2.join('<i></i>') + '</small></span>'
           +   '<span class="dz-st t-' + tone + ' tfr-dst">' + (DS_CODE[dst] ? '<b dir="ltr">' + DS_CODE[dst] + '</b>' : '') + esc(dst || '—') + '</span>'
@@ -499,9 +499,9 @@
         {kind: r.__admKind || 'task', startRaw: pick(r,T.start), review: inReview(r)});
     }catch(e){}
     const wait = (typeof needsApproval === 'function') && needsApproval(r);
-    return '<div class="tfr-item st-' + st.cls + (hot ? ' hot' : '') + (d.c === 'bad' ? ' late' : '') + '"'
+    return '<div class="tfr-item' + (tfrIsCard(r) ? ' crd' : '') + ' st-' + st.cls + (hot ? ' hot' : '') + (d.c === 'bad' ? ' late' : '') + '"'
       + ' data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
-      + '<div class="tfr" role="button" tabindex="0" aria-expanded="false">'
+      + '<div class="tfr" role="button" tabindex="0"' + (tfrIsCard(r) ? ' aria-haspopup="dialog"' : ' aria-expanded="false"') + '>'
       +   '<span class="tfr-mark">' + (st.cls === 'done'
             ? icon('check') : '') + '</span>'
       +   '<span class="tfr-main"><b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>'
@@ -534,10 +534,11 @@
     uiPaint(inn, tfrInnerHtml(tfrCards.get(item.dataset.tfr)), {open: '.rv, .foldable, .subsec', own: '.cm-panel, .cm-open'});
     try{ if(typeof markAlertCards === 'function') markAlertCards('#taskView'); }catch(e){}
   }
+  const tfrIsCard = r => !!r && (r.__adm ? ckdIs(r.__admKind) : !!pick(r, T.id));
   function tfrToggle(item, force){
     if(!item) return;
-    /* سطر سند، کارت سند را باز می‌کند */
-    const d = tfrCards.get(item.dataset.tfr); if(d && d.__adm && ckdIs(d.__admKind)){ if(force == null) gotoAdminItem(d.__admKind, d.__admId); return; }
+    /* سطر فعالیت و سند، کارت خودش را باز می‌کند؛ بند صورتجلسه و تدارکات همان‌جا باز می‌شود */
+    const d = tfrCards.get(item.dataset.tfr); if(tfrIsCard(d)){ if(force == null){ if(d.__adm) gotoAdminItem(d.__admKind, d.__admId); else cktOpen(pick(d, T.id)); } return; }
     const open = (force === true) ? true : (force === false ? false : !item.classList.contains('open'));
     const inn = item.querySelector(':scope > .tfr-body > .tfr-in');
     if(open && inn && !inn.firstChild) tfrFill(item, inn);
@@ -636,7 +637,7 @@
       + (rail ? '<span class="line-rail">' + rail + '</span>' : '')
       /* ====== سطر یک: عنوان، وضعیت، کارها ====== */
       + '<div class="top">'
-      + '<b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>'
+      + (!r.__adm && rowId ? '<button type="button" class="cka-a" data-ckago="' + esc(rowId) + '"><b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b></button>' : '<b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>')
       + alertFlagHtml(pick(r,T.id) || r.__admId,
           criticalOf(pick(r,T.id) || r.__admId, pick(r,T.due), st.cls === 'done',
             {kind: r.__admKind || 'task', startRaw: pick(r,T.start), review: inReview(r)}))

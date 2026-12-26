@@ -986,6 +986,7 @@
   }
 
   function refreshCommentCounts(){
+    cktSync();
     document.querySelectorAll('.cm-open').forEach(b => {
       const n = commentCount(b.dataset.cmTarget, b.dataset.cmId);
       let badge = b.querySelector('.cm-n');

@@ -14,12 +14,14 @@ function matcher(url){
   url.searchParams.forEach((v, k) => {
     if(['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) return;
     let m;
-    if(k === 'or'){ const S = v.slice(1, -1).split(/,(?=\w+\.eq\.)/).map(x => /^(\w+)\.eq\."?(.*?)"?$/s.exec(x)); if(S.some(x => !x)) throw new Error('شرط ناشناخته: or=' + v); T.push(r => S.some(x => String(r[x[1]]) === x[2])); return; }
+    if(k === 'or'){ const S = v.slice(1, -1).split(/,(?=\w+\.(?:eq|gt|like)\.)/).map(x => /^(\w+)\.(eq|gt|like)\."?(.*?)"?$/s.exec(x)); if(S.some(x => !x)) throw new Error('شرط ناشناخته: or=' + v);
+      T.push(r => S.some(([, c, op, x]) => { const y = String(r[c]); return op === 'eq' ? y === x : op === 'gt' ? y > x : y.startsWith(x.replace(/\*$/, '')); })); return; }
     if((m = /^eq\.(.*)$/s.exec(v))) T.push(r => String(r[k]) === m[1]);
     else if((m = /^in\.\((.*)\)$/s.exec(v))){ const S = m[1].split(',').map(x => x.replace(/^"|"$/g, '')); T.push(r => S.includes(String(r[k]))); }
     else if((m = /^i?like\.(.*)$/s.exec(v))){ const p = m[1].split(/[*%]/); T.push(r => { const s = String(r[k] == null ? '' : r[k]); let at = 0;
       return p.every((x, i) => { const j = s.indexOf(x, at); if(j < 0 || (i === 0 && j !== 0)) return false; at = j + x.length; return i < p.length - 1 || x === '' || at === s.length; }); }); }
     else if((m = /^(gte|lte|gt|lt)\.(.*)$/s.exec(v))) T.push(r => { const a = String(r[k]), b = m[2]; return m[1] === 'gte' ? a >= b : m[1] === 'lte' ? a <= b : m[1] === 'gt' ? a > b : a < b; });
+    else if((m = /^not\.in\.\((.*)\)$/s.exec(v))){ const S = new Set((m[1].match(/"[^"]*"|[^,]+/g) || []).map(x => x.replace(/^"|"$/g, ''))); T.push(r => !S.has(String(r[k]))); }
     else if(v === 'is.null') T.push(r => r[k] == null); else if(v === 'not.is.null') T.push(r => r[k] != null);
     else throw new Error('شرط ناشناخته: ' + k + '=' + v);
   });
@@ -48,4 +50,4 @@ async function install(page){
   });
   return {log, find: (t, s) => TB[t].filter(r => JSON.stringify(r).includes(s)), fail: t => { bad = t; }};
 }
-module.exports = {install, T0: base.T0, tables: TB};
+module.exports = {install, T0: base.T0, addDays: base.addDays, tables: TB};
