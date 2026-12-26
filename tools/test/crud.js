@@ -75,16 +75,13 @@ const FORM = {
       const rest = () => JSON.stringify(tables[t].filter(r => String(r.id) !== id && (kind !== 'hse' || r.kind === 'گزارش HSE'))); const other = rest();
       await open(); await goList();
       const box = '[data-scope="' + (kind === 'report' ? 'mine' : 'admin') + '"][data-id="' + id + '"]';
-      /* سند: سطر فهرست ← کارت سند ← «⋯» ← ویرایش یا حذف */
-      const DOC = !['task', 'hse', 'report'].includes(kind), CK = '#ctProfModal[data-ctk="doc"]', menu = at => p.evaluate(([C, at]) => { const m = document.querySelector(C + ' [data-ckcmenu]'); if(m) m.click(); const e = document.querySelector(C + ' ' + at); if(e) e.click(); return !!e; }, [CK, at]);
       const openCard = async () => { need(await until(([k, id, box, tg]) => { /* کارت فعالیت زیر گروه فرد پنهان است؛ همان دکمهٔ «ویرایش» کارت ساخته می‌شود. فرم با دادهٔ خوانده‌شده از سرور پر می‌شود، پس بازخوانی را هم می‌سنجد */
         if(k === 'task'){ if(!document.querySelector('[data-tkedit="' + id + '"]')){ const x = document.createElement('button'); x.dataset.tkedit = id; document.body.appendChild(x); } return true; } if(k === 'hse') return !!document.querySelector('[data-hsedit="' + id + '"]');
-        if(document.querySelector('#ctProfModal[data-ctk="doc"] [data-ckcmenu]')) return true;
         const e = document.querySelector(box + ' [data-edit]'); if(e && e.getClientRects().length) return true;
         /* کارت بسته: یک بار زده می‌شود و ۲ ثانیه مهلت دارد؛ زدن پشت‌هم دوباره می‌بنددش */
         const r = [...document.querySelectorAll('[data-id="' + id + '"]')].find(x => x.getClientRects().length); if(r && !(Date.now() - (window.__crudAt || 0) < 2000)){ window.__crudAt = Date.now(); r.click(); } return false; }, [kind, id, box]), 'پس از بازخوانی در فهرست نیست'); };
       await openCard(); steps.push('بازخوانی');
-      let ed = false; for(let i = 0; i < 20 && !ed; i++){ ed = DOC ? await menu('[data-ckded]') : await p.evaluate(([k, id, box]) => { const e = document.querySelector(k === 'task' ? '[data-tkedit="' + id + '"]' : k === 'hse' ? '[data-hsedit="' + id + '"]' : box + ' [data-edit]'); if(e) e.click(); return !!e; }, [kind, id, box]); if(!ed){ await p.waitForTimeout(400); await openCard(); } } need(ed, 'دکمهٔ ویرایش نیست');
+      let ed = false; for(let i = 0; i < 20 && !ed; i++){ ed = await p.evaluate(([k, id, box]) => { const e = document.querySelector(k === 'task' ? '[data-tkedit="' + id + '"]' : k === 'hse' ? '[data-hsedit="' + id + '"]' : box + ' [data-edit]'); if(e) e.click(); return !!e; }, [kind, id, box]); if(!ed){ await p.waitForTimeout(400); await openCard(); } } need(ed, 'دکمهٔ ویرایش نیست');
       const E = {task: '.te-title', hse: '.hs-desc'}[kind];
       need(await until(([k, box, E, tg]) => { const L = [...document.querySelectorAll(E || box + ' input, ' + box + ' textarea')].filter(x => x.getClientRects().length && x.value.includes(tg)); if(L[0]) L[0].setAttribute('data-crud', '1'); return !!L[0]; }, [kind, box, E, tag], 8000), 'فرم ویرایش با مقدار ثبت‌شده باز نشد');
       await fill('[data-crud]', tag2);
@@ -96,7 +93,7 @@ const FORM = {
       if(kind === 'task'){ console.log((errs.length ? '✗ ' : '✓ ') + 'task:', steps.join('، '), errs.join(' | ')); bad += errs.length; return; }
       await open(); await goList(); await openCard();
       if(kind === 'hse') await click('[data-hsdel="' + id + '"]');
-      else { let hit = false; for(let i = 0; i < 20 && !hit; i++){ hit = DOC ? await menu('[data-ckddel]') : await click(box + ' [data-del]'); if(!hit){ await p.waitForTimeout(400); await openCard(); } } need(hit, 'دکمهٔ حذف نیست'); } /* فهرست ممکن است همان لحظه از نو ساخته شود */
+      else { let hit = false; for(let i = 0; i < 20 && !hit; i++){ hit = await click(box + ' [data-del]'); if(!hit){ await p.waitForTimeout(400); await openCard(); } } need(hit, 'دکمهٔ حذف نیست'); } /* فهرست ممکن است همان لحظه از نو ساخته شود */
       await yes('^(حذف|بله|تأیید)'); need(await srv(() => !rows(tag).length, 8000), 'حذف به سرور نرسید؛ پیام: ' + (await dialogs()));
       await p.waitForTimeout(1000); if(rest() !== other) errs.push('حذف ردیف‌های دیگر را هم عوض کرد'); steps.push('حذف');
     }catch(e){ errs.push(e.message.split('\n')[0]); if(process.env.SHOT) await p.screenshot({path: process.env.SHOT + '/crud-' + kind + '-bad.png'}); }

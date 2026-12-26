@@ -162,8 +162,10 @@
     const fr = !sec && fsRowTarget(e.target);
     fsOverSet(null);
     if(fr){
-      /* زبانهٔ «فایل‌ها»ی کارت همان سند باز می‌شود تا پیشرفت آپلود دیده شود */
-      if(ckdOpen(fr.dataset.afrkind, fr.dataset.afr, 'files')) sec = document.querySelector('#ctProfModal .fsec[data-fskind]');
+      /* سطر فهرست باز می‌شود تا بخش پیوستِ کارتش ساخته شود و پیشرفت آپلود دیده شود */
+      try{ wrkOpenFastRow(fr, true); }catch(er){}
+      const body = fr.parentNode && fr.parentNode.querySelector('[data-afrbody="' + CSS.escape(fr.dataset.afr) + '"]');
+      sec = body && body.querySelector('.fsec[data-fskind]');
       if(sec && !sec.querySelector('[data-fsadd]')) sec = null;
     }
     if(!sec){ if(!(e.target.closest && e.target.closest('.up-box, .up-field, .rw-ph, input[type=file]'))) e.preventDefault(); return; }

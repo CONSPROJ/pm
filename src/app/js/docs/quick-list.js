@@ -394,7 +394,8 @@
           + ' data-t="' + esc(arTitleOf(kind, r)) + '" data-f="' + esc(admFilesTxt(kind, r) || '') + '" data-p="' + esc(admParty(kind, r) || '') + '"></span>'; }catch(e){ return ''; } })()
       + '</span>'
       + '<span class="afr-ar">›</span>'
-      + '</button>';
+      + '</button>'
+      + '<div class="afr-body tn-' + tn + '" data-afrbody="' + esc(id) + '"></div>';
   }
 
   /* بند صورتجلسه به شکل یک ردیف فعالیت؛ لیست فعالیت و کارت صورتجلسه

@@ -311,9 +311,11 @@
     if(t.dataset.rqact === 'ib'){ try{ window.ibOpenAny(t.dataset.rqid); }catch(er){} return; }
     try{ gotoAdminItem(t.dataset.rqk, t.dataset.rqid); }catch(er){} }, true);
   /* رسیدن دادهٔ تازه (مثلاً رسیدگی صورت وضعیت‌ها چند صد میلی‌ثانیه بعد از باز شدن) کل فهرست را از نو نمی‌سازد؛ همان html یعنی هیچ کاری */
-  const admSetHtml = (box, html) => { if(!uiPainted(box, html)) uiPaint(box, html, ADM_PNT); };
-  /* گروه و کارتی که کاربر باز کرده باز می‌ماند */
-  const ADM_PNT = {open: '.adm-grp, .foldable, .subsec, .rv', own: '.cm-panel, .cm-open'};
+  function admSetHtml(box, html){ if(uiPainted(box, html)) uiFresh(box, ADM_PNT); else uiPaint(box, html, ADM_PNT); }
+  /* کارت و گروهی که کاربر باز کرده باز می‌ماند و محتوای کارت باز از دادهٔ تازه درجا به‌روز می‌شود */
+  const ADM_PNT = {open: '.afr, .afr-body, .adm-grp, .foldable, .subsec, .rv', lazy: '.afr-body', own: '.cm-panel, .cm-open',
+    refresh: b => { if(!b.classList.contains('open')){ b.replaceChildren(); return; } admBodyFill(b, admKindOfBody(b)); }};
+  const admKindOfBody = b => { const p = b.previousElementSibling; return p && p.dataset.afr != null ? p.dataset.afrkind || '' : ''; };
   function renderAdminListIn(items){
     adminOpenSnap = snapAdminOpen();
     if(!document.getElementById('admList-statement')) renderAdminSkeleton();

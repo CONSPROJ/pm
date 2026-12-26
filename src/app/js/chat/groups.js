@@ -507,6 +507,8 @@
           /* کارت داخلش تازه ساخته می‌شود */
           try{ tfrToggle(n, true); }catch(e){}
         }
+        /* سطر سند باز می‌شود تا کارت زیرش دیده شود */
+        if(n.classList.contains('afr')) wrkOpenFastRow(n, true);
         if(n.classList.contains('adm-fast')){
           const holder = n.parentElement;
           if(holder && holder.classList.contains('adm-grp')) holder.classList.add('open');

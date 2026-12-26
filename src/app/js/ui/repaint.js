@@ -61,6 +61,10 @@
     const same = o.isEqualNode(n);
     if(same && (kept || pntPure(o, l, opt))){ pntAdopt(o, n); return true; }
     if(PNT_WHOLE.test(l.nodeName)) return false;
+    /* میزبانِ خالیِ کد دیگر (جعبهٔ نظرها): فقط ویژگیِ عوض‌شده می‌نشیند؛ محتوا و نوشتهٔ کاربر می‌ماند */
+    if(opt.own && !o.firstChild && !n.firstChild && l.matches(opt.own)){
+      new Set([...o.getAttributeNames(), ...n.getAttributeNames()]).forEach(k => { const v = n.getAttribute(k); if(v === o.getAttribute(k)) return; if(v === null) l.removeAttribute(k); else l.setAttribute(k, v); });
+      pntAdopt(o, n); return true; }
     const mine = !!opt.open && l.matches(opt.open) && l.classList.contains('open') !== o.classList.contains('open') ? l.classList.contains('open') : null;
     const typed = kept && l.nodeName === 'INPUT' && !pntFieldOk(o, l);
     /* نشانِ «آراسته شد» مانده ولی کلاسش باید برود ← از نو ساخته و دوباره آراسته می‌شود */

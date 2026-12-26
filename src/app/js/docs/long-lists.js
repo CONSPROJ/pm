@@ -38,6 +38,7 @@
     document.querySelectorAll('.afr[data-afr="' + sel + '"]').forEach(b => {
       if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
       const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.afr'); if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
+      if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });
     if(kind !== 'minute') document.querySelectorAll('#adminView .rv.adm-k.adm-' + kind + '[data-id="' + sel + '"]').forEach(c => {
@@ -337,8 +338,8 @@
         return;
       }
       if(scope === 'admin'){
-        /* ویرایش در همان قالبِ فرم «ثبت مورد تازه» می‌نشیند. قبلاً فرم
-           لخت داخل کارت می‌آمد و با فرم ایجاد فرق داشت. */
+        /* فرم بیرون از فهرست ساخته می‌شود تا با رسیدن دادهٔ تازه بسته نشود و نوشته نپرد */
+        if(ckdIs(target) && !host.closest('#ckdEd')){ ckdEdit({k: target, id}, 'edit'); return; }
         /* ویرایش دقیقاً در همان پنجرهٔ «ثبت تازه» (پنل کناری، همان سربرگ و همان فرم)، نه فرم فشرده داخل ردیف */
         host.dataset.plain = host.innerHTML;
         const eNo = (function(){ try{ return String(pick(r, AD.sNo) || pick(r, AD.cNo) || pick(r, AD.lNo) || pick(r, AD.dNo) || '').trim(); }catch(e){ return ''; } })();

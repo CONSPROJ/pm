@@ -911,7 +911,7 @@
      اگر محتوا عوض نشده باشد اصلاً دست نمی‌خورد. */
   function cmRedraw(box, target, id){
     const html = cmThreadHtml(target, id);
-    if(box.__cmHtml === html) return false;
+    if(box.__cmHtml === html && box.firstChild) return false;
     const ta = box.querySelector('.cm-input');
     const list = box.querySelector('.cm-list');
     const bar = box.querySelector('.cm-tagbar');

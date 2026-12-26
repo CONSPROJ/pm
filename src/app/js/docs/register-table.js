@@ -592,9 +592,35 @@
     allQT = setTimeout(() => { allS.q = v; allRender(); const i = document.querySelector('#allBody [data-allq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }, 200);
   });
 
+  /* کارت کامل زیر سطر باز؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
+  function admBodyFill(body, kind){
+    const id = body.dataset.afrbody;
+    const hit = (adminAll || []).find(x => (!kind || x.kind === kind) && String(pick(x.row,AD.id)) === String(id));
+    const row = hit ? hit.row : (rowMap.get(id, kind) || null);
+    uiPaint(body, row ? '<div class="adm-list-grid">' + admCard(kind, row, true) + '</div>' : '<div class="empty">این مورد یافت نشد.</div>', {open: ADM_PNT.open, own: ADM_PNT.own});
+  }
+  function wrkOpenFastRow(fr, forceOpen){
+    if(!fr) return null;
+    const id = fr.dataset.afr, kind = fr.dataset.afrkind;
+    const body = fr.parentNode.querySelector('[data-afrbody="' + CSS.escape(id) + '"]');
+    if(!body) return null;
+    const wasOpen = body.classList.contains('open');
+    const want = (forceOpen === true) ? true : !wasOpen;
+    if(want && !body.innerHTML){ admBodyFill(body, kind); try{ markAlertCards('#adminView'); }catch(e2){} }
+    body.classList.toggle('open', want);
+    fr.classList.toggle('open', want);
+    return body;
+  }
+
   document.getElementById('adminView').addEventListener('click', e => {
+    /* سطر فهرست سریع: کارت کامل همان مورد زیرش باز می‌شود */
     const fr = e.target.closest('[data-afr]');
-    if(fr){ window.deckOpenAt(fr.dataset.afrkind, fr.dataset.afr); return; }
+    if(fr && !e.target.closest('.afr-body')){
+      const bd = wrkOpenFastRow(fr);
+      /* اگر کارت بازشده پایین‌تر از دید است (گوشی)، صفحه نرم تا سرسطر همان مورد می‌رود */
+      if(bd && bd.classList.contains('open')) requestAnimationFrame(() => { try{ if(bd.getBoundingClientRect().top > innerHeight * .62) scrollToSection(fr); }catch(err){} });
+      return;
+    }
     if(e.target.closest('#admReview')){
       const bx = document.getElementById('admReviewBox');
       if(bx){

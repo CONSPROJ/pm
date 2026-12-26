@@ -89,6 +89,12 @@ const SCENES = [
   ['task-blk', tskScene('run', 'blk'), '#ctProfModal'],
   ['task-docs', tskScene('run', 'docs'), '#ctProfModal'],
   ['task-log', tskScene('end', 'log'), '#ctProfModal'],
+  /* اسناد: سطر باز، کارت همان سند زیرش */
+  ['row-statement', new Function(`switchTab('admin'); admSetCat('statement'); setTimeout(() => { const r = document.querySelector('#adminView button.afr'); if(r) r.click(); }, 700);`)],
+  ['row-contract', new Function(`switchTab('admin'); admSetCat('contract'); setTimeout(() => { const r = document.querySelector('#adminView button.afr'); if(r) r.click(); }, 700);`)],
+  ['row-letter', new Function(`switchTab('admin'); admSetCat('letter'); setTimeout(() => { const r = document.querySelector('#adminView button.afr'); if(r) r.click(); }, 700);`)],
+  ['row-minute', new Function(`switchTab('admin'); admSetCat('minute'); setTimeout(() => { const r = document.querySelector('#adminView button.afr'); if(r) r.click(); }, 700);`)],
+  ['row-design', new Function(`switchTab('admin'); admSetCat('design'); setTimeout(() => { const r = document.querySelector('#adminView button.afr'); if(r) r.click(); }, 700);`)],
   /* کارت سند: هر نوع در هر مرحله */
   ['doc-card', docScene('statement', 'run'), '#ctProfModal'],
   ['doc-start', docScene('statement', 'start'), '#ctProfModal'],
@@ -191,7 +197,7 @@ const SCENES = [
   ...[['cons-card', ''], ['cons-card-dwg', 'dwg'], ['cons-card-rfi', 'rfi'], ['cons-card-fin', 'fin'], ['cons-card-men', 'men'], ['cons-card-docs', 'docs'], ['cons-card-log', 'log'], ['cons-card-start', '', 'طراحی تفصیلی و اجرایی (فاز ۲)'], ['cons-card-end', '', 'تحویل موقت']].map(([n, tab, st]) => [n, consScene(tab, st), '#ctProfModal']),
   ['own-card', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const x = document.createElement('button'); x.dataset.hrprof = 'آقای رضایی (مالک)'; document.body.appendChild(x); x.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); x.click(); x.remove(); setTimeout(() => { const h = document.querySelector('#ctProfModal .mc-head'); h && h.insertAdjacentHTML('afterend', '<div class="ct-alias2">با نام‌های: کارفرمای پروژه، نام دیگر پیمانکار</div>'); }, 900); }, 600); }, '#ctProfModal'],
   /* کارت فعالیت (دک)، کارت پرسنل، کنسول مدیریت و چند بخش میز کار */
-  ['deck', () => { switchTab('tasks'); wsSet('tasks'); setTimeout(() => { deckOpenAt('task', '3'); }, 500); }, '#deckModal'],
+  ['deck', () => { switchTab('tasks'); wsSet('tasks'); setTimeout(() => { openDeck(); if(deckItems[0]) deckShowCards(0, deckItems[0].grp); }, 500); }, '#deckModal'],
   ...[['person-card', ''], ['person-card-work', 'work'], ['person-card-cal', 'work', 'cal'], ['person-card-att', 'att'], ['person-card-rep', 'rep'], ['person-card-docs', 'docs'], ['person-card-log', 'log'], ['person-card-start', '', 'start'], ['person-card-end', '', 'end']].map(([n, tab, st]) => [n, persScene(tab, st), '#ctProfModal']),
   ...[['worker-card', ''], ['worker-card-work', 'work'], ['worker-card-fin', 'fin'], ['worker-card-docs', 'docs'], ['worker-card-log', 'log'], ['worker-card-start', '', 'start'], ['worker-card-end', '', 'end']].map(([n, tab, st]) => [n, wrkScene(tab, st), '#ctProfModal']),
   ['admin-console', () => { window.acOpen && acOpen(); }, '#acM'],

@@ -47,6 +47,9 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     uiPaint(A, li(1, 'الف۲') + li(2, 'ب۲')); ok('بی open مثل innerHTML بسته می‌شود', !e1.classList.contains('open'));
     A.firstChild.insertAdjacentHTML('beforebegin', '<div data-uikeep="1" id="new"><input></div>'); const g = document.getElementById('new'); g.firstChild.value = 'x'; uiPaint(A, li(1, 'الف') + li(5, 'ب'), O); ok('کارت نیمه‌نوشتهٔ افزوده‌شده می‌ماند', g.isConnected && A.firstChild === g && g.firstChild.value === 'x' && A.children.length === 3);
     ok('uiPainted', uiPainted(A, li(1, 'الف') + li(5, 'ب'))); A.lastChild.remove(); ok('uiPainted پس از دستکاری', !uiPainted(A, li(1, 'الف') + li(5, 'ب')));
+    /* جعبه‌ای که کد دیگری پرش می‌کند (نظرها): با عوض شدن مشخصاتش نوشته و باز بودنش می‌ماند؛ برای مورد دیگر از نو ساخته می‌شود */
+    const cm = (k, t) => '<div class="cmx" data-cmp="' + k + '" data-title="' + t + '" hidden></div>', C = {own: '.cmx'}; A.replaceChildren(); uiPaint(A, cm('k1', 'الف'), C); const cx = A.firstChild; cx.hidden = false; cx.innerHTML = '<textarea></textarea>'; cx.firstChild.value = 'نیمه';
+    uiPaint(A, cm('k1', 'ب'), C); ok('own: نوشته با ویژگی تازه می‌ماند', A.firstChild === cx && cx.firstChild && cx.firstChild.value === 'نیمه' && !cx.hidden && cx.dataset.title === 'ب'); uiPaint(A, cm('k2', 'ب'), C); ok('own: مورد دیگر خالی', A.firstChild !== cx && !A.firstChild.firstChild);
     return out; });
   R.forEach(([m, k]) => { n++; if(!k) bad.push(m); });
   bad.forEach(x => console.log('  ✗ ' + x)); console.log('repaint: ' + (n - bad.length) + ' درست، ' + bad.length + ' خطا');
