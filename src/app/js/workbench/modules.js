@@ -31,7 +31,7 @@
     {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
     {k:'rcn', inside:'wh', t:'مصرف مصالح', s:'مصرف واقعی در برابر متره و درصد پرت', ok:() => regCan('reg.rcn'), go:() => rcnOpen()},
     {k:'pf', t:'همهٔ پروژه‌ها', s:'همهٔ پروژه‌ها در یک نگاه: پیشرفت، ریسک، تأخیر و بودجه', ok:() => regCan('reg.pf') && (function(){ try{ return (window.pjAllList ? window.pjAllList().length : 2) > 1; }catch(e){ return true; } })(), go:() => pfOpen()},
-    {k:'myu', t:'واحد من', s:'تحویل، ضمانت و درخواست تعمیر واحد خودم', ok:() => unMineOk(), go:() => unMineOpen()},
+    {k:'myu', t:'واحد من', s:'انتخاب مصالح، پرداخت‌ها، تحویل و درخواست تعمیر', ok:() => unMineOk(), go:() => unMineOpen()},
     {k:'hov', t:'تحویل واحد', s:'ایرادها، امضای تحویل و درخواست مالک', ok:() => regCan('reg.hov'), go:() => regOpen('hov')},
     {k:'leave', inside:'att', t:'مرخصی', s:'درخواست، پیگیری و تأیید مرخصی', ok:() => true,
       go:() => { try{ lvState.view = leaveApprover() && leaveWaiting().length ? 'wait' : 'mine'; }catch(e){} h3Open('kart', 'leave', 'مرخصی'); }},

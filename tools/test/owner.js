@@ -1,0 +1,45 @@
+/* آزمون کارت مالک: واحد، برنامهٔ قسط، پرداخت، انتخاب مصالح با رفت‌وبرگشت مالک و تیم، خواسته، گفت‌وگو و قرار واقعاً ثبت شود؛
+   مالک حساب مالک دیگر را نبیند و چیزی را عوض نکند، و نوشتهٔ کاربر کد نشود. سرور ساختگیِ ماندگار (mocksrvPersist.js).
+   استفاده: node tools/test/owner.js http://localhost:PORT/index.html   خروج غیرصفر = خراب */
+const { chromium, devices } = require('playwright'); const M = require('./mocksrvPersist.js'); const T = M.tables, L = T.lists;
+const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آقای کاوه رستمی', OWN = 'آقای بهرام نیک‌پور', CO = 'آقای رضایی (مالک)', C = '#ctProfModal', PAY = 'حساب واحد', SEL = 'انتخاب مالک', LOG = 'گفت‌وگوی مالک';
+const J = JSON.stringify, recs = k => L.filter(r => r.kind === k).map(r => { const i = r.value.indexOf('¦'); return Object.assign({id: r.value.slice(0, i)}, JSON.parse(r.value.slice(i + 1))); });
+let id = 9200; const add = (kind, value) => L.push({id: id++, kind, value, created_at: '2026-01-01T00:00:00Z'}); add('حساب طرف', OWN + '¦' + CO + '¦own');
+(async () => {
+  const b = await chromium.launch(); let n = 0, bad = 0, p; const ok = (t, v) => { n++; if(!v){ bad++; console.log('✗ ' + t); } };
+  const until = async f => { for(let i = 0; i < 60; i++){ if(await Promise.resolve().then(f).catch(() => 0)) return true; await p.waitForTimeout(120); } return false; }, has = (r, s) => until(async () => r.test(await p.innerText(s || C)));
+  const start = async (o, who) => { if(p) await p.context().close(); process.env.WHO = who; if(who !== ADM) process.env.NONADMIN = '1'; else delete process.env.NONADMIN; p = await (await b.newContext(o)).newPage(); p.setDefaultTimeout(9000);
+    p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); p.on('dialog', d => { ok('پنجرهٔ خام مرورگر: ' + d.message(), false); d.dismiss(); }); await M.install(p);
+    await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; }, who);
+    await p.goto(URL_); await p.waitForFunction(() => window.unMineOpen && window.__listsSrv && !document.getElementById('pmBoot'), null, {timeout: 25000}); };
+  const form = async (v, x) => { await p.waitForSelector('#askM'); if(v != null) await p.fill('#askM [data-askv]', v); for(const k in x || {}){ const s = '#askM [data-askx="' + k + '"]'; if(await p.$eval(s, e => e.tagName) === 'SELECT') await p.selectOption(s, x[k]); else await p.fill(s, x[k]); } await p.click('#askM [type=submit]'); };
+  const tap = (s, r) => p.locator((r || C) + ' ' + s + ':visible').first().click(), go = k => tap('[data-ckogo="' + k + '"]'), tab = k => tap('[data-ckct="' + k + '"]'), shut = () => until(async () => !(await p.$('#askM'))), day = d => p.evaluate(x => normDate(faAddDays(todayShamsi(), x)), d), sure = t => p.locator('#askConfirmModal button', {hasText: t}).first().click();
+
+  await start({viewport: {width: 1360, height: 900}}, ADM); await p.evaluate(n => openContractorProfile(n), CO); ok('مالکِ بی‌واحد', await has(/هنوز واحدی ندارد/)); const U = await p.evaluate(() => spFloors().flatMap(f => f.units || []).map(String).slice(0, 2));
+  await go('unit:'); await form(null, {u: await p.evaluate(u => spUnitLb(u), U[0])}); ok('واحد به نام مالک ثبت شد', await until(() => recs('کارت واحد').some(x => x.id === U[0] && x.own === CO && x.st === 'sold')) && await has(/پیشرفت|شروع نشده/)); await shut();
+  await go('info:' + U[0]); await form(null, {hd: await day(60), pk: 'پارکینگ ۱۴'}); ok('پارکینگ ماند و مالک پاک نشد', await until(() => recs('کارت واحد').some(x => x.id === U[0] && x.pk === 'پارکینگ ۱۴' && x.own === CO))); await shut();
+  /* قسط‌ها: جمع باید دقیقاً قیمت شود */
+  await tab('pay'); await go('plan:' + U[0]); await form(null, {pr: '1000', b: await day(-40), adv: '900', end: '300'}); ok('جمع بیشتر از قیمت پذیرفته نشد', await p.isVisible('#askM .ask-e') && !recs(PAY).length);
+  await form(null, {pr: '90000000000', b: await day(-40), adv: '30000000000', n: '3', end: '15000000000', hd: await day(60)}); ok('پنج قسط ساخته شد', await until(() => recs(PAY).filter(x => x.k === 'inst').length === 5)); ok('جمع قسط‌ها برابر قیمت', recs(PAY).filter(x => x.k === 'inst').reduce((t, x) => t + x.a, 0) === 9e10 && recs(PAY).some(x => x.k === 'deal' && x.pr === 9e10)); ok('پیش‌پرداخت عقب است', await has(/روز گذشته/)); await shut();
+  await go('rec:'); await form(null, {a: '30000000000', d: await day(-1), w: '881<b>'}); ok('پرداخت ثبت شد', await until(() => recs(PAY).filter(x => x.k === 'rec' && x.a === 3e10 && x.u === U[0]).length === 1) && await has(/۳ میلیارد تومان از ۹ میلیارد تومان/)); await shut();
+  await tap('[data-ckogo^="rdel:"]'); await sure('حذف'); ok('پرداخت حذف شد', await until(() => !recs(PAY).some(x => x.k === 'rec')) && await has(/۰ تومان از ۹/)); await go('rec:'); await form(null, {a: '30000000000'}); await until(() => recs(PAY).some(x => x.k === 'rec')); await shut();
+  await tap('.cko-c [data-ckogo^="inst:"]'); await form('پیش‌پرداخت ویژه'); ok('قسط ویرایش شد', await until(() => recs(PAY).some(x => x.t === 'پیش‌پرداخت ویژه' && x.a === 3e10))); await shut();
+  /* انتخاب مصالح */
+  await tab('sel'); await go('picks:'); ok('فهرست معمول', await until(() => recs(SEL).length === 5)); await go('pick:'); await form('سنگ <img src=x onerror=window.__x=1>', {o: 'کرم، طوسی', due: await day(9)}); ok('انتخاب با دو گزینه', await until(() => recs(SEL).some(x => (x.op || []).length === 2)));
+  await p.waitForSelector('#ckoS'); await shut(); await tap('[data-ckos="add:"]', '#ckoS'); await form('مرمر', {c: '900000000'}); ok('گزینهٔ سوم', await until(() => recs(SEL).some(x => (x.op || []).length === 3 && x.op[2].c === 9e8)) && await has(/۹۰ میلیون تومان اضافه/, '#ckoS')); await shut(); ok('عنوان کد نمی‌شود', !(await p.evaluate(() => window.__x)) && !(await p.$('img[src="x"]')));
+  await p.click('#ckoS [data-fxx]'); await go('ask:'); await form(null); ok('برای مالک فرستاده شد و گفت‌وگو ماند', await until(() => recs(SEL).some(x => x.sent) && recs(LOG).some(x => x.n === CO && x.k === 'msg'))); await shut();
+  await go('wish:'); await form('دیوار شیشه‌ای', {c: '750000000', dy: '6'}); ok('خواسته با برآورد، منتظر مالک', await until(() => recs(SEL).some(x => x.k === 'x' && x.st === 'price' && x.dy === 6))); await shut();
+  /* گفت‌وگو و قرار */
+  await tab('req'); await go('log:'); await form('زمان کابینت را پرسید', {k: 'تماس', nx: await day(3)}); ok('گفت‌وگو و پیگیری', await until(() => recs(LOG).some(x => x.k === 'tel' && !x.st) && recs(LOG).some(x => x.st === 'plan'))); await shut(); await go('see:'); await form('بازدید کاشی', {d: await day(4), h: '۹:۳۰'}); ok('قرار با ساعت', await until(() => recs(LOG).some(x => x.t === 'بازدید کاشی' && x.h === '9:30'))); await shut();
+  await tap('[data-ckogo^="met:"]'); await form('آمد'); ok('نتیجهٔ قرار', await until(() => recs(LOG).some(x => x.st === 'done' && x.r === 'آمد'))); await shut(); await tab('log'); ok('تاریخچه همه را دارد', await has(/پرداخت ۳ میلیارد/) && await has(/خواسته: دیوار/));
+
+  /* خود مالک در گوشی: انتخاب می‌کند، قسطش را می‌بیند، حساب دیگری را نه */
+  add('کارت واحد', U[1] + '¦' + J({own: 'خانم مریم احمدی', st: 'sold'})); add(PAY, 'zz1¦' + J({u: U[1], k: 'deal', pr: 7e10}));
+  await start(devices['iPhone 13'], OWN); await p.evaluate(u => unMineOpen(u), U[0]); ok('مالک: قسط و انتخاب', await has(/پرداخت‌ها/, '#unM') && await has(/سنگ/, '#unM')); await tap('.un-pk .mini', '#unM'); await tap('[data-ckos="want:1"]', '#ckoS');
+  ok('خواست مالک رسید، ولی قطعی نشد', await until(() => recs('پیشنهاد اصلاح').some(x => x.k === 'unitsel' && x.on === 'طوسی' && x.st === 'open')) && !recs(SEL).some(x => x.y != null) && await has(/منتظر تأیید/, '#ckoS')); ok('مالک دکمهٔ ویرایش ندارد', !(await p.$('#ckoS [data-ckos^="ed:"], #ckoS [data-ckos="del:"]')));
+  await p.evaluate(() => { document.querySelectorAll('#ckoS, #unM').forEach(x => x.remove()); return ckcOpen('خانم مریم احمدی', 'all', 'own'); }); await p.waitForTimeout(600); ok('حساب مالک دیگر پیدا نیست', !(await p.$(C + ' [data-ckct="pay"]')) && !/میلیارد/.test(await p.innerText(C))); await p.evaluate(n => ckcOpen(n, 'pay', 'own'), CO); ok('حساب خودش را می‌بیند، بی دکمهٔ ثبت', await has(/۳ میلیارد تومان از ۹/) && !(await p.$(C + ' [data-ckogo="rec:"], ' + C + ' [data-ckogo^="rdel:"]')));
+
+  /* تیم تأیید می‌کند */
+  await start({viewport: {width: 1360, height: 900}}, ADM); await p.evaluate(n => openContractorProfile(n), CO); await tab('sel'); ok('خواست مالک در کارت', await has(/مالک «طوسی» را خواست/)); await tap('[data-ckogo^="ok:"]'); ok('انتخاب قطعی و درخواست بسته شد', await until(() => recs(SEL).some(x => x.y === 1 && x.yd) && !recs('پیشنهاد اصلاح').some(x => x.k === 'unitsel' && x.st === 'open')) && await has(/انتخاب شد: طوسی/));
+  await b.close(); console.log('owner: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('✗', e.message.split('\n').slice(0, 4).join(' | ')); process.exit(1); });

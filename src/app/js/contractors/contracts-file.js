@@ -302,13 +302,6 @@
     return ''; }
   /* دیسیپلین ثبت‌شده در پرونده و برچسب نقش: «مشاور الکتریکال»، «پیمانکار مکانیکال»، «تیم کارفرما» */
   function ctrDiscOf(n){ try{ const c = ctrContactOf(n); return (c && c.d) || ''; }catch(e){ return ''; } }
-  /* «مالک هم هست» روی کارت کسی که نوع اصلی‌اش مالک نیست */
-  function ctOwnBadge(n){ return ctOwnBadge0(n); }
-  function ctOwnBadge0(n){
-    try{ const c = ctrContactOf(n) || {}; if(c.t === 'own') return '';
-      if(c.ow || (window.unitsOfOwner && window.unitsOfOwner(n).length)) return '<em class="ct-ownb">مالک هم هست</em>'; }catch(e){}
-    return '';
-  }
   function ctrRoleLabel(n, t){
     t = t || ctrTypeOf(n);
     const d = ctrDiscOf(n);

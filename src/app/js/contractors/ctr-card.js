@@ -1,8 +1,8 @@
   /* ====== کارت پیمانکار و تأمین‌کننده: نما ======
      یک طرح برای همهٔ رشته‌ها؛ نشان و رنگ رشته ندارد. سرصفحه (نام، تماس، زبانه‌ها) با آخرین عکس کار محو در کنارش،
      زیرش یک زبانه در هر زمان. داده: js/contractors/ctr-card-data.js · ظاهر: css/678-ctr-card.css
-     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js، کارگر در js/labor/worker-card.js، طبقه و واحد در js/spaces/floor-card.js و unit-view.js، سند در js/docs/doc-card.js.
-     رنگ سرصفحه رنگ تعریف‌شدهٔ همان نوع است (--ty). مالک هنوز کارت قبلی را دارد (js/contractors/profile-card.js). */
+     هر نوع طرف یک ردیف در CKC_KIND دارد (زبانه‌ها، نما، داده، دکمه‌ها)؛ پیمانکار این‌جا، کارفرما در emp-card.js، مشاور در cons-card.js، شخص در js/people/person-card.js، کارگر در js/labor/worker-card.js، طبقه و واحد در js/spaces/floor-card.js و unit-view.js، سند در js/docs/doc-card.js، مالک در own-card.js.
+     رنگ سرصفحه رنگ تعریف‌شدهٔ همان نوع است (--ty). */
   const CKC_KIND = {}, CKC_T = [['all', 'نمای کلی'], ['work', 'پیشرفت کار'], ['fin', 'مالی'], ['docs', 'اسناد'], ['men', 'نیروی انسانی'], ['log', 'تاریخچه']];
   const CKC_R = [['week', '۷ روز'], ['month', '۳۰ روز'], ['quarter', '۳ ماه'], ['year', '۱ سال']];
   let ckc = null;
@@ -27,7 +27,7 @@
   /* مشخصات ثبت‌شدهٔ طرف؛ L ردیف‌های ویژهٔ همان نوع */
   function ckIdent(D, t, L){
     const c = D.c, al = ckT(() => { const sq = v => String(v || '').replace(/[\s\u200c\u200f\u200e]+/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک'), k0 = sq(D.name); return aliasesOf(D.name).filter(a => a !== D.name && sq(a) !== k0); }, []), u = ckT(() => unitsOfOwner(D.name).length, 0);
-    return ckSec(t, L.concat([['نام در قرارداد', c.cn && normName(c.cn) !== normName(D.name) && esc(c.cn)], ['شناسهٔ ملی', c.nid && '<bdi>' + esc(toFa(c.nid)) + '</bdi>'], ['نشانی', c.a && esc(c.a)], ['واحدهای در مالکیت', u && toFa(u) + ' واحد'], ['نام‌های دیگر در گزارش‌ها', al.length && al.map(esc).join('، ')]]));
+    return ckSec(t, L.concat([['نام در قرارداد', c.cn && normName(c.cn) !== normName(D.name) && esc(c.cn)], ['شناسهٔ ملی', c.nid && '<bdi>' + esc(toFa(c.nid)) + '</bdi>'], ['نشانی', c.a && esc(c.a)], ['واحدهای در مالکیت', u && ckc.kind.ty !== 'own' && toFa(u) + ' واحد'], ['نام‌های دیگر در گزارش‌ها', al.length && al.map(esc).join('، ')]]));
   }
   const ckProjects = D => D.pj.length ? '<section>' + ckH('پروژه‌های دیگر') + D.pj.map(x => ckPp(esc(String(x.p.name || '؟').trim().charAt(0)), esc(x.p.name || 'پروژه'), esc(x.roles.join('، ')), ckBtn('ورود', ' data-pjpgo="' + esc(x.id) + '"'))).join('') + '</section>' : '';
 
@@ -155,7 +155,7 @@
   const ckAct = (t, ic, at, main) => '<button type="button" class="ckc-bt' + (main ? ' pr' : '') + '"' + at + '>' + icon(ic) + t + '</button>';
   /* تماس: اگر شماره‌ای هست؛ وگرنه ثبتش برای کسی که پرونده را ویرایش می‌کند */
   const ckActTel = D => ctcPeople(D.c).length ? ckAct('تماس', 'phone', ' data-ctcall="' + esc(D.name) + '"', 1) : ckCan.ed() ? ckAct('ثبت شماره', 'phone', ' data-ctcedit="' + esc(D.name) + '"', 1) : '';
-  const ckMnBase = D => (ckCan.ed() ? [['identification-card', 'ویرایش پرونده', ' data-ctcedit="' + esc(D.name) + '"']] : []), ckMnAva = D => ckT(() => canAny('ctr.contact', 'ctr.edit', 'write.adm'), false) ? [['camera', 'تغییر عکس', ' data-ctava="' + esc(D.name) + '"']] : [];
+  const ckMnBase = D => (ckCan.ed() ? [['identification-card', 'ویرایش پرونده', ' data-ctcedit="' + esc(D.name) + '"']] : []).concat(ckc.kind.ty !== 'own' && ckT(() => unitsOfOwner(D.name).length, 0) ? [['buildings', 'پروندهٔ مالکیت', ' data-ckcown="1"']] : []), ckMnAva = D => ckT(() => canAny('ctr.contact', 'ctr.edit', 'write.adm'), false) ? [['camera', 'تغییر عکس', ' data-ctava="' + esc(D.name) + '"']] : [];
   CKC_KIND.ctr = {ty: 'ctr', tabs: CKC_T, view: {all: ckAll, work: ckWork, fin: ckFin, docs: ckDocs, men: ckMen, log: ckLog}, data: ckcData, who: 'پیمانکار', ph: 'آخرین عکس کار', phs: 'تصاویر کار',
     sub: D => { const R = ctrRepsOf(D.c)[0]; return [ckT(() => ctrDiscInfo(D.name).t, '') || D.c.d || (D.ty === 'sup' ? 'تأمین‌کننده' : 'پیمانکار'), R && R.n, R && R.n && R.r]; },
     act: D => { const u = ckUser(D.name); return ckActTel(D) + (u ? ckAct('پیام', 'chat-circle', ' data-ckcmsg="' + esc(u) + '"') : ckCan.ed() ? ckAct('پرونده', 'identification-card', ' data-ctcedit="' + esc(D.name) + '"') : ''); },
@@ -202,7 +202,7 @@
     bg.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let b;
       if(t === bg || q('[data-ctx]')) return close();
       if((b = q('[data-ckcmenu]'))) return menu(b.getAttribute('aria-expanded') !== 'true'); menu(false);
-      if((b = q('[data-ckct]'))) return ckTab(b.dataset.ckct);
+      if((b = q('[data-ckct]'))) return ckTab(b.dataset.ckct); if(q('[data-ckcown]')){ const n = me.D.name; ckcNav(bg); return ckcOpen(n, 'all', 'own'); }
       if((b = q('[data-ckcgo]'))){ const s = (b.dataset.ckcset || '').split(':'); if(s[1]) me.f[s[0]] = s[1]; ckTab(b.dataset.ckcgo); if(b.dataset.ckcat === 'iss'){ const x = bg.querySelector('#ckcIss'); if(x) x.scrollIntoView({block: 'start'}); } return; }
       if((b = q('[data-ckcf]'))){ const i = b.dataset.ckcf.indexOf(':'); me.f[b.dataset.ckcf.slice(0, i)] = b.dataset.ckcf.slice(i + 1); me.more = {}; return ckPaint(); }
       if((b = q('[data-ckcmore]'))){ const s = b.dataset.ckcmore.split(':'); me.more[s[0]] = +s[1]; return ckPaint(); }

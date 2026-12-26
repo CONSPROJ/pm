@@ -183,13 +183,6 @@
       if(R.length) out.push({id, p, roles: Array.from(new Set(R)), cur: id === PJ.cur}); });
     return out.sort((a, b) => (b.cur ? 1 : 0) - (a.cur ? 1 : 0) || String(a.p.name || '').localeCompare(String(b.p.name || ''), 'fa'));
   };
-  window.pjOfPartyHtml = function(name){ try{
-    const L = window.pjOfParty(name); if(!L.length) return '';
-    return '<section class="ctg pjp"><div class="ctg-h"><b>پروژه‌های این طرف</b><em>' + toFa(L.length) + '</em></div><div class="pjp-l">'
-      + L.map(x => '<button type="button" class="pjp-c' + (x.cur ? ' cur' : '') + '"' + (x.cur ? ' disabled' : ' data-pjpgo="' + esc(x.id) + '"') + '><span class="pjp-av" style="--h:' + (function(){ try{ return pjHue(x.id); }catch(e){ return 205; } })() + '">' + esc(String(x.p.name || '؟').trim().charAt(0)) + '</span>'
-        + '<span class="pjp-t"><b>' + esc(x.p.name || 'پروژه') + (x.cur ? ' <i>همین پروژه</i>' : '') + '</b><small>' + esc([x.p.status, x.p.city].filter(Boolean).join(' · ')) + '</small><span class="pjp-r">' + x.roles.map(r => '<u>' + esc(r) + '</u>').join('') + '</span></span>'
-        + (x.cur ? '' : '<em class="pjp-go">ورود ›</em>') + '</button>').join('') + '</div></section>';
-  }catch(e){ return ''; } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pjpgo]'); if(!b) return; e.preventDefault();
     try{ document.getElementById('ctProfModal') && document.getElementById('ctProfModal').remove(); }catch(er){} pjSwitch(b.dataset.pjpgo); });
   function pjArr(v){ if(Array.isArray(v)) return v.filter(Boolean); return String(v || '').split(/\s*[،,]\s*/).map(x => x.trim()).filter(Boolean); }

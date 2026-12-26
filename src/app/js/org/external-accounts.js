@@ -179,7 +179,7 @@
   /* فهرست پیشنهادهای باز برای مدیر (در «کارهای من») */
   window.sugHtml = function(){
     if(!sugCanDecide()) return '';
-    const L = sugList.filter(x => x.st === 'open' && x.k !== 'unit'); if(!L.length) return '';   /* درخواست مالک واحد در کارتابل تأیید و «تحویل واحد» است */
+    const L = sugList.filter(x => x.st === 'open' && x.k !== 'unit' && x.k !== 'unitsel'); if(!L.length) return '';   /* درخواست و انتخاب مالک واحد در کارتابل تأیید و «تحویل واحد» است */
     return '<div class="sug-l"><div class="mg3-h">پیشنهادهای اصلاح<span class="n">' + toFa(L.length) + '</span></div>' + L.slice(0, 20).map(x =>
       '<div class="sug-r" data-sugk="' + esc(x.key) + '"><span class="sug-av">' + avatarHtml(x.by, 'sm', true) + '</span><span class="sug-t"><b>' + esc(x.t || (KIND_LABEL[x.k] || 'مورد')) + '</b>'
       + '<small>' + esc(x.by) + (x.p ? ' · ' + esc(x.p) : '') + ' · ' + esc(toFa(x.d || '')) + '</small><p>' + esc(x.txt) + '</p></span>'

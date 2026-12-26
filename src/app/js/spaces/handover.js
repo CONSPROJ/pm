@@ -80,14 +80,14 @@
   const MU = {u: '', add: 0, re: '', v: {}};
   let unMineC = {k: '', t: 0, L: []};
   function unMine(){ const me = activeUserName(), co = window.extPartyOf(me) || '', k = [me, co, PJ.cur, sp.units.size].join('¦'); if(unMineC.k !== k || Date.now() - unMineC.t > 3000) unMineC = {k, t: Date.now(), L: Array.from(new Set(unitsOfOwner(me).concat(co ? unitsOfOwner(co) : [])))}; return unMineC.L; }
-  /* از مرحلهٔ تحویل، یا از وقتی برگهٔ تحویل یکی از واحدهایش هست؛ برگه‌ها فقط برای مالک‌ها و یک بار خوانده می‌شود */
+  /* از مرحلهٔ تحویل، یا از وقتی برگهٔ تحویل، انتخاب فرستاده‌شده یا قسطی برای یکی از واحدهایش هست؛ این‌ها فقط برای مالک‌ها و یک بار خوانده می‌شود */
   let unMineAsk = '';
-  const unMineOk = () => { const L = unMine(); if(!L.length) return false; if(phNow() === 'handover' || L.some(unHov)) return true;
-    if(!fxC.has(REGS.hov.kind) && unMineAsk !== PJ.cur){ unMineAsk = PJ.cur; fxList(REGS.hov.kind).then(() => { if(L.some(unHov)) window.wsRefresh(); }); } return false; };
+  const unMineOk = () => { const L = unMine(); if(!L.length) return false; const any = () => L.some(unHov) || L.some(ckoMineAny); if(phNow() === 'handover' || any()) return true;
+    if(!(fxC.has(REGS.hov.kind) && fxC.has(CKO_SEL)) && unMineAsk !== PJ.cur){ unMineAsk = PJ.cur; Promise.all([REGS.hov.kind, CKO_SEL, CKO_PAY].map(k => fxList(k))).then(() => { if(any()) window.wsRefresh(); }); } return false; };
   async function unMineOpen(u, add){
-    const L = unMine(); if(!L.length) return; Object.assign(MU, {u: L.indexOf(u) !== -1 ? u : L[0], add: add ? 1 : 0, re: '', v: {}});
-    const m = fxModal('unM', L.length > 1 ? 'واحدهای من' : 'واحد من', 'تحویل، ضمانت و درخواست‌های شما', '<div class="fx-wait">در حال خواندن…</div>'); m.addEventListener('click', unMineClick);
-    await unLoad(true); unMinePaint();
+    unMineC.k = ''; const L = unMine(); if(!L.length) return; Object.assign(MU, {u: L.indexOf(u) !== -1 ? u : L[0], add: add ? 1 : 0, re: '', v: {}});
+    const m = fxModal('unM', L.length > 1 ? 'واحدهای من' : 'واحد من', 'انتخاب‌ها، پرداخت‌ها، تحویل و درخواست‌های شما', '<div class="fx-wait">در حال خواندن…</div>'); m.addEventListener('click', unMineClick);
+    await Promise.all([unLoad(true), fxList(CKO_SEL, true), fxList(CKO_PAY, true)]); unMinePaint();
   }
   window.unMineOpen = unMineOpen;
   /* وضعیت یک درخواست به زبان مالک */
@@ -99,17 +99,18 @@
     uiView(m.querySelector('.fx-bd'), (L.length > 1 ? '<div class="un-us" data-ui="seg" role="group" aria-label="واحدهای من">' + L.map(x => '<button type="button" class="' + (x === u ? 'on' : '') + '" aria-pressed="' + (x === u) + '" data-muu="' + esc(x) + '">' + esc(spUnitLb(x)) + '</button>').join('') + '</div>' : '')
       + '<div class="uc-hero st-' + (done ? 'sold' : 'pre') + '"><div class="uc-num"><small>واحد</small><b>' + esc(toFa(u)) + '</b></div><div class="uc-hm"><span class="uc-st"><i></i>' + (done ? 'تحویل شد' : I.h ? 'در حال تحویل' : 'هنوز تحویل نشده') + '</span><b>' + esc([o.tp, o.ty].filter(Boolean).join(' · ') || (f ? f.label : '')) + '</b><small>' + esc(done ? unWarT(I.war) || 'مدت ضمانت ثبت نشده' : 'پس از تحویل، تاریخ و ضمانت این‌جا می‌آید') + '</small></div></div>'
       + sumBar([[o.area ? esc(toFa(o.area)) + '<small>m²</small>' : '—', 'متراژ'], [esc(f ? f.label : '—'), 'طبقه'], [done && I.h.date ? esc(toFa(I.h.date)) : '—', 'تاریخ تحویل']], {fig: 1})
-      + (MU.add ? '<div class="rg-form un-form"><div class="rg-fh"><b>' + (MU.re ? 'هنوز درست نشده' : what) + '</b><button type="button" class="mini" data-muadd="0">انصراف</button></div><div class="rg-grid"><label class="rg-f w2"><u>چه شده؟ <i>*</i></u><textarea rows="3" data-muf="txt" maxlength="400" placeholder="مثلاً شیر آشپزخانه چکه می‌کند">' + esc(MU.v.txt || '') + '</textarea></label>'
+      + ckoMineHtml(u) + (MU.add ? '<div class="rg-form un-form"><div class="rg-fh"><b>' + (MU.re ? 'هنوز درست نشده' : what) + '</b><button type="button" class="mini" data-muadd="0">انصراف</button></div><div class="rg-grid"><label class="rg-f w2"><u>چه شده؟ <i>*</i></u><textarea rows="3" data-muf="txt" maxlength="400" placeholder="مثلاً شیر آشپزخانه چکه می‌کند">' + esc(MU.v.txt || '') + '</textarea></label>'
           + (MU.re ? '' : '<label class="rg-f"><u>مربوط به</u><select data-muf="cat" data-nons="1">' + FX_SNAG_CAT.map(c => '<option' + (c === (MU.v.cat || 'سایر') ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label>')
           + '<label class="rg-f"><u>تلفن هماهنگی</u><input type="text" inputmode="tel" dir="ltr" data-muf="tel" value="' + esc(MU.v.tel != null ? MU.v.tel : unOwnTel(activeUserName())) + '"></label><label class="rg-f rg-bool"><input type="checkbox" data-muf="hot"' + (MU.v.hot ? ' checked' : '') + '><span>فوری است (نشت آب، برق یا گاز)</span></label></div><div class="rg-fa"><button type="button" class="mini go" data-musend="1">فرستادن</button></div></div>'
         : '<button type="button" class="mini go un-add" data-muadd="1">' + what + '</button>')
       + (Q.length ? '<section class="un-s"><h5>درخواست‌های من <em>' + toFa(Q.length) + '</em></h5>' + Q.map(q => { const s = unReqSt(q), sn = q.re || 'q' + q.key, last = !Q.some(y => y.st === 'open' && y.re === sn);
           return '<div class="un-q"><b>' + esc(q.txt) + '</b><small>' + esc([q.cat, toFa(q.d || '')].filter(Boolean).join(' · ')) + '</small><div class="un-qs"><span class="rg-st ' + s[1] + '">' + s[0] + '</span>' + (s[2] ? '<small>' + esc(s[2]) + '</small>' : '') + (q.st === 'done' && s[1] === 'ok' && last ? '<button type="button" class="mini" data-mure="' + esc(sn) + '">هنوز درست نشده</button>' : '') + '</div></div>'; }).join('') + '</section>'
-        : MU.add ? '' : '<div class="fx-e">' + (done ? 'هنوز درخواستی نفرستاده‌اید. اگر چیزی خراب شد، از همین‌جا خبر بدهید.' : 'اگر هنگام بازدید ایرادی دیدید، همین‌جا ثبت کنید.') + '</div>'));
+        : MU.add ? '' : '<div class="fx-e">' + (done ? 'هنوز درخواستی نفرستاده‌اید. اگر چیزی خراب شد، از همین‌جا خبر بدهید.' : 'اگر هنگام بازدید ایرادی دیدید، همین‌جا ثبت کنید.') + '</div>')); fxImgFill(m);
   }
   const unMineRead = m => m.querySelectorAll('[data-muf]').forEach(i => { MU.v[i.dataset.muf] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
   async function unMineClick(e){
     const t = e.target, m = document.getElementById('unM'), on = a => t.closest('[data-' + a + ']'); if(!m) return;
+    const sl = on('ckomine'); if(sl){ ckoSelOpen(sl.dataset.ckomine); return; }
     const uu = on('muu'); if(uu){ Object.assign(MU, {u: uu.dataset.muu, add: 0, re: '', v: {}}); unMinePaint(); return; }
     const ad = on('muadd'), re = on('mure'); if(ad || re){ Object.assign(MU, {add: re || ad.dataset.muadd === '1' ? 1 : 0, re: re ? re.dataset.mure : '', v: {}}); unMinePaint(); const i = m.querySelector('[data-muf="txt"]'); if(i){ i.focus(); i.scrollIntoView({block: 'center'}); } return; }
     const sn = on('musend'); if(!sn) return; unMineRead(m); if(!MU.v.txt){ m.querySelector('[data-muf="txt"]').focus(); shrToast('بنویسید چه شده'); return; }

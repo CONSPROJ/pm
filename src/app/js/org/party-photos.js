@@ -1,8 +1,3 @@
-  /* عکس کارت پیمانکار و طرف‌ها؛ مدیر سامانه و مسئول پرونده‌ها دکمهٔ تغییر عکس دارند */
-  function ctAvaHtml(name){
-    let ed = false; try{ ed = canAny('ctr.contact', 'ctr.edit', 'write.adm'); }catch(e){}
-    return '<span class="ct-ava">' + avatarHtml(name, 'lg', true) + (ed ? '<button type="button" class="ct-cam" data-ctava="' + esc(name) + '" title="تغییر عکس" aria-label="تغییر عکس">' + PF_I.cam + '</button>' : '') + '</span>';
-  }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ctava]'); if(!b) return;
     e.stopPropagation(); e.preventDefault(); pickAvatarFor(b.dataset.ctava, true);

@@ -471,17 +471,6 @@
     const i = document.querySelector('#spArea [data-spq]'); if(i){ i.focus(); try{ i.setSelectionRange(pos, pos); }catch(err){} }
   });
   /* واحدهای یک مالک، روی کارتش در پروندهٔ نیروی انسانی */
-  function spOwnerHtml(n){
-    const L = unitsOfOwner(n);
-    let c = {}; try{ c = ctrContactOf(n) || {}; }catch(e){}
-    const sh = +c.sh || 0, sa = +c.sa || 0;
-    if(!L.length && !sh && !sa) return '';
-    const R = 15.9155, v = Math.max(0, Math.min(100, sh));
-    const stake = (sh || sa) ? '<div class="sh-card">' + (sh ? '<span class="sh-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle r="' + R + '" cx="18" cy="18" class="bg"></circle><circle r="' + R + '" cx="18" cy="18" class="fg" stroke-dasharray="' + v + ' ' + (100 - v) + '" stroke-dashoffset="25"></circle></svg><b>' + toFa(sh) + '٪</b></span>' : '')
-      + '<span class="sh-tx"><small>سهم در پروژه</small><b>' + (sh ? toFa(sh) + ' درصد' : '') + (sh && sa ? ' · ' : '') + (sa ? esc(shTmn(sa)) : '') + '</b>' + (c.sn ? '<em>' + esc(c.sn) + '</em>' : '') + '</span></div>' : '';
-    return '<div class="sp-oc">' + stake + (L.length ? '<div class="sp-sh">واحدهای این مالک</div><div class="sp-us">' + L.map(u => spChip(u).replace('data-spu=', 'data-spgou=')).join('') + '</div>' : '') + '</div>';
-  }
-  window.spOwnerHtml = spOwnerHtml;
   window.spGoUnit = u => { const f = spFloorOf(u); sp.tab = 'fl'; sp.open = f ? f.key : ''; sp.unit = u; try{ window.homeWrite && window.homeWrite('sp'); }catch(e){} };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-spgou]'); if(!b) return;

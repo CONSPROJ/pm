@@ -1,7 +1,7 @@
-  /* ====== موانع مرتبط با کارفرما، مشاور یا مالک ======
+  /* ====== باز کردن کارت طرف‌ها، و موانع مرتبط با کارفرما، مشاور یا مالک ======
      از دو جا: موانع گزارش روزانه که طرفشان این شخص است یا در متنشان به نام او
      (یا نقشش: «کارفرما»، «مشاور»…) اشاره شده، و موانع لیست فعالیت که گیر او ثبت شده‌اند.
-     جایش در کارت ساخته می‌شود و داده بعد از باز شدن کارت می‌رسد. */
+     خود کارت‌ها در ctr-card.js و همسایه‌هایش‌اند. */
   /* موانع تکراری (همان متن، همان محل، روزهای پشت سر هم) یک ردیف می‌شوند: تعداد تکرار و اولین تاریخ */
   function issGroup(list, txt, dt, zn){
     const M = new Map(), out = [];
@@ -23,10 +23,6 @@
   const issRepHtml = g => g.n > 1 ? ' · <b class="hri-rep">' + toFa(g.n) + ' بار · ' + esc(issSpan(g)) + '</b>' : '';
   window.issSpan = issSpan;
   const PTB_KW = {emp:['کارفرما'], cons:['مشاور', 'نظارت', 'ناظر'], own:['مالک', 'سرمایه‌گذار']};
-  function ptbSlot(name){
-    setTimeout(() => { try{ ptbFill(name); }catch(e){} }, 0);
-    return '<div class="ptb" data-ptb="' + esc(name) + '"><div class="rc-title">موانع مرتبط</div><div class="hr-note">در حال خواندن موانع…</div></div>';
-  }
   async function ptbFind(name){
     const t = ctrTypeOf(name) || 'ctr';
     const names = new Set([name]); try{ aliasesOf(name).forEach(a => names.add(a)); }catch(e){}
@@ -57,94 +53,6 @@
     act.sort((x, y) => (y.open - x.open) || String(dayKey(faDateOf(y.date) || '')).localeCompare(String(dayKey(faDateOf(x.date) || ''))));
     return {act, iss, issG: issGroup(iss, x => x.text, x => x.date_fa, x => x.zone)};
   }
-  async function ptbFill(name){
-    const {act, iss, issG} = await ptbFind(name);
-    const box = document.querySelector('[data-ptb="' + CSS.escape(name) + '"]'); if(!box) return;
-    const nOpen = act.filter(x => x.open).length;
-    const row = (cls, tx, sub, attr) => '<div class="hri-r ' + cls + '"' + (attr || '') + '><i></i><span>' + esc(tx || '—') + '</span><small>' + sub + '</small></div>';
-    const actH = act.slice(0, 20).map(it => { const tr = taskById(it.task);
-      return row('act' + (it.open ? ' open' : ' done') + (tr ? ' go' : ''), it.text, esc(toFa(faDate(faDateOf(it.date)) || '')) + (it.kind ? ' · ' + esc(it.kind) : '') + (tr ? ' · ' + esc(pick(tr,T.title) || '') : '') + ' · ' + (it.open ? 'باز' : 'رفع شده'),
-        tr ? ' role="button" tabindex="0" data-ptbtask="' + esc(it.task) + '"' : ''); }).join('');
-    const issH = issG.slice(0, 30).map((g, i) => { const x = g.r; return row((i >= 6 ? 'more' : '') + (g.n > 1 ? ' rep' : ''), x.text, esc(toFa(faDate(x.date_fa) || x.date_fa || '')) + (x.zone ? ' · ' + esc(x.zone) : '') + (x.engineer ? ' · ' + esc(x.engineer) : '') + issRepHtml(g)); }).join('');
-    box.innerHTML = '<div class="rc-title">موانع مرتبط<span class="n' + (nOpen ? ' bad' : '') + '">' + toFa(act.length + issG.length) + '</span></div>'
-      + (!act.length && !iss.length ? '<div class="hr-note">در شش ماه اخیر مانعی مربوط به «' + esc(name) + '» ثبت نشده است. ✓</div>'
-        : '<div class="hr-iss">'
-          + (act.length ? '<div class="rc-sub">از لیست فعالیت' + (nOpen ? ' · <b class="bad">' + toFa(nOpen) + ' باز</b>' : '') + '</div>' + actH : '')
-          + (iss.length ? '<div class="rc-sub">از گزارش‌های روزانه · شش ماه اخیر</div>' + issH
-            + (iss.length > 6 ? '<button type="button" class="hri-more" data-ptbmore="1">نمایش همه (' + toFa(Math.min(30, iss.length)) + ')</button>' : '') : '')
-          + '</div>');
-  }
-  document.addEventListener('click', e => {
-    const t = e.target; if(!t.closest) return;
-    const mr = t.closest('[data-ptbmore]'); if(mr){ const b = mr.closest('.ptb'); if(b) b.classList.add('all'); mr.remove(); return; }
-    const tk = t.closest('[data-ptbtask]'); if(!tk) return;
-    const m = document.getElementById('ctProfModal');
-    if(m){ ckcNav(m); m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
-    try{ if(window.deckOpenAt && window.deckOpenAt('task', tk.dataset.ptbtask)) return; }catch(err){}
-    try{ gotoAdminItem('task', tk.dataset.ptbtask); }catch(err){}
-  });
-  /* افراد طرف (مدیر مالی، نماینده، شرکا با درصد سهم) در کارت پرونده؛ شماره فقط برای مجاز به تماس */
-  function ctPeopleHtml(c){
-    const L = (Array.isArray(c && c.r) ? c.r : []).filter(x => x && (x.n || x.p)); if(!L.length) return '';
-    const tel = (function(){ try{ return can('ctr.contact'); }catch(e){ return false; } })();
-    const totSh = L.reduce((t, x) => t + (+x.sh || 0), 0);
-    return '<div class="cpp"><div class="rc-title">افراد' + '<span class="n">' + toFa(L.length) + '</span>' + (totSh ? '<small style="margin-inline-start:auto;font-weight:600;color:var(--muted)">جمع سهم ' + toFa(Math.round(totSh * 100) / 100) + '٪</small>' : '') + '</div><div class="cpp-l">'
-      + L.slice().sort((a, b) => (+b.sh || 0) - (+a.sh || 0)).map(x => '<div class="cpp-r"><i>' + esc(String(x.n || x.r || '؟').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').charAt(0)) + '</i><span><b>' + esc(x.n || '—') + '</b><small>' + esc(x.r || 'نماینده') + '</small></span>'
-        + (x.sh ? '<em>' + toFa(x.sh) + '٪</em>' : '')
-        + (tel && x.p ? '<a href="tel:' + esc(telOf(x.p)) + '" title="' + esc(toFa(x.p)) + '" aria-label="تماس">' + icon('phone') + '</a>' : '')
-        + '</div>').join('') + '</div></div>';
-  }
-  function ctPartyHtml(name){
-    const D = ctPartyDocs(name), S = ctPartyStints(name);
-    const c = (function(){ try{ return ctrContactOf(name) || {}; }catch(e){ return {}; } })();
-    const now = S.filter(x => x.open).sort((p, q) => (q.days || 0) - (p.days || 0));
-    const done = S.filter(x => !x.open && x.days != null);
-    const avg = done.length ? Math.round(done.reduce((p, x) => p + x.days, 0) / done.length) : null;
-    const R = {A:0, B:0, C:0, D:0}; S.forEach(x => { if(x.res === 'IFC') R.A++; else if(R[x.res] != null) R[x.res]++; });
-    const rTot = R.A + R.B + R.C + R.D;
-    const okPct = rTot ? Math.round((R.A + R.B) / rTot * 100) : null;
-    const tone = x => (x.lim && x.days != null) ? (x.days > x.lim[1] ? 'bad' : x.days > x.lim[0] ? 'warn' : 'ok') : '';
-    const them = 'او';
-    /* پروندهٔ اسناد: همان سازندهٔ کارت پیمانکار، به‌اضافهٔ اسنادی که به هر شکل به این طرف مربوط‌اند */
-    const KEY = {contracts:'contract', statements:'statement', letters:'letter', minutes:'minute', designs:'design'};
-    const list = key => (adminAll || []).filter(x => x.kind === KEY[key]).map(x => x.row);
-    const byK = {}; D.forEach(x => { (byK[x.kind] = byK[x.kind] || []).push(x.row); });
-    const P = ctDocsParts(name, list, kd => byK[kd] || []);
-    const hs = (lb, v, cls) => [esc(v), esc(lb), '', cls === 'ok' ? '' : cls || ''];
-    const nDocs = P.docs.reduce((p, x) => p + x.cnt, 0);
-    const stats = sumBar([hs('الان نزد ' + them, toFa(now.length) + ' سند', now.some(x => tone(x) === 'bad') ? 'bad' : ''),
-      avg != null && hs('میانگین هر بررسی', toFa(avg) + ' روز'), okPct != null && hs('تأیید یا مشروط', toFa(okPct) + '٪'), hs('اسناد و مکاتبات', toFa(nDocs))], {fig: 1, cls: 'ct-stats'});
-    /* خلاصه: آنچه الان نزد اوست + نتیجهٔ بررسی‌ها */
-    const nowH = now.length
-      ? '<div class="rc-title">الان نزد ' + them + '<span class="n">' + toFa(now.length) + '</span></div>'
-        + '<div class="cfd-pane">' + now.slice(0, 30).map(x => '<div class="cfdl-r" role="button" tabindex="0" data-goto-kind="' + (x.kind || 'design') + '" data-goto-id="' + esc(x.id) + '" title="باز کردن در دفتر فنی">'
-            + '<span class="cfdl-ic k-' + (x.kind || 'design') + '">' + (CF_I[x.kind || 'design'] || CF_I.design || '') + '</span>'
-            + '<span class="cfdl-t"><b>' + esc(x.t) + '</b><small dir="auto">' + esc([x.no, x.rev != null ? 'Rev ' + x.rev : '', x.st].filter(Boolean).join(' · ')) + '</small></span>'
-            + (x.days != null ? '<span class="ptx-d ' + tone(x) + '" title="روزهای نزد آن‌ها">' + toFa(x.days) + ' روز</span>' : '')
-            + '<span class="cfdl-dls">' + (x.row ? admDlBtnHtml(x.kind || 'design', x.row, 'cfdl-dl') : '') + '</span>'
-            + '<span class="cfdl-go" aria-hidden="true">‹</span></div>').join('') + '</div>'
-      : '<div class="hr-note">الان سندی نزد ' + them + ' نیست. ✓</div>';
-    const res = rTot ? '<div class="rc-title">نتیجهٔ بررسی‌ها<span class="n">' + toFa(rTot) + '</span></div><div class="ptx-res">'
-      + '<div class="ptx-rbar">' + ['A','B','C','D'].filter(k => R[k]).map(k => '<span class="r-' + k + '" style="flex:' + R[k] + '" title="' + k + ': ' + toFa(R[k]) + '"></span>').join('') + '</div>'
-      + '<div class="ptx-rl">' + [['A','تأیید'],['B','مشروط'],['C','اصلاح'],['D','رد']].map(([k, l]) => '<span class="r-' + k + '"><i></i>' + l + ' <b>' + toFa(R[k]) + '</b></span>').join('') + '</div></div>' : '';
-    const ownH = ctPeopleHtml(c) + (window.spOwnerHtml ? window.spOwnerHtml(name) : '');
-    const sumPane = '<div class="cf">' + ownH + ptbSlot(name) + nowH + res
-      + (P.feed ? '<div class="rc-title">آخرین اسناد<span class="n">' + toFa(P.feedRows.length) + '</span></div>' + P.feed : '')
-      + '</div>';
-    const docPane = '<div class="cf"><div class="rc-title">پروندهٔ اسناد</div>' + P.docTiles + '</div>';
-    if(!nDocs && !S.length && !now.length)
-      return ownH + stats + ptbSlot(name) + '<div class="hr-split hr2 ct2"><div class="hr-note">هنوز سند، نامه یا قراردادی به نام «' + esc(name) + '» ثبت نشده است.</div></div>';
-    return (c.cn && normName(c.cn) !== normName(name) ? '<div class="ct-alias"><u>نام قراردادی</u><span>' + esc(c.cn) + '</span></div>' : '')
-      + stats
-      + '<div class="hr-split hr2 ct2">'
-      +   '<div class="hr-tabs" role="tablist">'
-      +     '<button type="button" class="on" data-hrtab="sum">خلاصه' + (now.length ? '<i' + (now.some(x => tone(x) === 'bad') ? ' class="bad"' : '') + '>' + toFa(now.length) + '</i>' : '') + '</button>'
-      +     '<button type="button" data-hrtab="docs">اسناد<i>' + toFa(nDocs) + '</i></button>'
-      +   '</div>'
-      +   '<div class="hr-pane on" data-pane="sum">' + sumPane + '</div>'
-      +   '<div class="hr-pane" data-pane="docs">' + docPane + '</div>'
-      + '</div>';
-  }
   /* برای کارت کارفرما (js/contractors/emp-card.js). کارفرما یک طرف است با چند نفر: همهٔ «صاحب‌کار»ها کنار هم، بعد تیم کارفرما (پرونده‌ها و کاربرانِ سمت‌های کارفرما) */
   function ctEmpParts(){
     const own = [], team = [], seen = new Set();
@@ -155,11 +63,6 @@
       let I = null; try{ I = ogPersonInfo(p.name); }catch(e){} if(!I || I.side !== 'emp') return; seen.add(k); team.push({n: p.name, ro: I.rl || 'تیم کارفرما', user: true}); }); }catch(e){}
     return {own, team};
   }
-  document.addEventListener('click', e => {
-    const k = e.target.closest && e.target.closest('[data-ptxk]'); if(!k) return;
-    const sec = k.closest('.ptx').querySelector('[data-ptxsec="' + k.dataset.ptxk + '"]'); if(!sec) return;
-    sec.open = true; sec.scrollIntoView({behavior:'smooth', block:'start'});
-  });
   document.addEventListener('click', e => {
     if(e.target.closest && e.target.closest('[data-admdl]')) return;
     const b = e.target.closest && e.target.closest('[data-ctpgo]'); if(!b) return;
@@ -217,207 +120,10 @@
     if(ab){ e.preventDefault(); const L = ab.closest('.cwk-iss'); if(L) L.classList.add('all'); ab.remove(); }
   });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cdlall]'); if(!b) return; e.preventDefault(); const L = b.closest('.ctd-log'); if(L) L.classList.add('all'); b.remove(); });
-  /* مبلغ کوتاه (میلیون/میلیارد) برای نمای کلی مالک */
-  const ppM = v => { v = +v || 0; if(!v) return '۰'; const b = v / 1e9; return b >= 1 ? toFa(b >= 10 ? Math.round(b) : Math.round(b * 10) / 10) + ' میلیارد' : toFa(Math.round(v / 1e6)) + ' میلیون'; };
-  /* نمای کلی چهرهٔ کامل کارت است: نوار زبانه‌ها پنهان می‌شود و زبانه‌های قبلی (کارکرد، مالی، اسناد، …) به‌صورت «جزئیات کامل»
-     از درون همان بخش نمای کلی و از پایین فهرست کناری باز می‌شوند؛ چیزی از کارت قبلی حذف نمی‌شود */
-  const PP_DET = {brief: 'sum', crew: 'work', front: 'work', fin: 'fin', docs: 'docs', qhse: 'hse', q: 'sum', obl: 'docs', loop: 'docs', dlv: 'docs', hist: 'sum', res: 'sum', cash: 'docs', ppl: 'sum'};
-  /* فعلاً فقط نمای کلی دیده می‌شود (زبانه‌های قبلی در صفحه می‌مانند ولی پنهان‌اند)؛ با true شدن این، «جزئیات کامل» برمی‌گردد */
-  const PP_DETAILS = false;
-  function ppDetailize(sp, pn){
-    if(!sp || !pn) return; sp.classList.add('pp-host'); if(!PP_DETAILS) return;
-    const T = Array.from(sp.querySelectorAll(':scope > .hr-tabs > [data-hrtab]')).filter(b => b.dataset.hrtab !== 'pass' && sp.querySelector(':scope > .hr-pane[data-pane="' + b.dataset.hrtab + '"]'));
-    if(!T.length) return;
-    const lb = b => { const c = b.cloneNode(true); c.querySelectorAll('i,svg').forEach(x => x.remove()); return c.textContent.trim(); };
-    const has = k => T.some(b => b.dataset.hrtab === k);
-    const nav = pn.querySelector('.pp-nav');
-    if(nav && !nav.querySelector('.pp-nvx')) nav.insertAdjacentHTML('beforeend', '<div class="pp-nvx"><small>جزئیات کامل</small>' + T.map(b => '<button type="button" data-ppdetail="' + esc(b.dataset.hrtab) + '">' + esc(lb(b)) + '<span aria-hidden="true">‹</span></button>').join('') + '</div>');
-    pn.querySelectorAll('.pp-sec[data-ppsec]').forEach(x => { const k = PP_DET[x.dataset.ppsec]; const h = x.querySelector(':scope > h4');
-      if(k && has(k) && h && !h.querySelector('[data-ppdetail]')) h.insertAdjacentHTML('beforeend', '<button type="button" class="pp-more" data-ppdetail="' + k + '">' + esc(lb(T.find(b => b.dataset.hrtab === k))) + ' ‹</button>'); });
-    /* در هر صفحهٔ جزئیات، دکمهٔ بازگشت به نمای کلی بالای همان صفحه */
-    T.forEach(b => { const pane = sp.querySelector(':scope > .hr-pane[data-pane="' + b.dataset.hrtab + '"]'); if(pane && !pane.querySelector(':scope > .pp-back'))
-      pane.insertAdjacentHTML('afterbegin', '<button type="button" class="pp-back" data-ppback="1"><span aria-hidden="true">›</span>بازگشت به نمای کلی<b>' + esc(lb(b)) + '</b></button>'); });
-  }
-  /* کنار «نمای کلی»، نام «خلاصه» دوپهلو است؛ آن زبانه شاخص‌ها و نمودارهای بازه را دارد */
-  function ppTabNames(tabs){
-    const b = tabs && tabs.querySelector('[data-hrtab="sum"]'); if(!b || b.dataset.ppnm) return; b.dataset.ppnm = '1';
-    const t = Array.from(b.childNodes).find(n => n.nodeType === 3 && n.nodeValue.trim() === 'خلاصه'); if(t) t.nodeValue = 'شاخص‌ها';
-  }
-  /* نمای کلی مالک: صف تصمیم‌ها، تعهد در برابر واریز، تعهدات صورتجلسه‌ها */
-  const PX_DIM = [['resp', 'پاسخ‌گویی', 'var(--hs-violet)'], ['pay', 'پرداخت', 'var(--hs-gold)'], ['obl', 'تعهدات', 'var(--hs-blue)']];
-  const pxClamp = v => Math.max(0, Math.min(100, Math.round(v)));
-  const pxMonth = d => { const s = String(toEn ? toEn(d || '') : d || '').replace(/-/g, '/'); const m = s.match(/(\d{4})\/(\d{1,2})/); return m ? m[1] + '/' + ('0' + m[2]).slice(-2) : ''; };
-  function pxData(name){
-    const S = ctPartyStints(name), Dc = ctPartyDocs(name);
-    const tone = x => (x.lim && x.days != null) ? (x.days > x.lim[1] ? 'al' : x.days > x.lim[0] ? 'wr' : '') : '';
-    const now = S.filter(x => x.open).map(x => Object.assign({kind: 'design'}, x));
-    try{ (adminAll || []).forEach(a => { if((a.kind !== 'statement' && a.kind !== 'contract') || !a.row) return;
-      if(String(pick(a.row,AD.review) || '') !== 'بررسی کارفرما') return;
-      let dd = null; try{ dd = rvEmployerDays(a.row); }catch(e){}
-      now.push({kind: a.kind, row: a.row, id: pick(a.row,AD.id), open: true, days: dd, lim: [7, 14],
-        t: a.kind === 'statement' ? 'صورت وضعیت ' + (pick(a.row,AD.sNo) ? toFa(pick(a.row,AD.sNo)) + ' — ' : '') + (pick(a.row,AD.sParty) || pick(a.row,AD.sName) || '') : (pick(a.row,AD.cTitle) || 'قرارداد') + (pick(a.row,AD.cParty) ? ' — ' + pick(a.row,AD.cParty) : ''),
-        amt: a.kind === 'statement' ? (function(){ try{ return moneyNum(pick(a.row, AD.sAmount)); }catch(e){ return 0; } })() : 0}); }); }catch(e){}
-    now.forEach(x => { x.tone = tone(x); });
-    now.sort((p, q) => (q.days || 0) - (p.days || 0));
-    const D = {now};
-    /* تعهد در برابر واریز: همهٔ صورت وضعیت‌های پروژه، ماه‌به‌ماه */
-    let St = []; try{ St = ctrAllStatements(); }catch(e){}
-    const M = new Map(); St.forEach(s => { const k = pxMonth(s.d); if(!k) return; const o = M.get(k) || {amt: 0, paid: 0}; o.amt += +s.amt || 0; o.paid += +s.paid || 0; M.set(k, o); });
-    D.months = Array.from(M.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
-    D.billed = St.reduce((p, s) => p + (+s.amt || 0), 0); D.paid = St.reduce((p, s) => p + (+s.paid || 0), 0);
-    D.unpaid = St.filter(s => !s.done && (+s.amt || 0) > (+s.paid || 0)).length;
-    /* تعهدات صورتجلسه‌ها: بندهایی که مسئول انجام یا پیگیری‌اش همین طرف است */
-    D.obl = Dc.filter(x => x.kind === 'minute' && (x.rel === 'مسئول انجام' || x.rel === 'مسئول پیگیری')).map(x => {
-      let ok = false, late = null; try{ ok = mnDone(x.row); }catch(e){} try{ late = daysSince(pick(x.row, AD.mDate)); }catch(e){}
-      return {id: x.id, t: x.t || 'بند صورتجلسه', ok, due: pick(x.row, AD.mDate) || '', late: !ok && late != null && late > 0 ? late : 0, rel: x.rel}; });
-    return D;
-  }
-  function pxScore(D){
-    const S = {}, Y = {};
-    const late = D.now.filter(x => x.tone === 'al').length, warn = D.now.filter(x => x.tone === 'wr').length;
-    if(!D.now.length || D.now.some(x => x.days != null)) S.resp = pxClamp(100 - late * 18 - warn * 7); Y.resp = [['سند منتظر تصمیم', toFa(D.now.length)], ['گذشته از مهلت', late ? '−' + toFa(late * 18) : ''], ['نزدیک مهلت', warn ? '−' + toFa(warn * 7) : '']];
-    if(D.billed){ const p = D.paid / D.billed * 100; S.pay = pxClamp(p); Y.pay = [['پرداخت‌شده از کل صورت وضعیت‌ها', toFa(Math.round(p)) + '٪'], ['صورت وضعیت پرداخت‌نشده', toFa(D.unpaid)]]; }
-    if(D.obl.length){ const ok = D.obl.filter(x => x.ok).length, lt = D.obl.filter(x => x.late).length; S.obl = pxClamp(ok / D.obl.length * 100 - lt * 5);
-      Y.obl = [['بند انجام‌شده', toFa(ok) + ' از ' + toFa(D.obl.length)], ['بند گذشته از موعد', lt ? '−' + toFa(lt * 5) : '']]; }
-    const v = Object.values(S); return {S, Y, all: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null};
-  }
-  function pxHtml(D){
-    const sc = pxScore(D);
-    const C = 2 * Math.PI * 34, dims = PX_DIM.filter(x => sc.S[x[0]] != null), seg = dims.length ? C / dims.length : 0;
-    const ring = '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="pp-rb"/>' + dims.map((x, i) => '<circle cx="42" cy="42" r="34" data-dm="' + x[0] + '" stroke="' + x[2] + '" stroke-dasharray="' + (sc.S[x[0]] / 100 * (seg - 3)).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-i * seg).toFixed(1) + '"/>').join('') + '</svg>';
-    const them = 'کارفرما';
-    const late = D.now.filter(x => x.tone === 'al').length;
-    const chip = D.now.length ? '<span class="pp-live' + (late ? ' al' : '') + '"><i></i>' + toFa(D.now.length) + ' سند الان نزد ' + them + (late ? ' · ' + toFa(late) + ' گذشته از مهلت' : '') + '</span>' : '<span class="pp-live off">سندی منتظر ' + them + ' نیست</span>';
-    const sec = (k, t, sub, body) => '<section class="pp-sec" data-ppsec="' + k + '"><h4>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</h4>' + body + '</section>';
-    const SEC = [['q', 'صف تصمیم‌ها', D.now.length], ['cash', 'تعهد و واریز'], ['obl', 'تعهدات جلسه‌ها', D.obl.filter(x => !x.ok).length]];
-    const docRow = x => '<div class="pp-dc" data-ppdoc="' + esc(x.kind || 'design') + '|' + esc(x.id || '') + '"><span>' + esc(String(x.t || '').slice(0, 70)) + (x.amt ? ' · ' + esc(ppM(x.amt)) + ' تومان' : '') + '</span>' + (x.days != null ? '<em class="' + x.tone + '">' + toFa(x.days) + ' روز</em>' : '') + '</div>';
-    let h = '<div class="pp px">';
-    h += '<div class="pp-cv art"><div class="pp-cvt">' + chip + '</div></div>';
-    h += '<div class="pp-hs"><div class="pp-ring">' + ring + '<b>' + (sc.all == null ? '—' : toFa(sc.all)) + '</b></div><div class="pp-hsb"><div class="pp-hsh"><b>شاخص همکاری کارفرما</b><small>برای دیدن دلیل، هر بُعد را بزنید</small></div><div class="pp-dims">'
-      + dims.map(x => '<button type="button" data-ppdim="' + x[0] + '"><i style="background:' + x[2] + '"></i>' + x[1] + '<b>' + toFa(sc.S[x[0]]) + '</b></button>').join('') + '</div>'
-      + dims.map(x => '<div class="pp-why" data-ppwhy="' + x[0] + '" hidden><h5>چرا «' + x[1] + '» ' + toFa(sc.S[x[0]]) + ' شد؟</h5>' + (sc.Y[x[0]] || []).filter(y => y[1]).map(y => '<div><span>' + esc(y[0]) + '</span><em class="' + (/^−/.test(y[1]) ? 'm' : '') + '">' + esc(y[1]) + '</em></div>').join('') + '</div>').join('')
-      + (dims.length ? '' : '<div class="pp-emp">هنوز دادهٔ کافی برای شاخص ثبت نشده است.</div>') + '</div></div>';
-    h += '<div class="pp-bd"><nav class="pp-nav">' + SEC.map((x, i) => '<button type="button" data-ppgo="' + x[0] + '"' + (i ? '' : ' class="on"') + '>' + x[1] + (x[2] ? '<u>' + toFa(x[2]) + '</u>' : '') + '</button>').join('') + '</nav><div class="pp-mn">';
-    const qBody = D.now.length ? '<div class="pp-ls px-q">' + D.now.slice(0, 12).map(docRow).join('') + '</div>' + (D.now.length > 12 ? '<div class="pp-emp">و ' + toFa(D.now.length - 12) + ' سند دیگر در زبانهٔ «خلاصه»</div>' : '') : '<div class="pp-emp">الان سندی منتظر ' + them + ' نیست. ✓</div>';
-    h += sec('q', 'صف تصمیم‌های کارفرما', 'قدیمی‌ترین اول · رنگ = گذشتن از مهلت بررسی', qBody);
-    { const mx = Math.max(1, ...D.months.map(m => Math.max(m[1].amt, m[1].paid)));
-      h += sec('cash', 'تعهد در برابر واریز', 'صورت وضعیت‌های کل پروژه به تفکیک ماه', D.months.length ? '<div class="px-cash">' + D.months.map(m => '<div><span class="px-bars"><i class="a" style="height:' + (m[1].amt / mx * 100).toFixed(0) + '%" title="مبلغ صورت وضعیت‌ها ' + esc(ppM(m[1].amt)) + '"></i><i class="p" style="height:' + (m[1].paid / mx * 100).toFixed(0) + '%" title="پرداخت‌شده ' + esc(ppM(m[1].paid)) + '"></i></span><small>' + esc(toFa(m[0])) + '</small></div>').join('') + '</div><div class="px-lg"><span><i class="a"></i>مبلغ صورت وضعیت‌ها</span><span><i class="p"></i>پرداخت‌شده</span></div>'
-        + '<div class="pp-kp"><div><small>جمع صورت وضعیت‌ها</small><b>' + ppM(D.billed) + '</b></div><div><small>پرداخت‌شده</small><b>' + ppM(D.paid) + '</b></div><div><small>مانده</small><b class="' + (D.billed - D.paid > 0 ? 'wr' : '') + '">' + ppM(Math.max(0, D.billed - D.paid)) + '</b></div><div><small>صورت وضعیت پرداخت‌نشده</small><b>' + toFa(D.unpaid) + '</b></div></div>'
-        : '<div class="pp-emp">صورت وضعیتی در پروژه ثبت نشده.</div>'); }
-    { const O = D.obl.slice().sort((a, b) => (a.ok - b.ok) || (b.late - a.late));
-      h += sec('obl', 'تعهدات کارفرما از صورتجلسه‌ها', D.obl.length ? toFa(D.obl.filter(x => x.ok).length) + ' از ' + toFa(D.obl.length) + ' بند انجام شده' : '', O.length ? '<div class="pp-ls">' + O.slice(0, 10).map(x => '<div class="pp-dc" data-ppdoc="minute|' + esc(x.id || '') + '"><span>' + (x.ok ? icon('check') + ' ' : '') + esc(String(x.t).slice(0, 80)) + '</span><em class="' + (x.ok ? '' : x.late ? 'al' : 'wr') + '">' + (x.ok ? 'انجام شد' : x.late ? toFa(x.late) + ' روز تأخیر' : (x.due ? 'موعد ' + esc(toFa(x.due)) : 'باز')) + '</em></div>').join('') + '</div>' : '<div class="pp-emp">بندی از صورتجلسه‌ها به نام کارفرما ثبت نشده.</div>'); }
-    h += '</div></div></div>';
-    return h;
-  }
-  /* زبانهٔ «نمای کلی» برای مالک */
-  function pxMount(body, name, open){
-    const sp = body && body.querySelector('.hr-split.ct2'); if(!sp || sp.querySelector(':scope > .hr-pane[data-pane="pass"]')) return;
-    const tabs = sp.querySelector(':scope > .hr-tabs'); if(!tabs) return;
-    let H = ''; try{ H = pxHtml(pxData(name)); }catch(e){ return; }
-    tabs.insertAdjacentHTML('afterbegin', '<button type="button" data-hrtab="pass">' + icon('identification-card', 'tbi') + 'نمای کلی</button>');
-    const pn = document.createElement('div'); pn.className = 'hr-pane'; pn.dataset.pane = 'pass'; pn.innerHTML = H;
-    const first = sp.querySelector(':scope > .hr-pane'); if(first) first.parentNode.insertBefore(pn, first); else sp.appendChild(pn);
-    try{ ppDetailize(sp, pn); ppTabNames(tabs); }catch(e){}
-    if(open || !PP_DETAILS) tabs.querySelector('[data-hrtab="pass"]').click();
-  }
-  window.pxMount = pxMount;
-  document.addEventListener('click', e => {
-    const dt = e.target.closest && e.target.closest('[data-ppdetail],[data-ppback]'); if(!dt) return;
-    const sp = dt.closest('.hr-split'); if(!sp) return;
-    const k = dt.dataset.ppback ? 'pass' : dt.dataset.ppdetail, tb = sp.querySelector(':scope > .hr-tabs > [data-hrtab="' + k + '"]'); if(!tb) return;
-    e.preventDefault(); tb.click();
-    const sc = sp.closest('.ct-body') || sp; try{ (sp.closest('.mc-body,.ct-card') || sc).scrollTo({top: 0}); sp.scrollIntoView({block: 'start'}); }catch(e2){}
-  });
-  document.addEventListener('click', e => {
-    const pp = e.target.closest && e.target.closest('.pp'); if(!pp) return;
-    const dm = e.target.closest('[data-ppdim]');
-    if(dm){ const k = dm.dataset.ppdim, on = !dm.classList.contains('on');
-      pp.querySelectorAll('[data-ppdim]').forEach(b => b.classList.toggle('on', on && b === dm));
-      pp.querySelectorAll('[data-ppwhy]').forEach(w => { w.hidden = !(on && w.dataset.ppwhy === k); });
-      pp.querySelectorAll('.pp-ring circle[data-dm]').forEach(c => c.style.opacity = on && c.dataset.dm !== k ? '.22' : '');
-      return; }
-    const go = e.target.closest('[data-ppgo]');
-    if(go){ const s = pp.querySelector('[data-ppsec="' + go.dataset.ppgo + '"]'); if(s){ s.scrollIntoView({behavior: 'smooth', block: 'start'}); s.classList.remove('pp-fl2'); void s.offsetWidth; s.classList.add('pp-fl2'); }
-      pp.querySelectorAll('.pp-nav [data-ppgo]').forEach(b => b.classList.toggle('on', b.dataset.ppgo === go.dataset.ppgo)); return; }
-    const dc = e.target.closest('[data-ppdoc]');
-    if(dc){ const [k, id] = dc.dataset.ppdoc.split('|'); if(id) try{ if(!(window.deckOpenAt && window.deckOpenAt(k, id))) gotoAdminItem(k, id); }catch(e2){} }
-  });
-
+  /* کارت هر طرف (js/contractors/ctr-card.js)؛ بی‌نام چیزی باز نمی‌شود */
   function openContractorProfile(name){
-    /* بدون نام، پنجره‌ای باز نمی‌شود: پیش از این کارتِ بی‌عنوان
-       باز می‌شد و کاربر فکر می‌کرد پروندهٔ پیمانکار خالی است. */
-    const nm0 = String(name == null ? '' : name).trim();
-    if(!nm0) return;
-    name = nm0;
-    try{ window.sbRecent && window.sbRecent({t: 'c', n: name}); }catch(e){}
-    /* کارت تازه (js/contractors/ctr-card.js) برای هر نوعی جز آن‌ها که هنوز کارت قبلی دارند */
-    if(!ckIsOld(ckT(() => ctrTypeOf(name), ''))){ ckcOpen(name); return; }
-    const old = document.getElementById('ctProfModal');
-    if(old) moDrop('ctProfModal');
-
-    const bg = moGone(document.createElement('div'));
-    bg.id = 'ctProfModal';
-    bg.className = 'modal-bg';
-    bg.dataset.ctname = name;
-    const als = (() => { try{ const sq = v => String(v || '').replace(/[\s\u200c\u200f\u200e]+/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک'); const k0 = sq(name);
-       return aliasesOf(name).filter(a => a !== name && sq(a) !== k0); }catch(e){ return []; } })();
-    const pty0 = (function(){ try{ return ctrTypeOf(name) || 'ctr'; }catch(e){ return 'ctr'; } })();
-    bg.innerHTML = '<div class="modal-card ct-card ct4 ct-t-' + pty0 + '" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
-      + '<div class="mc-head"><b class="mc-title"><span class="ct-nm' + (String(name).length > 38 ? ' xl' : String(name).length > 24 ? ' l' : '') + '" title="' + esc(name) + '">' + esc(name) + '</span></b>'
-      /* پروندهٔ پیمانکار و (برای مشاور و کارفرما) دکمهٔ تماس، کنار دکمهٔ بستن؛ بخش یادداشت پایین کارت حذف شد */
-      /* دکمهٔ تماس برای همه (پیمانکار، مشاور، کارفرما) در یک جا: سربرگ پنجره */
-      +   (function(){ try{ return ctcMiniHtml(name); }catch(e){ return ''; } })()
-      +   (function(){ try{ return can('ctr.contact') ? '<button type="button" class="ico-btn ct-hfile" data-ctcedit="' + esc(name) + '" title="پروندهٔ پیمانکار: نام، قراردادها و تماس" aria-label="پروندهٔ پیمانکار">' + icon('identification-card') + '</button>' : ''; }catch(e){ return ''; } })()
-      +   '<button type="button" class="ico-btn" data-ctx aria-label="بستن" title="بستن">' + icon('x', 'xi') + '</button></div>'
-      + (als.length
-          ? '<div class="ct-alias2" data-ctalx="1" role="button" tabindex="0" title="نام‌هایی که در گزارش‌ها برای همین پیمانکار نوشته شده">با نام‌های' + (als.length > 1 ? ' (' + toFa(als.length) + ')' : '') + ': ' + als.map(a => esc(a)).join('، ') + '</div>'
-          : '')
-      + '<div class="ct-body"></div>'
-      + '</div>';
-    document.body.appendChild(bg);
-    document.body.style.overflow = 'hidden';
-    document.body.classList.add('ctp-open');
-    // ---- راه خروج همین اول ساخته می‌شود، پیش از هر انتظاری ----
-    // شنونده هنگام بستن از هر مسیری پاک می‌شود، نه فقط با کلید Escape
-    const close = () => {
-      document.removeEventListener('keydown', onEsc);
-      bg.remove();
-      document.body.style.overflow = '';
-      document.body.classList.remove('ctp-open');
-    };
-    bg.addEventListener('click', ev => {
-      if(ev.target === bg || ev.target.closest('[data-ctx]')){ close(); return; }
-      const alx = ev.target.closest('[data-ctalx]'); if(alx){ alx.classList.toggle('open'); return; }
-      const ss = ev.target.closest('.subsec > .subsec-head');
-      if(ss){
-        const op = ss.parentElement.classList.toggle('open');
-        const a3 = ss.querySelector('.ss-ar');
-        if(a3) a3.textContent = op ? '▴' : '▾';
-      }
-    });
-    function onEsc(ev){ if(ev.key === 'Escape') close(); }
-    document.addEventListener('keydown', onEsc);
-
-    /* سربرگ v4 — زیر نام یک خط: برچسب نقش، «مالک هم هست» و نماینده‌ها */
-    const ct4Head = () => {
-      const t = bg.querySelector('.mc-title'); if(!t) return;
-      let m = t.querySelector('.ct4-meta');
-      if(!m){ m = document.createElement('span'); m.className = 'ct4-meta'; t.appendChild(m); }
-      t.querySelectorAll(':scope > small, :scope > .ct-ownb').forEach(x => m.appendChild(x));
-      const tyD = ckT(() => ctrTypeOf(name), '');
-      /* برچسب نوع طرف بالای نام — پیمانکار، کارفرما، مشاور، مالک یا تأمین‌کننده یک‌نگاه معلوم است */
-      try{ if(!t.querySelector(':scope > .ct-ty')){ const ty = tyD || 'ctr';
-        t.insertAdjacentHTML('afterbegin', '<span class="ct-ty" data-ty="' + esc(ty) + '"><i></i>' + esc(ctrTypeLabel(ty)) + '</span>'); } }catch(e){}
-      /* نقش زیر نام اگر همان نوع را تکرار کند («تیم کارفرما» زیر برچسب «کارفرما»، «پیمانکار» زیر «پیمانکار») حذف می‌شود */
-      try{ const ty = tyD || 'ctr', w0 = String(ctrTypeLabel(ty)).split(/[\s\/]+/)[0], sm = m.querySelector(':scope > small');
-        if(sm && w0 && sm.textContent.indexOf(w0) !== -1) sm.remove(); }catch(e){}
-    };
-    /* مالک گزارش کارگاهی ندارد: کارت بی‌درنگ ساخته می‌شود */
-    const hd = bg.querySelector('.mc-head'), mt = bg.querySelector('.mc-title'), body = bg.querySelector('.ct-body');
-    try{ hd.insertAdjacentHTML('afterbegin', ctAvaHtml(name)); mt.insertAdjacentHTML('beforeend', '<small>' + esc(ctrRoleLabel(name)) + '</small>' + (ctOwnBadge(name) || '')); }catch(e){}
-    body.classList.add('ct-ready'); body.innerHTML = ctPartyHtml(name) + (window.arcGenFor ? window.arcGenFor(name) : '') + (window.pjOfPartyHtml ? window.pjOfPartyHtml(name) : '');
-    try{ pxMount(body, name, true); }catch(e){}
-    ct4Head();
+    const n = String(name == null ? '' : name).trim(); if(!n) return;
+    ckT(() => window.sbRecent && window.sbRecent({t: 'c', n})); ckcOpen(n);
   }
 
   /* پشتیبان: اگر پرده‌ای به هر دلیل جا ماند، با Escape بسته می‌شود */
@@ -434,4 +140,3 @@
       document.body.classList.remove('ctp-open');
     }
   });
-
