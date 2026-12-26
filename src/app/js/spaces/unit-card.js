@@ -112,11 +112,9 @@
   const spwLocK = v => normName(toEn(String(v || '')).replace(/^\s*واحد\s*/, ''));
   const spwLocEq = (a, loc) => { const A = spwLocK(a), L = spwLocK(loc); return !!A && !!L && (A === L || (L.length >= 3 && A.indexOf(L) !== -1)); };
   const spwLocLb = (fk, loc) => { if(!loc) return floorLabel(fk); const o = spL1(fk).find(x => x.v === loc); return o ? o.t : loc; };
-  /* مساحت هر محل سطح ۱: واحد از کارت واحد (یا جمع اجزا)، بقیه از شناسنامهٔ همان فضا */
-  function spwArea(fk, o){
-    if(o.unit){ const u = sp.units.get(o.v) || {}; if(+u.area) return +u.area; if(+spPP('U ' + o.v).a) return +spPP('U ' + o.v).a; return spPartsOf(o.v).reduce((a, x) => a + (+spPP(o.v + '/' + x).a || 0), 0); }
-    return +spPP('F ' + fk + '/' + o.v).a || 0;
-  }
+  /* مساحت واحد: اول آنچه در نقشه‌خوان به واحد وصل شده، بعد متراژ کارت واحد، بعد جمع فضاهایش */
+  const spwUArea = u => +spPP('U ' + u).a || +(sp.units.get(u) || {}).area || spPartsOf(u).reduce((a, x) => a + (+spPP(u + '/' + x).a || 0), 0);
+  const spwArea = (fk, o) => o.unit ? spwUArea(o.v) : +spPP('F ' + fk + '/' + o.v).a || 0;
   /* کارهای اجرایی یک فضا: هر تخصصی که در آن درصد، محدودهٔ پیمانکار یا شناسنامهٔ کار دارد */
   function spwList(fk, loc){
     const S = new Set();

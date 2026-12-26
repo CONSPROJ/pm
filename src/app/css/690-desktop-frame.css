@@ -1,6 +1,6 @@
 /* ====== قاب دسکتاپ: ستون باریک و نوار بالا، یک‌تکه به رنگ پالت (js/ui/frame.js) ======
    --dk رنگ قاب · --fg نوشته · --mu نوشتهٔ کم‌رنگ · --pl کپسول بخش باز · --on نوشتهٔ روی کپسول · --cvb رنگ صفحه. رنگ قاب فقط با همین‌ها عوض می‌شود.
-   --b سمت گوشهٔ صفحه: در فارسی صفحه سمت چپ ستون است، در انگلیسی سمت راست. */
+   */
 .fr{display:none;}
 :root{--cvb:color-mix(in srgb,var(--pcv,var(--gray-95)) 50%,#fff);}
 html[data-theme="dark"]{--cvb:color-mix(in srgb,var(--ph0,#173548) 10%,var(--gray-5));}
@@ -11,11 +11,12 @@ html[data-theme="dark"]{--cvb:color-mix(in srgb,var(--ph0,#173548) 10%,var(--gra
   html{scroll-padding-top:calc(var(--hdh) + 12px);}
   .app-head:up(9), #tabBar:up(9), #pageTitle:up(9){display:none !important;}
   html .modal-bg.fx-page:up(3), html #profileModal.pg-mode:up(3){background:var(--cvb) !important;}
-  .fr{--dk:var(--ph0);--fg:#fff;--on:var(--ph0);--pl:var(--cvb);--mu:color-mix(in srgb,var(--fg) 74%,transparent);--ln:color-mix(in srgb,var(--fg) 13%,transparent);--hv:color-mix(in srgb,var(--fg) 8%,transparent);--red:var(--red-45);--b:0%;--q:20px;box-sizing:border-box;font-family:var(--f);color:var(--fg);-webkit-user-select:none;user-select:none;}
+  .fr{--dk:color-mix(in srgb,var(--ph0) 82%,#fff);--fg:#fff;--on:var(--ph0);--pl:var(--cvb);--mu:color-mix(in srgb,var(--fg) 74%,transparent);--ln:color-mix(in srgb,var(--fg) 13%,transparent);--hv:color-mix(in srgb,var(--fg) 8%,transparent);--red:var(--red-45);box-sizing:border-box;font-family:var(--f);color:var(--fg);-webkit-user-select:none;user-select:none;}
   /* شب: قاب از صفحه روشن‌تر است (روشنایی یکسان در همهٔ پالت‌ها) و کپسول بخش باز ته‌رنگ تأکید پالت را دارد */
   html[data-theme="dark"] .fr{--dk:color-mix(in srgb,var(--ph0) 84%,#fff);--on:#fff;--pl:color-mix(in srgb,var(--pac) 20%,var(--dk));--mu:rgba(255,255,255,.8);--ln:rgba(255,255,255,.16);}
-  @supports (color:oklab(from red l a b)){ html[data-theme="dark"] .fr{--dk:oklab(from var(--ph0) .335 a b);} }
-  html[dir="ltr"] .fr{--b:100%;}
+  /* روز: همان ته‌رنگ پالت، روشن‌تر و کم‌غلظت‌تر از سربرگ‌ها */
+  @supports (color:oklab(from red l a b)){ .fr{--dk:oklab(from var(--ph0) .42 calc(a * .82) calc(b * .82));}
+    html[data-theme="dark"] .fr{--dk:oklab(from var(--ph0) .335 a b);} }
   :where(.fr) button{all:unset;box-sizing:border-box;cursor:pointer;} .fr [hidden]{display:none !important;}
   .fr button:focus-visible{outline:2px solid var(--pac);outline-offset:-2px;border-radius:var(--r-12);}
   .fr svg{width:18px;height:18px;flex:none;display:block;color:inherit;}
@@ -40,7 +41,6 @@ html[data-theme="dark"]{--cvb:color-mix(in srgb,var(--ph0,#173548) 10%,var(--gra
   .fr-ib em{position:absolute;top:-1px;inset-inline-start:-4px;background:var(--red);color:#fff;box-shadow:0 0 0 2px var(--dk);} .fr-ib em.q{background:color-mix(in srgb,var(--dk) 60%,var(--fg));color:var(--fg);} .fr-ib em.d{min-width:8px;width:8px;height:8px;padding:0;top:5px;inset-inline-start:5px;}
   /* ---- نوار بالا ---- */
   .fr-top{display:flex;align-items:center;gap:10px;position:fixed;top:0;inset-inline:calc(var(--sbw) - 1px) 0;height:var(--hdh);padding-inline:4px 16px;z-index:50;background:var(--dk);transition:inset var(--d2) var(--ez);}
-  .fr-top::after{content:"";position:absolute;top:100%;inset-inline-start:1px;width:var(--q);height:var(--q);pointer-events:none;background:radial-gradient(circle at var(--b) 100%,transparent calc(var(--q) - .5px),var(--dk) var(--q));}
   .fr-pj{position:relative;flex:none;max-width:240px;padding-inline-end:12px;} .fr-pj::after{content:"";position:absolute;inset-inline-end:0;top:8px;bottom:8px;width:1px;background:var(--ln);}
   .fr button.fr-pt{display:flex;align-items:center;gap:8px;max-width:100%;padding:4px 8px;border-radius:var(--r-10);transition:background var(--d1);} .fr-pt:hover{background:var(--hv);} .fr-pt > span{min-width:0;display:flex;flex-direction:column;} .fr-pt :is(b, small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .fr-pt b{font-size:var(--fs-12-5);font-weight:600;line-height:1.6;} .fr-pt small{font-size:var(--fs-10);color:var(--mu);line-height:1.5;} .fr-pt > svg{width:13px;height:13px;color:var(--mu);}
   .fr-main{flex:1;min-width:0;height:100%;display:flex;} .fr-acts{display:flex;align-items:center;gap:5px;flex:none;}
