@@ -243,7 +243,7 @@
   /* سرعت: انیمیشن کارت‌های بیرون از صفحه متوقف می‌شود */
   (function(){
     if(typeof IntersectionObserver !== 'function') return;
-    /* سطر اسناد (.afr) و گروه‌ها حذف شدند — انیمیشنی ندارند و جابه‌جایی کلاس روی صدها سطر هر بار محاسبهٔ دوبارهٔ سبک همه را می‌خواست */
+    /* سطر اسناد (.dql) و گروه‌ها حذف شدند — انیمیشنی ندارند و جابه‌جایی کلاس روی صدها سطر هر بار محاسبهٔ دوبارهٔ سبک همه را می‌خواست */
     const SEL = '.rv, .tfr-item, .prc-card, .cct-r, .ctdk-c, .tkp, .hr-card, .dzl-w';
     const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), {rootMargin: '200px 0px'});
     const add = el => { if(el.__io) return; el.__io = 1; io.observe(el); };

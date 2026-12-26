@@ -306,12 +306,10 @@
     const tot = rows.reduce((a, r) => a + dsPct(r), 0) / rows.length;
     const D = new Map(), C = {A:0, B:0, C:0, D:0, IFC:0};
     rows.forEach(r => { const dd = (typeof dsDiscs === 'function' ? dsDiscs(pick(r,AD.dDisc)) : [String(pick(r,AD.dDisc) || '')]).filter(Boolean); (dd.length ? dd : ['بدون رشته']).forEach(d => { const o = D.get(d) || {n:0, s:0}; o.n++; o.s += dsPct(r); D.set(d, o); }); const c = DS_CODE[dsStOf(r)]; if(c) C[c]++; });
-    const bar = p => '<span class="dcc-b"><i style="width:' + p.toFixed(0) + '%"></i></span>';
-    return '<div class="dcc"><div class="dcc-hd"><span class="dcc-t">پیشرفت مدارک <em>DCC</em></span><b class="dcc-p">' + toFa(Math.round(tot)) + '٪</b>' + bar(tot)
-      + '<span class="dcc-codes">' + Object.keys(C).filter(k => C[k]).map(k => '<i class="dcc-c c-' + k + '" title="کد ' + k + '">' + k + ' <b>' + toFa(C[k]) + '</b></i>').join('') + '</span></div>'
-      + (sel ? '<button type="button" class="mini dcc-trn" data-dsdtrn="' + esc(sel) + '">ترنسمیتال اسناد «' + esc(sel) + '»</button>' : '')
-      + '<div class="dcc-ds">' + (sel ? '<button type="button" class="dcc-d dcc-all" data-dsdisc=""><u>همهٔ رشته‌ها <small>' + toFa(rows.length) + ' مدرک</small></u><b>×</b></button>' : '')
-      + Array.from(D.entries()).sort((a, b) => b[1].n - a[1].n).map(([d, o]) => { const p = o.s / o.n; return '<button type="button" class="dcc-d' + (sel === d ? ' on' : '') + '" data-dsdisc="' + esc(d) + '" aria-pressed="' + (sel === d) + '" title="فقط اسناد ' + esc(d) + '"><u>' + esc(d) + ' <small>' + toFa(o.n) + ' مدرک</small></u>' + bar(p) + '<b>' + toFa(Math.round(p)) + '٪</b></button>'; }).join('') + '</div></div>';
+    /* یک خط زیر جست‌وجو: پیشرفت کل، و هر رشته با درصد خودش که با زدنش فهرست جدا می‌شود */
+    return '<div class="dql-ho dql-dc" role="group" aria-label="پیشرفت مدارک"><span>پیشرفت مدارک <b>' + toFa(Math.round(tot)) + '٪</b>' + Object.keys(C).filter(k => C[k]).map(k => '<small title="کد ' + k + '">' + k + ' ' + toFa(C[k]) + '</small>').join('') + '</span>'
+      + (D.size > 1 || sel ? Array.from(D.entries()).sort((a, b) => b[1].n - a[1].n).map(([d, o]) => '<button type="button" class="' + (sel === d ? 'on' : '') + '" data-dsdisc="' + esc(d) + '" aria-pressed="' + (sel === d) + '" title="فقط اسناد ' + esc(d) + '، ' + toFa(o.n) + ' مدرک">' + esc(d) + '<em>' + toFa(Math.round(o.s / o.n)) + '٪</em></button>').join('') : '')
+      + (sel ? '<button type="button" data-dsdtrn="' + esc(sel) + '">ترنسمیتال اسناد «' + esc(sel) + '»</button>' : '') + '</div>';
   }
   window.dccSummaryHtml = dccSummaryHtml;
   const DOC_TYPES = ['نقشه','رندر','مدل‌سازی (BIM)','شاپ‌دراوینگ','دیتیل اجرایی','محاسبات','مشخصات فنی','گزارش فنی','دستورالعمل','سایر'];

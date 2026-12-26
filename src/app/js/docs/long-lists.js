@@ -12,8 +12,8 @@
     take = Math.min(n, Math.max(take, Math.min(600, ADM_LZ_SEEN.get(seen) || 0))); if(n - take <= 4) take = n;
     let h = items.slice(0, take).map(fastOf).join('');
     if(take < n){ const key = 'lz' + (++admLzSeq); ADM_LZ.set(key, {rest: items.slice(take), fn: fastOf, seen, n: take});
-      h += '<button type="button" class="afr-lzmore" data-lzk="' + key + '"><b>نمایش ' + toFa(Math.min(ADM_LZ_STEP, n - take)) + ' مورد بعد · ' + toFa(n - take) + ' مانده</b><small data-lzall="1">همه</small></button>'; }
-    return '<div class="adm-fast">' + h + '</div>';
+      h += '<button type="button" class="dql-more" data-lzk="' + key + '"><b>نمایش ' + toFa(Math.min(ADM_LZ_STEP, n - take)) + ' مورد بعد · ' + toFa(n - take) + ' مانده</b><small data-lzall="1">همه</small></button>'; }
+    return '<div class="dql-l">' + h + '</div>';
   }
   window.admFastList = admFastList;
   function admLzMore(btn, all){
@@ -25,19 +25,19 @@
     try{ markAlertCards('#adminView'); }catch(er){}
   }
   const admLzIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting && e.target.isConnected) admLzMore(e.target); }), {rootMargin: '800px 0px'}) : null;
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.afr-lzmore'); if(!b) return; e.preventDefault(); e.stopPropagation(); admLzMore(b, !!e.target.closest('[data-lzall]')); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dql-more'); if(!b) return; e.preventDefault(); e.stopPropagation(); admLzMore(b, !!e.target.closest('[data-lzall]')); }, true);
   { let t = 0; const av = document.getElementById('adminView');
-    if(av && admLzIO) new MutationObserver(() => { if(t) return; t = requestAnimationFrame(() => { t = 0; av.querySelectorAll('.afr-lzmore:not([data-io])').forEach(b => { b.dataset.io = '1'; admLzIO.observe(b); }); }); }).observe(av, {childList: true, subtree: true}); }
+    if(av && admLzIO) new MutationObserver(() => { if(t) return; t = requestAnimationFrame(() => { t = 0; av.querySelectorAll('.dql-more:not([data-io])').forEach(b => { b.dataset.io = '1'; admLzIO.observe(b); }); }); }).observe(av, {childList: true, subtree: true}); }
   /* پرش به سند یا برگشت به سر جای قبلی: سطرهای ساخته‌نشده اول ساخته می‌شوند */
-  window.admLzAll = root => { (root || document).querySelectorAll('.afr-lzmore').forEach(b => admLzMore(b, true)); };
+  window.admLzAll = root => { (root || document).querySelectorAll('.dql-more').forEach(b => admLzMore(b, true)); };
   function admLiveOne(kind, id){
     ckdSync(kind, id);
     const row = admRowById(id, kind); if(!row) return;
     const sel = CSS.escape(id);
     const frag = html => { const t = document.createElement('div'); t.innerHTML = html; return t; };
-    document.querySelectorAll('.afr[data-afr="' + sel + '"]').forEach(b => {
+    document.querySelectorAll('.dql[data-afr="' + sel + '"]').forEach(b => {
       if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
-      const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.afr'); if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
+      const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.dql'); { const bd = b.nextElementSibling; if(bd && bd.classList.contains('open') && bd.dataset.afrbody === id) admBodyFill(bd, kind); } if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
       if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });

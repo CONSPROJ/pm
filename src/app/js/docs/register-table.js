@@ -6,7 +6,7 @@
       const el = document.getElementById('admList-' + k);
       // فهرستی که محتوا دارد پاک نمی‌شود تا صفحه نپرد؛ فقط بار اول پیام می‌آید
       /* سطرهای فهرست سریع data-id ندارند؛ بار دوم به بعد (adminLoaded) هیچ فهرستی خالی نمی‌شود — پیش‌تر هر بار برگشتن به اسناد کل صفحه پیام «در حال دریافت» می‌شد و دوباره ساخته می‌شد (پرش) */
-      if(el && !adminLoaded && !el.querySelector('[data-id], .afr, .adm-fast, .adm-grp, .adm-list-grid'))
+      if(el && !adminLoaded && !el.querySelector('[data-id], .dql, .dql-l, .dqg, .adm-list-grid'))
         el.innerHTML = '<div class="empty" style="margin:10px 0 14px;">در حال دریافت موارد ثبت‌شده...</div>';
     });
     try{
@@ -290,14 +290,19 @@
   function atbFiles(r){ let n = 0; try{ n = attachList(pick(r, AD.link)).length; }catch(e){} return n ? '<span class="atb-f">' + ATB_I.clip + toFa(n) + '</span>' : '<span class="atb-mute">—</span>'; }
   function atbNo(v, sub){ return '<b class="atb-no"' + (/[A-Za-z]/.test(String(v || '')) ? ' dir="ltr"' : '') + '>' + (v ? esc(noFa(v)) : '<span class="atb-mute">بدون شماره</span>') + '</b>' + (sub ? '<small class="atb-sub">' + sub + '</small>' : ''); }
   function atbTitle(t, sub){ return '<span class="atb-t"><b>' + (t ? esc(String(t)) : '<span class="atb-mute">—</span>') + '</b>' + (sub ? '<small>' + esc(String(sub)) + '</small>' : '') + '</span>'; }
+  /* طرف قرارداد با عکسش؛ مبلغ‌های هر ردیف برای ستون‌ها و جمع‌ها */
+  const atbPty = (n, sub) => { n = String(n || '').trim(); return n || sub ? '<span class="atb-pt">' + (n ? dqlPic(n, 's') : '') + atbTitle(sub == null ? n : sub, sub == null ? '' : n) + '</span>' : '<span class="atb-mute">—</span>'; };
+  const ATB_SUM = {statement: {'مبلغ': r => moneyNum(exact(r, 'مبلغ صورت وضعیت')) || 0, 'متره‌شده': r => (stqOf(r) || {}).meas || 0, 'پرداختی': r => moneyNum(exact(r, 'مبلغ پرداختی')) || 0, 'مانده': r => isPaid(r) ? 0 : Math.max(0, (moneyNum(exact(r, 'مبلغ صورت وضعیت')) || 0) - (paidOf(r) || 0))}, contract: {'مبلغ': r => moneyNum(exact(r, 'مبلغ قرارداد')) || 0}};
   const atbRv = r => { try{ return String(effectiveReview(r) || ''); }catch(e){ return String(exact(r, 'وضعیت رسیدگی') || ''); } };
   const ATB_COLS = {
     statement: [
       ['شماره', r => atbNo(pick(r,AD.sNo), (function(){ const v = +(toEn(String(sRevRaw ? sRevRaw(r) : '')).match(/\d+/) || [0])[0]; return v ? 'Rev ' + toFa(v) : ''; })()), 'no'],
-      ['قرارداد / طرف', r => atbTitle(pick(r,AD.sName), pick(r,AD.sParty)), 'wide'],
+      ['قرارداد / طرف', r => atbPty(pick(r,AD.sParty), pick(r,AD.sName)), 'wide'],
       ['نوع', r => atbTx(exact(r, 'نوع صورت وضعیت'))],
       ['مبلغ', r => atbMoney(exact(r, 'مبلغ صورت وضعیت')), 'num'],
+      ['متره‌شده', r => { const q = stqOf(r); return q && q.meas ? '<span class="atb-m' + (q.over ? ' bad' : '') + '"' + (q.over ? ' title="' + toFa(q.pct) + '٪ بیشتر از متره درخواست شده"' : '') + '>' + esc(arToman(q.meas)) + '</span>' : '<span class="atb-mute">—</span>'; }, 'num'],
       ['پرداختی', r => atbMoney(exact(r, 'مبلغ پرداختی')), 'num'],
+      ['مانده', r => atbMoney(ATB_SUM.statement['مانده'](r)), 'num'],
       ['ابلاغ', r => { const v = notifyLabel(admNotify('statement', r)); return atbChip(v, atbNotifyTone(v)); }],
       ['رسیدگی', r => { const v = atbRv(r); return atbChip(v, atbReviewTone(v)); }],
       ['مسئول', r => atbWho(exact(r, 'مسئول'))],
@@ -308,7 +313,7 @@
     contract: [
       ['شماره', r => atbNo(pick(r,AD.cNo), (function(){ const a = cctAddV(r); return a ? 'الحاقیه ' + toFa(a) : ''; })()), 'no'],
       ['عنوان / موضوع', r => atbTitle(pick(r,AD.cTitle), pick(r,AD.cSubject)), 'wide'],
-      ['طرف قرارداد', r => atbTx(pick(r,AD.cParty))],
+      ['طرف قرارداد', r => atbPty(pick(r,AD.cParty))],
       ['نوع', r => atbTx(exact(r, 'نوع سند'))],
       ['مبلغ', r => atbMoney(pick(r,AD.cAmount)), 'num'],
       ['شروع', r => atbDate(exact(r, 'تاریخ شروع قرارداد'))],
@@ -321,7 +326,7 @@
     letter: [
       ['شماره', r => atbNo(pick(r,AD.lNo)), 'no'],
       ['موضوع', r => atbTitle(pick(r,AD.lSubject)), 'wide'],
-      ['طرف مقابل', r => atbTx(pick(r,AD.lParty))],
+      ['طرف مقابل', r => atbPty(pick(r,AD.lParty))],
       ['جهت', r => { const v = ltrDirOf(r); return atbChip(v, v === 'دریافتی' ? 'in' : 'out'); }],
       ['تاریخ', r => atbDate(exact(r, 'تاریخ ارسال') || pick(r,AD.date))],
       ['ابلاغ', r => { const v = notifyLabel(admNotify('letter', r)); return atbChip(v, atbNotifyTone(v)); }],
@@ -346,7 +351,7 @@
       ['عنوان مدرک', r => atbTitle(pick(r,AD.dTitle), (function(){ const fk = String(pick(r,AD.dFloor) || ''); return fk === 'ALL' ? 'کل ساختمان' : fk ? String(fk).split(/\s*[،,]\s*/).map(f => { try{ return floorLabel(f) || f; }catch(e){ return f; } }).join('، ') : ''; })()), 'wide'],
       ['رشته', r => { const D = dsDiscs(pick(r,AD.dDisc)); return D.length ? D.map(d => '<span class="atb-chip">' + esc(d) + '</span>').join(' ') : '<span class="atb-mute">—</span>'; }],
       ['نوع', r => atbTx(pick(r,AD.dType))],
-      ['طراح', r => atbTx(pick(r,AD.dParty))],
+      ['طراح', r => atbPty(pick(r,AD.dParty))],
       ['وضعیت مدرک', r => { const v = dsStOf(r) || exact(r, 'وضعیت مدرک'); return atbChip(v, atbReviewTone(v)); }],
       ['نزد', r => { let h = null; try{ h = dsHolderNow(r); }catch(e){} return h ? '<span class="atb-chip' + (h.days != null && h.days > 14 ? ' bad' : '') + '">' + esc(h.txt || '') + (h.days != null ? ' · ' + toFa(h.days) + ' روز' : '') + '</span>' : '<span class="atb-mute">—</span>'; }],
       ['پیشرفت', r => { const p = dsPct(r); return '<span class="atb-pct"><i style="width:' + p + '%"></i></span><b class="atb-pv">' + toFa(p) + '٪</b>'; }, 'num'],
@@ -360,20 +365,20 @@
     const C = ATB_COLS[k]; if(!C || !rows.length) return '';
     let hot = new Set(); try{ rows.forEach(r => { if(admCardHot(k, r)) hot.add(r); }); }catch(e){}
     const head = '<tr><th class="atb-i">#</th>' + C.map(c => '<th class="' + (c[2] || '') + '">' + c[0] + '</th>').join('') + '</tr>';
-    const body = rows.map((r, i) => {
-      const id = String(pick(r,AD.id) || '');
-      const E = ATB_EDIT[k] || {};
+    const M = ATB_SUM[k], sums = (L, c) => M && M[c] ? (n => n ? '<b class="atb-m">' + esc(arToman(n)) + '</b>' : '')(L.reduce((a, r) => a + M[c](r), 0)) : '';
+    if(k === 'statement'){ try{ stqEnsure(); }catch(e){} }
+    let seq = 0;
+    const rowOf = r => { const i = seq++;
+      const id = String(pick(r,AD.id) || ''), E = ATB_EDIT[k] || {};
       return '<tr class="atb-r' + (hot.has(r) ? ' hot' : '') + '" data-atr="' + esc(id) + '" data-atrk="' + k + '" tabindex="0"><td class="atb-i"><button type="button" class="atb-op" title="باز کردن کارت سند" aria-label="باز کردن کارت"><span>' + toFa(i + 1) + '</span>' + icon('arrow-square-out') + '</button></td>'
         + C.map((c, j) => { let v = ''; try{ v = c[1](r); }catch(e){ v = '<span class="atb-mute">—</span>'; } return '<td class="' + (c[2] || '') + (E[c[0]] ? ' atb-ce' : '') + '"' + (E[c[0]] ? ' data-atc="' + j + '"' : '') + '>' + v + '</td>'; }).join('') + '</tr>';
-    }).join('');
+    };
+    /* صورت وضعیت و قرارداد: هر طرف قرارداد یک سرتیتر با جمع خودش؛ با «بدون گروه» یک فهرست پیوسته */
+    const by = new Map(); if(M && admGrpOf(k) !== 'none') rows.forEach(r => { const p = String(admParty(k, r) || '').trim(); if(!by.has(p)) by.set(p, []); by.get(p).push(r); });
+    const body = by.size > 1 ? Array.from(by.entries()).sort((a, b) => !a[0] - !b[0]).map(([p, L]) => '<tr class="atb-gp"><td class="atb-i"></td>' + C.map((c, j) => j === 0 ? '<td colspan="2"><span class="atb-pt">' + (p ? dqlPic(p, 's') : '') + '<b>' + esc(p || 'بدون طرف قرارداد') + '</b><small>' + toFa(L.length) + ' سند</small></span></td>' : j === 1 ? '' : '<td class="' + (c[2] || '') + '">' + sums(L, c[0]) + '</td>').join('') + '</tr>' + L.map(rowOf).join('')).join('') : rows.map(rowOf).join('');
     /* جمع مبلغ‌ها برای صورت وضعیت و قرارداد */
     let foot = '';
-    if(k === 'statement' || k === 'contract'){
-      const sum = key => rows.reduce((a, r) => a + moneyNum(exact(r, key)), 0);
-      const A = k === 'statement' ? sum('مبلغ صورت وضعیت') : sum('مبلغ قرارداد'), P = sum('مبلغ پرداختی');
-      foot = '<tfoot><tr><td class="atb-i"></td>' + C.map((c, j) => '<td class="' + (c[2] || '') + '">' + (j === 0 ? '<b>جمع ' + toFa(rows.length) + ' مورد</b>'
-        : c[0] === 'مبلغ' ? (A ? '<b class="atb-m">' + esc(arToman(A)) + '</b>' : '') : c[0] === 'پرداختی' ? (P ? '<b class="atb-m">' + esc(arToman(P)) + '</b>' : '') : '') + '</td>').join('') + '</tr></tfoot>';
-    }
+    if(M) foot = '<tfoot><tr><td class="atb-i"></td>' + C.map((c, j) => '<td class="' + (c[2] || '') + '">' + (j === 0 ? '<b>جمع ' + toFa(rows.length) + ' مورد</b>' : sums(rows, c[0])) + '</td>').join('') + '</tr></tfoot>';
     /* سطر ورود سریع (مثل نوشن): همان ستون‌های قابل ویرایش، با Enter ثبت و سطر بعدی آماده */
     const E0 = ATB_EDIT[k] || {};
     const add = '<tr class="atb-add" data-atbadd="' + k + '"><td class="atb-i"><button type="button" class="atb-addb" data-atbaddgo title="ثبت سطر (Enter)">+</button></td>'
@@ -592,12 +597,12 @@
     allQT = setTimeout(() => { allS.q = v; allRender(); const i = document.querySelector('#allBody [data-allq]'); if(i){ i.focus(); try{ i.setSelectionRange(v.length, v.length); }catch(err){} } }, 200);
   });
 
-  /* کارت کامل زیر سطر باز؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
+  /* پنل زیر سطر باز (doc-list.js)؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
   function admBodyFill(body, kind){
     const id = body.dataset.afrbody;
     const hit = (adminAll || []).find(x => (!kind || x.kind === kind) && String(pick(x.row,AD.id)) === String(id));
     const row = hit ? hit.row : (rowMap.get(id, kind) || null);
-    uiPaint(body, row ? '<div class="adm-list-grid">' + admCard(kind, row, true) + '</div>' : '<div class="empty">این مورد یافت نشد.</div>', {open: ADM_PNT.open, own: ADM_PNT.own});
+    uiPaint(body, row ? dqlPanel(kind, row) : '<div class="empty">این مورد یافت نشد.</div>', {open: ADM_PNT.open, own: ADM_PNT.own});
   }
   function wrkOpenFastRow(fr, forceOpen){
     if(!fr) return null;
@@ -608,14 +613,14 @@
     const want = (forceOpen === true) ? true : !wasOpen;
     if(want && !body.innerHTML){ admBodyFill(body, kind); try{ markAlertCards('#adminView'); }catch(e2){} }
     body.classList.toggle('open', want);
-    fr.classList.toggle('open', want);
+    fr.classList.toggle('open', want); { const t = fr.querySelector('.dql-t'); if(t) t.setAttribute('aria-expanded', want); }
     return body;
   }
 
   document.getElementById('adminView').addEventListener('click', e => {
-    /* سطر فهرست سریع: کارت کامل همان مورد زیرش باز می‌شود */
+    /* سطر فهرست: مسیر، مبلغ، فایل و کارهای همان سند زیرش باز می‌شود */
     const fr = e.target.closest('[data-afr]');
-    if(fr && !e.target.closest('.afr-body')){
+    if(fr && !e.target.closest('.dql-x, [data-nudge-to], [data-admdl]')){
       const bd = wrkOpenFastRow(fr);
       /* اگر کارت بازشده پایین‌تر از دید است (گوشی)، صفحه نرم تا سرسطر همان مورد می‌رود */
       if(bd && bd.classList.contains('open')) requestAnimationFrame(() => { try{ if(bd.getBoundingClientRect().top > innerHeight * .62) scrollToSection(fr); }catch(err){} });
@@ -642,9 +647,8 @@
     /* دفتر فنی دسته‌ای است: پرش یعنی رفتن به همان دسته */
     try{ const av = document.getElementById('adminView'); if(av && av.dataset.cat != null && b.closest('#admJumpBar') && /^secAdm/.test(b.dataset.jumpadm)){ admSetCat(b.dataset.jumpadm.replace('secAdm', '')); } }catch(err){}
     /* زیرگروه‌های همین دسته (وضعیت ابلاغ و …): باز می‌شود و صفحه به آن می‌رود */
-    if(t.classList.contains('adm-grp') && !t.classList.contains('open')){
-      t.classList.add('open'); const hd = t.querySelector(':scope > .adm-grp-head'); if(hd) hd.setAttribute('aria-expanded', 'true');
-      const ar = t.querySelector(':scope > .adm-grp-head .grp-ar'); if(ar) ar.textContent = '▴';
+    if(t.classList.contains('dqg') && !t.classList.contains('open')){
+      t.classList.add('open'); const hd = t.querySelector(':scope > .dqg-h'); if(hd) hd.setAttribute('aria-expanded', 'true');
       try{ admGrpOpen.set(t.dataset.grp, true); }catch(err){}
     }
     if(t.classList.contains('adm-sec') && !t.classList.contains('open')){

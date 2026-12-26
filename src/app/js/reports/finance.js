@@ -214,8 +214,8 @@
       const lastOf = (k, L) => sortAdmin(k, L || []).slice().sort((x, y) => String(dayKey(admSentDate(k, y) || pick(y,AD.date) || '')).localeCompare(String(dayKey(admSentDate(k, x) || pick(x,AD.date) || '')))).slice(0, 6).map(r => row(k, r)).join('');
       try{ h += adminChartsHtml(a, 'dcc'); }catch(e){}
       h += blk('secAppr', 'آخرین تأییدها', apH ? '<div class="arx-rs">' + apH + '</div>' : '')
-        + blk('secLastL', 'آخرین نامه‌ها', (a.letters || []).length ? '<div class="adm-fast ar-fast">' + lastOf('letter', a.letters) + '</div>' : '')
-        + blk('secLastD', 'آخرین اسناد طراحی', (a.designs || []).length ? '<div class="adm-fast ar-fast">' + lastOf('design', a.designs) + '</div>' : '');
+        + blk('secLastL', 'آخرین نامه‌ها', (a.letters || []).length ? '<div class="dql-l ar-fast">' + dqlHead('letter') + lastOf('letter', a.letters) + '</div>' : '')
+        + blk('secLastD', 'آخرین اسناد طراحی', (a.designs || []).length ? '<div class="dql-l ar-fast">' + dqlHead('design') + lastOf('design', a.designs) + '</div>' : '');
       /* مقایسهٔ مدت گردش صورت وضعیت و قرارداد (بی‌مبلغ) */
       [['statement', a.statements], ['contract', a.contracts]].forEach(([k, L]) => { const c = (L || []).length ? admCompareHtml(k, L) : '';
         if(c) h += '<details class="ar-cmp" open><summary>' + AR_I.flow + '<b>مدت گردش ' + KIND_LABEL[k] + '</b><span>' + AR_I.chev + '</span></summary>' + c + '</details>'; });
@@ -252,7 +252,7 @@
       const last = list.slice().sort((x, y) => String(dayKey(admSentDate(k, y) || pick(y,AD.date) || '')).localeCompare(String(dayKey(admSentDate(k, x) || pick(x,AD.date) || '')))).slice(0, 8);
       h += '<div class="ar-sg"><div class="ar-sgh"><b>آخرین ' + esc(KIND_LABEL[k] || '') + '‌ها</b><span>' + toFa(last.length) + ' از ' + toFa(list.length) + '</span>'
         + '<button type="button" class="ar-allk" data-hzgo="adm:' + k + '">همه در دفتر فنی ‹</button></div>'
-        + '<div class="adm-fast ar-fast">' + last.map(r => admFastRow(k, r)).join('') + '</div></div>';
+        + '<div class="dql-l ar-fast">' + dqlHead(k) + last.map(r => admFastRow(k, r)).join('') + '</div></div>';
       void byStatus;
       h += '</section>';
     });

@@ -75,8 +75,9 @@ const SCENES = require('./scenes.js');
 (async () => {
   const b = await chromium.launch(); let bad = 0;
   const THEMES = (process.env.OV_THEMES || 'light,dark').split(',');
-  /* چهار حالت (گوشی/دسکتاپ × روشن/تیره) از هم جدا هستند و هم‌زمان سنجیده می‌شوند */
-  await Promise.all(['phone', 'desktop'].flatMap(dev => THEMES.map(async th => {
+  /* چهار حالت (گوشی/دسکتاپ × روشن/تیره) از هم جدا هستند و هم‌زمان سنجیده می‌شوند؛ صحنه‌های هر حالت هم میان دو صفحه تقسیم می‌شود */
+  const PARTS = ONLY ? 1 : 2, JOBS = ['phone', 'desktop'].flatMap(dev => THEMES.flatMap(th => Array.from({length: PARTS}, (_, i) => [dev, th, i])));
+  await Promise.all(JOBS.map(async ([dev, th, part]) => {
     const ctx = await b.newContext(Object.assign(dev === 'phone' ? devices['iPhone 13'] : {viewport: {width: 1440, height: 900}}, {colorScheme: th}));
     /* یک بار بارگذاری برای هر حالت؛ صحنه‌ها پشت سر هم، بعد از هر صحنه پنجره‌های باز بسته می‌شوند */
     const p = await ctx.newPage(); await install(p);
@@ -86,7 +87,7 @@ const SCENES = require('./scenes.js');
     await p.evaluate(t => { document.documentElement.dataset.theme = t; }, th);
     /* OV_CSS: برای سنجیدن خود آزمون (خراب کردن عمدی) */
     if(process.env.OV_CSS) await p.addStyleTag({content: process.env.OV_CSS});
-    for(const [name, fn, sel] of SCENES){
+    for(const [name, fn, sel] of SCENES.filter((_, i) => i % PARTS === part)){
       if(ONLY && name !== ONLY && !(ONLY.endsWith('*') && name.startsWith(ONLY.slice(0, -1)))) continue;
       try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
       await p.waitForTimeout(2400);
@@ -100,6 +101,6 @@ const SCENES = require('./scenes.js');
         document.querySelectorAll('.modal-bg:not([hidden])').forEach(m => { m.hidden = true; }); window.scrollTo(0, 0); });
     }
     await ctx.close();
-  })));
+  }));
   await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

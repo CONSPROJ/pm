@@ -7,7 +7,7 @@
           فاصله‌اش از بالای صفحه نگه داشته می‌شود؛
      و بعد از ساخت دوباره، همه برمی‌گردد و همان مورد دقیقاً سر جای قبلی‌اش
      می‌نشیند و لحظه‌ای برجسته می‌شود. */
-  const KP_TOGGLE = '.tcal, .foldable, .subsec, .adm-grp, .adm-sec, .nf, .tk-cat, .rv[data-id], [data-afr], .tfr-item';
+  const KP_TOGGLE = '.tcal, .foldable, .subsec, .dqg, .adm-sec, .nf, .tk-cat, .rv[data-id], [data-afr], .tfr-item';
   const KP_ARROWS = ':scope > button .tt-arrow, :scope > button .tg-ar, :scope > button .nf-ar, '
     + ':scope > button .eng-ar, :scope > button .ss-ar, :scope > .eng-head .eng-ar, :scope > .subsec-head .ss-ar';
   const KP_VOLATILE = /^(open|on|flash|kp-.+|hot|warm|late|done|has-alert|st-.+|cat-in|open-cat|show|busy|fold-anim)$/;

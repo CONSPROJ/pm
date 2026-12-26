@@ -307,13 +307,13 @@
     const same = n => { if(nameKey(n) === k) return true; try{ return nameKey(ctrCanon(n)) === k; }catch(e){ return false; } };
     try{
       document.querySelectorAll('.ava[data-person]').forEach(a => { if(same(a.dataset.person)) set(a); });
-      document.querySelectorAll('.afr-pav[data-pav]').forEach(a => { if(same(a.dataset.pav)) set(a); });
+      document.querySelectorAll('.dql-av[data-pav]').forEach(a => { if(same(a.dataset.pav)) set(a); });
       document.querySelectorAll('.pk-it[data-v] > .pk-f').forEach(f => { const it = f.parentElement; if(!same(it.dataset.v) || f.querySelector('.pk-ava')) return; f.innerHTML = window.pkPic ? window.pkPic(src) : ''; });
       document.querySelectorAll('[data-hrprof],[data-ktctr],[data-cdxprof],[data-flrctr]').forEach(el => {
         if(!same(el.dataset.hrprof || el.dataset.ktctr || el.dataset.cdxprof || el.dataset.flrctr || '')) return;
         if(el.classList.contains('ava')) set(el);
         el.querySelectorAll('.ava, .cdx-av').forEach(set);
-        const h = el.closest('.adm-pty-h'); if(h){ const ic = h.querySelector('.ap-ic'); if(ic) set(ic); }
+        const h = el.closest('.dqp-h'); if(h){ const ic = h.querySelector('.ap-ic'); if(ic) set(ic); }
       });
     }catch(e){}
   }

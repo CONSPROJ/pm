@@ -277,4 +277,12 @@ const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf
   eq('میز: بعداً با رسیدن روزش برمی‌گردد', P.deskLater({a: '۱۴۰۵/۱۰/۰۵', b: '۱۴۰۵/۱۰/۰۶', c: '۱۴۰۵/۰۹/۰۱', d: 'x'}, T), {b: '۱۴۰۵/۱۰/۰۶'});
   eq('میز: تمام‌شده‌ها بر پایهٔ روز', sh(P.deskDone([{id: 1, date: T}, {id: 2, date: '۱۴۰۵/۰۹/۳۰'}, {id: 3, date: '۱۴۰۵/۰۸/۰۱'}, {id: 4, date: ''}], T)), [['d0', '1'], ['d7', '2'], ['d', '34']]);
   eq('میز: یادآوری هر نفر یک بار', P.deskRemind([x('a', 0, {who: ['الف', 'من']}), x('b', 0, {who: ['الف', 'ب']}), x('c', 0, {who: []})], v => v, 'من').map(r => [r.who, r.items.map(i => i.id).join('')]), [['الف', 'ab'], ['ب', 'b']]); }
+{ const R = await lib('doc-row'), sg = (k, v, o) => R.rowStage(k, v, o);
+  eq('فهرست اسناد: مرحلهٔ صورت وضعیت', ['', 'پیش‌نویس', 'بررسی داخلی', 'بررسی پیمانکار', 'بررسی کارفرما', 'رد شده توسط کارفرما', 'تایید شده', 'پرداخت شده'].map(v => sg('statement', v)), ['td', 'td', 'i', 'p', 'c', 'td', 'pay', 'done']);
+  eq('فهرست اسناد: پرداخت‌شده و کنسل', [sg('statement', 'بررسی داخلی', {paid: true}), sg('statement', 'تایید شده', {cancelled: true})], ['done', '']);
+  eq('فهرست اسناد: مرحلهٔ قرارداد', [sg('contract', ''), sg('contract', 'بررسی داخلی'), sg('contract', 'تایید شده'), sg('contract', 'تایید شده', {ended: true})], ['td', 'rv', 'run', 'end']);
+  eq('فهرست اسناد: مرحلهٔ نقشه', [R.drawingStage('x', {side: 'in'}), R.drawingStage('x', {side: 'cons'}), R.drawingStage('x', {side: 'emp'}), R.drawingStage('x', {side: 'cons', bad: true}), R.drawingStage('x', {side: 'in', final: true}), R.drawingStage('کنسل شده', {})], ['in', 'cons', 'emp', 'fix', 'ok', '']);
+  eq('فهرست اسناد: موعد بند', [[1, -9], [0, -1], [0, 0], [0, 7], [0, 8], [0, null]].map(a => R.minuteStage(...a)), ['done', 'late', 'week', 'week', 'later', 'later']);
+  eq('فهرست اسناد: نوبت', [{mine: 1, stage: 'run'}, {stage: 'run', done: 1}, {done: 1}, {}].map(R.rowTurn), ['me', 'run', 'done', 'other']);
+  eq('فهرست اسناد: فوری‌ترین اول', R.byUrgency([5, null, -3, null, 0].map((l, i) => ({l, i})), x => x.l).map(x => x.i), [2, 4, 0, 1, 3]); }
 heavyRace().then(safeSave).then(() => { console.log('unit: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0); }).catch(e => { console.log(e); process.exit(1); }); })().catch(e => { console.log(e); process.exit(1); });

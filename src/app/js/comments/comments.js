@@ -602,7 +602,7 @@
             + (n ? '<span class="cm-n">' + toFa(n) + '</span>' : '')
             + '</button>'
           : '')
-      + ((o.owner || id)
+      + ((o.owner || id) && !o.noNudge
           ? '<button type="button" class="cm-act" title="' + (o.owner ? 'تلنگر به ' + esc(o.owner) : 'تلنگر') + '" '
             + 'data-nudge-to="' + esc(o.owner) + '" data-nudge-kind="' + esc(target) + '" '
             + 'data-nudge-id="' + esc(id) + '" data-nudge-title="' + esc(itemTitle || '') + '">'

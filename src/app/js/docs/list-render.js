@@ -40,10 +40,9 @@
     const f = e.target.closest && e.target.closest('[data-dsflr]');
     if(f){
       const key = 'design|f:' + f.dataset.dsflr;
-      const el = document.querySelector('.adm-grp[data-grp="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+      const el = document.querySelector('.dqg[data-grp="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
       if(!el) return;
-      el.classList.add('open'); const h = el.querySelector('.adm-grp-head'); if(h) h.setAttribute('aria-expanded', 'true');
-      const ar = el.querySelector('.grp-ar'); if(ar) ar.textContent = '▴';
+      el.classList.add('open'); const h = el.querySelector('.dqg-h'); if(h) h.setAttribute('aria-expanded', 'true');
       try{ admGrpOpen.set(key, true); }catch(err){}
       try{ scrollToSection(el); }catch(err){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
     }
@@ -62,24 +61,7 @@
       const extra = Array.from(m.keys()).filter(v => FLOW.indexOf(v) === -1);
       return FLOW.slice(0, -1).concat(extra, ['']).filter(v => m.has(v)).map(v => [v, m.get(v)]);
     };
-    const narrowing = !!(qAdmin || elVal('fAdmOwner') || elVal('fAdmParty') || elVal('fAdmNotify'));
-    const grpHtml = (key, meta, list, inner, sub) => {
-      /* در نمای کارتی پیش‌فرض بسته است؛ در فهرست سریع باز، چون همان
-         «همه را یک‌جا ببینم» دلیلِ وجودِ این نماست. زیرپنجره‌های وضعیت
-         بررسی پیش‌فرض بازند تا یک لایه کلیکِ اضافه نسازند. */
-      const open = (sub || narrowing || admView === 'fast' || admView === 'table')
-        ? (admGrpOpen.get(key) !== false)
-        : (admGrpOpen.get(key) === true);
-      return '<div class="adm-grp' + (sub ? ' adm-sub' : '') + ' g-' + meta.c + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
-        + '<button type="button" class="adm-grp-head" aria-expanded="' + open + '">'
-        +   (meta.av ? '<span class="ap-ic ava g-av">' + (function(){ try{ return ctrAvaIn(meta.av); }catch(e){ return esc(initialsOf(meta.av)); } })() + '</span>' : '<i class="gd" aria-hidden="true"></i>')
-        +   '<span class="g-tx"><b>' + esc(meta.t) + '</b></span>'
-        +   '<span class="gn">' + toFa(list.length) + ' مورد</span>'
-        +   '<span class="grp-ar" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>'
-        + '</button>'
-        + '<div class="adm-grp-body">' + inner + '</div>'
-        + '</div>';
-    };
+    const grpHtml = (key, meta, list, inner, sub) => dqgHtml(kind, key, meta, list, inner, sub);
     /* لایهٔ اصلی همیشه وضعیت ابلاغ است (درون‌سازمانی، برون‌سازمانی …).
        در صورت وضعیت، قرارداد و نامه، داخل هر کدام زیرپنجره‌های «وضعیت
        بررسی» می‌آیند و داخل آن‌ها طرف قرارداد. */
@@ -118,8 +100,8 @@
         const fp = faParts(m.meet);
         const tone = closed ? 'ok' : (m.hot ? 'bad' : (m.late ? 'warn' : 'info'));
         const pct = all ? Math.round(m.done / all * 100) : 0;
-        return '<div class="adm-grp mtg g-' + tone + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
-          + '<button type="button" class="adm-grp-head mtg-h" aria-expanded="' + open + '">'
+        return '<div class="dqg mtg g-' + tone + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
+          + '<button type="button" class="dqg-h mtg-h" aria-expanded="' + open + '">'
           +   '<span class="mtg-d">' + (fp ? '<b>' + toFa(fp[2]) + '</b><u>' + MN[fp[1] - 1] + '</u>' : '<b>—</b>') + '</span>'
           +   '<span class="mtg-t"><b>' + esc(m.subj) + '</b>'
           +     '<small>' + toFa(all) + ' بند' + (m.done ? ' · <em class="ok">' + toFa(m.done) + ' انجام شد</em>' : '') + (m.late ? ' · <em class="bad">' + toFa(m.late) + ' معوق</em>' : '') + (closed ? ' · <em class="ok">بسته شد</em>' : '') + '</small>'
@@ -128,7 +110,7 @@
                 return '<span class="mtg-who" title="' + esc((m.att.length ? 'حاضران: ' : 'مسئولان: ') + P.join('، ')) + '">' + (m.att.length ? '<small class="mtg-wl">حاضران</small>' : '')
                   + P.slice(0, N).map(n2 => avatarHtml(n2, 'mtg-ava', true)).join('') + (P.length > N ? '<i>+' + toFa(P.length - N) + '</i>' : '') + '</span>'; })()
           + '</button>'
-          + '<div class="adm-grp-body">' + bodyHtml(m.l) + '</div></div>';
+          + '<div class="dqg-b">' + bodyHtml(m.l) + '</div></div>';
       }).join('');
     }
     /* سند طراحی: دسته‌ها بر اساس این‌که سند الان دست کیست، یا به تفکیک طبقه */
@@ -143,8 +125,8 @@
           .map(([pn, l]) => {
             /* همان شکل «به تفکیک طرف» بقیهٔ اسناد: عکس، نام (پرونده) و شمار */
             const none = pn === 'بدون طراح';
-            return '<div class="adm-pty">'
-              + '<div class="adm-pty-h"><span class="ap-ic ava">' + (none ? '—' : ctrAvaIn(pn)) + '</span>'
+            return '<div class="dqp">'
+              + '<div class="dqp-h"><span class="ap-ic ava">' + (none ? '—' : ctrAvaIn(pn)) + '</span>'
               +   (none ? '<b>' + pn + '</b>' : '<button type="button" class="ap-n" data-hrprof="' + esc(pn) + '" title="پروندهٔ ' + esc(pn) + '">' + esc(pn) + '</button>')
               +   '<u>' + toFa(l.length) + ' مورد</u></div>'
               + bodyHtml(l) + '</div>';
@@ -227,8 +209,8 @@
     return Array.from(byP.entries())
       .sort((a, b) => (a[0] === 'بدون طرف قرارداد') - (b[0] === 'بدون طرف قرارداد') || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'))
       .map(([p, rows]) =>
-        '<div class="adm-pty">'
-        + '<div class="adm-pty-h"><span class="ap-ic ava">' + (p === 'بدون طرف قرارداد' ? '—' : ctrAvaIn(p)) + '</span>'
+        '<div class="dqp">'
+        + '<div class="dqp-h"><span class="ap-ic ava">' + (p === 'بدون طرف قرارداد' ? '—' : ctrAvaIn(p)) + '</span>'
         +   (p === 'بدون طرف قرارداد' ? '<b>' + p + '</b>'
               : '<button type="button" class="ap-n" data-hrprof="' + esc(p) + '" title="پروندهٔ ' + esc(p) + '">' + esc(p) + '</button>')
         +   '<u>' + toFa(rows.length) + ' مورد</u></div>'
@@ -252,16 +234,15 @@
   });
 
   document.addEventListener('click', e => {
-    const h = e.target.closest('.adm-grp > .adm-grp-head');
+    const h = e.target.closest('.dqg > .dqg-h');
     if(!h) return;
     if(h.parentElement.classList.contains('mtg')) return;   /* سرتیتر صورتجلسه باز/بسته نمی‌شود */
     const g = h.parentElement;
     if(e.target.closest('.g-alert')){
       g.classList.add('open');
       h.setAttribute('aria-expanded', 'true');
-      const a0 = h.querySelector('.grp-ar'); if(a0) a0.textContent = '▴';
       admGrpOpen.set(g.dataset.grp, true);
-      const f = g.querySelector('.adm-grp-body .nudge-flag');
+      const f = g.querySelector('.dqg-b .nudge-flag');
       const card = f && (f.closest('.rv, .band-line') || f);
       if(card){
         setTimeout(() => {
@@ -274,7 +255,6 @@
     }
     const open = g.classList.toggle('open');
     h.setAttribute('aria-expanded', String(open));
-    const ar = h.querySelector('.grp-ar'); if(ar) ar.textContent = open ? '▴' : '▾';
     admGrpOpen.set(g.dataset.grp, open);
   });
 
@@ -289,15 +269,11 @@
   /* صف بررسی بخش */
   const ADM_RQ_OPEN = new Set(); try{ JSON.parse(localStorage.getItem(pjLs('admRqOpen')) || '[]').forEach(x => ADM_RQ_OPEN.add(x)); }catch(e){}
   function admRqHtml(k){
-    const me = nameKey(activeUserName() || ''), today = toEn(todayShamsi()), R = [];
+    const today = toEn(todayShamsi()), R = [];
     const ibT = {statement: 'statement', contract: 'contract', letter: 'letter', design: 'design'}[k];
     if(ibT && window.ibQueueOf) (window.ibQueueOf(ibT) || []).forEach(o => { if(ibT === 'design' && !Array.isArray(o.docs)) return;
       const d = String(o.at || '').slice(0, 10), age = d ? daysSince(d) : null;
       R.push({t: ibT === 'design' ? 'ترنسمیتال ' + (o.no || '') + (o.ti ? ' — ' + o.ti : '') : (o.ti || o.no || (KIND_ONE(k) + ' دریافتی')), sub: [o.party || o.by, ibT === 'design' ? toFa(o.docs.length) + ' مدرک' : 'دریافتی مکاتبات'].filter(Boolean).join(' · '), age, late: o.due && toEn(normDate(o.due) || o.due) < today, act: 'ib', id: o.id, tag: ibT === 'design' ? 'ترنسمیتال' : 'دریافتی'}); });
-    if(k === 'statement' || k === 'contract') (adminAll || []).forEach(x => { if(x.kind !== k) return; const r = x.row, st = String(pick(r,AD.review) || '');
-      if(st !== 'بررسی داخلی') return; let mine = false; try{ mine = reviewersOf(r).some(n => nameKey(n) === me) && !reviewersDoneOf(r).has(me); }catch(e){} if(!mine) return;
-      let age = null; try{ age = rvInternalDays(r); }catch(e){}
-      R.push({t: (KIND_ONE(k) + ' ' + toFa(pick(r, k === 'statement' ? AD.sNo : AD.cNo) || '')) + ' — ' + (k === 'statement' ? (pick(r,AD.sName) || pick(r,AD.sParty) || '') : (pick(r,AD.cTitle) || '')), sub: String(admParty(k, r) || ''), age, late: age != null && age > 7, act: 'doc', id: String(pick(r,AD.id)), tag: st === 'رد داخلی' ? 'رد داخلی' : 'بررسی داخلی'}); });
     if(!R.length) return '';
     R.sort((a, b) => (b.late - a.late) || ((b.age || 0) - (a.age || 0)));
     const open = ADM_RQ_OPEN.has(k), L = open ? R : R.slice(0, 3);
@@ -308,12 +284,11 @@
   }
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rqtg], [data-rqact]'); if(!t) return; e.preventDefault(); e.stopPropagation();
     if(t.dataset.rqtg){ const k = t.dataset.rqtg; if(ADM_RQ_OPEN.has(k)) ADM_RQ_OPEN.delete(k); else ADM_RQ_OPEN.add(k); try{ localStorage.setItem(pjLs('admRqOpen'), JSON.stringify(Array.from(ADM_RQ_OPEN))); }catch(er){} const h = document.getElementById('admRq-' + k); if(h) h.innerHTML = admRqHtml(k); return; }
-    if(t.dataset.rqact === 'ib'){ try{ window.ibOpenAny(t.dataset.rqid); }catch(er){} return; }
-    try{ gotoAdminItem(t.dataset.rqk, t.dataset.rqid); }catch(er){} }, true);
+    try{ window.ibOpenAny(t.dataset.rqid); }catch(er){} }, true);
   /* رسیدن دادهٔ تازه (مثلاً رسیدگی صورت وضعیت‌ها چند صد میلی‌ثانیه بعد از باز شدن) کل فهرست را از نو نمی‌سازد؛ همان html یعنی هیچ کاری */
   function admSetHtml(box, html){ if(uiPainted(box, html)) uiFresh(box, ADM_PNT); else uiPaint(box, html, ADM_PNT); }
   /* کارت و گروهی که کاربر باز کرده باز می‌ماند و محتوای کارت باز از دادهٔ تازه درجا به‌روز می‌شود */
-  const ADM_PNT = {open: '.afr, .afr-body, .adm-grp, .foldable, .subsec, .rv', lazy: '.afr-body', own: '.cm-panel, .cm-open',
+  const ADM_PNT = {open: '.dql, .dql-x, .dqg, .foldable, .subsec, .rv', lazy: '.dql-x', own: '.cm-panel, .cm-open',
     refresh: b => { if(!b.classList.contains('open')){ b.replaceChildren(); return; } admBodyFill(b, admKindOfBody(b)); }};
   const admKindOfBody = b => { const p = b.previousElementSibling; return p && p.dataset.afr != null ? p.dataset.afrkind || '' : ''; };
   function renderAdminListIn(items){
@@ -458,15 +433,17 @@
         admSetHtml(box, admTableHtml(k, rows));
         return;
       }
+      /* فهرست: سرستون یک بار بالای همهٔ گروه‌ها */
+      const put = h => admSetHtml(box, (admView === 'fast' ? dqlHead(k) : '') + h);
       // صورتجلسه: هر جلسه یک پنجره، بندها داخلش
       if(k === 'minute'){
         if(grp === 'none'){
-          admSetHtml(box, '<div class="adm-fast">' + rows.map(row => admFastRow('minute', row)).join('') + '</div>');
+          put('<div class="dql-l">' + rows.map(row => admFastRow('minute', row)).join('') + '</div>');
           return;
         }
         if(admView === 'fast'){
           /* هر جلسه یک کارت با خلاصه و پیشرفت؛ بندها زیرش به ترتیب ردیف */
-          admSetHtml(box, admGroupsHtml('minute', rows, items => '<div class="adm-fast">' + items.map(row => admFastRow('minute', row)).join('') + '</div>'));
+          put(admGroupsHtml('minute', rows, items => '<div class="dql-l">' + items.map(row => admFastRow('minute', row)).join('') + '</div>'));
           return;
         }
         const byMeet = new Map();
@@ -475,7 +452,7 @@
           if(!byMeet.has(mid)) byMeet.set(mid, []);
           byMeet.get(mid).push(row);
         });
-        admSetHtml(box, Array.from(byMeet.values()).map(items => minuteCard(items)).join(''));
+        put(Array.from(byMeet.values()).map(items => minuteCard(items)).join(''));
         return;
       }
 
@@ -509,14 +486,14 @@
         let E = null; try{ if(k === 'contract') E = cctEndOf(row); }catch(e){}
         /* الحاقیه‌ها/نسخه‌ها بسته‌اند؛ با دکمهٔ «N الحاقیه» باز می‌شوند */
         const gk = k + ':' + String(pick(row,AD.id) || ''), op = (window.__afrAddOpen || (window.__afrAddOpen = new Set())).has(gk);
-        const tgl = t => '<button type="button" class="afr-adt" data-afradt="' + esc(gk) + '" aria-expanded="' + op + '"><b>' + t + '</b><i aria-hidden="true">▾</i></button>';
-        if(k === 'statement') return '<div class="afr-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
-          + '<div class="afr-adds"><div class="afr-adh">' + tgl(toFa(ad.length) + ' نسخهٔ قبلی') + '</div>'
-          + '<div class="afr-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="afr ', 'class="afr afr-add ')).join('') + '</div></div></div>';
-        return '<div class="afr-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
-          + '<div class="afr-adds"><div class="afr-adh">' + tgl(toFa(ad.length) + ' الحاقیه') + (E && E.end ? '<span>اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' (الحاقیه ' + esc(toFa(E.by)) + ')' : '') + '</span>' : '')
-          + ((function(){ try{ return canEditAdm(k, row); }catch(e){ return false; } })() ? '<button type="button" class="afr-addend" data-ctaddend="' + esc(pick(row,AD.id)) + '">+ الحاقیهٔ تازه</button>' : '') + '</div>'
-          + '<div class="afr-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="afr ', 'class="afr afr-add ')).join('') + '</div></div></div>';
+        const tgl = t => '<button type="button" class="dql-adt" data-afradt="' + esc(gk) + '" aria-expanded="' + op + '">' + icon('caret-down') + '<b>' + t + '</b></button>';
+        if(k === 'statement') return '<div class="dql-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
+          + '<div class="dql-ad"><div class="dql-adh">' + tgl(toFa(ad.length) + ' نسخهٔ قبلی') + '</div>'
+          + '<div class="dql-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="dql ', 'class="dql dql-add ')).join('') + '</div></div></div>';
+        return '<div class="dql-cg' + (op ? ' op' : '') + '">' + admFastRow(k, row)
+          + '<div class="dql-ad"><div class="dql-adh">' + tgl(toFa(ad.length) + ' الحاقیه') + (E && E.end ? '<span>اتمام مؤثر ' + esc(toFa(E.end)) + (E.by ? ' (الحاقیه ' + esc(toFa(E.by)) + ')' : '') + '</span>' : '')
+          + ((function(){ try{ return canEditAdm(k, row); }catch(e){ return false; } })() ? '<button type="button" class="dql-adn" data-ctaddend="' + esc(pick(row,AD.id)) + '">+ الحاقیهٔ تازه</button>' : '') + '</div>'
+          + '<div class="dql-adl">' + ad.map(a2 => admFastRow(k, a2).replace('class="dql ', 'class="dql dql-add ')).join('') + '</div></div></div>';
       };
       // در قرارداد و نامه، زیر نام هر فرد بر اساس شمارهٔ سند هم تیتر می‌خورد
       /* زیرگروه انتخابی، بعد همان بدنهٔ قبلی */
@@ -551,19 +528,20 @@
 
       /* بدون گروه: یک فهرست پیوسته به همان ترتیب انتخابی */
       if(grp === 'none'){
-        admSetHtml(box, subK !== 'none' ? bodyHtml(rows) : admView === 'fast'
+        put(subK !== 'none' ? bodyHtml(rows) : admView === 'fast'
           ? admFastList(rows, fastOf)
           : '<div class="adm-list-grid">' + rows.flatMap(row => [row].concat(cAdds.get(row) || [])).map(row => admCard(k, row, true)).join('') + '</div>');
         return;
       }
-      if(grp === 'party' && k !== 'design'){ admSetHtml(box, admByPartyHtml(k, rows, bodyHtml, true)); return; }
+      if(grp === 'turn'){ put(dqlTurnHtml(k, rows, bodyHtml)); return; }
+      if(grp === 'party' && k !== 'design'){ put(admByPartyHtml(k, rows, bodyHtml, true)); return; }
       if(k === 'design') dsGrpMode = grp;
       /* زیرپنجره‌ها بر اساس وضعیت ابلاغ، به ترتیب مسیر کار:
          در حال تنظیم ← درون‌سازمانی ← برون‌سازمانی ← بن‌بست ← بدون وضعیت.
          داخل هر زیرپنجره همان ترتیب انتخابی می‌ماند. */
-      admSetHtml(box, admGroupsHtml(k, rows, bodyHtml));
+      put(admGroupsHtml(k, rows, bodyHtml));
     });
-    /* صف بررسی هر بخش اسناد — آنچه منتظر اقدام من است: دریافتی‌های مکاتبات، بررسی داخلیِ تأییدنشده، ترنسمیتال‌ها */
+    /* صف بررسی هر بخش اسناد — دریافتی‌های مکاتبات و ترنسمیتال‌ها که هنوز سند فهرست نشده‌اند؛ خود اسناد در گروه «نوبت شما» می‌آیند */
     try{ ADM_ORDER.forEach(k => { const lb = document.getElementById('admList-' + k); if(!lb || !lb.parentNode) return;
         let host = document.getElementById('admRq-' + k); if(!host){ host = document.createElement('div'); host.id = 'admRq-' + k; host.className = 'adm-rq'; }
         const anchor = (k === 'letter' && document.getElementById('ltrSegHost')) || lb; if(host.nextElementSibling !== anchor) anchor.parentNode.insertBefore(host, anchor);
@@ -643,7 +621,7 @@
 
   /* فیلترهای سریع اسناد (همیشه پیدا، بالای فهرست): همه، باز، نیاز به توجه، بحرانی، منتظر من، تمام‌شده + بازهٔ تاریخ.
      معیارها همان هشدار و وضعیت کارت‌ها (admCardAlert، admCardHot، admDoneState) است، نه قاعدهٔ تازه. */
-  const AQ = {f: '', from: '', to: '', st: '', amin: 0, amax: 0};
+  const AQ = {f: '', from: '', to: '', st: '', amin: 0, amax: 0, sk: '', sg: '', who: ''};   /* sk، sg، who: دسته، مرحله و نامی که در نوار بالای فهرست انتخاب شده (doc-list.js) */
   const AQ_ST = ['در حال تنظیم', 'بررسی داخلی', 'رد داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'رد پیمانکار', 'تأیید پیمانکار', 'بررسی کارفرما', 'رد کارفرما', 'تایید شده', 'پرداخت شده'];
   /* فیلترهای پیشرفته در پنل «فیلتر دفتر فنی»: مرحلهٔ رسیدگی و بازهٔ مبلغ (صورت وضعیت و قرارداد) */
   function aqExtraEnsure(){ const F = document.getElementById('admTabFilters'); if(!F || F.querySelector('[data-aqst]')) return; const rs = F.querySelector('#fAdmReset');
@@ -661,14 +639,14 @@
   const aqDateOf = x => { const r = admEff(x.kind, x.row); const v = exact(r, 'تاریخ ارسال') || exact(r, 'تاریخ') || exact(r, 'تاریخ جلسه') || ''; return normDate(v) || ''; };
   /* وضعیت هر سند در یک دور فیلتر/شمارش فقط یک بار حساب می‌شود */
   let aqMemo = null, aqMemoT = 0;
-  function aqOk(x, f){ const k = x.kind, r = admEff(x.kind, x.row); let me = ''; try{ me = nameKey(activeUserName()); }catch(e){}
+  function aqOk(x, f){ const k = x.kind, r = admEff(x.kind, x.row);
     if(!aqMemo || Date.now() - aqMemoT > 400){ aqMemo = new Map(); aqMemoT = Date.now(); setTimeout(() => { aqMemo = null; }, 0); }
     let M = aqMemo.get(r); if(!M){ M = {}; aqMemo.set(r, M); }
     const done = M.d != null ? M.d : (M.d = (() => { try{ return admDoneState(k, r).cls === 'ok'; }catch(e){ return false; } })());
     if(f === 'open') return !done; if(f === 'done') return done;
     if(f === 'alert'){ if(done) return false; return M.a != null ? M.a : (M.a = (() => { try{ return !!admCardAlert(k, r); }catch(e){ return false; } })()); }
     if(f === 'hot'){ if(done) return false; return M.h != null ? M.h : (M.h = (() => { try{ return !!admCardHot(k, r); }catch(e){ return false; } })()); }
-    if(f === 'mine'){ if(done) return false; try{ if(nameKey(String(pick(r, AD_OWNER[k] || ['مسئول']) || '')) === me) return true; }catch(e){} try{ return reviewersOf(r).some(n => nameKey(n) === me); }catch(e){ return false; } }
+    if(f === 'mine') return !done && dqlInfo(k, x.row).mine;   /* همان قاعدهٔ گروه «نوبت شما» (doc-list.js) */
     return true; }
   function aqDateOk(x){ if(!AQ.from && !AQ.to) return true; const d = aqDateOf(x); if(!d) return false; return (!AQ.from || d >= AQ.from) && (!AQ.to || d <= AQ.to); }
   function aqPaint(base){ try{ const X = document.querySelector('#adminView > .adm-xwrap'), F = document.querySelector('#adminView .adm-srch .ftb'); if(X && F) F.appendChild(X); }catch(e){}
@@ -678,7 +656,7 @@
     let bar = document.getElementById('admQuick'); const vb = document.getElementById('admViewBar'); if(!vb) return;
     if(!bar){ bar = document.createElement('div'); bar.id = 'admQuick'; bar.className = 'aq'; }
     /* هر دسته بدنهٔ خودش را دارد و نوار نما بین آن‌ها جابه‌جا می‌شود؛ جست‌وجو و فیلتر سریع همیشه همراه نوار نما در دستهٔ فعلی */
-    if(bar.nextElementSibling !== vb) vb.parentNode.insertBefore(bar, vb);
+    if(bar.nextElementSibling !== vb) vb.parentNode.insertBefore(bar, vb); { const tp = document.getElementById('dqlTop'); if(tp && tp.nextElementSibling !== bar) bar.before(tp); }
     try{ const SB = document.querySelector('#adminView .adm-srch'), C = vb.parentNode; if(SB && C.firstElementChild !== SB) C.prepend(SB);
       /* «ثبت تازه» دکمهٔ اصلی در همین نوار؛ فرم فقط وقتی باز است دیده می‌شود */
       const nf = C.querySelector(':scope > .nf'), F = SB && SB.querySelector('.ftb'); let nb = document.getElementById('admNewBtn');
@@ -689,7 +667,7 @@
         if(!F.contains(vbb)) F.appendChild(vbb); /* گروه ابزار (.ut) آن را کنار فیلتر می‌برد */ if(nb.parentNode === F && F.lastElementChild !== nb) F.appendChild(nb);
         let ck = ''; try{ ck = admCat || ''; }catch(e){} const lb = nf ? String((nf.querySelector('.nf-toggle b') || {}).textContent || '').replace(/\?/g, '').trim() : ''; nb.hidden = !nf || !!(ck && window.docNewOk && !window.docNewOk(ck)); const h = '<span>+</span>' + esc(lb || 'ثبت تازه'); if(nb.__h !== h){ nb.innerHTML = h; nb.__h = h; } } }catch(e){}
     if(!base) return;
-    let cat = ''; try{ cat = admCat || ''; }catch(e){} const B = base.filter(x => !cat || x.kind === cat);
+    let cat = ''; try{ cat = admCat || ''; }catch(e){} const B = base.filter(x => !cat || x.kind === cat); dqlTopPaint(cat, B);
     let M = bar.querySelector(':scope > .aq-main'); if(!M){ bar.innerHTML = '<div class="aq-main"></div><div class="aq-side"></div>'; M = bar.firstChild; }
     uiPaint(M, '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
       /* بازهٔ تاریخ به پنل فیلتر رفت تا بالای فهرست خلوت بماند؛ اینجا فقط یادآور بازهٔ فعال */
@@ -697,7 +675,7 @@
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
       + (function(){ try{ if(!(cat in ADM_SUB_OPTS)) return ''; const v = admSubOf(cat); if(v === 'none') return ''; const o = ADM_SUB_OPTS[cat].find(x => x[0] === v);
           return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن زیرگروه" aria-label="برداشتن زیرگروه ' + esc(o ? o[1] : '') + '"><span>زیرگروه: <b>' + esc(o ? o[1] : v) + '</b></span>' + icon('x') + '</button>'; }catch(e){ return ''; } })()
-      + (AQ.f || AQ.from || AQ.to ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
+      + (AQ.f || AQ.from || AQ.to || dqlOn(cat) ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
     try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });
   /* نوار پرش شناور دسکتاپ: وقتی نوار دسته‌ها بالای صفحه دیده نمی‌شود (اسکرول یا چیدمان)، وسط ستون اسناد */
@@ -728,7 +706,7 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqsubx]'); if(!b) return; e.preventDefault();
     const ss = document.getElementById('admSubSel'); if(ss){ ss.value = 'none'; ss.dispatchEvent(new Event('change', {bubbles: true})); } });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqf], [data-aqx]'); if(!b) return; e.preventDefault();
-    if(b.dataset.aqx){ AQ.f = ''; AQ.from = ''; AQ.to = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
+    if(b.dataset.aqx){ AQ.f = ''; AQ.from = ''; AQ.to = ''; AQ.sg = ''; AQ.who = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
   document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-aqd]'); if(!i) return; AQ[i.dataset.aqd] = normDate(i.value) || ''; applyAdminFilters(); });
   /* شمار اسناد با همان معیار فیلترهای سریع (برای صفحهٔ آغاز اسناد و سربرگ هر بخش) */
   window.dsCount = (f, k) => { let n = 0; admColl(adminAll || []).forEach(x => { if(x && x.row && (!k || x.kind === k) && aqOk(x, f)) n++; }); return n; };
@@ -742,7 +720,7 @@
     const base0 = admOwnerFilter(adminFilters.apply(adminAll)).filter(aqAdvOk);
     try{ markDrawer('admTabDrawer', n + (AQ.st ? 1 : 0) + (AQ.amin || AQ.amax ? 1 : 0) + (AQ.from || AQ.to ? 1 : 0)); }catch(e){}
     try{ aqPaint(base0); }catch(e){}
-    const base = base0.filter(x => aqOk(x, AQ.f) && aqDateOk(x));
+    const base = base0.filter(x => aqOk(x, AQ.f) && aqDateOk(x) && dqlOk(x));
     renderAdminList(base.filter(x => rowMatches([
       pick(x.row,AD.sName), pick(x.row,AD.cTitle),
       pick(x.row,AD.mSubject), pick(x.row,AD.lSubject), pick(x.row,AD.dTitle), pick(x.row,AD.dDisc),

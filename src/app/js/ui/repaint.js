@@ -21,7 +21,7 @@
   function pntAdopt(o, n){ const l = pntLive.get(o); if(l){ pntLive.set(n, l); if(pntSrc.get(l) === o) pntSrc.set(l, n); }
     for(let a = o.firstChild, b = n.firstChild; a && b; a = a.nextSibling, b = b.nextSibling) pntAdopt(a, b); }
   /* مهمان: عنصری که کد دیگری افزوده و باید بماند — data-uikeep (مثل کارت «کارگر تازه»ی نیمه‌نوشته) و دکمه‌هایی که موتور نوار ابزار (ui/share.js) می‌گذارد */
-  const PNT_GUEST = '[data-uikeep], .ft-ic, .ut, .us-own, .uf-btn, .uv-btn, .uf-tk, .uf-bar, .uv-al, .cb-more, .afr-hdr, .afr-hdw';
+  const PNT_GUEST = '[data-uikeep], .ft-ic, .ut, .us-own, .uf-btn, .uv-btn, .uf-tk, .uf-bar, .uv-al, .cb-more';
   const pntGuest = l => l && l.nodeType === 1 && !pntSrc.has(l) && l.matches(PNT_GUEST);
   const pntSkip = l => { while(pntGuest(l)) l = l.nextSibling; return l; };
   const pntKidsOk = (S, l) => { let a = S.firstChild, b = pntSkip(l.firstChild);

@@ -79,7 +79,7 @@
       if(el.__ca || el.classList.contains('ava') || el.closest('.ava, .ct-ava, svg') || el.querySelector('.ava, img, svg')) { el.__ca = 1; return; }
       el.__ca = 1; const n = nm(el); if(!n || n.length < 2) return;
       /* جایی که خودش عکس دارد (سرتیتر کارت، ردیف پرونده، چارت سازمانی) دوباره اضافه نمی‌شود */
-      const box = el.closest('.hr-head, .hv2, li, .cdx-r, .ogc-n, .ogl-n, .mc-head, .ktc-it, .pp-it, .ms-pt, .adm-pty-h');
+      const box = el.closest('.hr-head, .hv2, li, .cdx-r, .ogc-n, .ogl-n, .mc-head, .ktc-it, .pp-it, .ms-pt, .dqp-h');
       if(box && box.querySelector('.ava, .cdx-av, .ap-ic')) return;
       const par = el.parentElement; if(par && par.querySelector(':scope > .ava, :scope > span > .ava, :scope > .ct-ava')) return;
       let tg = null;

@@ -508,16 +508,15 @@
           try{ tfrToggle(n, true); }catch(e){}
         }
         /* سطر سند باز می‌شود تا کارت زیرش دیده شود */
-        if(n.classList.contains('afr')) wrkOpenFastRow(n, true);
-        if(n.classList.contains('adm-fast')){
+        if(n.classList.contains('dql')) wrkOpenFastRow(n, true);
+        if(n.classList.contains('dql-l')){
           const holder = n.parentElement;
-          if(holder && holder.classList.contains('adm-grp')) holder.classList.add('open');
+          if(holder && holder.classList.contains('dqg')) holder.classList.add('open');
         }
-        if(n.classList.contains('adm-grp') && !n.classList.contains('open')){
+        if(n.classList.contains('dqg') && !n.classList.contains('open')){
           n.classList.add('open');
-          const hg = n.querySelector('.adm-grp-head');
+          const hg = n.querySelector('.dqg-h');
           if(hg) hg.setAttribute('aria-expanded', 'true');
-          const ag = n.querySelector('.grp-ar'); if(ag) ag.textContent = '▴';
           try{ admGrpOpen.set(n.dataset.grp, true); }catch(e){}
         }
       }

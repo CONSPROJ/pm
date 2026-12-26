@@ -2,7 +2,7 @@
      برای صورت وضعیتی که قراردادش در «متره و برآورد» صورت وضعیت متره دارد: مبلغ درخواستی با
      مبلغ متره‌شدهٔ «تا کنون» (همان شماره، وگرنه آخرین) مقایسه می‌شود؛ بیش از ۳٪ بالاتر = هشدار. */
   const STQ = {t: 0};
-  function stqEnsure(){ if(STQ.t && Date.now() - STQ.t < 300000) return; STQ.t = Date.now(); try{ mqEnsure().then(() => { try{ if(typeof applyAdminFilters !== 'function' || !document.querySelector('#admList-statement .afr')) return;
+  function stqEnsure(){ if(STQ.t && Date.now() - STQ.t < 300000) return; STQ.t = Date.now(); try{ mqEnsure().then(() => { try{ if(typeof applyAdminFilters !== 'function' || !document.querySelector('#admList-statement .dql')) return;
       /* بازسازی کامل فهرست مدارک (روی اندروید ~۷۰۰ms) فقط وقتی برچسب «بیش از مقادیر» واقعاً روی صورت‌وضعیتی می‌نشیند */
       let need = true; try{ need = (adminAll || []).some(x => x && x.kind === 'statement' && x.row && !isPaid(x.row) && (stqOf(x.row) || {}).over); }catch(e){ need = true; }
       if(need) applyAdminFilters(); }catch(e){} }); }catch(e){} }

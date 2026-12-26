@@ -34,6 +34,7 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # registers: دفترهای کارگاهی از ثبت تا رد با دلیل، ارسال دوباره و تأیید؛ خبر به ثبت‌کننده، «منتظر شما» از همان ورود و برگشت گوشی
 # desk: پیشرفت فیزیکی از شروع خودکار تا ثبت درصد هر محل، همهٔ پروژه‌ها و مرخصی
 # task: کارت فعالیت؛ شروع، درصد، مانع، نظر، پایان، برگشت و تأیید واقعاً ثبت شود، کارت همان لحظه عوض شود و جای خود را نگه دارد
+# doclist: فهرست اسناد؛ ستون‌ها دقیقاً زیر سرستون، ردیف‌ها هم‌ارتفاع، عکس پیمانکار و مسئول، نوار مرحله‌ها، باز شدن ردیف در همان جا، جدول و گوشی
 # machine: ماشین‌آلات؛ دستگاه تازه، کارکرد، خرابی و تعمیر، هزینه، مدرک و تحویل از روی کارت دستگاه
 # owner: کارت مالک؛ واحد، قسط و پرداخت، انتخاب مصالح با رفت‌وبرگشت مالک و تیم، و ندیدن حساب مالک دیگر
 # review: میز رسیدگی (کارت‌های فعالیت)؛ تأیید و برگرداندن با رفتن به مورد بعدی، «بعداً»، یادآوری گروهی، انتخاب چندتایی، برگشت گوشی
@@ -51,7 +52,7 @@ run idle & A=$!; run excel & B=$!; run phase & C=$!; run console & D=$!; wait $A
 run login & A=$!; run team & B=$!; run roles & C=$!; run registers & D=$!; run task & E=$!; wait $A $B $C $D $E
 run machine & A=$!; run owner & B=$!; run review & C=$!; wait $A $B $C
 run motion
-run overlap
+run overlap & A=$!; run doclist & B=$!; wait $A $B
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task machine owner review motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist machine owner review motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

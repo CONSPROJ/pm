@@ -489,7 +489,7 @@
     const st = {on: false, sel: new Map()};
     const bar = () => document.getElementById('admSelBar');
     const isA = () => { try{ return canAny('adm.bulk'); }catch(e){ return false; } };
-    const RSEL = '#adminView .rv[data-scope="admin"][data-id][data-target], #adminView .afr[data-id][data-afrkind]';
+    const RSEL = '#adminView .rv[data-scope="admin"][data-id][data-target], #adminView .dql[data-id][data-afrkind]';
     const tOf = r => r.dataset.target || r.dataset.afrkind;
     const rows = () => Array.from(document.querySelectorAll(RSEL)).filter(r => r.offsetParent);
     /* ۸۷۱: «انتخاب چند مورد» یک گزینهٔ ⋯ است (data-mxsel، مثل همهٔ بخش‌ها)؛ نوار انتخاب فقط در حالت انتخاب، شناور پایین صفحه */
@@ -516,7 +516,7 @@
         else if(a === 'del'){ const L = Array.from(st.sel.values()); if(!L.length) return;
           if(!(await askConfirm('حذف ' + toFa(L.length) + ' سند', toFa(L.length) + ' سند از دفتر فنی حذف شود؟ این کار برگشت ندارد؛ تاریخچه در گزارش تغییرات می‌ماند.', 'حذف ' + toFa(L.length) + ' سند'))) return;
           b.disabled = true; let ok = 0, bad = 0;
-          for(const x of L){ const el = document.querySelector('#adminView .rv[data-target="' + x.t + '"][data-id="' + CSS.escape(x.id) + '"], #adminView .afr[data-afrkind="' + x.t + '"][data-id="' + CSS.escape(x.id) + '"]'); if(el) el.style.opacity = '.4';
+          for(const x of L){ const el = document.querySelector('#adminView .rv[data-target="' + x.t + '"][data-id="' + CSS.escape(x.id) + '"], #adminView .dql[data-afrkind="' + x.t + '"][data-id="' + CSS.escape(x.id) + '"]'); if(el) el.style.opacity = '.4';
             let r = false; try{ r = await sendAction({action: 'delete', target: x.t, id: x.id}); }catch(er){ r = false; } if(r){ ok++; try{ pendingAdmin.delete(x.id); }catch(er){} } else{ bad++; if(el) el.style.opacity = ''; } }
           st.sel.clear(); st.on = false; try{ clearNetCache(); }catch(er){} setTimeout(() => { try{ loadAdmin(); }catch(er){} }, 300);
           showDialog(bad ? 'warn' : 'ok', toFa(ok) + ' سند حذف شد', bad ? toFa(bad) + ' مورد حذف نشد: ' + (lastServerError || 'اتصال را بررسی کنید.') : ''); }

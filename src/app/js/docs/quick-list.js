@@ -29,15 +29,15 @@
   function admSortSet(k, v){ ADM_SORT_K[k] = v; admSort = v; try{ localStorage.setItem(pjLs('admSort3'), JSON.stringify(ADM_SORT_K)); localStorage.setItem(pjLs('admSort2'), v); }catch(e){} }
   try{ const c0 = localStorage.getItem(pjLs('admCat')) || 'statement'; admSort = admSortK(c0); }catch(e){}
   /* گروه‌بندی هر دسته جدا ذخیره می‌شود؛ گزینه‌ها برای همه یک شکل‌اند.
-     نامه پیش‌فرض بی‌گروه و تازه‌ترین بالا. */
+     پیش‌فرض «نوبت کار» است (اول آنچه دست خود کاربر است؛ doc-list.js) و صورتجلسه به تفکیک جلسه. */
   const ADM_GRP_OPTS = {
-    statement: [['notify','وضعیت ابلاغ'], ['party','طرف قرارداد'], ['none','بدون گروه']],
-    contract:  [['notify','وضعیت ابلاغ'], ['party','طرف قرارداد'], ['none','بدون گروه']],
-    letter:    [['none','بدون گروه'], ['notify','وضعیت ابلاغ'], ['party','طرف مکاتبه']],
+    statement: [['turn','نوبت کار'], ['notify','وضعیت ابلاغ'], ['party','طرف قرارداد'], ['none','بدون گروه']],
+    contract:  [['turn','نوبت کار'], ['notify','وضعیت ابلاغ'], ['party','طرف قرارداد'], ['none','بدون گروه']],
+    letter:    [['turn','نوبت کار'], ['none','بدون گروه'], ['notify','وضعیت ابلاغ'], ['party','طرف مکاتبه']],
     minute:    [['meet','جلسه'], ['none','بدون گروه']],
-    design:    [['floor','طبقه'], ['disc','رشته (دیسیپلین)'], ['hold','مرحلهٔ گردش'], ['designer','طراح'], ['none','بدون گروه']]
+    design:    [['turn','نوبت کار'], ['floor','طبقه'], ['disc','رشته (دیسیپلین)'], ['hold','مرحلهٔ گردش'], ['designer','طراح'], ['none','بدون گروه']]
   };
-  const ADM_GRP_DEF = {statement:'notify', contract:'notify', letter:'none', minute:'meet', design:'floor'};
+  const ADM_GRP_DEF = {statement:'turn', contract:'turn', letter:'turn', minute:'meet', design:'turn'};
   /* زیرگروه — داخل هر گروه اصلی، دستهٔ دوم (مثلاً طبقه ← رشته). هر دسته گزینه‌های خودش؛ هم‌نام گروه اصلی نشان داده نمی‌شود */
   const ADM_SUB_OPTS = {
     statement: [['none','بدون زیرگروه'], ['party','طرف قرارداد'], ['review','مرحلهٔ رسیدگی'], ['month','ماه']],
@@ -72,12 +72,12 @@
     else if(sub === 'disc'){ const DO = (function(){ let L = []; try{ L = dcTab('dsc').map(x => x[1]); }catch(e){} return L.length ? L : DESIGN_DISC; })(); const o = d => none(d) ? 999 : (DO.indexOf(d) === -1 ? 500 : DO.indexOf(d)); E.sort((a, b) => o(a[0]) - o(b[0]) || a[0].localeCompare(b[0], 'fa')); }
     else if(sub === 'month'){ const key = l => { const d = toEn(normDate(admSentDate(kind, l[0])) || ''); return d; }; E.sort((a, b) => none(a[0]) - none(b[0]) || key(b[1]).localeCompare(key(a[1]))); }
     else E.sort((a, b) => none(a[0]) - none(b[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'));
-    return '<div class="adm-subs">' + E.map(([v, l]) => { const key = 'sub|' + kind + '|' + sub + '|' + (pkey || '') + '|' + v, open = admGrpOpen.get(key) !== false;
-      return '<div class="adm-grp adm-sub adm-sub2 g-info' + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
-        + '<button type="button" class="adm-grp-head" aria-expanded="' + open + '">'
-        + (sub === 'designer' || sub === 'party' ? (none(v) ? '<i class="gd" aria-hidden="true"></i>' : '<span class="ap-ic ava g-av">' + ctrAvaIn(v) + '</span>') : '<i class="gd" aria-hidden="true"></i>')
-        + '<span class="g-tx"><b>' + esc(v) + '</b></span><span class="gn">' + toFa(l.length) + ' مورد</span><span class="grp-ar" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>'
-        + '<div class="adm-grp-body">' + inner(l) + '</div></div>'; }).join('') + '</div>';
+    return '<div class="dqg-ss">' + E.map(([v, l]) => { const key = 'sub|' + kind + '|' + sub + '|' + (pkey || '') + '|' + v, open = admGrpOpen.get(key) !== false;
+      return '<div class="dqg dqg-s g-info' + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
+        + '<button type="button" class="dqg-h" aria-expanded="' + open + '">'
+        + (sub === 'designer' || sub === 'party' ? (none(v) ? '' : dqlPic(v, 's')) : '')
+        + '<span class="g-tx"><b>' + esc(v) + '</b></span><span class="gn">' + toFa(l.length) + ' مورد</span><span class="grp-ar" aria-hidden="true">' + icon('caret-down') + '</span></button>'
+        + '<div class="dqg-b">' + inner(l) + '</div></div>'; }).join('') + '</div>';
   }
   /* مرتب‌سازی دستی فعال است: تکه‌تکه کردن پنهان (پیمانکار، شمارهٔ سند) کنار می‌رود تا ترتیب انتخابی دست‌نخورده دیده شود */
   const admManual = k => admSortK(k) !== 'new-desc';
@@ -138,11 +138,6 @@
       return String(pick(r,AD.link) || '').trim();
     }catch(e){ return ''; }
   }
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-afrsh]'); if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    try{ openShare(b.dataset.t, '', '', b.dataset.p, b.dataset.f); }catch(err){}
-  }, true);
   /* یک شکل برای دکمهٔ دانلود همه‌جا: آیکون، نوع فایل (PDF، DWG…) و اگر چندتاست، شمارش */
   /* دکمهٔ فایل: بی‌نوشته؛ هر قالب معروف آیکون و رنگ خودش را دارد
      (PDF، اکسل، ورد، عکس، نقشهٔ CAD، فشرده، ویدیو، پاورپوینت). بقیه
@@ -174,7 +169,7 @@
   function admDlBtnHtml(kind, r, cls){
     /* ردیف قرارداد اصلی در فهرست = فایل آخرین الحاقیه (سند جاری)؛ فایل اصل در ردیف خودش زیر گروه */
     let an = 0;
-    if(kind === 'contract' && /\b(afr-dl|mi-dl)\b/.test(cls || '') && window.ctAddRows){
+    if(kind === 'contract' && /\b(dql-dl|mi-dl)\b/.test(cls || '') && window.ctAddRows){
       const A = window.ctAddRows(r); for(const x of A){ const tx = admFilesTxt(kind, x); if(tx && attachList(tx).length){ r = x; an = window.ctAddNo(x); break; } } }
     const t = admFilesTxt(kind, r); if(!t) return '';
     const L = attachList(t); if(!L.length) return '';
@@ -270,134 +265,7 @@
   function ltrSeenStore(){ try{ localStorage.setItem(LTR_SEEN_K(), JSON.stringify(Array.from(LTR_SEEN || []).slice(-4000))); }catch(e){} }
   const ltrUnread = r => { const id = String(pick(r, AD.id) || ''); if(!id) return false; const mine = ltrDirOf(r) === 'دریافتی' || ltrCcMine(r); return mine && !ltrSeenSet().has(id); };
   window.ltrUnread = ltrUnread;
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.afr[data-afrkind="letter"][data-afr]'); if(!b) return; const S0 = ltrSeenSet(); if(!S0.has(b.dataset.afr)){ S0.add(b.dataset.afr); ltrSeenStore(); b.classList.remove('unread'); } }, true);
-  function admFastRow(kind, r){
-    const id = String(pick(r,AD.id) || '');
-    const no = (kind === 'statement') ? pick(r,AD.sNo)
-             : (kind === 'contract')  ? pick(r,AD.cNo)
-             : (kind === 'letter')    ? pick(r,AD.lNo)
-             : (kind === 'design')    ? pick(r,AD.dNo) : pick(r,AD.mIdx);
-    const rawTitle = (kind === 'design') ? dsTitle(r)
-                   : (kind === 'statement') ? ((pick(r,AD.sName) || 'صورت وضعیت') + (sRevRaw(r) && sRevRaw(r) !== '0' ? ' · Rev ' + sRevRaw(r) : ''))
-                   : (kind === 'contract')  ? (pick(r,AD.cTitle) || 'قرارداد')
-                   : (kind === 'letter')    ? (pick(r,AD.lSubject) || 'نامه')
-                   : mnTitleOf(r);   /* عنوان = متن بند؛ موضوع جلسه زیرش */
-    const party  = admParty(kind, r) || '';
-    const ctHead = kind === 'contract' && window.ctHeadReview ? window.ctHeadReview(r) : null;
-    const review = ctHead ? ctHead.st : (kind === 'statement' || kind === 'contract')
-      ? String((typeof effectiveReview === 'function' ? effectiveReview(r) : pick(r,AD.review)) || '') : '';
-    const notify = admNotify(kind, r);
-    const done   = admDoneState(kind, r);
-
-    let hot = false;
-    try{ hot = admCardHot(kind, r); }catch(e){}
-    const due = (kind === 'minute') ? pick(r,AD.mDate)
-              : (dueTracked(r) ? pick(r,AD.due) : '');
-    const dd = daysSince(due);
-    const warm = !hot && dd != null && dd >= -DUE_LIM.near && dd <= 0;
-    const cls = (done.cls === 'ok' && !hot) ? 'done' : (hot ? 'hot' : (warm ? 'warm' : ''));
-
-    /* عدد سمت چپ: اگر موعدی در جریان است، فاصله تا موعد؛ وگرنه
-       مدت ماندن در مرحلهٔ فعلی. */
-    let dTxt = '';
-    if(dd != null && dd > 0) dTxt = faDur(dd) + ' گذشته';
-    else if(dd != null) dTxt = faDur(Math.abs(dd)) + ' مانده';
-    else{
-      let sp = null;
-      try{ sp = (kind === 'statement' || kind === 'contract') ? reviewSpan(kind, r) : null; }catch(e){}
-      if(sp && sp.days != null) dTxt = toFa(sp.days) + ' روز';
-    }
-
-    let stCls = /^رد/.test(review) ? 'rv-bad'
-      : (review === 'بررسی کارفرما') ? 'rv-emp'
-      : (/^تأیید/.test(review) || review === 'تایید شده') ? 'rv-ok' : '';
-    let stTxt = review || notifyLabel(notify) || done.label || '';
-    if(ctHead && stTxt) stTxt = 'الحاقیه ' + toFa(ctHead.n) + ' · ' + stTxt;
-    if(kind === 'letter'){ try{ stTxt = ltrIsIn(r) ? 'درون‌سازمانی' : 'برون‌سازمانی'; }catch(e){} }
-    if(kind === 'minute'){
-      const dn = mnDone(r);
-      stTxt = dn ? 'انجام شد' : 'در جریان'; stCls = dn ? 'rv-ok' : '';
-      if(dn) dTxt = '';
-    }
-    /* قرارداد گذشته از تاریخ اتمام (با الحاقیه‌های تمدید) و هنوز «اعلام تکمیل» نشده: ستون وضعیت «منقضی» */
-    let ctExp = null;
-    if(kind === 'contract'){ try{ const S = ctrEndState(r); if(S && S.over > 0 && !S.done && !admFinishedCt(r)) ctExp = S; }catch(e){} }
-    if(ctExp && (!review || review === 'تایید شده' || review === RV_PAID || /^تأیید/.test(review))){ stTxt = 'منقضی · ' + toFa(ctExp.over) + ' روز'; stCls = 'rv-bad'; }
-    /* سند طراحی: وضعیت خودِ مدرک و این‌که الان دست کیست و چند روز */
-    if(kind === 'design'){
-      try{
-        const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st), st = L.length ? L[L.length - 1].st : (pick(r,AD.dStatus) || '');
-        const tn = st ? dsTone(st) : '';
-        stTxt = st ? ((DS_CODE[st] ? DS_CODE[st] + ' · ' : '') + st) : 'بدون گردش';
-        stCls = tn === 'ok' ? 'rv-ok' : tn === 'bad' ? 'rv-bad' : tn === 'ext' ? 'rv-emp' : '';
-        const hn = dsHolderNow(r);
-        if(hn && !(dd != null && dd > 0)) dTxt = 'نزد ' + (hn.side === 'in' ? 'داخل' : (dsSideOf(hn.side) || {}).t || '') + (hn.days != null ? ' · ' + toFa(hn.days) + ' روز' : '');
-        else if(st && dsDone(st)) dTxt = '';
-      }catch(e){}
-    }
-
-    const rvWho = (review === 'بررسی داخلی' || review === 'رد داخلی')
-      ? reviewersOf(ctHead ? ctHead.row : r) : [];
-    const dn = rvWho.length ? reviewersDoneOf(ctHead ? ctHead.row : r) : null;
-
-    /* رنگ هر سطر و کپسول از مرحلهٔ فعلی: تنظیم، داخلی، پیمانکار، کارفرما، تأیید، پرداخت، رد */
-    const tn = !stTxt ? 'mu' : /^رد|اصلاح|^منقضی/.test(stTxt) ? 'bad' : /پرداخت|تسویه/.test(stTxt) ? 'pay' : /تأیید|تایید|انجام شد|برای اجرا|برون‌سازمانی|درون‌سازمانی/.test(stTxt) ? 'ok'
-      : /کارفرما|مشاور/.test(stTxt) ? 'emp' : /پیمانکار/.test(stTxt) ? 'ctr' : /داخلی|بررسی/.test(stTxt) ? 'in' : /تنظیم/.test(stTxt) ? 'draft' : 'mu';
-    let unr = false; if(kind === 'letter'){ try{ unr = !!(window.ltrUnread && window.ltrUnread(r)); }catch(e){} }
-    return '<button type="button" class="afr tn-' + tn + ' ' + cls + (unr ? ' unread' : '') + '" data-afr="' + esc(id) + '" '
-      + 'data-id="' + esc(id) + '" data-afrkind="' + esc(kind) + '">'
-      + '<span class="afr-dot"></span>'
-      + '<span class="afr-ttl" title="' + esc((no ? noFa(no) + ' — ' : '') + rawTitle) + '">' + '<span class="afr-l1">' + (no ? '<u' + (/[A-Za-z]/.test(String(no)) ? ' class="cd" dir="ltr"' : '') + '>' + esc(noFa(no)) + '</u>' : '') + '<span class="afr-tt">' + esc(rawTitle) + '</span></span>'
-      +   (function(){ let tg = ''; tg = (function(){ try{
-            /* نشان‌های فهرست: ویرایش جاری سند طراحی، الحاقیهٔ قرارداد، قرارداد منقضی */
-            if(kind === 'design'){ const R = dsRevsOf(r), c = R[R.length - 1]; return '<em class="afr-tg rvn" title="ویرایش جاری">Rev ' + esc(toFa(String((c && c.rev) || pick(r,AD.dRev) || '0'))) + (R.length > 1 ? '<small>/' + toFa(R.length) + '</small>' : '') + '</em>'; }
-            if(kind === 'contract' && pick(r,AD.cAdd)) return '<em class="afr-tg ad">الحاقیه ' + esc(toFa(pick(r,AD.cAdd))) + '</em>';
-            if(kind === 'contract'){ try{ const T = ctTotalAmt(r), E = cctEndOf(r); const bits = []; if(T.n && T.add) bits.push('مبلغ با الحاقیه‌ها ' + arToman(T.total) + ' تومان'); if(E && E.by && E.end) bits.push('اتمام ' + toFa(E.end)); /* شمارهٔ آخرین الحاقیه روی ردیف اصل قرارداد */ const lt = !T.self && T.last ? '<em class="afr-tg adn" title="' + toFa(T.n) + ' الحاقیه ثبت شده">آخرین الحاقیه: ' + esc(toFa(T.last)) + '</em>' : ''; if(bits.length || lt) return lt + (bits.length ? '<em class="afr-tg ad" title="' + toFa(T.n) + ' الحاقیه">' + esc(bits.join(' · ')) + '</em>' : ''); }catch(e){} }
-            if(kind === 'statement' && !isPaid(r)){ try{ stqEnsure(); }catch(e){} const q = stqOf(r); if(q && q.over) return '<em class="afr-tg stq" title="مبلغ درخواستی ' + esc(rcMoney(q.claim)) + ' تومان؛ متره‌شده ' + esc(rcMoney(q.meas)) + ' تومان">بیش از متره ' + esc(toFa(q.pct)) + '٪</em>'; }
-            /* «منقضی» در عنوان حذف شد؛ فقط ستون وضعیت آن را نشان می‌دهد */
-
-          }catch(e){} return ''; })();
-          /* طبقه و محل صورت وضعیت و قرارداد */
-          if(kind === 'statement' || kind === 'contract'){ try{ const lc = docLocOf(kind, r); if(lc) tg += '<em class="afr-tg loc" title="طبقه و محل">' + icon('map-pin') + esc(lc.length > 40 ? lc.slice(0, 38) + '…' : lc) + '</em>'; }catch(e){} }
-          /* نامه — درون‌سازمانی و رونوشت */
-          /* نامه — همان ردیف مشترک فهرست‌ها؛ جهت، دامنه، رونوشت (شخص/تیم/شرکت) و «تازه» به شکل برچسب‌های همیشگی */
-          if(kind === 'letter'){ try{ const dir = ltrDirOf(r), cc = ltrCcOf(r);
-            const un = window.ltrUnread && window.ltrUnread(r);
-            tg = (un ? '<em class="afr-tg lnew">تازه</em>' : '')
-              + '<em class="afr-tg ldir ' + (dir === 'دریافتی' ? 'in' : 'out') + '">' + icon(dir === 'دریافتی' ? 'arrow-down-left' : 'arrow-up-right') + (dir === 'دریافتی' ? 'دریافتی' : 'ارسالی') + '</em>'
-              + (cc.length ? '<em class="afr-tg lcc" title="رونوشت: ' + esc(cc.join('، ')) + '">رونوشت: ' + esc(cc.slice(0, 2).map(x => window.ccParse ? window.ccParse(x).label : x).join('، ')) + (cc.length > 2 ? ' +' + toFa(cc.length - 2) : '') + '</em>' : '') + tg; }catch(e){} }
-          if(scdOf(kind, r)) tg = '<em class="afr-tg ex">محرمانه</em>' + tg;
-          /* صورتجلسه — متن بند زیر موضوع */
-          if(kind === 'minute'){ const sj = String(pick(r,AD.mSubject) || '').trim(), tx = String(pick(r,AD.mText) || '').trim(), ix = pick(r,AD.mIdx);
-            if(sj && tx && tx !== sj) tg = '<em class="afr-tg mcl" title="' + esc(sj) + '">' + (ix ? 'بند ' + esc(toFa(ix)) + ' · ' : '') + esc(sj.length > 70 ? sj.slice(0, 68) + '…' : sj) + '</em>' + tg; }
-          /* صورت وضعیت: شمارهٔ قرارداد در فهرست */
-          if(kind === 'statement'){ const cn = String(pick(r,AD.sCno) || '').trim(); if(cn) tg = '<em class="afr-tg cno" title="شمارهٔ قرارداد"' + (/[A-Za-z]/.test(cn) ? ' dir="ltr"' : '') + '>' + esc(/[A-Za-z]/.test(cn) ? toEn(cn) : toFa(cn)) + '</em>' + tg; }
-          return tg ? '<span class="afr-l2">' + tg + '</span>' : ''; })()
-      +   '</span>'
-      /* ستون‌ها همیشه ساخته می‌شوند (حتی خالی) تا جای روز/دانلود/اشتراک در همهٔ سطرها یکی بماند */
-      + '<span class="afr-party">' + (party ? '<span class="ava ctr-ava afr-pav" data-pav="' + esc(party) + '" aria-hidden="true">' + ctrAvaIn(party) + '</span>' : '') + '<span class="afr-pn">' + esc(party) + '</span></span>'
-      + '<span class="afr-meta">'
-      + '<span class="afr-st' + (stTxt ? ' ' + stCls + ' tn-' + tn : ' nil') + '">' + (stTxt ? '<i></i>' : '') + esc(stTxt) + '</span>'
-      /* ستون مسئول: مسئول پرونده (عکس و نام)؛ در بررسی داخلی، عکس بررسی‌کننده‌ها کنارش */
-      + '<span class="afr-ava afr-own">' + (function(){ const ow = String(pick(r, AD_OWNER[kind] || ['مسئول']) || '').trim(), xh = admExtHolder(kind, r);
-          if(xh) return avatarHtml(xh, '', true) + '<span class="afr-onm" title="' + esc('سند نزد ' + xh + ' است' + (ow ? '؛ پیگیری: ' + ow : '')) + '">نزد ' + esc(xh.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</span>';
-          /* در بررسی داخلی، مسئول = بررسی‌کننده‌ای که هنوز نظر نداده (نه مسئول ثابت سند) */
-          if(review === 'بررسی داخلی' && rvWho.length){ const pend = rvWho.filter(n => !(dn && dn.has(nameKey(n)))); if(pend.length){ const f = pend[0];
-            return avatarHtml(f, '', true) + '<span class="afr-onm" title="' + esc('منتظر بررسی: ' + pend.join('، ') + (ow ? '؛ مسئول سند: ' + ow : '')) + '">' + esc(f.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + (pend.length > 1 ? ' <i class="afr-more">+' + toFa(pend.length - 1) + '</i>' : '') + '</span>'; } }
-          return (ow ? avatarHtml(ow, '', true) + '<span class="afr-onm">' + esc(ow.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</span>' : '')
-            ; })()
-      + '</span>'
-      + '<span class="afr-date">' + esc(admRowDate(kind, r)).replace(/ ([۰-۹]{4})$/, ' <i>$1</i>') + '</span>'
-      + '<span class="afr-d">' + esc(dTxt) + '</span>'
-      + '<span class="afr-dls">' + admDlBtnHtml(kind, r, 'afr-dl') + '</span>'
-      + (function(){ try{ return '<span class="afr-sh" role="button" tabindex="0" title="اشتراک‌گذاری" aria-label="اشتراک‌گذاری" data-afrsh="1"'
-          + ' data-t="' + esc(arTitleOf(kind, r)) + '" data-f="' + esc(admFilesTxt(kind, r) || '') + '" data-p="' + esc(admParty(kind, r) || '') + '"></span>'; }catch(e){ return ''; } })()
-      + '</span>'
-      + '<span class="afr-ar">›</span>'
-      + '</button>'
-      + '<div class="afr-body tn-' + tn + '" data-afrbody="' + esc(id) + '"></div>';
-  }
-
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dql[data-afrkind="letter"][data-afr]'); if(!b) return; const S0 = ltrSeenSet(); if(!S0.has(b.dataset.afr)){ S0.add(b.dataset.afr); ltrSeenStore(); b.classList.remove('unread'); } }, true);
   /* بند صورتجلسه به شکل یک ردیف فعالیت؛ لیست فعالیت و کارت صورتجلسه
      هر دو از همین می‌سازند تا نمودار گردش هر دو جا یکی باشد. */
   function minuteTaskRow(r){

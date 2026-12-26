@@ -288,7 +288,7 @@
       const i = (secJumpIx[key] || 0) % flags.length;
       secJumpIx[key] = i + 1;
       const target = flags[i].closest('.rv, .band-line') || flags[i];
-      const grp = target.closest('.adm-grp');
+      const grp = target.closest('.dqg');
       if(grp && !grp.classList.contains('open')){
         grp.classList.add('open');
         const ga = grp.querySelector('.grp-ar'); if(ga) ga.textContent = '▴';

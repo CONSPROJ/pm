@@ -835,12 +835,12 @@
       sec.classList.toggle('has-hot', !!sec.querySelector('.adm-sec-body .nudge-flag.hot, .adm-sec-body .g-hot'));
     });
     // زیرپنجره‌های وضعیت ابلاغ: تا بسته‌اند هم معلوم باشد هشدار کجاست
-    document.querySelectorAll('#adminView .adm-grp').forEach(g => {
-      const n = g.querySelectorAll('.adm-grp-body .nudge-flag').length;
-      const head = g.querySelector('.adm-grp-head');
+    document.querySelectorAll('#adminView .dqg').forEach(g => {
+      const n = g.querySelectorAll('.dqg-b .nudge-flag').length;
+      const head = g.querySelector('.dqg-h');
       if(!head) return;
       /* بحرانیِ داخل پنجرهٔ بسته: سربرگ می‌تپد تا از بیرون دیده شود */
-      g.classList.toggle('has-hot', !!(g.querySelector('.adm-grp-body .nudge-flag.hot') || head.querySelector('.g-hot')));
+      g.classList.toggle('has-hot', !!(g.querySelector('.dqg-b .nudge-flag.hot') || head.querySelector('.g-hot')));
       let el = head.querySelector('.g-alert');
       if(!n){ if(el) el.remove(); g.classList.remove('has-alert'); return; }
       if(!el){

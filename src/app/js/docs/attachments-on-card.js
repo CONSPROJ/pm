@@ -92,7 +92,7 @@
   /* سند طراحی: فایل‌ها مال هر Rev است؛ رها کردن روی سطر یا کارتش پنجرهٔ فایل‌های Rev جاری را باز می‌کند */
   const dsDropTarget = el => {
     if(!el || !el.closest) return null;
-    const fr = el.closest('.afr[data-afrkind="design"]'), cd = !fr && el.closest('.rv.adm-k.adm-design');
+    const fr = el.closest('.dql[data-afrkind="design"]'), cd = !fr && el.closest('.rv.adm-k.adm-design');
     const id = fr ? fr.dataset.afr : cd ? (cd.dataset.id || '') : '';
     if(!id) return null;
     try{ const r = admRowById(id, 'design'); if(!r || !canUploadAdm('design', r)) return null; }catch(e){ return null; }
@@ -106,7 +106,7 @@
     return fs.length === 1 ? fs[0] : null;
   };
   const fsRowTarget = el => {
-    const fr = el && el.closest && el.closest('.afr[data-afr]');
+    const fr = el && el.closest && el.closest('.dql[data-afr]');
     if(!fr || fr.dataset.afrkind === 'design') return null;
     try{ const r = admRowById(fr.dataset.afr, fr.dataset.afrkind); if(!r || !canUploadAdm(fr.dataset.afrkind, r)) return null; }catch(e){ return null; }
     return fr;

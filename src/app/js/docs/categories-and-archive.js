@@ -128,12 +128,12 @@
     bar.querySelectorAll('.jb-sub, .jb-sep').forEach(x => x.remove());
     const k = (typeof admCat !== 'undefined' && admCat) || '';
     const list = document.getElementById('admList-' + k); if(!list) return;
-    const grps = Array.from(list.querySelectorAll('.adm-grp')).filter(g => !g.parentElement.closest('.adm-grp'));
+    const grps = Array.from(list.querySelectorAll('.dqg')).filter(g => !g.parentElement.closest('.dqg'));
     if(grps.length < 2) return;
     grps.forEach((g, i) => { if(!g.id) g.id = 'admG-' + k + '-' + i; });
     bar.insertAdjacentHTML('beforeend', '<span class="jb-sep" aria-hidden="true"></span>' + grps.map(g => {
-      const t = (g.querySelector(':scope > .adm-grp-head .g-tx b, :scope > .adm-grp-head .mtg-t b') || {}).textContent || '';
-      const n = (g.querySelector(':scope > .adm-grp-head .gn') || {}).textContent || '';
+      const t = (g.querySelector(':scope > .dqg-h .g-tx b, :scope > .dqg-h .mtg-t b') || {}).textContent || '';
+      const n = (g.querySelector(':scope > .dqg-h .gn') || {}).textContent || '';
       return '<button type="button" class="mini jb-sub" data-jumpadm="' + esc(g.id) + '"><span class="jlbl">' + esc(t) + (n ? ' <u>' + esc(n.replace(/\s*مورد/, '')) + '</u>' : '') + '</span></button>';
     }).join(''));
   }

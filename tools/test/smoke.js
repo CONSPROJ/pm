@@ -84,7 +84,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       const until = async (fn, arg) => { for(let k = 0; k < 24; k++){ if(await p.evaluate(fn, arg)) return true; await p.waitForTimeout(400); } return false; };
       /* از کارت سند: کارت ← «⋯ ویرایش» ← فرم روی همان کارت */
       const CARD = '#ctProfModal[data-ctk="doc"]', openCard = async () => { await p.evaluate(() => { switchTab('admin'); admSetCat('statement'); });
-        await until(C => { if(document.querySelector(C)) return true; if(document.querySelector('.afr[data-id="1"]')) window.deckOpenAt('statement', '1'); return false; }, CARD); };
+        await until(C => { if(document.querySelector(C)) return true; if(document.querySelector('.dql[data-id="1"]')) window.deckOpenAt('statement', '1'); return false; }, CARD); };
       const openEd = async () => { if(!await p.$(CARD)) await openCard(); await p.evaluate(C => { document.querySelector(C + ' [data-ckcmenu]').click(); document.querySelector(C + ' [data-ckded]').click(); }, CARD); await until(H => !!document.querySelector('#ckdEd ' + H + ' .pye'), H); };
       const card = async () => { for(let i = 0; i < 20; i++){ await p.waitForTimeout(500); if(!await p.$('#ckdEd')) break; } await p.waitForTimeout(1500); await openCard(); await p.evaluate(() => ckTab('pay')); await p.waitForTimeout(500);
         return p.evaluate(C => (document.querySelector(C + ' .ckc-b') || {}).textContent || '', CARD); };

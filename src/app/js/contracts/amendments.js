@@ -479,7 +479,7 @@
   window.amdDelete = amdDelete;
   document.addEventListener('click', e => {
     const tg = e.target.closest && e.target.closest('[data-afradt]');
-    if(tg){ e.preventDefault(); e.stopPropagation(); const S = window.__afrAddOpen || (window.__afrAddOpen = new Set()), g = tg.closest('.afr-cg'), on = !S.has(tg.dataset.afradt);
+    if(tg){ e.preventDefault(); e.stopPropagation(); const S = window.__afrAddOpen || (window.__afrAddOpen = new Set()), g = tg.closest('.dql-cg'), on = !S.has(tg.dataset.afradt);
       on ? S.add(tg.dataset.afradt) : S.delete(tg.dataset.afradt); if(g) g.classList.toggle('op', on); tg.setAttribute('aria-expanded', on); return; }
     const n = e.target.closest && e.target.closest('[data-amdnew]'); if(n){ e.preventDefault(); e.stopPropagation(); ctAmdOpen(n.dataset.amdnew); return; }
     const t = e.target.closest && e.target.closest('[data-amdtbl]'); if(t){ e.preventDefault(); e.stopPropagation(); amdTblOpen(t.dataset.amdtbl); }

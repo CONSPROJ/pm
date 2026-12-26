@@ -14,12 +14,12 @@
   function ckdSt(x){ const l = routeLate(x);
     return x.st === 'start' ? [ckDay(x.from), ''] : x.st === 'rej' ? [x.ok || 'برگشت خورد', 'r'] : x.st === 'next' ? ['', ''] : x.st === 'now' ? l ? [toFa(l) + ' روز دیر', 'r'] : [x.lim != null && x.days != null ? (x.lim - x.days ? toFa(x.lim - x.days) + ' روز مانده' : 'مهلت امروز') : 'در جریان', 'n'] : [x.ok || (x.k === 'pay' ? 'پرداخت شد' : x.k === 'ok' ? 'ابلاغ شد' : x.k === 'td' ? 'اصلاح شد' : 'تأیید شد'), 'g']; }
   function ckdRow1(D, x, mx, pv){
-    const N = x.names && x.names.length ? x.names : x.who ? [x.who] : [], n0 = N[0] || '', nm = n0 ? n0 + (N.length > 1 ? ' و ' + toFa(N.length - 1) + ' نفر دیگر' : '') : x.work, s = ckdSt(x), dt = x.st === 'ok' || x.st === 'rej' ? ckDay(x.to || x.from) : '';
+    const N = x.names && x.names.length ? x.names : x.who ? [x.who] : [], n0 = N[0] || (x.st === 'now' && x.k === 'i' && D.own) || '', nm = n0 ? n0 + (N.length > 1 ? ' و ' + toFa(N.length - 1) + ' نفر دیگر' : '') : x.work, s = ckdSt(x), dt = x.st === 'ok' || x.st === 'rej' ? ckDay(x.to || x.from) : '';
     const wk = !n0 ? (x.st === 'next' && pv ? 'بعد از ' + pv.work : dt) : x.work + (dt && dt !== s[0] ? '، ' + dt : '');
     /* در بررسی داخلیِ جاری، هر کس تیک خودش را می‌زند */
     const boss = ckT(() => canAny('review.tickAny'), false), dn = new Set((x.done || []).map(nameKey)), tk = x.st === 'now' && x.k === 'i' && N.length ? '<div class="ckd-tk">' + N.map(n => { const on = dn.has(nameKey(n)), mine = nameKey(n) === nameKey(D.me), t = '<i>' + (on ? icon('check') : '') + '</i>' + esc(n) + (mine ? ' (شما)' : '');
       return boss || mine ? '<button type="button" class="' + (on ? 'rv-done' : '') + '" data-rvtick="' + esc(n) + '" data-rvtid="' + esc(D.id) + '" data-rvtkind="' + D.k + '" title="' + (on ? 'بررسی کرده؛ برای برداشتن بزنید' : 'برای ثبت «بررسی کرد» بزنید') + '">' + t + '</button>' : '<span class="' + (on ? 'rv-done' : '') + '">' + t + '</span>'; }).join('') + '</div>' : '';
-    return '<div class="ckd-r ' + x.st + '"><span class="p"><span class="av">' + (n0 && x.st !== 'next' ? ckpAv(n0) : icon(CKD_RI[x.k] || 'user')) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(wk) + '</small></span></span><span class="q">' + ckdBar(x, mx) + '</span><em class="' + s[1] + '">' + s[0] + '</em>' + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + tk + '</div>';
+    return '<div class="ckd-r ' + x.st + '"><span class="p"><span class="av">' + (n0 ? ckpAv(n0) : icon(CKD_RI[x.k] || 'user')) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(wk) + '</small></span></span><span class="q">' + ckdBar(x, mx) + '</span><em class="' + s[1] + '">' + s[0] + '</em>' + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + tk + '</div>';
   }
   function ckdRoute(D){
     if(!D.R.length) return '';
@@ -152,12 +152,15 @@
     load(me, live){ loadComments(false).then(() => { if(live()) ckdSync(); }).catch(() => {}); if(me.D.k === 'statement') ckT(() => stqEnsure()); },
     click(q, me, back){ let b; const D = me.D;
       if((b = q('[data-ckdgo]'))){ back(); CKC_KIND.doc.open(b.dataset.ckdgo); return 1; }
-      if(q('[data-ckded]')){ ckdEdit(D, 'edit'); return 1; } if(q('[data-ckddel]')){ ckdEdit(D, 'del'); return 1; }
-      if((b = q('[data-ckdst]'))){ ckdStep(D, b.dataset.ckdst, b); return 1; }
-      if((b = q('[data-ckdmn]'))){ ckdPatch(D, mnDone(D.r) ? {'انجام شده': false, 'تاریخ تکمیل': ''} : {'انجام شده': true, 'تاریخ تکمیل': todayShamsi()}, b, mnDone(D.r) ? 'دوباره باز شد' : 'انجام شد'); return 1; }
-      if((b = q('[data-ckdlt]'))){ ckdPatch(D, {'وضعیت ابلاغ': 'برون‌سازمانی'}, b, 'ثبت شد'); return 1; }
+      if(ckdDo(D, q)) return 1; if(q('[data-ckddel]')){ ckdEdit(D, 'del'); return 1; }
       if(q('[data-ckdlist]')){ back(); gotoAdminItem(D.k, D.id, '', 'list'); return 1; }
       if((b = q('[data-hrprof], [data-flr], [data-ctcedit]'))){ ckcNav(me.bg); return 0; } return 0; }};
+  /* کارهای یک‌لمسی سند: در کارت و در پنل بازشوی فهرست (doc-list.js) یکی است */
+  function ckdDo(D, q){ let b;
+    if(q('[data-ckded]')){ ckdEdit(D, 'edit'); return 1; }
+    if((b = q('[data-ckdst]'))){ ckdStep(D, b.dataset.ckdst, b); return 1; }
+    if((b = q('[data-ckdmn]'))){ ckdPatch(D, mnDone(D.r) ? {'انجام شده': false, 'تاریخ تکمیل': ''} : {'انجام شده': true, 'تاریخ تکمیل': todayShamsi()}, b, mnDone(D.r) ? 'دوباره باز شد' : 'انجام شد'); return 1; }
+    if((b = q('[data-ckdlt]'))){ ckdPatch(D, {'وضعیت ابلاغ': 'برون‌سازمانی'}, b, 'ثبت شد'); return 1; } return 0; }
   async function ckdPatch(D, V, b, t){ if(b) b.disabled = true; const ok = await sendAction({action: 'update', target: D.k, id: D.id, values: V}); if(b) b.disabled = false;
     if(!ok){ showDialog('err', 'ثبت نشد', lastServerError || 'اتصال را بررسی کنید و دوباره بزنید.'); lastServerError = ''; return; } Object.keys(V).forEach(k => setCell(D.r, k, V[k])); clearNetCache(); if(t) shrToast(t); ckdSync(); setTimeout(loadAdmin, 350); }
 

@@ -126,32 +126,3 @@
   function pjHdrId(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } }
   function pjColOn(){ try{ return sessionStorage.getItem('siteLogM.pjCol') === '1'; }catch(e){ return false; } }
 
-  /* دسکتاپ: سرستون فهرست اسناد (عنوان، طرف، وضعیت…) بالای هر فهرست، هم‌تراز با ستون‌های سطرها */
-  (function(){
-    const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
-    /* سرستون خودش یک «ردیف» با همان ساختار و کلاس‌های ردیف سند است و داخل همان فهرست می‌نشیند؛
-       پس هر ستونش دقیقاً بالای ستون ردیف‌هاست */
-    const HD = '<span class="afr-dot"></span><span class="afr-ttl"><span class="afr-tt"><button type="button" class="afr-hs" data-hsort="no">عنوان / شماره<i></i></button></span></span><span class="afr-party"><span class="afr-pn">طرف</span></span>'
-      + '<span class="afr-meta"><span class="afr-st afr-sth">وضعیت</span><span class="afr-ava afr-own">مسئول</span><span class="afr-date"><button type="button" class="afr-hs" data-hsort="date">تاریخ<i></i></button></span><span class="afr-d"></span><span class="afr-dls"></span><span class="afr-sh"></span></span><span class="afr-ar"></span>';
-    const put = () => { document.querySelectorAll('#adminView .adm-list').forEach(L => {
-      L.querySelectorAll(':scope > .afr-hd').forEach(x => x.remove());
-      /* گوشی/تبلت یا فهرست باریک (پنل کناری باز): سرستون جا نمی‌شود و ستون‌هایش له می‌شد — برداشته می‌شود */
-      if(!mq.matches || L.clientWidth < 860){ L.querySelectorAll('.afr-hdr').forEach(x => x.remove()); return; }
-      /* صورتجلسه — هر جلسه فهرست خودش را دارد؛ سرستون بالای همهٔ جلسه‌ها می‌نشیند، نه داخل کارت جلسهٔ اول */
-      const g0 = L.querySelector('.adm-grp.mtg');
-      if(g0){ L.querySelectorAll('.adm-grp.mtg .afr-hdr').forEach(x => x.remove()); let w = L.querySelector('.afr-hdw');
-        if(!w || w.nextElementSibling !== g0){ if(w) w.remove(); w = document.createElement('div'); w.className = 'adm-fast afr-hdw'; w.innerHTML = '<div class="afr afr-hdr">' + HD + '</div>'; g0.parentElement.insertBefore(w, g0); }
-        return; }
-      L.querySelectorAll('.afr-hdw').forEach(x => x.remove());
-      const f = L.querySelector('.adm-fast'); const cur = L.querySelector('.afr-hdr');
-      if(cur && (!f || cur.parentElement !== f || f.firstElementChild !== cur)) cur.remove();
-      if(f && f.querySelector(':scope > .afr, :scope > .afr-cg') && !f.querySelector(':scope > .afr-hdr')){ const d = document.createElement('div'); d.className = 'afr afr-hdr'; d.innerHTML = HD; f.prepend(d); } }); mark(); };
-    /* مرتب‌سازی از سرستون: «تاریخ» (جدید↔قدیم) و «عنوان / شماره» (بزرگ↔کوچک) */
-    const mark = () => document.querySelectorAll('#adminView .afr-hdr [data-hsort]').forEach(b => { const on = String(admSort || 'date-desc').indexOf(b.dataset.hsort + '-') === 0; b.classList.toggle('on', on); const i = b.querySelector('i'); if(i) i.textContent = on ? (/asc$/.test(admSort) ? '▲' : '▼') : ''; });
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#adminView .afr-hdr [data-hsort]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-      const k = b.dataset.hsort, cur = admSort || 'new-desc', d0 = (ADM_SORT_DEF[k] || 'desc'), d1 = d0 === 'asc' ? 'desc' : 'asc'; admSortSet((typeof admCat !== 'undefined' && admCat) || 'statement', cur === k + '-' + d0 ? k + '-' + d1 : k + '-' + d0); try{ window.__admBarPaint && window.__admBarPaint(); }catch(err){} applyAdminFilters(); }, true);
-    let t = 0; const av = document.getElementById('adminView');
-    if(av) new MutationObserver(() => { if(!t) t = requestAnimationFrame(() => { t = 0; put(); }); }).observe(av, {childList: true, subtree: true});
-    window.addEventListener('resize', () => { if(!t) t = requestAnimationFrame(() => { t = 0; put(); }); });
-  })();
-

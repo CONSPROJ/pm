@@ -43,7 +43,7 @@ function audit(){
   const inChrome = el => !modal && el.closest('#tabBar, .fr, .sb-nav, #nbSide, .app-header, header.top, #topBar, .hdr, .bnav, #bottomNav');
   const btns = Array.from(root.querySelectorAll('button, a[role="button"], [role="tab"]')).filter(b => vis(b) && !inChrome(b));
   /* R1: «اکسل» یا یک دکمهٔ ثبت با همان برچسب دو بار در یک صفحه (بیرون از ردیف‌های فهرست) */
-  const solo = btns.filter(b => !b.closest('tr, li, .afr, .afr-row, [data-id], .ws-li, .h3-r, .hl-it, .tk-r, .kt-card, .ws-bl, .rv, .ws-fam, .wrow'));
+  const solo = btns.filter(b => !b.closest('tr, li, .dql, .dql-x, [data-id], .ws-li, .h3-r, .hl-it, .tk-r, .kt-card, .ws-bl, .rv, .ws-fam, .wrow'));
   const seen = {}; solo.forEach(b => { const t = norm(b.innerText); if(t.length < 3 || t.length > 40) return; if(/^(اکسل|ثبت|گزارش|درخواست|رسید|افزودن|ثبت گزارش)/.test(t)) (seen[t] = seen[t] || []).push(b); });
   Object.keys(seen).forEach(t => { if(seen[t].length > 1) add('R1', t + ' ×' + seen[t].length); });
   /* R2: زبانهٔ «… تازه» */
