@@ -198,7 +198,7 @@
     else main = '<div class="tq-kb">' + TQ_LANES.map(([k, t, s]) => { const L0 = I.filter(x => x.lane === k).sort(sortF), CT = new Map(); L0.forEach(x => { const o = CT.get(x.ct) || {n: 0, h: 0}; o.n++; if(x.chip && x.chip.c === 'bad') o.h++; CT.set(x.ct, o); });
         const cc = CT.has(tqSt.cat[k]) ? tqSt.cat[k] : '', L = cc ? L0.filter(x => x.ct === cc) : L0;
         /* ۸۸۸: دسته‌های همین ستون؛ لمس = فقط همان دسته، لمس دوباره = همه */
-        const cb = (v, l, n, h) => '<button type="button" class="' + (v === cc ? 'on' : '') + (h ? ' hot' : '') + '" data-tqcat="' + esc(k + '|' + v) + '" aria-pressed="' + (v === cc) + '">' + esc(l) + '<i>' + toFa(n) + '</i></button>';
+        const cb = (v, l, n, h) => '<button type="button" class="' + (v === cc ? 'on' : '') + (h ? ' hot' : '') + '" data-tqcat="' + esc(k + '|' + v) + '" aria-pressed="' + (v === cc) + '">' + (v && dcKeyOf(l) ? dcIcon(dcKeyOf(l)) : '') + esc(l) + '<i>' + toFa(n) + '</i></button>';
         const cats = '<div class="tq-ct" role="group" aria-label="' + esc('دسته‌های ' + t) + '">' + (CT.size ? cb('', 'همه', L0.length, 0) + Array.from(CT.entries()).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'fa')).map(([c, o]) => cb(c, c, o.n, o.h)).join('') : '') + '</div>';
         const open = !!tqSt.more[k], MX = open ? 40 : 5;
         /* نمای «همه»: در پنج کارت اول از هر دسته دست‌کم فوری‌ترین مورد دیده می‌شود (صورتجلسه زیر انبوه فعالیت‌ها گم نشود) */

@@ -69,6 +69,7 @@
 | پیشرفت فیزیکی | `spaces/skill-progress.js` (درصد هر تخصص در طبقه و محل، محدودهٔ پیمانکار؛ همه از `pgFloor`، `pgSkillPct` و `pgCtrPct` می‌خوانند) و `spaces/progress-page.js` (صفحه و فرم‌ها) |
 | کارت طبقه و واحد | `lib/space-plan.mjs` (نقشه از روی مساحت، مرحله، عقب‌ماندگی)، `spaces/floor-card-data.js` (داده)، `spaces/floor-card.js` (طبقه و تکه‌های مشترک) و `spaces/unit-view.js` (واحد، ایراد و تحویل)؛ اسکلت از `contractors/ctr-card.js` |
 | کارت سند | `lib/doc-route.mjs` (مسیر سند و مسیر بازنگری نقشه، روز و مهلت)، `docs/doc-card-data.js` (داده، سندهای وابسته، حال)، `docs/doc-card.js` (زبانه‌ها، ویرایش و تازه شدن با `ckdSync`)؛ اسکلت از `contractors/ctr-card.js`. همهٔ راه‌ها از `deckOpenAt` یا `gotoAdminItem` به `ckdOpen(kind, id, tab)` می‌رسند |
+| دستهٔ اسناد | `docs/doc-cats.js` (`docCats`: ردیف دسته‌ها با نشان، رنگ و تعداد؛ `dcIcon` و `dcTone` نشان و رنگ هر نوع)، `css/685-doc-cats.css` |
 | پیش‌بینی و امتیاز پیمانکار | حساب: `lib/forecast`؛ نمایش: `reports/forecast` (`fcOpen`) و `reports/contractor-kpi` (`kpiLoad`) |
 | نمودار خطی درصد روی زمان | `pctLines` در `ui/pct-lines` |
 | خواندن `lists` با کلید و JSON | `fxList(kind, force)`؛ اگر نرسد `fxBad.has(kind)` درست است و نسخهٔ قبلی برمی‌گردد. پیش از هر نوشتنی که به «نبودن» یک ردیف تکیه دارد همین را بسنجید |

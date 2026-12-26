@@ -183,7 +183,7 @@
     document.getElementById('xlhT').textContent = 'اکسل · ' + S.title;
     document.getElementById('xlhS').textContent = S.sub || 'دانلود داده‌ها با راهنما، یا ورود گروهی از فایل اکسل';
     const canImp = !!(S.save || (S.custom && S.custom.imp));
-    const subs = S.subs ? '<div class="xlh-subs">' + S.subs.map(([k, t]) => '<button type="button" class="' + (xl.k === k ? 'on' : '') + '" data-xla="sub" data-k="' + k + '">' + esc(t) + '</button>').join('') + '</div>' : '';
+    const subs = S.subs ? docCats(S.subs.map(([k, t]) => [k, t, null, xl.k === k]), k => 'data-xla="sub" data-k="' + k + '"', 'sm') : '';
     if(xl.res){ B.innerHTML = subs + xlPreviewHtml(); return; }
     B.innerHTML = subs + '<div class="xlh-cards">'
       + '<div class="xlh-c"><span class="ict m xlh-ci">' + XL_I.dl + '</span><b>دانلود داده‌ها</b><small>همهٔ ردیف‌های این بخش در یک فایل اکسل، همراه برگهٔ «راهنما» که هر ستون را توضیح می‌دهد.</small>'

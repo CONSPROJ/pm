@@ -1,5 +1,5 @@
   /* ====== قاب دسکتاپ (۱۱۸۰ پیکسل به بالا): ستون کناری و نوار بالا ======
-     یک قاب یک‌تکه به رنگ پالت. بخش باز، زبانهٔ روشنی است که به صفحه وصل می‌شود و با عوض شدن بخش می‌لغزد.
+     یک قاب یک‌تکه به رنگ پالت. بخش باز کپسول روشنی داخل همین قاب است و با عوض شدن بخش می‌لغزد.
      اصل زبانه‌ها همان #tabBar است (گوشی و تبلت خودش را می‌بینند): نام، نشان و پیدا بودن هر بخش از آن خوانده می‌شود، پس اجازه‌ها یک جا سنجیده می‌شوند.
      نوار بالا دو شکل دارد: «زبانه‌های بخش» و «امروز پروژه». چیدمان (شکل نوار، ترتیب، پنهان‌ها) در js/ui/frame-config.js.
      کلیدها: بخش اصلی home tasks docs view files qr ac · دسته g:کلید · زیربخش w: a: v: · کادر pins recent · خانهٔ نوار روز c:کلید */
@@ -15,7 +15,7 @@
   const frJ = v => { try{ const o = typeof v === 'string' ? JSON.parse(v || 'null') : v; return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } };
   const frMine = () => { try{ return frJ(localStorage.getItem(frMeKey())); }catch(e){ return {}; } };
   const frDef = () => { try{ return frJ(window.pmRule('frame', '')); }catch(e){ return {}; } };
-  const FR_BASE = {top: 'tabs', mk: 'join', o: [], h: ['recent'], pins: []};
+  const FR_BASE = {top: 'tabs', o: [], h: ['recent'], pins: []};
   function frCfg(){ if(FR.draft) return Object.assign({}, FR_BASE, FR.draft); const d = frDef(), m = frMine(), c = {}; Object.keys(FR_BASE).forEach(k => { c[k] = m[k] !== undefined ? m[k] : d[k] !== undefined ? d[k] : FR_BASE[k]; }); return c; }
 
   /* ---- بخش‌ها، دسته‌ها و زیربخش‌ها (فقط آنچه این شخص اجازه‌اش را دارد) ---- */
@@ -109,16 +109,16 @@
 
   /* ---- نوار بالا ---- */
   function frTabs(cfg, at){
-    const hid = new Set(cfg.h || []), see = (x, on) => on || !hid.has(x.k), lead = k => { const s = frSec(k); return s ? [{k, t: s.t, ic: s.ic, lead: 1}] : []; };
-    if(at.sec === 'org') return [{k: '', t: 'فضای تیم', on: 1}];
+    const hid = new Set(cfg.h || []), see = (x, on) => on || !hid.has(x.k), lead = k => { const s = frSec(k); return s ? [{k, t: s.t, ic: s.ic, lead: 1}] : []; }, ALL = icon('squares-four');
+    if(at.sec === 'org') return [{k: '', t: 'فضای تیم', ic: secI('team'), on: 1}];
     if(at.sec === 'tasks' && !at.it){ const fol = ws.tools && ws.tools.fol && ws.tools.fol.length && wsGrpList().find(g => g.k === 'fol');
-      return [{k: 'hub:', t: 'همهٔ بخش‌ها', on: !ws.fg}].concat((fol ? [{k: 'g:fol', t: fol.t}] : []).concat(frTree('tasks')).map(g => ({k: 'hub:' + g.k.slice(2), g: g.k, t: g.t, on: ws.fg === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
+      return [{k: 'hub:', t: 'همهٔ بخش‌ها', ic: ALL, on: !ws.fg}].concat((fol ? [{k: 'g:fol', t: fol.t}] : []).concat(frTree('tasks')).map(g => ({k: 'hub:' + g.k.slice(2), g: g.k, t: g.t, ic: secI(g.k), on: ws.fg === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
     if(at.sec === 'tasks'){ const g = frTree('tasks').find(x => x.k === at.g), L = g ? g.L.slice() : []; if(!L.some(x => x.k === at.it)){ const x = frItem(at.it); if(x) L.push(x); }
-      return lead('tasks').concat(L.map(x => ({k: x.k, t: x.t, on: x.k === at.it})).filter(x => see(x, x.on))); }
-    if(at.sec === 'docs') return [{k: 'docs', t: 'همهٔ اسناد', on: !at.it}].concat(frTree('docs')[0].L.map(x => ({k: x.k, t: x.t, on: x.k === at.it})).filter(x => see(x, x.on)));
-    if(at.sec === 'view' && !at.it){ const f = window.lndGroup(); return [{k: 'vhub:', t: 'همهٔ گزارش‌ها', on: !f}].concat(frTree('view').map(g => ({k: 'vhub:' + g.k.slice(2), g: g.k, t: g.t, on: f === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
-    if(at.sec === 'view'){ const g = frTree('view').find(x => x.k === at.g); return lead('view').concat((g ? g.L : []).map(x => ({k: x.k, t: x.t, on: x.k === at.it})).filter(x => see(x, x.on))); }
-    const s = frSec(at.sec) || frSec('home'); return [{k: at.sec, t: s ? s.t : '', on: 1}].concat(at.sec === 'home' ? frPins(cfg)[1].map(frItem).filter(Boolean).slice(0, 5).map(x => ({k: x.k, t: x.t})) : []); }
+      return lead('tasks').concat(L.map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on))); }
+    if(at.sec === 'docs') return [{k: 'docs', t: 'همهٔ اسناد', ic: ALL, on: !at.it}].concat(frTree('docs')[0].L.map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on)));
+    if(at.sec === 'view' && !at.it){ const f = window.lndGroup(); return [{k: 'vhub:', t: 'همهٔ گزارش‌ها', ic: ALL, on: !f}].concat(frTree('view').map(g => ({k: 'vhub:' + g.k.slice(2), g: g.k, t: g.t, ic: secI(g.k), on: f === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
+    if(at.sec === 'view'){ const g = frTree('view').find(x => x.k === at.g); return lead('view').concat((g ? g.L : []).map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on))); }
+    const s = frSec(at.sec) || frSec('home'); return [{k: at.sec, t: s ? s.t : '', ic: s ? s.ic : '', on: 1}].concat(at.sec === 'home' ? frPins(cfg)[1].map(frItem).filter(Boolean).slice(0, 5).map(x => ({k: x.k, t: x.t, ic: x.ic})) : []); }
   /* خانه‌های «امروز پروژه»: فقط دادهٔ واقعی؛ خانه‌ای که داده یا اجازه‌اش نیست نمی‌آید */
   function frCells(cfg){ const hid = new Set(cfg.h || []), out = [], G = window.hmG || {}, ok = f => { try{ return !!f(); }catch(e){ return false; } };
     const put = (k, ic, b, s, go, cls) => { if(!hid.has('c:' + k)) out.push('<button type="button" class="fr-c' + (cls ? ' ' + cls : '') + '" ' + go + '>' + ic + '<span><b>' + b + '</b><small>' + s + '</small></span></button>'); };
@@ -136,11 +136,10 @@
     return FR_B.map(([id, ic, t, c, soft]) => { const b = document.getElementById(id); if(!b || b.hidden) return ''; const v = n(c);
       return '<button type="button" class="fr-ib' + (id === 'tabWrite' ? ' add' : '') + '" data-frb="' + id + '" title="' + t + '" aria-label="' + t + (v ? '، ' + esc(v) : '') + '">' + icon(ic) + (v ? '<em' + (soft ? ' class="q"' : '') + '>' + esc(v) + '</em>' : id === 'msgBtn' && dot && !dot.hidden ? '<em class="d"></em>' : '') + '</button>'; }).join(''); }
   function frTopPaint(cfg, at){
-    document.documentElement.classList.toggle('fr-pl', cfg.mk === 'pill');
     const box = FR.top.querySelector('.fr-main'), day = cfg.top === 'day'; frPut(FR.top.querySelector('.fr-acts'), frBtns());
     if(day){ if(frPut(box, '<div class="fr-day">' + frCells(cfg) + '</div>')) FR.tab = ''; try{ wxGet().then(() => { if(!FR.wx){ FR.wx = 1; frSoon(50); } }).catch(() => {}); }catch(e){} return; }
     const L = frTabs(cfg, at), sig = L.map(x => x.k).join('|'), same = FR.tab === sig;
-    const ch = frPut(box, '<div class="fr-tabs' + (L.length < 2 ? ' one' : '') + '"><i class="fr-tmk" aria-hidden="true"></i>' + L.map(x => '<button type="button" class="fr-t' + (x.lead ? ' lead' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"' + '>' + (x.lead ? x.ic : '<span data-t="' + esc(x.t) + '">' + esc(x.t) + '</span>') + '</button>').join('') + '<button type="button" class="fr-t more" data-frmore="1" hidden><span>بیشتر</span>' + icon('caret-down') + '</button></div>');
+    const ch = frPut(box, '<div class="fr-tabs' + (L.length < 2 ? ' one' : '') + '"><i class="fr-tmk" aria-hidden="true"></i>' + L.map(x => '<button type="button" class="fr-t' + (x.lead ? ' lead' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"' + '>' + (x.ic || '') + (x.lead ? '' : '<span data-t="' + esc(x.t) + '">' + esc(x.t) + '</span>') + '</button>').join('') + '<button type="button" class="fr-t more" data-frmore="1" hidden><span>بیشتر</span>' + icon('caret-down') + '</button></div>');
     const T = box.querySelector('.fr-tabs'), B = Array.from(T.querySelectorAll('.fr-t[data-fr]')); B.forEach((b, i) => { const on = !!(L[i] && L[i].on); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if(ch || FR.w !== box.clientWidth){ FR.w = box.clientWidth; frFit(T, B, box.clientWidth); } else { const a = T.querySelector('.on'); if(a && a.hidden) frFit(T, B, box.clientWidth); }
     const mk = T.querySelector('.fr-tmk'), a = T.querySelector('.on'); mk.hidden = !a; if(a){ mk.style.width = a.offsetWidth + 'px'; mk.style.transform = 'translateX(' + a.offsetLeft + 'px)'; }
@@ -178,7 +177,7 @@
     document.addEventListener('click', e => { const q = s => e.target.closest && e.target.closest(s); if(!q('.fr')){ frUnpop(); return; }
       const stop = () => { e.preventDefault(); e.stopPropagation(); }, b = q('[data-frb]'), mn = q('[data-frmenu]'), mo = q('[data-frmore]');
       if(mn){ stop(); frMenu(mn); return; }
-      if(mo){ stop(); const H = Array.from(FR.top.querySelectorAll('.fr-t[data-fr][hidden]')); frPop(mo, H.map(x => '<button type="button" role="menuitem" class="fr-pi" data-fr="' + esc(x.dataset.fr) + '"><span>' + esc(x.title) + '</span></button>').join('')); return; }
+      if(mo){ stop(); const H = Array.from(FR.top.querySelectorAll('.fr-t[data-fr][hidden]')); frPop(mo, H.map(x => '<button type="button" role="menuitem" class="fr-pi" data-fr="' + esc(x.dataset.fr) + '">' + ((x.querySelector('svg') || {}).outerHTML || '') + '<span>' + esc(x.title) + '</span></button>').join('')); return; }
       if(q('[data-thset], [data-star]')) return; const inPop = !!q('#frPop'); if(!q('[data-frx], [data-frg]')) frUnpop();
       if(b){ stop(); const t = document.getElementById(b.dataset.frb); if(t) t.click(); return; }
       if(q('[data-frcfg]')){ stop(); window.frameCfgOpen(); return; }

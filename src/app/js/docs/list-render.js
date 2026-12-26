@@ -322,7 +322,7 @@
     const admBar = document.getElementById('admJumpBar');
     const barH = ADM_ORDER.map(k =>
       '<button type="button" class="mini' + (typeof admCat !== 'undefined' && admCat === k ? ' on' : '') + '" data-jumpadm="secAdm'+k+'">'
-      + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(items.filter(x => x.kind === k).length) + ')</span></button>').join('');
+      + secI(k) + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(items.filter(x => x.kind === k).length) + ')</span></button>').join('');
     /* شمارها را ui/jump-bar.js می‌آراید؛ تا نوار عوض نشده دست نمی‌خورد */
     if(admBar && (admBar.__h !== barH || !admBar.firstElementChild)){ admBar.innerHTML = barH; admBar.__h = barH; }
     const kindFilter = document.getElementById('fAdmKind').value;

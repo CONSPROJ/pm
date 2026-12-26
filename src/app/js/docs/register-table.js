@@ -567,8 +567,7 @@
     box.innerHTML = '<div class="all-top"><label class="arc-q">' + CTX_I.search + '<input type="search" data-allq placeholder="جست‌وجو در همهٔ اسناد…" value="' + esc(allS.q) + '"></label>'
       + '<details class="all-dd"><summary>گروه: <b>' + (ALL_GRP.find(g => g[0] === allS.grp) || ALL_GRP[0])[1] + '</b></summary><div class="all-pop">' + ALL_GRP.map(([k, t]) => '<button type="button" data-allgrp="' + k + '" class="' + (allS.grp === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></details>'
       + '<details class="all-dd"><summary>ستون‌ها <b>' + toFa(cols.length) + '</b></summary><div class="all-pop">' + ALL_COLS.filter(c => c[0] !== 'title').map(c => '<label><input type="checkbox" data-allcol="' + c[0] + '"' + (allS.hide.indexOf(c[0]) === -1 ? ' checked' : '') + '>' + c[1] + '</label>').join('') + '</div></details></div>'
-      + '<div class="arc-chips">' + '<button type="button" data-allk="" class="' + (!allS.kinds.length ? 'on' : '') + '">همه <em>' + toFa(all.length) + '</em></button>'
-      + Object.keys(KIND_LABEL).filter(k => cnt(k)).map(k => '<button type="button" data-allk="' + k + '" class="' + (allS.kinds.indexOf(k) !== -1 ? 'on' : '') + '"><i class="all-dot" style="--c:' + secC(k) + '"></i>' + KIND_LABEL[k] + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
+      + docCats([['', 'همه', all.length, !allS.kinds.length]].concat(Object.keys(KIND_LABEL).filter(k => cnt(k)).map(k => [k, KIND_LABEL[k], cnt(k), allS.kinds.indexOf(k) !== -1])), k => 'data-allk="' + k + '"')
       + '<div class="all-meta">' + toFa(L.length) + ' سند' + (L.length !== all.length ? ' از ' + toFa(all.length) : '') + ' · مرتب‌شده بر اساس «' + ((ALL_COLS.find(c => c[0] === allS.sort) || [])[1] || '') + '» ' + (allS.dir > 0 ? 'صعودی' : 'نزولی') + '</div>'
       + tables;
     const n = document.querySelector('[data-acn="all"]'); if(n) n.textContent = toFa(all.length);
