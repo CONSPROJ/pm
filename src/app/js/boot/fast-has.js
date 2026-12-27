@@ -6,7 +6,6 @@
     ['hx-cat-all','#adminView[data-cat="all"]'], ['hx-cat-archive','#adminView[data-cat="archive"]'], ['hx-cat-trn','#adminView[data-cat="trn"]'],
     ['hx-tcal','#panelTasks #taskView .tcal.tpanel:not(.open)'], ['hx-wrkw','#panelWrite #wrkArea:not([hidden])'], ['hx-wrkh','#wsHost #wrkArea:not([hidden])'],
     ['hx-modal','body > .modal-bg:not([hidden])'], ['hx-fv','body > .fv-bg:not([hidden])'], ['hx-rs','.rs'], ['hx-wsgrp','.page #wsList:not([hidden]) .ws-grp'],
-    ['hx-vkio','#panelView #viewKindCaps :is([data-kind="intro"], [data-kind="org"]).on'],
     ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on, #wsHost [data-qctab="new"].on, #wsHost [data-whtab="in"].on, #wsHost [data-whtab="ask"].on)'],
     ['hx-wsadd','#panelTasks #wsBar .ws-badd'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
   var de = document.documentElement;

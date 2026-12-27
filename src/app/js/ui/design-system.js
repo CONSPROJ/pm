@@ -16,13 +16,12 @@
   const SK_W = [[68, 40], [54, 32], [74, 46], [48, 28], [62, 38], [58, 34]];
   function sklHtml(k){
     const bar = (w, c) => '<b class="' + (c || '') + '" style="width:' + w + '%"></b>';
-    if(k === 'report') return '<div class="skl skl-rep" aria-hidden="true"><div class="sk-ks">' + [0, 1, 2, 3].map(() => '<div class="sk-k">' + bar(42, 's') + bar(64, 'l') + '</div>').join('') + '</div>'
-      + '<div class="sk-ch"><div class="sk-ax">' + [58, 82, 46, 70, 90, 64, 76].map(h => '<i style="height:' + h + '%"></i>').join('') + '</div></div>'
-      + '<div class="sk-rows">' + SK_W.slice(0, 3).map(w => '<div class="sk-r">' + '<i class="c"></i><span>' + bar(w[0]) + bar(w[1], 's') + '</span></div>').join('') + '</div></div>';
-    if(k === 'home') return '<div class="skl skl-home" aria-hidden="true"><div class="sk-hero"><i class="av"></i><span>' + bar(30, 's') + bar(52, 'l') + '</span></div><div class="sk-ks">' + [0, 1, 2, 3].map(() => '<div class="sk-k">' + bar(40, 's') + bar(60, 'l') + '</div>').join('') + '</div>'
-      + '<div class="sk-rows">' + SK_W.slice(0, 4).map(w => '<div class="sk-r"><i class="c"></i><span>' + bar(w[0]) + bar(w[1], 's') + '</span><i class="p"></i></div>').join('') + '</div></div>';
+    const rows = (n, p) => SK_W.slice(0, n).map(w => '<div class="sk-r"><i class="c"></i><span>' + bar(w[0]) + bar(w[1], 's') + '</span>' + (p ? '<i class="p"></i>' : '') + '</div>').join('');
+    /* هم‌شکل گزارش‌ها: کارت بالا (تاریخ و عددها کنار نمودار ستونی) و زیرش کارت ردیف‌ها */
+    if(k === 'report') return '<div class="skl skl-rep" aria-hidden="true"><div class="sk-ch"><span>' + bar(52, 'l') + bar(34, 's') + bar(76) + bar(46, 's') + '</span><div class="sk-ax">' + [58, 82, 46, 70, 90, 64, 76, 52, 84, 68, 60, 78].map(h => '<i style="height:' + h + '%"></i>').join('') + '</div></div><div class="sk-ls">' + rows(5) + '</div></div>';
+    if(k === 'home') return '<div class="skl skl-home" aria-hidden="true"><div class="sk-hero"><i class="av"></i><span>' + bar(30, 's') + bar(52, 'l') + '</span></div><div class="sk-rows">' + rows(4, 1) + '</div></div>';
     if(k === 'cards') return '<div class="skl skl-cards" aria-hidden="true">' + SK_W.slice(0, 4).map(w => '<div class="sk-cd"><div class="sk-ct"><i class="c"></i><span>' + bar(w[0]) + bar(w[1], 's') + '</span><i class="p"></i></div>' + bar(88, 's') + bar(64, 's') + '</div>').join('') + '</div>';
-    return '<div class="skl skl-rows" aria-hidden="true">' + SK_W.map(w => '<div class="sk-r"><i class="c"></i><span>' + bar(w[0]) + bar(w[1], 's') + '</span><i class="p"></i></div>').join('') + '</div>';
+    return '<div class="skl skl-rows" aria-hidden="true">' + rows(6, 1) + '</div>';
   }
   window.sklHtml = sklHtml;
   function scan(){

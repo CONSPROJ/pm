@@ -211,9 +211,7 @@
     if(!k){ if(h){ h.remove(); pn.classList.remove('rvh-on'); } return; }
     const show = pn.querySelector('#viewKindCaps .rk-show'), shOk = !!(show && !show.hidden);
     const x = rvLive(k), key = k + '|' + (x ? x.v + x.s : '') + '|' + shOk + '|' + (window.starHas('v', k) ? 1 : 0);
-    rvStepPut();
-    /* بازهٔ هفته و ماه همیشه تا امروز است؛ قبل و بعد فقط در گزارش روزانه معنا دارد */
-    { const rg = document.querySelector('#rangeCaps .kcap.on'), sw = document.querySelector('#panelView .lr-steps'); if(sw) sw.hidden = !!(rg && rg.offsetParent && rg.dataset.range !== 'day'); }
+    rvStepPut(); rvDated(k);
     if(h && h.__k === key) return;
     const b = cap.querySelector('.rk-tx b'), sm = cap.querySelector('.rk-tx small'), ic = secI('v:' + k), t = b ? b.textContent.trim() : '', c = rvC(k);
     const g = (window.VIEW_GROUPS || []).find(y => y[2].indexOf(k) !== -1);
@@ -229,6 +227,10 @@
       + '<button type="button" class="rvh-b rvh-pr" data-rvprint="1" title="چاپ یا PDF همین گزارش">' + (window.PR_IC || '') + '<span>چاپ / PDF</span></button></span>';
     h.__k = key; h.__kind = k; pn.classList.add('rvh-on');
   }
+  /* فقط این گزارش‌ها به تاریخ وابسته‌اند؛ در بقیه نوار بازه، تاریخ و «نمایش گزارش» دیده نمی‌شود چون عوض کردنش چیزی را تغییر نمی‌داد */
+  const RV_DATED = ['daily', 'admin', 'dcc', 'hr', 'crew'];
+  function rvDated(k){ document.getElementById('panelView').classList.toggle('rv-nd', !!k && !RV_DATED.includes(k)); }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#viewKindCaps .kcap[data-kind]'); if(b) rvDated(b.dataset.kind); }, true);
   /* دکمه‌های قبل/بعد کنار تاریخ گزارش: روز، هفته یا ماه، بسته به بازهٔ انتخاب‌شده */
   function rvStepPut(){
     const vd = document.getElementById('viewDate'), w = vd && vd.closest('.vb-in'); if(!w || w.querySelector('.lr-step')) return;
