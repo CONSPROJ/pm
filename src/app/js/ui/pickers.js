@@ -552,7 +552,7 @@
       try{
         const have = new Set(opts.map(o => normName(o.v)));
         ctrContacts.forEach(c => ctrTagsOf(c && c.s).forEach(x => { const k = normName(x); if(k && !have.has(k)){ have.add(k); opts.push({v: x, g: '', s: ''}); } }));
-        const row = popInput.closest && popInput.closest('.crew'), nm = row && row.querySelector('.c-name');
+        const row = popInput.closest && popInput.closest('.rpf-crew'), nm = row && row.querySelector('.c-name');
         const c0 = nm && nm.value.trim() ? ctrContactOf(nm.value.trim()) : null, own = c0 ? ctrTagsOf(c0.s) : [];
         if(own.length){
           const ok = new Set(own.map(normName));

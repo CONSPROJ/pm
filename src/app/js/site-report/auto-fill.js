@@ -106,7 +106,7 @@
       return {key: best, share: total ? bestN / total : 0, count: m.size};
     };
     function fillFrom(inp){
-      const row = inp.closest('.crew');
+      const row = inp.closest('.rpf-crew');
       if(!row) return;
       const nameIn  = row.querySelector('.c-name');
       const skillIn = row.querySelector('.c-skill');
@@ -190,7 +190,7 @@
       const b = e.target.closest ? e.target.closest('.c-skchips [data-csk]') : null;
       if(!b) return;
       e.preventDefault();
-      const row = b.closest('.crew'), inp = row && row.querySelector('.c-skill');
+      const row = b.closest('.rpf-crew'), inp = row && row.querySelector('.c-skill');
       if(!inp) return;
       inp.value = b.dataset.csk; delete inp.dataset.auto;
       inp.dispatchEvent(new Event('input', {bubbles:true}));
@@ -199,7 +199,7 @@
     let typeT = null;
     document.addEventListener('input', e => {
       const t = e.target;
-      if(!(t && t.matches && t.matches('#panelWrite .crew .c-name, #panelWrite .crew .c-skill'))) return;
+      if(!(t && t.matches && t.matches('#panelWrite .rpf-crew .c-name, #panelWrite .rpf-crew .c-skill'))) return;
       if(e.isTrusted) delete t.dataset.auto;            // کاربر خودش نوشت
       clearTimeout(typeT);
       typeT = setTimeout(() => {
@@ -211,11 +211,11 @@
     // هم انتخاب از فهرست و هم تایپ کامل نام
     document.addEventListener('change', e => {
       const t = e.target;
-      if(t && t.matches && t.matches('#panelWrite .crew .c-name, #panelWrite .crew .c-skill')) fillFrom(t);
+      if(t && t.matches && t.matches('#panelWrite .rpf-crew .c-name, #panelWrite .rpf-crew .c-skill')) fillFrom(t);
     });
     document.addEventListener('focusout', e => {
       const t = e.target;
-      if(t && t.matches && t.matches('#panelWrite .crew .c-name, #panelWrite .crew .c-skill'))
+      if(t && t.matches && t.matches('#panelWrite .rpf-crew .c-name, #panelWrite .rpf-crew .c-skill'))
         setTimeout(() => fillFrom(t), 60);
     });
     // انتخاب از کشوی کمبو
@@ -224,7 +224,7 @@
       if(!it) return;
       setTimeout(() => {
         const a = document.activeElement;
-        document.querySelectorAll('#panelWrite .crew .c-name, #panelWrite .crew .c-skill')
+        document.querySelectorAll('#panelWrite .rpf-crew .c-name, #panelWrite .rpf-crew .c-skill')
           .forEach(inp => { if(inp === a || inp.value) fillFrom(inp); });
       }, 80);
     }, true);

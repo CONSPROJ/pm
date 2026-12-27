@@ -18,5 +18,4 @@
   const statusMsg = document.getElementById('statusMsg');
   const submitBtn = document.getElementById('submitBtn');
   const loadBtn = document.getElementById('loadBtn');
-  const dock = document.getElementById('dock');
 

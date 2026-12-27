@@ -137,9 +137,9 @@
       shagerd: String(num(pick(r,F.shagerd))), zone: pick(r,F.zone), sub: pick(r,F.sub), activity: pick(r,F.activity), photos: pick(r,F.photos)}));
     ex.issues.forEach(r => addIssue({text: pick(r,I.text), zone: pick(r,I.zone), who: pick(r,I.who), photos: pick(r,I.photos)}));
     ex.machines.forEach(r => addMachine({name: pick(r,M.name), zone: pick(r,M.zone), sub: pick(r,M.sub)}));
-    if(!crewRows.querySelector('.crew')) addCrew();
-    if(!issueRows.querySelector('.issue')) addIssue();
-    if(!machineRows.querySelector('.machine')) addMachine();
+    if(!crewRows.querySelector('.rpf-crew')) addCrew();
+    if(!issueRows.querySelector('.rpf-iss')) addIssue();
+    if(!machineRows.querySelector('.rpf-mac')) addMachine();
     editReplace = {date: d, eng: eng, ids: {
       activities: ex.rows.map(r => pick(r,F.id)).filter(Boolean),
       issues: ex.issues.map(r => pick(r,I.id)).filter(Boolean),
@@ -148,7 +148,7 @@
     totals(); saveNow();
     editBannerSync();
     msg('warn','گزارش ' + toFa(d) + ' در فرم باز شد؛ اصلاح کنید و «ثبت گزارش» را بزنید.');
-    scrollToSection(document.getElementById('secW2'));
+    rpfGo(1);
   }
   /* پس از ثبت موفقِ نسخهٔ ویرایش‌شده، ردیف‌های قبلی پاک می‌شوند */
   async function finishEditReplace(d, eng){
@@ -208,11 +208,11 @@
     raw.contractors.forEach((c, i) => { if(!(c.name || c.activity)) return; const miss = [];
       if(!c.name) miss.push('پیمانکار'); if(!c.skill) miss.push('تخصص'); if(!c.zone) miss.push('طبقه و محل');
       if(miss.length) badRows.push({i, miss}); });
-    document.querySelectorAll('#crewRows .crew').forEach((el, i) => el.classList.toggle('invalid', badRows.some(b => b.i === i)));
+    document.querySelectorAll('#crewRows .rpf-crew').forEach((el, i) => el.classList.toggle('invalid', badRows.some(b => b.i === i)));
     if(badRows.length){
       msg('err', 'چند ردیف ناقص است.');
       /* اولین خانهٔ خالیِ اولین ردیف ناقص قرمز و فوکوس می‌شود؛ بقیهٔ ردیف‌های ناقص قاب قرمز دارند */
-      const f = document.querySelectorAll('#crewRows .crew')[badRows[0].i], b0 = badRows[0];
+      const f = document.querySelectorAll('#crewRows .rpf-crew')[badRows[0].i], b0 = badRows[0];
       const el = f && f.querySelector(b0.miss[0] === 'پیمانکار' ? '.c-name' : b0.miss[0] === 'تخصص' ? '.c-skill' : '.c-zone');
       needField(el || f, 'ردیف ' + toFa(b0.i + 1) + ': ' + b0.miss.join('، ') + ' لازم است' + (badRows.length > 1 ? ' (' + toFa(badRows.length) + ' ردیف ناقص)' : ''));
       return;
@@ -253,7 +253,7 @@
     if(!contractors.length && !issues.length && !machines.length){
       msg('err','گزارش خالی است.');
       showDialog('warn','گزارش خالی است','حداقل یک پیمانکار، یک مشکل یا یک مورد ماشین‌آلات وارد کنید.');
-      scrollToSection(document.getElementById('secW2'));
+      rpfGo(1);
       return;
     }
 
@@ -307,8 +307,7 @@
     payload.totalWorkers = payload.totalOstad + payload.totalShagerd;
 
     submitBtn.disabled = true;
-    const sTx = submitBtn.querySelector('.db-tx');
-    if(sTx) sTx.textContent = 'در حال ارسال...'; else submitBtn.textContent = 'در حال ارسال...';
+    submitBtn.textContent = 'در حال ارسال…';
     msg('warn','در حال ارسال گزارش...');
 
     let r, ok = false;
@@ -320,8 +319,7 @@
     }finally{
       submitting = false;
       submitBtn.disabled = false;
-      const sTx2 = submitBtn.querySelector('.db-tx');
-      if(sTx2) sTx2.textContent = 'ثبت گزارش'; else submitBtn.textContent = 'ثبت گزارش';
+      submitBtn.textContent = 'ثبت گزارش';
     }
 
     if(ok){

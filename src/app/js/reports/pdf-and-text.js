@@ -730,10 +730,6 @@
     return m;
   }
 
-  document.getElementById('copyDockBtn').addEventListener('click', e => {
-    const m = formModel();
-    if(m) copyText(reportText(m), e.currentTarget);
-  });
   document.addEventListener('click', e => {
     if(!e.target) return;
     const expBtn = e.target.closest('#pdfViewBtn, #xlsViewBtn, #copyViewBtn');

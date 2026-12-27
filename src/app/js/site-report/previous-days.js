@@ -3,13 +3,13 @@
   // افزودن یک مشکل (با محل و پیمانکارش) به فرم امروز
   function addIssuesToForm(list){
     if(!list || !list.length) return;
-    Array.from(issueRows.querySelectorAll('.issue')).forEach(el => {
+    Array.from(issueRows.querySelectorAll('.rpf-iss')).forEach(el => {
       if(!el.querySelector('.i-text').value.trim()) el.remove();
     });
     list.forEach(it => addIssue({text: it.text, zone: it.zone, who: it.who}));
-    if(!issueRows.querySelector('.issue')) addIssue();
+    if(!issueRows.querySelector('.rpf-iss')) addIssue();
     renumber(); totals(); saveNow();
-    const rows = issueRows.querySelectorAll('.issue');
+    const rows = issueRows.querySelectorAll('.rpf-iss');
     const last = rows[rows.length - 1];
     if(last) focusEl(last, last.querySelector('.i-text'));
   }
@@ -191,7 +191,7 @@
 
   function fillFromPrev(list){
     // ردیف‌های خالی فعلی حذف می‌شوند تا فرم شلوغ نشود
-    Array.from(crewRows.querySelectorAll('.crew')).forEach(el => {
+    Array.from(crewRows.querySelectorAll('.rpf-crew')).forEach(el => {
       const d = crewData(el);
       if(!d.name && !d.a && !d.o && !d.s) el.remove();
     });
@@ -201,7 +201,7 @@
       shagerd: r.shagerd ? String(r.shagerd) : '',
       zone: r.zone, sub: r.sub, activity: r.activity
     }));
-    if(!crewRows.querySelector('.crew')) addCrew();
+    if(!crewRows.querySelector('.rpf-crew')) addCrew();
     renumber(); totals(); saveNow();
   }
 

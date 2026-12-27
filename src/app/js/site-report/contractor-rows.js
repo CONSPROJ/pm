@@ -1,8 +1,8 @@
   /* ====== ردیف‌ها ====== */
   function renumber(){
-    crewRows.querySelectorAll('.crew').forEach((c,i) => c.querySelector('.crew-no').textContent = toFa(i+1));
-    issueRows.querySelectorAll('.issue').forEach((r,i) => r.querySelector('.issue-no').textContent = toFa(i+1));
-    machineRows.querySelectorAll('.machine').forEach((r,i) => r.querySelector('.mach-no').textContent = toFa(i+1));
+    crewRows.querySelectorAll('.rpf-crew').forEach((c,i) => c.querySelector('.rpf-no').textContent = toFa(i+1));
+    issueRows.querySelectorAll('.rpf-iss').forEach((r,i) => r.querySelector('.rpf-no').textContent = toFa(i+1));
+    machineRows.querySelectorAll('.rpf-mac').forEach((r,i) => r.querySelector('.rpf-no').textContent = toFa(i+1));
   }
 
   /* ====== ردیف‌های فرم پیمانکاران (طرح تازه) ======
@@ -13,29 +13,30 @@
   const RW_I = {
     trash:icon('trash'),
     dup:  icon('copy'),
-    fold: icon('caret-down'),
-    hat:  icon('hard-hat')
+    fold: icon('caret-down')
   };
   let rwFocusNext = false;
   function rwStepper(cls, id, val, label){
-    return '<div class="field rw-num"><label for="' + id + '">' + label + '</label>'
-      + '<div class="stp">'
-      +   '<button type="button" class="stp-b" data-stp="1" aria-label="یکی بیشتر" tabindex="-1">+</button>'
-      +   '<input type="text" inputmode="numeric" id="' + id + '" class="' + cls + ' num-in" placeholder="۰" value="' + esc(val) + '">'
-      +   '<button type="button" class="stp-b" data-stp="-1" aria-label="یکی کمتر" tabindex="-1">−</button>'
+    return '<div class="field rpf-nu"><label for="' + id + '">' + label + '</label>'
+      + '<div class="rpf-st">'
+      +   '<button type="button" class="rpf-sb" data-stp="1" aria-label="یکی بیشتر" tabindex="-1">+</button>'
+      +   '<input type="text" inputmode="numeric" id="' + id + '" class="' + cls + ' num-in" placeholder="۰" value="' + esc(toFa(val)) + '">'
+      +   '<button type="button" class="rpf-sb" data-stp="-1" aria-label="یکی کمتر" tabindex="-1">−</button>'
       + '</div></div>';
   }
   function rwHeadHtml(noCls, ttl){
-    return '<div class="rw-head">'
-      + '<span class="' + noCls + '"></span>'
-      + '<b class="rw-ttl">' + ttl + '</b>'
-      + '<span class="rw-sub"></span>'
-      + '<span class="rw-acts">'
-      +   '<button type="button" class="rw-btn rw-fold" title="جمع کردن" aria-label="جمع کردن">' + RW_I.fold + '</button>'
-      +   '<button type="button" class="rw-btn rw-dup" title="تکرار این ردیف" aria-label="تکرار این ردیف">' + RW_I.dup + '</button>'
-      +   '<button type="button" class="rw-btn rm" title="حذف" aria-label="حذف این ردیف">' + RW_I.trash + '</button>'
+    return '<div class="rpf-h">'
+      + '<span class="rpf-n"><span class="' + noCls + '"></span></span>'
+      + '<span class="rpf-w"><b class="rpf-t">' + ttl + '</b><span class="rpf-s"></span></span>'
+      + '<span class="rpf-a">'
+      +   '<button type="button" class="rpf-i rpf-fo" title="جمع کردن" aria-label="جمع کردن">' + RW_I.fold + '</button>'
+      +   '<button type="button" class="rpf-i rpf-du" title="تکرار این ردیف" aria-label="تکرار این ردیف">' + RW_I.dup + '</button>'
+      +   '<button type="button" class="rpf-i rm" title="حذف" aria-label="حذف این ردیف">' + RW_I.trash + '</button>'
       + '</span></div>';
   }
+  /* دکمهٔ «افزودن»: اگر ردیف خالی هست همان باز می‌شود، وگرنه ردیف تازه */
+  function rpfAdd(host, key, fn){ rwFocusNext = true; const e0 = Array.from(host.querySelectorAll('.rpf-r')).find(r => !((r.querySelector(key) || {}).value || '').trim());
+    if(e0){ rwAfterAdd(e0, host); } else { fn(); saveDraft(); } }
   /* حذف با انیمیشن کوتاه */
   function rwRemove(el, after){
     const done = () => { el.remove(); after(); };
@@ -49,8 +50,10 @@
     an.onfinish = done;
   }
   function rwAfterAdd(el, host){
-    el.classList.add('rw-new');
-    setTimeout(() => el.classList.remove('rw-new'), 600);
+    /* گوشی: ردیف خالی مانع و ماشین تا وقتی خواسته نشده پنهان می‌ماند */
+    if(rwFocusNext || host === crewRows || el.classList.contains('filled') || !frmMob()) rpfOpen(el);
+    el.classList.add('rpf-nw');
+    setTimeout(() => el.classList.remove('rpf-nw'), 600);
     if(rwFocusNext){
       rwFocusNext = false;
       const f = el.querySelector('input:not([type=hidden]), textarea');
@@ -80,7 +83,7 @@
     return out.slice(0, 12);
   }
   async function rwSugPaint(el){
-    const box = el.querySelector('.rw-sug'); if(!box) return;
+    const box = el.querySelector('.rpf-sg'); if(!box) return;
     const nm = ((el.querySelector('.c-name') || {}).value || '').trim(), sk = ((el.querySelector('.c-skill') || {}).value || '').trim();
     if(!nm){ box.hidden = true; return; }
     const L = await rwSugFor(nm);
@@ -91,10 +94,10 @@
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-rwsug]'); if(!b) return;
-    const el = b.closest('.crew'), ta = el && el.querySelector('.c-act'); if(!ta) return;
+    const el = b.closest('.rpf-crew'), ta = el && el.querySelector('.c-act'); if(!ta) return;
     ta.value = (ta.value.trim() ? ta.value.trim() + '، ' : '') + b.dataset.rwsug;
     ta.dispatchEvent(new Event('input', {bubbles: true}));
-    b.remove(); if(!el.querySelector('[data-rwsug]')) el.querySelector('.rw-sug').hidden = true;
+    b.remove(); if(!el.querySelector('[data-rwsug]')) el.querySelector('.rpf-sg').hidden = true;
     try{ saveDraft(); }catch(err){}
   });
   async function crewFromLast(btn){
@@ -109,35 +112,33 @@
       rows = (rows || []).filter(x => x.contractor && !isAmani(x.contractor));
       if(!rows.length){ showDialog('warn', 'گزارش قبلی پیدا نشد', 'پیش از این تاریخ گزارشی از شما ثبت نشده است.'); return; }
       /* ردیف‌های خالی فعلی کنار می‌روند؛ ردیف‌های پرشده می‌مانند */
-      crewRows.querySelectorAll('.crew').forEach(c => { if(!((c.querySelector('.c-name') || {}).value || '').trim()) c.remove(); });
-      const have = new Set(Array.from(crewRows.querySelectorAll('.crew')).map(c => normName((c.querySelector('.c-name') || {}).value || '') + '|' + ((c.querySelector('.c-zone') || {}).value || '')));
+      crewRows.querySelectorAll('.rpf-crew').forEach(c => { if(!((c.querySelector('.c-name') || {}).value || '').trim()) c.remove(); });
+      const have = new Set(Array.from(crewRows.querySelectorAll('.rpf-crew')).map(c => normName((c.querySelector('.c-name') || {}).value || '') + '|' + ((c.querySelector('.c-zone') || {}).value || '')));
       let n = 0;
       rows.forEach(x => { const k = normName(x.contractor) + '|' + (x.zone || ''); if(have.has(k)) return; have.add(k); n++;
         rwFocusNext = false; addCrew({name: x.contractor, skill: x.skill || '', ostad: x.ostad || '', shagerd: x.shagerd || '', zone: zmRight(x.zone) || '', sub: zmRight(x.subzone, 1) || '', activity: x.activity || ''}); });
       renumber(); totals(); saveDraft();
       try{ shrToast(toFa(n) + ' ردیف با شرح از گزارش ' + toFa(rows.ld || '') + ' آمد؛ نفرات و شرح امروز را بازبینی کنید'); }catch(err){}
-      const f = crewRows.querySelector('.crew .c-act'); if(f) try{ f.closest('.crew').scrollIntoView({behavior:'smooth', block:'center'}); }catch(err){}
+      const f = crewRows.querySelector('.rpf-crew'); if(f){ rpfOpen(f); f.scrollIntoView({behavior: uiReduced() ? 'auto' : 'smooth', block: 'center'}); }
     }catch(err){ showDialog('err', 'خوانده نشد', friendlyErr(err)); }
     finally{ btn.disabled = false; }
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#crewFromLast'); if(b){ e.preventDefault(); crewFromLast(b); } });
+  /* سرتیتر ردیف: چند نکتهٔ کوتاه زیر نام و نفرات در انتهای ردیف؛ ردیف بسته با همین‌ها شناخته می‌شود */
+  function rpfSum(el, bits, men){ const s = el.querySelector('.rpf-s'), h = bits.filter(Boolean).map(x => '<i>' + esc(x) + '</i>').join('') + (men ? '<em>' + men + '</em>' : ''); if(s && s.innerHTML !== h) s.innerHTML = h; }
+  /* هر بار یک ردیف باز است؛ ردیف‌های پر دیگر در یک خط جمع می‌شوند */
+  function rpfOpen(el, on){ if(on !== false) el.parentElement.querySelectorAll(':scope > .rpf-r.open').forEach(x => { if(x !== el) rpfOpen(x, false); });
+    el.classList.toggle('open', on !== false); const b = el.querySelector('.rpf-fo'); if(b) b.setAttribute('aria-expanded', on !== false); }
   function crewPaint(el){
     const v = c => ((el.querySelector(c) || {}).value || '').trim();
     const nm = v('.c-name'), sk = v('.c-skill');
     const o = num(v('.c-ostad')), sh = num(v('.c-shagerd'));
-    const t = el.querySelector('.rw-ttl');
+    const t = el.querySelector('.rpf-t');
     if(t) t.textContent = nm || 'پیمانکار تازه';
     el.classList.toggle('filled', !!nm);
-    const sub = el.querySelector('.rw-sub');
-    if(sub){
-      const bits = [];
-      if(sk) bits.push('<i class="sk">' + esc(sk) + '</i>');
-      if(o + sh) bits.push('<i class="men">' + RW_I.hat + toFa(o + sh) + ' نفر'
-        + ((o && sh) ? ' <u>(' + toFa(o) + ' استادکار، ' + toFa(sh) + ' شاگرد)</u>' : '') + '</i>');
-      const z = v('.c-zone');
-      if(z) bits.push('<i class="zn">' + esc(toFa(z)) + '</i>');
-      sub.innerHTML = bits.join('');
-    }
+    const n = attachList(v('.c-photos')).length;
+    rpfSum(el, [sk, v('.c-zone') && toFa(v('.c-zone')), n && toFa(n) + ' عکس'], o + sh ? toFa(o + sh) + ' نفر' : '');
+    const no = el.querySelector('.rpf-n'), av = nm ? ctrAva(nm, 'rpf-av').replace(/ data-hrprof="[^"]*"/, '') : ''; if(no.__a !== nm){ no.__a = nm; const x = no.querySelector('.rpf-av'); if(x) x.remove(); if(av) no.insertAdjacentHTML('beforeend', av); }
     crSplitPaint(el);
   }
   /* ====== تقسیم نفرات بین چند طبقه ======
@@ -155,26 +156,12 @@
     return fs.map((k, i) => ({k, o: dO[i], s: dS[i], auto: 1}));
   }
   function crSplitPaint(el){
-    const fs = crFsOf(el); let box = el.querySelector('.rw-split');
+    const fs = crFsOf(el); let box = el.querySelector('.rpf-sp');
     if(!fs.length){ if(box) box.remove(); delete el.dataset.spl; return; }
-    /* تقسیم خودکار و مساوی (نفرات بین طبقه‌ها جابه‌جا می‌شوند)؛ پنل تقسیم دستی حذف شد و فقط یک یادداشت کوچک می‌ماند */
     delete el.dataset.spl;
-    if(!box){ box = document.createElement('div'); box.className = 'rw-split auto'; const g = el.querySelector('.crew-grid'); g.parentNode.insertBefore(box, g.nextSibling); }
-    box.className = 'rw-split auto';
+    if(!box){ box = document.createElement('div'); box.className = 'rpf-sp'; const g = el.querySelector('.frm-g'); g.parentNode.insertBefore(box, g.nextSibling); }
     box.innerHTML = '<small>نفرات این ردیف به‌طور خودکار و مساوی بین ' + toFa(fs.length) + ' طبقه تقسیم می‌شود.</small>';
-    return;
-    
   }
-  document.addEventListener('input', e => {
-    const t = e.target; if(!t.classList || !(t.classList.contains('rws-o') || t.classList.contains('rws-s'))) return;
-    const el = t.closest('.crew'); if(!el) return;
-    const sp = {}; el.querySelectorAll('.rws-r[data-k]').forEach(rw => { sp[rw.dataset.k] = [num(rw.querySelector('.rws-o').value), num(rw.querySelector('.rws-s').value)]; });
-    el.dataset.spl = JSON.stringify(sp);
-    const O = Object.values(sp).reduce((a, x) => a + x[0], 0), S = Object.values(sp).reduce((a, x) => a + x[1], 0);
-    const io = el.querySelector('.c-ostad'), is = el.querySelector('.c-shagerd');
-    if(io) io.value = O ? toFa(O) : ''; if(is) is.value = S ? toFa(S) : '';
-    try{ totals(); saveDraft(); }catch(err){}
-  }, true);
 
   /* ====== عکس هر ردیف گزارش ======
      هر ردیف پیمانکار و هر مشکل می‌تواند چند عکس داشته باشد. عکس پیش از آپلود
@@ -264,33 +251,32 @@
     d = d || {};
     const id = {n:nid('n'), k:nid('k'), o:nid('o'), s:nid('s'), z:nid('z'), z2:nid('z2'), a:nid('a')};
     const el = document.createElement('div');
-    el.className = 'crew cr2';
+    el.className = 'rpf-crew rpf-r';
     if(d.spl) el.dataset.spl = d.spl;
     el.innerHTML = [
-      rwHeadHtml('crew-no', 'پیمانکار تازه'),
-      '<div class="rw-body">',
-      '<div class="crew-grid">',
-        '<div class="field rw-w2"><label for="'+id.n+'">پیمانکار</label>',
+      rwHeadHtml('rpf-no', 'پیمانکار تازه'),
+      '<div class="rpf-d">',
+      '<div class="frm-g">',
+        '<div class="field"><label for="'+id.n+'">پیمانکار</label>',
           '<input type="text" id="'+id.n+'" class="c-name" placeholder="انتخاب یا تایپ نام" value="'+esc(d.name)+'" data-list="contractorList" autocomplete="off"></div>',
-        '<div class="field rw-w2"><label for="'+id.k+'">تخصص</label>',
+        '<div class="field"><label for="'+id.k+'">تخصص</label>',
           '<input type="text" id="'+id.k+'" class="c-skill" placeholder="مثلاً آرماتوربندی" value="'+esc(d.skill)+'" data-list="skillList" autocomplete="off"></div>',
         rwStepper('c-ostad', id.o, d.ostad, 'استادکار'),
         rwStepper('c-shagerd', id.s, d.shagerd, 'شاگرد'),
         window.slHtml('c-zone', 'c-sub', d.zone, d.sub, id.z, id.z2),
-      '</div>',
-      '<div class="field rw-act"><label for="'+id.a+'">شرح فعالیت</label>',
+      '<div class="field"><label for="'+id.a+'">شرح فعالیت</label>',
         '<textarea id="'+id.a+'" class="c-act" placeholder="فعالیت انجام‌شده در این محل...">'+esc(d.activity)+'</textarea>',
-        '<div class="rw-sug" hidden></div></div>',
+        '<div class="rpf-sg" hidden></div></div>',
       rwPhotoHtml('c-photos', d.photos),
-      '</div>'
+      '</div></div>'
     ].join('');
     el.querySelector('.rm').addEventListener('click', () => {
       rwRemove(el, () => {
-        if(!crewRows.querySelector('.crew')) addCrew();
+        if(!crewRows.querySelector('.rpf-crew')) addCrew();
         renumber(); totals(); saveDraft();
       });
     });
-    el.querySelector('.rw-dup').addEventListener('click', () => {
+    el.querySelector('.rpf-du').addEventListener('click', () => {
       const g = c => ((el.querySelector(c) || {}).value || '');
       rwFocusNext = false;
       const nu = addCrew({name:g('.c-name'), skill:g('.c-skill'), ostad:g('.c-ostad'),
@@ -311,43 +297,35 @@
     const t = ((el.querySelector('.i-text') || {}).value || '').trim();
     const n = t ? t.split(/[\r\n]+/).filter(x => x.trim()).length : 0;
     const first = t.split(/[\r\n]+/)[0] || '';
-    const tt = el.querySelector('.rw-ttl');
+    const tt = el.querySelector('.rpf-t');
     if(tt) tt.textContent = first ? (first.length > 48 ? first.slice(0, 48) + '…' : first) : 'مورد تازه';
     el.classList.toggle('filled', !!t);
-    const sub = el.querySelector('.rw-sub');
-    if(sub){
-      const z = ((el.querySelector('.i-zone') || {}).value || '').trim();
-      const w = ((el.querySelector('.i-who') || {}).value || '').trim();
-      sub.innerHTML = (n > 1 ? '<i class="men">' + toFa(n) + ' خط</i>' : '')
-        + (z ? '<i class="zn">' + esc(z) + '</i>' : '') + (w ? '<i class="sk">' + esc(w) + '</i>' : '');
-    }
+    const v = c => ((el.querySelector(c) || {}).value || '').trim();
+    rpfSum(el, [n > 1 && toFa(n) + ' خط', v('.i-zone') && toFa(v('.i-zone')), v('.i-who'), attachList(v('.i-photos')).length && toFa(attachList(v('.i-photos')).length) + ' عکس']);
   }
   function addIssue(data){
     if(typeof data === 'string') data = {text: data};
     data = data || {};
     const id = nid('i'), idZ = nid('iz'), idW = nid('iw');
     const el = document.createElement('div');
-    el.className = 'issue cr2 rw-issue';
+    el.className = 'rpf-iss rpf-r';
     el.innerHTML = [
-      rwHeadHtml('issue-no', 'مورد تازه'),
-      '<div class="rw-body">',
-      '<div class="field rw-act"><label for="'+id+'">شرح مشکل</label>',
+      rwHeadHtml('rpf-no', 'مورد تازه'),
+      '<div class="rpf-d"><div class="frm-g">',
+      '<div class="field"><label for="'+id+'">شرح مشکل</label>',
       '<textarea id="'+id+'" class="i-text" placeholder="هر مشکل در یک خط — با Enter خط بعدی را شروع کنید">'+esc(data.text)+'</textarea></div>',
-      '<div class="issue-meta">',
-      '</div>',
         window.slHtml('i-zone', '', data.zone, '', idZ, ''),
-      '<div class="issue-meta">',
-        '<div class="field" style="margin-bottom:0;"><label for="'+idW+'">شخص / پیمانکار مربوطه</label>',
+        '<div class="field"><label for="'+idW+'">شخص / پیمانکار مربوطه</label>',
           '<input type="text" id="'+idW+'" class="i-who" placeholder="انتخاب یا تایپ" value="'+esc(data.who)+'" data-list="contractorList" autocomplete="off"></div>',
-      '</div>', rwPhotoHtml('i-photos', data.photos), '</div>'
+        rwPhotoHtml('i-photos', data.photos), '</div></div>'
     ].join('');
     el.querySelector('.rm').addEventListener('click', () => {
       rwRemove(el, () => {
-        if(!issueRows.querySelector('.issue')) addIssue();
+        if(!issueRows.querySelector('.rpf-iss')) addIssue();
         renumber(); saveDraft(); try{ updateFormCounts(); }catch(e){}
       });
     });
-    el.querySelector('.rw-dup').addEventListener('click', () => {
+    el.querySelector('.rpf-du').addEventListener('click', () => {
       rwFocusNext = false;
       const nu = addIssue({text:'', zone:(el.querySelector('.i-zone') || {}).value || '', who:(el.querySelector('.i-who') || {}).value || ''});
       if(nu){ issueRows.insertBefore(nu, el.nextSibling); renumber(); saveDraft();
@@ -361,40 +339,34 @@
 
   function machPaint(el){
     const n = ((el.querySelector('.m-name') || {}).value || '').trim();
-    const tt = el.querySelector('.rw-ttl');
+    const tt = el.querySelector('.rpf-t');
     if(tt) tt.textContent = n || 'ماشین تازه';
     el.classList.toggle('filled', !!n);
-    const sub = el.querySelector('.rw-sub');
-    if(sub){
-      const z = ((el.querySelector('.m-zone') || {}).value || '').trim();
-      const p = ((el.querySelector('.m-sub') || {}).value || '').trim();
-      sub.innerHTML = (z ? '<i class="zn">' + esc(z) + '</i>' : '') + (p ? '<i class="sk">' + esc(p) + '</i>' : '');
-    }
+    const v = c => ((el.querySelector(c) || {}).value || '').trim();
+    rpfSum(el, [v('.m-zone') && toFa(v('.m-zone')), toFa(v('.m-sub'))]);
   }
   function addMachine(data){
     if(typeof data === 'string') data = {name: data};
     data = data || {};
     const idN = nid('m'), idZ = nid('mz'), idP = nid('mp');
     const el = document.createElement('div');
-    el.className = 'machine-row machine cr2 rw-mach';
+    el.className = 'rpf-mac rpf-r';
     el.innerHTML = [
-      rwHeadHtml('issue-no mach-no', 'ماشین تازه'),
-      '<div class="rw-body">',
-      '<div class="issue-meta rw-3">',
-        '<div class="field" style="margin-bottom:0;"><label for="'+idN+'">نام ماشین</label>',
+      rwHeadHtml('rpf-no', 'ماشین تازه'),
+      '<div class="rpf-d">',
+      '<div class="frm-g">',
+        '<div class="field"><label for="'+idN+'">نام ماشین</label>',
           '<input type="text" id="'+idN+'" class="m-name" placeholder="انتخاب یا تایپ نام ماشین" value="'+esc(data.name)+'" data-list="machineList" autocomplete="off"></div>',
-      '</div>',
         window.slHtml('m-zone', 'm-sub', data.zone, data.sub, idZ, idP),
-      '<div>',
       '</div></div>'
     ].join('');
     el.querySelector('.rm').addEventListener('click', () => {
       rwRemove(el, () => {
-        if(!machineRows.querySelector('.machine')) addMachine();
+        if(!machineRows.querySelector('.rpf-mac')) addMachine();
         renumber(); saveDraft(); try{ updateFormCounts(); }catch(e){}
       });
     });
-    el.querySelector('.rw-dup').addEventListener('click', () => {
+    el.querySelector('.rpf-du').addEventListener('click', () => {
       rwFocusNext = false;
       const g = c => ((el.querySelector(c) || {}).value || '');
       const nu = addMachine({name:g('.m-name'), zone:g('.m-zone'), sub:g('.m-sub')});
@@ -408,7 +380,7 @@
 
   /* دکمه‌های + و − و جمع کردن ردیف */
   document.addEventListener('click', e => {
-    const sb = e.target.closest('#reportForm .stp-b');
+    const sb = e.target.closest('#reportForm .rpf-sb');
     if(sb){
       const inp = sb.parentElement.querySelector('input');
       if(!inp) return;
@@ -418,18 +390,8 @@
       sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump');
       return;
     }
-    const fb = e.target.closest('#reportForm .rw-fold');
-    if(fb){
-      const row = fb.closest('.cr2');
-      if(row){ row.classList.toggle('folded'); fb.setAttribute('aria-expanded', row.classList.contains('folded') ? 'false' : 'true'); }
-      return;
-    }
-    const hd = e.target.closest('#reportForm .cr2.folded > .rw-head');
-    if(hd && !e.target.closest('button')) hd.parentElement.classList.remove('folded');
-  });
-  ['addCrew','addIssue','addMachine'].forEach(bid => {
-    const b0 = document.getElementById(bid);
-    if(b0) b0.addEventListener('click', () => { rwFocusNext = true; }, true);
+    const hd = e.target.closest('#reportForm .rpf-h'), b = e.target.closest('button');
+    if(hd && (!b || b.matches('.rpf-fo'))) rpfOpen(hd.parentElement, !hd.parentElement.classList.contains('open'));
   });
 
   /* ====== (گزارش اداری به تب «اداری» منتقل شد) ====== */

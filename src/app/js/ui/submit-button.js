@@ -1,12 +1,11 @@
   /* ۸۵۳: موتور دکمهٔ ثبت یکدست — بدون دست زدن به متن یا رویداد دکمه‌ها؛ فقط برچسب data-sb/data-sbf/data-sbx */
   (function(){
-    const SEL = '#submitBtn, .wk-save, .prf-foot .send, .rf-go, .wh-foot .send, .lv-send, .rf-foot .go, .mx-foot .pri, .modal-foot .go, .org-new, .ch-save, .pe-save, .nd2-send, .rx-save, .ib-go, .ib-sv';
+    const SEL = '.wk-save, .prf-foot .send, .rf-go, .wh-foot .send, .lv-send, .rf-foot .go, .mx-foot .pri, .modal-foot .go, .org-new, .ch-save, .pe-save, .nd2-send, .rx-save, .ib-go, .ib-sv';
     /* ۸۸۵: «ثبت» هر ردیف جدول اصلاح نام/محل (.lf-sv) دکمهٔ اصلی فرم نیست؛ موتور به آن پهنای ۲۶۰ و جای اول ردیف می‌داد و از جدول بیرون می‌زد */
     const TX = /^\s*(ثبت|ذخیره|ارسال|ابلاغ|فرستادن|اعمال|ساخت|درخواست|تأیید و|بررسی و)/;
     const NO = /^\s*ثبت (تازه|جدید)\s*$/;
     const CANCEL = /^\s*(انصراف|لغو|بستن|پاک کردن|برگشت)\s*$/;
     function sec(b){
-      if(b.id === 'submitBtn' || b.closest('#dock')) return 'rep';
       if(b.classList.contains('wk-save') || b.closest('#wrkBody')) return 'wrk';
       if(b.closest('.af, .amd, #amdModal')) return 'doc';
       const f = b.parentElement, has = q => !!(f && f.querySelector(q)) || b.matches(q);
@@ -25,7 +24,7 @@
         if(!TX.test(t) || NO.test(t)) return;
         b.dataset.sb = sec(b);
         const f = b.parentElement;
-        if(f && f !== document.body && !f.classList.contains('dock-in') && f.children.length <= 5 && !f.querySelector('.field, textarea')){
+        if(f && f !== document.body && f.children.length <= 5 && !f.querySelector('.field, textarea')){
           f.dataset.sbf = '1';
           Array.from(f.children).forEach(c => { if(c !== b && c.tagName === 'BUTTON' && CANCEL.test(c.textContent || '')) c.dataset.sbx = '1'; });
         }

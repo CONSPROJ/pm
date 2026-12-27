@@ -29,5 +29,22 @@ let bad = 0; const t = (n, ok, x) => { console.log((ok ? '✓ ' : '✗ ') + n + 
     /* الحاقیه با همان فرم */
     await p.evaluate(() => { const c = (adminAll || []).find(a => a.kind === 'contract' && !cctAddV(a.row)); ctAmdOpen(String(pick(c.row, AD.id))); }); await p.waitForSelector('.amd-af'); if(!mob) await p.click('.amd-af [data-frms="3"]'); await p.click('.amd-af .go'); await p.waitForTimeout(600);
     t(n('الحاقیه بدون نوع تغییر: مرحلهٔ تغییرات باز می‌شود و پیام می‌دهد'), await p.evaluate(() => { const x = document.querySelector('.amd-af .amd-tgs'); return !!x.getClientRects().length && !!document.querySelector('.amd-af .frm-er').textContent.trim(); })); await p.close(); };
-  await Promise.all([run('desktop'), run('phone')]); await b.close(); console.log('form: ' + (bad ? bad + ' خطا' : 'ok')); process.exit(bad ? 1 : 0);
+  /* گزارش روزانهٔ کارگاه: همان پوسته داخل خود صفحه، هر مرحله فهرستی از ردیف */
+  const rep = async dev => {
+    const mob = dev === 'phone', p = await (await b.newContext(mob ? {...devices['iPhone 13']} : {viewport: {width: 1440, height: 900}})).newPage(); p.setDefaultTimeout(9000); await install(p); p.on('pageerror', e => t(dev + ' خطای صفحه', 0, e.message));
+    await p.addInitScript(() => { localStorage.setItem('siteLogM.user.v1', 'آقای کاوه رستمی'); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; });
+    await p.goto(URL); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot') && (adminAll || []).length, null, {timeout: 30000}); await p.evaluate(() => homeWrite('crew')); await p.waitForSelector('#reportForm .frm-p.on, #reportForm .frm-p');
+    const n = s => dev + ' گزارش روزانه: ' + s, F = '#reportForm', vis = s => p.evaluate(([F, s]) => [...document.querySelectorAll(F + ' ' + s)].filter(x => x.getClientRects().length).length, [F, s]), step = i => mob ? null : p.click(F + ' [data-frms="' + i + '"]');
+    t(n('چهار مرحله، ' + (mob ? 'همه پشت سر هم' : 'یکی یکی')), await vis('.frm-p') === (mob ? 4 : 1), await vis('.frm-p')); t(n('خانهٔ پنهان تهیه‌کننده پیدا نیست'), !await vis('#fieldEngineer'));
+    if(mob) t(n('ردیف خالی مانع و ماشین جا نمی‌گیرد'), !await vis('.rpf-iss') && !await vis('.rpf-mac') && await vis('.rpf-crew') === 1);
+    await step(1); await p.fill(F + ' .c-name', 'پیمانکار حسینی'); await p.keyboard.press('Escape'); for(let i = 0; i < 3; i++) await p.locator(F + ' .rpf-crew [data-stp="1"]').first().click();
+    t(n('شمارندهٔ نفرات با عدد فارسی'), await p.inputValue(F + ' .c-ostad') === '۳', await p.inputValue(F + ' .c-ostad'));
+    await p.click('#addCrew'); await p.waitForTimeout(700); t(n('ردیف تازه باز است و قبلی در یک خط با نام و نفرات'), await vis('.rpf-crew.open') === 1 && /پیمانکار حسینی.*۳ نفر/s.test(await p.textContent(F + ' .rpf-crew:not(.open) .rpf-w')) && await vis('.rpf-crew:not(.open) .rpf-av') === 1);
+    await p.click('#addCrew'); await p.waitForTimeout(400); t(n('با ردیف خالیِ باز، ردیف خالی دوم ساخته نمی‌شود'), await p.locator(F + ' .rpf-crew').count() === 2);
+    await step(2); if(mob) await p.click('#addIssue'); await p.fill(F + ' .i-text', 'کمبود میلگرد\nقطعی برق'); await p.waitForTimeout(400);
+    if(!mob) t(n('خلاصهٔ هر مرحله کنار نامش'), /۱ ردیف، ۳ نفر/.test(await p.textContent(F + ' [data-frms="1"] small')) && /۲ مورد/.test(await p.textContent(F + ' [data-frms="2"] small')));
+    t(n('کپی متن فقط در پیش‌نمایش'), !await vis('#copyFormBtn')); await p.click(F + ' .frm-ey'); const v = await p.textContent(F + ' .frm-pp'); t(n('پیش‌نمایش ردیف‌ها'), /پیمانکار حسینی/.test(v) && /۳ استادکار/.test(v) && /کمبود میلگرد/.test(v) && await vis('#copyFormBtn') === 1);
+    await p.locator(F + ' [data-frmf]', {hasText: '۳ استادکار'}).click(); await p.waitForTimeout(700); t(n('زدن ردیف پیش‌نمایش همان ردیف را باز می‌کند'), !await vis('.frm-w') && await p.evaluate(F => { const o = [...document.querySelectorAll(F + ' .rpf-crew.open')].filter(x => x.getClientRects().length); return o.length === 1 && o[0].querySelector('.c-name').value === 'پیمانکار حسینی'; }, F));
+    t(n('چیزی به پهلو بیرون نمی‌زند'), await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await p.close(); };
+  await Promise.all([run('desktop'), run('phone')]); await Promise.all([rep('desktop'), rep('phone')]); await b.close(); console.log('form: ' + (bad ? bad + ' خطا' : 'ok')); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('✗ ' + e.message); process.exit(1); });

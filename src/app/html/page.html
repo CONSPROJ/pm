@@ -174,98 +174,62 @@
       </div>
     </div>
     <div class="block ctd-wrap" id="ctdWrite" hidden><div class="ctd ctd-host"></div></div>
-    <form id="reportForm" novalidate>
-      <div class="cr-sum" id="crSum" aria-live="polite">
-        <div class="crs-ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18"/></svg><b id="crsPct">۰٪</b></div>
-        <div class="crs-tx"><b id="crsTtl">گزارش امروز</b><small id="crsSub">مشخصات و پیمانکاران را پر کنید</small></div>
-        <div class="crs-kpis">
-          <span data-k="crew"><u>پیمانکار</u><b>۰</b></span>
-          <span data-k="men"><u>نفرات</u><b>۰</b></span>
-          <span data-k="iss"><u>موانع</u><b>۰</b></span>
-          <span data-k="mach"><u>ماشین</u><b>۰</b></span>
-        </div>
-      </div>
-
-      <div class="block" id="secW1">
-        <div class="block-head"><span class="tag">01</span><span class="ict s sec-ic"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-calendar-blank"/></svg></span><h2>مشخصات</h2></div>
-        <div class="g2">
-          <div class="field">
-            <label for="reportDate">تاریخ (شمسی)</label>
-            <input type="text" id="reportDate" inputmode="text" class="date-in" placeholder="۱۴۰۳/۰۵/۱۵">
-            <span class="date-long" id="dateLong"></span>
-            <div class="note-err" id="dateNote">تاریخ را به شکل ۱۴۰۳/۰۵/۱۵ وارد کنید.</div>
+    <form id="reportForm" class="frm pg rpf" data-step="0" data-frmt="گزارش روزانهٔ کارگاه" novalidate>
+      <nav class="frm-n" aria-label="مرحله‌های فرم"><button type="button" data-frms="0" class="on" aria-current="step"><i>۱</i><span><b>روز گزارش</b><small></small></span></button><button type="button" data-frms="1"><i>۲</i><span><b>پیمانکاران و نفرات</b><small></small></span></button><button type="button" data-frms="2"><i>۳</i><span><b>مشکلات و موانع</b><small></small></span></button><button type="button" data-frms="3"><i>۴</i><span><b>ماشین‌آلات</b><small></small></span></button></nav>
+      <div class="frm-b">
+        <div class="frm-p on" data-frmp="0" id="secW1"><h3>روز گزارش</h3>
+          <div class="frm-g">
+            <div class="field">
+              <label for="reportDate">تاریخ گزارش</label>
+              <input type="text" id="reportDate" inputmode="text" class="date-in" placeholder="۱۴۰۳/۰۵/۱۵">
+              <span class="date-long" id="dateLong"></span>
+              <div class="note-err" id="dateNote">تاریخ را به شکل ۱۴۰۳/۰۵/۱۵ وارد کنید.</div>
+            </div>
+            <div class="field" hidden>
+              <label for="projectName">پروژه</label>
+              <input type="text" id="projectName" value="" placeholder="انتخاب یا تایپ" data-list="projectList" autocomplete="off">
+            </div>
+            <div class="field" id="fieldEngineer">
+              <label for="engineerName">تهیه‌کنندهٔ گزارش</label>
+              <input type="text" id="engineerName" hidden>
+              <div id="comboEngName"></div>
+            </div>
           </div>
-          <div class="field" hidden>
-            <label for="projectName">پروژه</label>
-            <input type="text" id="projectName" value="" placeholder="انتخاب یا تایپ" data-list="projectList" autocomplete="off">
-          </div>
-          <div class="field" id="fieldEngineer">
-            <label for="engineerName">تهیه‌کنندهٔ گزارش</label>
-            <input type="text" id="engineerName" hidden>
-            <div id="comboEngName"></div>
-          </div>
+          <div class="dup-note" id="dupNote" hidden></div>
+          <input type="file" id="avaFile" accept="image/*" hidden>
+          <div class="rpf-x"><button type="button" class="mini" id="prevReportBtn">گزارش‌های سابق</button><span class="draft-dot" id="draftDot"></span></div>
+          <details class="rpf-xl" id="secWX"><summary><svg class="i2 h-green" aria-hidden="true"><use href="#i-file-xls"/></svg><span><b>ورود گروهی با اکسل</b><small>برای گزارش‌های سابق، چند ده یا چند صد ردیف با هم</small></span></summary>
+            <p>فرم را دانلود کنید، ردیف‌ها را داخلش بنویسید و همان فایل را آپلود کنید. تاریخ هر ردیف داخل خود فایل است، پس یک فایل می‌تواند چند روز و چند گزارش‌دهنده داشته باشد.</p>
+            <div class="rpf-x">
+              <button type="button" class="mini" id="xlsTpl">دانلود فرم اکسل</button>
+              <button type="button" class="mini" id="xlsPick">انتخاب فایل اکسل</button>
+              <input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>
+              <span class="xls-name" id="xlsName"></span>
+            </div>
+            <div id="xlsPrev"></div>
+          </details>
         </div>
-        <div class="dup-note" id="dupNote" hidden></div>
-        <input type="file" id="avaFile" accept="image/*" hidden>
-        <div class="w-footrow">
-          <button type="button" class="mini" id="prevReportBtn">گزارش‌های سابق</button>
-          <span class="draft-dot" id="draftDot"></span>
+        <div class="frm-p" data-frmp="1" data-kind="daily" id="secW2"><h3>پیمانکاران و نفرات</h3>
+          <button type="button" class="rpf-pv" id="crewFromLast" title="پیمانکاران، تخصص‌ها، نفرات و محل‌های آخرین گزارش شما؛ فقط شرح فعالیت را بازبینی کنید"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg><span>از گزارش قبلی</span></button>
+          <div class="rpf-l" id="crewRows"></div>
+          <button type="button" class="rpf-add" id="addCrew"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-plus"/></svg><span>افزودن پیمانکار</span></button>
         </div>
-      </div>
-
-      <div class="block" data-kind="daily" id="secW2">
-        <div class="block-head"><span class="tag c2">02</span><span class="ict s sec-ic"><svg class="i2 h-blue" aria-hidden="true"><use href="#i-calendar-dots"/></svg></span><h2>پیمانکاران و نفرات</h2><span class="sec-n" id="nCrew"></span><button type="button" class="mini rw-prev" id="crewFromLast" title="پیمانکاران، تخصص‌ها، نفرات و محل‌های آخرین گزارش شما؛ فقط شرح فعالیت را بنویسید"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg><span>از گزارش قبلی</span></button></div>
-        <div id="crewRows"></div>
-        <button type="button" class="add rw-add" id="addCrew"><span class="ra-ic">+</span><span class="ra-tx"><b>افزودن پیمانکار</b><small>ردیف تازه برای پیمانکار بعدی</small></span></button>
-      </div>
-
-      <div class="block" data-kind="daily" id="secW3">
-        <div class="block-head"><span class="tag c3">03</span><span class="ict s sec-ic"><svg class="i2 h-blue" aria-hidden="true"><use href="#i-calendar-dots"/></svg></span><h2>مشکلات و موانع</h2><span class="sec-n" id="nIssue"></span>
-          <button type="button" class="mini" id="prevIssuesBtn" style="margin-inline-start:auto;">مشکلات سابق</button></div>
-        <div id="prevIssues"></div>
-        <div id="issueRows"></div>
-        <button type="button" class="add rw-add" id="addIssue"><span class="ra-ic">+</span><span class="ra-tx"><b>افزودن مورد</b><small>مشکل یا مانع دیگری هست؟</small></span></button>
-      </div>
-
-      <div class="block" data-kind="daily" id="secW4">
-        <div class="block-head"><span class="tag c2">04</span><span class="ict s sec-ic"><svg class="i2 h-blue" aria-hidden="true"><use href="#i-calendar-dots"/></svg></span><h2>ماشین‌آلات</h2><span class="sec-n" id="nMach"></span>
-          <span class="side">اگر موردی نبود خالی بگذارید</span></div>
-        <div id="machineRows"></div>
-        <button type="button" class="add rw-add" id="addMachine"><span class="ra-ic">+</span><span class="ra-tx"><b>افزودن ماشین‌آلات</b><small>ماشین دیگری کار کرده؟</small></span></button>
-      </div>
-
-      <div class="block xls-block" data-kind="daily" id="secWX">
-        <div class="block-head"><span class="tag c3">05</span><span class="ict s sec-ic"><svg class="i2 h-blue" aria-hidden="true"><use href="#i-calendar-dots"/></svg></span><h2>ورود گروهی با اکسل</h2>
-          <span class="side">برای ثبت گزارش‌های سابق، چند ده یا چند صد ردیف با هم</span></div>
-        <div class="xls-row">
-          <button type="button" class="mini go" id="xlsTpl">دانلود فرم اکسل</button>
-          <button type="button" class="mini" id="xlsPick">انتخاب فایل اکسل</button>
-          <input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>
-          <span class="xls-name" id="xlsName"></span>
+        <div class="frm-p" data-frmp="2" data-kind="daily" id="secW3"><h3>مشکلات و موانع</h3>
+          <button type="button" class="rpf-pv" id="prevIssuesBtn"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg><span>مشکلات سابق</span></button>
+          <div id="prevIssues"></div>
+          <div class="rpf-l" id="issueRows"></div>
+          <button type="button" class="rpf-add" id="addIssue"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-plus"/></svg><span>افزودن مورد</span></button>
         </div>
-        <div class="xls-note">
-          فرم را دانلود کنید، ردیف‌ها را داخلش بنویسید و همان فایل را آپلود کنید.
-          تاریخ هر ردیف داخل خودِ فایل است، پس یک فایل می‌تواند چند روز و چند
-          گزارش‌دهنده داشته باشد.
+        <div class="frm-p" data-frmp="3" data-kind="daily" id="secW4"><h3>ماشین‌آلات</h3>
+          <div class="rpf-l" id="machineRows"></div>
+          <button type="button" class="rpf-add" id="addMachine"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-plus"/></svg><span>افزودن ماشین‌آلات</span></button>
         </div>
-        <div id="xlsPrev"></div>
+        <div class="msg" id="statusMsg"></div>
       </div>
-
-      <div class="msg" id="statusMsg"></div>
-      <button type="button" class="danger-btn" id="clearDraft" hidden>
-        پاک کردن فرم و پیش‌نویس ذخیره‌شده
-      </button>
+      <div class="frm-f"><button type="button" class="frm-nx" data-frmgo="1"></button><button type="button" class="frm-pv" data-frmgo="-1" hidden>قبلی</button><span class="af-st" id="rpfSt" aria-live="polite"></span>
+        <button type="button" class="frm-ey" data-frmv="1" title="پیش‌نمایش" aria-label="پیش‌نمایش"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-eye"/></svg></button><button type="button" class="rpf-cp" id="copyFormBtn" title="کپی متن گزارش"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-copy"/></svg><span class="db-tx">کپی متن</span></button><button type="submit" class="go" id="submitBtn">ثبت گزارش</button>
+        <button type="button" id="clearDraft" hidden>پاک کردن فرم و پیش‌نویس ذخیره‌شده</button></div>
     </form>
-
-    <div class="block" id="reviewBlock" hidden>
-      <div class="block-head"><span class="tag c4">05</span><span class="ict s sec-ic"><svg class="i2 h-slate" aria-hidden="true"><use href="#i-eye"/></svg></span><h2>بازبینی پیش از ارسال</h2>
-        <span class="side" id="reviewMeta" style="margin-inline-start:auto;"></span>
-        </div>
-        <div class="w-footrow rev-tools">
-          <button type="button" class="mini go" id="copyFormBtn">کپی متن گزارش</button>
-        </div>
-      <div id="reviewBody"></div>
-    </div>
 
     <div class="block" id="mineBlock" hidden>
       <div class="block-head"><span class="tag">06</span><span class="ict s sec-ic"><svg class="i2 h-blue" aria-hidden="true"><use href="#i-list-checks"/></svg></span><h2 id="mineTitle">ثبت‌شده‌های من در این تاریخ</h2>

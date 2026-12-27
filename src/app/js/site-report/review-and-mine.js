@@ -1,4 +1,4 @@
-  /* ====== بازبینی پیش از ارسال ====== */
+  /* ====== خواندن ردیف پیمانکار ====== */
   function crewData(el){
     return {
       name: el.querySelector('.c-name').value.trim(),
@@ -11,98 +11,12 @@
     };
   }
 
-  function renderReview(){
-    const block = document.getElementById('reviewBlock');
-    const body = document.getElementById('reviewBody');
-    const meta = document.getElementById('reviewMeta');
-    const cards = Array.from(crewRows.querySelectorAll('.crew'));
-    const items = cards.map((el,i) => Object.assign(crewData(el), {i}))
-      .filter(x => x.name || x.a || x.o || x.s);
-    const iss = Array.from(issueRows.querySelectorAll('.issue'))
-      .map((el,i) => ({i,
-        text: el.querySelector('.i-text').value.trim(),
-        zone: el.querySelector('.i-zone').value.trim(),
-        who:  el.querySelector('.i-who').value.trim()}))
-      .filter(x => x.text);
-    const issLines = [];
-    iss.forEach(x => x.text.split(/\r?\n/).map(t => t.trim()).filter(Boolean)
-      .forEach(t => issLines.push({i:x.i, text:t, zone:x.zone, who:x.who})));
-
-    const mach = Array.from(machineRows.querySelectorAll('.machine'))
-      .map((el,i) => ({i,
-        name: el.querySelector('.m-name').value.trim(),
-        zone: el.querySelector('.m-zone').value.trim(),
-        sub:  el.querySelector('.m-sub').value.trim()}))
-      .filter(x => x.name);
-    if(!items.length && !iss.length && !mach.length){
-      block.hidden = true; body.innerHTML = '';
-      if(typeof rebuildWriteJump === 'function') rebuildWriteJump();
-      return;
-    }
-    block.hidden = false;
-    meta.textContent = toFa(items.length) + ' پیمانکار · ' + toFa(issLines.length) + ' مانع · ' + toFa(mach.length) + ' ماشین';
-
-    body.innerHTML = items.map(x =>
-      '<div class="rv"><div class="top"><span class="pill kind">گزارش</span><b>'+esc(x.name || 'بدون نام')+'</b>'
-      + (x.skill ? '<span class="pill sk">'+esc(x.skill)+'</span>' : '')
-      + '<span class="pill">'+toFa(x.o)+' + '+toFa(x.s)+' نفر</span>'
-      + (x.z ? '<span class="pill z">'+esc(x.z)+'</span>' : '')
-      + (x.z2 ? '<span class="pill z">'+esc(x.z2)+'</span>' : '')
-      + '<span class="row-act"><button type="button" class="mini" data-rv-edit="'+x.i+'">ویرایش</button>'
-      + '<button type="button" class="mini danger" data-rv-del="'+x.i+'">حذف</button></span></div>'
-      + (x.a ? '<div class="act">'+esc(x.a)+'</div>' : '')
-      + '</div>'
-    ).join('') + issLines.map(x =>
-      '<div class="rv issue-rv"><div class="top"><span class="pill kind iss">مشکل</span>'
-      + '<span style="flex:1;min-width:0;font-size:13px;">'+esc(x.text)+'</span>'
-      + issueMetaHtml(x)
-      + '<span class="row-act"><button type="button" class="mini" data-ri-edit="'+x.i+'">ویرایش</button>'
-      + '<button type="button" class="mini danger" data-ri-del="'+x.i+'">حذف</button></span></div></div>'
-    ).join('') + mach.map(x =>
-      '<div class="rv"><div class="top"><span class="pill mc">ماشین</span>'
-      + '<b>'+esc(x.name)+'</b>'
-      + machineMetaHtml(x)
-      + '<span class="row-act"><button type="button" class="mini" data-rm-edit="'+x.i+'">ویرایش</button>'
-      + '<button type="button" class="mini danger" data-rm-del="'+x.i+'">حذف</button></span></div></div>'
-    ).join('');
-  }
-
   function focusEl(el, input){
     el.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     input.classList.add('hl');
     input.focus();
     setTimeout(() => input.classList.remove('hl'), 1600);
   }
-
-  document.getElementById('reviewBody').addEventListener('click', e => {
-    const b = e.target.closest('button'); if(!b) return;
-    const crews = Array.from(crewRows.querySelectorAll('.crew'));
-    const isss = Array.from(issueRows.querySelectorAll('.issue'));
-    if(b.dataset.rvEdit != null){
-      const el = crews[+b.dataset.rvEdit]; if(el) focusEl(el, el.querySelector('.c-name'));
-    }else if(b.dataset.rvDel != null){
-      const el = crews[+b.dataset.rvDel]; if(!el) return;
-      el.remove();
-      if(!crewRows.querySelector('.crew')) addCrew();
-      renumber(); totals(); saveDraft();
-    }else if(b.dataset.riEdit != null){
-      const el = isss[+b.dataset.riEdit]; if(el) focusEl(el, el.querySelector('.i-text'));
-    }else if(b.dataset.riDel != null){
-      const el = isss[+b.dataset.riDel]; if(!el) return;
-      el.remove();
-      if(!issueRows.querySelector('.issue')) addIssue();
-      renumber(); totals(); saveDraft();
-    }else if(b.dataset.rmEdit != null){
-      const el = machineRows.querySelectorAll('.machine')[+b.dataset.rmEdit];
-      if(el) focusEl(el, el.querySelector('.m-name'));
-    }else if(b.dataset.rmDel != null){
-      const el = machineRows.querySelectorAll('.machine')[+b.dataset.rmDel];
-      if(!el) return;
-      el.remove();
-      if(!machineRows.querySelector('.machine')) addMachine();
-      renumber(); totals(); saveDraft();
-    }
-  });
 
   /* ====== ثبت‌شده‌های من + ویرایش و حذف روی گوگل‌شیت ====== */
   /* شناسهٔ هر جدول در پایگاه جداست (صورت وضعیت ۱۲ و نامهٔ ۱۲ و فعالیت ۱۲ هم‌زمان هستند).؛ کارتابل و کارت‌ها

@@ -1,7 +1,7 @@
   /* ====== پیش‌نویس ====== */
   function collect(){
     const contractors = [];
-    document.querySelectorAll('.crew').forEach(c => contractors.push({
+    document.querySelectorAll('.rpf-crew').forEach(c => contractors.push({
       name: c.querySelector('.c-name').value.trim(),
       skill: c.querySelector('.c-skill').value.trim(),
       ostad: c.querySelector('.c-ostad').value.trim(),
@@ -13,14 +13,14 @@
       spl: c.dataset.spl || '', split: crSplitOf(c)
     }));
     const issues = [];
-    issueRows.querySelectorAll('.issue').forEach(el => issues.push({
+    issueRows.querySelectorAll('.rpf-iss').forEach(el => issues.push({
       text: el.querySelector('.i-text').value.trim(),
       zone: el.querySelector('.i-zone').value.trim(),
       who:  el.querySelector('.i-who').value.trim(),
       photos: ((el.querySelector('.i-photos') || {}).value || '').trim()
     }));
     const machines = [];
-    machineRows.querySelectorAll('.machine').forEach(el => machines.push({
+    machineRows.querySelectorAll('.rpf-mac').forEach(el => machines.push({
       name: el.querySelector('.m-name').value.trim(),
       zone: el.querySelector('.m-zone').value.trim(),
       sub:  el.querySelector('.m-sub').value.trim()

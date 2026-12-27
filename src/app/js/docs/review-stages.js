@@ -101,88 +101,11 @@
   };
   function notifyCls(v){ return NOTIFY_CLS[v] || ''; }
 
-  /* شمارندهٔ کنار عنوان هر بخش: بدون باز کردن بخش هم معلوم است
-     چه چیزی پر شده. «پر» یعنی فیلد کلیدی آن ردیف نوشته شده باشد. */
-  function updateFormCounts(){
-    const set = (id, txt) => { const el = document.getElementById(id); if(el) el.textContent = txt || ''; };
-    let crew = 0, o = 0, sh = 0;
-    document.querySelectorAll('#crewRows .crew').forEach(c => {
-      const nm = c.querySelector('.c-name');
-      if(nm && nm.value.trim()) crew++;
-      o  += num((c.querySelector('.c-ostad')   || {}).value || 0);
-      sh += num((c.querySelector('.c-shagerd') || {}).value || 0);
-    });
-    set('nCrew', crew ? (toFa(crew) + ' پیمانکار' + ((o + sh) ? '، ' + toFa(o + sh) + ' نفر' : '')) : '');
-    let iss = 0;
-    document.querySelectorAll('#issueRows .issue').forEach(r => {
-      const t = r.querySelector('.i-text');
-      if(t) iss += String(t.value || '').split(/[\r\n]+/).map(x => x.trim()).filter(Boolean).length;
-    });
-    set('nIssue', iss ? toFa(iss) + ' مورد' : '');
-    let mc = 0;
-    document.querySelectorAll('#machineRows .machine-row, #machineRows .machine').forEach(r => {
-      const n2 = r.querySelector('.m-name');
-      if(n2 && n2.value.trim()) mc++;
-    });
-    set('nMach', mc ? toFa(mc) + ' ماشین' : '');
-    try{ crSumPaint(crew, o + sh, iss, mc); }catch(e){}
-  }
-  /* خلاصهٔ بالای فرم پیمانکاران و تیک هر بخشِ پرشده */
-  function crSumPaint(crew, men, iss, mc){
-    const box = document.getElementById('crSum');
-    if(!box) return;
-    const dOk = !!(document.getElementById('reportDate') || {}).value && !!String((document.getElementById('engineerName') || {}).value || '').trim();
-    const steps = [dOk, crew > 0, iss > 0, mc > 0];
-    const pct = Math.round((steps[0] ? 35 : 0) + (steps[1] ? 45 : 0) + (steps[2] ? 10 : 0) + (steps[3] ? 10 : 0));
-    const C = 2 * Math.PI * 18;
-    const fg = box.querySelector('.fg');
-    if(fg){ fg.style.strokeDasharray = C.toFixed(1); fg.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(1); }
-    const pe = document.getElementById('crsPct'); if(pe) pe.textContent = toFa(pct) + '٪';
-    box.classList.toggle('ready', steps[0] && steps[1]);
-    const sub = document.getElementById('crsSub');
-    if(sub) sub.textContent = !steps[0] ? 'تاریخ و تهیه‌کننده را مشخص کنید'
-      : (!steps[1] ? 'دست‌کم یک پیمانکار اضافه کنید'
-      : 'آمادهٔ ثبت است' + ((!steps[2] || !steps[3]) ? ' — موانع و ماشین‌آلات اختیاری‌اند' : ''));
-    const setK = (k, v) => {
-      const b = box.querySelector('[data-k="' + k + '"] b');
-      if(b && b.textContent !== toFa(v)){ b.textContent = toFa(v); b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
-      const sp = box.querySelector('[data-k="' + k + '"]'); if(sp) sp.classList.toggle('on', v > 0);
-    };
-    setK('crew', crew); setK('men', men); setK('iss', iss); setK('mach', mc);
-    [['secW1', steps[0]], ['secW2', steps[1]], ['secW3', steps[2]], ['secW4', steps[3]]].forEach(([id, ok]) => {
-      const el = document.getElementById(id); if(el) el.classList.toggle('sec-done', !!ok);
-    });
-    /* دسکتاپ: فهرست بخش‌ها در ستون کناری با وضعیت هر بخش؛ زدن، به همان بخش می‌برد */
-    try{
-      let nav = box.querySelector('.crs-nav');
-      if(!nav){ nav = document.createElement('div'); nav.className = 'crs-nav'; box.appendChild(nav);
-        nav.addEventListener('click', e => { const b = e.target.closest('[data-crsgo]'); if(!b) return; e.preventDefault();
-          const t = document.getElementById(b.dataset.crsgo); if(t){ const y = t.getBoundingClientRect().top + window.scrollY - 130; window.scrollTo({top: y, behavior: 'smooth'}); } }); }
-      const html = [['secW1', steps[0], 0], ['secW2', steps[1], 0], ['secW3', steps[2], 1], ['secW4', steps[3], 1]].map(([id, ok, opt]) => {
-        const el = document.getElementById(id); if(!el || el.hidden) return '';
-        const h = el.querySelector('.block-head h2'); const t = h ? h.textContent.trim() : id;
-        return '<button type="button" class="crs-ni' + (ok ? ' ok' : '') + '" data-crsgo="' + id + '"><i>' + (ok ? '✓' : '') + '</i><span>' + esc(t) + '</span>' + (opt && !ok ? '<small>اختیاری</small>' : '') + '</button>';
-      }).join('');
-      if(nav.__h !== html){ nav.__h = html; nav.innerHTML = html; }
-    }catch(e){}
-    const ttl = document.getElementById('crsTtl');
-    const dv = (document.getElementById('reportDate') || {}).value || '';
-    if(ttl) ttl.textContent = (dv && typeof todayShamsi === 'function' && normDate(dv) === todayShamsi()) ? 'گزارش امروز' : ('گزارش ' + (dv ? toFa(dv) : ''));
-  }
-
   function totals(){
-    let o = 0, s = 0;
-    document.querySelectorAll('.c-ostad').forEach(i => o += num(i.value));
-    document.querySelectorAll('.c-shagerd').forEach(i => s += num(i.value));
-    document.getElementById('tOstad').textContent = toFa(o);
-    document.getElementById('tShagerd').textContent = toFa(s);
-    document.getElementById('tAll').textContent = toFa(o+s);
     updateFormCounts();
-    /* بازبینی پیش از ارسال سنگین است: بعد از مکث کوتاه در تایپ از نو ساخته می‌شود */
-    if(typeof renderReview === 'function'){ clearTimeout(totals.__r); totals.__r = setTimeout(() => { try{ renderReview(); }catch(e){} }, 300); }
   }
 
-  document.getElementById('addCrew').addEventListener('click', () => { addCrew(); saveDraft(); });
-  document.getElementById('addIssue').addEventListener('click', () => { addIssue(); saveDraft(); });
-  document.getElementById('addMachine').addEventListener('click', () => { addMachine(); saveDraft(); });
+  document.getElementById('addCrew').addEventListener('click', () => rpfAdd(crewRows, '.c-name', addCrew));
+  document.getElementById('addIssue').addEventListener('click', () => rpfAdd(issueRows, '.i-text', addIssue));
+  document.getElementById('addMachine').addEventListener('click', () => rpfAdd(machineRows, '.m-name', addMachine));
 

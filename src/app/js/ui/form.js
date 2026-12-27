@@ -25,12 +25,14 @@
     return Array.from(f.querySelectorAll('input[type="text"], textarea, select:not([hidden])')).filter(x => !x.matches('.ctg-in, .um-q, .mna-in, .rvw2-find, .ctp-q')).map(x => x.tagName === 'SELECT' ? (x.value ? (x.selectedOptions[0] || {}).textContent : '') : x.value.trim()).filter(Boolean).join('، ');
   }
   /* خانه‌های دیدنی یک مرحله: نام، مقدار، لازم بودن. هر .field، هر بند صورتجلسه و هر برچسبی که خانه‌اش داخل خودش است (محاسبهٔ مبلغ، الحاقیه، جریمه) */
-  const frmFields = P => Array.from(P.querySelectorAll('.field, .mnb, label')).filter(f => (f.matches('.field') ? !f.querySelector('.field') : f.matches('.mnb') || f.querySelector(':scope > input[type="text"]') && !f.closest('.field, .mnb')) && !frmOff(f))
+  const frmFields = P => P.closest('.frm').__rows ? P.closest('.frm').__rows(P) : Array.from(P.querySelectorAll('.field, .mnb, label')).filter(f => (f.matches('.field') ? !f.querySelector('.field') : f.matches('.mnb') || f.querySelector(':scope > input[type="text"]') && !f.closest('.field, .mnb')) && !frmOff(f))
     .map(f => ({f, l: f.matches('.mnb') ? 'بند ' + toFa(Array.from(f.parentElement.children).indexOf(f) + 1) : f.matches('label') ? frmTx(f.querySelector('u, span') || f).replace(frmTx(f.querySelector('em, small')) || '\0', '').trim()
       : f.matches('.afr') ? 'مرحلهٔ رسیدگی' : afLbl(f) || frmTx(f.querySelector('label')), v: frmVal(f), rq: f.hasAttribute('data-afrq')})).filter(x => x.l || x.v);
   const frmMiss = P => Array.from(P.querySelectorAll('[data-afrq]')).filter(f => { const i = f.querySelector('.' + f.dataset.afrq); return i && !afVal(i); });
   function frmSync(F){
     if(!F || !F.isConnected) return; const P = frmPs(F), cur = +F.dataset.step || 0, N = F.querySelectorAll(':scope > .frm-n [data-frms]'); F.__def = F.__def || []; F.__seen = F.__seen || new Set();
+    /* فرم ردیفی (گزارش روزانه…) خودش وضع هر مرحله را می‌گوید: {ok پر شده، miss کم دارد، t خلاصه} */
+    if(F.__info){ F.__info().forEach((x, i) => { const b = N[i], s = b.querySelector('small'); b.classList.toggle('ok', !!x.ok); b.classList.toggle('bad', !!x.miss && !!F.__tried); if(s.textContent !== x.t) s.textContent = x.t; }); return; }
     P.forEach((p, i) => { const L = frmFields(p), V = L.filter(x => x.v), miss = frmMiss(p).length, key = V.map(x => x.v).join('|'); if(F.__def[i] == null) F.__def[i] = key;
       const touched = key !== F.__def[i], b = N[i]; if(!b) return; b.classList.toggle('ok', !miss && (touched || F.__seen.has(i))); b.classList.toggle('bad', !!miss && !!F.__tried);
       const s = b.querySelector('small'), t = touched || F.__seen.has(i) || F.classList.contains('ed') ? [...new Set(V.filter(x => !x.f.matches('.af-autonf, .afr, .ctp')).map(x => x.v))].slice(0, 2).join('، ') : '';
@@ -41,12 +43,12 @@
     F.dataset.step = i; F.dataset.dir = i < c ? 'b' : 'f'; F.classList.toggle('last', i === n - 1);
     P.forEach((p, k) => p.classList.toggle('on', k === i)); F.querySelectorAll(':scope > .frm-n [data-frms]').forEach((b, k) => { b.classList.toggle('on', k === i); if(k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     const nx = F.querySelector('.frm-nx'), pv = F.querySelector('.frm-pv'); if(nx){ nx.hidden = i === n - 1; if(P[i + 1]) nx.innerHTML = 'بعدی: ' + P[i + 1].querySelector('h3').textContent + icon('caret-left'); } if(pv) pv.hidden = !i;
-    if(quiet) return; frmSync(F); if(frmMob()){ const b = F.querySelector('.frm-b'); b.scrollTo({top: P[i].offsetTop - b.offsetTop - 8, behavior: uiReduced() ? 'auto' : 'smooth'}); return; }
+    if(quiet) return; frmSync(F); if(F.matches('.pg')){ const t = frmMob() ? P[i] : F; if(frmMob() || F.getBoundingClientRect().top < 0) scrollToSection(t); return; } if(frmMob()){ const b = F.querySelector('.frm-b'); b.scrollTo({top: P[i].offsetTop - b.offsetTop - 8, behavior: uiReduced() ? 'auto' : 'smooth'}); return; }
     const b = F.querySelector('.frm-b'); b.scrollTop = 0; const el = Array.from(P[i].querySelectorAll('.field input[type="text"], .field textarea')).find(x => !x.value && !x.matches('.date-in, .ctp-q, .sl-1, .ctg-in') && x.getClientRects().length); if(el){ el.__noPop = true; el.focus({preventScroll: true}); }
   }
   /* رفتن به یک خانه، در هر مرحله‌ای که هست */
   function frmTo(f){
-    const F = f && f.closest('.frm'); if(!F) return; const p = f.closest('.frm-p'); if(p && !frmMob() && !p.classList.contains('on')) frmGo(F, +p.dataset.frmp);
+    const F = f && f.closest('.frm'); if(!F) return; if(f.matches('.rpf-r')) rpfOpen(f); const p = f.closest('.frm-p'); if(p && !frmMob() && !p.classList.contains('on')) frmGo(F, +p.dataset.frmp);
     f.scrollIntoView({block: 'center', behavior: uiReduced() ? 'auto' : 'smooth'}); const i = Array.from(f.querySelectorAll('input[type="text"], textarea')).find(x => x.getClientRects().length); if(i) setTimeout(() => { i.__noPop = true; i.focus({preventScroll: true}); }, 300);
   }
   /* پیش‌نمایش: همهٔ آنچه ثبت می‌شود در یک برگه؛ زدن هر ردیف به همان خانه برمی‌گردد */

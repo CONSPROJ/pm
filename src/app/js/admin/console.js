@@ -460,8 +460,6 @@
       }catch(e){}
     }
     if(name === 'tasks' && applyTaskFilters.dirty) try{ applyTaskFilters(); }catch(e){}
-    dock.style.display = (name === 'write') ? 'block' : 'none';
-    document.body.classList.toggle('has-dock', name === 'write');
     if(name === 'write' && typeof rebuildWriteJump === 'function') rebuildWriteJump();
     if(window.updateJumpActive) setTimeout(window.updateJumpActive, 60);
     if(typeof refreshWhoChip === 'function') refreshWhoChip();
@@ -601,14 +599,8 @@
         barH = (pos === 'fixed' && tabs.getBoundingClientRect().top > innerHeight / 2) ? tabs.offsetHeight + 4 : 0;
         root.setProperty('--tabsBarH', barH + 'px');
       }
-      // نوار ثبت همیشه بالای نوار تب‌ها بنشیند
-      const dockEl = document.getElementById('dock');
-      if(dockEl){
-        dockEl.style.bottom = barH ? barH + 'px' : '';
-        dockEl.style.zIndex = barH ? '41' : '';
-      }
       const pg = document.querySelector('.page');
-      if(pg && barH) pg.style.paddingBottom = (barH + (dockEl ? dockEl.offsetHeight : 0) + 40) + 'px';
+      if(pg && barH) pg.style.paddingBottom = (barH + 40) + 'px';
     };
     requestAnimationFrame(set);
     window.addEventListener('orientationchange', () => setTimeout(set, 250));
@@ -619,14 +611,14 @@
   })();
 
   // فهرست پرش تب ثبت گزارش از روی بخش‌های موجود ساخته می‌شود
-  const W_LABELS = {secW1:'مشخصات', secW2:'پیمانکاران', secW3:'موانع و مشکلات',
-                    secW4:'ماشین‌آلات', reviewBlock:'بازبینی', mineBlock:'ثبت‌شده‌ها'};
+  const W_LABELS = {secW1:'روز گزارش', secW2:'پیمانکاران', secW3:'موانع و مشکلات',
+                    secW4:'ماشین‌آلات', mineBlock:'ثبت‌شده‌ها'};
   function rebuildWriteJump(){
     const bar = document.getElementById('writeJumpBar');
     if(!bar) return;
     bar.innerHTML = Object.keys(W_LABELS).map(id => {
       const el = document.getElementById(id);
-      if(!el || el.hidden) return '';
+      if(!el || el.hidden || el.matches('.frm-p') && innerWidth > 759) return '';
       return '<button type="button" data-jumpw="'+id+'">'+W_LABELS[id]+'</button>';
     }).join('');
   }

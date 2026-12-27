@@ -20,7 +20,7 @@
       const tab = (on && ok) ? crTab : 'rep';
       if(crTabsBlk){ crTabsBlk.hidden = !(on && ok); crTabsBlk.style.display = ''; }
       if(crTabs) crTabs.querySelectorAll('[data-crtab]').forEach(b => b.classList.toggle('on', b.dataset.crtab === crTab));
-      ['writeJumpBar','reportForm','reviewBlock','mineBlock'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = (on && tab === 'rep') ? '' : 'none'; });
+      ['writeJumpBar','reportForm','mineBlock'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = (on && tab === 'rep') ? '' : 'none'; });
       if(ctdW){ ctdW.hidden = !(on && tab === 'info'); ctdW.style.display = ''; if(on && tab === 'info'){ try{ ctcRepaint(); }catch(e){} try{ ctrEnsureDocs().then(ok => { if(ok){ ctcRepaint(); } }); }catch(e){} } }
       document.body.classList.toggle('ctd-mode', !!(on && tab === 'info'));
     }
@@ -28,7 +28,7 @@
       const b = e.target.closest('[data-crtab]'); if(!b) return;
       crTab = b.dataset.crtab; crewTabApply(true);
     });
-    const crewEls = () => ['writeJumpBar','reportForm','reviewBlock','mineBlock']
+    const crewEls = () => ['writeJumpBar','reportForm','mineBlock']
       .map(id => document.getElementById(id)).filter(Boolean);
     /* m خالی: فقط دو کارت انتخاب دیده می‌شوند؛ با انتخاب، کارت‌ها جمع
        می‌شوند و فرم همان نوع زیرشان باز می‌شود. زدن دوبارهٔ کارت فعال،

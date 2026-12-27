@@ -13,7 +13,7 @@ const FORM = {
   design: {'.a-dTitle': '__'},
   task: {'.te-title': '__', '.te-m1': 'آقای آرش صدری'},
   hse: {'.hs-desc': '__', '.hs-cause': 'لغزندگی کف'},
-  report: {'.crew .c-name': 'پیمانکار حسینی', '.crew .c-skill': 'بنایی', '.crew .c-ostad': '2', '.crew .c-shagerd': '3', '.crew .c-zone': 'طبقه ۵', '.crew .c-act': '__'}
+  report: {'.rpf-crew .c-name': 'پیمانکار حسینی', '.rpf-crew .c-skill': 'بنایی', '.rpf-crew .c-ostad': '2', '.rpf-crew .c-shagerd': '3', '.rpf-crew .c-zone': 'طبقه ۵', '.rpf-crew .c-act': '__'}
 };
 (async () => {
   const b = await chromium.launch(); let bad = 0;
@@ -46,7 +46,7 @@ const FORM = {
       await open(); const n0 = tables[t].length;
       const first = Object.keys(FORM[kind])[0], seen = s => [...document.querySelectorAll(s)].some(x => x.getClientRects().length);
       const openForm = async () => { for(let i = 0; i < 4; i++){
-        if(kind === 'report') await p.evaluate(() => switchTab('write'));
+        if(kind === 'report'){ await p.evaluate(() => switchTab('write')); await p.locator('#reportForm [data-frms="1"]:visible').click({timeout: 3000}).catch(() => {}); }   /* گزارش روزانه: مرحلهٔ پیمانکاران */
         else { await goList(); await p.evaluate(k => { const q = {task: 'فعالیت', hse: 'گزارش HSE'}[k];
           if(q){ const e = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === q && !x.closest('#tabBar, .fr')); e && e.click(); }
           else { const x = document.createElement('button'); x.dataset.admquick = k; document.body.appendChild(x); x.click(); x.remove(); } }, kind); }
