@@ -59,48 +59,24 @@
   function hseNewHtml(){
     const D = hseState.draft || (hseState.draft = {date: todayShamsi(), time:'', type:'inc', sev:'low', zone:'', ctr:'', people:'', desc:'', cause:'', action:'', files:'', fine:{on:false, target:'پیمانکار', name:'', amount:'', reason:''}});
     const ed = !!D.editId, F = D.fine || {};
-    const seg = (cls, opts, cur) => '<div class="hs-seg ' + cls + '">' + opts.map(([k, t]) => '<button type="button" class="' + (k === cur ? 'on' : '') + '" data-hsv="' + cls + '|' + k + '">' + t + '</button>').join('') + '</div>';
-    return '<div class="prf hsf">'
-      + (ed ? '<div class="prf-edh"><b>ویرایش گزارش ' + esc(toFa(D.code || '')) + '</b><button type="button" class="mini" data-hsclear="1">انصراف از ویرایش</button></div>' : '')
-      + '<div class="te-f"><u>نوع رخداد</u>' + seg('hs-type', HSE_TYPES, D.type) + '</div>'
-      + '<div class="te-f"><u>شدت</u>' + seg('hs-sev', HSE_SEV, D.sev) + '</div>'
-      + '<div class="prf-g">'
-      +   '<label class="te-f"><u>تاریخ</u><input type="text" class="hs-date date-in" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
-
-      /* طبقه و محل با همان انتخابگر گزارش روزانه (طبقه، یک یا چند ← محل) */
-      +   (window.slHtml ? '<div class="te-f hs-slw" style="grid-column:1 / -1">' + window.slHtml('hs-zone', '', D.zone || '', '', 'hsz' + Date.now().toString(36), 'hsp' + Date.now().toString(36)) + '</div>'
-            : '<label class="te-f"><u>محل</u><input type="text" class="hs-zone" data-list="zoneList" autocomplete="off" placeholder="بلوک، طبقه یا محدوده" value="' + esc(D.zone) + '"></label>')
-      +   '<label class="te-f"><u>پیمانکار مرتبط</u><input type="text" class="hs-ctr" data-list="contractorList" autocomplete="off" placeholder="اختیاری" value="' + esc(D.ctr) + '"></label>'
-      + '</div>'
-      + '<details class="prf-more"' + (D.time || D.people ? ' open' : '') + '><summary><b>ساعت و افراد درگیر</b><small>' + esc([D.time ? toFa(D.time) : '', D.people].filter(Boolean).join(' · ') || 'اختیاری') + '</small></summary><div class="prf-g">'
-      +   '<label class="te-f"><u>ساعت</u><input type="text" class="hs-time" inputmode="numeric" data-list="timeList" autocomplete="off" placeholder="۱۰:۳۰" value="' + esc(toFa(D.time || '')) + '"></label>'
-      +   '<label class="te-f"><u>افراد درگیر</u><input type="text" class="hs-people" autocomplete="off" placeholder="نام مصدوم یا افراد حاضر" value="' + esc(D.people) + '"></label>'
-      + '</div></details>'
-      + '<label class="te-f"><u>شرح رخداد <i class="req">*</i></u><textarea class="hs-desc" rows="3" aria-required="true" placeholder="چه اتفاقی افتاد؟">' + esc(D.desc) + '</textarea></label>'
-      + '<label class="te-f"><u>عامل رخداد <i class="req">*</i></u><textarea class="hs-cause" rows="2" aria-required="true" placeholder="علت یا عامل اصلی — مثلاً نبود حفاظ لبهٔ سقف، نداشتن کمربند ایمنی">' + esc(D.cause) + '</textarea></label>'
-      + '<div class="hsf-act">'
-      +   '<label class="te-f"><u>اقدام اصلاحی <em>اختیاری</em></u><textarea class="hs-action" rows="2" placeholder="برای جلوگیری از تکرار چه باید بشود">' + esc(D.action) + '</textarea></label>'
-      +   '<div class="prf-g">'
-      +     '<label class="te-f"><u>مسئول اقدام</u><input type="text" class="hs-aown" data-list="engineerList" autocomplete="off" placeholder="چه کسی پیگیری می‌کند" value="' + esc(D.aOwn || '') + '"></label>'
-      +     '<label class="te-f"><u>موعد اقدام</u><input type="text" class="hs-adue date-in" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۰" value="' + esc(toFa(D.aDue || '')) + '"></label>'
-      +   '</div>'
-      +   (ed && String(D.action || '').trim() ? '<div class="te-f"><u>وضعیت اقدام</u>' + seg('hs-ast', [['open','باز'],['done','انجام شد']], D.aSt === 'done' ? 'done' : 'open') + '</div>' : '')
-      + '</div>'
-      + '<div class="te-f hsf-ph"><u>تصویر <em>عکس محل، تجهیزات یا آسیب</em></u>' + attachFieldHtml(D.files || '', 'hse') + '</div>'
-      + '<div class="hsf-fine' + (F.on ? ' on' : '') + '">'
-      +   '<button type="button" class="hsf-ft" data-hsfine="1"><span class="st2-tog' + (F.on ? ' on' : '') + '"><i></i></span><b>جریمه</b><small>' + (F.on ? 'جریمهٔ پیمانکار یا کارگر' : 'اگر این رخداد جریمه دارد روشن کنید') + '</small></button>'
-      +   (F.on ? '<div class="hsf-fb">'
-            + '<div class="te-f"><u>جریمه برای</u>' + seg('hs-ftg', [['پیمانکار','پیمانکار'],['کارگر','کارگر']], F.target || 'پیمانکار') + '</div>'
-            + '<div class="prf-g">'
-            +   '<label class="te-f"><u>' + (F.target === 'کارگر' ? 'نام کارگر' : 'نام پیمانکار') + '</u><input type="text" class="hs-fname" data-list="' + (F.target === 'کارگر' ? 'hseWrkList' : 'contractorList') + '" autocomplete="off" value="' + esc(F.name || (F.target !== 'کارگر' ? D.ctr : '') || '') + '"></label>'
-            +   '<label class="te-f"><u>مبلغ (تومان)</u><input type="text" class="hs-famt money-in" inputmode="numeric" value="' + esc(F.amount || '') + '"></label>'
-            + '</div>'
-            + '<label class="te-f"><u>علت جریمه <i class="req">*</i></u><input type="text" class="hs-freason" aria-required="true" autocomplete="off" placeholder="مثلاً کار در ارتفاع بدون کمربند" value="' + esc(F.reason || '') + '"></label>'
-            + '</div>' : '')
-      + '</div>'
-      + '<div class="prf-foot"><button type="button" class="mini" data-hsclear="1">پاک کردن</button>'
-      +   '<button type="button" class="send rf-go" data-hssave="1"' + (hseState.busy ? ' disabled' : '') + '>' + (hseState.busy ? 'در حال ثبت…' : (ed ? 'ذخیرهٔ تغییرات' : 'ثبت گزارش HSE')) + '</button></div>'
-      + '</div>';
+    const seg = (cls, opts, cur) => frmSeg(opts, cur, 'data-hsv', cls + '|'), wk = F.target === 'کارگر', ts = Date.now().toString(36);
+    const inp = (c, v, a) => '<input type="text" class="' + c + '" ' + (a || '') + ' value="' + esc(v || '') + '">';
+    return frmHtml({key: 'hse', of: D, cls: 'pg' + (ed ? ' ed' : ''), title: ed ? 'ویرایش گزارش ایمنی' : 'گزارش ایمنی', no: D.code || hseNextCode(), steps: [
+      {t: 'رخداد', h: frmF('نوع رخداد', seg('hs-type', HSE_TYPES, D.type)) + frmF('شدت', seg('hs-sev', [['low', 'جزئی'], ['mid', 'متوسط', 'a'], ['high', 'شدید', 'r']], D.sev)) + '<div class="frm-g">'
+        + frmF('شرح رخداد', '<textarea class="hs-desc rq" rows="3" placeholder="چه اتفاقی افتاد؟">' + esc(D.desc) + '</textarea>', {rq: 1})
+        + frmF('عامل رخداد', '<textarea class="hs-cause rq" rows="2" placeholder="مثلاً نبود حفاظ لبهٔ سقف، نداشتن کمربند ایمنی">' + esc(D.cause) + '</textarea>', {rq: 1}) + '</div>'},
+      {t: 'کجا، کی، چه کسی', h: '<div class="frm-g">' + frmF('تاریخ', inp('hs-date date-in rq', toFa(D.date), 'inputmode="numeric"'), {rq: 1}) + frmF('ساعت', inp('hs-time', toFa(D.time || ''), 'inputmode="numeric" data-list="timeList" autocomplete="off" placeholder="۱۰:۳۰"'))
+        /* طبقه و محل با همان انتخابگر گزارش روزانه */
+        + '<div class="frm-wd">' + slHtml('hs-zone', '', D.zone || '', '', 'hsz' + ts, 'hsp' + ts) + '</div>'
+        + frmF('پیمانکار مرتبط', inp('hs-ctr', D.ctr, 'data-list="contractorList" autocomplete="off" placeholder="اختیاری"')) + frmF('افراد درگیر', inp('hs-people', D.people, 'autocomplete="off" placeholder="نام مصدوم یا افراد حاضر"')) + '</div>'},
+      {t: 'اقدام اصلاحی', h: (ed && String(D.action || '').trim() ? frmF('وضعیت اقدام', seg('hs-ast', [['open', 'باز'], ['done', 'انجام شد']], D.aSt === 'done' ? 'done' : 'open')) : '') + '<div class="frm-g">'
+        + frmF('اقدام اصلاحی', '<textarea class="hs-action" rows="2" placeholder="برای جلوگیری از تکرار چه باید بشود">' + esc(D.action) + '</textarea>')
+        + frmF('مسئول اقدام', inp('hs-aown', D.aOwn, 'data-list="engineerList" autocomplete="off" placeholder="چه کسی پیگیری می‌کند"')) + frmF('موعد اقدام', inp('hs-adue date-in', toFa(D.aDue || ''), 'inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۰"')) + '</div>'},
+      {t: 'عکس و جریمه', h: '<div class="frm-g">' + attachFieldHtml(D.files || '', 'hse') + '</div><button type="button" class="frm-tg' + (F.on ? ' on' : '') + '" data-hsfine="1" role="switch" aria-checked="' + !!F.on + '"><i></i><span>این رخداد جریمه دارد</span></button>'
+        + (F.on ? frmF('جریمه برای', seg('hs-ftg', [['پیمانکار', 'پیمانکار'], ['کارگر', 'کارگر']], F.target || 'پیمانکار')) + '<div class="frm-g">'
+          + frmF(wk ? 'نام کارگر' : 'نام پیمانکار', inp('hs-fname rq', F.name || (wk ? '' : D.ctr), 'data-list="' + (wk ? 'hseWrkList' : 'contractorList') + '" autocomplete="off"'), {rq: 1}) + frmF('مبلغ (تومان)', inp('hs-famt money-in', F.amount, 'inputmode="numeric"'))
+          + frmF('علت جریمه', inp('hs-freason rq', F.reason, 'autocomplete="off" placeholder="مثلاً کار در ارتفاع بدون کمربند"'), {rq: 1, w: 1}) + '</div>' : '')}],
+      foot: '<button type="button" class="frm-cx" data-hsclear="1">' + (ed ? 'انصراف' : 'پاک کردن') + '</button><button type="button" class="go" data-hssave="1"' + (hseState.busy ? ' disabled' : '') + '>' + (hseState.busy ? 'در حال ثبت…' : ed ? 'ذخیرهٔ تغییرات' : 'ثبت گزارش') + '</button>'});
   }
   function hseReadDraft(){
     const host = document.getElementById('hseArea'); if(!host || !hseState.draft) return;
@@ -109,7 +85,7 @@
       D.date = normDate(v('hs-date')) || D.date; D.time = toEn(v('hs-time')); D.zone = v('hs-zone'); D.ctr = v('hs-ctr'); D.people = v('hs-people');
       D.desc = v('hs-desc'); D.cause = v('hs-cause'); D.action = v('hs-action');
       if(host.querySelector('.hs-aown')){ D.aOwn = v('hs-aown'); D.aDue = normDate(v('hs-adue')) || ''; }
-      const fl = host.querySelector('.hsf-ph .a-link'); if(fl) D.files = fl.value.trim();
+      const fl = host.querySelector('.frm .a-link'); if(fl) D.files = fl.value.trim();
       if(D.fine && D.fine.on && host.querySelector('.hs-fname')){ D.fine.name = v('hs-fname'); D.fine.amount = v('hs-famt'); D.fine.reason = v('hs-freason'); }
     }
   }
@@ -555,7 +531,7 @@
         if(!D.fine.name){ needField(q('hs-fname'), 'نام ' + (D.fine.target || 'پیمانکار') + ' را بنویسید'); return; }
         if(!D.fine.reason){ needField(q('hs-freason'), 'علت جریمه را بنویسید'); return; }
       }
-      if(host.querySelector('.hsf-ph .up-field.up-busy')){ showDialog('warn','آپلود تمام نشده','تا پایان آپلود تصویرها صبر کنید.'); return; }
+      if(host.querySelector('.frm .up-field.up-busy')){ showDialog('warn','آپلود تمام نشده','تا پایان آپلود تصویرها صبر کنید.'); return; }
       hseState.busy = true; hseRender();
       try{
         if(D.editId){
@@ -602,9 +578,9 @@
       prReadDraft();
       const D = prcState.draft;
       const items = D.items.filter(it => it.d).map(it => Object.assign({}, it, {st: PR_ST[0], log: []}));
-      if(!items.length){ needField(host.querySelector('.prf-it .pr-d'), 'دست‌کم یک قلم کالا یا خدمت بنویسید'); return; }
-      if(!D.date){ const mo = host.querySelector('.prf-more'); if(mo) mo.open = true; needField(host.querySelector('.pr-date'), 'تاریخ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
-      if(host.querySelector('.prf-ph .up-field.up-busy')){ showDialog('warn','آپلود تمام نشده','تا پایان آپلود عکس‌ها صبر کنید.'); return; }
+      if(!items.length){ needField(host.querySelector('.pr-d'), 'دست‌کم یک قلم کالا یا خدمت بنویسید'); return; }
+      if(!D.date){ needField(host.querySelector('.pr-date'), 'تاریخ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
+      if(host.querySelector('.frm .up-field.up-busy')){ showDialog('warn','آپلود تمام نشده','تا پایان آپلود عکس‌ها صبر کنید.'); return; }
       if(D.editId){
         const req = prcState.list.find(r => r.id === D.editId); if(!req){ prcState.draft = null; prcRender(); return; }
         const nc = String(D.code || '').trim() || req.code;

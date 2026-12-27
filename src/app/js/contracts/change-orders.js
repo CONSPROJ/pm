@@ -31,20 +31,16 @@
     const cl = ndContractList();
     let dl = document.getElementById('coCtList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'coCtList'; document.body.appendChild(dl); }
     dl.innerHTML = cl.filter(c => !D.ctr || qcSame(c.p, D.ctr)).map(c => '<option value="' + esc(c.t) + '">').join('');
-    return '<div class="wh-form"><div class="wh-fh"><b>ثبت تغییر یا ادعا</b><span class="wh-fno" dir="ltr">' + esc(whNextNo(CO_T[D.t].p, co.list)) + '</span></div>'
-      + '<div class="wh-seg">' + Object.keys(CO_T).map(k => '<button type="button" data-cot="' + k + '" class="' + (D.t === k ? 'on' : '') + '">' + CO_T[k].t + '</button>').join('') + '</div>'
-      + '<div class="wh-g"><label class="te-f"><u>' + (D.t === 'ec' ? 'کارفرما' : 'پیمانکار') + '</u><input type="text" data-cof="ctr" data-list="contractorList" autocomplete="off" value="' + esc(D.ctr || '') + '"></label>'
-      + '<label class="te-f"><u>قرارداد مربوط</u><input type="text" data-cof="contract" data-list="coCtList" autocomplete="off" value="' + esc(D.contract || '') + '" placeholder="از فهرست قراردادها"></label>'
-      + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-cof="date" inputmode="numeric" value="' + esc(toFa(D.date || '')) + '"></label>'
-      + '<label class="te-f"><u>علت</u><input type="text" data-cof="why" data-list="coWhyList" autocomplete="off" value="' + esc(D.why || '') + '"></label></div>'
-      + '<label class="te-f"><u>عنوان</u><input type="text" data-cof="title" value="' + esc(D.title || '') + '" placeholder="مثلاً افزایش ضخامت دال طبقه ۳"></label>'
-      + '<label class="te-f"><u>شرح و مستندات</u><textarea data-cof="desc" rows="3">' + esc(D.desc || '') + '</textarea></label>'
-      + '<div class="wh-g"><div class="te-f co-af"><u>اثر مالی</u><div class="co-amt"><div class="wh-seg sm"><button type="button" data-cosign="1" class="' + (D.sign !== -1 ? 'on' : '') + '">افزایش</button><button type="button" data-cosign="-1" class="' + (D.sign === -1 ? 'on' : '') + '">کاهش</button></div>'
-      + '<input type="text" data-cof="amt" inputmode="numeric" class="money-in" value="' + esc(D.amt ? toFa(Math.abs(D.amt).toLocaleString('en-US')) : '') + '" placeholder="مبلغ به ریال"></div></div>'
-      + '<label class="te-f"><u>اثر زمانی (روز)</u><input type="text" data-cof="days" inputmode="numeric" value="' + esc(D.days ? toFa(D.days) : '') + '" placeholder="تمدید مدت؛ اختیاری"></label></div>'
-      + '<div class="te-f qc-ph"><u>پیوست <em>اختیاری — صورتجلسه، نقشه، برآورد</em></u>' + attachFieldHtml(D.files || '', 'contract') + '</div>'
-      + '<div class="wh-foot"><button type="button" class="mini" data-cocancel="1">پاک کردن</button><button type="button" class="send rf-go" data-cosave="1"' + (co.saving ? ' disabled' : '') + '>' + (co.saving ? 'در حال ثبت…' : 'ثبت و ارسال برای بررسی') + '</button></div>'
-      + '<datalist id="coWhyList">' + CO_WHY.map(w => '<option value="' + esc(w) + '">').join('') + '</datalist></div>';
+    dlFill('coWhyList', CO_WHY);
+    const f = (t, k, a, v, o) => frmF(t, '<input type="text" class="' + (o && o.c || '') + (o && o.rq ? ' rq' : '') + '" data-cof="' + k + '" ' + a + ' value="' + esc(v || '') + '">', o);
+    return frmHtml({key: 'co', of: D, cls: 'pg', title: 'تغییر یا ادعا', no: whNextNo(CO_T[D.t].p, co.list), steps: [
+      {t: 'موضوع', h: frmF('نوع', frmSeg(Object.keys(CO_T).map(k => [k, CO_T[k].t]), D.t, 'data-cot')) + '<div class="frm-g">' + f('عنوان', 'title', 'placeholder="مثلاً افزایش ضخامت دال طبقه ۳"', D.title, {rq: 1, w: 1})
+        + frmF('شرح و مستندات', '<textarea data-cof="desc" rows="3">' + esc(D.desc || '') + '</textarea>') + f('علت', 'why', 'data-list="coWhyList" autocomplete="off"', D.why) + f('تاریخ', 'date', 'inputmode="numeric"', toFa(D.date || ''), {c: 'date-in'}) + '</div>'},
+      {t: 'طرف و قرارداد', h: '<div class="frm-g">' + f(D.t === 'ec' ? 'کارفرما' : 'پیمانکار', 'ctr', 'data-list="contractorList" autocomplete="off"', D.ctr, {rq: 1}) + f('قرارداد مربوط', 'contract', 'data-list="coCtList" autocomplete="off" placeholder="از فهرست قراردادها"', D.contract) + '</div>'},
+      {t: 'اثر مالی و زمانی', h: frmF('جهت', frmSeg([[1, 'افزایش'], [-1, 'کاهش']], D.sign === -1 ? -1 : 1, 'data-cosign')) + '<div class="frm-g">' + f('مبلغ (ریال)', 'amt', 'inputmode="numeric"', D.amt ? toFa(Math.abs(D.amt).toLocaleString('en-US')) : '', {c: 'money-in'})
+        + f('تمدید مدت (روز)', 'days', 'inputmode="numeric"', D.days ? toFa(D.days) : '') + '</div>'},
+      {t: 'پیوست', h: '<div class="frm-g">' + attachFieldHtml(D.files || '', 'contract') + '</div>'}],
+      foot: '<button type="button" class="frm-cx" data-cocancel="1">پاک کردن</button><button type="button" class="go" data-cosave="1"' + (co.saving ? ' disabled' : '') + '>' + (co.saving ? 'در حال ثبت…' : 'ثبت و ارسال') + '</button>'});
   }
   function coRow(x){
     const T = CO_T[x.t] || CO_T.co, a = coOk(x) ? coAmt(x) : x.amt || 0, d = coOk(x) ? coDays(x) : x.days || 0;

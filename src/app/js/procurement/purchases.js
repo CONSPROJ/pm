@@ -84,20 +84,12 @@
   }
 
   /* ---- رابط ---- */
-  function prItemRowHtml(it, i){
-    return '<div class="prf-it" data-pri="' + i + '">'
-      + '<span class="prf-n">' + toFa(i + 1) + '</span>'
-      + '<div class="prf-fl">'
-      +   '<input type="text" class="pr-d" aria-required="true" placeholder="چه چیزی لازم است؟ * مثلاً میلگرد A3 سایز ۱۲" value="' + esc(it.d || '') + '">'
-      +   '<div class="prf-sub">'
-      +     '<label><u>مقدار</u><input type="text" class="pr-q" inputmode="decimal" placeholder="۰" value="' + esc(it.q || '') + '"></label>'
-      +     '<label><u>واحد</u><input type="text" class="pr-u" data-list="prUnitList" autocomplete="off" placeholder="عدد" value="' + esc(it.u || '') + '"></label>'
-      +     '<label><u>مرکز هزینه</u><input type="text" class="pr-cc" data-list="prCcList" autocomplete="off" placeholder="—" value="' + esc(it.cc || '') + '"></label>'
-      +     '<label class="w"><u>توضیح</u><input type="text" class="pr-n" placeholder="برند، مشخصات، فوریت…" value="' + esc(it.n || '') + '"></label>'
-      +   '</div>'
-      + '</div>'
-      + '<button type="button" class="prf-x" data-prrm="' + i + '" aria-label="حذف قلم" title="حذف قلم">' + icon('x') + '</button></div>';
-  }
+  /* خانه‌های یک قلم در فرم: کالا، مقدار، واحد، مرکز هزینه، توضیح */
+  const prLineCells = it => ['<input type="text" class="pr-d" placeholder="مثلاً میلگرد A3 سایز ۱۲" value="' + esc(it.d || '') + '">',
+    '<input type="text" class="pr-q" inputmode="decimal" placeholder="۰" value="' + esc(toFa(it.q || '')) + '">',
+    '<input type="text" class="pr-u" data-list="prUnitList" autocomplete="off" placeholder="عدد" value="' + esc(it.u || '') + '">',
+    '<input type="text" class="pr-cc" data-list="prCcList" autocomplete="off" placeholder="—" value="' + esc(it.cc || '') + '">',
+    '<input type="text" class="pr-n" placeholder="برند، مشخصات…" value="' + esc(it.n || '') + '">'];
   function prListsEnsure(){
     const mk = dlFill;
     mk('prUnitList', PR_UNITS.concat(prcState.list.flatMap(r => r.items.map(it => it.u))));
@@ -110,32 +102,23 @@
   function prNewHtml(){
     const D = prcState.draft || (prcState.draft = {date: todayShamsi(), unit: '', requester: activeUserName(), note: '', sig: {}, items: [{}]});
     const ed = !!D.editId;
-    return '<div class="prf">'
-      + (ed ? '<div class="prf-edh"><b>ویرایش درخواست ' + esc(toFa(D.code || '')) + '</b><button type="button" class="mini" data-prclear="1">انصراف از ویرایش</button></div>' : '')
-      + '<div class="prf-g">'
-      +   '<label class="te-f"><u>درخواست‌کننده</u><input type="text" class="pr-req" data-list="prReqList" autocomplete="off" placeholder="کارکنان یا پیمانکار" value="' + esc(D.requester) + '"></label>'
-      +   '<label class="te-f"><u>واحد</u><input type="text" class="pr-unit" data-list="prUnitReqList" autocomplete="off" value="' + esc(D.unit) + '" placeholder="اجرا، تأسیسات، دفتر فنی…"></label>'
-      + '</div>'
-      /* تاریخ (امروز) و کد (خودکار) معمولاً دست نمی‌خورند؛ زیر «تاریخ و کد» جمع‌اند */
-      + '<details class="prf-more"' + (ed || D.code || (D.date && D.date !== todayShamsi()) ? ' open' : '') + '><summary>تاریخ و کد <em>' + esc(toFa(D.date === todayShamsi() ? 'امروز' : D.date)) + ' · ' + esc(D.code ? toFa(D.code) : 'کد خودکار ' + toFa(prNextCode())) + '</em></summary><div class="prf-g">'
-      +   '<label class="te-f"><u>تاریخ</u><input type="text" class="pr-date date-in" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
-      +   '<label class="te-f"><u>کد درخواست</u><input type="text" class="pr-code" dir="ltr" autocomplete="off" value="' + esc(D.code || '') + '" placeholder="' + esc(prNextCode()) + '"></label>'
-      + '</div></details>'
-      + '<div class="prf-items"><div class="prf-ih"><b>اقلام</b></div>'
-      +   D.items.map(prItemRowHtml).join('')
-      +   '<button type="button" class="prf-add" data-pradd="1">' + icon('plus') + 'قلم دیگر</button></div><label class="te-f"><u>توضیح درخواست</u><textarea class="pr-note" rows="2" placeholder="اختیاری — مثلاً برای کدام فعالیت یا تا چه تاریخی لازم است">' + esc(D.note) + '</textarea></label>'
-      + '<div class="te-f prf-ph"><u>عکس و پیوست <em>اختیاری — عکس کالا، نمونه یا پیش‌فاکتور</em></u>' + attachFieldHtml(D.files || '', 'prc') + '</div>'
-      + '<div class="prf-foot"><button type="button" class="mini" data-prclear="1">پاک کردن</button>'
-      +   '<button type="button" class="send rf-go" data-prsave="1"' + (prcState.busy ? ' disabled' : '') + '>' + (prcState.busy ? 'در حال ثبت…' : (ed ? 'ذخیرهٔ تغییرات' : 'ثبت درخواست خرید')) + '</button></div>'
-      + '</div>';
+    return frmHtml({key: 'prc', of: D, cls: 'pg' + (ed ? ' ed' : ''), title: ed ? 'ویرایش درخواست خرید' : 'درخواست خرید', no: D.code || prNextCode(), steps: [
+      {t: 'اقلام', h: frmLines({cls: 'k-prc', H: ['کالا یا خدمت', 'مقدار', 'واحد', 'مرکز هزینه', 'توضیح'], R: D.items.map(prLineCells), rw: 'data-pri', rm: 'data-prrm', add: 'data-pradd', rq: 'pr-d'})},
+      {t: 'درخواست‌کننده', h: '<div class="frm-g">'
+        + frmF('درخواست‌کننده', '<input type="text" class="pr-req" data-list="prReqList" autocomplete="off" placeholder="کارکنان یا پیمانکار" value="' + esc(D.requester) + '">')
+        + frmF('واحد', '<input type="text" class="pr-unit" data-list="prUnitReqList" autocomplete="off" value="' + esc(D.unit) + '" placeholder="اجرا، تأسیسات، دفتر فنی…">')
+        + frmF('تاریخ', '<input type="text" class="pr-date date-in rq" inputmode="numeric" value="' + esc(toFa(D.date)) + '">', {rq: 1})
+        + frmF('کد درخواست', '<input type="text" class="pr-code" dir="ltr" autocomplete="off" value="' + esc(D.code || '') + '" placeholder="' + esc(prNextCode()) + '">', {s: 'خالی بماند، خودکار است'}) + '</div>'},
+      {t: 'توضیح و پیوست', h: '<div class="frm-g">' + frmF('توضیح درخواست', '<textarea class="pr-note" rows="2" placeholder="برای کدام فعالیت یا تا چه تاریخی لازم است">' + esc(D.note) + '</textarea>')
+        + attachFieldHtml(D.files || '', 'prc') + '</div>'}],
+      foot: '<button type="button" class="frm-cx" data-prclear="1">' + (ed ? 'انصراف' : 'پاک کردن') + '</button><button type="button" class="go" data-prsave="1"' + (prcState.busy ? ' disabled' : '') + '>' + (prcState.busy ? 'در حال ثبت…' : ed ? 'ذخیرهٔ تغییرات' : 'ثبت درخواست') + '</button>'});
   }
   function prReadDraft(){
     const host = document.getElementById('prcArea'); if(!host || !prcState.draft) return;
     const D = prcState.draft, v = c => String((host.querySelector('.' + c) || {}).value || '').trim();
     D.date = normDate(v('pr-date')) || D.date; D.unit = v('pr-unit'); D.requester = v('pr-req'); D.note = v('pr-note'); D.code = toEn(v('pr-code')).toUpperCase();
-    const fl = host.querySelector('.prf-ph .a-link'); if(fl) D.files = fl.value.trim();
-    host.querySelectorAll('.pr-sig').forEach(x => { D.sig[x.dataset.sig] = x.value.trim(); });
-    D.items = Array.from(host.querySelectorAll('.prf-it')).map(rw => ({d: rw.querySelector('.pr-d').value.trim(), q: rw.querySelector('.pr-q').value.trim(),
+    const fl = host.querySelector('.frm .a-link'); if(fl) D.files = fl.value.trim();
+    D.items = Array.from(host.querySelectorAll('.frl-r')).map(rw => ({d: rw.querySelector('.pr-d').value.trim(), q: rw.querySelector('.pr-q').value.trim(),
       u: rw.querySelector('.pr-u').value.trim(), cc: rw.querySelector('.pr-cc').value.trim(), n: rw.querySelector('.pr-n').value.trim()}));
   }
   /* گردش هر قلم، با همان خط زمانی کارت‌های دفتر فنی */

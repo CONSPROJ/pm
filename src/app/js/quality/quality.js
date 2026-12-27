@@ -134,41 +134,27 @@
     mk('qcActList', acts);
     if(!document.getElementById('qcCtrList')) mk('qcCtrList', opts('contractorList'));
   }
+  const qcF = (t, k, D, o) => { o = o || {}; const dt = k === 'when' || k === 'due'; return frmF(t, '<input type="text" class="' + (dt ? 'date-in' : '') + '" data-qcf="' + k + '"' + (dt ? ' inputmode="numeric"' : '') + (o.l ? ' data-list="' + o.l + '" autocomplete="off"' : '') + ' value="' + esc(dt ? toFa(D[k] || '') : D[k] || '') + '"' + (o.p ? ' placeholder="' + o.p + '"' : '') + '>'); };
+  const qcWhereF = D => qcF('پیمانکار', 'ctr', D, {l: 'contractorList', p: 'نام پیمانکار'}) + qcF('رشته', 'disc', D, {l: 'qcDiscList', p: 'سازه، معماری…'}) + qcF('طبقه', 'fl', D, {l: 'qcFloorList'}) + qcF('محل دقیق', 'loc', D, {p: 'محور، واحد، اتاق…'});
+  const qcFoot = (cx, a, t) => '<button type="button" class="frm-cx" data-qccancel="1">' + cx + '</button><button type="button" class="go" ' + a + (qc.saving ? ' disabled' : '') + '>' + (qc.saving ? 'در حال ثبت…' : t) + '</button>';
   function qcIrFormHtml(){
     const D = qc.draft && qc.draft.kind === 'ir' ? qc.draft : (qc.draft = {kind:'ir', date: todayShamsi(), when: todayShamsi(), tpl: ''});
     const tpls = qcTplAll();
     const groups = Array.from(new Set(tpls.map(t => t.d || 'سایر')));
-    return '<div class="wh-form"><div class="wh-fh"><b>درخواست بازرسی</b><span class="wh-fno" dir="ltr">' + esc(whNextNo('IR', qc.irs)) + '</span></div>'
-      + '<div class="wh-g">'
-      + '<label class="te-f"><u>پیمانکار</u><input type="text" data-qcf="ctr" data-list="contractorList" autocomplete="off" value="' + esc(D.ctr || '') + '" placeholder="نام پیمانکار"></label>'
-      + '<label class="te-f"><u>رشته</u><input type="text" data-qcf="disc" data-list="qcDiscList" autocomplete="off" value="' + esc(D.disc || '') + '" placeholder="سازه، معماری…"></label>'
-      + '<label class="te-f"><u>طبقه</u><input type="text" data-qcf="fl" data-list="qcFloorList" autocomplete="off" value="' + esc(D.fl || '') + '"></label>'
-      + '<label class="te-f"><u>محل دقیق</u><input type="text" data-qcf="loc" value="' + esc(D.loc || '') + '" placeholder="محور، واحد، اتاق…"></label>'
-      + '<label class="te-f"><u>فعالیت</u><input type="text" data-qcf="act" data-list="qcActList" autocomplete="off" value="' + esc(D.act || '') + '" placeholder="مثلاً بتن‌ریزی سقف"></label>'
-      + '<label class="te-f"><u>زمان درخواستی بازرسی</u><input type="text" class="date-in" data-qcf="when" inputmode="numeric" value="' + esc(toFa(D.when || '')) + '"></label>'
-      + '</div>'
-      + '<div class="te-f"><u>چک‌لیست</u><div class="qc-tpls">' + groups.map(g => '<div class="qc-tg"><small>' + esc(g) + '</small>' + tpls.filter(t => (t.d || 'سایر') === g).map(t =>
-          '<button type="button" class="qc-tp' + (D.tpl === t.id ? ' on' : '') + '" data-qctpl="' + esc(t.id) + '">' + esc(t.n) + '<i>' + toFa(t.items.length) + '</i></button>').join('') + '</div>').join('')
-      + '<button type="button" class="qc-tp' + (!D.tpl ? ' on' : '') + '" data-qctpl="">بدون چک‌لیست</button></div></div>'
-      + '<label class="te-f"><u>توضیح</u><textarea data-qcf="note" rows="2" placeholder="آماده برای بازرسی؛ نکته‌ها…">' + esc(D.note || '') + '</textarea></label>'
-      + '<div class="te-f qc-ph"><u>عکس و پیوست <em>اختیاری</em></u>' + attachFieldHtml(D.files || '', 'qc') + '</div>'
-      + '<div class="wh-foot"><button type="button" class="mini" data-qccancel="1">پاک کردن</button><button type="button" class="send rf-go" data-qcsave="ir"' + (qc.saving ? ' disabled' : '') + '>' + (qc.saving ? 'در حال ثبت…' : 'ارسال درخواست بازرسی') + '</button></div></div>';
+    return frmHtml({key: 'qc-ir', of: D, cls: 'pg', title: 'درخواست بازرسی', no: whNextNo('IR', qc.irs), steps: [
+      {t: 'کجا و چه کاری', h: '<div class="frm-g">' + qcF('فعالیت', 'act', D, {l: 'qcActList', p: 'مثلاً بتن‌ریزی سقف'}) + qcWhereF(D) + qcF('زمان بازرسی', 'when', D) + '</div>'},
+      {t: 'چک‌لیست', h: groups.map(g => frmF(esc(g), frmSeg(tpls.filter(t => (t.d || 'سایر') === g).map(t => [t.id, esc(t.n) + '<i class="ct">' + toFa(t.items.length) + ' بند</i>']), D.tpl || '', 'data-qctpl'))).join('') + frmF('دیگر', frmSeg([['', 'بدون چک‌لیست']], D.tpl || '', 'data-qctpl'))},
+      {t: 'توضیح و پیوست', h: '<div class="frm-g">' + frmF('توضیح', '<textarea data-qcf="note" rows="2" placeholder="آماده برای بازرسی؛ نکته‌ها…">' + esc(D.note || '') + '</textarea>') + attachFieldHtml(D.files || '', 'qc') + '</div>'}],
+      foot: qcFoot('پاک کردن', 'data-qcsave="ir"', 'ارسال درخواست')});
   }
   function qcNcrFormHtml(){
     const D = qc.draft;
-    return '<div class="wh-form qc-nf"><div class="wh-fh"><b>گزارش عدم انطباق (NCR)</b><span class="wh-fno" dir="ltr">' + esc(whNextNo('NCR', qc.ncrs)) + '</span></div>'
-      + (D.ir ? '<div class="wh-from-req">از بازرسی <b dir="ltr">' + esc(D.ir) + '</b></div>' : '')
-      + '<div class="wh-g">'
-      + '<label class="te-f"><u>پیمانکار</u><input type="text" data-qcf="ctr" data-list="contractorList" autocomplete="off" value="' + esc(D.ctr || '') + '"></label>'
-      + '<label class="te-f"><u>رشته</u><input type="text" data-qcf="disc" data-list="qcDiscList" autocomplete="off" value="' + esc(D.disc || '') + '"></label>'
-      + '<label class="te-f"><u>طبقه</u><input type="text" data-qcf="fl" data-list="qcFloorList" autocomplete="off" value="' + esc(D.fl || '') + '"></label>'
-      + '<label class="te-f"><u>محل دقیق</u><input type="text" data-qcf="loc" value="' + esc(D.loc || '') + '"></label>'
-      + '<label class="te-f"><u>مهلت اقدام اصلاحی</u><input type="text" class="date-in" data-qcf="due" inputmode="numeric" value="' + esc(D.due ? toFa(D.due) : '') + '"></label>'
-      + '</div>'
-      + '<div class="te-f"><u>شدت</u><div class="wh-seg">' + QC_SEV.map(s => '<button type="button" data-qcsev="' + s + '" class="' + ((D.sev || 'عمده') === s ? 'on' : '') + '">' + s + '</button>').join('') + '</div></div>'
-      + '<label class="te-f"><u>شرح عدم انطباق</u><textarea data-qcf="desc" rows="3" placeholder="چه چیزی با نقشه، مشخصات یا استاندارد نمی‌خواند؟">' + esc(D.desc || '') + '</textarea></label>'
-      + '<div class="te-f qc-ph"><u>عکس <em>اختیاری</em></u>' + attachFieldHtml(D.files || '', 'qc') + '</div>'
-      + '<div class="wh-foot"><button type="button" class="mini" data-qccancel="1">انصراف</button><button type="button" class="send rf-go" data-qcsave="ncr"' + (qc.saving ? ' disabled' : '') + '>' + (qc.saving ? 'در حال ثبت…' : 'ثبت NCR') + '</button></div></div>';
+    return frmHtml({key: 'qc-ncr', of: D, cls: 'pg in', title: 'گزارش عدم انطباق', no: whNextNo('NCR', qc.ncrs), steps: [
+      {t: 'شرح ایراد', h: (D.ir ? '<p class="frm-nt">از بازرسی <b dir="ltr">' + esc(D.ir) + '</b></p>' : '') + frmF('شدت', frmSeg(QC_SEV.map(x => [x, x, {'جزئی': '', 'عمده': 'a', 'بحرانی': 'r'}[x]]), D.sev || 'عمده', 'data-qcsev'))
+        + '<div class="frm-g">' + frmF('شرح عدم انطباق', '<textarea class="rq" data-qcf="desc" rows="3" placeholder="چه چیزی با نقشه، مشخصات یا استاندارد نمی‌خواند؟">' + esc(D.desc || '') + '</textarea>', {rq: 1}) + '</div>'},
+      {t: 'محل و مهلت', h: '<div class="frm-g">' + qcWhereF(D) + qcF('مهلت اقدام اصلاحی', 'due', D) + '</div>'},
+      {t: 'عکس', h: '<div class="frm-g">' + attachFieldHtml(D.files || '', 'qc') + '</div>'}],
+      foot: qcFoot('انصراف', 'data-qcsave="ncr"', 'ثبت عدم انطباق')});
   }
   function qcFilesView(v){ const L = attachList(v || ''); return L.length ? '<div class="qc-files">' + L.map(a => attachItemHtml(a, false)).join('') + '</div>' : ''; }
   function qcInspHtml(r){
@@ -259,11 +245,10 @@
     const D = qc.draft && qc.draft.kind === 'tpl' ? qc.draft : null;
     const L = qcTplAll();
     return (qcCanTpl() ? '<div class="wh-bar qc-top"><button type="button" class="wh-pb" data-qcnewtpl="1">' + WH_I.plus + 'چک‌لیست تازه</button></div>' : '')
-      + (D ? '<div class="wh-form wh-if"><div class="wh-fh"><b>' + (D.edit ? 'ویرایش چک‌لیست' : 'چک‌لیست تازه') + '</b><button type="button" class="wh-x" data-qccancel="1">' + WH_I.x + '</button></div>'
-          + '<div class="wh-g"><label class="te-f"><u>نام</u><input type="text" data-qct="n" value="' + esc(D.n || '') + '" placeholder="مثلاً نصب پنجره"></label>'
-          + '<label class="te-f"><u>رشته</u><input type="text" data-qct="d" data-list="qcDiscList" autocomplete="off" value="' + esc(D.d || '') + '"></label></div>'
-          + '<label class="te-f"><u>بندها <em class="qc-em">هر بند در یک سطر</em></u><textarea data-qct="items" rows="7">' + esc((D.items || []).join('\n')) + '</textarea></label>'
-          + '<div class="wh-foot">' + (D.edit ? '<button type="button" class="mini" data-qctploff="1">حذف چک‌لیست</button>' : '') + '<button type="button" class="send rf-go" data-qctplsave="1">ذخیره</button></div></div>' : '')
+      + (D ? frmHtml({key: 'qc-tpl', of: D, cls: 'pg in', title: D.edit ? 'ویرایش چک‌لیست' : 'چک‌لیست تازه', steps: [{t: 'چک‌لیست', h: '<div class="frm-g">'
+          + frmF('نام', '<input type="text" class="rq" data-qct="n" value="' + esc(D.n || '') + '" placeholder="مثلاً نصب پنجره">', {rq: 1}) + frmF('رشته', '<input type="text" data-qct="d" data-list="qcDiscList" autocomplete="off" value="' + esc(D.d || '') + '">')
+          + frmF('بندها', '<textarea class="rq" data-qct="items" rows="7" placeholder="هر بند در یک سطر">' + esc((D.items || []).join('\n')) + '</textarea>', {rq: 1, s: 'هر بند در یک سطر'}) + '</div>'}],
+          foot: (D.edit ? '<button type="button" class="frm-cx" data-qctploff="1">حذف چک‌لیست</button>' : '') + qcFoot('انصراف', 'data-qctplsave="1"', 'ذخیره')}) : '')
       + '<div class="qc-tl">' + L.map(t => '<div class="qc-tc"><div class="qc-tch"><b>' + esc(t.n) + '</b><small>' + esc(t.d || '') + ' · ' + toFa(t.items.length) + ' بند' + (String(t.id).indexOf('b-') === 0 ? ' · پایه' : '') + '</small>'
           + (qcCanTpl() ? '<button type="button" class="wh-mini" data-qcedtpl="' + esc(t.id) + '">ویرایش</button>' : '') + '</div>'
           + '<ol>' + t.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>').join('') + '</div>';
@@ -306,7 +291,7 @@
     if(qc.draft){ const D = qc.draft;
       host.querySelectorAll('[data-qcf]').forEach(i => { const k = i.dataset.qcf; D[k] = (k === 'when' || k === 'due' || k === 'date') ? (normDate(i.value) || '') : i.value.trim(); });
       host.querySelectorAll('[data-qct]').forEach(i => { const k = i.dataset.qct; D[k] = k === 'items' ? i.value.split('\n').map(s => s.trim()).filter(Boolean) : i.value.trim(); });
-      const fl = host.querySelector('.wh-form .qc-ph .a-link'); if(fl) D.files = fl.value.trim(); }
+      const fl = host.querySelector('.frm .a-link'); if(fl) D.files = fl.value.trim(); }
     if(qc.insp){ const I = qc.insp, box = host.querySelector('.qc-insp'); if(box){
       box.querySelectorAll('[data-qcn]').forEach(i => { const k = +i.dataset.qcn; I.res[k] = Object.assign(I.res[k] || {}, {n: i.value.trim()}); });
       const nt = box.querySelector('[data-qcin="note"]'); if(nt) I.note = nt.value.trim();
@@ -352,7 +337,7 @@
     const et = t.closest('[data-qcedtpl]'); if(et){ const x = qcTpl(et.dataset.qcedtpl); if(x){ qc.draft = {kind: 'tpl', edit: x.id, n: x.n, d: x.d, items: x.items.slice()}; qcRender(); try{ host.scrollIntoView({block: 'start', behavior: 'smooth'}); }catch(err){} } return; }
     if(t.closest('[data-qctplsave]') || t.closest('[data-qctploff]')){
       const off = !!t.closest('[data-qctploff]'); qcReadDraft(); const D = qc.draft;
-      if(!off && (!D.n || !D.items.length)){ showDialog('warn', 'چک‌لیست', 'نام و دست‌کم یک بند لازم است.'); return; }
+      if(!off && (!D.n || !D.items.length)){ needField(host.querySelector('[data-qct="' + (D.n ? 'items' : 'n') + '"]'), D.n ? 'دست‌کم یک بند بنویسید' : 'نام چک‌لیست را بنویسید'); return; }
       if(off && !(await askConfirm('حذف چک‌لیست', '«' + D.n + '» از فهرست چک‌لیست‌ها حذف شود؟ بازرسی‌های گذشته دست نمی‌خورند.', 'حذف'))) return;
       try{
         const own = D.edit && qc.tpls.find(x => x.id === D.edit);

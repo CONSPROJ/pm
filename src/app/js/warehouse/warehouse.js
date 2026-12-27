@@ -147,38 +147,35 @@
       + '</tbody></table></div>';
   }
   function whItemFormHtml(){
-    const D = wh.draft;
-    return '<div class="wh-form wh-if"><div class="wh-fh"><b>' + (D.edit ? 'ویرایش کالا' : 'کالای تازه') + '</b><button type="button" class="wh-x" data-whcancel="1">' + WH_I.x + '</button></div>'
-      + '<div class="wh-g">'
-      + '<label class="te-f"><u>نام کالا</u><input type="text" data-whi="n" value="' + esc(D.n || '') + '" placeholder="مثلاً سیمان تیپ ۲"></label>'
-      + '<label class="te-f"><u>کد</u><input type="text" data-whi="c" dir="ltr" value="' + esc(D.c || '') + '" placeholder="' + esc(whNextNo('IT', wh.items.map(i => ({no: i.c})))) + '"' + (D.edit ? ' readonly' : '') + '></label>'
-      + '<label class="te-f"><u>واحد</u><input type="text" data-whi="u" data-list="whUnitList" autocomplete="off" value="' + esc(D.u || 'عدد') + '"></label>'
-      + '<label class="te-f"><u>گروه</u><input type="text" data-whi="g" data-list="whGroupList" autocomplete="off" value="' + esc(D.g || '') + '" placeholder="مصالح، ابزار…"></label>'
-      + '<label class="te-f"><u>حد سفارش</u><input type="text" data-whi="min" inputmode="decimal" value="' + esc(D.min ? toFa(D.min) : '') + '" placeholder="کمتر از این، هشدار خرید"></label>'
-      + '<label class="te-f"><u>محل نگهداری</u><input type="text" data-whi="loc" value="' + esc(D.loc || '') + '" placeholder="قفسه، کانتینر…"></label>'
-      + '</div><div class="wh-foot">' + (D.edit ? '<button type="button" class="mini" data-whitemoff="1">' + (D.off ? 'فعال کردن' : 'غیرفعال کردن') + '</button>' : '') + '<button type="button" class="send rf-go" data-whsaveitem="1">' + (D.edit ? 'ذخیرهٔ کالا' : 'افزودن کالا') + '</button></div></div>';
+    const D = wh.draft, no = whNextNo('IT', wh.items.map(i => ({no: i.c})));
+    return frmHtml({key: 'whi', of: D, cls: 'pg in', title: D.edit ? 'ویرایش کالا' : 'کالای تازه', no: D.c || no, steps: [{t: 'مشخصات کالا', h: '<div class="frm-g">'
+      + frmF('نام کالا', '<input type="text" class="rq" data-whi="n" value="' + esc(D.n || '') + '" placeholder="مثلاً سیمان تیپ ۲">', {rq: 1})
+      + frmF('کد', '<input type="text" data-whi="c" dir="ltr" value="' + esc(D.c || '') + '" placeholder="' + esc(no) + '"' + (D.edit ? ' readonly' : '') + '>', D.edit ? null : {s: 'خالی بماند، خودکار است'})
+      + frmF('واحد', '<input type="text" data-whi="u" data-list="whUnitList" autocomplete="off" value="' + esc(D.u || 'عدد') + '">')
+      + frmF('گروه', '<input type="text" data-whi="g" data-list="whGroupList" autocomplete="off" value="' + esc(D.g || '') + '" placeholder="مصالح، ابزار…">')
+      + frmF('حد سفارش', '<input type="text" data-whi="min" inputmode="decimal" value="' + esc(D.min ? toFa(D.min) : '') + '" placeholder="کمتر از این، هشدار خرید">')
+      + frmF('محل نگهداری', '<input type="text" data-whi="loc" value="' + esc(D.loc || '') + '" placeholder="قفسه، کانتینر…">') + '</div>'}],
+      foot: '<button type="button" class="frm-cx" data-whcancel="1">انصراف</button>' + (D.edit ? '<button type="button" class="frm-cx" data-whitemoff="1">' + (D.off ? 'فعال کردن' : 'غیرفعال کردن') + '</button>' : '') + '<button type="button" class="go" data-whsaveitem="1">' + (D.edit ? 'ذخیرهٔ کالا' : 'افزودن کالا') + '</button>'});
   }
   const whUnitIn = u => '<input type="text" class="wh-lun" data-list="whUnitList" autocomplete="off" placeholder="واحد" aria-label="واحد" value="' + esc(u || '') + '">';
-  /* ردیف اقلام در رسید، حواله و درخواست */
-  function whLineHtml(l, i, opt){
+  /* خانه‌های یک قلم در رسید، حواله و درخواست: کالا، مقدار، واحد (و موجودی) */
+  function whLineCells(l, opt){
     const it = whItem(l.c), s = it ? whStock(it.c) : null;
-    return '<div class="wh-ln" data-whl="' + i + '"><span class="prf-n">' + toFa(i + 1) + '</span>'
-      + '<input type="text" class="wh-li" data-list="whItemList" autocomplete="off" value="' + esc(it ? it.n + ' — ' + it.c : (l.d || '')) + '" placeholder="' + (opt && opt.free ? 'کالا از فهرست، یا نام تازه' : 'کالا از فهرست انبار') + '">'
-      + '<input type="text" class="wh-lq" inputmode="decimal" value="' + esc(l.q ? toFa(l.q) : '') + '" placeholder="مقدار">'
-      + '<span class="wh-lu"' + (opt && opt.free ? ' data-free="1"' : '') + '>' + (!it && opt && opt.free ? whUnitIn(l.u) : esc((it && it.u) || l.u || '')) + (s != null && opt && opt.stock ? '<small>موجودی ' + whFmt(s) + '</small>' : '') + '</span>'
-      + '<button type="button" class="wh-x" data-whlrm="' + i + '" aria-label="حذف ردیف">' + WH_I.x + '</button></div>';
+    return ['<input type="text" class="wh-li" data-list="whItemList" autocomplete="off" value="' + esc(it ? it.n + ' — ' + it.c : (l.d || '')) + '" placeholder="' + (opt.free ? 'کالا از فهرست، یا نام تازه' : 'کالا از فهرست انبار') + '">',
+      '<input type="text" class="wh-lq" inputmode="decimal" value="' + esc(l.q ? toFa(l.q) : '') + '" placeholder="۰">',
+      '<span class="wh-lu"' + (opt.free ? ' data-free="1"' : '') + '>' + (!it && opt.free ? whUnitIn(l.u) : esc((it && it.u) || l.u || '')) + (s != null && opt.stock ? '<small>موجودی ' + whFmt(s) + '</small>' : '') + '</span>'];
   }
   function whReadLines(host){
-    return Array.from(host.querySelectorAll('.wh-ln')).map(rw => {
+    return Array.from(host.querySelectorAll('.frl-r')).map(rw => {
       const raw = rw.querySelector('.wh-li').value.trim(), q = moneyNum(rw.querySelector('.wh-lq').value);
       const m = raw.match(/—\s*([^—]+)$/); const it = (m && whItem(m[1].trim())) || whItemByName(raw);
       const un = rw.querySelector('.wh-lun');
       return it ? {c: it.c, q} : {d: raw, q, u: un ? un.value.trim() : ''};
     });
   }
-  function whFloorSel(v){
-    return '<label class="te-f"><u>محل مصرف (طبقه / محل)</u><input type="text" data-whu="fl" data-list="whFloorList" autocomplete="off" value="' + esc(v || '') + '" placeholder="مثلاً طبقهٔ ۵ یا محوطه"></label>';
-  }
+  const whUseF = D => frmF('محل مصرف', '<input type="text" data-whu="fl" data-list="whFloorList" autocomplete="off" value="' + esc(D.use.fl || '') + '" placeholder="مثلاً طبقهٔ ۵ یا محوطه">')
+    + frmF('برای فعالیت', '<input type="text" data-whu="act" value="' + esc(D.use.act || '') + '" placeholder="مثلاً آرماتوربندی سقف">');
+  const whDateF = (t, k, v, o) => frmF(t, '<input type="text" class="date-in' + (o && o.rq ? ' rq' : '') + '" data-whf="' + k + '" inputmode="numeric" value="' + esc(v ? toFa(v) : '') + '">', o);
   function whDraft(kind){
     if(!wh.draft || wh.draft.kind !== kind){
       wh.draft = {kind, date: todayShamsi(), lines: [{}], use: {}, src: kind === 'in' ? 'pr' : '', t: kind === 'out' ? 'out' : ''};
@@ -187,35 +184,19 @@
   }
   function whFormHtml(kind){
     const D = whDraft(kind);
-    const title = kind === 'in' ? 'رسید کالا به انبار' : kind === 'out' ? 'حوالهٔ خروج کالا' : 'درخواست کالا از انبار';
-    let head = '';
-    if(kind === 'in'){
-      head = '<div class="wh-seg"><button type="button" data-whsrc="pr" class="' + (D.src === 'pr' ? 'on' : '') + '">رسیده یا خریداری‌شده</button><button type="button" data-whsrc="man" class="' + (D.src === 'man' ? 'on' : '') + '">خرید مستقیم / سایر</button></div>';
-      if(D.src === 'pr') head += whPrPickHtml(D);
-      else head += '<div class="wh-g"><label class="te-f"><u>تأمین‌کننده / تحویل‌دهنده</u><input type="text" data-whf="from" data-list="whSupList" autocomplete="off" value="' + esc(D.from || '') + '" placeholder="فروشنده، کارفرما، پیمانکار…"></label>'
-        + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label></div>';
-    }else if(kind === 'out'){
-      head = '<div class="wh-seg"><button type="button" data-wht="out" class="' + (D.t !== 'loan' ? 'on' : '') + '">مصرف</button><button type="button" data-wht="loan" class="' + (D.t === 'loan' ? 'on' : '') + '">امانت (برگشتی)</button></div>'
-        + (D.req ? '<div class="wh-from-req">حواله برای درخواست <b dir="ltr">' + esc(D.req) + '</b></div>' : '')
-        + '<div class="wh-g"><label class="te-f"><u>تحویل‌گیرنده</u><input type="text" data-whf="to" data-list="whWhoList" autocomplete="off" value="' + esc(D.to || '') + '" placeholder="نام شخص یا پیمانکار"></label>'
-        + '<label class="te-f"><u>تاریخ</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
-        + (D.t === 'loan' ? '<label class="te-f"><u>موعد برگشت</u><input type="text" class="date-in" data-whf="due" inputmode="numeric" value="' + esc(D.due ? toFa(D.due) : '') + '"></label>' : '')
-        + whFloorSel(D.use.fl) + '<label class="te-f"><u>برای فعالیت</u><input type="text" data-whu="act" value="' + esc(D.use.act || '') + '" placeholder="اختیاری"></label></div>';
-    }else{
-      head = '<div class="wh-g"><label class="te-f"><u>برای</u><input type="text" data-whf="for" data-list="whWhoList" autocomplete="off" value="' + esc(D.for != null ? D.for : activeUserName()) + '" placeholder="خودم، یا پیمانکار"></label>'
-        + '<label class="te-f"><u>تاریخ نیاز</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
-        + whFloorSel(D.use.fl) + '<label class="te-f"><u>برای فعالیت</u><input type="text" data-whu="act" value="' + esc(D.use.act || '') + '" placeholder="اختیاری"></label></div>';
-    }
-    const showLines = !(kind === 'in' && D.src === 'pr');
-    return '<div class="wh-form"><div class="wh-fh"><b>' + title + '</b><span class="wh-fno" dir="ltr">' + esc(kind === 'ask' ? whNextNo('RQ', wh.reqs) : whNextNo(WH_PFX[kind === 'out' ? (D.t === 'loan' ? 'loan' : 'out') : 'in'], wh.moves)) + '</span></div>'
-      + head
-      + (showLines ? '<div class="wh-lines"><div class="prf-ih"><b>اقلام</b>' + (kind === 'in' && whMgr() ? '<em>نام تازه = کالای تازه در فهرست</em>' : '') + '</div>'
-          + D.lines.map((l, i) => whLineHtml(l, i, {free: kind !== 'out', stock: kind !== 'in'})).join('')
-          + '<button type="button" class="prf-add" data-whladd="1">' + WH_I.plus + 'قلم دیگر</button></div>' : '')
-      + '<label class="te-f"><u>توضیح</u><textarea data-whf="note" rows="2" placeholder="اختیاری">' + esc(D.note || '') + '</textarea></label>'
-      + (kind === 'out' ? '<label class="wh-ck"><input type="checkbox" data-whf="recvnow"' + (D.recvnow ? ' checked' : '') + '><span>تحویل‌گیرنده حضوری تحویل گرفت و تأیید کرد</span></label>' : '')
-      + '<div class="wh-foot"><button type="button" class="mini" data-whcancel="1">پاک کردن</button><button type="button" class="send rf-go" data-whsave="' + kind + '"' + (wh.saving ? ' disabled' : '') + '>'
-      + (wh.saving ? 'در حال ثبت…' : kind === 'in' ? 'ثبت رسید' : kind === 'out' ? (D.t === 'loan' ? 'ثبت امانت' : 'ثبت حواله') : 'ارسال درخواست') + '</button></div></div>';
+    const pick = kind === 'in' && D.src === 'pr', opt = {free: kind !== 'out', stock: kind !== 'in'}, loan = D.t === 'loan';
+    const lines = {t: 'کالاها', h: (kind === 'in' ? frmF('از کجا', frmSeg([['pr', 'خریداری‌شده یا رسیده'], ['man', 'خرید مستقیم']], D.src, 'data-whsrc')) : '')
+      + (pick ? whPrPickHtml(D) : frmLines({cls: 'k-wh', H: ['کالا', 'مقدار', 'واحد'], R: D.lines.map(l => whLineCells(l, opt)), rw: 'data-whl', rm: 'data-whlrm', add: 'data-whladd', rq: 'wh-li'}))
+      + (kind === 'in' && !pick && whMgr() ? '<p class="frm-nt">نامی که در فهرست انبار نباشد، کالای تازه می‌شود.</p>' : '')};
+    const note = frmF('توضیح', '<textarea data-whf="note" rows="2" placeholder="اختیاری">' + esc(D.note || '') + '</textarea>');
+    const steps = kind === 'in' ? [lines, {t: 'تحویل‌دهنده و تاریخ', h: '<div class="frm-g">'
+          + frmF('تحویل‌دهنده', '<input type="text" data-whf="from" data-list="whSupList" autocomplete="off" value="' + esc(D.from || '') + '" placeholder="فروشنده، پیمانکار یا مأمور خرید">') + whDateF('تاریخ رسید', 'date', D.date, {rq: 1}) + note + '</div>'}]
+      : kind === 'out' ? [{t: 'تحویل‌گیرنده', h: (D.req ? '<p class="frm-nt">حواله برای درخواست <b dir="ltr">' + esc(D.req) + '</b></p>' : '') + frmF('نوع خروج', frmSeg([['out', 'مصرف'], ['loan', 'امانت (برگشتی)']], D.t || 'out', 'data-wht')) + '<div class="frm-g">'
+          + frmF('تحویل‌گیرنده', '<input type="text" class="rq" data-whf="to" data-list="whWhoList" autocomplete="off" value="' + esc(D.to || '') + '" placeholder="نام شخص یا پیمانکار">', {rq: 1}) + whDateF('تاریخ', 'date', D.date, {rq: 1}) + (loan ? whDateF('موعد برگشت', 'due', D.due) : '') + '</div>'},
+        lines, {t: 'محل مصرف', h: '<div class="frm-g">' + whUseF(D) + note + '</div>' + frmCk('data-whf="recvnow"', D.recvnow, 'تحویل‌گیرنده حضوری تحویل گرفت و تأیید کرد', 'تحویل حضوری')}]
+      : [lines, {t: 'برای چه کسی و کجا', h: '<div class="frm-g">' + frmF('برای', '<input type="text" data-whf="for" data-list="whWhoList" autocomplete="off" value="' + esc(D.for != null ? D.for : activeUserName()) + '" placeholder="خودم، یا پیمانکار">') + whDateF('تاریخ نیاز', 'date', D.date, {rq: 1}) + whUseF(D) + note + '</div>'}];
+    return frmHtml({key: 'wh-' + kind, of: D, cls: 'pg', steps, title: kind === 'in' ? 'رسید کالا به انبار' : kind === 'out' ? 'حوالهٔ خروج کالا' : 'درخواست کالا از انبار', no: kind === 'ask' ? whNextNo('RQ', wh.reqs) : whNextNo(WH_PFX[kind === 'out' && loan ? 'loan' : kind], wh.moves),
+      foot: '<button type="button" class="frm-cx" data-whcancel="1">پاک کردن</button><button type="button" class="go" data-whsave="' + kind + '"' + (wh.saving ? ' disabled' : '') + '>' + (wh.saving ? 'در حال ثبت…' : kind === 'in' ? 'ثبت رسید' : kind === 'out' ? (loan ? 'ثبت امانت' : 'ثبت حواله') : 'ارسال درخواست') + '</button>'});
   }
   /* بارهای «ورود مصالح» که آمادهٔ رسید انبارند، و آن‌ها که هنوز بازرسی نشده‌اند */
   const whMrOpen = () => regList('mrc').filter(x => mrcReady(x, wh.moves)), whMrWait = () => regList('mrc').filter(x => x.o.st === 'in' && x.o.insp);
@@ -238,10 +219,9 @@
       .concat(whPrOpen().map(({req, it, k}) => ({k, d: it.d, u: it.u, q: prLeft(it) == null ? it.q : prLeft(it), tag: it.st, s: [req.code, it.rq ? 'رسیده ' + whFmt(it.rq) + ' از ' + toFa(it.q) : '', req.requester]})));
     D.pick = D.pick || {};
     if(!L.length) return wait + '<div class="pc-none">قلم خریداری‌شده‌ای در انتظار رسید نیست. برای رسید بدون درخواست خرید، «خرید مستقیم» را بزنید.</div>';
-    return wait + '<div class="wh-g"><label class="te-f"><u>تاریخ رسید</u><input type="text" class="date-in" data-whf="date" inputmode="numeric" value="' + esc(toFa(D.date)) + '"></label>'
-      + '<label class="te-f"><u>تحویل‌دهنده</u><input type="text" data-whf="from" data-list="whSupList" autocomplete="off" value="' + esc(D.from || '') + '" placeholder="فروشنده یا مأمور خرید"></label></div>'
+    return wait
       + '<div class="wh-prl">' + L.map(x => { const p = D.pick[x.k] || {}, hit = whItemByName(x.d);
-          return '<label class="wh-pri' + (p.on ? ' on' : '') + '"><input type="checkbox" data-whpr="' + esc(x.k) + '"' + (p.on ? ' checked' : '') + '>'
+          return '<label class="wh-pri' + (p.on ? ' on' : '') + '" data-frmr="' + esc(x.d) + '"><input type="checkbox" data-whpr="' + esc(x.k) + '"' + (p.on ? ' checked' : '') + '>'
             + '<span class="wh-prt"><b>' + esc(x.d) + '&zwnj;<em class="wh-chip ' + (x.hot ? 'ok' : 'warn') + '">' + esc(x.tag) + '</em></b><small>' + x.s.filter(Boolean).map(v => '<bdi>' + esc(toFa(v)) + '</bdi>').join(' · ') + (hit ? ' · کالای انبار: ' + esc(hit.c) : ' · کالای تازه ساخته می‌شود') + '</small></span>'
             + '<input type="text" class="wh-prq" data-whprq="' + esc(x.k) + '" inputmode="decimal" value="' + esc(toFa(p.q != null ? p.q : (x.q || ''))) + '"><span class="wh-lu">' + esc(x.u || '') + '</span></label>'; }).join('') + '</div>';
   }
@@ -250,7 +230,7 @@
     const D = wh.draft;
     host.querySelectorAll('[data-whf]').forEach(i => { const k = i.dataset.whf; if(i.type === 'checkbox') D[k] = i.checked; else D[k] = k === 'date' || k === 'due' ? (normDate(i.value) || '') : i.value.trim(); });
     host.querySelectorAll('[data-whu]').forEach(i => { D.use[i.dataset.whu] = i.value.trim(); });
-    if(host.querySelector('.wh-ln')) D.lines = whReadLines(host);
+    if(host.querySelector('.frl-r')) D.lines = whReadLines(host);
     host.querySelectorAll('[data-whpr]').forEach(c => { const k = c.dataset.whpr; D.pick = D.pick || {}; D.pick[k] = D.pick[k] || {}; D.pick[k].on = c.checked; const qi = host.querySelector('[data-whprq="' + CSS.escape(k) + '"]'); if(qi) D.pick[k].q = moneyNum(qi.value); });
     if(D.kind === 'item') host.querySelectorAll('[data-whi]').forEach(i => { D[i.dataset.whi] = i.dataset.whi === 'min' ? moneyNum(i.value) : i.value.trim(); });
   }
@@ -348,6 +328,12 @@
     whReadDraft();
     const D = wh.draft, me = activeUserName(), late = [];
     if(!D.date){ needField(document.querySelector('#whArea [data-whf="date"]'), 'تاریخ را به شکل ۱۴۰۵/۰۸/۰۱ بنویسید'); return; }
+    /* کم‌وکسری فرم همان‌جا نشان داده می‌شود، پیش از رفتن به سرور */
+    const q = c => document.querySelector('#whArea .frm ' + c), first = D.lines.find(l => l.c || l.d);
+    if(kind === 'out' && !D.to){ needField(q('[data-whf="to"]'), 'تحویل‌گیرنده را بنویسید'); return; }
+    if(!(kind === 'in' && D.src === 'pr')){
+      if(!first || (kind === 'out' && !D.lines.some(l => l.c))){ needField(q('.wh-li'), kind === 'out' ? 'کالا را از فهرست انبار انتخاب کنید' : 'دست‌کم یک کالا بنویسید'); return; }
+      if(!D.lines.some(l => (l.c || l.d) && l.q > 0)){ needField(q('.wh-lq'), 'مقدار کالا را بنویسید'); return; } }
     wh.saving = true; whRender();
     try{
       /* رسید: خرید و ورود مصالح هم از نو خوانده می‌شوند تا چیزی که همکار همین حالا رسید زده دوباره ثبت نشود */

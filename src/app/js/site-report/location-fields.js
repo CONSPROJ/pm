@@ -269,7 +269,7 @@
   function coRead(){
     const host = document.getElementById('coArea'); if(!host || !co.draft) return; const D = co.draft;
     host.querySelectorAll('[data-cof]').forEach(i => { const k = i.dataset.cof; D[k] = k === 'date' ? (normDate(i.value) || '') : (k === 'amt' || k === 'days') ? rialIn(i.value) : i.value.trim(); });
-    const fl = host.querySelector('.qc-ph .a-link'); if(fl) D.files = fl.value.trim();
+    const fl = host.querySelector('.frm .a-link'); if(fl) D.files = fl.value.trim();
   }
   document.addEventListener('click', async e => {
     const host = document.getElementById('coArea'); if(!host || !host.contains(e.target)) return;
@@ -282,7 +282,7 @@
     if(t.closest('[data-cocancel]')){ co.draft = null; coRender(); return; }
     if(t.closest('[data-cosave]')){
       coRead(); const D = co.draft;
-      if(!D.title || !D.ctr){ showDialog('warn', 'ثبت تغییر', 'طرف (پیمانکار یا کارفرما) و عنوان را بنویسید.'); return; }
+      for(const [k, m] of [['title', 'عنوان را بنویسید'], ['ctr', (D.t === 'ec' ? 'نام کارفرما' : 'نام پیمانکار') + ' را بنویسید']]) if(!D[k]){ needField(host.querySelector('[data-cof="' + k + '"]'), m); return; }
       if(host.querySelector('.up-field.up-busy')){ showDialog('warn', 'آپلود تمام نشده', 'تا پایان آپلود صبر کنید.'); return; }
       co.saving = true; coRender();
       try{
