@@ -103,7 +103,7 @@
     if(MK !== S) return;
     try{
       const isPdf = /^pdf$/i.test(a.ext || '') || ATT_KIND(a.ext) === 'pdf';
-      const bytes = await fvPdfBytes(a);
+      const bytes = await fvBytes(a);
       if(MK !== S) return;
       if(isPdf){ const lib = await pdfjsLoad(); S.pdf = await lib.getDocument({data: bytes}).promise; S.N = S.pdf.numPages; }
       else{ const url = URL.createObjectURL(new Blob([bytes], {type: /png$/i.test(a.ext || '') ? 'image/png' : /webp$/i.test(a.ext || '') ? 'image/webp' : 'image/jpeg'}));

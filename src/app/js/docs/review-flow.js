@@ -69,7 +69,7 @@
       if(e.target.id === 'rfQ'){ rfS.q = e.target.value; rfPaint('list'); }
       if(e.target.id === 'rfWhen'){ rfS.when = e.target.value; rfPaintFoot(); }
     });
-    m.addEventListener('keydown', e => { if(e.key === 'Escape' && !rfS.busy) m.hidden = true; });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && rfS && !rfS.busy && !m.hidden && !rjS) m.hidden = true; });
     return m;
   }
   function rfOpen(kind, id, focus){

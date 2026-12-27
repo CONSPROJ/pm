@@ -84,7 +84,7 @@
     if(k === 'design'){ if(ed && v.cur) B.push(ckBtn('اصلاح مرحله', ckdAt('dsedit', D))); if(ed) B.push(ckBtn('افزودن فایل', ckdAt('dsfiles', D) + ' data-dsri="' + v.i + '"')); }
     else{ if(id !== esc(D.id)) B.push(ckBtn('کارت کامل ' + (v.a ? 'الحاقیه' : v.main ? 'قرارداد' : 'این رویژن'), ' data-ckdgo="' + k + '¦' + id + '"')); if(v.a && ckT(() => canEditAdm('contract', x), false)) B.push(ckBtn('ویرایش الحاقیه', ' data-amded="' + id + '"'), '<button type="button" class="ckc-bt i" data-amddel="' + id + '" title="حذف الحاقیه" aria-label="حذف الحاقیه">' + icon('trash') + '</button>'); }
     return (v.note && v.note.length > 110 ? '<p class="dhv-n">' + esc(noFa(v.note)) + '</p>' : '') + (v.ch || '') + dhFlow(v.R, D.own)
-      + (F.length ? '<div class="dhv-fs" data-fvl="' + esc(F.map(a => a.full).join('\n')) + '" data-fvtitle="' + esc(D.name + '، ' + v.n) + '">' + F.map(ckdFile).join('') + '</div>' : '')
+      + (F.length ? '<div class="dhv-fs" data-fvl="' + esc(F.map(a => a.full).join('\n')) + '" data-fvtitle="' + esc(D.name + '، ' + v.n) + '">' + fvGridHtml(F) + '</div>' : '')
       + (k === 'design' ? '<div class="crs" data-crs="' + esc(D.id) + '" data-crsrev="' + esc(v.rev) + '"></div>' : '') + (B.length ? '<div class="dhv-a">' + B.join('') + '</div>' : ''); }
   /* نشانهٔ هر نسخه روی خط زمان: شمارهٔ الحاقیه یا رویژن؛ رنگش رنگ وضعیت همان نسخه است */
   const dhNd = v => '<span class="dhv-nd dqt-' + v.tn + '"><i>' + (v.main ? icon('file-text') : v.a ? toFa(v.a) : esc(noFa(v.r ? dhRevNo(v.r) : v.rev == null || v.rev === '' ? '0' : v.rev))) + '</i></span>';

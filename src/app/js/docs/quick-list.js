@@ -181,8 +181,8 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-admdl]'); if(!b) return;
     e.preventDefault(); e.stopPropagation();
-    /* اول پیش‌نمایش؛ دانلود (یک فایل یا همه) از نوار بالای همان پنجره */
-    try{ const L = attachList(b.dataset.admdl); if(L.length) fvOpen(L, 0, b.dataset.admttl || ''); }catch(err){}
+    /* در فهرست اسناد: نگاه سریع کنار همان ردیف؛ جاهای دیگر پنجرهٔ فایل. دانلود از نوار بالای همان پنجره */
+    try{ const r = b.closest('#adminView .dql[data-afr]'); if(r && fvQuick(r, b)) return; const L = attachList(b.dataset.admdl); if(L.length) fvOpen(L, 0, b.dataset.admttl || ''); }catch(err){}
   }, true);
   document.addEventListener('keydown', e => {
     if((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.admdl != null){ e.preventDefault(); e.stopPropagation(); e.target.click(); }

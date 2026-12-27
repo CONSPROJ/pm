@@ -1,6 +1,13 @@
   /* ====== بخش «پیوست‌ها» روی کارت سند ======
      کاشی هر فایل (نمایش با لمس، دانلود با دکمه)، «دانلود همه»، و برای کسی
      که اجازهٔ ویرایش دارد «افزودن فایل» بی‌آنکه فرم ویرایش باز شود. */
+  /* کارت هر فایل با تصویر خودش: عکس، صفحهٔ اول PDF، یا طرحی از اکسل، ورد و نقشه. داخل هر [data-fvl] */
+  const FVG_SK = {xls: '<i class="sk x">' + '<u></u>'.repeat(24) + '</i>', doc: '<i class="sk d">' + [46, 92, 86, 90, 60, 88].map(w => '<u style="width:' + w + '%"></u>').join('') + '</i>'};
+  function fvGridHtml(L){
+    return '<div class="fvg">' + L.map((a, i) => { const k = ATT_KIND(a.ext), nm = a.note || String(a.name || 'فایل').replace(/\.[a-z0-9]{1,5}$/i, '');
+      return '<div class="fvg-c k-' + k + '"><button type="button" data-fv="' + i + '" title="دیدن ' + esc(a.name) + '"><span class="pv">' + (FVG_SK[k] || (k === 'img' && wsImgFull(a) ? '<i class="fv-tp im">' + wsImgFull(a) + '</i>' : fvThHtml(a))) + '</span><span class="nm">' + fvTy(a) + '<span><b><bdi>' + esc(nm) + '</bdi></b><small data-fvn>' + esc(a.info ? toFa(a.info) : {img: 'عکس', vid: 'ویدیو', xls: 'جدول', doc: 'متن', cad: 'نقشهٔ اتوکد', pdf: 'PDF'}[k] || fvExt(a)) + '</small></span></span></button>'
+        + '<a href="' + esc(attachDownloadUrl(a)) + '" download="' + esc(a.name) + '" target="_blank" rel="noopener" title="دانلود ' + esc(a.name) + '" aria-label="دانلود ' + esc(a.name) + '">' + UP_I.dl + '</a></div>'; }).join('') + '</div>';
+  }
   function fileSecHtml(val, o){
     o = o || {};
     const L = attachList(val);
@@ -12,7 +19,7 @@
       +   (o.canAdd && L.length ? '<button type="button" class="fs-b fs-add" data-fsadd="1">' + UP_I.plus + 'افزودن فایل</button>' : '')
       +   '</span></div>'
       + '<div class="fs-grid">'
-      +   (L.length ? fileRowsHtml(L, {title: o.title || ''}) : '')
+      +   (L.length ? fvGridHtml(L) : '')
       +   (!L.length ? '<button type="button" class="fs-empty" data-fsadd="1">' + UP_I.up + '<span><b>هنوز فایلی پیوست نشده</b><small>برای افزودن بزنید یا فایل را اینجا رها کنید</small></span></button>' : '')
       + '</div></div>';
   }

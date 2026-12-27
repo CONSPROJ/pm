@@ -301,96 +301,8 @@
   .fs-empty span{display:flex;flex-direction:column;gap:1px;}
   .fs-empty b{font-size:var(--fs-12-5);color:var(--ink);} .fs-empty small{font-size:var(--fs-10-5);}
   .fsec.busy .fs-b.fs-add{opacity:.5;pointer-events:none;}
-  .fs-b, .fv-b, .fv-th, .fs-op{min-height:0 !important;}
+  .fs-b, .fs-op{min-height:0 !important;}
   @media (max-width:640px){ .fs-grid{grid-template-columns:1fr;} }
-  /* نمایشگر فایل */
-  body.fv-open{overflow:hidden;}
-  .fv-bg{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,20,.72);
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fvIn var(--d1) ease both;}
-  .fv-bg[hidden]{display:none;}
-  @keyframes fvIn{from{opacity:0}to{opacity:1}}
-  .fv{display:flex;flex-direction:column;width:min(1100px, 100%);height:min(92vh, 100%);border-radius:var(--r-18);overflow:hidden;background:var(--surface);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);}
-  .fv-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);}
-  .fv-ext{--kc:var(--sky);flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:var(--r-10);font-size:var(--fs-10);font-weight:800;color:#fff;background:var(--kc);}
-  .fv-ext.k-pdf, .fv-big.k-pdf{--kc:var(--red-47);} .fv-ext.k-img, .fv-big.k-img{--kc:var(--violet-44);} .fv-ext.k-xls, .fv-big.k-xls{--kc:var(--green-46);} .fv-ext.k-doc, .fv-big.k-doc{--kc:var(--blue-44);} .fv-ext.k-cad, .fv-big.k-cad{--kc:#a9622f;} .fv-ext.k-zip, .fv-big.k-zip{--kc:var(--blue-42);}
-  .fv-t{flex:1;min-width:0;display:flex;flex-direction:column;}
-  .fv-t b{font-size:var(--fs-12-5);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fv-t small{font-size:var(--fs-10-5);color:var(--muted);}
-  .fv-acts{display:flex;gap:6px;flex:none;}
-  .fv-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:var(--r-12);font-size:var(--fs-12-5);font-weight:800;color:var(--ink);background:var(--field);text-decoration:none;}
-  .fv-b svg{width:16px;height:16px;}
-  .fv-b.pri{background:var(--sky-btn,var(--sky));color:#fff;}
-  .fv-all{position:relative;} .fv-all em{display:none;}
-  @media (max-width:640px){ .fv-all em{display:grid;place-items:center;position:absolute;top:-4px;left:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:var(--r-pill);font-style:normal;font-size:var(--fs-10);font-weight:800;background:var(--sky-btn,var(--sky));color:#fff;} }
-  .fv-b.ic{width:36px;padding:0;justify-content:center;}
-  .fv-body{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--field); overflow:hidden;}
-  [data-theme="dark"] .fv-body{background:var(--gray-5);}
-  /* اندازهٔ عکس به کادر بسته است، نه به اندازهٔ واقعی فایل: پیش‌تر اول بندانگشتی کوچک و بعد عکس اصلی بزرگ‌تر می‌آمد و عکس «رشد» می‌کرد */
-  .fv-img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none;cursor:zoom-in;}
-  .fv-body.zoomed .fv-img{cursor:grab;} .fv-body.zoomed .fv-nav{opacity:.25;}
-  .fv-zm{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--r-14);
-    background:rgba(20,24,30,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3;}
-  .fv-zm button{all:unset;cursor:pointer;min-width:36px;height:34px;padding:0 6px;border-radius:var(--r-10);display:grid;place-items:center;color:#fff;font-size:var(--fs-18);font-weight:800;}
-  .fv-zm button:hover{background:rgba(255,255,255,.14);} .fv-zm .fv-zp{font-size:var(--fs-11);min-width:52px;}
-  .fv-frame{width:100%;height:100%;border:0;background:#fff;}
-  .fv-pdf{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;}
-  .fv-pdfw{padding:8px;box-sizing:border-box;min-width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transform-origin:0 0;}
-  .fv-pg{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25);flex:none;}
-  .fv-pg canvas{display:block;width:100%;height:100%;}
-  .fv-pdfl{margin:40vh auto 0;display:flex;gap:6px;} .fv-pdfl i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:flrDot 1s infinite ease-in-out;} .fv-pdfl i:nth-child(2){animation-delay:.15s;} .fv-pdfl i:nth-child(3){animation-delay:.3s;}
-  .fv-pgn{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:var(--r-pill);background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-12-5);font-weight:700;pointer-events:none;z-index:3;direction:rtl;}
-  .fv-none{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px;text-align:center;max-width:360px;}
-  .fv-big{--kc:var(--sky);width:76px;height:76px;display:grid;place-items:center;border-radius:var(--r-22);font-size:var(--fs-15);font-weight:900;color:#fff;background:var(--kc);}
-  .fv-none b{font-size:var(--fs-13-5);word-break:break-word;} .fv-none small{font-size:var(--fs-11);color:var(--muted);line-height:1.8;}
-  .fv-cadb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;} .fv-cadb .fv-dlbig{border:0;cursor:pointer;font-family:inherit;} .fv-cadb .fv-dlbig.sec{background:var(--field) !important;color:var(--ink) !important;}
-  .fv-dlbig{display:inline-flex;align-items:center;gap:8px;margin-top:6px;height:44px;padding:0 20px;border-radius:var(--r-14);background:var(--sky-btn,var(--sky));color:#fff;font-weight:800;text-decoration:none;}
-  .fv-dlbig svg{width:18px;height:18px;}
-  .fv-nav{all:unset;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
-    background:color-mix(in srgb, var(--surface) 88%, transparent);color:var(--ink);box-shadow:var(--sh-5);}
-  .fv-nav svg{width:20px;height:20px;}
-  .fv-nav.fv-nx{left:12px;} .fv-nav.fv-pv{right:12px;}
-  .fv-strip{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:thin;}
-  .fv-th{all:unset;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;gap:6px;max-width:190px;height:32px;padding:0 10px 0 4px;border-radius:var(--r-10);background:var(--field);font-size:var(--fs-11);font-weight:700;}
-  .fv-th i{font-style:normal;font-size:var(--fs-8);font-weight:800;color:#fff;background:#7a8696;padding:3px 5px;border-radius:var(--r-6);}
-  .fv-th.k-pdf i{background:var(--red-47);} .fv-th.k-img i{background:var(--violet-44);} .fv-th.k-xls i{background:var(--green-46);} .fv-th.k-doc i{background:var(--blue-44);} .fv-th.k-cad i{background:#a9622f;}
-  .fv-th span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fv-th.on{box-shadow:inset 0 0 0 1.5px var(--sky);color:var(--sky);}
-  /* ۸۸۱: شناسنامهٔ عکس کنار تصویر (دسکتاپ) و زیر آن (گوشی) */
-  .fv-row{flex:1;min-height:0;display:flex;}
-  .fv-row > .fv-body{flex:1;min-width:0;}
-  .fv-info{flex:0 0 300px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 18px;border-inline-start:1px solid var(--line);background:var(--surface);overflow-y:auto;}
-  .fvi-h{display:grid;gap:5px;}
-  .fvi-h small{font-size:var(--fs-11);font-weight:800;color:var(--sky);}
-  .fvi-h b{font-size:var(--fs-18);font-weight:800;line-height:1.55;color:var(--ink);}
-  .fvi-m{display:flex;flex-wrap:wrap;gap:6px;}
-  .fvi-m span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-pill);background:var(--field);font-size:var(--fs-12);font-weight:700;color:var(--ink);}
-  .fvi-m svg{width:14px;height:14px;flex:0 0 auto;color:var(--muted);}
-  .fvi-t{display:grid;gap:4px;}
-  .fvi-t u{text-decoration:none;font-size:var(--fs-11);font-weight:700;color:var(--muted);}
-  .fvi-t p{margin:0;font-size:var(--fs-13);line-height:1.85;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
-  .fvi-pp{display:grid;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
-  .fvi-p{display:flex;align-items:center;gap:10px;min-width:0;}
-  .fvi-p > span{display:grid;gap:2px;min-width:0;}
-  .fvi-p u{text-decoration:none;font-size:var(--fs-10-5);font-weight:700;color:var(--muted);}
-  .fvi-p b{font-size:var(--fs-13);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fv.fv-hasi .fv-th{height:50px;padding:0;max-width:none;border-radius:var(--r-10); opacity:.6;transition:opacity .15s;}
-  .fv.fv-hasi .fv-th span{display:none;}
-  .fv.fv-hasi .fv-th i.has-th{display:block;width:66px;height:50px;padding:0;border-radius:var(--r-10);overflow:hidden;}
-  .fv.fv-hasi .fv-th i.has-th img{width:100%;height:100%;object-fit:cover;display:block;}
-  .fv.fv-hasi .fv-th.on, .fv.fv-hasi .fv-th:hover{opacity:1;}
-  .fv.fv-hasi .fv-th.on{box-shadow:0 0 0 2px var(--sky);}
-  @media (max-width:760px){
-    .fv-row{flex-direction:column;}
-    .fv-info{flex:0 0 auto;max-height:40%;border-inline-start:0;border-top:1px solid var(--line);padding:12px 14px;gap:10px;}
-    .fvi-h b{font-size:var(--fs-15);}
-    .fvi-pp{margin-top:0;padding-top:10px;grid-template-columns:1fr 1fr;}
-    .fv.fv-hasi .fv-th{height:42px;} .fv.fv-hasi .fv-th i.has-th{width:54px;height:42px;}
-  }
-  @media (max-width:640px){ .fv.fv-hasi .fv-head > :is(.fv-t, .fv-ext){display:none;} .fv.fv-hasi .fv-head{justify-content:space-between;} }
-  @media (max-width:640px){
-    .fv-bg{padding:0;} .fv{height:100%;border-radius:0;}
-    .fv-b span{display:none;} .fv-b{width:36px;padding:0;justify-content:center;}
-  }
   /* ================= امنیت و پشتیبان ================= */
   .bk{display:flex;flex-direction:column;gap:10px;}
   .bk-card{padding:14px;border-radius:var(--r-16);background:var(--surface);border:1px solid var(--line);}
@@ -456,8 +368,6 @@
   /* پنجرهٔ ویرایش باز داخل سطری که بیرون از صفحه است نباید نیمه‌کاره و نامرئی بماند */
   .anim-off .nf.open, .anim-off .nf.open *, .anim-off .nf.open *::before, .anim-off .nf.open *::after{animation-play-state:running !important;}
   /* دکمهٔ برگشت داخل پنجره‌های نمایش و دانلود فایل */
-  .fv-back{all:unset;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 8px;border-radius:var(--r-10);background:var(--field);color:var(--ink);font-size:var(--fs-12-5);font-weight:800;}
-  .fv-back svg{width:16px;height:16px;} .fv-back:hover{background:color-mix(in srgb, var(--sky) 14%, var(--field));}
   .s3s-h{display:flex;align-items:center;gap:8px;} .s3s-h > b{flex:1;min-width:0;}
   /* کارت مشاور و کارفرما — طرح تازه */
   #adminView.adm-newest .adm-sorted-h{display:none;}

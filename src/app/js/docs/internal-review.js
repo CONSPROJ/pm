@@ -545,7 +545,7 @@
       rjFoot();
     });
     m.addEventListener('change', e => { if(rjS && e.target.id === 'rjDate'){ rjS.date = e.target.value; rjFoot(); } });
-    m.addEventListener('keydown', e => { if(e.key === 'Escape' && rjS) done(null); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && rjS) done(null); });
     return m;
   }
   /* خطای فرم؛ خالی یعنی آمادهٔ ثبت */
