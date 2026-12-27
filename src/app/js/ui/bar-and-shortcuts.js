@@ -50,7 +50,7 @@
       const scopes = [a.closest && a.closest('.modal.rf'), a.closest && a.closest('.af'), a.closest && a.closest('.prf'), a.closest && a.closest('#reportForm'), md].filter(Boolean);
       for(const sc of scopes){
         if(sc.id === 'reportForm'){ const b = document.getElementById('submitBtn'); if(vis(b)) return b; continue; }
-        const b = sc.querySelector('.af-foot .go, [data-tesave], .prf-foot .send, .rf-foot .send, .rf-go');
+        const b = sc.querySelector('.frm-f .go, [data-tesave], .prf-foot .send, .rf-foot .send, .rf-go');
         if(vis(b)) return b;
       }
       return null;
@@ -63,7 +63,7 @@
     });
     /* راهنمای میان‌بر روی دکمه‌های ثبت */
     /* سرعت: راهنما فقط وقتی نشانگر روی دکمه می‌رود */
-    document.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('#submitBtn, .af-foot .go, [data-tesave], .prf-foot .send'); if(b && !b.title) b.title = 'Ctrl+Enter'; }, {passive: true});
+    document.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('#submitBtn, .frm-f .go, [data-tesave], .prf-foot .send'); if(b && !b.title) b.title = 'Ctrl+Enter'; }, {passive: true});
     [['tabHome', 1], ['tabTasks', 2], ['tabAdmin', 3], ['tabView', 4]].forEach(([id, n]) => { const t = document.getElementById(id); if(t && !t.title) t.title = 'Alt+' + n; });
   })();
 

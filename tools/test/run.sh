@@ -38,6 +38,7 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # edge: لبهٔ صفحه با موس باز شود، بپرد و به بالا برگردد (گوشی با لمس)، منوی «نمایش» همان لحظه اثر کند و کارهای سند بالای پنل باشد
 # viewdef: همهٔ ترکیب‌های گروه‌بندی، دستهٔ دوم و ترتیب با شمار و عضو درست؛ «ذخیره برای همه» به نفر بعد برسد، بماند و انتخاب شخصی را پس نزند
 # dayrep: عددها، نمودار، چهار مرتب‌سازی و پنجرهٔ کارِ گزارش روزانه با خود داده یکی باشد؛ روز خالی و گوشی هم درست
+# form: فرم یکتا در پنج نوع سند و الحاقیه: مرحله‌ها، خانهٔ لازم، پیش‌نمایش و ثبت؛ دسکتاپ و گوشی
 # doclist: فهرست اسناد؛ ستون‌ها دقیقاً زیر سرستون، ردیف‌ها هم‌ارتفاع، عکس پیمانکار و مسئول، نوار مرحله‌ها، باز شدن ردیف در همان جا، جدول و گوشی
 # machine: ماشین‌آلات؛ دستگاه تازه، کارکرد، خرابی و تعمیر، هزینه، مدرک و تحویل از روی کارت دستگاه
 # owner: کارت مالک؛ واحد، قسط و پرداخت، انتخاب مصالح با رفت‌وبرگشت مالک و تیم، و ندیدن حساب مالک دیگر
@@ -57,10 +58,10 @@ run steady & A=$!; run newproject & B=$!; run handover & C=$!; run desk & D=$!; 
 run idle & A=$!; run excel & B=$!; run phase & C=$!; run console & D=$!; wait $A $B $C $D
 run login & A=$!; run team & B=$!; run roles & C=$!; run registers & D=$!; run task & E=$!; wait $A $B $C $D $E
 run machine & A=$!; run owner & B=$!; run review & C=$!; run home & D=$!; wait $A $B $C $D
-run edge & A=$!; run viewdef & B=$!; run dayrep & C=$!; wait $A $B $C
+run edge & A=$!; run viewdef & B=$!; run dayrep & C=$!; wait $A $B $C; run form
 run motion
 run viewer
 run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $A $B $C
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist edge viewdef dayrep drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist edge viewdef dayrep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

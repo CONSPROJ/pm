@@ -1,10 +1,6 @@
   /* ====== فرم‌های ثبت دفتر فنی — راهنمای بخش‌ها، فیلدهای ضروری، وضعیت آمادگی و میان‌بر ثبت ====== */
-  const afScroller = el => { let n = el && el.parentElement; while(n && n !== document.body){ const o = getComputedStyle(n).overflowY; if((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 2) return n; n = n.parentElement; } return null; };
   const afLbl = f => { const l = f && f.querySelector(':scope > label'); if(!l) return ''; const c = l.cloneNode(true); c.querySelectorAll('small, i, button, span').forEach(x => x.remove()); return c.textContent.trim(); };
   const afVal = el => String(el && el.value || '').trim();
-  function afGo(af, sec){ if(!sec) return; const sc = afScroller(sec), nav = af.querySelector('.af-nav'), off = (nav ? nav.offsetHeight : 0) + 14;
-    if(sc){ const y = sec.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - off; sc.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
-    else window.scrollTo({top: Math.max(0, sec.getBoundingClientRect().top + scrollY - off - 70), behavior: 'smooth'}); }
 
   /* ====== پیش‌نویس خودکار، «ثبت و بعدی» و رفتار هوشمند هر فرم ====== */
   const AF_KEEP = {statement: ['a-sName', 'a-sParty', 'a-sCno', 'a-sType', 'a-owner'], contract: ['a-cParty', 'a-cType', 'a-owner'],
@@ -23,7 +19,7 @@
   window.afKeepRead = (host, kind) => { const o = {}; (AF_KEEP[kind] || []).forEach(c => { const el = host.querySelector('.af .' + c); if(el && String(el.value || '').trim()) o[c] = el.value; }); return o; };
   window.afKeepApply = (host, o) => { const af = host.querySelector('.af'); if(!af || !o) return; af.__keep = o; af.__drChecked = true;
     Object.keys(o).forEach(c => afSet(af, af.querySelector('.' + c), o[c]));
-    setTimeout(() => { try{ afSugNo(af); afCNo(af); afSync(af); const f = af.querySelector('[data-afrq] input'); const sc = afScroller(af); if(sc) sc.scrollTop = 0; if(f){ f.__noPop = true; f.focus({preventScroll: true}); } }catch(e){} }, 60); };
+    setTimeout(() => { try{ afSugNo(af); afCNo(af); afSync(af); const f = af.querySelector('[data-afrq] input'); frmGo(af, 0); if(f){ f.__noPop = true; f.focus({preventScroll: true}); } }catch(e){} }, 60); };
 
   /* پیش‌نویس: هر فرم ثبت تازه (برای هر پروژه و هر دسته) روی همین دستگاه نگه داشته می‌شود تا بستن نیمه‌کاره چیزی را گم نکند */
   const afDK = kind => { let pj = ''; try{ pj = (document.getElementById('projectName') || {}).value || ''; }catch(e){} return 'siteLogM.afDraft.v1:' + pj + ':' + kind; };
@@ -91,9 +87,6 @@
     af.querySelectorAll('.af-sec.dt').forEach(dt => { const n = dt.querySelectorAll('[data-dtt].on').length + dt.querySelectorAll('.um-chips > *').length;
       const hd = dt.querySelector(':scope > .af-h'); let c = hd && hd.querySelector('.dt-cnt'); if(hd && !c){ c = document.createElement('em'); c.className = 'dt-cnt'; hd.appendChild(c); }
       if(c){ c.textContent = n ? toFa(n) : 'اختیاری'; c.classList.toggle('on', !!n); } });
-    /* بخش پنهان‌شده در نوار بخش‌ها هم دیده نمی‌شود */
-    let k = 0; af.querySelectorAll('.af-nav [data-afgo]').forEach(b => { const sec = af.querySelector('[data-afs="' + b.dataset.afgo + '"]'); b.hidden = !!sec && !sec.getClientRects().length;
-      const sp = b.querySelector('i > span'); if(!b.hidden && sp){ const t = toFa(++k); if(sp.textContent !== t) sp.textContent = t; } });
   }
   function afSync(af){
     if(!af || !af.isConnected) return;
@@ -101,11 +94,7 @@
     if(!af.__cno && af.querySelector('.a-cNo')){ af.__cno = 1; try{ afCNo(af); }catch(e){} }
     const miss = [];
     af.querySelectorAll('[data-afrq]').forEach(f => { const i = f.querySelector('.' + f.dataset.afrq); if(i && !afVal(i)) miss.push(f); else f.classList.remove('af-bad'); });
-    af.querySelectorAll('.af-nav [data-afgo]').forEach(b => { const sec = af.querySelector('[data-afs="' + b.dataset.afgo + '"]'); if(!sec) return;
-      const ins = Array.from(sec.querySelectorAll('.field input[type="text"]:not([hidden]):not(.ctg-in):not(.ca3-q), .field textarea')).filter(i => i.offsetParent || i.getClientRects().length);
-      const rq = Array.from(sec.querySelectorAll('[data-afrq]'));
-      const ok = rq.every(f => afVal(f.querySelector('.' + f.dataset.afrq))) && (rq.length ? true : ins.some(i => afVal(i)));
-      b.classList.toggle('ok', !!(ins.length || rq.length) && ok); });
+    frmSync(af);
     const st = af.querySelector('[data-afst]'); if(!st) return;
     /* پیش از اولین تایپ یا تلاش ثبت، فقط راهنمای خنثی؛ هشدار نارنجی برای فرمی که کاربر هنوز شروعش نکرده عجیب است */
     if(miss.length && !af.__tried && !af.__touched){ st.className = 'af-st hint'; st.innerHTML = '<span>فیلدهای ستاره‌دار (*) لازم‌اند</span>'; }
@@ -122,25 +111,9 @@
     const bad = Array.from(host.querySelectorAll('[data-afrq]')).filter(f => { const i = f.querySelector('.' + f.dataset.afrq); return i && !afVal(i); });
     if(!bad.length) return true;
     bad.forEach(f => { f.classList.add('af-bad'); if(!f.querySelector('.af-errm')) f.insertAdjacentHTML('beforeend', '<small class="af-errm">' + esc(afLbl(f) + ' لازم است') + '</small>'); });
-    const f0 = bad[0], af = f0.closest('.af'), sec = f0.closest('.af-sec'); if(af) af.__tried = true;
-    if(af && sec) afGo(af, sec); const i = f0.querySelector('.' + f0.dataset.afrq);
-    if(i) setTimeout(() => { try{ i.__noPop = true; i.focus({preventScroll: true}); }catch(er){} }, 320);
-    if(af) afSync(af);
+    const af = bad[0].closest('.frm'); if(af){ af.__tried = true; frmBack(af); frmTo(bad[0]); afSync(af); }
     return false;
   };
-  document.addEventListener('click', e => {
-    const g = e.target.closest && e.target.closest('.af-nav [data-afgo]'); if(!g) return; e.preventDefault();
-    const af = g.closest('.af'); af.querySelectorAll('.af-nav [data-afgo]').forEach(b => b.classList.toggle('on', b === g));
-    af.__afLock = Date.now(); afGo(af, af.querySelector('[data-afs="' + g.dataset.afgo + '"]'));
-  });
-  { let raf = 0; document.addEventListener('scroll', () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0;
-      document.querySelectorAll('.af-nav').forEach(nav => { if(!nav.getClientRects().length) return; const af = nav.closest('.af'); if(af.__afLock && Date.now() - af.__afLock < 700) return;
-        const lim = nav.getBoundingClientRect().bottom + 40; let cur = null;
-        nav.querySelectorAll('[data-afgo]').forEach(b => { const s2 = af.querySelector('[data-afs="' + b.dataset.afgo + '"]'); if(s2 && s2.getBoundingClientRect().top <= lim) cur = b; });
-        cur = cur || nav.querySelector('[data-afgo]');
-        nav.querySelectorAll('[data-afgo]').forEach(b => b.classList.toggle('on', b === cur));
-        if(cur && nav.scrollWidth > nav.clientWidth){ const nr = nav.getBoundingClientRect(), br = cur.getBoundingClientRect(); if(br.left < nr.left || br.right > nr.right) nav.scrollLeft += (br.left + br.width / 2) - (nr.left + nr.width / 2); }
-      }); }); }, true); }
   /* صورت وضعیت تازه: شمارهٔ بعدی همان قرارداد پیشنهاد می‌شود */
   function afSugNo(af){
     const b = af && af.querySelector('[data-afsug]'); if(!b) return; const no = af.querySelector('.a-sNo');
@@ -237,7 +210,7 @@
   /* Ctrl/⌘ + Enter = ثبت یا ذخیره */
   document.addEventListener('keydown', e => {
     if(e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; const af = e.target.closest && e.target.closest('.af'); if(!af) return;
-    const b = af.querySelector(e.shiftKey ? '.af-foot [data-afnext]' : '.af-foot [data-save]:not([data-afnext])') || af.querySelector('.af-foot [data-save]:not([data-afnext])'); if(b && !b.disabled){ e.preventDefault(); b.click(); }
+    const b = af.querySelector(e.shiftKey ? '.frm-f [data-afnext]' : '.frm-f [data-save]:not([data-afnext])') || af.querySelector('.frm-f [data-save]:not([data-afnext])'); if(b && !b.disabled){ e.preventDefault(); b.click(); }
   });
   /* مرحلهٔ رسیدگی در سند تازه: پیش‌فرض «در حال تنظیم»؛ فهرست کامل مراحل فقط با «تغییر مرحله» */
   document.addEventListener('click', e => {

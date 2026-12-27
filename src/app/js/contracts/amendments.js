@@ -216,15 +216,8 @@
     const tg = (k, t, d, ic) => '<button type="button" class="amd-tg" data-amdt="' + k + '" aria-pressed="false"><span class="amd-tgi">' + ic + '</span><span><b>' + t + '</b><small>' + d + '</small></span><i class="amd-ck"></i></button>';
     const pre = AE.n ? 'پیش از این الحاقیه' : 'فعلی';
     /* الحاقیه همان قالب فرم ثبت سند — بخش‌های شماره‌دار، نوار بخش‌ها، ستون کناری «ابلاغ و رسیدگی» و «پیوست» با همان اجزا */
-    let amdDesk = false; try{ amdDesk = matchMedia('(min-width:1180px)').matches; }catch(e){}
-    const AI = {doc:icon('file-text'),
-      list:icon('list-bullets'),
-      cal:icon('calendar-blank'),
-      note:icon('pencil-simple'),
-      flow:icon('path'),
-      clip:icon('paperclip')};
-    const AMD_SEC = ['مشخصات الحاقیه', 'تغییرات الحاقیه', 'زمان‌بندی و مسئول', 'شرح الحاقیه'];
-    const aso = (i, ic, cls) => '<section data-afs="' + i + '" class="af-sec ' + (cls || 'one') + '"><div class="af-h"><span class="ict m af-hi">' + AI[ic] + '</span><b>' + (AMD_SEC[i] || (i === 4 ? 'ابلاغ و رسیدگی' : 'پیوست')) + '</b></div><div class="af-grid">';
+    const AMD_SEC = ['مشخصات الحاقیه', 'تغییرات الحاقیه', 'زمان‌بندی و مسئول', 'شرح الحاقیه', 'ابلاغ و رسیدگی', 'پیوست'];
+    const aso = (i, cls) => '<section class="af-sec ' + (cls || 'one') + '"><div class="af-h"><b>' + AMD_SEC[i] + '</b></div><div class="af-grid">';
     const asc = '</div></section>';
     const amdOwn = AE.n ? AE.own : (String(pick(main, AD_OWNER.contract) || '') || (function(){ try{ return activeUserName(); }catch(e){ return ''; } })());
     const amdRv0 = AE.n ? (AE.rv || '') : 'در حال تنظیم';
@@ -235,14 +228,13 @@
         if(!AE.n) fr = fr.replace('<div class="afr-path"', '<button type="button" class="afr-more" data-afrmore="1" aria-expanded="false">' + icon('caret-down') + '<span><b>تغییر مرحله</b><small>برای ثبت الحاقیهٔ قدیمی، تأییدشده یا بسته‌شده</small></span></button><div class="afr-path"');
         return '<div class="field af-autonf"><label>وضعیت ابلاغ <i>خودکار</i></label><span class="af-nf" data-afnf="1">' + esc(amdNtfTx(nv)) + '</span><small>از مرحلهٔ رسیدگی تعیین می‌شود</small></div>'
           + fr + '<small class="af-hint">' + (AE.n ? 'مرحله از نوار گردش روی کارت الحاقیه عوض می‌شود؛ مسئولین بررسی از «ویرایش سند».' : 'مسئولین بررسی بعد از ثبت، با «ویرایش سند» تعیین می‌شوند.') + '</small>'; })();
-    m.body.innerHTML = '<div class="af ' + (amdDesk ? 'af-2c' : 'af-1c') + ' amd-af">' + (amdDesk ? '<div class="af-main">' : '')
-      + '<nav class="af-nav" aria-label="بخش‌های فرم">' + AMD_SEC.map((t, k) => '<button type="button" data-afgo="' + k + '"' + (k ? '' : ' class="on"') + '><i><span>' + toFa(k + 1) + '</span></i><b>' + t + '</b></button>').join('') + '</nav>'
+    const P1 = ''
       + (AE.n ? '<div class="amd-edh"><span class="amd-edn">' + toFa(AE.n) + '</span><div><b>ویرایش الحاقیهٔ ثبت‌شده</b><small>' + (AE.date ? 'تاریخ الحاقیه ' + esc(toFa(AE.date)) : 'تاریخ الحاقیه ثبت نشده') + ' · مقادیر زیر از همین الحاقیه خوانده شده‌اند؛ هر کدام را اصلاح کنید و «ذخیره» بزنید.</small></div></div>' : '')
-      + aso(0, 'doc', 'one amd-c')
+      + aso(0, 'one amd-c')
       + '<div class="amd-now' + (AE.n ? ' pre' : '') + '"><div><small>مبلغ مؤثر ' + pre + '</small><b>' + (T.total ? amdTm(T.total) + ' تومان' : '—') + '</b></div><div><small>اتمام مؤثر ' + pre + '</small><b>' + (E.end ? esc(toFa(E.end)) : '—') + '</b></div><div><small>جدول بها</small><b>' + toFa(eff.length) + ' ردیف</b></div></div>'
       + '<div class="amd-g2"><div class="field"><label>شمارهٔ الحاقیه</label><input type="text" data-amd="no" inputmode="numeric" value="' + toFa(AE.n || nx) + '"></div>'
       + '<div class="field"><label>تاریخ الحاقیه</label><input type="text" class="date-in" data-amd="date" value="' + esc(toFa(AE.date || '')) + '" placeholder="تاریخ امضای الحاقیه"></div></div>'
-      + asc + aso(1, 'list', 'one amd-c')
+      + asc, P2 = aso(1, 'one amd-c')
       + '<div class="amd-q">این الحاقیه چه چیزی را تغییر می‌دهد؟ <small>یک یا چند مورد</small></div>'
       + '<div class="amd-tgs">'
       +   tg('t', 'زمان', 'تمدید یا تغییر تاریخ اتمام', icon('calendar-blank'))
@@ -265,18 +257,16 @@
       +   '<div class="amd-bsep"><span>جدول بها — اثر این الحاقیه روی هر ردیف</span></div><div class="amd-bl"></div><div class="amd-btot" data-amdbt="1" hidden></div><div class="amd-ba">'
       +   (eff.length ? '<button type="button" class="pg-lk" data-amdbpick="1">افزودن دوباره ردیف قرارداد</button>' : '') + '</div>'
       +   '<div class="amd-pk" hidden><input type="search" class="amd-pq" placeholder="جست‌وجوی کد یا شرح…"><div class="amd-pl"></div></div></section>'
-      + asc + aso(2, 'cal', 'three')
+      + asc, P3 = aso(2, 'three')
       + '<div class="field"><label>تاریخ ابلاغ <small>خالی = تاریخ الحاقیه</small></label><input type="text" class="date-in" data-amd="sent" value="' + esc(AE.sent ? toFa(AE.sent) : '') + '" placeholder="همان تاریخ الحاقیه"></div>'
       + '<div class="field"><label>موعد پیگیری</label><input type="text" class="date-in" data-amd="due" value="' + esc(AE.due ? toFa(AE.due) : '') + '" placeholder="اختیاری"></div>'
       + '<div class="field"><label>مسئول</label><input type="text" data-amd="own" data-list="engineerList" value="' + esc(amdOwn) + '" placeholder="نام مسئول" autocomplete="off"></div>'
-      + asc + aso(3, 'note', 'one')
+      + asc + aso(4, 'one') + amdFlow + asc, P4 = aso(3, 'one')
       + '<div class="field"><label>شرح الحاقیه <small>اختیاری — دلیل و خلاصهٔ تغییرات</small></label><textarea data-amd="note" rows="2" placeholder="مثلاً افزایش احجام به‌دلیل تغییر نقشه‌ها">' + esc(AE.note || '') + '</textarea></div>' + asc
-      + (amdDesk ? '</div><div class="af-side">' : '')
-      + aso(4, 'flow', 'one') + amdFlow + asc
-      + aso(5, 'clip', 'one') + (typeof attachFieldHtml === 'function' ? attachFieldHtml(AE.files || '', 'contract') : '') + asc
-      + (amdDesk ? '</div>' : '') + '</div>';
-    m.foot.hidden = false;
-    m.foot.innerHTML = '<span class="amd-er" role="alert"></span><button type="button" class="mini" data-amdx="1">انصراف</button><button type="button" class="mini go" data-amdsave="1">' + (AE.n ? 'ذخیرهٔ الحاقیه' : 'ثبت الحاقیه') + '</button>';
+      + aso(5, 'one') + (typeof attachFieldHtml === 'function' ? attachFieldHtml(AE.files || '', 'contract') : '') + asc;
+    m.foot.hidden = true;
+    m.body.innerHTML = frmHtml({cls: 'af amd-af' + (AE.n ? ' ed' : ''), title: 'الحاقیهٔ قرارداد', steps: [{t: 'مشخصات', h: P1}, {t: 'تغییرات', h: P2}, {t: 'زمان و رسیدگی', h: P3}, {t: 'شرح و پیوست', h: P4}],
+      foot: '<span class="frm-er" role="alert"></span><button type="button" class="mini frm-cx" data-amdx="1">انصراف</button><button type="button" class="mini go" data-amdsave="1">' + (AE.n ? 'ذخیرهٔ الحاقیه' : 'ثبت الحاقیه') + '</button>'});
     const B = m.bg, sel = new Set(); let sign = AE.sign === -1 ? -1 : 1;
     const g = k => String((B.querySelector('[data-amd="' + k + '"]') || {}).value || '').trim();
     /* مرحله از همان نوار رسیدگی فرم سند؛ ابلاغ خودکار از مرحله (مثل قرارداد) */
@@ -284,8 +274,8 @@
       return k === 'rv' ? rv : k === 'ntf' ? (amdNtf(rv) || 'درون‌سازمانی') : ''; };
     B.addEventListener('change', e => { if(!e.target.closest || !e.target.closest('.amd-af .afr')) return; const nf = B.querySelector('.amd-af [data-afnf]'); if(nf && !AE.n) nf.textContent = amdNtfTx(segV('ntf')); });
     /* خطای فرم کنار دکمهٔ ثبت و روی همان فیلد */
-    const bad = (msg, el) => { B.querySelectorAll('.amd-bad').forEach(x => x.classList.remove('amd-bad')); const er = B.querySelector('.amd-er'); if(er) er.textContent = msg || '';
-      if(el){ el.classList.add('amd-bad'); try{ el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }catch(e){} if(el.focus && el.tagName === 'INPUT') setTimeout(() => el.focus(), 60); } };
+    const bad = (msg, el) => { B.querySelectorAll('.amd-bad').forEach(x => x.classList.remove('amd-bad')); const er = B.querySelector('.frm-er'); if(er) er.textContent = msg || '';
+      if(el){ el.classList.add('amd-bad'); const F = el.closest('.frm'); if(F){ frmBack(F); frmTo(el.closest('.field, .amd-f') || el); } } };
     B.addEventListener('input', () => { if(B.querySelector('.amd-bad')) bad(''); });
     /* فایل الحاقیه همان لحظه بارگذاری می‌شود؛ پیوندش در ستون «لینک» همان ردیف الحاقیه */
     const ups = [];   // {name, url, st:'up'|'ok'|'bad', el}
@@ -451,7 +441,7 @@
       B.querySelector('.amd-pl').innerHTML = eff.map((x, i) => [x, i]).filter(([x]) => !v || toEn([x.c, x.n, x.u].join(' ')).toLowerCase().indexOf(v) !== -1).slice(0, 30)
         .map(([x, i]) => '<button type="button" class="amd-pi" data-amdpi="' + i + '"><span>' + esc(x.c ? toFa(x.c) : '—') + '</span><b>' + esc(x.n || '') + '</b><small>' + esc(x.u || '') + ' · ' + esc(x.p !== '' && x.p != null ? toFa(Math.round(cbhMoney(x.p)).toLocaleString('en-US')) : '—') + '</small></button>').join('') || '<div class="amd-empty">ردیفی پیدا نشد</div>';
     });
-    setTimeout(() => { if(AE.n){ m.body.scrollTop = 0; return; } const f = B.querySelector('.amd-tg'); if(f) f.focus({preventScroll: true}); }, 40);
+    setTimeout(() => { afSync(B.querySelector('.amd-af')); }, 40);
   }
   window.ctAmdOpen = ctAmdOpen;
   document.addEventListener('click', async e => {

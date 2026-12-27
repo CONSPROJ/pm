@@ -31,7 +31,11 @@ const FORM = {
     const rows = x => S.find(t, x).filter(r => kind !== 'hse' || r.kind === 'گزارش HSE');
     const need = (v, m) => { if(!v) throw new Error(m); return v; };
     const open = async () => { await p.goto(URL_); need(await until(() => typeof window.switchTab === 'function' && document.readyState === 'complete' && !document.querySelector('.splash:not([hidden])'), 0, 30000), 'صفحه بالا نیامد'); await p.waitForTimeout(4000); };
-    const fill = (sel, v) => p.evaluate(([s, v]) => { const i = [...document.querySelectorAll(s)].filter(x => x.getClientRects().length || x.matches('select, .c-zone')).pop(); if(!i) return false; i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); return true; }, [sel, v]);
+    const fill = (sel, v) => p.evaluate(([s, v]) => {
+      /* فرم مرحله‌ای: مثل کاربر، اول مرحله‌ای که خانه در آن است زده می‌شود */
+      const h = [...document.querySelectorAll('.frm')].filter(f => f.getClientRects().length).map(f => f.querySelector(s)).filter(Boolean).pop(), P = h && h.closest('.frm-p');
+      if(P && !P.getClientRects().length) h.closest('.frm').querySelector('[data-frms="' + P.dataset.frmp + '"]').click();
+      const i = [...document.querySelectorAll(s)].filter(x => x.getClientRects().length || x.matches('select, .c-zone')).pop(); if(!i) return false; i.focus(); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); return true; }, [sel, v]);
     const click = (sel, txt) => p.evaluate(([s, x]) => { const e = [...document.querySelectorAll(s)].filter(q => q.getClientRects().length && (!x || q.textContent.trim() === x)).pop(); if(e) e.click(); return !!e; }, [sel, txt || '']);
     const dialogs = () => p.evaluate(() => [...document.querySelectorAll('.modal-bg:not([hidden])')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 220)).join(' | '));
     /* پنجرهٔ پرسش را با دکمهٔ تأییدش جواب می‌دهد */
@@ -51,7 +55,7 @@ const FORM = {
       await openForm();
       for(const [s, v] of Object.entries(FORM[kind])) need(await fill(s, v.replace('__', tag)), 'خانهٔ ' + s + ' در فرم نیست');
       if(process.env.SHOT) await p.screenshot({path: process.env.SHOT + '/crud-' + kind + '.png'});
-      const SAVE = {task: '[data-tesave]', hse: '[data-hssave]', report: null}[kind] || '.af-foot [data-save="new"]:not([data-afnext])';
+      const SAVE = {task: '[data-tesave]', hse: '[data-hssave]', report: null}[kind] || '.frm-f [data-save="new"]:not([data-afnext])';
       /* سرور رد کند: چیزی ثبت نشود و فرم با نوشته‌ها بماند */
       const save = async () => { if(kind !== 'report') return need(await click(SAVE), 'دکمهٔ ثبت نیست');
         await p.evaluate(() => document.querySelector('#panelWrite form, form').requestSubmit());

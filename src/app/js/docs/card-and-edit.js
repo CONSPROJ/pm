@@ -598,6 +598,14 @@
   /* فرم ثبت سند ممکن است پیش از رسیدن دسترسی‌ها ساخته شود؛ permLoad پس از رسیدنشان این راهنما را در فرم‌های ساخته‌شده تازه می‌کند */
   const afPathHint = () => can('adm.path') ? 'ارسال به بررسی داخلی، یا ثبت سند قدیمی، تأییدشده یا بسته‌شده' : 'ارسال مستقیم به بررسی داخلی و انتخاب مسئولین';
   function afPathHintSync(){ const t = afPathHint(); document.querySelectorAll('.afr-more small').forEach(x => { if(x.textContent !== t) x.textContent = t; }); }
+  /* مرحله‌های فرم هر سند: [نام مرحله، بخش‌هایش]؛ مرحلهٔ آخر بقیه را به ترتیب AF_LAST می‌گیرد */
+  const AF_STEPS = {
+    statement: [['قرارداد و شماره', ['مشخصات']], ['مبلغ', ['مبالغ', 'پرداخت‌ها']], ['زمان و رسیدگی', ['زمان‌بندی', 'ابلاغ']], ['پیوست و محل']],
+    contract: [['مشخصات', ['مشخصات', 'شرح موضوع']], ['مبلغ و جریمه', ['مبالغ', 'جریمهٔ']], ['زمان و رسیدگی', ['زمان‌بندی', 'ابلاغ']], ['پیوست و محل']],
+    minute: [['جلسه و حاضران', ['مشخصات', 'حاضران']], ['بندها', ['بندهای', 'شرح بند', 'مسئولین و موعد']], ['پیوست و کد']],
+    letter: [['مشخصات نامه', ['مشخصات']], ['زمان و مسئول', ['زمان‌بندی', 'ابلاغ']], ['پیوست و کد']],
+    design: [['مشخصات سند', ['مشخصات']], ['محل و طراح', ['طبقه', 'مبدأ']], ['ویرایش و وضعیت', ['ویرایش', 'وضعیت']], ['پیوست و کد']]};
+  const AF_LAST = ['پیوست', 'توضیحات', 'طبقه', 'کد سند', 'برچسب'];
   function admEditHtml(kind, r, id){
     /* الحاقیه همان سند قرارداد است — همان فرم کامل (گردش، ابلاغ، رسیدگی، پیوست، محل، کد سند)؛
        تغییرات خاص الحاقیه (زمان، مبلغ، جدول بها، پیش‌پرداخت، جریمه) از دکمهٔ داخل همین فرم */
@@ -702,30 +710,19 @@
           + items.map(([v, s, t]) => '<button type="button" class="af-c' + (s ? ' on' : '') + '" data-afv="' + v + '">' + t + (window.ST_EN && window.ST_EN[v] ? '<em class="en" dir="ltr">' + window.ST_EN[v] + '</em>' : '') + '</button>').join('')
           + '</div>';
       });
-    const buttons = '<div class="af-foot">'
-      + '<span class="af-st" data-afst="1" aria-live="polite"></span>'
-      + '<button type="button" class="mini" data-cancel="'+esc(id)+'">انصراف</button>'
+    const buttons = '<button type="button" class="mini frm-cx" data-cancel="'+esc(id)+'">انصراف</button>'
       + (isNewItem ? '<button type="button" class="mini af-next" data-save="'+esc(id)+'" data-afnext="1" title="ثبت و باز ماندن فرم برای مورد بعدی (Ctrl+Shift+Enter)">ثبت و بعدی</button>' : '')
-      + '<button type="button" class="mini go" data-save="'+esc(id)+'">' + (isNewItem ? 'ثبت ' + (KIND_LABEL[kind] || '') : 'ذخیرهٔ تغییرات') + '</button></div>';
-    /* دسکتاپ: فرم دوستونی؛ مشخصات و مبالغ در ستون اصلی، ابلاغ، پیوست، توضیحات و برچسب‌ها در ستون کناری */
+      + '<button type="button" class="mini go" data-save="'+esc(id)+'">' + (isNewItem ? 'ثبت ' + KIND_ONE(kind) : 'ذخیرهٔ تغییرات') + '</button>';
+    /* بخش‌ها در چند مرحلهٔ فرم یکتا (ui/form.js) می‌نشینند؛ هر بخشی که در فهرست مرحله‌ها نیست در مرحلهٔ آخر */
     const wrap = body => {
       let all = body + dtFormHtml(kind, r);
       /* فیلدهای ضروری نشان «*» می‌گیرند و پیش از ثبت، همان‌جا (نه با پنجرهٔ هشدار) یادآوری می‌شوند */
       (AF_REQ[kind] || []).forEach(c => { all = all.replace(new RegExp('<div class="field([^"]*)"([^>]*)><label([^>]*)>((?:(?!</label>)[\\s\\S])*)</label>(\\s*<input[^>]*class="' + c + '[ "])'),
         (m0, fc, fa, la, lt, rest) => '<div class="field' + fc + ' af-rq"' + fa + ' data-afrq="' + c + '"><label' + la + '>' + lt + '<i class="af-req" aria-hidden="true">*</i></label>' + rest); });
-      let desk = false; try{ desk = window.matchMedia('(min-width:1180px)').matches; }catch(e){}
-      const main = [], side = []; let n = 0;
-      all.split(/(?=<section class="af-sec)/).forEach(p => {
-        if(/^<section class="af-sec/.test(p)) p = p.replace(/^<section class="af-sec/, '<section data-afs="' + (n++) + '" class="af-sec');
-        const isSide = desk && (/^<section data-afs="\d+" class="af-sec dt"/.test(p)
-          || (/^<section data-afs="\d+" class="af-sec one"/.test(p) && /<b>(ابلاغ و رسیدگی|ابلاغ|پیوست|توضیحات|کد سند)<\/b>/.test(p)));
-        (isSide ? side : main).push(p);
-      });
-      /* نوار بخش‌ها: پرش به هر بخش، بخش فعلی هنگام اسکرول روشن و بخش کامل‌شده تیک می‌خورد */
-      const nav = main.map(p => { const m = /^<section data-afs="(\d+)"[\s\S]*?<div class="af-h">[\s\S]*?<b>([^<]+)<\/b>/.exec(p); return m ? [m[1], m[2]] : null; }).filter(Boolean);
-      const navH = nav.length > 2 ? '<nav class="af-nav" aria-label="بخش‌های فرم">' + nav.map(([i, t], k) => '<button type="button" data-afgo="' + i + '"' + (k ? '' : ' class="on"') + '><i><span>' + toFa(k + 1) + '</span></i><b>' + t + '</b></button>').join('') + '</nav>' : '';
-      if(!desk) return '<div class="af af-1c">' + navH + main.join('') + buttons + '</div>';
-      return '<div class="af af-2c"><div class="af-main">' + navH + main.join('') + '</div><div class="af-side">' + side.join('') + '</div>' + buttons + '</div>';
+      const ST = AF_STEPS[kind].map(([t, L]) => ({t, L, P: []}));
+      all.split(/(?=<section class="af-sec)/).forEach(p => { const t = (/<div class="af-h">[\s\S]*?<b>([^<]+)<\/b>/.exec(p) || [])[1] || '';
+        (ST.find(s => s.L && s.L.some(x => t.startsWith(x))) || ST[ST.length - 1]).P.push([AF_LAST.findIndex(x => t.startsWith(x)), p]); });
+      return frmHtml({cls: 'af' + (isNewItem ? '' : ' ed'), title: KIND_ONE(kind), foot: buttons, steps: ST.map(s => ({t: s.t, h: (s.L ? s.P : s.P.sort((a, b) => a[0] - b[0])).map(x => x[1]).join('')}))});
     };
     /* سند تازه (صورت وضعیت/قرارداد): موعد خالی، رسیدگی همیشه «در حال تنظیم»؛ کپسول‌های وضعیت و
        انتخاب مسئولین بررسی فقط هنگام ویرایش (بعد از ثبت) نشان داده می‌شوند */
