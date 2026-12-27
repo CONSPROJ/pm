@@ -69,77 +69,34 @@
       'نوع مورد':'kind','شناسه مورد':'item_id','عنوان مورد':'title','پیام':'message','وضعیت':'seen'}
   };
 
-  /* ستون done_date در جدول tasks ممکن است هنوز ساخته نشده باشد.
-     یک بار بررسی می‌شود؛ تا وقتی نیست، این مقدار فرستاده نمی‌شود تا
-     ثبت وضعیت فعالیت‌ها خراب نشود. */
   /* یک بررسی مشترک برای «ستون ساخته شده؟» — پیش‌تر هر ستون در هر بار باز شدن برنامه یک درخواست جدا می‌فرستاد (۱۲+ درخواست).
-     پاسخ «هست» روی همین دستگاه نگه داشته می‌شود (ستون ساخته‌شده پاک نمی‌شود)؛ «نیست» هر بار دوباره پرسیده می‌شود. درخواست هم‌زمان یکی است. */
-  const COL_MEM = new Map(), COL_KEY = 'siteLogM.cols.v1:' + SUPA_URL;
+     پاسخ «هست» روی همین دستگاه نگه داشته می‌شود (ستون ساخته‌شده پاک نمی‌شود)؛ «نیست» هر بار دوباره پرسیده می‌شود. null: سرور جواب نداد و معلوم نیست. درخواست هم‌زمان یکی است. */
+  let COL_ERR = null; const COL_MEM = new Map(), COL_KEY = 'siteLogM.cols.v1:' + SUPA_URL;
   function colProbe(path, fetcher){
     if(COL_MEM.has(path)) return COL_MEM.get(path);
     let saved = {}; try{ saved = JSON.parse(localStorage.getItem(COL_KEY) || '{}') || {}; }catch(e){}
     const p = saved[path] ? Promise.resolve(true) : (fetcher || supaFetch)(path).then(() => {
       try{ const o = JSON.parse(localStorage.getItem(COL_KEY) || '{}') || {}; o[path] = 1; localStorage.setItem(COL_KEY, JSON.stringify(o)); }catch(e){}
-      return true; }, () => { COL_MEM.delete(path); return false; });
+      return true; }, e => { COL_MEM.delete(path); if(e && (e.status === 400 || e.status === 404)) return false; COL_ERR = e; return null; });
     COL_MEM.set(path, p); return p;
   }
-  let TASK_DONE_COL = null;
-  async function probeTaskDoneCol(){
-    if(TASK_DONE_COL !== null) return TASK_DONE_COL;
-    TASK_DONE_COL = await colProbe('tasks?select=done_date&limit=1');
-    return TASK_DONE_COL;
-  }
-  setTimeout(() => { try{ probeTaskDoneCol(); }catch(e){} }, 3000);
-  /* ستون «طبقه» (floor) جدا از «موقعیت»؛ تا ساخته نشده، طبقه از روی محل خوانده می‌شود */
-  let TASK_FLOOR_COL = null;
-  async function probeTaskFloorCol(){
-    if(TASK_FLOOR_COL !== null) return TASK_FLOOR_COL;
-    TASK_FLOOR_COL = await colProbe('tasks?select=floor&limit=1');
-    return TASK_FLOOR_COL;
-  }
-  setTimeout(() => { try{ probeTaskFloorCol(); }catch(e){} }, 3200);
-  /* ستون‌های «رشته» و «پیش‌نیازها»ی فعالیت؛ تا ساخته نشده‌اند فرستاده نمی‌شوند */
-  let TASK_PLAN_COL = null;
-  async function probeTaskPlanCol(){
-    if(TASK_PLAN_COL !== null) return TASK_PLAN_COL;
-    TASK_PLAN_COL = await colProbe('tasks?select=category,deps&limit=1');
-    return TASK_PLAN_COL;
-  }
-  setTimeout(() => { try{ probeTaskPlanCol(); }catch(e){} }, 3300);
-  /* «نوع کار» فعالیت (tasks_work_type.sql) */
-  let TASK_WT_COL = null;
-  setTimeout(async () => { TASK_WT_COL = await colProbe('tasks?select=work_type&limit=1'); }, 3500);
-  /* ستون‌های تازهٔ اسناد طراحی (نوع، مبدأ، طبقه، محل، تاریخچهٔ ویرایش‌ها) */
-  let DESIGN_COL = null;
+  /* ستون‌هایی که با فایل‌های sql جدا ساخته شده‌اند. done_date و floor (طبقه، جدا از «موقعیت»)، رشته و پیش‌نیازها، نوع کار؛
+     نوع، مبدأ، محل و ویرایش‌های نقشه؛ مسئول پیگیری بند صورتجلسه؛ نوع و ویرایش صورت وضعیت؛ نوع و تاریخ اتمام قرارداد */
+  let TASK_DONE_COL = null, TASK_FLOOR_COL = null, TASK_PLAN_COL = null, TASK_WT_COL = null, DESIGN_COL = null, MINUTE_FOL_COL = null, STMT_TYPE_COL = null, STMT_REV_COL = null, CTR_END_COL = null, CTR_TYPE_COL = null;
   const DESIGN_NEW_COLS = ['doc_type','origin','floor','zone','revs'];
-  async function probeDesignCol(){
-    if(DESIGN_COL !== null) return DESIGN_COL;
-    DESIGN_COL = await colProbe('designs?select=' + DESIGN_NEW_COLS.join(',') + '&limit=1');
-    return DESIGN_COL;
-  }
-  setTimeout(() => { try{ probeDesignCol(); }catch(e){} }, 3500);
-  /* ستون «مسئول پیگیری» بندهای صورتجلسه */
-  let MINUTE_FOL_COL = null;
-  async function probeMinuteFolCol(){
-    if(MINUTE_FOL_COL !== null) return MINUTE_FOL_COL;
-    MINUTE_FOL_COL = await colProbe('minutes?select=follower&limit=1');
-    return MINUTE_FOL_COL;
-  }
-  setTimeout(() => { try{ probeMinuteFolCol(); }catch(e){} }, 3600);
-  /* ستون «نوع صورت وضعیت» (موقت / مستقل / قطعی)؛ تا ساخته نشده فرستاده نمی‌شود */
-  let STMT_TYPE_COL = null;
-  async function probeStmtTypeCol(){
-    if(STMT_TYPE_COL !== null) return STMT_TYPE_COL;
-    STMT_TYPE_COL = await colProbe('statements?select=st_type&limit=1');
-    return STMT_TYPE_COL;
-  }
-  setTimeout(() => { try{ probeStmtTypeCol(); }catch(e){} }, 3400);
-  /* ستون‌های تازه (ویرایش صورت وضعیت، تاریخ اتمام قرارداد): تا در پایگاه‌داده ساخته نشده، فرستاده نمی‌شوند */
-  let STMT_REV_COL = null, CTR_END_COL = null, CTR_TYPE_COL = null;
-  async function probeNewCols(){
-    [CTR_TYPE_COL, STMT_REV_COL, CTR_END_COL] = await Promise.all(['contracts?select=doc_type&limit=1', 'statements?select=revision&limit=1', 'contracts?select=end_date&limit=1'].map(x => colProbe(x)));
-  }
-  setTimeout(() => { try{ probeNewCols(); }catch(e){} }, 3500);
+  const colOnce = (path, get, set) => async () => { if(get() === null) set(await colProbe(path + '&limit=1')); return get(); };
+  const probeTaskDoneCol = colOnce('tasks?select=done_date', () => TASK_DONE_COL, v => { TASK_DONE_COL = v; }), probeTaskFloorCol = colOnce('tasks?select=floor', () => TASK_FLOOR_COL, v => { TASK_FLOOR_COL = v; }), probeTaskPlanCol = colOnce('tasks?select=category,deps', () => TASK_PLAN_COL, v => { TASK_PLAN_COL = v; });
+  const COL_PROBES = {
+    tasks: [probeTaskDoneCol, probeTaskFloorCol, probeTaskPlanCol, colOnce('tasks?select=work_type', () => TASK_WT_COL, v => { TASK_WT_COL = v; })],
+    designs: [colOnce('designs?select=' + DESIGN_NEW_COLS.join(','), () => DESIGN_COL, v => { DESIGN_COL = v; })],
+    minutes: [colOnce('minutes?select=follower', () => MINUTE_FOL_COL, v => { MINUTE_FOL_COL = v; })],
+    statements: [colOnce('statements?select=st_type', () => STMT_TYPE_COL, v => { STMT_TYPE_COL = v; }), colOnce('statements?select=revision', () => STMT_REV_COL, v => { STMT_REV_COL = v; })],
+    contracts: [colOnce('contracts?select=doc_type', () => CTR_TYPE_COL, v => { CTR_TYPE_COL = v; }), colOnce('contracts?select=end_date', () => CTR_END_COL, v => { CTR_END_COL = v; })]
+  };
+  /* پیش از هر ثبت و ویرایش صدا زده می‌شود: تا معلوم نشود کدام ستون هست، چیزی فرستاده نمی‌شود؛ وگرنه مقدار بی‌صدا جا می‌ماند
+     (ثبت در چند ثانیهٔ اول باز شدن سایت). سرور جواب نداد: خود ثبت خطا می‌گیرد */
+  async function colsReady(...tables){ const R = await Promise.all(tables.flatMap(t => COL_PROBES[t] || []).map(f => f())); if(R.includes(null)) throw COL_ERR || new Error('پایگاه‌داده جواب نداد؛ دوباره امتحان کنید.'); }
+  setTimeout(() => { colsReady(...Object.keys(COL_PROBES)).catch(() => {}); }, 3000);
 
   /* محل و طبقه یک‌شکل: «۱۷» و «17»، «طبقه 17» و «طبقهٔ ۱۷»، «b4» و «B۴» یکی‌اند */
   const LOC_COLS = ['zone', 'subzone', 'floor', 'position'];

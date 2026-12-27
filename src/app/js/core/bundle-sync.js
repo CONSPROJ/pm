@@ -229,7 +229,7 @@
       const base = {report_id: reportId, date_fa: payload.date, project: payload.project, engineer: payload.engineer};
 
       if(payload.type === 'admin'){
-        const jobs = [];
+        const jobs = []; await colsReady(...['statements', 'contracts', 'minutes', 'designs'].filter(t => (payload[t] || []).length));
         (payload.statements || []).forEach(x => jobs.push(['statements', Object.assign({
           date_fa: payload.date, project: payload.project, engineer: payload.engineer,
           contract_name:x.contractName, party:x.party, contract_no:x.contractNo, number:x.number,

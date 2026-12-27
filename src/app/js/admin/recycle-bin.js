@@ -130,7 +130,7 @@
           }
         }
       }catch(e){}
-      const patch = toSupa(table, obj.values || {});
+      await colsReady(table); const patch = toSupa(table, obj.values || {});
       delete patch.id;
 
       // تاریخچهٔ ارسال: تاریخ قبلی نگه داشته می‌شود
