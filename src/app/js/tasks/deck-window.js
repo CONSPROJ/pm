@@ -14,7 +14,7 @@
   const CKQ_SEC = {'k-st': 'statement', 'k-ct': 'contract', 'k-lt': 'letter', 'k-mn': 'minute', 'k-ds': 'design', 'k-gen': 'alert', 'k-eng': 'disc', 'k-pm': 'ptw', 'k-ex': 'tasks', 'k-pr': 'prc', 'k-miss': 'crew', 'n-emp': 'g:hr', 'n-rv': 'smt', 'n-pay': 'cc'}, CKQ_ST = {'n-stuck': 'red', 'n-due': 'amber', 'n-blk': 'amber', 'n-ok': 'green', 'done-adm': 'green', 'done-exec': 'green'};
   const ckqIc = g => '<span class="ict m h-' + (SEC_H[CKQ_SEC[g]] || CKQ_ST[g] || 'blue') + '">' + (DECK_CAT_ICON[g] || icon('cards')) + '</span>';
   const ckqGrp = g => DECK_GROUPS.find(z => z.g === g) || {}, ckqSh = g => CKQ_SH[g] || ckqGrp(g).t || '', ckqTx = s => toFa(String(s || '').replace(/\s+[—–-]\s+/g, '، ').replace(/\s*·\s*/g, '، '));
-  const deckBranchOf = g => ckqGrp(g).p || 'b-adm', ckqBox = () => document.getElementById('deckModal'), ckqOn = () => { const m = ckqBox(); return !!(m && !m.hidden && ckq); }, ckqPh = () => matchMedia('(max-width:820px)').matches;
+  const ckqBox = () => document.getElementById('deckModal'), ckqOn = () => { const m = ckqBox(); return !!(m && !m.hidden && ckq); }, ckqPh = () => matchMedia('(max-width:820px)').matches;
   function deckWhosOf(x){ const seen = new Set(); return ((x.whos && x.whos.length) ? x.whos : [x.who]).filter(n => { const k = nameKey(n); if(!n || seen.has(k)) return false; seen.add(k); return true; }); }
 
   /* ---- «بعداً»: هر کار تا روزی که خود کاربر گفته ته فهرست می‌ماند ---- */

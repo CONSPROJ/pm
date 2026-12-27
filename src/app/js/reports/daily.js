@@ -12,7 +12,7 @@
   function render(rows, dateLabel, dayIssues, dayMachines, opts){
     const box = document.getElementById('reportView');
     if(rangeMode !== 'day'){
-      box.innerHTML = rangeSummaryHtml(rows, dayIssues, dayMachines, rangeCache.dates || rangeDates(lastDate, rangeMode), dateLabel);
+      box.innerHTML = rrpHtml(rows, dayIssues, dayMachines, opts && rrpD ? rrpD.dates : rangeDates(lastDate, rangeMode), opts);
       return;
     }
     let h = '<div class="jpr-src" hidden id="jumpBar"></div>' + drpHtml(rows, dateLabel, dayIssues || [], dayMachines || [], opts);
@@ -185,7 +185,7 @@
     if(!rows.length && !issues.length && !machines.length){
       box.innerHTML = '<div class="empty">با این فیلترها ردیفی پیدا نشد.</div>'; return;
     }
-    const anyFilter = !!(c || e || z);
+    const anyFilter = !!(c || e || z || String(qReport || '').trim() || reportFilters.any());
     try{
       render(rows, lastDate, issues, machines, {filtered: anyFilter, contractor: c, engineer: e, zone: z});
       const vk = document.getElementById('viewKind').value;

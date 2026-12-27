@@ -96,6 +96,8 @@
 
   /* سطرهای گزارش کارگری را به سطرهای هر روز اضافه می‌کند — برای یک
      روز یا یک بازهٔ چندروزه. */
+  /* پروژهٔ انتخاب‌شده در فیلتر گزارش؛ خود پروژهٔ جاری یعنی بی فیلتر */
+  const viewProjNow = () => { const v = document.getElementById('viewProject').value.trim(); return v && v === ckT(() => pjCur().name, '') ? '' : v; };
   async function withBalanceRows(rows, dates){
     const real = (rows || []).filter(r => !isBalRow(r));
     /* به‌محض اینکه همهٔ گزارش‌دهندگان موظف (جز رفع‌ایرادشده‌ها) گزارش آن
@@ -235,7 +237,6 @@
             day = {rows: rg.rows, issues: dedupeIssues(rg.issues), machines: rg.machines};
             prevDayData = null;
           }else{
-            rangeCache.dates = rangeDates(d, rangeMode);
             day = {rows: [], issues: [], machines: []};
           }
         }catch(e2){ if(old()) return;
@@ -246,8 +247,7 @@
       }
       const adminData = bundle.admin;
       lastAdminDay = adminData;
-      let proj = document.getElementById('viewProject').value.trim();
-      try{ if(proj === pjCur().name) proj = ''; }catch(e){}
+      const proj = viewProjNow();
       const byProj = arr => proj ? arr.filter(r => pick(r,F.project) === proj) : arr;
       let rows = byProj(day.rows);
       const issues = byProj(day.issues), machines = byProj(day.machines);
@@ -258,7 +258,7 @@
       if(kind !== 'admin' && kind !== 'crew'){
         try{
           rows = await withBalanceRows(rows, rangeMode === 'day' ? [d]
-            : (rangeCache.dates || rangeDates(d, rangeMode)));
+            : rangeDates(d, rangeMode));
         }catch(e3){}
         /* دیروز هم با همان قاعده، وگرنه «نسبت به دیروز» اختلافِ تراز را تغییر نشان می‌دهد */
         if(prevDayData && prevDayData.rows && pdDate){
@@ -308,7 +308,7 @@
         box.innerHTML = '<div class="jpr-src" hidden id="jumpBar"></div>'
           + hrFilterBarHtml()
           + hrReportHtml(rows, lastAdminDay,
-              rangeMode === 'day' ? [d] : (rangeCache.dates || rangeDates(d, rangeMode)), d);
+              rangeMode === 'day' ? [d] : rangeDates(d, rangeMode), d);
         // فیلتر و جست‌وجو، هرکدام در کشوی بستهٔ خودشان
         const hd = wrapFilterDrawer('hrFilter', 'hrFilterDrawer', 'فیلتر نیروی انسانی');
         makeSearchDrawer(hd, 'hrSearchDrawer', 'نام پیمانکار، تخصص، قرارداد…',
@@ -348,7 +348,7 @@
       try{
         render(rows, d, issues, machines);
         if(kind === 'all' && admCount) box.innerHTML += rangeMode === 'day' ? adminSectionHtml(filterAdminDay(lastAdminDay), d)
-          : rangeAdmHtml(filterAdminDay(lastAdminDay), rangeCache.dates || rangeDates(d, rangeMode));
+          : rangeAdmHtml(filterAdminDay(lastAdminDay), rangeDates(d, rangeMode));
         rebuildJumpBar();
       }catch(err){
         box.innerHTML = '<div class="empty">اطلاعات دریافت شد ولی نمایش گزارش با خطا مواجه شد: '
@@ -389,6 +389,7 @@
         + '" data-month="' + key + '">' + MN[m - 1] + '</button>');
       m--; if(m < 1){ m = 12; y--; }
     }
+    if(rangeMonth && !items.some(x => x.includes('data-month="' + rangeMonth + '"'))){ const q = rangeMonth.split('/'); items.push('<button type="button" class="kcap mcap on" data-month="' + rangeMonth + '">' + MN[q[1] - 1] + (+q[0] === t[0] ? '' : ' ' + toFa(q[0])) + '</button>'); }
     return '<div class="month-caps" id="monthCaps">'
       + '<button type="button" class="kcap mcap' + (rangeMonth ? '' : ' on')
       + '" data-month="">۳۰ روز اخیر</button>' + items.join('') + '</div>';
@@ -399,7 +400,7 @@
     const e = faToDate(toFa(endKey)); if(!e) return toFa(endKey);
     const a = faParts(faOf(new Date(e.getTime() - 6 * 864e5))), b = faParts(endKey);
     if(!a || !b) return toFa(endKey);
-    return a[1] === b[1] ? toFa(a[2]) + ' تا ' + toFa(b[2]) + ' ' + RP_MN[b[1] - 1] : toFa(a[2]) + ' ' + RP_MN[a[1] - 1] + ' تا ' + toFa(b[2]) + ' ' + RP_MN[b[1] - 1];
+    return a[1] === b[1] ? toFa(a[2]) + ' تا ' + toFa(b[2]) + ' ' + FA_MONTHS[b[1] - 1] : toFa(a[2]) + ' ' + FA_MONTHS[a[1] - 1] + ' تا ' + toFa(b[2]) + ' ' + FA_MONTHS[b[1] - 1];
   }
   function weekPickHtml(){
     if(rangeMode !== 'week') return '';
@@ -412,6 +413,7 @@
       items.push('<button type="button" class="kcap mcap' + (rangeWeek === key ? ' on' : '') + '" data-week="' + key + '">' + (k === 0 && dow === 6 ? 'این هفته' : weekLabel(key)) + '</button>');
       fri = new Date(fri.getTime() - 7 * 864e5);
     }
+    if(rangeWeek && !items.some(x => x.includes('data-week="' + rangeWeek + '"'))) items.unshift('<button type="button" class="kcap mcap on" data-week="' + rangeWeek + '">' + weekLabel(rangeWeek) + '</button>');
     return '<div class="month-caps week-caps" id="weekCaps"><button type="button" class="kcap mcap' + (rangeWeek ? '' : ' on') + '" data-week="">۷ روز اخیر</button>' + items.join('') + '</div>';
   }
   function syncMonthCaps(){
@@ -460,20 +462,8 @@
     syncMonthCaps();
     loadReports();
   });
-  /* گزارش‌های دوره: نوار روزها، «باز کردن همه» و «گزارش کامل روز» */
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('[data-rpdgo],[data-rpdopen],[data-rpdall]'); if(!t) return;
-    if(t.dataset.rpdall){ const L = t.closest('.rpd').querySelectorAll('.rpd-g'), all = Array.from(L).every(g => g.open); L.forEach(g => { g.open = !all; }); t.textContent = all ? 'باز کردن همه' : 'بستن همه'; return; }
-    if(t.dataset.rpdgo){ const g = document.getElementById('rpd-' + t.dataset.rpdgo.replace(/\//g, '')); if(!g) return; g.open = true; g.hidden = false;
-      t.parentElement.querySelectorAll('.on').forEach(x => x.classList.remove('on')); t.classList.add('on');
-      g.scrollIntoView({behavior: 'smooth', block: 'start'}); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); return; }
-    e.preventDefault(); e.stopPropagation();
-    rangeMode = 'day'; rangeWeek = ''; rangeMonth = ''; rangeContractor = '';
-    viewDate.value = t.dataset.rpdopen;
-    try{ viewDate.dispatchEvent(new Event('change', {bubbles: true})); }catch(er){}
-    syncRangeCaps(); syncMonthCaps(); loadReports();
-    try{ document.getElementById('reportView').scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(er){}
-  });
+  /* تاریخی که خود کاربر می‌گذارد: هفتگی یعنی هفت روز تا همان تاریخ، ماهانه یعنی ماه همان تاریخ (پیش‌تر نادیده گرفته می‌شد) */
+  viewDate.addEventListener('change', () => { const k = normDate(viewDate.value) ? dayKey(viewDate.value) : '', now = dayKey(todayShamsi()); if(!k || (rangeMode !== 'week' && rangeMode !== 'month')) return; if(rangeMode === 'week') rangeWeek = k >= now ? '' : k; else rangeMonth = k >= now ? '' : k.slice(0, 7); syncMonthCaps(); });
   // کپسول‌های بازهٔ زمانی: روزانه / هفتگی / ماهانه
   document.getElementById('rangeCaps').addEventListener('click', e => {
     const b = e.target.closest('[data-range]');
@@ -484,7 +474,6 @@
     rangeMonth = '';
     rangeWeek = '';
     setTimeout(syncMonthCaps, 0);
-    rangeContractor = '';
     document.querySelectorAll('#rangeCaps .kcap').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     loadReports();
@@ -570,7 +559,7 @@
     secMachines:'ماشین‌آلات', secCharts:'نمای کلی',
     secStatement:'صورت وضعیت', secContract:'قراردادها', secMinute:'صورتجلسات', secLetter:'نامه‌ها',
     secReceivable:'مطالبات', secAdmFilter:'فیلتر اداری', secAdmWho:'ثبت‌کنندگان',
-    secRange:'روند', secContractors:'پیمانکاران', secFloors:'طبقات',
+    secContractors:'پیمانکاران', secRngTasks:'فعالیت‌ها', secRangeDaily:'روزبه‌روز',
     secHr:'نیروی انسانی', secAdmSum:'مالی و اداری',
     visualChart:'طبقات'
   };

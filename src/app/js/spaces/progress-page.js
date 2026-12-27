@@ -2,7 +2,7 @@
      نمای کل: درصد هر تخصص و جدول طبقه × تخصص. زدن یک تخصص: طبقه‌ها و پیمانکارانش. زدن یک خانه: ثبت درصد.
      شروع: تخصص‌ها و درصد اولیه از فعالیت‌های همین پروژه خوانده می‌شود و با تأیید شما ثبت می‌شود. */
   const pgHas = (s, fk) => pgVal(s, fk, '') != null || spL1(fk).some(o => pgVal(s, fk, o.v) != null);
-  const pgRd = n => Math.round(n || 0), pgFk = k => /^\d+$/.test(k) ? toFa(k) : k;
+  const pgRd = n => Math.round(n || 0);
   const pgWho = (s, fk) => pg.a.filter(x => x.s === s && (!x.f.length || x.f.includes(fk))).map(x => x.c);
   const pgScope = x => x.f.length ? x.f.map(k => { const f = spFloors().find(y => y.key === k); return f ? f.label : k; }).join('، ') : 'همهٔ طبقات';
   /* تازه‌ترین ثبت یک تخصص (یا یک طبقه از آن، یا همه) */

@@ -132,19 +132,6 @@
   }
 
   /* ====== مشکلات: ترکیب و تجزیهٔ محل و پیمانکار ====== */
-  /* «متن [محل: …، برچسب: …]» ← [متن، محل، مقدار برچسب] */
-  function parseBracket(t, lbl){
-    const m = String(t || '').match(/^([\s\S]*?)\s*\[([^\]]*)\]\s*$/);
-    if(!m) return [String(t || '').trim(), '', ''];
-    const z = m[2].match(/محل:\s*([^،]+)/), w = m[2].match(new RegExp(lbl + ':\\s*([^،]+)'));
-    return [m[1].trim(), z ? z[1].trim() : '', w ? w[1].trim() : ''];
-  }
-  function parseIssue(t){ const [text, zone, who] = parseBracket(t, 'پیمانکار'); return {text, zone, who}; }
-  function parseMachine(t){ const [name, zone, sub] = parseBracket(t, 'موقعیت'); return {name, zone, sub}; }
-  function machineMetaHtml(i){
-    return (i.zone ? '<span class="pill z">'+esc(i.zone)+'</span>' : '')
-         + (i.sub ? '<span class="pill z">'+esc(i.sub)+'</span>' : '');
-  }
   function machineText(i){
     const p = [];
     if(i.zone) p.push('محل: ' + i.zone);

@@ -235,20 +235,17 @@
     const B = (d, t, p) => '<button type="button" class="lr-step" data-rvstep="' + d + '" title="' + t + '" aria-label="' + t + '">' + icon(p) + '</button>';
     w.insertAdjacentHTML('beforeend', '<span class="lr-steps">' + B(-1, 'دورهٔ قبل', 'caret-right') + B(1, 'دورهٔ بعد', 'caret-left') + '</span>'); w.classList.add('lr-dw');
   }
-  function rvShift(fa, dir){
-    const t = normDate(fa) || normDate(todayShamsi()); if(!t) return null; const [y, m, d] = toEn(t).split('/').map(Number);
-    const rg = document.querySelector('#rangeCaps .kcap.on'), md = rg ? rg.dataset.range : 'day';
-    const p2 = n => String(n).padStart(2, '0');
-    if(md === 'month'){ let ny = y, nm = m + dir; if(nm < 1){ nm = 12; ny--; } if(nm > 12){ nm = 1; ny++; } const nd = Math.min(d, nm <= 6 ? 31 : nm < 12 ? 30 : 29); return toFa(ny + '/' + p2(nm) + '/' + p2(nd)); }
-    const g = j2g(y, m, d), dt = new Date(g[0], g[1] - 1, g[2] + dir * (md === 'week' ? 7 : 1)), j = g2j(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-    return toFa(j[0] + '/' + p2(j[1]) + '/' + p2(j[2]));
+  /* هفتگی و ماهانه همان انتخاب «هفته» یا «ماه» را جابه‌جا می‌کند (تاریخ آن‌ها از بازه می‌آید، نه از خانهٔ تاریخ)؛ جلوتر از امروز یعنی همان بازهٔ آخر */
+  function rvShift(dir){
+    const vd = document.getElementById('viewDate'), now = dayKey(todayShamsi());
+    if(rangeMode === 'week'){ const k = dayKey(faAddDays(toFa(rangeWeek || now), dir * 7)); rangeWeek = k >= now ? '' : k; syncMonthCaps(); return; }
+    if(rangeMode === 'month'){ const c = now.slice(0, 7), [y, m] = (rangeMonth || (dir < 0 ? c : '')).split('/').map(Number); if(!y) return; const n = y * 12 + m - 1 + dir, k = Math.floor(n / 12) + '/' + String(n % 12 + 1).padStart(2, '0'); rangeMonth = k > c ? '' : k; syncMonthCaps(); return; }
+    vd.value = toFa(faAddDays(toFa(normDate(vd.value) || todayShamsi()), dir)); vd.dispatchEvent(new Event('input', {bubbles: true})); vd.dispatchEvent(new Event('change', {bubbles: true}));
   }
   document.addEventListener('click', e => {
     if(!e.target.closest) return;
     const st = e.target.closest('[data-rvstep]');
-    if(st){ e.preventDefault(); const vd = document.getElementById('viewDate'); const nv = vd && rvShift(vd.value, +st.dataset.rvstep); if(!nv) return;
-      vd.value = nv; vd.dispatchEvent(new Event('input', {bubbles: true})); vd.dispatchEvent(new Event('change', {bubbles: true}));
-      loadReports(); return; }
+    if(st){ e.preventDefault(); rvShift(+st.dataset.rvstep); loadReports(); return; }
     if(e.target.closest('[data-rvback]')){ e.preventDefault(); const tv = document.getElementById('tabView'); if(tv) tv.click(); try{ window.scrollTo({top: 0}); }catch(er){} return; }
     if(e.target.closest('[data-rvprint]')){ e.preventDefault(); const p = document.getElementById('vbPrint'); if(p) p.click(); return; }
     if(e.target.closest('[data-rvshow]')){ e.preventDefault(); const s = document.querySelector('#viewKindCaps .rk-show'); if(s) s.click(); return; }

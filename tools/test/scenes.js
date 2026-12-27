@@ -158,6 +158,8 @@ const SCENES = [
   ['design', () => { switchTab('admin'); admSetCat('design'); }],
   ['minute', () => { switchTab('admin'); admSetCat('minute'); }],
   ['reports', () => { switchTab('view'); const x = document.getElementById('loadBtn'); x && x.click(); }],
+  ['rep-week', async () => { switchTab('view'); if(rangeMode !== 'week') document.querySelector('#rangeCaps [data-range="week"]').click(); else loadReports(); for(let i = 0; i < 60 && !document.querySelector('.rrp #rrpK'); i++) await new Promise(r => setTimeout(r, 100)); }, '.rrp'],
+  ['rep-month', async () => { switchTab('view'); if(rangeMode !== 'month') document.querySelector('#rangeCaps [data-range="month"]').click(); else loadReports(); for(let i = 0; i < 60 && !document.querySelector('.rrp #rrpK'); i++) await new Promise(r => setTimeout(r, 100)); }, '.rrp'],
   ['desk', () => { switchTab('tasks'); wsSet(''); }],
   ['tasks', () => { switchTab('tasks'); wsSet('tasks'); }],
   ['wrk', () => { switchTab('tasks'); wsSet('wrk'); }],

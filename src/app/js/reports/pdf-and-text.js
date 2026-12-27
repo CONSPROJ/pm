@@ -174,31 +174,6 @@
     if(e.target.closest('.person')) return;
 
 
-    // فیلتر پیمانکار روی نمودارهای بازه
-    const rc = e.target.closest('[data-rc]');
-    if(rc){
-      rangeContractor = rc.dataset.rc || '';
-      // کل خلاصه بازسازی می‌شود تا آمار و پیمانکاران و طبقات هم فیلتر شوند
-      const box2 = document.getElementById('reportView');
-      if(box2 && lastRange){
-        const keepY = window.scrollY;
-        box2.innerHTML = rangeSummaryHtml(lastRange.rows, lastRange.issues,
-          lastRange.machines, lastRange.dates, lastRange.dateLabel);
-        window.scrollTo(0, keepY);
-        const sr = document.getElementById('secRange');
-        if(sr){
-          sr.classList.add('open');
-          const a5 = sr.querySelector('.tt-arrow'); if(a5) a5.textContent = '▴';
-          const rb = document.getElementById('rcBox');   // فهرست پیمانکاران باز بماند
-          if(rb) rb.hidden = false;
-          const rt = document.getElementById('rcToggle');
-          const ra = rt && rt.querySelector('i');
-          if(ra) ra.textContent = '▴';
-        }
-      }
-      return;
-    }
-
     // حالت نمودار پراکندگی نیرو در طبقات: همه / امانی / پیمانی
     const bm = e.target.closest('[data-bmode]');
     if(bm){

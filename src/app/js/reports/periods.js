@@ -204,28 +204,6 @@
     const b = await fetchBundle(d);
     return b.day || {rows:[], issues:[], machines:[]};
   }
-  // سازگاری با داده‌های ثبت‌شده در ساختار قدیمی
-  function legacySplit(rows){
-    const issues = [], machines = [];
-    rows.forEach(r => {
-      const base = k => pick(r,k);
-      String(pick(r,['مشکلات و موانع'])).split(/\r?\n|\s\|\s|\s•\s/).map(x => x.trim()).filter(Boolean)
-        .forEach(t => {
-          const pi = parseIssue(t);
-          issues.push({'شناسه':'', 'تاریخ':base(F.date||['تاریخ']), 'پروژه':base(F.project),
-            'مهندس':base(F.engineer), 'زمان ثبت':base(F.time),
-            'شرح مانع':pi.text, 'محل مشکل':pi.zone, 'پیمانکار مربوطه':pi.who});
-        });
-      String(pick(r,['ماشین‌آلات'])).split(/\r?\n|\s\|\s|\s•\s/).map(x => x.trim()).filter(Boolean)
-        .forEach(t => {
-          const pm = parseMachine(t);
-          machines.push({'شناسه':'', 'تاریخ':base(F.date||['تاریخ']), 'پروژه':base(F.project),
-            'مهندس':base(F.engineer), 'زمان ثبت':base(F.time),
-            'ماشین‌آلات':pm.name, 'محل کارکرد':pm.zone, 'موقعیت جزء':pm.sub});
-        });
-    });
-    return {rows, issues, machines};
-  }
 
   function sentRowHtml(r, idx){
     const id = pick(r,F.id);

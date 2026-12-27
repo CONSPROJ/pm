@@ -106,5 +106,3 @@
       return bits.join(' · ');
     }catch(e){ return ''; }
   }
-  /* شمار «بحرانی» کل پروژه فقط برای کسی که اجازهٔ دیدن هشدارهای همه را دارد */
-  function hmAllAlerts(){ try{ return canAny('alert.all'); }catch(e){ return false; } }

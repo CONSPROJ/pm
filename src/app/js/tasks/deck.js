@@ -144,11 +144,6 @@
     });
     return out;
   }
-  /* فعالیت عمومی و کار اداری: ستون «موانع فعلی» برایشان «شرح» است */
-  const isGenTask = row => {
-    const sd = String(pick(row,T.side) || '').trim();
-    return sd === 'فعالیت عمومی' || sd === 'کار اداری';
-  };
   function deckTaskList(skip){
     const me = activeUserName();
     const mine = deckMineOnly();

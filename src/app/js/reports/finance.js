@@ -270,7 +270,7 @@
   function rangeScope(d){
     if(rangeMode === 'custom') return 'از ' + esc(toFa(rangeCustom.from || '')) + ' تا ' + esc(toFa(d));
     if(rangeMode === 'week' && rangeWeek) return 'هفتهٔ ' + esc(weekLabel(rangeWeek));
-    if(rangeMode === 'month' && rangeMonth){ const p = String(rangeMonth).split('/'); return 'ماه ' + (RP_MN[(+toEn(p[1]) || 1) - 1] || '') + ' ' + esc(toFa(p[0])); }
+    if(rangeMode === 'month' && rangeMonth){ const p = String(rangeMonth).split('/'); return 'ماه ' + (FA_MONTHS[(+toEn(p[1]) || 1) - 1] || '') + ' ' + esc(toFa(p[0])); }
     return ({week:'هفتهٔ منتهی به ', month:'سی روز منتهی به ', quarter:'سه ماه منتهی به ', year:'یک سال منتهی به '})[rangeMode] + esc(d);
   }
   function rangeEndDate(){

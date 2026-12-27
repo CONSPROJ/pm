@@ -125,21 +125,6 @@
     {k: 'ctm', t: 'پیمانکاران حاضر', d: 'روزهای حضور، نفر-روز و بیشترین نفرات هر پیمانکار در بازه (پیش‌فرض این ماه) + جدول روزبه‌روز', pre: rcCtmLoad, f: rcCtm}
   ];
   window.rcCanAny = () => RC_LIST.some(x => rcCan(x.k));
-  /* فیلتر گزارش‌های روزانهٔ بازه با پیمانکار و جست‌وجو */
-  /* ردیف‌ها display:grid داشتند و hidden اثر نمی‌کرد (جست‌وجو هیچ ردیفی را پنهان نمی‌کرد)؛ حالا با CSS درست شد.
-     جست‌وجو: ی/ي، ک/ك، نیم‌فاصله و رقم‌ها یکسان؛ چند کلمه = همه باید باشند؛ شمار نتیجه و پیام «چیزی پیدا نشد» */
-  const rdlNorm = v => faFold(toEn(String(v || ''))).replace(/[ۀة]/g, 'ه').replace(/[\u200c\u200f\u200e\u0640]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-  const rdlFilter = el => { const box = el.closest('.rdl'); if(!box) return; const c = (box.querySelector('[data-rdlctr]') || {}).value || '', W = rdlNorm((box.querySelector('[data-rdlq]') || {}).value).split(' ').filter(Boolean);
-    let n = 0, all = 0;
-    box.querySelectorAll('.rdl-r').forEach(r => { all++; if(r.__q == null) r.__q = rdlNorm(r.dataset.q + ' ' + r.textContent);
-      const hide = !!((c && r.dataset.c !== c) || (W.length && !W.every(w => r.__q.indexOf(w) !== -1))); if(r.hidden !== hide) r.hidden = hide; if(!hide) n++; });
-    const L = box.querySelector('.rdl-l'); let none = box.querySelector('.rdl-none');
-    if(!none && L){ none = document.createElement('div'); none.className = 'rdl-none'; none.textContent = 'گزارشی با این جست‌وجو پیدا نشد.'; L.appendChild(none); }
-    if(none) none.hidden = n > 0;
-    box.querySelectorAll('.rpd-g').forEach(g => { const has = !!g.querySelector('.rdl-r:not([hidden])'); g.hidden = !has; if(has && (c || W.length)) g.open = true; });
-    const sh = box.previousElementSibling, cnt = sh && sh.querySelector('.n'); if(cnt) cnt.textContent = (c || W.length) ? toFa(n) + ' از ' + toFa(all) : toFa(all); };
-  document.addEventListener('input', e => { if(e.target && e.target.matches && e.target.matches('[data-rdlq]')) rdlFilter(e.target); });
-  document.addEventListener('change', e => { if(e.target && e.target.matches && e.target.matches('[data-rdlctr]')) rdlFilter(e.target); });
   /* جست‌وجو در گزارش‌های روزانهٔ کارت پیمانکار */
   document.addEventListener('input', e => { const i = e.target; if(!i || !i.matches || !i.matches('[data-cwkq]')) return; const q = toEn(String(i.value || '').trim()).toLowerCase(), L = i.closest('.cwk-p');
     /* با جست‌وجو (مثلاً «راه‌پله مرکزی») داخل هر روز فقط ردیف‌های همان محل/تخصص می‌ماند و شمار نفرات همان ردیف‌هاست؛ جمع کل هم می‌آید */

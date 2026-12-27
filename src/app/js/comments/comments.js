@@ -548,16 +548,6 @@
     if(!cmIndex) buildCmIndex();
     return cmIndex.cnt.get(cmKey(target, id)) || 0;
   }
-  /* یادداشت خودکار (ابلاغ، واگذاری بررسی) فقط یک بار ثبت شود: اگر
-     همین متن امروز روی همین مورد ثبت شده، دوباره نمی‌رود. */
-  function autoNoteExists(id, message){
-    const rows = (commentCache && commentCache.rows) || [];
-    const today = todayShamsi();
-    const norm = v => String(v || '').replace(/\s+/g, ' ').trim();
-    return rows.some(r => String(pick(r,N.itemId) || '') === String(id)
-      && norm(pick(r,N.msg)) === norm(message)
-      && (!pick(r,N.date) || String(pick(r,N.date)) === String(today) || true));
-  }
 
   /* تعداد تلنگرهای زده‌شده روی یک مورد (نه نظر، نه پیام) */
   function nudgeCountOf(id){
