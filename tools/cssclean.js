@@ -10,7 +10,9 @@ const csstree = require(path.join(__dirname, 'node_modules', 'css-tree'));
 const [,, src, flag] = process.argv; const DRY = flag === '--dry';
 let html = fs.readFileSync(src, 'utf8');
 
-const LIVE = require('./live.js')(html), alive = LIVE.name;
+/* DEAD=فایل: فهرست JSON کلاس‌هایی که دستی ثابت شده مرده‌اند (پیشوندِ ساخته‌شده در کد زنده نگهشان می‌دارد، مثل خانوادهٔ یک صفحهٔ حذف‌شده) */
+const DEAD = new Set(process.env.DEAD ? JSON.parse(fs.readFileSync(process.env.DEAD, 'utf8')) : []);
+const LIVE = require('./live.js')(html), alive = n => !DEAD.has(n) && LIVE.name(n);
 /* حقیقت‌های ثابت‌شده از کد: هر عنصرِ .A همان .B و همان تگ هم هست (tools/facts.js) */
 const FACTS = require('./facts.js')(html);
 const extend = st => { if(!st) return null; return {combs: st.combs, comps: st.comps.map(c => { const t = new Set(c.toks); c.toks.forEach(x => { const f = FACTS.get(x); if(f) f.forEach(y => t.add(y)); }); return {toks: t, pe: c.pe}; })}; };

@@ -13,7 +13,7 @@
     {k:'prc', t:'خرید', s:'ثبت درخواست خرید و پیگیری تا تحویل', area:'prcArea', ok:() => can('write.prc')},
     {k:'wh', t:'انبار', s:'موجودی، رسید، حواله، امانت و درخواست کالا', area:'whArea', ok:() => !!(window.whVisible && window.whVisible())},
     {k:'qc', t:'کنترل کیفیت', s:'درخواست بازرسی، چک‌لیست و گزارش عدم انطباق', area:'qcArea', ok:() => !!(window.qcVisible && window.qcVisible())},
-    {k:'team', t:'تیم من', s:'گزارش امروز، کارهای باز و دیرکرد هر نفر زیرمجموعه', ok:() => { try{ return can('team.progress'); }catch(e){ return false; } }, go:() => window.teamOpen()},
+    {k:'team', t:'تیم من', s:'گزارش امروز، کارهای باز و دیرکرد هر نفر زیرمجموعه', ok:() => { try{ return can('team.progress'); }catch(e){ return false; } }, go:() => window.hmtOpen('team')},
     {k:'mc', t:'ماشین‌آلات', s:'فهرست دستگاه‌ها، کارکرد روزانه و خرابی', area:'mcArea', ok:() => !!(window.mcVisible && window.mcVisible())},
     {k:'co', t:'دستور تغییر', s:'تغییر کار، ادعای پیمانکار و تمدید مدت', area:'coArea', ok:() => !!(window.coVisible && window.coVisible())},
     {k:'iss', t:'ایرادها و موانع', s:'مانع، ایراد تحویل، NCR و ایمنی؛ هر چه باز مانده در یک فهرست', ok:() => window.issVisible(), go:() => issOpen('')},

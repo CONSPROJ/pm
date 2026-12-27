@@ -90,14 +90,6 @@
   }
   function helpClose(){ const bg = document.getElementById('helpCenter'); if(!bg) return; bg.classList.remove('in'); document.documentElement.classList.remove('hc-open'); setTimeout(() => { bg.hidden = true; }, 300); }
   window.helpOpen = helpOpen;
-  document.addEventListener('input', e => {
-    if(!e.target.matches || !e.target.matches('[data-h3qs]')) return;
-    const sec = e.target.closest('.h3-q'), q = arcNorm(e.target.value.trim());
-    sec.classList.toggle('q', !!q);
-    let n = 0;
-    sec.querySelectorAll('.h3-qr').forEach(r => { const hit = !q || arcNorm(r.dataset.qs || '').indexOf(q) !== -1; r.classList.toggle('hit', !!q && hit); if(q && hit) n++; });
-    const none = sec.querySelector('.h3-qnone'); if(none) none.hidden = !q || n > 0;
-  });
   /* ابزارهای پیگیری و ابزارهای مدیریت هر کس. خانه، میز کار و کنسول مدیریت هر سه همین‌جا، در همان لحظه می‌پرسند؛
      فهرست مانده از رسم قبلی خانه پیش از رسیدن نقش کاربر خالی یا ناقص بود */
   const H3_SEC = {gen: 'alert', cal2: 'sch', mine: 'tasks', whAsk: 'wh', rep: 'crew', ct: 'ctr'};
@@ -137,71 +129,3 @@
     if(admU && hmCan('msg.broadcast')) add('bc', 'پیام به همه', 'یک پیام برای همهٔ کاربران', PF_I.mega, null, false, so('bc', 'پیام به همه'));
     if(admU) add('log', 'سابقهٔ ورود و کارها', 'چه کسی، کی، چه کاری کرد', PF_I.log, null, false, so('log', 'سابقهٔ ورود و کارها'));
     return L; }
-  /* گروه‌های کاشی: «کارتابل من» بزرگ؛ بقیه کاشی‌های فشرده، هر گروه زیر یک سرتیتر */
-  function h3Groups(work, tk){
-    
-    const G = {me: [], fol: [], prj: [], adm: []};
-    const add = (g, ...a) => G[g].push(h3Tool(...a));
-    add('me', 'mine', 'کارهای من', tk ? (tk.mineLate ? toFa(tk.mineLate) + ' مورد عقب از موعد' : tk.mine ? 'همه در موعد' : 'کار بازی ندارید') : 'در حال دریافت…', KT_I.mine, tk ? tk.mine : null, tk && tk.mineLate);
-    /* کاشی‌های کاری هر کس بنا به کاربری‌اش: انبار، کیفیت، تدارکات */
-    const go = (m, sub) => 'data-h3go="' + m + '|' + (sub || '') + '"';
-    try{
-      if(window.whVisible && window.whVisible()){
-        const W = (typeof wh !== 'undefined' && wh.t) ? wh : null, me0 = nameKey(activeUserName());
-        let mgr = false; try{ mgr = hmCan('wh.manage') || isAdminUser(); }catch(e){}
-        if(mgr){
-          const open = W ? W.reqs.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد').length : null;
-          const low = W ? W.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min).length : 0;
-          add('me', 'wh', 'انبار', W ? (open ? toFa(open) + ' درخواست کالا منتظر' : low ? toFa(low) + ' کالا زیر حد سفارش' : 'موجودی، رسید و حواله') : 'موجودی، رسید و حواله', HM_I.wh, open || null, !!low, go('wh', open ? 'req' : 'stock'));
-        }else{
-          const mine = W ? W.reqs.filter(r => nameKey(r.by) === me0 && (r.st === 'در انتظار تأیید' || r.st === 'تأیید شد')).length : null;
-          const toRecv = W ? W.moves.filter(m => (m.t === 'out' || m.t === 'loan') && !m.recv && nameKey(m.to) === me0).length : 0;
-          add('me', 'whAsk', 'درخواست کالا', toRecv ? toFa(toRecv) + ' تحویل منتظر تأیید شما' : mine ? toFa(mine) + ' درخواست در جریان' : 'از انبار، با محل مصرف', HM_I.wh, (mine || 0) + (toRecv || 0) || null, !!toRecv, go('wh', toRecv || mine ? 'mine' : 'ask'));
-        }
-      }
-    }catch(e){}
-    try{
-      if(window.qcVisible && window.qcVisible()){
-        const Q = (typeof qc !== 'undefined' && qc.t) ? qc : null;
-        const insp = (function(){ try{ return qcCanInsp(); }catch(e){ return false; } })();
-        const wait = Q ? Q.irs.filter(r => r.st === 'در انتظار بازرسی').length : null, ncr = Q ? Q.ncrs.filter(n => n.st !== 'بسته').length : 0;
-        add('me', 'qc', insp ? 'بازرسی‌ها' : 'کنترل کیفیت', Q ? (insp ? (wait ? toFa(wait) + ' درخواست بازرسی منتظر' : ncr ? toFa(ncr) + ' NCR باز' : 'بازرسی و NCR') : (ncr ? toFa(ncr) + ' NCR باز' : 'درخواست بازرسی و پیگیری')) : 'بازرسی و عدم انطباق',
-          HM_I.qc, insp ? wait || null : ncr || null, !!(insp && wait), go('qc', insp ? (wait ? 'ir' : 'ncr') : 'new'));
-      }
-    }catch(e){}
-    try{ if(window.coVisible && window.coVisible() && coCanA()){ const C0 = co.t ? co : null, p = C0 ? C0.list.filter(coOpen).length : null;
-      add('me', 'co', 'تغییرات و ادعاها', C0 ? (p ? toFa(p) + ' مورد منتظر تصمیم شما' : 'موردی منتظر نیست') : 'تصمیم و پیگیری', HM_I.co, p || null, !!p, go('co', 'list')); } }catch(e){}
-    if(hmCan('write.prc')){ let P = null; try{ P = homePrcStats(); }catch(e){}
-      add('me', 'prc', 'خریدها', P ? (P.hot ? toFa(P.hot) + ' قلم بحرانی' : P.open ? toFa(P.open) + ' قلم در جریان' : 'خرید بازی نیست') : 'درخواست و پیگیری خرید', HM_I.prc, P ? P.open || null : null, !!(P && P.hot), go('prc', 'list')); }
-    if(hmCan('write.daily')) add('me', 'rep', 'گزارش‌های من', 'گزارش روزانه و سابقه', KT_I.rep);
-    let lw = 0, lm = 0; try{ lw = leaveWaiting().length; lm = leaveMine().filter(o => o.st === 'pending').length; }catch(e){}
-    add('me', 'leave', 'مرخصی', lw ? 'منتظر تأیید شما' : lm ? 'درخواست در انتظار' : 'درخواست و پیگیری', LV_I.plane, lw || lm || null, lw);
-    G.fol = h3FolTools(); G.adm = h3AdmTools();
-    /* فهرست‌های بلند فقط چند ردیف اول را نشان می‌دهند؛ بقیه با «همه» باز می‌شود */
-    const H3M = window.__h3more || (window.__h3more = new Set());
-    const capL = (items, n, key) => '<div class="h3-cs' + (H3M.has(key) ? ' all' : '') + (key === 'me' ? ' h3-a" style="--i:2.5' : '') + '" data-h3mk="' + key + '">'
-      + items.map((x, i) => sm(x, i >= n)).join('')
-      + (items.length > n ? '<button type="button" class="h3-cm" data-h3more="1"><span>' + (H3M.has(key) ? 'بستن' : toFa(items.length - n) + ' مورد دیگر') + '</span><i>' + HM_I.go + '</i></button>' : '') + '</div>';
-    const sm = (x, hid) => '<button type="button" class="h3-c ' + x.c + (x.alert ? ' alert' : '') + (hid ? ' x' : '') + '" ' + x.attr + '>'
-      + '<span class="ict m">' + x.ic + '</span><span class="h3-cx"><b>' + esc(x.t) + '</b><small>' + x.sub + '</small></span>'
-      + (x.n != null && x.n !== 0 ? '<span class="h3-cn">' + toFa(x.n) + '</span>' : '<span class="h3-cg">' + HM_I.go + '</span>') + '</button>';
-    const grp = (cls, title, items, i, sub) => items.length ? '<section class="h3-sec ' + cls + ' h3-a" style="--i:' + i + '"><div class="h3-sh"><h3>' + title + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + capL(items, cls === 'h3-g-adm' ? 3 : 4, cls) + '</section>' : '';
-    /* خانه فقط موارد مهم پیگیری را نگه می‌دارد (ابلاغ، تقویم و هر چه منتظر است)؛
-       بقیهٔ ابزارها و مدیریت سامانه در میز کار است */
-    const folHome = G.fol.filter(x => x.n || x.alert || x.k === 'gen' || x.k === 'cal' || x.k === 'cal2' || x.k === 'rem');
-    const admHome = G.adm.filter(x => x.k === 'users');
-    const toolsN = G.fol.length - folHome.length + G.adm.length - admHome.length;
-    if(toolsN > 0) folHome.push({k:'wsTools', t:'همهٔ ابزارها در میز کار', sub: toFa(toolsN) + ' ابزار دیگر: یادآور، پیام، پیمانکاران، مدیریت سامانه…', ic: secI('tasks'), attr:'data-hm="wsTools"'});
-    G.fol = folHome; G.adm = admHome;
-    G.me = G.me.filter(x => x.k !== 'leave' || x.n);
-    const meSorted = G.me.slice().sort((a, b) => (!!b.alert - !!a.alert) || ((b.n ? 1 : 0) - (a.n ? 1 : 0)));
-    return {
-      folItems: G.fol.slice(), meItems: G.me.slice(),
-      meList: capL(meSorted, 6, 'me'), folList: G.fol.length ? capL(G.fol, 6, 'fol') : '',
-      meN: G.me.filter(x => x.alert).length, folN: G.fol.filter(x => x.alert || x.n).filter(x => x.k !== 'wsTools').length,
-      me: '<section class="h3-sec"><div class="h3-sh h3-a" style="--i:2"><h3>کارتابل من</h3></div>' + capL(G.me.slice().sort((a, b) => (!!b.alert - !!a.alert) || ((b.n ? 1 : 0) - (a.n ? 1 : 0))), 5, 'me') + '</section>',
-      fol: grp('h3-g-fol', 'پیگیری', G.fol, 5),
-      prj: grp('h3-g-prj', 'پروژه و پیمانکاران', G.prj, 8),
-      adm: grp('h3-g-adm', 'مدیریت سامانه', G.adm, 9, 'فقط برای مدیران')
-    };
-  }

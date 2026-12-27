@@ -63,20 +63,10 @@
     const mm = d && d.temperature_2m_max ? '<s class="wx-mm">بیشینه ' + wxT(Math.round(d.temperature_2m_max[0])) + ' · کمینه ' + wxT(Math.round(d.temperature_2m_min[0])) + ' · باد ' + toFa(Math.round(c.cur.wind_speed_10m)) + '</s>'
       + '<s class="wx-hl"><span dir="ltr">' + toFa(Math.round(d.temperature_2m_max[0])) + '°</span><i>/</i><span dir="ltr">' + toFa(Math.round(d.temperature_2m_min[0])) + '°</span></s>' : '';
     return '<i>' + (WX_I[k[1]] || '') + '</i><b>' + toFa(Math.round(c.cur.temperature_2m)) + '°</b><span>' + esc(k[0]) + (c.place ? ' · ' + esc(c.place) : '') + '</span>' + mm + (w.length ? '<em title="' + esc(w.join('، ')) + '">!</em><u class="wx-w">' + esc(String(w[0]).split('؛')[0]) + '</u>' : ''); }
-  /* ۸۸۲: کارت هوای هیروی خانه — نماد هوا، دمای درشت، وضعیت و شهر، بیشینه/کمینه و هشدار روز (با متن، نه علامت تنها) */
-  const wxNum = n => toFa(Math.round(n)).replace(/^-/, '\u2212') + '°';
-  function wxHeroIn(c){ const k = WX_CODE(c.cur.weather_code), d = c.daily, w = d ? wxWarn(d, 0) : [];
-    const hl = d && d.temperature_2m_max ? '<span class="wxh-hl"><span>بیشینه <b dir="ltr">' + wxNum(d.temperature_2m_max[0]) + '</b></span><span>کمینه <b dir="ltr">' + wxNum(d.temperature_2m_min[0]) + '</b></span></span>' : '';
-    return '<i class="wxh-i wxk-' + k[1] + '">' + (WX_I[k[1]] || '') + '</i>'
-      + '<b class="wxh-t" dir="ltr">' + wxNum(c.cur.temperature_2m) + '</b>'
-      + '<span class="wxh-x"><span class="wxh-c">' + esc(k[0]) + (c.place ? '<small>' + esc(c.place) + '</small>' : '') + '</span>' + hl + '</span>'
-      + (w.length ? '<span class="wxh-w" title="' + esc(w.join('، ')) + '">' + icon('warning') + esc(String(w[0]).split('؛')[0]) + '</span>' : ''); }
-  function wxHeroHtml(){ const c = wxCache(); setTimeout(wxFill, 0);
-    return '<button type="button" class="wx-hero" data-wxopen="1" title="وضع هوای کارگاه"' + (c && c.cur ? '>' + wxHeroIn(c) : ' hidden>') + '</button>'; }
   /* نشان کوتاه هشدار فقط در سربرگ خانه دیده می‌شود */
-  async function wxFill(){ const els = document.querySelectorAll('.wx-chip, .wx-hero'); if(!els.length) return; const c = await wxGet(); if(!c || !c.cur) return;
-    const h = wxChipIn(c), hh = wxHeroIn(c); document.querySelectorAll('.wx-chip, .wx-hero').forEach(el => { const v = el.classList.contains('wx-hero') ? hh : h; if(el.__h !== v){ el.innerHTML = v; el.__h = v; } el.hidden = false; }); }
-  window.wxGet = wxGet; window.wxChipHtml = wxChipHtml; window.wxHeroHtml = wxHeroHtml;
+  async function wxFill(){ const els = document.querySelectorAll('.wx-chip'); if(!els.length) return; const c = await wxGet(); if(!c || !c.cur) return;
+    const h = wxChipIn(c); document.querySelectorAll('.wx-chip').forEach(el => { if(el.__h !== h){ el.innerHTML = h; el.__h = h; } el.hidden = false; }); }
+  window.wxGet = wxGet; window.wxChipHtml = wxChipHtml;
   /* ====== تاریخچهٔ وضع هوا در پایگاه داده ======
      هر روز یک ردیف در lists نوع «وضع هوای روزانه» (شناسه = تاریخ شمسی): کد هوا، بیشینه و کمینهٔ دما، بارش، باد.
      با اولین باز شدن سامانه در هر روز: امروز (موقت) و روزهای گذشتهٔ ثبت‌نشده تا ۹۲ روز پیش (از داده‌های واقعی Open-Meteo) نوشته می‌شوند؛

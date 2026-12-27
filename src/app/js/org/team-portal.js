@@ -45,19 +45,11 @@
   /* اسناد طراحی ارسالیِ تیم‌های بیرونی در فهرست اسناد با رنگ و برچسب جدا */
   uiSync(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .dql[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id, 'design')) || null; if(!r || !dqExt(r)) return;
       el.classList.add('dq-ext'); const h = el.querySelector('.dql-t, .rv-h, .adm-h, b, .t'); const tag = document.createElement('i'); tag.className = 'dq-xtag'; tag.textContent = 'ارسالی ' + (pick(r, AD.dParty) || 'مشاور'); (h || el).appendChild(tag); }); }catch(e){} }, 2500);
-  /* نوار صف بررسی روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد) */
-  window.dqStripHtml = function(){ let co = ''; try{ co = coScopeMe(); }catch(e){}
-    const C = window.ibCorPending ? window.ibCorPending() : [], KN = {letter:'نامه', statement:'صورت وضعیت', contract:'قرارداد'};
-    const kc = {}; C.forEach(o => { kc[o.t] = (kc[o.t] || 0) + 1; });
-    const cor = C.length ? '<button type="button" class="dq-strip h3-a" data-ibcorq="1"><i>' + toFa(C.length) + '</i><span><b>مکاتبات منتظر بررسی</b><small>' + Object.keys(kc).map(k => toFa(kc[k]) + ' ' + (KN[k] || 'مورد')).join(' · ') + '</small></span><em>بررسی</em></button>' : '';
-    let adm = false; try{ adm = !co && can('tab.admin'); }catch(e){}
-    if(!adm){ const T2 = (window.ibTrPending ? window.ibTrPending() : []); return cor + (T2.length ? '<button type="button" class="dq-strip h3-a" data-ibtrq="1"><i>' + toFa(T2.length) + '</i><span><b>ترانسمیتال منتظر شما</b><small>' + toFa(T2.reduce((a, o) => a + ((o.docs || []).length || 1), 0)) + ' مدرک طراحی</small></span><em>بررسی</em></button>' : ''); }
-    let trTile = false; try{ trTile = !!(window.matchMedia && matchMedia('(min-width:1180px)').matches) && htSel(false).indexOf('trn') !== -1; }catch(e){}
-    const T = window.ibTrPending && !trTile ? window.ibTrPending() : [];
-    const tr = T.length ? '<button type="button" class="dq-strip h3-a" data-ibtrq="1"><i>' + toFa(T.length) + '</i><span><b>ترانسمیتال منتظر تأیید</b><small>' + toFa(T.reduce((a, o) => a + ((o.docs || []).length || 1), 0)) + ' مدرک طراحی</small></span><em>بررسی و تأیید ‹</em></button>' : '';
-    const Q = dqDesigns().filter(x => dqExt(x.row) && DQ_OPEN.indexOf(dqSt(x.row)) !== -1); if(!Q.length) return cor + tr;
+  /* نوار صف بررسی نقشه روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد). مکاتبات و ترانسمیتال‌های منتظر کارت «نوبت شما»ی تخته‌اند (tqItems) */
+  window.dqStripHtml = function(){ let ok = false; try{ ok = !coScopeMe() && can('tab.admin'); }catch(e){} if(!ok) return '';
+    const Q = dqDesigns().filter(x => dqExt(x.row) && DQ_OPEN.indexOf(dqSt(x.row)) !== -1); if(!Q.length) return '';
     const late = Q.filter(x => (dqAge(dqDate(x.row)) || 0) > 7).length, cos = new Set(Q.map(x => String(pick(x.row, AD.dParty) || ''))).size;
-    return cor + tr + '<button type="button" class="dq-strip h3-a" data-dqopen="1"><i>' + toFa(Q.length) + '</i><span><b>نقشه در صف بررسی</b><small>از ' + toFa(cos) + ' تیم' + (late ? ' · <s>' + toFa(late) + ' مورد بیش از ۷ روز</s>' : '') + '</small></span><em>باز کردن صف ‹</em></button>'; };
+    return '<button type="button" class="dq-strip h3-a" data-dqopen="1"><i>' + toFa(Q.length) + '</i><span><b>نقشه در صف بررسی</b><small>از ' + toFa(cos) + ' تیم' + (late ? '، <s>' + toFa(late) + ' مورد بیش از ۷ روز</s>' : '') + '</small></span><em>باز کردن صف</em></button>'; };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-dqopen]')){ e.preventDefault(); window.dqQueueOpen(); } });
   /* آخرین نقشه‌های منتشرشده (تأییدشده) همهٔ تیم‌ها، آخرین ویرایش هر شماره، به تفکیک رشته */
   window.dqLatestOpen = function(){

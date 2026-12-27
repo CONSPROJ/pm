@@ -1,27 +1,30 @@
   /* ====== چیدمان خانه ======
      بلوک‌های خانه، چند الگوی آماده (مدیریت، طراحی، اجرا، تیم بیرونی، مینیمال) که با سمت، نوع دسترسی و مرحلهٔ پروژه پیشنهاد می‌شوند،
      و ویرایشگر: ترتیب (کشیدن یا بالا/پایین)، نمایش/پنهان. برای هر نفر در هر پروژه جدا (siteLogM.homeLay.<پروژه>). */
-  const HL_DEF = ['hero', 'kart', 'band', 'co', 'org', 'dsk', 'dq', 'quick', 'prj'];
-  const HL_B = {hero: ['خوش‌آمد و پروژه', 'سلام، پروژه، کارهای باز و موعدها', 1], band: ['نمای پروژه', 'نمودارها، پیشرفت و شاخص‌های کلیدی پروژه'], kart: ['کارتابل من', 'کار امروز و پیگیری‌ها'], prj: ['وضعیت پروژه', 'نمودارها و شاخص‌های پروژه'],
-    quick: ['میان‌برها', 'دسترسی سریع به بخش‌ها'], dsk: ['میز طراحی', 'ارسال نقشه، وضعیت و پیشرفت رشته‌ها'], dq: ['صف بررسی نقشه‌ها', 'ارسالی تیم‌های بیرونی منتظر تصمیم'],
+  const HL_DEF = ['hero', 'kart', 'site', 'band', 'team', 'co', 'org', 'dsk', 'dq'];
+  const HL_B = {hero: ['سربرگ', 'تاریخ، خلاصهٔ امروز و دکمهٔ «کار تازه»', 1], kart: ['کارهای من', 'تختهٔ روند کار و نمای هفته'], site: ['کارگاه امروز', 'برنامهٔ امروز، کارهای در جریان، نفرات، عکس‌ها و ایمنی'],
+    band: ['پروژه', 'پیشرفت و برنامه، طلب‌ها، نقطه‌های مهم و سندهای بحرانی'], team: ['تیم', 'کارهای باز و آخرین کار هر نفر'],
+    dsk: ['میز طراحی', 'ارسال نقشه، وضعیت و پیشرفت رشته‌ها'], dq: ['صف بررسی نقشه‌ها', 'ارسالی تیم‌های بیرونی منتظر تصمیم'],
     org: ['فضای تیم', 'مدارک و کارهای خصوصی تیم، در همهٔ پروژه‌ها'], co: ['شرکت من', 'ارسال به پروژه، اسناد و خلاصهٔ شرکت']};
   const HL_P0 = [
-    {k: 'mgr', t: 'مدیریت پروژه', d: 'نمای کلان: وضعیت پروژه، کارتابل و صف بررسی', c: 'var(--hs-blue)', o: ['hero', 'kart', 'band', 'prj', 'dq', 'quick', 'org', 'dsk', 'co'], h: ['dsk']},
-    {k: 'des', t: 'طراحی', d: 'میز طراحی جلوی چشم: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: 'var(--hs-violet)', o: ['hero', 'kart', 'band', 'dsk', 'dq', 'org', 'quick', 'prj', 'co'], h: ['prj']},
-    {k: 'site', t: 'اجرا و کارگاه', d: 'کار امروز و پیگیری‌ها و میان‌برهای کارگاه', c: 'var(--hs-teal)', o: ['hero', 'kart', 'band', 'dq', 'quick', 'prj', 'org', 'dsk', 'co'], h: ['dsk']},
-    {k: 'ext', t: 'تیم بیرونی', d: 'سازمان و شرکت شما، اسناد و کارهای سپرده‌شده', c: 'var(--hs-gold)', o: ['hero', 'dq', 'org', 'co', 'dsk', 'kart', 'quick', 'band', 'prj'], h: ['prj', 'band']},
-    {k: 'min', t: 'مینیمال', d: 'فقط خوش‌آمد و کارتابل من؛ ساده و آرام', c: 'var(--hs-slate)', o: ['hero', 'dq', 'kart', 'org', 'dsk', 'co', 'quick', 'band', 'prj'], h: ['quick', 'prj', 'band']}];
+    {k: 'mgr', t: 'مدیریت پروژه', d: 'همهٔ زبانه‌ها: کارهای من، کارگاه امروز، پروژه و تیم', c: 'var(--hs-blue)', o: ['hero', 'kart', 'site', 'band', 'team', 'dq', 'org', 'dsk', 'co'], h: ['dsk']},
+    {k: 'des', t: 'طراحی', d: 'میز طراحی زیر کارهای من: ارسال نقشه، وضعیت نقشه‌ها و پیشرفت رشته‌ها', c: 'var(--hs-violet)', o: ['hero', 'kart', 'band', 'site', 'team', 'dsk', 'dq', 'org', 'co'], h: []},
+    {k: 'site', t: 'اجرا و کارگاه', d: 'کارهای من و کارگاه امروز جلوی چشم', c: 'var(--hs-teal)', o: ['hero', 'kart', 'site', 'band', 'team', 'dq', 'org', 'dsk', 'co'], h: ['dsk']},
+    {k: 'ext', t: 'تیم بیرونی', d: 'سازمان و شرکت شما، اسناد و کارهای سپرده‌شده', c: 'var(--hs-gold)', o: ['hero', 'dq', 'org', 'co', 'dsk', 'kart', 'site', 'band', 'team'], h: ['site', 'band', 'team']},
+    {k: 'min', t: 'مینیمال', d: 'فقط سربرگ و کارهای من؛ ساده و آرام', c: 'var(--hs-slate)', o: ['hero', 'dq', 'kart', 'org', 'dsk', 'co', 'site', 'band', 'team'], h: ['site', 'band', 'team']}];
   /* الگوها را ادمین پروژه اصلاح می‌کند: قانون homePresets = {کلید: {o, h}}؛ پیش‌فرض همهٔ پروژه‌ها از لایهٔ سامانه */
   const hlOv = () => { try{ const v = window.pmRule ? window.pmRule('homePresets', '') : ''; const o = v ? (typeof v === 'string' ? JSON.parse(v) : v) : {}; return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } };
-  const hlPs = () => { const O = hlOv(); return HL_P0.map(P => { const x = O[P.k]; return x && Array.isArray(x.o) ? Object.assign({}, P, {o: x.o.filter(k => HL_B[k]), h: (x.h || []).filter(k => HL_B[k]), ed: 1}) : P; }); };
+  /* الگویی که ادمین پیش از آمدن زبانه‌ها اصلاح کرده: زبانه‌های تازه همان پیش‌فرض الگو را می‌گیرند */
+  const hlPs = () => { const O = hlOv(); return HL_P0.map(P => { const x = O[P.k]; if(!x || !Array.isArray(x.o)) return P; return Object.assign({}, P, {o: x.o.filter(k => HL_B[k]), h: (x.h || []).filter(k => HL_B[k]).concat(P.h.filter(k => (k === 'site' || k === 'team') && x.o.indexOf(k) === -1)), ed: 1}); }); };
   window.hlPresetList = () => hlPs().map(P => [P.k, P.t]);
   const hlCanEdP = () => { try{ return !window.__realUser && isAdminUser(); }catch(e){ return false; } };
   async function hlSavePreset(k, val){ const O = hlOv(); if(val) O[k] = val; else delete O[k]; await window.coRuleSet({homePresets: Object.keys(O).length ? JSON.stringify(O) : null}); }
   const hlKey = () => { let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return 'siteLogM.homeLay.' + pj + '.' + nameKey(activeUserName() || ''); };
-  /* «نمای پروژه» همیشه بلافاصله زیر خوش‌آمد؛ چیدمان‌های ذخیره‌شدهٔ قبلی یک‌بار به‌روز می‌شوند */
-  const hlMig = v => { if(v.v === 2){ v.h = (v.h || []).filter(k => k !== 'dq'); v.v = 3; try{ localStorage.setItem(hlKey(), JSON.stringify(v)); }catch(e){} return v; } if(v.v >= 3) return v; const o = v.o.filter(k => k !== 'band'), i = o.indexOf('hero'); o.splice(i + 1, 0, 'band'); v.o = o; if(v.p !== 'min' && v.p !== 'ext') v.h = (v.h || []).filter(k => k !== 'band'); v.h = v.h.filter(k => k !== 'dq'); v.v = 3; try{ localStorage.setItem(hlKey(), JSON.stringify(v)); }catch(e){} return v; };
+  /* ۹۶۳: خانه زبانه‌دار شد؛ در چیدمان‌های ذخیره‌شده «کارهای من» اولین زبانه می‌شود و زبانه‌های تازه برای تیم بیرونی و مینیمال خاموش می‌مانند */
+  const hlMig = v => { if(v.v >= 4) return v; const o = v.o.filter(k => HL_B[k] && k !== 'kart'); if(v.p !== 'ext' && v.p !== 'min') o.splice(o.indexOf('hero') + 1, 0, 'kart'); else o.splice(Math.max(1, v.o.indexOf('kart')), 0, 'kart');
+    v.o = o; v.h = (v.h || []).filter(k => HL_B[k]); if(v.p === 'ext' || v.p === 'min') v.h = v.h.concat(['site', 'team'].filter(k => v.h.indexOf(k) === -1)); v.v = 4; try{ localStorage.setItem(hlKey(), JSON.stringify(v)); }catch(e){} return v; };
   const hlGet = () => { try{ const v = JSON.parse(localStorage.getItem(hlKey()) || 'null'); if(v && Array.isArray(v.o)) return hlMig(v); }catch(e){} return null; };
-  const hlSet = v => { try{ localStorage.setItem(hlKey(), JSON.stringify(Object.assign({v: 3}, v))); }catch(e){} };
+  const hlSet = v => { try{ localStorage.setItem(hlKey(), JSON.stringify(Object.assign({v: 4}, v))); }catch(e){} };
   /* پیشنهاد بر اساس جایگاه: تیم بیرونی، مدیر، طراح (یا پروژهٔ در مرحلهٔ طراحی)، بقیه اجرا */
   function hlSuggest(){ let me = ''; try{ me = activeUserName(); }catch(e){}
     /* خانهٔ پیش‌فرض نقش (تجربهٔ نقش‌ها) مقدم است */
@@ -30,25 +33,26 @@
     let rl = ''; try{ rl = String(roleOf(me) || ''); }catch(e){} let mg = false; try{ mg = window.canUser ? window.canUser(me, 'home.mgr') : false; }catch(e){}
     let dz = false; try{ dz = !!window.pjIsDesign(); }catch(e){}
     if(/طراح|BIM|نقشه/.test(rl)) return 'des'; if(mg) return dz ? 'des' : 'mgr'; return dz ? 'des' : 'site'; }
-  const hlFull = o => o.filter(k => HL_B[k]).concat(HL_DEF.filter(k => o.indexOf(k) === -1));
+  /* بخشی که در چیدمان ذخیره‌شده نیست کنار همسایهٔ خودش در ترتیب پیش‌فرض می‌آید، نه ته فهرست */
+  const hlFull = o => { const L = o.filter(k => HL_B[k]); HL_DEF.forEach((k, i) => { if(L.indexOf(k) !== -1) return; const p = HL_DEF.slice(0, i).reverse().find(x => L.indexOf(x) !== -1); L.splice(p ? L.indexOf(p) + 1 : 0, 0, k); }); return L; };
   /* تا چیدمانی ذخیره نشده، همان الگوی پیشنهادی نقش نشان داده می‌شود (نه چیدمان پیش‌فرض) */
   window.homeLayOrder = () => { const v = hlGet();
     if(!v){ try{ const P = hlPs().find(x => x.k === hlSuggest()); if(P && Array.isArray(P.o)){ const H = new Set(P.h || []); return hlFull(P.o).filter(k => !H.has(k)); } }catch(e){} return HL_DEF.slice(); }
     const H = new Set(v.h || []); return hlFull(v.o).filter(k => !H.has(k)); };
   const hlApplyPreset = (k, auto) => { const P = hlPs().find(x => x.k === k) || hlPs()[0]; hlSet({p: P.k, o: P.o.slice(), h: P.h.slice(), a: auto ? 1 : 0}); };
-  const hlRerender = () => { try{ const b = document.getElementById('homeView'); if(b) b.__h = ''; homeRender(); }catch(e){} };
+  const hlRerender = () => { try{ homeRender(); }catch(e){} };
   /* پیش‌نمایش کوچک هر الگو: بلوک‌ها به‌شکل نوارهای رنگی با اندازهٔ تقریبی */
   /* اسکلت داخلی هر بلوک در پیش‌نمایش: شبیه خود بخش (دایره و خط، نمودار، فهرست، کاشی) */
-  const HL_W = {hero: '<s class="w-av"></s><s class="w-ln"></s><s class="w-pl"></s>', kart: '<s class="w-li"></s><s class="w-li"></s>',
-    band: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', prj: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', dsk: '<s class="w-tiles"><s></s><s></s><s></s></s>', dq: '<s class="w-dot q"></s><s class="w-ln"></s>', org: '<s class="w-avs"></s>', quick: '<s class="w-sq"><s></s><s></s><s></s><s></s></s>', co: '<s class="w-tiles"><s></s><s></s></s>'};
-  const HL_SZ = {band: 4, hero: 3, kart: 4, prj: 4, dash: 3, quick: 2, dsk: 4, dq: 1, org: 2, co: 2};
+  const HL_W = {hero: '<s class="w-av"></s><s class="w-ln"></s><s class="w-pl"></s>', kart: '<s class="w-tiles"><s></s><s></s><s></s><s></s></s>', site: '<s class="w-li"></s><s class="w-li"></s>', team: '<s class="w-avs"></s>',
+    band: '<s class="w-bars"><s></s><s></s><s></s><s></s><s></s></s>', dsk: '<s class="w-tiles"><s></s><s></s><s></s></s>', dq: '<s class="w-dot q"></s><s class="w-ln"></s>', org: '<s class="w-avs"></s>', co: '<s class="w-tiles"><s></s><s></s></s>'};
+  const HL_SZ = {hero: 1, kart: 4, site: 3, band: 4, team: 2, dsk: 4, dq: 1, org: 2, co: 2};
   /* بلوک‌هایی که برای این شخص محتوا دارند (پیش‌نمایش فقط همان‌ها را نشان می‌دهد) */
-  const hlRel = () => { const r = new Set(['hero', 'band', 'kart', 'prj', 'quick']); try{ if(tmMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} return r; };
-  const hlMini = (P, R) => '<span class="hl-mini" style="--c:' + P.c + '">' + P.o.filter(k => P.h.indexOf(k) === -1 && k !== 'dash' && (!R || R.has(k))).slice(0, 6).map(k => '<i class="b-' + k + '" style="--h:' + (HL_SZ[k] || 2) + '">' + (HL_W[k] || '') + '<u>' + esc(HL_B[k][0]) + '</u></i>').join('') + '</span>';
+  const hlRel = () => { const r = new Set(['hero'].concat(Object.keys(HMT_T).filter(k => hmtSf(HMT_OK[k], false)))); try{ if(tmMine().length) r.add('org'); }catch(e){} try{ if(window.dsDeskHtml && window.dsDeskHtml()) r.add('dsk'); }catch(e){} try{ if(window.dqStripHtml && window.dqStripHtml()) r.add('dq'); }catch(e){} try{ if(window.coPanelHtml && window.coPanelHtml()) r.add('co'); }catch(e){} return r; };
+  const hlMini = (P, R) => '<span class="hl-mini" style="--c:' + P.c + '">' + P.o.filter(k => P.h.indexOf(k) === -1 && (!R || R.has(k))).slice(0, 6).map(k => '<i class="b-' + k + '" style="--h:' + (HL_SZ[k] || 2) + '">' + (HL_W[k] || '') + '<u>' + esc(HL_B[k][0]) + '</u></i>').join('') + '</span>';
   /* انتخاب الگو: بار اول ورود به هر پروژه، و از «چیدمان خانه» */
   window.homeLayPick = function(first){ const sug = hlSuggest(), cur = (hlGet() || {}).p || '';
     const m = fxModal('hlPickM', first ? 'خانه‌ات را انتخاب کن' : 'الگوی خانه', first ? 'پیشنهاد بر اساس ' + (function(){ let r = '', dz = false; try{ r = roleOf(activeUserName()) || ''; }catch(e){} try{ dz = !!window.pjIsDesign(); }catch(e){} return (r ? 'سمت «' + r + '»' : 'جایگاه شما') + ' و مرحلهٔ ' + (dz ? 'طراحی' : 'اجرای') + ' پروژه'; })() + '. میز کار هم با همین الگو چیده می‌شود؛ بعداً هر بخش را می‌شود جابه‌جا، اضافه یا پنهان کرد.' : 'یک الگو انتخاب کنید؛ بعد می‌توانید بخش‌ها را جابه‌جا یا پنهان کنید.', '<div class="hl-pg">' + (function(){ const R = hlRel(); return hlPs().map(P => '<button type="button" class="hl-pc' + (P.k === (cur || sug) ? ' on' : '') + '" data-hlp="' + P.k + '" style="--c:' + P.c + '">' + hlMini(P, R) + '<span class="hl-ck">' + icon('check') + '</span>' + (hlCanEdP() ? '<span class="hl-pe" role="button" tabindex="0" data-hlpe="' + P.k + '" title="ویرایش این الگو برای همهٔ اعضای پروژه">' + (P.ed ? 'اصلاح‌شده · ' : '') + 'ویرایش الگو</span>' : '') + '<span class="hl-pt"><b>' + esc(P.t) + (P.k === sug ? '<i class="hl-sug">پیشنهاد برای شما</i>' : '') + '</b><small>' + esc(P.d) + '</small><em>' + toFa(P.o.filter(k => P.h.indexOf(k) === -1 && R.has(k)).length) + ' بخش</em></span></button>').join(''); })() + '</div>'
-      + '<div class="mod-f hl-mf"><button type="button" class="mini" data-hledit="1">سفارشی‌سازی دقیق خانه</button><button type="button" class="mini" data-wslay="1">چیدمان میز کار</button><button type="button" class="mini" data-dshpick="1">نمودارهای نمای پروژه</button><button type="button" class="hl-go" data-hlok="1">انتخاب این خانه</button></div>', true);
+      + '<div class="mod-f hl-mf"><button type="button" class="mini" data-hledit="1">سفارشی‌سازی دقیق خانه</button><button type="button" class="mini" data-wslay="1">چیدمان میز کار</button><button type="button" class="mini" data-dshpick="1">نمودارهای خانه</button><button type="button" class="hl-go" data-hlok="1">انتخاب این خانه</button></div>', true);
     m.classList.add('hl-pick'); let sel = cur || sug; const B = m.querySelector('.fx-bd');
     B.onclick = e => { const pe = e.target.closest('[data-hlpe]'); if(pe){ e.stopPropagation(); m.remove(); window.homeLayEdit(pe.dataset.hlpe); return; }
       const c = e.target.closest('[data-hlp]'); if(c){ sel = c.dataset.hlp; B.querySelectorAll('[data-hlp]').forEach(x => x.classList.toggle('on', x === c)); return; }
@@ -85,7 +89,7 @@
   setTimeout(function hlFirst(n){ if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; } try{ window.homeFollow(); }catch(e){} }, 9000);
   /* نسخهٔ نسخهٔ کش خانه — کش ساخته‌شده با نسخهٔ قدیمی (نمودارهای قبلی، ترتیب پیش‌فرض) دیگر نشان داده نمی‌شود.
      کش حالا صفحهٔ «پس از چیدمان کاربر» را نگه می‌دارد، نه HTML خام پیش‌فرض. با هر تغییر ظاهر خانه این عدد بالا می‌رود. */
-  const HOME_CV = 742;
+  const HOME_CV = 963;
   function homeRender(){
     const box = document.getElementById('homeView');
     if(!box) return;
@@ -96,66 +100,32 @@
     const sT = homeDayStats(homeDays[dT]), sF = homeDayStats(homeDays[dF]);
     const useT = sT && sT.has;
     const day = useT ? sT : sF, dDate = useT ? dT : (homeDays[dF] ? dF : '');
-    const adm = homeAdmStats();
     const tk = ((tasksAll || []).length || homeAt) ? homeTaskStats() : null;
-    const prc = hmCan('write.prc') ? homePrcStats() : null;
     h3Today.ctx = {tk, day, dDate};
     /* جریمه‌های منتظر تأیید بی‌آنکه بخش کارگری باز شده باشد، همین اول خوانده می‌شوند (و هر دو دقیقه) */
     try{ if(wrkFineApprover() && Date.now() - (homeRender.__wf || 0) > 120000){ homeRender.__wf = Date.now(); wrkLoadPending().then(() => homeSoon()).catch(() => {}); } }catch(e){}
-    const G = h3Groups(work, tk); G.work = work;
-    tqCtx.G = G; tqCtx.tk = tk; tqCtx.I = null; tqCtx.body = '';
-    /* شمار انبار و کیفیت فقط برای کسانی که این کاشی‌ها را دارند، یک بار در پس‌زمینه */
+    tqCtx.G = {work}; tqCtx.tk = tk; tqCtx.I = null; hmt.ctx = {tk, day, dDate};
+    /* انبار و کیفیت و تغییرات برای «نوبت شما»، یک بار در پس‌زمینه */
     try{ if(!homeRender.__whq){ homeRender.__whq = 1; const P = [];
       if(window.whVisible && window.whVisible() && !wh.t) P.push(whLoad());
       if(window.qcVisible && window.qcVisible() && !qc.t) P.push(qcLoad());
       try{ if(window.coVisible && window.coVisible() && coCanA() && !co.t) P.push(coLoad()); }catch(e){}
       if(P.length) Promise.all(P).then(() => homeSoon()).catch(() => {}); } }catch(e){}
-    /* ترتیب: خوش‌آمد (با پروژه) ← کارتابل من ← کارهای سریع ← وضعیت پروژه ← بقیه */
-    let deskHome = false; try{ deskHome = window.matchMedia('(min-width:1180px)').matches; }catch(e){}
-    /* چیدمان خانه: هر بخش یک بلوک است؛ ترتیب و نمایش از الگوی انتخابی هر نفر در همین پروژه (homeLayOrder) */
-    const sf = f => { try{ return f() || ''; }catch(e){ return ''; } }, LO = window.homeLayOrder ? window.homeLayOrder() : ['hero', 'band', 'co', 'org', 'dsk', 'dq', 'dash', 'kart', 'quick', 'prj'];
-    window.__hlBandSep = true; h3DeskTop.__band = '';
-    tqCtx.on = LO.indexOf('kart') !== -1;
-    const BL = {hero: () => deskHome ? h3DeskTop(work, tk, day, dDate, adm, prc) : h5Hero(work, tk, day, dDate, adm), band: () => { if(deskHome) return h3DeskTop.__band ? '<section class="hz hz-solo h3-a">' + h3DeskTop.__band + '</section>' : '';
-        /* گوشی: همان کاشی‌ها و نمودارهای دسکتاپ (همان انتخاب «سفارشی‌سازی»)، در یک اسلایدر */
-        let pjn = ''; try{ pjn = (pjCur() || {}).name || ''; }catch(e){} let cu = ''; try{ cu = hdbHtml([]) || ''; }catch(e){}
-        return '<section class="hz-mb h3-a' + (hzBandOff() ? ' off' : '') + '"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pjn) + '</small>' + hzBandBtn() + '</div>' + (function(){ try{ return hzKpis(day, dDate, adm, tk, prc); }catch(e){ console.warn(e); return ''; } })() + cu + '</section>'; }, co: () => window.coPanelHtml ? window.coPanelHtml() : '',
-      org: () => window.orgHomeHtml ? window.orgHomeHtml() : '', dsk: () => window.dsDeskHtml ? window.dsDeskHtml() : '', dq: () => window.dqStripHtml ? window.dqStripHtml() : '', dash: () => '',
-      kart: () => h3KartBox(G), quick: () => deskHome ? h3Quick() : '', prj: () => G.prj};
-    /* «چیدمان خانه» فقط آیکون، گوشهٔ کارت بالای خانه (جای «?» نوار بالای بخش‌های دیگر) تا کارت بالا در همهٔ بخش‌ها هم‌تراز باشد؛
-       اگر کسی کارت بالا را در چیدمان پنهان کرده، همان دکمهٔ متنی بالای صفحه می‌ماند */
-    const HL_IC = icon('squares-four');
-    let body0 = LO.map(k => BL[k] ? sf(BL[k]) : '').join('');
-    /* دسکتاپ: «کارهای من» و کارتابل یک کارت «صندوق کار» — وقتی هر دو در چیدمان هستند؛ ستون راست زبانه‌ها، بالای ستون چپ عددها */
-    /* «کارهای امروز من» زیر همان قاب هیرو (اگر هر دو در چیدمان هستند)؛ وگرنه کارت تنها می‌ماند */
-    if(body0.indexOf('\uE000tqb\uE000') !== -1){ const T0 = /\uE000tqs\uE000[\s\S]*?\uE000tqe\uE000/;
-      if(T0.test(body0) && tqCtx.body){ const bdy = tqCtx.body; body0 = body0.replace(T0, '').replace('\uE000tqb\uE000', () => bdy); } else body0 = body0.replace('\uE000tqb\uE000', ''); }
-    body0 = body0.replace(/\uE000tq[sbe]\uE000/g, '');
-    const HL_RX = /(<div class="hz-hd hz2 h3-a[^"]*">|<section class="(?:hz|h5|tq) h3-a[^"]*"[^>]*>)/;
-    const inHero = HL_RX.test(body0);
-    if(inHero) body0 = body0.replace(HL_RX, '$1<button type="button" class="hl-cust hl-ic" data-hlcust="1" title="چیدمان خانه" aria-label="چیدمان خانه">' + HL_IC + '</button>');
-    const h = '<div class="h3' + (deskHome ? ' hdx' : ' h5m') + '">' + (inHero ? '' : '<div class="hl-top"><button type="button" class="hl-cust" data-hlcust="1">' + HL_IC + 'چیدمان خانه</button></div>') + body0 + '</div>';
+    /* زبانه‌ها و بخش‌های خانه از الگوی انتخابی هر نفر در همین پروژه (homeLayOrder)؛ ساختن هر زبانه در js/home/tabs.js */
+    const BL = {co: () => window.coPanelHtml ? window.coPanelHtml() : '', org: () => window.orgHomeHtml ? window.orgHomeHtml() : '', dsk: () => window.dsDeskHtml ? window.dsDeskHtml() : '', dq: () => window.dqStripHtml ? window.dqStripHtml() : ''};
+    hmt.html = () => hmtHtml(window.homeLayOrder().filter(k => k !== 'hero'), BL);
     const first = homeWho !== me;
     homeWho = me;
-    if(box.__h === h) return;
-    box.__h = h;
-    const y = window.scrollY;
-    box.innerHTML = h;
-    /* چیدمان خود کاربر (ترتیب، اندازه، کاشی‌های ادغام‌شده) همان لحظه، نه ۶۰ms بعد — پیش‌تر اول ترتیب پیش‌فرض دیده می‌شد */
-    try{ window.hmDashEnh && window.hmDashEnh(); }catch(e){}
-    requestAnimationFrame(() => { try{ h3SegInk(); }catch(e){} });
-    /* حرکت ورود فقط بار اول؛ رسیدن داده‌های بعدی (چند موج پشت هم)
-       صفحه را بی‌حرکت به‌روز می‌کند — پیش‌تر هر بار همهٔ کاشی‌ها از نو
-       بالا می‌آمدند و صفحهٔ اول چند بار پشت هم چشمک می‌زد. */
-    /* اسکلتِ پیش از رسیدن داده بی‌حرکت؛ حرکت ورود فقط با اولین محتوای واقعی */
-    const hasData = !!(homeAt || (tasksAll || []).length || (adminAll || []).length);
+    /* حرکت ورود فقط با اولین محتوای واقعی؛ رسیدن داده‌های بعدی (چند موج پشت هم) صفحه را بی‌حرکت به‌روز می‌کند */
+    const hasData = !!(homeAt || (tasksAll || []).length || (adminAll || []).length), y = window.scrollY;
     /* تا دادهٔ تازه برسد، آخرین صفحهٔ خانهٔ همین کاربر بی‌درنگ نشان داده می‌شود */
-    if(first && !hasData){ homeWho = ''; box.__skel = true;
-      try{ const c = JSON.parse(localStorage.getItem('siteLogM.homeCache.v1') || 'null'); if(c && c.v === HOME_CV && c.u === nameKey(me) && c.h && (c.pj || 'p1') === (localStorage.getItem('siteLogM.project.v1') || 'p1')){ box.innerHTML = c.h; box.__h = ''; try{ window.hmDashEnh && window.hmDashEnh(); }catch(e){} } }catch(e){} return; }
+    if(first && !hasData){ homeWho = ''; box.__skel = true; let c = null; try{ c = JSON.parse(localStorage.getItem('siteLogM.homeCache.v1') || 'null'); }catch(e){}
+      if(c && c.v === HOME_CV && c.u === nameKey(me) && c.h && (c.pj || 'p1') === (localStorage.getItem('siteLogM.project.v1') || 'p1')) box.innerHTML = c.h; else hmtPaint(); return; }
+    hmtPaint();
     if(hasData){ clearTimeout(homeRender.__cs); homeRender.__cs = setTimeout(() => { try{ const hh = box.innerHTML; if(hh.length < 400000) localStorage.setItem('siteLogM.homeCache.v1', JSON.stringify({v: HOME_CV, u: nameKey(me), pj: localStorage.getItem('siteLogM.project.v1') || 'p1', h: hh, at: Date.now()})); }catch(e){} }, 1500); }
     /* خانهٔ نگه‌داشته از قبل دیده شده: نه محو و ظاهر شدن دوباره، نه شمارش اعداد از صفر (عددها همان‌جا عوض می‌شوند) */
-    if(first && box.__skel){ box.__skel = false; window.__h3CntDone = 1; return; }
-    if(first){ moIn(box, 'up'); h3Count(box); }
+    if(first && box.__skel){ box.__skel = false; return; }
+    if(first) moIn(box, 'up');
     if(!first && Math.abs(window.scrollY - y) > 2) window.scrollTo({top: y});
   }
   window.homeRender = homeRender;
@@ -202,54 +172,21 @@
     scan();
   })();
 
-  /* انتخاب زبانه‌های دیدنی کنار «کارهای امروز من» */
-  document.getElementById('homeView').addEventListener('change', e => { const c = e.target.closest && e.target.closest('[data-tqtab]'); if(!c) return;
-    const H = tqTabOff(), k = c.dataset.tqtab; if(c.checked) H.delete(k); else H.add(k);
-    try{ localStorage.setItem(TQ_TB_K(), JSON.stringify(Array.from(H))); }catch(er){}
-    if(H.has(tqSt.tab)) tqSt.tab = 'kb';
-    tqRepaint(); });
   /* ---- کلیک‌ها ---- */
   document.getElementById('homeView').addEventListener('click', e => {
     const back = () => { try{ pushNavBack('خانه', () => switchTab('home')); }catch(err){} };
-    if(e.target.closest('.ava.person, [data-person]') && !e.target.closest('.hm-row, .hd-p')) return;
-    const tg = e.target.closest('[data-tqgo]');
-    if(tg){ e.preventDefault(); e.stopPropagation(); const f = tqGo[+tg.dataset.tqgo]; try{ if(f) f(); }catch(err){ console.warn(err); } return; }
-    const tq = e.target.closest('[data-tqt],[data-tqmore],[data-tqcat],[data-tqcfg],[data-tqall]');
-    if(tq){ e.preventDefault(); e.stopPropagation(); tqClick(tq); return; }
-    if(e.target.closest('.tq-lp')) return;
-    if(tqSt.cfg){ tqSt.cfg = false; tqRepaint(); }
-    const w = e.target.closest('[data-hmw],[data-hmm]');
-    if(w){
-      e.preventDefault(); e.stopPropagation();
-      const x = w.dataset.hmm != null ? homeMineList[+w.dataset.hmm] : homeWorkList[+w.dataset.hmw];
-      if(!x) return;
-      if(x.goto && x.goto.id){ back(); gotoAdminItem(x.goto.kind, x.goto.id, x.goto.who); return; }
-      if(x.cat === 'missing' && x.forMe && tabOk('write')){ homeWrite('crew'); return; }
-      openDeck(); return;
-    }
+    if(e.target.closest('.ava.person, [data-person], [data-pav]')) return;
+    if(e.target.closest('.hmt') && hmtClick(e)){ e.preventDefault(); e.stopPropagation(); return; }
     const dd = e.target.closest('[data-hmday]');
     if(dd){ e.stopPropagation(); homeOpenDay(dd.dataset.hmday || ''); return; }
     const cat = e.target.closest('[data-hmcat]');
     if(cat){ homeToCat(cat.dataset.hmcat); return; }
     const pr = e.target.closest('[data-hmprc]');
     if(pr){ try{ prcState.q = pr.dataset.hmprc; prcState.f = 'all'; }catch(err){} homeWrite('prc', 'list'); return; }
-    const hp = e.target.closest('.hd-p');
-    if(hp){ e.stopPropagation(); return; }
     const v = e.target.closest('[data-hmv]');
     if(v){ const [k, r] = v.dataset.hmv.split('|'); homeOpenView(k, r); return; }
-    const wc = e.target.closest('[data-h3wc]');
-    if(wc){ e.stopPropagation(); homeWkCat = wc.dataset.h3wc; homeWkPick = true; try{ homeRender(); }catch(err){} return; }
     const kt = e.target.closest('[data-h3k],[data-h3rep],[data-h3msg],[data-h3ab],[data-h3leave],[data-h3act]');
     if(kt){ e.stopPropagation(); h3Dispatch(kt); return; }
-    const qt = e.target.closest('[data-h3qt]');
-    if(qt){ e.stopPropagation(); const sec0 = qt.closest('.h3-q'); const on = !sec0.classList.contains('open'); sec0.classList.toggle('open', on); qt.setAttribute('aria-expanded', on);
-      try{ localStorage.setItem('siteLogM.hq.open', on ? '1' : '0'); }catch(err){} const box = document.getElementById('homeView'); if(box) box.__h = ''; return; }
-    const hmo = e.target.closest('[data-h3more]'); if(hmo){ const L = hmo.parentElement; const on = L.classList.toggle('all'); try{ const S = window.__h3more || (window.__h3more = new Set()); on ? S.add(L.dataset.h3mk) : S.delete(L.dataset.h3mk); }catch(err){} const n = L.querySelectorAll(':scope > .h3-c.x').length; hmo.querySelector('span').textContent = on ? 'بستن' : toFa(n) + ' مورد دیگر'; return; }
-    const hpk = e.target.closest('[data-h3help]'); if(hpk){ e.stopPropagation(); helpOpen(hpk.dataset.h3help); return; }
-    const hm2 = e.target.closest('[data-h3qmore]'); if(hm2){ e.stopPropagation(); const sec1 = hm2.closest('.h3-q'); const all = !sec1.classList.contains('all'); sec1.classList.toggle('all', all); hm2.firstChild.textContent = all ? 'کارهای اصلی ' : 'همهٔ کارها '; return; }
-    if(e.target.closest('.h3-qsrch')){ e.stopPropagation(); return; }
-    const hq = e.target.closest('[data-h3q]');
-    if(hq){ e.stopPropagation(); const x = homeQuickList[+hq.dataset.h3q]; if(x && x.run){ back(); x.run(); } return; }
     const hg = e.target.closest('[data-h3go]');
     if(hg){ e.stopPropagation(); const [m, sub] = hg.dataset.h3go.split('|'); back();
       if(m === 'prc'){ try{ prcState.q = ''; prcState.f = 'open'; }catch(err){} }

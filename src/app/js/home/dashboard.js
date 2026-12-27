@@ -1,7 +1,6 @@
   /* ====== نمای مدیریتی خانه: چند نمودار کوچک ======
      رنگ‌ها از پالت سنجیده (نسخهٔ روشن و تیره جدا)؛ هر نوع سند همان رنگ کاشی‌اش در «اسناد» را دارد.
      هر نشانه با برچسب و عدد کنارش است تا معنا فقط به رنگ نباشد؛ با نگه داشتن موس عدد دقیق دیده می‌شود. */
-  const HD_KIND_SLOT = {statement: 1, contract: 2, letter: 3, minute: 4, design: 5};
   /* نیروی هفت روز اخیر برای داشبورد: یک بار در هر ۱۰ دقیقه، فقط ستون‌های لازم */
   const HM_WK = {at: 0, busy: false, d: null};
   function hmWeek(){
@@ -33,29 +32,11 @@
     fin: () => hmWide() && tabOk('admin') && hmCapX('home.fin'),
     site: () => hmWide() && tabOk('view') && hmSite() && hmCapX('home.site')};
   window.hmG = hmG;
-  /* نقطهٔ فعال = کارتی که وسطش به وسط ردیف نزدیک‌تر است (مستقل از پهنای کارت و فاصله؛ در RTL هم درست)؛ تعداد نقطه‌ها = تعداد کارت‌های دیده‌شده */
-  window.hd4DotsSync = function(g, rebuild){ const dw = g && g.parentElement && g.parentElement.querySelector(':scope > .hd4-dots'); if(!dw) return;
-    const C = Array.from(g.children).filter(c => c.offsetWidth > 0);
-    if(dw.children.length !== C.length) dw.innerHTML = C.map(() => '<i></i>').join('');
-    const gr = g.getBoundingClientRect(), mid = gr.left + gr.width / 2; let bi = 0, bd = 1e9;
-    /* لبه‌ها: ابتدای ردیف = اولی، انتهای ردیف = آخری */
-    const max = g.scrollWidth - g.clientWidth, sl = Math.abs(g.scrollLeft);
-    if(max > 0 && sl >= max - 4) bi = C.length - 1; else if(sl > 4) C.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if(d < bd){ bd = d; bi = i; } });
-    Array.from(dw.children).forEach((d, j) => d.classList.toggle('on', j === bi)); };
-  document.addEventListener('click', e => { const d = e.target.closest && e.target.closest('.hd4-dots > i'); if(!d) return; const dw = d.parentElement, g = dw.parentElement && dw.parentElement.querySelector(':scope > .hd4-g, :scope > .hdb-g'); if(!g) return;
-    const C = Array.from(g.children).filter(c => c.offsetWidth > 0), c = C[Array.from(dw.children).indexOf(d)]; if(c) c.scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'}); });
-  document.addEventListener('scroll', e => { const g = e.target; if(!g || !g.classList || !g.classList.contains('hdb-g')) return;
-    if(g.__dq) return; g.__dq = requestAnimationFrame(() => { g.__dq = 0; window.hd4DotsSync(g); }); }, true);
-
-  /* ====== نوار شاخص‌های پروژه (خانهٔ دسکتاپ) ======
-     چهار کاشی هم‌قد: عدد اصلی + یک نمودار کوچک کنار آن (حلقه، نوار تفکیکی، ستون ماهانه، خط هفت روز).
-     جزئیات بیشتر در «داشبورد پروژه» زیر کارت است؛ اینجا فقط یک نگاه سریع. هر نشانه راهنمای شناور دارد. */
-
   /* ====== انتخاب نمودارهای داشبورد ======
      هر مدیر خودش انتخاب می‌کند چه ببیند (روی همین دستگاه/کاربر)؛ ادمین پیش‌فرض پروژه را برای همه تعیین می‌کند
      (lists «ماژول‌های پروژه» شناسهٔ dash). انتخاب شخصی بر پیش‌فرض ادمین مقدم است و «بازگشت به پیش‌فرض» دارد. */
-  const DASH_W = [['pg', 'پیشرفت فیزیکی', 'کاشی'], ['tk', 'فعالیت‌ها', 'کاشی'], ['dc', 'اسناد در جریان', 'کاشی'], ['pr', 'خرید باز', 'کاشی'],
-                  ['hr', 'نیروی کارگاه · روند ۳۰ روز', 'نمودار'], ['fn', 'مطالبات پیمانکاران', 'نمودار'], ['fl', 'گردش صورت وضعیت‌ها', 'نمودار'], ['pp', 'تیم پروژه و ذی‌نفعان', 'نمودار']];
+  const DASH_W = [['tk', 'کارهای در جریان', 'کارگاه امروز'], ['hr', 'نیروی کارگاه، روند ۳۰ روز', 'کارگاه امروز'], ['pr', 'خریدهای باز', 'کارگاه امروز'],
+                  ['pg', 'منحنی پیشرفت، رشته‌ها و نقطه‌های مهم', 'پروژه'], ['fn', 'طلب پیمانکاران', 'پروژه'], ['fl', 'گردش صورت وضعیت‌ها', 'پروژه'], ['dc', 'سندهای بحرانی', 'پروژه']];
   const dashPk = () => { let id = ''; try{ id = pjHdrId(); }catch(e){} return id || 'x'; };
   const dashUk = () => 'siteLogM.dashOff.' + dashPk() + '.' + (activeUserName() || '');
   const DASH = {def: null, at: 0, busy: false};
@@ -75,9 +56,9 @@
   window.dashPick = function(){
     let isA = false; try{ isA = isAdminUser(); }catch(e){}
     const off = dashOffSet(); let mine = null; try{ mine = JSON.parse(localStorage.getItem(dashUk()) || 'null'); }catch(e){}
-    const m = fxModal('dashM', 'نمودارهای داشبورد', 'انتخاب کنید در «نمای پروژه» چه ببینید.' + (isA ? ' به‌عنوان ادمین می‌توانید همین را پیش‌فرض همهٔ کاربران پروژه کنید.' : ''), '', false);
+    const m = fxModal('dashM', 'نمودارهای خانه', 'انتخاب کنید در زبانه‌های «کارگاه امروز» و «پروژه» چه ببینید.' + (isA ? ' به‌عنوان ادمین می‌توانید همین را پیش‌فرض همهٔ کاربران پروژه کنید.' : ''), '', false);
     const B = m.querySelector('.fx-bd');
-    const paint = () => { uiView(B, ['کاشی', 'نمودار'].map(g => '<section class="dsh-g"><h4>' + (g === 'کاشی' ? 'کاشی‌های بالا' : 'نمودارها') + '</h4>'
+    const paint = () => { uiView(B, ['کارگاه امروز', 'پروژه'].map(g => '<section class="dsh-g"><h4>' + g + '</h4>'
         + DASH_W.filter(w => w[2] === g).map(([k, t]) => '<label class="dsh-r' + (off.has(k) ? '' : ' on') + '"><span>' + t + '</span><input type="checkbox" data-dshk="' + k + '"' + (off.has(k) ? '' : ' checked') + '><i class="dsh-sw" aria-hidden="true"></i></label>').join('') + '</section>').join('')
       + '<div class="dsh-f">' + (mine ? '<button type="button" class="mini" data-dshreset="1">بازگشت به پیش‌فرض پروژه</button>' : '<small>' + (DASH.def && DASH.def.length ? 'اکنون پیش‌فرض ادمین را می‌بینید' : '') + '</small>') + '<span>'
       + (isA ? '<button type="button" class="mini" data-dshall="1">ذخیره برای همهٔ کاربران</button>' : '') + '<button type="button" class="mini go" data-dshsave="1">ذخیره</button></span></div>'); };
@@ -85,55 +66,14 @@
     B.onchange = e => { const c = e.target.closest('[data-dshk]'); if(!c) return; c.checked ? off.delete(c.dataset.dshk) : off.add(c.dataset.dshk); paint(); };
     B.onclick = async e => {
       if(e.target.closest('[data-dshreset]')){ try{ localStorage.removeItem(dashUk()); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} return; }
-      if(e.target.closest('[data-dshsave]')){ try{ localStorage.setItem(dashUk(), JSON.stringify(Array.from(off))); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('داشبورد ذخیره شد'); }catch(er){} return; }
+      if(e.target.closest('[data-dshsave]')){ try{ localStorage.setItem(dashUk(), JSON.stringify(Array.from(off))); }catch(er){} m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('نمودارهای خانه ذخیره شد'); }catch(er){} return; }
       const al = e.target.closest('[data-dshall]'); if(al){ al.disabled = true;
         try{ await fxPut('ماژول‌های پروژه', 'dash', {off: Array.from(off), by: activeUserName(), at: Date.now()}); }catch(er){ al.disabled = false; showDialog('warn', 'ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); return; }
         DASH.def = Array.from(off); try{ localStorage.setItem('siteLogM.dashDef.' + dashPk(), JSON.stringify(DASH.def)); localStorage.removeItem(dashUk()); }catch(er){}
-        m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('پیش‌فرض داشبورد برای همه ذخیره شد'); }catch(er){} }
+        m.remove(); try{ homeSoon(); }catch(er){} try{ shrToast('پیش‌فرض نمودارها برای همه ذخیره شد'); }catch(er){} }
     };
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dshpick]'); if(!b) return; e.preventDefault(); e.stopPropagation(); window.dashPick(); }, true);
-  function hzKpis(day, dDate, adm, tk, prc){
-    const TL = [], pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-    const OFF = dashOffSet();
-    const tile = (cls, ic, l, big, unit, sub, viz, attr, side) => OFF.has(cls.split(' ')[0].slice(2)) ? 0 : TL.push('<div class="hzk-t ' + cls + (side ? ' sd' : '') + '" ' + attr + ' role="button" tabindex="0"><div class="hzk-x"><span class="hzk-l"><i class="ict xs">' + (HM_I[ic] || '') + '</i>' + l + '</span>'
-      + '<b class="hzk-v">' + big + (unit ? '<small>' + unit + '</small>' : '') + '</b><span class="hzk-s">' + (sub || '&nbsp;') + '</span>' + (side ? '' : '<div class="hzk-z">' + viz + '</div>') + '</div>' + (side ? '<div class="hzk-z">' + viz + '</div>' : '') + '</div>');
-    /* پیشرفت فیزیکی: میانگین تخصص‌ها + سه تخصص اصلی */
-    try{ const S0 = window.hmG && (window.hmG.site() || window.hmG.tasks()) ? pgSkills() : []; if(S0.length){ const A = S0.map(x => [x, Math.round(pgSkillPct(x))]), avg = Math.round(A.reduce((t, x) => t + x[1], 0) / A.length);
-      tile('k-pg', 'chart', 'پیشرفت فیزیکی', toFa(avg) + '٪', '', toFa(A.length) + ' تخصص · ' + toFa(A.filter(x => x[1] >= 100).length) + ' تمام‌شده',
-        '<div class="hzk-pgs">' + A.sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => '<span data-tip="' + hdbTip(x[0], [['پیشرفت', toFa(x[1]) + '٪', 'g']]) + '"><u>' + esc(x[0]) + '</u><i><b style="width:' + Math.min(100, x[1]) + '%"></b></i><em>' + toFa(x[1]) + '٪</em></span>').join('') + '</div>', 'data-hzgo="view:pc"'); } }catch(e){}
-    /* فعالیت‌ها */
-    if(window.hmG.tasks() && (tasksAll || []).length){
-      const S = {done: 0, doing: 0, todo: 0, late: 0};
-      (tasksAll || []).forEach(r => { if(!r || r.__adm || !pick(r,T.id)) return; const sd = String(pick(r,T.side) || '').trim(); if(sd === 'فعالیت عمومی' || sd === 'کار اداری') return;
-        let st = 'none'; try{ st = taskStatus(r).cls; }catch(e){} if(st === 'done'){ S.done++; return; } const d = daysSince(pick(r,T.due)); if(d != null && d > 0) S.late++; else if(st === 'doing') S.doing++; else S.todo++; });
-      const tot = S.done + S.doing + S.todo + S.late;
-      if(tot){
-        const seg = [['done', 'انجام‌شده', S.done], ['doing', 'در حال انجام', S.doing], ['todo', 'شروع‌نشده', S.todo], ['late', 'عقب از موعد', S.late]];
-        let off = 25; const gap = seg.filter(x => x[2]).length > 1 ? 2 : 0;
-        const arcs = seg.filter(x => x[2]).map(([k, l, n]) => { const L = n / tot * 100, a = '<circle class="k-' + k + '" r="15.9155" cx="18" cy="18" stroke-dasharray="' + Math.max(0.01, L - gap).toFixed(2) + ' ' + (100 - Math.max(0.01, L - gap)).toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"></circle>'; off -= L; return a; }).join('');
-        tile('k-tk', 'task', 'فعالیت‌ها', '<span data-cnt="' + (tot - S.done) + '">' + toFa(tot - S.done) + '</span>', 'باز', S.late ? '<em class="bad">' + toFa(S.late) + ' عقب از موعد</em>' : '<em class="ok">همه در موعد</em>',
-          '<div class="hzk-ring" data-tip="' + hdbTip('فعالیت‌ها · ' + toFa(tot), seg.map(([k, l, n]) => [l, toFa(n), 'k-' + k])) + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" r="15.9155" cx="18" cy="18"></circle>' + arcs + '</svg><span>' + toFa(pct(S.done, tot)) + '٪</span></div>', 'data-hm="tasks"', true);
-      }
-    }
-    /* اسناد در جریان */
-    if(window.hmG.docs() && adm && (adminAll || []).length){
-      const L = HM_KINDS.map(x => ({k: x.k, t: x.t, n: (adm[x.k] || {}).n || 0, hot: (adm[x.k] || {}).hot || 0}));
-      const all = L.reduce((t, x) => t + x.n, 0), hot = hmAllAlerts() ? L.reduce((t, x) => t + x.hot, 0) : 0;
-      tile('k-dc', 'doc', 'اسناد در جریان', '<span data-cnt="' + all + '">' + toFa(all) + '</span>', 'سند', hot ? '<em class="bad">' + toFa(hot) + ' بحرانی</em>' : '<em class="ok">بدون مورد بحرانی</em>',
-        '<div class="hzk-seg">' + L.filter(x => x.n).map(x => '<i class="s' + HD_KIND_SLOT[x.k] + '" style="flex:' + x.n + '" data-hmcat="' + x.k + '" data-tip="' + hdbTip(x.t, [['در جریان', toFa(x.n), 's' + HD_KIND_SLOT[x.k]]].concat(x.hot && hot ? [['بحرانی', toFa(x.hot), '']] : [])) + '"></i>').join('') + '</div>'
-        + '<div class="hzk-sl">' + L.filter(x => x.n).map(x => '<span><i class="s' + HD_KIND_SLOT[x.k] + '"></i>' + x.t + ' ' + toFa(x.n) + '</span>').join('') + '</div>', 'data-hm="admin"');
-    }
-    /* خرید باز */
-    /* خالی (بی درخواست باز) نمایش داده نمی‌شود */
-    if(prc && hmCan('write.prc') && (prc.open || 0)){
-      const ph = hmAllAlerts() ? (prc.hot || 0) : 0, op = prc.open || 0;
-      tile('k-pr' + (op ? '' : ' is-zero'), 'prc', 'خرید باز', '<span data-cnt="' + op + '">' + toFa(op) + '</span>', 'درخواست', ph ? '<em class="bad">' + toFa(ph) + ' بحرانی</em>' : (op ? '<em class="ok">بدون مورد بحرانی</em>' : '<em>خرید بازی نیست</em>'),
-        (op ? '' : '<!--') + '<div class="hzk-two" data-tip="' + hdbTip('خرید', [['جاری', toFa(op - ph), 'a'], ['بحرانی', toFa(ph), 'r']]) + '"><i class="a" style="flex:' + Math.max(1, op - ph) + '"></i>' + (ph ? '<i class="bd" style="flex:' + ph + '"></i>' : '') + '</div>' + (op ? '' : '-->'), 'data-hm="prcList"');
-    }
-    if(!TL.length) return '';
-    return '<div class="hzk n' + TL.length + '">' + TL.join('') + '<div class="hdb-tt" hidden></div></div>';
-  }
   const PJ_HUES = [205, 168, 248, 282, 24, 336, 142, 190];
   const PJ_HUE_SET = [[212, 'آبی'], [196, 'فیروزه‌ای'], [168, 'سبزآبی'], [142, 'سبز'], [96, 'زیتونی'], [42, 'کهربایی'], [24, 'نارنجی'], [4, 'شرابی'], [336, 'گلبهی'], [282, 'بنفش'], [248, 'نیلی'], [220, 'سرمه‌ای']];
   /* رنگ غالب عکس: پیکسل‌های پررنگ و نه خیلی تیره/روشن وزن بیشتری دارند */
@@ -146,25 +86,6 @@
   function pjHue(id){ try{ const p = PJ.all && PJ.all.get(id); if(p && p.hue !== undefined && p.hue !== null && p.hue !== '' && isFinite(+p.hue)) return +p.hue; }catch(e){} let h = 0; String(id || '').split('').forEach(c => { h = (h * 7 + c.charCodeAt(0)) % 997; }); return PJ_HUES[h % PJ_HUES.length]; }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pjhs]'); if(!b) return;
     e.preventDefault(); if(b.dataset.pjhs !== PJ.cur) pjSwitch(b.dataset.pjhs); else b.closest('.pj4')?.querySelector('[data-pjopen]')?.click(); });
-  /* شمارش اعداد هنگام ورود (فقط بار اول) */
-  function h3Count(box){
-    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    /* فقط یک بار در هر باز شدن صفحه؛ زیر پردهٔ آغاز یا در ساخت دوبارهٔ خانه (رسیدن داده‌های تازه) اعداد از صفر نمی‌شمارند */
-    if(window.__h3CntDone || document.getElementById('pmBoot')){ window.__h3CntDone = 1; return; }
-    window.__h3CntDone = 1;
-    box.querySelectorAll('[data-cnt]').forEach(el => {
-      const to = +el.dataset.cnt || 0; if(to < 2) return;
-      const t0 = performance.now(), dur = 700 + Math.min(500, to * 8);
-      const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = toFa(Math.round(to * e)); if(k < 1) requestAnimationFrame(step); };
-      el.textContent = toFa(0); requestAnimationFrame(step);
-    });
-  }
-  /* خانهٔ دسکتاپ: سرآیند تمیز (خوش‌آمد، تاریخ و پروژه در یک خط، دکمه‌ها کنارش)، نوار فوری‌ترین کار،
-     و دو تابلوی هم‌شکل «کارهای من» و «پروژه» با شاخص‌های یکسان؛ همان ویژگی‌های کلیک خانه */
-
-  /* ====== داشبورد پروژه (خانهٔ دسکتاپ) ======
-     چهار پنل: روند نیروی ۳۰ روز (امانی/پیمانی، ناحیهٔ انباشته با خط‌کش و راهنما)، پیمانکاران پرکار (نفر-روز)،
-     مطالبات هر پیمانکار (پرداخت‌شده/مانده) و قیف گردش صورت وضعیت‌ها. هر نشانه راهنمای شناور دارد. */
   /* خواندن همهٔ ردیف‌ها صفحه‌به‌صفحه (سرور حداکثر ۱۰۰۰ ردیف در هر درخواست می‌دهد)، تازه‌ترین اول */
   async function supaAllPages(q){ const out = []; for(let off = 0, pg = 0; pg < 60; pg++, off += 1000){ const L = await supaFetch(q + '&order=date_fa.desc,id.desc&limit=1000&offset=' + off, {prefer: 'return=representation'}) || []; out.push(...L); if(L.length < 1000) break; } return out; }
   window.supaAllPages = supaAllPages;
@@ -321,160 +242,27 @@
     try{ if(b.dataset.hdbv) localStorage.setItem(HDB_VK, b.dataset.hdbv); else localStorage.setItem(HDB_SK, b.dataset.hdbsp); }catch(er){}
     const card = b.closest('.hdb2'); try{ const h = hdbArea(hdbData() || {days: [], ctr: []}); if(h){ const t = document.createElement('div'); t.innerHTML = h; card.innerHTML = t.firstElementChild.innerHTML; } }catch(er){} }, true);
   function hdbDebt(){
-    let A = []; try{ A = (adminAll || []).filter(a => a.kind === 'statement' && a.row && !admCancelled(a.row)); }catch(e){ return ''; }
-    if(!A.length) return '';
+    let A = []; try{ A = (adminAll || []).filter(a => a.kind === 'statement' && a.row && !admCancelled(a.row)); }catch(e){ return null; }
+    if(!A.length) return null;
     const M = new Map(); A.forEach(a => { const r = a.row, p = String(pick(r,AD.sParty) || '').trim() || 'بی‌طرف'; const amt = moneyNum(pick(r,AD.sAmount)) || 0, pd = Math.min(amt, paidOf(r) || 0); const o = M.get(p) || {p, a: 0, d: 0}; o.a += amt; o.d += pd; M.set(p, o); });
-    const L = Array.from(M.values()).filter(o => o.a > 0 && !isAmani(o.p)).sort((x, y) => (y.a - y.d) - (x.a - x.d)).slice(0, 5); if(!L.length) return '';
+    const L = Array.from(M.values()).filter(o => o.a > 0 && !isAmani(o.p)).sort((x, y) => (y.a - y.d) - (x.a - x.d)).slice(0, 5); if(!L.length) return null;
     const max = Math.max(...L.map(o => o.a)), totA = L.reduce((t, o) => t + o.a, 0), totD = L.reduce((t, o) => t + o.d, 0);
-    return '<div class="hdb-p" data-rcopen="1"><div class="hdb-h"><div><u>مطالبات پیمانکاران</u><b>' + esc(arToman(totA - totD)) + ' <small>تومان مانده</small></b></div>'
-      + '<div class="hdb-lg"><span><i class="g"></i>پرداخت‌شده ' + toFa(Math.round(totD / Math.max(1, totA) * 100)) + '٪</span><span><i class="r"></i>مانده</span></div></div><div class="hdb-bl">'
+    return {left: totA - totD, pc: Math.round(totD / Math.max(1, totA) * 100), h: '<div class="hdb-bl">'
       + L.map(o => '<div class="hdb-br" data-tip="' + hdbTip(o.p, [['صورت وضعیت‌شده', arToman(o.a) + ' تومان', ''], ['پرداخت‌شده', arToman(o.d) + ' تومان', 'g'], ['مانده', arToman(o.a - o.d) + ' تومان', 'r']]) + '"><span class="hdb-bn">' + avatarHtml(o.p, 'xs', true) + '<b title="' + esc(o.p) + '">' + esc(o.p) + '</b></span>'
-        + '<span class="hdb-bt st" style="--w:' + (o.a / max * 100).toFixed(1) + '%"><i class="g" style="width:' + (o.d / o.a * 100).toFixed(1) + '%"></i><i class="r" style="width:' + ((o.a - o.d) / o.a * 100).toFixed(1) + '%"></i></span><em>' + esc(arToman(o.a - o.d)) + '</em></div>').join('')
-      + '</div></div>';
+        + '<span class="hdb-bt st" style="--w:' + (o.a / max * 100).toFixed(1) + '%"><i class="g" style="width:' + (o.d / o.a * 100).toFixed(1) + '%"></i><i class="r" style="width:' + ((o.a - o.d) / o.a * 100).toFixed(1) + '%"></i></span><em>' + esc(arToman(o.a - o.d)) + '</em></div>').join('') + '</div>'};
   }
   function hdbFunnel(){
-    let A = []; try{ A = (adminAll || []).filter(a => a.kind === 'statement' && a.row && !admCancelled(a.row)); }catch(e){ return ''; }
-    if(!A.length) return '';
+    let A = []; try{ A = (adminAll || []).filter(a => a.kind === 'statement' && a.row && !admCancelled(a.row)); }catch(e){ return null; }
+    if(!A.length) return null;
     const G = [['در حال تنظیم', [RV_DRAFT]], ['بررسی داخلی', ['بررسی داخلی', 'رد داخلی']], ['تأیید داخلی', ['تأیید داخلی']], ['نزد پیمانکار/کارفرما', ['بررسی پیمانکار', 'تأیید پیمانکار', 'رد پیمانکار', 'بررسی کارفرما', 'رد کارفرما']], ['تأیید کارفرما', ['تایید شده']], ['پرداخت شده', [RV_PAID]]];
     const cnt = G.map(([t, ks]) => [t, A.filter(a => ks.indexOf(String(pick(a.row,AD.review) || RV_DRAFT)) !== -1).length]);
     const max = Math.max(1, ...cnt.map(c => c[1]));
-    return '<div class="hdb-p" data-hzgo="adm:statement"><div class="hdb-h"><div><u>گردش صورت وضعیت‌ها</u><b>' + toFa(A.length) + '<small>صورت وضعیت</small></b></div></div><div class="hdb-fn">'
-      + cnt.map(([t, n], i) => '<div class="hdb-fr" style="--i:' + i + '" data-tip="' + hdbTip(t, [['تعداد', toFa(n), 'a'], ['سهم', toFa(Math.round(n / A.length * 100)) + '٪', '']]) + '"><span>' + t + '</span><span class="hdb-ft2"><i style="width:' + Math.max(n ? 3 : 0, n / max * 100).toFixed(1) + '%"></i></span><b>' + toFa(n) + '</b></div>').join('')
-      + '</div></div>';
+    return {n: A.length, h: '<div class="hdb-fn">'
+      + cnt.map(([t, n], i) => '<div class="hdb-fr" style="--i:' + i + '" data-tip="' + hdbTip(t, [['تعداد', toFa(n), 'a'], ['سهم', toFa(Math.round(n / A.length * 100)) + '٪', '']]) + '"><span>' + t + '</span><span class="hdb-ft2"><i style="width:' + Math.max(n ? 3 : 0, n / max * 100).toFixed(1) + '%"></i></span><b>' + toFa(n) + '</b></div>').join('') + '</div>'};
   }
-  /* ====== تیم پروژه: شاخص‌ها + نمودار ترکیب تیم + جدول افراد با نوار پیشرفت ======
-     گروه‌ها به ترتیب چارت (مدیریت اول)؛ افراد بی‌سمت جدا و آخر. گزارش روزانه فقط وقتی بخش کارگاه روشن است. */
-  function hdbTeam(){
-    let P = []; try{ P = (peopleRows || []).filter(p => p && p.name && p.active !== false && !p.pending); }catch(e){ return ''; }
-    if(!P.length) return '';
-    let site = true; try{ site = hmSite(); }catch(e){}
-    const side = {}; (window.OG_SIDES_T || []).forEach(([k, t]) => { side[k] = t; });
-    const info = n => { try{ return window.ogPersonInfo ? window.ogPersonInfo(n) : null; }catch(e){ return null; } };
-    const ordOf = I => { try{ return I && I.pos ? (window.ogOrdOf ? window.ogOrdOf(I.pos) : 0) : 99999; }catch(e){ return 99999; } };
-    const rlOf = n => { try{ return String(roleOf(n) || '').trim(); }catch(e){ return ''; } };
-    const gm = new Map();
-    P.forEach(p => { const I = info(p.name), rl = rlOf(p.name); let g, o;
-      if(!rl || rl === '—'){ g = 'بدون سمت در این پروژه'; o = 1e9; }
-      else if(I && I.pos){ const ext = I.side && I.side !== 'pm'; g = ext ? (side[I.side] || 'طرف بیرونی') : (I.pos.dept || I.pos.n); o = ordOf(I) + (ext ? 5000 : 0); }
-      else { const L0 = (function(){ try{ return levelOf(p.name); }catch(e){ return 3; } })(); g = L0 === 1 || L0 === 2 ? 'مدیریت' : 'تیم پروژه'; o = L0 <= 2 ? -1 : 4000; }
-      if(!gm.has(g)) gm.set(g, {o, L: []}); const e = gm.get(g); e.o = Math.min(e.o, o); e.L.push({p, o}); });
-    const groups = Array.from(gm.entries()).sort((a, b2) => a[1].o - b2[1].o).map(([t, e]) => [t, e.L.sort((x, y) => x.o - y.o).map(x => x.p)]);
-    let S = new Map(); try{ teamStatsOf(P.map(p => p.name)).forEach(x => S.set(nameKey(x.n), x)); }catch(e){}
-    const V = Array.from(S.values());
-    const sent = V.filter(x => x.rep === 'ok').length, need = V.filter(x => x.rep === 'ok' || x.rep === 'no').length;
-    const lateT = V.reduce((a, x) => a + (x.late || 0), 0), openT = V.reduce((a, x) => a + (x.open || 0), 0), allT = V.reduce((a, x) => a + (x.all || 0), 0), doneT = V.reduce((a, x) => a + (x.done || 0), 0);
-    const pct = allT ? Math.round(doneT / allT * 100) : 0;
-    const COL = 'blue amber green violet clay gold indigo teal rose'.split(' ').map(icS);
-    const comp = groups.map(([t, L], i) => '<i style="flex:' + L.length + ' 1 0;background:' + (t === 'بدون سمت در این پروژه' ? 'var(--line)' : COL[i % COL.length]) + '" data-tip="' + hdbTip(t, [['نفر', toFa(L.length), 'a']]) + '"></i>').join('');
-    const REP = {ok: ['ok', 'گزارش ✓'], no: ['bad', 'بی‌گزارش'], lv: ['vio', 'مرخصی'], ex: ['mut', 'معاف'], na: ['', '']};
-    /* هر نفر یک خط فشرده — عکس، نام و سمت، نوار پیشرفت، باز/دیرکرد؛ وضعیت گزارش امروز نقطهٔ کوچک روی عکس */
-    const row3 = (p, c) => { const x = S.get(nameKey(p.name)) || {}, rl = rlOf(p.name), r = site ? (REP[x.rep] || REP.na) : REP.na, d = x.all ? Math.round(x.done / x.all * 100) : 0;
-      return '<div class="tm-r3" data-tmp="' + esc(p.name) + '" role="button" tabindex="0"><span class="tm-a3">' + avatarHtml(p.name, 'xs', true) + (r[1] ? '<i class="tm-d3 ' + r[0] + '" title="' + r[1] + '"></i>' : '') + '</span>'
-        + '<span class="tm-n3"><b>' + esc(String(p.name).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</b><small>' + esc(rl && rl !== '—' ? rl : 'بی‌سمت') + '</small></span>'
-        + (allT ? '<span class="tm-p3" title="' + toFa(d) + '٪ انجام‌شده"><i style="width:' + d + '%;background:' + c + '"></i></span><em class="tm-o3">' + toFa(x.open || 0) + '</em><em class="tm-l3' + (x.late ? ' bad' : '') + '">' + (x.late ? toFa(x.late) : '—') + '</em>' : '') + '</div>'; };
-    
-    return '<div class="hdb-p hdb-team tm2"><div class="hdb-h"><div><u>تیم پروژه</u><b>' + toFa(P.length) + '<small>نفر</small></b></div>'
-      + sumBar([site && need && [toFa(sent) + '<small>از ' + toFa(need) + '</small>', 'گزارش امروز', need - sent ? toFa(need - sent) + ' نفر ثبت نکرده‌اند' : 'همه ثبت کرده‌اند', need - sent ? 'bad' : 'ok'], allT && [toFa(pct) + '٪', 'پیشرفت کارها', toFa(doneT) + ' از ' + toFa(allT)],
-        allT && [toFa(openT), 'کار باز', 'نزد ' + toFa(V.filter(x => x.open).length) + ' نفر'], allT && [toFa(lateT), 'دیرکرد', '', 'bad']]) + '<button type="button" class="mini" data-tmopen="">گزارش کامل تیم</button></div>'
-      + (groups.length > 1 ? '<div class="tm-comp"><div class="tm-bar">' + comp + '</div><div class="tm-lg">' + groups.map(([t, L], i) => '<span><i style="background:' + (t === 'بدون سمت در این پروژه' ? 'var(--line)' : COL[i % COL.length]) + '"></i>' + esc(t) + ' <b>' + toFa(L.length) + '</b></span>').join('') + '</div></div>' : '')
-      + '<div class="tm-gs3">' + groups.map(([t, L], i) => { const c = t === 'بدون سمت در این پروژه' ? '#9aa3ad' : COL[i % COL.length];
-          return '<section class="tm-g3" style="--gc:' + c + '"><h5><i></i>' + esc(t) + '<em>' + toFa(L.length) + '</em>' + (allT ? '<span class="tm-hh3"><u>باز</u><u>دیرکرد</u></span>' : '') + '</h5>' + L.slice(0, 5).map(p => row3(p, c)).join('') + (L.length > 5 ? '<button type="button" class="tm-more" data-tmopen="">+ ' + toFa(L.length - 5) + ' نفر دیگر</button>' : '') + '</section>'; }).join('') + '</div></div>';
-  }
-  /* ترتیب پنل‌ها: هر کاربر با کشیدن جابه‌جا می‌کند (روی همین دستگاه) */
-  const dashOrdK = () => 'siteLogM.dashOrd.' + dashPk() + '.' + (activeUserName() || '');
-  const dashOrd = () => { try{ return JSON.parse(localStorage.getItem(dashOrdK()) || '[]') || []; }catch(e){ return []; } };
-  const dashTag = (k, h) => h ? h.replace('<div class="hdb-p', '<div draggable="true" data-dk="' + k + '" class="hdb-p') : '';
-  function hdbHtml(X){
-    let ok = false; try{ ok = hmDashOk(); }catch(e){} if(!ok) return '';
-    const OFF = dashOffSet();
-    const D = hdbData(), P = [];
-    try{ if(hmG.site() && !OFF.has('hr')) P.push(['hr', D && D.days.length ? hdbArea(D) : '<div class="hdb-p hdb-wide hdb-sk"><div class="hdb-h"><div><u>روند نیروی کارگاه · ۳۰ روز</u><b>…</b></div></div><div class="hdb-plot"></div></div>']); }catch(e){}
-    try{ if(hmG.fin() && !OFF.has('fn')) P.push(['fn', hdbDebt()]); if(hmG.docs() && !OFF.has('fl')) P.push(['fl', hdbFunnel()]); }catch(e){}
-    try{ if(hmWide() && !OFF.has('pp')) P.push(['pp', hdbTeam()]); }catch(e){}
-    (X || []).forEach(x => P.push(x));
-    const ord = dashOrd(); const pos = k => { const i = ord.indexOf(k); return i === -1 ? 99 : i; };
-    const L = P.filter(x => x[1]).map((x, i) => [x[0], x[1], i]).sort((a, b) => (pos(a[0]) - pos(b[0])) || (a[2] - b[2]));
-    if(!L.length) return '';
-    return '<div class="hdb hdb-in"><div class="hdb-g n' + L.length + '" data-dkbox="1">' + L.map(x => dashTag(x[0], x[1])).join('') + '</div>' + (L.length > 1 ? '<div class="hd4-dots" aria-hidden="true">' + L.map((x, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '') + '<div class="hdb-tt" hidden></div></div>';
-  }
-  /* کشیدن و رها کردن پنل‌ها برای جابه‌جایی */
-  (function(){
-    let drag = null;
-    document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('[data-dk]'); if(!c) return; drag = c; c.classList.add('dk-drag'); try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.dk); }catch(er){} });
-    document.addEventListener('dragover', e => { if(!drag) return; const c = e.target.closest && e.target.closest('[data-dk]'); if(!c || c === drag || c.parentElement !== drag.parentElement) return; e.preventDefault();
-      const r = c.getBoundingClientRect(), after = (e.clientY - r.top) > r.height / 2 || ((e.clientY - r.top) > r.height * .25 && (getComputedStyle(c).direction === 'rtl' ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2));
-      c.parentElement.insertBefore(drag, after ? c.nextSibling : c); });
-    document.addEventListener('dragend', () => { if(!drag) return; const box = drag.parentElement; drag.classList.remove('dk-drag'); drag = null; window.__dkDragAt = Date.now();
-      try{ localStorage.setItem(dashOrdK() + (box.classList.contains('hzk') ? '.hz' : ''), JSON.stringify(Array.from(box.querySelectorAll(':scope > [data-dk]')).map(x => x.dataset.dk))); }catch(e){} });
-  })();
-  /* همهٔ کاشی‌ها و نمودارهای «نمای پروژه» جابه‌جاشدنی و بزرگ/کوچک‌شدنی (دسکتاپ)
-     شبکهٔ ۱۲ ستونی؛ هر کارت یک دستگیرهٔ گوشه دارد — کشیدن = تغییر پهنا (چسبیده به ستون‌ها)، دوبار زدن = اندازهٔ بعدی؛ برای هر کاربر روی همین دستگاه */
-  /* بعد از کشیدن، کلیکِ رهاشدن روی نمودار صفحهٔ دیگری باز نکند */
-  document.addEventListener('click', e => { if(window.__dkDragAt && Date.now() - window.__dkDragAt < 400 && e.target.closest && e.target.closest('#homeView [data-dk]')){ e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('#homeView [data-dk]'); if(c){ document.querySelectorAll('#homeView .dk-drag').forEach(x => { if(x !== c) x.classList.remove('dk-drag'); }); } }, true);
-  const dashSzK = () => 'siteLogM.dashSz.' + dashPk() + '.' + (activeUserName() || '');
-  const dashSz = () => { try{ return JSON.parse(localStorage.getItem(dashSzK()) || '{}') || {}; }catch(e){ return {}; } };
-  const DSZ_STEPS = [3, 4, 6, 8, 12];
-  /* پیش‌فرض و کمینهٔ هر پنل */
-  /* چیدمان پیش‌فرض: ردیف ۱ کاشی‌ها + گردش صورت وضعیت؛ ردیف ۲ نیروی کارگاه + مطالبات؛ ردیف ۳ تیم (تمام‌عرض؛ میان‌برها به زبانهٔ کارتابل رفت) */
-  const DSZ_DEF = {hr: 8, fn: 4, fl: 4, pp: 12, qk: 4}, DSZ_MIN = {hr: 4, pp: 6, fn: 3, fl: 3, qk: 3};
-  const hzkN = el => el.parentElement ? el.parentElement.querySelectorAll(':scope > .hzk-t').length : 0;
-  const dszMin = el => DSZ_MIN[el.dataset.dk] || (el.classList.contains('hzk-t') ? 3 : 3);
-  const dszDef = el => (el.dataset.dk === 'fl' && hzkN(el) >= 3) ? 3 : DSZ_DEF[el.dataset.dk] || (el.classList.contains('hdb-wide') ? 8 : el.classList.contains('hzk-t') ? (hzkN(el) >= 3 ? 3 : 4) : 4);
-  const dszOn = () => window.matchMedia && matchMedia('(min-width:1100px)').matches;
-  window.hmDashEnh = () => dashEnhance();
-  function dashEnhance(){
-    const H = document.getElementById('homeView'); if(!H) return;
-    const SZ = dashSz();
-    /* کاشی‌های بالای «نمای پروژه» به همان شبکهٔ نمودارها می‌روند تا همه نسبت به هم جابه‌جا شوند؛
-       روی گوشی کاشی‌ها شبکهٔ دوستونهٔ خودشان بالای اسلایدر نمودارها می‌مانند (هر کاشی یک اسلاید تمام‌عرض نشود) */
-    if(dszOn()) H.querySelectorAll('.hzk').forEach(hz => { const sec = hz.closest('.hz') || hz.parentElement; const g = sec && sec.querySelector('.hdb-g'); if(!g) return;
-      const tiles = Array.from(hz.querySelectorAll(':scope > .hzk-t')); if(!tiles.length) return;
-      tiles.reverse().forEach(t => { const k = Array.from(t.classList).find(c => /^k-/.test(c)); if(k){ t.dataset.dk = 'hz:' + k; t.setAttribute('draggable', 'true'); } g.insertBefore(t, g.firstChild); });
-      hz.classList.add('dsz-merged'); g.dataset.dszOrd = ''; });
-    H.querySelectorAll('.hdb-g, .hzk').forEach(box => {
-      const hz = box.classList.contains('hzk');
-      box.classList.add('dsz-g');
-      Array.from(box.children).forEach(el => {
-        if(hz && el.classList.contains('hzk-t') && !el.dataset.dk){ const k = Array.from(el.classList).find(c => /^k-/.test(c)); if(k){ el.dataset.dk = 'hz:' + k; el.setAttribute('draggable', 'true'); } }
-        const k = el.dataset.dk; if(!k) return;
-        el.style.setProperty('--dsz', Math.max(dszMin(el), Math.min(12, +SZ[k] || dszDef(el))));
-        if(!el.querySelector(':scope > .dsz-h')) el.insertAdjacentHTML('beforeend', '<button type="button" class="dsz-h" data-dsz aria-label="تغییر اندازه — بکشید یا دو بار بزنید" title="تغییر اندازه: بکشید، یا دو بار بزنید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 20 4 15M15 20 4 9"/></svg></button>');
-      });
-      if(!box.dataset.dszOrd){ box.dataset.dszOrd = '1';
-        let ord = []; try{ ord = JSON.parse(localStorage.getItem(dashOrdK() + (hz ? '.hz' : '')) || '[]') || []; }catch(e){}
-        if(ord.length){ const pos = k => { const i = ord.indexOf(k); return i === -1 ? 99 : i; };
-          Array.from(box.querySelectorAll(':scope > [data-dk]')).sort((a, b) => pos(a.dataset.dk) - pos(b.dataset.dk)).forEach(x => box.appendChild(x)); } }
-    });
-  }
-  (function(){
-    let t = 0; const run = () => { clearTimeout(t); t = setTimeout(() => { try{ dashEnhance(); }catch(e){} }, 60); };
-    const watch = () => { const H = document.getElementById('homeView'); if(!H){ setTimeout(watch, 800); return; } new MutationObserver(run).observe(H, {childList: true, subtree: true}); run(); };
-    watch();
-    const save = el => { const SZ = dashSz(); SZ[el.dataset.dk] = +getComputedStyle(el).getPropertyValue('--dsz') || dszDef(el); try{ localStorage.setItem(dashSzK(), JSON.stringify(SZ)); }catch(e){} };
-    /* دو بار زدن: اندازهٔ بعدی */
-    document.addEventListener('dblclick', e => { const h = e.target.closest && e.target.closest('[data-dsz]'); if(!h || !dszOn()) return; e.preventDefault(); e.stopPropagation();
-      const el = h.parentElement, cur = +getComputedStyle(el).getPropertyValue('--dsz') || dszDef(el); const i = DSZ_STEPS.findIndex(v => v > cur);
-      dszKeep(el, () => el.style.setProperty('--dsz', Math.max(dszMin(el), i === -1 ? DSZ_STEPS[0] : DSZ_STEPS[i]))); save(el); }, true);
-    document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('[data-dsz]'); if(h){ e.preventDefault(); e.stopPropagation(); } }, true);
-    /* با تغییر اندازه، کارت‌ها در شبکه جابه‌جا می‌شوند و صفحه «جای دیگری» می‌رفت؛ حالا همان کارت زیر دست ثابت می‌ماند */
-    const dszKeep = (el, fn) => { const t0 = el.getBoundingClientRect().top; const sa = document.documentElement.style.overflowAnchor; document.documentElement.style.overflowAnchor = 'none';
-      fn(); const t1 = el.getBoundingClientRect().top; if(Math.abs(t1 - t0) > 1) window.scrollBy(0, t1 - t0); document.documentElement.style.overflowAnchor = sa; };
-    /* کشیدن دستگیره: پهنا به نزدیک‌ترین ستون */
-    let R = null;
-    document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('[data-dsz]'); if(!h || !dszOn()) return; e.preventDefault(); e.stopPropagation();
-      const el = h.parentElement, box = el.parentElement, br = box.getBoundingClientRect(), gap = parseFloat(getComputedStyle(box).columnGap) || 12;
-      R = {el, x: e.clientX, w: el.getBoundingClientRect().width, col: (br.width - gap * 11) / 12, gap, rtl: getComputedStyle(box).direction === 'rtl', id: e.pointerId};
-      el.classList.add('dsz-on'); try{ h.setPointerCapture(e.pointerId); }catch(er){} }, true);
-    document.addEventListener('pointermove', e => { if(!R || e.pointerId !== R.id) return; e.preventDefault();
-      const dx = R.rtl ? R.x - e.clientX : e.clientX - R.x, w = R.w + dx;
-      const n = Math.max(dszMin(R.el), Math.min(12, Math.round((w + R.gap) / (R.col + R.gap)))); if(String(n) !== R.el.style.getPropertyValue('--dsz').trim()) dszKeep(R.el, () => R.el.style.setProperty('--dsz', n)); }, {passive: false});
-    const up = e => { if(!R || e.pointerId !== R.id) return; R.el.classList.remove('dsz-on'); save(R.el); R = null; };
-    document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-  })();
   /* راهنمای شناور نمودارها */
   document.addEventListener('mousemove', e => {
-    const box = e.target.closest && e.target.closest('.hdb, .hzk'); if(!box) return;
+    const box = e.target.closest && e.target.closest('.hmt-g'); if(!box) return;
     const tt = box.querySelector('.hdb-tt'); const z = e.target.closest('[data-tip]');
     box.querySelectorAll('.hdb-cross.on').forEach(c => { if(!z || !z.parentElement.contains(c)) c.classList.remove('on'); });
     if(!z){ tt.hidden = true; return; }
@@ -484,7 +272,7 @@
     if(x + tt.offsetWidth > br.width) x = e.clientX - br.left - tt.offsetWidth - 14; tt.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     if(z.dataset.x){ const c = z.parentElement.querySelector('.hdb-cross'); if(c){ c.style.left = z.dataset.x + '%'; c.classList.add('on'); } }
   });
-  document.addEventListener('mouseleave', e => { const t = e.target; if(t && t.classList && (t.classList.contains('hdb') || t.classList.contains('hzk'))){ const tt = t.querySelector('.hdb-tt'); if(tt) tt.hidden = true; } }, true);
+  document.addEventListener('mouseleave', e => { const t = e.target; if(t && t.classList && t.classList.contains('hmt-g')){ const tt = t.querySelector('.hdb-tt'); if(tt) tt.hidden = true; } }, true);
   /* سربرگ ساده و نفتی تیرهٔ خانه: وضعیت و تاریخ، نام پروژه، روز چندم از مدت قرارداد؛ «ثبت تازه» و کارتابل */
   /* یک عکس برای سربرگ همهٔ صفحه‌ها (خانه، میز کار، اسناد، گزارش‌ها). ۸۸۸: تازه‌ترین عکس کارگاه (گزارش روزانه یا گالری پیشرفت)
      با شرح خودش (پیمانکار و فعالیت، محل، تاریخ)؛ اگر عکسی ثبت نشده، عکس جلد پروژه. انتخاب روی دستگاه می‌ماند تا بار بعد بی‌درنگ همان بیاید. */
@@ -508,9 +296,7 @@
     if(heroT || !window.glHeroLoad) return; heroT = 1; let pre = ''; try{ pre = localStorage.getItem(HERO_K()) || ''; }catch(e){}
     setTimeout(() => { Promise.resolve().then(() => window.glHeroLoad()).then(() => { const P = h3HeroPick((function(){ try{ return pjCur() || {}; }catch(e){ return {}; } })()); if(!P) return;
         let now = ''; try{ now = localStorage.getItem(HERO_K()) || ''; }catch(e){} if(now === pre) return;
-        const vis = el => el && el.getClientRects().length, hv = document.getElementById('homeView');
-        if(vis(hv)){ hv.__h = ''; homeRender(); }
-        else{ const w = document.querySelector('#wsList .wh2'); if(vis(w)) wsPaint(); }
+        const w = document.querySelector('#wsList .wh2'); if(w && w.getClientRects().length) wsPaint();
         document.querySelectorAll('.pg-ph').forEach(el => { el.classList.remove('art'); el.innerHTML = P.h; const H = el.parentElement, old = H && H.querySelector('.pg-cap'); if(old) old.remove();
           const t = H && H.querySelector('.lr-tt'); if(t) t.insertAdjacentHTML('beforeend', h3HeroCap(P, 'pg-cap')); }); }).catch(() => {}); }, 1200);
   }
@@ -519,105 +305,6 @@
   /* شرح عکس سربرگ: نقطهٔ سبز و یک خط */
   const h3HeroCap = (P, cls) => P && P.cap ? '<div class="' + cls + '" title="' + esc(P.cap) + '"><i></i><span>' + esc(P.cap) + '</span></div>' : '';
   window.h3HeroCap = h3HeroCap;
-  /* «نمای پروژه» (نمودارها) فقط نمایش یا پنهان؛ انتخاب نمودارها در «الگوی خانه» */
-  const hzBandOff = () => { try{ return localStorage.getItem('siteLogM.hzBand.v1') === '0'; }catch(e){ return false; } };
-  const HZ_EYE = icon('eye');
-  const hzBandBtn = () => { const off = hzBandOff(); return '<button type="button" class="hz-dsh hz-btg" data-hzbtg="1" aria-pressed="' + !off + '" title="' + (off ? 'نمایش نمودارهای پروژه' : 'پنهان کردن نمودارهای پروژه') + '">' + HZ_EYE + '<span>' + (off ? 'نمایش' : 'پنهان کردن') + '</span></button>'; };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzbtg]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    const off = !hzBandOff(); try{ localStorage.setItem('siteLogM.hzBand.v1', off ? '0' : '1'); }catch(er){}
-    document.querySelectorAll('#homeView :is(.hz-band, .hz-mb)').forEach(x => x.classList.toggle('off', off));
-    document.querySelectorAll('#homeView [data-hzbtg]').forEach(x => { x.outerHTML = hzBandBtn(); });
-    const bx = document.getElementById('homeView'); if(bx) bx.__h = ''; }, true);
-  /* قاب بالای خانهٔ دسکتاپ: سلام و خلاصهٔ امروز، پروژه و پیشرفت زمانی، دکمه‌های اصلی، و کاشی‌های «کارهای امروز من»؛
-     بدنهٔ سفید صف کارها (tqBody) زیر همین قاب می‌چسبد. این تابع فقط سر قاب را باز می‌کند؛ h3DeskTop می‌بندد. */
-  function tqHead(pj, pjN, dl, sum){
-    let el = null, tot = null; try{ const a = pj.start && faToDate(normDate(pj.start)), b = pj.end && faToDate(normDate(pj.end));
-      if(a) el = Math.max(0, Math.round((Date.now() - a) / 864e5)); if(a && b && b > a) tot = Math.round((b - a) / 864e5); }catch(e){}
-    /* زمان پروژه به واحد ملموس (۸ سال و ۹ ماه، نه ۳۱۸۳ روز) */
-    let pr = '';
-    if(tot && el != null){ const pc = Math.max(0, Math.min(100, Math.round(el / tot * 100))), left = tot - el;
-      pr = '<span class="tq-pr"><span><b>' + faDur(Math.min(el, tot)) + '</b> از ' + faDur(tot) + '</span><span class="tq-bar"><i style="width:' + pc + '%"></i></span><span>' + (left >= 0 ? '<b>' + faDur(left) + '</b> مانده' : '<b>' + faDur(-left) + '</b> پس از موعد') + '</span></span>'; }
-    else if(el != null) pr = '<span class="tq-pr"><span><b>' + faDur(el) + '</b> از شروع پروژه</span></span>';
-    const SW = icon('arrows-left-right');
-    /* عکس اصلی پروژه کمرنگ پشت قاب؛ بی‌عکس، طرح خطی ساختمان */
-    /* ۸۸۷: همان یک عکس صفحه‌های دیگر، با شرحش */
-    let HP = null; try{ HP = h3HeroPick(pj); }catch(e){}
-    const phH = HP ? '<div class="tq-ph tqx-1" aria-hidden="true">' + HP.h + '</div>' : '';
-    return '<section class="tq h3-a' + (tqCtx.on ? ' tq-join' : '') + (phH ? ' has-ph' : '') + '" style="--i:0"><div class="tq-top">' + phH
-      + '<div class="tq-hd"><div class="tq-tx">'
-      +   '<div class="tq-mt">' + (pj.status ? '<b>' + esc(pj.status) + '</b>' : '') + '<span>' + esc(dl) + '</span></div>'
-      +   '<h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button></h1>'
-      +   (sum ? '<p class="tq-sum">' + sum + '</p>' : '') + h3HeroCap(HP, 'tq-cap') + '<div class="tq-row">' + pr + (window.wxHeroHtml ? window.wxHeroHtml() : '') + '</div></div></div>'
-      + (pjN > 1 ? '<div class="tq-ac"><button type="button" class="tq-hb ic" data-pjsw="1" aria-haspopup="true" title="تعویض پروژه · ' + toFa(pjN) + ' پروژه" aria-label="تعویض پروژه">' + SW + '</button></div>' : '')
-      + '</div>';
-  }
-  function h3DeskTop(work, tk, day, dDate, adm, prc){
-    const me = activeUserName();
-    let nm = ''; try{ nm = welcomeName() || me; }catch(e){ nm = me; }
-    
-    let pj = {}, pjN = 0; try{ pj = pjCur() || {}; pjN = pjMine().length; }catch(e){}
-    let pgA = null; try{ const S0 = pgSkills(); if(S0.length) pgA = Math.round(S0.reduce((t, x) => t + pgSkillPct(x), 0) / S0.length); }catch(e){}
-    const t0 = todayShamsi();
-    let dl = ''; try{ dl = faDateLong(t0) || toFa(t0); }catch(e){ dl = toFa(t0); }
-    const dots = '<i class="hm-dots"></i>';
-    const num = v => typeof v === 'number' ? '<b class="hdx-mv" data-cnt="' + v + '">' + toFa(v) + '</b>' : '<b class="hdx-mv">' + v + '</b>';
-    
-    /* کارتابل تأیید: همهٔ انواع (اسناد، جریمه، مرخصی، مجوز کار، ورود مصالح، چارت، انبار) */
-    const AP = (function(){ try{ return window.apvHome ? window.apvHome(4) : {n: 0, sub: '', html: ''}; }catch(e){ return {n: 0, sub: '', html: ''}; } })();
-    /* فوری‌ترین کار */
-    
-    const st = (v, l, sub, attr, hot) => '<button type="button" class="hz-s' + (hot ? ' hot' : '') + '" ' + attr + '><span class="hz-sb"><span class="hz-sl">' + l + '</span>' + num(v)
-      + '<span class="hz-ss">' + (sub || '&nbsp;') + '</span></span></button>';
-    /* هیروی دسکتاپ کاشی ندارد؛ خلاصهٔ یک‌خطی از همان صف «کارهای امروز من» */
-    const I = tqCtx.on ? tqGet() : [];
-    const nAct = I.filter(x => x.lane === 'act').length, nLate = I.filter(x => x.tab === 'late').length;
-    const sum = !tqCtx.on ? (tk ? (tk.mine ? toFa(tk.mine) + ' کار باز به نام شماست' + (tk.mineLate ? '، ' + toFa(tk.mineLate) + ' مورد عقب از موعد' : '') : 'کار بازی به نام شما نیست') : '')
-      : !tk && !I.length ? '' : (nAct ? 'امروز ' + toFa(nAct) + ' مورد منتظر اقدام شماست' : 'امروز چیزی منتظر اقدام شما نیست') + (nLate ? '؛ ' + toFa(nLate) + ' کار عقب از موعد' : '');
-    let band = '';
-    if(hmDashOk()){
-      const P = [];
-      if(hmG.site()) P.push(day && day.has ? st(day.tot, 'نفرات ' + (dDate === t0 ? 'امروز' : 'دیروز'), day.ctrN ? toFa(day.ctrN) + ' پیمانکار' : '', 'data-hmday="' + esc(dDate) + '"')
-        : st(day ? '—' : dots, 'نفرات کارگاه', day ? 'گزارشی نیست' : '', 'data-hmday="' + esc(dDate || '') + '"'));
-      if(hmG.tasks()) P.push(st(tk ? tk.open : dots, 'فعالیت باز', tk ? (tk.late ? '<i class="dn">' + toFa(tk.late) + ' عقب از موعد</i>' : 'همه در موعد') : '', 'data-hm="tasks"', tk && tk.late));
-      if(hmG.docs() && adm){ let n = 0, hot = 0; Object.keys(adm).forEach(k => { n += adm[k].n; hot += adm[k].hot; }); const ld = (adminAll || []).length;
-        P.push(st(ld ? n : dots, 'سند در جریان', ld ? (hot ? '<i class="dn">' + toFa(hot) + ' بحرانی</i>' : 'بدون مورد بحرانی') : '', 'data-hm="admin"', hot)); }
-      if(hmCan('write.prc') && hmMod('prc')){ const ph = prc && prc.hot; P.push(st(prc ? prc.open : dots, 'خرید باز', ph ? '<i class="dn">' + toFa(prc.hot) + ' بحرانی</i>' : (prc && !prc.open ? 'خرید بازی نیست' : 'درخواست‌های جاری'), 'data-hm="prcList"', ph)); }
-      let ch = ''; try{ ch = hzKpis(day, dDate, adm, tk, prc); }catch(e){ console.warn(e); }
-      band = '<div class="hz-band' + (hzBandOff() ? ' off' : '') + '"><div class="hz-bh"><b>نمای پروژه</b><small>' + esc(pj.name || '') + '</small>' + hzBandBtn() + '</div>'
-        /* شاخص‌هایی که نمودار خودشان را دارند تکرار نمی‌شوند */
-        /* ردیف اول نمودارها برداشته شود، ردیف عددهای قدیمی جایش نمی‌نشیند */
-        + (ch || '') + (function(){ /* «میان‌برها» همان زبانهٔ کارت کارتابل است؛ پایین خانه تکرار نمی‌شود */ let h = ''; try{ h = hdbHtml([]); }catch(e){} return h || ''; })() + '</div>';
-    }
-    function hzQk(){ /* میان‌برهای مدیریت — یک کارت در شبکهٔ «نمای پروژه» */
-            const Q = [];
-            const q = (go, k, t, attr) => Q.push('<button type="button" class="hz-q" ' + (attr || 'data-hzgo="' + go + '"') + '>' + secT(k, 'xs') + t + '</button>');
-            /* اقدام‌های مدیریتی اول: ابلاغ فعالیت، یادآور، جریمه */
-            try{ if(canSendGeneral()) q('', 'alert', 'ابلاغ فعالیت', 'data-h3k="gen"'); }catch(e){}
-            try{ if(canRemind()) q('', 'rem', 'یادآور', 'data-h3k="rem"'); }catch(e){}
-            try{ if(wrkFineApprover()){ const nf = (wrkPending || []).filter(isFineAny).length; q('', 'fine', 'جریمه' + (nf ? ' <em class="hz-qn">' + toFa(nf) + '</em>' : ''), 'data-h3k="fine"'); } }catch(e){}
-            try{ if(hmSite() && window.rcCanAny && rcCanAny()) q('', 'rc', 'بدهکاری‌ها و خروجی‌ها', 'data-rcopen="1"'); }catch(e){}
-            if(tabOk('tasks') && hmMod('la')) q('', 'la', 'برنامهٔ سه‌هفته‌ای', 'data-laopen="1"');
-            if(tabOk('view') && hmSite()) q('', 'v:daily', 'گزارش هفتگی کارفرما', 'data-wkrep="1"');
-            if(tabOk('admin') || tabOk('tasks')) q('', 'mtg', 'جلسهٔ هماهنگی', 'data-mtg="1"');
-            q('', 'fc', 'پیش‌بینی پروژه', 'data-fxgo="fc"');
-            if(tabOk('view') && hmSite()) q('', 'kpi', 'عملکرد پیمانکاران', 'data-regopen="kpi"');
-            if(hmMod('con')) q('', 'con', 'بتن و آزمایش', 'data-regopen="con"');
-            if(tabOk('view')){ if(hmSite()) q('view:daily', 'v:daily', 'گزارش روزانه'); q('view:pc', 'v:pc', 'کنترل پروژه'); q('view:cf', 'v:cf', 'گزارش مالی'); if(hmSite()) q('view:hr', 'v:hr', 'نیروی انسانی'); q('view:org', 'org', 'چارت سازمانی'); }
-            if(tabOk('admin')){ q('adm:statement', 'statement', 'صورت وضعیت‌ها'); q('adm:contract', 'contract', 'قراردادها'); }
-            if(tabOk('tasks')) q('ws:tasks', 'tasks', 'فعالیت‌ها');
-            /* فقط چند میان‌بر اول؛ بقیه با «بیشتر» */
-            const MX = 6; let all = false; try{ all = sessionStorage.getItem('siteLogM.hzqAll') === '1'; }catch(e){}
-            const more = Q.length > MX + 1;
-            return Q.length ? '<div class="hdb-p hdb-qk"><div class="hdb-h"><div><u>میان‌برها</u></div></div><div class="hz-qk hz-qk-b' + (all ? ' all' : '') + '">' + Q.map((h, i) => more && i >= MX ? h.replace('class="hz-q"', 'class="hz-q x"') : h).join('')
-              + (more ? '<button type="button" class="hz-q hz-qm" data-hzqmore="1"><span class="a">+ ' + toFa(Q.length - MX) + ' میان‌بر دیگر</span><span class="b">کمتر</span></button>' : '') + '</div></div>' : '';
-    }
-    
-    return tqHead(pj, pjN, dl, sum) + (window.__hlBandSep ? (h3DeskTop.__band = band, '') : band) + '\uE000tqb\uE000</section>';
-  }
-  /* «نمای پروژه» بلوک جدای چیدمان خانه: خوش‌آمد آن را نگه می‌دارد و بلوک band نشانش می‌دهد */
-  h3DeskTop.__band = '';
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzqmore]'); if(!b) return; e.preventDefault(); const w = b.closest('.hz-qk-b'); if(!w) return;
-    const on = w.classList.toggle('all'); try{ sessionStorage.setItem('siteLogM.hzqAll', on ? '1' : '0'); }catch(er){} });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const [t, k] = b.dataset.hzgo.split(':');
     try{

@@ -54,9 +54,7 @@
   ];
   let homeT = 0, homeBusy = null, homeAt = 0, homeWho = '', homeLastR = 0;
   const homeDays = {};          // تاریخ ← {rows, issues, machines, prev}
-  let homeWorkList = [];
   const homeKeep = {adm:null, tasks:null};
-  let homeWkCat = '', homeWkPick = false;
   const homeVisible = () => { const p = document.getElementById('panelHome'); return !!(p && !p.hidden); };
   /* بار اول، تا وقتی موج‌های داده می‌رسند، صفحه فقط یک بار (اسکلت) کشیده
      می‌شود و بعد یک بار کامل — نه چند بار پشت هم با جابه‌جایی کاشی‌ها
@@ -69,7 +67,7 @@
     homeT = setTimeout(() => {
       if(!homeVisible()) return;
       const box = document.getElementById('homeView');
-      if(homeBusy && !homeAt && box && box.__h && !((tasksAll || []).length || (adminAll || []).length)){
+      if(homeBusy && !homeAt && box && box.firstChild && !((tasksAll || []).length || (adminAll || []).length)){
         if(!homeFirstT0) homeFirstT0 = Date.now();
         if(Date.now() - homeFirstT0 < 2500){ homeSoon(); return; }
       }

@@ -1,5 +1,5 @@
   /* ====== کارتابل تأیید: هر چیزی که منتظر بررسی یا تأیید من است، یک‌جا ======
-     تنها منبع «منتظر من»: خانه (ستون «اقدام من»)، بالای میز کار، عدد کارتابل و پنجرهٔ کارتابل همه از همین فهرست می‌خوانند.
+     تنها منبع «منتظر من»: خانه (ستون «نوبت شما»)، بالای میز کار، عدد کارتابل و پنجرهٔ کارتابل همه از همین فهرست می‌خوانند.
      بررسی داخلی اسناد (صورت وضعیت، قرارداد، نامه)، جریمه‌ها، مرخصی‌ها، مجوز کار (HSE)، ورود مصالح (QC)،
      درخواست‌های جایگاه چارت. هر ردیف همان جایی را باز می‌کند که تأیید/رد آن‌جا انجام می‌شود. */
   /* موردهای باز دفترها پیش از آن‌که خود دفتر باز شود، تا «منتظر شما» از همان ورود درست باشد: یک درخواست، فقط وضعیت‌هایی که کار کسی مانده.
@@ -20,7 +20,7 @@
         const dn = reviewersDoneOf(r); if(dn instanceof Set && dn.has(mk)) return;
         const no = pick(r, AD[ADM_NO_KEYS[a.kind]] || []) || '', party = admParty(a.kind, r) || '';
         let dl = null; try{ dl = daysSince(rvStartOf(r, 'rvIS')); }catch(e){}
-        R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party}); });
+        R.push({t: (KIND_LABEL[a.kind] || '') + (no ? ' ' + noFa(no) : '') + (party ? ' — ' + party : ''), s: dl != null && dl > 0 ? faDur(dl) + ' منتظر' : 'تازه', hot: dl != null && dl > 7, go: () => gotoAdminItem(a.kind, pick(r,AD.id)), d: dl || 0, w: party, k: a.kind, id: String(pick(r,AD.id) || ''), row: r}); });
       R.sort((x, y) => y.d - x.d); add('doc', 'بررسی داخلی اسناد', secI('statement'), R); }catch(e){}
     try{ add('ib', 'مکاتبات', HM_I.ib, window.ibTqRows().inn.map(o => ({t: o.t, sub: [o.k, o.party].filter(Boolean).join(' · '), s: o.d ? faDur(o.d).split(' و ')[0] + ' منتظر' : 'تازه', hot: o.d > 7, d: o.d, w: o.by, fresh: !o.d, go: () => window.ibTrOpen(o.id)}))); }catch(e){}
     try{ if(wrkFineApprover()){ const F = (wrkPending || []).filter(isFineAny);
@@ -57,21 +57,3 @@
     const f = apvCache[+b.dataset.apvgo]; const m = document.getElementById('apvM'); if(m) m.hidden = true; try{ f && f(); }catch(err){} }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-apvopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); apvOpen(); }, true);
   window.apvOpen = apvOpen;
-  /* خانه: خلاصهٔ کارتابل تأیید (چند مورد اول هر نوع) */
-  window.apvHome = (max, G0) => { let G = G0 || []; if(!G0){ try{ G = apvItems(); }catch(e){} } const n = G.reduce((a, g) => a + g.rows.length, 0); if(!n) return {n: 0, sub: '', html: ''};
-    apvCache = []; const R = []; G.forEach(g => g.rows.forEach(r => R.push({g, r}))); R.sort((a, b) => (b.r.hot ? 1 : 0) - (a.r.hot ? 1 : 0));
-    /* کارت شیشه‌ای روی کادر تیره (هیروی خانهٔ گوشی و کارت «کارهای من» دسکتاپ): هر مورد یک ردیف کامل قابل لمس */
-    const CHK = icon('check-square');
-    const CHV = icon('caret-left');
-    const mx = max || 4, more = Math.max(0, R.length - mx);
-    const html = '<section class="apx"><div class="apx-h"><span class="apx-i">' + CHK + '<u>' + toFa(n) + '</u></span>'
-      + '<span class="apx-t"><b>کارتابل تأیید</b><small>' + toFa(n) + ' مورد منتظر تصمیم شما</small></span>'
-      + '<button type="button" class="apx-all" data-apvopen="1">همه' + CHV + '</button></div>'
-      + (G.length > 1 ? '<div class="apx-gs">' + G.map(g => '<span>' + (g.ic || '') + esc(g.t) + '<b>' + toFa(g.rows.length) + '</b></span>').join('') + '</div>' : '')
-      + '<div class="apx-l">' + R.slice(0, mx).map(({g, r}) => { const i = apvCache.push(r.go) - 1;
-          return '<button type="button" class="apx-r' + (r.hot ? ' hot' : '') + '" data-apvgo="' + i + '"><span class="apx-k">' + (g.ic || '') + '</span>'
-            + '<span class="apx-x"><b>' + esc(r.t) + '</b><small>' + esc(g.t) + '</small></span>'
-            + (r.s ? '<em class="apx-w">' + esc(r.s) + '</em>' : '') + '<span class="apx-go">' + CHV + '</span></button>'; }).join('')
-      + (more ? '<button type="button" class="apx-more" data-apvopen="1">' + toFa(more) + ' مورد دیگر</button>' : '')
-      + '</div></section>';
-    return {n, sub: G.map(g => toFa(g.rows.length) + ' ' + g.t).slice(0, 2).join('، '), html}; };

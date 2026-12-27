@@ -122,8 +122,8 @@
     if(acT < plT - 0.5){ const hit = pts.filter(p => p.pl <= acT + 0.01).pop(); if(hit) behind = Math.max(0, Math.round((today - hit.t) / GT_DAY)); }
     return {pts, plT, acT, behind, s0, e0, W, tot};
   }
-  function pcSvg(C, today){
-    const P = C.pts, w = 640, h = 230, l = 34, r = 12, t = 14, b = 26;
+  function pcSvg(C, today, w0){
+    const P = C.pts, w = w0 || 640, h = 230, l = 34, r = 12, t = 14, b = 26;
     const X = d => l + (w - l - r) * ((d - C.pts[0].t) / Math.max(1, (C.pts[P.length - 1].t - C.pts[0].t)));
     const Y = v => t + (h - t - b) * (1 - v / 100);
     /* محور زمان چپ‌به‌راست (مثل بقیهٔ نمودارهای زمانی سایت) */
@@ -153,13 +153,13 @@
   document.addEventListener('pointermove', e => {
     const svg = e.target.closest && e.target.closest('.pcs-svg'); if(!svg) return;
     let D = svg.__d; if(!D){ try{ D = svg.__d = JSON.parse(svg.dataset.pcs); }catch(err){ return; } }
-    const rc = svg.getBoundingClientRect(), vx = (e.clientX - rc.left) / rc.width * 640;
+    const rc = svg.getBoundingClientRect(), vx = (e.clientX - rc.left) / rc.width * svg.viewBox.baseVal.width;
     let best = D[0]; D.forEach(p => { if(Math.abs(p[3] - vx) < Math.abs(best[3] - vx)) best = p; });
     const xl = svg.querySelector('.pcs-x'); xl.setAttribute('x1', best[3]); xl.setAttribute('x2', best[3]); xl.setAttribute('visibility', 'visible');
     const tip = svg.parentNode.querySelector('.pcs-tip');
     tip.innerHTML = '<b>' + esc(best[0]) + '</b><span><i class="pl"></i>برنامه ' + toFa(best[1]) + '٪</span>' + (best[2] != null ? '<span><i class="ac"></i>واقعی ' + toFa(best[2]) + '٪</span>' : '');
     tip.hidden = false;
-    const px = best[3] / 640 * rc.width;
+    const px = best[3] / svg.viewBox.baseVal.width * rc.width;
     tip.style.left = Math.max(4, Math.min(rc.width - tip.offsetWidth - 4, px - tip.offsetWidth / 2)) + 'px';
   });
   document.addEventListener('pointerleave', e => {

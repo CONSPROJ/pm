@@ -118,7 +118,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
     /* «منتظر من» یک منبع دارد: کارتابل، میز کار و خانه یک عدد؛ مرحلهٔ پروژه از «وضعیت فعلی»؛ فرم مرخصی نوار دکمه نیست */
     { const r = await p.evaluate(async () => { document.querySelectorAll('.modal-bg').forEach(m => { m.hidden = true; });
         const wait = f => new Promise(z => { let n = 0; const t = setInterval(() => { const v = f(); if(v || ++n > 25){ clearInterval(t); z(v); } }, 200); });
-        const o = {}, n = apvCount(); switchTab('home'); await wait(() => document.querySelector('#homeView .tq-kb'));
+        const o = {}, n = apvCount(); switchTab('home'); await wait(() => document.querySelector('#homeView .hmt-kb'));
         o.home = await wait(() => { tqCtx.I = null; return tqGet().filter(x => x.lane === 'act' && x.tab === 'apv').length === apvCount(); });
         switchTab('tasks'); wsSet(''); o.desk = await wait(() => { const b = document.querySelector('#wsList .wh2-n[data-ws="apv"] b'); return apvCount() ? b && +toEn(b.textContent) === apvCount() : !b; }); o.n = n;
         o.nib = !document.querySelector('#wsList .wh2-n[data-ws="ib"]') || !apvItems().some(g => g.k === 'ib');

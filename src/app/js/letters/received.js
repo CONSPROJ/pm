@@ -30,8 +30,6 @@
   window.ibFresh = ibFresh;
   setInterval(() => { if(!document.hidden) ibFresh(); }, 120000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) ibFresh(); });
-  window.ibTrPending = () => { try{ return ibCanR() ? ib.list.filter(o => o.t === 'design' && o.st === 'q') : ib.list.filter(o => o.t === 'design' && o.st === 'q' && ibIn(o)); }catch(e){ return []; } };
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-ibtrq]')){ e.preventDefault(); try{ ib.tf = 'design'; window.umOpenIb(ibCanR() ? 'q' : 'in', ''); }catch(er){} } });
   const ibCanR = () => { try{ return canAny('inbox.review'); }catch(e){ return false; } };
   window.ibVisible = () => !!activeUserName();
   /* ترنسمیتال‌ها برای بخش اسناد (کنار فرم‌ها): بررسی‌کننده همه را می‌بیند، بقیه ارسالی خودشان و آنچه به آن‌ها رسیده */
@@ -55,9 +53,9 @@
   window.ibMineStat = () => { try{ const M = ib.list.filter(ibMine); return {all: M.length, q: M.filter(o => o.st === 'q').length, news: ibNews().length}; }catch(e){ return {all: 0, q: 0, news: 0}; } };
   /* مورد مستقیم: فرستنده گیرنده را تعیین کرده؛ در صف عمومی بررسی نمی‌آید */
   const ibIn = o => !!o.to && nameKey(o.to) === nameKey(activeUserName());
-  /* مکاتبات (غیر نقشه) منتظر من، برای نوار صف بررسی روی خانه */
+  /* منتظر من: ترانسمیتال‌ها و مکاتبات، برای نوار «اسناد من در پروژه» */
+  window.ibTrPending = () => { try{ return ibCanR() ? ib.list.filter(o => o.t === 'design' && o.st === 'q') : ib.list.filter(o => o.t === 'design' && o.st === 'q' && ibIn(o)); }catch(e){ return []; } };
   window.ibCorPending = () => { try{ return ib.list.filter(o => o.t !== 'design' && o.st === 'q' && ((ibCanR() && !o.to) || (ibIn(o) && !ibReadSet().has(o.id)))); }catch(e){ return []; } };
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-ibcorq]')){ e.preventDefault(); try{ ib.tf = ''; window.umOpenIb(ibCanR() ? 'q' : 'in', ''); }catch(er){} } });
   window.ibPending = () => (ibCanR() ? ib.list.filter(o => o.st === 'q' && !o.to).length : 0) + ib.list.filter(o => ibIn(o) && o.st === 'q' && !ibReadSet().has(o.id)).length;
   /* نشان روی دکمهٔ بالای صفحه: برای بررسی‌کننده موارد صف، برای فرستنده نتیجه‌های تازه‌ای که هنوز ندیده */
   const IB_SEEN = 'siteLogM.ibSeen.v1';
