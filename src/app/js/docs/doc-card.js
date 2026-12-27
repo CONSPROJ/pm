@@ -1,5 +1,5 @@
   /* ====== کارت سند: نما ======
-     اسکلت کارت از js/contractors/ctr-card.js. قلبش «مسیر سند» است: دست چه کسی بوده، چند روز از چند روز، و الان نزد کیست.
+     اسکلت کارت از js/contractors/ctr-card.js. قلبش «نمودار گردش» است (dhRoute در doc-history.js، همان که در فهرست و کارت‌های فعالیت هست): دست چه کسی بوده، چند روز از چند روز، و الان نزد کیست.
      نمای کلی با مرحله عوض می‌شود: پیش از ارسال، در گردش، پایان. داده: doc-card-data.js · ظاهر: css/684-doc-card.css
      ckdOpen(نوع، شناسه، زبانه) از همه‌جا کارت را باز می‌کند؛ ckdSync بعد از هر تغییر، کارت باز را درجا تازه می‌کند. */
   const ckdAt = (a, D) => ' data-' + a + '="' + esc(D.id) + '"', ckdBs = L => (L = L.filter(Boolean)).length ? '<span class="ckd-bs">' + L.join('') + '</span>' : '';
@@ -33,7 +33,9 @@
   const CKD_NX = {'بررسی داخلی': ['تأیید داخلی', 'رد داخلی'], 'بررسی پیمانکار': ['تأیید پیمانکار', 'رد پیمانکار'], 'بررسی کارفرما': ['تایید شده', 'رد کارفرما']};
   const ckdHold = D => D.ed || ckT(() => can('deck.editAny'), false) || ckT(() => { const s = avaSide(D.me), p = nameKey(extPartyOf(D.me) || ''); return D.rv === 'بررسی پیمانکار' ? !!p && String(admParty(D.k, D.r) || '').split(/[،,]/).some(v => nameKey(v.trim()) === p) : D.rv === 'بررسی کارفرما' && ['emp', 'cons', 'own'].includes(s); }, false);
   const ckdRes = (to, t, main) => ckBtn(t, ' data-ckdst="' + to + '"', main);
-  function ckdStep(D, to, b){ const V = {'وضعیت رسیدگی': to}; ckT(() => Object.assign(V, reviewStamp(D.k, D.r, to, ''))); ckT(() => Object.assign(V, stageSideValues(D.k, D.r, to))); return ckdPatch(D, V, b, /^رد/.test(to) ? 'برگردانده شد' : 'تأیید شد'); }
+  function ckdStep(D, to, b){ const V = {'وضعیت رسیدگی': to}; ckT(() => Object.assign(V, reviewStamp(D.k, D.r, to, ''))); ckT(() => Object.assign(V, stageSideValues(D.k, D.r, to))); return ckdPatch(D, V, b, /^رد/.test(to) ? 'برگردانده شد' : /^بررسی/.test(to) ? 'فرستاده شد' : 'تأیید شد'); }
+  /* بعد از تأیید داخلی یا تأیید پیمانکار، ارسال به طرف بعدی هم یک لمس است؛ گیرنده و موعد دیگر در منوی «گردش و مسئولین بررسی» */
+  const ckdTo = D => (!D.ed ? [] : D.rv === 'تأیید داخلی' ? [ckT(() => rvCtrOn(D.k, D.r), true) && ['بررسی پیمانکار', 'ارسال به پیمانکار'], ['بررسی کارفرما', 'ارسال به کارفرما']].filter(Boolean) : D.rv === 'تأیید پیمانکار' ? [['بررسی کارفرما', 'ارسال به کارفرما']] : []).filter(t => ckT(() => window.rvJumpOk(D.rv, t[0]), true));
 
   /* ---- حال سند در یک جمله و مهم‌ترین کار ---- */
   function ckdLead(D){
@@ -48,7 +50,7 @@
     if(k === 'statement' && x && x.k === 'pay') return ckeLead(D.paid > 0 && D.amt ? ckPc(D.paid / D.amt * 100) + ' پرداخت شد' : 'آمادهٔ پرداخت', (x.days ? toFa(x.days) + ' روز از تأیید' : 'امروز تأیید شد') + (l ? '، ' + red(toFa(l) + ' روز دیر') : ''), ckdBs([D.ed && ckBtn('ثبت پرداخت', ckdAt('pay', D), 1), l && ckdNudge(D, !D.ed)]));
     if(k === 'contract' && !x){ const E = D.E; return ckeLead(!E ? 'تأیید و ابلاغ شد' : E.done ? 'کار این قرارداد تمام شد' : E.over ? red(toFa(E.over) + ' روز از پایان گذشته') : E.left ? toFa(E.left) + ' روز تا پایان' : 'امروز پایان قرارداد است', E && E.over && E.pen && !E.done ? 'جریمهٔ تأخیر تا امروز ' + ckdTm(E.pen) : E && E.done ? ckDay(E.doneAt) : D.amt ? ckdTm(D.amt) : '', ckdBs([E && E.over && !E.done && D.ed && ckBtn('اعلام تکمیل', ckdAt('ctendack', D), 1)])); }
     const mine = x && x.k === 'i' && (x.names || []).some(n => nameKey(n) === nameKey(D.me)) && !(x.done || []).some(n => nameKey(n) === nameKey(D.me)), wait = /^تأیید /.test(D.rv), nx = CKD_NX[D.rv], ok = nx && ckdHold(D), rv = D.rv === 'بررسی داخلی' && (x && x.names || []).some(n => nameKey(n) === nameKey(D.me));
-    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ok && !mine && ckdRes(nx[0], 'تأیید', 1), (ok || rv) && nx && ckdRes(nx[1], 'برگرداندن'), !nx && ckdRf(D, wait ? 'فرستادن به مرحلهٔ بعد' : 'ثبت نتیجه', 1), ckdNudge(D, !mine && !ok && !rv)]));
+    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ok && !mine && ckdRes(nx[0], 'تأیید', 1), (ok || rv) && nx && ckdRes(nx[1], 'برگرداندن'), wait && ckdTo(D).map((t, i) => ckdRes(t[0], t[1], !i)).join(''), !nx && !wait && (D.ed && RJ_BACK[D.rv] ? ckdRes(RJ_BACK[D.rv], 'ارسال دوباره', 1) : ckdRf(D, 'ثبت نتیجه', 1)), ckdNudge(D, !mine && !ok && !rv)]));
   }
 
   /* ---- ستون کناری ---- */
@@ -87,11 +89,11 @@
   /* ---- نمای کلی ---- */
   function ckdAll(){
     const D = ckc.D, side = ckdSeen(D);
-    if(D.draft){ const n = D.need.filter(x => x[0]).length, SEQ = [['now', 'پیش‌نویس', n === D.need.length ? 'آماده' : toFa(D.need.length - n) + ' مورد مانده']].concat(D.R.filter(x => x.st === 'next').map(x => ['', x.work, x.k === 'i' ? toFa(DUE_LIM.rv) + ' روز' : x.k === 'c' ? toFa(DUE_LIM.emp) + ' روز' : '']));
-      return ckpG(ckdLead(D) + ckeStep(SEQ) + '<section>' + ckH('پیش از ارسال', toFa(n) + ' از ' + toFa(D.need.length)) + D.need.map(x => ckeChk([!!x[0], x[1], x[0] ? noFa(x[2]) : x[2] || 'ثبت نشده', x[3] === 'file' ? D.up && ['افزودن', ' data-ckcgo="files"'] : D.ed && ['ثبت', ' data-ckded']])).join('') + '</section>' + (ckT(() => dhCount(D.k, D.r).n, 0) > (D.k === 'contract' ? 0 : 1) ? dhTable(D) : '') + ckdNote(D) + ckdLast(D), ckdMoney(D) + ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side); }
-    if(D.k === 'design') return ckpG(ckdLead(D) + ckdRoute(D) + ckdRevs(D) + ckdNote(D) + ckdLast(D), ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side);
-    if(D.k === 'letter' || D.k === 'minute') return ckpG(ckdLead(D) + ckdRoute(D) + ckdNote(D) + ckdLast(D), ckdSpec(D) + ckdRelH(D, 4) + (D.k === 'minute' && !D.F.length ? '' : ckdFiles(D)) + side);
-    return ckpG(ckdLead(D) + ckdRoute(D) + dhTable(D) + ckdPaid(D, 3) + ckdNote(D) + ckdLast(D), ckdMoney(D) + ckdPayNeed(D) + ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side);
+    if(D.draft){ const n = D.need.filter(x => x[0]).length;
+      return ckpG(ckdLead(D) + dhRoute(D) + '<section>' + ckH('پیش از ارسال', toFa(n) + ' از ' + toFa(D.need.length)) + D.need.map(x => ckeChk([!!x[0], x[1], x[0] ? noFa(x[2]) : x[2] || 'ثبت نشده', x[3] === 'file' ? D.up && ['افزودن', ' data-ckcgo="files"'] : D.ed && ['ثبت', ' data-ckded']])).join('') + '</section>' + (ckT(() => dhCount(D.k, D.r).n, 0) > (D.k === 'contract' ? 0 : 1) ? dhTable(D) : '') + ckdNote(D) + ckdLast(D), ckdMoney(D) + ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side); }
+    if(D.k === 'design') return ckpG(ckdLead(D) + dhRoute(D) + ckdRevs(D) + ckdNote(D) + ckdLast(D), ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side);
+    if(D.k === 'letter' || D.k === 'minute') return ckpG(ckdLead(D) + dhRoute(D) + ckdNote(D) + ckdLast(D), ckdSpec(D) + ckdRelH(D, 4) + (D.k === 'minute' && !D.F.length ? '' : ckdFiles(D)) + side);
+    return ckpG(ckdLead(D) + dhRoute(D) + dhTable(D) + ckdPaid(D, 3) + ckdNote(D) + ckdLast(D), ckdMoney(D) + ckdPayNeed(D) + ckdSpec(D) + ckdRelH(D, 3) + ckdFiles(D) + side);
   }
 
   /* ---- رویژن‌های نقشه ---- */

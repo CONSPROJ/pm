@@ -133,11 +133,14 @@
   const dqlNo = (k, r) => { const n = String(pick(r, AD[DQL_NO[k]]) || '').trim(), dir = k === 'letter' ? ckT(() => ltrDirOf(r), '') : '';
     return '<span class="dql-no" title="' + esc((k === 'letter' ? 'نامهٔ ' + dir + (n ? '، ' : '') : '') + (n ? 'شمارهٔ ' + noFa(n) : 'بی‌شماره')) + '">' + (k === 'letter' ? icon(dir === 'دریافتی' ? 'arrow-down-left' : 'arrow-up-right') : '') + (n ? '<b>' + dqlCode(n) + '</b>' : DQL_0) + '</span>'; };
 
+  /* مهلت کنار شماره؛ فقط گوشی، برای دسته‌ای که جای ستون مهلتش مبلغ نشسته */
+  const dqlPd = x => (x.k === 'statement' || x.k === 'contract') && !x.I.done && x.I.left != null ? '<span class="pd' + (x.I.left < 0 ? ' r' : x.I.left < 3 ? ' w' : '') + '">' + dqlLeft(x.I.left) + '</span>' : '';
+
   function admFastRow(kind, r){
     const id = String(pick(r, AD.id) || ''), I = dqlInfo(kind, r), T = dqlTitle(kind, r, I), x = {k: kind, id, r, I}, un = kind === 'letter' && ckT(() => ltrUnread(r), false); if(kind === 'statement' && !I.done) ckT(() => stqEnsure());
     return '<div class="dql k-' + kind + (I.done ? ' done' : '') + (I.mine ? ' mine' : '') + (un ? ' unread' : '') + '" data-afr="' + esc(id) + '" data-id="' + esc(id) + '" data-afrkind="' + kind + '"><span class="dql-g">'
       + dqlNo(kind, r) + '<span class="dql-nm">' + (kind === 'minute' ? '' : dqlPic(T.party))
-      + '<button type="button" class="dql-t" title="' + esc(T.t) + '"><b>' + esc(T.t) + '</b>' + (T.sub.length || T.no ? '<small>' + (T.no ? '<span class="pn">' + T.no + '</span>' : '') + T.sub.map(x => '<span>' + x + '</span>').join('') + '</small>' : '') + '</button></span>'
+      + '<button type="button" class="dql-t" title="' + esc(T.t) + '"><b>' + esc(T.t) + '</b>' + (T.sub.length || T.no ? '<small>' + dqlPd(x) + (T.no ? '<span class="pn">' + T.no + '</span>' : '') + T.sub.map(x => '<span>' + x + '</span>').join('') + '</small>' : '') + '</button></span>'
       + DQL_COLS[kind].map(c => '<span class="dql-c ' + c[1] + '" data-th="' + c[0] + '">' + ckT(() => c[2](x), '') + '</span>').join('')
       + '</span></div><div class="dql-x" data-afrbody="' + esc(id) + '"></div>';
   }

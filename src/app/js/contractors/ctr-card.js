@@ -176,7 +176,7 @@
   /* آخرین عکس کارش، محو در کنار سرصفحه؛ با زدنش نمایشگر باز می‌شود. بی‌عکس، سرصفحه ساده می‌ماند */
   function ckPhoto(){ const bx = ckc.bg.querySelector('.ckc-ph'), x = ckc.C0 && ckc.C0.ph.find(p => !p.v && wsImgFull(p.a)); if(!bx || !x) return;
     bx.innerHTML = wsImgFull(x.a) + '<button type="button" data-fv="0" title="' + esc(x.z) + '">' + icon('camera') + '<span>' + ckc.kind.ph + '، ' + ckDay(x.d) + '</span></button>'; bx.dataset.fvl = x.a.full; bx.dataset.fvtitle = ckc.D.name; bx.classList.add('on'); }
-  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.kind.view[ckc.tab](), ckc.kind.pnt); if(ckc.kind.after) ckc.kind.after(b); if(ckc.host) ckc.host.paint(ckc); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
+  const ckPaint = how => { if(!ckc || !ckc.bg.isConnected) return; const b = ckc.bg.querySelector('.ckc-b'); uiPaint(b, ckc.host && ckc.host.view(ckc) || ckc.kind.view[ckc.tab](), ckc.kind.pnt); if(ckc.kind.after) ckc.kind.after(b); if(ckc.host) ckc.host.paint(ckc); if(how){ b.scrollTop = 0; moIn(b.firstElementChild, how); } };
   function ckTab(k){ if(!ckc || ckc.tab === k) return; const ix = x => ckc.kind.tabs.findIndex(t => t[0] === x), how = ix(k) > ix(ckc.tab) ? 'next' : 'prev'; ckc.tab = k;
     ckc.bg.querySelectorAll('[data-ckct]').forEach(b => { const on = b.dataset.ckct === k; b.setAttribute('aria-selected', on); if(on) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); }); ckPaint(how); }
   /* رفتن از کارت به جای دیگر: دکمهٔ «برگشت» همین کارت را دوباره باز می‌کند */
@@ -186,7 +186,7 @@
   /* پنجرهٔ دیگری روی bg باز است؟ */
   const ckUnder = bg => { const zi = x => +getComputedStyle(x).zIndex || 0; return Array.from(document.querySelectorAll('.modal-bg, .fv-bg')).some(x => x !== bg && !x.hidden && x.getClientRects().length && (zi(x) > zi(bg) || (zi(x) === zi(bg) && bg.compareDocumentPosition(x) & 4))); };
   /* ty: نوع کارت وقتی از پروندهٔ طرف نمی‌آید (شخص)
-     host: کارت به‌جای پنجرهٔ خودش در قاب دیگری می‌نشیند (میز رسیدگی): {el, close، leave برای رفتن به جای دیگر، paint پس از هر نقاشی، back وقتی پنجرهٔ رویی بسته شد} */
+     host: کارت به‌جای پنجرهٔ خودش در قاب دیگری می‌نشیند (میز رسیدگی): {el, close، leave برای رفتن به جای دیگر، view نمای خلاصهٔ خودش (خالی یعنی همان نمای کارت)، paint پس از هر نقاشی، back وقتی پنجرهٔ رویی بسته شد} */
   function ckcOpen(name, tab, ty, host){
     const kind = CKC_KIND[ty] || CKC_KIND[ckT(() => ctrTypeOf(name), '')] || CKC_KIND.ctr;
     const prev = ckc && (ckc.host ? ckc : ckc.prev), bg = host ? document.createElement('div') : moGone(document.createElement('div')); moDrop('ctProfModal'); if(ty) bg.dataset.ctk = ty;
