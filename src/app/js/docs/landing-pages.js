@@ -220,7 +220,7 @@
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
     if(!h){ h = document.createElement('section'); h.className = 'rvh'; pn.prepend(h); }
     h.style.setProperty('--gc', c);
-    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها">' + icon('caret-right') + '<span>همهٔ گزارش‌ها</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
+    h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها">' + icon('caret-right') + '<span>همهٔ گزارش‌ها</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'گزارش‌ها') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sm ? '<span class="rvh-s' + (x && x.s ? ' sub' : '') + '" title="' + esc(sm.textContent.trim()) + '">' + esc(sm.textContent.trim()) + '</span>' : '')
       + (x && x.s ? '<em class="rvh-h' + (x.hot ? ' hot' : x.ok ? ' ok' : '') + '"><i></i><span title="' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '">' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '</span></em>' : '') + '</span>'
@@ -286,7 +286,7 @@
     /* ۸۶۲ — مثل میز کار: اول سربرگ رنگی، بعد نوار دسته‌ها به شکل زبانه‌های پوشه‌ای چسبیده به کارت فهرست */
     const C = av.querySelector('#admCats'); if(C && h.nextElementSibling !== C) C.before(h); else if(!C && h.parentNode !== av) av.prepend(h);
     h.style.setProperty('--gc', c);
-    h.innerHTML = '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
+    h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'اسناد و دفتر فنی') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sub ? '<span class="rvh-s" title="' + esc(sub) + '">' + esc(sub) + '</span>' : '')
       + (S.length ? '<span class="dvh-st">' + S.map(x => '<button type="button" class="' + (x[2] && x[3] ? x[3] : '') + (fq === x[0] ? ' on' : '') + (x[2] ? '' : ' z') + '" data-dvf="' + x[0] + '" aria-pressed="' + (fq === x[0]) + '" title="' + esc(fq === x[0] ? 'برداشتن فیلتر «' + x[1] + '»' : 'فقط «' + x[1] + '»') + '"><b>' + toFa(x[2]) + '</b>' + esc(x[1]) + '</button>').join('') + '</span>' : '') + '</span>'

@@ -14,17 +14,13 @@
     admBarPaint();
     if(admHome.on){ admHeroPaint(); if(!was && box) moIn(box, 'back'); }
   }
-  /* همان نوار بالای میز کار، بالای فهرست دسته‌های اسناد (گوشی و حالت فهرست) */
+  /* همان نوار باریک خانه و میز کار، بالای فهرست دسته‌های اسناد (گوشی و حالت فهرست) */
   function admHeroPaint(){
-    const box = document.getElementById('adminView'), cats = document.getElementById('admCats'); if(!box || !cats || !window.pageHeroHtml) return;
-    const CH = {}; cats.querySelectorAll(':scope > .acat[data-admcat]').forEach(c => { const k = c.dataset.admcat; if(k === 'all') return; const b = c.querySelector('.acat-tx b'); CH[k] = {ic: secI(k), t: b ? b.textContent.trim() : k}; });
-    const top = window.pageHeroTop('a:', new Set(Object.keys(CH)), ['statement', 'contract', 'letter', 'minute', 'design'], 5);
-    const h = window.pageHeroHtml({key: 'docs', section: 'اسناد و دفتر فنی', tips: (window.PG_TIPS || {}).docs, chips: top.map(k => ({attr: 'data-admherocat="' + k + '"', ic: CH[k].ic, t: CH[k].t}))});
+    const box = document.getElementById('adminView'), cats = document.getElementById('admCats'); if(!box || !cats) return;
+    const h = pgStrip({t: 'اسناد', s: pgDay(), key: 'docs'});
     let el = box.querySelector(':scope > .adm-hero'); if(!el){ el = document.createElement('div'); el.className = 'adm-hero'; box.insertBefore(el, cats); }
     if(el.__h !== h){ el.innerHTML = h; el.__h = h; }
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-admherocat]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    try{ window.sbUse && window.sbUse('a:' + b.dataset.admherocat); }catch(er){} const c = document.querySelector('#admCats > .acat[data-admcat="' + CSS.escape(b.dataset.admherocat) + '"]'); if(c) c.click(); }, true);
   window.admHomeSet = admHomeSet;
   try{ new MutationObserver(() => { const c = document.getElementById('admCats'); if(c && !c.__pinDone){ c.__pinDone = 1; admPinApply(); } }).observe(document.getElementById('adminView') || document.body, {childList:true}); }catch(e){}
   function admBarPaint(){

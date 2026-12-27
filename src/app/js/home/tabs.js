@@ -14,7 +14,7 @@
     return hmtTeamM.L; }
 
   /* ---- سربرگ: نام پروژه و تاریخ روی آخرین عکس کارگاه (محو)، هوا و عکس‌های تازه ----
-     گوشی: عددهای مهم در همان سربرگ و عکس‌ها در یک ردیف کشیدنی زیر آن. */
+     گوشی: نوار باریک pgStrip و عکس‌ها در یک ردیف کشیدنی زیر آن. */
   let hmtAskT = 0;
   /* هوا و عکس‌ها یک بار در پس‌زمینه خوانده می‌شوند؛ خانه فقط اگر چیز تازه‌ای آمد دوباره کشیده می‌شود */
   function hmtAsk(){ if(Date.now() - hmtAskT < 300000) return; hmtAskT = Date.now(); const w = wxCache(), g = (window.glHeroPics() || []).length, at = w && w.at;
@@ -25,16 +25,14 @@
   const hmtPics = n => (hmtSf(() => window.glHeroPics(), []) || []).filter(x => wsImgFull(x.a)).slice(0, n);
   function hmtPicH(L, cls){ if(!L.length) return ''; const t = x => toFa(x.fl || x.t || '');
     return '<div class="hmt-ph' + (cls || '') + '" data-fvtitle="عکس‌های کارگاه" data-fvl="' + esc(L.map(x => x.a.full || x.a.url || '').join('\n')) + '">' + L.map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc(toFa([x.t, x.fl, x.d].filter(Boolean).join('، '))) + '">' + wsImgFull(x.a) + (t(x) ? '<span>' + esc(t(x)) + '</span>' : '') + '</button>').join('') + '</div>'; }
-  function hmtStats(){
-    const X = hmt.ctx, tk = X.tk, d = X.day, O = tqCtx.tk ? hmbLanes(true) : null, nm = O ? O.my.length : 0, lt = O ? O.my.filter(x => x.due && x.due.c === 'r' && x.dt < 0).length : 0, ap = hmtSf(() => apvItems().reduce((a, g) => a + g.rows.length, 0), 0);
-    return sumBar([O && [toFa(nm), 'نوبت من', '', '', 'data-hmtto="kart"'], O && [toFa(lt), 'عقب از موعد', '', lt ? 'bad' : '', 'data-h3k="mine"'], hmG.site() && d && [d.has ? toFa(d.tot) : '۰', 'نفر سر کار', '', '', 'data-hmday="' + esc(X.dDate) + '"'], [toFa(ap), 'منتظر تأیید', '', ap ? 'warn' : '', 'data-apvopen="1"'], !(hmG.site() && d) && tk && [toFa(tk.open), 'فعالیت باز', '', '', 'data-hm="tasks"']], {all: 1, cls: 'inv two'}); }
   function hmtTop(){
-    hmtAsk(); const mob = hmbMob(), t0 = todayShamsi(), p = faParts(t0), pj = hmtSf(() => pjCur(), {}) || {}, pjN = hmtSf(() => pjMine().length, 0), dl = FA_DAYS[(faToDate(t0) || new Date()).getDay()] + (p ? ' ' + toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] : ''), add = hmtSf(() => homeAddList().length, 0);
-    const P = hmtSf(() => h3HeroPick(pj), null), L = hmtPics(mob ? 10 : 4), ib = (at, t, ic) => '<button type="button" class="hmt-gb" ' + at + ' aria-label="' + t + '" title="' + t + '">' + icon(ic) + '</button>';
+    hmtAsk(); const pj = hmtSf(() => pjCur(), {}) || {}, P = hmtSf(() => h3HeroPick(pj), null), G = hmtPics(1)[0];
+    if(hmbMob()) return pgStrip({t: pgDay(), s: G ? toFa([G.t, G.fl].filter(Boolean).join('، ')) : pj.name, b: ['data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal']}) + hmtPicH(hmtPics(10), ' rl');
+    const pjN = hmtSf(() => pjMine().length, 0), add = hmtSf(() => homeAddList().length, 0), ib = (at, t, ic) => '<button type="button" class="hmt-gb" ' + at + ' aria-label="' + t + '" title="' + t + '">' + icon(ic) + '</button>';
     return '<header class="hmt-hr' + (P ? ' im' : '') + '">' + (P ? '<div class="bg" aria-hidden="true">' + P.h + '</div>' : '')
-      + '<div class="nm"><small>' + dl + '</small><h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button>' + (pjN > 1 ? ib('data-pjsw="1" aria-haspopup="true"', 'عوض کردن پروژه', 'arrows-left-right') : '') + '</h1></div>'
-      + '<div class="ac">' + (mob ? '' : ib('data-hmtgo="find"', 'جست‌وجو', 'magnifying-glass')) + ib('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal') + (add && !mob ? '<button type="button" class="hmt-gb t" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div>'
-      + hmtWx(mob ? 0 : 4) + (mob ? hmtStats() : hmtPicH(L, ' th')) + '</header>' + (mob ? hmtPicH(L, ' rl') : ''); }
+      + '<div class="nm"><small>' + pgDay() + '</small><h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button>' + (pjN > 1 ? ib('data-pjsw="1" aria-haspopup="true"', 'عوض کردن پروژه', 'arrows-left-right') : '') + '</h1></div>'
+      + '<div class="ac">' + ib('data-hmtgo="find"', 'جست‌وجو', 'magnifying-glass') + ib('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal') + (add ? '<button type="button" class="hmt-gb t" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div>'
+      + hmtWx(4) + hmtPicH(hmtPics(4), ' th') + '</header>'; }
   const hmtNav = (k, T) => { const n = tqCtx.tk ? hmbLanes(true).my.length : 0; return '<nav class="hmt-tb"><div role="tablist" aria-label="بخش‌های خانه">' + T.map(x => '<button type="button" role="tab" class="' + (x === k ? 'on' : '') + '" aria-selected="' + (x === k) + '" data-hmt="' + x + '">' + icon(HMT_T[x][1]) + '<span>' + HMT_T[x][0] + '</span>' + (x === 'kart' && n ? '<em>' + toFa(n) + '</em>' : '') + '</button>').join('') + '</div><div class="hmt-tl">' + hmtSf(HMT_X[k], '') + '</div></nav>'; };
   /* دکمهٔ ته نوار زبانه‌ها */
   const HMT_X = {
@@ -161,7 +159,6 @@
   function hmtClick(e){
     if(hmbClick(e)) return true; let b; const q = s => e.target.closest(s), back = () => pushNavBack('خانه', () => switchTab('home'));
     if((b = q('[data-hmt]'))){ if(hmt.tab !== b.dataset.hmt){ hmt.tab = b.dataset.hmt; hmt.miss = false; hmtPaint('up'); const t = document.querySelector('#homeView [data-hmt="' + hmt.tab + '"]'); if(t) t.scrollIntoView({block: 'nearest', inline: 'nearest'}); } return true; }
-    if((b = q('[data-hmtto]'))) return hmtTo(b.dataset.hmtto);
     if((b = q('[data-hmtms]'))){ hmt.miss = !!b.dataset.hmtms; hmtPaint(); return true; }
     if((b = q('[data-hmtreg]'))){ const [k, id] = b.dataset.hmtreg.split('|'); back(); window.regGo(k, id); return true; }
     if((b = q('[data-hmtadm]'))){ const [k, id] = b.dataset.hmtadm.split('|'); if(HMB_DOC.indexOf(k) !== -1 && id && hmtSf(() => ckdOpen(k, id), false)) return true; back(); gotoAdminItem(k, id); return true; }

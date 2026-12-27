@@ -13,6 +13,7 @@
   function wsHello(){ let p = null; try{ p = pjCur(); }catch(e){} return (p && p.name) || 'میز کار'; }
   const WS_OK_I = icon('check');
   function wsHero2Html(qrow, L, H){
+    if(hmbMob()){ const x = window.rxToggleHtml(); return pgStrip({t: 'میز کار', s: pgDay(), key: 'desk', b: ['data-wslay="1"', 'چیدمان میز کار', 'sliders-horizontal']}) + (x ? '<div class="pgs-x">' + x + '</div>' : ''); }
     let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
     let hue = 205; try{ hue = pjHue(PJ.cur); }catch(e){}
     let ph = ''; try{ ph = window.pjPhaseLabel ? window.pjPhaseLabel() : ''; }catch(e){}
@@ -113,7 +114,7 @@
       const c = x.c || 'var(--sky)', g = WS_GRP.find(y => y.k === (WS_GOF[ws.cur] || 'etc')), ic = x.ic ? x.ic() : '';
       let h = null; try{ h = wsHint(ws.cur); }catch(e){}
       const html = '<div class="wmh" style="--gc:' + c + '">'
-        + '<span class="wmh-w" aria-hidden="true">' + ic + '</span>'
+        + pgBg() + '<span class="wmh-w" aria-hidden="true">' + ic + '</span>'
         + '<button type="button" class="ws-back" data-ws-back="1" aria-label="بازگشت به میز کار" title="میز کار">' + WS_BACK + '<span>میز کار</span></button>'
         + '<span class="ict g xl wmh-i">' + ic + '</span>'
         + '<span class="wmh-tx">' + (g ? '<small class="wmh-g">' + esc(g.t) + '</small>' : '') + '<b class="wmh-t" title="' + esc(x.t || '') + '">' + esc(x.t || '') + '</b>'
@@ -189,20 +190,17 @@
     if(a) a.onfinish = land; else land(); });
   /* دسته‌های گزارش‌ها (منوی کناری و صفحهٔ آغاز گزارش‌ها هر دو از همین): [کلید، عنوان، گزارش‌ها]؛ گزارش‌های هر دسته، رنگ و نشانش در CATS */
   window.VIEW_GROUPS = [['vg1', 'پروژه و کارگاه'], ['vg2', 'مالی و اسناد'], ['vg3', 'کنترل و کیفیت']].map(([k, t]) => [k, t, catKeys(k).map(v => v.slice(2))]);
-  /* نوار بالای بخش‌ها — یک قالب برای همه (میز کار، اسناد، گزارش‌ها): عکس پروژه، «بخش · تاریخ» و نام پروژه،
-     دکمهٔ «?» با چند نکتهٔ همان بخش، میانبرهای پرکاربرد همان بخش (شمارش `siteLogM.sbUse` منوی کناری) و دنبالهٔ اختیاری */
   const PG_HELP = new Set();
-  function pageHeroHtml(o){
-    let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
-    let cv = ''; try{ cv = p && window.pjCoverOf ? window.pjCoverOf(p, 'ws-hcv') : ''; }catch(e){}
-    const on = PG_HELP.has(o.key);
-    return '<section class="ws-hero pg-hero' + (on ? ' help' : '') + '" data-pgkey="' + esc(o.key) + '" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
-      + (o.tips && o.tips.length ? '<button type="button" class="pg-hg" data-pghelp="1" aria-expanded="' + on + '" title="راهنمای این بخش" aria-label="راهنمای این بخش">?</button>' : '')
-      + '<div class="ws-hx">' + (cv || '') + '<div class="ws-ht"><small>' + esc([o.section, dl].filter(Boolean).join(' · ')) + '</small><h2>' + esc((p && p.name) || o.section || '') + '</h2></div></div>'
-      + (o.tips && o.tips.length ? '<ul class="pg-tips">' + o.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
-      + (o.chips && o.chips.length ? '<div class="ws-hq"><u>میانبرها</u>' + o.chips.map(c => '<button type="button" class="ws-hs" ' + c.attr + ' title="' + esc(c.t) + '"><i>' + (c.ic || '') + '</i><span>' + esc(c.t) + '</span></button>').join('') + '</div>' : '')
-      + (o.tail || '') + '</section>';
-  }
+  /* نوار بالای صفحه‌های اصلی در گوشی (خانه، میز کار، اسناد): باریک، آخرین عکس کارگاه کمی محو، هوا و یک دکمه؛ بی‌آمار.
+     o: {t: عنوان، s: خط دوم، key: کلید نکته‌های «?»، b: دکمهٔ آخر [صفت، برچسب، نشان]} */
+  /* عکس محو کارگاه پشت نوار بالا؛ سربرگ بخش‌های میز کار، اسناد و گزارش‌ها هم در گوشی همین را دارند */
+  function pgBg(){ const P = hmbMob() ? h3HeroPick(pjCur() || {}) : null; return P ? '<span class="pgs-bg" aria-hidden="true">' + P.h + '</span>' : ''; }
+  function pgStrip(o){
+    const c = wxCache(), k = c && c.cur ? WX_CODE(c.cur.weather_code) : null, on = PG_HELP.has(o.key), T = o.key && PG_TIPS[o.key] || [], ib = (at, t, h) => '<button type="button" ' + at + ' title="' + t + '" aria-label="' + t + '">' + h + '</button>';
+    return '<header class="pgs' + (on ? ' help' : '') + '" data-pgkey="' + (o.key || '') + '">' + pgBg() + '<div class="pgs-r"><div class="pgs-t"><b>' + esc(o.t) + '</b>' + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</div>'
+      + (k ? '<button type="button" class="pgs-wx" data-wxopen="1" title="هوای کارگاه: ' + k[0] + '">' + (WX_I[k[1]] || '') + '<span dir="ltr">' + toFa(Math.round(c.cur.temperature_2m)) + '°</span></button>' : '')
+      + (T.length ? ib('data-pghelp="1" aria-expanded="' + on + '"', 'راهنمای این بخش', '؟') : '') + (o.b ? ib(o.b[0], o.b[1], icon(o.b[2])) : '') + '</div>' + (T.length ? '<ul class="pgs-tp">' + T.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</header>'; }
+  const pgDay = () => { const t = todayShamsi(), p = faParts(t); return FA_DAYS[(faToDate(t) || new Date()).getDay()] + (p ? ' ' + toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] : ''); };
   /* میانبرها: پرکاربردترین کلیدهای یک پیشوند (w: میز کار، a: اسناد، v: گزارش‌ها)، بعد پیش‌فرض‌ها؛ فقط آنچه در دسترس است */
   function pageHeroTop(prefix, avail, defs, n){
     let use = {}; try{ use = JSON.parse(localStorage.getItem('siteLogM.sbUse') || '{}') || {}; }catch(e){}
@@ -210,7 +208,7 @@
     Object.keys(use).filter(k => k.indexOf(prefix) === 0).sort((a, b) => use[b] - use[a]).forEach(k => add(k.slice(prefix.length)));
     (defs || []).forEach(add); return out;
   }
-  window.pageHeroHtml = pageHeroHtml; window.pageHeroTop = pageHeroTop;
+  window.pageHeroTop = pageHeroTop;
   /* عکس محو پروژه در گوشهٔ سربرگ (مثل خانه و میز کار)؛ بی‌عکس، طرح خطی ساختمان */
   function pgHeroPhHtml(){
     let p = null, ph = ''; try{ p = pjCur(); }catch(e){}
@@ -219,13 +217,13 @@
   }
   window.pgHeroPhHtml = pgHeroPhHtml;
   window.pgHeroCapHtml = () => { try{ return window.h3HeroCap(window.h3HeroPick(pjCur() || {}), 'pg-cap'); }catch(e){ return ''; } };
-  /* گوشی — وقتی صفحهٔ باز نوار بالای بخش (ws-hero) دارد، عنوان صفحه (#pageTitle) تکراری است (نام بخش در خود نوار هست)؛
+  /* گوشی — وقتی صفحهٔ باز نوار بالای بخش (pgs) دارد، عنوان صفحه (#pageTitle) تکراری است (نام بخش در خود نوار هست)؛
      پنهان می‌شود تا نوار بالا در خانه، میز کار، اسناد و گزارش‌ها هم‌ارتفاع بنشیند */
-  (function(){ let last = null; const chk = () => { try{ /* getElementsByClassName — مجموعهٔ زنده و کش‌شده؛ به‌جای پیمایش کل DOM هر ۳۵۰ms */ const on = !![...document.getElementsByClassName('ws-hero'), ...document.getElementsByClassName('rvh'), ...document.getElementsByClassName('wh2')].find(h => h.offsetParent && h.matches('.page .panel:not([hidden]) :is(.ws-hero, .rvh, .wh2)'));
+  (function(){ let last = null; const chk = () => { try{ /* getElementsByClassName — مجموعهٔ زنده و کش‌شده؛ به‌جای پیمایش کل DOM هر ۳۵۰ms */ const on = !![...document.getElementsByClassName('pgs'), ...document.getElementsByClassName('rvh'), ...document.getElementsByClassName('wh2')].find(h => h.offsetParent && h.matches('.page .panel:not([hidden]) :is(.pgs, .rvh, .wh2)'));
       if(on !== last){ last = on; document.documentElement.classList.toggle('pg-hero-on', on); } }catch(e){} };
     uiSync(chk, 700); })();
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pghelp]'); if(!b) return; e.preventDefault(); e.stopPropagation();
-    const h = b.closest('.pg-hero'), k = h && h.dataset.pgkey, on = !h.classList.contains('help'); h.classList.toggle('help', on); b.setAttribute('aria-expanded', on); if(on) PG_HELP.add(k); else PG_HELP.delete(k); }, true);
+    const h = b.closest('.pg-hero, .pgs'), k = h && h.dataset.pgkey, on = !h.classList.contains('help'); h.classList.toggle('help', on); b.setAttribute('aria-expanded', on); if(on) PG_HELP.add(k); else PG_HELP.delete(k); }, true);
   const PG_TIPS = {
     desk: ['هر بخشِ کار روزانه از همین صفحه باز می‌شود؛ عدد کنار هر بخش یعنی موردی منتظر شماست.', 'با ستارهٔ کنار هر بخش (با بردن ماوس) آن را در «پرکاربردهای من» نگه دارید؛ تا ستاره‌ای نزده‌اید، بخش‌هایی که بیشتر باز می‌کنید آن‌جا می‌آیند.', 'دکمه‌های پایین عکس، فرم‌های ثبت تازهٔ شماست و «منتظر شما» کارهایی که اقدام شما را می‌خواهد.', 'جست‌وجو هم بخش‌ها را پیدا می‌کند و هم با Enter در کل سامانه می‌گردد.'],
     docs: ['هر نوع سند (صورت وضعیت، قرارداد، نامه، صورتجلسه، سند طراحی) فهرست و گردش تأیید خودش را دارد.', 'عدد کنار هر نوع، تعداد سندهای باز آن است؛ رنگ قرمز یعنی سند بحرانی یا عقب از موعد.', 'سند تازه را از «ثبت تازه» یا داخل همان نوع سند ثبت کنید.', 'آرشیو همهٔ فایل‌ها و فرم‌های پروژه را یک‌جا دارد.'],
