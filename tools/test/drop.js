@@ -22,7 +22,7 @@ const t = (n, v, x) => { v ? ok++ : bad++; console.log((v ? '✓ ' : '✗ ') + n
   for(const k of ['statement', 'contract', 'letter', 'minute']){
     await list(k); const id = await first(k), R = '#adminView .dql[data-afr="' + id + '"]';
     await put(k + ' ردیف', k, id, R + ' .dql-t', k + '-row.pdf');
-    if(k === 'letter' || k === 'contract'){ await p.evaluate(s => wrkOpenFastRow(document.querySelector(s), true), R); await p.waitForSelector('[data-afrbody="' + id + '"] .dql-p'); await put(k + ' پنل ردیف', k, id, '[data-afrbody="' + id + '"] .dql-p3', k + '-pan.pdf'); }
+    if(k === 'letter' || k === 'contract'){ await p.click(R + ' .dql-t'); /* کلیک واقعی: keepPlace فقط کاری را که کاربر خودش کرده وسط بارگذاری نگه می‌دارد */ await p.waitForSelector('[data-afrbody="' + id + '"] .dql-p'); await put(k + ' پنل ردیف', k, id, '[data-afrbody="' + id + '"] .dql-p3', k + '-pan.pdf'); }
     await p.evaluate(([k, id]) => ckdOpen(k, id), [k, id]); await p.waitForSelector('#ctProfModal .ckc-m, #ctProfModal section'); await put(k + ' کارت', k, id, '#ctProfModal section', k + '-card.pdf');
     await p.evaluate(() => document.getElementById('ctProfModal').querySelector('[data-ctx]').click()); }
   t('پنجرهٔ آپلود نام سند را می‌گوید', await p.waitForFunction(() => /به «.+» اضافه شد/.test((document.getElementById('upHud') || {}).textContent || '')).then(() => 1, () => 0));
