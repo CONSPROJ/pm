@@ -18,6 +18,8 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
   await p.click('#acM [data-acsec="prj"]'); await p.click('#acM [data-acrun="mods"]'); ok('ابزار جای محتوا باز می‌شود', await until(async () => await st() === 'in,true'));
   for(const [t, w] of [['برگشت از ابزار به فهرست بخش', 'in,false'], ['برگشت به همهٔ بخش‌ها', 'list,false'], ['برگشت از کنسول به همان صفحه', 'out,false']]){ await p.goBack(); ok(t, await until(async () => await st() === w)); }
   ok('زبانهٔ زیر کنسول عوض نشده', await p.evaluate(() => document.getElementById('tabBar').dataset.cur) === 'tasks');
+  /* بازِ فوری پس از عوض شدن بخش، وقتی تاریخچه آماده است: «برگشت» به همان بخش */
+  await p.waitForTimeout(2600); await p.evaluate(() => { switchTab('admin'); window.acOpen(''); }); await until(async () => (await st())[0] !== 'o'); await p.waitForTimeout(250); await p.goBack(); ok('برگشت پس از باز کردن فوری', await until(async () => await st() === 'out,false')); await p.waitForTimeout(400); ok('همان بخش می‌ماند', await p.evaluate(() => document.getElementById('tabBar').dataset.cur) === 'admin'); await p.evaluate(() => switchTab('tasks')); await p.waitForTimeout(900);
   ok('منوی گوشی بریده نیست', await p.evaluate(() => { window.acOpen(''); const m = document.getElementById('acM'); if(m.classList.contains('ac-in')) m.querySelector('[data-acback]').click(); return Array.from(m.querySelectorAll('.ac-ng')).every(g => g.scrollHeight <= g.clientHeight + 2); }));
 
   /* بستن یک پنجره هم‌زمان با باز شدن پنجرهٔ بعدی شمارش «برگشت» را به هم نزند (پیش‌تر آدم از سایت بیرون می‌افتاد) */

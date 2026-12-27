@@ -194,7 +194,8 @@
       try{ if(!last || ovOpen()) history.replaceState(Object.assign({}, history.state || {}, {nav: k}), ''); else history.pushState({nav: k}, ''); }catch(e){}
       last = k;
     }
-    window.navStamp = () => { const st = history.state || {}; if(ready || st.nav || st.ov != null) return; last = key(); history.replaceState(Object.assign({}, st, {nav: last}), ''); };
+    /* پیش از قدم پنجره: جای فعلی ثبت می‌شود. اگر پنجره بلافاصله پس از عوض شدن بخش باز شود (پیش از tick)، بستنش با «برگشت» نباید کاربر را به بخش قبلی ببرد */
+    window.navStamp = () => { const st = history.state || {}, k = key(); if(restoring || st.ov != null || !k || st.nav === k) return; if(ready && st.nav) history.pushState({nav: k}, ''); else history.replaceState(Object.assign({}, st, {nav: k}), ''); last = k; };
     function apply(k){
       const [tab, sub] = String(k).split('|'); restoring = true;
       try{
