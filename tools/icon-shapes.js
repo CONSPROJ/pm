@@ -224,7 +224,6 @@ const SHAPES = {
   'tray': [1.6, '<path d="M3.5 13.5l2.6-7.2A2 2 0 018 5h8a2 2 0 011.9 1.3l2.6 7.2V18a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 18z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/>'],
   'tree': [1.6, '<path d="M12 21v-6M7 15a5 5 0 1110 0z"/>'],
   'tree-structure': [1.6, '<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2"/>'],
-  'tree-view': [1.6, '<path d="M4 5h9M8 12h12M8 19h12M4 5v14"/>'],
   'truck': [1.6, '<path d="M1.5 6h12v10h-12zM13.5 9.5h4l3 3.5v3h-7"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M5 10.5l1.8 1.8L10 9"/>'],
   'upload-simple': [1.6, '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>'],
   'user': [1.6, '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.8-5.4 7-5.4s6 1.8 7 5.4"/>'],

@@ -49,9 +49,6 @@
     ['rangeCaps', 'wrkTabs'].forEach(id => {
       try{ segInit(document.getElementById(id), '.kcap', isOnCls); }catch(e){}
     });
-    ['writeJumpBar', 'taskJumpBar'].forEach(id => {
-      try{ jumpEnhance(document.getElementById(id)); }catch(e){}
-    });
 
     /* نوع گزارشِ پیش‌فرض از همان اول نشانه بخورد؛ کاربر تازه
        نمی‌دانست کدام گزارش انتخاب شده است. */
@@ -87,18 +84,6 @@
         /* کلاس روی خود سربرگ، نه روی <html>: تغییر کلاس ریشه کل صفحه را دوباره محاسبه می‌کند و در فهرست‌های بلند اسکرول را کند می‌کرد */
         const sc = window.scrollY > 6, hd = document.querySelector('.app-head');
         if(hd && hd.classList.contains('scrolled') !== sc) hd.classList.toggle('scrolled', sc);
-        /* نوار پرش: پایین رفتن ← کنار می‌رود؛ بالا آمدن ← برمی‌گردد */
-        const y = window.scrollY; onScroll.__y = y;
-        
-        const L = document.getElementsByClassName('jump-bar');
-        for(let i = 0; i < L.length; i++){ const jb = L[i];
-          if(!jb.offsetParent){ if(jb.classList.contains('stuck')) jb.classList.remove('stuck'); continue; }
-          if(jb.__top == null){ const cs0 = getComputedStyle(jb); jb.__top = parseFloat(cs0.top) || 0; jb.__stk = cs0.position === 'sticky'; }
-          const st = sc && jb.__stk && jb.getBoundingClientRect().top <= jb.__top + 1;
-          if(jb.classList.contains('stuck') !== st) jb.classList.toggle('stuck', st);
-          /* نوار پرش همیشه دیده می‌شود (کنار رفتنش با اسکرول، روی گوشی باگ به نظر می‌رسید) */
-          if(jb.classList.contains('jb-away')) jb.classList.remove('jb-away');
-        }
         ticking = false;
       });
     };

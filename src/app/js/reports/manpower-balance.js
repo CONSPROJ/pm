@@ -282,7 +282,7 @@
         lastRows = []; lastIssues = []; lastMachines = []; lastDate = d;
         buildAdminViewFilters(lastAdminDay);
         showViewDrawers(['admFilterDrawer']);   // جست‌وجو و فیلترِ گزارش اینجا لازم نیست
-        box.innerHTML = '<div class="jump-bar" id="jumpBar"></div>'
+        box.innerHTML = '<div class="jpr-src" hidden id="jumpBar"></div>'
           + adminSectionHtml(filterAdminDay(lastAdminDay), d);
         rebuildJumpBar();
         return;
@@ -305,7 +305,7 @@
         // کشوهای بالای صفحه به این نما مربوط نیستند؛ فقط فیلتر و جست‌وجوی
         // نیروی انسانی می‌ماند تا جست‌وجو دوتایی نشود
         showViewDrawers([]);
-        box.innerHTML = '<div class="jump-bar" id="jumpBar"></div>'
+        box.innerHTML = '<div class="jpr-src" hidden id="jumpBar"></div>'
           + hrFilterBarHtml()
           + hrReportHtml(rows, lastAdminDay,
               rangeMode === 'day' ? [d] : (rangeCache.dates || rangeDates(d, rangeMode)), d);
@@ -585,32 +585,7 @@
       .filter(el => !!SEC_LABELS[el.id])   // فقط بخش‌های نام‌گذاری‌شده
       .filter((el, i, A) => A.findIndex(x => SEC_LABELS[x.id] === SEC_LABELS[el.id]) === i);   // یک دکمه برای هر نام
     bar.innerHTML = found.map(el =>
-      '<button type="button" class="mini" data-jump="'+el.id+'">'
-      + '<span class="jlbl">' + esc(SEC_LABELS[el.id] || el.id) + '</span></button>').join('');
-    spySections(found, bar);
-  }
-
-  // نشانگر بخش فعال + باز شدن ریل هنگام اسکرول
-  let spyObserver = null, railTimer = null;
-  const railBars = new Set();
-  let railScrollBound = false;
-  function spySections(sections, bar){
-    railBars.add(bar);
-    if(!railScrollBound){
-      railScrollBound = true;
-      window.addEventListener('scroll', () => {
-        /* کلاس جدا (نه «open»): «open» در قانون‌های :has() زیادی هست و افزودنش با هر اسکرول کل صفحه را دوباره سبک‌دهی می‌کرد */
-        railBars.forEach(b => { if(b.isConnected && b.offsetParent && !b.classList.contains('rail-open')) b.classList.add('rail-open'); });
-        clearTimeout(railTimer);
-        railTimer = setTimeout(() => railBars.forEach(b => { if(b.classList.contains('rail-open')) b.classList.remove('rail-open'); }), 1200);
-      }, {passive:true});
-    }
-    if(spyObserver) spyObserver.disconnect();
-    if(!sections.length || !('IntersectionObserver' in window)) return;
-    /* نشانگر فعال فقط از updateJumpActive می‌آید؛ دو نشانگر هم‌زمان
-       (active و on) با پنجره‌های بسته دو دکمهٔ متفاوت را روشن می‌کردند. */
-    bar.querySelectorAll('.mini.active').forEach(b => b.classList.remove('active'));
-    if(window.updateJumpActive) setTimeout(window.updateJumpActive, 30);
+      '<button type="button" data-jump="'+el.id+'">' + esc(SEC_LABELS[el.id] || el.id) + '</button>').join('');
   }
 
   // پرش سریع به هر بخش گزارش

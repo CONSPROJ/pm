@@ -21,8 +21,8 @@
   document.addEventListener('starchange', e => { if(e.detail && e.detail.sec === 'a') try{ admPinApply(); }catch(er){} });
   function renderAdminSkeleton(){
     const box = document.getElementById('adminView');
-    { const vb = document.getElementById('admViewBar'); if(vb && box.contains(vb)) box.parentNode.insertBefore(vb, box); }
-    box.innerHTML = '<div id="admPendingBar"></div><div class="jump-bar" id="admJumpBar"></div>'
+    { const vb = document.getElementById('dvmBox'); if(vb && box.contains(vb)) box.parentNode.insertBefore(vb, box); }
+    box.innerHTML = '<div id="admPendingBar"></div><div class="jpr-src" hidden id="admJumpBar"></div>'
       + '<div class="ds-hub-slot"></div>'
       + '<div class="adm-cats" id="admCats" role="tablist" aria-label="دسته‌های دفتر فنی">'
       /* «فعالیت عمومی» دیگر جزو اسناد نیست (کاشی، لانچر، نوار پرش) */
@@ -74,14 +74,6 @@
           +   '<div class="adm-list" id="admList-'+k+'">'
           +   '<div class="empty" style="margin:10px 0 4px;">در حال دریافت موارد ثبت‌شده...</div></div>'
           + '</div></section>').join('');
-    const bar = document.getElementById('admJumpBar');
-    bar.innerHTML = '<button type="button" class="mini" data-jumpadm="secAdmchore">'
-      + '<span class="jlbl">فعالیت عمومی</span></button>'
-      + ADM_ORDER.map(k =>
-      '<button type="button" class="mini" data-jumpadm="secAdm'+k+'">'
-      + secI(k) + '<span class="jlbl">'+KIND_LABEL[k]+'</span></button>').join('');
-    spySections(ADM_ORDER.map(k => document.getElementById('secAdm'+k)).filter(Boolean), bar);
-
     // باز و بستهٔ دسته‌های اداری — پیش‌فرض همه بسته‌اند
     box.querySelectorAll('.adm-sec > .adm-sec-head').forEach(h => {
       h.addEventListener('click', ev => {
@@ -120,22 +112,16 @@
      می‌گردند. دکمهٔ + هر کارت مستقیم فرم ثبت همان دسته را باز می‌کند. */
   let admCat = 'statement';
   try{ const c0 = localStorage.getItem(pjLs('admCat')); if(c0) admCat = c0; }catch(e){}
-  /* نوار پرش دفتر فنی: بعد از دسته‌ها، زیرگروه‌های دستهٔ باز (مثلاً در صورت وضعیت و
-     قرارداد: در حال تنظیم، درون‌سازمانی، برون‌سازمانی …) تا مثل بقیهٔ برگه‌ها با
-     اسکرول روشن شوند و از هر جای صفحه بشود به گروه دیگر پرید */
+  /* «پرش به بخش» در اسناد: گروه‌های دستهٔ باز (نوبت شما، نزد دیگران…)؛ در صورتجلسه هر جلسه با تاریخ خودش. دسته‌ها نوار خودشان را دارند */
   function admSubJump(){
     const bar = document.getElementById('admJumpBar'); if(!bar) return;
-    bar.querySelectorAll('.jb-sub, .jb-sep').forEach(x => x.remove());
-    const k = (typeof admCat !== 'undefined' && admCat) || '';
-    const list = document.getElementById('admList-' + k); if(!list) return;
-    const grps = Array.from(list.querySelectorAll('.dqg')).filter(g => !g.parentElement.closest('.dqg'));
-    if(grps.length < 2) return;
-    grps.forEach((g, i) => { if(!g.id) g.id = 'admG-' + k + '-' + i; });
-    bar.insertAdjacentHTML('beforeend', '<span class="jb-sep" aria-hidden="true"></span>' + grps.map(g => {
-      const t = (g.querySelector(':scope > .dqg-h .g-tx b, :scope > .dqg-h .mtg-t b') || {}).textContent || '';
-      const n = (g.querySelector(':scope > .dqg-h .gn') || {}).textContent || '';
-      return '<button type="button" class="mini jb-sub" data-jumpadm="' + esc(g.id) + '"><span class="jlbl">' + esc(t) + (n ? ' <u>' + esc(n.replace(/\s*مورد/, '')) + '</u>' : '') + '</span></button>';
-    }).join(''));
+    bar.querySelectorAll('.jb-sub').forEach(x => x.remove());
+    const k = (typeof admCat !== 'undefined' && admCat) || '', list = document.getElementById('admList-' + k), tx = (g, q) => ((g.querySelector(':scope > .dqg-h ' + q) || {}).textContent || '').trim();
+    const grps = list ? Array.from(list.querySelectorAll('.dqg')).filter(g => !g.parentElement.closest('.dqg')) : [];
+    if(grps.length > 1){ grps.forEach((g, i) => { if(!g.id) g.id = 'admG-' + k + '-' + i; });
+      bar.insertAdjacentHTML('beforeend', grps.map(g => { const d = tx(g, '.mtg-d b'), n = tx(g, '.gn').replace(/\s*(مورد|سند|نامه|بند)$/, '');
+        return '<button type="button" class="jb-sub" data-jumpadm="' + esc(g.id) + '">' + (d ? esc(d + ' ' + tx(g, '.mtg-d u')) + '<small>' + esc(tx(g, '.mtg-t b')) + '</small>' : esc(tx(g, '.g-tx b'))) + (n ? '<u>' + esc(n) + '</u>' : '') + '</button>'; }).join('')); }
+    if(window.updateJumpActive) window.updateJumpActive();
   }
   /* ====== آرشیو دفتر فنی ======
      «فایل‌ها»: همهٔ پیوست‌های اسناد دفتر فنی در یک فهرست، با جست‌وجو و فیلتر
@@ -548,9 +534,8 @@
       const on = c.dataset.admcat === k;
       c.classList.toggle('on', on); c.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    box.querySelectorAll('#admJumpBar [data-jumpadm]').forEach(c => c.classList.toggle('on', c.dataset.jumpadm === 'secAdm' + k));
     /* زبانهٔ انتخاب‌شده در نوار افقی (گوشی) همیشه دیده شود */
-    requestAnimationFrame(() => { try{ box.querySelectorAll('#admJumpBar [data-jumpadm].on, [data-admcat].on').forEach(c => { const bar = c.parentElement; if(!bar || bar.scrollWidth <= bar.clientWidth + 2) return;
+    requestAnimationFrame(() => { try{ box.querySelectorAll('[data-admcat].on').forEach(c => { const bar = c.parentElement; if(!bar || bar.scrollWidth <= bar.clientWidth + 2) return;
       const br = bar.getBoundingClientRect(), cr = c.getBoundingClientRect(); if(cr.left < br.left + 8 || cr.right > br.right - 8) bar.scrollBy({left: (cr.left + cr.width / 2) - (br.left + br.width / 2), behavior: 'smooth'}); }); }catch(e){} });
     /* نوار پرشِ زیربخش‌ها بعد از اولین نقاشی ساخته می‌شود تا خود بخش بی‌درنگ بیاید */
     requestAnimationFrame(() => setTimeout(() => { try{ admSubJump(); }catch(e){} }, 0));

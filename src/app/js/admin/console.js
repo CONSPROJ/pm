@@ -486,7 +486,7 @@
   // پرش دقیق: ارتفاع واقعی نوارهای چسبان کم می‌شود
   function stickyOffset(){
     let h = 0;
-    document.querySelectorAll('.app-head, .tabs, .jump-bar, #frTop').forEach(el => {
+    document.querySelectorAll('.app-head, .tabs, #frTop').forEach(el => {
       if(!el.offsetHeight || (el.id !== 'frTop' && getComputedStyle(el).position !== 'sticky')) return;
       h += el.getBoundingClientRect().height;
     });
@@ -511,12 +511,12 @@
   // بخش فعال در نوار پرش با اسکرول مشخص می‌شود
   let jumpPin = null;
   document.addEventListener('click', e => {
-    const b = e.target.closest('.jump-bar button');
+    const b = e.target.closest('.jpr-src button');
     if(!b) return;
     const id = b.dataset.jump || b.dataset.jumpadm || b.dataset.jumpw || b.dataset.jumpt;
-    if(id){ jumpPin = {bar: b.closest('.jump-bar'), id, t: Date.now(), y: null};
+    if(id){ jumpPin = {bar: b.closest('.jpr-src'), id, t: Date.now(), y: null};
       /* همان لحظه روشن شود */
-      b.closest('.jump-bar').querySelectorAll('button').forEach(x => { if(x.classList.contains('on') !== (x === b)) x.classList.toggle('on', x === b); }); }
+      b.closest('.jpr-src').querySelectorAll('button').forEach(x => { if(x.classList.contains('on') !== (x === b)) x.classList.toggle('on', x === b); }); }
   }, true);
   (function(){
     let ticking = false;
@@ -525,7 +525,7 @@
       for(const id of panels){
         const p = document.getElementById(id);
         if(p && !p.hidden){
-          const bar = p.querySelector('.jump-bar');
+          const bar = p.querySelector('.jpr-src');
           if(bar && bar.children.length) return bar;
         }
       }
@@ -534,15 +534,14 @@
     function update(){
       ticking = false;
       const bar = activeBar();
-      if(!bar) return;
-      try{ jumpEnhance(bar); }catch(e){}
+      if(!bar){ jprSync(null, []); return; }
       const btns = Array.from(bar.querySelectorAll('button'));
       const idOf = b => b.dataset.jump || b.dataset.jumpadm || b.dataset.jumpw || b.dataset.jumpt;
-      /* خط مرجع: زیر نوار پرش. نزدیک انتهای صفحه، خط به‌تدریج پایین
+      /* خط مرجع: زیر نوار بالا. نزدیک انتهای صفحه، خط به‌تدریج پایین
          می‌رود تا بخش‌های کوتاه و بستهٔ آخر هم نوبت بگیرند. قبلاً رسیدن
          به ته صفحه یک‌باره آخرین بخش را فعال می‌کرد؛ وقتی پنجره‌ها بسته‌اند
          و صفحه کوتاه است، این یعنی تقریباً همیشه «آخرین» روشن بود. */
-      const top0 = (bar.getBoundingClientRect().bottom || 0) + 24;
+      const top0 = stickyOffset() + 14;
       let line = top0;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if(maxScroll > 0){
@@ -570,11 +569,7 @@
         }
       }
       btns.forEach((b, i) => b.classList.toggle('on', i === activeIdx));
-      const on = btns[activeIdx];
-      if(on && bar.scrollWidth > bar.clientWidth){
-        const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect();
-        if(r.left < br.left + 24 || r.right > br.right - 24){ const dx = (r.left + r.width / 2) - (br.left + br.width / 2); bar.scrollBy({left: dx, behavior: uiReduced() ? 'auto' : 'smooth'}); }
-      }
+      jprSync(bar, btns);
     }
     /* سرعت/گرما: اندازه‌گیری همهٔ بخش‌ها در هر فریم اسکرول، گوشی را داغ می‌کرد؛ حالا حداکثر هر ۱۴۰ms */
     let jLast = 0;
@@ -614,9 +609,6 @@
       }
       const pg = document.querySelector('.page');
       if(pg && barH) pg.style.paddingBottom = (barH + (dockEl ? dockEl.offsetHeight : 0) + 40) + 'px';
-      const bars = Array.from(document.querySelectorAll('.jump-bar'))
-        .filter(b => b.offsetParent && b.children.length);
-      root.setProperty('--jumpH', (bars.length ? bars[0].offsetHeight : 0) + 'px');
     };
     requestAnimationFrame(set);
     window.addEventListener('orientationchange', () => setTimeout(set, 250));
@@ -635,7 +627,7 @@
     bar.innerHTML = Object.keys(W_LABELS).map(id => {
       const el = document.getElementById(id);
       if(!el || el.hidden) return '';
-      return '<button type="button" class="mini" data-jumpw="'+id+'"><span class="jlbl">'+W_LABELS[id]+'</span></button>';
+      return '<button type="button" data-jumpw="'+id+'">'+W_LABELS[id]+'</button>';
     }).join('');
   }
   rebuildWriteJump();

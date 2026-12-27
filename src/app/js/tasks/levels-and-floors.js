@@ -315,8 +315,8 @@
       let j = 0;
       void j;
       bar.innerHTML = (sp.levels && sp.levels.length > 1)
-        ? sp.levels.map(L => '<button type="button" class="mini" data-jumpt="tkl-open-' + L.k + '">' + esc(L.t) + ' <u>' + toFa(L.names.length) + '</u></button>').join('')
-        : pNames.map((n,i) => '<button type="button" class="mini" data-jumpt="taskP'+i+'">'+esc(n)+'</button>').join('');
+        ? sp.levels.map(L => '<button type="button" data-jumpt="tkl-open-' + L.k + '">' + esc(L.t) + ' <u>' + toFa(L.names.length) + '</u></button>').join('')
+        : pNames.map((n,i) => '<button type="button" data-jumpt="taskP'+i+'">'+esc(n)+'</button>').join('');
     }
 
     taskPaint(box, taskStats(list) + (pNames.length ? '' : '<div class="empty">موردی نیست.</div>')

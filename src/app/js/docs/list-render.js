@@ -9,10 +9,11 @@
   let dsGrpPerson = (function(){ try{ return localStorage.getItem(pjLs('siteLogM.dsGrpP')) === '1'; }catch(e){ return false; } })();
   /* «به تفکیک شخص» در اسناد طراحی یعنی کسی که نقشه را کشیده (طراح)،
      نه مسئول پیگیری یا کسی که سند الان دستش است */
-  function dsPersonOf(r){
-    let v = String(pick(r, AD.dParty) || '').trim();
-    if(!v) return 'بدون طراح';
-    try{ v = ctrCanon(canonicalName(v)) || v; const sp = splitParts(v); if(sp && sp.n) v = sp.n; }catch(e){}
+  const dsPersonOf = r => admPartyNm('design', r) || 'بدون طراح';
+  /* نام اصلی طرف سند، بی سمت و نام مستعار */
+  function admPartyNm(kind, r){
+    let v = String(admParty(kind, r) || '').trim();
+    if(v) try{ v = ctrCanon(canonicalName(v)) || v; const sp = splitParts(v); if(sp && sp.n) v = sp.n; }catch(e){}
     return v;
   }
   function dsFloorKeys(r){
@@ -23,8 +24,10 @@
     if(!ks.length){ try{ ks = taskFloorParse(v) || []; }catch(e){ ks = []; } }
     return ks.length ? ks : [v];
   }
-  const dsFloorName = k => !k ? 'بدون طبقه' : k === 'ALL' ? 'کل ساختمان' : (BUILDING.some(f => f.key === k) ? floorLabel(k) : k);
-  const dsFloorOrd = k => k === 'ALL' ? -1 : !k ? 99999 : ((BUILDING.findIndex(f => f.key === k) + 1) || 50000);
+  /* سندی که مال چند طبقه است زیر نام یک طبقه نمی‌رود */
+  const dsFloorGrp = r => { const L = dsFloorKeys(r); return L.length > 1 ? 'MULTI' : L[0]; };
+  const dsFloorName = k => !k ? 'بدون طبقه' : k === 'MULTI' ? 'چند طبقه' : k === 'ALL' ? 'کل ساختمان' : (BUILDING.some(f => f.key === k) ? floorLabel(k) : k);
+  const dsFloorOrd = k => k === 'ALL' ? -2 : k === 'MULTI' ? -1 : !k ? 99999 : ((BUILDING.findIndex(f => f.key === k) + 1) || 50000);
   function dsCls(r){
     let st = '';
     try{ const rv = dsRevsOf(r), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); st = L.length ? L[L.length - 1].st : (pick(r,AD.dStatus) || ''); }catch(e){}
@@ -49,7 +52,6 @@
   });
   function admGroupsHtml(kind, rows, bodyHtml){
     rows = admSortDoneLast(kind, rows);
-    const byRv = admGroupMode === 'nested' && ADM_BY_REVIEW.indexOf(kind) !== -1;
     const groupBy = (list, valOf, FLOW) => {
       const m = new Map();
       list.forEach(row => {
@@ -117,22 +119,6 @@
     if(kind === 'design'){
       
       const tg = '';   // گزینه‌های گروه‌بندی حالا در نوار بالای فهرست‌اند
-      /* زیرپنجره‌های شخص: باز، کارت‌ها بسته */
-      const byPerson = (key0, list) => {
-        const m = new Map();
-        list.forEach(r => { const k = dsPersonOf(r); if(!m.has(k)) m.set(k, []); m.get(k).push(r); });
-        return Array.from(m.entries()).sort((a, b) => (a[0] === 'بدون طراح') - (b[0] === 'بدون طراح') || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'))
-          .map(([pn, l]) => {
-            /* همان شکل «به تفکیک طرف» بقیهٔ اسناد: عکس، نام (پرونده) و شمار */
-            const none = pn === 'بدون طراح';
-            return '<div class="dqp">'
-              + '<div class="dqp-h"><span class="ap-ic ava">' + (none ? '—' : ctrAvaIn(pn)) + '</span>'
-              +   (none ? '<b>' + pn + '</b>' : '<button type="button" class="ap-n" data-hrprof="' + esc(pn) + '" title="پروندهٔ ' + esc(pn) + '">' + esc(pn) + '</button>')
-              +   '<u>' + toFa(l.length) + ' مورد</u></div>'
-              + bodyHtml(l) + '</div>';
-          }).join('');
-      };
-      const openP = k => { if(dsGrpPerson && !admGrpOpen.has(k)) admGrpOpen.set(k, true); return k; };
       /* گروه‌بندی بر اساس طراح: هر طراح یک دسته */
       if(dsGrpMode === 'designer'){
         const m = new Map();
@@ -140,7 +126,7 @@
         return Array.from(m.entries()).sort((a, b) => (a[0] === 'بدون طراح') - (b[0] === 'بدون طراح') || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'))
           .map(([pn, l]) => {
             const bad = l.filter(r => dsCls(r) === 'bad').length, ok = l.filter(r => dsCls(r) === 'ok').length;
-            return grpHtml('design|d:' + pn, {t: pn, c: bad ? 'bad' : (ok === l.length ? 'ok' : 'info'), av: pn === 'بدون طراح' ? '' : pn}, l, bodyHtml(l), false);
+            return grpHtml('design|d:' + pn, {t: pn, c: bad ? 'bad' : (ok === l.length ? 'ok' : 'info'), av: pn === 'بدون طراح' ? '' : pn}, l, bodyHtml(l, 'design|d:' + pn), false);
           }).join('');
       }
       /* به تفکیک رشته (معماری، سازه، تأسیسات…): سند چندرشته‌ای زیر هر رشته‌اش می‌آید؛ ترتیب رشته‌ها همان فهرست رشته‌های سامانه */
@@ -152,20 +138,20 @@
         const dOrd = d => { const i = DO.indexOf(d); return d === 'بدون رشته' ? 999 : i === -1 ? 500 : i; };
         return tg + Array.from(by.entries()).sort((a, b) => dOrd(a[0]) - dOrd(b[0]) || a[0].localeCompare(b[0], 'fa')).map(([k, list]) => {
           const bad = list.filter(r => dsCls(r) === 'bad').length, ok = list.filter(r => dsCls(r) === 'ok').length;
-          const gk = openP('design|dc:' + k);
-          return grpHtml(gk, {t: k, c: bad ? 'bad' : (ok === list.length ? 'ok' : 'info')}, list, (dsGrpPerson && admSubOf('design') === 'none') ? byPerson(gk, list) : bodyHtml(list), false);
+          const gk = 'design|dc:' + k;
+          return grpHtml(gk, {t: k, c: bad ? 'bad' : (ok === list.length ? 'ok' : 'info')}, list, bodyHtml(list, gk), false);
         }).join('');
       }
       if(dsGrpMode === 'floor'){
         const by = new Map();
-        rows.forEach(r => { const k = dsFloorKeys(r)[0]; if(!by.has(k)) by.set(k, []); by.get(k).push(r); });
+        rows.forEach(r => { const k = dsFloorGrp(r); if(!by.has(k)) by.set(k, []); by.get(k).push(r); });
         const dOrd = d => { const i = DESIGN_DISC.indexOf(d); return i === -1 ? 99 : i; };
         return tg + Array.from(by.entries()).sort((a, b) => dsFloorOrd(a[0]) - dsFloorOrd(b[0])).map(([k, list]) => {
           /* داخل هر طبقه همان ترتیب انتخابی (پیش‌فرض: تاریخ، جدید به قدیم) */
           void dOrd;
           const bad = list.filter(r => dsCls(r) === 'bad').length, ok = list.filter(r => dsCls(r) === 'ok').length;
-          const gk = openP('design|f:' + k);
-          return grpHtml(gk, {t: dsFloorName(k), c: bad ? 'bad' : (ok === list.length ? 'ok' : 'info')}, list, (dsGrpPerson && admSubOf('design') === 'none') ? byPerson(gk, list) : bodyHtml(list), false);
+          const gk = 'design|f:' + k;
+          return grpHtml(gk, {t: dsFloorName(k), c: bad ? 'bad' : (ok === list.length ? 'ok' : 'info')}, list, bodyHtml(list, gk), false);
         }).join('');
       }
       return tg + (function(){
@@ -173,39 +159,27 @@
       const gOf = row => { try{ const hn = dsHolderNow(row); if(hn) return hn.side; const rv = dsRevsOf(row), c = rv[rv.length - 1], L = (c.log || []).filter(x => x && x.st); const st = L.length ? L[L.length - 1].st : ''; return st && dsDone(st) ? 'done' : ''; }catch(e){ return ''; } };
       return groupBy(rows, gOf, DG.map(x => x[0])).map(([v, list]) => {
         const g = DG.find(x => x[0] === v) || [v, v || 'بدون گردش', 'off'];
-        const gk = openP('design|h:' + v);
-        return grpHtml(gk, {t: g[1], c: g[2]}, list, (dsGrpPerson && admSubOf('design') === 'none') ? byPerson(gk, list) : admByPartyHtml(kind, list, bodyHtml), false);
+        const gk = 'design|h:' + v;
+        return grpHtml(gk, {t: g[1], c: g[2]}, list, admByPartyHtml(kind, list, bodyHtml, gk), false);
       }).join('');
       })();
     }
     return groupBy(rows, row => admNotify(kind, admEff(kind, row)), ADM_FLOW).map(([v, list]) => {
       const meta = ADM_FLOW_META[v] || {t: notifyLabel(v) || v, c:'off'};
       const key = kind + '|' + v;
-      const rvs = byRv ? groupBy(list, row => effectiveReview(admEff(kind, row)), RV_GRP_ORDER.concat([''])) : [];
-      /* اگر فقط یک زیرپنجرهٔ وضعیت بررسی هست، لایهٔ دوم با همان شمار تکرار نمی‌شود؛ نامش کنار عنوان می‌آید */
-      if(rvs.length === 1 && rvs[0][0]) return grpHtml(key, Object.assign({}, meta, {t: meta.t + ' · ' + rvGrpMeta(rvs[0][0]).t}), list, admByPartyHtml(kind, list, bodyHtml), false);
-      const inner = rvs.length > 1
-        ? rvs.map(([rv, l2]) =>
-            grpHtml(key + '|rv:' + rv, rvGrpMeta(rv), l2, admByPartyHtml(kind, l2, bodyHtml), true)).join('')
-        : admByPartyHtml(kind, list, bodyHtml);
-      return grpHtml(key, meta, list, inner, false);
+      return grpHtml(key, meta, list, admByPartyHtml(kind, list, bodyHtml, key), false);
     }).join('');
   }
   /* داخل هر زیرپنجرهٔ وضعیت، موارد به تفکیک طرف قرارداد (پیمانکار)
      می‌آیند تا کاربر مستقیم سراغ پیمانکار موردنظرش برود. اگر فقط یک
      طرف باشد یا موارد کم باشند، همان فهرست ساده می‌ماند. */
-  function admByPartyHtml(kind, list, bodyHtml){
-    /* زیرگروه انتخاب شده: تفکیک پنهانِ طرف کنار می‌رود (مگر خودِ گروه اصلی «طرف» باشد — آرگومان چهارم) */
-    try{ if(!arguments[3] && window.admSubOf && ADM_SUB_OPTS[kind] && admSubOf(kind) !== 'none') return bodyHtml(list); }catch(e){}
-    const sorted = admSortDoneLast(kind, list);
-    const byP = new Map();
-    sorted.forEach(row => {
-      const p = String(admParty(kind, row) || '').trim() || 'بدون طرف قرارداد';
-      if(!byP.has(p)) byP.set(p, []);
-      byP.get(p).push(row);
-    });
-    /* به تفکیک پیمانکار فقط با ترتیب پیش‌فرض؛ با مرتب‌سازی دستی یک فهرست پیوسته به همان ترتیب */
-    if(admManual(kind) || (byP.size === 1 && byP.has('بدون طرف قرارداد'))) return bodyHtml(sorted);
+  function admByPartyHtml(kind, list, bodyHtml, key, main){
+    /* main: خودِ گروه اصلی «طرف» است و همیشه گروه می‌ماند؛ وگرنه تفکیک کمکی است و با زیرگروه یا ترتیب دستی کنار می‌رود */
+    if(!main && ((ADM_SUB_OPTS[kind] && admSubOf(kind) !== 'none') || admManual(kind))) return bodyHtml(list, key);
+    const sorted = admSortDoneLast(kind, list), byP = new Map(), nms = new Map();
+    /* یک نفر با دو نوشتار (ی عربی، نیم‌فاصله، نام مستعار) یک گروه است */
+    sorted.forEach(row => { const p = admPartyNm(kind, row), q = p ? nameKey(p) : ''; if(!nms.has(q)) nms.set(q, p || 'بدون طرف قرارداد'); const n = nms.get(q); if(!byP.has(n)) byP.set(n, []); byP.get(n).push(row); });
+    if(!main && byP.size === 1 && byP.has('بدون طرف قرارداد')) return bodyHtml(sorted, key);
     return Array.from(byP.entries())
       .sort((a, b) => (a[0] === 'بدون طرف قرارداد') - (b[0] === 'بدون طرف قرارداد') || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'))
       .map(([p, rows]) =>
@@ -214,7 +188,7 @@
         +   (p === 'بدون طرف قرارداد' ? '<b>' + p + '</b>'
               : '<button type="button" class="ap-n" data-hrprof="' + esc(p) + '" title="پروندهٔ ' + esc(p) + '">' + esc(p) + '</button>')
         +   '<u>' + toFa(rows.length) + ' مورد</u></div>'
-        + bodyHtml(rows)
+        + bodyHtml(rows, key + '|' + p)
         + '</div>').join('');
   }
 
@@ -296,12 +270,6 @@
     if(!document.getElementById('admList-statement')) renderAdminSkeleton();
     refreshAdmPending();
     refreshGenPeople();
-    const admBar = document.getElementById('admJumpBar');
-    const barH = ADM_ORDER.map(k =>
-      '<button type="button" class="mini' + (typeof admCat !== 'undefined' && admCat === k ? ' on' : '') + '" data-jumpadm="secAdm'+k+'">'
-      + secI(k) + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(admColl(items.filter(x => x.kind === k)).length) + ')</span></button>').join('');
-    /* شمارها را ui/jump-bar.js می‌آراید؛ تا نوار عوض نشده دست نمی‌خورد */
-    if(admBar && (admBar.__h !== barH || !admBar.firstElementChild)){ admBar.innerHTML = barH; admBar.__h = barH; }
     const kindFilter = document.getElementById('fAdmKind').value;
     const otherFilter = !!(document.getElementById('fAdmParty').value
       || document.getElementById('fAdmNotify').value);
@@ -448,7 +416,7 @@
         }
         const byMeet = new Map();
         rows.forEach(row => {
-          const mid = pick(row,AD.mId) || pick(row,AD.mSubject) || 'بدون شناسه';
+          const mid = mnMeetKey(row);
           if(!byMeet.has(mid)) byMeet.set(mid, []);
           byMeet.get(mid).push(row);
         });
@@ -470,8 +438,7 @@
       // در قرارداد و نامه، زیر نام هر فرد بر اساس شمارهٔ سند هم تیتر می‌خورد
       /* زیرگروه انتخابی، بعد همان بدنهٔ قبلی */
       const subK = (k in ADM_SUB_OPTS) ? admSubOf(k) : 'none';
-      let subSeq = 0;
-      const bodyHtml = items => subK !== 'none' ? admSubHtml(k, subK, items, bodyHtml0, String(++subSeq) + ':' + String(pick(items[0] || {}, AD.id) || '')) : bodyHtml0(items);
+      const bodyHtml = (items, key) => subK !== 'none' ? admSubHtml(k, subK, items, bodyHtml0, key || k) : bodyHtml0(items);
       const bodyHtml0 = items => {
         /* فهرست سریع: بدون گروه‌بندی شماره، فقط سطرهای فشرده */
         if(admView === 'fast')
@@ -506,7 +473,7 @@
         return;
       }
       if(grp === 'turn'){ put(dqlTurnHtml(k, rows, bodyHtml)); return; }
-      if(grp === 'party' && k !== 'design'){ put(admByPartyHtml(k, rows, bodyHtml, true)); return; }
+      if(grp === 'party' && k !== 'design'){ put(admByPartyHtml(k, rows, bodyHtml, k + '|party', true)); return; }
       if(k === 'design') dsGrpMode = grp;
       /* زیرپنجره‌ها بر اساس وضعیت ابلاغ، به ترتیب مسیر کار:
          در حال تنظیم ← درون‌سازمانی ← برون‌سازمانی ← بن‌بست ← بدون وضعیت.
@@ -625,8 +592,7 @@
   function aqPaint(base){ try{ const X = document.querySelector('#adminView > .adm-xwrap'), F = document.querySelector('#adminView .adm-srch .ftb'); if(X && F) F.appendChild(X); }catch(e){}
     /* فیلترهای پنل بنا به دستهٔ فعلی (هر دسته فقط فیلترهای مربوط به خودش) */
     try{ let c0 = ''; try{ c0 = admCat || ''; }catch(e){} const TF = document.getElementById('admTabFilters'); if(TF) TF.dataset.cat = c0; }catch(e){}
-    try{ admJbSync(); }catch(e){}
-    let bar = document.getElementById('admQuick'); const vb = document.getElementById('admViewBar'); if(!vb) return;
+    let bar = document.getElementById('admQuick'); const vb = document.getElementById('dvmBox'); if(!vb) return;
     if(!bar){ bar = document.createElement('div'); bar.id = 'admQuick'; bar.className = 'aq'; }
     /* هر دسته بدنهٔ خودش را دارد و نوار نما بین آن‌ها جابه‌جا می‌شود؛ جست‌وجو و فیلتر سریع همیشه همراه نوار نما در دستهٔ فعلی */
     if(bar.nextElementSibling !== vb) vb.parentNode.insertBefore(bar, vb); { const tp = document.getElementById('dqlTop'); if(tp && tp.nextElementSibling !== bar) bar.before(tp); }
@@ -647,37 +613,25 @@
       + (AQ.from || AQ.to ? '<span class="aq-dtx">' + esc((AQ.from ? 'از ' + toFa(AQ.from) : '') + (AQ.to ? ' تا ' + toFa(AQ.to) : '')) + '</span>' : '')
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
       + (function(){ try{ if(!(cat in ADM_SUB_OPTS)) return ''; const v = admSubOf(cat); if(v === 'none') return ''; const o = ADM_SUB_OPTS[cat].find(x => x[0] === v);
-          return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن زیرگروه" aria-label="برداشتن زیرگروه ' + esc(o ? o[1] : '') + '"><span>زیرگروه: <b>' + esc(o ? o[1] : v) + '</b></span>' + icon('x') + '</button>'; }catch(e){ return ''; } })()
+          return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن دستهٔ دوم" aria-label="برداشتن دستهٔ دوم ' + esc(o ? o[1] : '') + '"><span>داخل هر گروه: <b>' + esc(o ? o[1] : v) + '</b></span>' + icon('x') + '</button>'; }catch(e){ return ''; } })()
       + (AQ.f || AQ.from || AQ.to || dqlOn(cat) ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
     try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });
-  /* نوار پرش شناور دسکتاپ: وقتی نوار دسته‌ها بالای صفحه دیده نمی‌شود (اسکرول یا چیدمان)، وسط ستون اسناد */
-  function admJbSync(){ const AV = document.getElementById('adminView'), J = document.getElementById('admJumpBar'), C = document.getElementById('admCats');
-    if(!J) return; let on = J.classList.contains('jb-on');
-    if(AV && innerWidth >= 1180 && AV.getClientRects().length && !AV.classList.contains('adm-home') && J.children.length){ /* ارتفاع سربرگ فقط هر ثانیه یک بار خوانده می‌شود: getComputedStyle روی ریشه در هر فریم اسکرول، محاسبهٔ استایل کل فهرست را اجبار می‌کرد */ const nw = performance.now(); if(!admJbSync.__hdT || nw - admJbSync.__hdT > 1000){ admJbSync.__hdT = nw; admJbSync.__hd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdh')) || 64; } const hd = admJbSync.__hd;
-      /* دو آستانه (ورود/خروج) تا نزدیک لبه، نوار پشت‌سرهم باز و بسته نشود */
-      const b = (!C || !C.getClientRects().length || C.offsetHeight === 0) ? -1e9 : C.getBoundingClientRect().bottom;
-      on = on ? b < hd + 24 : b < hd;
-      if(on){ const r = AV.getBoundingClientRect(), x = Math.round(r.left + r.width / 2) + 'px', w = Math.round(r.width - 24) + 'px';
-        if(J.__x !== x){ J.style.setProperty('--jbx', x); J.__x = x; } if(J.__w !== w){ J.style.setProperty('--jbw', w); J.__w = w; } } }
-    else on = false;
-    if(J.classList.contains('jb-on') !== on) J.classList.toggle('jb-on', on); }
-  { let raf = 0; const q = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; admJbSync(); }); }; addEventListener('scroll', q, {passive: true}); addEventListener('resize', q); document.addEventListener('click', () => setTimeout(q, 300)); }
-  function admVbPop(open){ const vb = document.getElementById('admViewBar'), btn = document.getElementById('admViewBtn'); if(!vb || !btn) return;
+  function admVbPop(open){ const vb = document.getElementById('dvmBox'), btn = document.getElementById('admViewBtn'); if(!vb || !btn) return;
     if(open == null) open = !vb.classList.contains('pop'); vb.classList.toggle('pop', open); btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); if(!open) return;
-    const H = vb.parentNode, hr = H.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = Math.min(360, hr.width);
+    const H = vb.parentNode, hr = H.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = Math.min(ADM_SUB_OPTS[admCat] && admView !== 'table' ? 640 : 460, hr.width);
     vb.style.top = Math.round(br.bottom - hr.top + 8) + 'px'; vb.style.left = Math.round(Math.max(0, Math.min(br.left - hr.left, hr.width - w))) + 'px'; vb.style.width = w + 'px'; }
   document.addEventListener('click', e => { if(!e.target.closest) return; if(e.target.closest('#admViewBtn')){ e.preventDefault(); admVbPop(); return; }
-    const vb = document.getElementById('admViewBar'); if(vb && vb.classList.contains('pop') && !e.target.closest('#admViewBar')) admVbPop(false); });
+    const vb = document.getElementById('dvmBox'); if(vb && vb.classList.contains('pop') && !e.composedPath().includes(vb)) admVbPop(false); });   /* دکمه‌ای که با کلیک از نو ساخته شده هم داخل منو حساب شود */
   document.addEventListener('keydown', e => { if(e.key === 'Escape') admVbPop(false); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#admNewBtn'); if(!b) return; e.preventDefault();
-    const vb = document.getElementById('admViewBar'), nf = vb && vb.parentNode.querySelector(':scope > .nf'); if(!nf) return; const t = nf.querySelector('.nf-toggle'); if(!nf.classList.contains('open') && t) t.click();
+    const vb = document.getElementById('dvmBox'), nf = vb && vb.parentNode.querySelector(':scope > .nf'); if(!nf) return; const t = nf.querySelector('.nf-toggle'); if(!nf.classList.contains('open') && t) t.click();
     setTimeout(() => { try{ const i = nf.querySelector('input:not([type=hidden]):not([hidden]), textarea, select:not([hidden])'); if(i){ i.__noPop = true; i.focus({preventScroll: true}); } }catch(er){} }, 60); });
   /* پنل شناور فیلتر با کلیک بیرون بسته می‌شود (نه روی منوهای کشویی خودش) */
   document.addEventListener('click', e => { const d = document.getElementById('admTabDrawer'); if(!d || !d.classList.contains('open') || !e.target.closest) return;
     if(e.target.closest('#admTabDrawer, [class*="ns-"], [class*="pcombo"], [class*="pc-"], .modal-bg, .fx-bg, .dp-pop, .jdp')) return; const t = d.querySelector('.fd-toggle'); if(t) t.click(); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqsubx]'); if(!b) return; e.preventDefault();
-    const ss = document.getElementById('admSubSel'); if(ss){ ss.value = 'none'; ss.dispatchEvent(new Event('change', {bubbles: true})); } });
+    dvmSet('sub', 'none'); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqf], [data-aqx]'); if(!b) return; e.preventDefault();
     if(b.dataset.aqx){ AQ.f = ''; AQ.from = ''; AQ.to = ''; AQ.sg = ''; AQ.who = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
   document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-aqd]'); if(!i) return; AQ[i.dataset.aqd] = normDate(i.value) || ''; applyAdminFilters(); });

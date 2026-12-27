@@ -122,7 +122,7 @@
       if(!REQUIRED_REPORTERS.some(n => nameKey(n) === k)) checkList.push({name:v.name, ok:true, time:v.time});
     });
 
-    let h = '<div class="jump-bar" id="jumpBar"></div>';
+    let h = '<div class="jpr-src" hidden id="jumpBar"></div>';
 
     /* ================= گزارش زمانی v2 =================
        بالا: خلاصهٔ روز (نفرات، تغییر نسبت به دیروز، ترکیب امانی/پیمانی
@@ -469,7 +469,7 @@
     }
     if(vkNow === 'admin' || vkNow === 'dcc'){
       const box = document.getElementById('reportView');
-      box.innerHTML = '<div class="jump-bar" id="jumpBar"></div>'
+      box.innerHTML = '<div class="jpr-src" hidden id="jumpBar"></div>'
         + adminSectionHtml(filterAdminDay(lastAdminDay), lastDate);
       rebuildJumpBar();
       return;

@@ -636,7 +636,7 @@
       + (id && window.extIsExt && window.extIsExt() ? '<button type="button" class="cm-act cm-sug" data-sugsend="' + esc(id) + '" data-sugkind="' + esc(target) + '" data-sugtitle="' + esc(itemTitle || '') + '">' + icon('pencil-simple') + '<span>پیشنهاد اصلاح</span></button>' : '')
       + (id && window.sugCountFor && window.sugCountFor(id) && !(window.extIsExt && window.extIsExt()) ? '<span class="cm-act cm-sugn" title="پیشنهاد اصلاح باز">' + icon('pencil-simple') + ' ' + toFa(window.sugCountFor(id)) + '</span>' : '')
       + '</div>'
-      + (id ? '<div class="cm-panel" hidden data-cmp="'
+      + (id && !o.noPanel ? '<div class="cm-panel" hidden data-cmp="'
               + esc(target) + CM_SEP + esc(id) + '"></div>' : '');
   }
 
@@ -960,8 +960,9 @@
   async function openCommentPanel(btn){
     const target = btn.dataset.cmTarget, id = btn.dataset.cmId;
     const bar = btn.closest('.cm-bar');
-    const box = bar && bar.nextElementSibling;
-    if(!box || !box.classList.contains('cm-panel')) return;
+    /* پنل کنار نوار است، یا در پنل سند زیر ردیف دکمه‌ها */
+    const nx = bar && bar.nextElementSibling, box = nx && nx.classList.contains('cm-panel') ? nx : bar && bar.closest('.dql-ph') ? bar.closest('.dql-ph').querySelector(':scope > .cm-panel') : null;
+    if(!box) return;
     if(!box.hidden){ box.hidden = true; btn.classList.remove('on'); return; }
     box.hidden = false; btn.classList.add('on');
     box.dataset.title = btn.dataset.cmTitle || '';

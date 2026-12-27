@@ -76,7 +76,7 @@
       /* عنوان برگه و سرگروه اول یکی است: یک بار */
       const h1 = pop.children[1]; if(h1 && h1.matches('.uf-h, .cb-h') && h1.textContent.trim() === title) h1.textContent = '';
       /* پنجرهٔ «نما»ی اسناد (جدا از این موتور) هم‌زمان باز نمی‌ماند */
-      const avb = document.getElementById('admViewBar'); if(avb && avb.classList.contains('pop')){ avb.classList.remove('pop'); const ab = document.getElementById('admViewBtn'); if(ab){ ab.classList.remove('on'); ab.setAttribute('aria-expanded', 'false'); } }
+      const avb = document.getElementById('dvmBox'); if(avb && avb.classList.contains('pop')){ avb.classList.remove('pop'); const ab = document.getElementById('admViewBtn'); if(ab){ ab.classList.remove('on'); ab.setAttribute('aria-expanded', 'false'); } }
       let bd = bd0 || null;
       if(phone && !bd){ bd = document.createElement('div'); bd.className = 'cb-bd'; bd.addEventListener('click', () => close()); document.body.appendChild(bd); }
       if(from) pop.classList.add('in', 'mo');
@@ -151,7 +151,7 @@
     /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
     const UF_SORT = 'select[data-ui="sort"]';
     const sortEl = x => (x.parentElement && x.parentElement.tagName === 'LABEL' && !x.parentElement.querySelector(UF_Q)) ? x.parentElement : x;
-    const UF_NO = 'form, .cb-pop, #admViewBar, .fd-body, .lv-grid, .ib-form, .nf';
+    const UF_NO = 'form, .cb-pop, #dvmBox, .fd-body, .lv-grid, .ib-form, .nf';
     const UF_Q = 'input[type="search"], input.sd-in, #wrkSearch';
     const UF_BOX = '.fdrawer, label, .arc-q, .wk-search, .la-q, .fxq-q, .prl-q, .ax-q';
     const UF_TT = {'cr-sort': 'ترتیب', 'arc-vw': 'نوع نما', 'wrk-caps': 'بازه'};

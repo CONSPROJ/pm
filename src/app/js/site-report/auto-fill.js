@@ -2,7 +2,7 @@
      روی وب، ردیف‌های افقی (افراد، بج دسته‌ها، نوار پرش) با گرفتن و
      کشیدن ماوس هم اسکرول می‌شوند، نه فقط با چرخ یا لمس. */
   (function(){
-    const SEL = '.jump-bar, #adminView .gen-people-list,'
+    const SEL = '#adminView .gen-people-list,'
       + ' .kind-caps, .month-caps, .rm-people';
     let el = null, startX = 0, startLeft = 0, moved = false;
     const isScrollable = n => n && n.scrollWidth - n.clientWidth > 4;
@@ -41,7 +41,7 @@
     /* چرخ ماوس فقط روی ردیف‌های کپسولی افقی کار می‌کند.
        نوار کارت‌ها (dk-track) از این قاعده بیرون است، وگرنه چرخ ماوس
        به‌جای اسکرول عمودیِ محتوای کارت، کارت‌ها را افقی می‌برد. */
-    const SEL_WHEEL = '.jump-bar, #adminView .gen-people-list,'
+    const SEL_WHEEL = '#adminView .gen-people-list,'
       + ' .kind-caps, .month-caps, .rm-people';
     const canScrollY = n => {
       let el2 = n;

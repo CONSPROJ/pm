@@ -284,7 +284,9 @@
       if(d !== last){ last = d; H.style.setProperty('--vvFix', d + 'px'); }
     };
     const soon = (ms) => { clearTimeout(t); t = setTimeout(fix, ms || 80); };
-    const nudge = () => { if(H.classList.contains('kb-open')) return; try{ window.scrollTo(window.scrollX, window.scrollY); }catch(e){} soon(60); };
+    /* فقط ابزار لمسی این ایراد را دارد؛ وسط حرکت نرم صفحه هم صبر می‌کند، وگرنه پرش به بخش یا برگشت به بالا نیمه‌کاره می‌ماند */
+    let mv = -999; window.addEventListener('scroll', () => { mv = performance.now(); }, {passive: true});
+    const nudge = () => { if(H.classList.contains('kb-open') || !isTouchMobile()) return; if(performance.now() - mv < 150){ setTimeout(nudge, 200); return; } try{ window.scrollTo(window.scrollX, window.scrollY); }catch(e){} soon(60); };
     vv.addEventListener('resize', () => soon(80));
     vv.addEventListener('scroll', () => soon(120));
     window.addEventListener('scroll', () => { if(last) soon(150); }, {passive:true});

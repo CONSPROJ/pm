@@ -76,8 +76,8 @@ function audit(){
      روی گوشی نوار شاخص‌ها یک خط کوتاه است */
   const av = document.getElementById('adminView');
   if(av && av.classList.contains('dvh-on') && vis(av)){ const h = av.querySelector(':scope > .rvh'), c = av.querySelector(':scope > #admCats');
-    if(h && c && vis(c) && (h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)) add('R10', 'دستهٔ اسناد بالای سربرگ');
-    const j = av.querySelector(':scope > #admJumpBar'); if(j && vis(j) && c && vis(c)) add('R10', 'دو نوار دستهٔ اسناد با هم'); }
+    if(h && c && vis(c) && (h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)) add('R10', 'دستهٔ اسناد بالای سربرگ'); }
+  Array.from(document.querySelectorAll('.jpr-src')).filter(vis).forEach(e => add('R10', 'فهرست بخش‌ها بیرون از لبهٔ صفحه: ' + e.id));
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
   if(innerWidth < 700) Array.from(document.querySelectorAll('.smy[data-ui="stats"]:not(.mix)')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
   /* R11 (۸۶۳، docs/FILTERS_UNIFY.md): کپسول فیلتر و «⋯» یکتا */

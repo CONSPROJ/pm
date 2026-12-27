@@ -120,27 +120,6 @@
     }finally{ if(btn) btn.disabled = false; }
   }
   // باز و بستهٔ پنجره‌های گزارش روزانه (فعالیت‌ها و موانع)
-  /* دکمهٔ بازگشت به بالا */
-  (function(){
-    const btn = document.getElementById('toTop');
-    if(!btn) return;
-    /* ۸۵۴: دستهٔ لبه — از لبهٔ چپ بیرون می‌آید و پیشرفت صفحه را عمودی نشان می‌دهد */
-    btn.classList.add('tt-edge');
-    const fl = document.createElement('span'); fl.className = 'tt-fl'; fl.setAttribute('aria-hidden', 'true'); btn.insertBefore(fl, btn.firstChild);
-    let tts = null, raf = 0, lastF = '', maxC = 0, maxT = 0;
-    /* ارتفاع صفحه هر بار خوانده نمی‌شود (خواندن scrollHeight در فهرست‌های بلند چیدمان کل صفحه را وسط اسکرول اجبار می‌کرد) */
-    const maxNow = () => { const t = performance.now(); if(!maxC || t - maxT > 1000){ maxT = t; maxC = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); } return maxC; };
-    const onScroll = () => { raf = 0;
-      const y = window.scrollY;
-      const v = y > 400; if(v !== tts){ tts = v; btn.classList.toggle('show', v); }
-      if(!v && lastF === 'scaleY(0.00)') return;
-      const f = 'scaleY(' + Math.min(1, y / maxNow()).toFixed(2) + ')'; if(f !== lastF){ lastF = f; fl.style.transform = f; } };
-    window.addEventListener('scroll', () => { if(!raf) raf = requestAnimationFrame(onScroll); }, {passive:true});
-    window.addEventListener('resize', () => { maxC = 0; if(!raf) raf = requestAnimationFrame(onScroll); });
-    onScroll();
-    btn.addEventListener('click', () => window.scrollTo({top:0, behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'}));
-  })();
-
   // ورودی جست‌وجو و مرتب‌سازی گزارش نیروی انسانی
   document.getElementById('panelView').addEventListener('input', e => {
     if(e.target.id === 'hrSearch'){ hrQuery = e.target.value; hrFocus(); }
@@ -355,7 +334,7 @@
     if(ar) ar.textContent = open ? '▴' : '▾';
   });
 
-  function bar0Mark(b){ const bar = b.closest('.jump-bar'); if(bar) bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
+  function bar0Mark(b){ const bar = b.closest('.jpr-src'); if(bar) bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
   document.getElementById('taskJumpBar').addEventListener('click', e => {
     const b = e.target.closest('button[data-jumpt]');
     if(!b) return;

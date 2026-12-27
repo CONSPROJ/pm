@@ -797,9 +797,9 @@
     if(!bar) return;
     bar.innerHTML = (mode === 'people')
       ? (names || []).map((n,i) =>
-          '<button type="button" class="mini" data-jumpt="taskP'+i+'">'+esc(n)+'</button>').join('')
-      : '<button type="button" class="mini" data-jumpt="taskStats">آمار</button>'
-        + '<button type="button" class="mini" data-jumpt="taskTable">جدول فعالیت‌ها</button>';
+          '<button type="button" data-jumpt="taskP'+i+'">'+esc(n)+'</button>').join('')
+      : '<button type="button" data-jumpt="taskStats">آمار</button>'
+        + '<button type="button" data-jumpt="taskTable">جدول فعالیت‌ها</button>';
     if(window.updateJumpActive) setTimeout(window.updateJumpActive, 60);
   }
 

@@ -42,38 +42,44 @@
   const ADM_SUB_OPTS = {
     statement: [['none','بدون زیرگروه'], ['party','طرف قرارداد'], ['review','مرحلهٔ رسیدگی'], ['month','ماه']],
     contract:  [['none','بدون زیرگروه'], ['party','طرف قرارداد'], ['review','مرحلهٔ رسیدگی'], ['month','ماه']],
-    letter:    [['none','بدون زیرگروه'], ['party','طرف مکاتبه'], ['dir','دریافتی / ارسالی'], ['month','ماه']],
+    letter:    [['none','بدون زیرگروه'], ['party','طرف مکاتبه'], ['review','مرحلهٔ رسیدگی'], ['dir','دریافتی / ارسالی'], ['month','ماه']],
     design:    [['none','بدون زیرگروه'], ['disc','رشته (دیسیپلین)'], ['floor','طبقه'], ['designer','طراح'], ['month','ماه']]
   };
-  const admSubOf = k => { let v = ''; try{ v = localStorage.getItem(pjLs('admSub.' + k)) || ''; }catch(e){} const g = admGrpOf(k); return (ADM_SUB_OPTS[k] || []).some(o => o[0] === v) && v !== g ? v : 'none'; };
-  const admSubSet = (k, v) => { try{ localStorage.setItem(pjLs('admSub.' + k), v); }catch(e){} };
+  /* کسی که هنوز زیرگروه انتخاب نکرده همان دیدهٔ قبلی را دارد: زیر «وضعیت ابلاغ» مرحلهٔ رسیدگی، و در طراحی اگر «تفکیک طراح» را روشن کرده بود طراح. 'off' یعنی خودش «بدون زیرگروه» را زده */
+  const admSubOf = k => { let v = ''; try{ v = localStorage.getItem(pjLs('admSub.' + k)) || ''; }catch(e){} const g = admGrpOf(k), O = ADM_SUB_OPTS[k] || [];
+    if(!v || v === 'none') v = g === 'notify' && admGroupMode === 'nested' ? 'review' : k === 'design' && dsGrpPerson && /^(floor|hold|disc)$/.test(g) ? 'designer' : '';
+    return v !== g && O.some(o => o[0] === v) ? v : 'none'; };
+  const admSubSet = (k, v) => { try{ localStorage.setItem(pjLs('admSub.' + k), v === 'none' ? 'off' : v); }catch(e){} };
   window.admSubOf = admSubOf;
+  /* ماهِ همان تاریخی که در ردیف دیده می‌شود */
+  const admMonOf = (kind, r) => { const m = /^(\d{4})\/(\d{1,2})/.exec(toEn(faDateOf(admRowDateRaw(kind, r)) || '')); return m ? m[1] + '/' + m[2].padStart(2, '0') : ''; };
   /* مقدار(های) زیرگروه یک سند — سند چندرشته‌ای زیر هر رشته‌اش */
   function admSubVals(kind, sub, r){
     try{
-      if(sub === 'party'){ const p = String(admParty(kind, r) || '').trim(); return [p || 'بدون طرف']; }
+      if(sub === 'party') return [admPartyNm(kind, r) || 'بدون طرف'];
       if(sub === 'review'){ const h = kind === 'contract' && window.ctHeadReview ? window.ctHeadReview(r) : null; const v = String(h ? h.st : effectiveReview(r) || '').trim(); return [v === 'تایید شده' ? 'تأیید نهایی' : (v || 'بدون وضعیت رسیدگی')]; }
       if(sub === 'dir') return [typeof ltrDirOf === 'function' && ltrDirOf(r) === 'دریافتی' ? 'دریافتی' : 'ارسالی'];
-      if(sub === 'month'){ const d = toEn(normDate(admSentDate(kind, r)) || ''); return [d ? faMonName(d.slice(0, 7)) : 'بدون تاریخ']; }
+      if(sub === 'month'){ const d = admMonOf(kind, r); return [d ? faMonName(d) : 'بدون تاریخ']; }
       if(sub === 'disc'){ const D = String(pick(r, AD.dDisc) || '').split(/[،,|]/).map(x => x.trim()).filter(Boolean); return D.length ? D : ['بدون رشته']; }
-      if(sub === 'floor') return [dsFloorName(dsFloorKeys(r)[0])];
+      if(sub === 'floor') return [dsFloorName(dsFloorGrp(r))];
       if(sub === 'designer') return [dsPersonOf(r)];
     }catch(e){}
     return ['—'];
   }
   /* ترتیب زیرگروه‌ها: طبقه از بالا به پایین، رشته طبق فهرست رشته‌ها، ماه جدید به قدیم، بقیه پرتعدادتر اول؛ «بدون…» آخر */
   function admSubHtml(kind, sub, items, inner, pkey){
-    const M = new Map(); items.forEach(r => admSubVals(kind, sub, r).forEach(v => { if(!M.has(v)) M.set(v, []); M.get(v).push(r); }));
+    const M = new Map(), nms = new Map(); items.forEach(r => Array.from(new Set(admSubVals(kind, sub, r))).forEach(v => { if(sub === 'party' || sub === 'designer'){ const q = nameKey(v); if(!nms.has(q)) nms.set(q, v); v = nms.get(q); } if(!M.has(v)) M.set(v, []); M.get(v).push(r); }));
     /* زیرگروه انتخاب‌شده همیشه دیده می‌شود */
     if(!items.length) return inner(items);
     let E = Array.from(M.entries());
     const none = v => /^بدون/.test(v) || v === '—';
-    if(sub === 'floor'){ const ord = new Map(); items.forEach(r => { const k = dsFloorKeys(r)[0]; const nm = dsFloorName(k); if(!ord.has(nm)) ord.set(nm, dsFloorOrd(k)); }); E.sort((a, b) => (ord.get(a[0]) || 0) - (ord.get(b[0]) || 0)); }
+    if(sub === 'floor'){ const ord = new Map(); items.forEach(r => { const k = dsFloorGrp(r); const nm = dsFloorName(k); if(!ord.has(nm)) ord.set(nm, dsFloorOrd(k)); }); E.sort((a, b) => (ord.get(a[0]) || 0) - (ord.get(b[0]) || 0)); }
     else if(sub === 'disc'){ const DO = (function(){ let L = []; try{ L = dcTab('dsc').map(x => x[1]); }catch(e){} return L.length ? L : DESIGN_DISC; })(); const o = d => none(d) ? 999 : (DO.indexOf(d) === -1 ? 500 : DO.indexOf(d)); E.sort((a, b) => o(a[0]) - o(b[0]) || a[0].localeCompare(b[0], 'fa')); }
-    else if(sub === 'month'){ const key = l => { const d = toEn(normDate(admSentDate(kind, l[0])) || ''); return d; }; E.sort((a, b) => none(a[0]) - none(b[0]) || key(b[1]).localeCompare(key(a[1]))); }
+    else if(sub === 'month'){ const up = /^(date|new|act)-asc$/.test(admSortK(kind)) ? -1 : 1, key = l => admMonOf(kind, l[0]); E.sort((a, b) => none(a[0]) - none(b[0]) || key(b[1]).localeCompare(key(a[1])) * up); }
+    else if(sub === 'review'){ const o = v => { const i = RV_GRP_ORDER.indexOf(v === 'تأیید نهایی' ? 'تایید شده' : v); return none(v) ? 999 : i < 0 ? 500 : i; }; E.sort((a, b) => o(a[0]) - o(b[0])); }
     else E.sort((a, b) => none(a[0]) - none(b[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0], 'fa'));
     return '<div class="dqg-ss">' + E.map(([v, l]) => { const key = 'sub|' + kind + '|' + sub + '|' + (pkey || '') + '|' + v, open = admGrpOpen.get(key) !== false;
-      return '<div class="dqg dqg-s g-info' + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
+      return '<div class="dqg dqg-s g-info' + (sub === 'review' && dqgTone(v) ? ' dqt-' + dqgTone(v) : '') + (open ? ' open' : '') + '" data-grp="' + esc(key) + '">'
         + '<button type="button" class="dqg-h" aria-expanded="' + open + '">'
         + (sub === 'designer' || sub === 'party' ? (none(v) ? '' : dqlPic(v, 's')) : '')
         + '<span class="g-tx"><b>' + esc(v) + '</b></span><span class="gn">' + toFa(l.length) + ' مورد</span><span class="grp-ar" aria-hidden="true">' + icon('caret-down') + '</span></button>'

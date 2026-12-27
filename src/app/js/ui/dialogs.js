@@ -141,16 +141,6 @@
   /* باز کردن یک نفر در لیست فعالیت دسته‌هایش را باز نمی‌کند؛ هر دسته
      (اجرایی، دفتر فنی، تکمیل‌شده …) بسته می‌ماند تا خودِ کاربر بازش کند. */
 
-  /* کلید دسته‌بندی لیست فعالیت */
-  document.addEventListener('click', e => {
-    const g = e.target.closest('[data-tkgrp]');
-    if(!g || g.dataset.tkgrp === taskGroup) return;
-    taskGroup = g.dataset.tkgrp;
-    try{ localStorage.setItem(pjLs('taskGroup'), taskGroup); }catch(err){}
-    document.querySelectorAll('[data-tkgrp]').forEach(x => x.classList.toggle('on', x.dataset.tkgrp === taskGroup));
-    try{ applyTaskFilters(); }catch(err){}
-  });
-
   /* کلید نمای لیست فعالیت */
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tkview]');

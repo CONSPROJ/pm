@@ -595,7 +595,7 @@
         +     (canAddTask() ? '<button type="button" class="tk-addbtn" data-tkadd="1">' + icon('plus') + 'فعالیت</button>' : '')
         /* ۸۶۳ — «⋯» یکتای سایت: کارهای فرعی در یک گروه پنهان؛ موتور نوار فرمان (cb-more) همان منوی همه‌جا را می‌سازد */
         +     ((txCanBulk() || canAny('task.export') || isAdminUser()) ? '<div class="tk-tba" aria-label="ابزارهای بیشتر">'
-        +       (isAdminUser() ? '<button type="button" data-vdsave="1" title="نمای فعلی فعالیت‌ها، برنامهٔ اجرا و اسناد برای همه پیش‌فرض شود">' + VD_PIN + '<span>پیش‌فرض همه</span></button>' : '')
+        +       (isAdminUser() ? '<button type="button" data-vdsave="tasks" title="نمای فعلی فعالیت‌ها و برنامهٔ اجرا برای همه پیش‌فرض شود">' + VD_PIN + '<span>پیش‌فرض همه</span></button>' : '')
         +       (can('task.export') ? '<button type="button" data-tkpdf="1" title="چاپ یا PDF همین فهرست با فیلترهای فعلی">' + TX_I.down + '<span>PDF فهرست فعلی</span></button>' : '')
         +       (txCanBulk() ? '<button type="button" data-txxl="out" title="دانلود فعالیت‌های اجرایی برای اصلاح طبقه و محل">' + TX_I.down + '<span>دانلود اکسل فعالیت‌های اجرایی</span></button>'
         +       '<button type="button" data-txxl="in" title="بارگذاری فایل اصلاح‌شده">' + TX_I.up + '<span>بارگذاری اکسل اصلاح‌شده</span></button>' : '')

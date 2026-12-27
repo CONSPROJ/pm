@@ -41,22 +41,6 @@
   const isTouchMobile = () => { const ua = navigator.userAgent || ''; return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1); };
   /* تنظیم‌های نمایشی هر پروژه (مرتب‌سازی، گروه‌بندی، نمای اسناد) جدا روی دستگاه؛ کلید + «@» + شناسهٔ پروژه */
   function pjLs(k){ let pj = 'p1'; try{ pj = localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){} return k + '@' + pj; }
-  /* ====== نمای پیش‌فرض ادمین (بخش اول) ======
-     اگر ادمین نمای تازه‌ای برای همه ذخیره کرده که روی این دستگاه هنوز اعمال
-     نشده، پیش از خوانده شدن ترجیحات صفحه اعمال می‌شود. */
-  /* نمای پیش‌فرض هر پروژه جدا اعمال می‌شود */
-  const VD_KIND = 'نمای پیش‌فرض', VD_LS = 'siteLogM.viewDef.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })(), VD_AP = 'siteLogM.viewDefAt.v1.' + (function(){ try{ return localStorage.getItem('siteLogM.project.v1') || 'p1'; }catch(e){ return 'p1'; } })();
-  function vdWrite(d){
-    if(!d || !d.v || typeof d.v !== 'object') return false;
-    let at = 0; try{ at = +localStorage.getItem(VD_AP) || 0; }catch(e){}
-    if(!(+d.ts > at)) return false;
-    try{
-      Object.keys(d.v).forEach(k => { if(/^(adm|task|tk|gt|tr|siteLogM\.(ds|ltr))/.test(k) && typeof d.v[k] === 'string') localStorage.setItem(k, d.v[k]); });
-      localStorage.setItem(VD_AP, String(+d.ts));
-    }catch(e){ return false; }
-    return true;
-  }
-  try{ vdWrite(JSON.parse(localStorage.getItem(VD_LS) || 'null')); }catch(e){}
   /* خطاهای شبکه و مرورگر به زبان کاربر */
   function friendlyErr(err){
     const raw = String(err && err.message ? err.message : (err == null ? '' : err));
