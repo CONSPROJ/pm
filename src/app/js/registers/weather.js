@@ -102,9 +102,9 @@
   /* هوای یک روز برای گزارش روزانه (از پایگاه داده) */
   function wxDayHtml(fa){ const k = wxDayKey(fa); if(!k) return '';
     setTimeout(async () => { const L = await wxHist(); const x = L.find(r => r.id === k); document.querySelectorAll('[data-wxday="' + k + '"]').forEach(el => { if(!x){ el.hidden = true; return; } el.hidden = false; el.innerHTML = wxDayInner(x.o); }); }, 0);
-    return '<div class="wxd" data-wxday="' + esc(k) + '" data-wxopen="1" hidden></div>'; }
+    return '<button type="button" class="drp-wx" data-wxday="' + esc(k) + '" data-wxopen="1" hidden></button>'; }
   function wxDayInner(o){ const kk = WX_CODE(o.c);
-    return '<i>' + (WX_I[kk[1]] || '') + '</i><b>وضع هوا: ' + esc(kk[0]) + '</b><span>بیشینه ' + toFa(Math.round(o.tx)) + '° · کمینه ' + toFa(Math.round(o.tn)) + '°' + (o.pr ? ' · بارش ' + toFa(o.pr) + ' mm' : '') + (o.w ? ' · باد ' + toFa(o.w) + ' km/h' : '') + (o.h != null ? ' · رطوبت ' + toFa(o.h) + '٪' : '') + (o.tmp ? ' · موقت' : '') + '</span>'; }
+    return (WX_I[kk[1]] || '') + '<b><bdi dir="ltr">' + toFa(Math.round(o.tn)) + '° - ' + toFa(Math.round(o.tx)) + '°</bdi></b><span>' + esc(kk[0]) + (o.pr ? '، بارش ' + toFa(o.pr) + ' میلی‌متر' : '') + (o.w ? '، باد ' + toFa(o.w) + ' کیلومتر' : '') + '</span>'; }
   window.wxDayHtml = wxDayHtml;
   /* چشم‌انداز ماه آینده (پیش‌بینی فصلی، میانگین اعضای گروه) */
   async function wxSeason(lat, lng){ try{

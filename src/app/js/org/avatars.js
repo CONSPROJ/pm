@@ -76,7 +76,7 @@
     const nm = el => String(el.dataset.hrprof || el.dataset.ktctr || el.dataset.cdxprof || el.dataset.flrctr || '').trim();
     const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
     function deco(el){
-      if(el.__ca || el.classList.contains('ava') || el.closest('.ava, .ct-ava, svg') || el.querySelector('.ava, img, svg')) { el.__ca = 1; return; }
+      if(el.__ca || el.classList.contains('ava') || el.closest('.ava, .ct-ava, svg, [data-noava]') || el.querySelector('.ava, img, svg')) { el.__ca = 1; return; }
       el.__ca = 1; const n = nm(el); if(!n || n.length < 2) return;
       /* جایی که خودش عکس دارد (سرتیتر کارت، ردیف پرونده، چارت سازمانی) دوباره اضافه نمی‌شود */
       const box = el.closest('.hr-head, .hv2, li, .cdx-r, .ogc-n, .ogl-n, .mc-head, .ktc-it, .pp-it, .ms-pt, .dqp-h');

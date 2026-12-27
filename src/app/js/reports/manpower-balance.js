@@ -347,7 +347,6 @@
         : ['filterBarDrawer','reportSearch','admFilterDrawer']);
       try{
         render(rows, d, issues, machines);
-        try{ if(rangeMode === 'day' && (kind === 'daily' || kind === 'all' || kind === 'crew') && window.wxDayHtml) box.insertAdjacentHTML('afterbegin', window.wxDayHtml(d)); }catch(e){}
         if(kind === 'all' && admCount) box.innerHTML += rangeMode === 'day' ? adminSectionHtml(filterAdminDay(lastAdminDay), d)
           : rangeAdmHtml(filterAdminDay(lastAdminDay), rangeCache.dates || rangeDates(d, rangeMode));
         rebuildJumpBar();
