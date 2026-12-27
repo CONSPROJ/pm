@@ -34,11 +34,13 @@
     /* بی‌موعد ثبت‌شده: مهلت خود مرحله، همان که مسیر سند قرمز یا سبز نشان می‌دهد */
     if(k === 'statement' || k === 'contract'){ I.R = ckT(() => ckdRtDoc(k, r), []); const w = I.done ? null : I.R.find(x => x.st === 'now'); if(I.left == null && w && w.lim != null && w.days != null) I.left = w.lim - w.days; }
     const mk = nameKey(me), co = nameKey(ckT(() => extPartyOf(me), '') || ''); I.mine = !I.done && (I.who.some(n => { const x = nameKey(n); return x === mk || (co && x === co); }) || (I.rv === 'بررسی کارفرما' && ckT(() => avaSide(me), '') === 'emp'));
+    /* بحرانی: همان قاعدهٔ فیلتر «بحرانی» و کارت سند (admCardHot)؛ why علتش است */
+    if(!own1){ I.hot = !cx && aqOk({kind: k, row: r0}, 'hot'); if(I.hot) I.why = ckT(() => admCardAlert(k, r), ''); }
     I.turn = rowTurn(I); return I;
   }
 
   /* ---- نوار مرحله‌ها و «نزد چه کسی مانده» بالای فهرست ---- */
-  const dqlOk = x => AQ.sk !== x.kind || (() => { const I = dqlInfo(x.kind, x.row); return (!AQ.sg || I.stage === AQ.sg) && (!AQ.who || I.who.some(n => nameKey(n) === nameKey(AQ.who))); })();
+  const dqlOk = x => AQ.sk !== x.kind || !(AQ.sg || AQ.who) || (() => { const I = dqlInfo(x.kind, x.row); return !dhOld(x) && (!AQ.sg || I.stage === AQ.sg) && (!AQ.who || I.who.some(n => nameKey(n) === nameKey(AQ.who))); })();
   const dqlOn = cat => AQ.sk === cat && !!(AQ.sg || AQ.who);
   /* رنگ و نشان هر مرحله؛ رنگ‌ها همان رنگ ستون «وضعیت» */
   const DQL_SG = {td: 'n', i: 'i', p: 'p', c: 'c', pay: 'k', rv: 'i', run: 'g', end: 'n', in: 'i', cons: 'k', emp: 'c', fix: 'r', ok: 'g', late: 'r', week: 'p', later: 'i', done: 'g'};
@@ -51,7 +53,8 @@
     /* هر نام یک بار؛ گذشته‌دارها اول */
     const W = new Map(); N.forEach(I => { const n = I.who[0]; if(!n) return; const w = W.get(nameKey(n)) || {n, c: 0, l: 0}; w.c++; if(I.left != null && I.left < 0) w.l++; W.set(nameKey(n), w); });
     const H = Array.from(W.values()).sort((a, b) => b.l - a.l || b.c - a.c), top = H.slice(0, 8), cur = on && AQ.who && H.find(w => nameKey(w.n) === nameKey(AQ.who)); if(cur && !top.includes(cur)) top.splice(-1, 1, cur);
-    return strip + (H.length > 1 || cur ? '<div class="dql-ho" role="group" aria-label="نزد چه کسی مانده"><span>نزد چه کسی مانده</span>' + top.map(w => { const act = on && nameKey(AQ.who || '') === nameKey(w.n); return '<button type="button" class="' + (act ? 'on' : '') + '" data-dqlwho="' + esc(w.n) + '" aria-pressed="' + act + '" title="' + esc(w.n) + '"><i class="dql-pic dql-av" data-pav="' + esc(w.n) + '">' + ctrAvaIn(w.n) + '</i>' + esc(dqlShort(w.n)) + '<em>' + toFa(w.c) + '</em>' + (w.l ? '<em class="r">' + toFa(w.l) + ' گذشته</em>' : '') + '</button>'; }).join('') + '</div>' : '');
+    const hot = N.filter(I => I.hot).length, hb = cat !== 'minute' && (hot || AQ.f === 'hot') ? '<button type="button" class="cr' + (AQ.f === 'hot' ? ' on' : '') + '" data-aqf="' + (AQ.f === 'hot' ? '' : 'hot') + '" aria-pressed="' + (AQ.f === 'hot') + '" title="' + (AQ.f === 'hot' ? 'نمایش همه' : 'فقط سندهای بحرانی') + '">' + icon('warning') + 'بحرانی<em>' + toFa(hot) + '</em></button>' : '', who = H.length > 1 || cur;
+    return strip + (who || hb ? '<div class="dql-ho" role="group" aria-label="نزد چه کسی مانده">' + hb + (who ? '<span>نزد چه کسی مانده</span>' : '') + (who ? top : []).map(w => { const act = on && nameKey(AQ.who || '') === nameKey(w.n); return '<button type="button" class="' + (act ? 'on' : '') + '" data-dqlwho="' + esc(w.n) + '" aria-pressed="' + act + '" title="' + esc(w.n) + '"><i class="dql-pic dql-av" data-pav="' + esc(w.n) + '">' + ctrAvaIn(w.n) + '</i>' + esc(dqlShort(w.n)) + '<em>' + toFa(w.c) + '</em>' + (w.l ? '<em class="r">' + toFa(w.l) + ' گذشته</em>' : '') + '</button>'; }).join('') + '</div>' : '');
   }
   function dqlTopPaint(cat, base){
     const q = document.getElementById('admQuick'); if(!q || !q.parentNode) return; let h = document.getElementById('dqlTop'); if(!h){ h = document.createElement('div'); h.id = 'dqlTop'; h.className = 'dql-top'; }
@@ -148,10 +151,11 @@
   const dqlPd = x => (x.k === 'statement' || x.k === 'contract') && !x.I.done && x.I.left != null ? '<span class="pd' + (x.I.left < 0 ? ' r' : x.I.left < 3 ? ' w' : '') + '">' + dqlLeft(x.I.left) + '</span>' : '';
 
   function admFastRow(kind, r){
-    const id = String(pick(r, AD.id) || ''), I = dqlInfo(kind, r), T = dqlTitle(kind, r, I), x = {k: kind, id, r, I}, un = kind === 'letter' && ckT(() => ltrUnread(r), false); if(kind === 'statement' && !I.done) ckT(() => stqEnsure());
-    return '<div class="dql k-' + kind + (kind === 'contract' && ckT(() => dhCount(kind, r).n && !cctAddV(r), 0) ? ' hv' : '') + (I.done ? ' done' : '') + (I.mine ? ' mine' : '') + (un ? ' unread' : '') + '" data-afr="' + esc(id) + '" data-id="' + esc(id) + '" data-afrkind="' + kind + '"><span class="dql-g">'
+    const id = String(pick(r, AD.id) || ''), I = dqlInfo(kind, r), T = dqlTitle(kind, r, I), x = {k: kind, id, r, I}, un = kind === 'letter' && ckT(() => ltrUnread(r), false), cr = I.hot && kind !== 'minute';   /* بند گذشته نشان «از موعد گذشته» را دارد */
+    if(kind === 'statement' && !I.done) ckT(() => stqEnsure());
+    return '<div class="dql k-' + kind + (kind === 'contract' && ckT(() => dhCount(kind, r).n && !cctAddV(r), 0) ? ' hv' : '') + (I.done ? ' done' : '') + (I.mine ? ' mine' : '') + (un ? ' unread' : '') + (I.hot ? ' crit' : '') + '" data-afr="' + esc(id) + '" data-id="' + esc(id) + '" data-afrkind="' + kind + '"><span class="dql-g">'
       + dqlNo(kind, r) + '<span class="dql-nm">' + (kind === 'minute' ? '' : dqlPic(T.party))
-      + '<button type="button" class="dql-t" title="' + esc(T.t) + '"><b>' + esc(T.t) + '</b>' + (T.sub.length || T.no ? '<small>' + dqlPd(x) + (T.no ? '<span class="pn">' + T.no + '</span>' : '') + T.sub.map(x => '<span>' + x + '</span>').join('') + '</small>' : '') + '</button></span>'
+      + '<button type="button" class="dql-t" title="' + esc(T.t) + '"><b>' + esc(T.t) + '</b>' + (T.sub.length || T.no || cr ? '<small>' + (cr ? '<span class="cr">' + dqlTag(icon('warning') + 'بحرانی', '', I.why) + '</span>' : '') + dqlPd(x) + (T.no ? '<span class="pn">' + T.no + '</span>' : '') + T.sub.map(x => '<span>' + x + '</span>').join('') + '</small>' : '') + '</button></span>'
       + DQL_COLS[kind].map(c => '<span class="dql-c ' + c[1] + '" data-th="' + c[0] + '">' + ckT(() => c[2](x), '') + '</span>').join('')
       + '</span></div><div class="dql-x" data-afrbody="' + esc(id) + '"></div>' + dqvHtml(kind, r, id);
   }
@@ -169,9 +173,9 @@
   const dqgTone = t => /^رد|اصلاح/.test(t) ? 'r' : /پرداخت/.test(t) ? 'k' : /پیمانکار/.test(t) ? 'p' : /کارفرما/.test(t) ? 'c' : /مشاور/.test(t) ? 'k' : /تنظیم/.test(t) ? 'n' : /داخلی/.test(t) ? 'i' : /^تایید|^تأیید|نهایی/.test(t) ? 'g' : '';
   function dqgHtml(kind, key, meta, list, inner, sub){
     const forced = !!(qAdmin || elVal('fAdmOwner') || elVal('fAdmParty') || elVal('fAdmNotify')), flat = sub || forced || admView === 'fast' || admView === 'table', open = meta.shut && !forced ? admGrpOpen.get(key) === true : flat ? admGrpOpen.get(key) !== false : admGrpOpen.get(key) === true;
-    const sum = kind === 'statement' || kind === 'contract' ? list.reduce((a, r) => a + dqlInfo(kind, r).amt, 0) : 0;
+    const hot = list.filter(r => dqlInfo(kind, r).hot).length, sum = kind === 'statement' || kind === 'contract' ? list.reduce((a, r) => a + dqlInfo(kind, r).amt, 0) : 0;
     return '<div class="dqg' + (sub ? ' dqg-s' : '') + ' g-' + meta.c + (meta.c ? ' dqt-' + (sub && dqgTone(meta.t) || {info: 'i', off: 'n', ok: 'g', warn: 'p', bad: 'r', late: 'r'}[meta.c] || 'i') : '') + (open ? ' open' : '') + '" data-grp="' + esc(key) + '"><button type="button" class="dqg-h" aria-expanded="' + open + '">' + (meta.av ? dqlPic(meta.av, 's') : '')
-      + '<span class="g-tx"><b>' + esc(meta.t) + '</b></span><span class="gn">' + toFa(list.length) + ' ' + (kind === 'minute' ? 'بند' : kind === 'letter' ? 'نامه' : 'سند') + '</span>' + (sum ? '<span class="gs">' + dqlMoney(sum) + ' تومان</span>' : '') + '<span class="grp-ar" aria-hidden="true">' + icon('caret-down') + '</span></button><div class="dqg-b">' + inner + '</div></div>'; }
+      + '<span class="g-tx"><b>' + esc(meta.t) + '</b></span><span class="gn">' + toFa(list.length) + ' ' + (kind === 'minute' ? 'بند' : kind === 'letter' ? 'نامه' : 'سند') + '</span>' + (hot ? '<span class="gc">' + toFa(hot) + ' بحرانی</span>' : '') + (sum ? '<span class="gs">' + dqlMoney(sum) + ' تومان</span>' : '') + '<span class="grp-ar" aria-hidden="true">' + icon('caret-down') + '</span></button><div class="dqg-b">' + inner + '</div></div>'; }
   /* گروه‌بندی پیش‌فرض: اول کاری که دست خود کاربر است */
   function dqlTurnHtml(kind, rows, bodyHtml){
     const G = [['me', 'نوبت شما', 'info'], ['other', 'نزد دیگران', 'off'], ['run', 'در اجرا', 'ok'], ['done', kind === 'design' ? 'تأییدشده' : 'تمام‌شده', 'ok']].map(([k, t, c]) => ({k, t, c, L: rows.filter(r => dqlInfo(kind, r).turn === k)})).filter(g => g.L.length);
@@ -183,7 +187,7 @@
     const id = String(pick(row, AD.id) || ''), D = ckdData(kind + '¦' + id), money = kind === 'statement' || kind === 'contract', G = h => h ? '<div>' + h + '</div>' : '';
     const files = kind === 'design' ? ckdFiles(D) : ckT(() => fileSecHtml(pick(D.r, AD.link), {kind, id, canAdd: D.up, title: D.name}), ''), f = files ? '<div class="ckd-ft">' + files + '</div>' : '';
     const pay = kind === 'statement' ? ckdPaid(D, 4) + (D.ed && D.amt && !D.full ? '<div class="ckc-ac">' + ckBtn(D.paid ? 'پرداخت تازه' : 'ثبت پرداخت', ckdAt(D.paid ? 'paynew' : 'pay', D)) + '</div>' : '') + ckdPayNeed(D) : '';
-    return '<div class="dql-p k-' + kind + '" data-dqlp="' + esc(D.key) + '"><p class="dql-pt">' + esc(dqlTitle(kind, D.r, dqlInfo(kind, D.r)).t) + (D.no ? '<small>' + (kind === 'minute' ? 'بند ' : 'شمارهٔ ') + '<bdi>' + dqlCode(D.no) + '</bdi></small>' : '') + '</p>' + ckdLead(D)
+    return '<div class="dql-p k-' + kind + '" data-dqlp="' + esc(D.key) + '"><p class="dql-pt">' + esc(dqlTitle(kind, D.r, dqlInfo(kind, D.r)).t) + (D.no ? '<small>' + (kind === 'minute' ? 'بند ' : 'شمارهٔ ') + '<bdi>' + dqlCode(D.no) + '</bdi></small>' : '') + '</p>' + ckT(() => { const I = dqlInfo(kind, row); return I.hot ? '<p class="dql-cy">' + icon('warning') + '<b>بحرانی</b>' + (I.why ? '<span>' + esc(I.why) + '</span>' : '') + '</p>' : ''; }, '') + ckdLead(D)
       + dhRoute(D) + dhTable(D)
       + '<div class="dql-p3">' + (money ? G(ckdMoney(D, 1) + pay) : G(ckdNote(D) + ckdLast(D) || ckdSeen(D))) + G(ckdSpec(D) + (money || ckdNote(D) || ckdLast(D) ? ckdSeen(D) : '')) + G(f + ckdRelH(D, 4) + (money ? ckdNote(D) + ckdLast(D) : '')) + '</div>'
       + '<div class="dql-pf"><span class="dql-pa">' + (D.ed ? ckBtn('ویرایش', ' data-dqlact="edit"') + '<button type="button" class="ckc-bt i" data-dqlact="del" title="حذف" aria-label="حذف">' + icon('trash') + '</button>' : '') + ckBtn('تاریخچه', ' data-ckcgo="log"') + ckBtn('گفت‌وگو', ' data-umdisc="' + kind + '|' + esc(id) + '"') + ckBtn('کارت کامل سند', ' data-dqlact="card"') + '</span>' + commentBarHtml(kind, id, D.name, {owner: D.own, party: D.party, noNudge: 1, noHist: 1, files: admFilesTxt(kind, D.r), shareBody: ckT(() => admShareText(kind, D.r, D.no, D.party), '')}) + '</div></div>'; }

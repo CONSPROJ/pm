@@ -452,7 +452,7 @@
       +   '<a class="fv-b ic" role="button" data-mxsel="1" href="' + esc(a.url) + '" target="_blank" rel="noopener" title="باز کردن در برگهٔ تازه">' + UP_I.open + '</a>'
       + '</span></div>'
       + (M ? '<div class="fv-row">' : '') + '<div class="fv-body">' + body
-      +   (n > 1 ? '<button type="button" class="fv-nav nx" data-fvgo="1" aria-label="بعدی">' + UP_I.next + '</button><button type="button" class="fv-nav pv" data-fvgo="-1" aria-label="قبلی">' + UP_I.prev + '</button>' : '')
+      +   (n > 1 ? '<button type="button" class="fv-nav fv-nx" data-fvgo="1" aria-label="بعدی">' + UP_I.next + '</button><button type="button" class="fv-nav fv-pv" data-fvgo="-1" aria-label="قبلی">' + UP_I.prev + '</button>' : '')
       + '</div>' + (M ? fvInfoHtml(M) + '</div>' : '')
       + (n > 1 ? '<div class="fv-strip">' + S.L.map((x, i) => '<button type="button" class="fv-th k-' + ATT_KIND(x.ext) + (i === S.i ? ' on' : '') + '" data-fvi="' + i + '" title="' + esc(x.name) + '"><i' + (attThumb(x) ? ' class="has-th"' : '') + '>' + (attThumb(x) || esc((x.ext || 'فایل').toUpperCase())) + '</i><span>' + esc(x.name) + '</span></button>').join('') + '</div>' : '');
     { const fv = m.querySelector('.fv'); if(fv) fv.classList.toggle('fv-hasi', !!M); }

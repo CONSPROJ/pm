@@ -162,8 +162,8 @@
   }, true);
   window.admEff = (kind, r) => (kind === 'contract' && r ? ctEffRow(r) : r);
   /* شمارش اسناد: قرارداد و الحاقیه‌هایش یک سند حساب می‌شوند (با وضعیت آخرین الحاقیه)؛ بقیهٔ اسناد همان */
-  window.admColl = L => { const seen = new Set(), out = [];
-    (L || []).forEach(x => { if(!x || x.kind !== 'contract' || !x.row){ out.push(x); return; } let k = ''; try{ k = cctNoK(x.row); }catch(e){}
+  window.admColl = L => { const seen = new Set(), out = [], here = new Set((L || []).map(x => x && x.row));
+    (L || []).forEach(x => { if(x && x.row && x.kind === 'statement' && dhOld(x) && here.has(dhGroup('statement', x.row)[0])) return; if(!x || x.kind !== 'contract' || !x.row){ out.push(x); return; } let k = ''; try{ k = cctNoK(x.row); }catch(e){}
       if(!k){ out.push(x); return; } if(seen.has(k)) return; seen.add(k); out.push(Object.assign({}, x, {row: ctEffRow(x.row)})); });
     return out; };
   /* نام قرارداد در اعلان، کارت فعالیت و هشدار: «قرارداد C-12 · الحاقیهٔ ۲» تا الحاقیه با خود قرارداد یکی دیده نشود */

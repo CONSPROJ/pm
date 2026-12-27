@@ -299,7 +299,7 @@
     const admBar = document.getElementById('admJumpBar');
     const barH = ADM_ORDER.map(k =>
       '<button type="button" class="mini' + (typeof admCat !== 'undefined' && admCat === k ? ' on' : '') + '" data-jumpadm="secAdm'+k+'">'
-      + secI(k) + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(items.filter(x => x.kind === k).length) + ')</span></button>').join('');
+      + secI(k) + '<span class="jlbl">' + KIND_LABEL[k] + ' (' + toFa(admColl(items.filter(x => x.kind === k)).length) + ')</span></button>').join('');
     /* شمارها را ui/jump-bar.js می‌آراید؛ تا نوار عوض نشده دست نمی‌خورد */
     if(admBar && (admBar.__h !== barH || !admBar.firstElementChild)){ admBar.innerHTML = barH; admBar.__h = barH; }
     const kindFilter = document.getElementById('fAdmKind').value;
@@ -611,13 +611,14 @@
   const aqDateOf = x => { const r = admEff(x.kind, x.row); const v = exact(r, 'تاریخ ارسال') || exact(r, 'تاریخ') || exact(r, 'تاریخ جلسه') || ''; return normDate(v) || ''; };
   /* وضعیت هر سند در یک دور فیلتر/شمارش فقط یک بار حساب می‌شود */
   let aqMemo = null, aqMemoT = 0;
-  function aqOk(x, f){ const k = x.kind, r = admEff(x.kind, x.row);
+  function aqOk(x, f){ const k = x.kind, r = admEff(x.kind, x.row); if(f && dhOld(x)) return false;
     if(!aqMemo || Date.now() - aqMemoT > 400){ aqMemo = new Map(); aqMemoT = Date.now(); setTimeout(() => { aqMemo = null; }, 0); }
     let M = aqMemo.get(r); if(!M){ M = {}; aqMemo.set(r, M); }
-    const done = M.d != null ? M.d : (M.d = (() => { try{ return admDoneState(k, r).cls === 'ok'; }catch(e){ return false; } })());
+    const done = M.d != null ? M.d : (M.d = (() => { try{ return k === 'minute' ? mnDone(r) : admDoneState(k, r).cls === 'ok'; }catch(e){ return false; } })());
     if(f === 'open') return !done; if(f === 'done') return done;
     if(f === 'alert'){ if(done) return false; return M.a != null ? M.a : (M.a = (() => { try{ return !!admCardAlert(k, r); }catch(e){ return false; } })()); }
-    if(f === 'hot'){ if(done) return false; return M.h != null ? M.h : (M.h = (() => { try{ return !!admCardHot(k, r); }catch(e){ return false; } })()); }
+    if(f === 'hot'){ if(done && k !== 'contract') return false;   /* قرارداد تأییدشده هم با رسیدن پایان کار بحرانی می‌شود */
+      return M.h != null ? M.h : (M.h = (() => { try{ return !!admCardHot(k, r); }catch(e){ return false; } })()); }
     if(f === 'mine') return !done && dqlInfo(k, x.row).mine;   /* همان قاعدهٔ گروه «نوبت شما» (doc-list.js) */
     return true; }
   function aqDateOk(x){ if(!AQ.from && !AQ.to) return true; const d = aqDateOf(x); if(!d) return false; return (!AQ.from || d >= AQ.from) && (!AQ.to || d <= AQ.to); }

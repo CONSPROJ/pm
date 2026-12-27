@@ -110,7 +110,7 @@
     const MX_TX = /^(?:[+↓↑]\s*)?(?:اکسل|Excel|PDF|چاپ|دانلود|بارگذاری از|ورود از|خروجی|ارائه|پرینت)/i;
     const MX_NO = '#iosPr, .ckc, .dql-p, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .fx-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st';
     const MX_HERO = '.wmh-a, .rvh-a';
-    const isMx = b => { if(b.closest(MX_NO) || b.matches('.cb-more, .uf-btn, .uv-btn, .ur-btn, .rvh-pr:not([data-rvprint]), .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
+    const isMx = b => { if(b.closest(MX_NO) || b.matches('[data-fv], [data-fvi], .cb-more, .uf-btn, .uv-btn, .ur-btn, .rvh-pr:not([data-rvprint]), .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
       const t = (b.textContent || b.title || '').replace(/\s+/g, ' ').trim(); return t.length > 0 && t.length <= 28 && MX_TX.test(t); };
     /* «⋯»ی اصلی هر صفحه: نوار جست‌وجو/فیلتر همان صفحه */
     const pageMore = from => { const pg = from.closest('#adminView, #panelTasks, #panelView, #panelWrite, .page, .modal') || document.body;

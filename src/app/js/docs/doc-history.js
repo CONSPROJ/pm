@@ -53,6 +53,8 @@
     const L = (dhG[k] && dhG[k].get(k === 'statement' ? dhKey(r) : cctNoK(r))) || [r];
     if(k === 'statement') return L.length > 1 && L.some(x => dhRevNo(x) > 0) ? L.slice().sort((a, b) => dhRevNo(b) - dhRevNo(a)) : [r];
     return L.some(x => !cctAddV(x)) ? L.slice().sort((a, b) => cctAddV(b) - cctAddV(a)) : [r]; }
+  /* رویژنِ جایگزین‌شدهٔ صورت وضعیت: در شمارش و فیلترها نمی‌آید (جایش در تاریخچهٔ همان ردیف است) */
+  const dhOld = x => x.kind === 'statement' && dhGroup('statement', x.row)[0] !== x.row;
   /* شمار برای ستون فهرست: رویژن جاری و تعداد */
   function dhCount(k, r){ if(k === 'design'){ const R = dsRevsOf(r); return {n: R.length, cur: String((R[R.length - 1] || {}).rev || '0')}; } const G = dhGroup(k, r); return k === 'statement' ? {n: G.length, cur: String(dhRevNo(r) || (G.length > 1 ? 0 : ''))} : {n: G.filter(x => cctAddV(x)).length, cur: String(cctAddV(r) || '')}; }
   const dhRt = L => { const f = (L[0] || {}).from, e = L.filter(x => x.st !== 'next').pop() || {}, n = f ? faDiff(f, e.st === 'now' ? todayShamsi() : e.to || e.from || f) : null; return n != null && n >= 0 ? n : null; };

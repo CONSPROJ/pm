@@ -230,7 +230,7 @@ export function criticalOf(id, dueRaw, done, opt){
 export function admCardHot(kind, r){
   if(admCancelled(r)) return false;
   if(!admCardAlert(kind, r)) return false;
-  if(kind === 'contract'){ try{ const S = HK.contractEnd(r); if(!S) return false; if(S.level === 'hot') return true; }catch(e){ return false; } }
+  if(kind === 'contract'){ try{ const S = HK.contractEnd(r); if(S && S.level === 'hot') return true; }catch(e){} }   /* بی‌تاریخ پایان: مهلت مرحله‌ها همچنان شمرده می‌شود */
   if(kind === 'minute'){ const d = daysSince(pick(r,AD.mDate)); return d != null && d > 0; }
   if(kind === 'letter' && String(pick(r,AD.lNotify) || '') === 'برون‌سازمانی') return false;
   if(kind === 'design'){ const sn = dsStageNow(r); return !!(sn && sn.days > sn.lim[1]); }
