@@ -165,11 +165,13 @@
   }
 
   function rrpHtml(rows, iss, mac, dates, opts){
-    const D = rrpD = rrpData(rows || [], iss || [], mac || [], dates || [], opts), S = rrpSort(); setTimeout(rrpFill, 0); const pair = L => { L = L.filter(Boolean); return L.length ? '<div class="drp-2">' + L.join('') + '</div>' : ''; };
+    /* تازه شدن همان بازه (رسیدن دادهٔ نو) روز باز و جست‌وجوی کاربر را نمی‌بندد */
+    const was = rrpD, D = rrpD = rrpData(rows || [], iss || [], mac || [], dates || [], opts), S = rrpSort(); if(was && String(was.K) === String(D.K)) Object.assign(D, {open: was.open, q: was.q, all: was.all});
+    setTimeout(rrpFill, 0); const pair = L => { L = L.filter(Boolean); return L.length ? '<div class="drp-2">' + L.join('') + '</div>' : ''; };
     return '<div class="jpr-src" hidden id="jumpBar"></div><div class="drp rrp" data-noava><section class="drp-c drp-t rrp-t' + (D.B.length > 20 ? ' wide' : '') + '" id="secStatus"><div id="rrpT">' + rrpTop(D) + '</div></section>'
       + (D.W.length ? '<section class="drp-c drp-k" id="secContractors"><header><h3>کار ' + rrpIn() + '<small>' + toFa([...D.C.values()].filter(o => !o.am).length) + ' پیمانکار، ' + toFa(D.men) + ' نفر-روز</small></h3><div class="drp-s" role="group" aria-label="مرتب بر اساس"><span>مرتب بر اساس</span><div>' + RRP_BY.map(x => '<button type="button" data-rrs="' + x[0] + '" aria-pressed="' + (S.k === x[0]) + '">' + x[1] + '</button>').join('') + '</div></div></header><div id="rrpL">' + rrpList(D) + '</div></section>' : '')
       + (D.opts.filtered ? '' : rrpTasks(D)) + pair([rrpIss(D), rrpReps(D)]) + pair([rrpSk(D), rrpTrend(D), rrpMac(D)]) + (D.W.length ? buildingHtml(rows) : '')
-      + (D.W.length ? '<section class="drp-c rrp-k" id="secRangeDaily"><header><h3>روزبه‌روز<small>' + toFa(D.n) + ' روز کاری</small></h3><label>' + icon('magnifying-glass') + '<input type="search" data-rrq="1" placeholder="پیمانکار، کار، طبقه یا گزارش‌دهنده" autocomplete="off"></label></header><div id="rrpK">' + rrpDays(D) + '</div></section>' : '') + '</div>';
+      + (D.W.length ? '<section class="drp-c rrp-k" id="secRangeDaily"><header><h3>روزبه‌روز<small>' + toFa(D.n) + ' روز کاری</small></h3><label>' + icon('magnifying-glass') + '<input type="search" data-rrq="1" value="' + esc(D.q) + '" placeholder="پیمانکار، کار، طبقه یا گزارش‌دهنده" autocomplete="off"></label></header><div id="rrpK">' + rrpDays(D) + '</div></section>' : '') + '</div>';
   }
 
   /* ---- پنجرهٔ یک پیمانکار در همین بازه ---- */

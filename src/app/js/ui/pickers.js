@@ -664,7 +664,7 @@
     if(el && el.__noPop){ el.__noPop = false; return; }
     if(isCtrIn(el)) ctrFormPrime();
     /* فهرست یک فریم بعد ساخته می‌شود تا صفحه‌کلید گوشی بی‌معطلی باز شود */
-    if(el) requestAnimationFrame(() => { if(document.activeElement === el && popInput !== el) openPop(el, ''); });
+    if(el) openPop.__raf = requestAnimationFrame(() => { if(document.activeElement === el && popInput !== el) openPop(el, ''); });
     else if(!pop.contains(e.target)) closePop();
   });
   document.addEventListener('input', e => {
@@ -695,7 +695,7 @@
     closePop();
   });
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape') closePop();
+    if(e.key === 'Escape'){ cancelAnimationFrame(openPop.__raf); closePop(); }   // فهرستی که هنوز در راه است هم باز نشود
     else if(popInput && e.target === popInput) pkKey(e, pop);
   });
   window.addEventListener('resize', () => { if(!pop.hidden) placePop(); });
