@@ -50,7 +50,7 @@
   }
   /* ====== پنجرهٔ شناور آپلود ======
      هر آپلودی، از هر جای سامانه: نام فایل، درصد، و در پایان «آپلود کامل شد» */
-  const upHud = {m: new Map(), n: 0, ok: 0, bad: 0, t: 0};
+  const upHud = {m: new Map(), n: 0, ok: 0, bad: 0, t: 0, to: null};   // to: سندی که فایل یکراست رویش ثبت می‌شود {t عنوان، ok}
   function upHudPaint(){
     let el = document.getElementById('upHud');
     if(!el){ el = document.createElement('div'); el.id = 'upHud'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -59,8 +59,8 @@
     if(!L.length){
       if(!upHud.ok && !upHud.bad){ el.classList.remove('on'); return; }
       el.className = 'on done' + (upHud.bad ? ' bad' : '');
-      el.innerHTML = '<span class="uh-ic">' + (upHud.bad ? '!' : icon('check')) + '</span><span class="uh-t"><b>' + (upHud.bad ? (upHud.ok ? toFa(upHud.ok) + ' فایل آپلود شد، ' + toFa(upHud.bad) + ' ناموفق' : 'آپلود ناموفق بود') : (upHud.ok > 1 ? toFa(upHud.ok) + ' فایل' : 'فایل') + ' کامل آپلود شد') + '</b><small>' + (upHud.bad ? 'دوباره تلاش کنید' : 'برای ثبت در سند، ذخیره را بزنید (اگر در فرم هستید)') + '</small></span>';
-      upHud.t = setTimeout(() => { el.classList.remove('on'); upHud.ok = 0; upHud.bad = 0; }, 4500);
+      el.innerHTML = '<span class="uh-ic">' + (upHud.bad ? '!' : icon('check')) + '</span><span class="uh-t"><b>' + (upHud.bad ? (upHud.ok ? toFa(upHud.ok) + ' فایل آپلود شد، ' + toFa(upHud.bad) + ' ناموفق' : 'آپلود ناموفق بود') : (upHud.ok > 1 ? toFa(upHud.ok) + ' فایل' : 'فایل') + ' کامل آپلود شد') + '</b><small>' + (upHud.bad ? 'دوباره تلاش کنید' : upHud.to ? (upHud.to.ok ? 'به «' + esc(upHud.to.t) + '» اضافه شد' : 'در حال ثبت در سند…') : 'برای ثبت در سند، ذخیره را بزنید (اگر در فرم هستید)') + '</small></span>';
+      upHud.t = setTimeout(() => { el.classList.remove('on'); upHud.ok = 0; upHud.bad = 0; upHud.to = null; }, 4500);
       return;
     }
     const pct = Math.round(L.reduce((a, x) => a + x.p, 0) / L.length * 100);
@@ -165,7 +165,7 @@
   }
   async function handleUpload(box, files){
     const field = box && box.closest('.up-field');
-    if(!field || !files || !files.length) return [];
+    if(!field || !files || !files.length) return []; upHud.to = null;
     const list = field.querySelector('.up-list');
     /* فایل هم‌نام با فایلی که از قبل هست: جایگزین می‌شود، نه اضافه */
     const have = new Map(Array.from(list.querySelectorAll('.up-it[data-url]')).map(r => [(r.querySelector('.up-nm b') || {}).textContent || '', r]));

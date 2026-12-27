@@ -315,17 +315,19 @@
   /* رها کردن فایل اکسل روی صفحهٔ اسناد = پنجرهٔ ورود همان دسته با همان فایل
      فقط روی فهرستِ خودِ پنج نوع سند (صورت وضعیت، قرارداد، نامه، صورتجلسه، اسناد طراحی) و فقط وقتی هیچ فرم/کادر پیوستی زیر فایل نیست.؛ و آرشیو/فرم‌ها اصلاً مستثنا نبود — پیوستِ اکسلِ یک فرم «ورود قرارداد» حساب می‌شد. */
   (function(){ const isX = e => { const d = e.dataTransfer; return !!(d && d.types && Array.from(d.types).indexOf('Files') !== -1); };
-    const NO = '.up-box, .up-field, .up-it, .dsm, .modal, .modal-bg, .fx-bg, .nf, form, .arc-new, input, textarea, [contenteditable], #secAdmarchive, #secAdmtrn, #secAdmchore, #secAdmall';
+    /* نوع فایل پیش از رها کردن معلوم است؛ راهنمای اکسل فقط برای اکسل می‌آید */
+    const xl1 = e => Array.from(e.dataTransfer.items || []).some(i => /sheet|excel|csv/i.test(i.type || ''));
+    const NO = '.dql[data-afr], .dql-x, .dqv, .up-box, .up-field, .up-it, .dsm, .modal, .modal-bg, .fx-bg, .nf, form, .arc-new, input, textarea, [contenteditable], #secAdmarchive, #secAdmtrn, #secAdmchore, #secAdmall';
     const zone = t => { if(!t || !t.closest || !t.closest('#adminView') || t.closest(NO)) return false;
       const sec = t.closest('[id^="secAdm"]'); if(!sec || !/^secAdm(statement|contract|letter|minute|design)$/.test(sec.id)) return false;
       /* فرم ثبت/ویرایشِ باز در همین بخش: فایل مال پیوست آن است */
       if(document.querySelector('#adminView .nf.open, .modal-bg:not([hidden]) .up-field, .fx-bg .up-field')) return false;
       return true; };
     let hot = 0; const av0 = () => document.getElementById('adminView');
-    document.addEventListener('dragover', e => { if(!xlOk() || !isX(e) || !zone(e.target)){ if(hot){ hot = 0; const av = av0(); if(av) av.classList.remove('xl-drop'); } return; } e.preventDefault(); if(!hot){ hot = 1; const av = av0(); if(av) av.classList.add('xl-drop'); } });
+    document.addEventListener('dragover', e => { if(!xlOk() || !isX(e) || !xl1(e) || !zone(e.target)){ if(hot){ hot = 0; const av = av0(); if(av) av.classList.remove('xl-drop'); } return; } e.preventDefault(); if(!hot){ hot = 1; const av = av0(); if(av) av.classList.add('xl-drop'); } });
     document.addEventListener('dragleave', e => { if(hot && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#adminView'))){ hot = 0; const av = av0(); if(av) av.classList.remove('xl-drop'); } });
-    document.addEventListener('drop', e => { const av = av0(); if(av) av.classList.remove('xl-drop'); const was = hot; hot = 0;
-      if(!was || !zone(e.target)) return; const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    document.addEventListener('drop', e => { const av = av0(); if(av) av.classList.remove('xl-drop'); hot = 0;
+      if(!xlOk() || !isX(e) || !zone(e.target)) return; const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if(!f) return;
       /* فایل غیراکسل اینجا کاری ندارد؛ به کار بقیه (پیوست کارت) سپرده می‌شود */
       if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name)) return;

@@ -33,7 +33,7 @@
     { const h = sec.querySelector('.fs-h'); if(h && !h.querySelector('.fs-run')) h.insertAdjacentHTML('beforeend', '<em class="fs-run">در حال آپلود ' + toFa(files.length) + ' فایل…</em>'); }
     const grid = sec.querySelector('.fs-grid');
     const em = grid.querySelector('.fs-empty'); if(em) em.remove();
-    const urls = [], errs = [];
+    const urls = [], errs = []; let saved = 0; const to = upHud.to = {t: sec.dataset.fvtitle || 'سند'};
     await Promise.all(Array.from(files).map(async f0 => {
       const tile = document.createElement('div');
       tile.className = 'fs-it busy';
@@ -70,7 +70,7 @@
           setTimeout(() => { const d = ns.querySelector('.fs-done'); if(d){ d.classList.add('out'); setTimeout(() => d.remove(), 500); } }, 6000);
         }
         sec.replaceWith(ns);
-        sec = ns;
+        sec = ns; saved = urls.length; to.ok = 1; if(upHud.to === to && !upHud.m.size) upHudPaint();
         try{ clearNetCache(); }catch(e){}
       }
     }catch(er){
@@ -78,6 +78,7 @@
       sec.querySelectorAll('.fs-it.busy').forEach(t => t.remove());
     }finally{ sec.classList.remove('busy'); sec.querySelectorAll('.fs-run').forEach(x => x.remove()); }
     if(errs.length) showDialog('err', urls.length ? 'بخشی از فایل‌ها ثبت نشد' : 'آپلود با خطا مواجه شد', errs.join('\n'));
+    return saved;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-fsadd]');
@@ -87,102 +88,6 @@
     if(!inp){ inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.id = 'fsFile'; inp.hidden = true; document.body.appendChild(inp); }
     inp.onchange = () => { const fs = Array.from(inp.files || []); inp.value = ''; if(fs.length) fsAddFiles(sec, fs); };
     inp.click();
-  });
-  /* بخش پیوستِ مقصد: خودِ بخش، یا بخش پیوستِ کارتی که فایل روی آن رها می‌شود */
-  const fsTarget = el => {
-    if(!el || !el.closest) return null;
-    let sec = el.closest('.fsec[data-fskind]');
-    if(!sec){ const card = el.closest('.rv.adm-k, .am2, [data-fvcard]'); sec = card && card.querySelector('.fsec[data-fskind]'); }
-    return (sec && sec.querySelector('[data-fsadd]')) ? sec : null;
-  };
-  const isFileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1;
-  /* سند طراحی: فایل‌ها مال هر Rev است؛ رها کردن روی سطر یا کارتش پنجرهٔ فایل‌های Rev جاری را باز می‌کند */
-  const dsDropTarget = el => {
-    if(!el || !el.closest) return null;
-    const fr = el.closest('.dql[data-afrkind="design"]'), cd = !fr && el.closest('.rv.adm-k.adm-design');
-    const id = fr ? fr.dataset.afr : cd ? (cd.dataset.id || '') : '';
-    if(!id) return null;
-    try{ const r = admRowById(id, 'design'); if(!r || !canUploadAdm('design', r)) return null; }catch(e){ return null; }
-    return {el: fr || cd, id};
-  };
-  /* فرمی که کادر پیوست دارد: رها کردن روی هر جای همان پنجره به کادر پیوستش می‌رود */
-  const formDropField = el => {
-    if(!el || !el.closest || el.closest('.up-box')) return null;
-    const w = el.closest('.dsm, .modal-card, .af, .modal'); if(!w) return null;
-    const fs = Array.from(w.querySelectorAll('.up-field')).filter(f => f.offsetParent !== null);
-    return fs.length === 1 ? fs[0] : null;
-  };
-  const fsRowTarget = el => {
-    const fr = el && el.closest && el.closest('.dql[data-afr]');
-    if(!fr || fr.dataset.afrkind === 'design') return null;
-    try{ const r = admRowById(fr.dataset.afr, fr.dataset.afrkind); if(!r || !canUploadAdm(fr.dataset.afrkind, r)) return null; }catch(e){ return null; }
-    return fr;
-  };
-  let fsOver = null;
-  const fsOverSet = (sec, card) => {
-    const box = card || sec;
-    if(fsOver && fsOver !== box) fsOver.classList.remove('over', 'drop-over');
-    fsOver = box;
-    if(box) box.classList.add(card ? 'drop-over' : 'over');
-  };
-  ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => {
-    if(!isFileDrag(e)) return;
-    /* رها کردن فایل در جای دیگرِ صفحه، فایل را به‌جای سایت باز نکند */
-    if(!(e.target.closest && e.target.closest('.up-box, .up-field, .rw-ph, input[type=file]'))) e.preventDefault();
-    if(e.target.closest && e.target.closest('.up-field')) return;   // کادر پیوست خودش رسیدگی می‌کند
-    const ff = formDropField(e.target);
-    document.querySelectorAll('.up-field.drop-in').forEach(f => { if(f !== ff) f.classList.remove('drop-in'); });
-    if(ff){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; ff.classList.add('drop-in'); fsOverSet(null); return; }
-    const dz = dsDropTarget(e.target);
-    if(dz){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; fsOverSet(null, dz.el); return; }
-    const sec = fsTarget(e.target);
-    /* حالت فهرستی: رها کردن روی سطر سند هم پیوست می‌کند */
-    const fr = !sec && fsRowTarget(e.target);
-    if(fr){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; fsOverSet(null, fr); return; }
-    if(!sec){ fsOverSet(null); return; }
-    e.preventDefault();
-    if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-    fsOverSet(sec, sec.contains(e.target) ? null : e.target.closest('.rv.adm-k, .am2, [data-fvcard]'));
-  }));
-  document.addEventListener('dragleave', e => { if(!e.relatedTarget || !document.documentElement.contains(e.relatedTarget)){ fsOverSet(null); document.querySelectorAll('.up-field.drop-in').forEach(f => f.classList.remove('drop-in')); } });
-  document.addEventListener('drop', e => {
-    if(!isFileDrag(e)) return;
-    document.querySelectorAll('.up-field.drop-in').forEach(f => f.classList.remove('drop-in'));
-    if(e.target.closest && e.target.closest('.up-field')) return;   // کادر پیوست خودش رسیدگی می‌کند
-    const ff = formDropField(e.target);
-    if(ff){
-      e.preventDefault();
-      const fs0 = e.dataTransfer && e.dataTransfer.files;
-      if(fs0 && fs0.length) handleUpload(ff.querySelector('.up-box'), Array.from(fs0));
-      return;
-    }
-    const dz = dsDropTarget(e.target);
-    if(dz){
-      e.preventDefault(); fsOverSet(null);
-      const arr0 = Array.from((e.dataTransfer && e.dataTransfer.files) || []); if(!arr0.length) return;
-      try{ dsOpen(dz.id, 'files'); }catch(er){ return; }
-      const box = document.querySelector('#dsModal .up-field .up-box') || (function(){ const m = (typeof dsModal === 'function') ? dsModal() : null; return m && m.querySelector('.up-field .up-box'); })();
-      if(box) handleUpload(box, arr0);
-      return;
-    }
-    let sec = fsTarget(e.target);
-    const fr = !sec && fsRowTarget(e.target);
-    fsOverSet(null);
-    if(fr){
-      /* سطر فهرست باز می‌شود تا بخش پیوستِ کارتش ساخته شود و پیشرفت آپلود دیده شود */
-      try{ wrkOpenFastRow(fr, true); }catch(er){}
-      const body = fr.parentNode && fr.parentNode.querySelector('[data-afrbody="' + CSS.escape(fr.dataset.afr) + '"]');
-      sec = body && body.querySelector('.fsec[data-fskind]');
-      if(sec && !sec.querySelector('[data-fsadd]')) sec = null;
-    }
-    if(!sec){ if(!(e.target.closest && e.target.closest('.up-box, .up-field, .rw-ph, input[type=file]'))) e.preventDefault(); return; }
-    e.preventDefault();
-    const fs = e.dataTransfer && e.dataTransfer.files; if(!fs || !fs.length) return;
-    const arr = Array.from(fs), ttl = sec.dataset.fvtitle || '';
-    /* پیش از آپلود می‌پرسد؛ رها کردن اشتباهی روی کارت دیگری چیزی ثبت نمی‌کند */
-    askConfirm('آپلود ' + (arr.length > 1 ? toFa(arr.length) + ' فایل' : 'فایل') + '؟',
-      (ttl ? 'به «' + ttl + '» اضافه شود:\n' : 'این فایل‌ها به همین سند اضافه شوند:\n') + arr.slice(0, 8).map(f => '• ' + f.name).join('\n') + (arr.length > 8 ? '\n…' : ''),
-      'آپلود').then(ok => { if(ok) fsAddFiles(sec, arr); });
   });
   /* دکمهٔ آپلود سربرگ کارت: کارت باز می‌شود و انتخاب فایل (چندتایی) می‌آید */
   document.addEventListener('click', e => {
