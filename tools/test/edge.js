@@ -11,7 +11,8 @@ const t = (n, v, x) => { v ? ok++ : bad++; console.log((v ? '✓ ' : '✗ ') + n
     await p.goto(U); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot') && (adminAll || []).length, null, {timeout: 30000}); return p; };
   const until = (p, f, a) => p.waitForFunction(f, a, {timeout: 8000}).then(() => true, () => false);
   const cat = async (p, k) => { await p.evaluate(k => { switchTab('admin'); admSetCat(k); }, k); await until(p, k => [...document.querySelectorAll('#admList-' + k + ' .dqg')].filter(x => x.getClientRects().length).length > 1, k); };
-  const at = p => p.evaluate(() => { const r = document.getElementById('jpr').getBoundingClientRect(); return {x: r.left + 8, y: r.top + r.height / 2, w: Math.round(r.width), l: Math.round(r.left)}; });
+  /* نوار کمی پس از فهرست ساخته می‌شود؛ جایش وقتی خوانده می‌شود که دیده شود */
+  const at = async p => { await until(p, () => document.getElementById('jpr').getBoundingClientRect().width > 0); return p.evaluate(() => { const r = document.getElementById('jpr').getBoundingClientRect(); return {x: r.left + 8, y: r.top + r.height / 2, w: Math.round(r.width), l: Math.round(r.left)}; }); };
   const wide = p => until(p, () => { const B = document.getElementById('jpr'); return B.classList.contains('op') && B.getBoundingClientRect().width > 200; }), thin = p => until(p, () => { const B = document.getElementById('jpr'); return !B.classList.contains('op') && B.getBoundingClientRect().width < 40; });
   let p = await start({viewport: {width: 1440, height: 900}});
   /* لبهٔ صفحه */
