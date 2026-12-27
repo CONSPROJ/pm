@@ -434,7 +434,7 @@
         return;
       }
       /* فهرست: سرستون یک بار بالای همهٔ گروه‌ها */
-      const put = h => admSetHtml(box, (admView === 'fast' ? dqlHead(k) : '') + h);
+      const put = h => admSetHtml(box, (admView === 'fast' ? dqlHead(k, rows) : '') + h);
       // صورتجلسه: هر جلسه یک پنجره، بندها داخلش
       if(k === 'minute'){
         if(grp === 'none'){

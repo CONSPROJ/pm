@@ -37,7 +37,7 @@
     const frag = html => { const t = document.createElement('div'); t.innerHTML = html; return t; };
     document.querySelectorAll('.dql[data-afr="' + sel + '"]').forEach(b => {
       if(b.dataset.afrkind && b.dataset.afrkind !== kind) return;   /* نامهٔ ۱۲ جای صورت وضعیت ۱۲ ننشیند */
-      const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.dql'); { const bd = b.nextElementSibling; if(bd && bd.classList.contains('open') && bd.dataset.afrbody === id) admBodyFill(bd, kind); } if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
+      const fr = frag(admFastRow(kind, row)), nb = fr.querySelector('.dql'); { const nv = fr.querySelector('.dqv'), ov = b.parentNode.querySelector('.dqv[data-dqlp="' + CSS.escape(kind + '¦' + id) + '"]'); if(ov && nv) uiSwap(ov, nv.outerHTML) || ov.replaceWith(nv); else if(ov) ov.remove(); else if(nv && b.nextElementSibling) b.nextElementSibling.after(nv); } { const bd = b.nextElementSibling; if(bd && bd.classList.contains('open') && bd.dataset.afrbody === id) admBodyFill(bd, kind); } if(!nb || uiSwap(b, nb.outerHTML, ADM_PNT)) return;
       if(b.classList.contains('open')) nb.classList.add('open');
       b.replaceWith(nb);
     });
