@@ -3,7 +3,7 @@
      کشیدن فعالیت روی ستون، وضعیت واقعی‌اش را عوض می‌کند؛ سند و درخواست فقط برای خود شما «در دست انجام» علامت می‌خورد (روی همین دستگاه). */
   const HMB_C = [['my', 'نوبت شما'], ['go', 'در دست انجام'], ['ot', 'نزد دیگران'], ['ok', 'انجام‌شده']], HMB_DOC = ['statement', 'contract', 'letter', 'minute', 'design'], HMB_OK_D = 7;
   /* view: board یا week · sk: فقط یک نوع · col و day: ستون و روز بازِ گوشی · wk: چند پنج‌روز جلوتر · more: ستون و روزهای باز */
-  const hmb = {sk: '', col: 'my', wk: 0, day: 0, more: new Set(), menu: false, drag: null};
+  const hmb = {sk: '', wk: 0, day: 0, more: new Set(), menu: false, drag: null};
   const hmbView = () => upref('homeView') === 'week' ? 'week' : 'board';
   const hmbMob = () => { try{ return matchMedia('(max-width:640px)').matches; }catch(e){ return false; } };
   const hmbLK = () => pjLs('siteLogM.homeGo.v1') + '.' + nameKey(activeUserName() || '');
@@ -69,7 +69,6 @@
     return V.map((x, i) => hmbCard(x, k, {first: k === 'my' && !i && !x.later})).join('') + (!V.length && none ? '<p class="hmt-em">' + none + '</p>' : '') + more
       + (k === 'go' && !hmbMob() ? '<div class="hmt-dp">کار را اینجا بکشید</div>' : k === 'go' && !V.length ? '<p class="hmt-em">کاری را شروع نکرده‌اید</p>' : '') + foot; }
   function hmbBoard(O){
-    if(hmbMob()) return '<div class="hmt-ls" data-hmbl="' + hmb.col + '">' + hmbCol(hmb.col, O) + '</div>';
     return '<div class="hmt-kb">' + HMB_C.map(([k, t]) => '<section class="hmt-co ' + k + '" data-hmbl="' + k + '"><h3>' + t + '<em>' + toFa(O[k].length) + '</em></h3>' + hmbCol(k, O) + '</section>').join('') + '</div>'; }
 
   /* ---- هفته ---- */
@@ -97,9 +96,8 @@
     const sg = (k, t, ic) => '<button type="button" class="' + (v === k ? 'on' : '') + '" data-hmbv="' + k + '" aria-pressed="' + (v === k) + '" aria-label="' + t + '">' + icon(ic) + '<span>' + t + '</span></button>';
     return fl + nav + '<span class="hmt-sg" role="group" aria-label="نما">' + sg('board', 'تخته', 'kanban') + sg('week', 'هفته', 'calendar-blank') + '</span>'; }
   function hmbHtml(){
-    hmbGo = []; const O = hmbLanes(), mob = hmbMob(), v = hmbView(); if(!tqCtx.tk && !tqGet().length) return hmSkel(4);
-    const pills = v === 'board' ? '<div class="hmt-pt" role="group" aria-label="ستون‌ها">' + HMB_C.map(([k, t]) => '<button type="button" class="' + (hmb.col === k ? 'on' : '') + '" data-hmbc="' + k + '" aria-pressed="' + (hmb.col === k) + '">' + t + '<em>' + toFa(O[k].length) + '</em></button>').join('') + '</div>' : '';
-    return (mob ? pills : '') + (v === 'week' ? hmbWeek(O) : hmbBoard(O)); }
+    hmbGo = []; const O = hmbLanes(), v = hmbView(); if(!tqCtx.tk && !tqGet().length) return hmSkel(4);
+    return (v === 'week' ? hmbWeek(O) : hmbBoard(O)); }
 
   /* ---- کارها ---- */
   async function hmbMove(x, to){
@@ -119,7 +117,6 @@
     if((b = q('[data-hmbm]'))){ const k = b.dataset.hmbm; hmb.more.has(k) ? hmb.more.delete(k) : hmb.more.add(k); hmtPaint(); return true; }
     if((b = q('[data-hmbv]'))){ uprefSet('homeView', b.dataset.hmbv); hmb.more.clear(); hmtPaint('up'); return true; }
     if((b = q('[data-hmbf]'))){ const k = b.dataset.hmbf; if(k === '*') hmb.menu = !hmb.menu; else{ hmb.sk = k; hmb.menu = false; } hmtPaint(); return true; }
-    if((b = q('[data-hmbc]'))){ hmb.col = b.dataset.hmbc; hmtPaint('up'); return true; }
     if((b = q('[data-hmbn]'))){ hmb.wk = Math.max(0, hmb.wk + +b.dataset.hmbn); hmb.day = 0; hmtPaint('up'); return true; }
     if((b = q('[data-hmbw]'))){ hmb.day = +b.dataset.hmbw; hmtPaint(); return true; }
     if((b = q('.hmt-cz')) && !q('button, a, [data-pav]')){ const m = b.parentElement.querySelector('.hmt-cm'); if(m) m.click(); return true; }

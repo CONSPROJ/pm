@@ -13,7 +13,7 @@
   function ready(){
     var u = document.getElementById('userModal'); if(u && !u.hidden) return true;
     if(document.querySelector('#pjGate')) return true;
-    var h = document.querySelector('.hmt-h, .pg-hero');
+    var h = document.querySelector('.hmt-hr, .pg-hero');
     return !!(h && h.getBoundingClientRect().height > 40);
   }
   /* پرده وقتی برمی‌خیزد که دادهٔ پروژه رسیده و خانه با همان داده ساخته شده (چند لحظه بی‌تغییر مانده)؛

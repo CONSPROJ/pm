@@ -55,18 +55,8 @@
     if(pr >= 2 || pp >= 60) w.push('احتمال بارندگی؛ بتن‌ریزی را جابه‌جا کنید');
     if(wd >= 40) w.push('باد شدید؛ کار با جرثقیل و در ارتفاع متوقف شود');
     return w; }
-  function wxChipHtml(){ const c = wxCache(); setTimeout(wxFill, 0);
-    if(!c || !c.cur) return '<button type="button" class="wx-chip" data-wxopen="1" hidden></button>';
-    return '<button type="button" class="wx-chip" data-wxopen="1">' + wxChipIn(c) + '</button>'; }
   const wxT = n => '<span class="wxn" dir="ltr">' + toFa(n) + '°</span>';
-  function wxChipIn(c){ const k = WX_CODE(c.cur.weather_code), d = c.daily, w = d ? wxWarn(d, 0) : [];
-    const mm = d && d.temperature_2m_max ? '<s class="wx-mm">بیشینه ' + wxT(Math.round(d.temperature_2m_max[0])) + ' · کمینه ' + wxT(Math.round(d.temperature_2m_min[0])) + ' · باد ' + toFa(Math.round(c.cur.wind_speed_10m)) + '</s>'
-      + '<s class="wx-hl"><span dir="ltr">' + toFa(Math.round(d.temperature_2m_max[0])) + '°</span><i>/</i><span dir="ltr">' + toFa(Math.round(d.temperature_2m_min[0])) + '°</span></s>' : '';
-    return '<i>' + (WX_I[k[1]] || '') + '</i><b>' + toFa(Math.round(c.cur.temperature_2m)) + '°</b><span>' + esc(k[0]) + (c.place ? ' · ' + esc(c.place) : '') + '</span>' + mm + (w.length ? '<em title="' + esc(w.join('، ')) + '">!</em><u class="wx-w">' + esc(String(w[0]).split('؛')[0]) + '</u>' : ''); }
-  /* نشان کوتاه هشدار فقط در سربرگ خانه دیده می‌شود */
-  async function wxFill(){ const els = document.querySelectorAll('.wx-chip'); if(!els.length) return; const c = await wxGet(); if(!c || !c.cur) return;
-    const h = wxChipIn(c); document.querySelectorAll('.wx-chip').forEach(el => { if(el.__h !== h){ el.innerHTML = h; el.__h = h; } el.hidden = false; }); }
-  window.wxGet = wxGet; window.wxChipHtml = wxChipHtml;
+  window.wxGet = wxGet;
   /* ====== تاریخچهٔ وضع هوا در پایگاه داده ======
      هر روز یک ردیف در lists نوع «وضع هوای روزانه» (شناسه = تاریخ شمسی): کد هوا، بیشینه و کمینهٔ دما، بارش، باد.
      با اولین باز شدن سامانه در هر روز: امروز (موقت) و روزهای گذشتهٔ ثبت‌نشده تا ۹۲ روز پیش (از داده‌های واقعی Open-Meteo) نوشته می‌شوند؛
@@ -180,7 +170,7 @@
     { const gb = B.querySelector('[data-wxgeo]'); if(gb) gb.onclick = () => { gb.disabled = true; gb.textContent = 'در حال یافتن موقعیت…';
         navigator.geolocation.getCurrentPosition(async pos => { const a = pos.coords;
             if(a.accuracy > 2000 && !(await askConfirm('دقت موقعیت کم است', 'دقت موقعیت گوشی حدود ' + toFa(Math.round(a.accuracy)) + ' متر است (احتمالاً GPS خاموش است). همین را ثبت کنم؟', 'ثبت'))){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; return; }
-            try{ await window.pjSetLoc(a.latitude, a.longitude); try{ localStorage.removeItem(WX_K); }catch(e){} try{ shrToast('مختصات کارگاه ثبت شد'); }catch(e){} wxOpen(tab, host); setTimeout(wxFill, 300); }
+            try{ await window.pjSetLoc(a.latitude, a.longitude); try{ localStorage.removeItem(WX_K); }catch(e){} try{ shrToast('مختصات کارگاه ثبت شد'); }catch(e){} wxOpen(tab, host); setTimeout(homeSoon, 1500); }
             catch(er){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('err', 'ثبت نشد', String(er && er.message || er)); } },
           er => { gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('warn', 'موقعیت در دسترس نیست', er && er.code === 1 ? 'اجازهٔ دسترسی به موقعیت داده نشد؛ از تنظیمات مرورگر اجازه دهید.' : 'موقعیت گوشی پیدا نشد؛ GPS را روشن کنید و دوباره امتحان کنید.'); },
           {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); }; }

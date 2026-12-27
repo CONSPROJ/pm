@@ -1,5 +1,5 @@
-  /* ====== خانه: سربرگ یک‌خطی و چهار زبانه ======
-     کارهای من (تخته و هفته، js/home/board.js)، کارگاه امروز، پروژه، تیم. هر زبانه و هر قاب فقط با اجازهٔ همان بخش دیده می‌شود؛
+  /* ====== خانه: سربرگ با عکس کارگاه و هوا، و چهار بخش ======
+     کارهای من (تخته و هفته، js/home/board.js)، کارگاه امروز، پروژه، تیم؛ در رایانه چهار زبانه، در گوشی زیر هم در یک صفحه. هر زبانه و هر قاب فقط با اجازهٔ همان بخش دیده می‌شود؛
      قاب‌های «پروژه» و «کارگاه» را هر کس در «الگوی خانه ← نمودارها» روشن یا خاموش می‌کند (dashOffSet) و ادمین پیش‌فرض همه را می‌گذارد. */
   const HMT_T = {kart: ['کارهای من', 'kanban'], site: ['کارگاه امروز', 'hard-hat'], band: ['پروژه', 'chart-line-up'], team: ['تیم', 'users-three']};
   /* tab: زبانهٔ باز · frc: زبانه‌ای که از بیرون خانه باز شده، حتی اگر در چیدمان این فرد نیست · miss: فقط کسانی که امروز گزارش نداده‌اند · ctx: آمار همین دور ساختن خانه */
@@ -13,21 +13,29 @@
     if(!hmtTeamM.L.length && hmDashOk() && hmWide()) hmtTeamM.L = hmtSf(() => teamStatsOf((peopleRows || []).filter(p => p && p.name && p.active !== false && !p.pending && !sameEntity(p.name, me)).map(p => p.name)), []);
     return hmtTeamM.L; }
 
-  /* ---- سربرگ ---- */
-  function hmtHead(k){
-    const X = hmt.ctx, n = v => toFa(v), ld = !!X.tk;
-    if(k === 'kart'){ if(!ld && !tqGet().length) return 'در حال آماده کردن کارها'; const O = hmbLanes(true), a = O.my.length, l = O.my.filter(x => x.due && x.due.c === 'r' && x.dt < 0).length;
-      return a ? n(a) + ' کار نوبت شماست' + (l ? '، ' + (l === a ? 'همه' : n(l) + ' تا') + ' از موعد گذشته' : '') : O.go.length ? n(O.go.length) + ' کار در دست انجام دارید' : O.later.length ? 'کار فوری ندارید، ' + n(O.later.length) + ' کار برای بعد' : 'امروز کاری منتظر شما نیست'; }
-    if(k === 'site'){ const d = X.day, r = hmtRun().length; return [d && d.has ? n(d.tot) + (X.dDate === todayShamsi() ? ' نفر سر کارند' : ' نفر دیروز سر کار بودند') : 'گزارش امروز هنوز نرسیده', r ? n(r) + ' کار در جریان است' : ''].filter(Boolean).join('، '); }
-    if(k === 'band'){ const C = hmtCurve(), d = C ? Math.round(C.plT - C.acT) : null; return d == null ? ((hmtSf(() => pjCur(), {}) || {}).name || 'پروژه') : d > 0 ? 'پروژه ' + n(d) + ' درصد از برنامه عقب است' : d < 0 ? 'پروژه ' + n(-d) + ' درصد جلوتر از برنامه است' : 'پروژه طبق برنامه پیش می‌رود'; }
-    const T = hmtTeam(); if(!T.length) return 'تیم شما'; const o = T.reduce((a, x) => a + x.open, 0), l = T.reduce((a, x) => a + x.late, 0); return n(o) + ' کار باز میان ' + n(T.length) + ' نفر' + (l ? '، ' + n(l) + ' تا دیر شده' : ''); }
-  function hmtTop(k, T){
-    const t0 = todayShamsi(), p = faParts(t0), pjN = hmtSf(() => pjMine().length, 0), dl = FA_DAYS[(faToDate(t0) || new Date()).getDay()] + (p ? ' ' + toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] + ' ' + toFa(p[0]) : ''), add = hmtSf(() => homeAddList().length, 0);
-    const n = tqCtx.tk ? hmbLanes(true).my.length : 0;
-    return '<header class="hmt-h"><div><div class="hmt-sm"><span>' + dl + '</span>' + wxChipHtml() + (pjN > 1 ? '<button type="button" class="hmt-pj" data-pjsw="1" aria-haspopup="true" title="عوض کردن پروژه">' + icon('arrows-left-right') + '<span>' + esc((hmtSf(() => pjCur(), {}) || {}).name || 'پروژه') + '</span></button>' : '') + '</div><h1>' + hmtHead(k) + '</h1></div>'
-      + '<div class="hmt-ac">' + (k === 'kart' && hmbMob() ? hmbTools() : '') + '<button type="button" class="hmt-ib s" data-hmtgo="find" aria-label="جست‌وجو" title="جست‌وجو">' + icon('magnifying-glass') + '</button><button type="button" class="hmt-ib" data-hlcust="1" aria-label="چیدمان خانه" title="چیدمان خانه">' + icon('sliders-horizontal') + '</button>'
-      + (add ? '<button type="button" class="hmt-nw" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div></header>'
-      + '<nav class="hmt-tb"><div role="tablist" aria-label="بخش‌های خانه">' + T.map(x => '<button type="button" role="tab" class="' + (x === k ? 'on' : '') + '" aria-selected="' + (x === k) + '" data-hmt="' + x + '">' + icon(HMT_T[x][1]) + '<span>' + HMT_T[x][0] + '</span>' + (x === 'kart' && n ? '<em>' + toFa(n) + '</em>' : '') + '</button>').join('') + '</div><div class="hmt-tl">' + (hmbMob() ? '' : hmtSf(HMT_X[k], '')) + '</div></nav>'; }
+  /* ---- سربرگ: نام پروژه و تاریخ روی آخرین عکس کارگاه (محو)، هوا و عکس‌های تازه ----
+     گوشی: عددهای مهم در همان سربرگ و عکس‌ها در یک ردیف کشیدنی زیر آن. */
+  let hmtAskT = 0;
+  /* هوا و عکس‌ها یک بار در پس‌زمینه خوانده می‌شوند؛ خانه فقط اگر چیز تازه‌ای آمد دوباره کشیده می‌شود */
+  function hmtAsk(){ if(Date.now() - hmtAskT < 300000) return; hmtAskT = Date.now(); const w = wxCache(), g = (window.glHeroPics() || []).length, at = w && w.at;
+    wxGet().then(c => { if(c && c.at !== at) homeSoon(); }).catch(() => {}); window.glHeroLoad().then(L => { if((L || []).length !== g) homeSoon(); }).catch(() => {}); }
+  function hmtWx(n){ const c = wxCache(); if(!c || !c.cur) return ''; const k = WX_CODE(c.cur.weather_code), d = c.daily || {}, w = d.time ? hmtSf(() => wxWarn(d, 0), []) : [], deg = v => '<b dir="ltr">' + toFa(Math.round(v)) + '°</b>';
+    const D = (d.time || []).slice(1, n + 1).map((t, i) => { const j = i + 1, q = WX_CODE(d.weather_code[j]); return '<span title="' + q[0] + '، ' + toFa(Math.round(d.temperature_2m_min[j])) + ' تا ' + toFa(Math.round(d.temperature_2m_max[j])) + ' درجه"><small>' + FA_DAYS[new Date(t + 'T12:00').getDay()] + '</small>' + (WX_I[q[1]] || '') + deg(d.temperature_2m_max[j]) + '</span>'; }).join('');
+    return '<button type="button" class="hmt-wx" data-wxopen="1" title="' + esc(['هوای ' + (c.place || 'کارگاه'), k[0]].concat(w).join('، ')) + '"><span class="n">' + (WX_I[k[1]] || '') + '<span>' + deg(c.cur.temperature_2m) + '<small' + (w.length ? ' class="w"' : '') + '>' + esc(w.length ? w[0].split('؛')[0] : k[0]) + '</small></span></span>' + (D ? '<span class="d">' + D + '</span>' : '') + '</button>'; }
+  const hmtPics = n => (hmtSf(() => window.glHeroPics(), []) || []).filter(x => wsImgFull(x.a)).slice(0, n);
+  function hmtPicH(L, cls){ if(!L.length) return ''; const t = x => toFa(x.fl || x.t || '');
+    return '<div class="hmt-ph' + (cls || '') + '" data-fvtitle="عکس‌های کارگاه" data-fvl="' + esc(L.map(x => x.a.full || x.a.url || '').join('\n')) + '">' + L.map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc(toFa([x.t, x.fl, x.d].filter(Boolean).join('، '))) + '">' + wsImgFull(x.a) + (t(x) ? '<span>' + esc(t(x)) + '</span>' : '') + '</button>').join('') + '</div>'; }
+  function hmtStats(){
+    const X = hmt.ctx, tk = X.tk, d = X.day, O = tqCtx.tk ? hmbLanes(true) : null, nm = O ? O.my.length : 0, lt = O ? O.my.filter(x => x.due && x.due.c === 'r' && x.dt < 0).length : 0, ap = hmtSf(() => apvItems().reduce((a, g) => a + g.rows.length, 0), 0);
+    return sumBar([O && [toFa(nm), 'نوبت من', '', '', 'data-hmtto="kart"'], O && [toFa(lt), 'عقب از موعد', '', lt ? 'bad' : '', 'data-h3k="mine"'], hmG.site() && d && [d.has ? toFa(d.tot) : '۰', 'نفر سر کار', '', '', 'data-hmday="' + esc(X.dDate) + '"'], [toFa(ap), 'منتظر تأیید', '', ap ? 'warn' : '', 'data-apvopen="1"'], !(hmG.site() && d) && tk && [toFa(tk.open), 'فعالیت باز', '', '', 'data-hm="tasks"']], {all: 1, cls: 'inv two'}); }
+  function hmtTop(){
+    hmtAsk(); const mob = hmbMob(), t0 = todayShamsi(), p = faParts(t0), pj = hmtSf(() => pjCur(), {}) || {}, pjN = hmtSf(() => pjMine().length, 0), dl = FA_DAYS[(faToDate(t0) || new Date()).getDay()] + (p ? ' ' + toFa(p[2]) + ' ' + FA_MONTHS[p[1] - 1] : ''), add = hmtSf(() => homeAddList().length, 0);
+    const P = hmtSf(() => h3HeroPick(pj), null), L = hmtPics(mob ? 10 : 4), ib = (at, t, ic) => '<button type="button" class="hmt-gb" ' + at + ' aria-label="' + t + '" title="' + t + '">' + icon(ic) + '</button>';
+    return '<header class="hmt-hr' + (P ? ' im' : '') + '">' + (P ? '<div class="bg" aria-hidden="true">' + P.h + '</div>' : '')
+      + '<div class="nm"><small>' + dl + '</small><h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button>' + (pjN > 1 ? ib('data-pjsw="1" aria-haspopup="true"', 'عوض کردن پروژه', 'arrows-left-right') : '') + '</h1></div>'
+      + '<div class="ac">' + (mob ? '' : ib('data-hmtgo="find"', 'جست‌وجو', 'magnifying-glass')) + ib('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal') + (add && !mob ? '<button type="button" class="hmt-gb t" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div>'
+      + hmtWx(mob ? 0 : 4) + (mob ? hmtStats() : hmtPicH(L, ' th')) + '</header>' + (mob ? hmtPicH(L, ' rl') : ''); }
+  const hmtNav = (k, T) => { const n = tqCtx.tk ? hmbLanes(true).my.length : 0; return '<nav class="hmt-tb"><div role="tablist" aria-label="بخش‌های خانه">' + T.map(x => '<button type="button" role="tab" class="' + (x === k ? 'on' : '') + '" aria-selected="' + (x === k) + '" data-hmt="' + x + '">' + icon(HMT_T[x][1]) + '<span>' + HMT_T[x][0] + '</span>' + (x === 'kart' && n ? '<em>' + toFa(n) + '</em>' : '') + '</button>').join('') + '</div><div class="hmt-tl">' + hmtSf(HMT_X[k], '') + '</div></nav>'; };
   /* دکمهٔ ته نوار زبانه‌ها */
   const HMT_X = {
     kart: () => hmbTools(),
@@ -51,7 +59,7 @@
   const hmtRegs = () => HMT_REG.filter(k => REGS[k] && hmMod(k) && hmtSf(() => wsOk(wsMod(k)), false));
   function hmtLoad(){
     if(Date.now() - hmtRegAt < 300000) return; hmtRegAt = Date.now(); const P = hmtRegs().map(k => fxList(REGS[k].kind));
-    if(hmCan('write.hse') || hmCan('rep.hse')) P.push(hseLoad()); if(hmCan('write.prc') && !prcState.t) P.push(prcLoad()); if(window.glHeroLoad) P.push(window.glHeroLoad());
+    if(hmCan('write.hse') || hmCan('rep.hse')) P.push(hseLoad()); if(hmCan('write.prc') && !prcState.t) P.push(prcLoad());
     Promise.all(P.map(x => Promise.resolve(x).catch(() => {}))).then(() => homeSoon()); }
   /* برنامهٔ امروز: هر چه تاریخش امروز است، ساعت‌دارها به ترتیب ساعت و بعد بقیه */
   function hmtPlan(){
@@ -65,17 +73,16 @@
     L.forEach(x => { x.m = mn(x); if(x.m != null && !x.st){ const d = x.m - m; x.st = d < -90 ? {t: 'گذشت', c: ''} : d <= 0 ? {t: 'الان', c: 'g'} : d < 60 ? {t: toFa(d) + ' دقیقهٔ دیگر', c: 'w'} : {t: toFa(Math.round(d / 60)) + ' ساعت دیگر', c: d < 180 ? 'w' : ''}; x.ok = d < -90; } });
     return L.sort((a, b) => (a.m == null) - (b.m == null) || a.m - b.m); }
   function hmtSite(){
-    hmtLoad(); const X = hmt.ctx, D = X.day, OFF = dashOffSet(), P = hmtPlan(), R = OFF.has('tk') ? [] : hmtRun(), tm = P.some(x => x.m != null), wide = hmG.site(), I = icon;
-    const plan = P.length ? '<div class="hmt-dy' + (tm ? '' : ' nt') + '">' + P.slice(0, 7).map(x => '<button type="button" class="' + (x.ok ? 'g' : x.st && x.st.c === 'w' ? 'w' : '') + '" ' + x.at + '>' + (tm ? '<time>' + toFa(x.tm || '') + '</time>' : '') + '<i></i>' + (x.who ? dqlPic(x.who) : '<i class="hmt-si ' + hcOf(x.k) + '">' + secI(x.k) + '</i>') + '<span><b>' + esc(toFa(x.t)) + '</b><small>' + esc(x.s || '') + '</small></span>' + (x.st ? '<em class="hmt-du ' + x.st.c + '">' + x.st.t + '</em>' : '') + '</button>').join('') + '</div>' + (P.length > 7 ? '<button type="button" class="hmt-mo" data-hm="cal">' + toFa(P.length - 7) + ' مورد دیگر</button>' : '') : '<p class="hmt-em">برای امروز چیزی در برنامه ثبت نشده</p>';
-    const run = R.slice(0, 6).map(x => hmtBar({t: toFa(x.t), who: x.who, s: [x.who ? hmbSn(x.who) : '', x.b >= 10 ? toFa(Math.round(x.b)) + '٪ عقب از برنامه' : ''].filter(Boolean).join('، '), p: x.p, v: toFa(Math.round(x.p)) + '٪', at: 'data-ckago="' + esc(x.id) + '"'})).join('');
+    hmtLoad(); const X = hmt.ctx, D = X.day, OFF = dashOffSet(), P = hmtPlan(), R = OFF.has('tk') ? [] : hmtRun(), tm = P.some(x => x.m != null), wide = hmG.site(), I = icon, NP = hmbMob() ? 5 : 7;
+    const plan = P.length ? '<div class="hmt-dy' + (tm ? '' : ' nt') + '">' + P.slice(0, NP).map(x => '<button type="button" class="' + (x.ok ? 'g' : x.st && x.st.c === 'w' ? 'w' : '') + '" ' + x.at + '>' + (tm ? '<time>' + toFa(x.tm || '') + '</time>' : '') + '<i></i>' + (x.who ? dqlPic(x.who) : '<i class="hmt-si ' + hcOf(x.k) + '">' + secI(x.k) + '</i>') + '<span><b>' + esc(toFa(x.t)) + '</b><small>' + esc(x.s || '') + '</small></span>' + (x.st ? '<em class="hmt-du ' + x.st.c + '">' + x.st.t + '</em>' : '') + '</button>').join('') + '</div>' + (P.length > NP ? '<button type="button" class="hmt-mo" data-hm="cal">' + toFa(P.length - NP) + ' مورد دیگر</button>' : '') : '<p class="hmt-em">برای امروز چیزی در برنامه ثبت نشده</p>';
+    const run = R.slice(0, NP - 1).map(x => hmtBar({t: toFa(x.t), who: x.who, s: [x.who ? hmbSn(x.who) : '', x.b >= 10 ? toFa(Math.round(x.b)) + '٪ عقب از برنامه' : ''].filter(Boolean).join('، '), p: x.p, v: toFa(Math.round(x.p)) + '٪', at: 'data-ckago="' + esc(x.id) + '"'})).join('');
     /* نفرات هر پیمانکار و جایی که کار می‌کند */
     const C = new Map(); (hmtSf(() => homeDays[X.dDate].rows, []) || []).forEach(r => { const c = String(pick(r, F.contractor) || '').trim(), n = num(pick(r, F.ostad)) + num(pick(r, F.shagerd)); if(!c || !n) return; const o = C.get(nameKey(c)) || {c, n: 0, a: new Set()}; o.n += n; const a = String(pick(r, F.activity) || '').trim(); if(a) o.a.add(a); C.set(nameKey(c), o); });
     const W = Array.from(C.values()).sort((a, b) => b.n - a.n), mx = W.length ? W[0].n : 1, dv = D && D.prevTot ? D.tot - D.prevTot : null, miss = D ? D.req.filter(x => !x.ok) : [];
-    const men = wide ? (W.slice(0, 7).map(x => hmtBar({t: hmbSn(x.c), who: x.c, s: Array.from(x.a).slice(0, 2).map(toFa).join('، '), p: x.n / mx * 100, v: toFa(x.n), at: 'data-hmday="' + esc(X.dDate) + '"'})).join('') || '<p class="hmt-em">گزارش نیروی امروز هنوز نرسیده</p>') + (miss.length ? '<button type="button" class="hmt-ms" data-hmtgo="miss">' + I('warning') + '<span><b>' + toFa(miss.length) + ' نفر هنوز گزارش نداده‌اند</b><small>' + esc(miss.slice(0, 3).map(x => hmbSn(x.n)).join('، ') + (miss.length > 3 ? ' و دیگران' : '')) + '</small></span></button>' : '') : '';
-    const G = (hmtSf(() => window.glHeroPics(), []) || []).filter(x => x.src !== 'pj').slice(0, hmbMob() ? 4 : 6), ph = G.length ? '<div class="hmt-ph" data-fvtitle="عکس‌های کارگاه" data-fvl="' + esc(G.map(x => x.a.full || x.a.url || '').join('\n')) + '">' + G.map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc(toFa([x.t, x.fl].filter(Boolean).join('، '))) + '">' + wsImgFull(x.a) + '<span>' + esc(toFa(x.fl || x.t || '')) + '</span></button>').join('') + '</div>' : '';
+    const men = wide ? (W.slice(0, hmbMob() ? 5 : 7).map(x => hmtBar({t: hmbSn(x.c), who: x.c, s: Array.from(x.a).slice(0, 2).map(toFa).join('، '), p: x.n / mx * 100, v: toFa(x.n), at: 'data-hmday="' + esc(X.dDate) + '"'})).join('') || '<p class="hmt-em">گزارش نیروی امروز هنوز نرسیده</p>') + (miss.length ? '<button type="button" class="hmt-ms" data-hmtgo="miss">' + I('warning') + '<span><b>' + toFa(miss.length) + ' نفر هنوز گزارش نداده‌اند</b><small>' + esc(miss.slice(0, 3).map(x => hmbSn(x.n)).join('، ') + (miss.length > 3 ? ' و دیگران' : '')) + '</small></span></button>' : '') : '';
     const chart = wide && hmDashOk() && !OFF.has('hr') ? hmtSf(() => { const d = hdbData(); return d && d.days.length ? hdbArea(d) : ''; }, '') : '';
     return hmtGrid(hmtPn('برنامهٔ امروز', P.length ? toFa(P.length) + ' مورد' : '', plan) + hmtPn('کارهای در جریان', toFa(R.length) + ' کار', run, {go: R.length > 6 && tabOk('tasks') ? 'data-hm="tasks"' : ''}) + (chart ? '<section class="hmt-pn ch">' + chart + '</section>' : ''),
-      hmtPn('نفرات', D && D.has ? [toFa(D.tot) + ' نفر', dv ? toFa(Math.abs(dv)) + ' نفر ' + (dv > 0 ? 'بیشتر' : 'کمتر') + ' از روز قبل' : ''].filter(Boolean).join('، ') : '', men, {go: wide && D && D.has ? 'data-hmday="' + esc(X.dDate) + '"' : ''}) + hmtPn('آخرین عکس‌ها', '', ph) + hmtHse() + (OFF.has('pr') ? '' : hmtBuy())); }
+      hmtPn('نفرات', D && D.has ? [toFa(D.tot) + ' نفر', dv ? toFa(Math.abs(dv)) + ' نفر ' + (dv > 0 ? 'بیشتر' : 'کمتر') + ' از روز قبل' : ''].filter(Boolean).join('، ') : '', men, {go: wide && D && D.has ? 'data-hmday="' + esc(X.dDate) + '"' : ''}) + hmtHse() + (OFF.has('pr') ? '' : hmtBuy())); }
   /* ایمنی: روزهای بی‌حادثه، رخدادهای این ماه، و اقدام و مجوزهای باز */
   function hmtHse(){
     if(!hmSite() || !(hmCan('write.hse') || hmCan('rep.hse')) || !hseState.t) return ''; const L = hseState.list || [], ag = r => daysSince(normDate(r.date) || r.date), li = L.filter(r => r.type === 'inc').map(ag).filter(d => d != null && d >= 0).sort((a, b) => a - b)[0], ym = toEn(todayShamsi()).slice(0, 7), M = L.filter(r => toEn(normDate(r.date) || '').slice(0, 7) === ym);
@@ -96,6 +103,14 @@
     else{ const M = new Map(); hmtExec().forEach(x => { if(!x.cat) return; const o = M.get(x.cat) || {c: x.cat, e: x.e, p: 0, n: 0}; if(x.e > o.e) o.e = x.e; o.p += x.p; o.n++; M.set(x.cat, o); }); M.forEach(o => { const p = o.p / o.n; if(p < 100) L.push({t: 'پایان ' + o.c, d: hmtDay(o.e), p, at: 'data-hm="tasks"'}); }); }
     L.forEach(x => { x.n = faDiff(t, x.d); }); const K = L.filter(x => x.n != null).sort((a, b) => a.n - b.n), late = K.filter(x => x.n < 0).slice(-2), nx = K.filter(x => x.n >= 0).slice(0, 5 - late.length), O = late.concat(nx);
     const e = normDate(pj.end || ''); if(e) O.push({t: 'پایان پروژه', d: e, n: faDiff(t, e), end: 1, at: 'data-pjopen="1"'}); return O; }
+  /* گوشی: دو کارت کوچک بالای «پروژه»، فعالیت‌ها و اسناد در جریان */
+  function hmtDuo(){
+    const A = [0, 0, 0, 0], o = []; if(hmG.tasks()) (tasksAll || []).forEach(r => { if(!r || r.__adm || !pick(r, T.id) || /^(فعالیت عمومی|کار اداری)$/.test(String(pick(r, T.side) || '').trim())) return; const c = hmtSf(() => taskStatus(r).cls, ''), d = daysSince(pick(r, T.due)); A[c === 'done' ? 0 : d > 0 ? 3 : c === 'doing' ? 1 : 2]++; });
+    const n = A.reduce((a, b) => a + b, 0), C = ['var(--green-51)', 'var(--b)', 'color-mix(in srgb,var(--ink) 20%,var(--surface))', 'var(--red-45)']; let at = 0;
+    if(n) o.push('<button type="button" class="hmt-pn du" data-hm="tasks"><span><small>فعالیت‌ها</small><b>' + toFa(n - A[0]) + '<small>باز</small></b><i class="' + (A[3] ? 'r' : '') + '">' + (A[3] ? toFa(A[3]) + ' عقب' : 'همه در موعد') + '</i></span><u class="rg" style="background:conic-gradient(' + A.map((v, i) => { const f = at; at += v / n * 100; return C[i] + ' ' + f.toFixed(1) + '% ' + at.toFixed(1) + '%'; }).join(',') + ')"><em>' + toFa(Math.round(A[0] / n * 100)) + '٪</em></u></button>');
+    if(hmG.docs()){ const D = hmtSf(() => homeAdmStats(), {}) || {}, K = Object.keys(D).filter(k => D[k].n), s = K.reduce((a, k) => a + D[k].n, 0), h = K.reduce((a, k) => a + D[k].hot, 0), W = {statement: 'وضعیت', contract: 'قرارداد', letter: 'نامه', design: 'نقشه', minute: 'جلسه'};
+      if(s) o.push('<button type="button" class="hmt-pn du dc" data-hm="admin"><span><small>اسناد در جریان</small><b>' + toFa(s) + '<small>سند</small></b><i class="' + (h ? 'r' : '') + '">' + (h ? toFa(h) + ' بحرانی' : 'بدون بحرانی') + '</i></span><u class="bs">' + K.map(k => '<s class="' + hcOf(k) + '" style="flex:' + D[k].n + '" title="' + (W[k] || KIND_LABEL[k] || '') + ' ' + toFa(D[k].n) + '"></s>').join('') + '</u></button>'); }
+    return o.length > 1 ? '<div class="hmt-d2">' + o.join('') + '</div>' : ''; }
   function hmtProj(){
     const OFF = dashOffSet(), pj = hmtSf(() => pjCur(), {}) || {}, C = OFF.has('pg') ? null : hmtCurve(), mgr = hmDashOk();
     const s = pj.start && faToDate(normDate(pj.start)), e = pj.end && faToDate(normDate(pj.end)), el = s ? Math.max(0, Math.round((Date.now() - s) / 864e5)) : null, tot = s && e && e > s ? Math.round((e - s) / 864e5) : null;
@@ -135,13 +150,18 @@
   /* X: بلوک‌های دیگر چیدمان (شرکت من، فضای تیم، میز طراحی…) به ترتیب انتخابی؛ همراه «کارهای من»، پیش یا پس از تخته */
   function hmtHtml(LO, X){
     const T = hmtTabs(LO); if(T.indexOf(hmt.tab) === -1) hmt.tab = T[0]; const k = hmt.tab, home = T.indexOf('kart') === -1 ? T[0] : 'kart', at = LO.indexOf(home), ex = (f) => k !== home ? '' : LO.filter((b, i) => !HMT_T[b] && f(i)).map(b => X[b] ? hmtSf(X[b], '') : '').join('');
-    return '<div class="hmt">' + hmtTop(k, T) + '<div class="hmt-bd" data-hmtk="' + k + '">' + ex(i => i < at) + (hmtSf(HMT_B[k], '') || '') + ex(i => i > at) + '</div></div>'; }
+    /* گوشی: بی‌زبانه؛ همهٔ بخش‌ها به ترتیب چیدمان زیر هم، تخته و نمودارها هر کدام یک ردیف کشیدنی */
+    if(hmbMob()) return '<div class="hmt ph1">' + hmtTop() + LO.concat(T.filter(b => LO.indexOf(b) === -1)).map(b => { if(!HMT_T[b]) return X[b] ? hmtSf(X[b], '') : ''; if(T.indexOf(b) === -1) return ''; const h = (b === 'band' ? hmtSf(hmtDuo, '') : '') + (hmtSf(HMT_B[b], '') || '');
+      return h ? '<section class="hmt-sc" data-hmtk="' + b + '"><h2>' + icon(HMT_T[b][1]) + HMT_T[b][0] + '<span class="hmt-tl">' + hmtSf(HMT_X[b], '') + '</span></h2>' + h + '</section>' : ''; }).join('') + '</div>';
+    return '<div class="hmt">' + hmtTop() + hmtNav(k, T) + '<div class="hmt-bd" data-hmtk="' + k + '">' + ex(i => i < at) + (hmtSf(HMT_B[k], '') || '') + ex(i => i > at) + '</div></div>'; }
+  const hmtTo = k => { const x = document.querySelector('#homeView .hmt-sc[data-hmtk="' + k + '"]'); if(x) scrollTo({top: Math.max(0, x.getBoundingClientRect().top + scrollY - 76), behavior: 'smooth'}); return !!x; };
   /* فقط همین صفحه با همان آمار؛ mo: حرکت ورود زبانهٔ تازه */
   function hmtPaint(mo){ const box = document.getElementById('homeView'); if(!box || !hmt.html) return; uiPaint(box, hmt.html()); if(mo) moIn(box.querySelector('.hmt-bd'), mo); }
-  window.hmtOpen = (k, miss) => { hmt.miss = !!miss; hmt.tab = hmt.frc = k; switchTab('home'); if(hmt.html){ hmtPaint('up'); scrollTo({top: 0}); } };
+  window.hmtOpen = (k, miss) => { hmt.miss = !!miss; hmt.tab = hmt.frc = k; switchTab('home'); if(hmt.html){ hmtPaint('up'); scrollTo({top: 0}); if(hmbMob()) hmtTo(k); } };
   function hmtClick(e){
     if(hmbClick(e)) return true; let b; const q = s => e.target.closest(s), back = () => pushNavBack('خانه', () => switchTab('home'));
     if((b = q('[data-hmt]'))){ if(hmt.tab !== b.dataset.hmt){ hmt.tab = b.dataset.hmt; hmt.miss = false; hmtPaint('up'); const t = document.querySelector('#homeView [data-hmt="' + hmt.tab + '"]'); if(t) t.scrollIntoView({block: 'nearest', inline: 'nearest'}); } return true; }
+    if((b = q('[data-hmtto]'))) return hmtTo(b.dataset.hmtto);
     if((b = q('[data-hmtms]'))){ hmt.miss = !!b.dataset.hmtms; hmtPaint(); return true; }
     if((b = q('[data-hmtreg]'))){ const [k, id] = b.dataset.hmtreg.split('|'); back(); window.regGo(k, id); return true; }
     if((b = q('[data-hmtadm]'))){ const [k, id] = b.dataset.hmtadm.split('|'); if(HMB_DOC.indexOf(k) !== -1 && id && hmtSf(() => ckdOpen(k, id), false)) return true; back(); gotoAdminItem(k, id); return true; }
