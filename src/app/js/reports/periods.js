@@ -174,6 +174,7 @@
 
   /* درخواست هم‌زمان برای همان روز یکی می‌شود */
   const bundleBusy = new Map();
+  let bundleGen = 0;
   function fetchBundle(d){
     const key = 'sb:' + (d || 'all');
     if(bundleCache.key === key && bundleCache.data && (Date.now() - bundleCache.t) < NET_TTL) return Promise.resolve(bundleCache.data);
@@ -186,7 +187,7 @@
     const key = 'sb:' + (d || 'all');
     if(bundleCache.key === key && bundleCache.data && (Date.now() - bundleCache.t) < NET_TTL)
       return bundleCache.data;
-    const sb = await supaBundle(d || '', d ? (prevDay(d) || '') : '');
+    const gen = bundleGen, sb = await supaBundle(d || '', d ? (prevDay(d) || '') : ''); if(gen !== bundleGen) return fetchBundle(d);
     bundleCache = {key, data: sb, t: Date.now()};
     window.__pmData = window.__pmData || Date.now();   /* پردهٔ آغاز: دادهٔ پروژه رسید */
     if(sb.avatars && Object.keys(sb.avatars).length) avatars = sb.avatars;
@@ -196,7 +197,8 @@
     try{ window.coScopeBundle && window.coScopeBundle(sb); }catch(e){}
     return sb;
   }
-  function clearBundle(){ bundleCache = {key:'', data:null, t:0}; rangeMemo.clear(); rangeCache = {key:'', rows:[], issues:[], machines:[]}; try{ hrCardMemo.clear(); }catch(e){} }
+  /* بعد از هر ثبت صدا زده می‌شود. خواندنی که پیش از ثبت شروع شده دیگر به کسی داده نمی‌شود (bundleGen)، وگرنه مورد تازه در فهرست نمی‌آمد */
+  function clearBundle(){ bundleGen++; bundleBusy.clear(); bundleCache = {key:'', data:null, t:0}; rangeMemo.clear(); rangeCache = {key:'', rows:[], issues:[], machines:[]}; try{ hrCardMemo.clear(); }catch(e){} }
 
   async function fetchDay(d){
     const b = await fetchBundle(d);
