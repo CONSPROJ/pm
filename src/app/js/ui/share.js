@@ -156,7 +156,7 @@
     const f = el.closest('.field, label, .fld, .rg-f') || el; f.classList.add('fld-miss'); el.classList.add('fld-miss');
     const off = () => { f.classList.remove('fld-miss'); el.classList.remove('fld-miss'); }; el.addEventListener('input', off, {once: true}); el.addEventListener('change', off, {once: true});
     try{ frmTried(el.closest('.frm')); }catch(e){} const ps = el.closest('.frm-p:not(.on)'); if(ps && !frmMob()) frmGo(ps.closest('.frm'), +ps.dataset.frmp, true);
-    try{ el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.focus({preventScroll: true}); }catch(e){}
+    try{ (el.type === 'hidden' ? f : el).scrollIntoView({block: 'center', behavior: 'smooth'}); (el.type === 'hidden' ? f.querySelector('button') || f : el).focus({preventScroll: true}); }catch(e){}
     try{ shrToast(msg); }catch(e){ showDialog('warn', 'اطلاعات ناقص', msg); }
   }
   window.needField = needField;

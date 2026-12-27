@@ -76,12 +76,15 @@
       + card('سابقه', !(o.log || []).length ? '' : '<ol class="rv-log">' + o.log.slice().reverse().map(l => '<li>' + avatarHtml(l.by || '', 'sm', true) + '<div><b>' + esc(l.t || rgSt1(k, l.st)[1]) + '</b><small>' + esc([l.by, toFa(l.d || '')].filter(Boolean).join(' · ')) + '</small>' + (l.n ? '<p>' + esc(l.n) + '</p>' : '') + '</div></li>').join('') + '</ol>')
       + '<div class="rv-fx">' + (ed ? '<button type="button" class="mini" data-rged="' + esc(x.id) + '">' + (F.edit || 'ویرایش') + '</button>' : '') + (R.canNew() && F.copy !== false && !R.ro ? '<button type="button" class="mini" data-rgcopy="' + esc(x.id) + '">' + (F.copyT || 'ثبت مشابه') + '</button>' : '') + '<button type="button" class="mini" data-rgpdf="' + esc(x.id) + '">چاپ / PDF</button>' + (mine && !F.flat && (R.delAny || (o.st === R.st[0][0] && (o.log || []).length < 2)) && !/^M:/.test(x.id) ? '<button type="button" class="mini bad" data-rgdel="' + esc(x.id) + '">حذف</button>' : '') + '</div></aside></div></div>'; }
 
-  /* ====== فرم: اول خانه‌های لازم؛ بقیه زیر «جزئیات بیشتر» ====== */
-  function regForm(k, o){ const R = REGS[k], F = REG_FLOW[k], M = F.main.map(f => R.f.find(y => y.k === f)).filter(Boolean), X = R.f.filter(f => F.main.indexOf(f.k) === -1), full = f => { const v = o[f.k]; return v && (typeof v !== 'object' || Object.keys(v).length); };
-    const xs = X.filter(f => !f.ro && (!f.late || o.__id)), open = RG.more || xs.some(f => f.req) || (o.__id && xs.some(full));
-    return '<div class="rv-pg"><div class="rv-nv"><button type="button" class="rv-bk" data-rgcancel="1">' + RV_I.bk + '<span>انصراف</span></button></div><div class="rg-form"><div class="rg-fh"><span class="ict xl">' + secI(k) + '</span><div><b>' + (o.__id ? 'ویرایش ' : 'ثبت ') + F.one + '</b><small>' + (o.__id ? esc(o.code || toFa(o.no || '') || rgTitle(k, o)) : 'خانه‌های ستاره‌دار لازم‌اند؛ بقیه را بعداً هم می‌شود کامل کرد.') + '</small></div></div>'
-      + '<div class="rg-grid">' + M.map(f => regFieldHtml(f, o, false)).join('') + '</div>' + (xs.length ? '<details class="rv-mr"' + (open ? ' open' : '') + '><summary>جزئیات بیشتر <small>اختیاری</small></summary><div class="rg-grid">' + xs.map(f => regFieldHtml(f, o, false)).join('') + '</div></details>' : '')
-      + '<div class="rg-fa"><button type="button" class="mini" data-rgcancel="1">انصراف</button><button type="button" class="mini go" data-rgsave>' + (o.__id ? 'ذخیرهٔ تغییرات' : 'ثبت') + '</button></div></div></div>'; }
+  /* ====== فرم یکتا (frm): مرحلهٔ یک خانه‌های اصلی، بعد جزئیات، چک‌لیست، نتیجه (فقط ویرایش) و پیوست ====== */
+  function regForm(k, o){ const R = REGS[k], F = REG_FLOW[k], fil = f => f.type === 'photo' || f.type === 'sign', L = R.f.filter(f => !f.ro && (!f.late || o.__id)), G = (t, l) => ({t, l});
+    const M = F.main.map(x => L.find(y => y.k === x)).filter(f => f && !fil(f) && f.type !== 'checks'), X = L.filter(f => M.indexOf(f) === -1 && !fil(f) && f.type !== 'checks'), nt = X.filter(f => f.k === 'note' && !f.late), A = G('اطلاعات اصلی', M), B = G('جزئیات', X.filter(f => !f.late && nt.indexOf(f) === -1)), C = L.filter(f => f.type === 'checks').map(f => G(f.t, [f]));
+    const D = G('نتیجه', L.filter(f => f.late && f.type !== 'checks')), P = L.filter(f => fil(f) && !f.late), E = G(P.some(f => f.type === 'sign') ? 'توضیح و امضا' : 'توضیح و پیوست', nt.concat(P));
+    /* مرحلهٔ یک‌خانه‌ای جدا نمی‌ماند */
+    if(E.l.length === 1 && !P.length){ (B.l.length ? B : A).l.push(E.l.pop()); } if(B.l.length && B.l.length < 3) A.l.push(...B.l.splice(0)); else if(A.l.length < 3 && B.l.length) A.l.push(...B.l.splice(0));
+    const S = [A, B, ...C, D, E].filter(g => g.l.length), no = o.__id ? o.code || toFa(o.no || '') : '';
+    return frmHtml({cls: 'rg-form', key: 'reg-' + k, of: o, no, title: (o.__id ? 'ویرایش ' : 'ثبت ') + F.one, steps: S.map(g => ({t: esc(g.t), h: '<div class="frm-g">' + g.l.map(f => regFieldHtml(f, o)).join('') + '</div>'})),
+      foot: '<button type="button" class="frm-cx" data-rgcancel="1">انصراف</button><button type="button" class="go" data-rgsave>' + (o.__id ? 'ذخیرهٔ تغییرات' : 'ثبت') + '</button>'}); }
 
   function regPaint(){
     const m = document.getElementById('regM'); if(!m) return; const k = RG.k, B = m.querySelector('.fx-bd'), x = RG.open && !RG.draft ? regList(k).find(y => y.id === RG.open) : null, inn = !!(x || RG.draft), was = m.classList.contains('rg-in');
@@ -95,17 +98,17 @@
     if(inn) window.navStep('reg', () => { const n = document.getElementById('regM'); return !!n && n.classList.contains('rg-in'); }, rgUp);
   }
   /* یک قدم بیرون: فرم ← برگه ← فهرست */
-  function rgUp(){ if(RG.draft){ RG.draft = null; RG.more = false; } else RG.open = ''; regPaint(); }
+  function rgUp(){ if(RG.draft){ RG.draft = null; } else RG.open = ''; regPaint(); }
   /* هوا در دفتر تأخیرها، زیر فهرست؛ یک بار ساخته می‌شود و با تازه شدن فهرست از نو بار نمی‌شود */
   function rgWeather(m, B, inn){ if(!RG.wxEl || RG.wxEl.__m !== m){ const d = RG.wxEl = document.createElement('div'); d.className = 'rg-wx'; d.dataset.uikeep = '1'; d.__m = m; d.innerHTML = '<div class="fx-wait">در حال دریافت هوا…</div>'; if(window.wxOpen) window.wxOpen('wk', d); }
     RG.wxEl.hidden = inn; if(B.lastChild !== RG.wxEl) B.appendChild(RG.wxEl); }
 
   async function regOpen(k){
-    const R = REGS[k]; if(!R) return; Object.assign(RG, {k, q: '', st: '', fl: '', g: '', vf: '', open: '', draft: null, all: false, more: false, sc: 0, vz: null, wxEl: null});
+    const R = REGS[k]; if(!R) return; Object.assign(RG, {k, q: '', st: '', fl: '', g: '', vf: '', open: '', draft: null, all: false, sc: 0, vz: null, wxEl: null});
     const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rv-m', 'rg-' + k);
     if(R.f.some(f => f.type === 'prc')) try{ await prcLoad(); dlFill('rgPrList', []); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
     await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
-    m.addEventListener('click', regClick); m.addEventListener('toggle', e => { if(e.target.matches('.rv-v')) RG.vz = e.target.open; if(e.target.matches('.rv-mr')) RG.more = e.target.open; }, true);
+    m.addEventListener('click', regClick); m.addEventListener('toggle', e => { if(e.target.matches('.rv-v')) RG.vz = e.target.open; }, true);
     /* فقط چیزی که خود کاربر نوشته یا انتخاب کرده «ثبت‌نشده» است، نه آنچه فرم از پیش پر کرده */
     ['input', 'change'].forEach(ev => m.addEventListener(ev, e => { if(RG.draft && e.target.closest('.rg-form')) RG.dt = RG.draft; }));
     m.addEventListener('change', e => { const s = e.target; if(s.matches('[data-rgck]')){ s.closest('label').classList.toggle('on', s.checked); return; }
@@ -135,7 +138,7 @@
     if(on('rgnew')){ RG.draft = rgBlank(k); if(k === 'dly'){ try{ Object.assign(RG.draft, wxDraft(await wxGet())); }catch(e2){} } regPaint(); return; }
     if(on('rgcancel')){ if(RG.dt === RG.draft && !(await askConfirm('ثبت نشده است', 'آنچه نوشته‌اید ذخیره نشده. از فرم بیرون می‌روید؟', 'بیرون رفتن'))) return; rgUp(); return; }
     const sv = on('rgsave'); if(sv){ sv.disabled = true; try{ await regSave(m); }finally{ sv.disabled = false; } return; }
-    const f5 = on('rg5'); if(f5){ const i = f5.closest('.rg-five').querySelector('input'); i.value = f5.dataset.rg5; rgFive(i); i.dispatchEvent(new Event('change', {bubbles: true})); const sc = m.querySelector('.rv-sc'); if(sc && k === 'rsk') sc.outerHTML = rgScoreHtml(regRead(m, Object.assign({}, RG.draft))); return; }
+    const f5 = on('rg5'); if(f5){ const i = f5.closest('.rg-five').querySelector('input[type=hidden]'); i.value = f5.dataset.rg5; rgFive(i); i.dispatchEvent(new Event('change', {bubbles: true})); const sc = m.querySelector('.rv-sc'); if(sc && k === 'rsk') sc.outerHTML = rgScoreHtml(regRead(m, Object.assign({}, RG.draft))); return; }
     const dq = on('rgdq'); if(dq){ const i = dq.closest('.rg-f').querySelector('input'); i.value = toFa(faAddDays(todayShamsi(), +dq.dataset.rgdq)); i.dispatchEvent(new Event('change', {bubbles: true})); return; }
     const ph = on('rgph'); if(ph){ regRead(m, RG.draft); const f = await fxPick('image/*'); if(!f) return; ph.textContent = 'در حال بارگذاری…'; try{ RG.draft[ph.dataset.rgph] = await uploadS3Any(f, null, 'reg'); RG.dt = RG.draft; }catch(er){ showDialog('err', 'عکس بارگذاری نشد', friendlyErr(er)); } regPaint(); return; }
     const sc = on('rgsgc'); if(sc){ const cv = m.querySelector('canvas[data-rgsg="' + sc.dataset.rgsgc + '"]'); if(cv){ cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); cv.__ink = 0; } return; }

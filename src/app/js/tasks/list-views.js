@@ -302,33 +302,16 @@
 
   /* ---- پنجرهٔ ویرایش فعالیت ---- */
   let teS = null;
-  function teModal(){
-    let m = document.getElementById('teModal');
-    if(m) return m;
-    m = document.createElement('div'); m.id = 'teModal'; m.className = 'modal-bg ho-bg'; m.hidden = true;
-    m.innerHTML = '<div class="modal rf te" role="dialog" aria-modal="true" aria-label="ویرایش فعالیت"></div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', e => {
-      if(!teS) return;
-      if(e.target === m || e.target.closest('[data-teclose]')){ m.hidden = true; teS = null; return; }
-      const c = e.target.closest('[data-tecat]');
-      if(c){ teS.cat = teS.cat === c.dataset.tecat ? '' : c.dataset.tecat; teCatPaint(); return; }
-      if(e.target.closest('[data-tecatnew]')){
-        const i = m.querySelector('#teCatNew'); const v = String(i && i.value || '').trim();
-        if(v){ if(tkCatList.indexOf(v) === -1) tkCatList.push(v); teS.cat = v; teS.newCat = v; i.value = ''; teCatPaint(); }
-        return;
-      }
-      if(e.target.closest('[data-tedepadd]')){ teReadDeps(); teS.deps.push({id:'', t:'FS', lag:0}); teDepsPaint(); return; }
-      const rm = e.target.closest('[data-tedeprm]');
-      if(rm){ teReadDeps(); teS.deps.splice(+rm.dataset.tedeprm, 1); teDepsPaint(); return; }
-      if(e.target.closest('[data-tesave]')) teSave();
-    });
-    return m;
+  const teF = () => document.querySelector('#teModal .frm');
+  function teClick(e){
+    const q = a => e.target.closest('[data-' + a + ']'), c = q('tecat'), rm = q('tedeprm'); if(!teS) return;
+    if(c){ teS.cat = teS.cat === c.dataset.tecat ? '' : c.dataset.tecat; teCatPaint(); }
+    else if(q('tecatnew')){ const i = document.getElementById('teCatNew'), v = i.value.trim(); if(v){ if(tkCatList.indexOf(v) === -1) tkCatList.push(v); teS.cat = v; teS.newCat = v; i.value = ''; teCatPaint(); } }
+    else if(q('tedepadd')){ teReadDeps(); teS.deps.push({id: '', t: 'FS', lag: 0}); teDepsPaint(); }
+    else if(rm){ teReadDeps(); teS.deps.splice(+rm.dataset.tedeprm, 1); teDepsPaint(); }
+    else if(q('tesave')) teSave();
   }
-  function teCatPaint(){
-    const box = document.querySelector('#teModal .te-cats'); if(!box) return;
-    box.innerHTML = tkCatsAll().map(c => '<button type="button" class="te-cat' + (c === teS.cat ? ' on' : '') + '" data-tecat="' + esc(c) + '" style="--c:' + tkCatColor(c) + '">' + esc(c) + '</button>').join('');
-  }
+  function teCatPaint(){ const box = document.querySelector('#teModal .te-cats'); if(!box) return; box.innerHTML = frmSeg(tkCatsAll().map(c => [c, esc(c)]), teS.cat, 'data-tecat'); frmSync(teF()); }
   function teTaskOpts(sel){
     const me = String(teS.id);
     const all = (tasksAll || []).filter(t => !t.__adm && pick(t,T.id) && String(pick(t,T.id)) !== me && !isNoteSide(t));
@@ -337,54 +320,38 @@
       + esc(pick(t,T.title) || 'بدون عنوان') + (pick(t,T.cat) ? ' · ' + esc(pick(t,T.cat)) : '') + (pick(t,T.m1) ? ' — ' + esc(pick(t,T.m1)) : '') + '</option>').join('');
   }
   function teReadDeps(){
-    const rows = document.querySelectorAll('#teModal .te-dep');
+    const rows = document.querySelectorAll('#teModal .frl-r');
     teS.deps = Array.from(rows).map(rw => ({id: rw.querySelector('.te-dt').value, t: rw.querySelector('.te-dk').value, lag: parseInt(toEn(rw.querySelector('.te-dl').value || '0'), 10) || 0}));
   }
   function teDepsPaint(){
     const box = document.querySelector('#teModal .te-deps'); if(!box) return;
-    box.innerHTML = teS.deps.map((d, i) => '<div class="te-dep">'
-      + '<select class="te-dt">' + teTaskOpts(d.id) + '</select>'
-      + '<select class="te-dk">' + Object.keys(TK_DEP_T).map(k => '<option value="' + k + '"' + (k === d.t ? ' selected' : '') + '>' + k + ' — ' + TK_DEP_T[k] + '</option>').join('') + '</select>'
-      + '<label class="te-lag"><input type="text" class="te-dl" inputmode="numeric" value="' + esc(d.lag ? toFa(d.lag) : '') + '" placeholder="۰"><u>روز فاصله</u></label>'
-      + '<button type="button" class="te-x" data-tedeprm="' + i + '" aria-label="حذف">' + icon('x', 'xi') + '</button></div>').join('')
-      + (teS.deps.length ? '' : '<p class="te-empty">پیش‌نیازی ثبت نشده است.</p>');
+    box.innerHTML = (teS.deps.length ? '' : '<p class="frm-nt">این فعالیت منتظر هیچ کاری نیست. اگر باید بعد از کار دیگری شروع شود، آن کار را اضافه کنید.</p>')
+      + frmLines({cls: 'k-dep', H: ['کدام فعالیت', 'رابطه', 'فاصله (روز)'], rw: 'data-tedep', rm: 'data-tedeprm', add: 'data-tedepadd', nm: 'پیش‌نیاز', al: teS.deps.length ? 'پیش‌نیاز دیگر' : 'افزودن پیش‌نیاز', R: teS.deps.map(d => ['<select class="te-dt">' + teTaskOpts(d.id) + '</select>',
+        '<select class="te-dk">' + Object.keys(TK_DEP_T).map(k => '<option value="' + k + '"' + (k === d.t ? ' selected' : '') + '>' + TK_DEP_T[k] + '</option>').join('') + '</select>', '<input type="text" class="te-dl" inputmode="numeric" value="' + esc(d.lag ? toFa(d.lag) : '') + '" placeholder="۰">'])});
+    frmSync(teF());
   }
   function openTaskEdit(id){
     const isNew = id == null;
     const r = isNew ? {'تاریخ ابلاغ': todayShamsi(), 'طرف عملیات': EXEC_SIDE} : taskById(id);
     if(!r){ showDialog('warn','پیدا نشد','این فعالیت در فهرست نیست.'); return; }
     teS = {isNew, id: isNew ? '' : String(id), cat: String(pick(r,T.cat) || ''), deps: tkDepsOf(r).map(d => Object.assign({}, d)), newCat: ''};
-    const m = teModal(), box = m.querySelector('.te');
     const names = Array.from(new Set((isNew ? [activeUserName()] : []).concat(listNames(), [pick(r,T.m1), pick(r,T.m2)].filter(Boolean))));
-    const nameSel = (cls, cur, opt) => '<select class="' + cls + '">' + (opt ? '<option value="">—</option>' : '') + names.map(n => '<option' + (nameKey(n) === nameKey(cur || '') ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>';
+    const nameSel = (cls, cur, opt) => '<select class="' + cls + '">' + (opt ? '<option value="">انتخاب کنید</option>' : '') + names.map(n => '<option' + (nameKey(n) === nameKey(cur || '') ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>';
     const flr = String(pick(r,T.floor) || '');
     const exec = isNew || String(pick(r,T.side) || '').trim() === EXEC_SIDE || !isNoteSide(r);
     /* پیمانکارِ فعالیت اجرایی همان «طرف عملیات» است؛ «اجرایی» یعنی بدون پیمانکار */
     const ctrNow = (function(){ const k = taskCtrKeys(r)[0]; return k && k !== TK_NO_CTR ? k : ''; })();
-    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + RF_I.flow + '</span><div><b>' + (isNew ? 'فعالیت اجرایی تازه' : 'ویرایش فعالیت') + '</b><small>' + esc(isNew ? 'به مسئول اعلان می‌رود و در لیست فعالیت می‌نشیند' : (pick(r,T.title) || '')) + '</small></div><button type="button" class="tx-x" data-teclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body te-body"><label class="te-f wide"><u>عنوان فعالیت</u><input type="text" class="te-title" value="' + esc(pick(r,T.title) || '') + '"></label>'
-      + '<div class="te-g2"><label class="te-f"><u>مسئول</u>' + nameSel('te-m1', pick(r,T.m1), !pick(r,T.m1)) + '</label>'
-      +   '<label class="te-f"><u>مسئول دوم</u>' + nameSel('te-m2', pick(r,T.m2), true) + '</label></div>'
-      + '<div class="te-g2"><label class="te-f"><u>تاریخ ابلاغ</u><input type="text" class="te-start" inputmode="numeric" value="' + esc(toFa(faDateOf(pick(r,T.start)) || '')) + '" placeholder="۱۴۰۵/۰۷/۰۱"></label>'
-      +   '<label class="te-f"><u>موعد اتمام</u><input type="text" class="te-due" inputmode="numeric" value="' + esc(toFa(faDateOf(pick(r,T.due)) || '')) + '" placeholder="بدون موعد"></label></div>'
-      + (exec ? '<div class="te-g2"><label class="te-f"><u>طبقه</u><select class="te-floor" data-flp="1"><option value="">از روی محل کارکرد</option>'
-          + flOptions(flr)
-          + '<option value="ALL"' + (flr === 'ALL' ? ' selected' : '') + '>کل ساختمان / چند طبقه</option></select></label>'
-          + '<label class="te-f"><u>محل کارکرد</u><input type="text" class="te-pos" data-list="zoneList" autocomplete="off" value="' + esc(pick(r,T.pos) || '') + '"></label></div>'
-          + '<label class="te-f wide"><u>پیمانکار</u><input type="text" class="te-ctr" data-list="contractorList" autocomplete="off" value="' + esc(ctrNow) + '" placeholder="بدون پیمانکار (داخلی)"></label>' : '')
-      + '<div class="te-sec"><h4>رشته</h4><div class="te-cats"></div>'
-      +   '<div class="te-catnew"><input type="text" id="teCatNew" placeholder="رشتهٔ تازه، مثلاً «تأسیسات آتش‌نشانی»"><button type="button" class="mini" data-tecatnew="1">افزودن</button></div></div>'
-      + (exec ? '<div class="te-sec"><h4>پیش‌نیازها <small>مثل برنامهٔ زمان‌بندی</small></h4>'
-          + '<p class="te-hint"><b>FS</b> این کار بعد از پایان پیش‌نیاز شروع می‌شود · <b>SS</b> هم‌زمان با شروع آن · <b>FF</b> با پایان آن تمام می‌شود · <b>SF</b> با شروع آن تمام می‌شود. «روز فاصله» منفی یعنی هم‌پوشانی.</p>'
-          + '<div class="te-deps"></div><button type="button" class="te-add" data-tedepadd="1">+ افزودن پیش‌نیاز</button></div>' : '')
-      + (TASK_PLAN_COL === false ? '<p class="te-warn">ستون‌های «رشته» و «پیش‌نیازها» هنوز در پایگاه‌داده ساخته نشده‌اند؛ تا اجرای SQL این دو ذخیره نمی‌شوند.</p>' : '')
-      + '</div>'
-      + '<div class="rf-foot"><div class="rf-btns"><button type="button" class="mini" data-teclose="1">انصراف</button>'
-      + '<button type="button" class="send rf-go" data-tesave="1">' + (isNew ? 'ثبت و ابلاغ' : 'ذخیرهٔ تغییرات') + '</button></div></div>';
-    teCatPaint(); if(exec) teDepsPaint();
-    m.hidden = false;
+    const inp = (c, v, ph, x) => '<input type="text" autocomplete="off" class="' + c + '" value="' + esc(v || '') + '" placeholder="' + (ph || '') + '"' + (x || '') + '>', cat = frmF('رشته', '<div class="te-cats"></div><div class="frm-ad"><input type="text" id="teCatNew" placeholder="رشتهٔ تازه، مثلاً «تأسیسات آتش‌نشانی»"><button type="button" data-tecatnew="1">افزودن</button></div>', {w: 1});
+    const main = frmF('عنوان فعالیت', inp('te-title rq', pick(r,T.title)), {rq: 1, w: 1}) + frmF('مسئول', nameSel('te-m1 rq', pick(r,T.m1), !pick(r,T.m1)), {rq: 1}) + frmF('مسئول دوم', nameSel('te-m2', pick(r,T.m2), true))
+      + frmF('تاریخ ابلاغ', inp('te-start rq date-in', toFa(faDateOf(pick(r,T.start)) || ''), '۱۴۰۵/۰۷/۰۱'), {rq: 1}) + frmF('موعد اتمام', inp('te-due date-in', toFa(faDateOf(pick(r,T.due)) || ''), 'بدون موعد')), g = h => '<div class="frm-g">' + h + '</div>';
+    const steps = exec ? [{t: 'فعالیت', h: g(main)}, {t: 'محل و رشته', h: g(frmF('طبقه', '<select class="te-floor" data-flp="1"><option value="">از روی محل کارکرد</option>' + flOptions(flr) + '<option value="ALL"' + (flr === 'ALL' ? ' selected' : '') + '>کل ساختمان / چند طبقه</option></select>') + frmF('محل کارکرد', inp('te-pos', pick(r,T.pos), 'اختیاری', ' data-list="zoneList"'))
+        + frmF('پیمانکار', inp('te-ctr', ctrNow, 'بدون پیمانکار (داخلی)', ' data-list="contractorList"'), {w: 1}) + cat)}, {t: 'پیش‌نیازها', h: '<div class="te-deps"></div>'}] : [{t: 'فعالیت', h: g(main + cat)}];
+    const m = fxModal('teModal', isNew ? 'فعالیت اجرایی تازه' : 'ویرایش فعالیت', esc(isNew ? 'به مسئول اعلان می‌رود و در فهرست فعالیت‌ها می‌نشیند' : pick(r,T.title) || ''), frmHtml({key: 'task', of: teS, hd: 0, title: isNew ? 'فعالیت تازه' : 'ویرایش فعالیت', cls: isNew ? '' : 'ed', steps, top: TASK_PLAN_COL === false ? '<p class="frm-nt">«رشته» و «پیش‌نیازها» تا به‌روزرسانی پایگاه‌داده ذخیره نمی‌شوند.</p>' : '',
+      foot: '<button type="button" class="frm-cx" data-fxx="1">انصراف</button><button type="button" class="go" data-tesave="1">' + (isNew ? 'ثبت و ابلاغ' : 'ذخیرهٔ تغییرات') + '</button>'}), true);
+    m.addEventListener('click', teClick); teCatPaint(); teDepsPaint();
   }
   async function teSave(){
-    const S = teS, m = teModal(); if(!S || S.busy) return;
+    const S = teS, m = document.getElementById('teModal'); if(!S || !m || S.busy) return;
     const q = c => m.querySelector('.' + c);
     const r = S.isNew ? {} : taskById(S.id); if(!r) return;
     const title = String(q('te-title').value || '').trim();
@@ -392,7 +359,7 @@
     const start = normDate(q('te-start').value || ''), dueRaw = String(q('te-due').value || '').trim(), due = dueRaw ? normDate(dueRaw) : '';
     if(!start){ needField(q('te-start'), 'تاریخ ابلاغ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
     if(dueRaw && !due){ needField(q('te-due'), 'موعد اتمام را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
-    if(due && faToDate(due) < faToDate(start)){ showDialog('warn','موعد نادرست','موعد اتمام پیش از تاریخ ابلاغ است.'); return; }
+    if(due && faToDate(due) < faToDate(start)){ needField(q('te-due'), 'موعد اتمام پیش از تاریخ ابلاغ است'); return; }
     if(m.querySelector('.te-deps')) teReadDeps();
     const deps = S.deps.filter(d => d.id);
     if(!S.isNew && tkHasCycle(S.id, deps, taskById)){ showDialog('warn','پیوستگی حلقه‌ای','این پیش‌نیازها حلقه می‌سازند (فعالیتی به خودش برمی‌گردد). یکی را بردارید.'); return; }
@@ -412,7 +379,7 @@
         if(S.newCat && S.cat === S.newCat){
           try{ await listsPut([{kind: TK_CAT_KIND, value: S.newCat}], 'merge'); }catch(e){}
         }
-        clearNetCache(); m.hidden = true; teS = null;
+        clearNetCache(); m.remove(); teS = null;
         try{ await loadTasks(); }catch(e){}
         showDialog('ok','ثبت شد','«' + title + '» در فعالیت‌های اجرایی نشست و به ' + owners.join(' و ') + ' اعلان رفت.');
       }catch(err){
@@ -435,7 +402,7 @@
       if('category' in body) set('رشته', body.category);
       if('deps' in body) r['پیش‌نیازها'] = body.deps || [];
       clearNetCache();
-      m.hidden = true; teS = null;
+      m.remove(); teS = null;
       try{ applyTaskFilters(); }catch(e){}
       cktSync(); setTimeout(() => { try{ const el = document.querySelector('#taskView [data-task-id="' + CSS.escape(String(S.id)) + '"]'); if(el && !(ckc && ckc.bg.isConnected)) flashItem(el.closest('.tfr-item') || el); }catch(e){} }, 250);
     }catch(err){

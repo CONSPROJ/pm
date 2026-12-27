@@ -9,7 +9,7 @@
       {sel: '#adminView .nf[data-persist="1"] > .nf-body', key: el => 'doc:' + ((el.closest('.nf') || {dataset:{}}).dataset.newKind || '')},
       {sel: '#hseBody', key: () => 'hse:' + ((document.querySelector('#hseTabs .on') || {dataset:{}}).dataset.hstab || '')},
       {sel: '#qcBody', key: () => 'qc:' + (((document.querySelector('#qcTabs .on') || {}).textContent) || '').trim()},
-      {sel: '#regM .rg-form', key: el => { const h = el.querySelector('.rg-fh b'); const t = h ? h.textContent.trim() : ''; return /^ثبت /.test(t) ? 'reg:' + t : ''; }}];
+      {sel: '#regM .rg-form', key: el => /^ثبت /.test(el.dataset.frmt || '') ? 'reg:' + el.dataset.frmt : ''}];
     const F = el => Array.from(el.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=password]):not([type=search]), textarea, select')).filter(x => !x.disabled && !x.closest('.combo-pop'));
     const sigOf = L => { const c = {}; return L.map(x => { const b = x.tagName + ':' + (x.name || x.id || (String(x.className || '').split(/\s+/)[0]) || x.type || ''); c[b] = (c[b] || 0) + 1; return b + '#' + c[b]; }); };
     const dirty = x => x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? Array.from(x.options).some(o => o.selected !== o.defaultSelected) : x.value !== x.defaultValue;
@@ -34,7 +34,7 @@
       if(!n) return;
       const bar = document.createElement('div'); bar.className = 'fd-bar'; bar.innerHTML = '<span>پیش‌نویس بازگردانی شد · ' + toFa(n) + ' فیلد</span><button type="button" data-fdclr>پاک کردن</button>';
       bar.querySelector('[data-fdclr]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); put(k, null); L.forEach(x => { if(x.type === 'checkbox' || x.type === 'radio') x.checked = x.defaultChecked; else if(x.tagName === 'SELECT') Array.from(x.options).forEach(o => o.selected = o.defaultSelected); else x.value = x.defaultValue; try{ x.dispatchEvent(new Event('input', {bubbles: true})); }catch(er){} }); bar.remove(); });
-      h.insertBefore(bar, h.firstChild); })); };
+      const hb = h.querySelector(':scope > .frm-b') || h; hb.insertBefore(bar, hb.firstChild); })); };
     let rq = 0; const soon = () => { if(!rq) rq = setTimeout(() => { rq = 0; try{ restore(); }catch(e){} }, 250); };
     document.addEventListener('click', e => {
       soon();

@@ -182,43 +182,40 @@
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rgchip], [data-rgdisc], [data-trnrm], [data-trnadd]'); if(!t) return; const f = t.closest('.rg-f'); if(!f) return; e.preventDefault();
     const inp = f.querySelector('input[type=hidden][data-rgf]');
     if(t.dataset.rgchip != null){ const nv = t.classList.contains('on') ? '' : t.dataset.rgchip; f.querySelectorAll('[data-rgchip]').forEach(b => b.classList.toggle('on', b === t && !!nv)); inp.value = nv; inp.dispatchEvent(new Event('change', {bubbles: true})); return; }
-    if(t.dataset.rgdisc != null){ const nv = t.classList.contains('on') ? '' : t.dataset.rgdisc; inp.value = nv; const wrap = document.createElement('div'); wrap.innerHTML = window.dspDiscOne(nv, false);
-      f.querySelectorAll('.dsp-ms, .dsp-sub').forEach(x => x.remove()); Array.from(wrap.children).forEach(ch => f.appendChild(ch));
+    if(t.dataset.rgdisc != null){ const nv = t.classList.contains('on') ? '' : t.dataset.rgdisc; inp.value = nv; f.querySelectorAll('.dsp-ms, .dsp-sub').forEach(x => x.remove()); f.insertAdjacentHTML('beforeend', window.dspDiscOne(nv, false));
       const sub = f.querySelector('[data-rgdp="' + CSS.escape(nv) + '"]'); if(sub) sub.hidden = false; inp.dispatchEvent(new Event('change', {bubbles: true})); return; }
     let L = []; try{ L = JSON.parse(inp.value || '[]') || []; }catch(er){}
     if(t.dataset.trnrm != null) L.splice(+t.dataset.trnrm, 1);
     if(t.dataset.trnadd != null){ const d = trnDesignDocs().find(x => x.id === t.dataset.trnadd); if(d && !L.some(x => x.id === d.id)) L.push({id: d.id, c: d.c, t: d.t, r: d.r, s: d.s}); const q = f.querySelector('[data-trnq]'); if(q){ q.value = ''; q.focus(); } f.querySelector('.trn-r').hidden = true; }
-    inp.value = JSON.stringify(L); f.querySelector('.trn-l').innerHTML = trnDocsHtml(L, false); inp.dispatchEvent(new Event('change', {bubbles: true})); });
+    inp.value = L.length ? JSON.stringify(L) : ''; f.querySelector('.trn-l').innerHTML = trnDocsHtml(L, false); inp.dispatchEvent(new Event('change', {bubbles: true})); });
   document.addEventListener('input', e => { const q = e.target; if(!q.matches || !q.matches('[data-trnq]')) return; const f = q.closest('.rg-f'), box = f.querySelector('.trn-r'), s0 = toEn(q.value.trim()).toLowerCase();
     if(!s0){ box.hidden = true; return; } let have = []; try{ have = JSON.parse(f.querySelector('input[type=hidden][data-rgf]').value || '[]').map(x => x.id); }catch(er){}
     const R = trnDesignDocs().filter(d => have.indexOf(d.id) === -1 && (toEn(d.c + ' ' + d.t + ' ' + d.d).toLowerCase().indexOf(s0) !== -1)).slice(0, 12);
     box.innerHTML = R.length ? R.map(d => '<button type="button" class="trn-o" data-trnadd="' + esc(d.id) + '"><b dir="ltr">' + esc(d.c || '—') + '</b><span>' + esc(d.t) + '</span><small>' + esc([d.r !== '' ? 'Rev ' + toFa(d.r) : '', d.s].filter(Boolean).join(' · ')) + '</small></button>').join('') : '<small class="rg-h">سندی پیدا نشد.</small>'; box.hidden = false; });
-  function regFieldHtml(F, o, ro){
-    const v = o[F.k] == null ? '' : o[F.k], dis = ro ? ' disabled' : '', da = 'data-rgf="' + F.k + '"';
-    const lab = '<u>' + F.t + (F.req ? ' <i>*</i>' : '') + '</u>';
-    /* گزینه‌های کوتاه به‌صورت تراشه (یک انتخاب)، رشته با کارت و زیرشاخه، و فهرست اسناد کدشده */
-    if(F.type === 'chips'){ const L = F.opts(o); return '<div class="rg-f w2 rg-chips2">' + lab + '<input type="hidden" ' + da + ' value="' + esc(v) + '"><div class="dsp-cs">' + L.map(x => { const c = F.code ? F.code(x) : ''; return '<button type="button" class="dsp-c' + (x === v ? ' on' : '') + '" data-rgchip="' + esc(x) + '"' + dis + '>' + esc(x) + (c ? '<i dir="ltr">' + esc(c) + '</i>' : '') + '</button>'; }).join('') + '</div></div>'; }
-    if(F.type === 'disc') return '<div class="rg-f w2 rg-disc">' + lab + '<input type="hidden" ' + da + ' value="' + esc(v) + '">' + (window.dspDiscOne ? window.dspDiscOne(v, ro) : '') + '</div>';
-    if(F.type === 'docs'){ const L = Array.isArray(v) ? v : []; return '<div class="rg-f w2 rg-docs">' + lab + '<input type="hidden" ' + da + ' value="' + esc(JSON.stringify(L)) + '"><div class="trn-l">' + trnDocsHtml(L, ro) + '</div>'
-      + (ro ? '' : '<label class="trn-q"><input type="search" data-trnq placeholder="جست‌وجوی کد یا عنوان سند طراحی…" autocomplete="off"></label><div class="trn-r" hidden></div>') + '</div>'; }
+  /* یک خانهٔ دفتر در فرم یکتا (frm): کلاس rq روی ورودی خانهٔ لازم */
+  function regFieldHtml(F, o){
+    const v = o[F.k] == null ? '' : o[F.k], da = 'data-rgf="' + F.k + '"' + (F.req ? ' class="rq"' : ''), hid = x => '<input type="hidden" ' + da + ' value="' + esc(x) + '">', f = (h, c, w) => frmF(F.t, h, {rq: F.req, c: 'rg-f' + (c ? ' ' + c : ''), w: w || F.w === 2});
+    const sel = L => '<select ' + da + '><option value="">انتخاب…</option>' + L.map(([a, b]) => '<option value="' + esc(a) + '"' + (String(a) === String(v) ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>';
+    /* گزینه‌های کوتاه دکمه‌ای (یک انتخاب)، رشته با کارت و زیرشاخه، و فهرست اسناد کدشده */
+    if(F.type === 'chips') return f(hid(v) + frmSeg(F.opts(o).map(x => [x, esc(x) + (F.code && F.code(x) ? '<i class="ct" dir="ltr">' + esc(F.code(x)) + '</i>' : '')]), v, 'data-rgchip'), '', 1);
+    if(F.type === 'disc') return f(hid(v) + (window.dspDiscOne ? window.dspDiscOne(v, false) : ''), 'rg-disc', 1);
+    if(F.type === 'docs'){ const L = Array.isArray(v) ? v : []; return f(hid(L.length ? JSON.stringify(L) : '') + '<div class="trn-l">' + trnDocsHtml(L, false) + '</div><label class="trn-q"><input type="search" data-trnq placeholder="جست‌وجوی کد یا عنوان سند طراحی…" autocomplete="off"></label><div class="trn-r" hidden></div>', 'rg-docs', 1); }
     const five = (REG_FLOW[RG.k] && REG_FLOW[RG.k].five || {})[F.k];
-    if(five) return '<div class="rg-f w2 rg-five">' + lab + '<input type="hidden" ' + da + ' value="' + esc(v) + '"><div class="rv-5">' + REG_15.map((n, i) => '<button type="button" data-rg5="' + n + '" class="' + (n === v ? 'on' : '') + '"><b>' + n + '</b><small>' + RG_5[five][i] + '</small></button>').join('') + '</div>' + (RG.k === 'rsk' && F.k === 'i' ? rgScoreHtml(o) : '') + '</div>';
-    if(F.type === 'sel') return '<label class="rg-f">' + lab + '<select ' + da + dis + '><option value="">انتخاب…</option>' + F.opts(o).map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
-    if(F.type === 'floor') return '<label class="rg-f">' + lab + '<select ' + da + dis + '><option value="">انتخاب…</option>' + regFloors().map(([fk, fl]) => '<option value="' + esc(fk) + '"' + (fk === v ? ' selected' : '') + '>' + esc(fl) + '</option>').join('') + '</select></label>';
-    if(F.type === 'unit') return '<label class="rg-f">' + lab + '<select ' + da + dis + '><option value="">انتخاب…</option>' + regUnits().map(([u, l]) => '<option value="' + esc(u) + '"' + (u === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></label>';
-    if(F.type === 'area') return '<label class="rg-f w2">' + lab + '<textarea rows="2" ' + da + dis + '>' + esc(v) + '</textarea></label>';
-    if(F.type === 'att') return '<div class="rg-f w2 mn-att" data-rgatt="' + F.k + '">' + lab + mnAttPickerHtml(mnAttSplit(v)) + '</div>';
-    if(F.type === 'bool') return '<label class="rg-f rg-bool"><input type="checkbox" ' + da + (v ? ' checked' : '') + dis + '><span>' + F.t + '</span></label>';
-    if(F.type === 'checks'){ const L = F.opts(o); if(!L.length) return '<div class="rg-f w2 rg-chk">' + lab + '<small class="rg-h">اول نوع کار را انتخاب کنید.</small></div>';
-      const C = v || {}; return '<div class="rg-f w2 rg-chk">' + lab + '<div class="rg-cl">' + L.map(x => '<label class="' + (C[x] ? 'on' : '') + '"><input type="checkbox" data-rgck="' + esc(x) + '"' + (C[x] ? ' checked' : '') + dis + '><i></i><span>' + esc(x) + '</span></label>').join('') + '</div></div>'; }
-    if(F.type === 'photo') return '<div class="rg-f rg-ph">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + (ro ? '' : '<button type="button" class="mini" data-rgph="' + F.k + '">' + (v ? 'عوض کردن عکس' : '+ عکس') + '</button>') + '</div>';
-    if(F.type === 'sign') return '<div class="rg-f rg-sg">' + lab + (v ? '<img data-fximg="' + esc(v) + '" alt="" class="rg-sgi">' : (ro ? '<small class="rg-h">امضا نشده</small>' : '<canvas class="rg-pad" data-rgsg="' + F.k + '" width="520" height="160"></canvas><span class="rg-sgt"><button type="button" class="mini" data-rgsgc="' + F.k + '">پاک کردن</button><small>با انگشت یا موس امضا کنید</small></span>')) + '</div>';
-    const ty = F.type === 'date' ? 'placeholder="۱۴۰۵/۰۸/۱۵"' : (F.type === 'num' ? 'inputmode="decimal"' : '') + (F.ph && F.ph(o) ? ' placeholder="' + esc(F.ph(o)) + '"' : '');
+    if(five) return f(hid(v) + '<div class="rv-5">' + REG_15.map((n, i) => '<button type="button" data-rg5="' + n + '" class="' + (n === v ? 'on' : '') + '"><b>' + n + '</b><small>' + RG_5[five][i] + '</small></button>').join('') + '</div>' + (RG.k === 'rsk' && F.k === 'i' ? rgScoreHtml(o) : ''), 'rg-five', 1);
+    if(F.type === 'sel') return f(sel(F.opts(o).map(x => [x, x])));
+    if(F.type === 'floor') return f(sel(regFloors()));
+    if(F.type === 'unit') return f(sel(regUnits()));
+    if(F.type === 'area') return f('<textarea rows="3" ' + da + '>' + esc(v) + '</textarea>', '', 1);
+    if(F.type === 'att') return f(mnAttPickerHtml(mnAttSplit(v)), 'mn-att', 1).replace('<div ', '<div data-rgatt="' + F.k + '" ');
+    if(F.type === 'bool') return '<div class="rg-f frm-wd">' + frmCk('data-rgf="' + F.k + '"', v, F.t) + '</div>';
+    if(F.type === 'checks'){ const L = F.opts(o), C = v || {}; return '<div class="field rg-f frm-wd rg-chk" data-frmr="' + esc(F.t) + '">' + (L.length ? '<div class="rg-cl">' + L.map(x => '<label class="' + (C[x] ? 'on' : '') + '"><input type="checkbox" data-rgck="' + esc(x) + '"' + (C[x] ? ' checked' : '') + '><i></i><span>' + esc(x) + '</span></label>').join('') + '</div>' : '<p class="frm-nt">اول نوع کار را در مرحلهٔ یک انتخاب کنید.</p>') + '</div>'; }
+    if(F.type === 'photo') return f('<div class="rg-pc">' + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + '<button type="button" data-rgph="' + F.k + '">' + icon(v ? 'arrows-clockwise' : 'image') + '<span>' + (v ? 'عوض کردن' : 'انتخاب عکس یا فایل') + '</span></button></div>', 'rg-ph');
+    if(F.type === 'sign') return f(v ? '<img data-fximg="' + esc(v) + '" alt="" class="rg-sgi">' : '<canvas class="rg-pad" data-rgsg="' + F.k + '" width="520" height="160"></canvas><span class="rg-sgt"><small>با انگشت یا موس امضا کنید</small><button type="button" data-rgsgc="' + F.k + '">پاک کردن</button></span>', 'rg-sg');
+    const ty = F.type === 'date' ? ' placeholder="۱۴۰۵/۰۸/۱۵"' : (F.type === 'num' ? ' inputmode="decimal"' : '') + ' placeholder="' + esc(F.ph && F.ph(o) || (F.req ? '' : 'اختیاری')) + '"';
     const lst = F.type === 'ctr' ? ' list="contractorList"' : F.type === 'prc' ? ' list="rgPrList"' : F.list ? ' list="' + F.list + '"' : '';
-    const inp = lab + '<input type="text" ' + da + ' ' + ty + lst + ' value="' + esc(F.type === 'date' || F.type === 'num' ? toFa(v) : v) + '"' + dis + '>';
     /* مهلت‌ها با یک لمس: فردا، سه روز، یک هفته، یک ماه */
-    if(!ro && F.type === 'date' && /^(due|nx|to)$/.test(F.k)) return '<div class="rg-f"><label>' + inp + '</label><span class="rv-dq">' + (F.k === 'nx' ? [[30, 'یک ماه'], [90, 'سه ماه'], [180, 'شش ماه']] : F.k === 'to' ? [[0, 'امروز'], [1, 'فردا'], [7, 'یک هفته']] : [[3, '۳ روز'], [7, 'یک هفته'], [14, 'دو هفته']]).map(([n, t]) => '<button type="button" data-rgdq="' + n + '">' + t + '</button>').join('') + '</span></div>';
-    return '<label class="rg-f' + (F.w === 2 ? ' w2' : '') + '">' + inp + '</label>';
+    const dq = F.type === 'date' && /^(due|nx|to)$/.test(F.k) ? '<span class="rv-dq">' + (F.k === 'nx' ? [[30, 'یک ماه'], [90, 'سه ماه'], [180, 'شش ماه']] : F.k === 'to' ? [[0, 'امروز'], [1, 'فردا'], [7, 'یک هفته']] : [[3, '۳ روز'], [7, 'یک هفته'], [14, 'دو هفته']]).map(([n, t]) => '<button type="button" data-rgdq="' + n + '">' + t + '</button>').join('') + '</span>' : '';
+    return f('<input type="text" autocomplete="off" ' + da + ty + lst + ' value="' + esc(F.type === 'date' || F.type === 'num' ? toFa(v) : v) + '">' + dq);
   }
   const rgScoreHtml = o => { const n = regScore(o), c = n ? rgSev(n) : ''; return '<p class="rv-sc ' + c + '">' + (n ? 'امتیاز ' + toFa(n) + ' از ۲۵ — ریسک ' + RG_SEV[c] : 'با انتخاب احتمال و اثر، امتیاز حساب می‌شود') + '</p>'; };
   function regRead(m, o){
@@ -242,25 +239,18 @@
   async function regSave(m){
     const R = REGS[RG.k], o = regRead(m, Object.assign({}, RG.draft));
     const missF = R.f.filter(F => F.req && (Array.isArray(o[F.k]) ? !o[F.k].length : !String(o[F.k] == null ? '' : o[F.k]).trim())), miss = missF.map(F => F.t);
-    m.querySelectorAll('.rg-f.rg-miss').forEach(x => x.classList.remove('rg-miss'));
-    if(miss.length){
-      /* خانه‌های خالی در خود فرم قرمز می‌شوند و فرم به اولی می‌رود؛ با پر کردن، قرمزی می‌رود */
-      let first = null; missF.forEach(F => { const el = m.querySelector('[data-rgf="' + F.k + '"]'); const f = el && el.closest('.rg-f'); if(f){ const d = f.closest('details'); if(d) d.open = true; f.classList.add('rg-miss'); first = first || f;
-        const off = () => { f.classList.remove('rg-miss'); }; el.addEventListener('input', off, {once: true}); el.addEventListener('change', off, {once: true}); } });
-      if(first){ try{ first.scrollIntoView({block: 'center', behavior: 'smooth'}); const i = first.querySelector('input, select, textarea'); i && i.focus({preventScroll: true}); }catch(e){} }
-      try{ shrToast('این‌ها را پر کنید: ' + miss.join('، ')); }catch(e){ showDialog('warn', 'اطلاعات ناقص', 'این‌ها را پر کنید: ' + miss.join('، ')); }
-      return; }
+    if(miss.length){ needField(m.querySelector('[data-rgf="' + missF[0].k + '"]'), 'این‌ها را پر کنید: ' + miss.join('، ')); return; }
     /* امضاها به عکس */
     for(const cv of m.querySelectorAll('canvas.rg-pad')){ if(!cv.__ink) continue; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) continue;
       const f = new File([blob], 'sign-' + cv.dataset.rgsg + '.png', {type: 'image/png'}); try{ o[cv.dataset.rgsg] = await uploadS3Any(f, null, 'sign'); }catch(e){ showDialog('err', 'امضا ذخیره نشد', friendlyErr(e)); return; } }
     const id = o.__id || fxId(), isNew = !o.__id; delete o.__id; if(isNew && fxBad.has(R.kind) && navigator.onLine) await regLoad(RG.k, true);
-    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.more = false; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
+    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(!o.no){ const n = regList(RG.k).reduce((mx, x) => Math.max(mx, parseInt(toEn(String(x.o.no || '')).replace(/\D/g, ''), 10) || 0), 0); o.no = R.pre + '-' + String(n + 1).padStart(3, '0'); }
     /* کدینگ: سابمیتال و RFI کد کامل پروژه می‌گیرند (دیسیپلین، شماره، ویرایش) */
     try{ const dk = {smt: 'sub', rfi: 'rfi', trn: 'trn'}[RG.k]; if(dk && window.dcBuild) o.code = window.dcBuild(dk, {DSC: window.dcCodeOfLb('dsc', o.disc || '') || window.dcCodeOfLb('dsc', window.dsDiscParent ? window.dsDiscParent(o.disc || '') : ''), NO: String(o.no || '').replace(/^[^0-9]*/, ''), REV: o.rev}); }catch(e){}
     if(R.calc && o.st){ const s = R.calc(o, (regList(RG.k).find(y => y.id === id) || {o: {}}).o); if(s !== o.st){ o.st = s; o.log = (o.log || []).concat({st: s, d: todayShamsi(), by: fxMe(), n: 'با اصلاح نتیجه'}); } }
     if(!o.st){ o.st = R.st[0][0]; o.by = fxMe(); o.at = new Date().toISOString(); o.log = [{st: o.st, d: todayShamsi(), by: fxMe()}]; }
-    try{ await fxPut(R.kind, id, o); RG.draft = null; RG.more = false; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
+    try{ await fxPut(R.kind, id, o); RG.draft = null; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
   }
   /* رفتن به وضعیت بعدی: اول پرسش همان قدم (REG_FLOW.ask)، بعد ذخیره و خبر به ثبت‌کننده */
   async function regMove(id, st){

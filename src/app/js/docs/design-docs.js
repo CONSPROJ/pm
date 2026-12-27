@@ -493,37 +493,26 @@
 
   /* ---- پنجرهٔ «ثبت مرحلهٔ گردش» و «ویرایش جدید» ---- */
   let dsS = null;
-  function dsModal(){
-    let m = document.getElementById('dsModal');
-    if(m) return m;
-    m = document.createElement('div'); m.id = 'dsModal'; m.className = 'modal-bg ho-bg'; m.hidden = true;
-    m.innerHTML = '<div class="modal rf dsm" role="dialog" aria-modal="true"></div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', async e => {
-      if(!dsS) return;
-      if(e.target === m || e.target.closest('[data-dsclose]')){ m.hidden = true; dsS = null; return; }
-      const c = e.target.closest('[data-dsst]');
-      if(c){
-        dsS.st = c.dataset.dsst; m.querySelectorAll('[data-dsst]').forEach(x => x.classList.toggle('on', x === c));
-        if(dsS.mode !== 'edit' || !dsS.side) dsS.side = dsDefSide(dsS.st, dsS.r);
-        const inp = m.querySelector('.ds-at');
-        /* نام آخرین کسی که همین طرف سند را داشته، پیشنهاد می‌شود */
-        if(inp && !inp.dataset.touched){
-          let prevAt = '';
-          try{ const rv = dsRevsOf(dsS.r); rv.forEach(x => (x.log || []).forEach(y => { if(y && y.side === dsS.side && y.at) prevAt = y.at; })); }catch(err){}
-          inp.value = prevAt;
-        }
-        dsSidePaint(); return;
-      }
-      const sd = e.target.closest('[data-dsside]');
-      if(sd){ dsS.side = sd.dataset.dsside; const i0 = m.querySelector('.ds-at'); if(i0){ i0.value = ''; delete i0.dataset.touched; } dsSidePaint(); return; }
-      const pc = e.target.closest('[data-dspc]');
-      if(pc){ const i1 = m.querySelector('.ds-at'); if(i1){ i1.value = pc.dataset.dspc; i1.dataset.touched = '1'; } m.querySelectorAll('[data-dspc]').forEach(x => x.classList.toggle('on', x === pc)); return; }
-      if(e.target.closest('[data-dsundo]')){ dsSave(true); return; }
-      if(e.target.closest('[data-dsgo]')) dsSave();
-    });
-    m.addEventListener('input', e => { if(e.target.classList.contains('ds-at')) e.target.dataset.touched = '1'; });
-    return m;
+  const dsBox = () => document.getElementById('dsModal');
+  const dsClose = () => { const m = dsBox(); if(m) m.remove(); dsS = null; };
+  /* پنجرهٔ رویژن و مرحله‌های سند در فرم یکتا: h خانه‌ها، go نوشتهٔ دکمهٔ ثبت، x دکمه‌های دیگر */
+  function dsForm(t, sub, h, go, x){
+    const m = fxModal('dsModal', t, esc(sub), frmHtml({key: 'ds', of: dsS, hd: 0, cls: 'ed', title: t, steps: [{t, h: '<div class="frm-g">' + h + '</div>'}], foot: '<button type="button" class="frm-cx" data-fxx="1">انصراف</button>' + (x || '') + '<button type="button" class="go" data-dsgo="1">' + go + '</button>'}), true);
+    m.addEventListener('click', dsClick); m.addEventListener('input', e => { if(e.target.classList.contains('ds-at')) e.target.dataset.touched = '1'; }); return m;
+  }
+  const dsStSeg = (L, cur, none) => frmSeg((none ? [['', none]] : []).concat(L.map(x => [x, esc(x) + (DS_CODE[x] ? '<i class="ct">' + DS_CODE[x] + '</i>' : ''), {bad: 'r', warn: 'a'}[dsTone(x)]])), cur || '', 'data-dsst');
+  const dsIn = (c, v, ph) => '<input type="text" autocomplete="off" class="' + c + '" value="' + esc(v == null ? '' : String(v)) + '" placeholder="' + (ph || '') + '">';
+  function dsClick(e){
+    const m = dsBox(), q = a => e.target.closest('[data-' + a + ']'); if(!dsS || !m) return; let b;
+    if((b = q('dsst'))){
+      dsS.st = b.dataset.dsst; { const h = m.querySelector('.ds-stv'); if(h){ h.value = dsS.st; h.dispatchEvent(new Event('change', {bubbles: true})); } } m.querySelectorAll('[data-dsst]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      if(dsS.mode !== 'edit' || !dsS.side) dsS.side = dsDefSide(dsS.st, dsS.r);
+      const inp = m.querySelector('.ds-at');
+      /* نام آخرین کسی که همین طرف سند را داشته، پیشنهاد می‌شود */
+      if(inp && !inp.dataset.touched){ let at = ''; try{ dsRevsOf(dsS.r).forEach(x => (x.log || []).forEach(y => { if(y && y.side === dsS.side && y.at) at = y.at; })); }catch(err){} inp.value = at; }
+      dsSidePaint(); frmSync(m.querySelector('.frm'));
+    }else if((b = q('dspc'))){ const i = m.querySelector('.ds-at'); i.value = b.dataset.dspc; i.dataset.touched = '1'; m.querySelectorAll('[data-dspc]').forEach(x => x.classList.toggle('on', x === b)); }
+    else if(q('dsundo')) dsSave(true); else if(q('dsgo')) dsSave();
   }
   /* طرف‌های شناخته‌شده برای «نزد کیست»: مشاوران، کارفرما یا پیمانکاران، هم‌رشته‌ها اول */
   function dsPartiesFor(side, disc){
@@ -558,11 +547,11 @@
     if(mv.dataset.dsdel){
       const rv = dsRevsOf(r)[ri] || {};
       if(!(await askConfirm('حذف ویرایش', 'Rev ' + (rv.rev || '') + ' با گردش و فایل‌هایش از فهرست این سند برداشته شود؟' + (ri === n - 1 ? '\n\nاین ویرایش جاری است؛ ویرایش قبلی جاری می‌شود.' : '')))) return;
-      dsModal().hidden = true; dsS = null; await dsRevSend(S.id, ri, null); return;
+      dsClose(); await dsRevSend(S.id, ri, null); return;
     }
     const to = ri + (+mv.dataset.dsmv); if(to < 0 || to >= n) return;
     const O = Array.from({length: n}, (_, i) => i); O.splice(ri, 1); O.splice(to, 0, ri);
-    dsModal().hidden = true; dsS = null; await dsRevSend(S.id, null, O);
+    dsClose(); await dsRevSend(S.id, null, O);
   }, true);
   /* دسکتاپ: کشیدن ردیف‌های فهرست ویرایش‌ها برای تغییر ترتیب (بالا = تازه‌تر) */
   let dsDrag = null;
@@ -595,33 +584,22 @@
       st: mode === 'rev' ? 'در حال بررسی' : ed ? last : (preset || ''),
       side: mode === 'rev' ? 'in' : ed ? (dsDone(last) ? '' : dsSideAt(lastE, r)) : '', at: ed ? (lastE.at || '') : ''};
     if(mode === 'step' && dsS.st) dsS.side = dsDefSide(dsS.st, r);
-    const m = dsModal(), box = m.querySelector('.dsm');
     const title = (pick(r,AD.dTitle) || 'سند طراحی') + (pick(r,AD.dNo) ? ' · ' + pick(r,AD.dNo) : '');
     const opts = ed ? DS_ALL_ST : DESIGN_STATES.filter(x => x !== last);
-    const chip = x => '<button type="button" class="ds-st t-' + dsTone(x) + (x === dsS.st ? ' on' : '') + '" data-dsst="' + esc(x) + '">' + (DS_CODE[x] ? '<b>' + DS_CODE[x] + '</b>' : '') + esc(x) + '</button>';
+    const FIN = ['تأیید شده','تأیید مشروط','نیاز به اصلاح','رد شده'], dt = '۱۴۰۵/۰۵/۰۱', files = v => frmF('فایل‌های این ویرایش', attachFieldHtml(v, 'design'), {w: 1}), area = (t, c, v, ph) => frmF(t, '<textarea class="' + c + '" rows="3" placeholder="' + (ph || 'اختیاری') + '">' + esc(v || '') + '</textarea>', {w: 1});
     if(mode === 'files'){
       const ri = (preset !== '' && preset != null && !isNaN(+preset)) ? Math.max(0, Math.min(+preset, revs.length - 1)) : revs.length - 1;
       dsS.ri = ri; dsS.st = last;
       const rv = revs[ri], isCur = ri === revs.length - 1; dsS.isCur = isCur;
-      box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + UP_I.clip + '</span><div><b>اصلاح ویرایش Rev ' + esc(toFa(rv.rev)) + (isCur ? ' (جاری)' : '') + '</b><small>' + esc(title) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body">'
-        + (function(){ const FIN = ['تأیید شده','تأیید مشروط','نیاز به اصلاح','رد شده']; const L = (rv.log || []).filter(x => x && FIN.indexOf(x.st) !== -1), fe = L[L.length - 1] || null;
-            const rc = (rv.log || []).find(x => x && x.st === 'دریافت'); dsS.res0 = fe ? fe.st : ''; dsS.st = isCur ? last : dsS.res0;
-            return '<div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش</u><input type="text" class="ds-erev" value="' + esc(String(rv.rev == null ? '' : rv.rev)) + '" dir="ltr"></label>'
-              + '<label class="te-f"><u>تاریخ دریافت</u><input type="text" class="ds-edate date-in" inputmode="numeric" value="' + esc(toFa(rv.date || (rc && rc.d) || '')) + '" placeholder="۱۴۰۵/۰۵/۰۱"></label></div>'
-              + (isCur ? '<p class="rf-hint">نتیجه و مرحلهٔ ویرایش جاری از «اصلاح» مرحلهٔ فعلی عوض می‌شود.</p>'
-                : '<div class="ds-blk"><u>نتیجهٔ بررسی</u><div class="ds-sts"><button type="button" class="ds-st' + (!dsS.res0 ? ' on' : '') + '" data-dsst="">بدون نتیجه</button>' + FIN.map(x => '<button type="button" class="ds-st t-' + dsTone(x) + (x === dsS.res0 ? ' on' : '') + '" data-dsst="' + esc(x) + '"><b>' + DS_CODE[x] + '</b>' + esc(x) + '</button>').join('') + '</div></div>'
-                  + '<label class="te-f"><u>تاریخ نتیجه</u><input type="text" class="ds-erdate date-in" inputmode="numeric" value="' + esc(toFa(fe && fe.d || '')) + '" placeholder="اختیاری"></label>'); })()
-        + '<label class="te-f"><u>توضیح این ویرایش</u><textarea class="ds-rnote" rows="3" placeholder="چه چیزی در این ویرایش عوض شده، ملاحظات مشاور، …">' + esc(rv.note || '') + '</textarea></label>'
-        + '<div class="ds-blk"><u>فایل‌های این ویرایش</u>' + attachFieldHtml(dsRevFiles(r, revs, ri), 'design') + '</div>'
-        + (revs.length > 1 ? '<div class="ds-rvops"><u>جای این ویرایش در فهرست</u><div>'
+      const fe = (rv.log || []).filter(x => x && FIN.indexOf(x.st) !== -1).pop() || null, rc = (rv.log || []).find(x => x && x.st === 'دریافت'); dsS.res0 = fe ? fe.st : ''; dsS.st = isCur ? last : dsS.res0;
+      dsForm('اصلاح ویرایش Rev ' + esc(toFa(rv.rev)) + (isCur ? ' (جاری)' : ''), title, frmF('شمارهٔ ویرایش', dsIn('ds-erev rq', rv.rev), {rq: 1}) + frmF('تاریخ دریافت', dsIn('ds-edate date-in', toFa(rv.date || (rc && rc.d) || ''), dt))
+        + (isCur ? '<p class="frm-nt frm-wd">نتیجه و مرحلهٔ ویرایش جاری از «اصلاح» مرحلهٔ فعلی عوض می‌شود.</p>' : frmF('نتیجهٔ بررسی', dsStSeg(FIN, dsS.res0, 'بدون نتیجه'), {w: 1}) + frmF('تاریخ نتیجه', dsIn('ds-erdate date-in', toFa(fe && fe.d || ''), 'اختیاری')))
+        + files(dsRevFiles(r, revs, ri)) + area('توضیح این ویرایش', 'ds-rnote', rv.note, 'چه چیزی در این ویرایش عوض شده، ملاحظات مشاور، …')
+        + (revs.length > 1 ? '<div class="frm-wd ds-rvops"><u>جای این ویرایش در فهرست</u><div>'
             + '<button type="button" class="mini" data-dsmv="1"' + (ri >= revs.length - 1 ? ' disabled' : '') + '>↑ تازه‌تر</button>'
             + '<button type="button" class="mini" data-dsmv="-1"' + (ri <= 0 ? ' disabled' : '') + '>↓ قدیمی‌تر</button>'
             + '<button type="button" class="mini bad" data-dsdel="1">حذف این ویرایش</button></div>'
-            + '<small>ویرایش بالای فهرست، ویرایش جاری سند است. در دسکتاپ می‌توانید ردیف‌ها را با کشیدن هم جابه‌جا کنید.</small></div>' : '')
-        + '</div>'
-        + '<div class="rf-foot"><div class="rf-btns"><button type="button" class="mini" data-dsclose="1">انصراف</button>'
-        + '<button type="button" class="send rf-go" data-dsgo="1">ذخیره</button></div></div>';
-      m.hidden = false;
+            + '<small>ویرایش بالای فهرست، ویرایش جاری سند است. در دسکتاپ می‌توانید ردیف‌ها را با کشیدن هم جابه‌جا کنید.</small></div>' : ''), 'ذخیره');
       return;
     }
     if(mode === 'past'){
@@ -630,47 +608,23 @@
       const cn = toEn(String(cur.rev || '')); const have = new Set(revs.map(x => toEn(String(x.rev))));
       if(/^\d+$/.test(cn)){ for(let i = 0; i < +cn; i++){ if(!have.has(String(i))){ sug = String(i); break; } } }
       dsS.st = ''; dsS.cur = last;
-      const finals = ['تأیید شده','تأیید مشروط','نیاز به اصلاح','رد شده'];
-      box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + secI('design') + '</span><div><b>افزودن ویرایش قبلی</b><small>' + esc(title) + ' · ویرایش جاری Rev ' + esc(toFa(cur.rev)) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body"><p class="rf-hint">برای ثبت سابقه: ویرایشی که قبلاً بوده ولی در سامانه ثبت نشده. ویرایش جاری و مرحله‌اش دست نمی‌خورد.</p><div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش</u><input type="text" class="ds-rev" value="' + esc(sug) + '" dir="ltr" placeholder="مثلاً 1"></label>'
-        + '<label class="te-f"><u>تاریخ دریافت</u><input type="text" class="ds-date" inputmode="numeric" placeholder="۱۴۰۵/۰۵/۰۱"></label></div>'
-        + '<div class="ds-blk"><u>نتیجهٔ بررسی (اگر داشت)</u><div class="ds-sts">'
-        +   '<button type="button" class="ds-st on" data-dsst="">بدون نتیجه</button>' + finals.map(x => '<button type="button" class="ds-st t-' + dsTone(x) + '" data-dsst="' + esc(x) + '"><b>' + DS_CODE[x] + '</b>' + esc(x) + '</button>').join('') + '</div></div>'
-        + '<label class="te-f"><u>تاریخ نتیجه</u><input type="text" class="ds-rdate" inputmode="numeric" placeholder="اختیاری"></label>'
-        + '<label class="te-f"><u>توضیح این ویرایش</u><textarea class="ds-note" rows="2" placeholder="اختیاری"></textarea></label>'
-        + '<div class="ds-blk"><u>فایل‌های این ویرایش</u>' + attachFieldHtml('', 'design') + '</div>'
-        + '</div>'
-        + '<div class="rf-foot"><div class="rf-btns"><button type="button" class="mini" data-dsclose="1">انصراف</button>'
-        + '<button type="button" class="send rf-go" data-dsgo="1">ثبت ویرایش قبلی</button></div></div>';
-      m.hidden = false;
+      dsForm('افزودن ویرایش قبلی', title + ' · ویرایش جاری Rev ' + toFa(cur.rev), '<p class="frm-nt frm-wd">ویرایشی که قبلاً بوده ولی در سامانه ثبت نشده. ویرایش جاری و مرحله‌اش دست نمی‌خورد.</p>' + frmF('شمارهٔ ویرایش', dsIn('ds-rev rq', sug, 'مثلاً 1'), {rq: 1}) + frmF('تاریخ دریافت', dsIn('ds-date rq date-in', '', dt), {rq: 1})
+        + frmF('نتیجهٔ بررسی', dsStSeg(FIN, '', 'بدون نتیجه'), {w: 1, s: 'اگر داشت'}) + frmF('تاریخ نتیجه', dsIn('ds-rdate date-in', '', 'اختیاری')) + files('') + area('توضیح این ویرایش', 'ds-note'), 'ثبت ویرایش قبلی');
       return;
     }
     const hd = mode === 'rev' ? 'ویرایش جدید سند' : ed ? 'اصلاح مرحلهٔ فعلی' : 'ثبت مرحلهٔ جدید';
-    const lastLine = last ? '<div class="ds-now"><span>مرحلهٔ فعلی</span><b class="t-' + dsTone(last) + '">' + (DS_CODE[last] ? '<i dir="ltr">' + DS_CODE[last] + '</i>' : '') + esc(last) + '</b>'
-      + (lastE.d ? '<em>' + esc(toFa(lastE.d)) + '</em>' : '') + '</div>' : '';
-    box.innerHTML = '<div class="rf-head"><span class="ict rf-hic">' + secI('design') + '</span><div><b>' + hd + '</b><small>' + esc(title) + ' · Rev ' + esc(toFa(cur.rev)) + '</small></div><button type="button" class="tx-x" data-dsclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="rf-body ds-body">'
-      + (mode === 'rev'
-          ? '<p class="rf-hint">Rev ' + esc(toFa(cur.rev)) + ' «جایگزین‌شده» می‌شود و گردش ویرایش تازه از «دریافت» شروع می‌شود. تاریخچهٔ ویرایش قبلی کامل می‌ماند.</p>'
-            + '<div class="te-g2"><label class="te-f"><u>شمارهٔ ویرایش جدید</u><input type="text" class="ds-rev" value="' + esc(dsNextRev(cur.rev)) + '" dir="ltr"></label>'
-            + '<label class="te-f"><u>تاریخ دریافت</u><input type="text" class="ds-date" inputmode="numeric" value="' + esc(todayShamsi()) + '"></label></div>'
-            + '<div class="ds-blk"><u>فایل‌های Rev تازه</u>' + attachFieldHtml('', 'design') + '</div>'
-          : (ed ? '<p class="rf-hint">برای درست کردن اشتباه ثبت: مرحله، تاریخ یا نگه‌دارندهٔ همین مرحله عوض می‌شود و مرحلهٔ تازه‌ای به گردش اضافه نمی‌شود.</p>' : '')
-            + lastLine
-            + '<div class="ds-blk"><u>' + (ed ? 'مرحله' : 'مرحلهٔ تازه') + '</u><div class="ds-sts">' + opts.map(chip).join('') + '</div></div>'
-            + '<label class="te-f"><u>' + (ed ? 'تاریخ همین مرحله' : 'تاریخ') + '</u><input type="text" class="ds-date" inputmode="numeric" value="' + esc(ed ? (lastE.d || todayShamsi()) : todayShamsi()) + '"></label>')
-      + '<div class="ds-holdp"' + (dsS.side ? '' : ' hidden') + '><u>' + (ed ? 'سند در این مرحله نزد کیست؟' : 'بعد از این مرحله، سند نزد کیست؟') + '</u><div class="ds-sides"></div>'
-      +   '<div class="ds-pk"></div>'
-      +   '<input type="text" class="ds-at" autocomplete="off" value="' + esc(dsS.at) + '"' + (dsS.at ? ' data-touched="1"' : '') + '></div>'
-      + '<label class="te-f"><u>' + (mode === 'rev' ? 'چه چیزی عوض شده؟' : 'توضیح / ملاحظات') + '</u><textarea class="ds-note" rows="2" placeholder="اختیاری">' + esc(ed ? (lastE.note || '') : '') + '</textarea></label>'
-      + '</div>'
-      + '<div class="rf-foot"><div class="rf-btns">'
-      + (ed && L.length > 1 ? '<button type="button" class="mini ds-undo" data-dsundo="1">حذف این مرحله</button>' : '')
-      + '<button type="button" class="mini" data-dsclose="1">انصراف</button>'
-      + '<button type="button" class="send rf-go" data-dsgo="1">' + (mode === 'rev' ? 'ثبت ویرایش' : ed ? 'ذخیرهٔ اصلاح' : 'ثبت مرحله') + '</button></div></div>';
-    dsSidePaint();
-    m.hidden = false;
+    const hold = '<div class="frm-wd ds-holdp"' + (dsS.side ? '' : ' hidden') + '>' + frmF(ed ? 'سند در این مرحله نزد کیست؟' : 'بعد از این مرحله، سند نزد کیست؟', '<div class="ds-sides"></div><div class="ds-pk"></div>' + dsIn('ds-at', dsS.at)) + '</div>';
+    dsForm(hd, title + ' · Rev ' + toFa(cur.rev) + (last && mode !== 'rev' ? ' · مرحلهٔ فعلی: ' + last + (lastE.d ? '، ' + toFa(lastE.d) : '') : ''),
+      (mode === 'rev' ? '<p class="frm-nt frm-wd">Rev ' + esc(toFa(cur.rev)) + ' «جایگزین‌شده» می‌شود و گردش ویرایش تازه از «دریافت» شروع می‌شود. تاریخچهٔ ویرایش قبلی کامل می‌ماند.</p>'
+          + frmF('شمارهٔ ویرایش جدید', dsIn('ds-rev rq', dsNextRev(cur.rev)), {rq: 1}) + frmF('تاریخ دریافت', dsIn('ds-date rq date-in', toFa(todayShamsi()), dt), {rq: 1}) + files('')
+        : (ed ? '<p class="frm-nt frm-wd">برای درست کردن اشتباه ثبت: همین مرحله عوض می‌شود و مرحلهٔ تازه‌ای به گردش اضافه نمی‌شود.</p>' : '')
+          + frmF(ed ? 'مرحله' : 'مرحلهٔ تازه', '<input type="hidden" class="ds-stv rq" value="' + esc(dsS.st) + '">' + dsStSeg(opts, dsS.st), {w: 1, rq: 1}) + frmF(ed ? 'تاریخ همین مرحله' : 'تاریخ', dsIn('ds-date rq date-in', toFa(ed ? lastE.d || todayShamsi() : todayShamsi()), dt), {rq: 1}))
+      + hold + area(mode === 'rev' ? 'چه چیزی عوض شده؟' : 'توضیح و ملاحظات', 'ds-note', ed ? lastE.note : ''),
+      mode === 'rev' ? 'ثبت ویرایش' : ed ? 'ذخیرهٔ اصلاح' : 'ثبت مرحله', ed && L.length > 1 ? '<button type="button" class="ds-undo" data-dsundo="1">حذف این مرحله</button>' : '');
+    { const i = dsBox().querySelector('.ds-at'); if(i && dsS.at) i.dataset.touched = '1'; } dsSidePaint();
   }
   function dsSidePaint(){
-    const m = dsModal(), S = dsS; if(!S) return;
+    const m = dsBox(), S = dsS; if(!S || !m) return;
     const box = m.querySelector('.ds-holdp'); if(!box) return;
     const fin = S.st && dsDone(S.st);
     box.hidden = !S.st || fin || !S.side;
@@ -689,7 +643,7 @@
       : (S.side === 'cons' ? '<p class="ds-pk0">هنوز مشاوری ثبت نشده. در «اطلاعات پیمانکاران» نوع طرف را «مشاور» بگذارید و دیسیپلینش را بنویسید تا اینجا با رشته‌اش بیاید.</p>' : '');
   }
   async function dsSave(undo){
-    const S = dsS, m = dsModal(); if(!S || S.busy) return;
+    const S = dsS, m = dsBox(); if(!S || !m || S.busy) return;
     if(m.querySelector('.up-it.busy')){ showDialog('warn', 'آپلود تمام نشده', 'صبر کنید تا آپلود فایل‌ها تمام شود.'); return; }
     const files = String((m.querySelector('.up-field .a-link') || {}).value || '').trim();
     if(S.mode === 'files'){
@@ -697,10 +651,10 @@
       const revs0 = dsRevsOf(r0), isCur = S.ri === revs0.length - 1;
       const erev = String((m.querySelector('.ds-erev') || {}).value || '').trim(), edRaw = String((m.querySelector('.ds-edate') || {}).value || '').trim(), ed0 = edRaw ? normDate(edRaw) : '';
       const erdRaw = String((m.querySelector('.ds-erdate') || {}).value || '').trim(), erd = erdRaw ? normDate(erdRaw) : '';
-      if(!erev){ showDialog('warn', 'شماره لازم است', 'شمارهٔ ویرایش را بنویسید.'); return; }
-      if(edRaw && !ed0){ showDialog('warn', 'تاریخ نادرست', 'تاریخ دریافت را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
-      if(erdRaw && !erd){ showDialog('warn', 'تاریخ نادرست', 'تاریخ نتیجه را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
-      if(revs0.some((x, i) => i !== S.ri && toEn(String(x.rev)) === toEn(erev))){ showDialog('warn', 'شماره تکراری', 'ویرایش ' + erev + ' از قبل در این سند هست.'); return; }
+      if(!erev){ needField(m.querySelector('.ds-erev'), 'شمارهٔ ویرایش را بنویسید'); return; }
+      if(edRaw && !ed0){ needField(m.querySelector('.ds-edate'), 'تاریخ دریافت را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید'); return; }
+      if(erdRaw && !erd){ needField(m.querySelector('.ds-erdate'), 'تاریخ نتیجه را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید'); return; }
+      if(revs0.some((x, i) => i !== S.ri && toEn(String(x.rev)) === toEn(erev))){ needField(m.querySelector('.ds-erev'), 'ویرایش ' + erev + ' از قبل در این سند هست'); return; }
       const meta = {rev: erev, date: ed0}; if(!isCur){ meta.res = S.st || ''; meta.rd = erd; }
       const v0 = {'وضعیت مدرک': isCur ? (pick(r0,AD.dStatus) || '') : (pick(r0,AD.dStatus) || ''), __dsFiles: files, __dsFilesRi: String(S.ri), __dsRevNote: String((m.querySelector('.ds-rnote') || {}).value || '').trim(), __dsRevMeta: JSON.stringify(meta)};
       if(isCur){ v0['لینک'] = files; if(toEn(erev) !== toEn(String(revs0[S.ri].rev))) v0['ویرایش'] = erev; }
@@ -708,7 +662,7 @@
       const b0 = m.querySelector('[data-dsgo]'); if(b0){ b0.disabled = true; b0.textContent = 'در حال ثبت…'; }
       const ok0 = await sendAction({action:'update', target:'design', id: S.id, values: v0});
       if(!ok0){ S.busy = false; if(b0){ b0.disabled = false; b0.textContent = 'ذخیره'; } showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return; }
-      m.hidden = true; dsS = null;
+      dsClose();
       try{ window.__admMarkEdited && window.__admMarkEdited('design', S.id); }catch(e){}
       clearNetCache(); setTimeout(loadAdmin, 300);
       return;
@@ -718,24 +672,24 @@
       const d = normDate((m.querySelector('.ds-date') || {}).value || '');
       const rdRaw = String((m.querySelector('.ds-rdate') || {}).value || '').trim();
       const rd = rdRaw ? normDate(rdRaw) : '';
-      if(!rv){ showDialog('warn','شماره لازم است','شمارهٔ ویرایش را بنویسید.'); return; }
-      if(!d){ showDialog('warn','تاریخ نادرست','تاریخ دریافت را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
-      if(rdRaw && !rd){ showDialog('warn','تاریخ نادرست','تاریخ نتیجه را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید.'); return; }
+      if(!rv){ needField(m.querySelector('.ds-rev'), 'شمارهٔ ویرایش را بنویسید'); return; }
+      if(!d){ needField(m.querySelector('.ds-date'), 'تاریخ دریافت را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید'); return; }
+      if(rdRaw && !rd){ needField(m.querySelector('.ds-rdate'), 'تاریخ نتیجه را به شکل ۱۴۰۵/۰۵/۰۱ بنویسید'); return; }
       const r1 = admRowById(S.id, 'design'); if(!r1) return;
-      if(dsRevsOf(r1).some(x => toEn(String(x.rev)) === toEn(rv))){ showDialog('warn','شماره تکراری','ویرایش ' + rv + ' از قبل در این سند هست.'); return; }
+      if(dsRevsOf(r1).some(x => toEn(String(x.rev)) === toEn(rv))){ needField(m.querySelector('.ds-rev'), 'ویرایش ' + rv + ' از قبل در این سند هست'); return; }
       const note1 = String((m.querySelector('.ds-note') || {}).value || '').trim();
       const v1 = {'وضعیت مدرک': S.cur || pick(r1,AD.dStatus) || '', __dsPast: JSON.stringify({rev: rv, d, res: S.st || '', rd, note: note1, link: files})};
       S.busy = true;
       const b1 = m.querySelector('[data-dsgo]'); if(b1){ b1.disabled = true; b1.textContent = 'در حال ثبت…'; }
       const ok1 = await sendAction({action:'update', target:'design', id: S.id, values: v1});
       if(!ok1){ S.busy = false; if(b1){ b1.disabled = false; b1.textContent = 'ثبت ویرایش قبلی'; } showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return; }
-      m.hidden = true; dsS = null;
+      dsClose();
       try{ window.__admMarkEdited && window.__admMarkEdited('design', S.id); }catch(e){}
       clearNetCache(); setTimeout(loadAdmin, 300);
       return;
     }
     const date = normDate((m.querySelector('.ds-date') || {}).value || '');
-    if(!undo && !date){ showDialog('warn','تاریخ نادرست','تاریخ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید.'); return; }
+    if(!undo && !date){ needField(m.querySelector('.ds-date'), 'تاریخ را به شکل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; }
     const note = String((m.querySelector('.ds-note') || {}).value || '').trim();
     const at = String((m.querySelector('.ds-at') || {}).value || '').trim();
     const values = {__dsDate: date, __dsNote: note};
@@ -746,7 +700,7 @@
       if(!(await askConfirm('حذف این مرحله', 'مرحلهٔ «' + L[L.length - 1].st + '» از گردش این ویرایش برداشته می‌شود و سند به مرحلهٔ «' + L[L.length - 2].st + '» برمی‌گردد.'))) return;
       Object.assign(values, {'وضعیت مدرک': L[L.length - 2].st, __dsUndo: '1'});
     }else if(S.mode === 'edit'){
-      if(!S.st){ showDialog('warn','مرحله انتخاب نشده','مرحلهٔ درست را انتخاب کنید.'); return; }
+      if(!S.st){ needField(m.querySelector('.ds-stv'), 'مرحلهٔ درست را انتخاب کنید'); return; }
       const fin = dsDone(S.st);
       values['وضعیت مدرک'] = S.st;
       values.__dsEdit = JSON.stringify({st: S.st, d: date, note, side: fin ? '' : S.side, at: fin ? '' : at});
@@ -754,11 +708,11 @@
       if(S.side){ values.__dsSide = S.side; values.__dsAt = at; }
       if(S.mode === 'rev'){
         const rv = String((m.querySelector('.ds-rev') || {}).value || '').trim();
-        if(!rv){ showDialog('warn','شماره لازم است','شمارهٔ ویرایش جدید را بنویسید.'); return; }
-        if(r && String(pick(r,AD.dRev) || '') === rv){ showDialog('warn','شماره تکراری','این همان ویرایش فعلی است؛ شمارهٔ تازه بنویسید.'); return; }
+        if(!rv){ needField(m.querySelector('.ds-rev'), 'شمارهٔ ویرایش جدید را بنویسید'); return; }
+        if(r && String(pick(r,AD.dRev) || '') === rv){ needField(m.querySelector('.ds-rev'), 'این همان ویرایش فعلی است؛ شمارهٔ تازه بنویسید'); return; }
         Object.assign(values, {'ویرایش': rv, 'تاریخ ارسال': date, 'وضعیت مدرک': 'در حال بررسی', __dsLink: files, 'لینک': files});
       }else{
-        if(!S.st){ showDialog('warn','مرحله انتخاب نشده','وضعیت تازهٔ سند را انتخاب کنید.'); return; }
+        if(!S.st){ needField(m.querySelector('.ds-stv'), 'وضعیت تازهٔ سند را انتخاب کنید'); return; }
         values['وضعیت مدرک'] = S.st;
       }
     }
@@ -766,7 +720,7 @@
     const b = m.querySelector('[data-dsgo]'); const bt = b ? b.textContent : ''; if(b){ b.disabled = true; b.textContent = 'در حال ثبت…'; }
     const ok = await sendAction({action:'update', target:'design', id: S.id, values});
     if(!ok){ S.busy = false; if(b){ b.disabled = false; b.textContent = bt; } showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return; }
-    m.hidden = true; dsS = null;
+    dsClose();
     try{ window.__admMarkEdited && window.__admMarkEdited('design', S.id); }catch(e){}
     clearNetCache(); setTimeout(loadAdmin, 300);
   }
