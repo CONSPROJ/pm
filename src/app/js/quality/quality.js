@@ -165,24 +165,21 @@
     const sgBox = (k, lb, req, nm) => { const x = I.sg[k]; return '<div class="qc-sg' + (x ? ' has' : '') + '"><u>' + lb + (req ? ' <em>*</em>' : '') + '</u>'
       + (x ? '<img data-fximg="' + esc(x.link) + '" alt="امضا"><b>' + esc(x.name) + '</b><small>' + esc(toFa(x.d || '')) + '</small><button type="button" class="lnk" data-qcsg="' + k + '">امضای دوباره</button>'
            : '<small>' + (req ? 'برای ثبت نتیجه لازم است' : 'اختیاری — در محل، روی همین دستگاه') + '</small><button type="button" data-qcsg="' + k + '" data-qcsgn="' + esc(nm || '') + '">امضا</button>') + '</div>'; };
-    return '<div class="qc-insp"><div class="wh-fh"><b>بازرسی ' + esc(r.no) + (t ? ' · ' + esc(t.n) : '') + '</b></div>'
-      + (items.length ? '<div class="qc-ip"><span class="bar"><i class="ok" style="width:' + pc('ok') + '"></i><i class="nok" style="width:' + pc('nok') + '"></i><i class="na" style="width:' + pc('na') + '"></i></span><small>' + toFa(nA) + ' از ' + toFa(items.length) + ' بند' + (cnt('nok') ? ' · ' + toFa(cnt('nok')) + ' نامطابق' : '') + '</small>'
+    const chk = (items.length ? '<div class="qc-ip"><span class="bar"><i class="ok" style="width:' + pc('ok') + '"></i><i class="nok" style="width:' + pc('nok') + '"></i><i class="na" style="width:' + pc('na') + '"></i></span><small>' + toFa(nA) + ' از ' + toFa(items.length) + ' بند' + (cnt('nok') ? ' · ' + toFa(cnt('nok')) + ' نامطابق' : '') + '</small>'
           + (nA < items.length ? '<button type="button" data-qcallok="1">بقیه مطابق</button>' : '') + '</div>' : '')
       + (items.length ? '<div class="qc-cl">' + items.map((q, i) => { const v = (I.res[i] || {}).v || '';
-          return '<div class="qc-ci ' + v + '"><span class="qc-cq"><span class="prf-n">' + toFa(i + 1) + '</span>' + esc(q) + '</span>'
+          return '<div class="qc-ci ' + v + '"><span class="qc-cq"><i class="frl-n">' + toFa(i + 1) + '</i>' + esc(q) + '</span>'
             + '<span class="qc-cv"><button type="button" class="ok' + (v === 'ok' ? ' on' : '') + '" data-qcv="' + i + ':ok" title="مطابق">' + QC_I.ok + '</button>'
             + '<button type="button" class="no' + (v === 'nok' ? ' on' : '') + '" data-qcv="' + i + ':nok" title="نامطابق">' + QC_I.no + '</button>'
             + '<button type="button" class="na' + (v === 'na' ? ' on' : '') + '" data-qcv="' + i + ':na">N/A</button>'
             + '<button type="button" class="ph' + (((I.res[i] || {}).ph || []).length ? ' has' : '') + '" data-qcph="' + i + '" title="عکس این بند">' + icon('camera') + '</button></span>'
             + (v === 'nok' ? '<input type="text" class="qc-cn" data-qcn="' + i + '" value="' + esc((I.res[i] || {}).n || '') + '" placeholder="ایراد چیست؟">' : '')
             + (((I.res[i] || {}).ph || []).length ? '<div class="qc-cph">' + I.res[i].ph.map((l, j) => '<figure><img data-fximg="' + esc(l) + '" alt=""><button type="button" data-qcphx="' + i + ':' + j + '" aria-label="حذف عکس">×</button></figure>').join('') + '</div>' : '') + '</div>'; }).join('') + '</div>'
-        : '<div class="pc-none">برای این درخواست چک‌لیست انتخاب نشده؛ نتیجه و توضیح را بنویسید.</div>')
-      + '<label class="te-f"><u>توضیح بازرس</u><textarea data-qcin="note" rows="2">' + esc(I.note || '') + '</textarea></label>'
-      + '<div class="te-f qc-ph"><u>عکس بازرسی <em>اختیاری</em></u>' + attachFieldHtml(I.files || '', 'qc') + '</div>'
+        : '<div class="pc-none">برای این درخواست چک‌لیست انتخاب نشده؛ نتیجه و توضیح را بنویسید.</div>');
+    return frmHtml({key: 'insp', of: I, cls: 'pg in qc-insp', title: 'بازرسی' + (t ? ' · ' + t.n : ''), no: r.no, steps: [{t: 'بازرسی', h: chk + '<div class="frm-g">' + frmF('توضیح بازرس', '<textarea data-qcin="note" rows="2">' + esc(I.note || '') + '</textarea>', {w: 1}) + frmF('عکس بازرسی', attachFieldHtml(I.files || '', 'qc'), {w: 1, s: 'اختیاری'}) + '</div>'
       + '<div class="qc-sgs">' + sgBox('i', 'امضای بازرس', true, activeUserName()) + sgBox('c', 'امضای نمایندهٔ پیمانکار', false, r.ctr || '') + '</div>'
-      + '<label class="wh-ck"><input type="checkbox" data-qcin="mkncr"' + (I.mkncr ? ' checked' : '') + '><span>در صورت رد، NCR هم ساخته شود</span></label>'
-      + '<div class="wh-foot qc-res"><button type="button" class="mini" data-qcinspx="1">انصراف</button>'
-      + '<button type="button" class="dz-b dng" data-qcres="rej">رد شد</button><button type="button" class="dz-b" data-qcres="cond">پذیرفته مشروط</button><button type="button" class="dz-b pri" data-qcres="ok">پذیرفته</button></div></div>';
+      + frmCk('data-qcin="mkncr"', I.mkncr, 'در صورت رد، NCR هم ساخته شود', 'NCR')}],
+      foot: '<button type="button" class="frm-cx" data-qcinspx="1">انصراف</button><button type="button" class="frm-2 frm-rm" data-qcres="rej">رد شد</button><button type="button" class="frm-2" data-qcres="cond">پذیرفته مشروط</button><button type="button" class="go" data-qcres="ok">پذیرفته</button>'});
   }
   function qcIrRow(r){
     const t = qcTpl(r.tpl), insp = qcCanInsp();
@@ -296,7 +293,7 @@
       box.querySelectorAll('[data-qcn]').forEach(i => { const k = +i.dataset.qcn; I.res[k] = Object.assign(I.res[k] || {}, {n: i.value.trim()}); });
       const nt = box.querySelector('[data-qcin="note"]'); if(nt) I.note = nt.value.trim();
       const mk = box.querySelector('[data-qcin="mkncr"]'); if(mk) I.mkncr = mk.checked;
-      const fl = box.querySelector('.qc-ph .a-link'); if(fl) I.files = fl.value.trim(); } }
+      const fl = box.querySelector('.up-field .a-link'); if(fl) I.files = fl.value.trim(); } }
   }
   const qcBusyUp = () => { const h = document.getElementById('qcArea'); return h && h.querySelector('.up-field.up-busy'); };
   /* تنها راه ثبت درخواست بازرسی (فرم کیفیت، نقطهٔ ITP، بازرسی مجدد). نقطهٔ ITP پیوندخورده با درخواست و نتیجهٔ همین بازرسی جلو می‌رود. */

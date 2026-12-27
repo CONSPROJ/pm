@@ -662,16 +662,16 @@
     }
     const fo = t.closest('[data-prfopen]'); if(fo){ prcState.fed = fo.dataset.prfopen; prcRender(); return; }
     if(t.closest('[data-prfx]')){ prcState.fed = ''; prcRender(); return; }
-    const fdl = t.closest('[data-prfdel]'); if(fdl){ fdl.closest('.prf-er').remove(); return; }
+    const fdl = t.closest('[data-prfdel]'); if(fdl){ const F = fdl.closest('.frm'); fdl.closest('.frl-r').remove(); frmSync(F); return; }
     const fad = t.closest('[data-prfadd]');
-    if(fad){  fad.parentElement.insertAdjacentHTML('beforebegin', '<div class="prf-er" data-j="new"><select class="prf-es">' + PR_ST.map(s1 => '<option>' + esc(s1) + '</option>').join('') + '</select><input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(todayShamsi())) + '"><button type="button" class="prf-ex" data-prfdel="n" title="حذف">' + icon('x', 'xi') + '</button></div>'); return; }
+    if(fad){ const box = fad.closest('.frm').querySelector('.k-prl'), n = box.querySelectorAll('.frl-r').length; box.insertAdjacentHTML('beforeend', frmLine(prLogLines([]), prLogRow({d: todayShamsi()}), n)); box.lastElementChild.dataset.j = 'new'; frmSync(box.closest('.frm')); return; }
     const fsv = t.closest('[data-prfsave]');
     if(fsv){
-      const box = fsv.closest('.prf-ed'), [rid, ii] = box.dataset.prfed.split(':');
+      const box = fsv.closest('[data-prfed]'), [rid, ii] = box.dataset.prfed.split(':');
       const req = prcState.list.find(r => r.id === rid); const it = req && req.items[+ii]; if(!it) return;
       const old = (it.log || []).slice(), oldSt = it.st;
       const L = [];
-      for(const row of box.querySelectorAll('.prf-er')){
+      for(const row of box.querySelectorAll('.frl-r')){
         const j = row.dataset.j, base = j === 'new' ? {by: activeUserName()} : Object.assign({}, old[+j]);
         const dd = normDate(row.querySelector('.prf-ed-d').value);
         if(!dd){ showDialog('warn','تاریخ نادرست','تاریخ همهٔ مرحله‌ها را درست وارد کنید.'); return; }

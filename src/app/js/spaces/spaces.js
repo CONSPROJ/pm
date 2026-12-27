@@ -306,14 +306,13 @@
     return '<div class="sp-card"><div class="sp-ch"><span class="sp-ck" dir="ltr">' + esc(toFa(u)) + '</span><span><b>' + esc(spUnitLb(u)) + '</b><small>' + esc(f ? f.label : '') + '</small></span>'
       + (function(){ const n = window.fxSnagCount ? window.fxSnagCount(u) : null; return '<button type="button" class="spd-qr' + (n ? ' hot' : '') + '" data-fxgo="snag:' + esc(u) + '" title="چک‌لیست تحویل و ایرادهای واحد">تحویل' + (n ? ' · ' + toFa(n) + ' ایراد' : '') + '</button>'; })()
       + '<button type="button" class="spd-qr" data-spqr="u:' + esc(u) + '" title="کد QR این واحد">QR</button><button type="button" class="sp-x" data-spu="' + esc(u) + '" aria-label="بستن">×</button></div>'
-      + '<div class="sp-g"><div class="te-f"><u>وضعیت فروش</u><div class="wh-seg sm">' + SP_ST.map(([k, t]) => '<button type="button" data-spst="' + k + '" class="' + (st === k ? 'on' : '') + '"' + (ed ? '' : ' disabled') + '>' + t + '</button>').join('') + '</div></div>'
-      + '<div class="te-f"><u>مالک <em>یک یا چند نفر؛ نام و نام خانوادگی</em></u>' + spTagsHtml('own', own, ed, 'spOwnList', 'از فهرست مالکان یا نام و نام خانوادگی تازه', true) + '</div>'
-      + '<label class="te-f"><u>متراژ (m²)</u><input type="text" data-spf="area" inputmode="decimal" value="' + esc(o.area ? toFa(o.area) : '') + '"' + (ed || pe ? '' : ' readonly') + '></label>'
-      + '<label class="te-f"><u>تیپ</u><select data-spf="tp"' + (pe ? '' : ' disabled') + '><option value="">بدون تیپ</option>' + Array.from(spTypes.keys()).map(k => '<option' + (k === o.tp ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select></label>'
-      + '<label class="te-f"><u>نوع واحد</u><input type="text" data-spf="ty" list="spTyList" value="' + esc(o.ty || '') + '"' + (ed || pe ? '' : ' readonly') + ' placeholder="مثلاً دو خوابه"></label></div>'
-      + '<div class="te-f"><u>اجزای واحد <em>محل‌های جزء این واحد</em></u>' + spTagsHtml('parts', spPartsOf(u), pe, 'spSubList', 'مثلاً سرویس بهداشتی') + '</div>'
-      + '<label class="te-f"><u>یادداشت</u><input type="text" data-spf="note" value="' + esc(o.note || '') + '"' + (ed ? '' : ' readonly') + '></label>'
-      + (ed || pe ? '<div class="wh-foot"><button type="button" class="mini" data-spu="' + esc(u) + '">بستن</button><button type="button" class="send rf-go" data-spsave="' + esc(u) + '"' + (sp.saving ? ' disabled' : '') + '>' + (sp.saving ? 'در حال ثبت…' : 'ثبت کارت واحد') + '</button></div>' : '')
+      + frmHtml({key: 'spu', of: o, hd: 0, cls: 'pg in', title: spUnitLb(u), steps: [{t: 'واحد', h: '<div class="frm-g">' + frmF('وضعیت فروش', frmSeg(SP_ST, st, (ed ? '' : 'disabled ') + 'data-spst'), {w: 1})
+      + frmF('مالک', spTagsHtml('own', own, ed, 'spOwnList', 'از فهرست مالکان یا نام و نام خانوادگی تازه', true), {w: 1, s: 'یک یا چند نفر؛ نام و نام خانوادگی'})
+      + frmF('متراژ (m²)', '<input type="text" data-spf="area" inputmode="decimal" value="' + esc(o.area ? toFa(o.area) : '') + '"' + (ed || pe ? '' : ' readonly') + '>')
+      + frmF('تیپ', '<select data-spf="tp"' + (pe ? '' : ' disabled') + '><option value="">بدون تیپ</option>' + Array.from(spTypes.keys()).map(k => '<option' + (k === o.tp ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select>')
+      + frmF('نوع واحد', '<input type="text" data-spf="ty" list="spTyList" value="' + esc(o.ty || '') + '"' + (ed || pe ? '' : ' readonly') + ' placeholder="مثلاً دو خوابه">')
+      + frmF('یادداشت', '<input type="text" data-spf="note" value="' + esc(o.note || '') + '"' + (ed ? '' : ' readonly') + '>') + frmF('اجزای واحد', spTagsHtml('parts', spPartsOf(u), pe, 'spSubList', 'مثلاً سرویس بهداشتی'), {w: 1, s: 'محل‌های جزء این واحد'}) + '</div>'}],
+        foot: ed || pe ? '<button type="button" class="frm-cx" data-spu="' + esc(u) + '">بستن</button><button type="button" class="go" data-spsave="' + esc(u) + '"' + (sp.saving ? ' disabled' : '') + '>' + (sp.saving ? 'در حال ثبت…' : 'ثبت کارت واحد') + '</button>' : ''})
       + '</div>';
   }
   function spSaleHtml(){
@@ -330,11 +329,8 @@
         : '<div class="arc-none"><b>واحدی نیست</b><small>واحدها از «پروژه‌ها ← طبقات و واحدها» ساخته می‌شوند.</small></div>');
   }
   function spSetHtml(){
-    return '<div class="wh-form"><div class="wh-fh"><b>اجزای پیش‌فرض واحد</b></div>'
-      + '<p class="sp-hint">محل‌های جزء هر واحد مسکونی؛ در کارت هر واحد می‌شود جدا تغییرش داد. در گزارش روزانه بعد از انتخاب واحد پیشنهاد می‌شوند.</p>'
-      + '<div class="te-f"><u>اجزا</u>' + spTagsHtml('part0', sp.parts.get('*') || SP_PART0, true, 'spSubList', 'مثلاً اتاق خواب') + '</div>'
-      + '<div class="wh-foot"><button type="button" class="send rf-go" data-sppartsave="1">ثبت</button></div>'
-      + '<p class="sp-hint">طبقات و واحدها (شماره و تعداد) از «پروژه‌ها ← اطلاعات پروژه ← طبقات و واحدها» تنظیم می‌شوند.</p></div>';
+    return frmHtml({key: 'sp0', of: sp, cls: 'pg in', title: 'اجزای پیش‌فرض واحد', steps: [{t: 'اجزا', h: '<p class="frm-nt">محل‌های جزء هر واحد مسکونی؛ در کارت هر واحد می‌شود جدا تغییرش داد. در گزارش روزانه بعد از انتخاب واحد پیشنهاد می‌شوند.</p><div class="frm-g">' + frmF('اجزا', spTagsHtml('part0', sp.parts.get('*') || SP_PART0, true, 'spSubList', 'مثلاً اتاق خواب'), {w: 1}) + '</div>'
+      + '<p class="frm-nt">طبقات و واحدها (شماره و تعداد) از «پروژه‌ها ← اطلاعات پروژه ← طبقات و واحدها» تنظیم می‌شوند.</p>'}], foot: '<button type="button" class="go" data-sppartsave="1">ثبت</button>'});
   }
   function spDLs(){
     /* فهرست افراد برای مالک: مالکان، کاربران سامانه و همهٔ پرونده‌های نیروی انسانی */
@@ -422,7 +418,7 @@
     const f2 = t.closest('[data-spfl2]'); if(f2){ sp.f = f2.dataset.spfl2; spRender(); return; }
     const go = t.closest('[data-spgo]'); if(go){ const f = spFloorOf(go.dataset.spgo); sp.tab = 'fl'; sp.open = f ? f.key : ''; sp.unit = go.dataset.spgo; spRender();
       try{ host.querySelector('.sp-card').scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(err){} return; }
-    const st = t.closest('[data-spst]'); if(st){ st.parentElement.querySelectorAll('[data-spst]').forEach(b => b.classList.toggle('on', b === st)); return; }
+    const st = t.closest('[data-spst]'); if(st){ st.parentElement.querySelectorAll('[data-spst]').forEach(b => { b.classList.toggle('on', b === st); b.setAttribute('aria-pressed', b === st); }); return; }
     const uu = t.closest('[data-spu]'); if(uu){ sp.unit = sp.unit === uu.dataset.spu ? '' : uu.dataset.spu; spRender(); return; }
     const zr = t.closest('[data-spzrm]'); if(zr){
       const [fk, z] = zr.dataset.spzrm.split('¦'); const L = spZonesOwn(fk).filter(x => x !== z);

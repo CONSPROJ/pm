@@ -78,29 +78,6 @@
   document.addEventListener('input', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('wm-iban')) return; const lb = t.closest('label'), em = lb && lb.querySelector('.wm-bank');
     if(em){ const b = wfBank(t.value); em.textContent = b ? 'بانک ' + b : ''; } });
 
-  /* فرم‌های ثبت روی دسکتاپ: فیلدها در .fx-main و شرح/پیوست/دکمه‌ها در .fx-side (بی تغییر منطق؛ فقط جابه‌جایی گره‌ها) */
-  (function(){
-    const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
-    const isSide = el => el.matches('.prf-foot, .wh-foot, .prf-ph, .qc-ph, .hsf-ph') || (el.matches('label.te-f') && !!el.querySelector(':scope > textarea')) || (el.matches('.te-f') && !!el.querySelector(':scope > .up-field'));
-    function wrap(f){
-      if(f.__fx || f.classList.contains('hsf')) return;
-      const kids = Array.from(f.children); if(!kids.some(isSide)) return;
-      /* ستون کناری فقط وقتی پیوست دارد؛ فرم کوچک بی پیوست یک ستون می‌ماند. دکمه‌ها همیشه نوار پایینِ تمام‌عرض */
-      const hasUp = !!f.querySelector('.up-field');
-      f.__fx = 1; f.classList.add('fx2'); if(!hasUp) f.classList.add('fx-one');
-      const m = document.createElement('div'); m.className = 'fx-main'; const sd = document.createElement('div'); sd.className = 'fx-side';
-      let foot = null;
-      kids.forEach(k => { if(k.matches('.wh-fh, .prf-edh')) return; if(k.matches('.prf-foot, .wh-foot')){ foot = k; return; } (hasUp && isSide(k) ? sd : m).appendChild(k); });
-      f.appendChild(m); if(hasUp) f.appendChild(sd); if(foot){ foot.classList.add('fx-foot'); f.appendChild(foot); }
-    }
-    const scan = () => { if(!mq.matches) return; document.querySelectorAll('.prf:not(.hsf), .wh-form').forEach(wrap); };
-    /* فرم تازه، یا بخشی تازه داخل فرمی که هنوز چیده نشده */
-    const FSEL = '.prf:not(.hsf), .wh-form';
-    onAddedRaw(L => { if(!mq.matches) return; L.forEach(n => { const f = n.closest(FSEL); if(f) wrap(f); if(n.firstElementChild) n.querySelectorAll(FSEL).forEach(wrap); }); });
-    try{ mq.addEventListener && mq.addEventListener('change', scan); }catch(e){}
-    scan();
-  })();
-
   /* فیلدِ پرشده نشان «has-val» می‌گیرد (نوار رنگی کنارش)؛ هنگام تایپ، تغییر و ساخته‌شدن فرم */
   (function(){
     const SEL = ':is(.field, .te-f, .prf, .w-f, .qy-add, .qy-loc, .te-catnew, .sp-zadd, .sf-g, .sf-dl) :is(input, textarea)';

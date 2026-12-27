@@ -153,13 +153,14 @@
     const total = open ? '<b>' + toFa(age) + '</b> روز از درخواست تا امروز' : 'بسته شد در <b>' + toFa(age) + '</b> روز';
     const key = req.id + ':' + req.items.indexOf(it);
     const ed = can('write.prc') ? (prcState.fed === key
-      ? '<div class="prf-ed" data-prfed="' + esc(key) + '"><div class="prfe-h">ویرایش گردش <small>مرحله، تاریخ هر مرحله؛ مرحلهٔ اشتباه را حذف کنید</small></div>'
-        + (it.log || []).map((x, j) => '<div class="prf-er" data-j="' + j + '"><select class="prf-es">' + PR_ST.map(s1 => '<option' + (s1 === x.st ? ' selected' : '') + '>' + esc(s1) + '</option>').join('') + '</select>'
-          + '<input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(x.d || '')) + '"><button type="button" class="prf-ex" data-prfdel="' + j + '" title="حذف این مرحله">' + icon('x', 'xi') + '</button></div>').join('')
-        + '<div class="prf-ea"><button type="button" class="mini" data-prfadd="1">+ مرحله</button><span></span><button type="button" class="mini" data-prfx="1">انصراف</button><button type="button" class="mini pri" data-prfsave="1">ذخیره</button></div></div>'
+      ? '<div data-prfed="' + esc(key) + '">' + frmHtml({key: 'prl', of: it, cls: 'pg in', title: 'ویرایش گردش', steps: [{t: 'گردش', h: '<p class="frm-nt">مرحله و تاریخ هر مرحله؛ مرحلهٔ اشتباه را حذف کنید.</p>' + frmLines(prLogLines((it.log || []).map(prLogRow)))}],
+          foot: '<button type="button" class="frm-cx" data-prfx="1">انصراف</button><button type="button" class="go" data-prfsave="1">ذخیره</button>'}) + '</div>'
       : '<button type="button" class="prf-eb" data-prfopen="' + esc(key) + '">ویرایش گردش و تاریخ‌ها</button>') : '';
     return msTrackHtml(msHeadHtml('گردش قلم', '', '', total), items, 'pr-ms') + ed;
   }
+  /* ردیف‌های ویرایش گردش خرید؛ «مرحلهٔ دیگر» هم از همین می‌سازد */
+  const prLogRow = x => ['<select class="prf-es">' + PR_ST.map(s1 => '<option' + (s1 === x.st ? ' selected' : '') + '>' + esc(s1) + '</option>').join('') + '</select>', '<input type="text" class="date-in prf-ed-d" inputmode="numeric" value="' + esc(toFa(x.d || '')) + '">'];
+  const prLogLines = R => ({cls: 'k-prl', H: ['مرحله', 'تاریخ'], R, rw: 'data-j', rm: 'data-prfdel', add: 'data-prfadd', nm: 'مرحله', al: 'مرحلهٔ دیگر'});
   function prMatch(req, q){
     if(!q) return true;
     const t = (s0 => String(s0 || '').toLowerCase());

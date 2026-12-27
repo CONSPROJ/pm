@@ -117,31 +117,22 @@
   function glAddOpen(){
     if(!glCanAdd()){ showDialog('warn', 'دسترسی', 'ثبت عکس پیشرفت برای شما باز نیست.'); return; }
     const u = Date.now().toString(36);
-    const m = fxModal('glAddM', 'عکس پیشرفت', 'عکس‌های یک فضا در یک روز؛ در گالری پیشرفت، کارت طبقه و گزارش‌ها دیده می‌شود.',
-      '<div class="prf glf">'
-      + '<div class="te-f glf-ph"><u>عکس‌ها <i class="req">*</i> <em>یک یا چند عکس</em></u>' + attachFieldHtml('', 'gallery') + '</div>'
-      + '<div class="prf-g glf-g2">'
-      +   '<label class="te-f"><u>تاریخ عکس</u><input type="text" class="gl-date date-in" inputmode="numeric" readonly value="' + esc(toFa(todayShamsi())) + '"></label>'
-      +   '<label class="te-f"><u>نوع تصویر</u><select class="gl-ty" data-nons="1"><option value="">عکس واقعی</option><option value="رندر">رندر</option></select></label>'
-      + '</div>'
-      + '<div class="te-f glf-sl">' + (window.slHtml ? window.slHtml('gl-zone', 'gl-sub', '', '', 'glz' + u, 'glp' + u) : '<input type="text" class="gl-zone" data-list="zoneList" autocomplete="off" placeholder="طبقه یا محل">') + '</div>'
-      + '<div class="prf-g glf-g2">'
-      +   '<label class="te-f"><u>شرح فعالیت <i class="req">*</i></u><input type="text" class="gl-act" autocomplete="off" placeholder="مثلاً نصب سنگ نما" aria-required="true"></label>'
-      +   '<label class="te-f"><u>پیمانکار <em>اختیاری</em></u><input type="text" class="gl-ctr" data-list="contractorList" autocomplete="off" placeholder="پیمانکار همین کار"></label>'
-      + '</div>'
-      + '<label class="te-f"><u>توضیح <em>اختیاری</em></u><textarea class="gl-note" rows="2" placeholder="جزئیات، وضعیت یا ایراد دیده‌شده"></textarea></label>'
-      + '<div class="prf-foot"><button type="button" class="mini" data-fxx="1">انصراف</button><button type="button" class="send rf-go" data-glsave="1">ثبت در گالری</button></div>'
-      + '</div>', true);
+    const m = fxModal('glAddM', 'عکس پیشرفت', 'در گالری پیشرفت، کارت طبقه و گزارش‌ها دیده می‌شود', frmHtml({key: 'gl', of: {}, hd: 0, title: 'عکس پیشرفت', steps: [{t: 'عکس پیشرفت', h: '<div class="frm-g">'
+        + frmF('عکس‌ها', attachFieldHtml('', 'gallery'), {rq: 'a-link', w: 1, s: 'یک یا چند عکس'}) + (window.slHtml ? '<div class="frm-wd" data-afrq="gl-zone">' + window.slHtml('gl-zone', 'gl-sub', '', '', 'glz' + u, 'glp' + u) + '</div>' : frmF('محل', '<input type="text" class="gl-zone rq" data-list="zoneList" autocomplete="off" placeholder="طبقه یا محل">', {rq: 1}))
+        + frmF('شرح فعالیت', '<input type="text" class="gl-act rq" autocomplete="off" placeholder="مثلاً نصب سنگ نما">', {rq: 1}) + frmF('پیمانکار', '<input type="text" class="gl-ctr" data-list="contractorList" autocomplete="off" placeholder="اختیاری">')
+        + frmF('تاریخ عکس', '<input type="text" class="gl-date date-in" inputmode="numeric" readonly value="' + esc(toFa(todayShamsi())) + '">') + frmF('نوع تصویر', '<select class="gl-ty"><option value="">عکس واقعی</option><option value="رندر">رندر</option></select>')
+        + frmF('توضیح', '<textarea class="gl-note" rows="2" placeholder="جزئیات، وضعیت یا ایراد دیده‌شده"></textarea>', {w: 1}) + '</div>'}],
+      foot: '<button type="button" class="frm-cx" data-fxx="1">انصراف</button><button type="button" class="go" data-glsave="1">ثبت در گالری</button>'}), true);
     m.classList.add('gl-addm');
     m.addEventListener('click', async e => {
       const sv = e.target.closest && e.target.closest('[data-glsave]'); if(!sv) return;
       const v = c => String((m.querySelector('.' + c) || {}).value || '').trim();
       if(m.querySelector('.up-field.up-busy')){ showDialog('warn', 'آپلود تمام نشده', 'تا پایان آپلود صبر کنید.'); return; }
-      const files = String((m.querySelector('.glf-ph .a-link') || {}).value || '').trim();
-      if(!files){ showDialog('warn', 'عکس', 'اول عکس‌ها را بارگذاری کنید.'); return; }
+      const files = String((m.querySelector('.a-link') || {}).value || '').trim();
+      if(!files){ needField(m.querySelector('.a-link'), 'اول عکس‌ها را بارگذاری کنید'); return; }
       const zone = v('gl-zone'), sub = v('gl-sub'), act = v('gl-act');
-      if(!zone){ showDialog('warn', 'محل عکس', 'طبقه و محل عکس را انتخاب کنید.'); return; }
-      if(!act){ showDialog('warn', 'شرح فعالیت', 'بنویسید عکس مربوط به چه کاری است.'); const i = m.querySelector('.gl-act'); if(i) i.focus(); return; }
+      if(!zone){ needField(m.querySelector('.sl-fb') || m.querySelector('.gl-zone'), 'طبقه و محل عکس را انتخاب کنید'); return; }
+      if(!act){ needField(m.querySelector('.gl-act'), 'بنویسید عکس مربوط به چه کاری است'); return; }
       /* طبقه جدا هم نگه داشته می‌شود (کارت طبقه و عکس‌های قبلی همین را می‌خوانند) */
       const loc = glLoc(zone, sub, '');
       sv.disabled = true; sv.textContent = 'در حال ثبت…';

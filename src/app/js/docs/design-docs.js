@@ -620,7 +620,7 @@
         : (ed ? '<p class="frm-nt frm-wd">برای درست کردن اشتباه ثبت: همین مرحله عوض می‌شود و مرحلهٔ تازه‌ای به گردش اضافه نمی‌شود.</p>' : '')
           + frmF(ed ? 'مرحله' : 'مرحلهٔ تازه', '<input type="hidden" class="ds-stv rq" value="' + esc(dsS.st) + '">' + dsStSeg(opts, dsS.st), {w: 1, rq: 1}) + frmF(ed ? 'تاریخ همین مرحله' : 'تاریخ', dsIn('ds-date rq date-in', toFa(ed ? lastE.d || todayShamsi() : todayShamsi()), dt), {rq: 1}))
       + hold + area(mode === 'rev' ? 'چه چیزی عوض شده؟' : 'توضیح و ملاحظات', 'ds-note', ed ? lastE.note : ''),
-      mode === 'rev' ? 'ثبت ویرایش' : ed ? 'ذخیرهٔ اصلاح' : 'ثبت مرحله', ed && L.length > 1 ? '<button type="button" class="ds-undo" data-dsundo="1">حذف این مرحله</button>' : '');
+      mode === 'rev' ? 'ثبت ویرایش' : ed ? 'ذخیرهٔ اصلاح' : 'ثبت مرحله', ed && L.length > 1 ? '<button type="button" class="frm-rm" data-dsundo="1">حذف این مرحله</button>' : '');
     { const i = dsBox().querySelector('.ds-at'); if(i && dsS.at) i.dataset.touched = '1'; } dsSidePaint();
   }
   function dsSidePaint(){

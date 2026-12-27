@@ -12,7 +12,7 @@
   const IB_ST = {q: ['در صف بررسی', 'run'], ok: ['تأیید و ثبت شد', 'ok'], no: ['رد شد', 'bad'], seen: ['دیده شد', 'ok']};
   const IB_ST_EMP = ['تأیید داخلی · منتظر کارفرما', 'run'];
   const ibStOf = o => (o && o.st === 'ok' && o.t === 'design' && window.dcFinEmp && window.dcFinEmp()) ? IB_ST_EMP : (IB_ST[o && o.st] || IB_ST.q);
-  const IB_F = [['ti', 'عنوان / موضوع', 'text'], ['disc', 'رشته', 'sel', ['design'], ibDiscOpts], ['dtype', 'نوع مدرک', 'sel', ['design'], ibTypeOpts], ['party', 'از طرف', 'text'], ['no', 'شماره / کد مدرک', 'text'], ['rev', 'ویرایش (Rev)', 'text', ['design']], ['poi', 'هدف ارسال', 'sel', ['design'], () => IB_POI], ['d', 'تاریخ', 'date'], ['due', 'مهلت پاسخ', 'date', ['design', 'letter']], ['amt', 'مبلغ (ریال)', 'money', ['statement', 'contract']], ['cn', 'نام قرارداد', 'text', ['statement']], ['to', 'گیرنده (اختیاری؛ خالی = صف بررسی دفتر فنی)', 'text'], ['desc', 'توضیحات', 'area']];
+  const IB_F = [['ti', 'عنوان / موضوع', 'text'], ['disc', 'رشته', 'sel', ['design'], ibDiscOpts], ['dtype', 'نوع مدرک', 'sel', ['design'], ibTypeOpts], ['party', 'از طرف', 'text'], ['no', 'شماره / کد مدرک', 'text'], ['rev', 'ویرایش (Rev)', 'text', ['design']], ['poi', 'هدف ارسال', 'sel', ['design'], () => IB_POI], ['d', 'تاریخ', 'date'], ['due', 'مهلت پاسخ', 'date', ['design', 'letter']], ['amt', 'مبلغ (ریال)', 'money', ['statement', 'contract']], ['cn', 'نام قرارداد', 'text', ['statement']], ['to', 'گیرنده', 'text'], ['desc', 'توضیحات', 'area']];
   const ib = {list: [], tab: '', open: '', kind: 'letter', busy: false};
   function ibLoad(lists){
     ib.list = [];
@@ -110,12 +110,12 @@
       if(ty === 'sel'){ const v0 = String(o[k] || (k === 'poi' ? IB_POI[0] : ''));
         if(!ed) return v0 ? '<div class="ib-kv"><span>' + lb + '</span><b>' + esc(k === 'poi' ? window.poiFull(v0) : v0) + '</b></div>' : '';
         const L = (opts ? opts() : []).slice(); if(v0 && L.indexOf(v0) === -1) L.unshift(v0);
-        return '<label class="te-f"><u>' + lb + (o.t === 'design' && k === 'disc' ? ' <i class="ib-req">*</i>' : '') + '</u><select data-ibk="' + k + '"><option value="">—</option>' + L.map(x => '<option' + (x === v0 ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>'; }
+        return frmF(lb, '<select data-ibk="' + k + '"' + (o.t === 'design' && k === 'disc' ? ' class="rq"' : '') + '><option value="">—</option>' + L.map(x => '<option' + (x === v0 ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>', {rq: o.t === 'design' && k === 'disc'}); }
       if(!ed) return ibVal(o, k) ? '<div class="ib-kv' + (ty === 'area' ? ' wide' : '') + '"><span>' + lb + '</span><b>' + esc(ibVal(o, k)) + '</b></div>' : '';
       const v = k === 'amt' ? (ibMoney(o.amt) ? toFa(ibMoney(o.amt).toLocaleString('en-US')) : '') : (k === 'd' || k === 'due') ? toFa(o[k] || '') : String(o[k] || '');
-      return '<label class="te-f' + (ty === 'area' ? ' wide' : '') + '"><u>' + lb + '</u>' + (ty === 'area'
+      return frmF(lb, ty === 'area'
         ? '<textarea data-ibk="' + k + '" rows="3">' + esc(v) + '</textarea>'
-        : '<input type="text" data-ibk="' + k + '" value="' + esc(v) + '"' + (ty === 'date' ? ' class="date-in"' : '') + (ty === 'money' ? ' inputmode="decimal"' : '') + (k === 'party' ? ' data-list="contractPartyList"' : k === 'to' ? ' data-list="engineerList"' : '') + ' autocomplete="off">') + '</label>';
+        : '<input type="text" data-ibk="' + k + '" value="' + esc(v) + '"' + (ty === 'date' ? ' class="date-in"' : '') + (ty === 'money' ? ' inputmode="decimal"' : '') + (k === 'party' ? ' data-list="contractPartyList"' : k === 'to' ? ' data-list="engineerList" placeholder="خالی = صف بررسی دفتر فنی"' : '') + ' autocomplete="off">', {w: ty === 'area' || k === 'ti'});
     }).join('');
   }
   function ibRead(box){

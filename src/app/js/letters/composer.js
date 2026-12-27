@@ -15,8 +15,6 @@
   function ibMyParty(){ const me = activeUserName(); let v = ''; try{ v = (window.extPartyOf && window.extPartyOf(me)) || (window.ctrOfRep && window.ctrOfRep(me)) || ''; if(!v){ const c = ctrContactOf(me); v = (c && c.co) || ''; }
       if(!v && window.orgAll){ const o = window.orgAll().find(o => o.m.some(x => nameKey(x.u) === nameKey(me))); if(o) v = o.n; } }catch(e){}
     if(!v){ let pn = ''; try{ pn = (window.pjCur && window.pjCur().name) || ''; }catch(e){} v = 'تیم مدیریت پروژه' + (pn ? ' — ' + pn : ''); } return v; }
-  const ibRouteRow = kind => { const R = ibRoute(kind); return '<label class="ibm-row"><u>به</u><input type="text" data-ibk="to" data-list="engineerList" value="' + esc(R ? R.to : '') + '" placeholder="گیرنده (خالی = صف بررسی دفتر فنی)" autocomplete="off">'
-    + (R ? '<small class="ibm-rt0" title="مسیر خودکار از سمت‌ها">' + esc(R.pos) + '</small>' : '') + '</label>'; };
   const ibCodeOf = (t, o) => { try{ if(!window.dcBuild || !o.no) return ''; return window.dcBuild(t, {NO: String(o.no || ''), CNO: String(o.cn || ''), REV: '0', __noW: 2}); }catch(e){ return ''; } };
   function ibNewHtml(){
     if(IB_KC.indexOf(ib.kind) === -1) ib.kind = IB_KC[0];
@@ -24,20 +22,17 @@
       + '<div class="ibm-seg" role="tablist">' + IB_KC.map(k => '<button type="button" role="tab" aria-selected="' + (ib.kind === k) + '" class="k-' + k + (ib.kind === k ? ' on' : '') + '" data-ibkind="' + k + '">' + IB_TI[k] + '<span>' + IB_T[k] + '</span></button>').join('') + '</div></div>' + trHtml() + '</div>';
     
     const party = ibMyParty();
-    const o = {t: ib.kind, party, d: todayShamsi()}, K = {letter: 'نامهٔ تازه', statement: 'صورت وضعیت تازه', contract: 'قرارداد تازه'};
+    const o = {t: ib.kind, party, d: todayShamsi()}, R = ibRoute(ib.kind), K = {letter: 'نامهٔ تازه', statement: 'صورت وضعیت تازه', contract: 'قرارداد تازه'};
     return '<div class="ib-new ibx-pane ibm"><div class="ibm-top"><button type="button" class="ibx-back" data-ibback="1" aria-label="بازگشت">›</button><b class="ibm-h">' + esc(K[ib.kind] || 'مکاتبهٔ تازه') + '</b>'
       +   '<div class="ibm-seg" role="tablist">' + IB_KC.map(k => '<button type="button" role="tab" aria-selected="' + (ib.kind === k) + '" class="k-' + k + (ib.kind === k ? ' on' : '') + '" data-ibkind="' + k + '">' + IB_TI[k] + '<span>' + IB_T[k] + '</span></button>').join('') + '</div></div>'
-      + '<div class="ibm-sheet">'
-      +   ibRouteRow(ib.kind)
-      +   '<label class="ibm-row"><u>از طرف</u><input type="text" data-ibk="party" value="' + esc(party) + '" data-list="contractPartyList" placeholder="شرکت یا تیم فرستنده" autocomplete="off"></label>'
-      +   '<input type="text" class="ibm-subj" data-ibk="ti" placeholder="' + (ib.kind === 'statement' ? 'عنوان صورت وضعیت — مثلاً صورت وضعیت موقت شمارهٔ ۴' : ib.kind === 'contract' ? 'عنوان قرارداد' : 'موضوع نامه') + '" autocomplete="off">'
-      +   '<div class="ib-form ibm-meta">' + ibFieldsHtml(o, true, IB_META) + '<div class="ibm-code" hidden><u>کد سند</u><code dir="ltr"></code></div></div>'
-      +   '<textarea class="ibm-body" data-ibk="desc" rows="7" placeholder="' + (ib.kind === 'letter' ? 'متن نامه…' : 'توضیحات…') + '"></textarea>'
-      +   '<div class="ibm-att">' + attachFieldHtml('', 'inbox') + '</div>'
-      +   '<details class="ibm-refs"' + ((ib.preRefs || []).length ? ' open' : '') + '><summary>پیوند به اسناد و موارد سامانه</summary>' + umBoxHtml(ib.preRefs || []) + '</details>'
-      + '</div>'
-      + '<div class="ib-act ibx-bar ibm-bar"><button type="button" class="ib-go" data-ibsend="1">ارسال</button><small>نتیجهٔ بررسی به شما اعلان می‌شود.</small>'
-      + '</div></div>';
+      + frmHtml({key: 'ibm', of: ib, hd: 0, cls: 'pg in', title: K[ib.kind] || 'مکاتبهٔ تازه', steps: [
+        {t: ib.kind === 'letter' ? 'متن نامه' : 'مشخصات', h: '<div class="frm-g">' + frmF('به', '<input type="text" data-ibk="to" data-list="engineerList" value="' + esc(R ? R.to : '') + '" placeholder="خالی = صف بررسی دفتر فنی" autocomplete="off">', {s: R ? esc(R.pos) : ''})
+          + frmF('از طرف', '<input type="text" data-ibk="party" value="' + esc(party) + '" data-list="contractPartyList" placeholder="شرکت یا تیم فرستنده" autocomplete="off">')
+          + frmF(ib.kind === 'letter' ? 'موضوع' : 'عنوان', '<input type="text" data-ibk="ti" placeholder="' + (ib.kind === 'statement' ? 'مثلاً صورت وضعیت موقت شمارهٔ ۴' : ib.kind === 'contract' ? 'عنوان قرارداد' : 'موضوع نامه') + '" autocomplete="off">', {w: 1})
+          + ibFieldsHtml(o, true, IB_META) + '<p class="frm-nt frm-wd ibm-code" hidden>کد سند: <code dir="ltr"></code></p>'
+          + frmF(ib.kind === 'letter' ? 'متن' : 'توضیحات', '<textarea data-ibk="desc" rows="' + (ib.kind === 'letter' ? 8 : 4) + '" placeholder="' + (ib.kind === 'letter' ? 'متن نامه' : 'اختیاری') + '"></textarea>', {w: 1}) + '</div>'},
+        {t: 'پیوست‌ها', h: '<div class="frm-g">' + frmF('فایل‌ها', attachFieldHtml('', 'inbox'), {w: 1}) + '</div><details class="ibm-refs"' + ((ib.preRefs || []).length ? ' open' : '') + '><summary>پیوند به اسناد و موارد سامانه</summary>' + umBoxHtml(ib.preRefs || []) + '</details><p class="frm-nt">نتیجهٔ بررسی به شما اعلان می‌شود.</p>'}],
+        foot: '<button type="button" class="frm-cx" data-ibback="1">انصراف</button><button type="button" class="go" data-ibsend="1">ارسال</button>'}) + '</div>';
   }
   document.addEventListener('input', e => { const t = e.target; if(!t.closest) return; const b = t.closest('.ibm'); if(!b || !t.matches('[data-ibk="no"], [data-ibk="cn"]')) return;
     const c = ibCodeOf(ib.kind, {no: (b.querySelector('[data-ibk="no"]') || {}).value, cn: (b.querySelector('[data-ibk="cn"]') || {}).value}), box = b.querySelector('.ibm-code'); if(box){ box.hidden = !c; box.querySelector('code').textContent = c; } });
@@ -82,8 +77,8 @@
       + (!o.docs && ibFilesHtml(o.files) ? '<div class="ibm-sec"><u>پیوست‌ها</u>' + ibFilesHtml(o.files) + '</div>' : '')
       + refsV
       + (ed ? '<details class="ibm-edit"><summary>' + (rv ? 'اصلاح مشخصات پیش از تأیید' : 'اصلاح ارسال') + '<small>هر تغییر با نام شما در تاریخچه ثبت می‌شود</small></summary>'
-          + '<div class="ib-form">' + ibFieldsHtml(o, true) + '</div>' + (o.docs ? '' : '<div class="ib-up"><u>پیوست‌ها</u>' + attachFieldHtml(o.files || '', 'inbox') + '</div>') + '<div class="ib-up"><u>اسناد و موارد سامانه</u>' + umBoxHtml(o.refs || []) + '</div>'
-          + '<div class="ib-act"><button type="button" class="ib-sv" data-ibsave="' + esc(o.id) + '">ذخیرهٔ اصلاحات</button></div></details>' : '')
+          + frmHtml({key: 'ibe', of: o, hd: 0, cls: 'pg in', title: 'اصلاح', steps: [{t: 'مشخصات', h: '<div class="frm-g">' + ibFieldsHtml(o, true) + (o.docs ? '' : frmF('پیوست‌ها', attachFieldHtml(o.files || '', 'inbox'), {w: 1})) + '</div><details class="ibm-refs"' + ((o.refs || []).length ? ' open' : '') + '><summary>پیوند به اسناد و موارد سامانه</summary>' + umBoxHtml(o.refs || []) + '</details>'}],
+              foot: '<button type="button" class="go" data-ibsave="' + esc(o.id) + '">ذخیرهٔ اصلاحات</button>'}) + '</details>' : '')
       + ((rv || seenOk || o.by) ? '<div class="ib-act ibx-bar ibm-bar">'
         + (rv && o.t !== 'file' ? '<button type="button" class="ib-go" data-ibok="' + esc(o.id) + '">' + (o.t === 'design' && o.docs ? 'ثبت نتیجهٔ بررسی و ثبت در اسناد طراحی' : 'تأیید و ثبت در ' + esc(IB_T[o.t])) + '</button>' : '')
         + (rv && o.t === 'file' ? '<button type="button" class="ib-go" data-ibok="' + esc(o.id) + '">تأیید و بایگانی</button>' : '')

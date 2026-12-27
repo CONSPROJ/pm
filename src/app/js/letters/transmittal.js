@@ -12,35 +12,33 @@
   function trCodeHtml(d){ return window.dcDesignFieldHtml ? window.dcDesignFieldHtml(d && d.code ? {'شماره مدرک': d.code} : {}, {own: 1, rev: d && d.rev, disc: d && d.disc, dtype: d && d.dtype}) : ''; }
   /* mid: جای فرم کد (فضای تیم برای بایگانی یا پروژهٔ دیگر فرم ساده می‌گذارد) */
   function trDocHtml(i, party, poi, d, mid){ d = d || {};
-    return '<form class="trd" data-trd="' + i + '" onsubmit="return false"><div class="trd-h"><span class="trd-n">' + toFa(i + 1) + '</span><label class="trd-ti"><u>' + enL('عنوان مدرک', 'Document Title') + ' <i class="ib-req">*</i></u><input type="text" class="a-dTitle" value="' + esc(d.ti || '') + '" placeholder="مثلاً پلان معماری طبقهٔ سوم" autocomplete="off"></label>'
-      + '<button type="button" class="trd-x" data-trdx title="حذف این مدرک" aria-label="حذف">' + icon('x') + '</button></div>'
-      + '<input type="hidden" class="a-dParty" value="' + esc(party || '') + '"><input type="hidden" class="a-dStatus" value="' + esc(TR_POI[poi] || '') + '">'
-      + (mid || trCodeHtml(d))
-      + '<div class="trd-f"><div class="ib-up"><u>' + enL('فایل اصلی', 'Issue file · PDF') + '</u>' + attachFieldHtml(d.files || '', 'design') + '</div>'
-      + '<div class="ib-up trd-src"><u>' + enL('فایل منبع', 'Native file · DWG / RVT / IFC') + ' <small>اختیاری</small></u>' + attachFieldHtml(d.src || '', 'design') + '</div></div>'
+    return '<form class="trd" data-trd="' + i + '" onsubmit="return false"><div class="trd-h"><b>مدرک <span class="trd-n">' + toFa(i + 1) + '</span></b><span class="trd-code" dir="ltr"></span><button type="button" class="frl-x" data-trdx title="حذف این مدرک" aria-label="حذف این مدرک">' + icon('x') + '</button></div>'
+      + '<input type="hidden" class="a-dParty" value="' + esc(party || '') + '"><input type="hidden" class="a-dStatus" value="' + esc(TR_POI[poi] || '') + '"><div class="frm-g">'
+      + frmF(enL('عنوان مدرک', 'Document Title'), '<input type="text" class="a-dTitle rq" value="' + esc(d.ti || '') + '" placeholder="مثلاً پلان معماری طبقهٔ سوم" autocomplete="off">', {rq: 1, w: 1}) + (mid || trCodeHtml(d))
+      + frmF(enL('فایل اصلی', 'PDF'), attachFieldHtml(d.files || '', 'design'), {w: 1}) + frmF(enL('فایل منبع', 'DWG / RVT / IFC'), attachFieldHtml(d.src || '', 'design'), {w: 1, s: 'اختیاری'}) + '</div>'
       + (d.did ? '<input type="hidden" class="a-did" value="' + esc(d.did) + '">' : '') + '</form>';
   }
+  /* فهرست مدارک: هر مدرک یک کارت، و «مدرک دیگر» */
+  const trDocsHtml = (L, add) => '<div class="trx-docs">' + L.join('') + '</div>' + (add ? '<button type="button" class="frm-add" data-tradd="1">' + icon('plus') + 'مدرک دیگر</button>' : '');
   /* شمارهٔ ترانسمیتال: بیشترین شمارهٔ ثبت‌شده در یادداشت اسناد طراحی + ۱، با الگوی trn کدینگ مرکزی */
   const trNoN = () => { let mx = 0; try{ (adminAll || []).filter(x => x && x.kind === 'design').forEach(x => { const m = /ترانسمیتال\s+(\S+)/.exec(String(pick(x.row, AD.dNote) || '')); if(m){ const n = parseInt(String(m[1]).replace(/^.*?(\d+)\D*$/, '$1'), 10); if(n > mx) mx = n; } }); }catch(e){} return mx + 1; };
-  function trHtml(){
+  function trHtml(pg){
     const party = ibMyParty(), R = ibRoute('design'), PF = ib.trPrefill || null;
-    const poi = IB_POI[0];
-    return '<div class="trx">' + (PF && PF.cd ? '<div class="trx-pf tm"><b>ارسال مدارک تأییدشدهٔ تیم «' + esc(party) + '»</b><small>مدارک، کد و فایل‌ها از «فضای تیم» آمده‌اند. هدف ارسال و گیرنده را بررسی کنید و «ارسال ترانسمیتال» را بزنید؛ وضعیت بررسی پروژه همان‌جا کنار هر سند دیده می‌شود.</small></div>' : '') + (PF && !PF.cd ? '<div class="trx-pf"><b>اصلاحیهٔ ترانسمیتال <span dir="ltr">' + esc(PF.prevNo || '') + '</span></b><small>مدارکی که «نیاز به اصلاح» یا «رد» شده‌اند با ویرایش بعدی آمده‌اند؛ فایل‌های اصلاح‌شده را پیوست کنید. ارسال قبلی و نظرهایش در تاریخچه می‌ماند.</small></div>' : '') + '<div class="trx-top"><span class="ibx-tr"><u>شمارهٔ ترانسمیتال</u><b dir="ltr">' + esc(trNo() || 'TR') + '</b></span>'
-      + '<p>هر مدرک کد خودش را دارد؛ بخش‌های کد به ترتیب کدینگ مرکزی پروژه‌اند و نام فایل‌ها همان کد می‌شود. پس از ارسال، ترانسمیتال در صف بررسی تیم اصلی می‌نشیند و پس از بررسی و تأیید، هر مدرک با نتیجه و نظر بررسی در «اسناد طراحی» ثبت می‌شود.</p></div>'
-      + '<div class="ibx-card trx-m"><div class="ib-form">'
-      +   '<label class="te-f wide"><u>' + enL('موضوع ترانسمیتال', 'Transmittal Subject') + '</u><input type="text" data-ibk="ti" value="' + esc(PF ? PF.ti : '') + '" placeholder="مثلاً ارسال نقشه‌های معماری فاز ۲ — ویرایش ۱" autocomplete="off"></label>'
-      +   '<label class="te-f"><u>' + enL('از طرف', 'From / Originator') + '</u><input type="text" data-ibk="party" value="' + esc(party) + '" data-list="contractPartyList" autocomplete="off"></label>'
-      +   '<label class="te-f"><u>' + enL('گیرنده', 'To') + (R ? ' <small>' + esc(R.pos) + '</small>' : '') + '</u><input type="text" data-ibk="to" data-list="engineerList" value="' + esc(R ? R.to : '') + '" placeholder="خالی = صف بررسی دفتر فنی" autocomplete="off"></label>'
-      +   '<label class="te-f"><u>' + enL('مهلت پاسخ', 'Response Due') + '</u><input type="text" class="date-in" data-ibk="due" autocomplete="off"></label>'
-      +   '<input type="hidden" data-ibk="d" value="' + esc(todayShamsi()) + '"><input type="hidden" data-ibk="poi" value="' + esc(poi) + '">'
-      + '</div><div class="trx-poi" role="radiogroup" aria-label="هدف ارسال"><u>' + enL('هدف ارسال', 'Purpose of Issue') + '</u>' + IB_POI.map(x => '<button type="button" role="radio" aria-checked="' + (x === poi) + '" class="' + (x === poi ? 'on' : '') + '" data-trpoi="' + esc(x) + '"><b>' + esc(x.replace(/\s*\(.*\)$/, '')) + '</b><em dir="ltr">' + esc(POI_EN[x] || '') + '</em></button>').join('') + '</div></div>'
-      + '<div class="trx-docs"><div class="trx-dh"><b>' + enL('فهرست مدارک', 'Document Register') + '</b><small class="trx-cnt"></small><button type="button" class="ib-sv" data-tradd>+ مدرک دیگر</button></div>' + (PF && PF.docs.length ? PF.docs.map((d, i) => trDocHtml(i, party, poi, d)).join('') : trDocHtml(0, party, poi)) + '</div>'
-      + '<div class="ibx-card"><div class="ib-form"><label class="te-f wide"><u>توضیحات (اختیاری)</u><textarea data-ibk="desc" rows="2"></textarea></label></div></div>'
-      + '<div class="trx-bar"><div class="trx-sum"><b class="trx-sn">۱ مدرک · ۰ فایل</b><small>ثبت با وضعیت <i class="trx-st">' + esc(TR_POI[poi] || '') + '</i> در اسناد طراحی و اعلان به بررسی‌کنندگان</small></div><button type="button" class="trx-go" data-trsend="1">' + icon('paper-plane-tilt') + '<span>ارسال ترانسمیتال</span><em dir="ltr">Issue Transmittal</em></button></div></div>';
+    const poi = IB_POI[0], inp = (k, v, ph, x) => '<input type="text" data-ibk="' + k + '" value="' + esc(v || '') + '" placeholder="' + (ph || '') + '" autocomplete="off"' + (x || '') + '>';
+    return frmHtml({key: 'tr', of: PF || {}, cls: 'trx' + (pg ? '' : ' pg in'), title: 'ترانسمیتال', no: trNo() || 'TR',
+      top: PF && PF.cd ? '<p class="frm-nt">مدارک، کد و فایل‌ها از فضای تیم «' + esc(party) + '» آمده‌اند. هدف ارسال و گیرنده را بررسی کنید؛ نتیجهٔ بررسی همان‌جا کنار هر سند دیده می‌شود.</p>'
+        : PF ? '<p class="frm-nt">اصلاحیهٔ ترانسمیتال <b dir="ltr">' + esc(PF.prevNo || '') + '</b>: مدارک برگشتی با ویرایش بعدی آمده‌اند؛ فایل‌های اصلاح‌شده را پیوست کنید. ارسال قبلی و نظرهایش در تاریخچه می‌ماند.</p>' : '',
+      steps: [{t: 'مدارک', h: trDocsHtml(PF && PF.docs.length ? PF.docs.map((d, i) => trDocHtml(i, party, poi, d)) : [trDocHtml(0, party, poi)], 1)},
+        {t: 'گیرنده و هدف', h: '<div class="frm-g">' + frmF(enL('موضوع ترانسمیتال', 'Transmittal Subject'), inp('ti', PF ? PF.ti : '', 'مثلاً ارسال نقشه‌های معماری فاز ۲ — ویرایش ۱'), {w: 1})
+          + frmF(enL('هدف ارسال', 'Purpose of Issue'), '<input type="hidden" data-ibk="poi" value="' + esc(poi) + '">' + frmSeg(IB_POI.map(x => [x, esc(x.replace(/\s*\(.*\)$/, '')) + '<i class="ct" dir="ltr">' + esc(POI_EN[x] || '') + '</i>']), poi, 'data-trpoi'), {w: 1})
+          + frmF(enL('گیرنده', 'To'), inp('to', R ? R.to : '', 'خالی = صف بررسی دفتر فنی', ' data-list="engineerList"'), {s: R ? esc(R.pos) : ''}) + frmF(enL('مهلت پاسخ', 'Response Due'), inp('due', '', 'اختیاری', ' class="date-in"')) + frmF(enL('از طرف', 'From / Originator'), inp('party', party, '', ' data-list="contractPartyList"'), {w: 1})
+          + frmF('توضیحات', '<textarea data-ibk="desc" rows="2" placeholder="اختیاری"></textarea>', {w: 1}) + '<input type="hidden" data-ibk="d" value="' + esc(todayShamsi()) + '"></div>'
+          + '<p class="frm-nt"><b class="trx-sn">۱ مدرک · ۰ فایل</b> با وضعیت «<span class="trx-st">' + esc(TR_POI[poi] || '') + '</span>» در صف بررسی می‌نشیند و پس از تأیید، هر مدرک با کد، نتیجه و نظر خودش در «اسناد طراحی» ثبت می‌شود.</p>'}],
+      foot: (pg ? '<button type="button" class="frm-cx" data-fxx="1">انصراف</button>' : '') + '<button type="button" class="go" data-trsend="1"><span>ارسال ترانسمیتال</span></button>'});
   }
   /* ارسال نقشه همیشه در همان مکاتبات (یک جا) */
   window.trOpen = function(){ try{ ib.kind = 'design'; window.umOpenIb('new', ''); setTimeout(() => { const b = document.querySelector('#ibArea .trx'); if(b) trSeq(b); }, 250); }catch(e){} };
-  window.trOpenPage = function(){ try{ window.fxPageWatch && window.fxPageWatch('tr'); }catch(e){} const m = fxModal('trM', 'ارسال مدارک و نقشه‌ها', 'ترانسمیتال طراحی — جدا از مکاتبات، با کدینگ مرکزی پروژه', trHtml(), true); m.classList.add('tr-page'); setTimeout(() => trSeq(m.querySelector('.trx')), 200); return m; };
+  window.trOpenPage = function(){ try{ window.fxPageWatch && window.fxPageWatch('tr'); }catch(e){} const m = fxModal('trM', 'ارسال مدارک و نقشه‌ها', 'ترانسمیتال طراحی — جدا از مکاتبات، با کدینگ مرکزی پروژه', trHtml(1), true); setTimeout(() => trSeq(m.querySelector('.trx')), 200); return m; };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-tropen]')){ e.preventDefault(); try{ if(typeof um !== 'undefined' && um.mode === 'ib') umIbExit(); }catch(er){} try{ const cm = document.getElementById('chatModal'); if(cm && !cm.hidden && cm.querySelector('[data-tropen]')){  } }catch(er){} window.trOpen(); } });
   /* ردیف‌های هم‌پیشوند در یک ترانسمیتال شمارهٔ تکراری نگیرند: شمارهٔ خودکار پشت سر هم */
   function trSeq(box){ if(!box || !window.dcNextSh) return; const used = new Map();
@@ -54,7 +52,7 @@
       const n0 = parseInt(sh.dataset.ser ? window.dcNextSer(P, sh.dataset.ser) : window.dcNextSh(P), 10) || 1, n = Math.max(n0, (used.get(pre) == null ? -1 : used.get(pre)) + 1), w = window.dcApi.cfg().shW || 4, v = String(n).padStart(w, '0');
       used.set(pre, n); if(sh.value !== v){ sh.value = v; sh.dataset.auto = '1'; sh.dispatchEvent(new Event('input', {bubbles: true})); } });
     let nf = 0; box.querySelectorAll('form.trd').forEach(f => { const c = (f.querySelector('.a-dNo') || {}).value || ''; const h = f.querySelector('.trd-code'); if(h) h.textContent = c || '—'; f.querySelectorAll('.up-field .a-link').forEach(l => { nf += String(l.value || '').split('\n').filter(Boolean).length; }); });
-    const ct = box.querySelector('.trx-cnt'); const sm = toFa(box.querySelectorAll('form.trd').length) + ' مدرک · ' + toFa(nf) + ' فایل'; if(ct) ct.textContent = sm; const sn = box.querySelector('.trx-sn'); if(sn) sn.textContent = sm; }
+    const sm = toFa(box.querySelectorAll('form.trd').length) + ' مدرک · ' + toFa(nf) + ' فایل'; const sn = box.querySelector('.trx-sn'); if(sn) sn.textContent = sm; }
   const trSeqLater = box => { clearTimeout(trSeqLater.t); trSeqLater.t = setTimeout(() => trSeq(box), 140); };
   function trRead(box){
     const o = {}; box.querySelectorAll('[data-ibk]').forEach(x => { let v = x.value.trim(); if(x.dataset.ibk === 'due' || x.dataset.ibk === 'd') v = v ? (normDate(v) || toEn(v)) : ''; o[x.dataset.ibk] = v; });
@@ -121,7 +119,7 @@
     trSeqLater(box); });
   document.addEventListener('change', e => { const t = e.target; if(t.closest && t.closest('.trx')) trSeqLater(t.closest('.trx')); });
   document.addEventListener('click', e => { const t = e.target; if(!t.closest) return; const box = t.closest('.trx'); if(!box) return;
-    const pb = t.closest('[data-trpoi]'); if(pb){ const v = pb.dataset.trpoi; box.querySelectorAll('[data-trpoi]').forEach(b => { const on = b === pb; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); box.querySelector('[data-ibk="poi"]').value = v;
+    const pb = t.closest('[data-trpoi]'); if(pb){ const v = pb.dataset.trpoi; box.querySelectorAll('[data-trpoi]').forEach(b => { const on = b === pb; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); box.querySelector('[data-ibk="poi"]').value = v;
       box.querySelectorAll('form.trd .a-dStatus').forEach(h => { h.value = TR_POI[v] || ''; h.dispatchEvent(new Event('input', {bubbles: true})); }); const hs = box.querySelector('.trx-st'); if(hs) hs.textContent = TR_POI[v] || ''; trSeqLater(box); return; }
     if(t.closest('[data-tradd]')){ const F = box.querySelectorAll('form.trd'), last = F[F.length - 1], wrap = box.querySelector('.trx-docs');
       wrap.insertAdjacentHTML('beforeend', 'cdpj' in box.dataset ? cdDocHtml(F.length, box.dataset.cdpj) : trDocHtml(F.length, (box.querySelector('[data-ibk="party"]') || {}).value || '', (box.querySelector('[data-ibk="poi"]') || {}).value || ''));

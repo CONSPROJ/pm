@@ -92,14 +92,15 @@
   }
   function cfEditHtml(M, lines){
     const B = bud.doc;
-    return '<section class="pc-sec cf-ed">' + (!lines ? '' : '<h4>ویرایش بودجه</h4><div class="cf-lines">' + (B.lines.length ? B.lines : [{}]).map((l, i) => '<div class="cf-l" data-cfl="' + i + '"><input type="text" class="cf-n" value="' + esc(l.n || '') + '" placeholder="خط بودجه (مثلاً سازه)"><input type="text" class="cf-c2" data-list="contractorList" autocomplete="off" value="' + esc(l.ctr || '') + '" placeholder="پیمانکار مربوط (اختیاری)"><input type="text" class="cf-a2 money-in" inputmode="numeric" value="' + esc(l.amt ? toFa(Number(l.amt).toLocaleString('en-US')) : '') + '" placeholder="مبلغ (ریال)"><button type="button" class="wh-x" data-cflrm="' + i + '">' + WH_I.x + '</button></div>').join('')
-      + '<button type="button" class="prf-add" data-cfladd="1">' + WH_I.plus + 'خط دیگر</button></div>')
-      + '<h4>پیش‌بینی پرداخت ماه‌های آینده <small>خالی = برآورد خودکار</small></h4><div class="cf-fc">' + M.filter(m => m.fut).map(m => '<label><u>' + esc(faMonName(m.k)) + '</u><input type="text" class="money-in" inputmode="numeric" data-cffc="' + esc(m.k) + '" value="' + esc(B.fc[m.k] != null && B.fc[m.k] !== '' ? toFa(Number(B.fc[m.k]).toLocaleString('en-US')) : '') + '" placeholder="' + esc(toFa(Math.round(m.f).toLocaleString('en-US'))) + '"></label>').join('') + '</div>'
-      + '<div class="wh-foot"><button type="button" class="mini" data-budedit="0">انصراف</button><button type="button" class="send rf-go" data-budsave="1">ذخیرهٔ بودجه</button></div></section>';
+    const mny = (v, x) => '<input type="text" class="money-in" inputmode="numeric" ' + x + ' value="' + esc(v != null && v !== '' ? toFa(Number(v).toLocaleString('en-US')) : '') + '"';
+    return '<section class="cf-ed">' + frmHtml({key: 'bud', of: B, cls: 'pg in', title: 'ویرایش بودجه', steps: (lines ? [{t: 'خطوط بودجه', h: frmLines({cls: 'k-bud', H: ['خط بودجه', 'پیمانکار مربوط', 'مبلغ (ریال)'], rw: 'data-cfl', rm: 'data-cflrm', add: 'data-cfladd', nm: 'خط', al: 'خط دیگر',
+          R: (B.lines.length ? B.lines : [{}]).map(l => ['<input type="text" class="cf-n" value="' + esc(l.n || '') + '" placeholder="مثلاً سازه">', '<input type="text" class="cf-c2" data-list="contractorList" autocomplete="off" value="' + esc(l.ctr || '') + '" placeholder="اختیاری">', mny(l.amt || '', 'data-cfa="1"') + '>'])})}] : [])
+        .concat([{t: 'پیش‌بینی پرداخت', h: '<p class="frm-nt">پرداخت ماه‌های آینده به ریال؛ خانهٔ خالی یعنی برآورد خودکار.</p><div class="frm-g">' + M.filter(m => m.fut).map(m => frmF(esc(faMonName(m.k)), mny(B.fc[m.k], 'data-cffc="' + esc(m.k) + '"') + ' placeholder="' + esc(toFa(Math.round(m.f).toLocaleString('en-US'))) + '">')).join('') + '</div>'}]),
+      foot: '<button type="button" class="frm-cx" data-budedit="0">انصراف</button><button type="button" class="go" data-budsave="1">ذخیرهٔ بودجه</button>'}) + '</section>';
   }
   function cfReadEdit(box){
     const B = bud.doc;
-    if(box.querySelector('.cf-lines')) B.lines = Array.from(box.querySelectorAll('.cf-l')).map(r => ({n: r.querySelector('.cf-n').value.trim(), ctr: r.querySelector('.cf-c2').value.trim(), amt: rialIn(r.querySelector('.cf-a2').value)})).filter(l => l.n || l.amt);
+    if(box.querySelector('.k-bud')) B.lines = Array.from(box.querySelectorAll('[data-cfl]')).map(r => ({n: r.querySelector('.cf-n').value.trim(), ctr: r.querySelector('.cf-c2').value.trim(), amt: rialIn(r.querySelector('[data-cfa]').value)})).filter(l => l.n || l.amt);
     box.querySelectorAll('[data-cffc]').forEach(i => { const v = i.value.trim(); if(v) B.fc[i.dataset.cffc] = rialIn(v); else delete B.fc[i.dataset.cffc]; });
   }
   document.addEventListener('click', async e => {

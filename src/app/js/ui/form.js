@@ -16,13 +16,14 @@
       + '<button type="button" class="frm-ey" data-frmv="1" title="پیش‌نمایش" aria-label="پیش‌نمایش">' + icon('eye') + '</button>' + (o.foot || '') + '</div></div>';
   }
   /* یک خانه: نام، ورودی (کلاس rq برای خانهٔ لازم)، {rq لازم، s راهنمای کوتاه، w تمام‌عرض، c کلاس بخش} */
-  const frmF = (t, h, o) => '<div class="field' + (o && o.w ? ' frm-wd' : '') + (o && o.c ? ' ' + o.c : '') + '"' + (o && o.rq ? ' data-afrq="rq"' : '') + '><label>' + t + (o && o.rq ? '<i class="af-req" title="لازم">*</i>' : '') + (o && o.s ? '<small>' + o.s + '</small>' : '') + '</label>' + h + '</div>';
+  const frmF = (t, h, o) => '<div class="field' + (o && o.w ? ' frm-wd' : '') + (o && o.c ? ' ' + o.c : '') + '"' + (o && o.rq ? ' data-afrq="' + (o.rq === 1 ? 'rq' : o.rq) + '"' : '') + '><label>' + t + (o && o.rq ? '<i class="af-req" title="لازم">*</i>' : '') + (o && o.s ? '<small>' + o.s + '</small>' : '') + '</label>' + h + '</div>';
   /* انتخاب یکی از چند: L = [[کلید، نام، لحن]]، a = نام ویژگی دکمه، pre = پیشوند مقدار آن */
   const frmSeg = (L, cur, a, pre) => '<div class="frs">' + L.map(x => '<button type="button" ' + a + '="' + esc((pre || '') + x[0]) + '"' + (x[2] ? ' data-tn="' + x[2] + '"' : '') + (String(x[0]) === String(cur) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + '</button>').join('') + '</div>';
   const frmCk = (a, on, t, nm) => '<label class="frm-ck" data-frmr="' + (nm || t) + '"><input type="checkbox" ' + a + (on ? ' checked' : '') + '><span>' + t + '</span></label>';
   /* ردیف اقلام: دسکتاپ جدول، گوشی کارت. o = {cls ستون‌ها, H نام ستون‌ها, R ردیف‌ها [خانه‌ها], rw ویژگی ردیف, rm ویژگی حذف, add ویژگی «قلم دیگر», rq کلاس خانهٔ لازم ردیف اول، nm نام هر ردیف، al نوشتهٔ افزودن} */
+  const frmLine = (o, c, i) => '<div class="frl-r" ' + o.rw + '="' + i + '" data-frmr="' + (o.nm || 'قلم') + ' ' + toFa(i + 1) + '"' + (!i && o.rq ? ' data-afrq="' + o.rq + '"' : '') + '><i class="frl-n">' + toFa(i + 1) + '</i>' + c.map((h, k) => '<label class="frl-c"><u>' + o.H[k] + '</u>' + h + '</label>').join('') + '<button type="button" class="frl-x" ' + o.rm + '="' + i + '" title="حذف" aria-label="حذف ' + (o.nm || 'قلم') + ' ' + toFa(i + 1) + '">' + icon('x') + '</button></div>';
   const frmLines = o => '<div class="frl ' + o.cls + '"><div class="frl-h" aria-hidden="true"><span></span>' + o.H.map(h => '<span>' + h + '</span>').join('') + '<span></span></div>'
-    + o.R.map((c, i) => '<div class="frl-r" ' + o.rw + '="' + i + '" data-frmr="' + (o.nm || 'قلم') + ' ' + toFa(i + 1) + '"' + (!i && o.rq ? ' data-afrq="' + o.rq + '"' : '') + '><i class="frl-n">' + toFa(i + 1) + '</i>' + c.map((h, k) => '<label class="frl-c"><u>' + o.H[k] + '</u>' + h + '</label>').join('') + '<button type="button" class="frl-x" ' + o.rm + '="' + i + '" title="حذف" aria-label="حذف ' + (o.nm || 'قلم') + ' ' + toFa(i + 1) + '">' + icon('x') + '</button></div>').join('') + '</div>'
+    + o.R.map((c, i) => frmLine(o, c, i)).join('') + '</div>'
     + '<button type="button" class="frm-add" ' + o.add + '="1">' + icon('plus') + (o.al || 'قلم دیگر') + '</button>';
   const frmPs = F => Array.from(F.querySelectorAll(':scope > .frm-b > .frm-p'));
   const frmOff = el => { for(let n = el; n && !n.matches('.frm-p'); n = n.parentElement) if(n.hidden || getComputedStyle(n).display === 'none') return true; return false; };

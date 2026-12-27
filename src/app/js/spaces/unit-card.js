@@ -26,11 +26,9 @@
   }
   function spTypeForm(n, o){
     const ed = spCanE(), ro = ed ? '' : ' readonly';
-    let h = '<div class="spt-f" data-sptf="' + esc(n) + '"><div class="wh-g"><label class="te-f"><u>نام تیپ</u><input type="text" data-sptk="n" value="' + esc(n) + '" placeholder="مثلاً تیپ A"' + ro + '></label>'
-      + '<label class="te-f"><u>نوع واحد</u><input type="text" data-sptk="ty" data-list="spTyList" value="' + esc(o.ty || '') + '" placeholder="مثلاً دو خوابه"' + ro + '></label>'
-      + '<label class="te-f"><u>متراژ (m²)</u><input type="text" inputmode="decimal" data-sptk="area" value="' + esc(o.area ? toFa(o.area) : '') + '"' + ro + '></label></div>'
-      + '<div class="te-f"><u>اجزای واحد</u>' + spTagsHtml('tparts', o.parts || [], ed, 'spSubList', 'مثلاً سرویس بهداشتی') + '</div>';
-    if(ed) h += '<div class="wh-foot">' + (n ? '<button type="button" class="mini dng" data-sptdel="' + esc(n) + '">حذف تیپ</button>' : '<button type="button" class="mini" data-sptop="">انصراف</button>') + '<button type="button" class="send rf-go" data-sptsave="1">ثبت تیپ</button></div>';
+    let h = '<div class="spt-f" data-sptf="' + esc(n) + '">' + frmHtml({key: 'spt', of: o, hd: 0, cls: 'pg in', title: n || 'تیپ تازه', steps: [{t: 'تیپ', h: '<div class="frm-g">' + frmF('نام تیپ', '<input type="text" data-sptk="n" value="' + esc(n) + '" placeholder="مثلاً تیپ A"' + ro + '>', {w: 1}) + frmF('نوع واحد', '<input type="text" data-sptk="ty" data-list="spTyList" value="' + esc(o.ty || '') + '" placeholder="مثلاً دو خوابه"' + ro + '>') + frmF('متراژ (m²)', '<input type="text" inputmode="decimal" data-sptk="area" value="' + esc(o.area ? toFa(o.area) : '') + '"' + ro + '>')
+      + frmF('اجزای واحد', spTagsHtml('tparts', o.parts || [], ed, 'spSubList', 'مثلاً سرویس بهداشتی'), {w: 1}) + '</div>'}],
+      foot: ed ? (n ? '<button type="button" class="frm-rm" data-sptdel="' + esc(n) + '">حذف تیپ</button>' : '<button type="button" class="frm-cx" data-sptop="">انصراف</button>') + '<button type="button" class="go" data-sptsave="1">ثبت تیپ</button>' : ''});
     if(n && ed){
       /* اعمال گروهی: انتخاب واحدها، طبقه‌به‌طبقه */
       h += '<div class="spt-b"><div class="sp-sh">اعمال روی واحدها <em>' + toFa(spt.sel.size) + ' انتخاب‌شده</em></div><div class="spt-fl">'
