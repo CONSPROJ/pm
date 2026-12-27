@@ -13,7 +13,7 @@ async function login(b, bad){
     return t ? r.fallback() : J(r, []); });
   await p.goto(URL_); await p.waitForTimeout(3500); await p.fill('#authSearch', 'صدری'); await p.waitForTimeout(1200);
   const L = await p.$$eval('#userList .user-btn:not(.hide)', A => A.map(x => x.dataset.user)); if(L.join() !== U){ bad.push('ورود: نام پیدا نشد ' + L); return; }
-  await p.press('#authSearch', 'Enter'); await p.waitForTimeout(300); await p.fill('#userPassInput', 'abcd1234'); await p.click('#userPassGo'); await p.waitForTimeout(6000);
+  await p.press('#authSearch', 'Enter'); await p.waitForTimeout(300); await p.fill('#userPassInput', 'abcd1234'); await p.click('#userPassGo'); await p.waitForFunction(() => document.getElementById('userModal').hidden && (window.__peopleAll || []).length > 1, null, {timeout: 25000}).catch(() => {});   /* تا آمدن فهرست، نه زمان ثابت؛ شرط خط بعد همان است */
   const s = await p.evaluate(() => [document.getElementById('userModal').hidden, localStorage.getItem('siteLogM.user.v1'), (window.__peopleAll || []).length]); if(!s[0] || s[1] !== U || s[2] < 2) bad.push('ورود: پس از ورود ' + s); }
 const INIT = () => { localStorage.setItem('siteLogM.user.v1', 'آقای کاوه رستمی'); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); localStorage.setItem('siteLogM.a2hs.v1', '1');
   const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return String(k).indexOf('siteLogM.tour.v1:') === 0 ? '1' : g.call(this, k); };

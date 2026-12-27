@@ -120,7 +120,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
         const wait = f => new Promise(z => { let n = 0; const t = setInterval(() => { const v = f(); if(v || ++n > 25){ clearInterval(t); z(v); } }, 200); });
         const o = {}, n = apvCount(); switchTab('home'); await wait(() => document.querySelector('#homeView .hmt-kb'));
         o.home = await wait(() => { tqCtx.I = null; return tqGet().filter(x => x.lane === 'act' && x.tab === 'apv').length === apvCount(); });
-        switchTab('tasks'); wsSet(''); o.desk = await wait(() => { const b = document.querySelector('#wsList .wh2-n[data-ws="apv"] b'); return apvCount() ? b && +toEn(b.textContent) === apvCount() : !b; }); o.n = n;
+        switchTab('tasks'); wsSet(''); o.desk = await wait(() => { const N = apvCount(), h = document.querySelector('#wsList .wh2-n[data-ws="apv"] b'), t = document.querySelector('#wsList .ws-mt[data-ws="apv"] > em'), ok = b => N ? b && +toEn(b.textContent) === N : !b; return ok(t) && (innerWidth <= 640 ? !h : ok(h)); });   /* کاشی بخش همیشه عدد دارد؛ سربرگ فقط در دسکتاپ (بالای صفحه‌های گوشی آمار ندارد) */ o.n = n;
         o.nib = !document.querySelector('#wsList .wh2-n[data-ws="ib"]') || !apvItems().some(g => g.k === 'ib');
         const P = pjCur(), st = P.status, ph = window.__pjPhase; window.__pjPhase = ''; P.status = 'اسکلت'; o.ph1 = window.pjPhaseLabel(); P.status = 'طراحی تفصیلی و اجرایی (فاز ۲)'; o.ph2 = window.pjPhaseLabel(); P.status = st; window.__pjPhase = ph;
         h3Open('kart', 'leave', 'مرخصی'); await wait(() => document.querySelector('.lv-send[data-sb]')); const f = document.querySelector('.lv-form'); o.lv = !!f && getComputedStyle(f).display === 'block'; return o; });

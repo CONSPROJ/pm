@@ -44,7 +44,7 @@
   const hmbAt = (x, i) => x.go ? ' data-hmbo="' + i + '"' : ' ' + (x.attr || '');
   const hmbSn = n => String(n || '').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').replace(/^شرکت\s+/, '');
   const hmbKd = x => '<span class="hmt-kd ' + hcOf(x.sk) + '">' + secI(x.sk) + esc(x.kl) + '</span>';
-  const hmbDu = x => x.due ? '<em class="hmt-du ' + x.due.c + '">' + x.due.t + '</em>' : '';
+  const hmbDu = x => x.due ? '<em class="hmt-du ' + x.due.c + '">' + esc(x.due.t) + '</em>' : '';
   const hmbNudge = x => { const p = x.rk.split(':'), k = p.shift(); return x.hold && !/^(کارفرما|دفتر فنی|مشاور)/.test(x.hold) ? '<button type="button" class="hmt-b h" data-nudge-to="' + esc(x.hold) + '" data-nudge-kind="' + esc(k) + '" data-nudge-id="' + esc(p.join(':')) + '" data-nudge-title="' + x.t + '">یادآوری</button>' : ''; };
   /* کار اصلی هر کارت: اولین کارت «نوبت شما» همیشه پیدا، بقیه با رفتن موس روی کارت (گوشی: همیشه) */
   function hmbAct(x, ln, i, first){
