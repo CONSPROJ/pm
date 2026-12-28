@@ -65,7 +65,7 @@
     'task.seeMgr': 'tasks:3', 'task.watchAll': 'tasks:3', 'task.blockAdmin': 'tasks:3', 'task.bulk': 'tasks:3', 'review.tickAny': 'tasks:3', 'team.progress': 'tasks:3',
     'team.all': 'tasks:3', 'deck.all': 'tasks:3', 'deck.editAny': 'tasks:3', 'deck.allFirst': 'tasks:3', 'sch.import': 'tasks:3', 'fc.edit': 'tasks:3',
     'notif.task': 'tasks:3', 'notif.taskDone': 'tasks:3', 'gen.edit': 'tasks:3',
-    'tab.write': 'site:2', 'write.daily': 'site:2', 'rep.time': 'site:1', 'rep.week': 'site:1', 'rep.month': 'site:1', 'rep.editAny': 'site:3', 'notif.missing': 'site:3', 'rpt.config': 'site:3',
+    'tab.write': 'site:2', 'write.daily': 'site:2', 'rep.time': 'site:1', 'rep.week': 'site:1', 'rep.month': 'site:1', 'reg.tmp': 'site:2', 'rep.editAny': 'site:3', 'notif.missing': 'site:3', 'rpt.config': 'site:3',
     'rep.crew': 'crew:1', 'rep.hr': 'crew:1', 'att.view': 'crew:1', 'write.crew': 'crew:2', 'crew.boss': 'crew:3', 'crew.manage': 'crew:3', 'crew.editAny': 'crew:3', 'crew.instant': 'crew:3',
     'fine.approve': 'crew:3', 'notif.fine': 'crew:3', 'att.rec': 'crew:3', 'att.ppl': 'crew:3', 'att.edit': 'crew:3', 'leave.approve': 'crew:3',
     'tab.admin': 'docs:1', 'doc.letter': 'docs:1', 'doc.minute': 'docs:1', 'write.adm': 'docs:2', 'write.own': 'docs:2', 'doc.mk': 'docs:2',

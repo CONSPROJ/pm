@@ -4,7 +4,7 @@
      secI(k)، secT(k)، secC(k)  نشان، قاب و رنگ هر بخش از روی کلیدش؛ رنگ هر بخش همیشه رنگ دستهٔ آن است (CATS) */
   /* نشان هر بخش (کلید میز کار، نوع سند، گزارش‌ها با «v:») */
   const SEC_I = {
-    tasks: 'list-checks', crew: 'hard-hat', wrk: 'users', att: 'clock', hse: 'shield-warning', ptw: 'shield-check', iss: 'warning', qc: 'clipboard-check', itp: 'clipboard-list', con: 'cube',
+    tasks: 'list-checks', crew: 'hard-hat', wrk: 'users', att: 'clock', hse: 'shield-warning', ptw: 'shield-check', iss: 'warning', qc: 'clipboard-check', itp: 'clipboard-list', con: 'cube', tmp: 'thermometer-simple',
     prc: 'package', wh: 'warehouse', mrc: 'truck', rcn: 'chart-rise', mc: 'excavator', mnt: 'wrench', rfi: 'question', trn: 'paper-plane-tilt', smt: 'file-check', mdr: 'files', cad: 'floor-plan', cut: 'cut-sheet',
     sch: 'chart-gantt', la: 'list-checks', fc: 'chart-bar', rsk: 'warning', dly: 'cloud-rain', mtg: 'user-group', pgp: 'chart-bar', pln: 'map-spot', gl: 'image', sp: 'building', hov: 'house-check', myu: 'building',
     cc: 'wallet', co: 'files-plus', qt: 'ruler', rc: 'money', kpi: 'gauge', vnd: 'star', wkr: 'newspaper', pf: 'squares-plus', ib: 'tray', apv: 'check-square', org: 'tree-structure', team: 'users', leave: 'paper-plane-tilt', ctr: 'folder-user', disc: 'shapes',
@@ -15,7 +15,7 @@
   /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (vg…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
   const CATS = {
     fol: ['violet', 'bell', 'alert rem fine'],
-    fld: ['blue', 'hard-hat-lamp', 'dly apv tasks crew wrk gl iss'],
+    fld: ['blue', 'hard-hat-lamp', 'dly apv tasks crew wrk tmp gl iss'],
     pln: ['indigo', 'calendar-dots', 'pgp sch la fc rsk mtg'],
     qhs: ['green', 'shield-check', 'qc itp con hse ptw'],
     eng: ['teal', 'drafting', 'disc trn mdr rfi smt cad cut'],

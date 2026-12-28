@@ -26,6 +26,7 @@
     {k:'mdr', t:'MDR مدارک طراحی', s:'فهرست اصلی مدارک: برنامه و واقعی، کد پاسخ، تأخیر، پیشرفت و منحنی S', ok:() => { try{ return docKindOk('design'); }catch(e){ return false; } }, go:() => mdrOpen()},
     {k:'rsk', t:'ریسک‌ها', s:'شناسایی، امتیاز احتمال × اثر و اقدام کاهشی', ok:() => regCan('reg.rsk'), go:() => regOpen('rsk')},
     {k:'dly', t:'هوا و تأخیرات', s:'پیش‌بینی و تاریخچهٔ هوا، روزهای توقف و علت تأخیر', ok:() => regCan('reg.dly') || regCan('reg.dly.ok'), go:() => regOpen('dly')},
+    {k:'tmp', t:'ثبت دما', s:'دمای هر طبقه و محل با عکس، حد مجاز و روند', ok:() => regCan('reg.tmp') || regCan('reg.qc.ok'), go:() => regOpen('tmp')},
     {k:'cc', t:'بودجه', s:'بودجهٔ هر کد، تعهدات و هزینهٔ واقعی', ok:() => regCan('reg.cc'), go:() => regOpen('cc')},
     {k:'mnt', inside:'mc', t:'تعمیرات ماشین‌آلات', s:'سرویس دوره‌ای، تعمیر، بازرسی و سررسید', ok:() => regCan('reg.mnt'), go:() => regOpen('mnt')},
     {k:'vnd', t:'ارزیابی پیمانکاران', s:'امتیاز کیفیت، زمان، ایمنی و همکاری', ok:() => regCan('reg.vnd'), go:() => regOpen('vnd')},
@@ -307,7 +308,7 @@
   const RX_ALLK = () => WS_MODS.map(x => x.k);
   const RX_DEF = {
     site: () => RX_ALLK().filter(k => ['pf', 'cc', 'fc', 'vnd', 'wkr', 'rsk'].indexOf(k) === -1),
-    core: () => ['tasks', 'iss', 'la', 'apv', 'crew', 'wrk', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'sch', 'mtg', 'gl', 'leave', 'team', 'cad', 'org', 'qc', 'hse', 'itp', 'con', 'ptw', 'mrc', 'dly'],
+    core: () => ['tasks', 'iss', 'la', 'apv', 'crew', 'wrk', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'sch', 'mtg', 'gl', 'leave', 'team', 'cad', 'org', 'qc', 'hse', 'itp', 'con', 'ptw', 'mrc', 'dly', 'tmp'],
     cons: () => ['tasks', 'apv', 'ib', 'trn', 'rfi', 'smt', 'mdr', 'itp', 'sch', 'mtg', 'cad', 'gl', 'leave'],
     ctr: () => ['tasks', 'apv', 'ib', 'rfi', 'smt', 'ptw', 'mrc', 'qt', 'sch', 'mtg', 'gl', 'leave'],
     emp: () => ['apv', 'tasks', 'ib', 'rc', 'wkr', 'kpi', 'fc', 'pf', 'sch', 'mdr', 'rsk', 'mtg', 'gl']};

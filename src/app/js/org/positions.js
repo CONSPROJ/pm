@@ -48,7 +48,7 @@
     ['مدیریت و هماهنگی', [
       ['هماهنگ‌کنندهٔ پروژه', 'pm', 'مدیریت', 'مدیریت پروژه', ['task.general', 'task.add', 'task.edit', 'rep.show', 'rep.pc', 'deck.all', 'mgr.critical', 'inbox.review', 'tab.admin', 'rep.adm', 'doc.letter', 'doc.minute', 'team.progress']],
       ['جانشین مدیر پروژه', 'pm', 'مدیریت', 'مدیریت پروژه', ['deck.all', 'deck.manager', 'mgr.critical', 'alert.all', 'task.general', 'task.approve', 'task.add', 'task.edit', 'leave.approve', 'co.view', 'rep.show', 'rep.pc', 'rep.adm', 'tab.admin', 'team.progress', 'team.all']],
-      ['هماهنگ‌کنندهٔ اجرا', 'pm', 'اجرا', 'سرپرست کارگاه', ['write.daily', 'write.crew', 'task.add', 'task.edit', 'rep.time', 'rep.hr', 'qc.request', 'wh.request', 'team.progress']],
+      ['هماهنگ‌کنندهٔ اجرا', 'pm', 'اجرا', 'سرپرست کارگاه', ['write.daily', 'reg.tmp', 'write.crew', 'task.add', 'task.edit', 'rep.time', 'rep.hr', 'qc.request', 'wh.request', 'team.progress']],
       ['هماهنگ‌کنندهٔ پیمانکاران', 'pm', 'اجرا', 'سرپرست کارگاه', ['write.daily', 'ctr.contact', 'rep.hr', 'rep.time', 'task.add', 'co.view']],
       ['هماهنگ‌کنندهٔ BIM و تداخلات', 'pm', 'دفتر فنی', 'مسئول دفتر فنی', ['tab.admin', 'write.adm', 'rep.adm', 'doc.design', 'doc.design.all', 'reg.rfi', 'reg.smt', 'reg.trn']],
       ['دبیرخانه و کنترل مکاتبات', 'pm', 'اداری', 'مسئول دفتر فنی', ['tab.admin', 'write.adm', 'rep.adm', 'doc.letter', 'doc.minute', 'inbox.review', 'reg.trn']]]],
@@ -91,7 +91,7 @@
       ['ناظر تأسیسات', 'cons', 'نظارت', 'ناظر مقیم مشاور', ['qc.inspect', 'rep.qc', 'reg.qc.ok']]]],
     ['پیمانکار و مالک', [
       ['مدیر پروژهٔ پیمانکار', 'ctr', 'پیمانکار', 'نمایندهٔ پیمانکار', ['qc.request', 'reg.rfi', 'reg.smt', 'reg.itp', 'co.write']],
-      ['سرپرست پیمانکار', 'ctr', 'پیمانکار', 'مدیر پروژهٔ پیمانکار', ['write.daily', 'qc.request', 'reg.ptw']],
+      ['سرپرست پیمانکار', 'ctr', 'پیمانکار', 'مدیر پروژهٔ پیمانکار', ['write.daily', 'reg.tmp', 'qc.request', 'reg.ptw']],
       ['ایمنی پیمانکار', 'ctr', 'HSE', 'مدیر پروژهٔ پیمانکار', ['write.hse', 'reg.ptw']],
       ['نمایندهٔ مالک', 'own', 'مالکیت', 'مالک / سرمایه‌گذار', ['rep.show', 'rep.pc', 'sp.view', 'sp.sale']]]]];
   window.ogLibAll = () => OG_LIB.reduce((a, [g, L]) => a.concat(L.map(x => x[0])), []);

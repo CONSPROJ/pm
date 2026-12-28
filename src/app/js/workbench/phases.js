@@ -4,7 +4,7 @@
      lead دستهٔ اول میز کار · see  بخشی که فقط در این مرحله به نمای سادهٔ یک گروه اضافه می‌شود
      top  آنچه هر گروه (کلیدهای RX_ROLES) اول می‌بیند؛ «پرکاربردها»، «ثبت تازه» و پیش‌نمایش همه از همین می‌خوانند.
      مرحله هیچ‌وقت دسترسی نمی‌دهد و نمی‌گیرد، بخشی که داده دارد خودبه‌خود خاموش نمی‌شود، و انتخاب مدیر همیشه مقدم است. */
-  const PH_SITE = ['pln', 'crew', 'wrk', 'hse', 'prc', 'wh', 'qc', 'mc', 'ptw', 'mrc', 'itp', 'dly', 'mnt', 'vnd', 'rcn', 'hov', 'cut', 'con', 'la', 'leave'];
+  const PH_SITE = ['pln', 'crew', 'wrk', 'hse', 'prc', 'wh', 'qc', 'mc', 'ptw', 'mrc', 'itp', 'dly', 'mnt', 'vnd', 'rcn', 'hov', 'cut', 'con', 'tmp', 'la', 'leave'];
   const PH_WORK = {pm: ['tasks', 'crew', 'wrk', 'apv', 'prc', 'ctr'], core: ['tasks', 'crew', 'wrk', 'apv', 'qc', 'ib'], site: ['crew', 'wrk', 'tasks', 'apv', 'prc', 'hse'],
     emp: ['apv', 'rc', 'wkr', 'sch', 'ib', 'mtg'], cons: ['tasks', 'apv', 'rfi', 'smt', 'itp', 'ib'], ctr: ['tasks', 'apv', 'ib', 'smt', 'rfi', 'sch']};
   const PH_SC = [
@@ -34,7 +34,7 @@
   const phInit = (k, mods) => { const P = phOf(k), mine = new Set(Object.keys(mods || {}).filter(m => mods[m]).map(modWsK)); return P ? Array.from(new Set(P.off.concat(MOD_OPT.filter(x => P.on.indexOf(x) === -1)))).filter(x => !mine.has(x)) : []; };
 
   /* ---- آیا بخش داده دارد؟ هر بخش: نوع رکوردش در lists، یا یک خواندن کامل ---- */
-  const phData = () => { const R = k => REGS[k] && REGS[k].kind; return {ptw: R('ptw'), mrc: R('mrc'), rcn: R('mrc'), rfi: R('rfi'), smt: R('smt'), itp: R('itp'), rsk: R('rsk'), dly: R('dly'), cc: R('cc'), vnd: R('vnd'), hov: R('hov'), mnt: R('mnt'), con: R('con'),
+  const phData = () => { const R = k => REGS[k] && REGS[k].kind; return {ptw: R('ptw'), mrc: R('mrc'), rcn: R('mrc'), rfi: R('rfi'), smt: R('smt'), itp: R('itp'), rsk: R('rsk'), dly: R('dly'), cc: R('cc'), vnd: R('vnd'), hov: R('hov'), mnt: R('mnt'), con: R('con'), tmp: R('tmp'),
     hse: HSE_KIND, prc: PR_KIND, wh: WH_MOVE_KIND, qc: [QC_IR_KIND, QC_NCR_KIND], mc: MC_KIND, co: CO_KIND, leave: LEAVE_KIND, qt: [MQ_B, MQ_E], sp: [SP_ZONE_KIND, SP_UNIT_KIND], pln: [FX_PIN, FX_SNAG], crew: 'activities?select=id', wrk: 'worker_daily?select=id'}; };
   const phHas = new Set();     /* بخشی که یک بار داده داشت دوباره پرسیده نمی‌شود */
   /* از میان keys آن‌هایی که در این پروژه داده دارند؛ null یعنی معلوم نشد */

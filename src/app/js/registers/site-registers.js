@@ -60,6 +60,15 @@
       /* اصلاح نتیجه یا رده در فرم، وضعیت را هم از نو می‌سنجد */
       calc: (o, p) => { ['7', '28'].forEach(k => { if(rgNum(o['r' + k]) !== rgNum(p['r' + k])) o['s' + k] = ''; }); const s = conRes(o, rgNum(o.r28)); return o.st === 'fix' && s === 'low' ? 'fix' : s; },
       apv: {st: ['cure', 't7', 'low'], ok: () => regCanQc(), skip: x => regEval('con', x).g !== 'act', s: o => o.st === 'low' ? 'زیر رده؛ تصمیم لازم است' : 'آزمایش ' + toFa(conNext(o)) + ' روزه', hot: o => o.st === 'low'}},
+    tmp: {kind: 'ثبت دما', t: 'ثبت دما', sub: 'دمای هر طبقه و محل با عکس، در برابر حد مجاز؛ روند هر محل و اقدام برای دمای خارج از حد', pre: 'T',
+      f: [{k: 'fl', t: 'طبقه', type: 'floor', get req(){ return BUILDING.length ? 1 : 0; }}, {k: 'z', t: 'محل در طبقه', type: 'text', req: 1, list: 'rgTmpZ', ph: () => 'مثلاً لابی یا موتورخانه'}, {k: 'sj', t: 'دمای چه چیزی', type: 'chips', opts: () => TMP_SJ.map(x => x[0]), req: 1},
+        {k: 'v', t: 'دما (سانتی‌گراد)', type: 'num', req: 1, neg: 1, fmt: tmpD, ph: () => '۲۴٫۵', sc: tmpSc}, {k: 'ph', t: 'عکس دماسنج یا محل', type: 'photo', top: 1, get req(){ return pmRule('tmpPhoto', true) ? 1 : 0; }}, {k: 'date', t: 'تاریخ', type: 'date', req: 1}, {k: 'tm', t: 'ساعت', type: 'time'},
+        {k: 'rgt', t: 'محدودهٔ مجاز', type: 'text', ro: 1}, {k: 'rh', t: 'رطوبت هوا (٪)', type: 'num'}, {k: 'ev', t: 'ثبت بعدی همین محل', type: 'chips', opts: () => ['یک بار'].concat(Object.keys(TMP_EV))}, {k: 'ctr', t: 'پیمانکار', type: 'ctr'},
+        {k: 'lo', t: 'حد پایین همین محل', type: 'num', neg: 1, x: 1, ph: () => 'طبق قوانین سامانه'}, {k: 'hi', t: 'حد بالای همین محل', type: 'num', neg: 1, x: 1, ph: () => 'طبق قوانین سامانه'}, {k: 'note', t: 'توضیح', type: 'area', w: 2}, {k: 'fix', t: 'اقدام انجام‌شده', type: 'text', late: 1}],
+      st: [['ok', 'در محدوده', 'ok'], ['lo', 'کمتر از حد', 'bad'], ['hi', 'بیشتر از حد', 'bad'], ['fix', 'رسیدگی شد', 'off'], ['rec', 'بدون حد مجاز', 'off']], next: {lo: ['fix'], hi: ['fix']}, may: () => regCan('reg.tmp') || regCanQc(), canNew: () => regCan('reg.tmp'), edAny: 1, delAny: 1, edBy: () => regCanQc(),
+      sort: (a, b) => tmpAsc(b.o, a.o), blank: () => ({tm: attNow()}), chk: tmpChk, first: o => tmpSt(+o.v, o.b), calc: (o, p) => { const s = tmpSt(+o.v, o.b); return p.st === 'fix' && (s === 'lo' || s === 'hi') ? 'fix' : s; },
+      warn: o => o.st === 'lo' || o.st === 'hi' ? tmpOff(o) : tmpDue(o) && rgLate(tmpDue(o)) >= 0 ? 'نوبت ثبت دوبارهٔ این محل رسیده' : '', open: () => { tmpAll = false; }, click: t => t.closest('[data-tmxall]') ? (tmpAll = true, regPaint(), true) : false, empty: 'طبقه، محل و دما را با عکس دماسنج ثبت کنید؛ از ثبت دوم به بعد نمودار همان محل ساخته می‌شود و دمای خارج از حد جدا نشان داده می‌شود.',
+      apv: {st: ['lo', 'hi'], ok: () => regCanQc(), s: o => tmpOff(o), hot: () => true}},
     rfi: {kind: 'درخواست اطلاعات فنی', t: 'درخواست اطلاعات فنی (RFI)', sub: 'سؤال فنی از مشاور و طراح با مهلت پاسخ؛ پاسخ، اثر بر زمان و هزینه و سابقه', pre: 'RFI',
       f: [{k: 'item', t: 'موضوع', type: 'text', req: 1, w: 2}, {k: 'disc', t: 'رشته', type: 'disc', req: 1}, {k: 'fl', t: 'طبقه / محل', type: 'floor'}, {k: 'ctr', t: 'درخواست‌دهنده (پیمانکار)', type: 'ctr'},
         {k: 'to', t: 'ارجاع به (مشاور / طراح)', type: 'text', req: 1}, {k: 'due', t: 'مهلت پاسخ', type: 'date', req: 1}, {k: 'desc', t: 'شرح سؤال', type: 'area', req: 1, w: 2}, {k: 'ref', t: 'نقشه / مدرک مرجع', type: 'text'},
@@ -209,13 +218,15 @@
     if(F.type === 'att') return f(mnAttPickerHtml(mnAttSplit(v)), 'mn-att', 1).replace('<div ', '<div data-rgatt="' + F.k + '" ');
     if(F.type === 'bool') return '<div class="rg-f frm-wd">' + frmCk('data-rgf="' + F.k + '"', v, F.t) + '</div>';
     if(F.type === 'checks'){ const L = F.opts(o), C = v || {}; return '<div class="field rg-f frm-wd rg-chk" data-frmr="' + esc(F.t) + '">' + (L.length ? '<div class="rg-cl">' + L.map(x => '<label class="' + (C[x] ? 'on' : '') + '"><input type="checkbox" data-rgck="' + esc(x) + '"' + (C[x] ? ' checked' : '') + '><i></i><span>' + esc(x) + '</span></label>').join('') + '</div>' : '<p class="frm-nt">اول نوع کار را در مرحلهٔ یک انتخاب کنید.</p>') + '</div>'; }
-    if(F.type === 'photo') return f('<div class="rg-pc">' + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + '<button type="button" data-rgph="' + F.k + '">' + icon(v ? 'arrows-clockwise' : 'image') + '<span>' + (v ? 'عوض کردن' : 'انتخاب عکس یا فایل') + '</span></button></div>', 'rg-ph');
+    if(F.type === 'photo') return f((F.req ? hid(v) : '') + '<div class="rg-pc">' + (v ? '<img data-fximg="' + esc(v) + '" alt="">' : '') + '<button type="button" data-rgph="' + F.k + '">' + icon(v ? 'arrows-clockwise' : 'image') + '<span>' + (v ? 'عوض کردن' : 'انتخاب عکس یا فایل') + '</span></button></div>', 'rg-ph');
     if(F.type === 'sign') return f(v ? '<img data-fximg="' + esc(v) + '" alt="" class="rg-sgi">' : '<canvas class="rg-pad" data-rgsg="' + F.k + '" width="520" height="160"></canvas><span class="rg-sgt"><small>با انگشت یا موس امضا کنید</small><button type="button" data-rgsgc="' + F.k + '">پاک کردن</button></span>', 'rg-sg');
-    const ty = F.type === 'date' ? ' placeholder="۱۴۰۵/۰۸/۱۵"' : (F.type === 'num' ? ' inputmode="decimal"' : '') + ' placeholder="' + esc(F.ph && F.ph(o) || (F.req ? '' : 'اختیاری')) + '"';
+    const ty = F.type === 'date' ? ' placeholder="۱۴۰۵/۰۸/۱۵"' : (F.type === 'num' ? ' inputmode="decimal"' : '') + ' placeholder="' + esc(F.ph && F.ph(o) || (F.req ? '' : 'اختیاری')) + '"' + (F.neg ? ' dir="ltr"' : '');
     const lst = F.type === 'ctr' ? ' list="contractorList"' : F.type === 'prc' ? ' list="rgPrList"' : F.list ? ' list="' + F.list + '"' : '';
     /* مهلت‌ها با یک لمس: فردا، سه روز، یک هفته، یک ماه */
     const dq = F.type === 'date' && /^(due|nx|to)$/.test(F.k) ? '<span class="rv-dq">' + (F.k === 'nx' ? [[30, 'یک ماه'], [90, 'سه ماه'], [180, 'شش ماه']] : F.k === 'to' ? [[0, 'امروز'], [1, 'فردا'], [7, 'یک هفته']] : [[3, '۳ روز'], [7, 'یک هفته'], [14, 'دو هفته']]).map(([n, t]) => '<button type="button" data-rgdq="' + n + '">' + t + '</button>').join('') + '</span>' : '';
-    return f('<input type="text" autocomplete="off" ' + da + ty + lst + ' value="' + esc(F.type === 'date' || F.type === 'num' ? toFa(v) : v) + '">' + dq);
+    if(F.type === 'time') return f('<input type="time" ' + da + ' value="' + esc(v) + '">');
+    const inp = '<input type="text" autocomplete="off" ' + da + ty + lst + ' value="' + esc(F.type === 'date' ? toFa(v) : F.type === 'num' ? toFa(v).replace('.', '٫').replace('-', '−') : v) + '">';
+    return f(inp + (F.neg ? '<button type="button" data-rgneg title="دمای زیر صفر" aria-label="دمای زیر صفر">−</button>' : '') + dq + (F.sc ? F.sc(o) : ''), F.neg ? 'rg-ngf' : '');
   }
   const rgScoreHtml = o => { const n = regScore(o), c = n ? rgSev(n) : ''; return '<p class="rv-sc ' + c + '">' + (n ? 'امتیاز ' + toFa(n) + ' از ۲۵ — ریسک ' + RG_SEV[c] : 'با انتخاب احتمال و اثر، امتیاز حساب می‌شود') + '</p>'; };
   function regRead(m, o){
@@ -226,7 +237,7 @@
       const el = m.querySelector('[data-rgf="' + F.k + '"]'); if(!el) return;
       if(F.type === 'docs'){ try{ o[F.k] = JSON.parse(el.value || '[]') || []; }catch(e){ o[F.k] = []; } return; }
       if(F.type === 'bool'){ o[F.k] = el.checked ? 1 : 0; return; }
-      let v = String(el.value || '').trim(); if(F.type === 'date') v = normDate(v) || ''; if(F.type === 'num') v = toEn(v).replace(/[^\d.]/g, ''); o[F.k] = v; });
+      let v = String(el.value || '').trim(); if(F.type === 'date') v = normDate(v) || ''; if(F.type === 'num'){ const n = toEn(v).replace(/٫/g, '.'); v = n.replace(/[^\d.]/g, ''); if(F.neg && v && /^[^\d.]*[-−–]/.test(n)) v = '-' + v; } if(F.type === 'time') v = toEn(v); o[F.k] = v; });
     return o;
   }
   /* امضا روی بوم */
@@ -240,6 +251,7 @@
     const R = REGS[RG.k], o = regRead(m, Object.assign({}, RG.draft));
     const missF = R.f.filter(F => F.req && (Array.isArray(o[F.k]) ? !o[F.k].length : !String(o[F.k] == null ? '' : o[F.k]).trim())), miss = missF.map(F => F.t);
     if(miss.length){ needField(m.querySelector('[data-rgf="' + missF[0].k + '"]'), 'این‌ها را پر کنید: ' + miss.join('، ')); return; }
+    { const e = R.chk && R.chk(o, o.__id ? (regList(RG.k).find(y => y.id === o.__id) || {}).o : null); if(e){ needField(m.querySelector('[data-rgf="' + e[0] + '"]'), e[1]); return; } }
     /* امضاها به عکس */
     for(const cv of m.querySelectorAll('canvas.rg-pad')){ if(!cv.__ink) continue; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) continue;
       const f = new File([blob], 'sign-' + cv.dataset.rgsg + '.png', {type: 'image/png'}); try{ o[cv.dataset.rgsg] = await uploadS3Any(f, null, 'sign'); }catch(e){ showDialog('err', 'امضا ذخیره نشد', friendlyErr(e)); return; } }
@@ -249,7 +261,7 @@
     /* کدینگ: سابمیتال و RFI کد کامل پروژه می‌گیرند (دیسیپلین، شماره، ویرایش) */
     try{ const dk = {smt: 'sub', rfi: 'rfi', trn: 'trn'}[RG.k]; if(dk && window.dcBuild) o.code = window.dcBuild(dk, {DSC: window.dcCodeOfLb('dsc', o.disc || '') || window.dcCodeOfLb('dsc', window.dsDiscParent ? window.dsDiscParent(o.disc || '') : ''), NO: String(o.no || '').replace(/^[^0-9]*/, ''), REV: o.rev}); }catch(e){}
     if(R.calc && o.st){ const s = R.calc(o, (regList(RG.k).find(y => y.id === id) || {o: {}}).o); if(s !== o.st){ o.st = s; o.log = (o.log || []).concat({st: s, d: todayShamsi(), by: fxMe(), n: 'با اصلاح نتیجه'}); } }
-    if(!o.st){ o.st = R.st[0][0]; o.by = fxMe(); o.at = new Date().toISOString(); o.log = [{st: o.st, d: todayShamsi(), by: fxMe()}]; }
+    if(!o.st){ o.st = R.first ? R.first(o) : R.st[0][0]; o.by = fxMe(); o.at = new Date().toISOString(); o.log = [{st: o.st, d: todayShamsi(), by: fxMe()}]; }
     try{ await fxPut(R.kind, id, o); RG.draft = null; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
   }
   /* رفتن به وضعیت بعدی: اول پرسش همان قدم (REG_FLOW.ask)، بعد ذخیره و خبر به ثبت‌کننده */
@@ -287,7 +299,7 @@
   /* همهٔ موردهای همین فهرست (با فیلتر فعلی) در اکسل */
   function regXls(k){ const R = REGS[k], fs = R.f.filter(f => ['photo', 'sign', 'docs'].indexOf(f.type) === -1), num = f => f.type === 'num' && (REG_FLOW[k].money || []).indexOf(f.k) === -1;
     const L = regList(k).map(x => regEval(k, x)).filter(rgHit), aoa = [['شماره'].concat(fs.map(f => f.t), 'وضعیت', 'ثبت‌کننده', 'آخرین تغییر', 'توضیح آخر')].concat(L.map(({o}) => { const l = (o.log || [])[(o.log || []).length - 1] || {};
-      return [String(o.code || o.no || '')].concat(fs.map(f => { const v = o[f.k]; if(f.type === 'checks') return f.opts(o).filter(c => (v || {})[c]).join('، '); if((REG_FLOW[k].money || []).indexOf(f.k) !== -1) return (k === 'cc' ? ccVal(o)[f.k] : moneyNum(v)) || ''; return num(f) ? (v === '' || v == null ? '' : +toEn(v) || v) : f.type === 'floor' ? rgF(v) : f.type === 'unit' ? (v ? spUnitLb(v) : '') : f.type === 'bool' ? (v ? 'بله' : 'خیر') : f.type === 'date' ? toFa(v || '') : String(v == null ? '' : v); }), rgSt1(k, o.st)[1], o.by || '', toFa(l.d || ''), l.n || ''); }));
+      return [String(o.code || o.no || '')].concat(fs.map(f => { const v = o[f.k]; if(f.type === 'checks') return f.opts(o).filter(c => (v || {})[c]).join('، '); if((REG_FLOW[k].money || []).indexOf(f.k) !== -1) return (k === 'cc' ? ccVal(o)[f.k] : moneyNum(v)) || ''; return num(f) ? (v === '' || v == null ? '' : isNaN(+toEn(v)) ? v : +toEn(v)) : f.type === 'floor' ? rgF(v) : f.type === 'unit' ? (v ? spUnitLb(v) : '') : f.type === 'bool' ? (v ? 'بله' : 'خیر') : f.type === 'date' || f.type === 'time' ? toFa(v || '') : String(v == null ? '' : v); }), rgSt1(k, o.st)[1], o.by || '', toFa(l.d || ''), l.n || ''); }));
     return xlsSave(R.t + ' - ' + xlsDay(), [{name: R.t.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 30), aoa, head: 0, w: xlsWidths(aoa)}]); }
   function regPdf(id){
     const R = REGS[RG.k], x = regList(RG.k).find(y => y.id === id); if(!x) return; if(R.pdf){ R.pdf(x); return; } const o = x.o;
