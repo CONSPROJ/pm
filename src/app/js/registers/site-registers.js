@@ -256,13 +256,13 @@
     for(const cv of m.querySelectorAll('canvas.rg-pad')){ if(!cv.__ink) continue; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) continue;
       const f = new File([blob], 'sign-' + cv.dataset.rgsg + '.png', {type: 'image/png'}); try{ o[cv.dataset.rgsg] = await uploadS3Any(f, null, 'sign'); }catch(e){ showDialog('err', 'امضا ذخیره نشد', friendlyErr(e)); return; } }
     const id = o.__id || fxId(), isNew = !o.__id; delete o.__id; if(isNew && fxBad.has(R.kind) && navigator.onLine) await regLoad(RG.k, true);
-    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ RG.draft = null; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
+    if(R.put){ try{ const nid = await R.put(id, o, isNew); if(nid){ window.fdDrop(m.querySelector('.rg-form')); RG.draft = null; RG.open = nid; regPaint(); return; } }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); return; } }
     if(!o.no){ const n = regList(RG.k).reduce((mx, x) => Math.max(mx, parseInt(toEn(String(x.o.no || '')).replace(/\D/g, ''), 10) || 0), 0); o.no = R.pre + '-' + String(n + 1).padStart(3, '0'); }
     /* کدینگ: سابمیتال و RFI کد کامل پروژه می‌گیرند (دیسیپلین، شماره، ویرایش) */
     try{ const dk = {smt: 'sub', rfi: 'rfi', trn: 'trn'}[RG.k]; if(dk && window.dcBuild) o.code = window.dcBuild(dk, {DSC: window.dcCodeOfLb('dsc', o.disc || '') || window.dcCodeOfLb('dsc', window.dsDiscParent ? window.dsDiscParent(o.disc || '') : ''), NO: String(o.no || '').replace(/^[^0-9]*/, ''), REV: o.rev}); }catch(e){}
     if(R.calc && o.st){ const s = R.calc(o, (regList(RG.k).find(y => y.id === id) || {o: {}}).o); if(s !== o.st){ o.st = s; o.log = (o.log || []).concat({st: s, d: todayShamsi(), by: fxMe(), n: 'با اصلاح نتیجه'}); } }
     if(!o.st){ o.st = R.first ? R.first(o) : R.st[0][0]; o.by = fxMe(); o.at = new Date().toISOString(); o.log = [{st: o.st, d: todayShamsi(), by: fxMe()}]; }
-    try{ await fxPut(R.kind, id, o); RG.draft = null; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
+    try{ await fxPut(R.kind, id, o); window.fdDrop(m.querySelector('.rg-form')); RG.draft = null; RG.open = id; regPaint(); shrToast(isNew ? (o.no ? toFa(o.no) + ' ' : '') + 'ثبت شد' : 'تغییرات ذخیره شد'); }catch(e){ showDialog('err', 'ثبت نشد', friendlyErr(e)); }
   }
   /* رفتن به وضعیت بعدی: اول پرسش همان قدم (REG_FLOW.ask)، بعد ذخیره و خبر به ثبت‌کننده */
   async function regMove(id, st){

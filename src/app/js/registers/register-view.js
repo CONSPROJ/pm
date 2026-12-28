@@ -98,6 +98,7 @@
     if(inn) window.navStep('reg', () => { const n = document.getElementById('regM'); return !!n && n.classList.contains('rg-in'); }, rgUp);
   }
   /* یک قدم بیرون: فرم ← برگه ← فهرست */
+  const RG_CP = new WeakSet();   // فرم‌هایی که از روی ثبت دیگری پر شده‌اند: پیش‌نویس قدیمی رویشان نمی‌نشیند
   function rgUp(){ if(RG.draft){ RG.draft = null; } else RG.open = ''; regPaint(); }
   /* هوا در دفتر تأخیرها، زیر فهرست؛ یک بار ساخته می‌شود و با تازه شدن فهرست از نو بار نمی‌شود */
   function rgWeather(m, B, inn){ if(!RG.wxEl || RG.wxEl.__m !== m){ const d = RG.wxEl = document.createElement('div'); d.className = 'rg-wx'; d.dataset.uikeep = '1'; d.__m = m; d.innerHTML = '<div class="fx-wait">در حال دریافت هوا…</div>'; if(window.wxOpen) window.wxOpen('wk', d); }
@@ -147,7 +148,7 @@
     const mv = on('rgmv'); if(mv){ const i = mv.dataset.rgmv.lastIndexOf('|'); mv.disabled = true; try{ await regMove(mv.dataset.rgmv.slice(0, i), mv.dataset.rgmv.slice(i + 1)); }finally{ mv.disabled = false; } return; }
     const ex = on('rgext'); if(ex){ await regExtend(ex.dataset.rgext); return; }
     const ed = on('rged'); if(ed){ const x = item(ed.dataset.rged); if(x){ RG.draft = Object.assign({__id: x.id}, x.o); regPaint(); m.querySelector('.fx-bd').scrollTop = 0; } return; }
-    const cp = on('rgcopy'); if(cp){ const x = item(cp.dataset.rgcopy); if(x){ const o = {}, no = REG_FLOW[k].noCopy || []; REGS[k].f.forEach(f => { if(no.indexOf(f.k) === -1 && f.type !== 'sign' && x.o[f.k] != null) o[f.k] = f.type === 'date' ? '' : x.o[f.k]; }); RG.draft = Object.assign(rgBlank(k), o); REGS[k].f.forEach(f => { if((f.k === 'date' || f.k === 'from') && !o[f.k]) RG.draft[f.k] = todayShamsi(); }); RG.open = ''; regPaint(); m.querySelector('.fx-bd').scrollTop = 0; } return; }
+    const cp = on('rgcopy'); if(cp){ const x = item(cp.dataset.rgcopy); if(x){ const o = {}, no = REG_FLOW[k].noCopy || []; REGS[k].f.forEach(f => { if(no.indexOf(f.k) === -1 && f.type !== 'sign' && x.o[f.k] != null) o[f.k] = f.type === 'date' ? '' : x.o[f.k]; }); RG.draft = Object.assign(rgBlank(k), o); RG_CP.add(RG.draft); REGS[k].f.forEach(f => { if((f.k === 'date' || f.k === 'from') && !o[f.k]) RG.draft[f.k] = todayShamsi(); }); RG.open = ''; regPaint(); m.querySelector('.fx-bd').scrollTop = 0; } return; }
     const dl = on('rgdel'); if(dl){ const x = item(dl.dataset.rgdel); if(!x || !(await askConfirm('حذف ' + REG_FLOW[k].one, '«' + rgTitle(k, x.o) + '» برای همیشه حذف شود؟', 'حذف'))) return; try{ await fxPut(REGS[k].kind, x.id, null); RG.open = ''; regPaint(); shrToast('حذف شد'); }catch(er){ showDialog('err', 'حذف نشد', friendlyErr(er)); } return; }
     const pd = on('rgpdf'); if(pd){ regPdf(pd.dataset.rgpdf); return; }
     const pc = on('rgpic') || on('rgold'); if(pc){ const x = item(RG.open), l = x && (pc.dataset.rgpic ? x.o[pc.dataset.rgpic] : (x.o.old[+pc.dataset.rgold] || {}).ph); if(l) fvOpen(attachList(l), 0, rgTitle(k, x.o)); return; }

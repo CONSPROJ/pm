@@ -9,22 +9,23 @@
       {sel: '#adminView .nf[data-persist="1"] > .nf-body', key: el => 'doc:' + ((el.closest('.nf') || {dataset:{}}).dataset.newKind || '')},
       {sel: '#hseBody', key: () => 'hse:' + ((document.querySelector('#hseTabs .on') || {dataset:{}}).dataset.hstab || '')},
       {sel: '#qcBody', key: () => 'qc:' + (((document.querySelector('#qcTabs .on') || {}).textContent) || '').trim()},
-      {sel: '#regM .rg-form', key: el => /^ثبت /.test(el.dataset.frmt || '') ? 'reg:' + el.dataset.frmt : ''}];
+      {sel: '#regM .rg-form', key: el => /^ثبت /.test(el.dataset.frmt || '') && !RG_CP.has(RG.draft) ? 'reg:' + el.dataset.frmt : ''}];
     const F = el => Array.from(el.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=password]):not([type=search]), textarea, select')).filter(x => !x.disabled && !x.closest('.combo-pop'));
     const sigOf = L => { const c = {}; return L.map(x => { const b = x.tagName + ':' + (x.name || x.id || (String(x.className || '').split(/\s+/)[0]) || x.type || ''); c[b] = (c[b] || 0) + 1; return b + '#' + c[b]; }); };
-    const dirty = x => x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? Array.from(x.options).some(o => o.selected !== o.defaultSelected) : x.value !== x.defaultValue;
+    const selDef = x => { const O = Array.from(x.options), d = O.find(o => o.defaultSelected) || O[0]; return d ? d.value : ''; };   // بدون گزینهٔ از پیش انتخاب‌شده، مرورگر اولی را نشان می‌دهد
+    const dirty = x => x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.tagName === 'SELECT' ? x.value !== selDef(x) : x.value !== x.defaultValue;
     const get = k => { try{ return JSON.parse(localStorage.getItem(PFX + k) || 'null'); }catch(e){ return null; } };
     const put = (k, v) => { try{ if(v) localStorage.setItem(PFX + k, JSON.stringify(v)); else localStorage.removeItem(PFX + k); }catch(e){} };
     const host = el => { for(const t of T){ const h = el.closest ? el.closest(t.sel) : null; if(h){ const k = t.key(h); if(k) return {h, k}; } } return null; };
-    const save = (h, k) => { const L = F(h); if(L.length < 2) return; const S = sigOf(L), v = {};
+    const save = (h, k) => { if(!h.isConnected) return; const L = F(h); if(L.length < 2) return; const S = sigOf(L), v = {};
       L.forEach((x, i) => { if(!dirty(x)) return; v[S[i]] = (x.type === 'checkbox' || x.type === 'radio') ? (x.checked ? 1 : 0) : x.value; });
       put(k, Object.keys(v).length ? {v, t: Date.now()} : null); };
-    const tm = new WeakMap();
-    document.addEventListener('input', e => { const r = host(e.target); if(!r || r.h.__fdRestoring) return; clearTimeout(tm.get(r.h)); tm.set(r.h, setTimeout(() => save(r.h, r.k), 400)); }, true);
+    const tm = new WeakMap(), sent = new Map(), done = new WeakSet();   // sent: فرمی که همین حالا ثبت شد؛ پیش‌نویسش به فرم بعدی برنمی‌گردد
+    window.fdDrop = h => { const r = h && host(h); if(r){ clearTimeout(tm.get(r.h)); put(r.k, null); } };
+    document.addEventListener('input', e => { const r = host(e.target); if(!r || r.h.__fdRestoring) return; done.add(r.h); clearTimeout(tm.get(r.h)); tm.set(r.h, setTimeout(() => save(r.h, r.k), 400)); }, true);
     document.addEventListener('change', e => { const r = host(e.target); if(!r || r.h.__fdRestoring) return; clearTimeout(tm.get(r.h)); tm.set(r.h, setTimeout(() => save(r.h, r.k), 200)); }, true);
-    const done = new WeakSet();
     const restore = () => { T.forEach(t => document.querySelectorAll(t.sel).forEach(h => {
-      if(done.has(h) || !h.getClientRects().length) return; const k = t.key(h); if(!k) return; const L = F(h); if(L.length < 2) return; done.add(h);
+      if(done.has(h) || !h.getClientRects().length) return; const k = t.key(h); if(!k || Date.now() - (sent.get(k) || 0) < 6000) return; const L = F(h); if(L.length < 2) return; done.add(h);
       const d = get(k); if(!d || !d.v || Date.now() - (d.t || 0) > 14 * 864e5) return;
       if(L.some(dirty)) return;                       /* فرم دست‌خورده: کاری نمی‌کنیم */
       const S = sigOf(L); let n = 0; h.__fdRestoring = 1;
@@ -33,13 +34,13 @@
       h.__fdRestoring = 0;
       if(!n) return;
       const bar = document.createElement('div'); bar.className = 'fd-bar'; bar.innerHTML = '<span>پیش‌نویس بازگردانی شد · ' + toFa(n) + ' فیلد</span><button type="button" data-fdclr>پاک کردن</button>';
-      bar.querySelector('[data-fdclr]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); put(k, null); L.forEach(x => { if(x.type === 'checkbox' || x.type === 'radio') x.checked = x.defaultChecked; else if(x.tagName === 'SELECT') Array.from(x.options).forEach(o => o.selected = o.defaultSelected); else x.value = x.defaultValue; try{ x.dispatchEvent(new Event('input', {bubbles: true})); }catch(er){} }); bar.remove(); });
+      bar.querySelector('[data-fdclr]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); put(k, null); L.forEach(x => { if(x.type === 'checkbox' || x.type === 'radio') x.checked = x.defaultChecked; else if(x.tagName === 'SELECT') x.value = selDef(x); else x.value = x.defaultValue; try{ x.dispatchEvent(new Event('input', {bubbles: true})); }catch(er){} }); bar.remove(); });
       const hb = h.querySelector(':scope > .frm-b') || h; hb.insertBefore(bar, hb.firstChild); })); };
     let rq = 0; const soon = () => { if(!rq) rq = setTimeout(() => { rq = 0; try{ restore(); }catch(e){} }, 250); };
     document.addEventListener('click', e => {
       soon();
       /* ثبت: اگر بعدش فرم خالی شد یا رفت، پیش‌نویس پاک شود */
-      const b = e.target.closest && e.target.closest('[data-save], [data-rgsave], button.go, button[type=submit], .btn.pri'); if(!b) return; const r = host(b); if(!r) return;
+      const b = e.target.closest && e.target.closest('[data-save], [data-rgsave], button.go, button[type=submit], .btn.pri'); if(!b) return; const r = host(b); if(!r) return; sent.set(r.k, Date.now());
       const chk = () => { if(!r.h.isConnected || !r.h.getClientRects().length || !F(r.h).some(dirty)) put(r.k, null); };
       setTimeout(chk, 1800); setTimeout(chk, 5000); }, true);
     window.addEventListener('load', () => setTimeout(soon, 1500));
