@@ -1,6 +1,7 @@
 /* حساب یک دستگاه: سررسیدها، روزها، هزینهٔ ماه، مرحله. بی‌مرورگر، آزمونش در tools/test/unit.js
    i دستگاه، L سابقه‌های همان دستگاه به ترتیب تاریخ (t: work کارکرد، down خرابی، svc سرویس، exp هزینهٔ جاری) */
-import {dayKey, normDate, faDiff, faAddDays, isFridayFa, jMonthDays} from './date.mjs';
+import {dayKey, normDate, faDiff, faAddDays, jMonthDays} from './date.mjs';
+import {isOffFa} from './holidays.mjs';
 import {moneyNum} from './money.mjs';
 
 const num = moneyNum, mon = d => dayKey(d).slice(0, 7), pct = v => Math.max(0, Math.min(100, v)), HOURS = 'سرویس دوره‌ای';
@@ -20,7 +21,7 @@ export function machineDues(i, L, since, today){
 
 /* روزها از a تا b: w ساعت کار، r ساعت خراب، sv سرویس شده، due سرویس بعدی. روز بی‌سابقه یعنی بیکار */
 export function machineDays(L, a, b, today, day = 8){
-  const by = new Map(), get = d => by.get(dayKey(d)), n = faDiff(a, b); for(let i = 0; i <= n; i++){ const d = normDate(faAddDays(a, i)); by.set(dayKey(d), {d, w: 0, r: 0, sv: 0, due: 0, fri: isFridayFa(d), fut: dayKey(d) > dayKey(today)}); }
+  const by = new Map(), get = d => by.get(dayKey(d)), n = faDiff(a, b); for(let i = 0; i <= n; i++){ const d = normDate(faAddDays(a, i)); by.set(dayKey(d), {d, w: 0, r: 0, sv: 0, due: 0, fri: isOffFa(d), fut: dayKey(d) > dayKey(today)}); }
   L.forEach(l => { const x = get(l.date); if(x && l.t === 'work') x.w += num(l.h); if(x && l.t === 'svc') x.sv = 1; });
   L.forEach(l => { if(l.t !== 'down') return; const e = l.fixed || today, a1 = dayKey(l.date), z = dayKey(e), x0 = get(l.date);
     if(a1 >= z){ if(x0) x0.r = Math.min(24 - x0.w, num(l.h) || Math.max(1, day - x0.w)); return; }

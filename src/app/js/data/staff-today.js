@@ -9,7 +9,7 @@
     names = names.filter(n => { try{ return !isContractorPerson(n); }catch(e){ return true; } });
     const rows = (b && b.day && b.day.rows) || [], tasks = (b && b.tasks) || [], adm = (b && b.admin) || null;
     const repN = new Map(); rows.forEach(r => { const k = nameKey(pick(r, F.engineer)); if(k) repN.set(k, (repN.get(k) || 0) + 1); });
-    let fri = false, late = false; try{ fri = isFridayFa(today); late = pastDeadline(today); }catch(e){}
+    let fri = false, late = false; try{ fri = isOffFa(today); late = pastDeadline(today); }catch(e){}
     let wl = false; try{ wl = can('team.all'); }catch(e){}
     const now0 = new Date(); now0.setHours(0, 0, 0, 0);
     const P = names.map(n => { const k = nameKey(n); let lv = false, rq = false; try{ lv = leaveOnDay(today, n); }catch(e){} try{ rq = ktIsReporter(n); }catch(e){}
@@ -20,7 +20,7 @@
     const ST = {rep: ['گزارش داده', 'var(--hs-green)'], lv: ['مرخصی', 'var(--hs-violet)'], miss: [late ? 'گزارش نداده' : 'هنوز گزارش نداده', late ? 'var(--hs-red)' : 'var(--hs-gold)'], na: ['بی‌گزارش روزانه', 'var(--hs-slate)']};
     const ava = x => '<button type="button" class="phs-p s-' + x.st + '" data-hrprof="' + esc(x.n) + '" title="' + esc(x.n + ' — ' + ST[x.st][0] + (x.rows ? ' · ' + toFa(x.rows) + ' ردیف' : '')) + '">' + (function(){ try{ return avatarHtml(x.n, 'sm', true); }catch(e){ return esc(x.n.charAt(0)); } })() + '<span>' + esc(String(x.n).replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '').split(' ')[0]) + '</span></button>';
     const ord = {miss: 0, rep: 1, lv: 2, na: 3};
-    let h = '<section class="phs-c phs-rc"><h4>حضور و گزارش امروز<small>' + esc(toFa(today)) + (fri ? ' · جمعه' : '') + '</small></h4>'
+    let h = '<section class="phs-c phs-rc"><h4>حضور و گزارش امروز<small>' + esc(toFa(today)) + (fri ? ' · ' + esc(toFa(holidayAt(today) || 'جمعه')) : '') + '</small></h4>'
       + '<div class="phs-lg">' + ['rep', 'miss', 'lv', 'na'].filter(s => cnt(s)).map(s => '<span style="--c:' + ST[s][1] + '"><i></i>' + ST[s][0] + '<b>' + toFa(cnt(s)) + '</b></span>').join('') + '</div>'
       + (P.length ? '<div class="phs-ps">' + P.slice().sort((a, c) => ord[a.st] - ord[c.st] || a.n.localeCompare(c.n, 'fa')).map(ava).join('') + '</div>' : '<div class="phb-empty">نفری ثبت نشده است.</div>') + '</section>';
     if(wl){ const W = P.filter(x => x.open).sort((a, c) => c.open - a.open).slice(0, 8), mx = Math.max(1, ...W.map(x => x.open));

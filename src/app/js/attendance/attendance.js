@@ -115,7 +115,7 @@
   const axN = d => toEn(normDate(d) || String(d || ''));
   const axToday = () => axN(todayShamsi());
   const axWd = d => { const x = faToDate(axN(d)); return x ? (x.getDay() + 1) % 7 : 0; };
-  const axOff = d => (atn.cfg.wk || [6]).indexOf(axWd(d)) !== -1;
+  const axOff = d => (atn.cfg.wk || [6]).indexOf(axWd(d)) !== -1 || !!(pmRule('holOff', true) && holidayAt(d));
   const axAdd = (d, n) => axN(faAddDays(toFa(axN(d)), n));
   const axLong = d => { const p = faParts(axN(d)); return p ? AX_WD[axWd(d)] + ' ' + toFa(p[2]) + ' ' + AX_MN[p[1] - 1] + ' ' + toFa(p[0]) : ''; };
   const attYm = d => { const p = faParts(axN(d)) || [0, 0, 0]; return p[0] + '/' + String(p[1]).padStart(2, '0'); };
@@ -308,7 +308,7 @@
         + '<span>' + toFa(axStaff().filter(x => axShiftOf(x.n).id === s.id).length) + '</span>'
         + '<div class="ax-a">' + (S.length > 1 ? '<button type="button" class="ax-ib dg" data-axshrm="' + ix + '" title="حذف شیفت">' + AXI.del + '</button>' : '') + '</div></div>').join('')
       + '</div><div class="ax-fa"><button type="button" class="ax-sec" data-axshadd>+ شیفت تازه</button></div></section>'
-      + '<section class="ax-form"><div class="ax-fh"><b>روزهای تعطیل هفته</b><small>در این روزها نبودنِ ثبت، «غایب» شمرده نمی‌شود.</small></div>'
+      + '<section class="ax-form"><div class="ax-fh"><b>روزهای تعطیل هفته</b><small>در این روزها نبودنِ ثبت، «غایب» شمرده نمی‌شود. تعطیلی‌های رسمی و کارگاه از «تقویم کاری» می‌آید.</small></div>'
       + '<div class="ax-wk">' + AX_WD.map((w, i) => '<button type="button" class="' + (wk.indexOf(i) !== -1 ? 'on' : '') + '" data-axwk="' + i + '">' + w + '</button>').join('') + '</div></section>';
   }
   /* ۸۶۱: زبانه‌های ورود و خروج همان زبانه‌های پوشه‌ای بقیهٔ بخش‌های میز کار */

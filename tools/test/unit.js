@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), A = path.j
 const read = f => fs.readFileSync(A + f, 'utf8'); let n = 0, bad = 0;
 const eq = (name, got, want) => { n++; const g = JSON.stringify(got), w = JSON.stringify(want); if(g !== w){ bad++; console.log('✗ ' + name + ': ' + g + ' به‌جای ' + w); } };
 (async () => { const lib = f => import('file://' + A + 'lib/' + f + '.mjs');
-const {toFa, toEn, esc, num, noFa, nid} = await lib('text'), D = await lib('date'), {g2j, j2g, normDate, faDur} = D, {faHoliday} = await lib('holidays'), Y = await lib('money'), {pick, exact, setCell, cEndRaw} = await lib('row');
+const {toFa, toEn, esc, num, noFa, nid} = await lib('text'), D = await lib('date'), {g2j, j2g, normDate, faDur} = D, HL = await lib('holidays'), {faHoliday} = HL, Y = await lib('money'), {pick, exact, setCell, cEndRaw} = await lib('row');
 eq('toFa', toFa('12 آذر 1405'), '۱۲ آذر ۱۴۰۵'); eq('toFa عدد', toFa(0), '۰'); eq('toEn فارسی و عربی', toEn('۱۲۳٤٥٦'), '123456'); eq('toEn خالی', toEn(null), '');
 eq('num', [num('۱۲ نفر'), num(''), num('الف')], [12, 0, 0]); eq('esc', esc('<b a="1">\'&'), '&lt;b a=&quot;1&quot;&gt;&#39;&amp;'); eq('esc خالی', esc(null), '');
 /* نوروزهای شناخته‌شده و روز پیش از آن‌ها (۱۳۹۹ و ۱۴۰۳ کبیسه‌اند) */
@@ -28,7 +28,15 @@ eq('faDate', [D.faDate('2026-08-30'), D.faDate('نامعلوم 1')], ['۱۴۰۵/
 eq('faDiff', [D.faDiff('1404/12/29', '1405/01/01'), D.faDiff('1405/01/02', '1405/01/01'), D.faDiff('', '1405/01/01')], [1, -1, null]); eq('faAddDays', [D.faAddDays('1403/12/30', 1), D.faAddDays('1404/01/01', -1), D.faAddDays('?', 1)], ['۱۴۰۴/۰۱/۰۱', '۱۴۰۳/۱۲/۳۰', '?']);
 eq('دیروز', [D.prevDay('1404/01/01'), D.faMinusDay('1404/01/01'), D.faMinusDay('x')], ['۱۴۰۳/۱۲/۳۰', '۱۴۰۳/۱۲/۳۰', '']); eq('امروز و دیروز', D.faDiff(D.yesterdayShamsi(), D.todayShamsi()), 1); eq('daysSince', D.daysSince(D.yesterdayShamsi()), 1);
 eq('روز هفته', [D.faDateLong('1405/10/01'), D.isFridayFa('1405/10/04'), D.isFridayFa('1405/10/01')], ['سه‌شنبه ۱ دی ۱۴۰۵', true, false]);
-eq('تعطیلات', [faHoliday(1405, 1, 1), faHoliday(1405, 11, 22), faHoliday(1405, 2, 5)], ['نوروز', 'پیروزی انقلاب اسلامی', '']); eq('تعطیل قمری', !!faHoliday(1405, 4, 4) || !!faHoliday(1405, 4, 5), true);
+eq('تعطیلات', [faHoliday(1405, 1, 1), faHoliday(1405, 11, 22), faHoliday(1405, 2, 5)], ['نوروز و عید فطر', 'پیروزی انقلاب اسلامی', '']);
+  /* تعطیلی‌ها: همهٔ مناسبت‌های قمری سه سال، دقیقاً در روز تقویم رسمی */
+  { const LUN = {1404: '1/2 1/11 1/12 2/4 3/16 3/24 4/14 4/15 5/23 5/31 6/2 6/10 6/19 9/3 10/13 10/27 11/15 12/20', 1405: '1/1 1/2 1/25 3/6 3/14 4/3 4/4 5/13 5/21 5/22 5/30 6/8 8/22 10/2 10/16 11/4 12/9 12/19 12/20', 1406: '1/14 2/27 3/4 3/24 3/25 5/3 5/11 5/12 5/20 5/29 8/12 9/21 10/5 10/23 11/29 12/8 12/9'}, SOL = '1/1 1/2 1/3 1/4 1/12 1/13 3/14 3/15 11/22 12/29';
+    Object.keys(LUN).forEach(y => { const got = []; for(let m = 1; m <= 12; m++) HL.monthWork(+y, m).H.forEach(h => got.push(m + '/' + h.d)); eq('تعطیلی‌های رسمی ' + y, got.join(' '), Array.from(new Set((LUN[y] + ' ' + SOL).split(' '))).sort((a, b) => { const [p, q] = a.split('/'), [r, s] = b.split('/'); return p - r || q - s; }).join(' ')); }); }
+  eq('دو مناسبت در یک روز', faHoliday(1405, 3, 14), 'رحلت امام خمینی و عید غدیر'); eq('سال بیرون از جدول هم حساب می‌شود', [HL.faHolSure(1406), HL.faHolSure(1408), !!HL.faHolBase(1408, 1, 12), HL.monthWork(1408, 3).off + HL.monthWork(1408, 2).off + HL.monthWork(1408, 4).off >= 3], [true, false, true, true]);
+  eq('روز کاری ماه', (x => [x.n, x.fri, x.off, x.work])(HL.monthWork(1405, 10)), [30, 4, 2, 24]);
+  { let E = {'1405/10/14': 'آلودگی هوا', '1405/10/16': 0}, on = true; HL.setHolidayHooks({edits: () => E, off: () => on});
+    eq('تعطیلی اعلام‌شده و روز کاری‌شده', [HL.holidayAt('۱۴۰۵/۱۰/۱۴'), HL.holidayAt('1405/10/16'), HL.isOffFa('1405/10/14'), HL.isOffFa('1405/10/16'), HL.monthWork(1405, 10).work], ['آلودگی هوا', '', true, false, 24]);
+    on = false; eq('قاعدهٔ خاموش: فقط جمعه', [HL.isOffFa('1405/10/14'), HL.isOffFa('1405/10/11')], [false, true]); HL.setHolidayHooks({edits: () => null, off: () => true}); }
 eq('moneyNum', ['۱,۲۵۰,۰۰۰ ریال', '-5', 0, null, 'الف', 12.5].map(Y.moneyNum), [1250000, -5, 0, 0, 0, 12.5]); eq('money', [Y.money(15000), Y.moneyFa('0'), Y.moneyFa('1200'), Y.tomanOrDash(0), Y.tomanOrDash(10000)], ['۱,۵۰۰ تومان', '', '۱,۲۰۰', '—', '۱,۰۰۰']);
 eq('arToman', [Y.arToman(25e9), Y.arToman(15e6), Y.arToman(0), Y.arMoneyHtml(2e9)], ['۲.۵ میلیارد', '۱.۵ میلیون', '۰', '۲<em>میلیارد</em>']); eq('moneyShort', [Y.moneyShort(0), Y.moneyShort(25e9)], [null, {v: '۲.۵', u: 'میلیارد'}]);
 /* qsLive: فقط تکه‌هایی به مرورگر می‌رسند که ممکن است چیزی پیدا کنند */

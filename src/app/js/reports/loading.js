@@ -134,13 +134,13 @@
     if(p.length !== 3) return false;
     try{
       const g = j2g(+p[0], +p[1], +p[2]);
-      if(new Date(g[0], g[1]-1, g[2]).getDay() === 5) return false;   // جمعه یادآوری ندارد
+      if(isOffFa(faDate)) return false;   // جمعه و تعطیل یادآوری ندارد
       return new Date() >= new Date(g[0], g[1]-1, g[2], REPORT_DEADLINE_HOUR(), 0, 0);
     }catch(e){ return false; }
   }
 
   /* ====== یادآوری گزارش‌های ثبت‌نشده ======
-     برای هر روزِ غیرجمعه که مهلتش گذشته و گزارشی ثبت نشده،
+     برای هر روز کاری که مهلتش گذشته و گزارشی ثبت نشده،
      یک اعلان برای خود گزارش‌دهنده و برای سطح ۱ و ۲ فرستاده می‌شود.
      تا وقتی گزارش ثبت نشود، هر روز تکرار می‌شود. */
   const MISS_KIND = 'missing';
@@ -172,13 +172,13 @@
       const end = faToDate(today);
       if(!end) return;
 
-      // روزهای غیرجمعه‌ای که مهلتشان گذشته
+      // روزهای کاری که مهلتشان گذشته
       const days = [];
       for(let i = 1; i <= MISS_BACK_DAYS(); i++){
         const d = new Date(end.getTime() - (i - 1) * 86400000);
         const j = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate());
         const fa = j[0] + '/' + String(j[1]).padStart(2,'0') + '/' + String(j[2]).padStart(2,'0');
-        if(isFridayFa(fa)) continue;         // جمعه‌ها اعلانی فرستاده نمی‌شود
+        if(isOffFa(fa)) continue;         // جمعه و تعطیل اعلانی فرستاده نمی‌شود
         if(!pastDeadlineAny(fa)) continue;
         days.push(fa);
       }

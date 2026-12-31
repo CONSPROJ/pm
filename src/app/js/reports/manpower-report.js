@@ -341,7 +341,7 @@
 
             const pct = amt ? Math.min(100, Math.round(paid / amt * 100)) : 0;
             /* خط وضعیت بالای خلاصه — امروز در کارگاه یا غیبت پیاپی، مطالبات، اسناد بحرانی؛ هر مورد به زبانهٔ خودش می‌رود */
-            const vWork = series.filter(x => !isFridayFa(x.d)), vAvg = a2 => a2.length ? a2.reduce((t, x) => t + x.men, 0) / a2.length : 0;
+            const vWork = series.filter(x => !isOffFa(x.d)), vAvg = a2 => a2.length ? a2.reduce((t, x) => t + x.men, 0) / a2.length : 0;
             const vdW = vWork.length >= 12 ? Math.round(vAvg(vWork.slice(-6)) - vAvg(vWork.slice(-12, -6))) : null;
             let vAbs = 0; for(let k = vWork.length - 1; k >= 0 && !vWork[k].men; k--) vAbs++;
             const vLast = series.length ? series[series.length - 1] : null;

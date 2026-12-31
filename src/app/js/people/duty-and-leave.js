@@ -18,7 +18,7 @@
     for(let i = 0; i < RPT_DAYS + 6 && out.length < RPT_DAYS; i++){
       d = faMinusDay(d);
       if(!d) break;
-      if(!isFridayFa(d)) out.push(d);
+      if(!isOffFa(d)) out.push(d);
     }
     return out;
   }
@@ -44,7 +44,7 @@
     const req = REQUIRED_REPORTERS.slice();
     const missTot = req.reduce((t, w) => t + days.filter(d => !rptSeen.has(dayKey(d) + '|' + nameKey(w)) && !rptExcused(d, w)).length, 0);
     box.innerHTML = '<div class="rpt">'
-      + '<div class="rpt-hd"><b>گزارش‌دهندگان موظف</b><small>این افراد هر روز (جز جمعه) باید گزارش بدهند. زیر نام هر نفر وظیفه‌ها و ساعت مهلتش را تعیین کنید؛ بعد از مهلت، یادآور می‌آید. یادآور گزارش کارگری فقط به خود شخص، مدیریت کارگری و ادمین می‌رسد.</small></div>'
+      + '<div class="rpt-hd"><b>گزارش‌دهندگان موظف</b><small>این افراد هر روز (جز جمعه و تعطیل) باید گزارش بدهند. زیر نام هر نفر وظیفه‌ها و ساعت مهلتش را تعیین کنید؛ بعد از مهلت، یادآور می‌آید. یادآور گزارش کارگری فقط به خود شخص، مدیریت کارگری و ادمین می‌رسد.</small></div>'
       + '<div class="rpt-picks">' + cands.map(n =>
           '<button type="button" class="rpt-p' + (isReq(n) ? ' on' : '') + '" data-rptp="' + esc(n) + '">'
           + avatarHtml(n, '', true) + '<span>' + esc(n) + '</span><em>' + (isReq(n) ? '✓' : '+') + '</em></button>').join('') + '</div>'

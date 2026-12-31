@@ -8,8 +8,8 @@
   const ckmRows = k => ckmSee[k]() ? (fxC.get(k === 'MDR' ? MDR_K : REGS[k].kind) || []) : [];
   /* تنها مشاور پروژه؟ آن‌وقت موردی که فقط «مشاور» نوشته و نام ندارد هم مال اوست */
   const ckmSole = () => { let n = 0; ctrContacts.forEach(c => { if(c && c.t === 'cons') n++; }); return n < 2; };
-  /* مهلت پرونده «روز کاری» است: جمعه‌های میان راه به روز تقویمی اضافه می‌شود */
-  const ckmLim = (from, n) => { let d = from, k = 0; for(let i = 0; i < n && k < 400; k++){ d = normDate(faAddDays(d, 1)); if(!isFridayFa(d)) i++; } return k; };
+  /* مهلت پرونده «روز کاری» است: جمعه‌ها و تعطیلی‌های میان راه به روز تقویمی اضافه می‌شود */
+  const ckmLim = (from, n) => { let d = from, k = 0; for(let i = 0; i < n && k < 400; k++){ d = normDate(faAddDays(d, 1)); if(!isOffFa(d)) i++; } return k; };
   /* کاربرانی که پاسخ مشاور با آن‌هاست: حساب‌های همین شرکت، نماینده‌های پرونده، و اگر تنها مشاور است سمت‌های نظارت چارت */
   function ckmHolders(D){
     const acc = ckT(() => window.listNamesAll(), []) || [], out = [], put = n => { const a = n && acc.find(x => nameKey(x) === nameKey(n)); if(a && out.indexOf(a) === -1) out.push(a); };

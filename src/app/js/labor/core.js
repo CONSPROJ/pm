@@ -567,7 +567,7 @@
   });
   /* حساب ساعت، حضور و دریافتی در lib/labor است؛ این‌ها را از برنامه می‌گیرد */
   setLunch(pmRule('lunchFrom', 12), pmRule('lunchH', 1));
-  setLaborHooks({day: () => wrkDateVal(), friFull: () => wrkFriFull(), friWork: () => { const v = pmRule('wrkFriWork', false); return v === true || v === 'true'; }});
+  setLaborHooks({day: () => wrkDateVal(), friFull: () => wrkFriFull(), friWork: () => { const v = pmRule('wrkFriWork', false); return v === true || v === 'true'; }, holOff: () => pmRule('wrkHolOff', false)});
   const wrkGone = {daily: new Set(), ot: new Set()};   // سطرهای ثبت‌شده‌ای که برداشته شدند
   /* سطح «مدیریت کارگران» هم تغییرهایش بی‌واسطه اعمال می‌شود */
   const wrkIsAdmin = () => { try{ return can('crew.instant'); }catch(e){ return false; } };
@@ -578,7 +578,7 @@
     try{
       const g = j2g(pp[0], pp[1], pp[2]);
       const d = FA_DAYS[new Date(g[0], g[1] - 1, g[2]).getDay()];
-      return d + (d === 'جمعه' ? ' — ساعت کاری ۸ تا ۱۳' : '');
+      const h = holidayAt(dateFa); return d + (d === 'جمعه' ? ' — ساعت کاری ۸ تا ۱۳' : h ? ' — تعطیل: ' + h : '');
     }catch(e){ return ''; }
   }
   const wrkFaTime = v => toFa(String(v || ''));

@@ -52,6 +52,7 @@ OUT=$(mktemp -d); trap 'kill $SRV 2>/dev/null || true; rm -rf "$OUT"' EXIT
 # pdf: گزارش روی گوشی با لمس و با اینترنت کند باز شود، واقعاً فایل PDF شود، دکمهٔ «ذخیره» دیده شود و نشان‌ها رنگ خودشان را داشته باشند
 # palette: نوشته و نشان هر دسته در همهٔ پالت‌ها، روز و شب، خوانا بماند
 # font: فونت سایت؛ انتخاب بسته، سنجش، آزمایش روی یک دستگاه، فعال شدن برای همه، حافظهٔ مرورگر، چاپ و برداشتن
+# workcal: تقویم کاری؛ تعطیلی رسمی، تعطیل و کاری کردن روزها، اثر در یادآوری، حضور و کارکرد، کاربر دیگر و گوشی
 # frame: قاب دسکتاپ؛ دو نوار بالا، پنهان و ترتیب ستون کناری، پیش‌فرض مدیر، و پیدا شدن بخش پنهان
 # uxrules: قواعد تجربهٔ کاربری (دکمهٔ تکراری، زبانهٔ «تازه»، صفر پررنگ، حالت خالی بی‌اقدام…) از خط مبنا بدتر نشود
 run(){ local n=$1; shift; if node "tools/test/$n.js" "$U" "$@" >"$OUT/$n" 2>&1; then echo ok >"$OUT/$n.rc"; else echo bad >"$OUT/$n.rc"; fi; }
@@ -63,8 +64,8 @@ run login & A=$!; run team & B=$!; run roles & C=$!; run registers & D=$!; run t
 run machine & A=$!; run owner & B=$!; run review & C=$!; run home & D=$!; wait $A $B $C $D
 run edge & A=$!; run viewdef & B=$!; run dayrep & C=$!; wait $A $B $C; run form & A=$!; run rangerep & B=$!; wait $A $B
 run motion & A=$!; run flow & B=$!; run font & C=$!; wait $A $B $C
-run viewer
+run viewer & A=$!; run workcal & B=$!; wait $A $B
 run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $A $B $C
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

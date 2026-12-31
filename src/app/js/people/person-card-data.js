@@ -62,7 +62,7 @@
       return {n: p.name, ro: ckT(() => roleOf(p.name), ''), r, w, o: L.length - r - w, all: L.length}; }).sort((a, b) => b.all - a.all);
   }
   /* حضور: اگر ورود و خروج پرسنل ثبت می‌شود و بیننده اجازه دارد از آن، وگرنه از گزارش روزانه؛ مرخصی همیشه */
-  const ckpDayOf = (me, d) => { const n = me.D.name, k = dayKey(d), t = dayKey(todayShamsi()), H = me.H || {}, fr = isFridayFa(d);
+  const ckpDayOf = (me, d) => { const n = me.D.name, k = dayKey(d), t = dayKey(todayShamsi()), H = me.H || {}, fr = isOffFa(d);
     if(H.att){ const c = ckT(() => axCalc(n, d).st.c, 'none'); return {ok: 'y', late: 'y', in: 'y', warn: 'y', lv: 'l', ms: 'm', ab: k < t ? 'a' : '', off: 'f'}[c] || ''; }
     return ckT(() => leaveOnDay(normDate(d) || d, n), false) ? 'l' : H.rep && H.rep.has(k) ? 'y' : fr ? 'f' : H.duty && k < t ? 'a' : ''; };
   const ckpDays = (n, end) => Array.from({length: n}, (_, i) => normDate(faAddDays(end, i - n + 1)));

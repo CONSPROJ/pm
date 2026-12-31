@@ -1,9 +1,10 @@
 /* کارگری: ساعت کار و اضافه‌کاری، کسر ناهار، قاعدهٔ جمعه، دورهٔ حضور، سمت و دریافتی هر روز */
 import {toEn} from './text.mjs';
 import {todayShamsi, isFridayFa, faCmp} from './date.mjs';
+import {holidayAt} from './holidays.mjs';
 
-/* از برنامه: day روزِ انتخاب‌شده در فرم کارکرد؛ friFull قاعدهٔ «جمعهٔ کاری دست‌کم ۸ ساعت»؛ friWork یعنی جمعه روز کاری پروژه است */
-const HK = {day: () => todayShamsi(), friFull: () => false, friWork: () => false};
+/* از برنامه: day روزِ انتخاب‌شده در فرم کارکرد؛ friFull قاعدهٔ «جمعهٔ کاری دست‌کم ۸ ساعت»؛ friWork یعنی جمعه روز کاری پروژه است؛ holOff یعنی تعطیل رسمی هم مثل جمعه است */
+const HK = {day: () => todayShamsi(), friFull: () => false, friWork: () => false, holOff: () => false};
 export function setLaborHooks(h){ Object.assign(HK, h); }
 
 /* ---- ساعت ---- */
@@ -60,7 +61,7 @@ export function wrkDayCount(d, h){ h = +h || 0; if(h > 0 && HK.friFull() && isFr
 /* ---- روز کاری، دورهٔ حضور و سمت ---- */
 /* کارگری که در پروژه است آن روز به حساب می‌آید؟ جمعه فقط با ثبت (کارکرد یا اضافه‌کاری)، مگر جمعه روز کاری پروژه باشد.
    گزارش کارگری، جمع ماه، لیست حقوق، اکسل و تراز نیرو همه از همین می‌پرسند. */
-export const wrkCountsAt = (d, hasRec) => !!hasRec || !isFridayFa(d) || !!HK.friWork();
+export const wrkCountsAt = (d, hasRec) => !!hasRec || (isFridayFa(d) ? !!HK.friWork() : !(HK.holOff() && holidayAt(d)));
 export const wrkIsNight = w => String(w.shift || '') === 'night' || /نگهبان\s*شب/.test(String(w.role || ''));
 /* ساعت پیش‌فرض: روز عادی ۸ تا ۱۷، جمعه و تعطیل ۸ تا ۱۳،
    نگهبان شب ۲۰ تا ۸ صبح. */

@@ -54,6 +54,6 @@ const act = (p, js) => p.evaluate(async js => { window.__mo = []; await eval('(a
   };
   const D = {viewport: {width: 1440, height: 900}};
   await Promise.all([suite('دسکتاپ', D), suite('گوشی', {...devices['iPhone 13']})]);
-  await Promise.all([still('تنظیم دستگاه', {...D, reducedMotion: 'reduce'}), still('تنظیمات سایت', D, () => { document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('rm')); })]);
+  await Promise.all([still('تنظیم دستگاه', {...D, reducedMotion: 'reduce'}), still('تنظیمات سایت', D, () => localStorage.setItem('siteLogM.prefs.v1', '{"motion":false}'))]);
   await b.close(); console.log(bad ? '✕ ' + bad + ' ایراد' : 'motion: سالم'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('✗', e.message); process.exit(1); });
