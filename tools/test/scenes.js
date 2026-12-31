@@ -11,7 +11,9 @@ const empScene = (tab, st) => new Function(`const E = 'شرکت توسعهٔ آ�
 /* کارت شخص: در حال کار، عضو تازه (start) و در حال رفتن (end) */
 const persScene = (tab, st) => new Function(`const M = 'آقای بهرام نیک‌پور', D = n => normDate(faAddDays(todayShamsi(), n)), W = listNames().find(n => n !== M && n !== activeUserName()), st = '${st || ''}';
   personRow(M).must_change = st === 'start'; const B = {tasks: (st === 'start' ? [['چیدمان انبار موقت', '', -8, -1], ['کنترل تراز طبقه ۶', '', -2, 5]] : [['پیگیری تأمین میلگرد طبقه ۷', M, -14, -5], ['تهیهٔ برنامهٔ سه‌هفته‌ای نازک‌کاری و هماهنگی با تأمین‌کنندهٔ سنگ نما', M, -9, 3], ['بازدید نمونهٔ سنگ', M, 2, 9], ['پیگیری نشتی سرویس', M, -3, null], ['کنترل ابعادی چاهک', M, -20, -6, 1], ['برنامهٔ ماهانه', W, -20, 4]]).map((x, i) => fromSupa('tasks', {id: 'pt' + i, title: x[0], owner1: x[1], owner2: '', side: 'اجرایی', position: 'طبقه ۵', done: !!x[4], doing: !x[4], start_date: D(x[2]), due_date: x[3] == null ? '' : D(x[3]), approved: true, category: 'سفت‌کاری'})), admin: {}};
-  window.__fb = window.__fb || fetchBundle; fetchBundle = async () => B; bundleCache.data = B;
+  window.__fb = window.__fb || fetchBundle; fetchBundle = async () => B;
+  /* بستهٔ ساختگی کارت شخص فقط برای همین صحنه است؛ وگرنه صحنه‌های بعدی به‌جای کل کارها همین دو کار را می‌بینند */
+  window.__fbBack = () => { window.__fbBack = null; fetchBundle = window.__fb; bundleCache = {key: '', data: null, t: 0}; tasksAll = []; deckPrime(); }; bundleCache.data = B;
   leaveRows.splice(0, leaveRows.length, ...(st === 'start' ? [] : [{id: 'sv1', who: M, t: 'day', from: D(6), to: D(7), why: 'کار شخصی', st: 'pending'}, {id: 'sv2', who: M, t: 'day', from: D(-18), to: D(-17), why: 'سفر', st: 'ok'}])); leaveLoad = async () => leaveRows;
   staffSpan[nameKey(M)] = st === 'end' ? {from: D(-300), to: D(6), an: D(-4), by: W, dp: W, h: [{t: 'پیگیری مجوز جرثقیل', k: 'task', id: 'z1', to: W, d: D(-2)}]} : {from: D(st === 'start' ? -2 : -300), to: ''};
   switchTab('home'); setTimeout(() => { openProfile(M); setTimeout(() => { if('${tab}') ckTab('${tab}'); if(st === 'cal'){ ckc.f.v = 'cal'; ckPaint(); } }, 900); }, 300);`);
@@ -287,5 +289,5 @@ const SCENES = [
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
 /* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */
-const CLOSE = "{ const m = document.getElementById('acM'); if(m) m.remove(); document.documentElement.classList.remove('ac-open'); }";
+const CLOSE = "{ if(window.__fbBack) window.__fbBack(); const m = document.getElementById('acM'); if(m) m.remove(); document.documentElement.classList.remove('ac-open'); }";
 module.exports = SCENES.map(([n, f, ...r]) => [n, new Function(CLOSE + ' return (' + f + ')();'), ...r]);
