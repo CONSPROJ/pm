@@ -29,20 +29,20 @@ export function reviewersDoneOf(r){
 export function reviewRoundsOf(r){
   const closed = stageLogOf(r).filter(e => e && e.type === 'rv-round')
     .map(e => ({n: e.n, who: e.who || [], done: e.done || [], from: e.from || '', to: e.to || '',
-                days: (e.days != null ? e.days : faDiff(e.from, e.to)), open: false, step: e.step || ''}));
+                days: (e.days != null ? e.days : faDiff(e.from, e.to)), open: false, step: +e.lvl ? e.step || '' : '', lvl: +e.lvl || 0, note: e.note || '', by: e.by || ''}));
   const cur = reviewersOf(r);
   const out = closed.slice();
   if(cur.length){
     const doneSet = reviewersDoneOf(r);
-    let from = pick(r,AD.rvIS) || pick(r,['rvISent']) || '', step = '';
+    let from = pick(r,AD.rvIS) || pick(r,['rvISent']) || '', step = '', st0 = {};
     const lg = stageLogOf(r);
     for(let q = lg.length - 1; q >= 0; q--){
-      if(lg[q] && lg[q].type === 'rv-start' && lg[q].date){ from = lg[q].date; step = (+lg[q].lvl ? lg[q].step || '' : ''); break; }
+      if(lg[q] && lg[q].type === 'rv-start' && lg[q].date){ from = lg[q].date; step = (+lg[q].lvl ? lg[q].step || '' : ''); st0 = lg[q]; break; }
     }
     const to   = pick(r,['rvIOk']) || '';
     out.push({n: closed.length + 1, who: cur,
       done: cur.filter(n => doneSet.has(nameKey(n))),
-      from: from, to: to, days: faDiff(from, to || todayShamsi()), open: !to, step: step});
+      from: from, to: to, days: faDiff(from, to || todayShamsi()), open: !to, step: step, lvl: +st0.lvl || 0, note: st0.note || '', by: st0.by || ''});
   }
   return out;
 }
@@ -100,6 +100,23 @@ export function rvLevelOf(r){
     else if(!e.type && (e.to === 'بررسی داخلی' || /^رد/.test(String(e.to || '')))) lvl = 0;
   });
   return lvl;
+}
+/* صف تأیید: کسانی که «به ترتیب» بعد از بررسی‌کنندهٔ جاری باید تأیید کنند (ارسال به افراد دیگر، docs/send-to.js).
+   هر ثبت {type:'rv-q', next:[…]} صف پیش از خود را جایگزین می‌کند؛ بیرون رفتن سند از بررسی داخلی صف را می‌بندد. */
+export function rvQueueOf(r){
+  let q = [];
+  stageLogOf(r).forEach(e => {
+    if(!e) return;
+    if(e.type === 'rv-q') q = (e.next || []).filter(Boolean);
+    else if(!e.type && e.t !== 'notify' && e.to && e.to !== 'بررسی داخلی') q = [];
+  });
+  return q;
+}
+/* بررسی جاری، ارسال برای بالادستی‌ها بعد از تأیید بوده؟ 'i' بعد از تأیید داخلی، 'p' بعد از تأیید پیمانکار، '' یعنی نه */
+export function rvUpOf(r){
+  let u = '';
+  stageLogOf(r).forEach(e => { if(e && !e.type && e.t !== 'notify' && e.to) u = e.to === 'بررسی داخلی' ? e.up || '' : ''; });
+  return u;
 }
 /* نام کلیدِ نقشهٔ فیلدها با نام کلیدِ خودِ سطر یکی نیست. دیروز که
    خواندن را به تطابق دقیق بردم، همین را جا انداختم: exact دنبال

@@ -731,28 +731,3 @@
     return map[rv] != null ? map[rv] : 0;
   }
 
-  /* انتخاب چندنفرهٔ پرسنل در ویرایش مسیر (به‌جای متن آزاد با «،»)؛ مقدار همان «الف، ب» در خانهٔ پنهان با کلاس قبلی */
-  function peMpHtml(cls, arr, ph, pref){
-    const A = Array.from(new Set((arr || []).map(x => String(x).trim()).filter(Boolean)));
-    let dl = 'engineerList';
-    if(pref && pref.length){ dl = 'peMpDl_' + Math.random().toString(36).slice(2, 7); setTimeout(() => { let d = document.getElementById(dl); if(!d){ d = document.createElement('datalist'); d.id = dl; document.body.appendChild(d); } d.innerHTML = pref.map(n => '<option value="' + esc(n) + '">').join(''); }, 0); }
-    return '<div class="pe-mp"><input type="hidden" class="' + cls + '" value="' + esc(A.join('، ')) + '">' + A.map(peMpChip).join('')
-      + '<input type="text" class="pe-mpin" data-list="' + dl + '" placeholder="' + esc(ph || '+ افزودن') + '" autocomplete="off"></div>';
-  }
-  const peMpChip = n => '<span class="pe-mpc" data-n="' + esc(n) + '">' + avatarHtml(n, 'sm', true) + '<b>' + esc(n.replace(/^(آقای|خانم|مهندس|دکتر)\s+/, '')) + '</b><button type="button" data-pempx="1" aria-label="برداشتن">×</button></span>';
-  function peMpSet(box, A){ const h = box.querySelector('input[type="hidden"]'); A = Array.from(new Set(A.filter(Boolean)));
-    box.querySelectorAll('.pe-mpc').forEach(c => c.remove()); box.querySelector('.pe-mpin').insertAdjacentHTML('beforebegin', A.map(peMpChip).join(''));
-    h.value = A.join('، '); h.dispatchEvent(new Event('input', {bubbles: true})); h.dispatchEvent(new Event('change', {bubbles: true})); }
-  const peMpVals = box => String(box.querySelector('input[type="hidden"]').value || '').split(/\s*[،,]\s*/).map(x => x.trim()).filter(Boolean);
-  function peMpAdd(inp){ const box = inp.closest('.pe-mp'); if(!box) return; const v = inp.value.trim().replace(/[،,]+$/, '').trim(); if(!v) return;
-    let n = v; try{ let L = allPeopleNames(); if(!L.length) try{ L = ((window.__peopleAll && window.__peopleAll.length ? window.__peopleAll : peopleRows) || []).map(x => x && x.name).filter(Boolean); }catch(e2){} n = L.find(x => nameKey(x) === nameKey(v)) || L.find(x => nameKey(x).indexOf(nameKey(v)) !== -1 && nameKey(v).length >= 3) || v; }catch(e){}
-    inp.value = ''; peMpSet(box, peMpVals(box).concat([n])); }
-  document.addEventListener('keydown', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('pe-mpin')) return;
-    if(e.key === 'Enter' || e.key === '،' || e.key === ','){ e.preventDefault(); peMpAdd(t); }
-    else if(e.key === 'Backspace' && !t.value){ const box = t.closest('.pe-mp'), A = peMpVals(box); if(A.length){ A.pop(); peMpSet(box, A); } } });
-  document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('pe-mpin') && t.value.trim()) peMpAdd(t); });
-  document.addEventListener('input', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('pe-mpin')) return;
-    const dl = document.getElementById(t.getAttribute('data-list') || ''), v = t.value.trim();
-    if(dl && v && e.inputType !== 'insertText' && e.inputType !== 'deleteContentBackward' && Array.from(dl.options).some(o => o.value === v)) peMpAdd(t); });
-  document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-pempx]'); if(!x) return; e.preventDefault(); e.stopPropagation();
-    const box = x.closest('.pe-mp'), n = x.closest('.pe-mpc').dataset.n; peMpSet(box, peMpVals(box).filter(v => v !== n)); }, true);

@@ -95,12 +95,12 @@
 
           const bArr = before.split('|').map(x => x.trim()).filter(Boolean);
           const aArr = after.split('|').map(x => x.trim()).filter(Boolean);
-          rvAddN = {kind: obj.target, id: obj.id, add: aArr.filter(n0 => !bArr.some(b0 => nameKey(b0) === nameKey(n0))), all: aArr};
+          if(obj.__path !== 'old') rvAddN = {kind: obj.target, id: obj.id, add: aArr.filter(n0 => !bArr.some(b0 => nameKey(b0) === nameKey(n0))), all: aArr};
           rvDropN = bArr.filter(b0 => !aArr.some(n0 => nameKey(n0) === nameKey(b0)));
           const kept = bArr.filter(b0 => aArr.some(n0 => nameKey(n0) === nameKey(b0)));
           const replaced = bArr.length && aArr.length && kept.length < bArr.length;
 
-          if(cur && replaced && !alreadyLogged){
+          if(cur && replaced && !alreadyLogged && !obj.__path){
             const day0 = normDate(obj.values['rvISent'] || '') || todayShamsi();
             const logNow = supplied || stageLogOf(cur);
             let curStart = pick(cur,['rvISent']) || '';
@@ -121,7 +121,7 @@
             if(obj.values['rvIOk']  == null) obj.values['rvIOk']  = '';
           }
 
-          if(after && norm(after) !== norm(before) && /^رد/.test(stage)){
+          if(after && norm(after) !== norm(before) && /^رد/.test(stage) && !obj.__path){
             obj.values['وضعیت رسیدگی'] = 'بررسی داخلی';
             const lg = Array.isArray(obj.values['rvStageLog']) ? obj.values['rvStageLog']
                      : (cur ? stageLogOf(cur) : []);

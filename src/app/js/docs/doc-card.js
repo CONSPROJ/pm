@@ -8,25 +8,16 @@
   function ckdNudge(D, main){ const x = D.now || {}, to = x.k === 'c' ? ckT(() => empHolderNames()[0], '') : ckT(() => dueHolders(D.k, D.r)[0], '') || D.own || D.by; if(!D.id || nameKey(to) === nameKey(D.me)) return ''; return ckBtn('یادآوری', ' data-nudge-to="' + esc(to || '') + '" data-nudge-kind="' + D.k + '" data-nudge-id="' + esc(D.id) + '" data-nudge-title="' + esc(D.name) + '"', main); }
 
   /* ---- مسیر ---- */
-  const CKD_RI = {pay: 'wallet', ifc: 'hard-hat', ok: 'check', next: 'clock', c: 'user', n: 'upload-simple'};
-  function ckdBar(x, mx){ if(x.days == null) return ''; const pc = v => Math.min(100, v / mx * 100).toFixed(1), L = x.lim, late = routeLate(x);
-    return '<small>' + (x.days ? toFa(x.days) + ' روز' : 'همان روز') + (L ? ' از ' + toFa(L) + ' روز' : '') + '</small><span class="ag"><u style="width:' + pc(late ? L : x.days) + '%"></u>' + (late ? '<i style="inset-inline-start:' + pc(L) + '%;width:' + (pc(x.days) - pc(L)).toFixed(1) + '%"></i>' : '') + (L && L < mx ? '<s style="inset-inline-start:' + pc(L) + '%"></s>' : '') + '</span>'; }
+  const CKD_RI = {w: 'clock', pay: 'wallet', ifc: 'hard-hat', ok: 'check', next: 'clock', c: 'user', n: 'upload-simple'};
   function ckdSt(x){ const l = routeLate(x);
     return x.st === 'start' ? [ckDay(x.from), ''] : x.st === 'rej' ? [x.ok || 'برگشت خورد', 'r'] : x.st === 'next' ? ['', ''] : x.st === 'now' ? l ? [toFa(l) + ' روز دیر', 'r'] : [x.lim != null && x.days != null ? (x.lim - x.days ? toFa(x.lim - x.days) + ' روز مانده' : 'مهلت امروز') : 'در جریان', 'n'] : [x.ok || (x.k === 'pay' ? 'پرداخت شد' : x.k === 'ok' ? 'ابلاغ شد' : x.k === 'td' ? 'اصلاح شد' : 'تأیید شد'), 'g']; }
   /* در بررسی داخلیِ جاری، هر کس تیک خودش را می‌زند */
   function ckdTicks(D, x){ const boss = ckT(() => canAny('review.tickAny'), false), dn = new Set((x.done || []).map(nameKey));
     return '<div class="ckd-tk">' + (x.names || []).map(n => { const on = dn.has(nameKey(n)), mine = nameKey(n) === nameKey(D.me), t = '<i>' + (on ? icon('check') : '') + '</i>' + esc(n) + (mine ? ' (شما)' : '');
       return boss || mine ? '<button type="button" class="' + (on ? 'rv-done' : '') + '" data-rvtick="' + esc(n) + '" data-rvtid="' + esc(D.id) + '" data-rvtkind="' + D.k + '" title="' + (on ? 'بررسی کرده؛ برای برداشتن بزنید' : 'برای ثبت «بررسی کرد» بزنید') + '">' + t + '</button>' : '<span class="' + (on ? 'rv-done' : '') + '">' + t + '</span>'; }).join('') + '</div>'; }
-  function ckdRow1(D, x, mx, pv){
-    const N = x.names && x.names.length ? x.names : x.who ? [x.who] : [], n0 = N[0] || (x.st === 'now' && x.k === 'i' && D.own) || '', nm = n0 ? n0 + (N.length > 1 ? ' و ' + toFa(N.length - 1) + ' نفر دیگر' : '') : x.work, s = ckdSt(x), dt = x.st === 'ok' || x.st === 'rej' ? ckDay(x.to || x.from) : '';
-    const wk = !n0 ? (x.st === 'next' && pv ? 'بعد از ' + pv.work : dt) : x.work + (dt && dt !== s[0] ? '، ' + dt : '');
-    const tk = x.st === 'now' && x.k === 'i' && N.length ? ckdTicks(D, x) : '';
-    return '<div class="ckd-r ' + x.st + '"><span class="p"><span class="av">' + (n0 ? ckpAv(n0) : icon(CKD_RI[x.k] || 'user')) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(wk) + '</small></span></span><span class="q">' + ckdBar(x, mx) + '</span><em class="' + s[1] + '">' + s[0] + '</em>' + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + tk + '</div>';
-  }
   function ckdRouteH(D, nm, x){ const f = (D.R[0] || {}).from, n = f ? faDiff(f, D.now ? todayShamsi() : (D.R.filter(x => x.st !== 'next').pop() || {}).to || todayShamsi()) : null, t = D.k === 'design' ? 'رویژن ' + noFa(D.revs[D.revs.length - 1].rev) : n > 0 ? toFa(n) + ' روز از شروع' + (D.now ? '' : ' تا پایان') : '';
     const pe = D.ed && ckT(() => can('adm.path'), false) && (D.k === 'statement' || D.k === 'contract'), due = D.now && ckT(() => dueCanFor(D.k, D.r), false) && D.k !== 'minute';
     return ckH(nm, t, due || pe || x ? '<span class="ckc-hb">' + (x || '') + (due ? '<button type="button" class="ckc-lk"' + ckdAt('dueset', D) + ' data-duekind="' + D.k + '">تعیین موعد</button>' : '') + (pe ? '<button type="button" class="ckc-lk"' + ckdAt('pathedit', D) + ' data-pkind="' + D.k + '">اصلاح مسیر</button>' : '') + '</span>' : ''); }
-  function ckdRoute(D){ if(!D.R.length) return ''; const mx = routeScale(D.R); return '<section>' + ckdRouteH(D, 'مسیر سند', '<button type="button" class="ckc-lk" data-dhbig="' + esc(D.key) + '">نمودار</button>') + D.R.map((x, i) => ckdRow1(D, x, mx, D.R[i - 1])).join('') + '</section>'; }
 
   /* نتیجهٔ مرحله با یک لمس: تأیید یا برگرداندن. ویرایشگر سند، یا همان طرفی که سند الان دست اوست (شرکت پیمانکار، تیم کارفرما)؛
      برگرداندن پنجرهٔ علت و مهلت را باز می‌کند (sendAction در long-lists.js) */
@@ -35,7 +26,7 @@
   const ckdRes = (to, t, main) => ckBtn(t, ' data-ckdst="' + to + '"', main);
   function ckdStep(D, to, b){ const V = {'وضعیت رسیدگی': to}; ckT(() => Object.assign(V, reviewStamp(D.k, D.r, to, ''))); ckT(() => Object.assign(V, stageSideValues(D.k, D.r, to))); return ckdPatch(D, V, b, /^رد/.test(to) ? 'برگردانده شد' : /^بررسی/.test(to) ? 'فرستاده شد' : 'تأیید شد'); }
   /* بعد از تأیید داخلی یا تأیید پیمانکار، ارسال به طرف بعدی هم یک لمس است؛ گیرنده و موعد دیگر در منوی «گردش و مسئولین بررسی» */
-  const ckdTo = D => (!D.ed ? [] : D.rv === 'تأیید داخلی' ? [ckT(() => rvCtrOn(D.k, D.r), true) && ['بررسی پیمانکار', 'ارسال به پیمانکار'], ['بررسی کارفرما', 'ارسال به کارفرما']].filter(Boolean) : D.rv === 'تأیید پیمانکار' ? [['بررسی کارفرما', 'ارسال به کارفرما']] : []).filter(t => ckT(() => window.rvJumpOk(D.rv, t[0]), true));
+  const ckdTo = D => (!D.ed ? [] : D.rv === 'تأیید داخلی' ? [ckT(() => rvCtrOn(D.k, D.r), true) && !pick(D.r, ['rvPOk']) && ['بررسی پیمانکار', 'ارسال به پیمانکار'], ['بررسی کارفرما', 'ارسال به کارفرما']].filter(Boolean) : D.rv === 'تأیید پیمانکار' ? [['بررسی کارفرما', 'ارسال به کارفرما']] : []).filter(t => ckT(() => window.rvJumpOk(D.rv, t[0]), true));
 
   /* ---- حال سند در یک جمله و مهم‌ترین کار ---- */
   function ckdLead(D){
@@ -50,7 +41,7 @@
     if(k === 'statement' && x && x.k === 'pay') return ckeLead(D.paid > 0 && D.amt ? ckPc(D.paid / D.amt * 100) + ' پرداخت شد' : 'آمادهٔ پرداخت', (x.days ? toFa(x.days) + ' روز از تأیید' : 'امروز تأیید شد') + (l ? '، ' + red(toFa(l) + ' روز دیر') : ''), ckdBs([D.ed && ckBtn('ثبت پرداخت', ckdAt('pay', D), 1), l && ckdNudge(D, !D.ed)]));
     if(k === 'contract' && !x){ const E = D.E; return ckeLead(!E ? 'تأیید و ابلاغ شد' : E.done ? 'کار این قرارداد تمام شد' : E.over ? red(toFa(E.over) + ' روز از پایان گذشته') : E.left ? toFa(E.left) + ' روز تا پایان' : 'امروز پایان قرارداد است', E && E.over && E.pen && !E.done ? 'جریمهٔ تأخیر تا امروز ' + ckdTm(E.pen) : E && E.done ? ckDay(E.doneAt) : D.amt ? ckdTm(D.amt) : '', ckdBs([E && E.over && !E.done && D.ed && ckBtn('اعلام تکمیل', ckdAt('ctendack', D), 1)])); }
     const mine = x && x.k === 'i' && (x.names || []).some(n => nameKey(n) === nameKey(D.me)) && !(x.done || []).some(n => nameKey(n) === nameKey(D.me)), wait = /^تأیید /.test(D.rv), nx = CKD_NX[D.rv], ok = nx && ckdHold(D), rv = D.rv === 'بررسی داخلی' && (x && x.names || []).some(n => nameKey(n) === nameKey(D.me));
-    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ok && !mine && ckdRes(nx[0], 'تأیید', 1), (ok || rv) && nx && ckdRes(nx[1], 'برگرداندن'), wait && ckdTo(D).map((t, i) => ckdRes(t[0], t[1], !i)).join(''), !nx && !wait && (D.ed && RJ_BACK[D.rv] ? ckdRes(RJ_BACK[D.rv], 'ارسال دوباره', 1) : ckdRf(D, 'ثبت نتیجه', 1)), ckdNudge(D, !mine && !ok && !rv)]));
+    return ckeLead(wait ? esc(D.rv) + ' شد' : at || esc(D.rv), wait ? 'منتظر مرحلهٔ بعد' + (x && x.days ? '، ' + toFa(x.days) + ' روز' : '') : tm, ckdBs([mine && ckBtn('بررسی کردم', ' data-rvdid="' + esc(D.id) + '" data-rvkind="' + k + '"', 1), ok && !mine && ckdRes(nx[0], 'تأیید', 1), (ok || rv) && nx && ckdRes(nx[1], 'برگرداندن'), wait && ckdTo(D).map((t, i) => ckdRes(t[0], t[1], !i)).join('') + stoBtn(D), !nx && !wait && (D.ed && RJ_BACK[D.rv] ? ckdRes(RJ_BACK[D.rv], 'ارسال دوباره', 1) : ckdRf(D, 'ثبت نتیجه', 1)), ckdNudge(D, !mine && !ok && !rv)]));
   }
 
   /* ---- ستون کناری ---- */

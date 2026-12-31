@@ -17,8 +17,11 @@
     const M = msPtsOf(k, r), own = ckdOwn(k, r), party = String(admParty(k, r) || ''), A = DUE_LIM.a, ro = /^رد/.test(M.rv) ? ckT(() => rjOpenOf(r)) : null, rj = ckT(() => rjListOf(r), []);
     /* تاریخ ارسال گاهی دیرتر از شروع بررسی نوشته شده؛ آغاز مسیر هیچ‌وقت بعد از مرحلهٔ بعدش نیست */
     const n0 = M.pts[0], e0 = [M.pts[1] && normDate(M.pts[1].d)].concat(stageLogOf(r).filter(e => e && !e.type).map(e => normDate(e.date))).filter(Boolean).sort()[0]; if(n0 && n0.k === 'n' && e0 && faDiff(e0, normDate(n0.d)) > 0) n0.d = e0;
-    ckdRjIn(r, M.pts); M.pts.forEach(x => { if(x.rej){ const j = rj.find(y => y.d && normDate(y.d) === normDate(x.d)); if(j && j.fix) x.fix = j.fix; if(j && j.why && !x.why) x.why = j.why; } });
-    const R = docRoute({kind: k, pts: M.pts, rounds: ckT(() => reviewRoundsOf(r), []), finished: M.finished, today: todayShamsi(), withP: ckT(() => rvCtrOn(k, r), true), due: ckdDue(k, r), rejNow: M.rv === 'رد داخلی' && !(ro && ro.d) ? {d: '', why: '', fix: ''} : null,
+    ckdRjIn(r, M.pts); { const U = new Set(stageLogOf(r).filter(e => e && !e.type && e.up === 'p').map(e => normDate(e.date))); if(U.size) M.pts.forEach(x => { if(x.k === 'i' && U.has(normDate(x.d))) x.up = true; }); }
+    M.pts.forEach(x => { if(x.rej){ const j = rj.find(y => y.d && normDate(y.d) === normDate(x.d)); if(j && j.fix) x.fix = j.fix; if(j && j.why && !x.why) x.why = j.why; } });
+    const OK = {'تأیید داخلی': 'i', 'تأیید پیمانکار': 'p'}, okAt = stageLogOf(r).filter(e => e && !e.type && OK[e.to] && normDate(e.date)).map(e => ({k: OK[e.to], d: normDate(e.date)}));
+    [['i', 'rvIOk'], ['p', 'rvPOk']].forEach(([q, c]) => { const d = normDate(pick(r, [c]) || ''); if(d && !okAt.some(x => x.k === q)) okAt.push({k: q, d}); });
+    const R = docRoute({kind: k, okAt, okNow: !!OK[M.rv], pts: M.pts, rounds: ckT(() => reviewRoundsOf(r), []), finished: M.finished, queue: rvQueueOf(r), today: todayShamsi(), withP: ckT(() => rvCtrOn(k, r), true), due: ckdDue(k, r), rejNow: M.rv === 'رد داخلی' && !(ro && ro.d) ? {d: '', why: '', fix: ''} : null,
       lim: {i: DUE_LIM.rv, p: (A['بررسی پیمانکار'] || [])[1], c: DUE_LIM.emp, pay: (A['تایید شده'] || [])[1], td: (A['رد کارفرما'] || [])[1]},
       who: {n: own || String(pick(r, AD.eng) || ''), i: ckT(() => reviewersOf(r).join('، '), ''), p: party, c: ckdEmp(), td: own, pay: ''}});
     /* پایان پرداخت روز آخرین واریز است، نه روز عوض شدن وضعیت */

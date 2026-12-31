@@ -482,9 +482,9 @@
     });
   }
   window.hoAskRej = hoAskRej;
-  function hoAsk(kind, row, who, sug){
+  function hoAsk(kind, row, who, sug, fin){   // fin: «پایان گردش داخلی» از پیش انتخاب‌شده باشد
     return new Promise(res => {
-      hoS = {res, who, sug, pick: sug ? sug.s.name : '', q:'', title: (typeof rfTitle === 'function') ? rfTitle(kind, row) : ''};
+      hoS = {res, who, sug, pick: fin ? '__fin' : sug ? sug.s.name : '', q:'', title: (typeof rfTitle === 'function') ? rfTitle(kind, row) : ''};
       hoModal().hidden = false;
       hoPaint();
     });
@@ -757,9 +757,12 @@
     /* زنجیره: اگر پلهٔ بعدی تعیین شده، دور تازه با همان نفر؛ نه «تأیید داخلی» */
     const lvl = rvLevelOf(row);
     let nx = (all && (curSt === 'بررسی داخلی' || curSt === 'رد داخلی')) ? rvNextStep(lvl, who) : null;
+    /* ارسال «به ترتیب» (send-to.js): نفر بعدیِ صف از پیش معلوم است و چیزی پرسیده نمی‌شود */
+    const queue = all && curSt === 'بررسی داخلی' ? rvQueueOf(row) : [], up = rvUpOf(row);
+    if(queue.length) nx = {i: 90, s: {name: queue[0], label: roleOf(queue[0]) || 'تکمیلی'}};
     /* آخرین تأییدکننده خودش انتخاب می‌کند مورد دست چه کسی برود */
-    if(all && (curSt === 'بررسی داخلی' || curSt === 'رد داخلی')){
-      const ch = await hoAsk(kind, row, who, nx);
+    if(all && !queue.length && (curSt === 'بررسی داخلی' || curSt === 'رد داخلی')){
+      const ch = await hoAsk(kind, row, who, nx, !!up);
       if(!ch) return false;                          // انصراف: هیچ چیز ثبت نمی‌شود
       if(ch.fin) nx = null;
       else{
@@ -779,15 +782,15 @@
       values['rvDone'] = '';
       values['rvStageLog'] = log.concat([
         {type:'rv-round', n: nPrev + 1, who: who, done: nextArr.slice(), from: curStart, to: today, days: faDiff(curStart, today),
-         by: me, lvl: lvl, step: curStep || (lvl ? rvStepLabel(rvChain.steps[lvl - 1]) : 'مسئولین بررسی')},
+         by: me, lvl: lvl, step: curStep || (lvl ? rvStepLabel(rvChain.steps[lvl - 1]) || 'تکمیلی' : 'مسئولین بررسی')},
         {type:'rv-start', n: nPrev + 2, date: today, who: [nx.s.name], by: me, lvl: nx.i, step: label}
-      ]).slice(-60);
+      ], queue.length ? [{type: 'rv-q', next: queue.slice(1), date: today, by: me}] : []).slice(-60);
       if(curSt === 'رد داخلی'){ values['وضعیت رسیدگی'] = 'بررسی داخلی'; }
       const ok = await sendAction({action:'update', target:kind, id:id, values: values, __rjSkip: true});
       if(!ok){ showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return false; }
       try{ await notifyNewReviewers(kind, id, [nx.s.name], [nx.s.name]); }catch(e){}
       showDialog('ok','سپرده شد به ' + nx.s.name,
-        'مورد برای بررسی به ' + nx.s.name + ' (' + label + ') رسید و برایش اعلان رفت. وقتی او تأیید کند، خودش انتخاب می‌کند دست چه کسی برود.');
+        'مورد برای بررسی به ' + nx.s.name + ' (' + label + ') رسید و برایش اعلان رفت. ' + (queue.length > 1 ? 'بعد از او نوبت ' + queue[1] + ' است.' : queue.length ? 'او آخرین نفر این فهرست است.' : 'وقتی او تأیید کند، خودش انتخاب می‌کند دست چه کسی برود.'));
       clearNetCache();
       setTimeout(loadAdmin, 300);
       return true;
@@ -795,6 +798,7 @@
     if(all && (curSt === 'بررسی داخلی' || curSt === 'رد داخلی')){
       values['وضعیت رسیدگی'] = 'تأیید داخلی';
       try{ Object.assign(values, reviewStamp(kind, row, 'تأیید داخلی', '')); }catch(e){}
+      if(up === 'p') ['rvPSent', 'rvPOk', 'rvPDays'].forEach(k => delete values[k]);   // پیمانکار پیش‌تر تأیید کرده بود
       try{ Object.assign(values, stageSideValues(kind, row, 'تأیید داخلی')); }catch(e){}
       values['rvDone'] = nextArr.join('|');
     }
@@ -819,18 +823,18 @@
   /* هر کس برای بررسی داخلی ابلاغ شود همان روز اعلان مستقیم می‌گیرد (از هر مسیر: منوی سریع، فرم ویرایش، زنجیره)؛
      یک بار در روز برای هر نفر و هر مورد. نظر خودکار «… ابلاغ کرد» دیگر ساخته نمی‌شود. */
   const rvNotified = new Set();
-  async function notifyNewReviewers(kind, id, added, allNames){
+  async function notifyNewReviewers(kind, id, added, allNames, o = {}){   // o: {note یادداشت فرستنده، again ارسال عمدی دوباره در همان روز}
     if(!added || !added.length) return;
     const me = activeUserName(), day = todayShamsi();
     const r = rowMap.get(id, kind) || {};
     const title = (kind === 'statement')
       ? ('صورت وضعیت ' + (pick(r,AD.sNo) || '') + ' — ' + (pick(r,AD.sParty) || ''))
       : (ctLbl(r) + ' — ' + (pick(r,AD.cTitle) || ''));
-    const msg = me + ' بررسی داخلی این مورد را به شما سپرد.';
+    const msg = me + ' بررسی داخلی این مورد را به شما سپرد.' + (o.note ? ' یادداشت: ' + o.note : '');
     for(const w of added){
       if(!w || nameKey(w) === nameKey(me)) continue;
-      const k = [kind, id, nameKey(w), day].join('|'); if(rvNotified.has(k)) continue;
-      let dup = false; try{ dup = ((typeof nudgeCache !== 'undefined' ? nudgeCache.rows : []) || []).some(x => String(pick(x,N.itemId) || '') === String(id) && nameKey(pick(x,N.to)) === nameKey(w) && /بررسی داخلی این مورد را به شما سپرد/.test(String(pick(x,N.msg) || '')) && dayKey(pick(x,N.date)) === dayKey(day)); }catch(e){}
+      const k = [kind, id, nameKey(w), day].join('|'); if(rvNotified.has(k) && !o.again) continue;
+      let dup = false; if(!o.again) try{ dup = ((typeof nudgeCache !== 'undefined' ? nudgeCache.rows : []) || []).some(x => String(pick(x,N.itemId) || '') === String(id) && nameKey(pick(x,N.to)) === nameKey(w) && /بررسی داخلی این مورد را به شما سپرد/.test(String(pick(x,N.msg) || '')) && dayKey(pick(x,N.date)) === dayKey(day)); }catch(e){}
       rvNotified.add(k); if(dup) continue;
       try{ await nudgeTo(w, kind, title, msg, id, {from: me, date: day}); }catch(e){}
     }

@@ -4,7 +4,7 @@
      ثبت و ویرایش الحاقیه: contracts/amendments.js · گردش نقشه: design-docs.js · ظاهر: css/692-doc-history.css */
 
   /* ---- رنگ هر طرف و هر حال؛ در فهرست، نوار مرحله‌ها، نمودار و جدول رویژن یکی است ---- */
-  const DH_TONE = {n: 'n', i: 'i', p: 'p', c: 'c', td: 'r', pay: 'k', ok: 'g', ifc: 'g', next: 'n', dr: 'i'};
+  const DH_TONE = {n: 'n', w: 'n', i: 'i', p: 'p', c: 'c', td: 'r', pay: 'k', ok: 'g', ifc: 'g', next: 'n', dr: 'i'};
   const dhTone = x => x.k === 'r' ? {emp: 'c', cons: 'k', ctr: 'p'}[x.side] || 'i' : DH_TONE[x.k] || 'i';
 
   /* ---- نمودار گردش: خط زمان سند. هر مرحله یک ایستگاه با چهرهٔ مسئولش است و خط بعد از آن مدت ماندن در همان مرحله؛
@@ -12,22 +12,26 @@
   const dhW = d => (d == null ? 1 : Math.min(7, 1 + Math.sqrt(Math.max(0, d)) * .8)).toFixed(2);
   function dhNode(x, own){
     const N = x.names && x.names.length ? x.names : x.who ? [x.who] : x.st === 'now' && (x.k === 'i' || x.k === 'dr') && own ? [own] : [], dn = new Set((x.done || []).map(nameKey)), all = x.st === 'ok', av = N.slice(0, 3).map(n => '<i class="av' + (N.length > 1 && (all || dn.has(nameKey(n))) ? ' ok' : '') + '" title="' + esc(n) + '">' + ckpAv(n) + '</i>').join('');
-    return {av: '<span class="nd">' + (av || '<i class="av ic">' + icon(CKD_RI[x.k] || 'user') + '</i>') + (N.length > 3 ? '<i class="av mr">+' + toFa(N.length - 3) + '</i>' : '') + '</span>', nm: N.length ? dqlShort(N[0]) + (N.length > 1 ? ' و ' + toFa(N.length - 1) + ' نفر' : '') : '', ttl: N.join('، ')}; }
-  function dhFlow(R, own){
+    return {av: '<span class="nd">' + (av || '<i class="av ic">' + icon(CKD_RI[x.k] || 'user') + '</i>') + (N.length > 3 ? '<i class="av mr">+' + toFa(N.length - 3) + '</i>' : '') + '</span>', nm: N.length ? dqlShort(N[0]) + (N.length > 1 ? ' و ' + toFa(N.length - 1) + ' نفر' : '') : '', ttl: N.join('، '), N, dn}; }
+  /* نمودار همیشه افقی است و خودش به پهلو می‌لغزد؛ big = نمای بزرگ با نام همهٔ افراد. دورهای پشت سر هم یک مرحله زیر یک کمانک با مجموع روزهایشان */
+  function dhFlow(R, own, big){
     if(!R || !R.length) return ''; const z = R[R.length - 1], L = R.slice(), rj = z.st === 'rej';
     /* مرحلهٔ آخر اگر مدت دارد، پایانش هم یک ایستگاه است */
     if(z.days != null && z.st !== 'start') L.push({k: rj ? 'td' : 'ok', end: 1, st: z.st === 'now' ? 'next' : z.st, work: z.st === 'now' ? 'پایان' : rj ? 'برگشت خورد' : 'تمام شد', from: z.st === 'now' ? '' : z.to || ''});
-    let q = 0;
-    return '<div class="dhf-c' + (L.length > 7 ? ' many' : '') + '"><ol class="dhf">' + L.map((x, i) => { const nx = L[i + 1], o = dhNode(x, own), late = routeLate(x), d = x.days, s = x.end ? ['', ''] : ckdSt(x), bad = x.st === 'rej' && !x.end; if(bad) q++;
+    let q = 0; const G = routeBands(R), gp = i => { const g = G.find(g => i >= g.at && i < g.at + g.n); return !g ? '' : '<span class="gp' + (i === g.at ? ' g0' : '') + (i === g.at + g.n - 1 ? ' g1' : '') + '">' + (i === g.at ? '<b>' + RT_WORK[g.k] + '</b> ' + toFa(g.n) + ' دور، مجموع ' + (g.days ? toFa(g.days) + ' روز' : 'همان روز') : '') + '</span>'; };
+    return '<div class="dhf-c' + (L.length > 7 ? ' many' : '') + '"><ol class="dhf' + (G.length ? ' hb' : '') + '">' + L.map((x, i) => { const nx = L[i + 1], o = dhNode(x, own), late = routeLate(x), d = x.days, s = x.end ? ['', ''] : ckdSt(x), bad = x.st === 'rej' && !x.end; if(bad) q++;
       const up = !nx ? '' : d == null ? '' : '<b>' + (d ? toFa(d) + ' روز' : 'همان روز') + '</b>' + (d && x.st === 'now' ? ' تاکنون' : x.lim && d ? '<small> از ' + toFa(x.lim) + '</small>' : '');
       return '<li class="dqt-' + (x.end && rj ? 'r' : dhTone(x)) + ' ' + x.st + (nx ? '' : ' last') + (nx && nx.st === 'next' ? ' to-next' : '') + '" style="--w:' + (nx ? dhW(d) : 0) + (nx ? ';--m:var(--q-' + (nx.end && rj ? 'r' : dhTone(nx)) + ')' : '') + '">'
-        + '<span class="ln">' + o.av + (nx ? '<span class="br">' + (late ? '<u style="width:' + (late / d * 100).toFixed(0) + '%"></u>' : '') + (bad ? '<i class="x" title="' + esc('رد ' + toFa(q) + (x.to ? '، ' + noFa(faDate(x.to)) : '') + (x.note ? '، ' + x.note : '')) + '">' + icon('x') + '</i>' : '') + '</span><span class="up' + (late ? ' r' : '') + '">' + up + '</span>' : '') + '</span>'
-        + '<span class="lb"><b>' + esc(x.work) + '</b>' + (up ? '<small class="vd' + (late ? ' r' : '') + '">' + up + '</small>' : '') + (o.nm ? '<span title="' + esc(o.ttl) + '">' + esc(o.nm) + '</span>' : '') + (x.from ? '<small>' + ckDay(x.from) + '</small>' : x.st === 'next' && !x.end ? '<small>هنوز نرسیده</small>' : '')
-        + (s[0] && x.st !== 'start' && x.st !== 'next' ? '<em class="' + s[1] + '">' + s[0] + '</em>' : '') + (x.note ? '<q title="' + esc(x.note) + '">' + esc(x.note) + '</q>' : '') + '</span></li>'; }).join('') + '</ol></div>'; }
+        + gp(i) + '<span class="ln">' + o.av + (nx ? '<span class="br">' + (late ? '<u style="width:' + (late / d * 100).toFixed(0) + '%"></u>' : '') + (bad ? '<i class="x" title="' + esc('رد ' + toFa(q) + (x.to ? '، ' + noFa(faDate(x.to)) : '') + (x.note ? '، ' + x.note : '')) + '">' + icon('x') + '</i>' : '') + '</span><span class="up' + (late ? ' r' : '') + '">' + up + '</span>' : '') + '</span>'
+        + '<span class="lb"><b>' + esc(x.work) + '</b>' + (big && late && x.st !== 'now' ? '<small class="lt">' + toFa(late) + ' روز بعد از مهلت</small>' : '') + (!o.nm ? '' : big ? o.N.map(n => '<span>' + esc(n) + (o.N.length > 1 && o.dn.has(nameKey(n)) ? icon('check') : '') + '</span>').join('') : '<span title="' + esc(o.ttl) + '">' + esc(o.nm) + '</span>') + (x.from ? '<small>' + ckDay(x.from) + (big && x.to && x.to !== x.from ? ' تا ' + (x.st === 'now' ? 'امروز' : ckDay(x.to)) : '') + '</small>' : x.st === 'next' && !x.end ? '<small>هنوز نرسیده</small>' : '')
+        + (s[0] && x.st !== 'start' && x.st !== 'next' && x.k !== 'w' ? '<em class="' + s[1] + '">' + s[0] + '</em>' : '') + (x.wait ? '<small>' + toFa(x.wait) + ' روز منتظر ارسال</small>' : '') + (x.note ? '<q title="' + esc(x.note) + '">' + esc(x.note) + '</q>' : '') + '</span></li>'; }).join('') + '</ol></div>'; }
 
   /* سندی که هنوز گردشش شروع نشده: «تنظیم» با روزها و موعد خودش جاری است */
   function dhR(D){ const R = D.R; if(!D.draft || !R.length || R.some(x => x.st === 'now')) return R; const at = R.findIndex(x => x.st === 'next'), f = (R[0] || {}).from || normDate(admSentDate(D.k, D.r) || pick(D.r, AD.date) || ''), n = f ? faDiff(f, todayShamsi()) : null, d = n != null && n >= 0 ? n : null, lf = D.due && D.due.left;
     return R.slice(0, at < 0 ? R.length : at).concat([{k: 'dr', who: D.own, work: 'تنظیم', from: f, to: todayShamsi(), days: d, lim: d != null && lf != null ? Math.max(0, d + lf) : null, st: 'now', note: ''}], at < 0 ? [] : R.slice(at)); }
+  /* زمان هر مرحله در کل مسیر، همهٔ دورها با هم */
+  function dhSum(R){ const L = routeSum(R), t = L.reduce((a, x) => a + x.days, 0); if(!t || (L.length < 2 && L[0].n < 2)) return '';
+    return '<div class="dhs"><b>مجموع هر مرحله</b><span class="dhs-b" aria-hidden="true">' + L.filter(x => x.days).map(x => '<u class="dqt-' + (DH_TONE[x.k] || 'i') + '" style="flex:' + x.days + '"></u>').join('') + '</span><ul>' + L.map(x => '<li class="dqt-' + (DH_TONE[x.k] || 'i') + '"><i></i>' + RT_WORK[x.k] + ' <b>' + (x.days ? toFa(x.days) + ' روز' : 'همان روز') + '</b>' + (x.n > 1 || x.late ? '<small>' + [x.n > 1 ? toFa(x.n) + ' دور' : '', x.late ? '<em>' + toFa(x.late) + ' روز بعد از مهلت</em>' : ''].filter(Boolean).join('، ') + '</small>' : '') + '</li>').join('') + '</ul></div>'; }
   function dhPct(D){ const p = D.k === 'statement' || D.k === 'contract' ? ckT(() => admPct(D.k, D.r), null) : null; return p == null ? '' : '<div class="dhf-p' + (/^رد/.test(D.rv) ? ' r' : p >= 100 ? ' g' : '') + '"><span>پیشرفت</span><i><u style="width:' + p + '%"></u></i><b>' + toFa(p) + '٪</b></div>'; }
 
   /* ---- سوابق رد و اصلاح: هر رد با شماره، تاریخ، ردکننده، علت، اصلاح‌کننده و نتیجه ---- */
@@ -38,8 +42,19 @@
 
   /* نمودار گردش با سرتیتر، دکمه‌های «تعیین موعد» و «اصلاح مسیر»، تیک هر بررسی‌کننده، درصد پیشرفت و سوابق رد */
   function dhRoute(D, big){ const R = dhR(D); if(!R.length) return ''; const x = R.find(y => y.st === 'now' && y.k === 'i' && (y.names || []).length);
-    return '<section class="dhf-w">' + ckdRouteH(D, 'نمودار گردش', big ? '' : '<button type="button" class="ckc-lk" data-dhbig="' + esc(D.key) + '">نمای بزرگ</button>') + dhFlow(R, D.own) + (x ? ckdTicks(D, x) : '') + dhPct(D) + '</section>' + dhRej(D); }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dhbig]'); if(!b) return; e.preventDefault(); const D = ckdData(b.dataset.dhbig); fxModal('dhBigM', 'گردش ' + esc(D.name), D.no ? 'شمارهٔ <bdi>' + dqlCode(D.no) + '</bdi>' : '', '<div class="dql-p dhf-big" data-dqlp="' + esc(D.key) + '">' + dhRoute(D, 1) + ckdRoute(D) + '</div>', true); });
+    return '<section class="dhf-w">' + ckdRouteH(D, 'نمودار گردش', big ? '' : '<button type="button" class="ckc-lk" data-dhbig="' + esc(D.key) + '">نمای بزرگ</button>') + dhFlow(R, D.own, big) + dhSum(R) + (x ? ckdTicks(D, x) : '') + dhPct(D) + '</section>' + dhRej(D); }
+  /* نمای بزرگ: همان نمودار در پنجرهٔ تمام‌عرض، با بزرگ و کوچک کردن */
+  const DHZ = [.8, 1, 1.25, 1.5, 1.8]; let dhZ = 1;
+  function dhBig(key){ const D = ckdData(key), btn = (d, i, t) => '<button type="button" data-dhz="' + d + '" title="' + t + '" aria-label="' + t + '">' + icon(i) + '</button>'; dhZ = 1;
+    fxModal('dhBigM', 'گردش ' + esc(D.name), D.no ? 'شمارهٔ <bdi>' + dqlCode(D.no) + '</bdi>' : '', '<div class="dql-p dhf-big" data-dqlp="' + esc(D.key) + '"><div class="dhz" role="group" aria-label="اندازهٔ نمودار">' + btn(1, 'plus', 'بزرگ‌تر') + '<b>' + toFa(100) + '٪</b>' + btn(-1, 'minus', 'کوچک‌تر') + '</div>' + dhRoute(D, 1) + '</div>', true); }
+  document.addEventListener('click', e => { const g = a => e.target.closest && e.target.closest(a), b = g('[data-dhbig]'), z = g('[data-dhz]');
+    if(b){ e.preventDefault(); dhBig(b.dataset.dhbig); return; } if(!z) return;
+    const w = z.closest('.dhf-big'), c = w.querySelector('.dhf-c'), mid = (Math.abs(c.scrollLeft) + c.clientWidth / 2) / c.scrollWidth; dhZ = Math.max(0, Math.min(DHZ.length - 1, dhZ + +z.dataset.dhz));
+    c.firstElementChild.style.zoom = DHZ[dhZ]; w.querySelector('.dhz b').textContent = toFa(Math.round(DHZ[dhZ] * 100)) + '٪'; c.scrollLeft = -(mid * c.scrollWidth - c.clientWidth / 2); });
+  /* نمودار بلند از همان اول روی مرحلهٔ جاری می‌ایستد، نه روی نخستین مرحله */
+  const dhIO = new IntersectionObserver(L => L.forEach(x => { if(!x.isIntersecting) return; const c = x.target, n = c.querySelector('li.now') || c.querySelector('li.last'); dhIO.unobserve(c); if(!n || c.scrollWidth <= c.clientWidth + 2 || c.scrollLeft) return;
+    const a = n.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += (a.left + a.right) / 2 - (b.left + b.right) / 2; }));
+  onAdded('.dhf-c:not(.pte-w)', c => dhIO.observe(c));
 
   /* ---- نسخه‌ها. هر عضو: {n نام، r ردیف، id، d تاریخ، st وضعیت، tn رنگ، R گردش، amt، dif، end، endD، sm خلاصهٔ تغییر، note، ch جزئیات تغییر، F فایل‌ها، fx متن فایل‌ها} ؛ تازه‌ترین اول ---- */
   const dhRevNo = r => +(toEn(sRevRaw(r)).match(/\d+/) || [0])[0];

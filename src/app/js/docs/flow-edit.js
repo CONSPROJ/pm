@@ -1,218 +1,136 @@
-  /* ====== ویرایش مسیر گردش (ادمین) ======
-     اگر کسی اشتباهی رد یا تأیید زده، یا تاریخی غلط ثبت شده، ادمین کل
-     مسیر را می‌بیند و اصلاح می‌کند: مرحله، تاریخ و ثبت‌کنندهٔ هر گام،
-     افزودن و حذف گام. با ذخیره، تاریخچه (stage_log)، وضعیت فعلی و
-     ستون‌های تاریخ و مدت هر مرحله همه از روی همین مسیر از نو ساخته
-     می‌شوند تا هیچ‌جا ناسازگار نماند. دورهای بررسی داخلی (افراد و
-     تأییدهایشان) دست نمی‌خورند. */
-  const PATH_STAGES = [RV_DRAFT, 'بررسی داخلی', 'رد داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'رد پیمانکار',
-                       'تأیید پیمانکار', 'بررسی کارفرما', 'رد کارفرما', 'تایید شده', 'پرداخت شده'];
+  /* ====== اصلاح مسیر گردش، روی خود نمودار ======
+     بالای پنجره همان نمودار گردش است: زدن هر ایستگاه، آن مرحله را پایین باز می‌کند؛ «+» روی خط مرحله می‌افزاید و ضربدر ایستگاه حذفش می‌کند.
+     مرحله‌ها و دورهای بررسی داخلی یک فهرست‌اند (lib/doc-path.mjs). با ذخیره، تاریخچه، وضعیت فعلی، ستون‌های تاریخ و مدت
+     و بررسی‌کننده‌ها همه از روی همین فهرست از نو ساخته می‌شوند تا هیچ‌جا ناسازگار نماند. ظاهر: css/698-path-edit.css */
+  const PTE_K = [['i', 'بررسی داخلی'], ['p', 'بررسی پیمانکار'], ['c', 'بررسی کارفرما'], ['d', 'تنظیم و اصلاح'], ['y', 'پرداخت']], PTE_T = Object.fromEntries(PTE_K), PTE_DK = {d: 'td', y: 'pay', z: 'n'};
+  let pte = null;   // {kind, id, row, S مرحله‌ها, m {sent, due, own}, sel, undo, base, L تاریخچهٔ ورودی, had}
+  const pteSnap = () => JSON.stringify({S: pte.S, m: pte.m}), pteStep = () => { pte.undo.push(pteSnap()); if(pte.undo.length > 60) pte.undo.shift(); };
   function pathEditBtn(kind, r){
     if(kind !== 'statement' && kind !== 'contract') return '';
-    try{ if(!can('adm.path')) return ''; }catch(e){ return ''; }
-    const id = pick(r, AD.id);
-    if(!id) return '';
-    return '<button type="button" class="ms-pedit" data-pathedit="' + esc(id) + '" data-pkind="' + kind + '" title="اصلاح مراحل و تاریخ‌های گردش">' + icon('pencil-simple') + '<span>ویرایش مسیر</span></button>';
+    if(!ckT(() => can('adm.path'), false)) return ''; const id = pick(r, AD.id);
+    return id ? '<button type="button" class="ms-pedit" data-pathedit="' + esc(id) + '" data-pkind="' + kind + '" title="اصلاح مراحل و تاریخ‌های گردش">' + icon('pencil-simple') + '<span>اصلاح مسیر</span></button>' : '';
   }
-  /* مسیر ویرایش‌شده ← مقدارهای ذخیره */
-  function pathToValues(kind, row, steps){
-    const ORDER = [RV_DRAFT, 'بررسی داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'تأیید پیمانکار', 'بررسی کارفرما', 'تایید شده', RV_PAID];
-    const BACK = {'رد داخلی':'بررسی داخلی', 'رد پیمانکار':'بررسی پیمانکار', 'رد کارفرما':'بررسی کارفرما'};
-    const keep = stageLogOf(row).filter(e => e && (e.type || e.t === 'notify'));
-    let prev = '';
-    const stageLog = steps.map(x => { const e = {from: prev, to: x.to, date: x.date, by: x.by || '', fix: activeUserName()};
-      if(x.ex && x.ex.rj && /^رد /.test(x.to)) e.rj = x.ex.rj; if(x.ex && x.ex.rs) e.rs = x.ex.rs; prev = x.to; return e; });
-    const out = {};
-    /* ستون تاریخ هر مرحله: ورود به آن مرحله؛ برگشت به عقب، تاریخ مراحل بعدی را پاک می‌کند */
-    const col = {};
-    let lastAt = -1;
-    steps.forEach(x => {
-      const at = ORDER.indexOf(BACK[x.to] || x.to);
-      if(at !== -1 && at < lastAt) ORDER.slice(at + 1).forEach(st => { delete col[st]; });
-      if(at !== -1) lastAt = at;
-      if(!col[x.to]) col[x.to] = x.date;      // اولین ورود از آخرین برگشت
-    });
-    Object.keys(RV_DATE_FIELD).forEach(st => {
-      const f = RV_DATE_FIELD[st];
-      if(f === 'تاریخ پرداخت') return;
-      out[f] = col[st] || '';
-    });
-    const span = (a, b) => { const d = faDiff(a, b); return (d != null && d >= 0) ? d : ''; };
-    out['rvIDays'] = span(out.rvISent, out.rvIOk);
-    out['rvPDays'] = span(out.rvPSent, out.rvPOk);
-    out['rvCDays'] = span(out.rvCSent, out.rvCOk);
-    out['rvTotalDays'] = span(out.rvISent || out.rvPSent || out.rvCSent, out.rvCOk || out.rvPOk || out.rvIOk);
-    out['rvStageLog'] = keep.concat(stageLog);
-    const cur = steps.length ? steps[steps.length - 1].to : RV_DRAFT;
-    out['وضعیت رسیدگی'] = cur;
-    try{ Object.assign(out, stageSideValues(kind, row, cur)); }catch(e){}
-    if(kind === 'statement'){
-      if(cur === RV_PAID){
-        out['وضعیت پرداخت'] = RV_PAID;
-        out['تاریخ پرداخت'] = steps[steps.length - 1].date;
-      }else if(String(exact(row, 'وضعیت پرداخت') || '') === RV_PAID){
-        out['وضعیت پرداخت'] = 'پرداخت نشده'; out['تاریخ پرداخت'] = '';
-      }
-    }
-    return out;
-  }
-  const peTone = v => /^رد/.test(v) ? 'bad' : /تأیید|تایید|پرداخت/.test(v) ? 'ok' : /بررسی/.test(v) ? 'run' : 'off';
-  /* مسیر به شکل خط زمانی: هر گام یک نقطهٔ رنگی، مرحله، تاریخ، ثبت‌کننده و فاصلهٔ روز تا گام بعد */
-  function peSync(bg){ const R = Array.from(bg.querySelectorAll('.pe-row'));
-    R.forEach((el, i) => { const st = el.querySelector('.pe-st').value; el.className = 'pe-row t-' + peTone(st);
-      const d0 = normDate(el.querySelector('.pe-dt').value), nx = R[i + 1] ? normDate(R[i + 1].querySelector('.pe-dt').value) : (i === R.length - 1 ? todayShamsi() : '');
-      const dd = d0 && nx ? faDiff(d0, nx) : null, out = el.querySelector('.pe-days');
-      if(out) out.textContent = dd != null && dd >= 0 ? (i === R.length - 1 ? toFa(dd) + ' روز تا امروز' : toFa(dd) + ' روز') : ''; }); }
-  function pathRowHtml(x){
-    return '<div class="pe-row t-' + peTone(x.to) + '"' + (x.ex ? ' data-ex="' + esc(JSON.stringify(x.ex)) + '"' : '') + '><i class="pe-dot" aria-hidden="true"></i>'
-      + '<select class="pe-st">' + PATH_STAGES.map(v => '<option' + (v === x.to ? ' selected' : '') + '>' + esc(v) + '</option>').join('')
-      +   (x.to && PATH_STAGES.indexOf(x.to) === -1 ? '<option selected>' + esc(x.to) + '</option>' : '') + '</select>'
-      + '<input type="text" class="pe-dt date-in" inputmode="text" placeholder="۱۴۰۵/۰۷/۰۱" value="' + esc(x.date ? toFa(normDate(x.date) || x.date) : '') + '">'
-      + '<input type="text" class="pe-by" data-list="engineerList" autocomplete="off" placeholder="ثبت‌کننده" value="' + esc(x.by || '') + '">'
-      + '<em class="pe-days"></em>'
-      + '<button type="button" class="pe-del" title="حذف این گام" aria-label="حذف">×</button>'
-      + '</div>';
+  /* تاریخچهٔ سند؛ سند قدیمیِ بی‌تاریخچه از ستون‌های تاریخش ساخته می‌شود و وضعیت جاری همیشه آخرین ثبت است */
+  function pteLog(kind, row){
+    const L = stageLogOf(row).slice(), ev = L.filter(e => e && !e.type && e.t !== 'notify' && e.to), D = c => normDate(toEn(String(exact(row, c) || ''))) || '';
+    if(!ev.length) Object.keys(PATH_DATE).map(s => ({to: s, date: D(PATH_DATE[s]), by: ''})).filter(e => e.date).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(e => { ev.push(e); L.push(e); });
+    const cur = String(effectiveReview(row) || ''), z = ev[ev.length - 1];
+    if(cur && !(z && z.to === cur) && (z || cur !== RV_DRAFT)){ const rd = cur === 'بررسی داخلی' ? ckT(() => reviewRoundsOf(row).pop(), null) : null;
+      L.push({to: cur, by: '', date: (cur === RV_PAID ? normDate(payLastDate(row) || '') : rd ? normDate(rd.from) : '') || D(PATH_DATE[cur] || '-') || (z && normDate(z.date)) || D('تاریخ ارسال')}); }
+    return L;
   }
   function openPathEditor(kind, id){
-    const row = rowMap.get(id, kind);
-    if(!row){ showDialog('warn','پیدا نشد','این مورد پیدا نشد؛ صفحه را تازه کنید.'); return; }
-    /* علت و شرح رد (rj) و اصلاحات ارسال دوباره (rs) همراه هر گام می‌مانند */
-    let steps = stageLogOf(row).filter(e => e && !e.type && e.t !== 'notify' && e.to)
-      .map(e => ({to: String(e.to), date: e.date || '', by: e.by || '', ex: (e.rj || e.rs) ? {rj: e.rj, rs: e.rs} : null}));
-    /* ردیف قدیمی بدون تاریخچه: از ستون‌های تاریخ ساخته می‌شود */
-    if(!steps.length){
-      Object.keys(RV_DATE_FIELD).forEach(st => {
-        const d = exact(row, RV_DATE_FIELD[st]);
-        if(d && normDate(d)) steps.push({to: st, date: d, by: ''});
-      });
-      steps.sort((a, b) => faToDate(a.date) - faToDate(b.date));
-      const cur = String(pick(row, AD.review) || '');
-      if(cur && (!steps.length || steps[steps.length - 1].to !== cur)) steps.push({to: cur, date: '', by: ''});
-    }
-    /* گام بی‌تاریخ (ردیف قدیمی یا تاریخچهٔ ناقص) جلوی ذخیره را می‌گرفت و پیامش ته پنجره دیده نمی‌شد:
-       تاریخ همان مرحله از ستونش، وگرنه تاریخ گام قبل، وگرنه تاریخ ابلاغ */
-    { let prevD = normDate(exact(row, 'تاریخ ارسال') || '') || '';
-      steps.forEach(x => { if(!normDate(x.date || '')){ const f = RV_DATE_FIELD[x.to]; x.date = (f && normDate(exact(row, f) || '')) || prevD || ''; }
-        if(normDate(x.date || '')) prevD = normDate(x.date); }); }
-    const old = document.getElementById('pathEditModal');
-    if(old) moDrop('pathEditModal');
-    const bg = moGone(document.createElement('div'));
-    bg.id = 'pathEditModal'; bg.className = 'modal-bg';
-    bg.innerHTML = '<div class="modal pe-modal" role="dialog" aria-modal="true" aria-label="ویرایش مسیر گردش">'
-      + '<div class="modal-head"><b>ویرایش مسیر گردش</b><button type="button" class="x" data-pecancel="1" aria-label="بستن">×</button></div>'
-      + '<div class="modal-body">'
-      + (function(){
-          /* همهٔ چیزهای قابل تغییر گردش، یک‌جا: تاریخ ابلاغ، موعد، مسئول، مراحل، و دورهای بررسی داخلی (چه کسی، از کی تا کی، چه کسی تأیید کرد) */
-          const dt = (cls, lb, v) => '<label class="pe-f"><span>' + lb + '</span><input type="text" class="' + cls + ' date-in" inputmode="text" value="' + esc(v ? toFa(normDate(v) || v) : '') + '" placeholder="—"></label>';
-          return '<div class="pe-sec"><b class="pe-sh">ابلاغ، موعد و مسئول</b><div class="pe-g">'
-            /* صورتجلسه ستون‌های خودش را دارد (تاریخ صورتجلسه، تاریخ اقدام) */
-            + dt('pe-sent', kind === 'minute' ? 'تاریخ جلسه' : 'تاریخ ابلاغ', exact(row, kind === 'minute' ? 'تاریخ صورتجلسه' : 'تاریخ ارسال'))
-            + dt('pe-due', kind === 'minute' ? 'موعد اقدام (خالی = بی‌موعد)' : 'موعد (مرحلهٔ تنظیم)', exact(row, kind === 'minute' ? 'تاریخ اقدام' : 'موعد اتمام'))
-            + '<label class="pe-f"><span>مسئول</span><input type="text" class="pe-own" data-list="engineerList" autocomplete="off" value="' + esc(pick(row, AD_OWNER[kind] || ['مسئول']) || '') + '"></label>'
-            + '</div></div>';
-        })()
-      + '<b class="pe-sh">مراحل</b>'
-      + '<p class="pe-lead">گام‌ها به ترتیب تاریخ ذخیره می‌شوند. آخرین گام، وضعیت فعلی است. تاریخ و مدت هر مرحله از روی همین مسیر از نو حساب می‌شود.</p>'
-      + '<div class="pe-list pe-tl">' + steps.map(pathRowHtml).join('') + '</div>'
-      + '<button type="button" class="mini pe-add">+ افزودن گام</button>'
-      + (function(){
-          const rds = (function(){ try{ return reviewRoundsOf(row); }catch(e){ return []; } })();
-          const rr = (x, i) => '<div class="pe-rd" data-i="' + i + '"' + (x.open ? ' data-open="1"' : '') + '>'
-            + '<div class="pe-rh"><span class="pe-rn">دور <b>' + toFa(i + 1) + '</b>' + (x.open ? ' <i>جاری</i>' : '') + '</span>'
-            +   '<button type="button" class="pe-rdx" data-perdx="1" title="' + (x.open ? 'حذف دور جاری (مسئولین بررسی فعلی پاک می‌شوند)' : 'حذف این دور از تاریخچه') + '">' + icon('trash') + 'حذف دور</button></div><div class="pe-f pe-fw"><span>مسئولین بررسی</span>' + peMpHtml('pe-rw', x.who || [], '+ افزودن بررسی‌کننده') + '</div>'
-            + '<div class="pe-f pe-fw"><span>تأیید کرده‌اند</span>' + peMpHtml('pe-rdn', x.done || [], '+ افزودن تأییدکننده', x.who || []) + '</div>'
-            + '<label class="pe-f"><span>از</span><input type="text" class="pe-rf date-in" value="' + esc(x.from ? toFa(normDate(x.from) || x.from) : '') + '"></label>'
-            + '<label class="pe-f"><span>تا</span><input type="text" class="pe-rt date-in" value="' + esc(x.to ? toFa(normDate(x.to) || x.to) : '') + '" placeholder="' + (x.open ? 'هنوز باز' : '—') + '"></label>'
-            + '</div>';
-          return rds.length ? '<div class="pe-sec pe-rds"><b class="pe-sh">دورهای بررسی داخلی</b>' + rds.map(rr).join('') + '</div>' : '';
-        })()
-      + '<div class="pe-acts"><div class="auth-note pe-note" role="alert"></div><button type="button" class="send pe-save">ذخیرهٔ مسیر</button>'
-      +   '<button type="button" class="mini" data-pecancel="1">انصراف</button></div>'
-      + '</div></div>';
-    document.body.appendChild(bg);
-    bg.hidden = false;
-    peSync(bg); bg.addEventListener('input', () => peSync(bg)); bg.addEventListener('change', () => peSync(bg));
-    const list = bg.querySelector('.pe-list');
-    const note = bg.querySelector('.pe-note');
-    bg.addEventListener('click', async ev => {
-      if(ev.target === bg || ev.target.closest('[data-pecancel]')){ bg.remove(); return; }
-      const del = ev.target.closest('.pe-del');
-      if(del){ del.closest('.pe-row').remove(); peSync(bg); return; }
-      /* حذف یک دور بررسی داخلی؛ شمارهٔ بقیه از نو */
-      const rdx = ev.target.closest('[data-perdx]');
-      if(rdx){ const el = rdx.closest('.pe-rd');
-        if(!(await askConfirm('حذف دور بررسی', el.dataset.open ? 'دور جاری حذف شود؟ مسئولین بررسی فعلی و تأییدهایشان پاک می‌شوند.' : 'این دور از تاریخچهٔ بررسی داخلی حذف شود؟', 'حذف دور'))) return;
-        if(el.dataset.open) bg.__openDel = 1;
-        el.remove();
-        const left = Array.from(bg.querySelectorAll('.pe-rd'));
-        left.forEach((x, i) => { const b = x.querySelector('.pe-rn b'); if(b) b.textContent = toFa(i + 1); });
-        if(!left.length){ const sec = bg.querySelector('.pe-rds'); if(sec) sec.insertAdjacentHTML('beforeend', '<p class="pe-lead pe-rnone">همهٔ دورها حذف شدند؛ با «ذخیرهٔ مسیر» ثبت می‌شود.</p>'); }
-        return; }
-      if(ev.target.closest('.pe-add')){
-        const lastSt = (list.querySelector('.pe-row:last-child .pe-st') || {}).value || '';
-        const nx = PATH_STAGES[Math.min(PATH_STAGES.length - 1, PATH_STAGES.indexOf(lastSt) + 1)] || 'بررسی داخلی';
-        list.insertAdjacentHTML('beforeend', pathRowHtml({to: nx, date: todayShamsi(), by: activeUserName()}));
-        peSync(bg); return;
-      }
-      const sv = ev.target.closest('.pe-save');
-      if(!sv) return;
-      const rows = Array.from(list.querySelectorAll('.pe-row')).map((el, i) => ({
-        to: el.querySelector('.pe-st').value, date: normDate(el.querySelector('.pe-dt').value), by: el.querySelector('.pe-by').value.trim(), _i: i,
-        raw: el.querySelector('.pe-dt').value.trim(), ex: (function(){ try{ return el.dataset.ex ? JSON.parse(el.dataset.ex) : null; }catch(e){ return null; } })()}));
-      const badRow = rows.find(x => !x.date);
-      if(badRow){ note.textContent = 'تاریخ گام ' + toFa(badRow._i + 1) + ' را وارد کنید (مثل ۱۴۰۵/۰۷/۰۱).';
-        const el = list.querySelectorAll('.pe-row')[badRow._i];
-        if(el){ el.classList.add('pe-bad'); try{ el.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){} const inp = el.querySelector('.pe-dt'); if(inp) setTimeout(() => { try{ inp.focus({preventScroll: true}); }catch(e){} }, 250); }
-        return; }
-      rows.sort((a, b) => (faToDate(a.date) - faToDate(b.date)) || (a._i - b._i));
-      const values = pathToValues(kind, row, rows.map(x => ({to: x.to, date: x.date, by: x.by, ex: x.ex})));
-      /* ابلاغ، موعد، مسئول */
-      { const g = c => { const el = bg.querySelector(c); return el ? el.value.trim() : null; };
-        const se = g('.pe-sent'), du = g('.pe-due'), ow = g('.pe-own');
-        const kS = kind === 'minute' ? 'تاریخ صورتجلسه' : 'تاریخ ارسال', kD = kind === 'minute' ? 'تاریخ اقدام' : 'موعد اتمام';
-        if(se !== null){ const v = se ? normDate(se) : ''; if(se && !v){ note.textContent = 'تاریخ ابلاغ نامعتبر است.'; return; } if(v !== (normDate(exact(row, kS) || '') || '')) values[kS] = v; }
-        if(du !== null){ const v = du ? normDate(du) : ''; if(du && !v){ note.textContent = 'موعد نامعتبر است.'; return; } if(v !== (normDate(exact(row, kD) || '') || '')) values[kD] = v; }
-        if(ow !== null && ow !== String(pick(row, AD_OWNER[kind] || ['مسئول']) || '')) values['مسئول'] = ow; }
-      /* دورهای بررسی داخلی: دورهای بسته در تاریخچه بازنویسی می‌شوند؛ دور جاری در ستون مسئولین و تأییدکنندگان */
-      { const rdEls = Array.from(bg.querySelectorAll('.pe-rd'));
-        if(bg.__openDel){ values['rvWho'] = ''; values['rvDone'] = ''; }
-        if(!rdEls.length && bg.querySelector('.pe-rds')) values['rvStageLog'] = values['rvStageLog'].filter(e => !(e && (e.type === 'rv-round' || (bg.__openDel && e.type === 'rv-start'))));
-        if(rdEls.length){
-          const split = v => String(v || '').split(/[،,|]/).map(x => x.trim()).filter(Boolean);
-          const closed = [], log = values['rvStageLog'];
-          let bad = '';
-          rdEls.forEach((el, i) => {
-            const who = split(el.querySelector('.pe-rw').value), done = split(el.querySelector('.pe-rdn').value);
-            const f0 = el.querySelector('.pe-rf').value.trim(), t0 = el.querySelector('.pe-rt').value.trim();
-            const from = f0 ? normDate(f0) : '', to = t0 ? normDate(t0) : '';
-            if((f0 && !from) || (t0 && !to)) bad = 'تاریخ دور ' + toFa(i + 1) + ' نامعتبر است.';
-            if(el.dataset.open){
-              values['rvWho'] = who.join('|'); values['rvDone'] = done.filter(d => who.some(w => nameKey(w) === nameKey(d))).join('|');
-              if(from) values['rvISent'] = from;
-              if(to) values['rvIOk'] = to;
-              /* شروع دور جاری در تاریخچه هم همان تاریخ */
-              for(let q = log.length - 1; q >= 0; q--) if(log[q] && log[q].type === 'rv-start'){ if(from) log[q] = Object.assign({}, log[q], {date: from, who}); break; }
-            }else closed.push({type:'rv-round', n: i + 1, who, done, from, to, days: (from && to) ? faDiff(from, to) : null, fix: activeUserName()});
-          });
-          if(bad){ note.textContent = bad; return; }
-          values['rvStageLog'] = log.filter(e => !(e && e.type === 'rv-round')).concat(closed);
-        } }
-      sv.disabled = true; note.textContent = '';
-      const ok = await sendAction({action:'update', target:kind, id:id, values:values});
-      sv.disabled = false;
-      if(!ok){ note.textContent = lastServerError || 'ذخیره نشد؛ دوباره تلاش کنید.'; lastServerError = ''; return; }
-      bg.remove();
-      clearNetCache();
-      try{ window.__admMarkEdited && window.__admMarkEdited(kind, id); }catch(e){}
-      showDialog('ok','مسیر اصلاح شد','مسیر گردش و وضعیت فعلی («' + values['وضعیت رسیدگی'] + '») ذخیره شد.');
-      setTimeout(() => { try{ loadAdmin(); }catch(e){} try{ if(typeof loadTasks === 'function') loadTasks(); }catch(e){} }, 400);
-    });
+    const row = rowMap.get(id, kind); if(!row){ showDialog('warn', 'پیدا نشد', 'این سند پیدا نشد؛ صفحه را تازه کنید.'); return; }
+    const L = pteLog(kind, row), S = pathOf(L, ckT(() => reviewRoundsOf(row), [])), D = c => normDate(toEn(String(exact(row, c) || ''))) || '';
+    pte = {kind, id, row, L, S, m: {sent: D('تاریخ ارسال'), due: D('موعد اتمام'), own: String(pick(row, AD_OWNER[kind] || ['مسئول']) || '').trim()}, undo: [], had: S.some(x => x.k === 'i'), raw: JSON.stringify(stageLogOf(row)), paid: !!S.length && S[S.length - 1].k === 'y'};
+    pte.base = pteSnap(); pte.sel = S.length - 1;
+    const m = fxModal('pathEditModal', 'اصلاح مسیر گردش', esc(rfTitle(kind, row)), '<div class="pte"><div class="pte-t"></div><div class="pte-c"></div><div class="pte-p"></div><div class="pte-f"><p class="pte-e" role="alert"></p><button type="button" class="pte-b" data-pte="x">انصراف</button><button type="button" class="pte-b go" data-pte="save">ذخیرهٔ مسیر</button></div></div>', true);
+    /* بستن با بیرون زدن یا ضربدر، وقتی چیزی عوض شده می‌پرسد */
+    m.addEventListener('click', e => { if((e.target === m || e.target.closest('[data-fxx]')) && pteDirty()){ e.stopImmediatePropagation(); e.preventDefault(); pteClose(); } }, true);
+    pteWire(m.querySelector('.pte')); ptePaint();
+  }
+  const pteDirty = () => !!pte && pteSnap() !== pte.base;
+  async function pteClose(){ if(pteDirty() && !(await askConfirm('تغییرها ذخیره نشده', 'مسیر را بدون ذخیره می‌بندید؟', 'بستن بدون ذخیره'))) return; const m = document.getElementById('pathEditModal'); if(m) m.remove(); pte = null; }
+
+  /* ---- نمودار ---- */
+  function pteItem(x, j){
+    const n = pte.S[j + 1], open = PTE_K.findIndex(t => t[0] === x.k) < 3 && x.k !== 'z', end = x.res ? x.to : n ? n.from || n.to : open || x.k === 'd' ? todayShamsi() : '', d = x.from && end ? faDiff(x.from, end) : null;
+    return {j, k: PTE_DK[x.k] || x.k, names: x.who || [], done: x.done || [], who: x.k === 'p' ? String(admParty(pte.kind, pte.row) || '') : x.k === 'c' ? ckdEmp() : x.k === 'd' ? pte.m.own : '', work: x.k === 'i' && x.step ? 'بررسی ' + x.step : PTE_T[x.k] || x.name, from: x.from, to: x.to, days: d != null && d >= 0 ? d : null, st: x.res === 'rej' ? 'rej' : !n && !x.res && (open || x.k === 'd') ? 'now' : 'ok', note: x.res === 'rej' ? (x.rj || {}).why || '' : x.note, res: x.res, last: !n};
+  }
+  function pteFlow(){
+    const S = pte.S, R = [{j: -1, k: 'n', who: pte.m.own, work: 'ثبت و ارسال', from: pte.m.sent, days: null, st: 'start'}], bad = new Set(pathErrors(S, normDate(todayShamsi())).map(e => e.j));
+    S.forEach((x, j) => { const n = S[j + 1], f = n && (n.from || n.to), g = x.res === 'rej' && x.to && f ? faDiff(x.to, f) : 0; R.push(pteItem(x, j)); if(g > 0 && n.k !== 'd') R.push({j, gap: 1, k: 'td', who: (x.rj || {}).fix || pte.m.own, work: 'اصلاح', from: x.to, days: g, st: 'ok'}); });
+    const add = (j, t) => '<button type="button" class="pl" data-pteadd="' + j + '" title="' + t + '" aria-label="' + t + '">' + icon('plus') + '</button>';
+    return '<div class="dhf-c pte-w"><ol class="dhf">' + R.map((x, q) => { const nx = R[q + 1], o = dhNode(x, ''), t = x.res === 'rej' ? ['برگشت خورد', 'r'] : x.st === 'now' ? ['در جریان', 'n'] : x.res === 'ok' ? ['تأیید شد', 'g'] : ['', ''];
+      return '<li class="dqt-' + dhTone(x) + ' ' + x.st + (x.gap ? ' gap' : '') + (!x.gap && x.j === pte.sel ? ' sel' : '') + (bad.has(x.j) && !x.gap ? ' bad' : '') + '" style="--w:' + dhW(x.days) + ';--m:var(--q-' + (nx ? dhTone(nx) : 'n') + ')"><span class="ln">'
+        + (x.gap ? o.av : '<button type="button" class="pte-n" data-ptesel="' + x.j + '" aria-pressed="' + (x.j === pte.sel) + '" aria-label="' + esc(x.work) + '">' + o.av + '</button>' + (x.j >= 0 ? '<button type="button" class="rm" data-ptedel="' + x.j + '" title="حذف این مرحله" aria-label="حذف مرحلهٔ ' + esc(x.work) + '">' + icon('x') + '</button>' : ''))
+        + '<span class="br">' + (nx && nx.gap ? '' : add(x.j + 1, nx ? 'افزودن مرحله این‌جا' : 'افزودن مرحلهٔ بعد')) + '</span><span class="up">' + (x.days == null ? '' : '<b>' + (x.days ? toFa(x.days) + ' روز' : 'همان روز') + '</b>') + '</span></span>'
+        + '<span class="lb"' + (x.gap ? ' title="خودکار: فاصلهٔ برگشت تا شروع مرحلهٔ بعد"' : ' data-ptesel="' + x.j + '"') + '><b>' + esc(x.work) + '</b>' + (o.nm ? '<span title="' + esc(o.ttl) + '">' + esc(o.nm) + '</span>' : '') + (x.from ? '<small>' + ckDay(x.from) + '</small>' : x.gap ? '' : '<small class="no">بی‌تاریخ</small>') + (t[0] ? '<em class="' + t[1] + '">' + t[0] + '</em>' : '') + '</span></li>'; }).join('')
+      + '</ol></div>';
+  }
+
+  /* ---- یک مرحله ---- */
+  const pteDate = (f, t, v, ph) => '<div class="field" data-ptefl="' + f + '"><label>' + t + '</label><input type="text" class="date-in" data-pted="' + f + '" autocomplete="off" placeholder="' + (ph || 'مثل ۱۴۰۵/۰۷/۰۱') + '" value="' + esc(v ? toFa(v) : '') + '"></div>';
+  const pteText = (f, t, v, a) => '<div class="field"><label>' + t + '</label><input type="text" data-ptet="' + f + '" autocomplete="off" ' + (a || '') + ' value="' + esc(v || '') + '"></div>', ptePl = 'data-list="engineerList"';
+  function ptePanel(){
+    const j = pte.sel, x = pte.S[j], last = j === pte.S.length - 1;
+    if(j < 0 || !x) return '<h3>ثبت و ارسال</h3><div class="pte-g">' + pteDate('sent', 'تاریخ ابلاغ', pte.m.sent) + pteDate('due', 'موعد مرحلهٔ تنظیم', pte.m.due, 'بی‌موعد') + pteText('own', 'مسئول پیگیری', pte.m.own, ptePl) + '</div>';
+    const rv = 'ipc'.includes(x.k), K = PTE_K.filter(t => t[0] !== 'y' || pte.kind === 'statement'), P = x.who || [], dn = new Set((x.done || []).map(nameKey));
+    return '<header><h3>مرحلهٔ ' + toFa(j + 1) + ' از ' + toFa(pte.S.length) + '</h3><button type="button" class="pte-b rd" data-ptedel="' + j + '">' + icon('trash') + 'حذف این مرحله</button></header>'
+      + (x.k === 'z' ? '<p class="pte-z">' + esc(x.name) + '</p>' : frmSeg(K, x.k, 'data-ptek'))
+      + (x.k !== 'i' ? '' : '<div class="field pte-pp"><label>چه کسانی بررسی می‌کنند</label><div class="pte-ps">' + P.map((n, i) => { const on = dn.has(nameKey(n)); return '<span class="pte-pn"><i class="av">' + ckpAv(n) + '</i><b>' + esc(n) + '</b><button type="button" class="ck' + (on ? ' on' : '') + '" data-ptedn="' + i + '" aria-pressed="' + on + '">' + icon('check') + 'تأیید کرد</button><button type="button" class="xx" data-pterm="' + i + '" aria-label="برداشتن ' + esc(n) + '">' + icon('x') + '</button></span>'; }).join('')
+        + '<input type="text" data-ptewho ' + ptePl + ' autocomplete="off" placeholder="' + (P.length ? 'افزودن یک نفر دیگر' : 'نام بررسی‌کننده') + '"></div></div>')
+      + '<div class="pte-g">' + pteDate('from', x.k === 'y' ? 'تاریخ پرداخت' : 'از تاریخ', x.from)
+      + (rv ? '<div class="field"><label>نتیجه</label>' + frmSeg([['ok', 'تأیید شد', 'ok'], ['rej', 'برگشت خورد', 'bad'], ['', last ? 'در جریان' : 'بی‌نتیجه']], x.res, 'data-pteres') + '</div>' + (x.res ? pteDate('to', x.res === 'ok' ? 'تاریخ تأیید' : 'تاریخ برگشت', x.to) : '') : '')
+      + (x.res === 'rej' ? pteText('fix', 'چه کسی اصلاح می‌کند', (x.rj || {}).fix, ptePl) + pteText('why', 'علت برگشت', (x.rj || {}).why) : '')
+      + (x.k === 'i' ? pteText('step', 'نام این دور', x.step, 'placeholder="مثل مدیر پروژه (اختیاری)"') : '') + pteText('by', 'ثبت‌کننده', x.res ? x.okBy || x.by : x.by, ptePl) + (x.k === 'i' ? pteText('note', 'یادداشت', x.note, 'placeholder="اختیاری"') : '') + '</div>';
+  }
+  /* what: 'c' فقط نمودار و وضعیت (وقتی کاربر در یک خانه می‌نویسد)؛ بی‌مقدار یعنی همه */
+  function ptePaint(what){
+    const w = document.querySelector('#pathEditModal .pte'); if(!w || !pte) return; const q = c => w.querySelector(c), E = pathErrors(pte.S, normDate(todayShamsi())), sc = q('.pte-w'), at = sc ? sc.scrollLeft : null, ord = E.some(e => e.f === 'ord');
+    q('.pte-t').innerHTML = '<span>وضعیت سند پس از ذخیره: <b>' + esc(pathStatus(pte.S)) + '</b></span>' + (ord ? '<button type="button" class="pte-b" data-pte="sort">مرتب کردن به ترتیب تاریخ</button>' : '') + '<button type="button" class="pte-b" data-pte="undo"' + (pte.undo.length ? '' : ' disabled') + '>' + icon('arrow-counter-clockwise') + 'برگرداندن آخرین تغییر</button>';
+    q('.pte-c').innerHTML = pteFlow(); const c = q('.pte-w'), s = c.querySelector('li.sel');
+    if(at != null) c.scrollLeft = at; if(s){ const a = s.getBoundingClientRect(), b = c.getBoundingClientRect(); if(a.left < b.left || a.right > b.right || at == null) c.scrollLeft += (a.left + a.right - b.left - b.right) / 2; }
+    if(what !== 'c') q('.pte-p').innerHTML = ptePanel();
+    const e = E.find(e => e.j === pte.sel) || (pte.tried && E[0]); q('.pte-e').textContent = e ? (e.j === pte.sel ? '' : 'مرحلهٔ ' + toFa(e.j + 1) + ': ') + e.t : '';
+    q('[data-pte="save"]').disabled = !pteDirty();
+  }
+  function pteAdd(at){
+    pteStep(); const S = pte.S, p = S[at - 1], n = S[at], t = todayShamsi(), me = activeUserName();
+    if(p && !n && 'ipc'.includes(p.k) && !p.res){ p.res = 'ok'; p.to = p.to || normDate(t); p.okBy = me; }
+    const k = !p ? 'i' : p.res === 'rej' ? p.k : n ? 'i' : p.k === 'i' ? 'c' : p.k === 'p' ? 'c' : p.k === 'c' && pte.kind === 'statement' ? 'y' : 'i', from = (p && (p.to || p.from)) || (n && n.from) || pte.m.sent || normDate(t);
+    S.splice(at, 0, {k, from, to: n && n.from || '', res: n ? 'ok' : '', who: [], done: [], step: '', lvl: 0, note: '', by: me, okBy: n ? me : ''}); pte.sel = at; ptePaint();
+  }
+  function pteDel(j){ pteStep(); pte.S.splice(j, 1); pte.sel = Math.min(j, pte.S.length - 1); ptePaint(); }
+  /* نام نوشته‌شده ← نام کامل همان عضو */
+  const pteName = v => { v = String(v || '').trim(); if(!v) return ''; const L = ckT(() => allPeopleNames(), []), k = nameKey(v); return L.find(n => nameKey(n) === k) || (k.length > 2 && L.filter(n => nameKey(n).includes(k)).length === 1 ? L.find(n => nameKey(n).includes(k)) : v); };
+  function pteWire(w){
+    w.addEventListener('click', e => {
+      const g = a => e.target.closest('[' + a + ']'), x = pte && pte.S[pte.sel]; let b; if(!pte) return;
+      if((b = g('data-ptedel'))) pteDel(+b.dataset.ptedel);
+      else if((b = g('data-pteadd'))) pteAdd(+b.dataset.pteadd);
+      else if((b = g('data-ptesel'))){ pte.sel = +b.dataset.ptesel; ptePaint(); }
+      else if((b = g('data-ptek'))){ if(b.dataset.ptek === x.k) return; pteStep(); x.k = b.dataset.ptek; ['_a', '_z', '_f', '_ev', 'rj', 'rs', 'up'].forEach(k => delete x[k]); if(x.k !== 'i'){ x.who = []; x.done = []; x.step = ''; x.note = ''; } if(!'ipc'.includes(x.k)){ x.res = ''; x.to = ''; } ptePaint(); }
+      else if((b = g('data-pteres'))){ pteStep(); const n = pte.S[pte.sel + 1]; x.res = b.dataset.pteres; if(!x.res) x.to = ''; else{ x.to = x.to || (n && n.from) || normDate(todayShamsi()); x.okBy = x.okBy || activeUserName(); if(x.res === 'ok' && x.k === 'i' && !x.done.length) x.done = x.who.slice(); if(x.res === 'rej') x.rj = x.rj || {}; } ptePaint(); }
+      else if((b = g('data-ptedn'))){ pteStep(); const n = x.who[+b.dataset.ptedn], on = x.done.some(d => nameKey(d) === nameKey(n)); x.done = on ? x.done.filter(d => nameKey(d) !== nameKey(n)) : x.done.concat([n]); ptePaint(); }
+      else if((b = g('data-pterm'))){ pteStep(); const n = x.who.splice(+b.dataset.pterm, 1)[0]; x.done = x.done.filter(d => nameKey(d) !== nameKey(n)); ptePaint(); }
+      else if((b = g('data-pte'))){ const a = b.dataset.pte;
+        if(a === 'undo' && pte.undo.length){ Object.assign(pte, JSON.parse(pte.undo.pop())); pte.sel = Math.min(pte.sel, pte.S.length - 1); ptePaint(); }
+        else if(a === 'sort'){ pteStep(); const c = pte.S[pte.sel]; pte.S = pathSort(pte.S); pte.sel = pte.S.indexOf(c); ptePaint(); }
+        else if(a === 'x') pteClose(); else if(a === 'save') pteSave(b); } });
+    /* کلیک روی یک خانهٔ دیگر اول change خانهٔ قبلی را می‌فرستد؛ پس فقط نمودار از نو کشیده می‌شود و خانه‌ها سر جایشان‌اند */
+    w.addEventListener('change', e => { const t = e.target, x = pte && pte.S[pte.sel]; if(!pte) return;
+      if(t.matches('[data-pted]')){ const f = t.dataset.pted, v = t.value.trim(), d = v ? normDate(toEn(v)) : ''; if(v && !d){ needField(t, 'تاریخ را مثل ۱۴۰۵/۰۷/۰۱ بنویسید'); return; } const o = f === 'sent' || f === 'due' ? pte.m : x; if((o[f] || '') === d) return; pteStep(); o[f] = d; ptePaint('c'); }
+      else if(t.matches('[data-ptewho]')){ const n = pteName(t.value); if(!n) return; if(x.who.some(y => nameKey(y) === nameKey(n))){ t.value = ''; return; } pteStep(); x.who.push(n); if(x.res === 'ok') x.done.push(n); ptePaint(); const i = document.querySelector('#pathEditModal [data-ptewho]'); if(i){ i.__noPop = true; i.focus({preventScroll: true}); } }
+      else if(t.matches('[data-ptet]')){ const f = t.dataset.ptet, v = /^(own|fix|by)$/.test(f) ? pteName(t.value) : t.value.trim(); pteStep(); if(f === 'own') pte.m.own = v; else if(f === 'why' || f === 'fix') x.rj = Object.assign({}, x.rj, {[f]: v}); else if(f === 'by' && x.res) x.okBy = v; else x[f] = v; ptePaint('c'); } });
+    w.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('input')){ e.preventDefault(); e.target.dispatchEvent(new Event('change', {bubbles: true})); } });
+  }
+
+  /* ---- ذخیره ---- */
+  function pteValues(){
+    const {kind, row, S, L, m} = pte, o = pathLog(S, L, activeUserName()), b = JSON.parse(pte.base), V = Object.assign({}, o.dates, {rvStageLog: o.log, 'وضعیت رسیدگی': o.status});
+    const paidNow = S.length && S[S.length - 1].k === 'y', pd = paidNow ? S[S.length - 1].from : '', side = ckT(() => stageSideValues(kind, row, o.status), {}); Object.assign(V, side);
+    /* سندی که از پیش پرداخت شده: مبلغ و وضعیت پرداختش دست نمی‌خورد، فقط اگر تاریخش عوض شده */
+    if(kind === 'statement' && pte.paid && paidNow){ ['وضعیت پرداخت', 'مبلغ پرداختی', 'تاریخ پرداخت'].forEach(k => delete V[k]); if(pd !== (b.S[b.S.length - 1] || {}).from) V['تاریخ پرداخت'] = pd; }
+    else if(kind === 'statement' && paidNow){ V['وضعیت پرداخت'] = RV_PAID; V['تاریخ پرداخت'] = pd; }
+    delete V.rvDone; if(pte.had || S.some(x => x.k === 'i')){ V.rvWho = o.who.join('|'); V.rvDone = (o.cur ? o.done : o.status === 'رد داخلی' ? [] : o.who).filter(d => o.who.some(n => nameKey(n) === nameKey(d))).join('|'); }
+    if(m.sent !== b.m.sent) V['تاریخ ارسال'] = m.sent; if(m.due !== b.m.due) V['موعد اتمام'] = m.due; if(nameKey(m.own) !== nameKey(b.m.own)) V['مسئول'] = m.own;
+    return {V, cur: o.cur};
+  }
+  async function pteSave(btn){
+    const E = pathErrors(pte.S, normDate(todayShamsi())); pte.tried = true;
+    if(E.length){ pte.sel = E[0].j; ptePaint(); const f = document.querySelector('#pathEditModal [data-ptefl="' + (E[0].f === 'ord' ? 'from' : E[0].f) + '"] input'); if(f) needField(f, E[0].t); return; }
+    const {kind, id} = pte, now = rowMap.get(id, kind) || pte.row;
+    if(JSON.stringify(stageLogOf(now)) !== pte.raw && !(await askConfirm('سند همین حالا عوض شد', 'تا این پنجره باز بود، کس دیگری مسیر این سند را تغییر داده است. مسیر شما جای آن بنشیند؟', 'ذخیرهٔ مسیر من'))) return;
+    const {V, cur} = pteValues(); btn.disabled = true; const t = btn.textContent; btn.textContent = 'در حال ذخیره…';
+    /* __rj: پنجرهٔ علت برگشت پرسیده نمی‌شود (علت همین‌جا نوشته شده)؛ __path: دور بررسی دوباره بسته نمی‌شود و برای اصلاح گذشته اعلان نمی‌رود */
+    const ok = await sendAction({action: 'update', target: kind, id, values: V, __rj: {path: 1}, __path: cur ? 'now' : 'old'});
+    if(!ok){ btn.disabled = false; btn.textContent = t; const er = document.querySelector('#pathEditModal .pte-e'); if(er) er.textContent = lastServerError || 'ذخیره نشد؛ دوباره تلاش کنید.'; lastServerError = ''; return; }
+    const m = document.getElementById('pathEditModal'); if(m) m.remove(); pte = null; clearNetCache(); ckT(() => window.__admMarkEdited(kind, id));
+    shrToast('مسیر گردش اصلاح شد', {sub: 'وضعیت: ' + V['وضعیت رسیدگی']}); setTimeout(() => { ckT(() => loadAdmin()); ckT(() => loadTasks()); }, 400);
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-pathedit]');
-    if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    if(!can('adm.path')){ showDialog('warn','اجازه ندارید','ویرایش مسیر گردش فقط برای ادمین است.'); return; }
+    const b = e.target.closest && e.target.closest('[data-pathedit]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    if(!can('adm.path')){ showDialog('warn', 'اجازه ندارید', 'اصلاح مسیر گردش اجازهٔ «ویرایش مسیر گردش اسناد» می‌خواهد.'); return; }
     openPathEditor(b.dataset.pkind, b.dataset.pathedit);
   }, true);
-

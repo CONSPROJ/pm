@@ -166,7 +166,7 @@
   document.addEventListener('click', e => {
     const cb = e.target.closest && e.target.closest('#ctProfModal [data-ctcus]');
     const pop0 = document.querySelector('#ctProfModal .ct-cusp');
-    if(!cb){ if(pop0 && !e.target.closest('.ct-cusp') && !(e.target.closest && e.target.closest('.jdp, .dp-pop, [class*="datepick"], [class*="dpk"]'))) pop0.remove(); return; }
+    if(!cb){ if(pop0 && !e.target.closest('.ct-cusp') && !e.target.closest('.jcal')) pop0.remove(); return; }
     if(cb.dataset.ctrange && !e.isTrusted) return;          /* اعمال: همان کلیک برنامه‌ای به رسیدگی کارت می‌رسد */
     e.preventDefault(); e.stopPropagation();
     if(pop0){ pop0.remove(); return; }
@@ -200,7 +200,8 @@
   document.addEventListener('click', e => { const pk = e.target.closest && e.target.closest('.ct-rmenu [data-ctrange]');
     document.querySelectorAll('details.ct-rdd[open]').forEach(d => { if(pk ? d.contains(pk) : !d.contains(e.target)) d.removeAttribute('open'); });
     if(pk){ const d = pk.closest('details.ct-rdd'), b = d && d.querySelector('summary > b'); const it = CT_RANGES.find(x => x[0] === pk.dataset.ctrange); if(b && it){ b.textContent = it[1]; const sm = d.querySelector('summary > small'); if(sm) sm.remove(); } } });
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('details.ct-rdd[open]').forEach(d => d.removeAttribute('open')); });
+  document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; document.querySelectorAll('details.ct-rdd[open]').forEach(d => d.removeAttribute('open'));
+    const p = document.querySelector('.ct-cusp'); if(p && !document.querySelector('.jcal:not([hidden])')){ e.stopPropagation(); p.remove(); } }, true);
   document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-hrtabgo]'); if(!g) return; e.stopPropagation();
     const sp = g.closest('.hr-split'), t = sp && sp.querySelector('[data-hrtab="' + g.dataset.hrtabgo + '"]'); if(t) t.click(); }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hrzall]'); if(!b) return; e.stopPropagation(); const z = b.closest('.hr-zones'); const on = !z.classList.contains('all'); z.classList.toggle('all', on); b.textContent = on ? 'نمایش کمتر' : 'همهٔ محل‌ها'; }, true);
