@@ -14,7 +14,8 @@ const open = async (b, o, init) => {
   await p.goto(U); await p.waitForFunction(() => window.__listsSrv && window.regOpen && !document.getElementById('pmBoot'), null, {timeout: 30000}); await p.waitForTimeout(1500); return p;
 };
 /* کار را انجام می‌دهد و حرکت‌هایی را که همان لحظه زنده مانده‌اند می‌دهد */
-const act = (p, js) => p.evaluate(async js => { window.__mo = []; await eval('(async()=>{' + js + '})()'); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+const act = (p, js) => p.evaluate(async js => { window.__mo = []; await eval('(async()=>{' + js + '})()'); const fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), t0 = performance.now(); await fr();
+  while(!window.__mo.length && performance.now() - t0 < 1000) await fr(); await fr();   /* دستگاه کند: حرکت ممکن است چند قاب دیرتر ساخته شود */
   return window.__mo.filter(x => x.a.playState !== 'idle').map(x => ({el: x.el, d: x.d, x: parseFloat(x.from.split('(')[1]), y: parseFloat(x.from.split(',')[1])})); }, js);
 (async () => {
   const b = await chromium.launch();
