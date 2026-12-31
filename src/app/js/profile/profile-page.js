@@ -49,17 +49,11 @@
       if(old === 'reports') pf3Sub.kart = 'rep';
       else if(old === 'tasks') pf3Sub.kart = 'mine';
     }
-    body.innerHTML = profileHeader(name) + '<div class="empty">در حال دریافت…</div>';
-    pfCoverLoad(name);
+    body.innerHTML = '<div class="empty">در حال دریافت…</div>';
 
-    /* تنظیمات شخصی به داده‌های روز و کارها نیازی ندارد؛ بی‌انتظار شبکه ساخته می‌شود */
-    const fastSt = me && profileState.tab === 'settings' && !((pf3Sub && pf3Sub.settings) || '');
-    let b = null;
-    if(!fastSt){
-      try{ [b] = await Promise.all([fetchBundle(profileState.date), loadTaskBlockers().catch(() => null)]); }catch(e){}
-      // جریمه‌های در انتظار، برای سرپرست کارگاه و ادمین
-      if(me && wrkFineApprover()){ try{ await wrkLoadPending(); }catch(e){} }
-    }
+    let b = null; try{ [b] = await Promise.all([fetchBundle(profileState.date), loadTaskBlockers().catch(() => null)]); }catch(e){}
+    // جریمه‌های در انتظار، برای سرپرست کارگاه و ادمین
+    if(me && wrkFineApprover()){ try{ await wrkLoadPending(); }catch(e){} }
     if(me && profileState.tab === 'kart'){ try{ await leaveLoad(); }catch(e){} }
     const day = (b && b.day) || {rows:[], issues:[], machines:[]};
     const tasks = (b && b.tasks) || [];
@@ -89,34 +83,20 @@
       profileState.warnCount = 0;
     }
 
-    let h = profileHeader(name);
+    let h = '';
 
     if(profileState.tab === 'settings'){
-      let workers = 0;
-      const mineRows = day.rows.filter(r => pick(r,F.engineer) === name);
-      mineRows.forEach(r => { workers += num(pick(r,F.ostad)) + num(pick(r,F.shagerd)); });
-      const myTasks = tasks.filter(r =>
-        nameKey(pick(r,T.m1)) === nameKey(name) || nameKey(pick(r,T.m2)) === nameKey(name));
-
-      void workers; void myTasks;
-      const row = (id, ic, t, d, cls, extra) => '<button type="button" class="pf2-row' + (cls ? ' ' + cls : '') + '" id="' + id + '">'
-        + '<span class="ict m ic">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>'
-        + (extra || '<span class="ar">' + PF_I.next + '</span>') + '</button>';
-      /* تنظیمات شخصی (بدون زیربخش): بخش‌های سنگین مدیریت ساخته نمی‌شوند تا صفحه زود باز شود */
+      /* ابزارهای مدیریت؛ تنظیمات شخصی صفحهٔ خودش را دارد (js/profile/settings.js) */
       const stSub = (pf3Sub && pf3Sub.settings) || '';
       const admUsers = me && !!stSub && (canAny('users.manage'));
       const ctTool = me && !!stSub && (can('ctr.contact') || can('rep.hr'));
       const admTools = admUsers || ctTool;
-      /* تنظیمات v3: «حساب من» همیشه باز؛ ابزارهای مدیریت به شکل کاشی که هر کدام
-         بخش خودش را زیر کاشی‌ها باز می‌کند (مثل کارتابل) */
       const ST_I = {
         users:icon('users'),
         ct:icon('identification-card'),
         data:icon('database'),
         rpt:icon('chart-bar')
       };
-      h += stPersonalHtml(name, me, row);
-      if(me) setTimeout(() => { try{ pushPaint(); }catch(e){} try{ stHealthFill(); }catch(e){} }, 60);
       if(admTools) h += pf3NavHtml('settings', [['#adm', 'مدیریت سامانه'],
         ...(admUsers ? [['users', 'حساب کاربران', 0, ST_I.users, 'ساخت حساب، سمت، رمز و غیرفعال کردن', 'sky']] : []),
         ...(isAdminUser() ? [['sec', 'پشتیبان و امنیت', 0, BK_I.shield, 'گرفتن و برگرداندن پشتیبان و وضعیت سرور', 'bad'], ['up', 'محل نگهداری فایل‌ها', 0, UP_I.up, 'فضای ابری، سامانه یا گوگل درایو', ''], ['chain', 'زنجیرهٔ تأیید', 0, RVC_I, 'ترتیب بررسی داخلی اسناد', 'ok']] : []),
@@ -437,11 +417,6 @@
     }
 
     // رویدادها
-    body.querySelectorAll('#pfAva, [data-pf-ava]').forEach(ava => ava.addEventListener('click', e => {
-      e.stopPropagation();
-      document.getElementById('profileModal').hidden = true;
-      if(typeof pickAvatarFor === 'function') pickAvatarFor(name);
-    }));
     body.querySelectorAll('[data-pf-day]').forEach(bt => bt.addEventListener('click', () => {
       const pd0 = document.getElementById('pfDate');
       if(!pd0) return;
@@ -478,71 +453,6 @@
     if(me && (canAny('users.manage'))
        && document.getElementById('adminPanel')) renderAdminPanel();
 
-
-    const lo = document.getElementById('pfLogout');
-    if(lo) lo.addEventListener('click', async () => {
-      if(!await askConfirm('خروج از حساب', 'برای ورود دوباره رمز لازم است.', 'خروج')) return;
-      try{ localStorage.removeItem('siteLogM.homeCache.v1'); }catch(e){}
-      applyUser('');
-      document.getElementById('profileModal').hidden = true;
-      openUserModal();
-    });
-
-    const la = document.getElementById('pfLogoutAll');
-    if(la) la.addEventListener('click', async () => {
-      const pass = await askText('خروج از همهٔ دستگاه‌ها', {text: 'برای اطمینان، رمز ورود خود را بنویسید.', label: 'رمز', kind: 'pass', need: 1, ok: 'خروج از همه', bad: 1});
-      if(!pass) return;
-      const r = await authRpc('logout_all', {p_name: activeUserName(), p_hash: await sha256(toEn(pass))});
-      if(r && r.ok === true){
-        setSessionEpoch(r.epoch);
-        if(r.token) window.pmTok(r.token);
-        showDialog('ok','انجام شد','از همهٔ دستگاه‌های دیگر خارج شدید. این دستگاه وارد می‌ماند.');
-      }else showDialog('err','انجام نشد', (r && r.reason === 'bad') ? 'رمز درست نیست.' : 'سرور پاسخ نداد؛ دوباره تلاش کنید.');
-    });
-
-    const sw = document.getElementById('pfSwitch');
-    if(sw) sw.addEventListener('click', () => {
-      document.getElementById('profileModal').hidden = true;
-      openUserModal();
-    });
-    const pfInstall = document.getElementById('pfInstall');
-    if(pfInstall) pfInstall.addEventListener('click', () => showInstallGuide());
-    const pfSec = document.getElementById('pfSecTeam');
-    if(pfSec) pfSec.addEventListener('click', () => {
-      document.getElementById('profileModal').hidden = true;
-      document.body.style.overflow = '';
-      setTimeout(() => { try{ window.accTeamModal(); }catch(e){} }, 120);
-    });
-    const pfTour = document.getElementById('pfTour');
-    if(pfTour) pfTour.addEventListener('click', () => {
-      document.getElementById('profileModal').hidden = true;
-      document.body.style.overflow = '';
-      setTimeout(() => { try{ tourWelcome(); }catch(e){} }, 150);
-    });
-
-
-    const nm = document.getElementById('pfName');
-    /* «نام نمایشی» پیش‌تر صفحهٔ ورود را باز می‌کرد. حالا: مدیر کاربران
-       مستقیم به ردیف خودش در «حساب کاربران» می‌رود؛ بقیه توضیح
-       می‌گیرند که نام را ادمین عوض می‌کند (نام در همهٔ گزارش‌ها ثبت است). */
-    if(nm) nm.addEventListener('click', async () => {
-      const me2 = activeUserName();
-      if(isAdminName(me2)){
-        showDialog('warn','نام ادمین سامانه','نام حساب ادمین سامانه ثابت است و از اینجا تغییر نمی‌کند.');
-        return;
-      }
-      if(canAny('users.manage')){
-        try{ umState.q = ''; umState.open.add(nameKey(me2)); }catch(e2){}
-        pf3Sub.settings = 'users';
-        await renderProfile();
-        setTimeout(() => {
-          const r = Array.from(document.querySelectorAll('.um-row')).find(x => nameKey(x.dataset.userRow || '') === nameKey(me2));
-          if(r){ r.scrollIntoView({block:'center', behavior:'smooth'}); const f = r.querySelector('.u-fn'); if(f) try{ f.focus({preventScroll:true}); }catch(e3){} }
-        }, 350);
-        return;
-      }
-      showDialog('warn','تغییر نام نمایشی','نام شما در همهٔ گزارش‌ها و اسناد ثبت است؛ برای تغییر یا اصلاح آن به ادمین سامانه بگویید تا از «حساب کاربران» یک‌جا اصلاح شود.');
-    });
     const pd = document.getElementById('pfDate');
     if(pd) pd.addEventListener('change', async () => {
       const v = normDate(pd.value);

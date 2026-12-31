@@ -21,7 +21,7 @@
   window.myAccOpen = m => { mya.m = m || ''; mya.w = ''; mya.d = m ? myaState(activeUserName(), m).up[0] || 0 : 0; const x = fxModal('myaM', 'دسترسی من', esc((pjCur() || {}).name || ''), '<div class="mya">' + myaHtml() + '</div>', true); const r = x.querySelector('.mya-f'); if(r) r.scrollIntoView({block: 'center'}); };
   const myaPaint = () => { const b = document.querySelector('#myaM .mya'); if(b) uiView(b, myaHtml()); };
   document.addEventListener('click', async e => { const t = e.target; if(!t.closest) return; let x; const g = s => (x = t.closest(s)), me = activeUserName();
-    if(g('#pfAcc, [data-myacc]')){ e.preventDefault(); const d = document.getElementById('msgModal'); if(d && d.contains(x)) d.hidden = true; window.myAccOpen(x.dataset.myacc || ''); return; }
+    if(g('[data-myacc]')){ e.preventDefault(); const d = document.getElementById('msgModal'); if(d && d.contains(x)) d.hidden = true; window.myAccOpen(x.dataset.myacc || ''); return; }
     if(!t.closest('#myaM')) return;
     if(g('[data-myao]')){ mya.m = x.dataset.myao; mya.w = ''; mya.d = myaState(me, mya.m).up[0]; myaPaint(); return; }
     if(g('[data-myad]')){ mya.d = +x.dataset.myad; mya.w = document.querySelector('#myaM [data-myaw]').value; myaPaint(); return; }

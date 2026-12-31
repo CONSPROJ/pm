@@ -46,8 +46,6 @@
   }
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest) return;
-    if(t.closest('#pfPhone')){ e.stopPropagation(); sphSheet(activeUserName()); return; }
-    if(t.closest('#pfPrf')){ e.stopPropagation(); try{ window.onbLoad(true).then(() => window.onbOpen()); }catch(er){} return; }
     const sp = t.closest('[data-sphedit]'); if(sp){ e.stopPropagation(); sphSheet(sp.dataset.sphedit); return; }
     const m = document.getElementById('sphModal'); if(!m) return;
     if(t === m || t.closest('[data-sphx]')){ m.remove(); return; }
@@ -71,17 +69,14 @@
       m.remove();
       try{ shrToast(dl ? 'شماره برداشته شد' : me ? 'شمارهٔ شما ثبت شد' : 'پیشنهاد ثبت شد؛ منتظر تأیید ' + n); }catch(err){}
       try{ ctcRepaint(); }catch(err){}
-      try{ if(document.getElementById('pfPhone')) renderProfile(); }catch(err){}
+      try{ stgPaint(); }catch(err){}
     }catch(err){ b.disabled = false; showDialog('err', 'ثبت نشد', friendlyErr(err)); }
   }, true);
   /* کنترل‌های تنظیمات */
   document.addEventListener('click', async e => {
     const sp = e.target.closest('[data-stp]');
     const st = e.target.closest('[data-stt]');
-    const rl = e.target.closest('#stReload');
-    if(e.target.closest('#stVer')){ e.preventDefault(); e.stopPropagation(); try{ pmVerOpen(); }catch(err){} return; }
-    if(!sp && !st && !rl) return;
-    if(rl){ try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(err){} location.reload(); return; }
+    if(!sp && !st) return;
     if(sp){
       const [k, v] = sp.dataset.stp.split('|');
       if(k === 'theme'){ try{ window.__setTheme(v); }catch(err){} }

@@ -204,6 +204,8 @@ const SCENES = [
   ['ac-find', () => { window.acOpen('ov'); const i = document.querySelector('#acM .ac-q input'); i.value = 'مهلت'; i.dispatchEvent(new Event('input', {bubbles: true})); }, '#acM.ac-qon'],
   ['ac-srv', () => { window.acOpen('sec'); acRun('sec', 'srv'); }, '#srvBox'],
   ['ac-users', () => { window.acOpen('ppl'); acRun('users'); }, '#profileModal .um2'],
+  ['settings', () => window.stgOpen('look'), '#stgModal [data-stgs="look"].on'],
+  ['settings-me', () => window.stgOpen('me'), '#stgModal [data-stgs="me"].on'],
   ['ac-wcal', () => { window.acOpen('prj'); acRun('wcal'); setTimeout(() => document.querySelector('#wclModal [data-wcld="11/22"]').click(), 300); }, '#wclModal .wcl-d'],
   ['ac-font', () => { window.acOpen('prj'); acRun('font'); }, '#fntModal .fnt-r'],
   ['ac-rules', () => { window.acOpen('prj'); acRun('rules'); }, '#rulesM'],

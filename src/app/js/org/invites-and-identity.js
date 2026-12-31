@@ -270,7 +270,7 @@
     const R = [['رشته / تخصص', f.disc], ['مدرک تحصیلی', f.deg], ['سابقهٔ کار', f.exp ? toFa(f.exp) + ' سال' : ''], ['شرکت یا سازمان', f.org], ['پایهٔ نظام مهندسی', f.nez && f.nez !== 'ندارد' ? f.nez : ''], ['شمارهٔ پروانه', f.lic ? toFa(f.lic) : ''], ['تلفن همراه', mob ? toFa(mob) : ''], ['ایمیل', f.mail]].filter(x => x[1]);
     if(!R.length) return '';
     return '<div class="prfi ' + (cls || '') + '"><div class="prfi-h"><b>اطلاعات تکمیلی</b><small>ثبت‌شده توسط خود فرد</small></div><dl>' + R.map(([k, v]) => '<div><dt>' + k + '</dt><dd' + (k === 'ایمیل' || k === 'تلفن همراه' ? ' dir="ltr"' : '') + '>' + esc(v) + '</dd></div>').join('') + '</dl></div>'; };
-  window.onbPrfOf = n => { try{ if(!og.prf) onbLoad().then(() => { try{ if(document.getElementById('pfPrf')) renderProfile(); }catch(e){}
+  window.onbPrfOf = n => { try{ if(!og.prf) onbLoad().then(() => { try{ window.stgPaint(); }catch(e){}
       try{ document.querySelectorAll('[data-prfi]').forEach(el => { const h = window.prfInfoHtml(el.dataset.prfi, el.dataset.prfc); if(h && h.indexOf('data-prfi') < 0) el.outerHTML = h; else el.remove(); }); }catch(e){} }); return og.prf ? og.prf.get(nameKey(n)) || null : null; }catch(e){ return null; } };
   const ONB_REL = {sub: 'زیردست', peer: 'هم‌تراز', org: 'عضو تیم'};
   function onbSlotHtml(){

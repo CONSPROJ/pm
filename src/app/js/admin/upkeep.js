@@ -34,7 +34,7 @@
         n++;
         const st = String(stack || '').split('\n').slice(0, 4).join(' | ').replace(/https?:\/\/[^\s)]+\//g, '').slice(0, 600);
         const cur = (document.getElementById('tabBar') || {dataset:{}}).dataset.cur || '';
-        const where = [cur, (window.__vm && window.__vm.mode) || '', innerWidth + 'px'].filter(Boolean).join(' · ');
+        const where = [cur, innerWidth + 'px'].filter(Boolean).join(' · ');
         const build = (document.querySelector('meta[name="pm-build"]') || {}).content || '';
         const ua = (navigator.userAgent || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 160);
         let me = ''; try{ me = activeUserName() || ''; }catch(e){}

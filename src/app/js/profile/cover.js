@@ -136,32 +136,6 @@
     const p = pfCoverSplit(pfCoverOf(name)); if(!p.url) return;
     pfCoverAdjust(name, p.url, p.y);
   }, true);
-  /* سربرگ پروفایل خود کاربر؛ برای دیگران کارت شخص است (js/people/person-card.js) */
-  function profileHeader(name){
-    const L = (typeof levelOf === 'function') ? levelOf(name) : 3;
-    return '<div class="pf2-hero lv' + L + '" style="--h:' + (function(){ try{ return pjHue(PJ.cur); }catch(e){ return 205; } })() + '">'
-      + '<div class="pf2-cover' + (pfCoverOf(name) ? ' has-img' : '') + '" data-cover-for="' + esc(name) + '"' + pfCoverStyle(pfCoverOf(name)) + '>'
-      +   ('<span class="pf2-cv-acts">' + (pfCoverOf(name) ? '<button type="button" class="pf2-cv-b" data-pf-cover-move="' + esc(name) + '" title="جابه‌جایی کاور">' + PF_COVER_MV + '<span>جابه‌جایی</span></button>' : '') + '<button type="button" class="pf2-cv-b" data-pf-cover="' + esc(name) + '" title="تغییر کاور">' + PF_I.cam + '<span>کاور</span></button>'
-      +     '</span>')
-      + '</div>'
-      + '<div class="pf2-id">'
-      +   '<span class="pf2-ava">' + avatarHtml(name, 'lg', true)
-      +     '<button type="button" class="pf2-cam" data-pf-ava="1" title="تغییر عکس" aria-label="تغییر عکس">' + PF_I.cam + '</button>'
-      +   '</span>'
-      +   '<span class="pf2-nm"><b>' + esc(name) + '</b>'
-      /* فقط سمت (و طرفِ سمت) نشان داده می‌شود؛ سطح دسترسی جای پروفایل نیست */
-      +     '<small class="pf2-pos">' + (function(){ let sd = ''; try{ const I = ogPersonInfo(name); sd = I && I.side && I.side !== 'pm' ? OG_SIDE_T(I.side) : ''; }catch(e){}
-              /* جایگاه در چارت: زیر نظر چه کسی و چند نفر زیر نظر او */
-              let bs = '', tm = ''; try{ const B = window.ogBoss && ogBoss(name); if(B) bs = '<i class="pf2-up"' + (B.t === 'p' ? ' data-pfgo="' + esc(B.n) + '"' : B.t === 'e' ? ' data-hrprof="' + esc(B.n) + '"' : '') + '>زیر نظر <b>' + esc(B.n) + '</b></i>';
-                const T = window.ogTeam ? ogTeam(name) : []; if(T.length) tm = '<i class="pf2-sd" title="' + esc(T.map(x => x.n).join('، ')) + '">' + toFa(T.length) + ' نفر زیر نظر</i>'; }catch(e){}
-              /* سازمان یا تیم بیرونی شخص: نشان کلیک‌خور به فضای تیم */
-              let og2 = ''; try{ const co = window.extPartyOf ? window.extPartyOf(name) : ''; const L = (window.orgAll ? window.orgAll() : []).filter(o => o.m.some(x => nameKey(x.u) === nameKey(name))).map(o => o.n);
-                const N = Array.from(new Set(L.concat(co ? [co] : []))); og2 = N.map(o => '<i class="pf2-org"' + ((window.orgHas && window.orgHas(o)) ? ' data-orgopen="' + esc(o) + '"' : '') + ' title="سازمان / تیم">' + icon('buildings') + esc(o) + '</i>').join(''); }catch(e){}
-              return '<i class="pf2-pc">' + esc(roleOf(name) || 'سمت تعیین نشده') + '</i>' + og2 + (sd ? '<i class="pf2-sd">' + esc(sd) + '</i>' : '') + bs + tm; })()
-      +       '<i class="pf2-me">شما</i>' + '</small></span>'
-      + '</div>'
-      + '</div>';
-  }
   /* سرتیتر بخش داخل پروفایل، هم‌شکل بقیهٔ برنامه */
   const pfSh = (ic, t, n, cls) => '<div class="pf2-sh' + (cls ? ' ' + cls : '') + '"><span class="ict s ic">' + ic + '</span><h3>' + t + '</h3>'
     + (n != null && n !== '' ? '<span class="n">' + n + '</span>' : '') + '</div>';
