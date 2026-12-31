@@ -214,7 +214,7 @@
       });
       // پنجرهٔ انتخاب‌شده باز باشد
       if(w === 'gantt'){ try{ gtOpen(); }catch(e){} try{ localStorage.setItem('tkWin', w); }catch(e){} return; }
-      const win = w === 'cal' ? document.querySelector('#taskCal .tcal') : document.querySelector('#taskView .tcal.tpanel');
+      const win = w === 'cal' ? null : document.querySelector('#taskView .tcal.tpanel');
       if(win && !win.classList.contains('open')){
         const tg = win.querySelector(':scope > .tcal-toggle, :scope > button');
         if(tg) tg.click(); else win.classList.add('open');
@@ -234,15 +234,13 @@
       clearTimeout(t);
       t = setTimeout(() => {
         const a = document.getElementById('tasksCount');
-        const c = document.querySelector('#taskCal .tcal-toggle .tt-n');
-        const sa = document.getElementById('tkwTasksSub'), sc = document.getElementById('tkwCalSub');
+        const sa = document.getElementById('tkwTasksSub');
         /* فقط اگر عوض شده: نوشتنِ همان متن خودش جهشی در پنل است و این
            ناظر را دوباره صدا می‌زد — هر ۶۰ میلی‌ثانیه، بی‌پایان. */
-        const ta = a && a.textContent.trim(), tc = c && c.textContent.trim();
-        /* زیرنویس کوتاه: فعالیت‌ها «۱۵ باز»، تقویم «۸ موعد» */
-        const ta2 = ta ? ta.split('،')[0].trim() : '', tc2 = tc ? tc.split('،').pop().trim() : '';
+        const ta = a && a.textContent.trim();
+        /* زیرنویس کوتاه: «۱۵ باز» (زیرنویس تقویم را خود تقویم می‌نویسد) */
+        const ta2 = ta ? ta.split('،')[0].trim() : '';
         if(sa && ta2 && sa.textContent !== ta2) sa.textContent = ta2;
-        if(sc && tc2 && sc.textContent !== tc2) sc.textContent = tc2;
       }, 60);
     };
     try{ new MutationObserver(sync).observe(pn, {childList:true, subtree:true}); }catch(e){}

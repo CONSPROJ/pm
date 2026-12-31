@@ -454,7 +454,6 @@
       dbxBind(m);
     }
     m.hidden = false;
-    document.body.style.overflow = 'hidden';
     dbxPaint();
     dbxCounts();
     if(t && t !== dbx.t) dbxPick(t);
@@ -465,7 +464,6 @@
     if((p.ed || p.add || p.del) && !(await dbxAsk('تغییرات ثبت‌نشده دارید', 'اگر ببندید، این تغییرات نگه داشته می‌شوند و دفعهٔ بعد که ویرایشگر را باز کنید سر جایشان هستند. در پایگاه داده چیزی ثبت نشده است.', 'بستن', false))) return;
     const m = document.getElementById('dbxModal');
     if(m) m.hidden = true;
-    document.body.style.overflow = '';
   }
   async function dbxPick(t){
     if(t === dbx.t) return;

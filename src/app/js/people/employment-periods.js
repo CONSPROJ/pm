@@ -104,8 +104,7 @@
       +   '<div class="stf-a"><button type="button" class="mini go stf-go">ثبت پایان همکاری</button><button type="button" class="mini stf-cancel">انصراف</button></div>'
       + '</div></div>';
     document.body.appendChild(bg);
-    document.body.style.overflow = 'hidden';
-    const close = () => { document.body.style.overflow = document.getElementById('ctProfModal') ? 'hidden' : ''; bg.remove(); };
+    const close = () => { bg.remove(); };
     bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('.hma-x, .stf-cancel')) close(); });
     const W = await staffOpenWork(name);
     const wbox = bg.querySelector('.stf-w');

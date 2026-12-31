@@ -204,6 +204,7 @@ const SCENES = [
   ['ac-find', () => { window.acOpen('ov'); const i = document.querySelector('#acM .ac-q input'); i.value = 'مهلت'; i.dispatchEvent(new Event('input', {bubbles: true})); }, '#acM.ac-qon'],
   ['ac-srv', () => { window.acOpen('sec'); acRun('sec', 'srv'); }, '#srvBox'],
   ['ac-users', () => { window.acOpen('ppl'); acRun('users'); }, '#profileModal .um2'],
+  ...['month', 'week', 'team', 'list'].map(v => ['cal-' + v, new Function(`h3Open('kart', 'cal', 'تقویم من'); const go = n => { const b = document.querySelector('#genCal [data-tkcv="${v}"]'); if(b) b.click(); else if(n) setTimeout(() => go(n - 1), 100); }; go(100);`), '#genCal:has([data-tkcv="' + v + '"].on)']),
   ['settings', () => window.stgOpen('look'), '#stgModal [data-stgs="look"].on'],
   ['settings-me', () => window.stgOpen('me'), '#stgModal [data-stgs="me"].on'],
   ['ac-wcal', () => { window.acOpen('prj'); acRun('wcal'); setTimeout(() => document.querySelector('#wclModal [data-wcld="11/22"]').click(), 300); }, '#wclModal .wcl-d'],

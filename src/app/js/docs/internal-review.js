@@ -596,8 +596,7 @@
   }
   function rjPaint(){
     const S = rjS, box = S.box;
-    const X = icon('x');
-    const head = '<div class="rf-head"><span class="ict rf-hic' + (S.mode === 'rj' ? ' rj-hic' : '') + '">' + (S.mode === 'rj' ? X : RF_I.flow) + '</span><div><b>'
+    const head = '<div class="rf-head"><span class="ict rf-hic' + (S.mode === 'rj' ? ' rj-hic' : '') + '">' + (S.mode === 'rj' ? icon('arrow-u-up-left') : RF_I.flow) + '</span><div><b>'
       + (S.mode === 'rj' ? 'ثبت رد — ' + esc(S.cap) : 'ارسال دوباره پس از اصلاح — ' + esc(S.cap)) + '</b><small>' + esc(S.title) + '</small></div><button type="button" class="tx-x" data-rjclose="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div>';
     const dateSec = '<div class="rj-row"><label class="rj-f"><u>' + (S.mode === 'rj' ? 'تاریخ رد' : 'تاریخ ارسال دوباره') + '</u>'
       + '<input type="text" id="rjDate" class="date-in" inputmode="numeric" value="' + esc(toFa(S.date)) + '" autocomplete="off">'

@@ -13,7 +13,7 @@
     if(!can('ctr.contact')) return;
     const m = fdkShell('fdk-bg fdk-w fdk-new');
     m.querySelector('.modal-body').innerHTML = ctcNewHtml(q);
-    m.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('ctc-open');
+    m.hidden = false; document.body.classList.add('ctc-open');
     const i = m.querySelector('.cnw-n'); m.querySelector('.cnw-fn').focus(); if(q) ctcNewDup(i);
   }
   function ctcNewDup(i){

@@ -336,7 +336,6 @@
       + '<div class="rs-stage"></div>'
       + '<div class="rs-nav"><button type="button" class="rs-arr" data-rsd="-1" aria-label="قبلی">' + RS_I.pv + '</button><span class="rs-count"></span><button type="button" class="rs-arr nx" data-rsd="1" aria-label="بعدی">' + RS_I.nx + '</button></div>';
     document.body.appendChild(w);
-    document.body.style.overflow = 'hidden';
     await rsLoad(rsState.day, true);
   }
   async function rsLoad(day, first){
@@ -379,7 +378,7 @@
   function rsClose(){
     clearTimeout(rsState.timer);
     const w = document.querySelector('.rs'); if(!w) return;
-    w.classList.add('bye'); document.body.style.overflow = '';
+    w.classList.add('bye'); 
     setTimeout(() => w.remove(), 350);
   }
   document.addEventListener('click', e => {

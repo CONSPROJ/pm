@@ -286,7 +286,7 @@
     const m = document.getElementById('ctProfModal');
     if(m){
       ckcNav(m);
-      m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open');
+      m.remove(); document.body.classList.remove('ctp-open');
     }
     try{ gotoAdminItem(d.dataset.gotoKind || 'statement', d.dataset.gotoId, ''); }catch(err){}
   }, true);

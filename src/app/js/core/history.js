@@ -7,6 +7,8 @@
     const CLOSE = '[data-ckqx], [data-fvx], [data-s3sx], [data-ctcx], [data-ctcclose], [data-cclx], [data-flrclose], [data-lttx], [data-ctx], [data-ctch="-1"], #shareX, .sx-x, .tx-x, .ccl-x, .modal-x, .mx-x, .hma-x, [aria-label="بستن"]';
     /* دکمهٔ بستن هر پنجره: از فهرست بالا، وگرنه هر دکمه‌ای که فقط «✕» دارد */
     const findClose = el => el.querySelector(CLOSE) || Array.from(el.querySelectorAll('button')).find(b => /^[✕×✖]$/.test(String(b.textContent || '').trim()) || !!b.querySelector(':scope > svg.xi:only-child'));
+    /* پنجره‌های تمام‌صفحه‌ای که modal-bg نیستند (پایگاه داده، ایستگاه QR، نشانه‌گذاری، شمارهٔ تماس، پیش‌نمایش چاپ، ارائه): آن‌ها هم یک قدم تاریخچه‌اند */
+    const FULL = '#dbxModal, #axqM, #mkM, #sphModal, #iosPr, .rs';
     const OV = []; let busy = 0;
     /* هر قدم تاریخچه می‌داند چندمین پنجره است (state.ov). شمار پنجره‌های باز (OV) با همان یکی می‌شود: کم بود قدم تازه،
        زیاد بود یک «برگشت» به اندازهٔ لازم؛ و تا آن برگشت نرسیده هیچ قدمی نوشته نمی‌شود. پیش‌تر برگشت‌ها جدا شمرده
@@ -60,14 +62,15 @@
         else if(lastIn && lastIn.el !== el && Date.now() - lastIn.t < 2500 && lastIn.el.isConnected && !visible(lastIn.el)){
           const prev = lastIn.el;
           label = lastIn.label;
-          target = {label, fn: () => { prev.hidden = false; prev.style.display = ''; try{ document.body.style.overflow = 'hidden'; }catch(e){} }};
+          target = {label, fn: () => { prev.hidden = false; prev.style.display = ''; }};
         }
       }
       if(!target) return;
       o.back = target;
       const put = () => {
         /* صفحهٔ کامل خودش «بازگشت» دارد؛ دکمهٔ دوم همان کار را می‌کرد */
-        const old = el.querySelector('.ov-back'); if(target === 'stack' && el.classList.contains('fx-page')){ if(old) old.remove(); return; }
+        const old = el.querySelector('.ov-back'), pg = el.matches('.fx-page, .pg-mode') && el.querySelector('.as-back');
+        if(pg){ if(old) old.remove(); if(target !== 'stack' && !pg.__to){ pg.__to = 1; pg.addEventListener('click', () => setTimeout(() => { try{ target.fn(); }catch(err){} }, 30), {once: true}); } return; }
         if(old) return;
         const x = findClose(el);
         if(!x || !x.parentNode) return;
@@ -81,7 +84,8 @@
           closeEl(el);
           if(target !== 'stack') setTimeout(() => { try{ target.fn(); }catch(err){} }, 30);
         });
-        x.parentNode.insertBefore(b, x);
+        /* بازگشت سر سربرگ (راست)، ضربدر ته آن؛ در سربرگ کارت‌ها کنار بقیهٔ دکمه‌ها */
+        const hd = x.parentNode, H = hd.matches('.fx-hd, .modal-head') && !/reverse/.test(getComputedStyle(hd).flexDirection); hd.insertBefore(b, H ? hd.firstChild : x);
       };
       put();
       /* محتوای پنجره ممکن است بعد از باز شدن از نو ساخته شود؛ دکمه دوباره می‌نشیند */
@@ -94,42 +98,51 @@
       o.el.querySelectorAll('.ov-back').forEach(b => b.remove());
     }
     /* زدن روی پس‌زمینهٔ تیرهٔ پنجره، پنجره را نمی‌بندد وقتی:
-       فهرست کشویی یا صفحه‌کلید باز است (آن لمس فقط همان را می‌بندد)، یا فرمِ
-       پنجره تغییرِ ذخیره‌نشده دارد (بستن فقط با ✕). */
+       فهرست کشویی یا صفحه‌کلید گوشی باز است (آن لمس فقط همان را می‌بندد)، یا کاربر در فرمِ
+       پنجره چیزی نوشته که ذخیره نشده (بستن فقط با ✕، و همین هم گفته می‌شود).
+       فقط فیلدی که دست خورده حساب است: مقداری که خود برنامه گذاشته، جست‌وجو و فیلترِ کارت‌ها «ذخیره‌نشده» نیستند. */
+    ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { const f = e.target; if(f && f.matches && f.matches('input, textarea, select')) f.__tch = 1; }, true));
+    const NO_DIRTY = '[type="search"], [role="searchbox"], [placeholder*="جست"], #ctProfModal :is(input, select):not(.frm *)';
     const dirtyIn = ov => Array.from(ov.querySelectorAll('input, textarea, select')).some(f => {
-      if(f.type === 'hidden' || f.disabled || f.readOnly) return false;
+      if(!f.__tch || f.type === 'hidden' || f.disabled || f.readOnly || f.matches(NO_DIRTY)) return false;
       if(f.tagName === 'SELECT') return Array.from(f.options).some(o => o.selected !== o.defaultSelected);
       if(f.type === 'checkbox' || f.type === 'radio') return f.checked !== f.defaultChecked;
       if(f.type === 'file') return !!(f.files && f.files.length);
       return f.value !== f.defaultValue;
     });
-    let guardAt = 0, guardOv = null;
+    let guardAt = 0, guardOv = null, touch = false, saidAt = 0;
+    const sayDirty = t => { const card = t.firstElementChild; if(card){ card.classList.remove('ov-nudge'); void card.offsetWidth; card.classList.add('ov-nudge'); }
+      if(Date.now() - saidAt > 4000){ saidAt = Date.now(); shrToast('نوشته‌های این پنجره ذخیره نشده است. برای بستن بدون ذخیره، ضربدر را بزنید.', {kind: 'info'}); } };
     const onBackdropDown = e => {
       const t = e.target;
-      guardOv = null;
+      guardOv = null; if(e.pointerType) touch = e.pointerType === 'touch';
       if(!t || !t.matches || !t.matches(SEL) || t.parentElement !== document.body || t.matches('#msgModal, #confirmModal, #askConfirmModal')) return;
       const popOpen = Array.from(document.querySelectorAll('.combo-pop, .pk-pop, .jcal')).some(x => !x.hidden && x.offsetParent !== null);
       const ae = document.activeElement;
-      const typing = !!(ae && ae !== document.body && t.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+      const typing = !!(touch && ae && ae !== document.body && t.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
       if(popOpen || typing || dirtyIn(t)){
         guardOv = t; guardAt = Date.now();
         /* لمس برای اسکرول آزاد می‌ماند؛ فقط «کلیک» بستن بعدی گرفته می‌شود */
         if(e.type === 'mousedown') e.stopImmediatePropagation();
         try{ if(typing) ae.blur(); }catch(err){}
         try{ document.querySelectorAll('.combo-pop').forEach(x => { x.hidden = true; }); }catch(err){}
-        if(!popOpen && !typing){
-          const card = t.firstElementChild;
-          if(card){ card.classList.remove('ov-nudge'); void card.offsetWidth; card.classList.add('ov-nudge'); }
-        }
+        if(!popOpen && !typing && e.type === 'pointerdown') sayDirty(t);
       }
     };
     ['pointerdown', 'mousedown'].forEach(ev => document.addEventListener(ev, onBackdropDown, true));
     ['click', 'mouseup', 'pointerup'].forEach(ev => document.addEventListener(ev, e => {
       if(guardOv && e.target === guardOv && Date.now() - guardAt < 900){ e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
     }, true));
+    /* Escape رویی‌ترین پنجره را می‌بندد؛ همان ضربدر. اگر خود پنجره یا منوی داخلش Escape را گرفته باشد اینجا کاری نمی‌ماند؛ صفحهٔ کامل پنجره نیست و با Escape بسته نمی‌شود */
+    let escOn = null; const POP = '.combo-pop, .pk-pop, .jcal, .ns-pop, [role="listbox"], [role="menu"]';
+    const topOv = () => { for(let i = OV.length - 1; i >= 0; i--) { if(OV[i].full) return null; if(OV[i].el && visible(OV[i].el)) return OV[i].el; } return null; };
+    window.addEventListener('keydown', e => { if(e.key === 'Escape') sync(); /* پنجره‌ای که همین لحظه باز شده هم شمرده شود، نه کارت زیرش */ escOn = e.key === 'Escape' && !e.isComposing && !Array.from(document.querySelectorAll(POP)).some(x => !x.hidden && x.getClientRects().length) ? topOv() : null; }, true);
+    window.addEventListener('keydown', e => { const t = escOn; escOn = null; if(!t || e.key !== 'Escape' || e.defaultPrevented || topOv() !== t || t.matches('.fx-page, .pg-mode, .auth-bg, #msgModal')) return;
+      if(dirtyIn(t)) sayDirty(t); else closeEl(t); });
     const ovzRestore = el => { const v = el.dataset.ovz; delete el.dataset.ovz; if(v) el.style.zIndex = v; else el.style.removeProperty('z-index'); };
     function sync(){
       Array.prototype.forEach.call(document.body.children, el => {
+        if(el.matches(FULL)){ const on = () => visible(el) && !el.classList.contains('bye'); if(on() && !OV.some(o => o.full === el)) OV.push({full: el, on, off: () => closeEl(el)}); return; }
         if(!el.matches(SEL)) return;
         if(!el.hidden && !OV.some(o => o.el === el) && visible(el)){
           const o = {el}; OV.push(o);

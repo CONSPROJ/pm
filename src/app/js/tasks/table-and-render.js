@@ -499,7 +499,7 @@
   // برگرداندن لیست فعالیت به حالت اول: بدون فرد، بدون فیلتر
   function resetTaskView(){
     taskFocusWho = '';
-    calWho = '';
+    tkcMain.who = '';
     const inp = document.getElementById('taskWho');
     if(inp) inp.value = '';
     if(personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');

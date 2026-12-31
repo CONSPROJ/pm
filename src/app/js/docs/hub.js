@@ -325,8 +325,6 @@
   // بعد از هر تغییر: فهرست ابلاغ‌ها و تقویم همان لحظه تازه می‌شوند
   async function refreshGeneralViews(){
     if(document.getElementById('genListBodyPf')){
-      if(profileState.cal) profileState.cal.ym = null;
-      if(profileState.genCal) profileState.genCal.ym = null;
       await renderProfile();
     }else{
       await loadGeneralList();

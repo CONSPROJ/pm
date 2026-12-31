@@ -27,7 +27,7 @@
   function scan(){
     t = 0;
     try{ atbPrep(); }catch(e){}
-    document.querySelectorAll('div.empty, div.fx-wait').forEach(el => { if(el.classList.contains('tc-cell')) return; const on = LOAD.test(el.textContent || '') && el.childElementCount <= 2; if(on !== el.classList.contains('is-loading')) el.classList.toggle('is-loading', on);
+    document.querySelectorAll('div.empty, div.fx-wait').forEach(el => { const on = LOAD.test(el.textContent || '') && el.childElementCount <= 2; if(on !== el.classList.contains('is-loading')) el.classList.toggle('is-loading', on);
       /* اسکلت هم‌شکلِ محتوای همان جا، به‌جای چرخک */
       if(on && !el.querySelector(':scope > .skl')){ el.insertAdjacentHTML('beforeend', sklHtml(sklKind(el))); el.classList.add('has-skl'); el.setAttribute('aria-busy', 'true'); }
       else if(!on && el.classList.contains('has-skl')){ el.querySelectorAll(':scope > .skl').forEach(x => x.remove()); el.classList.remove('has-skl'); el.removeAttribute('aria-busy'); } });

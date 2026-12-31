@@ -38,7 +38,7 @@
     ckT(() => pg.a.forEach(a => { if(normName(a.c) !== nk || W.some(w => w.k === 'sp' && w.t === a.s)) return; const p = pgCtrPct(a.c, a.s);
       W.push({k: 'pg', t: a.s, pl: a.f.length ? a.f.slice(0, 3).map(f => floorLabel(f)).join('، ') + (a.f.length > 3 ? ' و ' + toFa(a.f.length - 3) + ' طبقهٔ دیگر' : '') : 'همهٔ طبقه‌ها', p: p == null ? null : Math.round(p), at: ' data-ckcsk="' + esc(a.s) + '"'}); }));
     ckT(() => (tasksAll || []).forEach(r => { if(r.__adm || taskGroupOf(r) !== 'اجرایی' || !taskCtrKeys(r).some(c => c !== TK_NO_CTR && sameEntity(c, name))) return;
-      const id = String(pick(r, T.id) || ''), S = taskStatus(r).cls, dn = S === 'done', e = normDate(taskDue(r) || '') || '', b = normDate(pick(r, T.start) || '') || ''; let p = dn ? 100 : ckT(() => tkPctNow(r, id));
+      const id = String(pick(r, T.id) || ''), S = taskStatus(r).cls, dn = S === 'done', e = normDate(pick(r, T.due) || '') || '', b = normDate(pick(r, T.start) || '') || ''; let p = dn ? 100 : ckT(() => tkPctNow(r, id));
       W.push(Object.assign({k: 'tk', t: String(pick(r, T.title) || 'فعالیت'), pl: ckT(() => taskPlaceText(r), ''), p: p == null ? null : Math.round(p), b, e, at: ' data-ctpgo="task¦' + esc(id) + '"'}, dn ? {} : plan(b, e, p))); }));
     const rk = w => w.p >= 100 ? 3 : w.late ? 0 : w.soon || !w.p ? 2 : 1;
     return W.sort((a, b) => rk(a) - rk(b) || (b.late || 0) - (a.late || 0) || String(a.e || '9').localeCompare(String(b.e || '9')));

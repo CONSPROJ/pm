@@ -65,21 +65,19 @@
       ckSec('رفتن از پروژه', [['شروع همکاری', s.from && ckDay(s.from)], ['آخرین روز', s.to && ckDay(s.to)], ['ثبت‌کننده', s.by && esc(s.by)], ['یادداشت', s.note && esc(s.note)], ['سابقه و امضاها', 'در پروژه می‌ماند']]) + (D.adm ? '<div class="ckc-ac ckp-2b">' + (s.to && !past ? ckpBtn('تغییر تاریخ', 'leave') : '') + ckpBtn(past ? 'برگشت به پروژه' : 'لغو رفتن', 'stay') + '</div>' : '')
       + '<section>' + ckH('پیش از رفتن', toFa(y) + ' از ' + toFa(chk.length)) + chk.map(ckeChk).join('') + '</section>' + ckpPlace(D));
   }
-  /* ---- کارها: فهرست یا تقویم دو هفته، بار کاری تیم برای مدیر ---- */
+  /* ---- کارها: فهرست یا تقویم ماه، بار کاری تیم برای مدیر ---- */
   function ckpWorkTab(){
     const D = ckc.D; if(D.wait) return ckpG(ckpNo, ''); const f = ckc.f.o, v = ckc.f.v || 'list', FN = {all: () => 1, late: x => x.late, week: x => x.left != null && x.left >= 0 && x.left <= 7, none: x => x.left == null, doc: x => x.k !== 'task', exec: x => x.k === 'task'}, L = D.Q.filter(FN[f] || FN.all), n = k => D.Q.filter(FN[k]).length;
-    const seg = '<span class="ckc-sg" role="group">' + [['list', 'فهرست'], ['cal', 'تقویم دو هفته']].map(x => '<button type="button" data-ckcf="v:' + x[0] + '" class="' + (v === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>', dn = D.done.filter(x => x.due), ok = dn.filter(x => x.over === 0).length, ov = dn.filter(x => x.over > 0);
+    const seg = '<span class="ckc-sg" role="group">' + [['list', 'فهرست'], ['cal', 'تقویم']].map(x => '<button type="button" data-ckcf="v:' + x[0] + '" class="' + (v === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>', dn = D.done.filter(x => x.due), ok = dn.filter(x => x.over === 0).length, ov = dn.filter(x => x.over > 0);
     return ckpG('<section>' + ckH('کارهای باز', toFa(D.Q.length) + ' کار', seg) + (v === 'cal' ? ckpCal(D) : D.Q.length ? ckChips('o', [['all', 'همه', D.Q.length], ['late', 'گذشته از مهلت', n('late')], ['week', 'تا یک هفته', n('week')], ['none', 'بی‌موعد', n('none')], ['doc', 'اسناد', n('doc')], ['exec', 'فعالیت‌ها', n('exec')]].filter(x => x[2] || x[0] === 'all')) + '<div>' + (L.length ? ckeList('q1', L, 12) : ckNone('کاری در این دسته نیست')) + '</div>' : ckNone('کار بازی ندارد', '', canSendGeneral() ? ckpBtn('ابلاغ کار', 'give') : '')) + '</section>'
       + ckpTeam(D) + '<div class="ckp-sch" data-pfsch="' + esc(D.name) + '"></div>',
       ckSec('سر موعد بودن', [['سر موعد تمام شد', ok && toFa(ok) + ' کار'], ['با تأخیر تمام شد', ov.length && toFa(ov.length) + ' کار، میانگین ' + toFa(ckeAvg(ov.map(x => x.over))) + ' روز'], ['باز و گذشته از مهلت', D.late.length && toFa(D.late.length) + ' کار', 1]])
       + '<section>' + ckH('تمام‌شده‌ها', D.done.length ? toFa(D.done.length) + ' کار' : '') + (D.done.length ? '<div class="ckc-nz">' + ckCut('dn', D.done, 6, x => ckNews({t: esc(toFa(x.t)), d: x.d, at: ckeGo(x.k, x.id)})) + '</div>' : ckNone('هنوز کاری تمام نشده')) + '</section>');
   }
   function ckpCal(D){
-    const t = normDate(todayShamsi()), s = normDate(faAddDays(ckpSat(t), (ckc.cal || 0) * 7)), A = ckpDays(14, normDate(faAddDays(s, 13))), k0 = dayKey(t), B = D.Q.filter(x => x.late && dayKey(x.due) < dayKey(s)).length;
-    const ev = (x, c) => '<button type="button" class="e ' + c + '"' + ckeGo(x.k, x.id) + ' title="' + esc(toFa(x.t)) + '"><span>' + esc(toFa(x.t)) + '</span></button>';
-    return '<div class="ckp-cn"><button type="button" class="ckc-bt i" data-ckpcal="-2" aria-label="دو هفتهٔ قبل">' + icon('caret-right') + '</button><b>' + ckDay(A[0]) + ' تا ' + ckDay(A[13]) + '</b><button type="button" class="ckc-bt i" data-ckpcal="2" aria-label="دو هفتهٔ بعد">' + icon('caret-left') + '</button>' + (ckc.cal ? ckBtn('امروز', ' data-ckpcal="0"') : '') + (B ? '<small class="r">' + toFa(B) + ' کار از پیش گذشته</small>' : '') + '</div><div class="ckp-cal">'
-      + AX_WD.map(x => '<span class="h">' + x + '</span>').join('') + A.map((d, i) => { const k = dayKey(d), E = D.Q.filter(x => x.due && dayKey(x.due) === k).map(x => ev(x, x.late ? 'r' : '')).concat(D.done.filter(x => x.d && dayKey(x.d) === k).map(x => ev(x, 'd'))), lv = ckT(() => leaveOnDay(d, D.name), false);
-        return '<div class="c' + (d === t ? ' t' : k < k0 ? ' p' : '') + (i % 7 === 6 ? ' f' : '') + (lv ? ' l' : '') + (E.length || lv || d === t ? '' : ' o') + '"><small>' + ckDay(d) + '</small>' + E.slice(0, 4).join('') + (E.length > 4 ? '<em>' + toFa(E.length - 4) + ' کار دیگر</em>' : '') + (lv ? '<em>مرخصی</em>' : '') + '</div>'; }).join('') + '</div>';
+    const w = x => x.late ? toFa(x.late) + ' روز گذشته' : x.left ? toFa(x.left) + ' روز مانده' : 'امروز', L = D.Q.filter(x => x.due).map(x => ({t: x.t, s: x.s, d: x.due, c: x.late ? 'l' : x.left <= 3 ? 'c' : 'o', at: ckeGo(x.k, x.id), w: w(x)})).concat(D.done.filter(x => x.d).map(x => ({t: x.t, s: x.s, d: x.d, c: 'd', at: ckeGo(x.k, x.id), w: 'تمام شد'})),
+      D.lv.filter(o => o.st === 'ok' && o.from).map(o => ({t: 'مرخصی', s: o.to && o.to !== o.from ? 'تا ' + ckDay(o.to) : '', d: o.from, c: 'v', at: ' disabled', w: ''})));
+    return calBox(ckc.mc = ckc.mc || {}, L);
   }
   /* بار کاری نسبت به تیم؛ فقط برای کسی که کار همه را می‌بیند */
   function ckpTeam(D){
@@ -147,7 +145,6 @@
     load(me, live){ ckpPhoto(me); pfCoverLoad(me.D.name).then(() => { if(live()) ckpPhoto(me); }).catch(() => {}); ckpLate(me, live).catch(() => {}); },
     click(q, me, back){ let b; if(ckeClick(q, me)) return true;
       if((b = q('[data-ckpgo]'))){ CKP_GO[b.dataset.ckpgo](me.D, back); return true; }
-      if((b = q('[data-ckpcal]'))){ const v = +b.dataset.ckpcal; me.cal = v ? (me.cal || 0) + v : 0; ckPaint(); moIn(me.bg.querySelector('.ckp-cal'), v < 0 ? 'prev' : 'next'); return true; }
       if((b = q('[data-ckpwho]'))){ const n = b.dataset.ckpwho.slice(2); back(); if(b.dataset.ckpwho[0] === 'p') openProfile(n); else openContractorProfile(n); return true; }
       if((b = q('[data-ckphand]'))){ ckpHand(me, b.dataset.ckphand, b); return true; }
       if((b = q('[data-ckptake]'))){ const x = ckpFree(me.B).find(y => y.id === b.dataset.ckptake); if(x) askConfirm('سپردن کار', '«' + toFa(x.t) + '» به ' + me.D.name + ' سپرده شود؟', 'سپردن').then(async y => { if(!y) return; b.disabled = true; try{ await supaFetch('tasks?id=eq.' + encodeURIComponent(x.id), {method: 'PATCH', body: {owner1: me.D.name}}); await nudgeMany([me.D.name], 'task', x.t, 'این کار به شما سپرده شد.', x.id); shrToast('کار به ' + me.D.name + ' سپرده شد'); ckpSync(1); }catch(e){ b.disabled = false; showDialog('err', 'سپرده نشد', friendlyErr(e)); } }); return true; }

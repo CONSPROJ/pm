@@ -330,9 +330,10 @@
         '<select class="te-dk">' + Object.keys(TK_DEP_T).map(k => '<option value="' + k + '"' + (k === d.t ? ' selected' : '') + '>' + TK_DEP_T[k] + '</option>').join('') + '</select>', '<input type="text" class="te-dl" inputmode="numeric" value="' + esc(d.lag ? toFa(d.lag) : '') + '" placeholder="۰">'])});
     frmSync(teF());
   }
-  function openTaskEdit(id){
+  /* day: روزی که در تقویم زده شده؛ موعد کار تازه می‌شود (روز گذشته، تاریخ ابلاغ هم) */
+  function openTaskEdit(id, day){
     const isNew = id == null;
-    const r = isNew ? {'تاریخ ابلاغ': todayShamsi(), 'طرف عملیات': EXEC_SIDE} : taskById(id);
+    const r = isNew ? {'تاریخ ابلاغ': day && daysSince(day) > 0 ? day : todayShamsi(), 'موعد اتمام': day || '', 'طرف عملیات': EXEC_SIDE} : taskById(id);
     if(!r){ showDialog('warn','پیدا نشد','این فعالیت در فهرست نیست.'); return; }
     teS = {isNew, id: isNew ? '' : String(id), cat: String(pick(r,T.cat) || ''), deps: tkDepsOf(r).map(d => Object.assign({}, d)), newCat: ''};
     const names = Array.from(new Set((isNew ? [activeUserName()] : []).concat(listNames(), [pick(r,T.m1), pick(r,T.m2)].filter(Boolean))));

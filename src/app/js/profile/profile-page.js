@@ -397,8 +397,7 @@
       const gcal = document.getElementById('genCal');
       if(gcal){
         if(!profileState.genCal)
-          profileState.genCal = {ym:null, open:true, who:'', showWho:true,
-                                 title:'تقویم فعالیت‌ها'};
+          profileState.genCal = {showWho: true};
         // همهٔ فعالیت‌ها روی تقویم می‌آیند، نه فقط ابلاغی‌ها
         const genList = (tasks || []).slice()
           .concat(typeof adminAsTasks === 'function' ? (adminAsTasks(adm) || []) : []);
@@ -412,7 +411,7 @@
     // تقویم شخصی: موعدها و ابلاغ‌های همین فرد
     const pfCalBox = document.getElementById('pfCal');
     if(pfCalBox){
-      if(!profileState.cal) profileState.cal = {ym:null, open:true};
+      if(!profileState.cal) profileState.cal = {};
       renderTaskCalendar(profileState.calList || [], pfCalBox, profileState.cal);
     }
 

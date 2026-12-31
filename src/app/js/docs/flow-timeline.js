@@ -255,8 +255,8 @@
       m = document.createElement('div'); m.id = 'msViewModal'; m.className = 'modal-bg'; m.hidden = true;
       m.innerHTML = '<div class="modal msv" role="dialog" aria-modal="true"></div>';
       document.body.appendChild(m);
-      m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-msvx]')){ m.hidden = true; document.body.style.overflow = ''; } });
-      document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden){ m.hidden = true; document.body.style.overflow = ''; } });
+      m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-msvx]')){ m.hidden = true; } });
+      document.addEventListener('keydown', e => { if(e.key === 'Escape' && !m.hidden){ m.hidden = true; } });
     }
     const card = ms.closest('.rv, .line, .hr-card, .modal');
     const tEl = card && card.querySelector('.adm-title, .top > b, h4, b');
@@ -288,7 +288,7 @@
     ).join('');
     m.querySelector('.msv').innerHTML = '<div class="rf-head"><div><b>' + esc(ttl && ttl.textContent.trim() ? ttl.textContent.trim() : 'گردش') + '</b><small>' + esc(title) + (tot ? ' · ' + esc(tot.textContent.trim()) : '') + '</small></div><button type="button" class="tx-x" data-msvx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="msv-b"><div class="msv-chart"></div><div class="msv-steps">' + list + '</div></div>';
     m.querySelector('.msv-chart').appendChild(clone);
-    m.hidden = false; document.body.style.overflow = 'hidden';
+    m.hidden = false; 
   }
   (function(){
     /* کشیدن با موس روی نمودارِ پهن؛ کلیکِ بی‌کشیدن، نمایش کامل را باز می‌کند */

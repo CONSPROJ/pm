@@ -68,7 +68,7 @@
     const b = e.target.closest && e.target.closest('[data-ctpgo]'); if(!b) return;
     const [k, id] = b.dataset.ctpgo.split('¦');
     const m = document.getElementById('ctProfModal');
-    if(m){ ckcNav(m); m.remove(); document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); }
+    if(m){ ckcNav(m); m.remove(); document.body.classList.remove('ctp-open'); }
     /* سند در همان کارت شناور باز می‌شود؛ صفحهٔ زیر جابه‌جا نمی‌شود */
     const y0 = window.scrollY;
     try{ if(window.deckOpenAt && window.deckOpenAt(k, id)){ requestAnimationFrame(() => window.scrollTo(0, y0)); return; } }catch(err){}
@@ -136,7 +136,6 @@
     if(top.id && document.getElementById(top.id) && top.hasAttribute('hidden') === false
        && ['ctProfModal','digestModal'].indexOf(top.id) !== -1){
       top.remove();
-      document.body.style.overflow = '';
       document.body.classList.remove('ctp-open');
     }
   });

@@ -155,7 +155,6 @@
         const [kind, rng] = String(mgGo.dataset.mgGo || '').split('|');
         const bg1 = document.getElementById('profileModal');
         if(bg1) bg1.hidden = true;
-        document.body.style.overflow = '';
         switchTab('view');
         const kc = document.querySelector('#viewKindCaps .kcap[data-kind="' + kind + '"]');
         if(kc) kc.click();
@@ -171,7 +170,6 @@
         e.stopPropagation();
         const bg2 = document.getElementById('profileModal');
         if(bg2) bg2.hidden = true;
-        document.body.style.overflow = '';
         openNudge(mgN.dataset.mgNudge);
         return;
       }
@@ -201,7 +199,6 @@
       if(!row) return;
       const bg0 = document.getElementById('profileModal');
       if(bg0) bg0.hidden = true;
-      document.body.style.overflow = '';
       await gotoAdminItem(row.dataset.goKind, row.dataset.goId, '');
     });
   })();

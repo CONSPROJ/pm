@@ -153,11 +153,11 @@
   }catch(e){ return ''; } };
   /* فقط دکمهٔ «ثبت سند عمومی»؛ کادر تخصص (.ctg-in) هم data-ctgnew دارد و کلیک رویش به آرشیو می‌برد */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-ctgnew]'); if(!b) return; e.preventDefault(); const n = b.dataset.ctgnew;
-    try{ const m = document.getElementById('ctcModal'); if(m){ m.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctc-open'); } }catch(er){}
+    try{ const m = document.getElementById('ctcModal'); if(m){ m.hidden = true; document.body.classList.remove('ctc-open'); } }catch(er){}
     try{ switchTab('admin'); window.lndOff && window.lndOff(); admSetCat('archive'); }catch(er){} arc.tab = 'gen'; arc.gadd = true; arc.q = ''; arcRender();
     setTimeout(() => { const i = document.querySelector('#arcBody [data-arcg="p"]'); if(i){ i.value = n; const t = document.querySelector('#arcBody [data-arcg="t"]'); if(t){ t.focus(); t.scrollIntoView({block: 'center'}); } } }, 120); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ctgall]'); if(!b) return; e.preventDefault();
-    const n = b.dataset.ctgall; try{ document.getElementById('ctProfModal').remove(); }catch(er){} try{ const m = document.getElementById('ctcModal'); if(m){ m.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctc-open'); } }catch(er){}
+    const n = b.dataset.ctgall; try{ document.getElementById('ctProfModal').remove(); }catch(er){} try{ const m = document.getElementById('ctcModal'); if(m){ m.hidden = true; document.body.classList.remove('ctc-open'); } }catch(er){}
     try{ switchTab('admin'); window.lndOff && window.lndOff(); admSetCat('archive'); }catch(er){} arc.tab = 'gen'; arc.gp = (arc.gen || []).map(f => f.p).find(p => p && normName(ctrCanon(p)) === normName(ctrCanon(n))) || ''; arc.q = ''; arcRender(); });
   /* فرم‌ها و اسناد عمومی برای جست‌وجوی سراسری؛ باز کردن مستقیم یک فرم در آرشیو */
   window.arcData = () => arc;

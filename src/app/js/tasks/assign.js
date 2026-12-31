@@ -125,7 +125,6 @@
                 : 'برای ' + toFa(who.length) + ' نفر جداگانه ثبت شد، در لیست فعالیت هرکدام نشست و اعلانش رفت.'};
       abState.picked = []; abState.q = '';
       try{ loadGeneralList('genListBodyPf'); }catch(e){}
-      try{ if(profileState.genCal) profileState.genCal.ym = null; }catch(e){}
     }catch(err){ showDialog('err','ابلاغ انجام نشد', friendlyErr(err)); }
     abState.busy = false;
     abPaint();

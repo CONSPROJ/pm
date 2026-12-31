@@ -89,8 +89,10 @@ const SCENES = require('./scenes.js');
     if(process.env.OV_CSS) await p.addStyleTag({content: process.env.OV_CSS});
     for(const [name, fn, sel] of SCENES.filter((_, i) => i % PARTS === part)){
       if(ONLY && name !== ONLY && !(ONLY.endsWith('*') && name.startsWith(ONLY.slice(0, -1)))) continue;
+      /* صحنه‌های کارت فعالیت به فهرست کارها تکیه دارند؛ اگر همان لحظه دارد از نو خوانده می‌شود، صبر تا برسد */
+      await p.waitForFunction(() => tasksAll.filter(r => !r.__adm).length > 6, null, {timeout: 15000}).catch(() => { bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' فهرست کارها نیامد'); });
       try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
-      await p.waitForTimeout(2400);
+      await p.waitForTimeout(2400); if(sel) await p.waitForSelector(sel, {state: 'attached', timeout: 11000}).catch(() => {});
       await p.evaluate(() => { document.getElementById('a2hsModal')?.remove(); document.querySelectorAll('.shr-toast').forEach(x => x.remove()); });
       /* صحنهٔ بی‌متن یعنی هنوز دیده نمی‌شود (دستگاه کند یا پایین‌تر از قاب)؛ جلوی چشم می‌آید و کمی دیگر صبر می‌شود و اگر باز خالی بود خطاست، نه «سالم» */
       let r = await p.evaluate(detect, sel || ''); for(let i = 0; i < 6 && !r.err && !r.n; i++){ await p.evaluate(q => { const e = q && document.querySelector(q); if(e) e.scrollIntoView({block: 'center', behavior: 'instant'}); }, sel || ''); await p.waitForTimeout(700); r = await p.evaluate(detect, sel || ''); } if(!r.err && !r.n) r.err = 'هیچ متنی دیده نشد';

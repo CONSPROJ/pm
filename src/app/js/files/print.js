@@ -243,7 +243,7 @@
         + '@media print{#iosPr{display:none !important;}}';
       document.head.appendChild(st); };
     let open = null;
-    function close(){ if(!open) return; const o = open; open = null; try{ o.el.remove(); }catch(e){} document.body.style.overflow = o.ov || '';
+    function close(){ if(!open) return; const o = open; open = null; try{ o.el.remove(); }catch(e){}
       /* صدازننده‌ها پاک‌سازی (برگرداندن عنوان، خالی‌کردن #printArea، برداشتن حالت چاپ زنده) را با afterprint انجام می‌دهند */
       if(!o.nativeDone) try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} }
     /* برگهٔ پیش‌نمایش: یا محتوای چاپ (cap) یا یک PDF آماده (blob) */
@@ -258,8 +258,8 @@
         +   (!STANDALONE && opt.cap ? '<button type="button" class="ipr-b" data-iprn>' + PI.print + '<span>چاپ مستقیم</span></button>' : '')
         + '</div></div>';
       document.body.appendChild(el);
-      const o = {el, ov: document.body.style.overflow, cap: opt.cap, blob: opt.blob || null, title, nativeDone: false};
-      open = o; document.body.style.overflow = 'hidden';
+      const o = {el, cap: opt.cap, blob: opt.blob || null, title, nativeDone: false};
+      open = o; 
       const st = el.querySelector('.ipr-st'), sb = el.querySelector('[data-iprs]'), sp = el.querySelector('.ipr-sp');
       const ready = msg => { sb.disabled = false; if(sp) sp.remove(); st.textContent = msg || 'آماده است — «چاپ یا ذخیرهٔ PDF» برگهٔ اشتراک آیفون را باز می‌کند (چاپ، ذخیره در Files، ارسال).'; };
       const fail = e => { if(sp) sp.remove(); st.textContent = 'ساخت PDF نشد: ' + (e && e.message || e) + (STANDALONE ? '' : ' — از «چاپ مستقیم» استفاده کنید.'); };

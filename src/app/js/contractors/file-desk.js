@@ -193,7 +193,7 @@
     try{ ctdSkillListFill(); }catch(e){}
     if(!same){ m.querySelector('.modal-body').innerHTML = ctcEditorHtml(name, need); fdkMount(m.querySelector('.fdk-e')); }
     if(!over){ fdkLoad(); const x = FDK.L.find(y => y.k === normName(ctrCanon(name))); FDK.f = x && !x.inf.miss.length ? 'all' : 'part'; FDK.q = ''; m.querySelector('[data-fdkq]').value = ''; if(m.hidden) window.fxPageWatch('ctr'); }
-    m.hidden = false; document.body.style.overflow = 'hidden'; fdkQueue();
+    m.hidden = false; fdkQueue();
     const box = m.querySelector('.fdk-e'); fdkBar(box); if(same) shrToast('نوشته‌های ذخیره‌نشدهٔ قبلی‌تان همین‌جاست');
     const on = m.querySelector('.fdk-r.on'); if(on) on.scrollIntoView({block: 'center'});
     if(need) ctrEnsureDocs().then(() => { if(box.isConnected && !m.hidden) ctxRefresh(box); });

@@ -9,7 +9,7 @@
       const el = e.target.closest('[data-person]');
       if(!el) return;
       // جاهایی که خودِ کارت کار دیگری دارد (انتخاب گفت‌وگو، روز تقویم، انتخاب گیرنده)
-      if(e.target.closest('.p-card, .day-item, .nd-p, .jcal, [data-cm-tagp], .mtg-who, #userModal')) return;
+      if(e.target.closest('.p-card, .nd-p, .jcal, [data-cm-tagp], .mtg-who, #userModal')) return;
       e.stopPropagation();
       openProfile(el.dataset.person);
     });

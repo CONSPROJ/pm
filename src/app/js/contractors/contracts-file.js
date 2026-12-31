@@ -463,7 +463,7 @@
       return;
     }
     const go = t.closest('[data-ctdkgo]');
-    if(go){ e.preventDefault(); e.stopPropagation(); if(!go.dataset.id) return; const m = document.getElementById('ctcModal'); if(m) m.hidden = true; document.body.style.overflow = ''; try{ gotoAdminItem(go.dataset.ctdkgo, go.dataset.id); }catch(err){} return; }
+    if(go){ e.preventDefault(); e.stopPropagation(); if(!go.dataset.id) return; const m = document.getElementById('ctcModal'); if(m) m.hidden = true; try{ gotoAdminItem(go.dataset.ctdkgo, go.dataset.id); }catch(err){} return; }
     const sec = t.closest('[data-ctdk]'); if(!sec) return;
     const box = sec.closest('.ctc-ed'), hid = sec.querySelector('[data-ctk="ct"]');
     const pk = t.closest('[data-ctdkpick]'), dl = t.closest('[data-ctdkdel]');
@@ -583,10 +583,7 @@
       catch(err){ showDialog('err','ثبت نشد', friendlyErr(err)); }
     }
   }, true);
-  /* قفل اسکرول صفحه فقط وقتی برداشته شود که پنجرهٔ دیگری (مثل کارت پیمانکار) باز نباشد */
   function ctcUnlock(){
-    const other = Array.from(document.querySelectorAll('.modal-bg')).some(x => x.id !== 'ctcModal' && !x.hidden && x.isConnected && getComputedStyle(x).display !== 'none');
-    document.body.style.overflow = other ? 'hidden' : '';
     document.body.classList.remove('ctc-open');
     const m = document.getElementById('ctcModal'); if(m && m.classList.contains('kb')){ [m.style.top, m.style.height] = m.__vv || ['', '']; m.classList.remove('kb'); }
   }

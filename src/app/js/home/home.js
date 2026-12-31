@@ -308,8 +308,7 @@
       + '<footer class="hx3-f"><span><kbd>Enter</kbd> بازکردن نخستین نتیجه</span><span><kbd>Esc</kbd> بستن</span></footer>'
       + '</div>';
     document.body.appendChild(bg);
-    document.body.style.overflow = 'hidden';
-    const close = () => { document.body.style.overflow = ''; bg.remove(); };
+    const close = () => { bg.remove(); };
     const mainEl = bg.querySelector('.hx3-m'), navEl = bg.querySelector('.hx3-n');
     const spy = () => { const secs = Array.from(mainEl.querySelectorAll('[data-hxg]')).filter(x => !x.hidden); let cur = secs[0];
       secs.forEach(x => { if(x.offsetTop - mainEl.scrollTop <= 40) cur = x; });

@@ -109,7 +109,7 @@
       if(a && a.id === ckq.cur && a.sig !== ckqSig(D) && D.k && ckdTo(D).length){ ckq.adv = null; ckqLoad(); ckqPaint(1); }
       else if(a && a.id === ckq.cur && Date.now() - a.t < 300000 && a.sig !== ckqSig(D)){ ckq.adv = null; return setTimeout(() => ckqDone(a, D), 60); } ckqFoot(s); },
     /* کارتی که روی میز باز شده بود بسته شد؛ اگر کاربر از آن‌جا به بخش دیگری رفته، میز هم بسته می‌شود */
-    back(shut){ setTimeout(() => { if(!ckqOn() || ckqTopCard()) return; if(!shut) return closeDeck(1); document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckqRefill(); }, 0); }});
+    back(shut){ setTimeout(() => { if(!ckqOn() || ckqTopCard()) return; if(!shut) return closeDeck(1); document.body.classList.add('ctp-open'); ckqRefill(); }, 0); }});
   const ckqTopCard = () => { const c = document.getElementById('ctProfModal'); return !!c && c.isConnected && !c.hidden; };
   function ckqLeave(){ const id = ckq.cur; setTimeout(() => { if(!ckqOn() || ckqTopCard()) return; ckT(() => pushNavBack('کارت‌های فعالیت', () => openDeck({id}))); closeDeck(1); }, 0); }
   /* سند یا کار حذف شده */
@@ -207,11 +207,11 @@
     const N = (o.id || o.fid) && ckq.L.find(y => y.id === o.id || (o.fid && y.x.fid === o.fid)), z = o.grp ? ckqGrp(o.grp) : {};
     if(N) ckq.tab = N.tab; else if(o.grp){ ckq.cat = o.grp; ckq.tab = z.news ? 'b-mgr' : z.doneGrp ? 'done' : ckqPool('me').some(y => y.cat === o.grp) ? 'me' : 'oth'; } else if(o.all && ckqPool('oth').length){ ckq.tab = 'oth'; ckq.byAll = 'due'; } else if(who && ckqPool('oth').length) ckq.tab = 'oth'; else ckq.auto = true;
     m.innerHTML = '<div class="ckc ckq" style="--ty:var(--sky)" role="dialog" aria-modal="true" aria-label="کارت‌های فعالیت"><div class="ckc-h" data-ckqtop></div><div class="ckq-m"><div class="ckq-l"><div class="ckq-ft"></div><div class="ckq-r"></div><div class="ckq-sb" hidden></div></div><div class="ckq-d no-sheet-drag"><div class="ckq-pb"><button type="button"' + ckqAt('back') + '>' + icon('caret-right') + 'همهٔ کارها</button><span class="ckq-n"></span></div><div class="ckq-dp"></div></div></div></div>';
-    m.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('ctp-open'); ckT(() => markAlertCards('#adminView')); ckqPaint();
+    m.hidden = false; document.body.classList.add('ctp-open'); ckT(() => markAlertCards('#adminView')); ckqPaint();
     if(N) ckqShow(N.id, 'open'); else{ const h = o.all && ckqGroups().find(g => g[0] === 'late'); ckqShow(ckqPh() ? '' : h ? h[2][0].id : ckq.ids[0]); }
     deckEnsureData(); try{ localStorage.setItem(DECK_SEEN_KEY, todayShamsi()); }catch(e){} deckBadge(); }
   function closeDeck(left){
-    const m = ckqBox(); if(!m || m.hidden) return; if(ckc && ckc.host) ckc = null; ckq = null; m.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('ctp-open'); deckBadge(); if(!left) notifBack(); }
+    const m = ckqBox(); if(!m || m.hidden) return; if(ckc && ckc.host) ckc = null; ckq = null; m.hidden = true; document.body.classList.remove('ctp-open'); deckBadge(); if(!left) notifBack(); }
   /* کارت از فهرست اعلان‌ها باز شده بود: با بستنش اعلان‌ها همان‌جا که بودید دوباره باز می‌شوند */
   function notifBack(){ const r = window.__notifRet; window.__notifRet = null; if(r && r.until > Date.now()){ window.__notifRetNow = r; setTimeout(() => { const b = document.getElementById('bellBtn'); if(b) b.click(); }, 80); } }
   /* باز کردن یک مورد از هر جای سامانه. سند و فعالیت کارت خودشان را دارند؛ بقیه روی میز باز می‌شوند.
