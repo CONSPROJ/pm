@@ -183,7 +183,7 @@
   function hsePrint(html, title){
     prPrint(html, title, {ready: area => area.querySelectorAll('.hse-pr .ph img').forEach(x => { if(!x.naturalWidth) x.outerHTML = '<span class="nx">عکس در دسترس نیست</span>'; })});
   }
-  const HSE_PR_CSS = '.hse-pr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
+  const HSE_PR_CSS = '.hse-pr{font-family:var(--ffp),Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
     + '.hse-pr h1{font-size:17px;margin:0 0 2px;} .hse-pr .sub{color:#666;margin-bottom:12px;font-size:11px;}'
     + '.hse-pr .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #15171b;padding-bottom:8px;margin-bottom:12px;} .hse-pr .hd .no{font-size:13px;font-weight:800;direction:ltr;} .hse-pr .hd small{display:block;color:#666;}'
     + '.hse-pr .k{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px;} .hse-pr .k div{border:1px solid #ddd;border-radius:8px;padding:6px 8px;} .hse-pr .k b{display:block;font-size:16px;} .hse-pr .k small{color:#666;} .hse-pr .k .bad b{color:#c0392b;}'
@@ -388,7 +388,7 @@
     const proj = hseProj();
     const td = v => '<td>' + v + '</td>';
     const html = '<section class="hse-pr"><style>'
-      + '.hse-pr{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
+      + '.hse-pr{font-family:var(--ffp),Tahoma,sans-serif;direction:rtl;color:#15171b;font-size:10.5px;}'
       + '.hse-pr h1{font-size:17px;margin:0 0 2px;} .hse-pr .sub{color:#666;margin-bottom:12px;font-size:11px;}'
       + '.hse-pr .k{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px;} .hse-pr .k div{border:1px solid #ddd;border-radius:8px;padding:6px 8px;} .hse-pr .k b{display:block;font-size:16px;} .hse-pr .k small{color:#666;} .hse-pr .k .bad b{color:#c0392b;}'
       + '.hse-pr h2{font-size:12.5px;margin:12px 0 6px;} .hse-pr table{width:100%;border-collapse:collapse;} .hse-pr th,.hse-pr td{border:1px solid #d8dbe0;padding:4px 5px;text-align:right;vertical-align:top;} .hse-pr th{background:#f1f3f6;font-weight:700;}'
@@ -551,11 +551,11 @@
     }
   });
   async function prcRender(){
-    const host = document.getElementById('prcArea'), body = document.getElementById('prcBody'); if(!host || !body) return;
+    const host = document.getElementById('prcArea'), body = document.getElementById('prcBody'); if(!host || !body) return; const at = prcRender.at = (prcRender.at || 0) + 1;
     try{ segInit(document.getElementById('prcTabs'), '.kcap', el => el.classList.contains('on')); }catch(e){}
     host.querySelectorAll('#prcTabs [data-prtab]').forEach(b => b.classList.toggle('on', b.dataset.prtab === prcState.tab));
     if(!prcState.t) body.innerHTML = '<div class="empty">در حال دریافت درخواست‌های خرید…</div>';
-    await prcLoad();
+    await prcLoad(); if(at !== prcRender.at) return;   /* درخواست تازه‌تری در راه است؛ کشیدن دوباره خانهٔ در حال نوشتن را از دست می‌گرفت */
     try{ prListsEnsure(); }catch(e){}
     const openAll = prcState.list.reduce((t, r) => t + r.items.filter(prIsOpen).length, 0);
     const hotAll = prcState.list.reduce((t, r) => t + r.items.filter(it => prHot(r, it)).length, 0);

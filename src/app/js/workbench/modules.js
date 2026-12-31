@@ -210,7 +210,7 @@
       /* قانون‌های تازهٔ سرور همین حالا اعمال می‌شوند */
       try{ const R = window.__pmRules, before = JSON.stringify(R); Object.keys(R).forEach(k => delete R[k]); Object.assign(R, o);
         if(JSON.stringify(R) !== before) rulesNow(); }catch(e){}
-      try{ window.palApply && window.palApply(); }catch(e){}
+      try{ window.palApply && window.palApply(); window.fontSync(); uprefApply(); }catch(e){}
       return o; }
   setTimeout(() => { if(!rulesSeen) rulesLoad(); }, 4000);
   /* قاعده‌ها هنگام استفاده خوانده می‌شوند (pmRule)؛ پس با تغییرشان کافی است صفحه‌های باز تازه شوند، نه کل سایت */

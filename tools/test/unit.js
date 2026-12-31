@@ -292,4 +292,13 @@ const safeSave = async () => { const D = read('core/database.js'), a = D.indexOf
   eq('فهرست اسناد: موعد بند', [[1, -9], [0, -1], [0, 0], [0, 7], [0, 8], [0, null]].map(a => R.minuteStage(...a)), ['done', 'late', 'week', 'week', 'later', 'later']);
   eq('فهرست اسناد: نوبت', [{mine: 1, stage: 'run'}, {stage: 'run', done: 1}, {done: 1}, {}].map(R.rowTurn), ['me', 'run', 'done', 'other']);
   eq('فهرست اسناد: فوری‌ترین اول', R.byUrgency([5, null, -3, null, 0].map((l, i) => ({l, i})), x => x.l).map(x => x.i), [2, 4, 0, 1, 3]); }
+/* بستهٔ فونت: از میان همهٔ فایل‌های فروشگاه فقط همان چند فایل لازم */
+{ const F = await lib('font-pack'), sh = L => F.fontPick(L).map(g => g.name + '|' + (g.v ? g.v.base : '') + '|' + g.files.map(f => f.w).join(' '));
+  eq('فونت: وزن‌ها، بی نسخهٔ عدد فارسی و قالب سنگین', sh(['a/IRANSansX-Regular.woff', 'b/IRANSansXFaNum-Regular.woff2', 'b/IRANSansX-Regular.woff2', 'b/IRANSansX-Medium.woff2', 'b/IRANSansX-Bold.woff2', 'b/IRANSansX-ExtraBold.woff2', 'b/IRANSansX-Black.woff2', 'b/IRANSansX-Thin.woff2', 'b/IRANSansX-Italic.woff2']), ['IRANSansX||400 500 700 800']);
+  eq('فونت: فایل همان خانوادهٔ درست', F.fontPick(['b/IRANSansXFaNum-Bold.woff2', 'b/IRANSansX-Bold.woff2'])[0].files[0].base, 'IRANSansX-Bold.woff2');
+  eq('فونت: متغیر کنار ثابت', [sh(['IRANYekanXVF.woff2', 'IRANYekanX-Regular.woff2']), sh(['DanaVF.woff2', 'dana-bold.woff2'])], [['IRANYekanX|IRANYekanXVF.woff2|400'], ['Dana|DanaVF.woff2|700']]);
+  eq('فونت: دو خانواده جدا، پرفایل‌تر اول', sh(['x/Farhang2-Bold.woff2', 'y/Ravi-Regular.woff2', 'y/Ravi-Bold.woff2']), ['Ravi||400 700', 'Farhang2||700']); eq('فونت: بستهٔ بی‌فونت', sh(['LICENSE.txt', '__MACOSX/._A.woff2', '.A.woff2']), []);
+  const B = s => Uint8Array.from(Buffer.from(s, 'latin1')).buffer; eq('فونت: قالب از خود فایل', ['wOF2x', 'wOFFx', 'OTTOx', '\0\1\0\0', 'PK\3\4', 'Rar!', 'سلام'].map(x => F.fontKind(B(x))), ['woff2', 'woff', 'otf', 'ttf', 'zip', 'rar', '']);
+  const Z = require('./zip-lite.js')({'f/A-Regular.woff2': Buffer.from('wOF2-hello-hello-hello'), 'متن.txt': Buffer.from('x')}), ab = Z.buffer.slice(Z.byteOffset, Z.byteOffset + Z.length), L = F.zipList(ab);
+  eq('فونت: فهرست و خواندن zip', [L.map(x => x.path), Buffer.from(await F.zipRead(ab, L[0], async r => require('zlib').inflateRawSync(Buffer.from(r)))).toString()], [['f/A-Regular.woff2', 'متن.txt'], 'wOF2-hello-hello-hello']); eq('فونت: فایلی که zip نیست', F.zipList(B('PK not a zip at all, just some text')), null); }
 heavyRace().then(safeSave).then(() => { console.log('unit: ' + n + ' آزمون، ' + bad + ' خطا'); process.exit(bad ? 1 : 0); }).catch(e => { console.log(e); process.exit(1); }); })().catch(e => { console.log(e); process.exit(1); });

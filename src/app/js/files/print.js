@@ -105,7 +105,7 @@
       + '<style>@font-face{font-family:"Vazirmatn";src:url(' + new URL('lib/fonts/vazirmatn-33.0.3-wght.woff2', location.href).href + ') format("woff2");font-weight:100 900;}</style>'
       + '<style>' + collectCss().replace(/<\/style/gi, '<\\/style') + '\n'
       + 'html,body{background:#fff !important;background-image:none !important;margin:0 !important;width:' + W + 'px !important;min-height:0 !important;height:auto !important;overflow:visible !important;color:#000;}'
-      + 'body{padding:' + PAD + 'px !important;box-sizing:border-box !important;font-family:Vazirmatn,sans-serif;}'
+      + 'body{padding:' + PAD + 'px !important;box-sizing:border-box !important;font-family:var(--ffp),sans-serif;}'
       + 'html::before,body::before,html::after,body::after{display:none !important;}'
       /* فاصلهٔ حروف صفر: html2canvas در غیر این صورت متن را حرف‌به‌حرف می‌کشد و حروف فارسی از هم جدا می‌شوند */
       + '*,*::before,*::after{letter-spacing:normal !important;word-spacing:normal !important;}'
@@ -225,7 +225,7 @@
       return 'download';
     }
     const ensureCss = () => { if(document.getElementById('iosPrCss')) return; const st = document.createElement('style'); st.id = 'iosPrCss';
-      st.textContent = '#iosPr{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:color-mix(in srgb, var(--canvas, #eef0f3) 96%, #000);color:var(--ink, #15171b);font-family:Vazirmatn,sans-serif;direction:rtl;}'
+      st.textContent = '#iosPr{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:color-mix(in srgb, var(--canvas, #eef0f3) 96%, #000);color:var(--ink, #15171b);font-family:var(--f);direction:rtl;}'
         + '#iosPr .ipr-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--surface, #fff);border-bottom:1px solid var(--line, #e6e8ed);}'
         + '#iosPr .ipr-bar b{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
         + '#iosPr .ipr-x{all:unset;box-sizing:border-box;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line, #e6e8ed);background:var(--surface, #fff);cursor:pointer;flex:none;} #iosPr .ipr-x svg{width:16px;height:16px;}'

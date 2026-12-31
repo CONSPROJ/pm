@@ -397,16 +397,16 @@
         const page = () => { if(c){ pdf.addPage([595, 842], 'p'); pdf.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 595, 842); }
           c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; y = pad; };
         const wrap = (t, mw) => { const out = []; String(t || '').split('\n').forEach(par => { let line = ''; par.split(' ').forEach(wd => { const tt = line ? line + ' ' + wd : wd; if(x.measureText(tt).width > mw && line){ out.push(line); line = wd; } else line = tt; }); out.push(line); }); return out; };
-        page(); x.fillStyle = '#111827'; x.font = '700 34px Vazirmatn, Tahoma, sans-serif'; x.fillText('یادداشت‌های ' + (S.a.name || 'فایل'), W - pad, y + 30); y += 70;
-        x.font = '400 22px Vazirmatn, Tahoma, sans-serif'; x.fillStyle = '#6b7280'; x.fillText((S.title ? S.title + ' · ' : '') + toFa(L.length) + ' یادداشت · ' + toFa(new Date().toLocaleDateString('fa-IR')), W - pad, y); y += 50;
+        const FF = getComputedStyle(document.documentElement).getPropertyValue('--ffa') + ', Tahoma, sans-serif'; page(); x.fillStyle = '#111827'; x.font = '700 34px ' + FF; x.fillText('یادداشت‌های ' + (S.a.name || 'فایل'), W - pad, y + 30); y += 70;
+        x.font = '400 22px ' + FF; x.fillStyle = '#6b7280'; x.fillText((S.title ? S.title + ' · ' : '') + toFa(L.length) + ' یادداشت · ' + toFa(new Date().toLocaleDateString('fa-IR')), W - pad, y); y += 50;
         L.forEach(cm => {
-          x.font = '400 24px Vazirmatn, Tahoma, sans-serif'; const body = wrap(cm.tx, W - pad * 2 - 70), reps = (cm.rp || []).map(r => [r.by + ': ', wrap(r.tx, W - pad * 2 - 110)]);
+          x.font = '400 24px ' + FF; const body = wrap(cm.tx, W - pad * 2 - 70), reps = (cm.rp || []).map(r => [r.by + ': ', wrap(r.tx, W - pad * 2 - 110)]);
           const need = 50 + body.length * 36 + reps.reduce((s, r) => s + 30 + r[1].length * 32, 0) + 30; if(y + need > H - pad) page();
           x.fillStyle = cm.st === 'done' ? '#1f9d55' : '#e5484d'; x.beginPath(); x.arc(W - pad - 22, y + 18, 22, 0, Math.PI * 2); x.fill();
           x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 22px Tahoma, sans-serif'; x.fillText(String(cm.no), W - pad - 22, y + 26); x.textAlign = 'right';
-          x.fillStyle = '#111827'; x.font = '700 24px Vazirmatn, Tahoma, sans-serif'; x.fillText((cm.by || '') + (S.N > 1 ? ' · صفحهٔ ' + toFa(cm.pg) : '') + (cm.st === 'done' ? ' · حل شد' : ''), W - pad - 64, y + 26); y += 50;
-          x.font = '400 24px Vazirmatn, Tahoma, sans-serif'; x.fillStyle = '#1f2937'; body.forEach(l => { x.fillText(l, W - pad - 64, y + 20); y += 36; });
-          reps.forEach(r => { y += 6; x.fillStyle = '#6b7280'; x.font = '700 21px Vazirmatn, Tahoma, sans-serif'; x.fillText('↩ ' + r[0], W - pad - 100, y + 18); y += 28; x.font = '400 21px Vazirmatn, Tahoma, sans-serif'; x.fillStyle = '#374151'; r[1].forEach(l => { x.fillText(l, W - pad - 100, y + 18); y += 32; }); });
+          x.fillStyle = '#111827'; x.font = '700 24px ' + FF; x.fillText((cm.by || '') + (S.N > 1 ? ' · صفحهٔ ' + toFa(cm.pg) : '') + (cm.st === 'done' ? ' · حل شد' : ''), W - pad - 64, y + 26); y += 50;
+          x.font = '400 24px ' + FF; x.fillStyle = '#1f2937'; body.forEach(l => { x.fillText(l, W - pad - 64, y + 20); y += 36; });
+          reps.forEach(r => { y += 6; x.fillStyle = '#6b7280'; x.font = '700 21px ' + FF; x.fillText('↩ ' + r[0], W - pad - 100, y + 18); y += 28; x.font = '400 21px ' + FF; x.fillStyle = '#374151'; r[1].forEach(l => { x.fillText(l, W - pad - 100, y + 18); y += 32; }); });
           y += 18; x.strokeStyle = '#e5e7eb'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); y += 22; });
         pdf.addPage([595, 842], 'p'); pdf.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 595, 842);
       }

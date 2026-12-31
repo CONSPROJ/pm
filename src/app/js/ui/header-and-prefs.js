@@ -43,7 +43,7 @@
   const UPREF_DEF = {zoom:'m', motion:true, sound:false, sysn:false, badge:true, start:'home', deck:false};
   function upref(k){
     let o = {}; try{ o = JSON.parse(localStorage.getItem(UPREF_KEY) || '{}') || {}; }catch(e){}
-    return (k in o) ? o[k] : UPREF_DEF[k];
+    return (k in o) ? o[k] : k === 'zoom' ? window.pmRule('fontZ', 'm') : UPREF_DEF[k];
   }
   function uprefSet(k, v){
     let o = {}; try{ o = JSON.parse(localStorage.getItem(UPREF_KEY) || '{}') || {}; }catch(e){}
