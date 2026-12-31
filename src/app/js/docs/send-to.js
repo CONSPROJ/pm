@@ -14,7 +14,7 @@
     return out;
   }
   function stoOpen(key){
-    const [kind, id] = String(key).split('¦'), row = rowMap.get(id, kind); if(!row || !STO_UP[String(effectiveReview(row) || '')]){ showDialog('warn', 'مرحلهٔ سند عوض شده', 'این سند همین حالا در مرحلهٔ دیگری است؛ صفحه را تازه کنید.'); return; }
+    const [kind, id] = String(key).split('¦'), row = ckdRow(kind, id); if(!row || !STO_UP[String(effectiveReview(row) || '')]){ showDialog('warn', 'مرحلهٔ سند عوض شده', 'این سند همین حالا در مرحلهٔ دیگری است؛ صفحه را تازه کنید.'); return; }
     sto = {kind, id, row, boss: stoBoss(row, kind), pick: [], q: '', seq: false, due: 0, dueOk: ckT(() => dueCanFor(kind, row), false), note: ''};
     const m = fxModal('stoModal', 'ارسال به افراد دیگر', esc(rfTitle(kind, row)), '<div class="sto"><p class="sto-i">سند برای تأیید نزد این افراد می‌رود. هر کدام می‌توانند تأیید کنند یا با نوشتن علت برگردانند.</p><label class="rf-q">' + RF_I.search + '<input type="search" id="stoQ" placeholder="جست‌وجوی نام یا سمت" autocomplete="off"></label><div class="sto-l"></div><div class="sto-o"></div><label class="sto-n">یادداشت برای گیرنده<textarea id="stoNote" rows="2" placeholder="اختیاری"></textarea></label><div class="sto-f"><button type="button" class="sto-b" data-fxx>انصراف</button><button type="button" class="sto-b go" data-stogo></button></div></div>');
     m.addEventListener('click', e => { const g = a => e.target.closest('[' + a + ']'); let b; if(!sto) return;

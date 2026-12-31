@@ -151,7 +151,7 @@ const SCENES = [
   /* نمودار گردش: نمای بزرگ، اصلاح مسیر، ارسال به افراد دیگر */
   ['flow-big', new Function('(' + docScene('statement', 'run') + ')(); setTimeout(() => { const b = document.querySelector("#ctProfModal [data-dhbig]"); if(b) b.click(); }, 500);'), '#dhBigM'],
   ['flow-edit', new Function('(' + docScene('statement', 'run') + ')(); setTimeout(() => { const b = document.querySelector("#ctProfModal [data-pathedit]"); if(b) b.click(); setTimeout(() => { const a = document.querySelectorAll("#pathEditModal [data-pteadd]"); if(a.length) a[1].click(); }, 300); }, 500);'), '#pathEditModal'],
-  ['flow-send', new Function('(' + docScene('statement', 'run') + ')(); const r = adminAll.find(y => y.kind === "statement").row; r["وضعیت رسیدگی"] = "تأیید داخلی"; const id = String(pick(r, AD.id)); setTimeout(() => { stoOpen("statement¦" + id); setTimeout(() => document.querySelectorAll("#stoModal [data-stop]").forEach((b, i) => { if(i < 2) document.querySelectorAll("#stoModal [data-stop]")[i].click(); }), 200); }, 500);'), '#stoModal'],
+  ['flow-send', new Function('(' + docScene('statement', 'run') + ')(); const id = String(pick(adminAll.find(y => y.kind === "statement").row, AD.id)); setTimeout(() => { ckdRow("statement", id)["وضعیت رسیدگی"] = "تأیید داخلی"; stoOpen("statement¦" + id); setTimeout(() => document.querySelectorAll("#stoModal [data-stop]").forEach((b, i) => { if(i < 2) document.querySelectorAll("#stoModal [data-stop]")[i].click(); }), 200); }, 500);'), '#stoModal'],
   ['doc-contract', docScene('contract', 'run'), '#ctProfModal'],
   ['doc-contract-pay', docScene('contract', 'run', 'pay'), '#ctProfModal'],
   ['doc-drawing', docScene('design', 'run'), '#ctProfModal'],
