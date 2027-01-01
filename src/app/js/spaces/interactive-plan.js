@@ -48,6 +48,7 @@
     const tr = t && t.offsetWidth ? t.getBoundingClientRect() : null;
     if(tr && tr.height > H * .6){ if(tr.left > W / 2) r = W - tr.left; else l = tr.right; }     /* ستون کناری دسکتاپ */
     else if(tr && tr.top > H / 2) b = Math.max(0, H - tr.top);                                 /* نوار پایین گوشی */
+    if(document.documentElement.classList.contains('cht-push')) l = Math.max(l, 420);   /* پیام‌های کنار صفحه */
     m.style.inset = top + 'px ' + r + 'px ' + b + 'px ' + l + 'px'; }catch(e){} }
   /* در گوشی زیر نوار پایین، صفحهٔ قبلی دیده نشود */
   function fxPageSync(){ try{ document.documentElement.classList.toggle('fxp', !!document.querySelector('.modal-bg.fx-page:not([hidden])')); window.dispatchEvent(new Event('pm:navsync')); }catch(e){} }

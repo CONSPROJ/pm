@@ -90,18 +90,10 @@
       allMessages = await loadAllNudges(force);
       try{ buildReactCache(allMessages); }catch(e){}
       refreshUnreadMap();
-      const me = activeUserName();
-      const seenM = new Set();
-      const unread = allMessages.reduce((n, r) => {
-        if(pick(r,N.kind) !== MSG_KIND) return n;   // تلنگر و نظر در زنگوله شمرده می‌شوند
-        if(pick(r,N.state) === 'خوانده‌شده') return n;
-        const toMe = nameKey(pick(r,N.to)) === nameKey(me);
-        if(!toMe) return n;   // اتاق‌ها (عمومی و گروه) جدا و برای هر کاربر شمرده می‌شوند
-        const id = String(pick(r,N.id) || '');
-        if(id && seenM.has(id)) return n;
-        if(id) seenM.add(id);
-        return n + 1;
-      }, 0) + (function(){ try{ return roomsUnreadAll(); }catch(e){ return 0; } })();
+      /* پیام شخصی با وضعیت خودش، اتاق‌ها جدا برای هر کاربر؛ بی‌صدا و پنهان شمرده نمی‌شوند. تلنگر و نظر در زنگوله‌اند */
+      const mute = new Set(chtList('Mute').map(chtId)), hid = chtHid(), ids = new Set();
+      allMessages.forEach(r => { const id = String(pick(r,N.id) || ''); if(pick(r,N.kind) === MSG_KIND && !isRoom(pick(r,N.to)) && !hid.has(id) && cmIsNew(r) && !mute.has(chtId(pick(r,N.from)))) ids.add(id); });
+      const unread = ids.size + roomsUnreadAll();
       const el = document.getElementById('msgCount');
       if(el){
         el.hidden = !unread;

@@ -436,7 +436,7 @@
     const olds = [rc.like, rc.dislike, ...rc.emo.values()].map(mineOf).filter(Boolean);
     const row = rxRowById(cid);
     const box = b.closest('.cm-panel');
-    const inChat = !!b.closest('#msgList');
+    const inChat = !!b.closest('#cht');
     const set = b.closest('.rx-set');
 
     // نمایش فوری، بعد ثبت
@@ -444,7 +444,7 @@
     const x = reactCache.get(String(cid));
     [x.like, x.dislike, ...x.emo.values()].forEach(mp => { for(const n of Array.from(mp.keys())) if(nameKey(n) === nameKey(me)) mp.delete(n); });
     if(!same) rxMapOf(x, type, true).set(me, {__tmp:true});
-    if(set) set.outerHTML = reactOpsHtml(cid);
+    if(set) set.outerHTML = reactOpsHtml(cid); else if(inChat) chtPaint();
 
     reactBusy = true;
     try{
@@ -456,9 +456,7 @@
         await nudgeTo(row ? (pick(row,N.from) || me) : me, 'واکنش', 'REACT', type, cid, {from: me});
       }
       if(inChat){
-        await loadMessages(true);
-        lastChatSig = '';
-        renderMessages(document.getElementById('msgTo').value || '');
+        await chtFresh();
       }else{
         await loadComments(true);
         if(box){
@@ -496,7 +494,10 @@
 
   async function loadComments(force){
     if(!force && commentCache.t && (Date.now() - commentCache.t) < CM_TTL) return commentCache.rows;
-    const all = await loadAllNudges(force);
+    return commentsFrom(await loadAllNudges(force));
+  }
+  /* نظرها از روی ردیف‌هایی که همین حالا گرفته شده‌اند (بی‌درخواست دوباره) */
+  function commentsFrom(all){
     /* نظرهای تکراری (همان مورد، همان نویسنده، همان متن، همان روز) یک
        بار نشان داده می‌شوند؛ تکرارهای قبلیِ یادداشت‌های خودکار هم پنهان
        می‌شوند. */
@@ -741,7 +742,7 @@
       +     (function(){
               /* نظرِ ابلاغ: یک جمله و زیرش عکس افرادی که کار به آنها سپرده شده */
               const ap = assignParts(pick(r,N.msg) || '');
-              if(!ap){ const sp = umSplit(pick(r,N.msg) || ''); return (sp.text ? '<div class="cm-tx">' + esc(sp.text) + '</div>' : '') + (sp.refs.length ? '<div class="um-cards">' + sp.refs.map(umCardHtml).join('') + '</div>' : ''); }
+              if(!ap){ return '<div class="cm-tx">' + cmBodyHtml(pick(r,N.msg) || '') + '</div>'; }
               return '<div class="cm-tx">' + esc(ap.text) + '</div>'
                 + (ap.names.length
                     ? '<div class="cm-assign">'
@@ -1032,32 +1033,33 @@
     else start();
   })();
 
+  /* ثبت یک نظر، از هر جا (زیر سند یا پنجرهٔ پیام‌ها): خودش برای گیرنده، و یک «نام‌بردن» برای هر کس که نامش آمده */
+  async function cmSendCore(o){
+    const me = activeUserName(), to = nameKey(o.to) === nameKey(me) ? '' : o.to || '';
+    if(!await nudgeTo(to, COMMENT_KIND, o.target + CM_SEP + (o.parent || '') + CM_SEP + (o.title || ''), o.text, o.id, {from: me})) return false;
+    for(const w of o.tags || []){ if(nameKey(w) === nameKey(me)) continue; try{ await nudgeTo(w, MENTION_KIND, o.target + CM_SEP + (o.title || ''), o.text, o.id, {from: me}); }catch(e){} }
+    return true;
+  }
+  const cmEditSave = (row, val) => { const p = cmParts(row); return sendAction({action: 'update', target: 'nudge', id: pick(row,N.id), values: {'پیام': val, 'عنوان مورد': p.target + CM_SEP + p.parent + CM_SEP + p.itemTitle + CM_SEP + '1'}}); };
+  /* حذف نظر و پاسخ‌هایش؛ اگر سرور حذف واقعی را نپذیرفت، علامتِ حذف‌شده می‌گیرد */
+  async function cmDelete(id){
+    const kids = (commentCache.rows || []).filter(x => cmParts(x).parent === String(id)).map(x => pick(x,N.id)).filter(Boolean); let ok = true;
+    for(const c of [id].concat(kids)){ if(await sendAction({action: 'delete', target: 'nudge', id: c})) continue; const r = cmRowById(c), p = r && cmParts(r); if(!r || !await sendAction({action: 'update', target: 'nudge', id: c, values: {'عنوان مورد': p.target + CM_SEP + p.parent + CM_SEP + p.itemTitle + CM_SEP + 'X'}})) ok = false; }
+    return ok;
+  }
   async function sendComment(box, text){
     const key = String(box.dataset.cmp || '').split(CM_SEP);
     const target = key[0], id = key[1];
     const parent = box.dataset.replyTo || '';
-    const me = activeUserName();
     // اعلان برای چه کسی برود: پاسخ → نویسندهٔ نظر اصلی، وگرنه مسئول همان مورد
     let to = box.dataset.owner || '';
     if(parent){
       const pr = (commentCache.rows || []).find(x => String(pick(x,N.id)) === String(parent));
       if(pr) to = pick(pr,N.from) || to;
     }
-    if(nameKey(to) === nameKey(me)) to = '';   // برای خودمان اعلان نفرستیم
-    const title = target + CM_SEP + parent + CM_SEP + (box.dataset.title || '');
-    const ok = await nudgeTo(to, COMMENT_KIND, title, text, id, {from: me});
-    if(!ok){
+    if(!await cmSendCore({target, id, parent, title: box.dataset.title || '', to, text, tags: String(box.dataset.tags || '').split('|').filter(Boolean)})){
       showDialog('warn','ثبت نظر انجام نشد', lastServerError || 'اتصال برقرار نشد؛ دوباره تلاش کنید.');
       return false;
-    }
-    // برای هرکس که تگ شده، یک تلنگر با متن همان نظر می‌رود
-    const tagged = String(box.dataset.tags || '').split('|').filter(Boolean);
-    for(const w of tagged){
-      if(nameKey(w) === nameKey(me)) continue;
-      try{
-        /* نام‌بردن، نه تلنگر: نوع جدا (نام‌بردن) با «بخش⟂عنوان» */
-        await nudgeTo(w, MENTION_KIND, target + CM_SEP + (box.dataset.title || ''), text, id, {from: me});
-      }catch(e){}
     }
     delete box.dataset.tags;
     delete box.dataset.replyTo;
@@ -1251,10 +1253,7 @@
         return;
       }
       es.disabled = true; es.textContent = 'در حال ذخیره…';
-      const pr = cmParts(row);
-      const newTitle = pr.target + CM_SEP + pr.parent + CM_SEP + pr.itemTitle + CM_SEP + '1';
-      const ok = await sendAction({action:'update', target:'nudge', id: pick(row,N.id),
-        values:{'پیام': val, 'عنوان مورد': newTitle}});
+      const ok = await cmEditSave(row, val);
       if(!ok){
         showDialog('warn','ویرایش انجام نشد', lastServerError || 'اتصال برقرار نشد.');
         es.disabled = false; es.textContent = 'ذخیره';
@@ -1279,25 +1278,7 @@
       const okc = await askConfirm('حذف نظر', 'این نظر حذف شود؟', 'حذف کن');
       if(!okc) return;
       dl.disabled = true;
-      // پاسخ‌های همین نظر هم با آن حذف می‌شوند
-      const kids = (commentCache.rows || [])
-        .filter(x => cmParts(x).parent === String(dl.dataset.cmDel))
-        .map(x => pick(x,N.id)).filter(Boolean);
-      let ok = true;
-      for(const cid of [dl.dataset.cmDel].concat(kids)){
-        let r2 = await sendAction({action:'delete', target:'nudge', id: cid});
-        if(!r2){
-          // پشتیبان: اگر حذف واقعی ممکن نبود، نظر علامتِ حذف‌شده می‌گیرد
-          const rw = cmRowById(cid);
-          if(rw){
-            const pp = cmParts(rw);
-            r2 = await sendAction({action:'update', target:'nudge', id: cid,
-              values:{'عنوان مورد': pp.target + CM_SEP + pp.parent + CM_SEP
-                        + pp.itemTitle + CM_SEP + 'X'}});
-          }
-        }
-        if(!r2) ok = false;
-      }
+      const ok = await cmDelete(dl.dataset.cmDel);
       if(!ok){
         showDialog('warn','حذف انجام نشد',
           lastServerError || 'سرور اجازهٔ حذف نداد. دسترسی حذف روی جدول تلنگرها را بررسی کنید.');

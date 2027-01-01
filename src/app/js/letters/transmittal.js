@@ -39,7 +39,7 @@
   /* ارسال نقشه همیشه در همان مکاتبات (یک جا) */
   window.trOpen = function(){ try{ ib.kind = 'design'; window.umOpenIb('new', ''); setTimeout(() => { const b = document.querySelector('#ibArea .trx'); if(b) trSeq(b); }, 250); }catch(e){} };
   window.trOpenPage = function(){ try{ window.fxPageWatch && window.fxPageWatch('tr'); }catch(e){} const m = fxModal('trM', 'ارسال مدارک و نقشه‌ها', 'ترانسمیتال طراحی — جدا از مکاتبات، با کدینگ مرکزی پروژه', trHtml(1), true); setTimeout(() => trSeq(m.querySelector('.trx')), 200); return m; };
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-tropen]')){ e.preventDefault(); try{ if(typeof um !== 'undefined' && um.mode === 'ib') umIbExit(); }catch(er){} try{ const cm = document.getElementById('chatModal'); if(cm && !cm.hidden && cm.querySelector('[data-tropen]')){  } }catch(er){} window.trOpen(); } });
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-tropen]')){ e.preventDefault(); try{ if(typeof um !== 'undefined' && um.mode === 'ib') umIbExit(); }catch(er){} window.trOpen(); } });
   /* ردیف‌های هم‌پیشوند در یک ترانسمیتال شمارهٔ تکراری نگیرند: شمارهٔ خودکار پشت سر هم */
   function trSeq(box){ if(!box || !window.dcNextSh) return; const used = new Map();
     box.querySelectorAll('form.trd').forEach(f => { const b = f.querySelector('.dc-f'), Li = b && b.querySelector('[data-dcp="L"]');

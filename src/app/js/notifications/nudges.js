@@ -476,9 +476,8 @@
      باز کردن صفحهٔ چت هم به‌روز بمانند. */
   setInterval(async () => {
     if(document.hidden) return;
-    const chatOpen = !(document.getElementById('chatModal') || {hidden:true}).hidden;
     const notifOpen = !(document.getElementById('notifModal') || {hidden:true}).hidden;
-    if(chatOpen || notifOpen) return;     // حلقهٔ تند خودش کار را می‌کند
+    if(window.chtState().on || notifOpen) return;     // حلقهٔ تند خودش کار را می‌کند
     try{
       await loadMessages(true);
       notifCache.nudges = myNudges(nudgeCache.rows || []);
@@ -492,29 +491,21 @@
   let fastTick = 0;
   setInterval(async () => {
     if(document.hidden) return;
-    const chatOpen = !(document.getElementById('chatModal') || {hidden:true}).hidden;
+    const ct = window.chtState(), chatOpen = ct.on;
     const notifOpen = !(document.getElementById('notifModal') || {hidden:true}).hidden;
     const openPanels = Array.from(document.querySelectorAll('.cm-panel'))
       .filter(b => !b.hidden && !b.querySelector('.cm-editbox'));
     if(!chatOpen && !notifOpen && !openPanels.length) return;
     fastTick++;
-    /* با گفت‌وگوی باز هر ۲٫۵ ثانیه (فقط ردیف‌های تازه/تغییرکرده)؛ بقیهٔ پنجره‌ها مثل قبل حدود ۸ ثانیه */
-    if(!chatOpen && fastTick % 3) return;
-    if(chatOpen && fastTick % 12 === 0){ try{ await chatGroupsFetch(); }catch(e){} }
+    /* کسی که دارد گفت‌وگو می‌کند هر ۲٫۵ ثانیه (فقط ردیف‌های تازه/تغییرکرده)؛ پنجرهٔ پیامی که فقط باز مانده و بقیهٔ پنجره‌ها حدود ۸ ثانیه */
+    if(!(chatOpen && ct.warm) && fastTick % 3) return;
     try{
       await loadMessages(true);           // یک درخواست سبک، شمارنده‌ها فوری
       if(notifOpen || fastTick % 12 === 0) await loadNotif(notifOpen);
       refreshBell();
     }catch(e){}
     try{
-      const pw = document.getElementById('msgPeopleWrap');
-      if(chatOpen && pw && !pw.hidden
-         && typeof renderPeoplePicker === 'function') renderPeoplePicker('');
-      // اگر گفت‌وگویی باز است، همان را دوباره بکش
-      const wrap = document.getElementById('msgChatWrap');
-      const cur = (document.getElementById('msgTo') || {}).value || '';
-      if(chatOpen && cur && wrap && !wrap.hidden
-         && typeof renderMessages === 'function') renderMessages(cur);
+      if(chatOpen) await window.chtTick(fastTick);
       if(notifOpen && typeof renderNotif === 'function') renderNotif();
       // پنجره‌های باز نظرات هم تازه می‌شوند تا نظر تازه فوری دیده شود
       for(const b of openPanels){

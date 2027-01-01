@@ -323,8 +323,7 @@
     }
 
     if(ok){
-      const mm = document.getElementById('chatModal');
-      if(mm) mm.hidden = true;
+      chtAway();
       const wasEdit = !!(editReplace && editReplace.date === d && nameKey(editReplace.eng) === nameKey(payload.engineer));
       const delOk = await finishEditReplace(d, payload.engineer);
       dupOkKey = '';

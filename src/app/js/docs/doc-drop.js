@@ -3,7 +3,7 @@
      روی جای خالی فهرست، فرم سند تازهٔ همان دسته با همین فایل باز می‌شود. پیش از آپلود همیشه می‌پرسد. */
   const isFileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1;
   const dzFiles = e => Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-  const DZ_NO = '.up-box, .up-field, .rw-ph, .xlh-drop, [data-arbdrop], input[type=file]';   // این‌ها خودشان رسیدگی می‌کنند
+  const DZ_NO = '#cht, .up-box, .up-field, .rw-ph, .xlh-drop, [data-arbdrop], input[type=file]';   // این‌ها خودشان رسیدگی می‌کنند
   /* بخش پیوستی که فایل روی خودش یا کارت خودش رها شده */
   const fsTarget = el => { let s = el.closest('.fsec[data-fskind]'); if(!s){ const c = el.closest('.rv.adm-k, .am2, [data-fvcard], .dql-x > [data-dqlp], #ctProfModal'); s = c && c.querySelector('.fsec[data-fskind]'); } return s && s.querySelector('[data-fsadd]') ? s : null; };
   /* فرمی که یک کادر پیوست دارد: رها کردن روی هر جای همان پنجره به همان کادر می‌رود */

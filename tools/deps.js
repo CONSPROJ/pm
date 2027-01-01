@@ -42,7 +42,7 @@ module.exports = {M, owner, outside};
 const JS = new Set('Object Array String Number Boolean Math Date JSON Map Set WeakMap WeakSet RegExp Intl parseInt parseFloat isNaN isFinite undefined NaN Infinity Symbol Error TypeError Promise encodeURIComponent decodeURIComponent TextDecoder Uint8Array Float32Array DataView'.split(' '));
 /* آنچه مرورگر یا کتابخانه‌های جدا (lib/) می‌سازند. هر نام دیگری که خوانده شود ولی هیچ فایلی آن را نسازد، خطاست:
    چنین نامی یا دکمه را بی‌صدا از کار می‌اندازد (ReferenceError) یا پشت typeof / window.x هیچ‌وقت اجرا نمی‌شود */
-const WEB = new Set(('window document navigator location history localStorage sessionStorage indexedDB caches crypto performance console fetch alert confirm prompt open atob btoa Function '
+const WEB = new Set(('window getSelection document navigator location history localStorage sessionStorage indexedDB caches crypto performance console fetch alert confirm prompt open atob btoa Function '
   + 'setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame requestIdleCallback getComputedStyle createImageBitmap addEventListener removeEventListener dispatchEvent '
   + 'scrollTo scrollBy scrollX scrollY innerWidth innerHeight devicePixelRatio visualViewport isSecureContext CSS Element Node NodeFilter Event CustomEvent MouseEvent DOMParser File FileReader Blob URL URLSearchParams Response Image FontFace DecompressionStream Audio AudioContext webkitAudioContext '
   + 'AbortController MediaRecorder BarcodeDetector Notification Storage HTMLInputElement HTMLSelectElement MutationObserver IntersectionObserver ResizeObserver matchMedia TextEncoder TextDecoder Uint8Array Uint32Array XMLHttpRequest Worker XLSX xlsBook jspdf jsQR qrcode pdfjsLib').split(' '));

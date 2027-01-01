@@ -186,8 +186,8 @@
       if(nb) nb.querySelectorAll('[data-ibk]').forEach(i => { const v = keep[i.dataset.ibk]; if(v && i.dataset.ibk !== 'to') i.value = i.dataset.ibk === 'amt' ? toFa(ibMoney(v).toLocaleString('en-US')) : i.dataset.ibk === 'd' ? toFa(v) : v; }); return; }
     const op = t.closest('[data-ibopen]'); if(op){ ib.open = op.dataset.ibopen; ibRender(); try{ const r = document.querySelector('#ibBody .ibx-read'); if(r && r.parentElement && r.parentElement.offsetWidth < 760) window.scrollTo({top: Math.max(0, r.getBoundingClientRect().top + scrollY - 70)}); }catch(err){} return; }
     const go = t.closest('[data-ibgo]'); if(go){ const [k, id] = go.dataset.ibgo.split('|'); try{ if(!(window.deckOpenAt && window.deckOpenAt(k, id))) gotoAdminItem(k, id); }catch(err){} return; }
-    if(t.closest('[data-umchat]')){ if(um.mode === 'ib') umIbExit(); else openMessages(''); return; }
-    const rp = t.closest('[data-umreply]'); if(rp){ const o = ib.list.find(x => x.id === rp.dataset.umreply); if(!o) return; um.pre = [{k: 'ib', id: o.id, t: o.ti || IB_T[o.t] || 'مورد دریافتی'}]; umIbExit(); openMessages(ibMine(o) ? (o.to || '') : (o.by || '')); return; }
+    if(t.closest('[data-umchat]')){ document.getElementById('chatModal').hidden = true; openMessages(''); return; }
+    const rp = t.closest('[data-umreply]'); if(rp){ const o = ib.list.find(x => x.id === rp.dataset.umreply); if(!o) return; if(hmbMob()) document.getElementById('chatModal').hidden = true; window.chtSendRef([{k: 'ib', id: o.id, t: o.ti || IB_T[o.t] || 'مورد دریافتی'}], ibMine(o) ? (o.to || '') : (o.by || '')); return; }
     if(ib.busy) return;
     const sn = t.closest('[data-ibseen]'); if(sn){
       const o = ib.list.find(x => x.id === sn.dataset.ibseen); if(!o) return;

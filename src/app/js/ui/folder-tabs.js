@@ -3,7 +3,7 @@
      همان اسکن کمی بعد (پس از انیمیشن) انجام می‌شود، پس نتیجه همان است. پیش‌تر هر بار باز شدن اعلان‌ها دو فریم ۲۰۰ تا ۴۰۰ میلی‌ثانیه‌ای داشت. */
   /* ۸۸۵، ۹۵۷: رفتن از یک کار به کار دیگر در میز رسیدگی چیزی برای پویش‌های سراسری ندارد؛ پیش‌تر هر قدم ۳۰۰ تا ۵۰۰ میلی‌ثانیه روی گوشی می‌برد */
   window.moSkip = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#deckModal')) return false; } return true; };
-  window.moQuiet = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#notifModal, #chatModal, #tabBar, header.app-head')) return false; } return true; };
+  window.moQuiet = recs => { for(let i = 0; i < recs.length; i++){ const t = recs[i].target, el = t && (t.nodeType === 1 ? t : t.parentElement); if(!el || !el.closest('#notifModal, #chatModal, #cht, #tabBar, header.app-head')) return false; } return true; };
   window.moLater = fn => { clearTimeout(fn.__mlT); fn.__mlT = setTimeout(fn, 480); };
   /* پویش‌های سراسری (نوار ⋯، برچسب‌ها، فیلترها) با هر تغییر صفحه: حداکثر هر ۲۵۰ میلی‌ثانیه یک بار و همیشه یک بار پس از آخرین تغییر.
      پیش‌تر هر فریم اجرا می‌شدند؛ فهرست بلند اسناد که هنگام اسکرول ردیف می‌افزود، هر فریم کل صفحه را دوباره می‌گشت */

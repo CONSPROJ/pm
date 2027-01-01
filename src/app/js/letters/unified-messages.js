@@ -1,9 +1,9 @@
   /* ====== پیام‌ها و مکاتبات یکپارچه ======
-     پنجرهٔ پیام‌ها سه زبانه دارد: گفت‌وگوها، دریافتی، ارسالی (دو زبانهٔ آخر همان صندوق مکاتبات است).
+     #chatModal پنجره و بخش «نامه‌ها و مکاتبات» است (دریافتی، صف بررسی، ارسالی)؛ گفت‌وگوها پنجرهٔ خودش را دارد (js/chat/panel.js).
      هر سند دفتر فنی، فعالیت یا مورد دریافتی را می‌شود در پیام پیوست کرد؛ در متن پیام یک خط
      «⟦ref:نوع:شناسه:عنوان⟧» می‌نشیند و در حباب به شکل کارت دیده می‌شود. متن پیام هیچ‌وقت در
      اعلان گوشی نمی‌آید. */
-  const um = {pre: null, t: 0, vis: null};
+  const um = {t: 0, vis: null};
   function UM_KL(k){ return k === 'task' ? 'فعالیت' : k === 'ib' ? 'دریافتی' : (KIND_LABEL[k] ? KIND_ONE(k) : 'مورد'); }
   function umTok(r){ return  '⟦ref:' + r.k + ':' + String(r.id).replace(/[:⟧\n]/g, '') + ':' + String(r.t || '').replace(/[⟦⟧\n]/g, ' ').slice(0, 120) + '⟧'; }
   function umLive(k, id){
@@ -51,14 +51,6 @@
     return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div><label class="um-ql">' + icon('magnifying-glass') + '<input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label><div class="um-res">' + (rc.length ? '<small class="um-rl">تازه‌ترین اسناد</small>' + rc.map(umResRow).join('') : '') + '</div></div>';
   }
   function umBoxRead(box){ return Array.from(box.querySelectorAll('.um-chip')).map(c => ({k: c.dataset.umk, id: c.dataset.umid, t: umLive(c.dataset.umk, c.dataset.umid) || c.dataset.umt})); }
-  /* پنجرهٔ پیوست در گفت‌وگو */
-  function umPickShow(on, refs){
-    const p = document.getElementById('umPick'); if(!p) return;
-    if(refs || !p.querySelector('.um-box')) p.innerHTML = '<div class="um-ph"><span class="um-phi">' + icon('tag') + '</span><div><b>پیوست سند یا فعالیت</b><small>با پیام به شکل کارت می‌رود و با یک لمس باز می‌شود</small></div><button type="button" class="um-phx" data-umclose="1" aria-label="بستن">×</button></div>' + umBoxHtml(refs || []);
-    if(p.hidden !== !on) p.hidden = !on; const b = document.getElementById('cmRef'); if(b) b.classList.toggle('on', on);
-    /* گوشی: بدون فوکوس خودکار، تا صفحه‌کلید فهرست را نپوشاند */
-    if(on){ const i = p.querySelector('.um-q'); if(i && !refs && !matchMedia('(pointer:coarse)').matches) setTimeout(() => i.focus(), 30); try{ p.scrollIntoView({block:'nearest'}); }catch(e){} }
-  }
   function umTabsPaint(){
     const h = document.getElementById('umTabs'); if(!h || !ib) return;
     const R = ibCanR(), cur = um.mode === 'ib' ? ib.tab : 'chat';
@@ -66,7 +58,7 @@
     /* پوشه‌های مکاتبات با آیکن، شمار و نوار یکپارچه؛ «ارسال تازه» دکمهٔ اصلی جدا */
     const tb = (k, t, n, cls) => '<button type="button" role="tab" aria-selected="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + (cls ? ' ' + cls : '') + '" data-umtab="' + k + '">' + (k === 'new' ? icon('plus') : (IB_FI[k] || '')) + '<span>' + t + '</span>' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
     /* دو بخش جدا: گفت‌وگوها (پیام شخصی) و مکاتبات (دریافتی/ارسالی مدارک)؛ زیربخش‌ها فقط داخل مکاتبات */
-    let nChat = 0; try{ const me = activeUserName(), mk = chatKey(me); nChat = (allMessages || []).filter(r => pick(r,N.kind) === MSG_KIND && pick(r,N.to) !== PUBLIC_ROOM && chatKey(pick(r,N.to)) === mk && chatKey(pick(r,N.from)) !== mk && pick(r,N.state) !== 'خوانده‌شده').length; }catch(e){}
+    const nChat = chtUn();
     const isIb = um.mode === 'ib';
     const IC_CH = icon('chats-circle');
     const IC_IB = icon('tray');
@@ -76,15 +68,13 @@
       + '<button type="button" role="tab" class="' + (isIb ? '' : 'on') + '" data-umtab="chat">' + IC_CH + '<span>گفت‌وگوها</span>' + (nChat ? '<i>' + toFa(nChat) + '</i>' : '') + '</button>'
       + '<button type="button" role="tab" class="' + (isIb ? 'on' : '') + '" data-umtab="ib">' + IC_IB + '<span>مکاتبات</span>' + ((nIn + nQ) ? '<i>' + toFa(nIn + nQ) + '</i>' : '') + '</button></div>'
       + (isIb ? '<div class="um-sub"><div class="um-fold" role="tablist">' + tb('in', 'دریافتی', nIn) + (R ? tb('q', 'صف بررسی', nQ) : '') + tb('mine', 'ارسالی') + (R ? tb('arc', 'بایگانی') : '') + '</div>'
-      + tb('new', 'ارسال تازه', 0, 'um-new') + '</div>' : '')
-      + (um.pre && um.pre.length ? '<p class="um-hint">' + icon('link') + ' «' + esc(um.pre[0].t || '') + '» پیوست شد — گفت‌وگو را انتخاب کنید.</p>' : '');
+      + tb('new', 'ارسال تازه', 0, 'um-new') + '</div>' : '');
     try{ const on = h.querySelector('.um-sub button.on'); if(on) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect(); if(r.left < hr.left || r.right > hr.right) on.scrollIntoView({inline: 'center', block: 'nearest'}); }); }catch(e){}
   }
   window.umTabsPaint = umTabsPaint;
   /* دریافتی و ارسالی داخل همان پنجرهٔ پیام‌ها: بخش مکاتبات به این پنجره منتقل می‌شود */
   function umIbEnter(tab, openId){
     const bg = document.getElementById('chatModal'), area = document.getElementById('ibArea'), pane = document.getElementById('umIbPane'); if(!bg || !area || !pane) return;
-    if(document.getElementById('msgTo').value.trim()) showChatWith('');
     if(um.mode !== 'ib'){ if(!um.ph){ um.ph = document.createComment('ib-home'); area.parentNode.insertBefore(um.ph, area); } um.wasHidden = area.hidden; pane.appendChild(area); }
     area.hidden = false; um.mode = 'ib'; bg.classList.add('ib-mode');
     ib.tab = tab || 'in'; ib.open = openId || ''; try{ ibRender(); }catch(e){} umTabsPaint(); try{ window.ibFresh && window.ibFresh(); }catch(e){}
@@ -99,29 +89,19 @@
   }
   function umOpenIb(tab, openId){
     const bg = document.getElementById('chatModal'); if(!bg) return;
-    if(bg.hidden){ try{ openMessages(''); }catch(e){ bg.hidden = false; } }
+    bg.hidden = false;
     setTimeout(() => umIbEnter(tab, openId), 0);
   }
   window.umOpenIb = umOpenIb;
-  /* «گفت‌وگو دربارهٔ این مورد» از هر کارت */
-  /* «گفت‌وگو دربارهٔ این سند» گفت‌وگو را با مسئول سند (یا اگر خودم مسئولم، با بررسی‌کننده یا ثبت‌کننده) باز می‌کند و سند پیوست می‌شود */
-  window.umDiscuss = (k, id, t) => { um.pre = [{k, id: String(id), t: t || umLive(k, String(id))}];
-    let who = ''; try{ const a = (adminAll || []).find(x => x.kind === k && String(pick(x.row,AD.id)) === String(id)); const me = nameKey(activeUserName());
-      if(a){ const C = [pick(a.row, AD_OWNER[k] || ['مسئول'])].concat(typeof reviewersOf === 'function' ? reviewersOf(a.row) : []).concat([pick(a.row, AD.eng)]).map(x => String(x || '').trim()).filter(x => x && nameKey(x) !== me);
-        who = C.find(n => (typeof listNames === 'function' ? listNames() : []).some(m => nameKey(m) === nameKey(n))) || ''; } }catch(e){}
-    openMessages(who);
-    if(!who) try{ shrToast('مخاطب را انتخاب کنید؛ سند به پیام پیوست می‌شود'); }catch(e){} };
+  /* «گفت‌وگو دربارهٔ این سند» از هر کارت: گفت‌وگوی خود همان سند باز می‌شود (همان نظرهای زیرش)؛ مورد دریافتی با پیام به کسی فرستاده می‌شود */
+  window.umDiscuss = (k, id, t) => { if(k === 'ib') window.chtSendRef([{k, id: String(id), t: t || umLive(k, String(id))}], ''); else openMessages(itmKey(k, String(id))); };
   function umDiscussHtml(kind, r){ const id = pick(r,AD.id); return id ? '<button type="button" class="um-disc" data-umdisc="' + esc(kind + '|' + id) + '">' + icon('chat-circle') + 'گفت‌وگو دربارهٔ این سند</button>' : ''; }
   window.umDiscussHtml = umDiscussHtml;
-  /* پیوستِ منتظر (سند) همین که گفت‌وگویی باز شد در کادر پیوست می‌نشیند */
-  function umPreFlush(){ const inChat = !!(document.getElementById('msgTo') || {value: ''}).value.trim(); if(inChat && um.pre){ const L = um.pre; um.pre = null; umPickShow(true, L); umTabsPaint(); } }
-  window.umPreFlush = umPreFlush;
   new MutationObserver(() => {
     const bg = document.getElementById('chatModal'); if(!bg) return;
     /* فقط تغییر نمایش خود پنجره */
     if(bg.hidden === um.vis) return; um.vis = bg.hidden;
-    if(!bg.hidden){ umTabsPaint(); umPreFlush(); }
-    else{ const p = document.getElementById('umPick'); if(p && !p.hidden) umPickShow(false); umIbExit(); }
+    if(bg.hidden) umIbExit();
   }).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ['hidden']});
   document.addEventListener('input', e => {
     const q = e.target; if(!q || !q.classList || !q.classList.contains('um-q')) return;
@@ -134,16 +114,13 @@
   });
   document.addEventListener('click', e => {
     const t = e.target; if(!t.closest) return;
-    if(t.closest('#cmRef')){ e.preventDefault(); const p = document.getElementById('umPick'); umPickShow(p.hidden); return; }
-    if(t.closest('[data-umclose]')){ e.preventDefault(); umPickShow(false); return; }
     const ad = t.closest('[data-umadd]'); if(ad){ e.preventDefault(); e.stopPropagation(); let r = null; try{ r = JSON.parse(ad.dataset.umadd); }catch(err){} if(!r) return; const box = ad.closest('.um-box'); box.querySelector('.um-chips').insertAdjacentHTML('beforeend', umChip(r)); box.querySelector('.um-q').value = ''; ad.remove(); return; }
     const rm = t.closest('[data-umrm]'); if(rm){ e.preventDefault(); e.stopPropagation(); rm.closest('.um-chip').remove(); return; }
     const ds = t.closest('[data-umdisc]'); if(ds){ e.preventDefault(); e.stopPropagation(); const [k, id] = ds.dataset.umdisc.split('|'); window.umDiscuss(k, id); return; }
     const tb = t.closest('[data-umtab]'); if(tb){
       e.preventDefault(); const k = tb.dataset.umtab;
-      if(k === 'chat'){ umIbExit(); return; }
+      if(k === 'chat'){ document.getElementById('chatModal').hidden = true; openMessages(''); return; }
       if(k === 'ib'){ if(um.mode !== 'ib') umIbEnter((ib && ib.tab && ib.tab !== 'new') ? ib.tab : 'in', ''); return; }
-      if(k === 'new' && um.pre){ ib.preRefs = um.pre; um.pre = null; }
       umIbEnter(k, '');
       return;
     }
@@ -151,7 +128,7 @@
       e.preventDefault(); e.stopPropagation();
       const i = go.dataset.umgo.indexOf('|'), k = go.dataset.umgo.slice(0, i), id = go.dataset.umgo.slice(i + 1);
       if(k === 'ib'){ const o = ib.list.find(x => x.id === id); umOpenIb(o && ibMine(o) ? 'mine' : o && ibIn(o) ? 'in' : (ibCanR() ? (o && o.st !== 'q' ? 'arc' : 'q') : 'in'), id); return; }
-      const cm0 = document.getElementById('chatModal'); if(cm0) cm0.hidden = true;
+      document.getElementById('chatModal').hidden = true; chtAway();
       try{ gotoAdminItem(k, id); }catch(err){}
       return;
     }
@@ -159,12 +136,4 @@
     const cr = t.closest('.cm3 .cm-ref'); if(cr){ e.preventDefault(); const bx = cr.closest('.cm3').querySelector('.cm-refbox'); if(bx.hidden && !bx.querySelector('.um-box')) bx.innerHTML = '<div class="um-ph"><span class="um-phi">' + icon('tag') + '</span><div><b>اشاره به سند یا نامه</b><small>زیر نظر شما به شکل کارت می‌آید</small></div><button type="button" class="um-phx" data-cmrefx="1" aria-label="بستن">×</button></div>' + umBoxHtml([]); bx.hidden = !bx.hidden; cr.classList.toggle('on', !bx.hidden); if(!bx.hidden){ const i = bx.querySelector('.um-q'); if(i) setTimeout(() => i.focus(), 30); } return; }
     if(t.closest('[data-cmrefx]')){ e.preventDefault(); const bx = t.closest('.cm-refbox'); bx.hidden = true; return; }
     const cs = t.closest('.cm3 .cm-send'); if(cs){ const c3 = cs.closest('.cm3'), bx = c3.querySelector('.cm-refbox .um-box'); if(bx){ const L = umBoxRead(bx); if(L.length){ const ta = c3.querySelector('.cm-input'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.map(umTok).join('\n'); c3.querySelector('.cm-refbox').innerHTML = ''; c3.querySelector('.cm-refbox').hidden = true; } } }
-    /* ارسال پیام: پیوست‌ها به ته متن اضافه می‌شوند */
-    if(t.closest('#msgSend')){
-      const p = document.getElementById('umPick'), box = p && p.querySelector('.um-box'); if(!box) return;
-      const L = umBoxRead(box); if(!L.length) return;
-      const ta = document.getElementById('msgText');
-      ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + L.map(umTok).join('\n');
-      umPickShow(false, []);
-    }
   }, true);
