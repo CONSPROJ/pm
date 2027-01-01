@@ -12,7 +12,7 @@
     'v:intro': 'buildings', 'v:org': 'tree-structure', 'v:daily': 'calendar-dots', 'v:hr': 'user-group', 'v:crew': 'hard-hat', 'v:dly': 'cloud-rain', 'v:admin': 'folder', 'v:dcc': 'files', 'v:cf': 'money', 'v:cst': 'wallet', 'v:pf': 'squares-plus', 'v:pc': 'chart-line-up',
     'v:sch': 'chart-gantt', 'v:rsk': 'warning', 'v:eng': 'question', 'v:qc': 'clipboard-check', 'v:site': 'shield-check', 'v:prc': 'package', 'v:wh': 'warehouse', 'v:rcn': 'cube', 'v:mc': 'excavator', 'v:mnt': 'wrench', 'v:vnd': 'star', 'v:hse': 'shield-check', 'v:atn': 'clock'
   };
-  /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (vg…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
+  /* دسته‌ها: [رنگ، نشان، بخش‌ها به ترتیب نمایش]؛ میز کار، اسناد (d…) و گزارش‌ها (r…). ترتیب و رنگ دسته‌ها فقط این‌جا عوض می‌شود */
   const CATS = {
     fol: ['violet', 'bell', 'alert rem fine'],
     fld: ['blue', 'hard-hat-lamp', 'dly apv tasks crew wrk tmp gl iss'],
@@ -29,9 +29,14 @@
     dlet: ['violet', 'envelope-simple', 'letter minute'],
     dtec: ['teal', 'blueprint', 'design trn'],
     darc: ['slate', 'archive', 'archive chore'],
-    vg1: ['blue', 'hard-hat', 'v:intro v:org v:daily v:hr v:crew v:atn v:dly'],
-    vg2: ['gold', 'money', 'v:admin v:dcc v:cf v:cst v:pf'],
-    vg3: ['green', 'shield-check', 'v:pc v:sch v:rsk v:eng v:qc v:hse v:site v:prc v:wh v:rcn v:mc v:mnt v:vnd']
+    rtm: ['indigo', 'chart-gantt', 'v:pc v:sch v:rsk'],
+    rst: ['blue', 'hard-hat', 'v:daily v:dly v:mc v:mnt'],
+    rhr: ['violet', 'users', 'v:hr v:crew v:atn'],
+    rfn: ['gold', 'money', 'v:admin v:cf v:cst'],
+    rdc: ['teal', 'files', 'v:dcc v:vnd v:eng'],
+    rqs: ['green', 'shield-check', 'v:qc v:hse v:site'],
+    rsp: ['amber', 'package', 'v:prc v:wh v:rcn'],
+    rpj: ['slate', 'buildings', 'v:intro v:org v:pf']
   };
   const catKeys = c => CATS[c][2].split(' ').filter(Boolean), SEC_H = {};
   Object.keys(CATS).reverse().forEach(c => { SEC_I['g:' + c] = CATS[c][1]; SEC_H['g:' + c] = CATS[c][0]; catKeys(c).forEach(k => { SEC_H[k] = CATS[c][0]; }); });

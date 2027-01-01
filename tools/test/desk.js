@@ -34,8 +34,8 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
   ok('صفحه به پهلو نمی‌لغزد', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
   /* چیدمان میز کار: «پیگیری و هماهنگی» هم مثل بقیه جابه‌جا و پنهان می‌شود، و هر فلش واقعاً یک ردیف جابه‌جا می‌کند */
-  await as(ADM, DESK); await p.evaluate(() => { switchTab('tasks'); wsSet(''); }); await p.waitForSelector('#wsList [data-g="fol"]');
-  const cards = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsList .ws-bc2[data-g]'), x => x.dataset.g)), lis = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsLayM .ws-li'), x => x.dataset.wsk));
+  await as(ADM, DESK); await p.evaluate(() => { switchTab('tasks'); wsSet(''); }); await p.waitForSelector('#wsList .hub-ro[data-hubro="fol"]');
+  const cards = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsList .hub-ro[data-hubro]'), x => x.dataset.hubro).filter(k => k !== 'pin')), lis = () => p.evaluate(() => Array.from(document.querySelectorAll('#wsLayM .ws-li'), x => x.dataset.wsk));
   ok('پیش از تغییر، پیگیری اول است', (await cards())[0] === 'fol'); await p.evaluate(() => wsLayEdit()); await p.waitForSelector('#wsLayM .ws-li'); const L0 = await lis(); ok('پیگیری در فهرست چیدمان هست', L0[0] === 'fol');
   for(let i = 1; i < L0.length; i++){ await p.click('#wsLayM [data-wsdn="fol"]'); ok('فلش پایین، ردیف ' + (i + 1), (await lis()).indexOf('fol') === i); }
   ok('ته فهرست فلش پایین خاموش است', await p.isDisabled('#wsLayM [data-wsdn="fol"]')); await p.click('#wsLayM [data-wsup="fol"]'); await p.click('#wsLayM [data-wslsave]');

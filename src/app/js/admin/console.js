@@ -331,7 +331,7 @@
     const tl = e.target.closest('#wsList [data-wst]');
     if(tl){ const [g, i] = tl.dataset.wst.split(':'); const x = ws.tools && ws.tools[g] && ws.tools[g][+i];
       if(x){ const t = document.createElement('div'); t.innerHTML = '<span ' + x.attr + '></span>'; try{ window.h3Dispatch(t.firstChild); }catch(e2){} } return; }
-    const b = e.target.closest('#wsList .ws-mt[data-ws], #wsList .wp2-t[data-ws], #wsList .wh2-n[data-ws]'); if(!b) return;
+    const b = e.target.closest('#wsList :is(.ws-mt, .wp2-t, .hub-l, .hub-l0, .hub-go)[data-ws]'); if(!b) return;
     wsSet(b.dataset.ws);
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e2){}
   });

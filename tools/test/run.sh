@@ -68,8 +68,9 @@ run motion & A=$!; run flow & B=$!; run font & C=$!; wait $A $B $C
 run viewer & A=$!; run workcal & B=$!; run settings & C=$!; wait $A $B $C
 # taskcal: تقویم کارها با چهار نما، ماه کوچک کارت‌ها، تقویم فیلدها با انتخاب سریع و بازهٔ «از / تا»
 # close: هر پنجره و کارت با ضربدر، بیرون کادر، Escape و «برگشت» بسته می‌شود
-run taskcal & A=$!; run close & B=$!; wait $A $B
+# hub: صفحه‌های اصلی میز کار، اسناد و گزارش‌ها؛ نمایش با ماوس، پیوندها، جست‌وجو، صفحه‌کلید، چند پهنا و کاربر کم‌دسترسی
+run taskcal & A=$!; run close & B=$!; run hub & C=$!; wait $A $B $C
 run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $A $B $C
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close hub; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

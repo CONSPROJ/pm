@@ -7,9 +7,29 @@
     const mq = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false};
     const off = () => { document.querySelectorAll('.panel.lnd-on').forEach(p => p.classList.remove('lnd-on')); document.documentElement.classList.remove('lnd-v'); };
     window.lndOff = off;
-    /* یک دستهٔ گزارش از زبانه‌های نوار بالا (js/ui/frame.js): فقط همان دسته، تمام‌عرض. بی‌آرگومان، دستهٔ انتخاب‌شده را می‌گوید */
-    let one = ''; const oneSet = () => { const R = document.querySelector('#panelView > .lnd > .rv2'); if(!R) return; if(one && !R.querySelector('.lr-g[data-g="' + one + '"]')) one = ''; R.classList.toggle('one', !!one); if(one || R.__one) R.querySelectorAll('.lr-g').forEach(g => { g.hidden = !!one && g.dataset.g !== one; }); R.__one = one; };
-    window.lndGroup = g => { if(g === undefined) return one; if(one !== g){ one = g; oneSet(); } return one; };
+    /* دستهٔ گزارشی که از زبانه‌های نوار بالا (js/ui/frame.js) انتخاب شده. بی‌آرگومان فقط همان را می‌گوید */
+    let one = '';
+    window.lndGroup = g => { if(g === undefined || one === g) return one; one = g; if(g) HUB.sel.rep = g; else delete HUB.sel.rep; if(document.getElementById('panelView').classList.contains('lnd-on')) build('view', 1); return one; };
+    window.lndAgain = () => ['adm', 'view'].forEach(k => { const p = document.getElementById(k === 'adm' ? 'panelAdmin' : 'panelView'); if(p && p.classList.contains('lnd-on')) build(k, 1); });
+    /* اسناد در رایانه و تبلت (js/ui/hub.js): هر نوع سند یک ردیف که با کلیک باز می‌شود؛ پیش‌نمایش آخرین سند همان نوع، پیوندها فیلترهای آماده‌اش */
+    function docsHub(AT, SA){
+      const K = Array.from(new Set(SA.concat(...DS_G.map(g => g[2]), Object.keys(AT)))).filter(k => AT[k] && k !== 'all');
+      const G = K.map(k => { const x = AT[k], n = f => adminLoaded ? window.dsCount(f, k) : 0, h = SEC_H[k] || 'slate', f = (v, t, ic, s, c) => { const m = n(v); return {at: 'data-hubdsf="' + k + '|' + v + '"', ic: icon(ic, '', h), t, s: m ? toFa(m) + ' ' + s : 'موردی نیست', c: m && c ? 'h' : '', h, q: x.t}; }, real = !['trn', 'archive', 'chore'].includes(k);
+        const add = k === 'trn' ? ['data-arctrnnew="1"', 'ترنسمیتال تازه'] : ADM_ORDER.indexOf(k) !== -1 && k !== 'archive' && (!window.docNewOk || window.docNewOk(k)) ? ['data-admquick="' + k + '"', x.t + ' تازه'] : null;
+        return {k, t: x.t, s: x.op || x.last || (x.n ? x.n + ' مورد' : ''), hot: +((toEn(String(x.hot)).match(/\d+/) || [])[0] || 0), h, ic: x.ic, at: 'data-lndadm="' + k + '"', star: k === 'trn' ? null : ['a', k], go: add ? {at: add[0], t: add[1]} : {at: 'data-lndadm="' + k + '"', t: 'باز کردن ' + x.t, ic: 'caret-left'},
+          L: (real ? [f('mine', 'منتظر من', 'user', 'مورد', 1), f('alert', 'نیاز به توجه', 'warning-circle', 'مورد', 1), f('open', 'در گردش', 'arrows-clockwise', 'مورد'), f('done', 'تمام‌شده', 'check-circle', 'مورد')] : []).concat([{at: 'data-lndadm="' + k + '"', ic: icon('list-bullets', '', h), t: 'همهٔ ' + x.t, s: x.n ? x.n + ' مورد' : '', h}]),
+          pv: () => hupAny(() => k === 'trn' ? hupTrn() : hupDoc(k), () => hupIntro(x.t, [{at: 'data-lndadm="' + k + '"', ic: x.ic, h, t: x.t, s: x.op || 'هنوز چیزی ثبت نشده'}]))}; });
+      return {t: 'اسناد', ph: 'شماره، عنوان یا طرف سند', fi: 'متن اسناد', G, tips: PG_TIPS.docs, mid: '<div class="ds-hub-slot"></div>', news: hupNews(hupNewsDocs(5)), find: q => { const g = hubCur('docs'); dsOpen(document.getElementById('secAdm' + g.k) ? g.k : 'statement', null, q); }}; }
+    /* گزارش‌ها در رایانه و تبلت: هر دسته یک ردیف، گزارش‌هایش پیوندها، و نمودار واقعی همان دسته پیش‌نمایش */
+    const REP_PV = {rtm: [hupCurve], rst: [hupDaily, hupPhoto], rhr: [hupMen, hupTeam], rfn: [hupDebt, hupFlow], rdc: [() => hupDocRows('', 'تازه‌ترین اسناد')], rqs: [hupQc, hupHse], rsp: [hupStock, hupBuy], rpj: [hupProj]};
+    function repHub(CH){
+      const ALL = {}; Object.keys(CH).forEach(k => { const x = rvLive(k); ALL[k] = {at: 'data-lndview="' + k + '"', ic: CH[k].ic, t: CH[k].t, d: CH[k].s, q: CH[k].s, s: x ? (x.v && x.l ? x.v + ' ' + x.l : x.s) : CH[k].s, c: x && x.hot ? 'h' : x && x.ok ? 'ok' : '', h: SEC_H['v:' + k] || 'slate', star: ['v', k]}; });
+      const used = new Set(), G = [], put = (k, t, h, ic, ks, pv, e) => { const L = ks.filter(x => ALL[x]).map(x => ALL[x]); if(L.length) G.push(Object.assign({k, t, h, ic, L, s: hubSub(L), go: {at: L[0].at, t: L[0].t, ic: 'caret-left'}, pv: () => hupAny(...pv, () => hupIntro(t, L))}, e || {})); };
+      const SV = window.starList('v').filter(k => CH[k]), PK = SV.length ? SV : pageHeroTop('v:', new Set(Object.keys(CH)), ['pc', 'hr', 'daily', 'admin', 'qc'], 6);
+      put('pin', SV.length ? 'گزارش‌های من' : 'پرکاربردها', 'gold', icon('star', '', 'gold'), PK, [() => hupHot(Object.values(ALL), 'نیاز به توجه')], {first: !!SV.length, s: PK.slice(0, 3).map(k => CH[k].t).join('، ')});
+      window.VIEW_GROUPS.forEach(([k, t, ks]) => { ks.forEach(x => used.add(x)); put(k, t, SEC_H['g:' + k], secI('g:' + k), ks, REP_PV[k] || [], {first: !SV.length && !G.some(g => g.first)}); });
+      put('vetc', 'سایر گزارش‌ها', 'slate', icon('squares-four', '', 'slate'), Object.keys(CH).filter(k => !used.has(k)), []);
+      return {t: 'گزارش‌ها', ph: 'پیدا کردن گزارش', fi: 'کل سامانه', G, tips: PG_TIPS.rep, news: hupNews(hupNewsSite(), hupNewsDocs(3)), find: q => window.spOpenQ(q), pick: k => { if(one && one !== k){ one = ''; window.frameBuild && window.frameBuild(); } }}; }
     function dsLanding(AT, SA){
       const num = t => { const m = String(t || '').match(/[0-9۰-۹]+/); return m ? m[0] : ''; };
       let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
@@ -53,6 +73,7 @@
       if(q != null){ const si = document.getElementById('admSearch'); if(si){ si.value = q; si.dispatchEvent(new Event('input', {bubbles: true})); } }
       try{ window.scrollTo({top: 0}); }catch(er){} };
     const dsBest = f => { let best = '', bn = -1; ADM_ORDER.forEach(k => { if(k === 'all' || k === 'archive' || k === 'chore' || !document.getElementById('secAdm' + k)) return; const n = window.dsCount(f, k); if(n > bn){ bn = n; best = k; } }); return best || 'statement'; };
+    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-hubdsf]'); if(!t) return; const [k, f] = t.dataset.hubdsf.split('|'); dsOpen(k, f); });
     document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.ds2 [data-dsf]'); if(!t) return; e.preventDefault(); const f = t.dataset.dsf; dsOpen(dsBest(f), f); });
     document.addEventListener('keydown', e => {
       const q = e.target.closest && e.target.closest('.ds2 [data-dsq]');
@@ -84,16 +105,20 @@
           CH[k] = {ic: secI('v:' + k), t: b ? b.textContent.trim() : '', s: sm ? sm.textContent.trim() : ''}; });
       }
       if(kind === 'adm'){
-        /* اسناد: «قفسهٔ رنگی» — سربرگ کوتاه با جست‌وجو و چهار عدد، و برای هر دسته یک کارت رنگی */
+        if(!hmbMob()){ if(Object.keys(AT).some(k => k !== 'all')) hubPaint('docs', box, docsHub(AT, SA)); window.dsHubPaint(); }
+        else {
+        /* گوشی — «قفسهٔ رنگی» — سربرگ کوتاه با جست‌وجو و چهار عدد، و برای هر دسته یک کارت رنگی */
         const qi = box.querySelector('[data-rvq]'); if(quiet && qi && qi.value.trim()) return;
         const html = '<div class="ds-hub-slot"></div>' + dsLanding(AT, SA);
-        if(box.__h !== html){ const was = box.__h; box.innerHTML = html; box.__h = html; try{ window.dsHubPaint && window.dsHubPaint(); }catch(er){} if(!quiet && !was) window.rvFx(box); }
+        if(box.__h !== html){ const was = box.__h; box.innerHTML = html; box.__h = html; try{ window.dsHubPaint && window.dsHubPaint(); }catch(er){} if(!quiet && !was) window.rvFx(box); } }
       }
       else{
-        /* گزارش‌ها: «نبض پروژه»؛ فقط اگر چیزی عوض شده دوباره کشیده می‌شود، و وقتی جست‌وجو نوشته شده دست نمی‌خورد */
+        if(!hmbMob()) hubPaint('rep', box, repHub(CH));
+        else {
+        /* گوشی — «نبض پروژه»؛ فقط اگر چیزی عوض شده دوباره کشیده می‌شود، و وقتی جست‌وجو نوشته شده دست نمی‌خورد */
         const qi = box.querySelector('[data-rvq]'); if(quiet && qi && qi.value.trim()) return;
         const html = window.rvLanding(CH);
-        if(box.__h !== html){ box.innerHTML = html; box.__h = html; oneSet(); if(!quiet) window.rvFx(box); }
+        if(box.__h !== html){ box.innerHTML = html; box.__h = html; if(!quiet) window.rvFx(box); } }
         if(!quiet){ clearTimeout(box.__rt); const again = n => { box.__rt = setTimeout(() => { if(pn.classList.contains('lnd-on')){ try{ build('view', 1); }catch(er){} if(n) again(n - 1); } }, 2500); }; again(2); }
       }
       if(!build.__st){ build.__st = 1; document.addEventListener('starchange', e => { if(!e.detail) return; if(e.detail.sec === 'v'){ const pv = document.getElementById('panelView'); if(pv && pv.classList.contains('lnd-on')) try{ build('view', 1); }catch(er){} }

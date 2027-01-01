@@ -98,7 +98,7 @@ function audit(){
   Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .wmh-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
   /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
-  Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
+  Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt, .hub-ro, .hub-sc .hub-l')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
     if(x.bottom < y.top - 6 || x.right > y.left && x.left < y.right) add('R15', norm(b.innerText)); });
   /* R16 (۹۳۳): کاشی آمار ممنوع؛ سه قاب یا بیشتر کنار هم که در هر کدام فقط یک عدد درشت و یک برچسب کوتاه است. جایش sumBar است */
   Array.from(root.querySelectorAll('div, section, ul')).forEach(pa => { if(pa.children.length < 3 || pa.closest('.smy, table') || !vis(pa)) return;

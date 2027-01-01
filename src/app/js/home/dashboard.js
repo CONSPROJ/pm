@@ -296,7 +296,7 @@
     if(heroT || !window.glHeroLoad) return; heroT = 1; let pre = ''; try{ pre = localStorage.getItem(HERO_K()) || ''; }catch(e){}
     setTimeout(() => { Promise.resolve().then(() => window.glHeroLoad()).then(() => { const P = h3HeroPick((function(){ try{ return pjCur() || {}; }catch(e){ return {}; } })()); if(!P) return;
         let now = ''; try{ now = localStorage.getItem(HERO_K()) || ''; }catch(e){} if(now === pre) return;
-        const w = document.querySelector('#wsList .wh2'); if(w && w.getClientRects().length) wsPaint();
+        window.hubFresh();
         document.querySelectorAll('.pg-ph').forEach(el => { el.classList.remove('art'); el.innerHTML = P.h; const H = el.parentElement, old = H && H.querySelector('.pg-cap'); if(old) old.remove();
           const t = H && H.querySelector('.lr-tt'); if(t) t.insertAdjacentHTML('beforeend', h3HeroCap(P, 'pg-cap')); }); }).catch(() => {}); }, 1200);
   }

@@ -9,38 +9,23 @@
   /* آخرین عکس‌های کارگاه (گالری و گزارش روزانه، اگر خوانده شده‌اند) و تصاویر پروژه؛ نقشه نه */
   /* بی‌عکس: طرح خطی ساختمان و جرثقیل روی رنگ پروژه */
   const WS_HERO_ART = '<svg viewBox="0 0 420 260" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M40 250h340"/><path d="M90 250V96h150v154"/><path d="M90 96h150M90 127h150M90 158h150M90 189h150M90 220h150"/><path d="M115 96v154M140 96v154M165 96v154M190 96v154M215 96v154" opacity=".55"/><path d="M90 96V74M115 96V80M140 96V74M165 96V80M190 96V74M215 96V80M240 96V74" opacity=".7"/><path d="M290 250V40"/><path d="M290 40H120M290 40h70"/><path d="M290 22l-170 18M290 22l70 18M290 22v18"/><path d="M290 70l12-30M290 100l12-30M290 130l12-30M290 160l12-30M290 190l12-30M290 220l12-30" opacity=".5"/><rect x="338" y="40" width="20" height="13"/><path d="M168 40v62"/><rect x="160" y="102" width="16" height="9"/></svg>';
-  /* عنوان بالای میز کار: نام پروژه (بی سلام و نام شخص) */
-  function wsHello(){ let p = null; try{ p = pjCur(); }catch(e){} return (p && p.name) || 'میز کار'; }
-  const WS_OK_I = icon('check');
-  function wsHero2Html(qrow, L, H){
-    if(hmbMob()){ const x = window.rxToggleHtml(); return pgStrip({t: 'میز کار', s: pgDay(), key: 'desk', b: ['data-wslay="1"', 'چیدمان میز کار', 'sliders-horizontal']}) + (x ? '<div class="pgs-x">' + x + '</div>' : ''); }
-    let p = null, dl = ''; try{ p = pjCur(); }catch(e){} try{ dl = faDateLong(todayShamsi()) || ''; }catch(e){}
-    let hue = 205; try{ hue = pjHue(PJ.cur); }catch(e){}
-    let ph = ''; try{ ph = window.pjPhaseLabel ? window.pjPhaseLabel() : ''; }catch(e){}
-    /* ۸۸۷: همان یک عکس خانه، اسناد و گزارش‌ها (نه چرخش چند عکس که هر کدام جدا بارگیری می‌شد) */
-    let pics = []; try{ const P1 = window.h3HeroPick ? window.h3HeroPick(p || {}) : null; pics = P1 ? [{h: P1.h, cap: P1.cap || ''}] : []; }catch(e){}
-    const on = PG_HELP.has('desk');
-    /* منتظر شما: کارتابل (تنها منبع «منتظر من») و بعد بخش‌هایی که کار دیگری منتظر دارند؛ آنچه در کارتابل هست دوباره شمرده نمی‌شود */
-    const cov = window.apvCovers();
-    const need = L.filter(x => { const h = H.get(x.k); return h && h.hot && h.n && !cov.has(x.k); }).sort((a, b) => (b.k === 'apv') - (a.k === 'apv')).map(x => ({a: 'data-ws="' + x.k + '"', n: H.get(x.k).n, t: x.t}));
-    try{ (ws.tools && ws.tools.fol || []).forEach((x, i) => { if(x.alert && x.n && !cov.has(x.k)) need.push({a: 'data-wst="fol:' + i + '"', n: x.n, t: x.t}); }); }catch(e){}
-    const words = wsHello().split(' ').map((w, i) => '<span class="wh2-w"><span style="--i:' + i + '">' + esc(w) + '</span></span>').join(' ');
-    return '<section class="wh2 pg-hero' + (on ? ' help' : '') + '" data-pgkey="desk" style="--h:' + hue + '">'
-      + '<div class="wh2-ph" aria-hidden="true"><div class="wh2-art">' + WS_HERO_ART + '</div>' + pics.map((x, i) => '<div class="wh2-f' + (i ? '' : ' on') + '" data-cap="' + esc(x.cap) + '">' + x.h + '</div>').join('') + '</div>'
-      + (PG_TIPS.desk && PG_TIPS.desk.length ? '<button type="button" class="pg-hg" data-pghelp="1" aria-expanded="' + on + '" title="راهنمای این بخش" aria-label="راهنمای این بخش">?</button>' : '')
-      + '<div class="wh2-in">'
-      +   '<div class="wh2-d">' + (ph ? '<b>' + esc(ph) + '</b>' : '') + '<span>' + esc(['میز کار', dl].filter(Boolean).join(' · ')) + '</span></div>'
-      +   '<h2 class="wh2-t">' + words + '</h2>' + (window.pjChipHtml ? window.pjChipHtml() : '')
-      +   (pics.length && pics[0].cap ? '<div class="wh2-cap" title="' + esc(pics[0].cap) + '"><i></i><span data-whcap>' + esc(pics[0].cap) + '</span></div>' : '')
-      +   (PG_TIPS.desk && PG_TIPS.desk.length ? '<ul class="pg-tips">' + PG_TIPS.desk.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')
-      +   '<div class="wh2-b">'
-      +     '<div class="wh2-nd"><small>منتظر شما</small><div>' + (need.length ? need.slice(0, 4).map(x => '<button type="button" class="wh2-n" ' + x.a + ' title="' + esc(x.t) + '"><b>' + toFa(x.n) + '</b><span>' + esc(x.t) + '</span></button>').join('') : '<span class="wh2-ok">' + WS_OK_I + 'چیزی منتظر شما نیست</span>') + '</div></div>'
-      +     qrow
-      +   '</div>'
-      + '</div>'
-      + (pics.length > 1 ? '<div class="wh2-dots" aria-hidden="true">' + pics.map((x, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '')
-      + '</section>';
-  }
+  /* ====== میز کار در رایانه و تبلت: قالب مشترک js/ui/hub.js؛ هر دسته یک ردیف، بخش‌هایش پیوندهای کنار پیش‌نمایش ====== */
+  const hubSub = L => { const h = L.find(x => x.c === 'h'); return h ? h.s : L.slice(0, 3).map(x => x.t).join('، '); };
+  const DESK_PV = {fol: [hupMine], fld: [hupPhoto, hupDaily], pln: [hupCurve], qhs: [hupQc, hupHse, () => hupRegs(['itp', 'con', 'ptw'])], eng: [() => hupDocRows('design', 'آخرین نقشه‌ها'), () => hupRegs(['rfi', 'smt', 'mdr'])],
+    res: [hupStock, hupBuy, () => hupRegs(['mrc', 'mnt'])], fin: [hupDebt, hupFlow], ana: [hupMen], hr: [hupTeam, hupMen], prj: [hupProj]};
+  function deskHub(L, H, AP, auto, T){
+    const cov = window.apvCovers(), F = ws.tools && ws.tools.fol || [], ALL = [];
+    const link = x => { const h = H.get(x.k) || wsHint(x.k), ad = wsAddOf(x.k); return {at: 'data-ws="' + x.k + '"', ic: x.ic(), t: x.t, s: h ? h.t : x.s, d: x.s, q: x.s, c: h && h.hot ? 'h' : h && h.ok ? 'ok' : '', n: h && h.hot && h.n || 0, cv: cov.has(x.k), h: SEC_H[x.k] || 'slate', star: ['w', x.k], add: ad ? ['data-ws-add="' + x.k + '"', ad.t] : null}; };
+    const G = [], put = (k, t, h, ic, X, pv, e) => { if(!X.length) return; const ad = X.find(x => x.add);
+      G.push(Object.assign({k, t, h, ic, L: X, s: hubSub(X), hot: X.reduce((n, x) => n + (x.cv ? 0 : x.n || 0), 0), go: ad ? {at: ad.add[0], t: ad.add[1]} : {at: X[0].at, t: X[0].t, ic: 'caret-left'}, pv: () => hupAny(...pv, () => hupIntro(t, X))}, e || {})); };
+    wsGrpList().forEach(g => { const h = SEC_H['g:' + g.k] || 'slate';
+      if(g.k === 'fol'){ const X = F.map((x, i) => ({at: 'data-wst="fol:' + i + '"', ic: x.ic, t: x.t, s: x.sub, c: x.alert && x.n ? 'h' : '', n: x.alert && x.n || 0, cv: cov.has(x.k), h, k: x.k})).filter(x => !wsItemOff('fol.' + x.k)); ALL.push(...X); put('fol', g.t, h, g.ic, X, DESK_PV.fol); return; }
+      const X = L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && !wsItemOff(x.k)).sort(wsGofOrd).map(link); ALL.push(...X); put(g.k, g.t, h, g.ic, X, DESK_PV[g.k] || []); });
+    const A = T.adm && T.adm.length ? window.acInfo() : null; if(A) put('adm', A.t, 'slate', icon('shield-check', '', 'slate'), [{at: 'data-acopen="1"', ic: icon('shield-check', '', 'slate'), t: A.t, s: A.d, h: 'slate'}], [], {at: 'data-acopen="1"'});
+    /* ردیف اول: ستاره‌دارها (بی‌ستاره، پرکاربردترین‌ها) و کنارش هر چه منتظر شماست */
+    if(AP.length){ const X = AP.map(link); put('pin', auto ? 'پرکاربردها' : 'پرکاربردهای من', 'gold', icon('star', '', 'gold'), X, [() => hupHot(ALL.filter(x => !x.cv), 'منتظر شما') || {t: 'منتظر شما', h: '<p class="hub-ok">' + icon('check-circle', '', 'green') + 'چیزی منتظر شما نیست</p>'}], {first: !auto, hot: 0, s: X.slice(0, 3).map(x => x.t).join('، ')}); G.unshift(G.pop()); if(auto) G[1] && (G[1].first = true); }
+    if(ws.fg){ if(G.some(g => g.k === ws.fg)) HUB.sel.desk = ws.fg; else ws.fg = ''; }
+    return {t: 'میز کار', ph: 'پیدا کردن بخش یا جست‌وجو', fi: 'کل سامانه', G, tips: PG_TIPS.desk, tools: [['data-wslay="1"', 'چیدمان میز کار', 'sliders-horizontal']], x: window.rxToggleHtml(), news: hupNews(hupNewsSite(), hupNewsDocs(3)), find: q => window.spOpenQ(q), pick: k => { if(ws.fg && ws.fg !== k){ ws.fg = ''; window.frameBuild && window.frameBuild(); } }}; }
   /* «پرکاربردهای من»: بخش‌های ستاره‌دار؛ تا وقتی ستاره‌ای نیست، پرکاربردترین‌ها */
   function wsPins2Html(P, auto, H){
     if(!P.length) return '';
@@ -69,9 +54,9 @@
       const pins = wsPins();
       const H = new Map(L.map(x => [x.k, wsHint(x.k)]));
       const P = L.filter(x => pins.indexOf(x.k) !== -1).sort((a, b) => pins.indexOf(a.k) - pins.indexOf(b.k)).concat(pins.map(wsMod).filter(x => x && x.inside && wsOk(x) && L.indexOf(x) === -1));
-      const hot = L.filter(x => H.get(x.k) && H.get(x.k).hot).length;
-      const T = wsTools();
-      /* میز کار ساده و یکدست: بی‌تفکیک «پروژه / مدیریت سامانه» و بی‌کارت خلاصه؛ هر دسته یک سرتیتر کوچک
+      const T = wsTools(), AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), phTop(window.rxRole()), 6).map(wsMod).filter(Boolean);
+      if(!hmbMob()){ hubPaint('desk', list, deskHub(L, H, AP, !P.length, T)); return; }
+      /* گوشی — میز کار ساده و یکدست: بی‌تفکیک «پروژه / مدیریت سامانه» و بی‌کارت خلاصه؛ هر دسته یک سرتیتر کوچک
          و زیرش کاشی‌های هم‌اندازهٔ بخش‌ها (آیکن، نام، یک خط وضعیت، عدد)؛ مدیریت سامانه آخرین دسته با یک کاشی کنسول */
       list.dataset.cat = 'mod';
       const mt = (attr, c, ic, t, st, n, hot, pinK, i, addK, cat) => { const ad = addK ? wsAddOf(addK) : null;
@@ -92,14 +77,8 @@
         const AT = T.adm && T.adm.length ? window.acInfo() : null; if(AT){ const AI = icon('shield-check', '', 'slate');
           GR2.push(sec({t: AT.t, c: icS('slate'), ic: AI}, 0, mt('data-acopen="1"', icS('slate'), AI, AT.t, esc(AT.d), 0, false, ''), 1)); }
       }
-      const qrow = '<div class="ws-qrow"><button type="button" class="ws-lay" data-wslay="1" title="چیدمان میز کار">' + icon('sliders-horizontal') + '<span>چیدمان</span></button>' + (window.rxToggleHtml ? window.rxToggleHtml() : '') + '</div>';
-      /* پرکاربردها: ستاره‌دارها؛ بی‌ستاره، شش بخشی که بیشتر باز می‌شوند */
-      const AP = P.length ? P : pageHeroTop('w:', new Set(L.map(x => x.k)), phTop(window.rxRole()), 6).map(wsMod).filter(Boolean);
-      const one = ws.fg && GR2.find(h => h.includes(' data-g="' + ws.fg + '"')); if(ws.fg && !one) ws.fg = '';
-      const wsHtml = (one ? '' : wsHero2Html(qrow, L, H) + wsPins2Html(AP, !P.length, H))
-        + '<div class="ws-cg ws-cg2" data-cat="mod">'
-        +   '<div class="ws-bento' + (one ? ' one' : '') + '">' + (one || GR2.join('')) + '</div>'
-        + '</div>';
+      const wsHtml = pgStrip({t: 'میز کار', s: pgDay(), key: 'desk', b: ['data-wslay="1"', 'چیدمان میز کار', 'sliders-horizontal']}) + (window.rxToggleHtml() ? '<div class="pgs-x">' + window.rxToggleHtml() + '</div>' : '') + wsPins2Html(AP, !P.length, H)
+        + '<div class="ws-cg ws-cg2" data-cat="mod"><div class="ws-bento">' + GR2.join('') + '</div></div>';
       /* وقتی داده‌های بخش‌ها یکی‌یکی می‌رسند، فهرست فقط اگر واقعاً عوض شده
          دوباره کشیده می‌شود و آن هم بی‌انیمیشن ورود (همان لرزش میز کار) */
       if(list.__h !== wsHtml){
@@ -133,18 +112,17 @@
   }
   /* ====== حرکت‌های میز کار ======
      تکان عدد و تازه شدن متن وقتی داده‌ای می‌رسد، و پرواز بخش ستاره‌دار به «پرکاربردهای من». ورود صفحه با moIn است (ui/motion.js). */
-  const wfxKey = el => (el.classList.contains('wh2-n') ? 'n:' : 'p:') + (el.dataset.ws || el.dataset.wst || '');
   function wsFxSnap(list){
-    const m = new Map(); try{ list.querySelectorAll('.wp2-t[data-ws], .wh2-n').forEach(el => { const em = el.querySelector(':scope > em, :scope > b'), sm = el.querySelector(':scope > small');
-      m.set(wfxKey(el), {n: em ? +toEn(em.textContent) || 0 : 0, s: sm ? sm.textContent : ''}); }); }catch(e){}
+    const m = new Map(); try{ list.querySelectorAll('.wp2-t[data-ws]').forEach(el => { const em = el.querySelector(':scope > em'), sm = el.querySelector(':scope > small');
+      m.set(el.dataset.ws, {n: em ? +toEn(em.textContent) || 0 : 0, s: sm ? sm.textContent : ''}); }); }catch(e){}
     return m;
   }
   function wsFxAfter(list, snap){
     if(uiReduced()) return;
     /* داده‌ای رسید: عدد می‌پرد و حلقه می‌زند، متن تازه از پایین بالا می‌آید */
     if(snap && snap.size){
-      list.querySelectorAll('.wp2-t[data-ws], .wh2-n').forEach(el => { const o = snap.get(wfxKey(el)); if(!o) return;
-        const em = el.querySelector(':scope > em, :scope > b'), sm = el.querySelector(':scope > small'), n = em ? +toEn(em.textContent) || 0 : 0;
+      list.querySelectorAll('.wp2-t[data-ws]').forEach(el => { const o = snap.get(el.dataset.ws); if(!o) return;
+        const em = el.querySelector(':scope > em'), sm = el.querySelector(':scope > small'), n = em ? +toEn(em.textContent) || 0 : 0;
         try{ if(em && n > o.n){ em.animate([{transform: 'scale(1)'}, {transform: 'scale(1.45)'}, {transform: 'scale(1)'}], {duration: 520, easing: MO.pop});
             em.animate([{boxShadow: '0 0 0 0 rgba(208,71,58,.5)'}, {boxShadow: '0 0 0 10px rgba(208,71,58,0)'}], {duration: 900, iterations: 2}); }
           if(sm && o.s && sm.textContent !== o.s){ sm.animate([{transform: 'translateY(70%)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 460, easing: MO.pop});
@@ -152,16 +130,6 @@
       });
     }
   }
-  /* عکس‌های بالای صفحه هر چند ثانیه عوض می‌شوند (فقط وقتی دیده می‌شود) */
-  setInterval(() => { try{ if(document.hidden || uiReduced()) return; const h = document.querySelector('#wsList > .wh2'); if(!h || !h.offsetParent) return;
-    const F = h.querySelectorAll('.wh2-f'); if(F.length < 2) return; let i = Array.from(F).findIndex(f => f.classList.contains('on')); if(i < 0) i = 0;
-    F[i].classList.remove('on'); i = (i + 1) % F.length; F[i].classList.add('on');
-    h.querySelectorAll('.wh2-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
-    const c = h.querySelector('[data-whcap]'); if(c && F[i].dataset.cap){ c.textContent = F[i].dataset.cap; if(c.parentNode) c.parentNode.title = F[i].dataset.cap; } }catch(e){} }, 6500);
-  /* نور دنبال ماوس (دسته‌ها) و کج شدن ملایم کارت‌های پرکاربرد */
-  document.addEventListener('pointermove', e => { if(e.pointerType !== 'mouse') return; const t = e.target.closest && e.target.closest('#wsList .ws-bc2, #wsList .wp2-t'); if(!t) return;
-    const r = t.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; t.style.setProperty('--mx', x + 'px'); t.style.setProperty('--my', y + 'px');
-    if(t.classList.contains('wp2-t')){ t.style.setProperty('--ry', ((x / r.width - .5) * -10).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((y / r.height - .5) * 8).toFixed(2) + 'deg'); } }, {passive: true});
   /* ستاره: چند ذره دور ستاره، پرواز آیکن به «پرکاربردهای من» و جابه‌جایی نرم بقیهٔ کارت‌ها */
   let wfxStar = null;
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#wsList [data-star^="w:"]'); if(!b) return;
@@ -189,7 +157,7 @@
     const land = () => { f.remove(); tg.style.opacity = ''; try{ tg.animate([{transform: 'scale(.86)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: MO.pop}); }catch(er){} const r2 = ti.getBoundingClientRect(); wfxBurst(r2.left + r2.width / 2, r2.top + r2.height / 2); };
     if(a) a.onfinish = land; else land(); });
   /* دسته‌های گزارش‌ها (منوی کناری و صفحهٔ آغاز گزارش‌ها هر دو از همین): [کلید، عنوان، گزارش‌ها]؛ گزارش‌های هر دسته، رنگ و نشانش در CATS */
-  window.VIEW_GROUPS = [['vg1', 'پروژه و کارگاه'], ['vg2', 'مالی و اسناد'], ['vg3', 'کنترل و کیفیت']].map(([k, t]) => [k, t, catKeys(k).map(v => v.slice(2))]);
+  window.VIEW_GROUPS = [['rtm', 'زمان و پیشرفت'], ['rst', 'کارگاه'], ['rhr', 'نیروی کار'], ['rfn', 'مالی'], ['rdc', 'اسناد و پیمانکاران'], ['rqs', 'کیفیت و ایمنی'], ['rsp', 'تدارکات و انبار'], ['rpj', 'پروژه']].map(([k, t]) => [k, t, catKeys(k).map(v => v.slice(2))]);
   const PG_HELP = new Set();
   /* نوار بالای صفحه‌های اصلی در گوشی (خانه، میز کار، اسناد): باریک، آخرین عکس کارگاه کمی محو، هوا و یک دکمه؛ بی‌آمار.
      o: {t: عنوان، s: خط دوم، key: کلید نکته‌های «?»، b: دکمهٔ آخر [صفت، برچسب، نشان]} */
@@ -219,7 +187,7 @@
   window.pgHeroCapHtml = () => { try{ return window.h3HeroCap(window.h3HeroPick(pjCur() || {}), 'pg-cap'); }catch(e){ return ''; } };
   /* گوشی — وقتی صفحهٔ باز نوار بالای بخش (pgs) دارد، عنوان صفحه (#pageTitle) تکراری است (نام بخش در خود نوار هست)؛
      پنهان می‌شود تا نوار بالا در خانه، میز کار، اسناد و گزارش‌ها هم‌ارتفاع بنشیند */
-  (function(){ let last = null; const chk = () => { try{ /* getElementsByClassName — مجموعهٔ زنده و کش‌شده؛ به‌جای پیمایش کل DOM هر ۳۵۰ms */ const on = !![...document.getElementsByClassName('pgs'), ...document.getElementsByClassName('rvh'), ...document.getElementsByClassName('wh2')].find(h => h.offsetParent && h.matches('.page .panel:not([hidden]) :is(.pgs, .rvh, .wh2)'));
+  (function(){ let last = null; const chk = () => { try{ /* getElementsByClassName — مجموعهٔ زنده و کش‌شده؛ به‌جای پیمایش کل DOM هر ۳۵۰ms */ const on = !![...document.getElementsByClassName('pgs'), ...document.getElementsByClassName('rvh'), ...document.getElementsByClassName('hub')].find(h => h.offsetParent && h.matches('.page .panel:not([hidden]) :is(.pgs, .rvh, .hub)'));
       if(on !== last){ last = on; document.documentElement.classList.toggle('pg-hero-on', on); } }catch(e){} };
     uiSync(chk, 700); })();
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pghelp]'); if(!b) return; e.preventDefault(); e.stopPropagation();
