@@ -27,7 +27,9 @@
     if(!hd) return;
     m.classList.add('pg-band'); m.style.setProperty('--k', 'var(--hs-' + pgHue(k) + ')'); m.style.setProperty('--km', 'var(--hm-' + pgHue(k) + ')'); hd.classList.add('pg-bh');
     const i = document.createElement('span'), b = hd.querySelector(':scope > .as-back'); i.className = 'hub-ic'; i.innerHTML = x.ic ? x.ic() : ''; if(b) b.after(i); else hd.prepend(i);
-    const fam = m.querySelector('.modal > .ws-fam'), sg = pgFam(k); if(fam && sg && innerWidth >= 1024){ fam.remove(); hd.insertAdjacentHTML('beforeend', sg); } }
+    pgBandFam(m, k); }
+  /* بخش‌های هم‌خانواده داخل همین نوار می‌آیند، نه در یک ردیف جدا */
+  function pgBandFam(m, k){ const fam = m.querySelector('.modal > .ws-fam'), hd = m.querySelector('.pg-bh'), sg = pgFam(k); if(fam && hd && sg && innerWidth >= 1024){ fam.remove(); if(!hd.querySelector('.hub-sg')) hd.insertAdjacentHTML('beforeend', sg); } }
   function pgBandOff(m){ m.classList.remove('pg-band'); m.querySelectorAll('.pg-own').forEach(h => h.remove()); m.querySelectorAll('.pg-bh').forEach(h => { h.classList.remove('pg-bh'); h.querySelectorAll(':scope > .hub-ic, :scope > .hub-sg').forEach(i => i.remove()); }); }
   /* فرم «گزارش روزانه» در زبانهٔ «ثبت» است، نه میز کار؛ سربرگش همین‌جاست */
   function wrBarSync(){

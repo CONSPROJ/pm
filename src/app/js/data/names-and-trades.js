@@ -176,7 +176,7 @@
     ctdNameOps = [];
     if(!(await xlEnsure())) return;
     let aoa = [];
-    try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}); }
+    try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = xlsPlain(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''})); }
     catch(e){ showDialog('err','فایل خوانده نشد','این فایل اکسل یا CSV معتبری نیست.'); return; }
     const {rows, err} = ctdParseRows(aoa);
     if(err){ showDialog('warn','ستون نام نیست', err + ' سطر اول فایل باید سرتیتر باشد؛ بهتر است اول «دانلود اکسل» را بگیرید و همان را پر کنید.'); return; }

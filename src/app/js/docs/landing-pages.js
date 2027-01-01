@@ -292,7 +292,7 @@
     let k = ''; try{ k = admCat || ''; }catch(e){}
     const cat = av.querySelector('#admCats > .acat.on[data-admcat]');
     if(!k || !cat || cat.dataset.admcat !== k || av.classList.contains('adm-home') || !document.getElementById('secAdm' + k)){ if(h){ h.remove(); av.classList.remove('dvh-on'); } return; }
-    const nb = document.getElementById('admNewBtn'), addOk = !!(nb && !nb.hidden), addT = nb ? nb.textContent.replace(/^\+/, '').trim() : '';
+    const nb = document.getElementById('admNewBtn'), addOk = !!(nb && !nb.hidden) && ADM_ORDER.indexOf(k) !== -1 && k !== 'archive', addT = nb ? nb.textContent.replace(/^\+/, '').trim() : '';
     /* شمارش همهٔ اسناد سنگین است؛ تا وقتی داده‌ها همان است، هر ۱۵ ثانیه یک بار (بعد از ثبت یا بارگذاری تازه، فوری) */
     const src = (function(){ try{ return adminAll; }catch(e){ return null; } })(), now = Date.now();
     const CC = dvhSync.__c && dvhSync.__c.src === src && dvhSync.__c.n === (src || []).length && dvhSync.__c.k === k && now - dvhSync.__c.at < 15000 ? dvhSync.__c : (dvhSync.__c = {src, n: (src || []).length, k, at: now, v: {}});
@@ -316,7 +316,7 @@
     const mb = hmbMob(); h.className = mb ? 'rvh dvh' : 'hub-bar';
     if(!mb) h.innerHTML = pgHead({h: pgHue(k), ic, g: 'اسناد', t, s: sub.replace(' · ', '، '), back: ['data-dvback="1"', 'همهٔ اسناد'], star: ['a', k],
       mid: S.length ? '<span class="hub-sg">' + S.map(x => '<button type="button" class="' + (x[2] && x[3] ? x[3] : '') + (fq === x[0] ? ' on' : '') + '" data-dvf="' + x[0] + '" aria-pressed="' + (fq === x[0]) + '" title="' + esc(fq === x[0] ? 'برداشتن فیلتر «' + x[1] + '»' : 'فقط «' + x[1] + '»') + '">' + esc(x[1]) + '<b>' + toFa(x[2]) + '</b></button>').join('') + '</span>' : '',
-      acts: addOk ? phdGo('data-dvadd="1"', addT || 'ثبت تازه') : ''});
+      acts: addOk ? phdGo('data-dvadd="1"', addT || 'ثبت تازه') : k === 'trn' ? phdGo('data-arctrnnew="1"', 'ترنسمیتال تازه') : ''});
     else h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'اسناد و دفتر فنی') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sub ? '<span class="rvh-s" title="' + esc(sub) + '">' + esc(sub) + '</span>' : '')

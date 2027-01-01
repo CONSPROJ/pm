@@ -3,78 +3,17 @@
     sw: icon('arrows-down-up'),
     dl: icon('download-simple'),
     up: icon('upload-simple')};
-  /* SheetJS معمولی (خواندن) و نسخهٔ قالب‌دار xlsx-js-style (فقط ساختن فرم) — جدا از هم؛ نسخهٔ قالب‌دار در دامنهٔ خودش بارگذاری می‌شود تا XLSX سایت عوض نشود */
-  let xlStyled = null;
-  function xlStyle(){ return xlStyled || (xlStyled = fetch('lib/xlsx-js-style-1.2.0.min.js').then(r => { if(!r.ok) throw new Error('کتابخانهٔ اکسل بارگذاری نشد'); return r.text(); })
-      .then(t => (new Function('var window = {}, module = undefined, define = undefined;\n' + t + '\n;return XLSX;'))()).catch(e => { xlStyled = null; throw e; })); }
-  window.xlStyle = xlStyle;
-  /* فرم اکسل جدول بها: سربرگ رنگی، راهنما، ستون‌های عددی با جداکنندهٔ هزارگان، راست‌به‌چپ؛ اگر جدول ردیف دارد همان‌ها در فرم می‌آیند */
+  /* فرم اکسل جدول بها: اگر جدول ردیف دارد همان‌ها در فرم می‌آیند؛ زیرشان سطر خالی با فهرست «نوع» و «واحد» */
   async function cbhXlForm(key, L){
-    const X = await xlStyle();
     let main = null; try{ main = cctRows().find(x => cendKey(x) === key.replace(/#A\d+$/, '') && !cctAddV(x)); }catch(e){}
-    const isA = /#A(\d+)$/.exec(key);
-    const title = isA ? 'تغییرات جدول بهای الحاقیهٔ ' + toFa(isA[1]) : 'جدول بهای واحد قرارداد';
-    const sub = [main ? 'قرارداد ' + toFa(pick(main, AD.cNo) || '') : '', main && pick(main, AD.cTitle) ? pick(main, AD.cTitle) : '', main && pick(main, AD.cParty) ? 'طرف: ' + pick(main, AD.cParty) : '', 'تاریخ ' + toFa(todayShamsi())].filter(Boolean).join('   ·   ');
-    const F = 'Vazirmatn', NAV = '1F3A5F', ACC = '2F6F8F', LINE = 'D5DEE8', ZEB = 'F5F8FB', NOTE = 'EAF3F8';
-    const bd = c => ({top: {style: 'thin', color: {rgb: c || LINE}}, bottom: {style: 'thin', color: {rgb: c || LINE}}, left: {style: 'thin', color: {rgb: c || LINE}}, right: {style: 'thin', color: {rgb: c || LINE}}});
-    const cell = (v, st, t) => ({v: v == null ? '' : v, t: t || (typeof v === 'number' ? 'n' : 's'), s: st});
-    const rows = [];
-    const H = ['ردیف', 'نوع', 'کد', 'شرح ردیف کار', 'واحد', 'بهای واحد (ریال)', 'توضیحات'];
-    const W = H.length;
-    const fill = rgb => ({patternType: 'solid', fgColor: {rgb}});
-    const rtl = {horizontal: 'right', vertical: 'center', readingOrder: 2, wrapText: true};
-    const ctr = {horizontal: 'center', vertical: 'center', readingOrder: 2};
-    const pad = (arr, st) => { while(arr.length < W) arr.push(cell('', st)); return arr; };
-    rows.push(pad([cell(title, {font: {name: F, sz: 16, bold: true, color: {rgb: 'FFFFFF'}}, fill: fill(NAV), alignment: rtl})], {fill: fill(NAV)}));
-    rows.push(pad([cell(sub, {font: {name: F, sz: 10.5, color: {rgb: 'DCE7F1'}}, fill: fill(NAV), alignment: rtl})], {fill: fill(NAV)}));
-    rows.push(pad([cell('راهنما: از ردیف ۶ به پایین پر کنید. «بهای واحد» فقط عدد به ریال باشد (بدون حروف). کد برای ردیف‌های هم‌کد در الحاقیه‌ها لازم است. ردیف‌های خالی نادیده گرفته می‌شوند.',
-      {font: {name: F, sz: 10, color: {rgb: '2F5770'}}, fill: fill(NOTE), alignment: rtl})], {fill: fill(NOTE)}));
-    rows.push(pad([cell('', {})], {}));
-    rows.push(H.map(h => cell(h, {font: {name: F, sz: 11, bold: true, color: {rgb: 'FFFFFF'}}, fill: fill(ACC), alignment: ctr, border: bd(ACC)})));
-    const data = cbhGroup(L || []).map(x => ({t: x.t ? CBH_TY[x.t] : '', c: x.c || '', n: x.n || '', u: x.u || '', p: x.p !== '' && x.p != null ? cbhMoney(x.p) : ''}));
-    const N = Math.max(data.length + 15, 40);
-    for(let i = 0; i < N; i++){
-      const x = data[i] || {t: '', c: '', n: '', u: '', p: ''}, z = i % 2 ? fill(ZEB) : fill('FFFFFF');
-      const base = {font: {name: F, sz: 11, color: {rgb: '1B2733'}}, fill: z, border: bd()};
-      rows.push([
-        cell(i + 1, Object.assign({}, base, {font: {name: F, sz: 10, color: {rgb: '8A97A6'}}, alignment: ctr}), 'n'),
-        cell(x.t, Object.assign({}, base, {alignment: ctr})),
-        cell(x.c ? (isFinite(+x.c) && String(+x.c) === String(x.c) ? +x.c : String(x.c)) : '', Object.assign({}, base, {alignment: ctr})),
-        cell(x.n, Object.assign({}, base, {alignment: rtl})),
-        cell(x.u, Object.assign({}, base, {alignment: ctr})),
-        x.p !== '' ? cell(x.p, Object.assign({}, base, {alignment: {horizontal: 'left', vertical: 'center'}, numFmt: '#,##0', font: {name: F, sz: 11, bold: true, color: {rgb: '1B2733'}}}), 'n')
-                   : cell('', Object.assign({}, base, {numFmt: '#,##0'})),
-        cell('', Object.assign({}, base, {alignment: rtl}))]);
-    }
-    const ws = X.utils.aoa_to_sheet(rows.map(r => r.map(c => c.v)));
-    rows.forEach((r, ri) => r.forEach((c, ci) => { const ad = X.utils.encode_cell({r: ri, c: ci}); if(!ws[ad]) ws[ad] = {t: 's', v: ''}; ws[ad].s = c.s; if(c.t === 'n' && c.v !== '') ws[ad].t = 'n'; if(c.s && c.s.numFmt) ws[ad].z = c.s.numFmt; }));
-    ws['!merges'] = [0, 1, 2].map(r => ({s: {r, c: 0}, e: {r, c: W - 1}}));
-    ws['!cols'] = [{wch: 6}, {wch: 9}, {wch: 9}, {wch: 38}, {wch: 8}, {wch: 16}, {wch: 15}];
-    ws['!margins'] = {left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2};
-    ws['!rows'] = [{hpt: 34}, {hpt: 22}, {hpt: 46}, {hpt: 8}, {hpt: 28}].concat(Array.from({length: N}, () => ({hpt: 22})));
-    ws['!autofilter'] = {ref: 'A5:G' + (5 + N)};
-    /* برگهٔ راهنما */
-    const U = ['m²', 'm', 'm³', 'عدد', 'kg', 'ton', 'دستگاه', 'مجموعه', 'سرویس', 'متر طول'];
-    const g = [[cell('راهنمای پر کردن فرم', {font: {name: F, sz: 14, bold: true, color: {rgb: 'FFFFFF'}}, fill: fill(NAV), alignment: rtl}), cell('', {fill: fill(NAV)})],
-      ...[['نوع', '«تأمین» برای خرید و تحویل مصالح و تجهیزات، «اجرا» برای دستمزد و عملیات اجرایی و نصب. خالی = بدون تفکیک.'], ['کد', 'شمارهٔ ردیف در فهرست بها (مثلاً ۰۱۰۱). در الحاقیه، ردیف هم‌کد بهای ردیف اصلی را عوض می‌کند.'],
-          ['شرح ردیف کار', 'عنوان کامل کار، همان‌طور که در قرارداد آمده است.'],
-          ['واحد', 'یکی از واحدهای برگهٔ «واحدها»؛ مثلاً m² یا m³.'],
-          ['بهای واحد (ریال)', 'فقط عدد. جداکنندهٔ هزارگان را خود اکسل می‌گذارد.'],
-          ['توضیحات', 'اختیاری؛ در سامانه خوانده نمی‌شود.']].map((r, i) => [cell(r[0], {font: {name: F, sz: 11, bold: true, color: {rgb: '1F3A5F'}}, fill: fill(i % 2 ? ZEB : 'FFFFFF'), border: bd(), alignment: rtl}),
-            cell(r[1], {font: {name: F, sz: 10.5, color: {rgb: '33475B'}}, fill: fill(i % 2 ? ZEB : 'FFFFFF'), border: bd(), alignment: rtl})]),
-      [cell('', {}), cell('', {})],
-      [cell('واحدها', {font: {name: F, sz: 11, bold: true, color: {rgb: 'FFFFFF'}}, fill: fill(ACC), alignment: ctr, border: bd(ACC)}), cell('', {fill: fill(ACC)})],
-      ...U.map((u, i) => [cell(u, {font: {name: F, sz: 11}, alignment: ctr, border: bd(), fill: fill(i % 2 ? ZEB : 'FFFFFF')}), cell('', {})])];
-    const ws2 = X.utils.aoa_to_sheet(g.map(r => r.map(c => c.v)));
-    g.forEach((r, ri) => r.forEach((c, ci) => { const ad = X.utils.encode_cell({r: ri, c: ci}); if(!ws2[ad]) ws2[ad] = {t: 's', v: ''}; ws2[ad].s = c.s; }));
-    ws2['!cols'] = [{wch: 20}, {wch: 70}]; ws2['!merges'] = [{s: {r: 0, c: 0}, e: {r: 0, c: 1}}]; ws2['!rows'] = [{hpt: 30}];
-    const wb = X.utils.book_new();
-    X.utils.book_append_sheet(wb, ws, 'جدول بها'); X.utils.book_append_sheet(wb, ws2, 'راهنما');
-    wb.Workbook = {Views: [{RTL: true}]};
-    const nm = (isA ? 'الحاقیه ' + toFa(isA[1]) + ' - ' : '') + 'جدول بها' + (main && pick(main, AD.cNo) ? ' - ' + toFa(pick(main, AD.cNo)) : '') + '.xlsx';
-    const buf = X.write(wb, {type: 'array', bookType: 'xlsx', cellStyles: true});
-    const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    const a = document.createElement('a'); a.href = url; a.download = nm; document.body.appendChild(a); a.click(); a.hidden = true; setTimeout(() => { URL.revokeObjectURL(url); a.parentNode && a.parentNode.removeChild(a); }, 1500);
+    const isA = /#A(\d+)$/.exec(key), no = main ? toFa(pick(main, AD.cNo) || '') : '', U = [...new Set(['m²', 'm', 'm³', 'عدد', 'kg', 'ton', 'دستگاه', 'مجموعه', 'سرویس', 'متر طول'].concat(xlsOpts('unitList')))];
+    const G = [['نوع', '«تأمین» برای خرید و تحویل مصالح و تجهیزات، «اجرا» برای دستمزد و عملیات اجرایی و نصب. خالی = بدون تفکیک.', 'اجرا'], ['کد', 'شمارهٔ ردیف در فهرست بها. در الحاقیه، ردیف هم‌کد بهای ردیف اصلی را عوض می‌کند.', '0101'],
+      ['شرح ردیف کار', 'عنوان کامل کار، همان‌طور که در قرارداد آمده است.', 'آرماتوربندی'], ['واحد', 'یکی از واحدهای فهرست.', 'm²'], ['بهای واحد (ریال)', 'فقط عدد به ریال. جداکنندهٔ هزارگان را خود اکسل می‌گذارد.', '1250000'], ['توضیحات', 'اختیاری؛ در سامانه خوانده نمی‌شود.', '']];
+    const H = ['ردیف'].concat(G.map(g => g[0])), D = cbhGroup(L || []).map((x, i) => [i + 1, x.t ? CBH_TY[x.t] : '', String(x.c || ''), x.n || '', x.u || '', x.p !== '' && x.p != null ? cbhMoney(x.p) : '', '']);
+    return xlsSave((isA ? 'الحاقیه ' + toFa(isA[1]) + ' - ' : '') + 'جدول بها' + (no ? ' - ' + no : ''), [
+      {name: 'جدول بها', head: 0, band: (isA ? 'تغییرات جدول بهای الحاقیهٔ ' + toFa(isA[1]) : 'جدول بهای واحد') + (no ? ' — قرارداد ' + no : '') + (main && pick(main, AD.cParty) ? ' — ' + pick(main, AD.cParty) : ''), aoa: [H].concat(D), sum: [], money: [5], text: [2], form: Math.max(15, 40 - D.length), w: [6, 9, 10, 42, 10, 18, 24],
+        cols: [{}, {opts: Object.values(CBH_TY)}, {}, {req: 1}, {opts: U}, {type: 'money', req: 1}, {}].map((c, i) => i ? Object.assign(c, {help: G[i - 1][1]}) : c)},
+      {name: 'راهنما', w: [20, 70, 18], aoa: [['راهنمای پر کردن جدول بها'], [], ['ستون', 'توضیح', 'نمونه']].concat(G, [[], ['نکته‌ها'], ['ردیف‌های خالی نادیده گرفته می‌شوند.']])}], {free: true});
   }
   window.cbhXlForm = cbhXlForm;
   /* خواندن اکسل: سرستون‌ها از روی نام پیدا می‌شوند (کد، شرح، واحد، بها)؛ فرم خود سامانه یا هر اکسل دیگری */
@@ -82,7 +21,7 @@
     const X = await xlLib();
     const wb = X.read(await file.arrayBuffer(), {type: 'array'});
     const ws = wb.Sheets[wb.SheetNames.find(n => /بها|price|boq/i.test(n)) || wb.SheetNames[0]];
-    const A = X.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ''});
+    const A = xlsPlain(X.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ''}));
     const nk = v => toEn(String(v == null ? '' : v)).replace(/\s+/g, '').toLowerCase();
     let hi = -1, col = {};
     for(let i = 0; i < Math.min(A.length, 25) && hi < 0; i++){

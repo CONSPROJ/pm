@@ -13,7 +13,7 @@
   const xlNk = v => normKey(String(v == null ? '' : v)).replace(/[*✎\s‌:]/g, '');
   function xlGuide(spec, extra){
     const C = spec.cols || [];
-    const aoa = [['راهنمای فایل «' + spec.title + '»'], ['سامانهٔ پروژه · ' + toFa(todayShamsi())], [''],
+    const aoa = [['راهنمای فایل «' + spec.title + '»'], [],
       ['ستون', 'الزامی', 'قالب', 'مقادیر مجاز', 'نمونه', 'توضیح']];
     C.forEach(c => aoa.push([c.t, c.req ? 'بله' : '', XL_T[c.type || 'text'] || '', c.opts ? (typeof c.opts === 'function' ? c.opts() : c.opts).join('، ') : '', c.ex == null ? '' : String(c.ex), c.help || '']));
     aoa.push([''], ['نکته‌ها']);
@@ -25,13 +25,14 @@
       .concat(spec.notes || []).concat(extra || []).forEach((t, i) => aoa.push([toFa(i + 1) + ') ' + t]));
     return {name: 'راهنما', aoa, w: [24, 8, 30, 40, 22, 60], title: 1};
   }
-  function xlDataSheet(spec, rows){
+  function xlDataSheet(spec, rows, tpl){
     const C = spec.cols || [], head = C.map(c => c.t + (c.req ? ' *' : ''));
     const aoa = [head].concat(rows.map(o => C.map(c => { let v = c.out ? c.out(o) : o[c.k]; if(v == null) v = ''; if(c.type === 'date' && v) v = toFa(normDate(v) || v); return v; })));
-    const W = xlsWidths(aoa); return {name: spec.sheet || spec.title, aoa, head: 0, w: C.map((c, j) => Math.max(c.w || 10, W[j]))};
+    const W = xlsWidths(aoa); return {name: spec.sheet || spec.title, aoa, head: 0, band: (tpl ? 'فرم ورود: ' : '') + spec.title, form: tpl ? 200 : 0, w: C.map((c, j) => Math.max(c.w || 10, W[j])), money: C.map((c, j) => c.type === 'money' ? j : -1).filter(j => j >= 0),
+      cols: C.map(c => ({req: c.req, type: c.type, opts: c.opts ? (typeof c.opts === 'function' ? c.opts() : c.opts) : c.type === 'who' && tpl ? xlsOpts('engineerList') : null, help: tpl ? [c.help, c.type === 'date' ? XL_T.date : '', c.ex == null ? '' : 'نمونه: ' + toFa(c.ex)].filter(Boolean).join(' · ') : ''}))};
   }
   function xlWrite(spec, rows, tpl){
-    return xlsSave((tpl ? 'نمونهٔ ورود - ' : '') + spec.title + ' - ' + xlsDay(), async () => [xlDataSheet(spec, typeof rows === 'function' ? await rows() : rows),
+    return xlsSave((tpl ? 'نمونهٔ ورود - ' : '') + spec.title + ' - ' + xlsDay(), async () => [xlDataSheet(spec, typeof rows === 'function' ? await rows() : rows, tpl),
       xlGuide(spec, tpl ? ['این فایل نمونهٔ خالی است: ردیف‌ها را زیر سرستون‌ها پر کنید و در همان بخش «ورود از اکسل» بزنید.'] : ['این فایل خروجی داده‌های فعلی است و همین قالب برای ورود هم پذیرفته می‌شود.'])]);
   }
   /* ====== ورود اکسل برای فایل‌های قدیمی کاربران ======
@@ -75,7 +76,7 @@
   async function xlLoadFile(file){
     const csv = /\.(csv|txt|tsv)$/i.test(file.name || '');
     const wb = XLSX.read(await file.arrayBuffer(), Object.assign({type: 'array', cellDates: true}, csv ? {codepage: 65001} : {}));
-    const sheets = wb.SheetNames.filter(n => xlNk(n) !== xlNk('راهنما')).map(n => ({n, aoa: XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: true, defval: ''}).map(r => (r || []).map(xlCell))}))
+    const sheets = wb.SheetNames.filter(n => xlNk(n) !== xlNk('راهنما') && xlNk(n) !== xlNk('فهرست‌ها')).map(n => ({n, aoa: XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: true, defval: ''}).map(r => (r || []).map(xlCell))}))
       .filter(s => s.aoa.some(r => r.some(Boolean)));
     return {file: file.name, sheets};
   }

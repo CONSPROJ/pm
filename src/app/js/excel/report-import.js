@@ -49,10 +49,11 @@
       ['نکته: اگر همین تاریخ و همین گزارش‌دهنده قبلاً ثبت شده باشد، ردیف‌های'],
       ['این فایل به آن اضافه می‌شوند، نه جایگزینش.']
     ];
-    return xlsSave('فرم خام ثبت گزارش روزانه', [{name: 'راهنما', aoa: guide, w: [90]},
-      {name: 'فعالیت‌ها', w: [12, 18, 18, 20, 16, 9, 9, 14, 16, 50], aoa: [XLS_COLS.acts, [today, proj, '', '', '', '', '', '', '', '']]},
-      {name: 'موانع', w: [12, 18, 55, 16, 20], aoa: [XLS_COLS.iss, [today, '', '', '', '']]},
-      {name: 'ماشین‌آلات', w: [12, 18, 24, 14, 16], aoa: [XLS_COLS.mac, [today, '', '', '', '']]}]);
+    const who = xlsOpts('engineerList'), ctr = xlsOpts('contractorList'), zone = xlsOpts('zoneList'), sub = xlsOpts('subList'), D = {req: 1, help: 'تاریخ شمسی، مثل ' + today}, W = {req: 1, opts: who}, n = {type: 'num'};
+    return xlsSave('فرم خام ثبت گزارش روزانه', [{name: 'راهنما', aoa: guide, w: [100]},
+      {name: 'فعالیت‌ها', band: 'فعالیت‌های روز', form: 120, cols: [D, {}, W, {req: 1, opts: ctr}, {opts: xlsOpts('skillList')}, n, n, {opts: zone}, {opts: sub}, {}], w: [12, 20, 20, 24, 18, 10, 10, 15, 16, 50], aoa: [XLS_COLS.acts, [today, proj, '', '', '', '', '', '', '', '']]},
+      {name: 'موانع', band: 'موانع روز', form: 60, cols: [D, W, {}, {opts: zone}, {opts: ctr}], w: [12, 20, 55, 16, 24], aoa: [XLS_COLS.iss, [today, '', '', '', '']]},
+      {name: 'ماشین‌آلات', band: 'ماشین‌آلات روز', form: 60, cols: [D, W, {opts: xlsOpts('machineList')}, {opts: zone}, {opts: sub}], w: [12, 20, 26, 15, 16], aoa: [XLS_COLS.mac, [today, '', '', '', '']]}]);
   }
 
   /* برگه را با هر نام نزدیک پیدا می‌کند (فاصله و نیم‌فاصله مهم نیست) */
@@ -65,11 +66,11 @@
   function xlsRows(wb, name){
     const sn = xlsFindSheet(wb, name);
     if(!sn) return [];
-    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:''});
+    const aoa = xlsPlain(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:''})), hi = Math.max(0, aoa.findIndex(r => r.length));
     if(!aoa.length) return [];
-    const head = (aoa[0] || []).map(x => normKey(x));
-    return aoa.slice(1).map((r, i) => {
-      const o = {__row: i + 2};      // شمارهٔ واقعی سطر در فایل، برای پیام خطا
+    const head = (aoa[hi] || []).map(x => normKey(x));
+    return aoa.slice(hi + 1).map((r, i) => {
+      const o = {__row: hi + i + 2};      // شمارهٔ واقعی سطر در فایل، برای پیام خطا
       head.forEach((h, k) => { if(h) o[h] = r[k]; });
       return o;
     }).filter(o => Object.keys(o).some(k =>
@@ -261,8 +262,8 @@
 
   function exportExcel(m){
     const {acts, iss, mac} = sheetData(m);
-    const S = [{name: 'فعالیت‌ها', aoa: acts, w: [5, 12, 16, 16, 18, 15, 9, 8, 10, 12, 14, 48]}, {name: 'موانع', aoa: iss, w: [5, 12, 16, 60, 14, 18]}];
-    if(mac.length > 1) S.push({name: 'ماشین‌آلات', aoa: mac, w: [5, 12, 16, 22, 14, 18]});
+    const S = [{name: 'فعالیت‌ها', aoa: acts, head: 0, foot: 1, band: 'گزارش روزانهٔ کارگاه — ' + toFa(m.date || ''), w: [5, 12, 16, 16, 18, 15, 9, 8, 10, 12, 14, 48]}, {name: 'موانع', aoa: iss, head: 0, w: [5, 12, 16, 60, 14, 18]}];
+    if(mac.length > 1) S.push({name: 'ماشین‌آلات', aoa: mac, head: 0, w: [5, 12, 16, 22, 14, 18]});
     return xlsSave('daily-report-' + toEn(m.date).replace(/[^\d]/g, '-'), S);
   }
 

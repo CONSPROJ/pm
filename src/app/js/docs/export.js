@@ -86,7 +86,7 @@
 
   function admExportXls(which){
     if(!adminLoaded){ showDialog('err', 'هنوز آماده نیست', 'چند لحظه صبر کنید تا موارد دفتر فنی دریافت شوند.'); return; }
-    return xlsSave(admXName(which), admXKinds(which).map(k => { const aoa = admXAoa(k); return {name: KIND_LABEL[k] || k, aoa, w: xlsWidths(aoa, 40)}; }));
+    return xlsSave(admXName(which), admXKinds(which).map(k => { const aoa = admXAoa(k); return {name: KIND_LABEL[k] || k, aoa, head: 0, w: xlsWidths(aoa, 40)}; }));
   }
 
   function admExportPdf(which){

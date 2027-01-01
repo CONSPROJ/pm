@@ -255,7 +255,6 @@
     let aoa = [cfg.cols];
     if(kind === 'mat'){
       wrkMat.forEach(r => aoa.push([r.material, r.qty, r.unit, r.src, r.dst, r.party, r.method || '', r.note]));
-      if(aoa.length === 1) aoa.push(['','','','','','','']);
     }else if(kind === 'man'){
       workersAll.forEach(w => { const l = (w.ph || [])[(w.ph || []).length - 1];
         aoa.push([w.pno || '', w.sort, w.name, w.role,
@@ -273,7 +272,8 @@
     }
     const at = re => cfg.cols.map((c, i) => re.test(c) ? i : -1).filter(i => i >= 0), ty = kind !== 'mat';
     xlsSave((kind === 'ot' ? 'اضافه کاری کارگران - ' : kind === 'mat' ? 'انتقال مصالح - ' : kind === 'man' ? 'کارگران - ' : 'گزارش روزانه کارگران - ') + xlsSheetName(d),
-      [{name: cfg.sheet, aoa: [[cfg.sheet + ' — ' + d], []].concat(aoa), title: 1, head: 2, w: cfg.cols.map((c, i) => i === 2 ? 22 : i === 4 ? 40 : 12), time: ty ? at(/^(ورود|خروج|شروع|پایان)$/) : [], num: ty ? at(/^کد پرسنلی$/) : []}]);
+      [{name: cfg.sheet, aoa: [[cfg.sheet + ' — ' + d], []].concat(aoa), title: 1, head: 2, w: cfg.cols.map((c, i) => i === 2 ? 22 : i === 4 ? 40 : 12), form: kind === 'mat' ? 60 : 0,
+        cols: cfg.cols.map(c => ({opts: c === 'وضعیت' ? WRK_STATES.map(s => s.t) : c === 'مسئول' ? xlsOpts('engineerList') : c === 'واحد' ? xlsOpts('unitList') : /^(محل کارکرد|مبدأ|مقصد)/.test(c) ? xlsOpts('zoneList') : c === 'طرف انتقال' ? xlsOpts('contractorList') : null, type: /^(مقدار|دریافتی|جریمه)/.test(c) ? 'num' : ''})), time: ty ? at(/^(ورود|خروج|شروع|پایان)$/) : [], num: ty ? at(/^کد پرسنلی$/) : []}]);
   }
 
   /* اکسل مالی کارگران: شبا، صاحب حساب، بانک، نحوهٔ پرداخت، نقدی آخر ماه، دریافتی روزانهٔ این ماه */
@@ -286,7 +286,7 @@
       const cols = ['کد پرسنلی','نام و نام خانوادگی','سمت','وضعیت','شماره شبا','بانک','صاحب حساب','نحوهٔ پرداخت','نقدی آخر ماه (ریال)','دریافتی روزانهٔ این ماه (ریال)'];
       const aoa = [cols].concat(workersAll.map(w => [w.pno || w.code || '', w.name || '', w.role || '', wrkIsHere(w) ? 'در پروژه' : 'جدا شده', w.iban || '', wfBank(w.iban || ''), w.holder || '',
         WF_PM_T[w.payMode] || '', w.cash || '', (function(){ try{ return wrkPayAt(w, todayShamsi()) || w.pay || ''; }catch(e){ return w.pay || ''; } })()]));
-      return [{name: 'مالی', aoa: [['اطلاعات مالی کارگران — ' + toFa(m)], []].concat(aoa), title: 1, head: 2, w: cols.map((c, i) => i === 4 ? 30 : i === 1 || i === 6 ? 22 : 14), num: [0]}];
+      return [{name: 'مالی', aoa: [['اطلاعات مالی کارگران — ' + toFa(m)], []].concat(aoa), title: 1, head: 2, w: cols.map((c, i) => i === 4 ? 30 : i === 1 || i === 6 ? 22 : 14), num: [0], cols: cols.map(c => c === 'نحوهٔ پرداخت' ? {opts: Object.values(WF_PM_T)} : {})}];
     });
   }
   async function wfXlsUpload(aoa){

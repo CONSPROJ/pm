@@ -56,7 +56,29 @@ const read = async d => X.read(require('fs').readFileSync(await d.path()), {type
     ok('هیچ خروجی‌ای کتابخانه را در صفحه بار نکرد', await p.evaluate(() => !window.XLSX));
     /* خواندن فایل: کتابخانه همان لحظه می‌آید */
     ok('برای خواندن فایل بار می‌شود', await p.evaluate(async () => await xlEnsure() && !!window.XLSX.read)); await p.context().close(); };
+  /* ظاهر و رفت‌وبرگشت: هر فایلی که سایت می‌دهد، همان را هم بی‌دست‌کاری می‌خواند؛ با همهٔ سطرهای عنوان و جمعِ بالای سرستون */
+  const F = async () => { const p = await as(ADM, {}); await p.waitForFunction(() => adminLoaded, null, {timeout: 20000}).catch(() => p.evaluate(() => { switchTab('admin'); })); await p.waitForFunction(() => adminLoaded);
+    await p.evaluate(async () => { await xlEnsure(); const real = window.URL.createObjectURL; window.__bl = null; URL.createObjectURL = b => { if(b.type.indexOf('spreadsheetml') > 0) window.__bl = b; return real.call(URL, b); };
+      HTMLAnchorElement.prototype.click = function(){}; window.__mk = async f => { window.__bl = null; await f(); if(!window.__bl) throw new Error('فایلی ساخته نشد'); return new File([window.__bl], 'x.xlsx'); }; });
+    const raw = async f => X.read(Buffer.from(await p.evaluate(f), 'base64'), {type: 'buffer', bookFiles: true}), b64 = "const f = async g => { const u = new Uint8Array(await (await __mk(g)).arrayBuffer()); let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };";
+    const tx = (wb, re) => wb.keys.filter(k => re.test(k)).map(k => Buffer.from(wb.files[k].content || '').toString('utf8')).join('');
+    const w1 = await raw(b64 + "f(() => xlWrite(XL_SPECS['doc:statement'], [], true))"), st = tx(w1, /styles\.xml$/), sh = tx(w1, /sheet1\.xml$/);
+    ok('همه‌جا فونت نازنین، و در کل فایل فقط یک رنگ زمینه برای سرستون', (st.match(/<name val="([^"]+)"/g) || []).every(x => x.includes('B Nazanin')) && (st.match(/<fgColor /g) || []).length === 1);
+    ok('فرم خام: راست‌به‌چپ، سرستون ثابت، فهرست کشویی، چاپ A4', /rightToLeft="1"/.test(sh) && /state="frozen"/.test(sh) && /type="list"/.test(sh) && /paperSize="9"/.test(sh) && w1.SheetNames[0] === 'صورت وضعیت' && w1.Workbook.Sheets.find(x => x.name === 'فهرست‌ها').Hidden === 1);
+    const sp = await p.evaluate(async () => { const out = []; for(const k of Object.keys(XL_SPECS)){ const S = XL_SPECS[k]; if(!S.cols) continue; for(const t of [true, false]){ if(!t && S.custom && S.custom.exp) continue;
+        try{ const R = t ? [] : typeof S.rows === 'function' ? await S.rows() : S.rows || [], src = xlFit(S, await xlLoadFile(await __mk(() => xlWrite(S, R, t)))), s = src.sheets[src.si], got = s.aoa.slice(src.hi + 1).filter(r => r.some(Boolean)).length;
+          if(src.map.some(x => x < 0) || new Set(src.map).size !== src.map.length || got !== R.filter(o => S.cols.some(c => { const v = c.out ? c.out(o) : o[c.k]; return v != null && v !== ''; })).length) out.push(k + (t ? ' فرم ' : ' داده ') + JSON.stringify(src.map) + ' ' + got + '/' + R.length); }catch(e){ out.push(k + ': ' + e.message); } } } return {n: Object.keys(XL_SPECS).length, out}; });
+    ok('همهٔ فرم‌ها و داده‌های «ورود از اکسل» دوباره خوانده می‌شوند (' + sp.n + ') ' + sp.out.slice(0, 4).join(' | '), sp.n > 10 && !sp.out.length);
+    const o = await p.evaluate(async () => { const rd = async (f, x) => XLSX.read(await f.arrayBuffer(), Object.assign({type: 'array'}, x)), A = (wb, i) => xlsPlain(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i || 0]], {header: 1, raw: false, defval: ''})), R = {};
+      const t = txParse(A(await rd(await __mk(txExport)))); R.tx = !t.err && t.rows.length === (await txRows()).length && Object.keys(t.cols).length >= 11;
+      const e = ctdEntities(), c = ctdParseRows(A(await rd(await __mk(ctdExport)))); R.ctd = !c.err && c.rows.length === e.length && c.rows.every(r => e.some(y => y.canon === r.name)); R.ctl = c.rows[0].line > 2;
+      R.ctt = ctdParseRows(A(await rd(await __mk(ctdTemplate)))).rows.length === 0;
+      const w = await rd(await __mk(xlsTemplate), {cellDates: true}), q = xlsRows(w, 'فعالیت‌ها'); R.rep = q.length === 1 && !!xlsStr(q[0], 'تاریخ') && xlsRows(w, 'موانع').length === 1;
+      const L = [{t: 'i', c: '0101', n: 'آرماتوربندی', u: 'kg', p: '1250000'}, {t: 's', c: '0102', n: 'بتن', u: 'm³', p: '9800000'}], z = await cbhXlRead(await __mk(() => cbhXlForm('نبود', L))); R.cbh = z.length === 2 && ['0101', '0102'].every(k => z.some(x => String(x.c) === k)) && z.some(x => +toEn(String(x.p)).replace(/[^\d]/g, '') === 9800000); R.cbhv = JSON.stringify(z);
+      return R; });
+    ok('فعالیت‌ها رفت و برگشت', o.tx); ok('پرونده‌ها رفت و برگشت', o.ctd && o.ctl); ok('فرم خالی پرونده‌ها ردیف ساختگی ندارد', o.ctt); ok('فرم گزارش روزانه خوانده می‌شود', o.rep); ok('جدول بها رفت و برگشت ' + o.cbhv, o.cbh);
+    await p.context().close(); };
   /* نقش از محیط خوانده می‌شود؛ پس مدیرها با هم و مهندس جدا */
-  await Promise.all([A(), B(), D()]); await C();
+  await Promise.all([A(), B(), D()]); await C(); delete process.env.NONADMIN; await F();
   await b.close(); console.log('excel: ' + n + ' بررسی، ' + bad + ' خطا'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('✗ ' + e.message.split('\n').slice(0, 4).join(' | ')); process.exit(1); });

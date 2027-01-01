@@ -185,7 +185,7 @@
       ['۱۰) بعد از بارگذاری، پیش از ذخیره فهرست دقیق تغییرات را می‌بینید و می‌توانید هر سطر را کنار بگذارید.'],
       [''], ['طبقه‌ها:']].concat(BUILDING.slice().reverse().map(f => ['   ' + f.label + (/^B|GF/.test(f.key) ? '  (' + f.key + ')' : '')]))
       .concat([[''], ['محل‌های کارکرد گزارش روزانه:']]).concat(zones.map(z => ['   ' + z]));
-    return [{name: 'فعالیت‌های اجرایی', aoa, w: defs.map(d => d.w), head: 0, text: [0]}, {name: 'راهنما', aoa: help, w: [120]}];
+    return [{name: 'فعالیت‌های اجرایی', aoa, w: defs.map(d => d.w), head: 0, text: [0], cols: defs.map(d => ({opts: d.k === 'status' ? Object.values(TX_ST) : d.k === 'owner1' || d.k === 'owner2' ? xlsOpts('engineerList') : d.k === 'side' ? xlsOpts('contractorList') : null, type: d.k === 'pct' ? 'num' : ''}))}, {name: 'راهنما', aoa: help, w: [120]}];
   });
 
   function txParse(aoa){
@@ -364,7 +364,7 @@
   async function txImport(file){
     if(!(await xlEnsure())) return;
     let aoa = [];
-    try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}); }
+    try{ const wb = XLSX.read(await file.arrayBuffer(), {type:'array'}); aoa = xlsPlain(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''})); }
     catch(e){ showDialog('err','فایل خوانده نشد','این فایل اکسل معتبری نیست.'); return; }
     const p = txParse(aoa);
     if(p.err){ showDialog('warn','ستون شناسه نیست', p.err); return; }

@@ -5,12 +5,11 @@
     const body = t.rows.map(r => r.map((v, i) => money.has(i) ? rcToman(v) : (typeof v === 'string' ? toEn(v).match(/^-?\d+(\.\d+)?$/) && !/^0\d/.test(toEn(v)) ? +toEn(v) : v : v)));
     const aoa = [[t.t], [], head].concat(body);
     if(t.sum && body.length){ const s = head.map((h, i) => money.has(i) ? body.reduce((a, r) => a + (+r[i] || 0), 0) : ''); s[0] = 'جمع'; aoa.push(s); }
-    return {name: t.t, aoa, title: 1, w: xlsWidths([head].concat(t.rows))};
+    return {name: t.t, aoa, title: 1, foot: t.sum && body.length ? 1 : 0, money: t.money, w: xlsWidths([head].concat(t.rows))};
   }
   function rcXls(m){
-    const pj = (function(){ try{ return pjCur() || {}; }catch(e){ return {}; } })();
     return xlsSave(m.title + ' - ' + toEn(todayShamsi()).replace(/\//g, '-'), [{name: 'خلاصه', w: [44, 26],
-      aoa: [[m.title], [pj.name ? 'پروژه: ' + pj.name : ''], ['تاریخ تهیه: ' + toFa(todayShamsi()) + ' · تهیه: ' + (activeUserName() || '')], [m.sub || ''], [], ['شاخص', 'مقدار']].concat(m.kpi.map(k => [k[0], k[1]]))}]
+      title: 1, sub: m.sub, aoa: [[m.title], [], ['شاخص', 'مقدار']].concat(m.kpi.map(k => [k[0], k[1]]))}]
       .concat(m.tables.map(rcSheet), {name: 'راهنما', w: [90], aoa: [['راهنما'], ['این فایل از «مرکز گزارش» سامانهٔ پروژه ساخته شده است.'], ['مبالغ به تومان و به صورت عدد هستند تا بشود جمع و فیلتر کرد.'], ['برگهٔ «خلاصه» شاخص‌های اصلی را دارد؛ هر برگهٔ دیگر یک جدول است و ردیف آخرش جمع مبالغ است.'], ['بازهٔ زمانی: ' + rcPerT()]]}));
   }
   function rcTableHtml(t){

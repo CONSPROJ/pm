@@ -218,7 +218,7 @@
     else if(kind === 'mat'){ nm = 'مصالح'; fn = 'مصالح متره'; const T = new Map();
       mqMatRows().forEach(x => { const L = (x.it.mt && x.it.mt.length) ? x.it.mt : mqDefMt(x.it.n, (mq.d.get(x.d) || {}).n) || []; L.forEach(m => { const k = m.n + '¦' + qtU(m.u); const o = T.get(k) || {n: m.n, u: qtU(m.u), q: 0}; o.q += x.q * qtNum(m.r) * (1 + qtNum(m.wp) / 100); T.set(k, o); }); });
       A = [['مصالح', 'مقدار', 'واحد']].concat(Array.from(T.values()).map(o => [o.n, +o.q.toFixed(2), o.u])); }
-    xlsSave(fn + ' - ' + xlsDay(), [{name: nm, aoa: A}]);
+    xlsSave(fn + ' - ' + xlsDay(), [{name: nm, aoa: A, head: 0, band: fn, foot: kind === 'stm' ? 1 : 0}]);
   }
   async function mqSend(btn){
     const w = mq.w.get(mq.ws); if(!w) return; const d = mq.d.get(w.d) || {};

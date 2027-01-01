@@ -522,6 +522,8 @@
     if(!box) return;
     try{ window.admSkelEnsure && admSkelEnsure(); }catch(e){}
     const hm = !!(admHome && admHome.on), c0 = admCat; if(!quiet) admHomeSet(false);
+    /* باز کردن یک پوشه از هر جا (دکمهٔ جلو و عقب مرورگر، پیوندها): صفحهٔ اول اسناد دیگر رویش نمی‌ماند */
+    if(!quiet){ const pn = document.getElementById('panelAdmin'); if(pn) pn.classList.remove('lnd-on'); }
     if(!document.getElementById('secAdm' + k) || k === 'chore' || k === 'all') k = 'statement';
     /* پوشهٔ دیگر: جست‌وجوی پوشهٔ قبلی برداشته می‌شود (عبارتِ «صورت وضعیت» در «نامه» معمولاً هیچ ردیفی نمی‌آورد) */
     if(k !== admCat){ try{ const sb = document.getElementById('admSearch'); if(sb && sb.sdClear) sb.sdClear(); }catch(e){} }

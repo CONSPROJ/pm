@@ -15,15 +15,21 @@
       const w = new Worker('lib/xls-worker.js'), wait = () => new Promise((ok, no) => { w.onmessage = e => e.data.err ? no(new Error(e.data.err)) : ok(e.data); w.onerror = e => { e.preventDefault(); no(new Error(e.message || 'worker')); }; });
       try{ await wait(); }catch(e){ w.terminate(); throw e; }
       return {add: s => w.postMessage(s), out: async () => { const p = wait(); w.postMessage('out'); return (await p).buf; }, end: () => w.terminate()};
-    }catch(e){ await xlLib(); await fvLib('xlsBook', 'lib/xls-worker.js'); return Object.assign({end(){}}, window.xlsBook(window.XLSX)); }
+    }catch(e){ await fvLib('xlsBook', 'lib/xls-worker.js'); return Object.assign({end(){}}, window.xlsBook()); }
   }
+  /* سربرگ فایل: نام پروژه، تهیه‌کننده و تاریخ */
+  function xlsMeta(){ const m = {}; try{ m.project = String((pjCur() || {}).name || ''); m.by = activeUserName() || ''; m.date = todayShamsi(); }catch(e){} return m; }
+  /* خواندن فایل‌های خودمان: سطرهای عنوان و «جمع» بالای سرستون خالی می‌شوند؛ شمارهٔ سطرها همان شمارهٔ فایل می‌ماند. فایل بی‌سربرگ دست نمی‌خورد */
+  function xlsPlain(aoa){ const full = r => (r || []).filter(v => v != null && v !== '').length, sum = r => (r || []).some(v => v === 'جمع ردیف‌های دیده‌شده'), h = aoa.slice(0, 14).findIndex(r => full(r) > 1 && !sum(r)); return h > 0 ? aoa.map((r, i) => i < h ? [] : r) : aoa; }
+  /* مقدارهای یک فهرست سایت برای ستون کشویی فرم */
+  const xlsOpts = id => { const d = document.getElementById(id); return d ? [...new Set(Array.from(d.options, o => String(o.value).trim()).filter(Boolean))].slice(0, 800) : []; };
   const xlsRun = new Set();   /* فایلی که در حال ساخته شدن است با کلیک دوباره دو بار ساخته نشود */
   async function xlsSave(name, sheets, o){
     if(!(o && o.free) && !xlOk()){ xlNo(); return false; }
     if(xlsRun.has(name)) return false; xlsRun.add(name);
     let slow = false; const mk = xlsMaker(), t = setTimeout(() => { slow = true; shrToast('فایل اکسل ساخته می‌شود؛ می‌توانید به کارتان ادامه دهید'); }, 700);
     try{
-      const L = typeof sheets === 'function' ? await sheets() : sheets, W = await mk; if(!L) return false;
+      const L = typeof sheets === 'function' ? await sheets() : sheets, W = await mk; if(!L) return false; W.add({meta: xlsMeta()});
       for await (const s of L){ W.add(s); await xlsBreath(); }
       const buf = await W.out();
       downloadBlob(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), String(name).replace(/[\\/:*?"<>|]/g, '-') + '.xlsx');

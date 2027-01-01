@@ -55,7 +55,9 @@
   const fxVis = el => !el.hidden && el.isConnected && getComputedStyle(el).display !== 'none';
   function fxPageUnset(m){ try{ pgBandOff(m); window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); moCut(m); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
   /* پنجره همان لحظهٔ ساخته شدن (پیش از اولین نقاشی، با MutationObserver) صفحه می‌شود */
+  let fxPgOff = () => {};
   window.fxPageWatch = k => { const before = new Set(Array.from(document.querySelectorAll('.modal-bg')).filter(fxVis)); let done = false, mo = null;
+    fxPgOff(); fxPgOff = () => { done = true; if(mo) mo.disconnect(); };   /* بخش بعدی که باز شد، انتظار بخش قبلی تمام است؛ وگرنه نام و خانوادهٔ آن روی این یکی می‌نشست */
     const tick = () => { if(done) return true; const m = Array.from(document.querySelectorAll('.modal-bg')).reverse().find(x => fxVis(x) && !before.has(x) && x.id !== 'profileModal' && x.id !== 'confirmModal' && x.id !== 'frcM');
       if(!m) return false; done = true; if(mo) mo.disconnect();
       m.classList.add('fx-page'); document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
@@ -65,7 +67,7 @@
       const o2 = new MutationObserver(() => { if(!m.isConnected){ o2.disconnect(); fxPageSync(); } }); o2.observe(document.body, {childList: true}); return true; };
     if(tick()) return; mo = new MutationObserver(() => { tick(); }); mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']});
     setTimeout(() => { if(!done && mo) mo.disconnect(); }, 1500); };
-  window.fxPageClose = one => { const L = one ? [one] : Array.from(document.querySelectorAll('.modal-bg.fx-page'));
+  window.fxPageClose = one => { if(!one) fxPgOff(); const L = one ? [one] : Array.from(document.querySelectorAll('.modal-bg.fx-page'));
     L.forEach(x => { if(x.classList.contains('fx-bg')) x.remove(); else { x.hidden = true; fxPageUnset(x); } }); if(L.length) fxPageSync(); };
   window.addEventListener('resize', () => document.querySelectorAll('.modal-bg.fx-page').forEach(fxPagePos));
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabBar'); if(!t || !document.querySelector('.modal-bg.fx-page')) return; window.fxPageClose(); }, true);

@@ -65,7 +65,7 @@
         cs.auto.concat(cs.man).join(' | '), c.c || '', p[0] || '', p.slice(1).join(' / '), c.w || '', c.e || '', c.a || '', c.n || '',
         T.ns || '', T.billed ? Math.round(T.billed / 10) : '', T.paid ? Math.round(T.paid / 10) : '', ctrTypeLabel(c.t || e.pty || 'ctr'), c.nid || '', c.eco || '', c.iban || '', c.bank || '', c.hol || '']; }));
     /* تلفن‌ها و شناسه‌ها متن بمانند تا صفرِ اول نیفتد */
-    return xlsSave('تماس پیمانکاران - ' + xlsDay(), [{name: 'تماس پیمانکاران', aoa, head: 0, text: [9, 10, 11, 19, 20, 21], w: [26, 26, 40, 28, 14, 26, 26, 40, 20, 15, 18, 15, 26, 30, 30, 12, 18, 18, 18, 16, 16, 30, 16, 22]}]);
+    return xlsSave('تماس پیمانکاران - ' + xlsDay(), [{name: 'تماس پیمانکاران', aoa, head: 0, band: 'پرونده‌های طرف‌های پروژه', sum: [], text: [9, 10, 11, 19, 20, 21], w: [26, 26, 40, 28, 14, 26, 26, 40, 20, 15, 18, 15, 26, 30, 30, 12, 18, 18, 18, 16, 16, 30, 16, 22]}]);
   }
   /* نوع طرف از متن اکسل (پیمانکار، مشاور، کارفرما، مالک، تأمین‌کننده) */
   function ctdTypeKey(v){ v = String(v || '').replace(/[\s‌]+/g, ''); if(!v) return '';
@@ -93,8 +93,9 @@
   function ctdTemplate(){
     const ex = {};  CTD_GUIDE.forEach(g => { ex[g[0]] = g[3]; });
     const cols = CTD_COLS.filter(c => !/دیده‌شده|شمار صورت|جمع صورت|پرداخت‌شده/.test(c));
-    return xlsSave('الگوی پرونده‌ها', [{name: 'پرونده‌ها', aoa: [cols, cols.map(c => ex[c] || '')], w: cols.map(c => Math.max(14, Math.min(40, String(ex[c] || c).length + 4)))},
-      {name: 'راهنما', w: [18, 12, 70, 30], aoa: [['ستون', 'وضعیت', 'توضیح', 'نمونه']].concat(CTD_GUIDE).concat([[], ['قاعده‌ها'], ['سطر اول باید سرتیتر باشد؛ ترتیب ستون‌ها و ستون اضافه مهم نیست.'], ['خانهٔ خالی اطلاعات قبلی را پاک نمی‌کند.'], ['پیش از ذخیره، خلاصهٔ تغییرات نشان داده می‌شود و باید تأیید کنید.'], ['سطر نمونه را پیش از بارگذاری پاک یا با اطلاعات واقعی جایگزین کنید.']])}]);
+    return xlsSave('الگوی پرونده‌ها', [{name: 'پرونده‌ها', band: 'فرم پرونده‌ها', head: 0, form: 150, aoa: [cols], text: cols.map((c, i) => /تلفن|واتساپ|شناسه|شبا|اقتصادی/.test(c) ? i : -1).filter(i => i >= 0),
+      cols: cols.map((c, i) => { const g = CTD_GUIDE.find(x => x[0] === c) || []; return {req: i === 0, opts: c === 'نوع طرف' ? ['پیمانکار', 'تأمین‌کننده', 'مشاور / تیم طراحی', 'کارفرما', 'مالک / سرمایه‌گذار'] : null, help: [g[2], g[3] && 'نمونه: ' + g[3]].filter(Boolean).join(' · ')}; }), w: cols.map(c => Math.max(14, Math.min(40, String(ex[c] || c).length + 4)))},
+      {name: 'راهنما', w: [18, 12, 70, 30], aoa: [['ستون', 'وضعیت', 'توضیح', 'نمونه']].concat(CTD_GUIDE).concat([[], ['قاعده‌ها'], ['نام ستون‌ها را عوض نکنید؛ ترتیب ستون‌ها و ستون اضافه مهم نیست.'], ['خانهٔ خالی اطلاعات قبلی را پاک نمی‌کند.'], ['پیش از ذخیره، خلاصهٔ تغییرات نشان داده می‌شود و باید تأیید کنید.']])}]);
   }
   function ctdXlHtml(ed, nAll){
     const step = (n, ic, t, d, act) => '<div class="cxg-s"><span class="cxg-n">' + toFa(n) + '</span><span class="ict cxg-i">' + ic + '</span><b>' + t + '</b><small>' + d + '</small><div class="cxg-a">' + act + '</div></div>';

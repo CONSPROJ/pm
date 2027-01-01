@@ -275,7 +275,7 @@
       wsSet.__rt = null;
       if(!x || !wsOk(x)){ if(x) shrToast('«' + x.t + '» برای این پروژه یا سمت شما روشن نیست'); k = 'tasks'; } else if(x.go){ try{ window.fxPageWatch(k); }catch(e){} x.go();
         /* صفحه‌هایی که در قاب پروفایل باز می‌شوند (مثل مرخصی) هم نوار خانواده می‌گیرند */
-        if(wsFam(k).length) [350, 1200].forEach(t => setTimeout(() => { const pm = document.getElementById('profileModal'); if(pm && !pm.hidden && pm.classList.contains('pg-mode') && !pm.querySelector('.modal > .ws-fam')) window.wsFamPut(pm, k); }, t));
+        const fmN = wsSet.__fm = (wsSet.__fm || 0) + 1; if(wsFam(k).length) [350, 1200].forEach(t => setTimeout(() => { if(wsSet.__fm !== fmN) return; const pm = document.getElementById('profileModal'); if(pm && !pm.hidden && pm.classList.contains('pg-mode') && !pm.querySelector('.modal > .ws-fam, .pg-bh .hub-sg')){ window.wsFamPut(pm, k); pgBandFam(pm, k); } }, t));
         return; } }
     const was = ws.cur; ws.cur = k;
     const panel = document.getElementById('panelTasks'), host = document.getElementById('wsHost'), ctd = document.getElementById('wsCtd');

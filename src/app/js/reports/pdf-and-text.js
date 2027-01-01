@@ -798,7 +798,6 @@
       n++;
       acts.push([n, m.date, m.project || '', g.engineer || '', r.c || '', r.k || '', r.o, r.s, r.o + r.s, r.z || '', r.z2 || '', r.a || '']);
     }));
-    acts.push([]);
     acts.push(['', '', '', '', 'جمع کل', '', m.tO, m.tS, m.tO + m.tS, '', '', '']);
     const iss = [['ردیف','تاریخ','گزارش‌دهنده','شرح مانع','محل مشکل','پیمانکار مربوطه']];
     m.issues.forEach((i,k) => iss.push([k+1, m.date, i.eng || '', i.text, i.zone || '', i.who || '']));
