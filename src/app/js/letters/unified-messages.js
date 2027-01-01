@@ -93,6 +93,7 @@
     setTimeout(() => umIbEnter(tab, openId), 0);
   }
   window.umOpenIb = umOpenIb;
+  document.getElementById('chatModal').addEventListener('click', e => { if(e.target.id === 'chatModal' || e.target.closest('#msgX')) e.currentTarget.hidden = true; });
   /* «گفت‌وگو دربارهٔ این سند» از هر کارت: گفت‌وگوی خود همان سند باز می‌شود (همان نظرهای زیرش)؛ مورد دریافتی با پیام به کسی فرستاده می‌شود */
   window.umDiscuss = (k, id, t) => { if(k === 'ib') window.chtSendRef([{k, id: String(id), t: t || umLive(k, String(id))}], ''); else openMessages(itmKey(k, String(id))); };
   function umDiscussHtml(kind, r){ const id = pick(r,AD.id); return id ? '<button type="button" class="um-disc" data-umdisc="' + esc(kind + '|' + id) + '">' + icon('chat-circle') + 'گفت‌وگو دربارهٔ این سند</button>' : ''; }
