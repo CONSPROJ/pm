@@ -173,9 +173,9 @@
   }
   function prListHtml(){
     const q = prcState.q, f = prcState.f;
-    let reqs = prcState.list.filter(r => prMatch(r, q));
     const fItem = (r, it) => f === 'all' ? true : f === 'open' ? prIsOpen(it) : f === 'hot' ? prHot(r, it) : f === 'bought' ? prBought(it) : true;
-    reqs = reqs.filter(r => r.items.some(it => fItem(r, it)));
+    const X = fltMore('prc', prcState.x || (prcState.x = {}), prcState.list.filter(r => prMatch(r, q) && r.items.some(it => fItem(r, it))), [['st', 'مرحلهٔ خرید', r => r.items.map(it => it.st)], ['unit', 'واحد درخواست‌کننده', r => r.unit], ['req', 'مسئول درخواست', r => r.requester], ['cc', 'مرکز هزینه', r => r.items.map(it => it.cc)]], () => prcRender());
+    const reqs = X.rows;
     /* بازها اول، بعد قدیمی‌ترین تاریخ */
     const openN = r => r.items.filter(prIsOpen).length;
     reqs.sort((a, b) => (openN(b) > 0) - (openN(a) > 0) || String(dayKey(a.date)).localeCompare(String(dayKey(b.date))));
@@ -185,7 +185,7 @@
     const oldest = openReqs.reduce((m, r) => { let d = 0; try{ d = daysSince(r.date) || 0; }catch(e){} return Math.max(m, d); }, 0);
     return '<div class="prl wh-in">'
       + sumBar([[toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل'], oldest && [toFa(oldest) + ' روز', 'از قدیمی‌ترین درخواست باز', '', oldest > 7 ? 'warn' : '']], {sw: 1})
-      + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label></div>'
+      + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label>' + X.html + '</div>'
       + (reqs.length ? reqs.map(r => {
           /* با جست‌وجو فقط اقلامی که خودشان می‌خورند، مگر کد یا سربرگ برگه خورده باشد */
           const head = prMatch({code: r.code, unit: r.unit, requester: r.requester, by: r.by, note: r.note, items: []}, q);

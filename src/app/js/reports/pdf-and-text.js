@@ -126,7 +126,7 @@
     if(e.target.id === 'hrState' || e.target.id === 'hrDoc'){
       if(e.target.id === 'hrState') hrState = e.target.value;
       else hrDoc = e.target.value;
-      markDrawer('hrFilterDrawer', (hrState ? 1 : 0) + (hrDoc ? 1 : 0));
+      ufSoon();
       hrFocus();
       return;
     }
@@ -137,14 +137,14 @@
     { const ch = e.target.closest('[data-hrchip]');
       if(ch){ hrState = ch.dataset.hrchip; const s1 = document.getElementById('hrState'); if(s1) s1.value = hrState;
         document.querySelectorAll('#panelView [data-hrchip]').forEach(x => x.classList.toggle('on', x.dataset.hrchip === hrState));
-        markDrawer('hrFilterDrawer', (hrState ? 1 : 0) + (hrDoc ? 1 : 0)); hrFocus(); return true; } }
+        ufSoon(); hrFocus(); return true; } }
     if(e.target.closest('#hrReset')){
       hrQuery = ''; hrState = ''; hrDoc = '';
       const inp0 = document.querySelector('#hrSearchDrawer .sd-in');
       if(inp0){ inp0.value = ''; const c0 = inp0.parentElement.querySelector('.sd-clear'); if(c0) c0.hidden = true; }
-      markDrawer('hrFilterDrawer', 0);
+      ufSoon();
       const sd = document.getElementById('hrSearchDrawer');
-      if(sd){ sd.classList.remove('active'); const n0 = sd.querySelector('.fd-n'); if(n0) n0.textContent = ''; }
+      if(sd)sd.classList.remove('active');
       const s1 = document.getElementById('hrState'); if(s1) s1.value = '';
       const s2 = document.getElementById('hrDoc');   if(s2) s2.value = '';
       hrFocus();
@@ -268,7 +268,7 @@
   });
 
   buildPersonCombo('comboEngName', 'engineerName');
-  buildPersonCombo('comboTaskWho', 'taskWho', () => { taskFocusWho = ''; loadTasks(); });
+  buildPersonCombo('comboTaskWho', 'taskWho', () => { taskFocusWho = ''; loadTasks(); }, () => { const M = taskWhoN(); return allPeopleNames().filter(n => M.has(nameKey(n))).sort((a, b) => M.get(nameKey(b)) - M.get(nameKey(a))); }, n => taskWhoN().get(nameKey(n)) || 0);
   document.getElementById('loadTasks').addEventListener('click', loadTasks);
   document.getElementById('taskWho').addEventListener('change', () => {
     if(!tasksAll.length) return;

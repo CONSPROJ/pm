@@ -1,13 +1,14 @@
   /* ====== فعالیت‌ها: فهرست یکدست ======
      یک قاب برای همهٔ کارها (اجرایی و دفتر فنی) با ستون‌های ثابت: فعالیت، مسئول و پیمانکار، پیشرفت، وضعیت، موعد. ظاهر: css/706-task-list.css
      هر ردیف کارت همان کار را باز می‌کند؛ وضعیت از روی نشان همان ردیف عوض می‌شود. ستون کناری (رایانه) فهرست را به یک مسئول، پیمانکار یا طبقه محدود می‌کند.
-     taskView: دسته‌بندی ردیف‌ها (موعد، مسئول، پیمانکار، طبقه)؛ روی همین دستگاه می‌ماند و مدیر می‌تواند آن را پیش‌فرض همه کند (docs/view-default.js). */
-  const AK_GRP = [['due', 'به ترتیب موعد'], ['own', 'به تفکیک مسئول'], ['ctr', 'به تفکیک پیمانکار'], ['flr', 'به تفکیک طبقه']];
-  const akGrpOk = v => AK_GRP.some(x => x[0] === v);
-  let taskView = 'due';
-  try{ const v = localStorage.getItem(pjLs('taskView')); if(akGrpOk(v)) taskView = v; }catch(e){}
-  const AK = {tab: '', side: 'own', sel: null, n: 80, all: false, open: new Set()};
-  const AK_NO = 'بدون مسئول';
+     دسته‌بندی، دستهٔ دوم و ترتیب: منوی «نمایش» (همان منوی اسناد، docs/list-view-menu.js). taskView گروه است و AKV بقیه؛ روی همین دستگاه می‌ماند و مدیر می‌تواند آن را پیش‌فرض همه کند (docs/view-default.js). */
+  const AK_GRP = [['due', 'موعد'], ['st', 'وضعیت'], ['own', 'مسئول'], ['ctr', 'پیمانکار'], ['flr', 'طبقه'], ['cat', 'رشته'], ['kind', 'نوع کار'], ['none', 'بدون گروه']];
+  const AK_SORT = [['due', 'موعد'], ['start', 'تاریخ ابلاغ'], ['title', 'عنوان'], ['own', 'مسئول'], ['ctr', 'پیمانکار'], ['pct', 'پیشرفت']];
+  const akGrpOk = v => AK_GRP.some(x => x[0] === v), akSortOk = v => /^[a-z]+-(asc|desc)$/.test(v) && AK_SORT.some(x => x[0] === v.split('-')[0]);
+  let taskView = 'due'; const AKV = {sub: 'none', sort: 'due-asc'};
+  try{ const g = localStorage.getItem(pjLs('taskView')), b = localStorage.getItem(pjLs('taskSub')), o = localStorage.getItem(pjLs('taskSort')); if(akGrpOk(g)) taskView = g; if(akGrpOk(b) && b !== taskView) AKV.sub = b; if(akSortOk(o)) AKV.sort = o; }catch(e){}
+  const AK = {tab: '', side: 'own', sel: null, n: 80, all: false, open: new Set(), shut: new Set()};
+  const AK_NO = 'بدون مسئول', AK_NOC = 'بدون رشته';
   const akRows = new Map();   // کلید ردیف ← دادهٔ آن
   const akSame = (a, b) => nameKey(a) === nameKey(b);
   const akTxt = (r, k) => String(pick(r, k) || '').trim();
@@ -39,7 +40,9 @@
   const akBlk = r => r.__adm || isNoteSide(r) ? '' : [blockersOf(r).join('، '), taskBlockText(r)].filter(Boolean).join('، ') || ckT(() => (tbOf(pick(r, T.id)).find(x => x.open) || {}).text, '') || '';
   const akInfo = r => { const st = taskStatus(r), done = akDone(r), d = akDue(r, st); return {r, st, done, d, late: !done && d.c === 'bad', wk: !done && d.d != null && d.d <= 0 && d.d >= -7, blk: done ? '' : akBlk(r)}; };
   const akFlr = r => { const k = taskFloorKeys(r); return k.length === 1 ? k[0] : TK_ALL_FLR; };
-  const AK_KEY = {own: x => akOwn(x.r), ctr: x => { const c = akCtr(x.r); return c.length ? c : [TK_NO_CTR]; }, flr: x => [akFlr(x.r)]};
+  const akStK = x => needsApproval(x.r) ? 'wait' : x.st.cls;
+  const akKindT = r => r.__admKind === 'prc' ? 'درخواست خرید' : r.__adm ? KIND_LABEL[r.__admKind] || 'دفتر فنی' : /^(alert|chore)$/.test(akKind(r)) ? akTxt(r, T.side) : 'کار کارگاه';
+  const AK_KEY = {due: x => [x.done ? 'done' : AK_DUE.find(y => y[2](x))[0]], st: x => [akStK(x)], cat: x => [(x.r.__adm ? '' : akTxt(x.r, T.cat)) || AK_NOC], kind: x => [akKindT(x.r)], own: x => akOwn(x.r), ctr: x => { const c = akCtr(x.r); return c.length ? c : [TK_NO_CTR]; }, flr: x => [akFlr(x.r)]};
   const akHas = (x, t, k) => AK_KEY[t](x).some(y => y === k || akSame(y, k));
   const akT = v => { const d = v ? faToDate(normDate(v) || v) : null; return d ? d.getTime() : Infinity; };
 
@@ -82,15 +85,19 @@
 
   /* ---- گروه‌ها ---- */
   const AK_DUE = [['late', 'گذشته از موعد', x => x.late], ['wk', 'این هفته', x => x.wk], ['next', 'بعد از این هفته', x => x.d.d != null && x.d.d < -7], ['out', 'نزد کارفرما، پیمانکار یا مشاور', x => x.d.out], ['no', 'بدون موعد', () => true]];
-  function akGroups(L){
-    const G = new Map(), put = (k, t, x) => { if(!G.has(k)) G.set(k, {k, t, L: []}); G.get(k).L.push(x); };
-    const op = L.filter(x => !x.done), dn = L.filter(x => x.done), dt = x => akT(x.r['تاریخ تکمیل'] || x.r.__doneDate || pick(x.r, T.due));
-    op.sort((a, b) => akT(pick(a.r, T.due)) - akT(pick(b.r, T.due)) || akT(pick(a.r, T.start)) - akT(pick(b.r, T.start)) || akTxt(a.r, T.title).localeCompare(akTxt(b.r, T.title), 'fa') || 0);
-    dn.sort((a, b) => { const x = dt(a), y = dt(b); return x === y ? 0 : x === Infinity ? 1 : y === Infinity ? -1 : y - x; });
-    if(taskView === 'due' || !op.length){ AK_DUE.forEach(([k, t]) => G.set(k, {k, t, L: []})); op.forEach(x => G.get(AK_DUE.find(y => y[2](x))[0]).L.push(x)); dn.forEach(x => put('done', 'تمام‌شده', x)); return [...G.values()].filter(g => g.L.length); }
-    op.concat(dn).forEach(x => { const k = AK_KEY[taskView](x)[0]; put(k, k, x); });
-    const ord = taskFloorOrder(), no = k => k === AK_NO || k === TK_NO_CTR;
-    return [...G.values()].sort((a, b) => taskView === 'flr' ? ord(a.k) - ord(b.k) : no(a.k) - no(b.k) || b.L.length - a.L.length || a.k.localeCompare(b.k, 'fa')); }
+  /* نام، رنگ و نشان هر گروه؛ همان سرگروه فهرست اسناد (.dqg) */
+  const AK_DT = {late: 'r', wk: 'p', next: 'i', out: 'c', no: 'n', done: 'g'}, AK_STG = [['doing', 'در حال اجرا', 'i'], ['todo', 'انجام نشده', 'p'], ['none', 'بدون وضعیت', 'n'], ['wait', 'منتظر تأیید', 'c'], ['done', 'انجام شده', 'g']];
+  const akNone = k => k === AK_NO || k === AK_NOC || k === TK_NO_CTR;
+  function akGMeta(t, k){ if(t === 'due') return k === 'done' ? {t: 'تمام‌شده', c: 'g'} : {t: AK_DUE.find(x => x[0] === k)[1], c: AK_DT[k]}; if(t === 'st'){ const S = AK_STG.find(x => x[0] === k) || AK_STG[2]; return {t: S[1], c: S[2]}; }
+    return {t: k, c: akNone(k) ? 'n' : 'i', av: (t === 'own' || t === 'ctr') && !akNone(k) ? k : ''}; }
+  /* ردیف‌ها به ترتیب انتخابی؛ بی‌مقدارها همیشه آخر. تمام‌شده‌ها ته فهرست و تازه‌ترین اول */
+  function akSorted(L){ const [f, d] = AKV.sort.split('-'), w = d === 'desc' ? -1 : 1, V = {due: x => akT(pick(x.r, T.due)), start: x => akT(pick(x.r, T.start)), title: x => akTxt(x.r, T.title), own: x => { const k = akOwn(x.r)[0]; return k === AK_NO ? '' : dqlShort(k); }, ctr: x => { const k = akCtr(x.r)[0]; return k ? dqlShort(k) : ''; }, pct: x => x.r.__adm ? Infinity : x.done ? 100 : ckT(() => tkPctNow(x.r, String(pick(x.r, T.id) || '')), 0) || 0};
+    const by = (v, w) => (a, b) => { const x = v(a), y = v(b), ex = x === '' || x === Infinity, ey = y === '' || y === Infinity; return ex || ey ? ex - ey : w * (typeof x === 'string' ? x.localeCompare(y, 'fa') : x - y); }, c1 = by(V[f], w), c2 = by(V.due, 1), c3 = by(V.start, 1), c4 = by(V.title, 1), all = (a, b) => c1(a, b) || c2(a, b) || c3(a, b) || c4(a, b);
+    const dt = by(x => akT(x.r['تاریخ تکمیل'] || x.r.__doneDate || pick(x.r, T.due)), -1); return L.filter(x => !x.done).sort(all).concat(L.filter(x => x.done).sort(f === 'due' ? dt : all)); }
+  function akSplit(t, L){ const G = new Map(); L.forEach(x => { const k0 = AK_KEY[t](x)[0], n = t === 'own' || t === 'ctr' ? nameKey(k0) : k0; if(!G.has(n)) G.set(n, Object.assign({k: k0, L: []}, akGMeta(t, k0))); G.get(n).L.push(x); });
+    const ord = taskFloorOrder(), fx = t === 'due' ? AK_DUE.map(x => x[0]).concat('done') : AK_STG.map(x => x[0]);
+    return [...G.values()].sort((a, b) => t === 'due' || t === 'st' ? fx.indexOf(a.k) - fx.indexOf(b.k) : t === 'flr' ? ord(a.k) - ord(b.k) : akNone(a.k) - akNone(b.k) || b.L.length - a.L.length || a.k.localeCompare(b.k, 'fa')); }
+  const akGroups = L => taskView === 'none' ? (L.length ? [{k: 'all', t: '', L: akSorted(L)}] : []) : akSplit(taskView, akSorted(L));
 
   /* ---- ستون کناری: بار کار هر مسئول، پیمانکار یا طبقه ---- */
   function akSideHtml(X){
@@ -103,31 +110,35 @@
 
   /* ---- ساخت صفحه ---- */
   const akShell = () => '<div id="taskFocusSlot"></div><div id="akPend"></div><div class="sec-2 ak-2"><div class="sec-m"><nav class="sec-tb" id="akTabs" data-ft="1" aria-label="وضعیت"></nav><div class="sec-bx ak-bx" data-ftb="1"><div class="ak-q"><div id="taskFiltersHost"></div><div class="ak-vb" id="tkViewBar">'
-    + '<select id="akGrp" aria-label="دسته‌بندی ردیف‌ها" title="دسته‌بندی ردیف‌ها">' + AK_GRP.map(([k, t]) => '<option value="' + k + '">' + t + '</option>').join('') + '</select><button type="button" class="ak-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام">' + icon('calendar-blank') + '<span>سه هفتهٔ آینده</span></button>'
+    + '<button type="button" id="akViewBtn" class="adm-tbtn" aria-expanded="false" aria-label="نمایش: گروه‌بندی، دستهٔ دوم و ترتیب" title="نمایش">' + icon('squares-four') + '</button><button type="button" class="ak-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام">' + icon('calendar-blank') + '<span>سه هفتهٔ آینده</span></button>'
     /* کارهای فرعی در گروه پنهان؛ موتور نوار فرمان (ui/command-bar.js) همان «⋯» همه‌جا را می‌سازد */
-    + '<div class="tk-tba" aria-label="ابزارهای بیشتر"><button type="button" class="ak-m1" data-akgp="1">' + icon('rows') + '<span>دسته‌بندی ردیف‌ها</span></button><button type="button" class="ak-m1" data-laopen="1">' + icon('calendar-blank') + '<span>سه هفتهٔ آینده</span></button>' + (isAdminUser() ? '<button type="button" data-vdsave="tasks" title="نمای فعلی فعالیت‌ها و برنامهٔ اجرا برای همه پیش‌فرض شود">' + VD_PIN + '<span>پیش‌فرض همه</span></button>' : '') + (can('task.export') ? '<button type="button" data-tkpdf="1" title="چاپ یا PDF همین فهرست با فیلترهای فعلی">' + TX_I.down + '<span>PDF فهرست فعلی</span></button>' : '')
+    + '<div class="tk-tba" aria-label="ابزارهای بیشتر"><button type="button" class="ak-m1" data-laopen="1">' + icon('calendar-blank') + '<span>سه هفتهٔ آینده</span></button>' + (can('task.export') ? '<button type="button" data-tkpdf="1" title="چاپ یا PDF همین فهرست با فیلترهای فعلی">' + TX_I.down + '<span>PDF فهرست فعلی</span></button>' : '')
       + (txCanBulk() ? '<button type="button" data-txxl="out" title="دانلود فعالیت‌های اجرایی برای اصلاح طبقه و محل">' + TX_I.down + '<span>دانلود اکسل فعالیت‌های اجرایی</span></button><button type="button" data-txxl="in" title="بارگذاری فایل اصلاح‌شده">' + TX_I.up + '<span>بارگذاری اکسل اصلاح‌شده</span></button>' : '') + '</div>'
-    + '</div></div><div id="akSel" hidden></div><div class="ak-h" aria-hidden="true"><span>فعالیت</span><span>مسئول و پیمانکار</span><span>پیشرفت</span><span>وضعیت</span><span>موعد</span></div><div id="taskInner"></div></div></div><aside class="ak-sd" id="akSide" aria-label="بار کار"></aside></div>';
+    + '</div></div><div id="akvBox" class="dvm" role="group" aria-label="نمایش فهرست"></div><div id="akSel" hidden></div><div class="ak-h" aria-hidden="true"><span>فعالیت</span><span>مسئول و پیمانکار</span><span>پیشرفت</span><span>وضعیت</span><span>موعد</span></div><div id="taskInner"></div></div></div><aside class="ak-sd" id="akSide" aria-label="بار کار"></aside></div>';
 
   /* فقط فهرست و ستون کناری؛ داده همان آخرین نتیجهٔ فیلترهاست */
   function akPaint(){
     const inner = document.getElementById('taskInner'); if(!inner || !lastTasks) return;
     const X = lastTasks.list.filter(akMay).map(akInfo), fs = elVal('fTaskStatus'); if(fs && fs !== 'done' && AK.tab === 'd') AK.tab = '';
+    const fk = [AK.tab, qTask, fs, tasksAll.length].join('|'); if(fk !== akPaint.fk || tasksAll !== akPaint.fl){ akPaint.fk = fk; akPaint.fl = tasksAll; taskFilters.refresh(); }
     const S = AK.sel ? X.filter(x => akHas(x, AK.sel.t, AK.sel.k)) : X, op = S.filter(x => !x.done), n = f => op.filter(f).length, w = n(x => needsApproval(x.r)), dn = S.length - op.length;
     const cur = fs === 'done' ? 'd' : AK.tab === 'w' && !w ? '' : AK.tab, F = {late: x => x.late, wk: x => x.wk, b: x => !!x.blk, w: x => needsApproval(x.r)};
     uiPaint(document.getElementById('akTabs'), secBtns([['', 'همهٔ باز', op.length], ['late', 'گذشته از موعد', n(F.late), 'bad'], ['wk', 'این هفته', n(F.wk), 'warn'], ['b', 'مانع‌دار', n(F.b), 'bad']].concat(w ? [['w', 'منتظر تأیید', w, 'warn']] : [], [['d', 'تمام‌شده', dn]]), 'aktab', cur));
     /* هنگام جست‌وجو تمام‌شده‌ها هم ته فهرست می‌آیند تا نتیجه‌ای پنهان نماند */
     const V = cur === 'd' ? S.filter(x => x.done) : F[cur] ? op.filter(F[cur]) : qTask ? S : op, PH = akPhotos(), seen = new Map(); let left = AK.n, h = '';
-    akRows.clear(); const G = akGroups(V); lastTasks.shown = G.reduce((a, g) => a.concat(g.L.map(x => x.r)), []);
-    G.forEach(g => { if(left <= 0) return; const L = g.L.slice(0, left); left -= L.length;
-      h += '<section class="ak-g" data-akg="' + esc(g.k) + '">' + (G.length > 1 || g.k !== 'done' ? '<h4 class="' + (g.k === 'late' ? 'bad' : '') + '">' + esc(toFa(g.t)) + ' <em>' + toFa(g.L.length) + '</em></h4>' : '')
-        + L.map(x => { const r = x.r, k0 = (r.__admKind || 't') + ':' + (pick(r, T.id) || r.__admId || akTxt(r, T.title)) + (r.__rv ? ':' + (r.__rvName || '') : ''), i = seen.get(k0) || 0, key = i ? k0 + ':' + i : k0; seen.set(k0, i + 1); akRows.set(key, r); return akRow(x, key, PH); }).join('') + '</section>'; });
-    if(V.length > AK.n) h += '<button type="button" class="ak-more" data-akmore="1">نمایش ' + toFa(Math.min(80, V.length - AK.n)) + ' مورد بعد</button>';
+    akRows.clear(); const G = akGroups(V), rows = L => L.map(x => { const r = x.r, k0 = (r.__admKind || 't') + ':' + (pick(r, T.id) || r.__admId || akTxt(r, T.title)) + (r.__rv ? ':' + (r.__rvName || '') : ''), i = seen.get(k0) || 0, key = i ? k0 + ':' + i : k0; seen.set(k0, i + 1); akRows.set(key, r); return akRow(x, key, PH); }).join('');
+    /* هر گروه با سرگروه خودش؛ گروه بسته جایی از سهم ردیف‌ها نمی‌گیرد. rest: ردیف‌هایی که هنوز نیامده‌اند */
+    let rest = 0; const take = L => { const t = L.slice(0, Math.max(0, left)); left -= t.length; rest += L.length - t.length; return rows(t); };
+    const head = (g, key, op, sub) => '<button type="button" class="dqg-h" data-akgo="' + esc(key) + '" aria-expanded="' + op + '">' + (g.av ? dqlPic(g.av, 's') : '') + '<span class="g-tx"><b>' + esc(toFa(g.t)) + '</b></span><span class="gn">' + toFa(g.L.length) + ' کار</span>' + ((n => n && g.k !== 'late' ? '<span class="gc">' + toFa(n) + ' گذشته از موعد</span>' : '')(g.L.filter(x => x.late).length)) + '<span class="grp-ar" aria-hidden="true">' + icon('caret-down') + '</span></button>';
+    const sec = (g, pk, sub) => { const key = taskView + '|' + pk + g.k, op = !!qTask || !AK.shut.has(key); if(op && left <= 0){ rest += g.L.length; return ''; } const B = op ? !sub && AKV.sub !== 'none' ? akSplit(AKV.sub, g.L).map(x => sec(x, g.k + '|', 1)).join('') : take(g.L) : '';
+      return '<section class="ak-g dqg' + (sub ? ' dqg-s' : '') + ' dqt-' + (g.c || 'i') + (op ? ' open' : '') + '" data-ak' + (sub ? 's' : 'g') + '="' + esc(g.k) + '">' + (g.t && (sub || G.length > 1 || g.k !== 'done') ? head(g, key, op, sub) : '') + B + '</section>'; };
+    lastTasks.shown = G.reduce((a, g) => a.concat(g.L.map(x => x.r)), []); h = G.map(g => sec(g, '', 0)).join('');
+    if(rest) h += '<button type="button" class="ak-more" data-akmore="1">نمایش ' + toFa(Math.min(80, rest)) + ' مورد بعد</button>';
     const nar = qTask || taskFilters.any() || AK.sel || elVal('taskWho');
     if(!V.length) h = secNone('tasks') + '<b>' + (nar ? 'موردی پیدا نشد' : {late: 'هیچ کاری از موعد نگذشته', wk: 'برای این هفته موعدی نیست', b: 'کاری پشت مانع نمانده', d: 'هنوز کاری تمام نشده'}[cur] || 'کار بازی نمانده') + '</b><small>' + (nar ? 'نام دیگری بنویسید یا فیلترها را بردارید.' : cur ? 'بقیهٔ کارها در «همهٔ باز» است.' : canAddTask() ? 'با «فعالیت تازه» کار بعدی را ابلاغ کنید.' : 'کار تازه‌ای که ابلاغ شود همین‌جا می‌آید.') + '</small></div>';
     uiPaint(inner, h); fxImgFill(inner); inner.closest('.ak-bx').classList.toggle('mt', !V.length);
     const sl = document.getElementById('akSel'), sh = akSelHtml(); uiPaint(sl, sh); sl.hidden = !sh;
-    uiPaint(document.getElementById('akSide'), akSideHtml(X)); const gs = document.getElementById('akGrp'); if(gs && gs.value !== taskView){ gs.value = taskView; gs.dispatchEvent(new Event('change', {bubbles: true})); }
+    uiPaint(document.getElementById('akSide'), akSideHtml(X)); akvPaint();
   }
   function renderTasks(list, who){
     const box = document.getElementById('taskView'), keep = keepFocusIn(TASK_BARS); let host = document.getElementById('taskFiltersHost');
@@ -155,11 +166,20 @@
       const it = akItem(pop, c, AK_ST[c], ST[c].label, c === cur, taskActionClick); it.dataset.st = c;
       if(adm) Object.assign(it.dataset, {admset: adm, admkind: b.dataset.admkind, amount: b.dataset.amount || ''}, b.dataset.rvperson ? {rvperson: b.dataset.rvperson} : {}); else it.dataset.tset = b.dataset.tpick;
     })); }
-  const akRegroup = v => { taskView = v; try{ localStorage.setItem(pjLs('taskView'), v); }catch(e){} akPaint(); };
+  /* ---- منوی «نمایش» ---- */
+  const akvBase = () => { const v = (vdAll.tasks && vdAll.tasks.v) || {}, grp = akGrpOk(v.view) ? v.view : 'due', sub = akGrpOk(v.sub) && v.sub !== grp ? v.sub : 'none'; return {grp, sub, sort: akSortOk(v.sort) ? v.sort : 'due-asc'}; };
+  const akvNow = () => ({grp: taskView, sub: taskView === 'none' ? 'none' : AKV.sub, sort: AKV.sort});
+  function akvPut(d){ taskView = d.grp; AKV.sub = d.sub === d.grp || d.grp === 'none' ? 'none' : d.sub; AKV.sort = d.sort; try{ localStorage.setItem(pjLs('taskView'), taskView); localStorage.setItem(pjLs('taskSub'), AKV.sub); localStorage.setItem(pjLs('taskSort'), AKV.sort); }catch(e){} }
+  const akDirTxt = (f, d) => f === 'due' ? (d === 'asc' ? 'نزدیک‌ترین اول' : 'دورترین اول') : f === 'start' ? (d === 'asc' ? 'قدیم به جدید' : 'جدید به قدیم') : f === 'pct' ? (d === 'asc' ? 'کم به زیاد' : 'زیاد به کم') : d === 'asc' ? 'الف تا ی' : 'ی تا الف';
+  const akvSay = d => { const [f, w] = d.sort.split('-'); return (d.grp === 'none' ? 'یک فهرست پیوسته' : 'به تفکیک ' + dvmNm(AK_GRP, d.grp) + (d.sub === 'none' ? '' : '، داخل هر گروه ' + dvmNm(AK_GRP, d.sub))) + '، به ترتیب ' + dvmNm(AK_SORT, f) + ' (' + akDirTxt(f, w) + ')'; };
+  function akvPaint(){ const bx = document.getElementById('akvBox'); if(!bx) return; const n = akvNow(), b = akvBase(), [f, d] = n.sort.split('-');
+    uiPaint(bx, dvmHtml({k: 'tasks', G: AK_GRP, g: n.grp, B: n.grp === 'none' ? null : AK_GRP, s: n.sub, S: AK_SORT, f, d, dt: akDirTxt(f, d), say: akvSay(n), base: n.grp === b.grp && n.sub === b.sub && n.sort === b.sort, saved: !!vdAll.tasks})); }
+  function akvSet(key, v){ const n = akvNow(), [f, d] = n.sort.split('-'); if(key === 'grp') n.grp = v; else if(key === 'sub') n.sub = v; else if(key === 'sort') n.sort = v + '-' + (v === f ? d : v === 'start' || v === 'pct' ? 'desc' : 'asc'); else if(key === 'dir') n.sort = f + '-' + v; akvPut(key === 'reset' ? akvBase() : n); AK.n = 80; AK.shut.clear(); akPaint(); const bx = document.getElementById('akvBox'); if(bx.classList.contains('pop')) dvmPop('akViewBtn', true); }
   document.getElementById('taskView').addEventListener('click', e => {
     const q = s => e.target.closest(s); let b;
     if((b = q('.ak-i [data-tpick], .ak-i [data-admpick]'))){ e.stopImmediatePropagation(); akStatus(b); return; }
-    if((b = q('[data-akgp]'))){ setTimeout(() => window.cbPop(b, 'دسته‌بندی ردیف‌ها', pop => AK_GRP.forEach(([k, t]) => akItem(pop, '', {due: 'calendar-blank', own: 'user', ctr: 'hard-hat', flr: 'floors'}[k], t, k === taskView, () => akRegroup(k)))), 30); return; }
+    if((b = q('#akvBox [data-dvm]'))){ const [k, v] = b.dataset.dvm.split(':'); akvSet(k, v); return; }
+    if((b = q('[data-akgo]'))){ const k = b.dataset.akgo; if(!AK.shut.delete(k)) AK.shut.add(k); akPaint(); return; }
     if((b = q('[data-aktab]'))){ AK.tab = b.dataset.aktab; AK.n = 80; const f = document.getElementById('fTaskStatus'); if(f && f.value){ f.value = ''; f.dispatchEvent(new Event('change', {bubbles: true})); } akPaint(); return; }
     if((b = q('[data-akside]'))){ AK.side = b.dataset.akside; AK.all = false; akPaint(); return; }
     if((b = q('[data-akwho]'))){ const k = b.dataset.akwho; AK.sel = AK.sel && AK.sel.t === AK.side && akSame(AK.sel.k, k) ? null : {t: AK.side, k}; AK.n = 80; akPaint(); return; }
@@ -167,7 +187,6 @@
     if((b = q('.ak-r')) && !q('button, a, input, .ak-in')) akGo(b.parentElement.dataset.ak);
   }, true);
   document.getElementById('taskView').addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ak-r')){ e.preventDefault(); akGo(e.target.parentElement.dataset.ak); } });
-  document.addEventListener('change', e => { if(e.target.id === 'akGrp' && e.target.value !== taskView) akRegroup(e.target.value); });
   /* فهرست از جای دیگر روی یک نفر باز می‌شود (پروفایل، اعلان ابلاغ عمومی) */
   const akReset = () => { AK.sel = null; AK.tab = ''; AK.n = 80; };
 

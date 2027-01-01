@@ -59,8 +59,8 @@
     const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const fls = BUILDING.map(f => f.key);
     m.querySelector('.la-tools').innerHTML = '<label class="la-q">' + icon('magnifying-glass') + '<input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
-      + '<select data-laside><option value="">همهٔ انواع کار</option>' + sides.map(s => '<option' + (LA.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>'
-      + '<select data-lafl><option value="">همهٔ طبقات</option>' + fls.map(k => '<option value="' + esc(k) + '"' + (LA.fl === k ? ' selected' : '') + '>' + esc(floorLabel(k)) + '</option>').join('') + '</select>';
+      + fltSel('data-laside', 'پیمانکار یا طرف', sides.map(s => [s]), LA.side)
+      + fltSel('data-lafl', 'طبقه', fls.map(k => [k, floorLabel(k)]), LA.fl);
     const by = [[], [], [], []]; L.forEach(x => by[x.wk].push(x));
     secStrip('laTabs', [['', 'همه', A.length], ['bad', 'با مانع یا نقشهٔ تأییدنشده', nOf('bad'), 'bad'], ['warn', 'نیرو نامعلوم', nOf('warn'), 'warn'], ['ok', 'آماده', nOf('ok')]], 'lalv', LA.lv || '');
     m.querySelector('.la-board').innerHTML = LA_COLS.map(([t, k], i) => '<section class="la-col c-' + k + '"><header><b>' + t + '</b><small>' + (laWeekRange(i) || 'موعد گذشته و هنوز باز') + '</small><em>' + toFa(by[i].length) + '</em></header><div class="la-list">'

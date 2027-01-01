@@ -9,7 +9,7 @@
       const k = r.__admKind;
       v = k === 'statement' ? pick(ar,AD.sParty) : k === 'contract' ? pick(ar,AD.cParty)
         : k === 'letter' ? pick(ar,AD.lParty) : k === 'design' ? pick(ar,AD.dParty) : '';
-    }else{
+    }else if(r.__admKind !== 'prc'){
       const sd = String(pick(r,T.side) || '').trim();
       if(sd && ADM_SIDES.indexOf(sd) === -1 && !/^(داخلی|پرسنل|کارفرما|ندارد|اجرایی|اداری|دفتر فنی|عمومی|-|—)$/.test(sd)) v = sd;
     }

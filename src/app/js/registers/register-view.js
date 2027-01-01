@@ -1,7 +1,7 @@
   /* ====== نمایش دفترهای کارگاهی: فهرست گروه‌بندی‌شده ← برگهٔ هر مورد ← فرم ======
      یک نما برای همهٔ دفترها؛ تفاوت‌ها در REG_FLOW (register-flow.js) است. پنجره: #regM، حالت: RG
      RG.g: دستهٔ انتخاب‌شده (act | late | run | end) · RG.vf: فیلتر کارت آمار «نام:مقدار» · RG.open: برگهٔ باز · RG.draft: فرم باز */
-  const RG = {k: '', q: '', st: '', fl: '', g: '', vf: '', vt: '', open: '', draft: null, all: false, sc: 0, vz: null};
+  const RG = {k: '', q: '', st: '', x: {}, g: '', vf: '', vt: '', open: '', draft: null, all: false, sc: 0, vz: null};
   const RV_G = {act: 'نیاز به اقدام', late: 'مهلت گذشته', run: 'در جریان', end: 'تمام‌شده'};
   /* نام دسته‌ها و کاشی‌های بالای هر دفتر؛ دفتر می‌تواند نام‌ها و دسته‌های خودش را بدهد (REG_FLOW.g) */
   const rgG = k => REG_FLOW[k].g || RV_G;
@@ -36,17 +36,19 @@
   function rgRow(k, E){ const {x, o} = E, F = REG_FLOW[k], w0 = E.g === 'end' ? '' : REGS[k].warn(o), w = E.late > 0 && /مهلت|گذشته/.test(w0) ? '' : w0, A = (E.g === 'act' ? rgActs(k, E, F.qa == null ? 2 : F.qa) : []).concat(F.qx ? F.qx(E) : []), h = E.g === 'run' && rgHold(F, o);
     return '<div class="rg-it ' + E.g + (E.late > 0 ? ' late' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="rg-row" data-rgop="' + esc(x.id) + '">' + rgTile(k, o) + '<span class="rg-tx"><b>' + esc(rgTitle(k, o)) + '</b><small>' + F.meta(o).filter(Boolean).map(esc).join(' · ') + '</small>'
       + (w ? '<em class="rg-w">' + esc(w) + '</em>' : h ? '<em class="rg-w q">منتظر: ' + esc(h) + '</em>' : '') + '</span><span class="rv-sd">' + (E.due && E.g !== 'end' ? rgDue(E.due, F.dueT) : '') + (F.flat ? rgNo(o) : rgPill(k, o.st)) + '</span></button>' + (A.length ? '<div class="rv-qa">' + A.join('') + '</div>' : '') + '</div>'; }
+  /* فیلترهای کشویی هر دفتر از روی فیلدهای خودش: پیمانکار، طبقه، رشته، دسته و ثبت‌کننده */
+  const rgX = (k, all) => fltMore('reg-' + k, RG.x, all, REGS[k].f.filter(f => /^(floor|ctr|disc|person)$/.test(f.type) || (f.type === 'sel' && /^(cat|tp|grp|cause|stg)$/.test(f.k))).map(f => [f.k, f.t.replace(/\s*[(（/].*$/, ''), E => E.o[f.k], f.type === 'floor' ? rgF : null]).concat([['by', 'ثبت‌کننده', E => E.o.by]]), regPaint);
   const rgHit = E => { const F = REG_FLOW[RG.k], i = RG.vf.indexOf(':'), vk = RG.vf.slice(0, i), vv = RG.vf.slice(i + 1), q = RG.q.toLowerCase();
-    return (!RG.st || E.o.st === RG.st) && (!RG.fl || E.o.fl === RG.fl) && (!RG.g || (RG.g === 'late' ? E.late > 0 && E.g !== 'end' : E.g === RG.g)) && (!RG.vf || (vk === 'st' ? E.o.st : F.vf[vk](E.o)) === vv) && (!q || (JSON.stringify(E.o) + ' ' + toFa(E.o.no || '')).toLowerCase().indexOf(q) !== -1); };
+    return (!RG.st || E.o.st === RG.st) && (!RG.g || (RG.g === 'late' ? E.late > 0 && E.g !== 'end' : E.g === RG.g)) && (!RG.vf || (vk === 'st' ? E.o.st : F.vf[vk](E.o)) === vv) && (!q || (JSON.stringify(E.o) + ' ' + toFa(E.o.no || '')).toLowerCase().indexOf(q) !== -1); };
   function rgListHtml(k){
-    const R = REGS[k], F = REG_FLOW[k], all = regList(k).map(x => regEval(k, x)), L = all.filter(rgHit), n = g => g === 'late' ? all.filter(E => E.late > 0 && E.g !== 'end').length : all.filter(E => E.g === g).length;
-    const fls = R.f.some(f => f.k === 'fl') ? regFloors().filter(([f]) => all.some(E => E.o.fl === f)) : [], V = F.viz && all.length ? F.viz(all.map(E => E.o)) : null, fil = RG.st || RG.fl || RG.g || RG.vf || RG.q;
+    const R = REGS[k], F = REG_FLOW[k], all = regList(k).map(x => regEval(k, x)), X = rgX(k, all.filter(rgHit)), L = X.rows, n = g => g === 'late' ? all.filter(E => E.late > 0 && E.g !== 'end').length : all.filter(E => E.g === g).length;
+    const V = F.viz && all.length ? F.viz(all.map(E => E.o)) : null, fil = RG.st || X.any || RG.g || RG.vf || RG.q;
     const chip = (a, on, t, c, cl) => '<button type="button" class="' + (on ? 'on ' : '') + (cl || '') + '" ' + a + '>' + t + (c == null ? '' : ' <em>' + toFa(c) + '</em>') + '</button>';
     const TB = F.flat || !all.length ? [] : [['', 'همه', all.length]].concat(Object.keys(rgG(k)).map(g => [g, rgG(k)[g], n(g), g === 'late' ? 'bad' : g === 'act' ? 'warn' : '']).filter(t => t[2] || RG.g === t[0]));
     const viz = V ? '<details class="rv-v"' + (RG.vz == null ? (window.matchMedia('(min-width:900px)').matches ? ' open' : '') : RG.vz ? ' open' : '') + '><summary><b>' + esc(V.t) + '</b><small>' + V.s + '</small></summary><div class="rv-vb">' + V.h + '</div></details>' : '';
-    const bar = '<div class="rg-tools"><label class="la-q"><input type="search" data-rgq placeholder="جست‌وجو در عنوان، شماره، پیمانکار…" value="' + esc(RG.q) + '"></label>'
+    const bar = '<div class="rg-tools"><label class="la-q"><input type="search" data-rgq placeholder="جست‌وجو در عنوان، شماره، پیمانکار…" value="' + esc(RG.q) + '"></label>' + X.html
       + (all.length ? '<button type="button" class="mini" data-rgxl>اکسل</button>' : '') + (R.tools ? R.tools() : '') + (R.canNew() ? '<button type="button" class="mini go rv-nw" data-rgnew>+ ثبت</button>' : '') + '</div>'
-      + (F.flat ? '' : '<div class="rg-chips">' + chip('data-rgst=""', !RG.st, 'همه', all.length) + R.st.map(([s, t, c]) => chip('data-rgst="' + s + '"', RG.st === s, t, all.filter(E => E.o.st === s).length, c)).join('') + (fls.length > 1 ? '<i class="sep"></i>' + chip('data-rgfl=""', !RG.fl, 'همهٔ طبقات') + fls.map(([f, t]) => chip('data-rgfl="' + esc(f) + '"', RG.fl === f, esc(t), all.filter(E => E.o.fl === f).length)).join('') : '') + '</div>')
+      + (F.flat ? '' : '<div class="rg-chips">' + chip('data-rgst=""', !RG.st, 'همه', all.length) + R.st.map(([s, t, c]) => chip('data-rgst="' + s + '"', RG.st === s, t, all.filter(E => E.o.st === s).length, c)).join('')  + '</div>')
       + (RG.vf ? '<div class="rv-on"><button type="button" data-rgclr="1">' + esc(RG.vt) + RV_I.x + '</button></div>' : '');
     const grp = (g, A) => { if(!A.length) return ''; const cut = g === 'end' && !fil && !RG.all && A.length > 5 ? A.slice(0, 4) : A; return '<section class="rv-g ' + g + '">' + (F.flat || RG.g === g ? '' : '<h4>' + (rgG(k)[g] || RV_G[g]) + ' <em>' + toFa(A.length) + '</em></h4>') + '<div class="rg-list">' + cut.map(E => rgRow(k, E)).join('') + '</div>' + (cut.length < A.length ? '<button type="button" class="rv-more" data-rgall="1">' + toFa(A.length - cut.length) + ' مورد دیگر</button>' : '') + '</section>'; };
     const act = L.filter(E => E.g === 'act').sort((a, b) => (b.late || -999) - (a.late || -999));
@@ -105,7 +107,7 @@
     RG.wxEl.hidden = inn; if(B.lastChild !== RG.wxEl) B.appendChild(RG.wxEl); }
 
   async function regOpen(k){
-    const R = REGS[k]; if(!R) return; Object.assign(RG, {k, q: '', st: '', fl: '', g: '', vf: '', open: '', draft: null, all: false, sc: 0, vz: null, wxEl: null});
+    const R = REGS[k]; if(!R) return; Object.assign(RG, {k, q: '', st: '', x: {}, g: '', vf: '', open: '', draft: null, all: false, sc: 0, vz: null, wxEl: null});
     const m = fxModal('regM', R.t, esc(R.sub), '<div class="fx-wait">در حال دریافت…</div>', true); m.classList.add('rv-m', 'rg-' + k);
     if(R.f.some(f => f.type === 'prc')) try{ await prcLoad(); dlFill('rgPrList', []); document.getElementById('rgPrList').innerHTML = (prcState.list || []).filter(r => r.items.some(prIsOpen)).map(r => '<option value="' + esc(r.code) + '">' + esc((r.items || []).map(i => i.d || '').filter(Boolean).slice(0, 3).join('، ')) + '</option>').join(''); }catch(e){}
     await regLoad(k, true); if(R.open) try{ await R.open(); }catch(e){}
@@ -132,9 +134,9 @@
     const rt = on('rgretry'); if(rt){ rt.disabled = true; await regLoad(k, true); regPaint(); return; }
     const g = on('rgg'); if(g){ RG.g = g.dataset.rgg; RG.vf = ''; regPaint(); return; }
     const vf = on('rgvf'); if(vf){ const same = RG.vf === vf.dataset.rgvf; RG.vf = same ? '' : vf.dataset.rgvf; RG.vt = vf.dataset.rgvt || ''; RG.g = ''; regPaint(); return; }
-    if(on('rgclr')){ Object.assign(RG, {g: '', vf: '', st: '', fl: '', q: ''}); const q = m.querySelector('[data-rgq]'); if(q) q.value = ''; regPaint(); return; }
+    if(on('rgclr')){ Object.assign(RG, {g: '', vf: '', st: '', x: {}, q: ''}); const q = m.querySelector('[data-rgq]'); if(q) q.value = ''; regPaint(); return; }
     if(on('rgall')){ RG.all = true; regPaint(); return; }
-    const st = on('rgst'); if(st){ RG.st = st.dataset.rgst; regPaint(); return; } const fl = on('rgfl'); if(fl){ RG.fl = fl.dataset.rgfl; regPaint(); return; }
+    const st = on('rgst'); if(st){ RG.st = st.dataset.rgst; regPaint(); return; }
     if(on('rgback')){ rgUp(); return; } if(on('rgxl')){ regXls(k); return; }
     if(on('rgnew')){ RG.draft = rgBlank(k); if(k === 'dly'){ try{ Object.assign(RG.draft, wxDraft(await wxGet())); }catch(e2){} } regPaint(); return; }
     if(on('rgcancel')){ if(RG.dt === RG.draft && !(await askConfirm('ثبت نشده است', 'آنچه نوشته‌اید ذخیره نشده. از فرم بیرون می‌روید؟', 'بیرون رفتن'))) return; rgUp(); return; }

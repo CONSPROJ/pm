@@ -181,8 +181,6 @@
       const lim = ctdState.lim || 60;
       /* ردیفی که نام شبیهِ تصمیم‌نگرفته دارد، برچسب «نام شبیه» می‌گیرد؛ کلیک = پیشنهادهای تطبیق */
       const dupOf = new Map(); (sug.pairs || []).forEach(pp => { try{ const a1 = normName(ctrCanon(pp.a.name)), b1 = normName(ctrCanon(pp.b.name)); if(!dupOf.has(a1)) dupOf.set(a1, pp.b.name); if(!dupOf.has(b1)) dupOf.set(b1, pp.a.name); }catch(er){} });
-      const chip = (k, lb, n, c) => '<button type="button" class="phb-c' + ((ty || '') === k ? ' on' : '') + '" data-cdxty="' + k + '" style="--c:' + (c || 'var(--hs-slate)') + '"><i></i>' + lb + '<u>' + toFa(n) + '</u></button>';
-      const fchip = (k, lb, n) => '<button type="button" class="phb-f' + (f === k ? ' on' : '') + '" data-ctdf="' + k + '">' + lb + ' <u>' + toFa(n) + '</u></button>';
       const row = e => { const I = e.inf, ph = I.c.p && I.c.p[0], reps = (function(){ try{ return ctrRepsOf(I.c).filter(x => x.n); }catch(er){ return []; } })();
         return '<div class="phb-tr cdx-r' + (e.hid ? ' cdx-hid' : '') + (ctdState.selOn ? ' selm' + (ctdState.sel && ctdState.sel.has(e.canon) ? ' sel' : '') : '') + '" data-ctdo="' + esc(e.k) + '" data-ctdn="' + esc(e.canon) + '" role="button" tabindex="0">'
           + '<span class="phb-nm">' + (ctdState.selOn ? '<i class="phb-ck"></i>' : '') + ava(e.canon) + '<span><b>' + esc(e.canon) + '</b><small>' + esc(reps.length ? 'نماینده: ' + reps.slice(0, 2).map(x => x.n).join('، ') : (I.c.cn && ctrExK(I.c.cn) !== ctrExK(e.canon) ? I.c.cn : (ctrNamesOf(e.canon).length > 1 ? toFa(ctrNamesOf(e.canon).length) + ' املا' : ''))) + '</small>'
@@ -194,13 +192,14 @@
           + '<span data-l="پرونده">' + ring(I.score) + (I.miss.length && ed ? '<small class="phb-miss" title="' + esc('کم دارد: ' + I.miss.join('، ')) + '">' + esc(I.miss[0]) + (I.miss.length > 1 ? ' +' + toFa(I.miss.length - 1) : '') + '</small>' : '') + '</span>'
           + '<span class="phb-act">' + (e.hid ? '<button type="button" class="phb-b" data-cdxrestore="' + esc(e.canon) + '">بازگرداندن</button>' : '<button type="button" class="phb-ib" data-cdxprof="' + esc(e.canon) + '" title="کارت و گزارش‌ها">' + IC.prof + '</button>') + (ed ? '<i class="phb-go">' + IC.chev + '</i>' : '') + '</span></div>'; };
       body = '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="نام، املای دیگر، نماینده، قرارداد، تلفن یا تخصص…" value="' + esc(String(ctdState.q || '')) + '" autocomplete="off"></label>'
-        + '<button type="button" class="phb-b" data-cdxsort="1" title="ترتیب">' + (ctdState.sort === 'az' ? 'الفبایی' : 'پرکارتر اول') + '</button>'
+        + fltSel('data-ctdx="ty"', 'نوع طرف', CTR_TYPES.map(([k, lb]) => [k, lb, live.filter(e => k === 'own' ? e.own : e.ty === k).length]).concat(nHid && ed ? [['hid', 'حذف‌شده', nHid]] : []), ty || '')
+        + fltSel('data-ctdx="f"', 'وضعیت پرونده', [['part', 'ناقص', cnt.part], ['tel', 'بی‌تلفن', cnt.tel], ['ct', 'بی‌قرارداد', cnt.ct], ['ok', 'کامل', cnt.ok]], f === 'all' ? '' : f)
+        + '<select data-ctdx="sort" data-ui="sort" data-nons="1" aria-label="ترتیب">' + [['', 'پرکارتر اول'], ['az', 'الفبایی'], ['sc', 'ناقص‌ترین اول']].map(([k, t]) => '<option value="' + k + '"' + ((ctdState.sort || '') === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>'
         + (ed && (function(){ try{ return localStorage.getItem('siteLogM.project.v1') && localStorage.getItem('siteLogM.project.v1') !== 'p1'; }catch(e){ return false; } })() ? '<button type="button" class="phb-b" data-ctdimp="1" title="فقط افرادی که انتخاب کنید به این پروژه می‌آیند">آوردن از پروژهٔ دیگر</button>' : '')
         /* ۸۷۱: شروع انتخاب گزینهٔ ⋯ است (data-mxsel)؛ «پایان» در خود نوار انتخاب */
         + (ed && !ctdState.selOn ? '<button type="button" class="phb-b" data-ctdsel="1" data-mxsel="1" data-mx="1" title="علامت زدن چند طرف برای کار گروهی">انتخاب چند مورد</button>' : '')
         + (ed ? '<input type="file" id="ctdFile" accept=".xlsx,.xls,.csv" hidden>' : '') + '</div>'
-        + '<div class="phb-cs">' + chip('', 'همه', live.length) + CTR_TYPES.map(([k, lb]) => chip(k, lb, live.filter(e => k === 'own' ? e.own : e.ty === k).length, TYC[k])).join('') + (nHid && ed ? chip('hid', 'حذف‌شده', nHid, '#a33b3b') : '') + '</div>'
-        + '<div class="phb-fs2">' + fchip('all', 'همه', live.length) + fchip('part', 'ناقص', cnt.part) + fchip('tel', 'بی‌تلفن', cnt.tel) + fchip('ct', 'بی‌قرارداد', cnt.ct) + fchip('ok', 'کامل', cnt.ok) + '<span class="phb-cnt">' + toFa(list.length) + ' پرونده</span>' + (ed && cnt.part ? '<button type="button" class="phb-b" data-fdkrun="1">' + icon('list-checks') + '<span>تکمیل پرونده‌ها</span></button>' : '') + '</div>'
+        + '<div class="phb-fs2">' + '<span class="phb-cnt">' + toFa(list.length) + ' پرونده</span>' + (ed && cnt.part ? '<button type="button" class="phb-b" data-fdkrun="1">' + icon('list-checks') + '<span>تکمیل پرونده‌ها</span></button>' : '') + '</div>'
         + (ctdState.selOn ? (function(){ ctdState.sel = ctdState.sel || new Set(); ctdState.__vis = list.map(e => e.canon); const all = list.length && list.every(e => ctdState.sel.has(e.canon));
             return '<div class="cdx-selbar"><b><span data-ctdselcnt="1">' + toFa(ctdState.sel.size) + '</span> انتخاب‌شده</b>'
               + '<button type="button" class="mini" data-ctdselall="' + (all ? '0' : '1') + '">' + (all ? 'برداشتن همه' : 'انتخاب همه (' + toFa(list.length) + ')') + '</button>'
@@ -247,9 +246,6 @@
     const t = e.target;
     if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .phh) [data-cdxnew], #wsBar [data-cdxtab]')) return;
     const tb = t.closest('[data-cdxtab]'); if(tb){ const k = tb.dataset.cdxtab; if(tb.closest('.phb-n, .hub') && ctdState.tab !== k){ flhGo(k); if(tb.closest('.hub')){ window.scrollTo({top: 0}); moIn(document.getElementById('wsCtd'), k === 'ov' ? 'back' : 'to'); } return; } ctdState.tab = k; ctcRepaint(); return; }
-    const ty = t.closest('[data-cdxty]'); if(ty){ ctdState.ty = ty.dataset.cdxty; ctdState.lim = 60; ctcRepaint(); return; }
-    const f = t.closest('[data-ctdf]'); if(f){ ctdState.tab = 'list'; ctdState.f = ctdState.f === f.dataset.ctdf ? 'all' : f.dataset.ctdf; ctdState.lim = 60; ctcRepaint(); return; }
-    if(t.closest('[data-cdxsort]')){ ctdState.sort = ctdState.sort === 'az' ? '' : 'az'; ctcRepaint(); return; }
     if(t.closest('[data-fdkrun]')){ e.stopPropagation(); fdkStart(); return; }
     const nw = t.closest('[data-cdxnew]'); if(nw){ e.stopPropagation(); ctcNewOpen(nw.dataset.cdxnew === '1' ? '' : nw.dataset.cdxnew); return; }
     const pf = t.closest('[data-cdxprof]'); if(pf){ e.stopPropagation(); try{ openContractorProfile(pf.dataset.cdxprof); }catch(err){} return; }
@@ -258,4 +254,5 @@
     const o = t.closest('[data-ctdo]'); if(o){ if(o.closest('.cdx-hid')) return; if(!can('ctr.contact')){ try{ openContractorProfile(o.dataset.ctdn); }catch(err){} return; } ctcOpen(o.dataset.ctdn || o.dataset.ctdo); return; }
     if(t.closest('[data-ctdmore]')){ ctdState.lim = (ctdState.lim || 60) + 60; ctcRepaint(); return; }
   }, true);
+  document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.ctdx; if(!k) return; ctdState[k] = e.target.value || (k === 'f' ? 'all' : ''); ctdState.lim = 60; ctcRepaint(); });
   document.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const o = e.target && e.target.closest && e.target.closest('.cdx-r'); if(o && e.target === o) o.click(); });

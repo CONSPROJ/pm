@@ -450,6 +450,16 @@
 
   let tasksAll = [];
 
+  /* شمار کارهای هر مسئول، برای فهرست «مسئول» در فیلتر */
+  function taskWhoN(){ const M = new Map(); taskFilters.apply(taskPool(tasksAll)).forEach(r => new Set([pick(r,T.m1), pick(r,T.m2)].map(x => nameKey(x)).filter(Boolean)).forEach(k => M.set(k, (M.get(k) || 0) + 1))); return M; }
+
+  /* کارهایی که همین حالا در فهرست دیده می‌شوند (زبانهٔ باز و جست‌وجو)؛ شمار کنار گزینه‌های فیلتر از همین‌هاست */
+  function taskPool(L, all){
+    L = L.filter(akMay); if(qTask) return L.filter(taskHit); if(all || elVal('fTaskStatus')) return L;
+    const f = {d: x => x.done, late: x => !x.done && x.late, wk: x => !x.done && x.wk, b: x => !x.done && !!x.blk, w: x => !x.done && needsApproval(x.r)}[AK.tab] || (x => !x.done);
+    return L.filter(r => f(akInfo(r)));
+  }
+
   // فعالیت‌های محدودشده به «مسئول» — مبنای گزینه‌های بقیهٔ فیلترها
   function tasksForWho(){
     const who = elVal('taskWho');
@@ -459,13 +469,14 @@
   }
 
   const taskFilters = filterGroup([
-    {id:'fTaskSrc',    val: r => (r.__adm ? 'admin' : 'task'), fixed:true},
-    {id:'fTaskStatus', val: r => taskStatus(r).cls, fixed:true},
-    {id:'fTaskSide',   val: r => pick(r,T.side)},
-    {id:'fTaskPos',    val: r => pick(r,T.pos)},
+    {id:'fTaskSrc',    val: r => akKindT(r)},
+    {id:'fTaskStatus', val: r => taskStatus(r).cls, fixed:true, all:true},
+    /* پیمانکارِ واقعی کار؛ نوع سند جای خودش را در «نوع کار» دارد */
+    {id:'fTaskSide',   val: r => akCtr(r), multi:true},
+    {id:'fTaskPos',    val: r => taskFloorKeys(r).filter(k => k !== TK_NO_FLR), multi:true, sort: (a, b) => taskFloorOrder()(a) - taskFloorOrder()(b)},
     {id:'fTaskCat',    val: r => (r.__adm ? '' : pick(r,T.cat))},
     /* فیلتر نوع مانع: چون چندتایی است، هر مقدارش جدا شمرده می‌شود */
     {id:'fTaskBlk',    val: r => blockersOf(r), multi:true}
-  ], tasksForWho, () => applyTaskFilters());
+  ], all => taskPool(tasksForWho(), all), () => applyTaskFilters());
 
   /* هر نوار فیلتر داخل یک کشوی تاشو با نشانهٔ قیف می‌نشیند و پیش‌فرض بسته است */

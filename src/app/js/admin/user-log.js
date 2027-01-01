@@ -312,9 +312,9 @@
       : '<div class="ulx-src warn"><i></i><span><b>این فهرست کامل نیست</b><small>فقط ثبت‌ها دیده می‌شود؛ ویرایش، حذف و ورود نه. یک به‌روزرسانی سرور مانده است.</small></span><button type="button" class="mini" data-acrun="sec" data-acat="srv">راهنما</button></div>';
     h += '<div class="ulx-seg">' + seg + '</div><div class="ulx-fr"><label class="ulx-q">' + icon('magnifying-glass') + '<input type="search" id="ulxQ" placeholder="جست‌وجو در نام، سند، فیلد یا مقدار…" value="' + esc(ulx.q) + '" autocomplete="off"></label>'
       + (ulx.win ? '<div class="ulx-win"><span>فقط کارهای نشست <b>' + esc(ulx.win.t) + '</b></span><button type="button" data-ulwin="" aria-label="برداشتن">' + icon('x') + '</button></div>' : '')
-      + '<div class="ulx-chips ulx-ops">' + ULX_OPS.map(([k, t]) => { const n = k ? rows.filter(x => k === 'auth' ? x.c === 'auth' : x.op === k).length : rows.length;
+      + '<div class="ulx-chips ulx-ops" data-t="عملیات">' + ULX_OPS.map(([k, t]) => { const n = k ? rows.filter(x => k === 'auth' ? x.c === 'auth' : x.op === k).length : rows.length;
           return (k && !n) ? '' : '<button type="button" class="o-' + (k || 'all') + (ulx.op === k ? ' on' : '') + '" data-ulop="' + k + '">' + t + '<u>' + toFa(n) + '</u></button>'; }).join('') + '</div>'
-      + '<div class="ulx-chips">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همهٔ بخش‌ها</button>'
+      + '<div class="ulx-chips" data-t="بخش">' + '<button type="button" class="' + (!ulx.cat ? 'on' : '') + '" data-ulc="">همهٔ بخش‌ها</button>'
       + Object.keys(ULX_CAT2).filter(k => cats[k]).map(k => '<button type="button" class="c-' + k + (ulx.cat === k ? ' on' : '') + '" data-ulc="' + k + '">' + ULX_CAT2[k] + '<u>' + toFa(cats[k]) + '</u></button>').join('') + '</div>' + '</div>'
       + (ppl.length ? '<div class="ulx-ppl"><button type="button" class="ulx-p' + (!ulx.who ? ' on' : '') + '" data-ulw=""><span class="ulx-all">همه</span><small>همه افراد</small></button>'
           + ppl.map(n => '<button type="button" class="ulx-p' + (ulx.who && nameKey(ulx.who) === nameKey(n) ? ' on' : '') + '" data-ulw="' + esc(n) + '">' + avatarHtml(n, '', true) + '<small>' + esc(String(n).replace(/^(آقای|خانم)\s+/, '')) + '</small><i>' + toFa(people[n]) + '</i></button>').join('') + '</div>' : '');

@@ -118,7 +118,7 @@
     return whKpis()
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="جست‌وجوی کالا، کد یا محل…" value="' + esc(wh.q) + '"></label>'
       + (mgr ? '<button type="button" class="wh-pb" data-whnewitem="1">' + WH_I.plus + 'کالای تازه</button>' : '') + '</div>'
-      + '<div class="arc-chips"><button type="button" data-whg="" class="' + (!wh.g && wh.f !== 'low' ? 'on' : '') + '">همه</button>'
+      + '<div class="arc-chips" data-t="گروه کالا"><button type="button" data-whg="" class="' + (!wh.g && wh.f !== 'low' ? 'on' : '') + '">همه</button>'
       + '<button type="button" data-whf="low" class="' + (wh.f === 'low' ? 'on' : '') + (lowAll.length ? '' : ' is-zero') + '">زیر حد سفارش <em>' + toFa(lowAll.length) + '</em></button>'
       + groups.map(g => '<button type="button" data-whg="' + esc(g) + '" class="' + (wh.g === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>'
       + (mgr && lowAll.length ? '<div class="wh-low"><span><b>' + toFa(lowAll.length) + ' کالا به حد سفارش رسیده</b><small>' + esc(lowAll.slice(0, 3).map(i => i.n).join('، ')) + (lowAll.length > 3 ? '…' : '') + '</small></span><button type="button" class="dz-b pri" data-whbuy="1">ساخت درخواست خرید</button></div>' : '')
@@ -266,12 +266,12 @@
       + (loan && whMgr() ? '<button type="button" class="dz-b" data-whret="' + esc(m.id) + '">ثبت برگشت</button>' : '') + '</div></div>';
   }
   function whMovesHtml(){
-    const q = arcNorm(wh.q);
-    const L = wh.moves.slice().reverse().filter(m => (wh.f === 'all' || wh.f === m.t || (wh.f === 'open' && m.t === 'loan' && whLoansOpen().some(x => x.m === m)))
-      && (!q || arcNorm([m.no, m.to, m.from, m.note, (m.use || {}).fl, m.lines.map(l => (whItem(l.c) || {}).n).join(' ')].join(' ')).indexOf(q) !== -1));
+    const q = arcNorm(wh.q), X = fltMore('wh', wh.x || (wh.x = {}), wh.moves.slice().reverse().filter(m => (wh.f === 'all' || wh.f === m.t || (wh.f === 'open' && m.t === 'loan' && whLoansOpen().some(x => x.m === m)))
+      && (!q || arcNorm([m.no, m.to, m.from, m.note, (m.use || {}).fl, m.lines.map(l => (whItem(l.c) || {}).n).join(' ')].join(' ')).indexOf(q) !== -1)),
+      [['to', 'تحویل‌گیرنده یا طرف', m => m.to || m.from], ['fl', 'طبقه', m => (m.use || {}).fl], ['by', 'ثبت‌کننده', m => m.by]], () => whRender()), L = X.rows;
     const F = [['all','همه'], ['in','رسید'], ['out','حواله'], ['loan','امانت'], ['open','امانت باز'], ['ret','برگشت'], ['adj','اصلاح']];
-    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="شماره سند، کالا، تحویل‌گیرنده…" value="' + esc(wh.q) + '"></label></div>'
-      + '<div class="arc-chips">' + F.map(([k, t]) => '<button type="button" data-whf2="' + k + '" class="' + (wh.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
+    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="شماره سند، کالا، تحویل‌گیرنده…" value="' + esc(wh.q) + '"></label>' + X.html + '</div>'
+      + '<div class="arc-chips" data-t="نوع سند">' + F.map(([k, t]) => '<button type="button" data-whf2="' + k + '" class="' + (wh.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
       + (L.length ? '<div class="wh-mvs">' + L.slice(0, 120).map(whMoveRow).join('') + '</div>' : secNone('wh') + '<b>سندی نیست</b></div>');
   }
   /* آنچه برای یک درخواست در انبار کم است */

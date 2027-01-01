@@ -316,12 +316,13 @@
       + '</div>';
   }
   function spSaleHtml(){
-    const q = arcNorm(sp.q), rows = [];
+    const q = arcNorm(sp.q), all = [];
     spFloors().forEach(f => (f.units || []).forEach(u => { const o = sp.units.get(u) || {}; const st = o.st || 'free';
       if(sp.f && st !== sp.f) return;
       if(q && arcNorm([u, toFa(u), o.own, o.ty, f.label].join(' ')).indexOf(q) === -1) return;
-      rows.push({u, o, st, f}); }));
-    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-spq placeholder="شمارهٔ واحد، مالک، نوع…" value="' + esc(sp.q) + '"></label></div>'
+      all.push({u, o, st, f}); }));
+    const X = fltMore('sp', sp.x || (sp.x = {}), all, [['fl', 'طبقه', x => x.f.label], ['ty', 'نوع واحد', x => x.o.ty], ['tp', 'تیپ', x => x.o.tp]], () => spRender()), rows = X.rows;
+    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-spq placeholder="شمارهٔ واحد، مالک، نوع…" value="' + esc(sp.q) + '"></label>' + X.html + '</div>'
       + '<div class="arc-chips">' + [['', 'همه']].concat(SP_ST.map(x => [x[0], x[1]])).map(([k, t]) => '<button type="button" data-spfl2="' + k + '" class="' + (sp.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
       + (rows.length ? '<div class="sp-rows">' + rows.map(({u, o, st, f}) => '<button type="button" class="sp-row" data-spgo="' + esc(u) + '"><span class="sp-ck" dir="ltr">' + esc(toFa(u)) + '</span>'
           + '<span class="sp-rx"><b>' + esc(o.own ? spSplit(o.own).join('، ') : 'بدون مالک') + '</b><small>' + esc([f.label, o.ty, o.area ? toFa(o.area) + ' m²' : ''].filter(Boolean).join(' · ')) + '</small></span>'

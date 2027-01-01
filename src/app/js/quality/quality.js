@@ -216,26 +216,27 @@
       + (n.st === 'اقدام اصلاحی' && insp ? '<button type="button" class="dz-b dng" data-qcreopen="' + esc(n.id) + '">برگشت (ناکافی)</button>' : '')
       + '</div></div>';
   }
-  function qcFilterBar(F){
-    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-qcq placeholder="شماره، پیمانکار، طبقه، فعالیت…" value="' + esc(qc.q) + '"></label></div>'
+  const qcX = L => fltMore('qc', qc.x || (qc.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['fl', 'طبقه', r => r.fl], ['disc', 'رشته', r => r.disc]], () => qcRender());
+  function qcFilterBar(F, X){
+    return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-qcq placeholder="شماره، پیمانکار، طبقه، فعالیت…" value="' + esc(qc.q) + '"></label>' + X.html + '</div>'
       + '<div class="arc-chips">' + F.map(([k, t]) => '<button type="button" data-qcfl="' + k + '" class="' + (qc.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   }
   const qcHit = (o, keys) => { const q = arcNorm(qc.q); return !q || arcNorm(keys.map(k => o[k] || '').join(' ')).indexOf(q) !== -1; };
   function qcIrListHtml(){
     const insp = qcCanInsp(), me = nameKey(activeUserName());
-    const L = qc.irs.slice().reverse().filter(r => (insp || nameKey(r.by) === me || qcSame(r.ctr, activeUserName()))
-      && (qc.f === 'all' || (qc.f === 'open' && r.st === QC_ST.wait) || (qc.f === 'rej' && r.st === QC_ST.rej) || (qc.f === 'done' && (r.st === QC_ST.ok || r.st === QC_ST.cond)))
-      && qcHit(r, ['no','ctr','act','fl','loc','disc','by']));
-    return qcKpis() + qcFilterBar([['open','در انتظار'], ['rej','رد شده'], ['done','پذیرفته'], ['all','همه']])
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(qcIrRow).join('') + '</div>' : secNone('qc') + '<b>' + (qc.q ? 'درخواستی با این جست‌وجو نیست' : 'درخواستی نیست') + '</b><small>' + (qc.q ? 'جست‌وجو را تغییر دهید.' : qc.f !== 'all' ? 'در این دسته موردی نیست؛ «همه» را ببینید.' : 'درخواست بازرسی تازه را از دکمهٔ بالای صفحه ثبت کنید.') + '</small>'
+    const A = qc.irs.filter(r => insp || nameKey(r.by) === me || qcSame(r.ctr, activeUserName()));
+    const X = qcX(A.slice().reverse().filter(r => (qc.f === 'all' || (qc.f === 'open' && r.st === QC_ST.wait) || (qc.f === 'rej' && r.st === QC_ST.rej) || (qc.f === 'done' && (r.st === QC_ST.ok || r.st === QC_ST.cond)))
+      && qcHit(r, ['no','ctr','act','fl','loc','disc','by']))), L = X.rows;
+    return qcKpis() + qcFilterBar([['open','در انتظار'], ['rej','رد شده'], ['done','پذیرفته'], ['all','همه']], X)
+      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(qcIrRow).join('') + '</div>' : secNone('qc') + '<b>' + (qc.q ? 'درخواستی با این جست‌وجو یا فیلتر نیست' : 'درخواستی نیست') + '</b><small>' + (qc.q ? 'جست‌وجو را تغییر دهید.' : qc.f !== 'all' ? 'در این دسته موردی نیست؛ «همه» را ببینید.' : 'درخواست بازرسی تازه را از دکمهٔ بالای صفحه ثبت کنید.') + '</small>'
         + (!qc.q && qc.f !== 'all' ? '<button type="button" class="mini" data-qcfl="all">نمایش همه</button>' : '') + '</div>');
   }
   function qcNcrListHtml(){
-    const L = qc.ncrs.slice().reverse().filter(n => (qc.f === 'all' || (qc.f === 'open' && n.st !== 'بسته') || (qc.f === 'late' && qcNcrLate(n)) || (qc.f === 'done' && n.st === 'بسته'))
-      && qcHit(n, ['no','ctr','desc','fl','loc','disc','sev']));
+    const X = qcX(qc.ncrs.slice().reverse().filter(n => (qc.f === 'all' || (qc.f === 'open' && n.st !== 'بسته') || (qc.f === 'late' && qcNcrLate(n)) || (qc.f === 'done' && n.st === 'بسته'))
+      && qcHit(n, ['no','ctr','desc','fl','loc','disc','sev']))), L = X.rows;
     return (qcCanInsp() ? '<div class="wh-bar qc-top"><button type="button" class="wh-pb" data-qcnewncr="1">' + WH_I.plus + 'NCR تازه</button></div>' : '')
       + (qc.draft && qc.draft.kind === 'ncr' ? qcNcrFormHtml() : '')
-      + qcFilterBar([['open','باز'], ['late','دیرکرد'], ['done','بسته'], ['all','همه']])
+      + qcFilterBar([['open','باز'], ['late','دیرکرد'], ['done','بسته'], ['all','همه']], X)
       + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(qcNcrRow).join('') + '</div>' : secNone('qc') + '<b>عدم انطباقی نیست</b></div>');
   }
   function qcTplHtml(){

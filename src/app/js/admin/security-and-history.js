@@ -104,8 +104,7 @@
     const who = Array.from(new Set(audRows.map(r => r.who || '—')));
     const tbls = Array.from(new Set(audRows.map(r => r.tbl)));
     const rows = audRows.filter(r => (!fw || (r.who || '—') === fw) && (!ft || r.tbl === ft));
-    box.innerHTML = '<div class="aud-f"><select id="audWho"><option value="">همهٔ افراد</option>' + who.map(w => '<option' + (w === fw ? ' selected' : '') + '>' + esc(w) + '</option>').join('') + '</select>'
-      + '<select id="audTbl"><option value="">همهٔ بخش‌ها</option>' + (tbls.indexOf('auth') === -1 ? '<option value="auth"' + (ft === 'auth' ? ' selected' : '') + '>ورود و خروج</option>' : '') + tbls.map(t => '<option value="' + esc(t) + '"' + (t === ft ? ' selected' : '') + '>' + esc(L[t] || t) + '</option>').join('') + '</select></div>'
+    box.innerHTML = '<div class="aud-f">' + fltSel('id="audWho"', 'کاربر', who.map(w => [w, w, audRows.filter(r => (r.who || '—') === w).length]), fw) + fltSel('id="audTbl"', 'بخش', (tbls.includes('auth') ? [] : ['auth']).concat(tbls).map(t => [t, L[t] || t]), ft) + '</div>'
       + (rows.length ? '<div class="aud-l">' + rows.map(r => {
           const op = AUD_OP[r.op] || [r.op, ''];
           const dt = new Date(r.at);

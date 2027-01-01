@@ -32,7 +32,7 @@
 
   /**
    * فیلترهای زنجیره‌ای: گزینه‌های هر کشویی بر اساس انتخاب بقیه محدود می‌شود.
-   * defs: [{id, val:(row)=>string, fixed?:true}]  — fixed برای فهرست‌های ثابت مثل وضعیت */
+   * defs: [{id, val:(row)=>string, fixed?:true, sort?, all?:true}]  — all: شمار گزینه‌ها از همهٔ ردیف‌ها (getRows(true))، نه فقط ردیف‌های زبانهٔ باز؛ fixed برای فهرست‌های ثابت مثل وضعیت */
   function filterGroup(defs, getRows, onApply){
     // عنصرها ممکن است موقتاً در صفحه نباشند؛ همه‌جا محافظت می‌شود
     const el = id => document.getElementById(id);
@@ -48,30 +48,32 @@
       return vals().every(({d,v}) => !v || d.id === skipId || hit(d, r, v));
     }
     function refresh(){
-      const rows = getRows() || [];
+      const rows = getRows() || [], full = defs.some(d => d.all) ? getRows(true) || [] : rows;
       defs.forEach(d => {
         const sel = el(d.id);
         if(!sel) return;
         const cur = sel.value;
-        const pool = rows.filter(r => matches(r, d.id));
+        const pool = (d.all ? full : rows).filter(r => matches(r, d.id));
         if(d.fixed){
           Array.from(sel.options).forEach(o => {
             if(!o.value) return;
-            o.disabled = !pool.some(r => d.val(r) === o.value);
+            const n = pool.filter(r => d.val(r) === o.value).length;
+            o.disabled = !n; o.dataset.n = n;
           });
           return;
         }
-        const flat = [];
+        const flat = [], N = new Map();
         pool.forEach(r => {
           const x = d.val(r);
           if(Array.isArray(x)) x.forEach(y => { if(y) flat.push(y); });
           else if(x) flat.push(x);
         });
         const list = Array.from(new Set(flat))
-          .sort((a,b) => a.localeCompare(b,'fa'));
+          .sort(d.sort || ((a,b) => a.localeCompare(b,'fa')));
         if(cur && list.indexOf(cur) === -1) list.push(cur);
+        flat.forEach(v => N.set(v, (N.get(v) || 0) + 1));
         sel.innerHTML = '<option value="">همه</option>'
-          + list.map(v => '<option value="'+esc(v)+'"'+(v === cur ? ' selected' : '')+'>'+esc(v)+'</option>').join('');
+          + list.map(v => '<option value="'+esc(v)+'" data-n="'+(N.get(v) || 0)+'"'+(v === cur ? ' selected' : '')+'>'+esc(v)+'</option>').join('');
       });
     }
     defs.forEach(d => {
@@ -138,7 +140,7 @@
         q => { qReport = q; applyFilters(); });
     }
     buildPersonComboForSelect('comboEngineer', 'fEngineer');
-    markDrawer('filterBarDrawer', reportFilters.any() ? 1 : 0);
+    ufSoon();
     placeViewDrawers();
   }
   // باز کردن همهٔ پنجره‌های تاشو در یک بخش

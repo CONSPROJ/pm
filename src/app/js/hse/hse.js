@@ -122,9 +122,10 @@
   const HSE_SVC = {high:'var(--alert, #c0392b)', mid:'#d0662a', low:'#c98a1c'};
   function hseShown(){
     const L = hseState.list, f = hseState.f, q = String(hseState.q || '').trim();
-    return L.filter(r => (f === 'all' || (f === 'open' ? hseActOpen(r) : f === 'late' ? !!hseActLate(r) : f === 'fine' ? (r.fine && r.fine.on) : f === 'high' ? r.sev === 'high' : r.type === f))
-      && (!q || [r.desc, r.cause, r.zone, r.ctr, r.people, r.code, toFa(r.code), r.fine && r.fine.name].join(' ').indexOf(q) !== -1));
+    return hseX(L.filter(r => (f === 'all' || (f === 'open' ? hseActOpen(r) : f === 'late' ? !!hseActLate(r) : f === 'fine' ? (r.fine && r.fine.on) : f === 'high' ? r.sev === 'high' : r.type === f))
+      && (!q || [r.desc, r.cause, r.zone, r.ctr, r.people, r.code, toFa(r.code), r.fine && r.fine.name].join(' ').indexOf(q) !== -1)));
   }
+  const hseX = L => fltMore('hse', hseState.x || (hseState.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['zone', 'محل', r => r.zone], ['sev', 'شدت', r => r.sev, hseSevT]], () => hseRender());
   function hseRowHtml(r, on){
     let nf = 0; try{ nf = attachList(r.files || '').length; }catch(e){}
     const late = hseActLate(r), op = hseActOpen(r);
@@ -141,7 +142,7 @@
     const fines = L.filter(r => r.fine && r.fine.on);
     const fineSum = fines.reduce((t, r) => t + (parseInt(toEn(String(r.fine.amount || '')).replace(/\D/g, ''), 10) || 0), 0);
     const f = hseState.f, q = String(hseState.q || '').trim();
-    const shown = hseShown();
+    const X = hseShown(), shown = X.rows;
     const wide = window.innerWidth >= 1100;
     if(wide && (!hseState.sel || !shown.some(r => r.id === hseState.sel)) && shown.length) hseState.sel = shown[0].id;
     const sel = shown.find(r => r.id === hseState.sel) || null;
@@ -153,10 +154,10 @@
     return '<div class="hsl hs2 wh-in">'
       /* شمار هر نوع، اقدام باز و دیرکرد در کپسول‌های زیر هست؛ این‌جا فقط این ماه و پول */
       + sumBar([[toFa(mon.length), 'گزارش در این ماه'], [toFa(mon.filter(r => r.type === 'inc').length), 'حادثه در این ماه', '', 'bad'], [fineSum ? toFa(fineSum.toLocaleString('en-US')) : 0, 'تومان جریمه']], {sw: 1})
-      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>'
+      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>' + X.html
       +   '<div class="wh-tba">' + (nPin ? '<button type="button" class="mini" data-hspins="1" title="مشاهده‌های ایمنی باز روی نقشهٔ طبقات">روی نقشه <b>' + toFa(nPin) + '</b></button>' : '') + '<button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
-      + '<div class="arc-chips">' + chip('all', 'همهٔ انواع') + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
+      + '<div class="arc-chips" data-t="نوع گزارش">' + chip('all', 'همهٔ انواع') + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
       + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
       + (shown.length
         ? '<div class="hs2-main' + (sel ? ' has-sel' : '') + '"><div class="hs2-l"><div class="hs2-lh"><b>' + toFa(shown.length) + ' گزارش</b><small>جدیدترین بالا</small></div>'
@@ -356,7 +357,7 @@
       +   '<label><u>تا تاریخ</u><input type="text" class="hr-to date-in" inputmode="numeric" value="' + esc(toFa(hrp.to)) + '" placeholder="امروز"></label>'
       +   '<label class="hr-cw"><u>پیمانکار</u><select class="hr-ctr"><option value="">همهٔ پیمانکاران</option>' + ctrs.map(n => '<option' + (nameKey(n) === nameKey(hrp.ctr) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>'
       +   '<div class="hr-qk"><button type="button" data-hrq="m">این ماه</button><button type="button" data-hrq="3">سه ماه</button><button type="button" data-hrq="y">امسال</button><button type="button" data-hrq="a">همه</button></div></div>'
-      + '<div class="hr-chips">' + chip('all', 'همه', all.length) + HSE_TYPES.filter(x => x[0] !== 'fine').map(([k, t]) => chip(k, t, all.filter(r => r.type === k).length)).join('') + chip('fine', 'جریمه‌دار', all.filter(r => r.fine && r.fine.on).length) + chip('open', 'اقدام باز', all.filter(hseActOpen).length) + '</div>'
+      + '<div class="hr-chips" data-t="نوع گزارش">' + chip('all', 'همه', all.length) + HSE_TYPES.filter(x => x[0] !== 'fine').map(([k, t]) => chip(k, t, all.filter(r => r.type === k).length)).join('') + chip('fine', 'جریمه‌دار', all.filter(r => r.fine && r.fine.on).length) + chip('open', 'اقدام باز', all.filter(hseActOpen).length) + '</div>'
       + sumBar([[toFa(S.all), 'گزارش'], [toFa(S.inc), 'حادثه', S.high ? toFa(S.high) + ' شدید' : '', S.inc ? 'bad' : ''], [toFa(S.near), 'شبه‌حادثه'], [toFa(S.act + S.cond), 'رفتار/شرایط ناایمن'], [toFa(S.fineN), 'جریمه', S.amt ? hseMoney(S.amt) : ''], [toFa(S.open), 'اقدام باز', S.late ? toFa(S.late) + ' دیرکرد' : '', S.late ? 'bad' : '']], {fig: 1})
       + (L.length ? '<div class="hr-2"><div class="hr-box"><h4>بر پایهٔ نوع</h4>' + bar('حادثه', S.inc, '#c0392b') + bar('شبه‌حادثه', S.near, '#d0662a') + bar('رفتار ناایمن', S.act, '#c98a1c') + bar('شرایط ناایمن', S.cond, '#8a6d1c') + bar('جریمه', S.fineN, '#6d5bb5') + '</div>'
       +   '<div class="hr-box"><h4>بر پایهٔ پیمانکار</h4><div class="hr-tw"><table class="hr-t"><thead><tr><th>پیمانکار</th><th>گزارش</th><th>حادثه</th><th>ناایمن</th><th>جریمه</th><th>اقدام باز</th></tr></thead><tbody>'
@@ -488,7 +489,7 @@
     const fw = t.closest('[data-hsfwrk]'); if(fw){ hseFineWrk(hseState.list.find(x => x.id === fw.dataset.hsfwrk)); return; }
     if(t.closest('[data-hspins]')){ issOpen('hse'); return; }
     const pr = t.closest('[data-hsprint]'); if(pr){ window.hseOnePdf(pr.dataset.hsprint); return; }
-    if(t.closest('[data-hslpdf]')){ const L = hseShown(); const fl = hseState.f === 'all' ? 'همهٔ گزارش‌ها' : ((HSE_TYPES.find(x => x[0] === hseState.f) || [])[1] || {open:'اقدام باز', late:'اقدام دیرکرد', fine:'جریمه‌دار', high:'شدید'}[hseState.f] || '');
+    if(t.closest('[data-hslpdf]')){ const L = hseShown().rows; const fl = hseState.f === 'all' ? 'همهٔ گزارش‌ها' : ((HSE_TYPES.find(x => x[0] === hseState.f) || [])[1] || {open:'اقدام باز', late:'اقدام دیرکرد', fine:'جریمه‌دار', high:'شدید'}[hseState.f] || '');
       hseRepPdf(L, fl + (hseState.q ? ' · جست‌وجو: ' + hseState.q : '') + ' · ' + toFa(L.length) + ' گزارش'); return; }
     if(t.closest('[data-hsrep]')){ window.hseGoRep(); return; }
     if(t.closest('[data-hsclear]')){ hseState.draft = null; hseRender(); return; }

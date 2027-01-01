@@ -298,7 +298,7 @@
     await regPatch(x, {to: a.x.to}, {st: x.o.st, t: 'تمدید تا ' + toFa(a.x.to), n: a.v}); }
   /* همهٔ موردهای همین فهرست (با فیلتر فعلی) در اکسل */
   function regXls(k){ const R = REGS[k], fs = R.f.filter(f => ['photo', 'sign', 'docs'].indexOf(f.type) === -1), num = f => f.type === 'num' && (REG_FLOW[k].money || []).indexOf(f.k) === -1;
-    const L = regList(k).map(x => regEval(k, x)).filter(rgHit), aoa = [['شماره'].concat(fs.map(f => f.t), 'وضعیت', 'ثبت‌کننده', 'آخرین تغییر', 'توضیح آخر')].concat(L.map(({o}) => { const l = (o.log || [])[(o.log || []).length - 1] || {};
+    const L = rgX(k, regList(k).map(x => regEval(k, x)).filter(rgHit)).rows, aoa = [['شماره'].concat(fs.map(f => f.t), 'وضعیت', 'ثبت‌کننده', 'آخرین تغییر', 'توضیح آخر')].concat(L.map(({o}) => { const l = (o.log || [])[(o.log || []).length - 1] || {};
       return [String(o.code || o.no || '')].concat(fs.map(f => { const v = o[f.k]; if(f.type === 'checks') return f.opts(o).filter(c => (v || {})[c]).join('، '); if((REG_FLOW[k].money || []).indexOf(f.k) !== -1) return (k === 'cc' ? ccVal(o)[f.k] : moneyNum(v)) || ''; return num(f) ? (v === '' || v == null ? '' : isNaN(+toEn(v)) ? v : +toEn(v)) : f.type === 'floor' ? rgF(v) : f.type === 'unit' ? (v ? spUnitLb(v) : '') : f.type === 'bool' ? (v ? 'بله' : 'خیر') : f.type === 'date' || f.type === 'time' ? toFa(v || '') : String(v == null ? '' : v); }), rgSt1(k, o.st)[1], o.by || '', toFa(l.d || ''), l.n || ''); }));
     return xlsSave(R.t + ' - ' + xlsDay(), [{name: R.t.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 30), aoa, head: 0, w: xlsWidths(aoa)}]); }
   function regPdf(id){

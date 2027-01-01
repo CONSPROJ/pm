@@ -5,7 +5,7 @@
   const GL_KIND = 'عکس پیشرفت';
   /* منبع هر عکس — همین ترتیب در ردیف فیلتر (HSE و صورتجلسه جدا) */
   const GL_SRC = {pg:'عکس پیشرفت', rep:'گزارش روزانه', hse:'HSE', qc:'بازرسی و NCR', mom:'صورتجلسه', doc:'پیوست اسناد', pj:'تصاویر پروژه'};
-  const gl = {t: 0, list: [], fl: '', src: '', n: 48, q: '', view: (function(){ try{ return localStorage.getItem(pjLs('siteLogM.glView')) || 'grid'; }catch(e){ return 'grid'; } })()};
+  const gl = {t: 0, list: [], n: 48, q: '', view: (function(){ try{ return localStorage.getItem(pjLs('siteLogM.glView')) || 'grid'; }catch(e){ return 'grid'; } })()};
   const glCanAdd = () => { try{ return canAny('write.daily', 'write.adm', 'qc.request'); }catch(e){ return false; } };
   async function glLoad(force){
     if(!force && gl.t && Date.now() - gl.t < 30000) return gl;
@@ -60,7 +60,8 @@
     /* طبقه‌ها به ترتیب ساختمان (بالا به پایین)، بعد بقیه */
     const fOrd = new Map(spFloors().map((f, i) => [f.label, i]));
     const fls = Array.from(new Set(P.map(p => p.fl).filter(Boolean))).sort((a, b) => (fOrd.has(a) ? fOrd.get(a) : 900) - (fOrd.has(b) ? fOrd.get(b) : 900) || a.localeCompare(b, 'fa'));
-    const L = P.filter(p => (!gl.fl || p.fl === gl.fl) && (!gl.src || p.src === gl.src) && (!gl.ty || (gl.ty === 'رندر' ? p.ty === 'رندر' : p.ty !== 'رندر')) && (!q || normName([p.fl, p.sp, p.sub, p.t, p.by, p.ctr].join(' ')).indexOf(q) !== -1));
+    const X = fltMore('gl', gl.x || (gl.x = {}), P.filter(p => !q || normName([p.fl, p.sp, p.sub, p.t, p.by, p.ctr].join(' ')).indexOf(q) !== -1), [['src', 'منبع عکس', p => p.src, k => GL_SRC[k] || k], ['ctr', 'پیمانکار', p => p.ctr], ['by', 'ثبت‌کننده', p => p.by], ['fl', 'طبقه', p => p.fl], ['ty', 'نوع عکس', p => p.ty === 'رندر' ? 'رندر' : 'عکس واقعی']], () => { gl.n = 48; arcRender(); });
+    const L = X.rows;
     const shown = L.slice(0, gl.n), idx = p => shown.indexOf(p);
     const ym = toEn(todayShamsi()).slice(0, 7), thisM = P.filter(p => toEn(normDate(p.d) || '').slice(0, 7) === ym).length;
     
@@ -71,7 +72,7 @@
       + (p.fl && view !== 'floor' ? '<em class="gx-fl">' + esc(p.fl) + '</em>' : '') + (p.ty === 'رندر' ? '<em class="gx-ty">رندر</em>' : '')
       + '<span class="gx-cap"><b>' + esc(lt || p.act || p.t || (GL_SRC[p.src] || 'عکس پیشرفت')) + '</b><small>' + esc([p.d ? toFa(p.d) : '', lt ? (p.act || p.t) : ''].filter(Boolean).join(' · ')) + '</small></span></button>'; };
     let body = '';
-    if(!shown.length) body = '<div class="gx-none"><span>' + icon('images') + '</span><b>' + (q || gl.fl || gl.src ? 'عکسی با این فیلتر نیست' : 'هنوز عکسی نیست') + '</b><small>' + (glCanAdd() ? 'با «افزودن عکس» عکس‌های کارگاه را با تاریخ، طبقه، فضا و شرح بارگذاری کنید.' : '') + '</small></div>';
+    if(!shown.length) body = '<div class="gx-none"><span>' + icon('images') + '</span><b>' + (q || X.any ? 'عکسی با این فیلتر نیست' : 'هنوز عکسی نیست') + '</b><small>' + (glCanAdd() ? 'با «افزودن عکس» عکس‌های کارگاه را با تاریخ، طبقه، فضا و شرح بارگذاری کنید.' : '') + '</small></div>';
     else if(view === 'floor'){
       const G = new Map(); shown.forEach(p => { const k = p.fl || 'بدون طبقه'; if(!G.has(k)) G.set(k, []); G.get(k).push(p); });
       body = Array.from(G.entries()).sort((a, b) => (fOrd.has(a[0]) ? fOrd.get(a[0]) : 900) - (fOrd.has(b[0]) ? fOrd.get(b[0]) : 900)).map(([k, arr]) => '<section class="gx-fg"><div class="gx-fh"><b>' + esc(k) + '</b><span>' + toFa(arr.length) + ' عکس' + (arr[0].d ? ' · آخرین ' + esc(toFa(arr[0].d)) : '') + '</span></div><div class="gx-strip">' + arr.map(p => tile(p)).join('') + '</div></section>').join('');
@@ -79,15 +80,10 @@
       const G = new Map(); shown.forEach(p => { const k = toEn(normDate(p.d) || '').slice(0, 7) || '—'; if(!G.has(k)) G.set(k, []); G.get(k).push(p); });
       body = '<div class="gx-tl">' + Array.from(G.entries()).map(([k, arr]) => '<section class="gx-tm"><div class="gx-tmh"><i></i><b>' + (k === '—' ? 'بدون تاریخ' : esc(faMonName(k.replace(/-/g, '/')))) + '</b><span>' + toFa(arr.length) + ' عکس</span></div><div class="gx-grid sm">' + arr.map(p => tile(p)).join('') + '</div></section>').join('') + '</div>';
     }else body = '<div class="gx-grid">' + shown.map(p => tile(p)).join('') + '</div>';
-    const chip = (attr, v, cur, t, n) => '<button type="button" ' + attr + '="' + esc(v) + '" class="' + (cur === v ? 'on' : '') + '">' + t + (n != null ? ' <em>' + toFa(n) + '</em>' : '') + '</button>';
     return '<div class="gx">'
       /* همان الگوی بقیهٔ زبانه‌های آرشیو: جست‌وجو و افزودن، یک ردیف فیلتر، یک خط خلاصه و نوع نما */
-      + '<div class="arc-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-glq value="' + esc(gl.q || '') + '" placeholder="جست‌وجو: فضا، فعالیت، شرح…"></label>'
+      + '<div class="arc-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-glq value="' + esc(gl.q || '') + '" placeholder="جست‌وجو: فضا، فعالیت، شرح…"></label>' + X.html
       +   (glCanAdd() ? '<button type="button" class="arc-addb" data-gladd="1">+ عکس تازه</button>' : '') + '</div>'
-      + '<div class="gx-chips">' + chip('data-glsrc', '', gl.src, 'همه', P.length)
-      +   (P.some(p => p.ty === 'رندر') ? '<span class="gx-sep"></span>' + chip('data-glty', 'واقعی', gl.ty, 'عکس واقعی', P.filter(p => p.ty !== 'رندر').length) + chip('data-glty', 'رندر', gl.ty, 'رندر', P.filter(p => p.ty === 'رندر').length) + '<span class="gx-sep"></span>' : '')
-      +   Object.entries(GL_SRC).filter(([k]) => P.some(p => p.src === k)).map(([k, t]) => chip('data-glsrc', k, gl.src, t, P.filter(p => p.src === k).length)).join('')
-      +   (fls.length ? '<span class="gx-sep"></span>' + chip('data-glfl', '', gl.fl, 'همهٔ طبقات') + fls.map(f => chip('data-glfl', f, gl.fl, esc(f))).join('') : '') + '</div>'
       + '<div class="arc-sub"><span class="arc-sum">' + esc([toFa(P.length) + ' عکس', fls.length ? toFa(fls.length) + ' طبقه' : '', thisM ? toFa(thisM) + ' عکس این ماه' : ''].filter(Boolean).join(' · ')) + '</span>'
       +   '<div class="gx-seg">' + [['grid', 'شبکه'], ['floor', 'طبقه‌ها'], ['time', 'زمان']].map(([k, t]) => '<button type="button" data-glview="' + k + '" class="' + (view === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div>'
       + '<div class="gx-body" data-fvl="' + esc(shown.map(p => p.a.full).join('\n')) + '" data-fvtitle="گالری پیشرفت" data-fvmeta="gl">' + body + '</div>'
@@ -146,10 +142,7 @@
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest || !t.closest('#arcBody')) return;
     if(t.closest('[data-gladd]')){ glAddOpen(); return; }
-    const s = t.closest('[data-glsrc]'); if(s){ gl.src = s.dataset.glsrc; gl.n = 48; arcRender(); return; }
     const gv = t.closest('[data-glview]'); if(gv){ gl.view = gv.dataset.glview; try{ localStorage.setItem(pjLs('siteLogM.glView'), gl.view); }catch(err){} arcRender(); return; }
-    const f = t.closest('[data-glfl]'); if(f){ gl.fl = f.dataset.glfl; gl.n = 48; arcRender(); return; }
-    const ty = t.closest('[data-glty]'); if(ty){ gl.ty = gl.ty === ty.dataset.glty ? '' : ty.dataset.glty; gl.n = 48; arcRender(); return; }
     if(t.closest('[data-glmore]')){ gl.n += 48; arcRender(); return; }
   });
 

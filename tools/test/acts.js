@@ -5,6 +5,7 @@
 const {chromium, devices} = require('playwright'), M = require('./mocksrvPersist.js'), A = 'آقای کاوه رستمی', URL_ = process.argv[2] || 'http://localhost:8765/index.html';
 (async () => {
   const b = await chromium.launch(); let n = 0, bad = 0;
+  const AKvOk = s => s === 'title-desc';
   await Promise.all([false, true].map(async mob => {
     const dev = mob ? 'گوشی' : 'رایانه', ok = (t, v, x) => { n++; if(!v){ bad++; console.log('✗ ' + dev + '، ' + t + (x === undefined ? '' : ' ' + JSON.stringify(x).slice(0, 200))); } };
     const c = await b.newContext(mob ? {...devices['iPhone 13']} : {viewport: {width: 1440, height: 900}}), p = await c.newPage(); p.setDefaultTimeout(9000);
@@ -26,17 +27,27 @@ const {chromium, devices} = require('playwright'), M = require('./mocksrvPersist
     if(!mob){ for(const s of ['own', 'ctr', 'flr']){ await p.click('[data-akside="' + s + '"]'); const w = p.locator('#akSide .ak-w').nth(1), k = await w.getAttribute('data-akwho'); await w.click(); ok('محدود به یک ' + s, await until(([s, k]) => AK.sel && akRows.size > 0 && [...akRows.values()].every(r => akHas({r}, s, k)) && document.getElementById('akSel').textContent.includes(toFa(k)), [s, k]), k); await p.click('[data-akclr]'); ok('برداشتن محدودیت ' + s, await until(() => !AK.sel && document.getElementById('akSel').hidden)); }
     } else ok('ستون کناری در گوشی نیست', !(await p.isVisible('#akSide')));
     /* دسته‌بندی */
-    for(const g of ['own', 'ctr', 'flr', 'due']){
-      if(mob){ await p.click('#tkViewBar .cb-more'); await p.click('.cb-pop.in .cb-it:has-text("دسته‌بندی")'); await p.click('.cb-pop:has([role=menuitemradio]) .cb-it:nth-of-type(' + (1 + ['due', 'own', 'ctr', 'flr'].indexOf(g)) + ')'); await p.waitForTimeout(400); }
-      else await ev(g => { const s = document.getElementById('akGrp'); s.value = g; s.dispatchEvent(new Event('change', {bubbles: true})); }, g);
-      ok('دسته‌بندی ' + g, await until(g => taskView === g && localStorage.getItem(pjLs('taskView')) === g && (g === 'due' || [...document.querySelectorAll('.ak-g')].every(s => [...s.querySelectorAll('.ak-i')].every(i => AK_KEY[g]({r: akRows.get(i.dataset.ak)})[0] === s.dataset.akg))), g)); }
+    const dvm = async k => { if(!(await p.$('#akvBox.pop'))) await p.click('#akViewBtn'); await p.click('#akvBox [data-dvm="' + k + '"]'); await p.waitForTimeout(150); }, dvx = async () => { if(await p.$('#akvBox.pop')) await p.click('#akViewBtn'); await until(() => !document.querySelector('#akvBox.pop')); };
+    for(const g of ['own', 'ctr', 'flr', 'cat', 'kind', 'st', 'due']){
+      await dvm('grp:' + g); ok('دسته‌بندی ' + g, await until(g => taskView === g && localStorage.getItem(pjLs('taskView')) === g && [...document.querySelectorAll('.ak-g[data-akg]')].every(s => [...s.querySelectorAll('.ak-i')].every(i => akSame(AK_KEY[g](akInfo(akRows.get(i.dataset.ak)))[0], s.dataset.akg) || AK_KEY[g](akInfo(akRows.get(i.dataset.ak)))[0] === s.dataset.akg)), g));
+      ok('شمار گروه‌های ' + g + ' = همهٔ کارها', await ev(() => [...document.querySelectorAll('.ak-g[data-akg] > .dqg-h .gn')].reduce((a, x) => a + (+toEn(x.textContent).replace(/\D/g, '')), 0) === lastTasks.shown.length || !!document.querySelector('.ak-more'))); }
+    /* دستهٔ دوم زیر دستهٔ اول، ترتیب و وارونه کردن */
+    await dvm('grp:own'); await dvm('sub:flr'); ok('دستهٔ دوم', await until(() => document.querySelectorAll('.ak-g[data-akg] .ak-g[data-aks]').length > 1 && [...document.querySelectorAll('.ak-g[data-aks]')].every(s => [...s.querySelectorAll('.ak-i')].every(i => akFlr(akRows.get(i.dataset.ak)) === s.dataset.aks))));
+    ok('هیچ کاری دوبار نیامد', await ev(() => { const L = [...document.querySelectorAll('.ak-i')].map(x => x.dataset.ak); return L.length > 0 && new Set(L).size === L.length; }));
+    await dvm('sort:title'); const fst = () => ev(() => { const g = document.querySelector('.ak-g[data-aks]'); return [...g.querySelectorAll('.ak-i')].map(i => akTxt(akRows.get(i.dataset.ak), T.title)); }), srt = L => L.every((x, i) => !i || L[i - 1].localeCompare(x, 'fa') <= 0);
+    ok('ترتیب نام', srt(await fst())); await dvm('dir:desc'); ok('وارونه', AKvOk(await ev(() => AKV.sort)) && srt((await fst()).reverse()));
+    await dvx(); ok('منو بسته شد', !(await p.$('#akvBox.pop')));
+    /* بستن یک گروه */
+    const g0 = await ev(() => document.querySelector('.ak-g[data-akg]').dataset.akg); await p.click('.ak-g[data-akg="' + g0 + '"] > .dqg-h'); ok('گروه بسته شد', await until(k => { const g = [...document.querySelectorAll('.ak-g[data-akg]')].find(x => x.dataset.akg === k); return g && !g.querySelector('.ak-i') && g.querySelector('.dqg-h').getAttribute('aria-expanded') === 'false'; }, g0)); await p.waitForTimeout(200); await p.click('.ak-g[data-akg="' + g0 + '"] > .dqg-h'); ok('و باز شد', await until(k => [...document.querySelectorAll('.ak-g[data-akg]')].find(x => x.dataset.akg === k).querySelectorAll('.ak-i').length > 0, g0));
+    await dvm('grp:none'); ok('بدون دسته', await until(() => document.querySelectorAll('.ak-g .dqg-h').length === 0 && document.querySelectorAll('.ak-i').length > 20));
+    await dvm('reset:1'); await dvx(); ok('حالت اولیه', await until(() => taskView === 'due' && AKV.sub === 'none' && AKV.sort === 'due-asc'));
     /* جست‌وجو: کار تمام‌شده هم پیدا می‌شود */
     const dn = await ev(() => { const r = tasksAll.find(x => !x.__adm && akDone(x)); setCell(r, T.title[0], 'کار پیدا شدنی'); return String(pick(r, T.id)); });
     await p.fill('#taskSearch .sd-in', 'کار پیدا شدنی'); ok('جست‌وجوی کار تمام‌شده', await until(id => akRows.size === 1 && [...akRows.values()].some(r => String(pick(r, T.id)) === id), dn), await count()); await p.fill('#taskSearch .sd-in', 'هیچ‌وقت‌نیست'); ok('پیام خالی', await until(() => /موردی پیدا نشد/.test(document.getElementById('taskInner').textContent))); await p.fill('#taskSearch .sd-in', ''); ok('پاک شدن جست‌وجو', await until(() => akRows.size >= 80));
     /* فیلتر وضعیت و زبانه با هم نمی‌جنگند */
     await ev(() => { const s = document.getElementById('fTaskStatus'); s.value = 'done'; s.dispatchEvent(new Event('change', {bubbles: true})); }); ok('فیلتر انجام‌شده، زبانهٔ تمام‌شده', await until(() => document.querySelector('[data-aktab="d"]').classList.contains('on') && akRows.size > 0)); await tab(''); ok('زبانهٔ باز، فیلتر برداشته شد', await until(() => !document.getElementById('fTaskStatus').value && [...akRows.values()].every(r => !akDone(r))));
     /* کارت (فقط کارهای کارگاه، نه سندها) */
-    await ev(() => { const s = document.getElementById('fTaskSrc'); s.value = 'task'; s.dispatchEvent(new Event('change', {bubbles: true})); }); ok('فیلتر منبع', await until(() => akRows.size > 0 && [...akRows.values()].every(r => !r.__adm)));
+    await ev(() => { const s = document.getElementById('fTaskSrc'); s.value = 'کار کارگاه'; s.dispatchEvent(new Event('change', {bubbles: true})); }); ok('فیلتر منبع', await until(() => akRows.size > 0 && [...akRows.values()].every(r => !r.__adm)));
     /* سرور ساختگی بین رایانه و گوشی مشترک است؛ هر کدام کار خودش را عوض می‌کند */
     const row = await ev(i => [...document.querySelectorAll('.ak-i')].filter(x => { const r = akRows.get(x.dataset.ak); return !r.__adm && taskStatus(r).cls === 'doing'; })[i].dataset.ak, mob ? 2 : 0); const R = '.ak-i[data-ak="' + row + '"] ';
     await p.click(R + '.ak-tt'); ok('کارت همان کار', await until(k => { const m = document.getElementById('ctProfModal'); return m && 't:' + m.dataset.ctname === k; }, row)); await p.click('#ctProfModal [data-ctx]'); await until(() => !document.getElementById('ctProfModal'));

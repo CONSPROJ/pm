@@ -257,8 +257,8 @@
     const parties = Array.from(new Set(L0.map(f => f.p || '').filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const me = activeUserName();
     return '<div class="arc-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-arcq placeholder="جست‌وجوی عنوان، طرف یا شرح…" value="' + esc(arc.q) + '"></label>'
-      + '<select class="arc-sel" data-arcgp="1" data-nons="1"><option value="">همهٔ طرف‌ها</option>' + parties.map(p1 => '<option value="' + esc(p1) + '"' + (arc.gp === p1 ? ' selected' : '') + '>' + esc(p1) + '</option>').join('') + '</select>'
-      + '<select class="arc-sel" data-arcgt="1" data-nons="1"><option value="">همهٔ انواع</option>' + ARC_GEN_TYPES.map(t1 => '<option' + (arc.gt === t1 ? ' selected' : '') + '>' + esc(t1) + '</option>').join('') + '</select>'
+      + '<select data-ui="flt" data-t="طرف" data-arcgp="1" data-nons="1"><option value="">همهٔ طرف‌ها</option>' + parties.map(p1 => '<option value="' + esc(p1) + '"' + (arc.gp === p1 ? ' selected' : '') + '>' + esc(p1) + '</option>').join('') + '</select>'
+      + '<select data-ui="flt" data-t="نوع سند" data-arcgt="1" data-nons="1"><option value="">همهٔ انواع</option>' + ARC_GEN_TYPES.map(t1 => '<option' + (arc.gt === t1 ? ' selected' : '') + '>' + esc(t1) + '</option>').join('') + '</select>'
       + (arcCanAdd() ? '<button type="button" class="arc-addb" data-arcgadd="1">+ سند عمومی</button><button type="button" class="arc-addb ghost" data-arcbulk="1" title="چند فایل یا فهرست اکسل یک‌جا">ورود گروهی</button>' : '') + '</div>'
       + (arc.bulk ? arcBulkHtml() : '')
       + (arc.gadd ? '<div class="arc-new arc-gnew"><div class="arc-ng"><label class="ctc-f"><span>عنوان سند</span><input type="text" data-arcg="t" placeholder="مثلاً بیمه‌نامهٔ مسئولیت مدنی ۱۴۰۵"></label>'
@@ -428,7 +428,7 @@
     return '<div class="afm-head"><div class="afm-ht"><b>فرم‌های معیار پروژه</b><small>نمونهٔ خام فرم‌ها (صورتجلسه، مجوز کار، درخواست بازرسی…) برای دانلود و استفادهٔ همه</small></div>'
       + (arcCanAdd() ? '<button type="button" class="arc-addb" data-arcadd="1">+ فرم تازه</button>' : '') + '</div>'
       + '<div class="arc-tools"><label class="arc-q">' + CTX_I.search + '<input type="search" data-arcq placeholder="جست‌وجوی فرم: نام، دسته، توضیح…" value="' + esc(arc.q) + '"></label></div>'
-      + (groups.length > 1 ? '<div class="arc-chips afm-gs">' + [['', 'همه', arc.forms.length]].concat(groups.map(g => [g, g, arc.forms.filter(f => (f.g || 'سایر') === g).length])).map(([v, t, n]) => '<button type="button" data-arcfg="' + esc(v) + '" class="' + ((arc.fg || '') === v ? 'on' : '') + '">' + esc(t) + ' <em>' + toFa(n) + '</em></button>').join('') + '</div>' : '')
+      + (groups.length > 1 ? '<div class="arc-chips afm-gs" data-t="دسته">' + [['', 'همه', arc.forms.length]].concat(groups.map(g => [g, g, arc.forms.filter(f => (f.g || 'سایر') === g).length])).map(([v, t, n]) => '<button type="button" data-arcfg="' + esc(v) + '" class="' + ((arc.fg || '') === v ? 'on' : '') + '">' + esc(t) + ' <em>' + toFa(n) + '</em></button>').join('') + '</div>' : '')
       + (arc.add ? '<div class="arc-new"><div class="arc-ng"><label class="ctc-f"><span>عنوان فرم</span><input type="text" data-arcf="t" placeholder="مثلاً فرم معیار صورتجلسه"></label>'
           + '<label class="ctc-f"><span>دسته</span><input type="text" data-arcf="g" list="arcGroupList" autocomplete="off" placeholder="اجرایی، ایمنی، کیفیت، اداری…"></label></div>'
           + '<label class="ctc-f"><span>توضیح <small>اختیاری</small></span><input type="text" data-arcf="nt" placeholder="کجا و کی استفاده شود"></label>'

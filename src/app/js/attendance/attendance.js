@@ -323,7 +323,7 @@
       + (isT ? '' : '<button type="button" class="ax-tdy" ' + attr + '="0">امروز</button>') + '</div>';
   }
   const axTools = (md, ph, ex) => '<div class="ax-tools"><label class="ax-q">' + icon('magnifying-glass') + '<input type="search" class="atn-q" data-atnq="' + md + '" placeholder="' + ph + '" value="' + esc(atn.q) + '"></label>'
-    + (axUnits().length ? '<select data-nons class="ax-us" data-axunit aria-label="واحد"><option value="">همهٔ واحدها</option>' + axUnits().map(u => '<option' + (u === atn.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select>' : '') + (ex || '') + '</div>';
+    + (axUnits().length ? '<select data-nons data-ui="flt" data-t="واحد" data-axunit aria-label="واحد"><option value="">همهٔ واحدها</option>' + axUnits().map(u => '<option' + (u === atn.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select>' : '') + (ex || '') + '</div>';
   window.attRender = async function(){
     const A0 = document.getElementById('attArea'); if(!A0) return;
     const A = document.getElementById('attBody') || A0, TB = document.getElementById('attTabs'), HD = document.getElementById('attHead');

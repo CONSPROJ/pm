@@ -362,6 +362,9 @@
 
     const api = {
       value: () => value,
+      names: () => (typeof o.names === 'function' ? o.names() : (o.names || [])),
+      count: o.count,
+      pick(v){ api.set(v); if(typeof o.onPick === 'function') o.onPick(value); },
       close,
       set(v){ value = String(v || '').trim(); btn.querySelector('.pc-cur').innerHTML = face(value); }
     };
@@ -374,11 +377,11 @@
   function syncCombo(hostId, val){
     if(personCombos[hostId]) personCombos[hostId].set(val || '');
   }
-  function buildPersonCombo(hostId, inputId, onPick, names){
+  function buildPersonCombo(hostId, inputId, onPick, names, count){
     const host = document.getElementById(hostId), inp = document.getElementById(inputId);
     if(!host || !inp) return;
     personCombos[hostId] = mountPersonCombo(host, {
-      names: names || allPeopleNames,
+      names: names || allPeopleNames, count,
       value: inp.value,
       onPick(v){ inp.value = v; if(typeof onPick === 'function') onPick(v); }
     });

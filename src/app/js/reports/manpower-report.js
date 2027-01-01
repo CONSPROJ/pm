@@ -24,7 +24,7 @@
     return '<div class="toolbar filterbox hr-filter" id="hrFilter">'
       + '<span class="filter-title">فیلتر نیروی انسانی</span>'
       + '<div class="field"><label for="hrSort">مرتب‌سازی</label>'
-      +   '<select id="hrSort">'
+      +   '<select id="hrSort" data-ui="sort" aria-label="مرتب‌سازی">'
       +     opt('men','بیشترین نیرو', hrSort) + opt('days','بیشترین حضور', hrSort)
       +     opt('avg','بیشترین میانگین', hrSort) + opt('due','بیشترین مطالبات', hrSort)
       +     opt('name','نام', hrSort)

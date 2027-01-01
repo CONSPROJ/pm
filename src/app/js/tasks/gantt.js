@@ -387,7 +387,7 @@
     const tb = '<div class="gt-tb">'
       + '<div class="gt-seg" role="tablist">' + [['site','کارها و موعدها'],['plan','برنامهٔ زمان‌بندی']].map(x => '<button type="button" data-gtsrc="' + x[0] + '" class="' + (gt.src === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>'
       + '<div class="gt-seg sm">' + [['w','هفته'],['m','ماه'],['a','کل']].map(x => '<button type="button" data-gtz="' + x[0] + '" class="' + (gt.zoom === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>'
-      + (gt.src === 'site' ? '<div class="gt-vw" role="tablist">' + [['all','همه',''],['exec','اجرایی',GT_K.exec.c],['adm','دفتر فنی',GT_K.statement.c],['blk','موانع فعالیت‌ها',GT_K.blk.c],['iss','موانع گزارش روزانه',GT_K.iss.c]]
+      + (gt.src === 'site' ? '<div class="gt-vw" data-t="نوع کار" role="tablist">' + [['all','همه',''],['exec','اجرایی',GT_K.exec.c],['adm','دفتر فنی',GT_K.statement.c],['blk','موانع فعالیت‌ها',GT_K.blk.c],['iss','موانع گزارش روزانه',GT_K.iss.c]]
           .map(x => '<button type="button" data-gtvw="' + x[0] + '" class="' + (gt.view === x[0] ? 'on' : '') + '">' + (x[2] ? '<i style="background:' + x[2] + '"></i>' : '') + x[1] + '</button>').join('') + '</div>'
           + '<label class="gt-sel"><select data-gtgrp aria-label="گروه‌بندی">' + [['kind','بر اساس نوع'],['floor','بر اساس طبقه'],['owner','بر اساس مسئول'],['none','بدون گروه']].map(x => '<option value="' + x[0] + '"' + (gt.grp === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>'
           : '')

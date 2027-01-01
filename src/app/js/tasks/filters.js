@@ -215,21 +215,14 @@
       try{ localStorage.setItem(RKEY, JSON.stringify([q].concat(recent().filter(x => x !== q)).slice(0, 6))); }catch(e){}
     };
     const d = document.createElement('div');
-    d.className = 'fdrawer sdrawer fd2 sd2';
+    d.className = 'fdrawer sdrawer sd2';
     d.id = id;
-    d.innerHTML = '<button type="button" class="fd-toggle" aria-expanded="false" aria-label="جست‌وجو" title="جست‌وجو">'
-      +   '<span class="fd-ic">' + SEARCH + '</span><b>جست‌وجو</b>'
-      +   '<span class="fd-n"></span><span class="fd-ar">▾</span>'
-      + '</button>'
-      + '<div class="fd-chips sd-chips"></div>'
-      + '<div class="fd-body"><div class="sd-row">'
+    d.innerHTML = '<div class="fd-body"><div class="sd-row">'
       +   '<span class="sd-ic" aria-hidden="true">' + SEARCH + '</span>'
       +   '<input type="text" class="sd-in" inputmode="search" enterkeyhint="search" autocomplete="off" '
       +     'placeholder="' + esc(placeholder || 'جست‌وجو…') + '" aria-label="جست‌وجو"><button type="button" class="sd-clear" aria-label="پاک کردن" title="پاک کردن" hidden>' + icon('x', 'xi') + '</button></div><div class="sd-foot"><div class="sd-rec"></div><span class="sd-hint">چند کلمه را با فاصله بنویسید؛ مواردی می‌آیند که همه را داشته باشند.</span></div></div>';
     afterEl.parentNode.insertBefore(d, afterEl.nextSibling);
-    /* همه‌جا یک‌شکل: کادر جست‌وجو همیشه باز است و دکمهٔ فیلتر کنارش در همان
-       ردیف؛ برچسب‌ها و پنل فیلتر زیر هر دو، تمام‌عرض. */
-    d.classList.add('sd-open');
+    /* کادر جست‌وجو همیشه باز است و دکمهٔ فیلتر کنارش در همان ردیف */
     if(afterEl.classList && afterEl.classList.contains('fdrawer') && !d.closest('#taskFiltersHost')){
       const tb = document.createElement('div');
       tb.className = 'ftb';
@@ -237,29 +230,18 @@
       tb.appendChild(d); tb.appendChild(afterEl);
     }
 
-    const btn = d.querySelector('.fd-toggle');
     const inp = d.querySelector('.sd-in');
     const clr = d.querySelector('.sd-clear');
-    const chips = d.querySelector('.sd-chips');
     const rec = d.querySelector('.sd-rec');
     const paintRec = () => {
       const r = recent().filter(x => x !== inp.value.trim());
       rec.innerHTML = r.length ? '<u>' + CLOCK + 'اخیر</u>' + r.map(x => '<button type="button" class="sd-r" data-sdr="' + esc(x) + '">' + esc(x) + '</button>').join('') : '';
     };
-    const setOpen = open => {
-      d.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.querySelector('.fd-ar').textContent = open ? '▴' : '▾';
-      if(open){ paintRec(); setTimeout(() => inp.focus(), 30); }
-    };
-    btn.addEventListener('click', () => setOpen(!d.classList.contains('open')));
     let tmr = null, saveT = null;
     const paint = () => {
       const q = inp.value.trim();
       clr.hidden = !inp.value;
       d.classList.toggle('active', !!q);
-      d.querySelector('.fd-n').textContent = q ? '۱' : '';
-      chips.innerHTML = q ? '<button type="button" class="fd-chip sd-chip" title="پاک کردن جست‌وجو"><u>جست‌وجو</u><b>«' + esc(q) + '»</b><i>' + icon('x') + '</i></button>' : '';
       return q;
     };
     /* وقتی جای دیگری مقدار کادر را عوض می‌کند (مثلاً رفتن به فعالیت‌های یک نفر) */
@@ -281,10 +263,9 @@
     });
     inp.addEventListener('keydown', e => {
       if(e.key === 'Enter'){ e.preventDefault(); fire(); remember(inp.value); paintRec(); }
-      if(e.key === 'Escape'){ e.preventDefault(); if(inp.value){ inp.value = ''; fire(); } else setOpen(false); }
+      if(e.key === 'Escape'){ e.preventDefault(); if(inp.value){ inp.value = ''; fire(); } }
     });
     clr.addEventListener('click', () => { inp.value = ''; fire(); paintRec(); inp.focus({preventScroll:true}); });
-    chips.addEventListener('click', () => { inp.value = ''; fire(); paintRec(); });
     /* لمس «اخیر» فوکوس کادر را نگیرد، وگرنه فهرست پیش از کلیک بسته می‌شود */
     d.querySelector('.sd-foot').addEventListener('mousedown', e => e.preventDefault());
     inp.addEventListener('focus', paintRec);
@@ -305,110 +286,12 @@
 
   let qReport = '', qTask = '', qAdmin = '';
 
-  function wrapFilterDrawer(barId, drawerId, label){
-    // نشانهٔ قیف داخل خود تابع ساخته می‌شود تا به ترتیب اجرا وابسته نباشد
-    const FUNNEL = icon('funnel');
+  /* نوار فیلتر یک صفحه در جعبه‌ای پنهان کنار جست‌وجو می‌نشیند؛ دکمهٔ قیف و پنجرهٔ فیلتر از روی آن ساخته می‌شوند (ui/filter-panel.js) */
+  function wrapFilterDrawer(barId, drawerId){
     const bar = document.getElementById(barId);
     if(!bar || bar.closest('.fdrawer')) return document.getElementById(drawerId);
-    const d = document.createElement('div');
-    d.className = 'fdrawer fd2';
-    d.id = drawerId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fd-toggle';
-    btn.setAttribute('aria-label', label || 'فیلترها'); btn.title = label || 'فیلترها';
-    btn.innerHTML = '<span class="fd-ic">' + FUNNEL + '</span>'
-      + '<b>' + esc(label || 'فیلترها') + '</b>'
-      + '<span class="fd-n"></span><span class="fd-ar">▾</span>';
-    const body = document.createElement('div');
-    body.className = 'fd-body';
-    /* برچسب‌های فیلترهای فعال، زیر دکمه؛ با ✕ همان فیلتر برداشته می‌شود */
-    const chips = document.createElement('div');
-    chips.className = 'fd-chips';
-    bar.parentNode.insertBefore(d, bar);
-    body.appendChild(bar);
-    d.appendChild(btn); d.appendChild(chips); d.appendChild(body);
-    const sync = () => setTimeout(() => fdChipsPaint(d), 0);
-    body.addEventListener('change', sync);
-    body.addEventListener('input', sync);
-    body.addEventListener('click', e => { if(e.target.closest('button')) setTimeout(() => fdChipsPaint(d), 60); });
-    setTimeout(() => fdChipsPaint(d), 300);
-    bar.style.display = 'flex';
-    bar.style.marginTop = '0';
-    btn.addEventListener('click', () => {
-      const open = d.classList.toggle('open');
-      btn.querySelector('.fd-ar').textContent = open ? '▴' : '▾';
-    });
-    return d;
-  }
-
-  /* فیلترهای فعالِ یک کشو: هر select یا کادر متنیِ پرشده یک برچسب */
-  function fdActive(d){
-    const out = [];
-    const body = d.querySelector(':scope > .fd-body');
-    if(!body) return out;
-    body.querySelectorAll('select, input[type=text], input[type=search], input[type=date], input:not([type])').forEach(el => {
-      if(el.disabled || ((el.hidden || el.closest('[hidden]')) && !el.dataset.fdcombo)) return;
-      const v = String(el.value || '').trim();
-      if(!v) return;
-      const fld = el.closest('.field');
-      const lab = (fld && fld.querySelector('label')) ? fld.querySelector('label').textContent.trim()
-        : (el.getAttribute('aria-label') || el.placeholder || '');
-      let txt = v;
-      if(el.tagName === 'SELECT'){
-        // مرتب‌سازی و مانند آن («همه» ندارد) فیلتر حساب نمی‌شود
-        if(!Array.from(el.options).some(o => o.value === '')) return;
-        const o = el.options[el.selectedIndex];
-        if(!o || o.value === '' ) return;
-        txt = o.textContent.replace(/^[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F\s]+/, '').trim();
-      }
-      out.push({el, lab, txt});
-    });
-    return out;
-  }
-  function fdChipsPaint(d){
-    try{ pkSelectsSync(); }catch(e){}
-    const c = d && d.querySelector(':scope > .fd-chips');
-    if(!c) return;
-    const A = fdActive(d);
-    d.__fdA = A;
-    c.innerHTML = A.length
-      ? A.map((a, i) => '<button type="button" class="fd-chip" data-fdx="' + i + '" title="برداشتن این فیلتر">'
-          + (a.lab ? '<u>' + esc(a.lab) + '</u>' : '') + '<b>' + esc(a.txt) + '</b><i>' + icon('x') + '</i></button>').join('')
-        + (A.length > 1 ? '<button type="button" class="fd-clear" data-fdclear="1">پاک کردن همه</button>' : '')
-      : '';
-    const n = d.querySelector('.fd-n');
-    if(n && A.length){ n.textContent = toFa(A.length); d.classList.add('active'); }
-  }
-  document.addEventListener('click', e => {
-    const x = e.target.closest('.fd-chips [data-fdx], .fd-chips [data-fdclear]');
-    if(!x) return;
-    const d = x.closest('.fdrawer');
-    const A = (d && d.__fdA) || [];
-    const clear = a => {
-      a.el.value = '';
-      if(a.el.dataset.fdcombo && personCombos[a.el.dataset.fdcombo]) personCombos[a.el.dataset.fdcombo].set('');
-      a.el.dispatchEvent(new Event('input', {bubbles:true}));
-      a.el.dispatchEvent(new Event('change', {bubbles:true}));
-    };
-    if(x.dataset.fdclear){
-      const rs = d.querySelector('.fd-body button[id$="Reset"], .fd-body [data-freset]');
-      if(rs) rs.click(); else A.forEach(clear);
-    }else{
-      const a = A[+x.dataset.fdx]; if(a) clear(a);
-    }
-    setTimeout(() => fdChipsPaint(d), 60);
-  });
-
-  // شمارندهٔ فیلترهای فعال روی دکمهٔ کشو
-  function markDrawer(drawerId, n){
-    const d = document.getElementById(drawerId);
-    if(!d) return;
-    setTimeout(() => fdChipsPaint(d), 0);
-    const el = d.querySelector('.fd-n');
-    if(!el) return;
-    el.textContent = n ? toFa(n) : '';
-    d.classList.toggle('active', !!n);
+    const d = document.createElement('div'), body = document.createElement('div'); d.className = 'fdrawer'; d.id = drawerId; body.className = 'fd-body';
+    bar.parentNode.insertBefore(d, bar); body.appendChild(bar); d.appendChild(body); bar.style.display = ''; return d;
   }
 
   function buildTaskFilters(){
@@ -420,15 +303,14 @@
       makeSearchDrawer(d, 'taskSearch', 'عنوان، مسئول، موقعیت…',
         q => { qTask = q; applyTaskFilters(); });
     }
-    markDrawer('taskFilterDrawer', taskFilters.any() ? 1 : 0);
+    ufSoon();
   }
 
+  const taskHit = r => rowMatches([pick(r,T.title), pick(r,T.m1), pick(r,T.m2), pick(r,T.side), pick(r,T.pos), pick(r,T.blockers)], qTask);
   function applyTaskFilters(){
-    markDrawer('taskFilterDrawer', taskFilters.any() ? 1 : 0);
+    ufSoon();
     const who = elVal('taskWho');
-    const list = taskFilters.apply(tasksForWho()).filter(r => rowMatches([
-      pick(r,T.title), pick(r,T.m1), pick(r,T.m2), pick(r,T.side),
-      pick(r,T.pos), pick(r,T.blockers)], qTask));
+    const list = taskFilters.apply(tasksForWho()).filter(taskHit);
     lastTasks = {list, who, all: tasksAll};
     /* زبانهٔ کارها باز نیست: فهرست بعداً (با باز شدن زبانه) ساخته می‌شود — روی گوشی ساختنش در پس‌زمینه ~۶۰۰ms قفل می‌کرد */
     const pt = document.getElementById('panelTasks');

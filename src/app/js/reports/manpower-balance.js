@@ -315,7 +315,6 @@
           q => { hrQuery = q; hrFocus(); });
         /* مثل بقیهٔ گزارش‌ها: جست‌وجو و فیلتر در همان سطر بازه و تاریخ (نوار ابزار گزارش‌ها) */
         { placeViewDrawers(); const tb = document.getElementById('viewTb'); if(tb) ['hrSearchDrawer', 'hrFilterDrawer'].forEach(id => { const el = document.getElementById(id); if(el) tb.appendChild(el); }); }
-        markDrawer('hrFilterDrawer', (hrState ? 1 : 0) + (hrDoc ? 1 : 0));
         rebuildJumpBar();
         return;
       }

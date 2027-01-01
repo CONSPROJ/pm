@@ -58,11 +58,12 @@
   }
   function coListHtml(){
     const q = arcNorm(co.q);
-    const L = co.list.slice().reverse().filter(x => (!co.ty || x.t === co.ty) && (co.f === 'all' || (co.f === 'open' && coOpen(x)) || (co.f === 'ok' && coOk(x)) || (co.f === 'rej' && x.st === 'رد شد'))
-      && (!q || arcNorm([x.no, x.ctr, x.title, x.contract, x.why, x.desc].join(' ')).indexOf(q) !== -1));
+    const X = fltMore('co', co.x || (co.x = {}), co.list.slice().reverse().filter(x => (!co.ty || x.t === co.ty) && (co.f === 'all' || (co.f === 'open' && coOpen(x)) || (co.f === 'ok' && coOk(x)) || (co.f === 'rej' && x.st === 'رد شد'))
+      && (!q || arcNorm([x.no, x.ctr, x.title, x.contract, x.why, x.desc].join(' ')).indexOf(q) !== -1)),
+      [['ctr', 'پیمانکار', x => x.ctr], ['contract', 'قرارداد', x => x.contract], ['by', 'ثبت‌کننده', x => x.by]], () => coRender()), L = X.rows;
     return coKpis()
-      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-coq placeholder="شماره، پیمانکار، عنوان، قرارداد…" value="' + esc(co.q) + '"></label></div>'
-      + '<div class="arc-chips">' + [['','همهٔ انواع']].concat(Object.keys(CO_T).map(k => [k, CO_T[k].t])).map(([k, t]) => '<button type="button" data-coty="' + k + '" class="' + (co.ty === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
+      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-coq placeholder="شماره، پیمانکار، عنوان، قرارداد…" value="' + esc(co.q) + '"></label>' + X.html + '</div>'
+      + '<div class="arc-chips" data-t="نوع">' + [['','همهٔ انواع']].concat(Object.keys(CO_T).map(k => [k, CO_T[k].t])).map(([k, t]) => '<button type="button" data-coty="' + k + '" class="' + (co.ty === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
       + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(coRow).join('') + '</div>' : secNone('co') + '<b>موردی نیست</b><small>' + (coCanW() ? 'از «ثبت تازه» دستور تغییر کار یا ادعا را ثبت کنید.' : '') + '</small></div>');
   }
   async function coRender(){

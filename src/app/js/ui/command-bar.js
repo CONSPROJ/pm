@@ -3,7 +3,7 @@
     const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba'], ['#tkViewBar', '.tk-tba']];
     /* ۸۶۳ — کپسول فیلتر یونیورسال: هر ردیف فیلتر فهرست در هر جای سایت برچسب data-ui="chips" می‌گیرد و فقط یک شکل دارد
        (docs/FILTERS_UNIFY.md). ردیف تازه = یک کلاس در این فهرست، یا مستقیم data-ui="chips" در HTML. */
-    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
+    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
     const CHIP_KIDS = '.dc-f, .hrd-c, .ds-st, .adm-xchip';
     const CHIPS = '[data-ui="chips"]';
     const NUM = /^[\s۰-۹0-9٬,+]+$/, ZERO = /^[\s۰0]+$/;
@@ -75,8 +75,8 @@
       fill(pop);
       /* عنوان برگه و سرگروه اول یکی است: یک بار */
       const h1 = pop.children[1]; if(h1 && h1.matches('.uf-h, .cb-h') && h1.textContent.trim() === title) h1.textContent = '';
-      /* پنجرهٔ «نما»ی اسناد (جدا از این موتور) هم‌زمان باز نمی‌ماند */
-      const avb = document.getElementById('dvmBox'); if(avb && avb.classList.contains('pop')){ avb.classList.remove('pop'); const ab = document.getElementById('admViewBtn'); if(ab){ ab.classList.remove('on'); ab.setAttribute('aria-expanded', 'false'); } }
+      /* منوی «نمایش» (جدا از این موتور) هم‌زمان باز نمی‌ماند */
+      dvmShut();
       let bd = bd0 || null;
       if(phone && !bd){ bd = document.createElement('div'); bd.className = 'cb-bd'; bd.addEventListener('click', () => close()); document.body.appendChild(bd); }
       if(from) pop.classList.add('in', 'mo');
@@ -94,9 +94,9 @@
         if(phone) pop.style.height = to.height + 'px'; else Object.assign(pop.style, {left: L, top: T, width: to.width + 'px', height: to.height + 'px'});
         setTimeout(() => { pop.classList.remove('mo', 'mo-go'); pop.style.width = ''; pop.style.height = ''; pop.style.overflow = ''; }, 300); }
       const key = e => { if(e.key === 'Escape'){ e.stopPropagation(); close(); btn.focus(); } };
-      const scr = e => { if(!phone && !pop.contains(e.target)) close(); }, rs = onSized(close);
+      const scr = e => { if(phone || pop.contains(e.target)) return; if(!pop.matches('.flt-pop')) return close(); /* پنجرهٔ فیلتر هنگام عوض شدن فهرست باز می‌ماند و دنبال دکمه‌اش می‌رود */ const r = pop.__fb.getBoundingClientRect(); if(r.bottom < 60 || r.top > innerHeight - 60) return close(); pop.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - 8 - pop.offsetHeight)) + 'px'; }, rs = onSized(close);
       document.addEventListener('keydown', key, true); window.addEventListener('resize', rs); window.addEventListener('scroll', scr, true);
-      setTimeout(() => document.addEventListener('pointerdown', function out(e){ if(!cur || cur.pop !== pop){ document.removeEventListener('pointerdown', out, true); return; } if(!pop.contains(e.target) && !btn.contains(e.target)){ document.removeEventListener('pointerdown', out, true); close(); } }, true), 0);
+      setTimeout(() => document.addEventListener('pointerdown', function out(e){ if(!cur || cur.pop !== pop){ document.removeEventListener('pointerdown', out, true); return; } if(!pop.contains(e.target) && !cur.btn.contains(e.target) && !(e.target.closest && e.target.closest('.jcal'))){ document.removeEventListener('pointerdown', out, true); close(); } }, true), 0);
       cur = {btn, pop, bd, key, scr, rs}; btn.setAttribute('aria-expanded', 'true'); { const ug = btn.closest('.ut'); if(ug) utInd(ug, null); }
       requestAnimationFrame(() => { pop.classList.add('in'); if(bd) bd.classList.add('in'); const f = pop.querySelector('.cb-it:not([disabled])'); if(f && !phone) f.focus({preventScroll: true}); });
     }
@@ -144,13 +144,13 @@
       T.forEach((list, m) => { m.__mx = list; list.forEach(b => { const el = b.closest('.adm-xwrap') || b; if(el.dataset.mx !== '1') el.dataset.mx = '1'; }); });
       document.querySelectorAll('.cb-more').forEach(m => { if(m.__mx && !T.has(m)){ m.__mx = null; if(m.classList.contains('mx-more')) m.remove(); } });
     }
-    /* ۸۶۴ — دکمهٔ یکتای «فیلتر» (docs/FILTERS_UNIFY.md): هر ردیف کپسول فیلتر فهرست و هر سوییچ نما در کل سایت
-       داخل یک دکمه کنار جست‌وجوی همان بخش جمع می‌شود. ردیف اصلی دست نمی‌خورد (فقط پنهان، data-uf)؛ هر گزینهٔ پنجره
-       همان دکمهٔ اصلی را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» کنار دکمه. */
-    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
+    /* دکمهٔ یکتای «فیلتر» (docs/FILTERS_UNIFY.md): هر ردیف کپسول، کشوی data-ui="flt" و نوار فیلتر قدیمی یک فهرست
+       در یک دکمهٔ قیف کنار جست‌وجوی همان بخش جمع می‌شود و پنجره‌اش ui/filter-panel.js است. کنترل اصلی دست نمی‌خورد (فقط پنهان، data-uf)
+       و هر گزینهٔ پنجره همان را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» زیر نوار. */
+    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
     const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .cr-sort, .arc-vw, #wrkHrsCaps';
     /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
-    const UF_SORT = 'select[data-ui="sort"]';
+    const UF_SORT = 'select[data-ui="sort"]', UF_SEL = 'select[data-ui="flt"]';
     const sortEl = x => (x.parentElement && x.parentElement.tagName === 'LABEL' && !x.parentElement.querySelector(UF_Q)) ? x.parentElement : x;
     const UF_NO = 'form, .cb-pop, #dvmBox, .fd-body, .lv-grid, .nf';
     const UF_Q = 'input[type="search"], input.sd-in, #wrkSearch';
@@ -164,38 +164,16 @@
     const stGet = s => { let m = {}; try{ m = JSON.parse(localStorage.getItem(UV_K) || '{}') || {}; }catch(e){} const k = stKey(s); if(k in m) return !!m[k]; try{ return typeof can !== 'function' || !!can('ui.stats'); }catch(e){ return true; } };
     const stSet = (s, v) => { let m = {}; try{ m = JSON.parse(localStorage.getItem(UV_K) || '{}') || {}; }catch(e){} m[stKey(s)] = v ? 1 : 0; try{ localStorage.setItem(UV_K, JSON.stringify(m)); }catch(e){} };
     const shown = e => !!(e && e.getClientRects().length);
-    const isOn = b => b.classList.contains('on') || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true';
-    function optLabel(b){ const c = b.querySelector('[data-cn]'); let t = ''; b.childNodes.forEach(n => { if(n !== c && !(n.matches && n.matches('svg, .aq-d, [aria-hidden="true"]'))) t += n.textContent; }); return t.replace(/\s+/g, ' ').trim(); }
-    /* گروه‌های یک ردیف: هر چیزِ غیر دکمه (جداکننده) گروه تازه می‌سازد */
-    function groups(r){ const G = []; let g = [];
-      Array.from(r.children).forEach(c => { if(c.matches('button, [role="tab"]')){ if(!c.hidden) g.push(c); } else if(g.length){ G.push(g); g = []; } });
-      if(g.length) G.push(g); return G.filter(x => x.length > 1); }
-    /* پیش‌فرض گروه = «همه…»؛ گروهی که «همه» ندارد کلید روشن/خاموش است و پیش‌فرضش «هیچ‌کدام» */
-    const allOf = g => g.find(b => /^همه/.test(optLabel(b)));
+    const isOn = fltOn, groups = fltGroups;
+    const advOn = d => { if(!d.matches('.fdrawer:not(.sdrawer)') || d.style.display === 'none') return false; let a = d.parentElement; while(a && getComputedStyle(a).display === 'contents') a = a.parentElement; return shown(a); };
     function hostOf(r){ let a = r.parentElement;
       for(let i = 0; i < 5 && a && a !== document.body; i++, a = a.parentElement){
         const q = Array.from(a.querySelectorAll(UF_Q)).find(x => shown(x) && !x.closest(UF_NO.replace(', .fd-body', '')) && !r.contains(x)); if(!q) continue;
         const box = q.closest(UF_BOX) || q; if(!box.parentElement) return null;
-        /* بخش‌هایی که پنل «فیلترهای بیشتر» خودشان را دارند (فعالیت‌ها، اسناد): دکمهٔ آن پنل جای خود را به دکمهٔ یکتا می‌دهد */
-        const adv = box.classList.contains('fdrawer') ? Array.from(box.parentElement.children).find(x => x !== box && x.classList.contains('fdrawer') && !x.classList.contains('sd2')) : null;
-        /* دکمه جای دکمهٔ پنل قدیمی می‌نشیند (همان خانهٔ چیدمان)، نه کنار آن */
-        return adv ? {bar: adv, box: null, adv} : {bar: box.parentElement, box, adv: null}; }
+        /* بخش‌هایی که نوار فیلتر خودشان را دارند (فعالیت‌ها، اسناد): دکمه در همان خانهٔ چیدمان می‌نشیند */
+        const adv = box.classList.contains('fdrawer') ? Array.from(box.parentElement.children).find(x => x !== box && advOn(x)) : null;
+        return adv ? {bar: adv, box: null} : {bar: box.parentElement, box}; }
       return null; }
-    function ufFill(btn){ return pop => {
-      const S = btn.__uf, add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if(html) d.textContent = html; pop.appendChild(d); return d; };
-      let k = 0; const it = (b, on, extra) => { const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-o' + (on ? ' on' : '') + (extra || ''); o.setAttribute('role', 'menuitemradio'); o.setAttribute('aria-checked', on ? 'true' : 'false'); o.style.setProperty('--i', k++);
-        const c0 = b.querySelector('[data-cn]'), c = c0 && !ZERO.test(c0.textContent) ? c0 : null; o.innerHTML = '<i></i><span><b></b></span>' + (c ? '<em></em>' : ''); o.querySelector('b').textContent = optLabel(b); if(c) o.querySelector('em').textContent = c.textContent.trim();
-        if(b.classList.contains('is-zero') || b.classList.contains('z')) o.classList.add('z'); if(b.matches('.hot, .bad, .alert, .late')) o.classList.add('hot');
-        o.addEventListener('click', () => { close(); if(!isOn(b) || !allOf(g0(b))) b.click(); }); return o; };
-      const g0 = b => (S.rows.map(groups).flat().find(g => g.includes(b)) || [b]);
-      S.rows.forEach((r, ri) => groups(r).forEach((g, gi) => { add('uf-h', UF_TT[Array.from(r.classList).find(c => UF_TT[c])] || (ri || gi ? '' : 'فیلتر')).classList.toggle('sep', !!(ri || gi));
-        const on = g.find(isOn) || allOf(g); g.forEach(b => pop.appendChild(it(b, b === on))); }));
-      const act = S.act.length;
-      if(S.adv || act){ add('cb-sep');
-        if(S.adv){ const t = S.adv.querySelector('.fd-toggle'); const n = ((t && t.querySelector('.fd-n')) || {}).textContent || ''; const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-more'; o.innerHTML = '<i>' + icon('sliders-horizontal') + '</i><span><b>فیلترهای بیشتر</b></span>' + (n.trim() ? '<em></em>' : '');
-          if(n.trim()) o.querySelector('em').textContent = n.trim(); o.addEventListener('click', () => { close(); if(t){ t.__ufok = 1; t.click(); t.__ufok = 0; } }); pop.appendChild(o); }
-        if(act){ const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-clr'; o.innerHTML = '<i>' + icon('x') + '</i><span><b>برداشتن فیلترها</b></span>'; o.addEventListener('click', () => { close(); btn.__uf.act.forEach(([, d]) => d.click()); }); pop.appendChild(o); } }
-    }; }
     function uvFill(btn){ return pop => {
       const S = btn.__uf, add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if(html) d.textContent = html; pop.appendChild(d); return d; };
       S.views.forEach((r, i) => { add('uf-h' + (i ? ' sep' : ''), UF_TT[Array.from(r.classList).find(c => UF_TT[c])] || 'نما'); const sg = add('uf-seg');
@@ -214,7 +192,7 @@
         pop.appendChild(o); }
     }; }
     function ufBtn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'uf-btn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'فیلتر'; b.setAttribute('aria-label', 'فیلتر'); b.innerHTML = FI + '<b hidden></b>';
-      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'فیلتر', ufFill(b), 'uf-pop'); }); return b; }
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'فیلتر', fltFill(b), 'flt-pop'); }); return b; }
     function uvBtn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'uv-btn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'نما'; b.setAttribute('aria-label', 'نما'); b.innerHTML = VI;
       b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'نما', uvFill(b), 'uf-pop uv-pop'); }); return b; }
     /* ۸۶۵ — بازهٔ زمانی یونیورسال (data-ui="range"): ردیف دوره‌ها و ردیف‌های زیرش (هفته‌ها، ماه‌ها) یک دکمه می‌شوند که
@@ -223,7 +201,7 @@
     const RANGES = [['#rangeCaps', '#weekCaps, #monthCaps', 'بازهٔ گزارش']];
     const RI = icon('calendar-blank');
     const RCH = icon('caret-down');
-    const rgName = b => (b.title || optLabel(b) || '').trim();
+    const rgName = b => (b.title || fltTxt(b) || '').trim();
     function rgInfo(R){ const [ms, ss] = R.__rg, on = R.querySelector(':scope > [data-range].on') || R.querySelector(':scope > [data-range]');
       const sub = Array.from(document.querySelectorAll(ss)).find(x => x.isConnected); const so = sub && sub.querySelector('.on');
       let det = so ? so.textContent.trim() : '';
@@ -234,7 +212,7 @@
       const draw = () => { Array.from(pop.children).slice(1).forEach(x => x.remove()); const I = rgInfo(R);
         add('uf-h', 'دوره'); const sg = add('uf-seg rg-seg');
         Array.from(R.querySelectorAll(':scope > [data-range]')).filter(b => !b.hidden).forEach(b => { const o = document.createElement('button'); o.type = 'button'; o.className = b === I.on ? 'on' : '';
-          o.textContent = b.dataset.range === 'custom' ? 'دلخواه' : optLabel(b); o.title = rgName(b);
+          o.textContent = b.dataset.range === 'custom' ? 'دلخواه' : fltTxt(b); o.title = rgName(b);
           o.addEventListener('click', () => { if(b !== I.on) b.click(); if(b.dataset.range === 'custom'){ close(); setTimeout(() => { const f = document.getElementById('rngFrom'); if(f) f.focus(); }, 60); return; }
             /* دوره‌ای که انتخاب‌های ریزتر دارد (هفته‌ها، ماه‌ها) همین‌جا می‌ماند تا آن را هم بگیرد */
             setTimeout(() => { if(cur && cur.pop === pop){ const J = rgInfo(R); if(J.sub) draw(); else close(); } btnSync(btn); }, 60); });
@@ -261,27 +239,31 @@
       document.querySelectorAll('.ur-btn').forEach(b => { if(!b.__R || !b.__R.isConnected || b.nextElementSibling !== b.__R) b.remove(); });
     }
     function ufScan(){
-      const H = new Map();
-      qsLive(UF_CHIPS + ',' + UF_VIEW + ',' + UF_SORT).forEach(r => {
-        const view = r.matches(UF_VIEW), sort = r.matches(UF_SORT), pe = (sort ? sortEl(r) : r).parentElement;
+      const H = new Map(), mk = o => Object.assign(o, {rows: [], views: [], sorts: [], sels: [], advs: []});
+      qsLive(UF_CHIPS + ',' + UF_VIEW + ',' + UF_SORT + ',' + UF_SEL).forEach(r => {
+        const view = r.matches(UF_VIEW), sort = r.matches(UF_SORT), sel = r.matches(UF_SEL), pe = (sort ? sortEl(r) : r).parentElement;
         if(!pe || !shown(pe) || r.closest(UF_NO)) return;
         const h = hostOf(sort ? sortEl(r) : r);
         if(!h){ if(sort){ const w = sortEl(r); if(w.dataset.uf) delete w.dataset.uf; return; } if(view){ if(r.dataset.uf) delete r.dataset.uf; return; }
           /* بخشی که جست‌وجو ندارد: دکمه جای خود ردیف می‌نشیند */
           let bar = r.previousElementSibling; while(bar && bar.matches('[data-uf]')) bar = bar.previousElementSibling; if(!bar || !bar.classList.contains('uf-bar')){ bar = document.createElement('div'); bar.className = 'uf-bar'; r.before(bar); }
-          H.set(bar, H.get(bar) || {bar, box: null, adv: null, rows: [], views: [], sorts: []}); H.get(bar).rows.push(r); return; }
-        const k = h.bar; if(!H.has(k)) H.set(k, Object.assign(h, {rows: [], views: [], sorts: []})); (sort ? H.get(k).sorts : view ? H.get(k).views : H.get(k).rows).push(r); });
+          H.set(bar, H.get(bar) || mk({bar, box: null})); H.get(bar)[sel ? 'sels' : 'rows'].push(r); return; }
+        const k = h.bar; if(!H.has(k)) H.set(k, mk(h)); H.get(k)[sort ? 'sorts' : view ? 'views' : sel ? 'sels' : 'rows'].push(r); });
+      /* نوار فیلتر صفحه‌ها؛ دو نوار کنار هم (گزارش و مالی) یک دکمه می‌شوند */
+      document.querySelectorAll('.fdrawer:not(.sdrawer)').forEach(d => { if(!advOn(d)) return; let S = Array.from(H.values()).find(x => x.bar.parentElement === d.parentElement && x.bar.matches('.fdrawer')); if(!S){ S = mk({bar: d, box: null}); H.set(d, S); }
+        S.advs.push(d); d.querySelectorAll(UF_SORT).forEach(x => S.sorts.push(x)); });
       H.forEach(S => {
         /* خلاصهٔ آمار همان بخش: نزدیک‌ترین [data-ui="stats"] هم‌سطح نوار جست‌وجو */
         S.stats = null; for(let a = S.bar, i = 0; a && i < 4 && !S.stats; a = a.parentElement, i++) S.stats = a.querySelector(':scope > [data-ui="stats"], :scope > :not([data-ui]) > [data-ui="stats"]');
-        if(!S.rows.length && !S.views.length && !S.sorts.length && !S.stats) return;
-        S.rows.concat(S.views, S.sorts.map(sortEl)).forEach(r => { if(r.dataset.uf !== '1') r.dataset.uf = '1'; });
+        S.fl = S.rows.length || S.sels.length || S.advs.length ? fltFields(S) : [];
+        if(!S.fl.length && !S.views.length && !S.sorts.length && !S.stats) return;
+        S.rows.concat(S.views, S.sels, S.sorts.map(sortEl)).forEach(r => { if(r.dataset.uf !== '1') r.dataset.uf = '1'; });
         /* ترتیب یکتا: جست‌وجو ← فیلتر ← نما ← نشانه‌های فیلتر فعال */
         let at = S.box;
         /* دکمه‌ها با ارجاع پیدا می‌شوند، نه با جایشان: گروه ابزار (.ut) آن‌ها را جابه‌جا می‌کند */
         const inUt = x => !!(x.parentElement && x.parentElement.classList.contains('ut'));
         let b = S.bar.__ufb && S.bar.__ufb.isConnected ? S.bar.__ufb : S.bar.querySelector(':scope > .uf-btn');
-        if(S.rows.length){ if(!b) b = ufBtn(); b.__bar = S.bar; S.bar.__ufb = b; if(!inUt(b) && (at ? at.nextElementSibling !== b : S.bar.firstElementChild !== b)){ if(at) at.after(b); else S.bar.prepend(b); } at = b; }
+        if(S.fl.length){ if(!b) b = ufBtn(); b.__bar = S.bar; S.bar.__ufb = b; if(!inUt(b) && (at ? at.nextElementSibling !== b : S.bar.firstElementChild !== b)){ if(at) at.after(b); else S.bar.prepend(b); } at = b; }
         else if(b){ if(b.__tk) b.__tk.remove(); b.remove(); b = null; S.bar.__ufb = null; }
         let v = S.bar.__uvb && S.bar.__uvb.isConnected ? S.bar.__uvb : S.bar.querySelector(':scope > .uv-btn');
         if(S.views.length || S.sorts.length || S.stats){ if(!v) v = uvBtn(); v.__bar = S.bar; S.bar.__uvb = v; if(!inUt(v) && (at ? at.nextElementSibling !== v : S.bar.firstElementChild !== v)){ if(at) at.after(v); else S.bar.prepend(v); } v.__uf = S; at = v; }
@@ -300,35 +282,30 @@
               x.innerHTML = '<i aria-hidden="true">!</i><span><b></b> <u></u>' + (sm && sm !== '—' ? '<small></small>' : '') + '</span>'; x.querySelector('b').textContent = n.trim(); x.querySelector('u').textContent = u.trim(); if(x.querySelector('small')) x.querySelector('small').textContent = sm.trim();
               x.addEventListener('click', () => k.click()); al.appendChild(x); }); } }
         if(!b) return;
-        if(S.adv){ const t = S.adv.querySelector(':scope > .fd-toggle'); if(t && !t.__ufh){ t.__ufh = 1; t.classList.add('uf-hid'); } }
-        S.act = []; S.rows.forEach(r => groups(r).forEach(g => { const d = allOf(g); g.filter(isOn).forEach(on => { if(on !== d) S.act.push([on, d || on]); }); }));
-        b.__uf = S;
-        /* پنل پیشرفته‌ای که خودش فیلتر فعال را نشان می‌دهد (برچسب‌های fd-chips): همان فیلتر دوباره شمرده و نشان داده نمی‌شود */
-        const fdc = ((S.adv && S.adv.querySelector(':scope > .fd-chips')) || {}).textContent || ''; S.tok = S.act.filter(([o]) => !fdc.includes(optLabel(o)));
-        const an = ((S.adv && S.adv.querySelector('.fd-n')) || {}).textContent || ''; const n = S.tok.length + (parseInt(String(an).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)), 10) || 0);
+        b.__uf = S; S.tok = S.fl.filter(f => f.cur); const n = S.tok.length;
         const bb = b.querySelector('b'); const nt = n ? (typeof toFa === 'function' ? toFa(n) : String(n)) : ''; if(bb.textContent !== nt){ bb.textContent = nt; bb.hidden = !n; if(n){ bb.classList.remove('pop'); void bb.offsetWidth; bb.classList.add('pop'); } }
         b.classList.toggle('on', !!n);
         /* نشانهٔ فیلتر فعال: «باز ۱۴۸ ×» — یک لمس برای برداشتن */
         let tk = b.__tk; if(!tk || !tk.isConnected){ tk = document.createElement('div'); tk.className = 'uf-tk'; tk.__btn = b; b.__tk = tk; } if(at.nextElementSibling !== tk) at.after(tk);
-        const sig = S.tok.map(([o]) => optLabel(o) + '|' + ((o.querySelector('[data-cn]') || {}).textContent || '')).join('/');
-        if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !S.tok.length;
-          S.tok.forEach(([o, d]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن این فیلتر'; const c = o.querySelector('[data-cn]');
-            const cz = c && !ZERO.test(c.textContent) ? c : null; /* شمار صفر در نشانه نمی‌آید */
-            x.innerHTML = '<span></span>' + (cz ? '<em></em>' : '') + icon('x'); x.firstChild.textContent = optLabel(o); if(cz) x.querySelector('em').textContent = cz.textContent.trim();
-            x.addEventListener('click', e => { e.preventDefault(); d.click(); }); tk.appendChild(x); }); } });
+        const sig = S.tok.map(f => f.id + '|' + f.txt).join('/');
+        if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !n;
+          S.tok.forEach(f => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن فیلتر ' + f.t; x.dataset.uft = f.t;
+            x.innerHTML = (f.in ? '' : fltFace(f.k, f.txt)) + '<span></span>' + icon('x'); x.querySelector(':scope > span').textContent = (/^[cpfs]$/.test(f.k) ? '' : f.t + ': ') + toFa(fltShow(f.k, f.txt));
+            x.addEventListener('click', e => { e.preventDefault(); const g = b.__uf && b.__uf.fl.find(y => y.id === f.id); (g || f).set(''); setTimeout(kick, 40); }); tk.appendChild(x); });
+          if(n > 1){ const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip uf-all'; x.textContent = 'پاک کردن همه'; x.addEventListener('click', e => { e.preventDefault(); fltClear(() => fltFields(b.__uf)); setTimeout(kick, 40); }); tk.appendChild(x); } } });
       /* دکمه، نشانه و نوار یتیم (بخش عوض شد یا ردیفش رفت) */
       const live = new Set(Array.from(H.keys()));
       document.querySelectorAll('.uf-btn, .uv-btn').forEach(x => { if(!live.has(x.__bar || x.parentElement)){ if(x.__tk) x.__tk.remove(); x.remove(); } });
       document.querySelectorAll('.uf-tk').forEach(x => { if(!x.__btn || !x.__btn.isConnected) x.remove(); });
       document.querySelectorAll('.uv-al').forEach(x => { const s = x.nextElementSibling; if(!s || s.dataset.ui !== 'stats' || !s.hidden) x.remove(); });
       document.querySelectorAll('.uf-bar').forEach(x => { if(!live.has(x)) x.remove(); });
-      /* کشوی فیلتر قدیمی که ردیف کپسولی ندارد: همان دکمهٔ فقط‌نماد فیلتر (نماد یکسان، نام فقط برای صفحه‌خوان) */
-      document.querySelectorAll('.fdrawer:not(.sdrawer) > .fd-toggle:not(.uf-hid) > .fd-ic').forEach(ic => { if(!ic.__fi){ ic.__fi = 1; ic.innerHTML = FI; } });
-      document.querySelectorAll('.fd-toggle.uf-hid').forEach(t => { const d = t.parentElement; if(!d || !(d.__ufb && d.__ufb.isConnected)){ t.classList.remove('uf-hid'); t.__ufh = 0; } });
+      /* پنجرهٔ باز فیلتر: اگر نوار از نو کشیده شد دکمهٔ تازه را می‌گیرد و محتوایش تازه می‌شود */
+      if(cur && cur.pop.__fb){ if(!cur.pop.__fb.isConnected){ const nb = Array.from((cur.pop.__fh || document).querySelectorAll('.uf-btn')).find(shown); if(!nb) return close(); cur.btn = cur.pop.__fb = nb; nb.setAttribute('aria-expanded', 'true'); }
+        if(!cur.fp){ const c = cur; c.fp = 1; setTimeout(() => { c.fp = 0; if(cur === c) c.pop.__fltR(); }, 0); } }
     }
     /* ۸۶۶ — گروه ابزار یکتا (docs/TOOLBAR_UNIFY.md): فیلتر، نما و ⋯ هر نوار یک گروه پیوسته‌اند؛ قرص پس‌زمینه زیر موس و روی بخشِ باز می‌لغزد.
        هر دکمه در گروهِ همان ردیف می‌رود (یا گروه تازه‌ای در جای خودش)؛ رفتار دکمه‌ها دست نمی‌خورد. «⋯»ی سربرگ رنگی بیرون می‌ماند. */
-    const UT_SEL = '.uf-btn, .uv-btn, #admViewBtn, .cb-more';
+    const UT_SEL = '.uf-btn, .uv-btn, #admViewBtn, #akViewBtn, .cb-more';
     const utRank = b => b.matches('.uf-btn') ? 0 : b.matches('.uv-btn, #admViewBtn') ? 1 : 2;
     function utInd(g, b){ const k = g.querySelector(':scope > .ut-ind'); if(!k) return; const t = b || g.querySelector(':scope > button[aria-expanded="true"]');
       g.classList.toggle('ut-op', !!g.querySelector(':scope > button[aria-expanded="true"]'));
@@ -358,7 +335,7 @@
     /* ۸۶۶ — دکمه‌های دانلود/بارگذاری/چاپ بیرون از ⋯ (فرم‌ها، ردیف‌ها، پنجره‌ها): برچسب data-io تا همه‌جا یک شکل باشند؛ متن و رویداد دست نمی‌خورد */
     const IO_RX = /^(?:[+↓↑]\s*)?(دانلود|بارگذاری|آپلود|انتخاب فایل|از فایل‌های قبلی|خروجی\s*(?:PDF|Excel|اکسل|CSV)|چاپ|ورود از)/i;
     /* دکمهٔ اصلی پنجرهٔ پرسش رنگ خودش را دارد؛ برچسب، آن را از قرمز به سفید می‌پراند (۹۳۳) */
-    const IO_NO = '#iosPr, .hub-h, .hub-a, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .phh, .fd-toggle, .up-box > .up-drop';
+    const IO_NO = '#iosPr, .hub-h, .hub-a, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .phh, .up-box > .up-drop';
     /* پیش‌فیلتر ارزان: innerText چیدمان را اندازه می‌گیرد؛ دکمه‌ای که هیچ‌کدام از واژه‌های IO_RX را ندارد و برچسب هم ندارد، به آن نمی‌رسد */
     const IO_PRE = /دانلود|بارگذاری|آپلود|فایل|خروجی|چاپ|ورود/;
     function ioScan(){
@@ -392,8 +369,6 @@
       if([...document.querySelectorAll('.modal-bg:not([hidden])')].some(m => m.getClientRects().length)) return;
       const i = [...document.querySelectorAll('[data-ui="search"] > input')].find(x => x.getClientRects().length && !x.closest('[hidden], .modal-bg'));
       if(i){ e.preventDefault(); i.focus(); try{ i.select(); }catch(_){} } }, true);
-    /* دکمهٔ پنل قدیمی فقط از راه «فیلترهای بیشتر» باز می‌شود */
-    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.fd-toggle.uf-hid'); if(t && !t.__ufok && e.isTrusted){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     function scan(){
       BARS.forEach(([bs, gs]) => document.querySelectorAll(bs).forEach(bar => { const g = bar.querySelector(':scope > ' + gs);
         let m = bar.__cbm && bar.__cbm.isConnected ? bar.__cbm : bar.querySelector(':scope > .cb-more');
@@ -406,7 +381,7 @@
       tagChips(); sScan(); ufScan(); rgScan(); mxScan(); utScan(); ioScan();
       document.querySelectorAll(CHIPS).forEach(el => { if(el.offsetParent){ edges(el); if(!el.__cbs){ el.__cbs = 1; el.addEventListener('scroll', () => edges(el), {passive: true}); } } });
     }
-    const kick = window.moThrottle(scan, 250);
+    const kick = window.moThrottle(scan, 250); window.ufSync = kick; window.ufNow = ufScan;
     const go = () => { scan(); new MutationObserver(recs => { if(window.moSkip(recs)) return; if(window.moQuiet(recs)) window.moLater(kick); else kick(); }).observe(document.body, {childList: true, subtree: true}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
  

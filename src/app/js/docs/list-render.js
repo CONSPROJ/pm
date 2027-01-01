@@ -208,7 +208,7 @@
   });
 
   document.addEventListener('click', e => {
-    const h = e.target.closest('.dqg > .dqg-h');
+    const h = e.target.closest('.dqg > .dqg-h:not([data-akgo])');
     if(!h) return;
     if(h.parentElement.classList.contains('mtg')) return;   /* سرتیتر صورتجلسه باز/بسته نمی‌شود */
     const g = h.parentElement;
@@ -373,7 +373,7 @@
           + seg(admLtrDir === 'دریافتی' && admLtrSc !== 'cc', 'data-ltrseg="دریافتی"', 'arrow-down-left', '<span class="ltr-sw">صندوق </span>ورودی', nIn, unIn, 'in')
           + seg(admLtrDir === 'ارسالی' && admLtrSc !== 'cc', 'data-ltrseg="ارسالی"', 'arrow-up-right', '<span class="ltr-sw">صندوق </span>خروجی', nOut, 0, 'out')
           + seg(admLtrSc === 'cc', 'data-ltrscf="cc"', 'users', 'رونوشت‌ها', nCc, unCc, 'cc') + '</div>'
-          + (admLtrSc === 'cc' ? '' : '<div class="ltr-scs" role="tablist">' + [['', 'همه', inDir.length], ['ex', 'برون‌سازمانی', inDir.filter(x => !ltrIsIn(x.row)).length], ['in', 'درون‌سازمانی', inDir.filter(x => ltrIsIn(x.row)).length]]
+          + (admLtrSc === 'cc' ? '' : '<div class="ltr-scs" data-t="نوع نامه" role="tablist">' + [['', 'همه', inDir.length], ['ex', 'برون‌سازمانی', inDir.filter(x => !ltrIsIn(x.row)).length], ['in', 'درون‌سازمانی', inDir.filter(x => ltrIsIn(x.row)).length]]
             .map(([v, t, n]) => '<button type="button" class="' + (admLtrSc === v ? 'on' : '') + (v === 'in' ? ' in' : '') + '" data-ltrscf="' + v + '">' + t + ' <i>' + toFa(n) + '</i></button>').join('') + '</div>') + '</div>';
       }
       if(!list.length){
@@ -617,19 +617,9 @@
       + (AQ.f || AQ.from || AQ.to || dqlOn(cat) ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
     try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });
-  function admVbPop(open){ const vb = document.getElementById('dvmBox'), btn = document.getElementById('admViewBtn'); if(!vb || !btn) return;
-    if(open == null) open = !vb.classList.contains('pop'); vb.classList.toggle('pop', open); btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); if(!open) return;
-    const H = vb.parentNode, hr = H.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = Math.min(ADM_SUB_OPTS[admCat] && admView !== 'table' ? 640 : 460, hr.width);
-    vb.style.top = Math.round(br.bottom - hr.top + 8) + 'px'; vb.style.left = Math.round(Math.max(0, Math.min(br.left - hr.left, hr.width - w))) + 'px'; vb.style.width = w + 'px'; }
-  document.addEventListener('click', e => { if(!e.target.closest) return; if(e.target.closest('#admViewBtn')){ e.preventDefault(); admVbPop(); return; }
-    const vb = document.getElementById('dvmBox'); if(vb && vb.classList.contains('pop') && !e.composedPath().includes(vb)) admVbPop(false); });   /* دکمه‌ای که با کلیک از نو ساخته شده هم داخل منو حساب شود */
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') admVbPop(false); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#admNewBtn'); if(!b) return; e.preventDefault();
     const vb = document.getElementById('dvmBox'), nf = vb && vb.parentNode.querySelector(':scope > .nf'); if(!nf) return; const t = nf.querySelector('.nf-toggle'); if(!nf.classList.contains('open') && t) t.click();
     setTimeout(() => { try{ const i = nf.querySelector('input:not([type=hidden]):not([hidden]), textarea, select:not([hidden])'); if(i){ i.__noPop = true; i.focus({preventScroll: true}); } }catch(er){} }, 60); });
-  /* پنل شناور فیلتر با کلیک بیرون بسته می‌شود (نه روی منوهای کشویی خودش) */
-  document.addEventListener('click', e => { const d = document.getElementById('admTabDrawer'); if(!d || !d.classList.contains('open') || !e.target.closest) return;
-    if(e.target.closest('#admTabDrawer, [class*="ns-"], [class*="pcombo"], [class*="pc-"], .modal-bg, .fx-bg, .dp-pop, .jdp')) return; const t = d.querySelector('.fd-toggle'); if(t) t.click(); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqsubx]'); if(!b) return; e.preventDefault();
     dvmSet('sub', 'none'); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqf], [data-aqx]'); if(!b) return; e.preventDefault();
@@ -640,12 +630,9 @@
   window.dsQuick = f => { AQ.f = f || ''; applyAdminFilters(); };
   window.dsQuickOn = () => AQ.f;
   function applyAdminFilters(){
-    const n = (adminFilters.any() ? 1 : 0) + (elVal('fAdmOwner') ? 1 : 0);
-    markDrawer('admFilterDrawer', n);
-    markDrawer('admTabDrawer', n);
+    ufSoon();
     try{ aqExtraEnsure(); }catch(e){}
     const base0 = admOwnerFilter(adminFilters.apply(adminAll)).filter(aqAdvOk);
-    try{ markDrawer('admTabDrawer', n + (AQ.st ? 1 : 0) + (AQ.amin || AQ.amax ? 1 : 0) + (AQ.from || AQ.to ? 1 : 0)); }catch(e){}
     try{ aqPaint(base0); }catch(e){}
     const base = base0.filter(x => aqOk(x, AQ.f) && aqDateOk(x) && dqlOk(x));
     renderAdminList(base.filter(x => rowMatches([
