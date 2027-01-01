@@ -128,7 +128,7 @@
     return FR_B.map(([id, ic, t, c, soft]) => { const b = document.getElementById(id); if(!b || b.hidden) return ''; const v = n(c);
       return '<button type="button" class="fr-ib" data-frb="' + id + '" title="' + t + '" aria-label="' + t + (v ? '، ' + esc(v) : '') + '">' + icon(ic) + (v ? '<em' + (soft ? ' class="q"' : '') + '>' + esc(v) + '</em>' : id === 'msgBtn' && dot && !dot.hidden ? '<em class="d"></em>' : '') + '</button>'; }).join(''); }
   function frTopPaint(cfg, at){
-    const box = FR.top.querySelector('.fr-main'), day = cfg.top === 'day'; frPut(FR.top.querySelector('.fr-acts'), frBtns());
+    const box = FR.top.querySelector('.fr-main'), day = cfg.top === 'day'; document.documentElement.classList.toggle('fr-tabbed', !day); frPut(FR.top.querySelector('.fr-acts'), frBtns());
     if(day){ if(frPut(box, '<div class="fr-day">' + frCells(cfg) + '</div>')) FR.tab = ''; try{ wxGet().then(() => { if(!FR.wx){ FR.wx = 1; frSoon(50); } }).catch(() => {}); }catch(e){} return; }
     const L = frTabs(cfg, at), sig = L.map(x => x.k).join('|'), same = FR.tab === sig;
     const ch = frPut(box, '<div class="fr-tabs' + (L.length < 2 ? ' one' : '') + '"><i class="fr-tmk" aria-hidden="true"></i>' + L.map(x => '<button type="button" class="fr-t' + (x.lead ? ' lead' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"' + '>' + (x.ic || '') + (x.lead ? '' : '<span data-t="' + esc(x.t) + '">' + esc(x.t) + '</span>') + '</button>').join('') + '<button type="button" class="fr-t more" data-frmore="1" hidden><span>بیشتر</span>' + icon('caret-down') + '</button></div>');

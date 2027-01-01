@@ -7,7 +7,7 @@
     ['hx-tcal','#panelTasks #taskView .tcal.tpanel:not(.open)'], ['hx-wrkw','#panelWrite #wrkArea:not([hidden])'], ['hx-wrkh','#wsHost #wrkArea:not([hidden])'],
     ['hx-modal','body > .modal-bg:not([hidden])'], ['hx-fv','body > .fv-bg:not([hidden])'], ['hx-rs','.rs'], ['hx-wsgrp','.page #wsList:not([hidden]) .ws-grp'],
     ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on, #wsHost [data-qctab="new"].on, #wsHost [data-whtab="in"].on, #wsHost [data-whtab="ask"].on)'],
-    ['hx-wsadd','#panelTasks #wsBar .ws-badd'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
+    ['hx-wsadd','#panelTasks #wsBar [data-ws-add]'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];
   var de = document.documentElement;
   function sync(){ for(var i = 0; i < F.length; i++){ var on = false; try{ on = !!document.querySelector(F[i][1]); }catch(e){} if(de.classList.contains(F[i][0]) !== on) de.classList.toggle(F[i][0], on); } }
   /* ۸۸۳: هر تغییر کلاس در هر جای صفحه این ۲۵ جست‌وجو را دوباره می‌زد (در فهرست‌های بلند وسط اسکرول سنگین)؛ حالا حداکثر یک بار در هر فریم، پیش از نقاشی */

@@ -108,7 +108,7 @@
        دکمه‌های سربرگ صفحه به «⋯»ی نوار جست‌وجوی همان صفحه می‌روند؛ بقیه «⋯»ی خود همان نوار را می‌گیرند. */
     const MX_ATTR = '[data-mxsel], [data-xlhub], [data-wup], [data-wdl], [data-admxtg], [data-hslpdf], [data-hsrep], .rvh-b:not(.rvh-pr), [data-rvprint], .ws-bxl, [data-mdrseed]';
     const MX_TX = /^(?:[+↓↑]\s*)?(?:اکسل|Excel|PDF|چاپ|دانلود|بارگذاری از|ورود از|خروجی|ارائه|پرینت)/i;
-    const MX_NO = '#iosPr, .fv-bg, .ckc, .dql-p, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st';
+    const MX_NO = '#iosPr, .fv-bg, .ckc, .dql-p, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .rvh-st, .wmh-st, .hub-a';
     const MX_HERO = '.wmh-a, .rvh-a';
     const isMx = b => { if(b.closest(MX_NO) || b.matches('[data-fv], [data-fvi], .cb-more, .uf-btn, .uv-btn, .ur-btn, .rvh-pr:not([data-rvprint]), .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
       const t = (b.textContent || b.title || '').replace(/\s+/g, ' ').trim(); return t.length > 0 && t.length <= 28 && MX_TX.test(t); };
@@ -357,7 +357,7 @@
     /* ۸۶۶ — دکمه‌های دانلود/بارگذاری/چاپ بیرون از ⋯ (فرم‌ها، ردیف‌ها، پنجره‌ها): برچسب data-io تا همه‌جا یک شکل باشند؛ متن و رویداد دست نمی‌خورد */
     const IO_RX = /^(?:[+↓↑]\s*)?(دانلود|بارگذاری|آپلود|انتخاب فایل|از فایل‌های قبلی|خروجی\s*(?:PDF|Excel|اکسل|CSV)|چاپ|ورود از)/i;
     /* دکمهٔ اصلی پنجرهٔ پرسش رنگ خودش را دارد؛ برچسب، آن را از قرمز به سفید می‌پراند (۹۳۳) */
-    const IO_NO = '#iosPr, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .rvh-a, .wmh-a, .fd-toggle, .up-box > .up-drop';
+    const IO_NO = '#iosPr, .hub-a, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .rvh-a, .wmh-a, .fd-toggle, .up-box > .up-drop';
     /* پیش‌فیلتر ارزان: innerText چیدمان را اندازه می‌گیرد؛ دکمه‌ای که هیچ‌کدام از واژه‌های IO_RX را ندارد و برچسب هم ندارد، به آن نمی‌رسد */
     const IO_PRE = /دانلود|بارگذاری|آپلود|فایل|خروجی|چاپ|ورود/;
     function ioScan(){

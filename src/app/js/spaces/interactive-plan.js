@@ -37,8 +37,9 @@
 
   /* صفحهٔ کامل = یک الگوی برگشت: دکمهٔ بستنِ سربرگ به «‹ بازگشت» در ابتدای سربرگ تبدیل می‌شود (همان کار را می‌کند) و در حالت پنجره‌ای برمی‌گردد */
   const PG_X = '[data-fxx], [data-ogdx], #profileX, [data-lax], [data-rcx], [data-wkrx], .modal-head > .x, .modal-head > button.x, .fx-hd > .ico-btn, button[aria-label="بستن"]';
+  const PG_HD = '.fx-hd, .modal-head, .rc-h, .la-h, .og-desk-h, .wkr-bar'; /* سربرگ هر پنجره */
   const PG_BACK_I = icon('caret-right');
-  window.pgBackOn = m => { try{ const hd = m.querySelector('.fx-hd, .modal-head, .rc-h, .la-h, .og-desk-h'); const x = hd && hd.querySelector(PG_X); if(!x || x.classList.contains('as-back')) return;
+  window.pgBackOn = m => { try{ const hd = m.querySelector(PG_HD); const x = hd && hd.querySelector(PG_X); if(!x || x.classList.contains('as-back')) return;
       x.__pgHtml = x.innerHTML; x.__pgNext = x.nextSibling; x.__pgPar = x.parentNode; x.classList.add('as-back'); x.innerHTML = PG_BACK_I + '<span>بازگشت</span>';
       const par = x.parentNode, rev = /reverse/.test(getComputedStyle(par).flexDirection); if(rev) par.appendChild(x); else par.insertBefore(x, par.firstChild); }catch(e){} };
   window.pgBackOff = m => { try{ m.querySelectorAll('.as-back').forEach(x => { x.classList.remove('as-back'); if(x.__pgHtml != null) x.innerHTML = x.__pgHtml; try{ if(x.__pgPar) x.__pgPar.insertBefore(x, x.__pgNext && x.__pgNext.parentNode === x.__pgPar ? x.__pgNext : null); }catch(e){} }); }catch(e){} };
@@ -52,13 +53,13 @@
   function fxPageSync(){ try{ document.documentElement.classList.toggle('fxp', !!document.querySelector('.modal-bg.fx-page:not([hidden])')); window.dispatchEvent(new Event('pm:navsync')); }catch(e){} }
   /* بخشی که از میز کار باز می‌شود و خودش پنجره است: روی دسکتاپ به‌جای پنجرهٔ کوچک روی «فعالیت‌ها»، صفحهٔ کامل در جای محتوا */
   const fxVis = el => !el.hidden && el.isConnected && getComputedStyle(el).display !== 'none';
-  function fxPageUnset(m){ try{ window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); moCut(m); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
+  function fxPageUnset(m){ try{ pgBandOff(m); window.pgBackOff(m); }catch(e){} m.classList.remove('fx-page'); moCut(m); m.style.inset = ''; delete m.dataset.wsk; if(m.__pgObs){ m.__pgObs.disconnect(); m.__pgObs = null; } fxPageSync(); }
   /* پنجره همان لحظهٔ ساخته شدن (پیش از اولین نقاشی، با MutationObserver) صفحه می‌شود */
   window.fxPageWatch = k => { const before = new Set(Array.from(document.querySelectorAll('.modal-bg')).filter(fxVis)); let done = false, mo = null;
     const tick = () => { if(done) return true; const m = Array.from(document.querySelectorAll('.modal-bg')).reverse().find(x => fxVis(x) && !before.has(x) && x.id !== 'profileModal' && x.id !== 'confirmModal' && x.id !== 'frcM');
       if(!m) return false; done = true; if(mo) mo.disconnect();
       m.classList.add('fx-page'); document.querySelectorAll('.modal-bg.fx-page').forEach(x => { if(x !== m) window.fxPageClose(x); });
-      moIn(m.firstElementChild, 'to'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); }catch(e){}
+      moIn(m.firstElementChild, 'to'); m.dataset.wsk = k; try{ window.wsFamPut && window.wsFamPut(m, k); }catch(e){} fxPagePos(m); fxPageSync(); try{ window.pgBackOn(m); pgBandOn(m, k); }catch(e){}
       if(m.__pgObs) m.__pgObs.disconnect(); /* دو ناظر روی یک پنجره همدیگر را بی‌پایان صدا می‌زدند */
       const o = new MutationObserver(() => { if(!fxVis(m)) fxPageUnset(m); }); o.observe(m, {attributes: true, attributeFilter: ['hidden', 'style', 'class']}); m.__pgObs = o;
       const o2 = new MutationObserver(() => { if(!m.isConnected){ o2.disconnect(); fxPageSync(); } }); o2.observe(document.body, {childList: true}); return true; };

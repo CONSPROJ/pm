@@ -1,0 +1,37 @@
+  /* ====== سربرگ بخش‌های داخلی (رایانه و تبلت): همان نوار کوتاه صفحه‌های اصلی ======
+     میز کار (#wsBar و پنجره‌های تمام‌صفحه)، فرم‌های «ثبت»، گزارش‌ها و اسناد همه همین را می‌کشند؛ استایل: css/704-hub.css. گوشی قالب خودش را دارد (hmbMob).
+     o: {h رنگ، ic نشان، g دسته، t نام، s توضیح، live {t، c: h|ok} وضعیت زنده، back [صفت، نام]، star [بخش، کلید]، mid تکه‌ای کنار نام (html)، acts دکمه‌ها (html)} */
+  const pgHue = k => hcOf(k).split('h-').pop();
+  const phdGo = (at, t, ic) => '<button type="button" class="hub-go" ' + at + ' title="' + hubTx(t) + '">' + icon(ic || 'plus') + '<span>' + hubTx(t) + '</span></button>';
+  function pgHead(o){
+    const P = hmtSf(() => h3HeroPick(pjCur() || {}), null), L = o.live && o.live.t ? o.live : null;
+    return '<section class="hub hub-in" style="' + hubHue(o.h) + '"><header class="hub-h"><div class="hub-bg" aria-hidden="true"><i></i>' + (P ? '<div>' + P.h + '</div>' : '') + '</div>'
+      + '<button type="button" class="hub-ib hub-bk" ' + o.back[0] + ' title="' + hubTx(o.back[1]) + '" aria-label="بازگشت به ' + hubTx(o.back[1]) + '">' + icon('caret-right') + '</button>'
+      + '<span class="hub-ic">' + o.ic + '</span><div class="hub-tt"><small>' + hubTx(o.g) + '</small><h2 title="' + hubTx(o.t) + '">' + hubTx(o.t) + '</h2></div>'
+      + (L || o.s ? '<div class="hub-nf' + (L ? '' : ' one') + '">' + (o.s ? '<small title="' + hubTx(o.s) + '">' + hubTx(o.s) + '</small>' : '') + (L ? '<b class="' + (L.c === 'h' ? 'hot' : L.c === 'ok' ? 'ok' : '') + '" title="' + hubTx(L.t) + '">' + hubTx(L.t) + '</b>' : '') + '</div>' : '')
+      + '<span class="hub-sp"></span>' + (o.mid || '') + '<span class="hub-a">' + (o.star ? window.starBtn(o.star[0], o.star[1], 'hub-ib hub-sst') : '') + (o.acts || '') + '</span></header></section>'; }
+  const pgFam = k => { const F = wsFam(k); return F.length ? '<nav class="hub-sg" aria-label="بخش‌های همین خانواده">' + F.map(y => '<button type="button" data-wsfam="' + y.k + '" class="' + (y.k === k ? 'on' : '') + '"' + (y.k === k ? ' aria-current="page"' : '') + '>' + hubTx(y.t) + '</button>').join('') + '</nav>' : ''; };
+  /* یک بخش میز کار با کلیدش: نام، دسته، توضیح و وضعیت از خود فهرست بخش‌ها */
+  function pgHeadWs(k, back){
+    const x = wsMod(k); if(!x) return ''; const g = WS_GRP.find(y => y.k === (WS_GOF[k] || 'etc')), h = hmtSf(() => wsHint(k), null), ad = k === 'tasks' ? null : wsAddOf(k);
+    return pgHead({h: pgHue(k), ic: x.ic ? x.ic() : '', g: g ? g.t : 'میز کار', t: x.t, s: x.s, live: h && h.t ? {t: h.t, c: h.hot ? 'h' : h.ok ? 'ok' : ''} : null, back: back || ['data-ws-back="1"', 'میز کار'], star: ['w', k],
+      mid: pgFam(k),
+      acts: '<button type="button" class="hub-ib" data-xlhub="' + esc(k) + '" title="دانلود و ورود با اکسل (با راهنما)" aria-label="اکسل">' + icon('file-xls') + '</button>' + (ad && !back ? phdGo('data-ws-add="' + esc(k) + '"', ad.t) : '')}); }
+  /* بخشی که خودش پنجره است و تمام‌صفحه باز می‌شود (spaces/interactive-plan.js): سربرگ خود پنجره همان نوار می‌شود، با همهٔ دکمه‌هایش */
+  function pgBandOn(m, k){
+    const x = wsMod(k); if(!x || hmbMob() || m.classList.contains('pg-band') || document.documentElement.classList.contains('ac-open')) return;
+    let hd = m.querySelector(PG_HD);
+    /* پیام‌ها و مکاتبات سربرگ سراسری ندارد؛ همین‌جا ساخته می‌شود و فقط در «مکاتبات» دیده می‌شود */
+    if(!hd && m.id === 'chatModal'){ hd = document.createElement('div'); hd.className = 'pg-own'; hd.innerHTML = '<button type="button" class="as-back" aria-label="بازگشت">' + icon('caret-right') + '</button><div><b>' + hubTx(x.t) + '</b><small>' + hubTx(x.s) + '</small></div>';
+      hd.firstChild.onclick = () => document.getElementById('msgX').click(); m.append(hd); }
+    if(!hd) return;
+    m.classList.add('pg-band'); m.style.setProperty('--k', 'var(--hs-' + pgHue(k) + ')'); m.style.setProperty('--km', 'var(--hm-' + pgHue(k) + ')'); hd.classList.add('pg-bh');
+    const i = document.createElement('span'), b = hd.querySelector(':scope > .as-back'); i.className = 'hub-ic'; i.innerHTML = x.ic ? x.ic() : ''; if(b) b.after(i); else hd.prepend(i);
+    const fam = m.querySelector('.modal > .ws-fam'), sg = pgFam(k); if(fam && sg && innerWidth >= 1024){ fam.remove(); hd.insertAdjacentHTML('beforeend', sg); } }
+  function pgBandOff(m){ m.classList.remove('pg-band'); m.querySelectorAll('.pg-own').forEach(h => h.remove()); m.querySelectorAll('.pg-bh').forEach(h => { h.classList.remove('pg-bh'); h.querySelectorAll(':scope > .hub-ic, :scope > .hub-sg').forEach(i => i.remove()); }); }
+  /* فرم «گزارش روزانه» در زبانهٔ «ثبت» است، نه میز کار؛ سربرگش همین‌جاست */
+  function wrBarSync(){
+    const p = document.getElementById('panelWrite'), b = document.getElementById('wrBar'); if(!p || !b || p.hidden) return;
+    const on = document.querySelector('#wModeCaps [data-wmode].on'), k = on && !hmbMob() ? on.dataset.wmode : '', h = k && wsMod(k) && wsOk(wsMod(k)) ? pgHeadWs(k, ['data-hubgo="tasks"', 'میز کار']) : '';
+    if(b.__ph !== h){ b.__ph = h; b.innerHTML = h; b.hidden = !h; } }
+  uiSync(wrBarSync, 800);

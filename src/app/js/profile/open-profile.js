@@ -239,7 +239,7 @@
     /* کارتابل و ابزارهای مدیریت حالا در خانه‌اند (به شکل صفحه)؛ پروفایل خودِ آدم فقط تنظیمات حساب */
     const pfTab0 = window.__pfTab || ''; window.__pfTab = '';
     const pfPage = window.__pfPage; window.__pfPage = null;
-    { const pm = document.getElementById('profileModal'); if(pm){ pm.classList.add('pg-mode'); pm.classList.remove('ds-sheet'); const c0 = pm.firstElementChild; if(c0){ c0.classList.remove('ds-card'); c0.style.transform = ''; } pm.dataset.pgt = pfPage.t; pm.dataset.pgAt = String(Date.now()); window.pgBackOn(pm); } }
+    { const pm = document.getElementById('profileModal'); if(pm){ pm.classList.add('pg-mode'); pm.classList.remove('ds-sheet'); const c0 = pm.firstElementChild; if(c0){ c0.classList.remove('ds-card'); c0.style.transform = ''; } pm.dataset.pgt = pfPage.t; pm.dataset.pgAt = String(Date.now()); window.pgBackOn(pm); pgBandOff(pm); const wm = WS_MODS.find(x => x.t === pfPage.t); if(wm) pgBandOn(pm, wm.k); } }
     profileState = {name,
       tab: pfTab0 || 'settings',
                     /* کارتابل خودِ شخص همیشه امروز را نشان می‌دهد، نه روزِ مانده در حافظه */

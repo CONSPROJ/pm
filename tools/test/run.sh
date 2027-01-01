@@ -70,7 +70,8 @@ run viewer & A=$!; run workcal & B=$!; run settings & C=$!; wait $A $B $C
 # close: هر پنجره و کارت با ضربدر، بیرون کادر، Escape و «برگشت» بسته می‌شود
 # hub: صفحه‌های اصلی میز کار، اسناد و گزارش‌ها؛ نمایش با ماوس، پیوندها، جست‌وجو، صفحه‌کلید، چند پهنا و کاربر کم‌دسترسی
 run taskcal & A=$!; run close & B=$!; run hub & C=$!; wait $A $B $C
-run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $A $B $C
+# head: سربرگ همهٔ بخش‌های داخلی (یکی، زیر نوار بالا، بی‌هم‌پوشانی) و کار دکمه‌هایش
+run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $B $C; run head & B=$!; wait $A $B
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close hub; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close hub head; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

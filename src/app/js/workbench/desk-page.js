@@ -92,7 +92,7 @@
       /* سربرگ هر بخش: کارت رنگی هم‌خانوادهٔ میز کار با آیکن، دسته، عنوان، توضیح و وضعیت زندهٔ همان بخش */
       const c = x.c || 'var(--sky)', g = WS_GRP.find(y => y.k === (WS_GOF[ws.cur] || 'etc')), ic = x.ic ? x.ic() : '';
       let h = null; try{ h = wsHint(ws.cur); }catch(e){}
-      const html = '<div class="wmh" style="--gc:' + c + '">'
+      const html = !hmbMob() ? pgHeadWs(ws.cur) : '<div class="wmh" style="--gc:' + c + '">'
         + pgBg() + '<span class="wmh-w" aria-hidden="true">' + ic + '</span>'
         + '<button type="button" class="ws-back" data-ws-back="1" aria-label="بازگشت به میز کار" title="میز کار">' + WS_BACK + '<span>میز کار</span></button>'
         + '<span class="ict g xl wmh-i">' + ic + '</span>'

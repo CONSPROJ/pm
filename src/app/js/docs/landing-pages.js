@@ -232,10 +232,10 @@
   function rvHeadSync(){
     const pn = document.getElementById('panelView'); if(!pn || pn.hidden) return;
     const cap = pn.querySelector('#viewKindCaps .kcap.on[data-kind]'), k = cap ? cap.dataset.kind : '';
-    let h = pn.querySelector(':scope > .rvh');
+    let h = pn.querySelector(':scope > :is(.rvh, .hub-bar)');
     if(!k){ if(h){ h.remove(); pn.classList.remove('rvh-on'); } return; }
     const show = pn.querySelector('#viewKindCaps .rk-show'), shOk = !!(show && !show.hidden);
-    const x = rvLive(k), key = k + '|' + (x ? x.v + x.s : '') + '|' + shOk + '|' + (window.starHas('v', k) ? 1 : 0);
+    const x = rvLive(k), key = k + '|' + (x ? x.v + x.s : '') + '|' + shOk + '|' + (window.starHas('v', k) ? 1 : 0) + hmbMob();
     rvStepPut(); rvDated(k);
     if(h && h.__k === key) return;
     const b = cap.querySelector('.rk-tx b'), sm = cap.querySelector('.rk-tx small'), ic = secI('v:' + k), t = b ? b.textContent.trim() : '', c = rvC(k);
@@ -243,7 +243,10 @@
     /* ۸۶۵: عوض کردن دسته وقتی سربرگ دیده می‌شود فقط محتوا را نرم جابه‌جا می‌کند؛ ورود کامل فقط بار اول */
     if(!h){ h = document.createElement('section'); h.className = 'rvh'; pn.prepend(h); }
     h.style.setProperty('--gc', c);
-    h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها">' + icon('caret-right') + '<span>همهٔ گزارش‌ها</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
+    const ib = (at, t, i) => '<button type="button" class="hub-ib" ' + at + ' title="' + t + '" aria-label="' + t + '">' + i + '</button>', mb = hmbMob(); h.className = mb ? 'rvh' : 'hub-bar';
+    if(!mb) h.innerHTML = pgHead({h: pgHue('v:' + k), ic, g: g ? g[1] : 'گزارش‌ها', t, s: sm ? sm.textContent.trim() : '', live: x && x.s ? {t: (x.v && x.l ? x.v + ' ' + x.l + '، ' : '') + x.s, c: x.hot ? 'h' : x.ok ? 'ok' : ''} : null, back: ['data-rvback="1"', 'همهٔ گزارش‌ها'], star: ['v', k],
+      acts: (shOk ? ib('data-rvshow="1"', 'ارائه: خلاصهٔ گزارش در چند اسلاید', icon('play')) : '') + ib('data-rvprint="1"', 'چاپ یا PDF همین گزارش', window.PR_IC || icon('printer'))});
+    else h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-rvback="1" aria-label="بازگشت به گزارش‌ها" title="همهٔ گزارش‌ها">' + icon('caret-right') + '<span>همهٔ گزارش‌ها</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'گزارش‌ها') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sm ? '<span class="rvh-s' + (x && x.s ? ' sub' : '') + '" title="' + esc(sm.textContent.trim()) + '">' + esc(sm.textContent.trim()) + '</span>' : '')
       + (x && x.s ? '<em class="rvh-h' + (x.hot ? ' hot' : x.ok ? ' ok' : '') + '"><i></i><span title="' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '">' + esc((x.v && x.l ? x.v + ' ' + x.l + ' · ' : '') + x.s) + '</span></em>' : '') + '</span>'
@@ -285,7 +288,7 @@
   /* ====== اسناد: سربرگ رنگی هر بخش (همان قالب گزارش‌ها) با شمار باز، نیاز به توجه و منتظر من، ستاره و دکمهٔ ثبت ====== */
   function dvhSync(){
     const pn = document.getElementById('panelAdmin'), av = document.getElementById('adminView'); if(!pn || !av || pn.hidden) return;
-    let h = av.querySelector(':scope > .rvh');
+    let h = av.querySelector(':scope > :is(.rvh, .hub-bar)');
     let k = ''; try{ k = admCat || ''; }catch(e){}
     const cat = av.querySelector('#admCats > .acat.on[data-admcat]');
     if(!k || !cat || cat.dataset.admcat !== k || av.classList.contains('adm-home') || !document.getElementById('secAdm' + k)){ if(h){ h.remove(); av.classList.remove('dvh-on'); } return; }
@@ -298,7 +301,7 @@
     const fq = window.dsQuickOn ? window.dsQuickOn() : '';
     /* صفرها دیده نمی‌شوند، مگر همان فیلتری که الان روشن است */
     const S = (ld ? [['open', 'باز', cnt('open'), ''], ['alert', 'نیاز به توجه', cnt('alert'), 'hot'], ['mine', 'منتظر من', cnt('mine'), 'hot']] : []).filter(x => x[2] || fq === x[0]);
-    const key = k + '|' + S.map(x => x[2]).join(',') + '|' + fq + '|' + addOk + addT + '|' + (window.starHas('a', k) ? 1 : 0);
+    const key = k + '|' + S.map(x => x[2]).join(',') + '|' + fq + '|' + addOk + addT + '|' + (window.starHas('a', k) ? 1 : 0) + hmbMob();
     if(h && h.__k === key) return;
     const b = cat.querySelector('.acat-tx b'), ic = secI(k), n = cat.querySelector('.acat-n'), la = cat.querySelector('.acat-last');
     const t = b ? b.textContent.trim() : k, c = secC(k);
@@ -310,7 +313,11 @@
     /* ۸۶۲ — مثل میز کار: اول سربرگ رنگی، بعد نوار دسته‌ها به شکل زبانه‌های پوشه‌ای چسبیده به کارت فهرست */
     const C = av.querySelector('#admCats'); if(C && h.nextElementSibling !== C) C.before(h); else if(!C && h.parentNode !== av) av.prepend(h);
     h.style.setProperty('--gc', c);
-    h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
+    const mb = hmbMob(); h.className = mb ? 'rvh dvh' : 'hub-bar';
+    if(!mb) h.innerHTML = pgHead({h: pgHue(k), ic, g: 'اسناد', t, s: sub.replace(' · ', '، '), back: ['data-dvback="1"', 'همهٔ اسناد'], star: ['a', k],
+      mid: S.length ? '<span class="hub-sg">' + S.map(x => '<button type="button" class="' + (x[2] && x[3] ? x[3] : '') + (fq === x[0] ? ' on' : '') + '" data-dvf="' + x[0] + '" aria-pressed="' + (fq === x[0]) + '" title="' + esc(fq === x[0] ? 'برداشتن فیلتر «' + x[1] + '»' : 'فقط «' + x[1] + '»') + '">' + esc(x[1]) + '<b>' + toFa(x[2]) + '</b></button>').join('') + '</span>' : '',
+      acts: addOk ? phdGo('data-dvadd="1"', addT || 'ثبت تازه') : ''});
+    else h.innerHTML = pgBg() + '<span class="rvh-w" aria-hidden="true">' + ic + '</span><button type="button" class="rvh-bk" data-dvback="1" aria-label="بازگشت به اسناد" title="همهٔ بخش‌های اسناد">' + icon('caret-right') + '<span>اسناد</span></button><span class="ict g xl rvh-i">' + ic + '</span>'
       + '<span class="rvh-tx"><small class="rvh-g">' + esc(g ? g[1] : 'اسناد و دفتر فنی') + '</small><b class="rvh-t" title="' + esc(t) + '">' + esc(t) + '</b>'
       + (sub ? '<span class="rvh-s" title="' + esc(sub) + '">' + esc(sub) + '</span>' : '')
       + (S.length ? '<span class="dvh-st">' + S.map(x => '<button type="button" class="' + (x[2] && x[3] ? x[3] : '') + (fq === x[0] ? ' on' : '') + (x[2] ? '' : ' z') + '" data-dvf="' + x[0] + '" aria-pressed="' + (fq === x[0]) + '" title="' + esc(fq === x[0] ? 'برداشتن فیلتر «' + x[1] + '»' : 'فقط «' + x[1] + '»') + '"><b>' + toFa(x[2]) + '</b>' + esc(x[1]) + '</button>').join('') + '</span>' : '') + '</span>'
