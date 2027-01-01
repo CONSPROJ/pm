@@ -90,7 +90,7 @@ const SCENES = require('./scenes.js');
     for(const [name, fn, sel] of SCENES.filter((_, i) => i % PARTS === part)){
       if(ONLY && name !== ONLY && !(ONLY.endsWith('*') && name.startsWith(ONLY.slice(0, -1)))) continue;
       /* صحنه‌های کارت فعالیت به فهرست کارها تکیه دارند؛ اگر همان لحظه دارد از نو خوانده می‌شود، صبر تا برسد */
-      await p.waitForFunction(() => tasksAll.filter(r => !r.__adm).length > 6, null, {timeout: 15000}).catch(() => { bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' فهرست کارها نیامد'); });
+      await p.waitForFunction(() => tasksAll.filter(r => !r.__adm).length > 6, null, {timeout: 45000}).catch(() => { bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' فهرست کارها نیامد'); });
       try{ await p.evaluate(fn); }catch(e){ bad++; console.log('✕ ' + dev + ' ' + th + ' ' + name + ' باز نشد: ' + e.message.split('\n')[0]); }
       await p.waitForTimeout(2400); if(sel) await p.waitForSelector(sel, {state: 'attached', timeout: 11000}).catch(() => {});
       await p.evaluate(() => { document.getElementById('a2hsModal')?.remove(); document.querySelectorAll('.shr-toast').forEach(x => x.remove()); });

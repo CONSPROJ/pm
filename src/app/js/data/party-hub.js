@@ -44,7 +44,7 @@
     const S = {list: [n(all, 'پرونده'), D.cnt.part ? n(D.cnt.part, 'ناقص') : ''].filter(Boolean).join('، '), staff: n(D.staff.length, 'نفر')};
     const G = flhGroups().map(g => { const Q = L[g.k](g), hot = g.k === 'match' ? D.nMatch : 0;
       return {k: g.k, t: g.t, s: hot ? n(hot, 'مورد منتظر تصمیم') : S[g.k] || g.s, hot, h: g.h, ic: g.ic, at: 'data-cdxtab="' + g.tabs[0][0] + '"', L: Q, go: D.ed ? {at: 'data-cdxnew="1"', t: 'پروندهٔ تازه'} : null, pv: () => hupAny(PV[g.k] || (() => null), () => hupIntro(g.t, Q))}; });
-    return {t: 'مرکز پرونده‌ها', ph: 'جست‌وجوی نام، تلفن یا بخش', fi: 'پرونده‌ها', G, tools: hmbMob() ? [] : [['data-ctdxl="out"', 'دانلود اکسل', 'file-xls']], /* گوشی: در کارت «اکسل» هست */ tips: ['هر تغییر در این‌جا، همه‌جای سامانه اعمال می‌شود.', 'نام هر طرف را در جست‌وجو بنویسید و Enter بزنید تا پرونده‌اش پیدا شود.'],
+    return {t: 'مرکز پرونده‌ها', ph: 'جست‌وجوی نام، تلفن یا بخش', fi: 'پرونده‌ها', G, tools: hmbMob() ? (D.ed ? [['data-cdxnew="1"', 'پروندهٔ تازه', 'plus']] : []) : [['data-ctdxl="out"', 'دانلود اکسل', 'file-xls']], /* گوشی: در کارت «اکسل» هست */ tips: ['هر تغییر در این‌جا، همه‌جای سامانه اعمال می‌شود.', 'نام هر طرف را در جست‌وجو بنویسید و Enter بزنید تا پرونده‌اش پیدا شود.'],
       find: q => { flhGo('list'); ctdState.q = q; ctcRepaint(); }}; }
   /* ---- سربرگ: نمای کلی سربرگ خودش را دارد؛ بخش‌ها همان نوار بقیهٔ بخش‌های میز کار ---- */
   function flhHead(){

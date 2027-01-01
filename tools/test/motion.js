@@ -26,6 +26,8 @@ const act = (p, js) => p.evaluate(async js => { window.__mo = []; await eval('(a
     r = await act(p, "wsSet('pgp')"); ok(r.length === 1 && r[0].x < 0, T('رفتن به بخش میز کار: رو به داخل'), r); await p.waitForTimeout(400);
     r = await act(p, "wsSet('')"); ok(r.length === 1 && r[0].x > 0, T('برگشت به میز کار: رو به بیرون'), r); await p.waitForTimeout(400);
     r = await act(p, "document.getElementById('tabAdmin').click()"); ok(r.length === 1, T('اسناد یک حرکت دارد'), r); await p.waitForTimeout(600);
+    /* گوشی: پیوندهای هر دسته داخل کارت همان دسته است */
+    if(!await p.evaluate(() => [...document.querySelectorAll('#panelAdmin [data-lndadm]')].some(x => x.offsetParent))){ await p.evaluate(() => [...document.querySelectorAll('#panelAdmin .hph-b')].find(b => { const g = HUB.o.docs.G.find(g => g.k === b.dataset.hph); return g && g.L.some(x => /data-lndadm/.test(x.at)); }).click()); await p.waitForTimeout(900); }
     r = await act(p, "[...document.querySelectorAll('#panelAdmin [data-lndadm]')].find(x => x.offsetParent).click()"); ok(r.length === 1 && r[0].x < 0, T('رفتن به یک دستهٔ اسناد: رو به داخل'), r); await p.waitForTimeout(400);
     r = await act(p, "document.getElementById('tabHome').click()"); ok(r.length === 1 && r[0].el === 'panelHome', T('برگشت به خانه یک حرکت دارد'), r); await p.waitForTimeout(400);
     /* صفحهٔ کامل */
