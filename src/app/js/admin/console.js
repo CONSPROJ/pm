@@ -331,15 +331,9 @@
     const tl = e.target.closest('#wsList [data-wst]');
     if(tl){ const [g, i] = tl.dataset.wst.split(':'); const x = ws.tools && ws.tools[g] && ws.tools[g][+i];
       if(x){ const t = document.createElement('div'); t.innerHTML = '<span ' + x.attr + '></span>'; try{ window.h3Dispatch(t.firstChild); }catch(e2){} } return; }
-    const b = e.target.closest('#wsList :is(.ws-mt, .wp2-t, .hub-l, .hub-l0, .hub-go)[data-ws]'); if(!b) return;
+    const b = e.target.closest('#wsList :is(.hub-l, .hub-l0, .hub-go, .hph-go)[data-ws]'); if(!b) return;
     wsSet(b.dataset.ws);
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e2){}
-  });
-  document.addEventListener('keydown', e => {
-    const pt = e.target.closest && e.target.closest('#wsList :is(.wp2-t, .ws-mt)[data-ws]');
-    if(pt && (e.key === 'Enter' || e.key === ' ') && e.target === pt){ e.preventDefault(); pt.click(); }
-    const tr = e.target.closest && e.target.closest('#wsList [data-wst]');
-    if(tr && (e.key === 'Enter' || e.key === ' ') && e.target === tr){ e.preventDefault(); tr.click(); }
   });
   /* برگشت با کشیدن انگشت از لبهٔ صفحه، داخل یک بخش */
   (function(){
@@ -451,7 +445,6 @@
       document.getElementById(t.btn).setAttribute('aria-selected', String(k === name));
       document.getElementById(t.panel).hidden = (k !== name);
     });
-    try{ window.bentoNow && window.bentoNow(document.getElementById(TABS[name].panel)); }catch(e){}
     /* صفحهٔ تازه از سمت خودش در نوار می‌آید: روی گوشی نوار افقی است، روی دسکتاپ ستون */
     if(changed){
       try{

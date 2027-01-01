@@ -2,20 +2,6 @@
      چهار منبع، یک جریان: موعدها، تلنگرها، نظر و تگ، گزارش نفرستاده.
      همهٔ کارت‌ها یک ساختار و یک رفتار دارند. */
 
-  const FEED_ICON = {
-    due:     icon('clock'),
-    nudge:   icon('bell'),
-    mention: icon('at'),
-    comment: icon('chat-circle'),
-    missing: icon('file-dashed'),
-    done:    icon('check-circle'),
-    critical:icon('warning'),
-    readAll: icon('checks'),
-    eye:     icon('eye'),
-    trash:   icon('trash'),
-    check:   icon('check'),
-    arrow:   icon('caret-left')
-  };
   /* «بحرانی» دستهٔ مستقل خودش است، نه یک نوار جدا بالای فهرست. اینطوری
      شمارندهٔ هر کپسول با همان چیزی که نشان داده می‌شود یکی است. */
 

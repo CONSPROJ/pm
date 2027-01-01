@@ -75,7 +75,7 @@ function audit(){
   /* R10 (۸۶۲، docs/WORKBENCH_UNIFY.md — قواعد یونیورسال): سربرگ رنگی همیشه بالای زبانه‌ها/دسته‌ها؛ سوییچ هم‌خانواده داخل سربرگ؛
      روی گوشی نوار شاخص‌ها یک خط کوتاه است */
   const av = document.getElementById('adminView');
-  if(av && av.classList.contains('dvh-on') && vis(av)){ const h = av.querySelector(':scope > :is(.rvh, .hub-bar)'), c = av.querySelector(':scope > #admCats');
+  if(av && av.classList.contains('dvh-on') && vis(av)){ const h = av.querySelector(':scope > .hub-bar'), c = av.querySelector(':scope > #admCats');
     if(h && c && vis(c) && (h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)) add('R10', 'دستهٔ اسناد بالای سربرگ'); }
   Array.from(document.querySelectorAll('.jpr-src')).filter(vis).forEach(e => add('R10', 'فهرست بخش‌ها بیرون از لبهٔ صفحه: ' + e.id));
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
@@ -95,10 +95,10 @@ function audit(){
   Array.from(document.querySelectorAll('.uf-btn')).filter(vis).forEach(u => { const p = u.parentElement; if(p.querySelectorAll(':scope > .uf-btn').length > 1) add('R12', 'دو دکمهٔ فیلتر در یک نوار');
     Array.from(p.querySelectorAll(':scope > .fdrawer:not(.sd2) > .fd-toggle')).filter(vis).forEach(() => add('R12', 'دکمهٔ فیلتر قدیمی کنار دکمهٔ یکتا')); });
   /* R14 (۸۶۶): فیلتر، نما و ⋯ هر نوار در یک گروه ابزار (.ut)؛ کاری که به ⋯ رفته (data-mx) دیده نشود؛ دو گروه هم‌ردیف کنار هم نباشد */
-  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .pgm-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
+  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .phh-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
   /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
-  Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt, .hub-ro, .hub-sc .hub-l')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
+  Array.from(document.querySelectorAll('.hub-ro, .hph-b, .hub-sc .hub-l')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();
     if(x.bottom < y.top - 6 || x.right > y.left && x.left < y.right) add('R15', norm(b.innerText)); });
   /* R16 (۹۳۳): کاشی آمار ممنوع؛ سه قاب یا بیشتر کنار هم که در هر کدام فقط یک عدد درشت و یک برچسب کوتاه است. جایش sumBar است */
   Array.from(root.querySelectorAll('div, section, ul')).forEach(pa => { if(pa.children.length < 3 || pa.closest('.smy, table') || !vis(pa)) return;

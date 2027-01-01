@@ -14,7 +14,7 @@
     return hmtTeamM.L; }
 
   /* ---- سربرگ: نام پروژه و تاریخ روی آخرین عکس کارگاه (محو)، هوا و عکس‌های تازه ----
-     گوشی: نوار باریک pgStrip و عکس‌ها در یک ردیف کشیدنی زیر آن. */
+     گوشی: کارت بالای صفحه (phHead) و عکس‌ها در یک ردیف کشیدنی زیر آن. */
   let hmtAskT = 0;
   /* هوا و عکس‌ها یک بار در پس‌زمینه خوانده می‌شوند؛ خانه فقط اگر چیز تازه‌ای آمد دوباره کشیده می‌شود */
   function hmtAsk(){ if(Date.now() - hmtAskT < 300000) return; hmtAskT = Date.now(); const w = wxCache(), g = (window.glHeroPics() || []).length, at = w && w.at;
@@ -27,7 +27,7 @@
     return '<div class="hmt-ph' + (cls || '') + '" data-fvtitle="عکس‌های کارگاه" data-fvl="' + esc(L.map(x => x.a.full || x.a.url || '').join('\n')) + '">' + L.map((x, i) => '<button type="button" data-fv="' + i + '" title="' + esc(toFa([x.t, x.fl, x.d].filter(Boolean).join('، '))) + '">' + wsImgFull(x.a) + (t(x) ? '<span>' + esc(t(x)) + '</span>' : '') + '</button>').join('') + '</div>'; }
   function hmtTop(){
     hmtAsk(); const pj = hmtSf(() => pjCur(), {}) || {}, P = hmtSf(() => h3HeroPick(pj), null), G = hmtPics(1)[0];
-    if(hmbMob()) return pgStrip({t: pgDay(), s: G ? toFa([G.t, G.fl].filter(Boolean).join('، ')) : pj.name, b: ['data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal']}) + hmtPicH(hmtPics(10), ' rl');
+    if(hmbMob()) return phHead({h: 'blue', ic: icon('house'), g: pgDay(), t: pj.name || 'پروژه', acts: pgIb('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal')}) + hmtPicH(hmtPics(10), ' rl');
     const pjN = hmtSf(() => pjMine().length, 0), add = hmtSf(() => homeAddList().length, 0), ib = (at, t, ic) => '<button type="button" class="hmt-gb" ' + at + ' aria-label="' + t + '" title="' + t + '">' + icon(ic) + '</button>';
     return '<header class="hmt-hr' + (P ? ' im' : '') + '">' + (P ? '<div class="bg" aria-hidden="true">' + P.h + '</div>' : '')
       + '<div class="nm"><small>' + pgDay() + '</small><h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button>' + (pjN > 1 ? ib('data-pjsw="1" aria-haspopup="true"', 'عوض کردن پروژه', 'arrows-left-right') : '') + '</h1></div>'

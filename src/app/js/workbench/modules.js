@@ -485,8 +485,6 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-star]'); if(!b) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     const i = b.dataset.star.indexOf(':'); window.starToggle(b.dataset.star.slice(0, i), b.dataset.star.slice(i + 1)); }, true);
   document.addEventListener('starchange', e => { if(e.detail && e.detail.sec === 'w'){ try{ wsPaint(); }catch(er){} } });
-  const WS_STAR = icon('star');
-  const WS_PLUS = icon('plus');
   /* میان‌برها: پیش‌بینی (fc)، سنجاق‌های نقشه (pin:) و ایرادهای واحد (snag:) از هر جای برنامه */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fxgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const k = b.dataset.fxgo; if(k === 'fc') fcOpen(); else if(k.indexOf('pin:') === 0) fxPinsOpen(k.slice(4)); else if(k.indexOf('snag:') === 0) fxSnagOpen(k.slice(5)); }, true);

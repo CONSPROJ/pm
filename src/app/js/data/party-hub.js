@@ -1,6 +1,6 @@
-  /* ====== مرکز پرونده‌ها در رایانه و تبلت: همان قالب «اسناد» و «گزارش‌ها» ======
+  /* ====== مرکز پرونده‌ها: همان قالب «اسناد» و «گزارش‌ها» ======
      نمای کلی یک صفحهٔ اصلی است (js/ui/hub.js) و هر بخش با سربرگ خودش باز می‌شود (js/ui/page-head.js). دسته‌ها و زبانه‌های هر دسته فقط همین‌جاست؛
-     نوار بالا و پنجرهٔ کنار ستون هم از همین می‌خوانند (js/ui/frame.js). گوشی: ستون لغزان بخش‌ها در party-directory.js */
+     نوار بالا و پنجرهٔ کنار ستون هم از همین می‌خوانند (js/ui/frame.js). */
   const FLH = {D: null};
   /* دسته: {k، t نام، s توضیح، h رنگ، ic نشان، tabs زبانه‌ها}؛ زبانه: [کلید، نام، اجازه] */
   function flhGroups(){
@@ -44,7 +44,7 @@
     const S = {list: [n(all, 'پرونده'), D.cnt.part ? n(D.cnt.part, 'ناقص') : ''].filter(Boolean).join('، '), staff: n(D.staff.length, 'نفر')};
     const G = flhGroups().map(g => { const Q = L[g.k](g), hot = g.k === 'match' ? D.nMatch : 0;
       return {k: g.k, t: g.t, s: hot ? n(hot, 'مورد منتظر تصمیم') : S[g.k] || g.s, hot, h: g.h, ic: g.ic, at: 'data-cdxtab="' + g.tabs[0][0] + '"', L: Q, go: D.ed ? {at: 'data-cdxnew="1"', t: 'پروندهٔ تازه'} : null, pv: () => hupAny(PV[g.k] || (() => null), () => hupIntro(g.t, Q))}; });
-    return {t: 'مرکز پرونده‌ها', ph: 'جست‌وجوی نام، تلفن یا بخش', fi: 'پرونده‌ها', G, tools: [['data-ctdxl="out"', 'دانلود اکسل', 'file-xls']], tips: ['هر تغییر در این‌جا، همه‌جای سامانه اعمال می‌شود.', 'نام هر طرف را در جست‌وجو بنویسید و Enter بزنید تا پرونده‌اش پیدا شود.'],
+    return {t: 'مرکز پرونده‌ها', ph: 'جست‌وجوی نام، تلفن یا بخش', fi: 'پرونده‌ها', G, tools: hmbMob() ? [] : [['data-ctdxl="out"', 'دانلود اکسل', 'file-xls']], /* گوشی: در کارت «اکسل» هست */ tips: ['هر تغییر در این‌جا، همه‌جای سامانه اعمال می‌شود.', 'نام هر طرف را در جست‌وجو بنویسید و Enter بزنید تا پرونده‌اش پیدا شود.'],
       find: q => { flhGo('list'); ctdState.q = q; ctcRepaint(); }}; }
   /* ---- سربرگ: نمای کلی سربرگ خودش را دارد؛ بخش‌ها همان نوار بقیهٔ بخش‌های میز کار ---- */
   function flhHead(){
@@ -53,4 +53,4 @@
     const n = pgNew('ctr');
     return pgHead({h: g.h, ic: g.ic, g: 'مرکز پرونده‌ها', t: g.t, s: g.s, back: ['data-cdxtab="ov"', 'مرکز پرونده‌ها'], star: ['w', 'ctr'], mid: sg, acts: pgIb('data-ctdxl="out"', 'دانلود اکسل', 'file-xls') + (n ? phdGo(n[0], n[1]) : '')}); }
   /* نوار بالای صفحه و قاب با همان بخش یکی شود */
-  function flhSync(){ const bar = document.getElementById('wsBar'); if(ws.cur !== 'ctr' || hmbMob() || !bar) return; const h = flhHead(); bar.hidden = !h; if(bar.__h !== h){ bar.innerHTML = h; bar.__h = h; bar.__k = 'ctr'; bar.classList.toggle('wmh-on', !!h); } try{ window.frameBuild(); }catch(e){} }
+  function flhSync(){ const bar = document.getElementById('wsBar'); if(ws.cur !== 'ctr' || !bar) return; const h = flhHead(); bar.hidden = !h; if(bar.__h !== h){ bar.innerHTML = h; bar.__h = h; bar.__k = 'ctr'; bar.classList.toggle('wmh-on', !!h); } try{ window.frameBuild(); }catch(e){} }

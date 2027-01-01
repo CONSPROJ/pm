@@ -59,8 +59,8 @@
     /* رشته‌های تکراری یا شبیه (برق/الکتریکال، املای دیگر) — تصمیم «جدا هستند» در قانون discNo */
     const discDup = discDupes();
     const nMatch = nNames + (nLoc || 0) + nSk + discDup.length;
-    /* رایانه و تبلت: نمای کلی صفحهٔ اصلی است و ستون بخش‌ها نیست؛ سربرگ و زبانه‌ها در party-hub.js */
-    const hub = !hmbMob() && boxes.every(b => b.id === 'wsCtd'); ctdState.tab = tab;
+    /* در میز کار: نمای کلی صفحهٔ اصلی است و ستون بخش‌ها نیست؛ سربرگ و زبانه‌ها در party-hub.js */
+    const hub = boxes.every(b => b.id === 'wsCtd'); ctdState.tab = tab;
     if(hub) FLH.D = {live, cnt, staff, nNames, nLoc, nSk, nDisc: discDup.length, nMatch, ed, adm};
     if(hub && tab === 'ov'){ ctcSpHome(); boxes.forEach(b => hubPaint('files', b, flhHub(FLH.D))); flhSync(); return; }
     const IC = {ov: icon('squares-four'),
@@ -245,7 +245,7 @@
   }, true);
   document.addEventListener('click', e => {
     const t = e.target;
-    if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .pgm) [data-cdxnew], #wsBar [data-cdxtab]')) return;
+    if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .phh) [data-cdxnew], #wsBar [data-cdxtab]')) return;
     const tb = t.closest('[data-cdxtab]'); if(tb){ const k = tb.dataset.cdxtab; if(tb.closest('.phb-n, .hub') && ctdState.tab !== k){ flhGo(k); if(tb.closest('.hub')){ window.scrollTo({top: 0}); moIn(document.getElementById('wsCtd'), k === 'ov' ? 'back' : 'to'); } return; } ctdState.tab = k; ctcRepaint(); return; }
     const ty = t.closest('[data-cdxty]'); if(ty){ ctdState.ty = ty.dataset.cdxty; ctdState.lim = 60; ctcRepaint(); return; }
     const f = t.closest('[data-ctdf]'); if(f){ ctdState.tab = 'list'; ctdState.f = ctdState.f === f.dataset.ctdf ? 'all' : f.dataset.ctdf; ctdState.lim = 60; ctcRepaint(); return; }

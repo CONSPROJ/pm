@@ -377,7 +377,7 @@
   const FEED_CATS = ['critical','done','due','nudge','mention','comment','missing'];
   /* بی‌صدا کردن یک سند/کار در اعلان‌ها (روی همین دستگاه): نه در شمارنده می‌آید نه در فهرست، مگر «بی‌صداها» باز شود */
   const FEED_MUTE_K = () => 'siteLogM.feedMute.v1.' + nameKey(activeUserName() || '');
-  let feedMuteSet = null, feedShowMuted = false;
+  let feedMuteSet = null;
   const feedMutes = () => { if(!feedMuteSet){ try{ feedMuteSet = new Set(JSON.parse(localStorage.getItem(FEED_MUTE_K()) || '[]')); }catch(e){ feedMuteSet = new Set(); } } return feedMuteSet; };
   /* «گزارش روزانه» کلیدش فقط تاریخ است؛ نقص گزارشِ چند نفر در یک روز نباید یک ردیف شود — نام شخص هم در کلید */
   const feedDocKey = x => (x && x.goto && x.goto.id && x.goto.id !== 'general') ? (x.goto.kind || '') + ':' + x.goto.id + (x.goto.kind === 'daily' || x.cat === 'missing' ? ':' + nameKey(x.goto.who || x.who || '') : '') : '';
@@ -647,7 +647,4 @@
   }
 
   let feedCache = [];
-  let feedShowSeen = false;
-  /* اعلان‌هایی که در همین دور خواندن باز شدند: سر جایشان با نشان «خوانده‌شده» می‌مانند تا رشتهٔ کار گم نشود */
-  const feedKeep = new Set();
   let notifCritical = [];

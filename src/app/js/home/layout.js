@@ -130,48 +130,6 @@
   }
   window.homeRender = homeRender;
 
-  /* چیدمان آجری برای همهٔ .ws-bento روی دسکتاپ/تبلت (نه گوشی) */
-  (function(){
-    const MQ = matchMedia('(min-width:641px)'), GAP = 16, ROW = 6;
-        const ro = 'ResizeObserver' in window ? new ResizeObserver(es => { const S = new Set(); es.forEach(e => { const b = e.target.classList.contains('ws-bento') ? e.target : e.target.parentElement; if(b) S.add(b); }); S.forEach(b => sched(b)); }) : null;
-    const pend = new Set(); let raf = 0;
-    const sched = b => { pend.add(b); if(!raf) raf = requestAnimationFrame(() => { raf = 0; const L = Array.from(pend); pend.clear(); L.forEach(lay); }); };
-    function lay(b){
-      if(!b.isConnected) return;
-      /* پنهان (صفحهٔ دیگر): پهنا صفر است و چیدمان یک‌ستونی غلط می‌ساخت؛ چیدمان قبلی می‌ماند تا با پیدا شدن، ResizeObserver درستش کند */
-      if(!b.getClientRects().length || !b.clientWidth) return;
-      const K = Array.from(b.children).filter(k => k.offsetParent !== null || getComputedStyle(k).display !== 'none');
-      if(!MQ.matches || K.length < 2){ b.classList.remove('msn'); K.forEach(k => { k.style.gridRow = ''; k.style.gridColumn = ''; }); return; }
-      const w = b.clientWidth || b.getBoundingClientRect().width;
-      const cMax = Math.max(1, Math.min(K.length, w >= 980 ? 3 : w >= 560 ? 2 : 1));
-      /* ارتفاع هر کارت (در ستون پهن‌تر کمی کوتاه‌تر می‌شود، ولی نسبت‌ها کافی است) */
-      const SP = K.map(k => { if(ro && !k.__msn){ k.__msn = 1; ro.observe(k); } return Math.max(1, Math.ceil((k.getBoundingClientRect().height + GAP) / ROW)); });
-      /* هر کارت در کوتاه‌ترین ستون؛ شمار ستونی که کمترین جای خالی می‌گذارد (با ترجیح ستون بیشتر وقتی تفاوت کم است) */
-      const place = (c, lpt) => {
-        /* lpt: ستون هر کارت با چینش بزرگ‌ترها اول تعیین می‌شود (تعادل بهتر)، ولی داخل هر ستون ترتیب اصلی می‌ماند */
-        const col = new Array(SP.length); { const H = new Array(c).fill(0); const ord = SP.map((sp, i) => i); if(lpt) ord.sort((a, b2) => SP[b2] - SP[a]);
-          ord.forEach(i => { let j = 0; for(let q = 1; q < c; q++) if(H[q] < H[j]) j = q; col[i] = j; H[j] += SP[i]; }); }
-        const H = new Array(c).fill(0), P = SP.map((sp, i) => { const j = col[i], at = H[j]; H[j] += sp; return [j, at]; }); return {P, max: Math.max(...H)}; };
-      const tot = SP.reduce((a, x) => a + x, 0); let best = null;
-      /* ترتیب همیشه حفظ می‌شود (ستاره‌دار اول و بالای ستون اول؛ ردیف اول به ترتیب)؛ تعادل فقط با انتخاب شمار ستون */
-      for(let c = cMax; c >= Math.min(2, cMax); c--){ const r = place(c, false); r.c = c; r.waste = (c * r.max - tot) / tot; if(!best || r.waste < best.waste - .18) best = r; }
-      b.style.setProperty('--mc', best.c); b.classList.add('msn');
-      K.forEach((k, i) => { const [j, at] = best.P[i]; const gc = String(j + 1), gr = (at + 1) + ' / span ' + SP[i];
-        if(k.style.gridColumn !== gc) k.style.gridColumn = gc; if(k.style.gridRow !== gr) k.style.gridRow = gr; });
-    }
-    /* switchTab همان لحظهٔ پیدا شدن صفحه (پیش از نقاشی) چیدمان را درست می‌کند تا یک فریم با چیدمان غلط دیده نشود (پرش دسکتاپ) */
-    window.bentoNow = root => { try{ (root || document).querySelectorAll('.ws-bento').forEach(b => { pend.delete(b); lay(b); }); }catch(e){} };
-    function scan(){ document.querySelectorAll('.ws-bento').forEach(b => { if(!b.__msn){ b.__msn = 1; if(ro) ro.observe(b); } sched(b); }); }
-    /* ساخت دوبارهٔ یک بنتو (مثلاً به‌روز شدن شمارها) همان لحظه، پیش از نقاشی، چیده می‌شود */
-    let mt = 0; new MutationObserver(ms => { const B = new Set();
-      ms.forEach(m => { const t = m.target; if(t.nodeType !== 1) return; const b = t.closest ? t.closest('.ws-bento') : null; if(b) B.add(b); m.addedNodes.forEach(n => { if(n.nodeType === 1){ if(n.classList.contains('ws-bento')) B.add(n); else if(n.firstElementChild) n.querySelectorAll('.ws-bento').forEach(x => B.add(x)); } }); });
-      B.forEach(b => { if(!b.__msn){ b.__msn = 1; if(ro) ro.observe(b); } pend.delete(b); lay(b); });
-      if(mt) return; mt = requestAnimationFrame(() => { mt = 0; scan(); }); }).observe(document.body, {childList: true, subtree: true});
-    (MQ.addEventListener ? MQ.addEventListener('change', scan) : MQ.addListener(scan));
-    window.addEventListener('resize', () => document.querySelectorAll('.ws-bento').forEach(sched));
-    scan();
-  })();
-
   /* ---- کلیک‌ها ---- */
   document.getElementById('homeView').addEventListener('click', e => {
     const back = () => { try{ pushNavBack('خانه', () => switchTab('home')); }catch(err){} };

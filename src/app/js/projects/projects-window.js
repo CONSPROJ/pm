@@ -42,15 +42,6 @@
   window.pjCoverOf = (p, cls) => pjCoverHtml(p || pjCur(), cls || 'pi-cv');
   /* نام پروژه در سربرگ گوشی در عرض کم بریده می‌شود؛ نام کامل در title */
   try{ uiSync(() => { const t = document.querySelector('.app-head .brand-txt'); if(!t) return; let n = ''; try{ n = (pjCur() || {}).name || ''; }catch(e){} n = n || (t.textContent || '').trim(); if(t.title !== n) t.title = n; }, 2000); }catch(e){}
-  /* چیپ پروژه در سربرگ صفحه‌ها (میز کار، اسناد، گزارش‌ها، خانهٔ دسکتاپ): عکس، نام، وضعیت، پیشرفت؛ با کلیک معرفی پروژه */
-  window.pjChipHtml = () => {
-    let pj = null, n = 0, pg = null; try{ pj = pjCur(); n = pjMine().length; }catch(e){} if(!pj) return '';
-    try{ pg = window.pgAllPct ? window.pgAllPct() : null; }catch(e){}
-    const sub = [pj.status || '', n > 1 ? toFa(n) + ' پروژه' : ''].filter(Boolean).join(' · ') || 'پروژهٔ فعال';
-    return '<button type="button" class="pj-chip" data-pjopen="1" title="معرفی پروژه"><span class="pj-chc">' + pjCoverHtml(pj, 'pj-chv') + '</span><span class="pj-cht"><b>' + esc(pj.name || 'پروژه') + '</b><small>' + esc(sub) + '</small></span>'
-      + (pg != null ? '<span class="pj-chg"><i style="width:' + pg + '%"></i></span><em>' + toFa(pg) + '٪</em>' : '')
-      + '<span class="pj-chx">' + icon('caret-down') + '</span></button>';
-  };
   const pjInit = n => esc((String(n || 'پ').trim().replace(/^(پروژه|پروژهٔ)\s+/, '').charAt(0)) || 'پ');
   function pjCoverHtml(p, cls){
     const im = (cls !== 'pi-cv' && p.logo) ? p.logo : ((p.images || [])[p.cover || 0] || p.logo);

@@ -155,7 +155,7 @@
         const target = legacy ? pick(r,N.kind) : parts[0];
         const itTitle = legacy ? parts[0] : (parts[1] || '');
         out.push({
-          cat:'mention', fid:'nd:' + pick(r,N.id), nid: pick(r,N.id), level:'info', openCm: true,
+          cat:'mention', fid:'nd:' + pick(r,N.id), nid: pick(r,N.id), level:'info', openCm: true, itT: itTitle,
           who: pick(r,N.from) || '', title: 'شما را در نظرات نام برد' + (itTitle ? ' — ' + itTitle : ''),
           text: String(pick(r,N.msg) || '').replace(/^در نظرات شما را تگ کرد:\s*/, ''), time: pick(r,N.time),
           seen: pick(r,N.state) === 'خوانده‌شده' || lseen.has('nd:' + pick(r,N.id)),
@@ -231,7 +231,7 @@
       out.push({
         cat:'comment', fid: 'cm:' + pick(r,N.id),
         nid: (nameKey(pick(r,N.to)) === nameKey(me)) ? pick(r,N.id) : null,
-        level:'info', openCm: true,
+        level:'info', openCm: true, tag: isTag, cmId: String(pick(r,N.id) || ''), itT: pr.itemTitle || '',
         who: pick(r,N.from) || '',
         title: (isTag ? 'شما را تگ کرد' : (pr.parent ? 'به نظر شما پاسخ داد' : 'نظر تازه'))
                + (pr.itemTitle ? ' — ' + pr.itemTitle : ''),

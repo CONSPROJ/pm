@@ -45,7 +45,7 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ADM = 'آق�
     (async () => { /* گوشی */
       const p = await open(ADM, {width: 390, height: 844}); ok('گوشی: هر چهار بخش زیر هم، بی‌زبانه', await until(p, () => Array.from(document.querySelectorAll('#homeView .hmt-sc')).map(x => x.dataset.hmtk).join() === 'kart,site,band,team' && !document.querySelector('#homeView [data-hmt]')));
       ok('گوشی: چهار ستون در یک ردیف کشیدنی', await p.evaluate(() => { const k = document.querySelector('#homeView .hmt-kb'); return k.querySelectorAll('.hmt-co').length === 4 && k.scrollWidth > k.clientWidth * 2; }));
-      ok('گوشی: نوار بالا باریک و بی‌آمار است', await p.evaluate(() => { const h = document.querySelector('#homeView .pgs'); return !!h && h.offsetHeight <= 76 && !document.querySelector('#homeView .smy'); }));
+      ok('گوشی: کارت بالا کوتاه و بی‌آمار است', await p.evaluate(() => { const h = document.querySelector('#homeView .phh'); return !!h && h.offsetHeight <= 76 && !document.querySelector('#homeView .smy'); }));
       await p.evaluate(() => window.hmtOpen('team', 1)); ok('گوشی: «تیم من» تا بخش تیم می‌رود', await until(p, () => { const r = document.querySelector('#homeView .hmt-sc[data-hmtk="team"]').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }));
       await p.click('#homeView [data-hmbv="week"]'); await p.locator('#homeView [data-hmbw]').nth(2).click(); ok('گوشی: روز هفته', await p.evaluate(() => hmb.day === 2 && document.querySelectorAll('#homeView .hmt-wd .on').length === 1));
       ok('گوشی: پیمایش افقی ندارد', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); })];

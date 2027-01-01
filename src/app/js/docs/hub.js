@@ -17,7 +17,7 @@
   /* همان نوار باریک خانه و میز کار، بالای فهرست دسته‌های اسناد (گوشی و حالت فهرست) */
   function admHeroPaint(){
     const box = document.getElementById('adminView'), cats = document.getElementById('admCats'); if(!box || !cats) return;
-    const h = pgStrip({t: 'اسناد', s: pgDay(), key: 'docs'});
+    const h = phHead({h: 'blue', ic: icon('file-text'), g: pgDay(), t: 'اسناد'});
     let el = box.querySelector(':scope > .adm-hero'); if(!el){ el = document.createElement('div'); el.className = 'adm-hero'; box.insertBefore(el, cats); }
     if(el.__h !== h){ el.innerHTML = h; el.__h = h; }
   }

@@ -296,15 +296,9 @@
     if(heroT || !window.glHeroLoad) return; heroT = 1; let pre = ''; try{ pre = localStorage.getItem(HERO_K()) || ''; }catch(e){}
     setTimeout(() => { Promise.resolve().then(() => window.glHeroLoad()).then(() => { const P = h3HeroPick((function(){ try{ return pjCur() || {}; }catch(e){ return {}; } })()); if(!P) return;
         let now = ''; try{ now = localStorage.getItem(HERO_K()) || ''; }catch(e){} if(now === pre) return;
-        window.hubFresh();
-        document.querySelectorAll('.pg-ph').forEach(el => { el.classList.remove('art'); el.innerHTML = P.h; const H = el.parentElement, old = H && H.querySelector('.pg-cap'); if(old) old.remove();
-          const t = H && H.querySelector('.lr-tt'); if(t) t.insertAdjacentHTML('beforeend', h3HeroCap(P, 'pg-cap')); }); }).catch(() => {}); }, 1200);
+        window.hubFresh(); }).catch(() => {}); }, 1200);
   }
-  function h3HeroPic(pj){ const P = h3HeroPick(pj); return P ? P.h : ''; }
-  window.h3HeroPic = h3HeroPic; window.h3HeroPick = h3HeroPick;
-  /* شرح عکس سربرگ: نقطهٔ سبز و یک خط */
-  const h3HeroCap = (P, cls) => P && P.cap ? '<div class="' + cls + '" title="' + esc(P.cap) + '"><i></i><span>' + esc(P.cap) + '</span></div>' : '';
-  window.h3HeroCap = h3HeroCap;
+  window.h3HeroPick = h3HeroPick;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hzgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const [t, k] = b.dataset.hzgo.split(':');
     try{
