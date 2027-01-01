@@ -15,7 +15,7 @@
   /* ---- باز، بسته، بزرگ، کوچک ---- */
   function chtCls(){
     const ph = hmbMob(); chtBox.className = 'cht ' + (ph ? 'c-ph' : 'c-' + (CHT.m === 'page' ? 'pg' : 'dk')) + (CHT.to ? ' in' : '') + (CHT.inf ? ' inf' : '') + (chtWide() ? ' wide' : '') + (CHT.sel ? ' sel' : '');
-    document.documentElement.classList.toggle('cht-full', CHT.on && ph);
+    document.documentElement.classList.toggle('cht-full', CHT.on && ph && !!CHT.to); document.documentElement.classList.toggle('cht-ph', CHT.on && ph && !CHT.to);   /* گوشی: روی فهرست نوار پایین می‌ماند، داخل گفت‌وگو جایش را به نوار نوشتن می‌دهد */
     if(!ph){ const h = CHT.on && CHT.m === 'page' && !frMQ.matches && document.querySelector('.app-head'); chtBox.style.top = h && h.offsetHeight ? Math.max(0, h.getBoundingClientRect().bottom) + 'px' : ''; }   /* تبلت: زیر نوار بالا */
     const push = CHT.on && !ph && CHT.m === 'dock' && innerWidth >= 1536 && !document.documentElement.classList.contains('ac-open');
     if(document.documentElement.classList.contains('cht-push') !== push){ document.documentElement.classList.toggle('cht-push', push); try{ window.dispatchEvent(new Event('resize')); }catch(e){} }
@@ -46,7 +46,7 @@
   function chtShut(){
     if(!CHT.on) return; chtKeep(); chtPopX(); chtPickX(); chtRecX();
     const end = () => { if(!CHT.on) chtBox.hidden = true; }; CHT.on = false; CHT.fd = null; chtBox.classList.remove('kb'); chtBox.style.cssText = '';
-    document.documentElement.classList.remove('cht-push'); try{ window.dispatchEvent(new Event('resize')); }catch(e){}
+    document.documentElement.classList.remove('cht-push', 'cht-full', 'cht-ph'); try{ window.dispatchEvent(new Event('resize')); }catch(e){}
     const a = CHT.m === 'page' || hmbMob() ? chtRun1(chtBox, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(14px)'}], {duration: 200, fill: 'both'}) : chtRun1(chtBox, [{transform: 'none'}, {transform: 'translateX(-102%)'}], {duration: 260, fill: 'both'});
     if(a){ a.onfinish = () => { end(); a.cancel(); }; setTimeout(end, 400); } else end();
     CHT.to = ''; frSoon(60); try{ history.state && window.navStep('cht', () => false, () => {}); }catch(e){}
@@ -93,6 +93,21 @@
   /* ---- فهرست ---- */
   const chtFace = (c, cls) => c.kind === 'pub' ? chtTile('buildings', 'blue', cls) : c.kind === 'grp' ? grpAva(grpOf(c.p), cls) : c.kind === 'itm' ? chtTile(...chtDk(itmOf(c.p).k), 'q ' + (cls || '')) : chtAva(c.p, cls);
   const chtKind = p => p === PUBLIC_ROOM ? 'pub' : isGrp(p) ? 'grp' : isItm(p) ? 'itm' : 'dm';
+  /* سمت هر نفر کنار نامش، به رنگ طرفی که در پروژه دارد؛ گروه با عکس دو عضو و سند با عکس آخرین کسی که نوشته شناخته می‌شود */
+  const chtRole = n => { const sd = avaSide(n), t = roleOf(n) || (AVA_SIDE[sd] || [])[1] || ''; return t ? '<i class="rl" style="--rc:var(--ty-' + (PTY_DEF[sd] ? sd : 'pm') + ')" title="' + esc(t) + '">' + esc(t) + '</i>' : ''; };
+  function chtFaceL(c){
+    if(c.kind === 'grp'){ const g = grpOf(c.p) || {}, me = chatKey(activeUserName()), M = (g.m || []).filter(n => chatKey(n) !== me); if(grpPic(g) || M.length < 2) return chtFace(c);
+      const by = c.last && !chtMine(c.last) ? chatKey(pick(c.last,N.from)) : ''; M.sort((a, b) => (chatKey(b) === by) - (chatKey(a) === by)); return '<span class="cht-av two">' + chtAva(M[1], 's') + chtAva(M[0], 's') + '</span>'; }
+    const by = c.kind === 'itm' && c.last ? String(pick(c.last,N.from) || '') : ''; return by && !chtMine(c.last) ? '<span class="cht-av wb">' + chtFace(c) + chtAva(by, 'xs') + '</span>' : chtFace(c);
+  }
+  const chtNm = c => c.kind === 'dm' ? cmShortName(chtName(c.p)) : chtName(c.p);
+  /* ردیف افراد بالای فهرست: اول آنلاین‌ها، بعد کسانی که تازه با آن‌ها حرف زده‌اید */
+  function chtStrip(C){
+    const t = new Map(C.filter(c => c.kind === 'dm').map(c => [chatKey(c.p), c.t || 0])), on = n => (presOf(n) || {}).on ? 1 : 0;
+    const P = chtPeople().map(n => [n, on(n), t.get(chatKey(n)) || 0]).sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 12); if(P.length < 4) return '';
+    return '<div class="cht-pp" data-pp="1">' + P.map(([n]) => '<button type="button" data-chtgo="' + esc(n) + '" title="' + esc(n + (roleOf(n) ? '، ' + roleOf(n) : '')) + '">' + chtAva(n) + '<span>' + esc(cmShortName(n).replace(/^\S+\s+(?=\S)/, '')) + '</span></button>').join('')
+      + '<button type="button" data-chtnew="1" title="همهٔ افراد"><span class="cht-av g">' + icon('users') + '</span><span>همه</span></button></div>';
+  }
   function chtSub(c){
     const dr = c.p !== CHT.to && chtDraft(c.p); if(dr) return '<em class="dr">پیش‌نویس:</em> ' + esc(dr.slice(0, 60));
     const r = c.last; if(!r) return esc(c.kind === 'pub' ? 'همهٔ اعضای پروژه' : c.kind === 'grp' ? toFa(((grpOf(c.p) || {}).m || []).length) + ' عضو' : roleOf(c.p) || '');
@@ -101,11 +116,11 @@
   }
   function chtLi(c){
     const mu = chtHas('Mute', c.p), x = c.kind === 'itm' ? '<i class="ty">' + esc(UM_KL(itmOf(c.p).k)) + '</i>' : '';
-    return '<button type="button" class="cht-li' + (c.p === CHT.to ? ' on' : '') + (c.n ? ' nw' : '') + '" data-chtgo="' + esc(c.p) + '">' + chtFace(c)
-      + '<span class="cht-tx"><span><b title="' + esc(chtName(c.p)) + '">' + esc(toFa(chtName(c.p))) + '</b>' + (chtHas('Star', c.p) ? icon('star', 'cht-st') : '') + (mu ? icon('bell-slash', 'st mu') : '') + '<time>' + chtWhen(c.t) + '</time></span>'
+    return '<button type="button" class="cht-li' + (c.p === CHT.to ? ' on' : '') + (c.n ? ' nw' : '') + '" data-chtgo="' + esc(c.p) + '">' + chtFaceL(c)
+      + '<span class="cht-tx"><span><b title="' + esc(chtName(c.p)) + '">' + esc(toFa(chtNm(c))) + '</b>' + (c.kind === 'dm' ? chtRole(c.p) : '') + (chtHas('Star', c.p) ? icon('star', 'cht-st') : '') + (mu ? icon('bell-slash', 'st mu') : '') + '<time>' + chtWhen(c.t) + '</time></span>'
       + '<span><small>' + x + chtSub(c) + '</small>' + (c.at ? '<em class="at" title="نام شما آمده">@</em>' : '') + (c.n ? '<em' + (mu ? ' class="mu"' : '') + '>' + toFa(c.n) + '</em>' : '') + '</span></span></button>';
   }
-  const chtOne = (n, s) => '<button type="button" class="cht-li" data-chtgo="' + esc(n) + '">' + chtAva(n) + '<span class="cht-tx"><span><b>' + esc(n) + '</b></span><span><small>' + esc(s != null ? s : [roleOf(n), presLabel(n)].filter(Boolean).join('، ')) + '</small></span></span></button>';
+  const chtOne = (n, s) => '<button type="button" class="cht-li" data-chtgo="' + esc(n) + '">' + chtAva(n) + '<span class="cht-tx"><span><b title="' + esc(n) + '">' + esc(cmShortName(n)) + '</b>' + (s != null ? '' : chtRole(n)) + '</span><span><small>' + esc(s != null ? s : presLabel(n) || 'هنوز آنلاین نشده') + '</small></span></span></button>';
   const CHT_F = [['', 'همه', () => true], ['new', 'خوانده‌نشده', c => c.n > 0], ['itm', 'سند و کار', c => c.kind === 'itm'], ['grp', 'گروه‌ها', c => c.kind === 'grp' || c.kind === 'pub'], ['dm', 'افراد', c => c.kind === 'dm'], ['at', 'اشاره به من', c => c.at > 0 || c.L.some(x => x.at)]];
   function chtListHtml(){
     const C = cmConvs().slice().sort((a, b) => b.t - a.t), q = normName(CHT.q), sec = t => '<h6>' + t + '</h6>';
@@ -118,7 +133,7 @@
     }
     const f = (CHT_F.find(x => x[0] === CHT.f) || CHT_F[0])[2], L = C.filter(c => f(c) && (c.last || c.kind !== 'dm'));
     const due = CHT.f ? [] : cmRems().filter(x => x.at <= Date.now()), W = CHT.f ? [] : L.filter(c => c.w), rest = L.filter(c => !W.includes(c)), pin = CHT.f ? [] : rest.filter(c => chtHas('Star', c.p)), oth = rest.filter(c => !pin.includes(c));
-    return (due.length ? sec('یادآوری') + due.map(x => '<div class="cht-rm" data-rm="' + esc(x.id) + '"><button type="button" data-chtrem="' + esc(x.id) + '">' + icon('alarm') + '<span><b>' + esc(toFa(x.t || 'پیام')) + '</b><small>' + esc([x.w ? 'هنوز پاسخی نیامده' : '', x.from ? cmShortName(x.from) : ''].filter(Boolean).join('، ')) + '</small></span></button><button type="button" data-chtremx="' + esc(x.id) + '" title="انجام شد" aria-label="انجام شد">' + icon('check') + '</button></div>').join('') : '')
+    return (CHT.f ? '' : chtStrip(C)) + (due.length ? sec('یادآوری') + due.map(x => '<div class="cht-rm" data-rm="' + esc(x.id) + '"><button type="button" data-chtrem="' + esc(x.id) + '">' + icon('alarm') + '<span><b>' + esc(toFa(x.t || 'پیام')) + '</b><small>' + esc([x.w ? 'هنوز پاسخی نیامده' : '', x.from ? cmShortName(x.from) : ''].filter(Boolean).join('، ')) + '</small></span></button><button type="button" data-chtremx="' + esc(x.id) + '" title="انجام شد" aria-label="انجام شد">' + icon('check') + '</button></div>').join('') : '')
       + (W.length ? sec('منتظر پاسخ شما') + W.map(chtLi).join('') : '') + (pin.length ? (W.length || due.length ? sec('ستاره‌دار') : '') + pin.map(chtLi).join('') : '') + (oth.length ? (W.length || due.length || pin.length ? sec('گفت‌وگوها') : '') + oth.map(chtLi).join('') : '')
       + (L.length ? '' : '<p class="cht-no">' + ({new: 'همهٔ پیام‌ها خوانده شده.', itm: 'نظرهایی که زیر سندها و کارها می‌نویسید یا برایتان می‌نویسند این‌جا می‌آید.', grp: 'هنوز عضو گروهی نیستید.', dm: 'هنوز با کسی گفت‌وگویی ندارید.', at: 'کسی از شما نام نبرده.'}[CHT.f] || 'هنوز گفت‌وگویی نیست.') + '</p>');
   }
@@ -313,6 +328,8 @@
   }, true);
   /* رفتن به بخش دیگر از نوارها: صفحهٔ کامل به کنار صفحه جمع می‌شود */
   document.addEventListener('click', e => { if(CHT.on && CHT.m === 'page' && !hmbMob() && e.target.closest && e.target.closest('#frSide button, #frSide a, #frTop [data-fr], .fr-pop [data-fr]')) chtSize('dock'); }, true);
+  /* نوار پایین گوشی و تبلت: هر زبانه‌ای، پیام‌ها کنار می‌رود */
+  document.addEventListener('click', e => { if(CHT.on && e.target.closest && e.target.closest('#tabBar')) chtAway(); }, true);
   chtEl('msgBtn').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if(CHT.on && !hmbMob()) chtShut(); else openMessages(''); });
   window.addEventListener('resize', () => { if(CHT.on && !CHT.rz){ CHT.rz = 1; requestAnimationFrame(() => { CHT.rz = 0; chtPaint(); }); } });
   /* آیفون: با آمدن صفحه‌کلید پنجره به اندازهٔ بخش دیدنی می‌شود تا نوار نوشتن بی‌پرش بالای آن بنشیند */

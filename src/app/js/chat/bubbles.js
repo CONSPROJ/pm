@@ -49,7 +49,8 @@
     return L.length ? '<span class="cht-rx">' + L.map(([k, m, e]) => '<button type="button" class="' + (Array.from(m.keys()).some(n => nameKey(n) === mk) ? 'on' : '') + '" data-cm-react="' + esc(k) + '" data-cid="' + esc(id) + '" title="' + esc(Array.from(m.keys()).map(cmShortName).join('، ')) + '">' + esc(e) + '<i>' + toFa(m.size) + '</i></button>').join('') + '</span>' : '';
   }
   const chtMore = id => '<button type="button" class="cht-mb" data-chtmu="' + esc(id) + '" title="پاسخ، کار، یادآوری…" aria-label="کارهای این پیام" aria-haspopup="menu">' + icon('dots-three') + '</button>';
-  const chtAva = (n, cls) => '<span class="cht-av ' + (cls || '') + ((presOf(n) || {}).on ? ' o' : '') + '" data-noava="1">' + avatarHtml(n, '', true) + '</span>';
+  /* بی‌عکس: دو حرف درشت روی رنگی که همیشه مال همان آدم است؛ آدمک‌های هم‌شکل در فهرست از هم شناخته نمی‌شدند */
+  const chtAva = (n, cls) => { const h = avatarOf(n) ? '' : grpHue(cmShortName(n)); return '<span class="cht-av ' + (cls || '') + (h ? ' i' : '') + ((presOf(n) || {}).on ? ' o' : '') + '" data-noava="1"' + (h ? ' style="--c:var(--hm-' + h + ');--cf:var(--hs-' + h + ')"' : '') + '>' + (h ? '<b data-person="' + esc(n) + '">' + esc(initialsOf(n)) + '</b>' : avatarHtml(n, '', true)) + '</span>'; };
   const CHT_CK = '<i class="ck">' + icon('check') + '</i>', chtSlc = id => CHT.sel && CHT.sel.has(String(id)) ? ' sl' : '';
   /* یک پیام در گفت‌وگوی افراد و گروه‌ها. o: {c پشت سر پیام قبلی همان نفر، l آخرین از آن‌ها، room} */
   function chtRow(r, o){
