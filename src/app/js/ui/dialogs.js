@@ -138,30 +138,6 @@
 
 
 
-  /* باز کردن یک نفر در لیست فعالیت دسته‌هایش را باز نمی‌کند؛ هر دسته
-     (اجرایی، دفتر فنی، تکمیل‌شده …) بسته می‌ماند تا خودِ کاربر بازش کند. */
-
-  /* کلید نمای لیست فعالیت */
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-tkview]');
-    if(!b || b.dataset.tkview === taskView) return;
-    taskView = b.dataset.tkview;
-    try{ localStorage.setItem(pjLs('taskView'), taskView); }catch(err){}
-    document.querySelectorAll('[data-tkview]').forEach(x => x.classList.toggle('on', x.dataset.tkview === taskView));
-    /* پنجره‌های باز، باز بمانند */
-    const openIds = Array.from(document.querySelectorAll('#taskView .eng.foldable.open')).map(x => x.id);
-    const openSubs = Array.from(document.querySelectorAll('#taskView .eng.foldable.open .subsec.open > .subsec-head b'))
-      .map(x => x.closest('.eng').id + '|' + x.textContent);
-    try{ applyTaskFilters(); }catch(err){}
-    openIds.forEach(id => { const el = document.getElementById(id); if(el){ el.classList.add('open'); const a = el.querySelector('.eng-ar'); if(a) a.textContent = '▴'; } });
-    document.querySelectorAll('#taskView .eng.foldable.open .subsec > .subsec-head b').forEach(x => {
-      if(openSubs.indexOf(x.closest('.eng').id + '|' + x.textContent) !== -1){
-        const sub = x.closest('.subsec'); sub.classList.add('open');
-        const a = sub.querySelector('.ss-ar'); if(a) a.textContent = '▴';
-      }
-    });
-  });
-
   /* گزارش مالی و اداری: سطرهای فهرست، مطالبات و پرش از نمودارها */
   document.getElementById('reportView').addEventListener('click', e => {
     const fr = e.target.closest('.ar-kind [data-afr]');

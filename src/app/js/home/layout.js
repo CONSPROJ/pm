@@ -211,7 +211,7 @@
     if(k === 'deck') openDeck();
     else if(k === 'kart'){ switchTab('home'); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(err){} }
     else if(k === 'tasks') switchTab('tasks');
-    else if(k === 'cal'){ switchTab('tasks'); setTimeout(() => { const b = document.querySelector('#tkTiles [data-tkw="cal"]'); if(b) b.click(); }, 260); }
+    else if(k === 'cal'){ switchTab('tasks'); tkWin('cal'); }
     else if(k === 'admin') switchTab('admin');
     else if(k === 'msg'){ const b = document.getElementById('msgBtn'); if(b) b.click(); }
     else if(k === 'show'){ try{ openReportShow(); }catch(err){} }
@@ -223,7 +223,7 @@
   (function(){
     const f = document.getElementById('tabFiles'); if(!f) return;
     f.setAttribute('aria-selected', 'false');
-    f.addEventListener('click', () => { try{ switchTab('tasks'); window.wsSet('ctr'); }catch(e){} });
+    f.addEventListener('click', e => { try{ if(e.isTrusted && !hmbMob() && window.flhAt()) window.flhGo('ov'); switchTab('tasks'); window.wsSet('ctr'); }catch(e){} });
     window.filesSync = () => {
       const bar = document.getElementById('tabBar'), tt = document.getElementById('tabTasks'); if(!bar || !tt) return;
       let w = ''; try{ w = window.wsCur ? window.wsCur() : ''; }catch(e){}

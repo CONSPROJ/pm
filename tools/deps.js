@@ -39,7 +39,7 @@ const outside = g => { const O = []; const names = new Set(g.flatMap(m => [...m.
 module.exports = {M, owner, outside};
 /* قرارداد ماژول‌ها: فقط به import خودش و امکانات خود JS وابسته باشد (نه صفحه، نه برنامه)، نامش جای دیگری دوباره ساخته نشود
    و کسی آن را از window نخواند */
-const JS = new Set('Object Array String Number Boolean Math Date JSON Map Set WeakMap WeakSet RegExp Intl parseInt parseFloat isNaN isFinite undefined NaN Infinity Symbol Error TypeError Promise encodeURIComponent decodeURIComponent TextDecoder Uint8Array DataView'.split(' '));
+const JS = new Set('Object Array String Number Boolean Math Date JSON Map Set WeakMap WeakSet RegExp Intl parseInt parseFloat isNaN isFinite undefined NaN Infinity Symbol Error TypeError Promise encodeURIComponent decodeURIComponent TextDecoder Uint8Array Float32Array DataView'.split(' '));
 /* آنچه مرورگر یا کتابخانه‌های جدا (lib/) می‌سازند. هر نام دیگری که خوانده شود ولی هیچ فایلی آن را نسازد، خطاست:
    چنین نامی یا دکمه را بی‌صدا از کار می‌اندازد (ReferenceError) یا پشت typeof / window.x هیچ‌وقت اجرا نمی‌شود */
 const WEB = new Set(('window document navigator location history localStorage sessionStorage indexedDB caches crypto performance console fetch alert confirm prompt open atob btoa Function '

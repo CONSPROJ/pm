@@ -7,7 +7,7 @@
   const frMQ = window.matchMedia ? window.matchMedia('(min-width:1180px)') : {matches: false, addEventListener(){}};
   const FR = {side: document.getElementById('frSide'), top: document.getElementById('frTop'), draft: null, tab: '', t: 0, fly: 0};
   const FR_TAB = {home: 'tabHome', tasks: 'tabTasks', docs: 'tabAdmin', view: 'tabView', files: 'tabFiles', qr: 'tabQr', ac: 'tabAc'};
-  const FR_K = Object.keys(FR_TAB), FR_SUB = ['tasks', 'docs', 'view'];
+  const FR_K = Object.keys(FR_TAB), FR_SUB = ['tasks', 'docs', 'view', 'files'];
   const FR_CELL = [['date', 'تاریخ و روز پروژه'], ['wx', 'هوای کارگاه'], ['men', 'نفرات حاضر'], ['late', 'کارهای عقب از موعد'], ['pg', 'پیشرفت فیزیکی']];
 
   /* ---- چیدمان: انتخاب خود شخص ← پیش‌فرض مدیر ← پیش‌فرض سامانه؛ هر تکه جدا ---- */
@@ -33,6 +33,7 @@
     if(sec === 'docs'){ const K = ADM_ORDER.filter(k => k !== 'all' && k !== 'archive').concat(['trn', 'archive']); return [{k: '', t: '', L: K.map(k => frItem('a:' + k)).filter(Boolean)}]; }
     if(sec === 'view'){ const used = new Set(), G = (window.VIEW_GROUPS || []).map(([k, t, ks]) => ({k: 'g:' + k, t, L: ks.map(x => { used.add(x); return frItem('v:' + x); }).filter(Boolean)}));
       const rest = Array.from(document.querySelectorAll('#viewKindCaps [data-kind]')).map(b => b.dataset.kind).filter(k => !used.has(k)).map(k => frItem('v:' + k)).filter(Boolean); if(rest.length) G.push({k: 'g:vetc', t: 'سایر گزارش‌ها', L: rest}); return G.filter(g => g.L.length); }
+    if(sec === 'files') return [{k: '', t: '', L: flhGroups().map(g => ({k: 'files:' + g.tabs[0][0], t: g.t, ic: g.ic, g: g.k}))}];
     return []; }
 
   /* ---- الان کجای سامانه‌ایم: {sec، it: زیربخش باز، g: دسته‌اش} ---- */
@@ -42,7 +43,7 @@
     const fp = document.querySelector('.modal-bg.fx-page:not([hidden])'); let wk = cur === 'write' ? 'crew' : cur === 'tasks' ? ws.cur || '' : '';
     if(fp && fp.dataset.wsk) wk = fp.dataset.wsk;
     else if(cur === 'tasks'){ const pm = document.getElementById('profileModal'), pt = pm && !pm.hidden && pm.classList.contains('pg-mode') ? String(pm.dataset.pgt || '').trim() : '', x = pt && WS_MODS.find(y => y.t === pt || y.t.includes(pt)); if(x) wk = x.k; }
-    if(wk === 'ctr' || wk === 'sp') return {sec: frSec('files') ? 'files' : 'tasks', it: ''};
+    if(wk === 'ctr' || wk === 'sp') { const g = wk === 'ctr' && !hmbMob() ? flhGroups().find(x => x.k === window.flhAt()) : null; return {sec: frSec('files') ? 'files' : 'tasks', it: g ? 'files:' + g.tabs[0][0] : ''}; }
     if(wk){ let x = wsMod(wk); if(x && x.inside && wsOk(wsMod(x.inside) || {ok: () => false})) x = wsMod(x.inside); return {sec: 'tasks', it: 'w:' + (x ? x.k : wk), g: 'g:' + (WS_GOF[x ? x.k : wk] || 'etc')}; }
     if(cur === 'admin'){ const av = document.getElementById('adminView'), k = on('panelAdmin') || !av || av.classList.contains('adm-home') ? '' : av.dataset.cat || ''; return {sec: 'docs', it: k && k !== 'all' ? 'a:' + k : '', g: ''}; }
     if(cur === 'view'){ const b = document.querySelector('#viewKindCaps [data-kind].on'), k = on('panelView') || !b ? '' : b.dataset.kind, g = k && (window.VIEW_GROUPS || []).find(x => x[2].includes(k)); return {sec: 'view', it: k ? 'v:' + k : '', g: 'g:' + (g ? g[0] : 'vetc')}; }
@@ -53,7 +54,7 @@
     const i = k.indexOf(':'), p = i < 0 ? k : k.slice(0, i), v = i < 0 ? '' : k.slice(i + 1), click = id => { const e = document.getElementById(id); if(e) e.click(); };
     if(p === 'hub'){ ws.fg = v; wsPaint(); frMove('#wsList'); return; }
     if(p === 'vhub'){ window.lndGroup(v); frMove('#panelView > .lnd'); return; }
-    ws.fg = ''; window.lndGroup('');
+    ws.fg = ''; window.lndGroup(''); if(p === 'files') ctdState.tab = v || 'ov'; if(k === 'w:ctr' && !hmbMob()) ctdState.tab = 'ov';
     if(p === 'qr' || p === 'ac'){ click(FR_TAB[p]); return; }
     const pm = document.getElementById('profileModal'); if(pm) pm.dataset.pgAt = 0;   /* رفتنِ خواستهٔ کاربر: صفحهٔ تازه‌بازشدهٔ قبلی هم بی‌درنگ بسته شود */
     try{ window.fxPageClose(); }catch(e){}
@@ -73,7 +74,7 @@
   function frHot(sec, hid){ let n = 0; frTree(sec).forEach(g => g.L.forEach(x => { const y = hid.has(x.k) ? null : frHint(x.k); if(y && y.hot) n += y.n; })); return n; }
   /* پنجرهٔ زیربخش‌های یک بخش: هر دسته یک ستون؛ بخش بی‌دسته یک فهرست */
   function frFlyHtml(sec){
-    const at = frAt(), hid = new Set(frCfg().h || []), li = (x, i) => { const h = i == null ? frHint(x.k) : null; return '<div class="fr-iw"><button type="button" class="fr-i' + (at.it === x.k ? ' on" aria-current="page' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"><i>' + (x.ic || '') + '</i><span>' + esc(x.t) + '</span>' + (h ? frNum(h.n, h.hot) : '') + '</button>' + (i == null ? window.starBtn(x.k[0], x.k.slice(2), 'fr-st') : '') + '</div>'; };
+    const at = frAt(), hid = new Set(frCfg().h || []), li = (x, i) => { const h = i == null ? frHint(x.k) : null; return '<div class="fr-iw"><button type="button" class="fr-i' + (at.it === x.k ? ' on" aria-current="page' : '') + '" data-fr="' + esc(x.k) + '" title="' + esc(x.t) + '"><i>' + (x.ic || '') + '</i><span>' + esc(x.t) + '</span>' + (h ? frNum(h.n, h.hot) : '') + '</button>' + (i == null && x.k[1] === ':' ? window.starBtn(x.k[0], x.k.slice(2), 'fr-st') : '') + '</div>'; };
     if(sec === 'rec') return '<section>' + frRecent().map(li).join('') + '</section>';
     return frTree(sec).map(g => { const L = g.L.filter(x => !hid.has(x.k) || at.it === x.k); return !L.length || (g.k && hid.has(g.k) && at.g !== g.k) ? '' : '<section>' + (g.t ? '<h6>' + esc(g.t) + '</h6>' : '') + L.map(x => li(x)).join('') + '</section>'; }).join(''); }
   const frRecent = () => sbJ(SB_REC, []).map((x, i) => ({k: 'r:' + i, t: x.t === 'c' ? x.n : x.l || '', ic: icon(x.t === 'c' ? 'user' : 'file')}));
@@ -108,6 +109,7 @@
       return [{k: 'hub:', t: 'همهٔ بخش‌ها', ic: ALL, on: !ws.fg}].concat((fol ? [{k: 'g:fol', t: fol.t}] : []).concat(frTree('tasks')).map(g => ({k: 'hub:' + g.k.slice(2), g: g.k, t: g.t, ic: secI(g.k), on: ws.fg === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
     if(at.sec === 'tasks'){ const g = frTree('tasks').find(x => x.k === at.g), L = g ? g.L.slice() : []; if(!L.some(x => x.k === at.it)){ const x = frItem(at.it); if(x) L.push(x); }
       return lead('tasks').concat(L.map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on))); }
+    if(at.sec === 'files') return [{k: 'files:ov', t: 'همهٔ پرونده‌ها', ic: ALL, on: !at.it}].concat(frTree('files')[0].L.map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on)));
     if(at.sec === 'docs') return [{k: 'docs', t: 'همهٔ اسناد', ic: ALL, on: !at.it}].concat(frTree('docs')[0].L.map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on)));
     if(at.sec === 'view' && !at.it){ const f = window.lndGroup(); return [{k: 'vhub:', t: 'همهٔ گزارش‌ها', ic: ALL, on: !f}].concat(frTree('view').map(g => ({k: 'vhub:' + g.k.slice(2), g: g.k, t: g.t, ic: secI(g.k), on: f === g.k.slice(2)})).filter(x => x.on || !hid.has(x.g))); }
     if(at.sec === 'view'){ const g = frTree('view').find(x => x.k === at.g); return lead('view').concat((g ? g.L : []).map(x => ({k: x.k, t: x.t, ic: x.ic, on: x.k === at.it})).filter(x => see(x, x.on))); }

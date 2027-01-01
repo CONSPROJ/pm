@@ -98,13 +98,6 @@
       let all = Array.isArray(bundle.tasks) ? bundle.tasks.slice() : [];
       tasksLoaded = true;
       all = all.concat(adminAsTasks(bundle.admin));
-      if(!all.length){
-        tasksAll = [];
-        const tf0 = document.getElementById('taskFilterDrawer');
-        if(tf0) tf0.style.display = 'none';
-        stashTaskFilters(); box.innerHTML = '<div class="empty">در برگهٔ «لیست فعالیت» ردیفی ثبت نشده است.</div>';
-        return;
-      }
       tasksAll = all;
       buildTaskFilters();
       try{
@@ -274,65 +267,6 @@
     if(ar) ar.textContent = open ? '▴' : '▾';
   });
 
-  // باز و بستهٔ پنجرهٔ هر نفر در لیست فعالیت
-  document.getElementById('taskView').addEventListener('click', e => {
-    if(e.target.closest('.person')) return;   // کلیک روی نام یا عکس، پروفایل را باز می‌کند
-
-    // نمای ساختمان
-    const bv = e.target.closest('.bview > .tcal-toggle');
-    if(bv){
-      const open = bv.parentElement.classList.toggle('open');
-      const ab = bv.querySelector('.tt-arrow');
-      if(ab) ab.textContent = open ? '▴' : '▾';
-      return;
-    }
-
-    // زیربخش‌های نوع فعالیت
-    const ss = e.target.closest('.subsec > .subsec-head');
-    if(ss){
-      if(e.target.closest('[data-secjump]')){
-        e.stopPropagation();
-        jumpToSectionAlert(ss.parentElement);
-        return;
-      }
-      const open = ss.parentElement.classList.toggle('open');
-      const a2 = ss.querySelector('.ss-ar');
-      if(a2) a2.textContent = open ? '▴' : '▾';
-      return;
-    }
-
-    const h = e.target.closest('.foldable > .eng-head');
-    if(!h) return;
-    const card = h.parentElement;
-    const open = card.classList.toggle('open');
-    const ar = h.querySelector('.eng-ar');
-    if(ar) ar.textContent = open ? '▴' : '▾';
-  });
-
-  function bar0Mark(b){ const bar = b.closest('.jpr-src'); if(bar) bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
-  document.getElementById('taskJumpBar').addEventListener('click', e => {
-    const b = e.target.closest('button[data-jumpt]');
-    if(!b) return;
-    const t = document.getElementById(b.dataset.jumpt);
-    if(!t) return;
-    /* پرش به یک دسته = همان کاشی؛ فقط همان دسته باز می‌شود */
-    if(t.classList.contains('tkl-sec')){
-      const tl = t.parentElement.querySelector('[data-tklv="' + t.dataset.tklsec + '"]');
-      if(tl){ if(!tl.classList.contains('on')) tl.click(); else{ try{ scrollToSection(t); }catch(err){} } }
-      bar0Mark(b); return;
-    }
-    /* اگر نفر داخل سطحِ بسته است، آن سطح هم باز می‌شود */
-    if(t.classList.contains('tkl-sec') && !t.classList.contains('open')){ t.classList.add('open'); const tl0 = t.parentElement.querySelector('[data-tklv="' + t.dataset.tklsec + '"]'); if(tl0) tl0.classList.add('on'); }
-    const lsec = t.closest('.tkl-sec'); if(lsec && !lsec.classList.contains('open')){ lsec.classList.add('open'); const tl = lsec.parentElement.querySelector('[data-tklv="' + lsec.dataset.tklsec + '"]'); if(tl) tl.classList.add('on'); }
-    // با پرش از نوار بالا، همان بخش خودکار باز می‌شود
-    if((t.classList.contains('foldable') || t.classList.contains('secp'))
-       && !t.classList.contains('open')){
-      t.classList.add('open');
-      const ar = t.querySelector('.eng-ar') || t.querySelector('.tt-arrow');
-      if(ar) ar.textContent = '▴';
-    }
-    scrollToSection(t);
-  });
   buildPersonCombo('comboEngName', 'engineerName');
   buildPersonCombo('comboTaskWho', 'taskWho', () => { taskFocusWho = ''; loadTasks(); });
   document.getElementById('loadTasks').addEventListener('click', loadTasks);
@@ -392,8 +326,8 @@
     document.getElementById('tasksPdfBtn').click();
   });
   document.getElementById('tasksPdfBtn').addEventListener('click', () => {
-    if(!lastTasks || !lastTasks.list.length){ showDialog('warn','داده‌ای نیست','اول فعالیت‌ها را نمایش دهید.'); return; }
-    prPrint(tasksPdfHtml(lastTasks.list, lastTasks.who), 'لیست فعالیت‌ها' + (lastTasks.who ? ' - ' + lastTasks.who : '') + ' - ' + toFa(todayShamsi()));
+    const L = lastTasks && (lastTasks.shown || lastTasks.list); if(!L || !L.length){ showDialog('warn','داده‌ای نیست','اول فعالیت‌ها را نمایش دهید.'); return; }
+    prPrint(tasksPdfHtml(L, lastTasks.who), 'لیست فعالیت‌ها' + (lastTasks.who ? ' - ' + lastTasks.who : '') + ' - ' + toFa(todayShamsi()));
   });
 
   /* ====== خروجی PDF ====== */

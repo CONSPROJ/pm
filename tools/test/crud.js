@@ -47,7 +47,7 @@ const FORM = {
       const first = Object.keys(FORM[kind])[0], seen = s => [...document.querySelectorAll(s)].some(x => x.getClientRects().length);
       const openForm = async () => { for(let i = 0; i < 4; i++){
         if(kind === 'report'){ await p.evaluate(() => switchTab('write')); await p.locator('#reportForm [data-frms="1"]:visible').click({timeout: 3000}).catch(() => {}); }   /* گزارش روزانه: مرحلهٔ پیمانکاران */
-        else { await goList(); await p.evaluate(k => { const q = {task: 'فعالیت', hse: 'گزارش HSE'}[k];
+        else { await goList(); await p.evaluate(k => { const q = {hse: 'گزارش HSE'}[k]; if(k === 'task'){ const b = document.querySelector('#wsBar [data-tkadd]'); if(b) b.click(); return; }
           if(q){ const e = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === q && !x.closest('#tabBar, .fr')); e && e.click(); }
           else { const x = document.createElement('button'); x.dataset.admquick = k; document.body.appendChild(x); x.click(); x.remove(); } }, kind); }
         if(await until(seen, first, 5000)){ await p.waitForTimeout(700); if(await p.evaluate(seen, first)) return; } }

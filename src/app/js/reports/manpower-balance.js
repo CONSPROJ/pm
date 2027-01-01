@@ -215,7 +215,7 @@
       if(kind === 'wx') kind = 'dly';
       
       if(['rsk', 'eng', 'dly', 'sch', 'cst', 'mnt', 'vnd', 'rcn', 'site'].indexOf(kind) !== -1 && window.regRepHtml){ showViewDrawers([]); await put(window.regRepHtml(kind)); if(old()) return;
-        if(kind === 'dly' && window.wxOpen){ const pc = document.createElement('div'); pc.className = 'pc'; pc.innerHTML = '<div class="pc-head"><div><b>وضع هوای کارگاه</b><small>گذشته از پایگاه دادهٔ پروژه · آینده از پیش‌بینی</small></div></div><div class="wx-host"><div class="fx-wait">در حال دریافت…</div></div>'; box.insertBefore(pc, box.firstChild); window.wxOpen('pw', pc.querySelector('.wx-host')); }
+        if(kind === 'dly' && window.wxOpen){ const pc = document.createElement('div'); pc.className = 'pc'; box.insertBefore(pc, box.firstChild); window.wxOpen('pw', pc); }
         return; }
       if(kind === 'cf'){ showViewDrawers([]); await put(cfReportHtml()); return; }
       const pdDate = prevDay(d);

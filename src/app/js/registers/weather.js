@@ -47,7 +47,7 @@
         return o;
       }catch(e){ return c || null; } finally { setTimeout(() => { wxBusy = null; }, 0); } })();
     return wxBusy; }
-  /* هشدار کارگاهی از روی پیش‌بینی */
+  /* هشدار کارگاهی از روی پیش‌بینی: «پدیده؛ کار لازم» */
   function wxWarn(d, i){ const w = [], mx = d.temperature_2m_max[i], mn = d.temperature_2m_min[i], pr = d.precipitation_sum[i] || 0, pp = (d.precipitation_probability_max || [])[i] || 0, wd = d.wind_speed_10m_max[i] || 0;
     if(mn <= 0) w.push('یخبندان؛ بتن‌ریزی فقط با تمهیدات هوای سرد');
     else if(mn <= 5) w.push('هوای سرد؛ بتن تازه را بپوشانید');
@@ -112,74 +112,8 @@
     const d = j && j.daily; if(!d || !d.time) return null;
     const avg = (base, i) => { const ks = Object.keys(d).filter(k => k === base || k.indexOf(base + '_member') === 0); const v = ks.map(k => d[k][i]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
     return d.time.map((t, i) => ({t, tx: avg('temperature_2m_max', i), tn: avg('temperature_2m_min', i), pr: avg('precipitation_sum', i)})).filter(x => x.tx != null); }catch(e){ return null; } }
-  async function wxOpen(tab, host){
-    const m = host || fxModal('wxM', 'وضع هوای کارگاه', 'امروز، پیش‌بینی هفته و ماه، و تاریخچهٔ ثبت‌شدهٔ هوای پروژه', '<div class="fx-wait">در حال دریافت…</div>', true);
-    const c = await wxGet(true), B = host || m.querySelector('.fx-bd'), L = wxLoc(); wxRecord();
-    if(!c || !c.cur){ B.innerHTML = '<div class="fx-e">وضع هوا دریافت نشد. شهر یا مختصات پروژه را در «معرفی پروژه ← موقعیت» وارد کنید و دوباره امتحان کنید.</div>'; return; }
-    const d = c.daily, k = WX_CODE(c.cur.weather_code), WD = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
-    const dn = i => { if(i === 0) return 'امروز'; if(i === 1) return 'فردا'; return WD[new Date(d.time[i] + 'T12:00:00').getDay()]; };
-    const dayCard = i => { const kk = WX_CODE(d.weather_code[i]), w = wxWarn(d, i);
-      return '<div class="wx-d' + (w.length ? ' warn' : '') + '"><u>' + dn(i) + '<s>' + toFa(isoFa(d.time[i]).slice(5)) + '</s></u><i>' + (WX_I[kk[1]] || '') + '</i><b>' + wxT(Math.round(d.temperature_2m_max[i])) + ' <s>' + wxT(Math.round(d.temperature_2m_min[i])) + '</s></b><small>' + esc(kk[0])
-        + ((d.precipitation_probability_max || [])[i] ? ' · بارش ' + toFa(d.precipitation_probability_max[i]) + '٪' : '') + '</small>' + (w.length ? '<em>' + esc(w.join('، ')) + '</em>' : '') + '</div>'; };
-    let cur = tab || 'wk';
-    const paint = async () => {
-      let body = '';
-      if(cur === 'wk') body = '<div class="wx-days">' + d.time.slice(0, 7).map((t, i) => dayCard(i)).join('') + '</div>';
-      else if(cur === 'pw'){ const H = (await wxHist()).filter(x => !x.o.tmp).slice(0, 7);
-        body = H.length ? '<div class="wx-days">' + H.map(x => { const kk = WX_CODE(x.o.c);
-            return '<div class="wx-d' + (x.o.tn <= 0 || x.o.pr >= 1 ? ' warn' : '') + '"><u>' + toFa(x.id.slice(5)) + '</u><i>' + (WX_I[kk[1]] || '') + '</i><b>' + wxT(Math.round(x.o.tx)) + ' <s>' + wxT(Math.round(x.o.tn)) + '</s></b><small>' + esc(kk[0]) + (x.o.pr ? ' · ' + toFa(x.o.pr) + ' mm' : '') + (x.o.w ? ' · باد ' + toFa(x.o.w) : '') + '</small></div>'; }).join('') + '</div><small class="wx-nt">هوای ثبت‌شدهٔ ۷ روز گذشته، از پایگاه دادهٔ پروژه.</small>'
-          : '<div class="fx-e">هنوز روز گذشته‌ای ثبت نشده.</div>'; }
-      else if(cur === 'd16') body = '<div class="wx-days sm">' + d.time.map((t, i) => dayCard(i)).join('') + '</div><small class="wx-nt">پیش‌بینی روزانه تا ۱۶ روز (بیشترین بازهٔ معتبر پیش‌بینی روزبه‌روز)؛ روزهای دورتر دقت کمتری دارند.</small>';
-      else if(cur === 'mo'){ body = '<div class="fx-wait">در حال دریافت چشم‌انداز ماهانه…</div>'; }
-      else if(cur === 'hist'){ body = '<div class="fx-wait">در حال خواندن تاریخچه…</div>'; }
-      B.querySelector('.wx-tb').innerHTML = body;
-      B.querySelectorAll('[data-wxt]').forEach(b => b.classList.toggle('on', b.dataset.wxt === cur));
-      if(cur === 'mo'){ const S0 = await wxSeason(c.lat, c.lng); if(cur !== 'mo') return;
-        if(!S0 || !S0.length){ B.querySelector('.wx-tb').innerHTML = '<div class="fx-e">چشم‌انداز ماهانه در دسترس نیست؛ پیش‌بینی ۱۶ روزه را ببینید.</div>'; return; }
-        const W = []; for(let i = 0; i < S0.length; i += 7){ const A = S0.slice(i, i + 7); W.push({a: A[0].t, b: A[A.length - 1].t, tx: Math.max(...A.map(x => x.tx)), tn: Math.min(...A.map(x => x.tn)), pr: A.reduce((s, x) => s + (x.pr || 0), 0), fr: A.filter(x => x.tn <= 0).length}); }
-        B.querySelector('.wx-tb').innerHTML = '<table class="wx-tbl"><thead><tr><th>هفته</th><th>بیشینه</th><th>کمینه</th><th>بارش تجمعی</th><th>روزهای یخبندان</th><th>اثر بر کار</th></tr></thead><tbody>'
-          + W.map(w => '<tr><td>' + toFa(isoFa(w.a).slice(5)) + ' تا ' + toFa(isoFa(w.b).slice(5)) + '</td><td>' + wxT(Math.round(w.tx)) + '</td><td>' + wxT(Math.round(w.tn)) + '</td><td>' + toFa(Math.round(w.pr)) + ' mm</td><td>' + (w.fr ? '<b class="bad">' + toFa(w.fr) + '</b>' : '—') + '</td><td>'
-            + esc([w.fr ? 'بتن‌ریزی با تمهیدات هوای سرد' : '', w.pr >= 15 ? 'احتمال توقف کار در فضای باز' : '', w.tx >= 38 ? 'گرمای شدید' : ''].filter(Boolean).join('، ') || 'مناسب برای کار') + '</td></tr>').join('') + '</tbody></table>'
-          + '<small class="wx-nt">چشم‌انداز فصلی (میانگین مدل‌های گروهی Open-Meteo)، هفته‌به‌هفته برای برنامه‌ریزی؛ برای تصمیم روزانه از پیش‌بینی ۷ یا ۱۶ روزه استفاده کنید.</small>'; }
-      if(cur === 'hist'){ const H = await wxHist(); if(cur !== 'hist') return;
-        if(!H.length){ B.querySelector('.wx-tb').innerHTML = '<div class="fx-e">هنوز تاریخچه‌ای ثبت نشده؛ از امروز هر روز خودکار ثبت می‌شود.</div>'; return; }
-        const months = Array.from(new Set(H.map(x => x.id.slice(0, 7))));
-        const mSel = B.__wxm && months.indexOf(B.__wxm) !== -1 ? B.__wxm : months[0];
-        const R = H.filter(x => x.id.slice(0, 7) === mSel), st = (f, fn) => R.length ? fn(...R.map(x => x.o[f])) : 0;
-        const MN = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'], ml = k0 => MN[+k0.slice(5, 7) - 1] + ' ' + toFa(k0.slice(0, 4));
-        B.querySelector('.wx-tb').innerHTML = '<div class="wx-hh"><select data-wxm>' + months.map(x => '<option value="' + x + '"' + (x === mSel ? ' selected' : '') + '>' + ml(x) + '</option>').join('') + '</select>'
-            + '<span>' + toFa(R.length) + ' روز ثبت‌شده · بیشینه ' + wxT(Math.round(st('tx', Math.max))) + ' · کمینه ' + wxT(Math.round(st('tn', Math.min))) + ' · ' + toFa(R.filter(x => x.o.pr >= 1).length) + ' روز بارانی · ' + toFa(R.filter(x => x.o.tn <= 0).length) + ' روز یخبندان</span></div>'
-          + '<table class="wx-tbl"><thead><tr><th>تاریخ</th><th>وضع هوا</th><th>بیشینه</th><th>کمینه</th><th>بارش</th><th>باد</th></tr></thead><tbody>'
-          + R.map(x => { const kk = WX_CODE(x.o.c); return '<tr><td>' + toFa(x.id) + (x.o.tmp ? ' <small>(امروز، موقت)</small>' : '') + '</td><td><i class="wx-ic">' + (WX_I[kk[1]] || '') + '</i>' + esc(kk[0]) + '</td><td>' + wxT(Math.round(x.o.tx)) + '</td><td' + (x.o.tn <= 0 ? ' class="bad"' : '') + '>' + wxT(Math.round(x.o.tn)) + '</td><td>' + (x.o.pr ? toFa(x.o.pr) + ' mm' : '—') + '</td><td>' + (x.o.w ? toFa(x.o.w) : '—') + '</td></tr>'; }).join('') + '</tbody></table>'
-          + '<small class="wx-nt">تاریخچه از پایگاه دادهٔ پروژه خوانده می‌شود و هر روز خودکار کامل می‌شود.</small>';
-        const sel = B.querySelector('[data-wxm]'); if(sel) sel.onchange = () => { B.__wxm = sel.value; paint(); }; } };
-    B.innerHTML = '<div class="wx-now"><i>' + (WX_I[k[1]] || '') + '</i><div><b>' + wxT(Math.round(c.cur.temperature_2m)) + '</b><span>' + esc(k[0]) + ' · ' + esc(c.place || '') + '</span>'
-        + '<small>بیشینه ' + wxT(Math.round(d.temperature_2m_max[0])) + ' · کمینه ' + wxT(Math.round(d.temperature_2m_min[0])) + ' · احساس ' + wxT(Math.round(c.cur.apparent_temperature)) + ' · رطوبت ' + toFa(Math.round(c.cur.relative_humidity_2m)) + '٪ · باد ' + toFa(Math.round(c.cur.wind_speed_10m)) + ' km/h</small></div></div>'
-      + '<div class="wx-tabs"><button type="button" data-wxt="pw">۷ روز گذشته</button><button type="button" data-wxt="hist">ماه‌های گذشته</button><button type="button" data-wxt="wk">۷ روز آینده</button><button type="button" data-wxt="d16">۱۶ روز آینده</button><button type="button" data-wxt="mo">ماه آینده</button></div>'
-      + '<div class="wx-tb"></div>'
-      + '<div class="wx-src' + (L.lat != null ? '' : ' warn') + '">'
-      +   '<span><b>' + (L.lat != null ? 'موقعیت دقیق کارگاه' : 'مرکز شهر «' + esc(L.city || 'تهران') + '»، نه خود کارگاه') + '</b>'
-      +   '<small dir="ltr">' + esc(toFa((+c.lat).toFixed(4) + ', ' + (+c.lng).toFixed(4))) + (c.elev != null ? ' · ' + toFa(Math.round(c.elev)) + ' m' : '') + '</small>'
-      +   '<small>' + (c.nM > 1 ? 'میانگین ' + toFa(c.nM) + ' مدل (ECMWF، ICON، GFS)' : 'مدل Open-Meteo') + ' · به‌روز ' + esc(toFa(new Date(c.at).toLocaleTimeString('fa-IR-u-nu-latn', {hour: '2-digit', minute: '2-digit'}))) + '</small></span>'
-      +   '<span class="wx-sa">' + ((function(){ try{ return window.pjCanEditLoc && window.pjCanEditLoc(); }catch(e){ return false; } })() && navigator.geolocation ? '<button type="button" class="mini' + (L.lat != null ? '' : ' go') + '" data-wxgeo="1">' + (L.lat != null ? 'به‌روزرسانی با موقعیت من' : 'موقعیت فعلی من = محل کارگاه') + '</button>' : '')
-      +   '<a class="mini" href="https://www.windy.com/' + (+c.lat).toFixed(4) + '/' + (+c.lng).toFixed(4) + '?' + (+c.lat).toFixed(4) + ',' + (+c.lng).toFixed(4) + ',13" target="_blank" rel="noopener">Windy</a>'
-      +   '<a class="mini" href="https://www.accuweather.com/en/search-locations?query=' + (+c.lat).toFixed(4) + ',' + (+c.lng).toFixed(4) + '" target="_blank" rel="noopener">AccuWeather</a></span></div>'
-      + '<div class="wx-f"><small>' + (L.lat != null ? '' : 'برای دقت بیشتر، در کارگاه دکمهٔ «موقعیت فعلی من» را بزنید یا مختصات را در «معرفی پروژه ← موقعیت» وارد کنید.') + '</small>'
-      + '<button type="button" class="mini go" data-wxlog="1">ثبت تأخیر امروز</button></div>';
-    B.querySelectorAll('[data-wxt]').forEach(b => b.onclick = () => { cur = b.dataset.wxt; paint(); });
-    { const gb = B.querySelector('[data-wxgeo]'); if(gb) gb.onclick = () => { gb.disabled = true; gb.textContent = 'در حال یافتن موقعیت…';
-        navigator.geolocation.getCurrentPosition(async pos => { const a = pos.coords;
-            if(a.accuracy > 2000 && !(await askConfirm('دقت موقعیت کم است', 'دقت موقعیت گوشی حدود ' + toFa(Math.round(a.accuracy)) + ' متر است (احتمالاً GPS خاموش است). همین را ثبت کنم؟', 'ثبت'))){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; return; }
-            try{ await window.pjSetLoc(a.latitude, a.longitude); try{ localStorage.removeItem(WX_K); }catch(e){} try{ shrToast('مختصات کارگاه ثبت شد'); }catch(e){} wxOpen(tab, host); setTimeout(homeSoon, 1500); }
-            catch(er){ gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('err', 'ثبت نشد', String(er && er.message || er)); } },
-          er => { gb.disabled = false; gb.textContent = 'موقعیت فعلی من = محل کارگاه'; showDialog('warn', 'موقعیت در دسترس نیست', er && er.code === 1 ? 'اجازهٔ دسترسی به موقعیت داده نشد؛ از تنظیمات مرورگر اجازه دهید.' : 'موقعیت گوشی پیدا نشد؛ GPS را روشن کنید و دوباره امتحان کنید.'); },
-          {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); }; }
-    m.querySelector('[data-wxlog]').onclick = () => { if(host && host.classList.contains('rg-wx')){ RG.draft = Object.assign({date: todayShamsi(), from: todayShamsi()}, wxDraft(c)); regPaint(); const f = document.querySelector('#regM .rg-form'); if(f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); return; } if(!host) m.hidden = true; regOpen('dly').then(() => { RG.draft = Object.assign({date: todayShamsi()}, wxDraft(c)); regPaint(); }); };
-    paint();
-  }
-  window.wxOpen = wxOpen;
   /* پیش‌پرکردن فرم تأخیرات از هوای امروز */
   function wxDraft(c){ if(!c || !c.daily) return {}; const d = c.daily, code = d.weather_code[0], mx = d.temperature_2m_max[0], mn = d.temperature_2m_min[0], wd = d.wind_speed_10m_max[0];
     const wx = mn <= 0 ? 'یخبندان' : mx >= 38 ? 'گرمای شدید' : wd >= 40 ? 'باد شدید' : (code >= 71 && code <= 86 && !(code >= 80 && code <= 82)) ? 'برف' : (code >= 51 && code <= 82) || code >= 95 ? 'باران' : code <= 1 ? 'صاف' : 'ابری';
     return {wx, tmin: String(Math.round(mn)), tmax: String(Math.round(mx))}; }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wxopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); if(window.regOpen && REGS.dly) regOpen('dly'); else wxOpen(); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wxopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); wxOpen(); }, true);

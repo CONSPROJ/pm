@@ -1,45 +1,3 @@
-  /* ====== لیست فعالیت: نمای فهرستی و کارتی ======
-     مثل بخش اداری: فهرستی (پایه) هر کار را در یک سطر نشان می‌دهد و با
-     لمس، همان کارت کامل زیرش باز می‌شود؛ کارتی همه را باز نشان می‌دهد. */
-  let taskView = 'list';
-  try{ const tv = localStorage.getItem(pjLs('taskView')); if(tv === 'card' || tv === 'list') taskView = tv; }catch(e){}
-  /* دسته‌بندی لیست فعالیت: پرسنل (مسئول)، پیمانکار، یا طبقه */
-  /* دسته‌بندی همیشه با کاشی‌هاست (افراد، کارفرما، مشاور، پیمانکاران، طبقه)؛ دکمه‌های جدا حذف شد */
-  let taskGroup = 'person';
-  let tfrScope = false;
-  const tfrCards = new Map();   // کارت کامل هر سطر؛ فقط با باز شدن سطر ساخته می‌شود
-  let tfrSeq = 0;
-  const TFR_AR = icon('caret-down');
-  function tfrDue(r, st){
-    if(st.cls === 'done') return {t:'', c:''};
-    /* سند اداری‌ای که نزد پیمانکار یا کارفرماست، از دست ما خارج است؛
-       شمارش معکوس تا موعد اینجا گمراه‌کننده بود («۱۷۰ روز مانده» برای
-       سندی که مدت‌هاست نزد کارفرماست). مدت ماندن نزد آن‌ها نشان داده می‌شود. */
-    if(r && r.__admRow && (r.__admKind === 'statement' || r.__admKind === 'contract')){
-      let rv = '';
-      try{ rv = String(effectiveReview(r.__admRow) || ''); }catch(e){}
-      const sk = MS_STAGE[rv] || '';
-      if(sk === 'c' || sk === 'p'){
-        const since = rvStartOf(r.__admRow, sk === 'c' ? 'rvCS' : 'rvPS');
-        const g = since ? daysSince(since) : null;
-        return {t: 'نزد ' + (sk === 'c' ? 'کارفرما' : 'پیمانکار') + (g != null && g >= 0 ? ' ' + toFa(g) + ' روز' : ''), c: 'mute'};
-      }
-      if(sk === 'ok' || sk === 'pay') return {t:'', c:''};
-    }
-    const due = pick(r,T.due);
-    const dl = due ? daysSince(due) : null;
-    if(dl == null){
-      const ag = pick(r,T.start) ? daysSince(pick(r,T.start)) : null;
-      return (ag != null && ag >= 0) ? {t: faDur(ag) + ' از ابلاغ', c: ag > 30 ? 'warn' : 'mute'} : {t:'', c:''};
-    }
-    if(dl > 0) return {t: faDur(dl) + ' گذشته', c:'bad'};
-    if(dl === 0) return {t:'امروز', c:'warn'};
-    return {t: faDur(-dl) + ' مانده', c: (-dl <= 3 ? 'warn' : 'ok')};
-  }
-  function tfrStatusHtml(st){
-    return '<span class="tfr-chip ' + st.cls + '"><i></i>' + esc(st.label) + '</span>';
-  }
-
   /* ====== رشته و پیوستگی فعالیت‌ها، و ویرایش از روی کارت ======
      رشته (ابنیه، مکانیکال، …) در ستون category و پیش‌نیازها مثل برنامهٔ
      زمان‌بندی در ستون deps ذخیره می‌شوند: [{id, t:'FS'|'SS'|'FF'|'SF', lag}].
@@ -222,7 +180,7 @@
       if(o && o.pj && o.pj !== pjHdrId()) o = null;
       TKP.m = (o && o.m) || {}; TKP.A = (o && Array.isArray(o.A)) ? o.A : []; TKP.R = (o && Array.isArray(o.R)) ? o.R : []; TKP.at2 = (o && o.at) || 0; TKP.end = (o && o.end) || ''; TKP.at = Date.now();
       document.querySelectorAll('[data-tkplan]').forEach(el => { const h = tkPlanInner(el.dataset.tkplan); el.innerHTML = h; el.hidden = !h; });
-      document.querySelectorAll('.tfr-item[data-task-id] > .tfr').forEach(row => { if(row.querySelector('.tkpl-chip')) return; const c = tkPlanChip(row.parentElement.dataset.taskId); if(!c) return; const st = row.querySelector('.tfr-chip'); if(st) st.insertAdjacentHTML('beforebegin', c); });
+      if(Object.keys(TKP.m).length) akPaint();
       return TKP.m; }).catch(() => { TKP.m = TKP.m || {}; TKP.at = Date.now(); return TKP.m; }).finally(() => { TKP.busy = null; });
     return TKP.busy; }
   window.tkPlanLoad = tkPlanLoad;
@@ -263,8 +221,6 @@
     return '<span class="tkpl-h">برنامهٔ زمان‌بندی</span><span class="tkpl-d">' + toFa(x[0]) + ' تا ' + toFa(x[1]) + '</span>'
       + (x[3] ? '<span class="tkpl-c">مسیر بحرانی</span>' : '<span class="tkpl-f">شناوری ' + toFa(x[2]) + ' روز</span>') + (late ? '<span class="tkpl-c">عقب از برنامه</span>' : '')
       + '<button type="button" class="tkpl-go" data-tkplango="' + esc(id) + '">باز کردن در برنامه ›</button>'; }
-  function tkPlanChip(id){ if(!TKP.m || Date.now() - TKP.at > 3 * 60000) tkPlanLoad(); const x = TKP.m && TKP.m[id]; if(!x) return '';
-    return '<span class="tkpl-chip' + (x[3] ? ' c' : '') + '" title="برنامهٔ زمان‌بندی: ' + esc(toFa(x[0]) + ' تا ' + toFa(x[1])) + (x[3] ? ' · مسیر بحرانی' : ' · شناوری ' + toFa(x[2]) + ' روز') + '">' + (x[3] ? 'بحرانی' : 'در برنامه') + '</span>'; }
   function tkPlanHtml(r){ if(!r || r.__adm) return ''; const id = String(pick(r,T.id) || ''); if(!id) return '';
     if(!TKP.m || Date.now() - TKP.at > 3 * 60000) tkPlanLoad();
     const h = tkPlanInner(id); return '<div class="tkpl" data-tkplan="' + esc(id) + '"' + (h ? '' : ' hidden') + '>' + h + '</div>'; }
@@ -405,7 +361,7 @@
       clearNetCache();
       m.remove(); teS = null;
       try{ applyTaskFilters(); }catch(e){}
-      cktSync(); setTimeout(() => { try{ const el = document.querySelector('#taskView [data-task-id="' + CSS.escape(String(S.id)) + '"]'); if(el && !(ckc && ckc.bg.isConnected)) flashItem(el.closest('.tfr-item') || el); }catch(e){} }, 250);
+      cktSync(); setTimeout(() => { try{ const el = document.querySelector('#taskView [data-task-id="' + CSS.escape(String(S.id)) + '"]'); if(el && !(ckc && ckc.bg.isConnected)) flashItem(el); }catch(e){} }, 250);
     }catch(err){
       S.busy = false; if(b){ b.disabled = false; b.textContent = 'ذخیرهٔ تغییرات'; }
       showDialog('err','ذخیره نشد', friendlyErr(err));
@@ -424,116 +380,6 @@
     if(!canEditTask()){ showDialog('warn','اجازه ندارید','ویرایش فعالیت فقط برای ادمین و کسانی است که دسترسی دارند.'); return; }
     openTaskEdit(b.dataset.tkedit);
   }, true);
-
-  function taskLineHtml(r){
-    if(!tfrScope) return taskCardHtml(r);
-    const key = 'c' + (++tfrSeq);
-    tfrCards.set(key, r);
-    const rowId = pick(r,T.id) || r.__admId || '';
-    /* سند طراحی: وضعیت خودِ سند، شماره و Rev، و این‌که نزد کیست — نه «در حال اجرا» و موعدِ فعالیت */
-    if(r.__admKind === 'design' && r.__admRow){
-      try{
-        const row = r.__admRow, revs = dsRevsOf(row), cur = revs[revs.length - 1];
-        const L = (cur.log || []).filter(x => x && x.st), dst = L.length ? L[L.length - 1].st : (pick(row,AD.dStatus) || '');
-        const hn = dsHolderNow(row), tone = dst ? dsTone(dst) : 'info';
-        const lim = hn ? DUE_LIM.d[hn.st] : null, dT = (lim && hn && hn.days != null) ? (hn.days > lim[1] ? 'bad' : hn.days > lim[0] ? 'warn' : '') : '';
-        const b2 = ['<span class="ti-k">سند طراحی</span>'];
-        if(pick(row,AD.dNo)) b2.push('<span dir="ltr">' + esc(pick(row,AD.dNo)) + '</span>');
-        b2.push('<span dir="ltr">Rev ' + esc(cur.rev) + '</span>');
-        if(hn) b2.push('نزد ' + esc(hn.txt));
-        return '<div class="tfr-item crd tfr-ds' + (dT === 'bad' ? ' late' : '') + '" data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
-          + '<div class="tfr" role="button" tabindex="0" aria-haspopup="dialog">'
-          +   '<span class="tfr-mark"></span>'
-          +   '<span class="tfr-main"><b>' + esc(pick(row,AD.dTitle) || pick(r,T.title) || 'سند طراحی') + '</b><small>' + b2.join('<i></i>') + '</small></span>'
-          +   '<span class="dz-st t-' + tone + ' tfr-dst">' + (DS_CODE[dst] ? '<b dir="ltr">' + DS_CODE[dst] + '</b>' : '') + esc(dst || '—') + '</span>'
-          +   (hn && hn.days != null ? '<span class="tfr-due ' + dT + '">' + toFa(hn.days) + ' روز</span>' : '<span class="tfr-due"></span>')
-          +   admDlBtnHtml('design', row, 'flr-dl')
-          +   '<span class="tfr-ar">' + TFR_AR + '</span>'
-          + '</div>'
-          + '<div class="tfr-body"><div class="tfr-in"></div></div>'
-          + '</div>';
-      }catch(e){}
-    }
-    const st = taskStatus(r);
-    const d = tfrDue(r, st);
-    const bits = [];
-    const sd = String(pick(r,T.side) || '').trim(); if(sd) bits.push(esc(sd));
-    if(!r.__adm && pick(r,T.cat)) bits.push('<span class="tk-disc sm" style="--c:' + tkCatColor(pick(r,T.cat)) + '">' + esc(pick(r,T.cat)) + '</span>');
-    taskPlaceBits(r).forEach(x => bits.push(x));
-    if(!r.__adm){ const dv = tkDepViolations(r); if(dv.length) bits.push('<span class="tk-depwarn">' + icon('link') + ' پیش‌نیاز</span>'); }
-    let hot = false;
-    try{
-      hot = !!criticalOf(pick(r,T.id) || r.__admId, pick(r,T.due), st.cls === 'done',
-        {kind: r.__admKind || 'task', startRaw: pick(r,T.start), review: inReview(r)});
-    }catch(e){}
-    const wait = (typeof needsApproval === 'function') && needsApproval(r);
-    return '<div class="tfr-item' + (tfrIsCard(r) ? ' crd' : '') + ' st-' + st.cls + (hot ? ' hot' : '') + (d.c === 'bad' ? ' late' : '') + '"'
-      + ' data-tfr="' + key + '"' + (rowId ? ' data-task-id="' + esc(rowId) + '"' : '') + '>'
-      + '<div class="tfr" role="button" tabindex="0"' + (tfrIsCard(r) ? ' aria-haspopup="dialog"' : ' aria-expanded="false"') + '>'
-      +   '<span class="tfr-mark">' + (st.cls === 'done'
-            ? icon('check') : '') + '</span>'
-      +   '<span class="tfr-main"><b>' + esc(pick(r,T.title) || 'بدون عنوان') + '</b>'
-      +     (bits.length ? '<small>' + bits.join('<i></i>') + '</small>' : '') + '</span>'
-      +   (hot ? '<span class="tfr-hot" title="نیازمند پیگیری">!</span>' : '')
-      +   (wait ? '<span class="tfr-wait">در انتظار تأیید</span>' : '')
-      +   (rowId && !r.__adm ? tkPlanChip(rowId) : '')
-      +   tfrStatusHtml(st)
-      +   (d.t ? '<span class="tfr-due ' + d.c + '">' + d.t + '</span>' : '<span class="tfr-due"></span>')
-      +   (r.__adm && r.__admRow ? admDlBtnHtml(r.__admKind, r.__admRow, 'flr-dl') : '')
-      +   '<span class="tfr-ar">' + TFR_AR + '</span>'
-      + '</div>'
-      + '<div class="tfr-body"><div class="tfr-in"></div></div>'
-      + '</div>';
-  }
-  /* محتوای کارت باز فعالیت؛ بار بعد (دادهٔ تازه) فقط تکهٔ عوض‌شده */
-  function tfrInnerHtml(r){
-    if(!r) return '';
-    if(r.__admKind === 'prc' && r.__prc){
-      const req = r.__prc;
-      return '<div class="tk-prc">' + req.items.filter(prIsOpen).map(it =>
-          '<div class="tk-prc-it' + (prHot(req, it) ? ' hot' : '') + '"><b>' + esc(it.d) + '</b><small>'
-          + (it.q ? esc(toFa(it.q)) + ' ' + esc(it.u || '') + ' · ' : '') + esc(it.st) + '</small>'
-          + '<em>' + toFa(prAge(req, it)) + ' روز</em></div>').join('')
-        + '<button type="button" class="tk-goadm" data-prcgo="' + esc(req.code) + '">پیگیری در تدارکات ‹</button></div>';
-    }
-    return taskCardHtml(r);
-  }
-  function tfrFill(item, inn){
-    uiPaint(inn, tfrInnerHtml(tfrCards.get(item.dataset.tfr)), {open: '.rv, .foldable, .subsec', own: '.cm-panel, .cm-open'});
-    try{ if(typeof markAlertCards === 'function') markAlertCards('#taskView'); }catch(e){}
-  }
-  const tfrIsCard = r => !!r && (r.__adm ? ckdIs(r.__admKind) : !!pick(r, T.id));
-  function tfrToggle(item, force){
-    if(!item) return;
-    /* سطر فعالیت و سند، کارت خودش را باز می‌کند؛ بند صورتجلسه و تدارکات همان‌جا باز می‌شود */
-    const d = tfrCards.get(item.dataset.tfr); if(tfrIsCard(d)){ if(force == null){ if(d.__adm) gotoAdminItem(d.__admKind, d.__admId); else cktOpen(pick(d, T.id)); } return; }
-    const open = (force === true) ? true : (force === false ? false : !item.classList.contains('open'));
-    const inn = item.querySelector(':scope > .tfr-body > .tfr-in');
-    if(open && inn && !inn.firstChild) tfrFill(item, inn);
-    item.classList.toggle('open', open);
-    const h = item.querySelector(':scope > .tfr'); if(h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  document.addEventListener('click', e => {
-    const h = e.target.closest('.tfr');
-    if(!h || e.target.closest('.person, [data-person], a')) return;
-    tfrToggle(h.parentElement);
-  });
-  document.addEventListener('keydown', e => {
-    if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tfr')){
-      e.preventDefault(); tfrToggle(e.target.parentElement);
-    }
-  });
-  /* بعد از عوض شدن وضعیت در کارت باز، سطر فهرست هم همان را نشان دهد */
-  function tfrSync(line){
-    const it = line && line.closest && line.closest('.tfr-item');
-    if(!it) return;
-    const stEl = line.querySelector('.st-cell .st');
-    if(!stEl) return;
-    const cls = ['done','doing','todo','none'].find(c => stEl.classList.contains(c)) || 'none';
-    const chip = it.querySelector(':scope > .tfr .tfr-chip');
-    if(chip){ chip.className = 'tfr-chip ' + cls; chip.innerHTML = '<i></i>' + esc(stEl.textContent.trim()); }
-    ['done','doing','todo','none'].forEach(c => it.classList.toggle('st-' + c, c === cls));
-  }
 
   // یک ردیف فعالیت (کارت کامل)
   /* سند طراحی در لیست فعالیت: وضعیت سند (نه «در حال اجرا»)، نزد کیست و چند روز،
@@ -686,90 +532,3 @@
   // زیر نام هر فرد: اجرایی، صورتجلسه، اداری — و داخل هرکدام گروه‌بندی طبقه یا شاخه
   /* فعالیت‌های هر نفر: اول بازها با دسته‌بندی خودشان، بعد تکمیل‌شده‌ها
      در یک پنجرهٔ جدا (بسته) با همان دسته‌بندی. */
-  /* بدنهٔ کارت هر نفر: یک نوار بخش‌بندی (اجرایی، صورتجلسه، دفتر فنی… و تکمیل‌شده)؛
-     با زدن هر بخش فهرستش زیر نوار باز می‌شود. پنجره‌ها همان .subsec هستند تا پرش به
-     مورد، جست‌وجو و نگه‌داشتن حالت باز مثل قبل کار کند. */
-  function personOpenDoneHtml(items){
-    const isDone = r => taskStatus(r).cls === 'done' && !needsApproval(r);
-    /* ترتیب: بازها با موعد (معوق‌ها و نزدیک‌ترین اول، بی‌موعد آخر، هم‌موعد با شروع و عنوان)؛ تکمیل‌شده‌ها تازه‌ترین اول */
-    const tOf = v => { const d = v ? faToDate(normDate(v) || v) : null; return d ? d.getTime() : null; };
-    const byDue = (a, b) => { const da = tOf(pick(a,T.due)), db = tOf(pick(b,T.due)); if(da !== db){ if(da == null) return 1; if(db == null) return -1; return da - db; }
-      const sa = tOf(pick(a,T.start)), sb = tOf(pick(b,T.start)); if(sa !== sb){ if(sa == null) return 1; if(sb == null) return -1; return sa - sb; }
-      return String(pick(a,T.title) || '').localeCompare(String(pick(b,T.title) || ''), 'fa'); };
-    const doneT = r => tOf(r['تاریخ تکمیل'] || r.__doneDate || '') || tOf(pick(r,T.due)) || 0;
-    const op = items.filter(r => !isDone(r)).sort(byDue), dn = items.filter(isDone).sort((a, b) => doneT(b) - doneT(a));
-    const critOf = L => { let n = 0; L.forEach(r => { try{ if(taskStatus(r).cls !== 'done' && criticalOf(pick(r,T.id) || r.__admId, pick(r,T.due), false, {kind: r.__admKind || 'task', startRaw: pick(r,T.start), review: inReview(r)})) n++; }catch(e){} }); return n; };
-    /* هر بخش (باز / تکمیل‌شده): نوار نازک نوع‌ها + فهرست هر نوع */
-    const pane = (key, list, label, open) => {
-      const secs = personSecsOf(list);
-      const S = secs.length ? secs : [{list, label:'همه', ico:''}];
-      const types = S.length > 1 ? '<div class="tks2-types" role="tablist"><button type="button" class="on" data-tty="all">همه<em>' + toFa(list.length) + '</em></button>'
-        + S.map((x, k) => { const c = key === 'o' ? critOf(x.list) : 0; return '<button type="button" data-tty="' + k + '">' + x.label + '<em>' + toFa(x.list.length) + '</em>' + (c ? '<i>' + toFa(c) + '</i>' : '') + '</button>'; }).join('') + '</div>' : '';
-      return '<div class="subsec tks2-p' + (open ? ' open' : '') + '" data-tsp="' + key + '" data-ty="all"><button type="button" class="subsec-head" style="display:none !important"><b>' + label + '</b><span class="ss-ar"></span></button>'
-        + types + '<div class="subsec-body">'
-        + S.map((x, k) => '<div class="tks2-g" data-tg="' + k + '">' + (S.length > 1 ? '<div class="tks2-gh">' + (x.ico || '') + '<b>' + x.label + '</b><u>' + toFa(x.list.length) + '</u></div>' : '') + tasksByPosHtml(x.list) + '</div>').join('')
-        + '</div></div>';
-    };
-    if(!items.length) return '<div class="tk-catnone">کاری ثبت نشده است.</div>';
-    const crit = critOf(op);
-    return '<div class="tks2">'
-      + '<div class="tks2-seg" role="tablist">'
-      +   '<button type="button" data-tst="o"' + (op.length ? '' : ' disabled') + '><span>باز</span><em>' + toFa(op.length) + '</em>' + (crit ? '<i title="نیازمند پیگیری">' + toFa(crit) + '</i>' : '') + '</button>'
-      +   '<button type="button" data-tst="d" class="dn"' + (dn.length ? '' : ' disabled') + '><span>تکمیل‌شده</span><em>' + toFa(dn.length) + '</em></button>'
-      + '</div>'
-      + (op.length ? pane('o', op, 'باز', true) : '<div class="tk-catnone">کار بازی نمانده است.</div>')
-      + (dn.length ? pane('d', dn, 'تکمیل‌شده', !op.length) : '')
-      + '</div>';
-  }
-  document.addEventListener('click', e => {
-    const st = e.target.closest && e.target.closest('.tks2-seg > [data-tst]');
-    if(st){ e.stopPropagation(); const root = st.closest('.tks2'); const k = st.dataset.tst;
-      root.querySelectorAll(':scope > .tks2-p').forEach(p => p.classList.toggle('open', p.dataset.tsp === k)); return; }
-    const ty = e.target.closest && e.target.closest('.tks2-types > [data-tty]');
-    if(ty){ e.stopPropagation(); const p = ty.closest('.tks2-p'); p.dataset.ty = ty.dataset.tty;
-      p.querySelectorAll('.tks2-types > [data-tty]').forEach(b => b.classList.toggle('on', b === ty));
-      p.querySelectorAll('.subsec-body > .tks2-g').forEach(g => { g.hidden = ty.dataset.tty !== 'all' && g.dataset.tg !== ty.dataset.tty; });
-      try{ ty.scrollIntoView({inline:'nearest', block:'nearest', behavior:'smooth'}); }catch(err){} }
-  }, true);
-  function personSecsOf(items){
-    const isGeneral = r => String(pick(r,T.side) || '').trim() === GENERAL_SIDE;
-    const isChore = r => String(pick(r,T.side) || '').trim() === CHORE_SIDE;
-    const isMinute = r => r.__admKind === 'minute';
-    const isExec = r => !r.__adm || r.__exec === true;
-    const rest0 = items.filter(r => !isGeneral(r) && !isChore(r));
-    const rest = rest0.filter(r => !isMinute(r));
-    return [
-      {list: items.filter(isGeneral), label:'ابلاغی', ico: SEC_ICON.general},
-      {list: items.filter(isChore), label:'عمومی', ico: SEC_ICON.chore},
-      {list: rest.filter(isExec), label:'اجرایی', ico: SEC_ICON.exec},
-      {list: rest0.filter(isMinute), label:'صورتجلسه', ico: SEC_ICON.minute},
-      {list: rest.filter(r => !isExec(r)), label:'دفتر فنی', ico: SEC_ICON.adm}
-    ].filter(x => x.list.length);
-  }
-  document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('.tks-bar > [data-tks]'); if(!t) return;
-    e.stopPropagation();
-    const root = t.closest('.tks'), k = t.dataset.tks;
-    const pane = root.querySelector(':scope > [data-tksp="' + k + '"]'); if(!pane) return;
-    const was = pane.classList.contains('open');
-    root.querySelectorAll(':scope > .tks-p').forEach(p => p.classList.toggle('open', !was && p === pane));
-    try{ t.scrollIntoView({inline:'nearest', block:'nearest', behavior:'smooth'}); }catch(err){}
-  }, true);
-
-  // هر بخش (اجرایی، صورتجلسه، اداری) داخل پنجرهٔ تاشو و پیش‌فرض بسته
-
-
-  // نوار پرش لیست فعالیت: در نمای گروهی نام افراد، در نمای جدولی بخش‌ها
-  function rebuildTaskJump(mode, names){
-    const bar = document.getElementById('taskJumpBar');
-    if(!bar) return;
-    bar.innerHTML = (mode === 'people')
-      ? (names || []).map((n,i) =>
-          '<button type="button" data-jumpt="taskP'+i+'">'+esc(n)+'</button>').join('')
-      : '<button type="button" data-jumpt="taskStats">آمار</button>'
-        + '<button type="button" data-jumpt="taskTable">جدول فعالیت‌ها</button>';
-    if(window.updateJumpActive) setTimeout(window.updateJumpActive, 60);
-  }
-
-  // گروه‌بندی بر اساس نام افراد — برای هر دو پنجرهٔ باز و تکمیل‌شده
-

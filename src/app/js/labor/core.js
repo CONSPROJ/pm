@@ -145,23 +145,6 @@
     });
   }
   document.addEventListener('click', e => { if(e.target.closest('[data-pf3go="fine"]')) wrkFineRefreshUI(); });
-  /* زبانه‌های دستهٔ کارت هر نفر: یکی باز باشد، بقیه بسته */
-  document.addEventListener('click', e => {
-    const h = e.target.closest('#taskView .eng.open > .eng-body .subsec > .subsec-head');
-    if(!h) return;
-    
-    const mine = h.parentElement;
-    setTimeout(() => {
-      if(!mine.classList.contains('open')) return;
-      /* فقط هم‌ردیف‌ها بسته می‌شوند: باز کردن «تکمیل‌شده» زبانهٔ باز
-         «فعالیت‌های باز» را نمی‌بندد */
-      const par = mine.parentElement;
-      if(!par || mine.classList.contains('done-cat')) return;
-      par.querySelectorAll(':scope > .subsec.open').forEach(x => {
-        if(x !== mine) x.classList.remove('open');
-      });
-    }, 0);
-  });
   function wrkFinePaneHtml(){
     const list = (wrkPending || []).filter(isFineAny);
     if(!list.length) return '<div class="empty">جریمه‌ای در انتظار تأیید نیست. ✓</div>';

@@ -26,7 +26,7 @@
     const N = {td: 'در حال تنظیم', i: 'بررسی داخلی', p: 'نزد پیمانکار', c: 'نزد کارفرما', pay: 'منتظر پرداخت'}, C = {}; A.forEach(a => { const s = dqlInfo('statement', a.row).stage; if(N[s]) C[s] = (C[s] || 0) + 1; }); const K = Object.keys(N), mx = Math.max(1, ...K.map(k => C[k] || 0));
     return K.some(k => C[k]) ? {t: 'گردش صورت وضعیت‌ها', m: toFa(K.reduce((t, k) => t + (C[k] || 0), 0)) + ' باز', h: hupBars(K.map(k => ({t: N[k], p: (C[k] || 0) / mx * 100, v: (C[k] || 0) + ' مورد'})))} : null; }
   /* ---- پیشرفت ---- */
-  function hupCurve(){ const C = hmtCurve(); return C ? {c: 'cv', t: 'پیشرفت پروژه', m: 'انجام‌شده ' + toFa(Math.round(C.acT)) + '٪، برنامه ' + toFa(Math.round(C.plT)) + '٪', h: pcSvg(C, gtD0(new Date()), 560)} : null; }
+  function hupCurve(){ const C = hmtCurve(); return C ? {c: 'cv', t: 'پیشرفت پروژه', m: 'انجام‌شده ' + toFa(Math.round(C.acT)) + '٪، برنامه ' + toFa(Math.round(C.plT)) + '٪', h: pcSvg(C, gtD0(new Date()), innerWidth > 1320 ? 930 : 650, 150)} : null; }
   /* ---- انبار و خرید ---- */
   function hupStock(){ if(!wh.t || !window.wsSee('wh')) return null; const L = wh.items.filter(i => !i.off && i.min > 0).map(i => ({i, n: whStock(i.c)})).filter(x => x.n <= x.i.min * 1.5).sort((a, b) => a.n / a.i.min - b.n / b.i.min); if(!L.length) return null;
     return {t: 'کالای رو به اتمام', m: 'نسبت به حداقل موجودی', h: hupBars(L.slice(0, 6).map(x => ({t: x.i.n, p: x.n / (x.i.min * 1.5) * 100, c: x.n <= x.i.min ? 'r' : '', v: x.n + ' از ' + x.i.min + ' ' + (x.i.u || '')})))}; }

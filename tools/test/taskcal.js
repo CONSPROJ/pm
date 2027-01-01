@@ -14,10 +14,10 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', A = 'آقا�
     p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); p.on('dialog', d => { ok('پنجرهٔ خام مرورگر', false); d.dismiss(); }); await M.install(p);
     await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; }, A);
     await p.goto(URL_); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot') && (adminAll || []).length, null, {timeout: 25000});
-    await ev(() => switchTab('tasks')); await p.click('#tkTiles [data-tkw="cal"]'); await p.waitForSelector('#taskCal .tkc');
+    await ev(() => switchTab('tasks')); await p.click('#wsBar button[data-tkw="cal"]'); await p.waitForSelector('#taskCal .tkc');
     const C = '#taskCal ', view = async v => { await p.click(C + '[data-tkcv="' + v + '"]'); await until(() => ev(v => document.querySelector('#taskCal [data-tkcv="' + v + '"]').classList.contains('on'), v)); }, txt = s => ev(s => [...document.querySelectorAll(s)].map(x => x.textContent).join('|'), s);
     ok('نمای پیش‌فرض', await ev(m => document.querySelector('#taskCal [data-tkcv="' + (m ? 'list' : 'month') + '"]').classList.contains('on'), mob));
-    ok('زیرنویس زبانه', /موعد این ماه|بدون موعد/.test(await txt('#tkwCalSub')) || (await txt('#tkwCalSub')).length > 0);
+    ok('موعدهای این ماه روی دکمهٔ تقویم', await ev(() => { const a = calDay(todayShamsi()), m = calParts(a), n = tasksAll.filter(r => { const d = calDay(pick(r, T.due)), q = d != null && calParts(d); return q && q[0] === m[0] && q[1] === m[1] && taskStatus(r).cls !== 'done'; }).length; return document.querySelector('#wsBar button[data-tkw="cal"]').title === (n ? toFa(n) + ' موعد باز این ماه' : ''); }));
     for(const v of ['month', 'week', 'team', 'list']){ await view(v); ok('نمای ' + v + ' کار را نشان می‌دهد', /کار آزمون 1|کار آزمون ۱/.test(await txt(C + '.tkc'))); ok(v + ': صفحه پهن نشد', await over() <= 1); }
     ok('عقب‌افتاده در فهرست', /۵ روز گذشته/.test(await txt(C + '.tkc-ag')));
     ok('هر روز فقط یک‌بار', await ev(() => { const L = [...document.querySelectorAll('#taskCal .tkc-ag .d')].map(x => x.textContent); return new Set(L).size === L.length; }));

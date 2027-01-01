@@ -4,7 +4,7 @@
 (function(){
   var F = [['hx-cur-home','#tabBar[data-cur="home"]'], ['hx-cur-admin','#tabBar[data-cur="admin"]'], ['hx-cur-tasks','#tabBar[data-cur="tasks"]'],
     ['hx-cat-all','#adminView[data-cat="all"]'], ['hx-cat-archive','#adminView[data-cat="archive"]'], ['hx-cat-trn','#adminView[data-cat="trn"]'],
-    ['hx-tcal','#panelTasks #taskView .tcal.tpanel:not(.open)'], ['hx-wrkw','#panelWrite #wrkArea:not([hidden])'], ['hx-wrkh','#wsHost #wrkArea:not([hidden])'],
+    ['hx-wrkw','#panelWrite #wrkArea:not([hidden])'], ['hx-wrkh','#wsHost #wrkArea:not([hidden])'],
     ['hx-modal','body > .modal-bg:not([hidden])'], ['hx-fv','body > .fv-bg:not([hidden])'], ['hx-rs','.rs'], ['hx-wsgrp','.page #wsList:not([hidden]) .ws-grp'],
     ['hx-wsnew','#panelTasks :is(#wsHost [data-prtab="new"].on, #wsHost [data-hstab="new"].on, #wsHost [data-cotab="new"].on, #wsHost [data-qctab="new"].on, #wsHost [data-whtab="in"].on, #wsHost [data-whtab="ask"].on)'],
     ['hx-wsadd','#panelTasks #wsBar [data-ws-add]'], ['hx-ctd','#panelTasks #wsCtd:not([hidden])']];

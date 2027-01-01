@@ -1,48 +1,3 @@
-  /* فهرست فعالیت‌ها درجا به‌روز می‌شود؛ گروه و ردیفِ بازِ کاربر باز می‌ماند، مگر جست‌وجو یا نام انتخاب‌شده عوض شده باشد */
-  function taskPaint(box, html){
-    const key = [qTask, elVal('taskWho'), taskView].join('|'), same = box.__tk === key; box.__tk = key;
-    uiPaint(box, html, same ? TASK_PNT : null); }
-  /* بدنهٔ گروه و کارت ردیف فقط هنگام باز شدن ساخته می‌شوند؛ بازها با دادهٔ تازه درجا به‌روز و بسته‌ها خالی می‌شوند */
-  const TASK_PNT = {open: '.tfr-item, .foldable, .subsec, .tkl-sec', lazy: '.tfr-in, .eng-body', refresh: b => {
-    const it = b.closest('.tfr-item, .eng'); if(!it || !it.classList.contains('open')){ b.replaceChildren(); return; }
-    if(b.matches('.eng-body')) tkLazyFill(b); else tfrFill(it, b); }};
-  // حالت انتخاب نام: جدول چک‌لیست
-  function renderTasksTable(list, who){
-    const box = document.getElementById('taskInner') || document.getElementById('taskView');
-    const today = new Date(); today.setHours(0,0,0,0);
-    const rowsHtml = list.map(r => {
-      const st = taskStatus(r);
-      const due = taskDue(r);
-      const late = due && st.cls !== 'done' && due < today;
-      const id = pick(r,T.id);
-      return '<tr' + (late ? ' class="late"' : '') + '>'
-        + '<td class="ttl">' + (r.__adm ? '<span class="pill kind">دفتر فنی</span> ' : '')
-        + esc(pick(r,T.title) || 'بدون عنوان')
-        + (pick(r,T.side) ? '<br><span style="color:var(--muted);font-size:11.5px;">' + esc(pick(r,T.side)) + '</span>' : '')
-        + '</td>'
-        + '<td>' + esc(pick(r,T.pos) || '—') + '</td>'
-        + '<td class="c" style="width:130px;">' + statusCell(r) + '</td>'
-        + '<td class="c">' + (function(){
-            if(!r.__adm) return '—';
-            const a = daysSince(pick(r,T.start) || pick(r,T.due));
-            return a == null ? '—' : toFa(a);
-          })() + '</td>'
-        + '<td class="c">' + esc(taskDate(pick(r,T.start)) || '—') + '</td>'
-        + '<td class="c">' + esc(taskDate(pick(r,T.due)) || '—') + (late ? '<br><span class="blk" style="font-size:11px;">گذشته</span>' : '') + '</td>'
-        + '<td class="blk">' + (isNoteSide(r) ? (pick(r,T.blockers) ? '<small>توضیحات: </small>' + esc(pick(r,T.blockers)) : '—') : esc(pick(r,T.blockers) || '—'))
-        + (id && !isNoteSide(r) && !r.__adm ? '<br><button type="button" class="mini" data-tblk="' + esc(id) + '" style="margin-top:5px;">موانع</button>' : '')
-        + '</td>'
-        + '</tr>';
-    }).join('');
-
-    rebuildTaskJump('table');
-    taskPaint(box, taskStats(list)
-      + '<div class="tbl-wrap" id="taskTable"><table class="tl"><thead><tr>'
-      + '<th>عنوان فعالیت</th><th>موقعیت</th><th class="c">وضعیت</th><th class="c">روز گذشته</th>'
-      + '<th class="c">تاریخ ابلاغ</th><th class="c">موعد اتمام</th><th>موانع فعلی</th>'
-      + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>');
-  }
-
   // دکمه‌های تغییر وضعیت و ثبت مانع
   /* ۷۷۴ سرعت: نمایهٔ شناسه برای هر فهرست */
   const TBI = new WeakMap();
@@ -66,9 +21,6 @@
      می‌شود و نوار «ثبت تغییرات» به‌روز می‌گردد. ردیف تا زمانی که
      «ثبت تغییرات» زده نشود سر جای خودش می‌ماند — حتی اگر انجام‌شده
      شده باشد — تا فهرست زیر دست کاربر جابه‌جا نشود. */
-  /* نوار دقیقاً همان‌جایی می‌نشیند که taskStats می‌گذاردش: بلافاصله
-     پیش از کارت‌های آمار. ظرفِ فهرست بسته به نما فرق می‌کند، پس
-     به‌جای حدس زدنِ ظرف، از خودِ .stats به‌عنوان لنگر استفاده می‌شود. */
   function refreshPendingBar(){
     // نوار «ثبت تغییرات» در پروفایل هم (اگر باز است)
     const pb = document.getElementById('profileBody');
@@ -82,21 +34,7 @@
         if(anchor) anchor.insertAdjacentHTML('beforebegin', h2.replace('class="pending-bar"', 'class="pending-bar pf-pending"'));
       }
     }
-    const view = document.getElementById('taskView');
-    if(!view) return;
-    const cur = view.querySelector('.pending-bar');
-    const html = pendingBar();
-    if(cur && cur.parentNode){
-      if(html) cur.outerHTML = html; else cur.remove();
-      return;
-    }
-    if(!html) return;
-    const stats = view.querySelector('.stats');
-    if(stats) stats.insertAdjacentHTML('beforebegin', html);
-    else{
-      const box = document.getElementById('taskInner') || view;
-      box.insertAdjacentHTML('afterbegin', html);
-    }
+    const slot = document.getElementById('akPend'); if(slot) uiPaint(slot, pendingBar());
   }
 
   /* وضعیت یک ردیف اداری را روی سطر محلی می‌نشاند و همان ردیف را
@@ -144,16 +82,6 @@
     const cands = pool.filter(x =>
       String(pick(x,T.id) || x.__admId) === String(id));
     rows.forEach((row, i) => {
-      if(row.classList.contains('tfr-item')){
-        if(row.querySelector('.line')) return;          // کارت باز است؛ خودِ سطر کارت رنگ می‌شود
-        const r0 = cands[0];
-        if(!r0) return;
-        const st0 = taskStatus(r0);
-        const chip = row.querySelector(':scope > .tfr .tfr-chip');
-        if(chip){ chip.className = 'tfr-chip ' + st0.cls; chip.innerHTML = '<i></i>' + esc(st0.label); }
-        ['done','doing','todo','none'].forEach(c => row.classList.toggle('st-' + c, c === st0.cls));
-        return;
-      }
       const host = row.querySelector('.st-cell');
       if(!host) return;
       const nameEl = row.querySelector('.rvw-ava.inline');
@@ -163,8 +91,8 @@
         const ttl = t ? t.textContent.trim() : '';
         r = cands.find(x => x.__rv && (pick(x,T.title) || '').trim() === ttl);
       }
-      if(!r) r = cands[i] || cands[0];
-      if(r){ host.innerHTML = statusCell(r); try{ tfrSync(row); }catch(e){} }
+      if(!r) r = akRows.get(row.dataset.ak) || cands[i] || cands[0];
+      if(r){ host.innerHTML = statusCell(r); }
     });
   }
 
@@ -351,7 +279,7 @@
       if(rvName){
         /* سطر خام سند: از دفتر فنی، یا اگر هنوز بار نشده، از همان ردیف لیست فعالیت */
         let row0 = rowMap.get(id, k);
-        if(!row0){ try{ const tr = Array.from(tfrCards.values()).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
+        if(!row0){ try{ const tr = Array.from(akRows.values()).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
         row0 = row0 || {};
         const cur = String(pick(row0,AD.rvDone) || '').split('|')
           .map(x => x.trim()).filter(Boolean);
@@ -439,17 +367,6 @@
       setTaskStatus(setBtn.dataset.tset, setBtn.dataset.st);
       return;
     }
-    const btn = e.target.closest('button[data-tblk]');
-    if(!btn) return;
-    if(btn.dataset.tblk){
-      /* نمای جدولی: همان بخش موانعِ کارت، زیر دکمه باز می‌شود */
-      const id = btn.dataset.tblk;
-      const r = taskById(id);
-      const nx = btn.nextElementSibling;
-      if(nx && nx.classList && nx.classList.contains('tb-sec')){ nx.remove(); return; }
-      await loadTaskBlockers();
-      btn.insertAdjacentHTML('afterend', blockerSectionHtml(r || {}));
-    }
   };
   document.getElementById('taskView').addEventListener('click', taskActionClick);
   /* همان کارها داخل تب «فعالیت‌ها»ی پروفایل: قبلاً دکمه‌های وضعیت،
@@ -472,8 +389,6 @@
     });
   })();
 
-  let tasksPanelOpen = true;   // پنجرهٔ فعالیت‌ها، پیش‌فرض باز
-  let donePanelOpen = false;   // پنجرهٔ فعالیت‌های تکمیل‌شده، پیش‌فرض بسته
   let taskFocusWho = '';       // اگر از اعلان آمده باشیم، نام فرد اینجا می‌ماند
   const taskBarHome = {};      // جای اصلی نوارها، تا موقع بازسازی پنجره پاک نشوند
   const TASK_BARS = ['taskFilterDrawer', 'taskSearch'];
@@ -496,10 +411,7 @@
     return el ? String(el.value || '').trim() : '';
   }
 
-  // برگرداندن لیست فعالیت به حالت اول: بدون فرد، بدون فیلتر
-  function resetTaskView(){
-    taskFocusWho = '';
-    tkcMain.who = '';
+  function resetTaskFilters(){
     const inp = document.getElementById('taskWho');
     if(inp) inp.value = '';
     if(personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');
@@ -507,6 +419,12 @@
       const el = document.getElementById(id);
       if(el) el.value = '';
     });
+  }
+  // برگرداندن لیست فعالیت به حالت اول: بدون فرد، بدون فیلتر
+  function resetTaskView(){
+    taskFocusWho = ''; akReset();
+    tkcMain.who = '';
+    resetTaskFilters();
     tasksLoaded = false;
     loadTasks();
   }
@@ -528,138 +446,6 @@
       try{ k.el.focus({preventScroll:true}); }catch(err){ k.el.focus(); }
     }
     try{ if(k.s != null) k.el.setSelectionRange(k.s, k.e); }catch(err){}
-  }
-
-  function renderTasks(listRaw, who){
-    tfrScope = (taskView === 'list');
-    tfrCards.clear();
-    try{ return renderTasksCore(listRaw, who); }
-    finally{ tfrScope = false; cktSync(); }
-  }
-  function renderTasksCore(listRaw, who){
-    const box = document.getElementById('taskView');
-    const list = (listRaw || []);
-    const keep = keepFocusIn(TASK_BARS);
-    const narrowing = !!(qTask || taskFilters.any());
-    let host = document.getElementById('taskFiltersHost');
-    const hasShell = !!(host && box.contains(host));
-
-    // هیچ فعالیتی نیست و کاربر هم دنبال چیزی نمی‌گردد: همان پیام ساده
-    if(!list.length && !narrowing && !hasShell){
-      stashTaskFilters();
-      box.innerHTML = '<div class="empty">' + (who ? 'برای ' + esc(who) + ' فعالیتی ثبت نشده است.' : 'فعالیتی ثبت نشده است.') + '</div>';
-      return;
-    }
-
-    
-    const focusBar = taskFocusWho
-      ? '<div class="focus-bar">'
-        + '<span class="fb-ico">' + UI_I.mega + '</span>'
-        + '<span class="fb-txt">از اعلان آمده‌اید — فهرست روی <b>' + esc(taskFocusWho)
-        + '</b> فیلتر شده است.</span>'
-        + '<button type="button" class="mini go" id="taskFocusReset">بازگشت به حالت اول</button>'
-        + '</div>'
-      : '';
-
-    // «انجام شده ولی تأییدنشده» هنوز باز حساب می‌شود
-    const openList = list.filter(r => taskStatus(r).cls !== 'done' || needsApproval(r));
-    const doneList = list.filter(r => taskStatus(r).cls === 'done' && !needsApproval(r));
-    const doneAdm = doneList.filter(r => r.__adm).length;
-    const waitN = openList.filter(needsApproval).length;
-    /* باز و تکمیل‌شده یک فهرست‌اند؛ تکمیل‌شده‌ها ته هر گروه می‌آیند و
-       با کاشی‌های وضعیت بالای فهرست جدا می‌شوند. */
-    const openTitle = who ? 'فعالیت‌های ' + esc(who) : 'فعالیت‌ها';
-    const openCount = toFa(openList.length) + ' باز'
-      + (waitN ? ' · ' + toFa(waitN) + ' در انتظار تأیید' : '')
-      + (doneList.length ? ' · ' + toFa(doneList.length) + ' تکمیل‌شده' : '');
-    void doneAdm;
-    const doneCount = toFa(doneList.length) + ' مورد'
-      + (doneAdm ? ' · ' + toFa(doneAdm) + ' اداری' : '');
-
-    if(!hasShell){
-      stashTaskFilters();
-      box.innerHTML = '<div id="taskFocusSlot">' + focusBar + '</div>'
-        + '<div class="task-div"><span>فعالیت‌ها</span></div>'
-        + '<div class="tcal tpanel' + (tasksPanelOpen ? ' open' : '') + '">'
-        + '<button type="button" class="tcal-toggle" id="tasksToggle">'
-        +   '<span class="tt-ico">' + SEC_ICON.adm + '</span>'
-        +   '<b id="tasksTitle">' + openTitle + '</b>'
-        +   '<span class="tt-n" id="tasksCount">' + openCount + '</span>'
-        +   '<span class="tt-arrow">' + (tasksPanelOpen ? '▴' : '▾') + '</span>'
-        + '</button>'
-        + '<div class="tcal-body">'
-        +   '<div id="taskFiltersHost"></div>'
-        +   '<div class="tk-viewbar" id="tkViewBar">'
-        +     '<div class="admview-seg tk-seg" role="group" aria-label="نمای لیست فعالیت">'
-        +       '<button type="button" class="avs' + (taskView === 'list' ? ' on' : '') + '" data-tkview="list">' + icon('list-bullets') + 'فهرستی</button><button type="button" class="avs' + (taskView === 'card' ? ' on' : '') + '" data-tkview="card">' + icon('rows') + 'کارتی</button></div><button type="button" class="tk-la" data-laopen="1" title="کارهای سه هفتهٔ آینده و آمادگی هرکدام">' + icon('calendar-blank') + 'سه هفتهٔ آینده</button>'
-        +     (canAddTask() ? '<button type="button" class="tk-addbtn" data-tkadd="1">' + icon('plus') + 'فعالیت</button>' : '')
-        /* ۸۶۳ — «⋯» یکتای سایت: کارهای فرعی در یک گروه پنهان؛ موتور نوار فرمان (cb-more) همان منوی همه‌جا را می‌سازد */
-        +     ((txCanBulk() || canAny('task.export') || isAdminUser()) ? '<div class="tk-tba" aria-label="ابزارهای بیشتر">'
-        +       (isAdminUser() ? '<button type="button" data-vdsave="tasks" title="نمای فعلی فعالیت‌ها و برنامهٔ اجرا برای همه پیش‌فرض شود">' + VD_PIN + '<span>پیش‌فرض همه</span></button>' : '')
-        +       (can('task.export') ? '<button type="button" data-tkpdf="1" title="چاپ یا PDF همین فهرست با فیلترهای فعلی">' + TX_I.down + '<span>PDF فهرست فعلی</span></button>' : '')
-        +       (txCanBulk() ? '<button type="button" data-txxl="out" title="دانلود فعالیت‌های اجرایی برای اصلاح طبقه و محل">' + TX_I.down + '<span>دانلود اکسل فعالیت‌های اجرایی</span></button>'
-        +       '<button type="button" data-txxl="in" title="بارگذاری فایل اصلاح‌شده">' + TX_I.up + '<span>بارگذاری اکسل اصلاح‌شده</span></button>' : '')
-        +     '</div>' : '')
-        +   '</div>'
-        +   '<div id="taskInner"></div>'
-        + '</div></div>';
-
-      // نوار انتخاب مسئول، فیلتر و جست‌وجو فقط یک بار به داخل پنجره می‌روند
-      host = document.getElementById('taskFiltersHost');
-      TASK_BARS.forEach(id => {
-        const f = document.getElementById(id);
-        if(f) host.appendChild(f);
-      });
-      const blk = document.getElementById('taskToolsBlock');
-      if(blk) blk.style.display = 'none';
-
-      const tgl = document.getElementById('tasksToggle');
-      tgl.addEventListener('click', () => {
-        tasksPanelOpen = !tasksPanelOpen;
-        tgl.closest('.tcal').classList.toggle('open', tasksPanelOpen);
-        tgl.querySelector('.tt-arrow').textContent = tasksPanelOpen ? '▴' : '▾';
-      });
-
-    }else{
-      // پنجره سر جایش می‌ماند؛ فقط متن‌ها و فهرست‌ها عوض می‌شوند
-      // نوار جست‌وجو و فیلتر اگر برای بارگیری دوباره بیرون رفته بود، برمی‌گردد
-      TASK_BARS.forEach(id => {
-        const f = document.getElementById(id);
-        if(f && f.parentElement !== host) host.appendChild(f);
-      });
-      const blk2 = document.getElementById('taskToolsBlock');
-      if(blk2) blk2.style.display = 'none';
-      const slot = document.getElementById('taskFocusSlot');
-      if(slot && slot.innerHTML !== focusBar) slot.innerHTML = focusBar;
-      const t1 = document.getElementById('tasksTitle');   if(t1) t1.innerHTML = openTitle;
-      const c1 = document.getElementById('tasksCount');   if(c1) c1.innerHTML = openCount;
-      void doneCount;
-    }
-
-    const fr = document.getElementById('taskFocusReset');
-    if(fr) fr.onclick = resetTaskView;
-
-    const inner = document.getElementById('taskInner');
-    const allList = openList.concat(doneList);
-    if(!allList.length && narrowing){
-      if(inner) taskPaint(inner, '<div class="empty search-empty">'
-        + '<b>موردی پیدا نشد</b>'
-        + '<span>' + (qTask ? 'برای «' + esc(qTask) + '» ' : '') + 'فعالیت بازی با این شرایط نیست.</span></div>');
-    }else if(who) renderTasksTable(allList, who);
-    else renderTasksByPerson(allList);
-
-    // در حالت جست‌وجو، گروه‌های پیداشده باز می‌شوند تا نتیجه دیده شود
-    if(qTask && inner){
-      const shut = inner.querySelectorAll('.eng.foldable:not(.open), .subsec:not(.open)');
-      if(shut.length <= 8) shut.forEach(c => {
-        c.classList.add('open');
-        const a = c.querySelector(':scope > .eng-head .eng-ar, :scope > .subsec-head .ss-ar');
-        if(a) a.textContent = '▴';
-      });
-    }
-    markAlertCards('#taskView'); refreshSecAlerts();
-    refreshMutedBar();
-    restoreFocus(keep);
   }
 
   let tasksAll = [];

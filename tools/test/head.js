@@ -19,9 +19,9 @@ const URL_ = process.argv[2] || 'http://localhost:8765/index.html', ONLY = proce
     const K = [...h.children].filter(e => !e.matches('.hub-bg, .hub-sp') && e.offsetWidth).map(e => e.getBoundingClientRect()); K.forEach((a, i) => K.slice(i + 1).forEach(c => { if(Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1) R.push('هم‌پوشانی'); }));
     const s = document.getElementById('frSide'), lim = s && s.offsetWidth ? s.getBoundingClientRect().left : innerWidth; if(K.some(a => a.left < 0 || a.right > lim + 1)) R.push('بیرون‌زدگی'); if(document.documentElement.scrollWidth > innerWidth + 1) R.push('لغزش افقی'); return R.join('، '); };
   const good = async (p, name, t) => { const v = await until(p, '(' + look + ')(' + JSON.stringify(t || '') + ') === ""'); ok(name + (v ? '' : ': ' + await p.evaluate(look, t || '')), v); };
-  /* تیم من، نقشه‌خوان، زمان‌بندی و عکس‌ها بخش جدا ندارند: به خانه، پنجرهٔ نقشه، زبانهٔ فعالیت‌ها و آرشیو می‌روند */
+  /* تیم من، نقشه‌خوان، زمان‌بندی و عکس‌ها بخش جدا ندارند: به خانه، پنجرهٔ نقشه، زبانهٔ فعالیت‌ها و آرشیو می‌روند؛ مرکز پرونده‌ها صفحهٔ اصلی خودش را دارد (hub.js) */
   const desk = async () => { const p = await open(); await until(p, () => modOff.size > 0);   /* فهرست بخش‌های خاموش پروژه پس از ورود می‌رسد */
-    const L = await p.evaluate(() => WS_MODS.filter(x => !['team', 'cad', 'sch', 'gl'].includes(x.k) && wsOk(x)).map(x => [x.k, x.t])); ok('بخش‌های میز کار آمد', L.length > 20);
+    const L = await p.evaluate(() => WS_MODS.filter(x => !['team', 'cad', 'sch', 'gl', 'ctr'].includes(x.k) && wsOk(x)).map(x => [x.k, x.t])); ok('بخش‌های میز کار آمد', L.length > 20);
     for(const [k, t] of L){ await go(p, 'w:' + k); await good(p, 'میز کار، ' + t, ['sp'].includes(k) ? '' : t); } await p.context().close(); };
   const docs = async () => { const p = await open(); await p.evaluate(() => document.getElementById('tabAdmin').click()); await p.waitForFunction(() => adminLoaded);
     for(const [k, t] of await p.evaluate(() => [...document.querySelectorAll('#frTop .fr-t[data-fr^="a:"]')].map(x => [x.dataset.fr, x.textContent.trim()]))){ await go(p, k); await good(p, 'اسناد، ' + t); ok('اسناد، ' + t + ': دسته‌ها زیر سربرگ تکرار نشد', await until(p, () => { const c = document.getElementById('admCats'); return !c || !c.offsetHeight; })); }

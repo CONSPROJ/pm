@@ -7,7 +7,7 @@
           فاصله‌اش از بالای صفحه نگه داشته می‌شود؛
      و بعد از ساخت دوباره، همه برمی‌گردد و همان مورد دقیقاً سر جای قبلی‌اش
      می‌نشیند و لحظه‌ای برجسته می‌شود. */
-  const KP_TOGGLE = '.tcal, .foldable, .subsec, .dqg, .adm-sec, .nf, .tk-cat, .rv[data-id], [data-afr], .tfr-item';
+  const KP_TOGGLE = '.tcal, .foldable, .subsec, .dqg, .adm-sec, .nf, .tk-cat, .rv[data-id], [data-afr]';
   const KP_ARROWS = ':scope > button .tt-arrow, :scope > button .tg-ar, :scope > button .nf-ar, '
     + ':scope > button .eng-ar, :scope > button .ss-ar, :scope > .eng-head .eng-ar, :scope > .subsec-head .ss-ar';
   const KP_VOLATILE = /^(open|on|flash|kp-.+|hot|warm|late|done|has-alert|st-.+|cat-in|open-cat|show|busy|fold-anim)$/;
@@ -99,10 +99,9 @@
     root.querySelectorAll(KP_TOGGLE + ', .open').forEach(el => {
       const want = snap.state.get(kpKey(el, root));
       if(want == null || el.classList.contains('open') === want) return;
-      // سطر فهرستی و کارت فعالیت، محتوای بازشان را خودشان می‌سازند
+      // سطر فهرستی محتوای بازش را خودش می‌سازد
       if(el.dataset.afr != null){ try{ if(want) wrkOpenFastRow(el, true); else wrkOpenFastRow(el); }catch(e){} return; }
       if(el.dataset.afrbody != null) return;
-      if(el.classList.contains('tfr-item')){ try{ tfrToggle(el, want); }catch(e){} return; }
       el.classList.toggle('open', want);
       el.querySelectorAll(KP_ARROWS).forEach(ar => { ar.textContent = want ? '▴' : '▾'; });
     });

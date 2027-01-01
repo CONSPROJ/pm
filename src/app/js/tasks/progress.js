@@ -175,32 +175,3 @@
           + '</button>').join('')
       + '</span>';
   }
-  function taskStats(list){
-    let nDone = 0, nDoing = 0, nTodo = 0, nNone = 0;
-    list.forEach(r => {
-      const c = taskStatus(r).cls;
-      if(c === 'done') nDone++;
-      else if(c === 'doing') nDoing++;
-      else if(c === 'todo') nTodo++;
-      else nNone++;
-    });
-    const n0 = list.length, cur = elVal('fTaskStatus');
-    /* درصد انجام، نوار سهم و وضعیت‌ها؛ هر وضعیت فیلتر همان است */
-    const it = (st, label, n, tone) => (n || cur === st) && [toFa(n), label, '', tone + (cur === st ? ' on' : ''), 'data-tkst="' + st + '" title="فقط «' + label + '»"'];
-    return pendingBar()
-      + sumBar([it('done', 'انجام شده', nDone, 'ok'), it('doing', 'در حال اجرا', nDoing, 'run'), it('todo', 'انجام نشده', nTodo, 'idle'), it('none', 'بدون وضعیت', nNone, ''),
-        n0 && [toFa(Math.round(nDone / n0 * 100)) + '٪', 'پیشرفت', 'از ' + toFa(n0) + ' فعالیت', 'all']], {sw: 1, mix: 1});
-  }
-  /* کلیک روی هر وضعیت = فیلتر همان وضعیت؛ کلیک دوباره = برداشتن فیلتر */
-  document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tkst]');
-    if(!t) return;
-    const sel = document.getElementById('fTaskStatus');
-    if(!sel) return;
-    const v = t.dataset.tkst;
-    sel.value = (sel.value === v) ? '' : v;
-    try{ sel.dispatchEvent(new Event('change', {bubbles:true})); }catch(err){}
-    applyTaskFilters();
-  });
-
-  // حالت پایه: تفکیک بر اساس مسئول

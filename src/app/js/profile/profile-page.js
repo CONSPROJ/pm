@@ -3,8 +3,7 @@
     if(k === 'tasks'){
       switchTab('tasks');
       try{
-        /* فیلتر «مسئول» فهرست را جدولی می‌کند؛ به‌جایش از جست‌وجو
-           استفاده می‌کنیم تا همان فهرست گروهی همیشگی بماند. */
+        /* با جست‌وجوی نام می‌آید تا کارهایی که او مسئول دومشان است هم باشد */
         const f = document.getElementById('taskWho');
         if(f) f.value = '';
         if(personCombos && personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');
@@ -13,25 +12,8 @@
         if(si) si.value = who;
         const sd = document.getElementById('taskSearch');
         if(sd){ sd.classList.add('open','active'); if(sd.sdSync) sd.sdSync(); }
-        /* پنجرهٔ فعالیت‌های باز، باز باشد و روی همان شخص بایستد. */
-        tasksPanelOpen = true;
+        akReset(); tkWin('tasks');
         if(!tasksLoaded) await loadTasks(); else applyTaskFilters();
-        setTimeout(() => {
-          document.querySelectorAll('#taskView .tcal.tpanel:not(.donep)').forEach(c => {
-            c.classList.add('open');
-            const a = c.querySelector('.tt-arrow'); if(a) a.textContent = '▴';
-          });
-          document.querySelectorAll('#taskView .eng.foldable:not(.open)').forEach(c => {
-            c.classList.add('open');
-            const a = c.querySelector(':scope > .eng-head .eng-ar'); if(a) a.textContent = '▴';
-          });
-          document.querySelectorAll('#taskView .subsec:not(.open)').forEach(c => {
-            c.classList.add('open');
-            const a = c.querySelector(':scope > .subsec-head .ss-ar'); if(a) a.textContent = '▴';
-          });
-          const first = document.querySelector('#taskView .eng, #taskView .line');
-          if(first) scrollToSection(first);
-        }, 500);
       }catch(e){}
     }else{
       try{ deckWho = who; }catch(e){}

@@ -205,7 +205,7 @@
     if(!list.length)
       return '<div class="empty">' + (o.empty || 'فعالیت عمومی ابلاغ نشده است.') + '</div>';
 
-    if(o.flat) return list.map(r => taskLineHtml(r)).join('');
+    if(o.flat) return list.map(r => taskCardHtml(r)).join('');
 
     const byTitle = new Map();
     list.forEach(r => {
@@ -847,22 +847,6 @@
       g.classList.add('has-alert');
     });
 
-    // ---- لیست فعالیت‌ها: زیربخش‌ها، سپس نام هر نفر، سپس سرتیتر کل ----
-    const tv = document.getElementById('taskView');
-    if(tv){
-      tv.querySelectorAll('.subsec').forEach(sub => {
-        const n = sub.querySelectorAll('.subsec-body .nudge-flag').length;
-        setHeadAlert(sub, '.subsec-head', n);
-      });
-      tv.querySelectorAll('.eng.foldable').forEach(card => {
-        const n = card.querySelectorAll('.nudge-flag').length;
-        setHeadAlert(card, '.eng-head', n);
-      });
-      tv.querySelectorAll('.tcal.tpanel').forEach(pan => {
-        const n = pan.querySelectorAll('.nudge-flag').length;
-        setHeadAlert(pan, '.tcal-toggle', n);
-      });
-    }
     refreshMutedBar();
   }
 
@@ -871,7 +855,7 @@
     const n = alertOffSet().size;
     document.querySelectorAll('.muted-bar').forEach(el => el.remove());
     if(!n) return;
-    ['admJumpBar','taskJumpBar'].forEach(id => {
+    ['admJumpBar','akPend'].forEach(id => {
       const host = document.getElementById(id);
       if(!host || !host.parentElement) return;
       const b2 = document.createElement('button');

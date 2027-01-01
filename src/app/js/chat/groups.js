@@ -503,10 +503,6 @@
            && !n.classList.contains('mb-open')){
           try{ mbToggle(n, true); }catch(e){}
         }
-        if(n.classList.contains('tfr-item') && !n.classList.contains('open')){
-          /* کارت داخلش تازه ساخته می‌شود */
-          try{ tfrToggle(n, true); }catch(e){}
-        }
         /* سطر سند باز می‌شود تا کارت زیرش دیده شود */
         if(n.classList.contains('dql')) wrkOpenFastRow(n, true);
         if(n.classList.contains('dql-l')){
@@ -526,19 +522,14 @@
 
   const sleepMs = ms => new Promise(r => setTimeout(r, ms));
   function findItemEl(id, rootSel){
-    try{ if(/taskView|panelTasks/.test(rootSel)) tkLazyFill(document.querySelector(rootSel)); }catch(e){}
     const q = String(id).replace(/["\\]/g, '\\$&');
     const els = Array.from(document.querySelectorAll(
       rootSel + ' [data-id="' + q + '"], ' + rootSel + ' [data-task-id="' + q + '"]'));
-    const it = els.find(e => e.classList.contains('tfr-item') && !e.classList.contains('open'));
-    if(it){ try{ tfrToggle(it, true); }catch(e){} }
-    const els2 = it ? Array.from(document.querySelectorAll(
-      rootSel + ' [data-id="' + q + '"], ' + rootSel + ' [data-task-id="' + q + '"]')) : els;
     /* بند صورتجلسه: خودِ بند، نه کل کارت جلسه — تا گردش و نظراتش باز شود */
-    const band = els2.find(e => e.classList.contains('band-line') && e.classList.contains('mb'));
+    const band = els.find(e => e.classList.contains('band-line') && e.classList.contains('mb'));
     if(band) return band;
-    return els2.find(e => e.classList.contains('rv') || e.classList.contains('line')
-                      || e.classList.contains('band-line')) || els2[0] || null;
+    return els.find(e => e.classList.contains('rv') || e.classList.contains('line')
+                      || e.classList.contains('band-line')) || els[0] || null;
   }
   /* تا ۴ ثانیه صبر می‌کند تا مورد رندر شود، همهٔ پنجره‌های بالایش را
      باز می‌کند و فقط وقتی واقعاً روی صفحه دیده می‌شود برمی‌گردد. */
@@ -638,25 +629,12 @@
       if(inp) inp.value = who || '';
       if(personCombos['comboTaskWho']) personCombos['comboTaskWho'].set(who || '');
       taskFocusWho = who || '';
-      tasksPanelOpen = true;
+      akReset(); tkWin('tasks');
       tasksLoaded = true;    // جلوی بارگذاری دوبارهٔ switchTab را می‌گیرد
       switchTab('tasks');
       tasksLoaded = false;
       await loadTasks();
-      setTimeout(() => {
-        const view = document.getElementById('taskView');
-        if(view){
-          view.querySelectorAll('.eng.foldable:not(.open)').forEach(c => {
-            c.classList.add('open');
-            const a6 = c.querySelector('.eng-ar'); if(a6) a6.textContent = '▴';
-          });
-          view.querySelectorAll('.subsec:not(.open)').forEach(c => {
-            c.classList.add('open');
-            const a7 = c.querySelector('.ss-ar'); if(a7) a7.textContent = '▴';
-          });
-          scrollToSection(view);
-        }
-      }, 350);
+      setTimeout(() => scrollToSection(document.getElementById('taskView')), 350);
       return;
     }
     if(!id) return;
@@ -708,17 +686,12 @@
         qTask = '';
         const si = document.querySelector('#taskSearch .sd-in'); if(si){ si.value = ''; const sx = si.closest('.sd2'); if(sx && sx.sdSync) sx.sdSync(); }
       }catch(e){}
-      tasksPanelOpen = true;
+      resetTaskFilters(); tkWin('tasks');
       switchTab('tasks');
       await loadTasks();
-      const el2 = await revealItem(id, '#panelTasks', () => {
-        // فعالیت تکمیل‌شده داخل پنجرهٔ «تکمیل‌شده» است
-        document.querySelectorAll('#taskView .tcal.tpanel:not(.open)').forEach(c => {
-          c.classList.add('open');
-          const a = c.querySelector('.tt-arrow'); if(a) a.textContent = '▴';
-          if(c.classList.contains('donep')) donePanelOpen = true; else tasksPanelOpen = true;
-        });
-      });
+      /* کار تمام‌شده در زبانهٔ «تمام‌شده» است؛ ردیف پایین‌تر از صفحهٔ اول هم آورده می‌شود */
+      { const r0 = taskById(id); AK.tab = r0 && akDone(r0) ? 'd' : ''; AK.n = 9999; akPaint(); }
+      const el2 = await revealItem(id, '#panelTasks');
       if(el2) flashItem(el2);
       else showDialog('warn','پیدا نشد','این فعالیت در فهرست نیست؛ شاید حذف شده یا فیلتر فهرست آن را پنهان کرده است.');
       return el2;

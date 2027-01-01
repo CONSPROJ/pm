@@ -87,9 +87,9 @@
         if(still) wsFxAfter(list, snap);
       }
     }else{
-      const html = hmbMob() ? pgHeadM(ws.cur) : pgHeadWs(ws.cur);
+      const html = hmbMob() ? pgHeadM(ws.cur) : ws.cur === 'ctr' ? flhHead() : pgHeadWs(ws.cur); if(!html) bar.hidden = true;
       if(bar.__h !== html){
-        bar.innerHTML = html; bar.__h = html; bar.__k = ws.cur; bar.classList.add('wmh-on');
+        bar.innerHTML = html; bar.__h = html; bar.__k = ws.cur; bar.classList.toggle('wmh-on', !!html);
       }
       /* نوار «نیروی انسانی» هست ولی دفترچه پنهان یا خالی ماند: همین‌جا درست می‌شود */
       { const ctd = document.getElementById('wsCtd'); if(ctd){ ctd.hidden = ws.cur !== 'ctr'; if(ws.cur === 'ctr'){ const h = document.getElementById('wsHost'); if(h) h.hidden = false; if(!ctd.firstElementChild || ctd.__stale) setTimeout(() => { try{ ctcRepaint(); }catch(e){} }, 0); } } }

@@ -63,6 +63,6 @@ let ok = 0, bad = 0; const t = (n, v, x) => { v ? ok++ : bad++; console.log((v ?
   t('ذخیرهٔ پروژهٔ دیگر به این پروژه نمی‌رسد', await c.evaluate(K => { const x = JSON.stringify(vdNow('letter')); vdLoad({[K]: ['p2/letter¦{"ts":' + (Date.now() + 5) + ',"v":{"view":"card","grp":"none","sub":"none","sort":"no-asc"}}']}); return JSON.stringify(vdNow('letter')) === x; }, KIND));
   t('مقدار ناشناخته به پیش‌فرض سامانه', await c.evaluate(K => { vdLoad({[K]: ['p1/letter¦{"ts":' + (Date.now() + 9) + ',"v":{"view":"x","grp":"party","sub":"party","sort":"zz"}}']}); return JSON.stringify(vdNow('letter')) === JSON.stringify({view: 'fast', grp: 'party', sub: 'none', sort: 'new-desc'}); }, KIND));
   /* فعالیت‌ها */
-  await a.evaluate(() => { taskView = 'card'; vdSave('tasks'); }); await a.click('#askConfirmModal button:has-text("ذخیره برای همه")'); await a.waitForFunction(() => vdAll.tasks); await feed(c); t('نمای فعالیت‌ها هم می‌رسد', await c.evaluate(() => taskView === 'card' && localStorage.getItem(pjLs('taskView')) === 'card'));
+  await a.evaluate(() => { taskView = 'ctr'; vdSave('tasks'); }); await a.click('#askConfirmModal button:has-text("ذخیره برای همه")'); await a.waitForFunction(() => vdAll.tasks); await feed(c); t('نمای فعالیت‌ها هم می‌رسد', await c.evaluate(() => taskView === 'ctr' && localStorage.getItem(pjLs('taskView')) === 'ctr'));
   t('بی‌خطا', !E.length, E); console.log('viewdef: ' + ok + ' درست، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('✗ ' + e.message.slice(0, 500)); process.exit(1); });

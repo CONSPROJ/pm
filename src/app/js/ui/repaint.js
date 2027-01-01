@@ -80,7 +80,7 @@
     pntKids(l, pntSrc.get(l) || o, n, opt, kept);
     pntLive.set(n, l); pntSrc.set(l, n);
     return true; }
-  const PNT_SEQ = /^data-(lz|lzk|tfr)$/;   // شماره‌هایی که هر بار از نو داده می‌شوند، نشانی سطر نیستند
+  const PNT_SEQ = /^data-lzk?$/;   // شماره‌هایی که هر بار از نو داده می‌شوند، نشانی سطر نیستند
   const pntKey = x => { if(x.nodeType !== 1) return '#' + x.nodeType; if(x.id) return x.nodeName + '#' + x.id;
     for(const t of x.attributes) if(/^data-/.test(t.name) && !PNT_SEQ.test(t.name) && t.value && t.value !== '1') return x.nodeName + t.name + '=' + t.value;
     return x.nodeName + '.' + (x.classList[0] || ''); };

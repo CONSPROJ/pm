@@ -122,8 +122,8 @@
     if(acT < plT - 0.5){ const hit = pts.filter(p => p.pl <= acT + 0.01).pop(); if(hit) behind = Math.max(0, Math.round((today - hit.t) / GT_DAY)); }
     return {pts, plT, acT, behind, s0, e0, W, tot};
   }
-  function pcSvg(C, today, w0){
-    const P = C.pts, w = w0 || 640, h = 230, l = 34, r = 12, t = 14, b = 26;
+  function pcSvg(C, today, w0, h0){
+    const P = C.pts, w = w0 || 640, h = h0 || 230, l = 34, r = 12, t = 14, b = 26;
     const X = d => l + (w - l - r) * ((d - C.pts[0].t) / Math.max(1, (C.pts[P.length - 1].t - C.pts[0].t)));
     const Y = v => t + (h - t - b) * (1 - v / 100);
     /* محور زمان چپ‌به‌راست (مثل بقیهٔ نمودارهای زمانی سایت) */

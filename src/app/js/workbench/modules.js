@@ -5,7 +5,7 @@
      «ثبت» اینجا باز می‌شود؛ زبانهٔ «ثبت» برای ثبت سریع سر جایش است. */
   const WS_MODS = [
     {k:'tasks', t:'فعالیت‌ها', s:'کارهای ابلاغ‌شده، مسئول، موعد و پیشرفت', ok:() => { try{ return can('tab.tasks'); }catch(e){ return true; } },
-      hint:() => { const e = document.getElementById('tkwTasksSub'); const t = e ? e.textContent.trim() : ''; return /[0-9۰-۹]/.test(t) ? t : ''; }},
+      hint:() => { const n = akOpenN(); return n ? toFa(n) + ' باز' : ''; }},
     {k:'crew', t:'گزارش روزانه', s:'نفرات، کار انجام‌شده، ماشین‌آلات و موانع هر پیمانکار', ok:() => can('write.daily'),
       go:() => { switchTab('write'); try{ window.wpickSetMode('crew'); }catch(e){} try{ window.scrollTo({top:0}); }catch(e){} }},
     {k:'wrk', t:'حضور کارگران', s:'حضور و غیاب، اضافه‌کاری، جریمه و جابه‌جایی مصالح', area:'wrkArea', ok:() => can('write.crew')},
@@ -413,7 +413,7 @@
     const me0 = nameKey(activeUserName());
     try{
       if(k === 'apv'){ const n = window.apvCount ? window.apvCount() : 0; return n ? {t: toFa(n) + ' مورد منتظر شما', n, hot:true} : {t: 'چیزی منتظر شما نیست', ok:true}; }
-      if(k === 'tasks'){ const e = document.getElementById('tkwTasksSub'); const t = e ? e.textContent.trim() : ''; return /[0-9۰-۹]/.test(t) ? {t} : null; }
+      if(k === 'tasks'){ const n = akOpenN(); return n ? {t: toFa(n) + ' باز'} : null; }
       if(k === 'crew'){
         const dF = normDate(dateInput.value) || yesterdayShamsi(), D = homeDays[dF]; if(!D) return null;
         const st = homeDayStats(D), mine = st.sub.has(nameKey(activeUserName()));

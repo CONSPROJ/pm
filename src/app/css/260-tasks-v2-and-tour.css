@@ -72,7 +72,7 @@
   #panelTasks .eng.foldable:not(.open):hover{transform:translateY(-2px);box-shadow:var(--sh-7);}
   #panelTasks .eng.foldable > .eng-head .ava{width:38px;height:38px;font-size:var(--fs-12-5);
     box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--sky) 45%, transparent);}
-  #panelTasks .eng-prog{width:92px !important;height:6px !important;}
+  
 
   /* ---- کارت فعالیت فشرده‌تر: ردیف‌های کنار هم به جای زیر هم ---- */
   #panelTasks #taskView .line.has-age{
@@ -391,96 +391,76 @@
   }
 
   /* ================= لیست فعالیت: نمای فهرستی ================= */
-  .tk-viewbar{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 12px;}
-  .tk-seg .avs{display:inline-flex;align-items:center;gap:6px;}
-  .tk-seg .avs svg{width:15px;height:15px;}
-  .tfr-item{
-    --st:var(--muted);
-    position:relative;margin:0 0 6px;border-radius:var(--r-14);background:var(--surface);
-    border:1px solid var(--line);overflow:hidden;
-    transition:border-color .2s, box-shadow .25s, transform .2s var(--ez);
-  }
-  .tfr-item.st-done{--st:var(--ok);} .tfr-item.st-doing{--st:var(--sky);}
-  .tfr-item.st-todo{--st:color-mix(in srgb, var(--alert) 75%, var(--warn));}
-  .tfr-item::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:0 var(--r-4) var(--r-4) 0;background:var(--st);opacity:.85;}
-  .tfr-item:hover{border-color:color-mix(in srgb, var(--st) 35%, var(--line));box-shadow:var(--sh-5);}
-  .tfr-item.open{border-color:color-mix(in srgb, var(--st) 45%, var(--line));box-shadow:var(--sh-8);}
+  
+  
+  
+  
+   
+  
+  
+  
+  
   .tfr{
     display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 14px 8px 12px;cursor:pointer;
     -webkit-tap-highlight-color:transparent;outline:none;
   }
   .tfr:focus-visible{box-shadow:inset 0 0 0 2px var(--sky);border-radius:var(--r-14);}
-  .tfr-mark{
-    flex:0 0 22px;width:22px;height:22px;border-radius:var(--r-8);display:inline-flex;align-items:center;justify-content:center;
-    border:2px solid color-mix(in srgb, var(--st) 55%, var(--line));color:#fff;
-  }
-  .tfr-item.st-doing .tfr-mark{border-style:solid;background:conic-gradient(var(--st) 0 50%, transparent 0);border-color:var(--st);}
-  .tfr-item.st-done .tfr-mark{background:var(--st);border-color:var(--st);}
-  .tfr-mark svg{width:13px;height:13px;}
-  .tfr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .tfr-main b{font-size:var(--fs-12-5);font-weight:700;color:var(--ink);line-height:1.55;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .tfr-item.st-done .tfr-main b{color:var(--muted);}
-  .tfr-main small{display:flex;align-items:center;gap:6px;font-size:var(--fs-10-5);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .tfr-main small i{width:3px;height:3px;border-radius:var(--r-10);background:currentColor;opacity:.6;flex:0 0 3px;}
-  .tfr-hot{flex:0 0 20px;width:20px;height:20px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;
-    font-size:var(--fs-11);font-weight:800;color:#fff;background:var(--alert);box-shadow:0 0 0 3px color-mix(in srgb, var(--alert) 18%, transparent);}
-  .tfr-wait{flex:0 0 auto;font-size:var(--fs-10);font-weight:700;padding:3px 8px;border-radius:var(--r-pill);background:var(--warn-soft, #fbeedd);color:var(--warn);}
-  .tfr-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:var(--r-pill);
-    font-size:var(--fs-10-5);font-weight:700;color:var(--st);background:color-mix(in srgb, var(--st) 12%, var(--surface));}
-  .tfr-chip.done{--st:var(--ok);} .tfr-chip.doing{--st:var(--sky);} .tfr-chip.todo{--st:var(--alert);} .tfr-chip.none{--st:var(--muted);}
-  .tfr-chip i{width:6px;height:6px;border-radius:var(--r-10);background:currentColor;}
-  .tfr-due{flex:0 0 88px;text-align:end;font-size:var(--fs-11);font-weight:700;color:var(--muted);white-space:nowrap;}
-  .tfr-due.ok{color:var(--ok);} .tfr-due.warn{color:var(--warn);} .tfr-due.bad{color:var(--alert);} .tfr-due.mute{font-weight:500;}
-  .tfr-ar{flex:0 0 28px;width:28px;height:28px;border-radius:var(--r-10);display:inline-flex;align-items:center;justify-content:center;
-    color:var(--muted);background:var(--field);transition:transform .3s var(--ez-pop), background .2s;}
-  .tfr-ar svg{width:15px;height:15px;}
-  .tfr-item.crd .tfr-ar{transform:rotate(90deg);} [dir="ltr"] .tfr-item.crd .tfr-ar{transform:rotate(-90deg);}
-  .tfr-item.open .tfr-ar{transform:rotate(180deg);background:color-mix(in srgb, var(--st) 14%, var(--field));color:var(--st);}
-  .tfr-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ez);}
-  .tfr-body > *{min-height:0;overflow:hidden;}
-  .tfr-item.open .tfr-body{grid-template-rows:1fr;}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+     
+  
+  
+     
+  
+  
+   
+  
+  
+  
+  
   /* کارت کامل داخل سطر باز: بدون قاب دوم */
-  #panelTasks #taskView .tfr-in > .line{
-    margin:0 !important;border:0 !important;border-top:1px dashed var(--line) !important;border-radius:0 !important;
-    box-shadow:none !important;background:transparent !important;transform:none !important;animation:none !important;
-    display:flex !important;flex-wrap:wrap;align-items:center;gap:10px 12px;
-    padding:14px 16px 12px !important;
-  }
-  #panelTasks #taskView .tfr-in > .line::before{display:none;}
-  #panelTasks #taskView .tfr-in > .line > .top > b{display:none;}
-  .tfr-item.open .tfr-in > .line{animation:foldIn var(--d2) both !important;}
+  
+  
+  
+  
   @media(max-width:640px){
     .tfr{gap:8px;padding:8px 10px;min-height:58px;flex-wrap:wrap;row-gap:4px;}
-    .tfr-main{flex:1 1 calc(100% - 80px);order:0;}
-    .tfr-mark{order:-1;}
-    .tfr-ar{order:1;}
-    .tfr-hot, .tfr-wait, .tfr-chip, .tfr-due{order:2;}
-    .tfr-chip{margin-inline-start:30px;height:22px;}
-    .tfr-due{flex:1 1 auto;text-align:end;}
-    .tfr-main b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+    
+    
+    
+    
+    
+    
+    
   }
 
   /* پنل باز یک سطر: چیدمان جمع‌وجور، بدون تکرار عنوان و دایرهٔ موعد */
-  #panelTasks #taskView .tfr-in > .line > *{margin:0 !important;grid-column:auto !important;}
-  #panelTasks #taskView .tfr-in > .line > .line-rail{display:none !important;}
-  #panelTasks #taskView .tfr-in > .line > .task-meta{order:-2;flex:1 1 100%;}
-  #panelTasks #taskView .tfr-in > .line > .top{min-height:0 !important;margin-bottom:8px !important; order:-1;flex:0 0 auto;padding:0 !important;}
-  #panelTasks #taskView .tfr-in > .line > .top::before{content:"وضعیت";font-size:var(--fs-11);color:var(--muted);font-weight:600;margin-inline-end:2px;}
-  #panelTasks #taskView .tfr-in > .line > .top .nudge-flag{display:none;}
-  #panelTasks #taskView .tfr-in > .line > .task-wait{order:0;flex:0 0 auto;}
   
   
-  #panelTasks #taskView .tfr-in > .line > .st-btns{order:3;flex:0 0 auto;}
-  #panelTasks #taskView .tfr-in > .line > .task-blk-txt{order:4;flex:1 1 100%;}
-  #panelTasks #taskView .tfr-in > .line > .cm-bar{order:5;flex:1 1 100%;padding-top:10px !important;}
-  #panelTasks #taskView .tfr-in > .line > .cm-panel{order:6;flex:1 1 100%;}
-  #panelTasks #taskView .tfr-in > .line > :not(.top):not(.task-meta):not(.task-wait):not(.task-times):not(.blk-wrap):not(.st-btns):not(.task-blk-txt):not(.cm-bar):not(.cm-panel):not(.line-rail){order:4;flex:1 1 100%;}
-  .tfr-in{background:linear-gradient(color-mix(in srgb, var(--st) 4%, var(--surface)), var(--surface));}
-  @media(max-width:640px){
-    #panelTasks #taskView .tfr-in > .line{padding:12px !important;gap:8px 10px;}
-    
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   /* ================= فرم گزارش پیمانکاران v2 ================= */
   /* خلاصهٔ بالای فرم */

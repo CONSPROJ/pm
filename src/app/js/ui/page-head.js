@@ -12,7 +12,7 @@
       + '<button type="button" class="hub-ib hub-bk" ' + o.back[0] + ' title="' + hubTx(o.back[1]) + '" aria-label="بازگشت به ' + hubTx(o.back[1]) + '">' + icon('caret-right') + '</button>'
       + '<span class="hub-ic">' + o.ic + '</span>' + phdName(o)
       + '<span class="hub-sp"></span>' + (o.mid || '') + '<span class="hub-a">' + (o.star ? window.starBtn(o.star[0], o.star[1], 'hub-ib hub-sst') : '') + (o.acts || '') + '</span></header></section>'; }
-  const pgFam = k => { const F = wsFam(k); return F.length ? '<nav class="hub-sg" aria-label="بخش‌های همین خانواده">' + F.map(y => '<button type="button" data-wsfam="' + y.k + '" class="' + (y.k === k ? 'on' : '') + '"' + (y.k === k ? ' aria-current="page"' : '') + '>' + hubTx(y.t) + '</button>').join('') + '</nav>' : ''; };
+  const pgFam = k => { if(k === 'tasks') return tkWinSg(); const F = wsFam(k); return F.length ? '<nav class="hub-sg" aria-label="بخش‌های همین خانواده">' + F.map(y => '<button type="button" data-wsfam="' + y.k + '" class="' + (y.k === k ? 'on' : '') + '"' + (y.k === k ? ' aria-current="page"' : '') + '>' + hubTx(y.t) + '</button>').join('') + '</nav>' : ''; };
   const pgInfo = (k, x) => { const g = WS_GRP.find(y => y.k === (WS_GOF[k] || 'etc')), h = hmtSf(() => wsHint(k), null); return {g: g ? g.t : 'میز کار', t: x.t, s: x.s, live: h && h.t ? {t: h.t, c: h.hot ? 'h' : h.ok ? 'ok' : ''} : null}; };
   const pgIb = (at, t, ic) => '<button type="button" class="hub-ib" ' + at + ' title="' + hubTx(t) + '" aria-label="' + hubTx(t) + '">' + icon(ic) + '</button>';
   /* یک بخش میز کار با کلیدش: نام، دسته، توضیح و وضعیت از خود فهرست بخش‌ها */
@@ -22,8 +22,8 @@
       mid: pgFam(k),
       acts: '<button type="button" class="hub-ib" data-xlhub="' + esc(k) + '" title="دانلود و ورود با اکسل (با راهنما)" aria-label="اکسل">' + icon('file-xls') + '</button>' + (n ? phdGo(n[0], n[1]) : '')}); }
   /* دکمهٔ اصلی هر بخش؛ رایانه نوشته دارد، گوشی فقط «+» */
-  const pgNew = (k, m) => { const ad = k === 'tasks' || m ? null : wsAddOf(k), R = m && m.id === 'regM' ? REGS[k] : null;
-    return ad ? ['data-ws-add="' + esc(k) + '"', ad.t] : k === 'ctr' && can('ctr.contact') ? ['data-cdxnew="1"', 'پروندهٔ تازه'] : R && R.headNew ? R.headNew() : R && R.canNew() ? ['data-rgnew="1"', 'ثبت ' + REG_FLOW[k].one] : m && m.id === 'chatModal' ? ['data-umtab="new"', 'ارسال تازه'] : null; };
+  const pgNew = (k, m) => { const ad = m ? null : wsAddOf(k), R = m && m.id === 'regM' ? REGS[k] : null;
+    return k === 'tasks' ? (canAddTask() ? ['data-tkadd="1"', 'فعالیت تازه'] : null) : ad ? ['data-ws-add="' + esc(k) + '"', ad.t] : k === 'ctr' && can('ctr.contact') ? ['data-cdxnew="1"', 'پروندهٔ تازه'] : R && R.headNew ? R.headNew() : R && R.canNew() ? ['data-rgnew="1"', 'ثبت ' + REG_FLOW[k].one] : m && m.id === 'chatModal' ? ['data-umtab="new"', 'ارسال تازه'] : null; };
   /* گوشی: یک نوار برای همهٔ بخش‌ها، چه صفحهٔ خود میز کار چه پنجرهٔ تمام‌صفحه؛ رنگ از پالت و عکس کارگاه زیر آن (css/705-sections.css) */
   const pgmName = (k, x) => { const i = pgInfo(k, x); return '<span class="pgm-ic pg-nw">' + (x.ic ? x.ic() : '') + '</span><span class="pgm-t pg-nw"><small>' + hubTx(i.g) + '</small><b title="' + hubTx(i.t) + '">' + hubTx(i.t) + '</b></span>'; };
   const pgmActs = (k, n, xl) => '<span class="pgm-a pg-nw">' + window.starBtn('w', k, 'pgm-b') + (xl ? '<button type="button" class="ws-bxl" data-xlhub="' + esc(k) + '" title="دانلود و ورود با اکسل (با راهنما)">' + icon('file-xls') + '<span>اکسل</span></button>' : '') + (n ? '<button type="button" class="pgm-n" ' + n[0] + ' title="' + hubTx(n[1]) + '" aria-label="' + hubTx(n[1]) + '">' + icon('plus') + '</button>' : '') + '</span>';

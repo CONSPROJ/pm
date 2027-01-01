@@ -16,7 +16,7 @@
   /* نوشتن یک نما روی همین دستگاه */
   function vdPut(k, d){ admView = d.view; try{ localStorage.setItem(pjLs('admView'), d.view); }catch(e){} admGrpSet(k, d.grp); if(ADM_SUB_OPTS[k]) admSubSet(k, d.sub);
     ADM_SORT_K[k] = d.sort; try{ localStorage.setItem(pjLs('admSort3'), JSON.stringify(ADM_SORT_K)); }catch(e){} if(k === admCat) admSort = d.sort; }
-  function vdPutTasks(v){ if(v.view === 'list' || v.view === 'card'){ taskView = v.view; try{ localStorage.setItem(pjLs('taskView'), v.view); }catch(e){} document.querySelectorAll('[data-tkview]').forEach(x => x.classList.toggle('on', x.dataset.tkview === taskView)); }
+  function vdPutTasks(v){ if(akGrpOk(v.view)){ taskView = v.view; try{ localStorage.setItem(pjLs('taskView'), v.view); }catch(e){} }
     if(v.win != null) try{ localStorage.setItem('tkWin', String(v.win)); }catch(e){} if(v.gt && typeof v.gt === 'object'){ ['src', 'zoom', 'grp', 'view'].forEach(x => { if(v.gt[x] != null) gt[x] = v.gt[x]; }); gtSave(); } }
   /* با هر بار آمدن فهرست‌ها از سرور: ذخیره‌ای که این دستگاه هنوز ندیده اعمال می‌شود */
   function vdLoad(lists){ const N = {}; ((lists && lists[VD_KIND]) || []).forEach(x => { const h = vdPj() + '/', m = String(x).startsWith(h) && /^([a-z]+)¦(\{.*\})$/s.exec(String(x).slice(h.length)); if(!m || !(m[1] === 'tasks' || ADM_GRP_OPTS[m[1]])) return;

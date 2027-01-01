@@ -78,7 +78,7 @@
       center(bar, false);
     }
     /* زبانه‌های بخش درون پنجره‌ها و صفحه‌ها: نوع «بسته» — خط زیر خود نوار، زبانهٔ فعال به سطح زیر می‌چسبد */
-    const SEL2 = '#panelTasks > #tkTiles, .cr-tabs, .hr-tabs, .um-tabs, .pf-tabs, .org-tabs, .rla-tabs, .pc2-tabs, .arc-tabs, .lf-tabs, .tms-tabs, .dq-tabs, .rx-tabs, .nr-tabs';
+    const SEL2 = '.cr-tabs, .hr-tabs, .um-tabs, .pf-tabs, .org-tabs, .rla-tabs, .pc2-tabs, .arc-tabs, .lf-tabs, .tms-tabs, .dq-tabs, .rx-tabs, .nr-tabs';
     function mark2(bar){
       const n = Array.from(bar.children).filter(c => (c.tagName === 'BUTTON' || c.tagName === 'A') && !c.hidden).length;
       /* یک زبانهٔ تنها چیزی را عوض نمی‌کند: نوارش پنهان می‌شود */

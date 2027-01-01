@@ -1,0 +1,58 @@
+/* ====== فعالیت‌ها: فهرست یکدست، با کلیک واقعی ======
+   node acts.js URL — رایانه و گوشی، روی سرور ساختگی (mocksrvPersist.js).
+   زبانه‌ها و شمارشان، محدود کردن به یک مسئول/پیمانکار/طبقه، دسته‌بندی، جست‌وجو (با کارهای تمام‌شده)، فیلتر وضعیت، کارت، عوض کردن وضعیت تا رسیدن به سرور،
+   کلید فهرست/تقویم/برنامه، دکمهٔ «فعالیت تازه»، دسترسی «کار مدیر»، بازشدن ردیف خرید، نمایش ادامه. */
+const {chromium, devices} = require('playwright'), M = require('./mocksrvPersist.js'), A = 'آقای کاوه رستمی', URL_ = process.argv[2] || 'http://localhost:8765/index.html';
+(async () => {
+  const b = await chromium.launch(); let n = 0, bad = 0;
+  await Promise.all([false, true].map(async mob => {
+    const dev = mob ? 'گوشی' : 'رایانه', ok = (t, v, x) => { n++; if(!v){ bad++; console.log('✗ ' + dev + '، ' + t + (x === undefined ? '' : ' ' + JSON.stringify(x).slice(0, 200))); } };
+    const c = await b.newContext(mob ? {...devices['iPhone 13']} : {viewport: {width: 1440, height: 900}}), p = await c.newPage(); p.setDefaultTimeout(9000);
+    p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); p.on('dialog', d => { ok('پنجرهٔ خام مرورگر', false); d.dismiss(); }); await M.install(p);
+    await p.addInitScript(w => { localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; }, A);
+    await p.goto(URL_); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot') && (adminAll || []).length, null, {timeout: 25000});
+    const ev = (f, a) => p.evaluate(f, a), until = async (f, a) => { for(let i = 0; i < 80; i++){ if(await p.evaluate(f, a).catch(() => 0)) return true; await p.waitForTimeout(100); } return false; }, V = '#taskView ';
+    await ev(() => { switchTab('tasks'); wsSet('tasks'); }); ok('فهرست آمد', await until(() => document.querySelectorAll('.ak-i').length > 20)); await p.waitForTimeout(600);
+    const count = () => ev(() => akRows.size), tab = async k => { await p.click(V + '[data-aktab="' + k + '"]'); await p.waitForTimeout(120); };
+    /* زبانه‌ها: شمار هر زبانه با ردیف‌هایش یکی است و هیچ کاری دوبار نمی‌آید */
+    ok('همهٔ کارهای باز شمرده شد', await ev(() => { const t = +toEn(document.querySelector('[data-aktab=""] em').textContent); return t === tasksAll.filter(r => !akDone(r)).length && t === akOpenN(); }));
+    ok('هر ردیف یک کلید یکتا', await ev(() => { const L = [...document.querySelectorAll('.ak-i')].map(x => x.dataset.ak); return new Set(L).size === L.length && L.length === 80; }));
+    await p.click('.ak-more'); ok('نمایش ادامه', await until(() => document.querySelectorAll('.ak-i').length === 160));
+    await tab('late'); ok('گذشته از موعد', await ev(() => [...akRows.values()].length > 0 && [...akRows.values()].every(r => akInfo(r).late) && +toEn(document.querySelector('[data-aktab="late"] em').textContent) === tasksAll.filter(r => akInfo(r).late).length));
+    await tab('wk'); ok('این هفته', await ev(() => [...akRows.values()].every(r => { const d = -daysSince(pick(r, T.due)); return d >= 0 && d <= 7; })));
+    await tab('d'); ok('تمام‌شده', await ev(() => akRows.size > 0 && [...akRows.values()].every(r => taskStatus(r).cls === 'done')));
+    await tab('b'); ok('مانع‌دار', await ev(() => [...akRows.values()].every(r => akBlk(r)) && (akRows.size > 0 || !!document.querySelector('#taskInner .rv-e')))); await tab('');
+    /* ستون کناری */
+    if(!mob){ for(const s of ['own', 'ctr', 'flr']){ await p.click('[data-akside="' + s + '"]'); const w = p.locator('#akSide .ak-w').nth(1), k = await w.getAttribute('data-akwho'); await w.click(); ok('محدود به یک ' + s, await until(([s, k]) => AK.sel && akRows.size > 0 && [...akRows.values()].every(r => akHas({r}, s, k)) && document.getElementById('akSel').textContent.includes(toFa(k)), [s, k]), k); await p.click('[data-akclr]'); ok('برداشتن محدودیت ' + s, await until(() => !AK.sel && document.getElementById('akSel').hidden)); }
+    } else ok('ستون کناری در گوشی نیست', !(await p.isVisible('#akSide')));
+    /* دسته‌بندی */
+    for(const g of ['own', 'ctr', 'flr', 'due']){
+      if(mob){ await p.click('#tkViewBar .cb-more'); await p.click('.cb-pop.in .cb-it:has-text("دسته‌بندی")'); await p.click('.cb-pop:has([role=menuitemradio]) .cb-it:nth-of-type(' + (1 + ['due', 'own', 'ctr', 'flr'].indexOf(g)) + ')'); await p.waitForTimeout(400); }
+      else await ev(g => { const s = document.getElementById('akGrp'); s.value = g; s.dispatchEvent(new Event('change', {bubbles: true})); }, g);
+      ok('دسته‌بندی ' + g, await until(g => taskView === g && localStorage.getItem(pjLs('taskView')) === g && (g === 'due' || [...document.querySelectorAll('.ak-g')].every(s => [...s.querySelectorAll('.ak-i')].every(i => AK_KEY[g]({r: akRows.get(i.dataset.ak)})[0] === s.dataset.akg))), g)); }
+    /* جست‌وجو: کار تمام‌شده هم پیدا می‌شود */
+    const dn = await ev(() => { const r = tasksAll.find(x => !x.__adm && akDone(x)); setCell(r, T.title[0], 'کار پیدا شدنی'); return String(pick(r, T.id)); });
+    await p.fill('#taskSearch .sd-in', 'کار پیدا شدنی'); ok('جست‌وجوی کار تمام‌شده', await until(id => akRows.size === 1 && [...akRows.values()].some(r => String(pick(r, T.id)) === id), dn), await count()); await p.fill('#taskSearch .sd-in', 'هیچ‌وقت‌نیست'); ok('پیام خالی', await until(() => /موردی پیدا نشد/.test(document.getElementById('taskInner').textContent))); await p.fill('#taskSearch .sd-in', ''); ok('پاک شدن جست‌وجو', await until(() => akRows.size >= 80));
+    /* فیلتر وضعیت و زبانه با هم نمی‌جنگند */
+    await ev(() => { const s = document.getElementById('fTaskStatus'); s.value = 'done'; s.dispatchEvent(new Event('change', {bubbles: true})); }); ok('فیلتر انجام‌شده، زبانهٔ تمام‌شده', await until(() => document.querySelector('[data-aktab="d"]').classList.contains('on') && akRows.size > 0)); await tab(''); ok('زبانهٔ باز، فیلتر برداشته شد', await until(() => !document.getElementById('fTaskStatus').value && [...akRows.values()].every(r => !akDone(r))));
+    /* کارت (فقط کارهای کارگاه، نه سندها) */
+    await ev(() => { const s = document.getElementById('fTaskSrc'); s.value = 'task'; s.dispatchEvent(new Event('change', {bubbles: true})); }); ok('فیلتر منبع', await until(() => akRows.size > 0 && [...akRows.values()].every(r => !r.__adm)));
+    const row = await ev(() => [...document.querySelectorAll('.ak-i')].find(x => { const r = akRows.get(x.dataset.ak); return !r.__adm && taskStatus(r).cls === 'doing'; }).dataset.ak); const R = '.ak-i[data-ak="' + row + '"] ';
+    await p.click(R + '.ak-tt'); ok('کارت همان کار', await until(k => { const m = document.getElementById('ctProfModal'); return m && 't:' + m.dataset.ctname === k; }, row)); await p.click('#ctProfModal [data-ctx]'); await until(() => !document.getElementById('ctProfModal'));
+    /* وضعیت: منو، نوار ثبت، رسیدن به سرور */
+    await p.click(R + '.st-btn'); await p.waitForSelector('.cb-pop.in .ak-it.todo'); ok('وضعیت فعلی در منو', await ev(() => document.querySelector('.cb-pop.in .ak-it.on').dataset.st === 'doing')); await p.click('.cb-pop.in .ak-it.todo'); ok('نشان همان ردیف عوض شد', await until(k => /انجام نشده/.test(document.querySelector('.ak-i[data-ak="' + k + '"] .st').textContent), row)); ok('ردیف سر جایش ماند و کارت باز نشد', await p.isVisible(R) && !(await p.$('#ctProfModal')));
+    await p.click('#akPend #cancelTasks'); ok('انصراف', await until(k => !document.querySelector('#akPend .pending-bar') && /در حال اجرا/.test((document.querySelector('.ak-i[data-ak="' + k + '"] .st') || {}).textContent), row)); await p.waitForTimeout(500);
+    await p.click(R + '.st-btn'); await p.click('.cb-pop.in .ak-it.done'); await p.click('#akPend #saveTasks'); ok('ثبت شد و از فهرست باز رفت', await until(k => !document.querySelector('.ak-i[data-ak="' + k + '"]') && taskStatus(tasksAll.find(r => 't:' + pick(r, T.id) === k)).cls === 'done', row)); await ev(() => document.querySelectorAll('.dlg.open, #dlgBg, .modal-bg:not([hidden])').forEach(m => { const x = m.querySelector('button'); if(x) x.click(); })); await p.waitForTimeout(300);
+    await ev(() => { const s = document.getElementById('fTaskSrc'); s.value = ''; s.dispatchEvent(new Event('change', {bubbles: true})); });
+    /* منتظر تأیید و خرید */
+    await ev(() => { const r = tasksAll.find(x => !x.__adm && !akDone(x)); window.__g = r; setCell(r, 'طرف عملیات', GENERAL_SIDE); Object.assign(r, tkStVals(r, 'done')); r['تأیید شده'] = false; AK.tab = ''; applyTaskFilters(); });
+    ok('زبانهٔ منتظر تأیید با دکمهٔ تأیید', await until(() => document.querySelector('[data-aktab="w"]'))); await tab('w'); ok('دکمهٔ تأیید در ردیف', await ev(() => canApprove() === !!document.querySelector('.ak-ok'))); await tab('');
+    await ev(() => { const it = {d: 'میلگرد ۱۶', q: 12, u: 'تن', st: 'درخواست', h: []}; tasksAll = tasksAll.concat([{'عنوان فعالیت': 'خرید میلگرد', 'مسئول 1': 'کارفرما', 'طرف عملیات': 'تدارکات', 'در حال اجرا': 1, 'موعد اتمام': normDate(faAddDays(todayShamsi(), -400)), __adm: true, __admKind: 'prc', __admId: 'PR-1', __prc: {code: 'PR-1', items: [it]}}]); applyTaskFilters(); });
+    await p.click('.ak-i[data-ak="prc:PR-1"] .ak-tt'); ok('ردیف خرید همان‌جا باز شد', await until(() => /میلگرد ۱۶/.test((document.querySelector('.ak-i[data-ak="prc:PR-1"] .ak-in') || {}).textContent))); await p.click('.ak-i[data-ak="prc:PR-1"] .ak-tt'); ok('و بسته شد', await until(() => !document.querySelector('.ak-i[data-ak="prc:PR-1"] .ak-in')));
+    /* کار مدیری که این کاربر اجازهٔ دیدنش را ندارد */
+    ok('کار پنهان مدیر', await ev(() => { const ca = can, cu = canUser, ad = activeUserName, me = nameKey(ad()), r = tasksAll.find(x => x.__adm && akTxt(x, T.m1) && nameKey(akTxt(x, T.m1)) !== me && !akTxt(x, T.m2) && !isAdminName(akTxt(x, T.m1))), w = r && akTxt(r, T.m1); if(!r) return false; activeUserName = () => 'کاربر دیگر'; can = (k, l) => k === 'task.seeMgr' ? false : ca(k, l); canUser = (n, k) => k === 'home.mgr' ? n === w : cu(n, k); const hid = !akMay(r); can = ca; canUser = cu; activeUserName = ad; return hid && akMay(r); }));
+    /* کلید سه نما و دکمهٔ اصلی */
+    const W = '#wsBar button[data-tkw="'; for(const [k, s] of [['cal', '#taskCal'], ['gantt', '#taskGantt'], ['tasks', '#taskView']]){ await p.click(W + k + '"]'); ok('نمای ' + k, await until(([k, s]) => getComputedStyle(document.querySelector(s)).display !== 'none' && ['#taskCal', '#taskGantt', '#taskView'].filter(x => getComputedStyle(document.querySelector(x)).display !== 'none').length === 1 && document.querySelector('#wsBar button[data-tkw="' + k + '"]').classList.contains('on') && localStorage.getItem('tkWin') === k, [k, s])); }
+    await p.click('#wsBar [data-tkadd]'); ok('فعالیت تازه', await until(() => { const m = [...document.querySelectorAll('.modal-bg, .frm')].some(x => x.getClientRects().length && /فعالیت/.test(x.textContent)); return m; }));
+    ok('صفحه پهن نشد', await ev(() => document.documentElement.scrollWidth - innerWidth) <= 1); await c.close(); }));
+  console.log('acts: ' + (n - bad) + ' قبول، ' + bad + ' خطا'); await b.close(); process.exit(bad ? 1 : 0); })().catch(e => { console.log('✗ ' + e.message.slice(0, 600)); process.exit(1); });

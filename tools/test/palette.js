@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
   const A = path.join(__dirname, '../../src/app/'), rd = f => fs.readFileSync(A + f, 'utf8');
-  const defs = [...rd('js/ui/palette.js').match(/PAL_DEFS = (\[\[.*?\]\]);/s)[1].matchAll(/\['([A-Z]?)', /g)].map(m => m[1]), themes = rd('css/006-themes.css'), bad = [];
+  const defs = [...rd('js/ui/palette.js').match(/PAL_DEFS = (\[\[.*?\]\]);/s)[1].matchAll(/\['([A-Z]*)', /g)].map(m => m[1]), themes = rd('css/006-themes.css'), bad = [];
   defs.forEach(k => { if(!themes.includes('[data-pal="' + (k || '0') + '"]{--ph0')) bad.push('پالت «' + k + '» در css/006-themes.css نیست'); });
   const hues = [...new Set([...rd('css/007-icons.css').matchAll(/--hs-([a-z]+):/g)].map(m => m[1]))];
   const css = ['005-palette', '006-themes', '007-icons'].map(f => rd('css/' + f + '.css')).join('\n') + '\nhtml{--surface:#fff;--ink:#16222c;} html[data-theme="dark"]{--surface:#151a21;--ink:#e8edf2;}';

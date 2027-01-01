@@ -59,6 +59,10 @@
     /* رشته‌های تکراری یا شبیه (برق/الکتریکال، املای دیگر) — تصمیم «جدا هستند» در قانون discNo */
     const discDup = discDupes();
     const nMatch = nNames + (nLoc || 0) + nSk + discDup.length;
+    /* رایانه و تبلت: نمای کلی صفحهٔ اصلی است و ستون بخش‌ها نیست؛ سربرگ و زبانه‌ها در party-hub.js */
+    const hub = !hmbMob() && boxes.every(b => b.id === 'wsCtd'); ctdState.tab = tab;
+    if(hub) FLH.D = {live, cnt, staff, nNames, nLoc, nSk, nDisc: discDup.length, nMatch, ed, adm};
+    if(hub && tab === 'ov'){ ctcSpHome(); boxes.forEach(b => hubPaint('files', b, flhHub(FLH.D))); flhSync(); return; }
     const IC = {ov: icon('squares-four'),
       list: icon('buildings'), staff: icon('users-three'),
       org: icon('tree-structure'),
@@ -71,7 +75,7 @@
       ['sp', 'فضاها و واحدها', '', spOk], ['match', 'تطبیق و اصلاح داده‌ها', nMatch, canMatch], ['xl', 'اکسل', '', 1]].filter(x => x[3]);
     /* زیربخش‌ها زیر یک ورودی (بی‌تکرار): قراردادها زیر «قراردادها و مالی»، تخصص‌ها زیر «رشته‌ها و تخصص‌ها» */
     const navOn = tab === 'ct' ? 'fin' : ['loc', 'disc', 'skill', 'db'].indexOf(tab) !== -1 ? 'match' : tab;
-    const subBar = (L) => '<div class="phb-sub" role="tablist">' + L.map(([k, t, attr]) => '<button type="button" role="tab" class="' + (k === tab ? 'on' : '') + '" ' + (attr || 'data-cdxtab="' + k + '"') + '>' + t + '</button>').join('') + '</div>';
+    const subBar = L => hub ? '' : '<div class="phb-sub" role="tablist">' + L.map(([k, t, attr]) => '<button type="button" role="tab" class="' + (k === tab ? 'on' : '') + '" ' + (attr || 'data-cdxtab="' + k + '"') + '>' + t + '</button>').join('') + '</div>';
     const TYC = (function(){ const c = window.ptyColors ? window.ptyColors() : {}; return {ctr: c.ctr || 'var(--hs-clay)', sup: c.sup || 'var(--hs-teal)', cons: c.cons || 'var(--hs-green)', emp: c.emp || 'var(--hs-gold)', own: c.own || 'var(--hs-violet)', staff: c.pm || 'var(--hs-blue)'}; })();
     const head = '<div class="phb-hd"><span class="ict l phb-hi">' + IC.list + '</span><span class="phb-ht"><b>مرکز پرونده‌ها و اطلاعات</b><small>مرجع همهٔ طرف‌ها، افراد، تیم‌ها، قراردادها و تطبیق نام‌ها؛ هر تغییر این‌جا همه‌جای سامانه اعمال می‌شود</small></span>'
       + '<span class="phb-ha"><button type="button" class="phb-b" data-ctdxl="out" title="دانلود اکسل همهٔ پرونده‌ها">' + IC.down + '<span>خروجی اکسل</span></button>'
@@ -133,7 +137,7 @@
       body = (phsOk() ? '<div class="phs"><div class="phs-sk"><i></i><i></i><i></i></div></div>' : '') + '<div class="phb-teams">' + teams.map(([co, M]) => { const k = tt(co), x = TT[k] || TT.cons;
           return '<div class="phb-team" style="--c:' + x[1] + '"><div class="phb-tmh"><b>' + esc(tl(co)) + '</b><i>' + x[0] + '</i><em>' + toFa(M.length) + ' نفر</em></div><div class="phb-tmm">'
             + M.slice(0, 8).map(u => '<span title="' + esc(u + ' — ' + (function(){ try{ return roleOf(u) || ''; }catch(e){ return ''; } })()) + '">' + (function(){ try{ return avatarHtml(u, 'sm', true); }catch(e){ return ''; } })() + '</span>').join('') + (M.length > 8 ? '<u>+' + toFa(M.length - 8) + '</u>' : '') + '</div></div>'; }).join('') + '</div>'
-        + (adm ? '<div class="phb-orgl"><span><b>ساختار تیم‌ها و سمت‌ها</b><small>واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد (مثل انبار) به کارفرما یا مدیریت پیمان</small></span><button type="button" class="phb-b" data-cdxtab="org">باز کردن ›</button></div>' : '')
+        + (adm && !hub ? '<div class="phb-orgl"><span><b>ساختار تیم‌ها و سمت‌ها</b><small>واحدهای هر تیم، سرپرست، کارشناس و اجرایی؛ انتقال واحد (مثل انبار) به کارفرما یا مدیریت پیمان</small></span><button type="button" class="phb-b" data-cdxtab="org">باز کردن ›</button></div>' : '')
         + '<div class="phb-sh"><b>پرسنل پروژه</b><small>' + (adm ? 'سمت و تیم هر نفر همین‌جا عوض می‌شود و همه‌جا اعمال می‌شود.' : 'سمت و تیم هر نفر') + '</small></div>'
         + ctdStaffHtml(staff, ctdState.q);
     }
@@ -142,9 +146,9 @@
       const L = live.filter(e => (e.inf.nc || e.inf.ns) && (!q || (e.canon + ' ' + ctrNamesOf(e.canon).join(' ')).indexOf(q) !== -1)).map(e => { let T = {}; try{ T = ctrDocsCalc(e.canon, ctrTagsOf(e.inf.c.ct)).tot || {}; }catch(er){} return {e, T}; })
         .sort((a, b) => (b.T.billed || 0) - (a.T.billed || 0));
       const sum = k => L.reduce((t, o) => t + (+o.T[k] || 0), 0);
-      body = finSub + '<div class="phb-fsum">' + [['مبلغ قراردادها', sum('amt')], ['جمع صورت وضعیت‌ها', sum('billed')], ['پرداخت‌شده', sum('paid')], ['مانده', sum('rest')]].map(([t, v], i) => '<div class="phb-fs s' + i + '"><small>' + t + '</small><b>' + money(v) + '</b></div>').join('') + '</div>'
+      body = finSub + sumBar([['amt', 'مبلغ قراردادها'], ['billed', 'جمع صورت وضعیت‌ها'], ['paid', 'پرداخت‌شده'], ['rest', 'مانده']].map(([k, t]) => [money(sum(k)), t]), {fig: 1})
         + '<div class="phb-tb"><label class="phb-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="جست‌وجوی طرف…" value="' + esc(String(ctdState.q || '')) + '" autocomplete="off"></label></div>'
-        + '<div class="phb-tbl fin"><div class="phb-th"><span>طرف</span><span>قرارداد</span><span>مبلغ قراردادها</span><span>صورت وضعیت</span><span>جمع صورت وضعیت</span><span>پرداخت‌شده</span><span>مانده</span><span>پیشرفت پرداخت</span></div>'
+        + '<div data-noava="1" class="phb-tbl fin"><div class="phb-th"><span>طرف</span><span>قرارداد</span><span>مبلغ قراردادها</span><span>صورت وضعیت</span><span>جمع صورت وضعیت</span><span>پرداخت‌شده</span><span>مانده</span><span>پیشرفت پرداخت</span></div>'
         + (L.length ? L.slice(0, ctdState.lim || 60).map(({e, T}) => { const pc = T.billed ? Math.min(100, Math.round((T.paid || 0) * 100 / T.billed)) : 0;
             return '<div class="phb-tr" data-cdxprof="' + esc(e.canon) + '" role="button" tabindex="0"><span class="phb-nm">' + ava(e.canon) + '<b>' + esc(e.canon) + '</b></span><span data-l="قرارداد">' + toFa(T.nc || e.inf.nc || 0) + '</span><span data-l="مبلغ قراردادها">' + money(T.amt) + '</span><span data-l="صورت وضعیت">' + toFa(T.ns || e.inf.ns || 0) + '</span><span data-l="جمع صورت وضعیت">' + money(T.billed) + '</span><span data-l="پرداخت‌شده">' + money(T.paid) + '</span><span data-l="مانده" class="' + (T.rest ? 'r' : '') + '">' + money(T.rest) + '</span><span data-l="پرداخت"><i class="phb-pb"><i style="width:' + pc + '%"></i></i><small>' + toFa(pc) + '٪</small></span></div>'; }).join('')
           : '<div class="phb-empty">طرفی با قرارداد یا صورت وضعیت پیدا نشد.</div>') + '</div>';
@@ -203,23 +207,23 @@
               + (ctdState.sel.size ? '<button type="button" class="mini" data-ctdselall="0">هیچ</button>' : '') + '<span></span>'
               + (ty === 'hid' ? '<button type="button" class="mini go" data-ctdbulk="back"' + (ctdState.sel.size ? '' : ' disabled') + '>بازگرداندن</button>'
                               : '<button type="button" class="mini danger" data-ctdbulk="del"' + (ctdState.sel.size ? '' : ' disabled') + '>حذف از پروژه</button>') + '<button type="button" class="mini" data-ctdsel="1">پایان</button></div>'; })() : '')
-        + '<div class="phb-tbl"><div class="phb-th"><span>طرف</span><span>نوع</span><span>رشته / تخصص</span><span>تماس</span><span>قرارداد / ص.و</span><span>پرونده</span><span></span></div>'
+        + '<div data-noava="1" class="phb-tbl"><div class="phb-th"><span>طرف</span><span>نوع</span><span>رشته / تخصص</span><span>تماس</span><span>قرارداد / ص.و</span><span>پرونده</span><span></span></div>'
         + (list.length ? list.slice(0, lim).map(row).join('')
           + (list.length > lim ? '<button type="button" class="phb-moreb" data-ctdmore="1">نمایش ' + toFa(Math.min(60, list.length - lim)) + ' پروندهٔ دیگر · از ' + toFa(list.length) + '</button>' : '')
           : '<div class="phb-empty">پرونده‌ای پیدا نشد.' + (ed && q ? ' <button type="button" class="phb-b pri" data-cdxnew="' + esc(q) + '">+ ثبت «' + esc(q) + '» به‌عنوان پروندهٔ تازه</button>' : '') + '</div>') + '</div>';
     }
-    const html = '<div class="phb">' + head + '<div class="phb-g">' + nav + '<div class="phb-m" data-phsec="' + tab + '">' + body + '</div></div></div>';
-    /* بخش «فضاها و واحدها» همان ماژول فضاهاست که داخل مرکز پرونده‌ها نشانده می‌شود؛ پیش از بازسازی به جای خودش برمی‌گردد */
-    const spA = document.getElementById('spArea');
-    if(spA){ if(!window.__spHome) window.__spHome = {p: spA.parentElement, n: spA.nextSibling};
-      if(spA.closest('.phb')){ try{ window.__spHome.p.insertBefore(spA, window.__spHome.n && window.__spHome.n.parentElement === window.__spHome.p ? window.__spHome.n : null); }catch(e){ window.__spHome.p.appendChild(spA); } spA.hidden = true; } }
-    boxes.forEach(b => uiPaint(b, html));
+    const main = '<div class="phb-m" data-phsec="' + tab + '">' + body + '</div>', html = '<div class="phb">' + (hub ? main : head + '<div class="phb-g">' + nav + main + '</div>') + '</div>';
+    const spA = ctcSpHome();
+    boxes.forEach(b => { b.classList.remove('hub-on'); uiPaint(b, html); }); if(hub) flhSync();
     if(tab === 'staff') boxes.forEach(b => { const h = b.querySelector('.phs'); if(h) phsFill(h); });
     if(tab === 'sp' && spA){ const hh = boxes[0].querySelector('.phb-sphost'); if(hh){ hh.appendChild(spA); spA.hidden = false; try{ spRender(); }catch(e){} } }
     /* گوشی: بخش باز در نوار لغزان دیده شود */
     try{ boxes.forEach(b => { const n = b.querySelector('.phb-n'), on = n && n.querySelector('button.on'); if(on && n.scrollWidth > n.clientWidth + 2){ const r = n.getBoundingClientRect(), o = on.getBoundingClientRect(); n.scrollLeft += (o.left + o.width / 2) - (r.left + r.width / 2); } }); }catch(e){}
     if(focusId) window.refocusQ(focusId);
   }
+  /* بخش «فضاها و واحدها» همان ماژول فضاهاست که داخل مرکز پرونده‌ها نشانده می‌شود؛ پیش از هر بازسازی به جای خودش برمی‌گردد */
+  function ctcSpHome(){ const a = document.getElementById('spArea'); if(!a) return null; if(!window.__spHome) window.__spHome = {p: a.parentElement, n: a.nextSibling};
+    if(a.closest('.phb')){ const H = window.__spHome; H.p.insertBefore(a, H.n && H.n.parentElement === H.p ? H.n : null); a.hidden = true; } return a; }
   /* پرش از نمای کلی به فهرست با فیلتر (نوع یا وضعیت پرونده) */
   document.addEventListener('click', e => {
     /* رشته‌های تکراری: یکی کردن (این بماند) یا «جدا هستند» */
@@ -237,12 +241,12 @@
     if(v === 'staff'){ ctdState.tab = 'staff'; }
     else if(v.indexOf('ty:') === 0){ ctdState.tab = 'list'; ctdState.ty = v.slice(3); ctdState.f = 'all'; }
     else if(v.indexOf('f:') === 0){ ctdState.tab = 'list'; ctdState.ty = ''; ctdState.f = v.slice(2); }
-    ctdState.lim = 60; ctcRepaint(); try{ const m = document.querySelector('.phb-m'); if(m) m.scrollIntoView({block: 'nearest'}); }catch(er){}
+    ctdState.lim = 60; ctcRepaint(); if(hmbMob()) try{ const m = document.querySelector('.phb-m'); if(m) m.scrollIntoView({block: 'nearest'}); }catch(er){}
   }, true);
   document.addEventListener('click', e => {
     const t = e.target;
-    if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .pgm) [data-cdxnew]')) return;
-    const tb = t.closest('[data-cdxtab]'); if(tb){ if(tb.closest('.phb-n') && ctdState.tab !== tb.dataset.cdxtab){ ctdState.ty = ''; ctdState.f = 'all'; ctdState.q = ''; ctdState.lim = 60; } ctdState.tab = tb.dataset.cdxtab; ctcRepaint(); return; }
+    if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .pgm) [data-cdxnew], #wsBar [data-cdxtab]')) return;
+    const tb = t.closest('[data-cdxtab]'); if(tb){ const k = tb.dataset.cdxtab; if(tb.closest('.phb-n, .hub') && ctdState.tab !== k){ flhGo(k); if(tb.closest('.hub')){ window.scrollTo({top: 0}); moIn(document.getElementById('wsCtd'), k === 'ov' ? 'back' : 'to'); } return; } ctdState.tab = k; ctcRepaint(); return; }
     const ty = t.closest('[data-cdxty]'); if(ty){ ctdState.ty = ty.dataset.cdxty; ctdState.lim = 60; ctcRepaint(); return; }
     const f = t.closest('[data-ctdf]'); if(f){ ctdState.tab = 'list'; ctdState.f = ctdState.f === f.dataset.ctdf ? 'all' : f.dataset.ctdf; ctdState.lim = 60; ctcRepaint(); return; }
     if(t.closest('[data-cdxsort]')){ ctdState.sort = ctdState.sort === 'az' ? '' : 'az'; ctcRepaint(); return; }

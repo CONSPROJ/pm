@@ -98,7 +98,7 @@
         const rvName = as.dataset.rvperson || '';
         if(rvName){
           let row0 = rowMap.get(id, k);
-          if(!row0){ try{ const tr = (profileState.calList || []).concat(Array.from(tfrCards.values())).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
+          if(!row0){ try{ const tr = (profileState.calList || []).concat(Array.from(akRows.values())).find(x => x && String(x.__admId) === String(id) && x.__admRow); row0 = tr && tr.__admRow; }catch(e){} }
           if(!row0){ showDialog('warn','دوباره امتحان کنید','اطلاعات این سند هنوز بار نشده است.'); return; }
           const cur = String(pick(row0,AD.rvDone) || '').split('|').map(x => x.trim()).filter(Boolean);
           const keep = cur.filter(x => nameKey(x) !== nameKey(rvName));
