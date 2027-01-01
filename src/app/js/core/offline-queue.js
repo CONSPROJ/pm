@@ -19,8 +19,8 @@
     const host = el => { for(const t of T){ const h = el.closest ? el.closest(t.sel) : null; if(h){ const k = t.key(h); if(k) return {h, k}; } } return null; };
     const save = (h, k) => { if(!h.isConnected) return; const L = F(h); if(L.length < 2) return; const S = sigOf(L), v = {};
       L.forEach((x, i) => { if(!dirty(x)) return; v[S[i]] = (x.type === 'checkbox' || x.type === 'radio') ? (x.checked ? 1 : 0) : x.value; });
-      put(k, Object.keys(v).length ? {v, t: Date.now()} : null); };
-    const tm = new WeakMap(), sent = new Map(), done = new WeakSet();   // sent: فرمی که همین حالا ثبت شد؛ پیش‌نویسش به فرم بعدی برنمی‌گردد
+      own.set(k, h); put(k, Object.keys(v).length ? {v, t: Date.now()} : null); };
+    const tm = new WeakMap(), sent = new Map(), done = new WeakSet(), own = new Map();   // own: پیش‌نویس فعلی مال کدام فرم است · sent: فرمی که همین حالا ثبت شد؛ پیش‌نویسش به فرم بعدی برنمی‌گردد
     window.fdDrop = h => { const r = h && host(h); if(r){ clearTimeout(tm.get(r.h)); put(r.k, null); } };
     document.addEventListener('input', e => { const r = host(e.target); if(!r || r.h.__fdRestoring) return; done.add(r.h); clearTimeout(tm.get(r.h)); tm.set(r.h, setTimeout(() => save(r.h, r.k), 400)); }, true);
     document.addEventListener('change', e => { const r = host(e.target); if(!r || r.h.__fdRestoring) return; clearTimeout(tm.get(r.h)); tm.set(r.h, setTimeout(() => save(r.h, r.k), 200)); }, true);
@@ -36,12 +36,14 @@
       const bar = document.createElement('div'); bar.className = 'fd-bar'; bar.innerHTML = '<span>پیش‌نویس بازگردانی شد · ' + toFa(n) + ' فیلد</span><button type="button" data-fdclr>پاک کردن</button>';
       bar.querySelector('[data-fdclr]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); put(k, null); L.forEach(x => { if(x.type === 'checkbox' || x.type === 'radio') x.checked = x.defaultChecked; else if(x.tagName === 'SELECT') x.value = selDef(x); else x.value = x.defaultValue; try{ x.dispatchEvent(new Event('input', {bubbles: true})); }catch(er){} }); bar.remove(); });
       const hb = h.querySelector(':scope > .frm-b') || h; hb.insertBefore(bar, hb.firstChild); })); };
-    let rq = 0; const soon = () => { if(!rq) rq = setTimeout(() => { rq = 0; try{ restore(); }catch(e){} }, 250); };
+    /* دو بار سر زده می‌شود: فرمی که پس از خواندن داده باز می‌شود بار اول هنوز روی صفحه نیست */
+    let rq = [0, 0]; const soon = () => { rq = [250, 1200].map((ms, i) => { clearTimeout(rq[i]); return setTimeout(() => { try{ restore(); }catch(e){} }, ms); }); };
     document.addEventListener('click', e => {
       soon();
       /* ثبت: اگر بعدش فرم خالی شد یا رفت، پیش‌نویس پاک شود */
       const b = e.target.closest && e.target.closest('[data-save], [data-rgsave], button.go, button[type=submit], .btn.pri'); if(!b) return; const r = host(b); if(!r) return; sent.set(r.k, Date.now());
-      const chk = () => { if(!r.h.isConnected || !r.h.getClientRects().length || !F(r.h).some(dirty)) put(r.k, null); };
+      /* فرم بعدی که در همین چند ثانیه شروع شده پیش‌نویس خودش را دارد؛ فقط پیش‌نویس همین فرم پاک می‌شود */
+      const chk = () => { if(own.has(r.k) && own.get(r.k) !== r.h) return; if(!r.h.isConnected || !r.h.getClientRects().length || !F(r.h).some(dirty)) put(r.k, null); };
       setTimeout(chk, 1800); setTimeout(chk, 5000); }, true);
     window.addEventListener('load', () => setTimeout(soon, 1500));
   })();
