@@ -81,7 +81,7 @@ function audit(){
   Array.from(document.querySelectorAll('#wsBar > .ws-fam')).filter(vis).forEach(() => add('R10', 'سوییچ هم‌خانواده بیرون از سربرگ'));
   if(innerWidth < 700) Array.from(document.querySelectorAll('.smy[data-ui="stats"]:not(.mix)')).filter(vis).forEach(e => { const hh = e.getBoundingClientRect().height; if(hh > 66) add('R10', 'نوار شاخص گوشی بلند ' + Math.round(hh) + 'px'); });
   /* R11 (۸۶۳، docs/FILTERS_UNIFY.md): کپسول فیلتر و «⋯» یکتا */
-  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .lv-tabs, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
+  const REG = '.fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .gx-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .org-fl, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
   Array.from(document.querySelectorAll(REG)).filter(vis).forEach(r => { if(r.dataset.ui !== 'chips') add('R11', 'ردیف فیلتر بی‌برچسب ' + String(r.className).split(' ')[0]); });
   const H0 = []; Array.from(document.querySelectorAll('[data-ui="chips"] > button')).filter(vis).forEach(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b);
     H0.push(Math.round(r.height)); if(parseFloat(c.borderTopLeftRadius) < r.height / 2 - 1) add('R11', 'کپسول نیمه‌گرد ' + norm(b.innerText).slice(0, 20));
@@ -95,7 +95,7 @@ function audit(){
   Array.from(document.querySelectorAll('.uf-btn')).filter(vis).forEach(u => { const p = u.parentElement; if(p.querySelectorAll(':scope > .uf-btn').length > 1) add('R12', 'دو دکمهٔ فیلتر در یک نوار');
     Array.from(p.querySelectorAll(':scope > .fdrawer:not(.sd2) > .fd-toggle')).filter(vis).forEach(() => add('R12', 'دکمهٔ فیلتر قدیمی کنار دکمهٔ یکتا')); });
   /* R14 (۸۶۶): فیلتر، نما و ⋯ هر نوار در یک گروه ابزار (.ut)؛ کاری که به ⋯ رفته (data-mx) دیده نشود؛ دو گروه هم‌ردیف کنار هم نباشد */
-  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .wmh-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
+  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .rvh-a, .pgm-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
   /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
   Array.from(document.querySelectorAll('.lr-r, #wsList .ws-mt, .hub-ro, .hub-sc .hub-l')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();

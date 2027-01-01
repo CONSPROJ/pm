@@ -408,7 +408,6 @@
     ws.home.forEach((ph, id) => { const el = document.getElementById(id); if(el && ph.parentNode && el.previousSibling !== ph) ph.parentNode.insertBefore(el, ph.nextSibling); });
   }
   const WS_CHEV = icon('caret-left');
-  const WS_BACK = icon('caret-right');
   /* عدد زندهٔ هر بخش: آنچه همین حالا منتظر است. hot یعنی کاری که اقدام می‌خواهد */
   function wsHint(k){
     const me0 = nameKey(activeUserName());

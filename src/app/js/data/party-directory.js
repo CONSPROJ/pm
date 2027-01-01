@@ -241,7 +241,7 @@
   }, true);
   document.addEventListener('click', e => {
     const t = e.target;
-    if(!t.closest || !t.closest('#ctDir, .ctd-host')) return;
+    if(!t.closest || !t.closest('#ctDir, .ctd-host, :is(.hub, .pgm) [data-cdxnew]')) return;
     const tb = t.closest('[data-cdxtab]'); if(tb){ if(tb.closest('.phb-n') && ctdState.tab !== tb.dataset.cdxtab){ ctdState.ty = ''; ctdState.f = 'all'; ctdState.q = ''; ctdState.lim = 60; } ctdState.tab = tb.dataset.cdxtab; ctcRepaint(); return; }
     const ty = t.closest('[data-cdxty]'); if(ty){ ctdState.ty = ty.dataset.cdxty; ctdState.lim = 60; ctcRepaint(); return; }
     const f = t.closest('[data-ctdf]'); if(f){ ctdState.tab = 'list'; ctdState.f = ctdState.f === f.dataset.ctdf ? 'all' : f.dataset.ctdf; ctdState.lim = 60; ctcRepaint(); return; }

@@ -146,7 +146,6 @@
     if(wide && (!hseState.sel || !shown.some(r => r.id === hseState.sel)) && shown.length) hseState.sel = shown[0].id;
     const sel = shown.find(r => r.id === hseState.sel) || null;
     const chip = (k, t, n, cls) => '<button type="button" class="' + (f === k ? 'on' : '') + (cls ? ' ' + cls : '') + (n === 0 && k !== 'all' ? ' is-zero' : '') + '" data-hsf="' + k + '">' + t + (n != null ? ' <em>' + toFa(n) + '</em>' : '') + '</button>';
-    const o = L.filter(hseActOpen), lt = o.filter(r => hseActLate(r)).length;
     /* ۸۶۱: قطعه‌های مشترک میز کار — نوار شاخص، نوار فرمان، ردیف فیلتر و پیام خالی مثل انبار و کنترل کیفیت */
     /* مشاهده‌های ایمنی روی نقشه جای خودشان می‌مانند؛ این‌جا فقط شمارش و راه رسیدن */
     const pins = wsCan('pln') ? fxC.get(FX_PIN) : [], nPin = (pins || []).filter(p => fxqT(p) === 'hse' && fxqSt(p) !== 'ok').length;
@@ -157,13 +156,13 @@
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>'
       +   '<div class="wh-tba">' + (nPin ? '<button type="button" class="mini" data-hspins="1" title="مشاهده‌های ایمنی باز روی نقشهٔ طبقات">روی نقشه <b>' + toFa(nPin) + '</b></button>' : '') + '<button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
-      + '<div class="arc-chips">' + chip('all', 'همه', L.length) + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
-      +   '<span class="hs2-sep"></span>' + chip('high', 'شدید', L.filter(r => r.sev === 'high').length) + chip('open', 'اقدام باز', o.length) + (lt ? chip('late', 'دیرکرد', lt, 'bad') : '') + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
+      + '<div class="arc-chips">' + chip('all', 'همهٔ انواع') + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
+      + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
       + (shown.length
         ? '<div class="hs2-main' + (sel ? ' has-sel' : '') + '"><div class="hs2-l"><div class="hs2-lh"><b>' + toFa(shown.length) + ' گزارش</b><small>جدیدترین بالا</small></div>'
           + shown.map(r => hseRowHtml(r, sel && r.id === sel.id) + (sel && r.id === sel.id ? '<div class="hs2-in">' + hseCardHtml(r) + '</div>' : '')).join('') + '</div>'
           + '<aside class="hs2-d">' + (sel ? hseCardHtml(sel) : '<div class="empty">یک گزارش را انتخاب کنید.</div>') + '</aside></div>'
-        : '<div class="arc-none"><b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
+        : secNone('hse') + '<b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
       + '</div>';
   }
   /* جریمهٔ کارگر از گزارش HSE: برگهٔ همان کارگر در حضور کارگران با دلیل آماده باز می‌شود؛ روز و تأیید از همان مسیر همیشگی جریمه */
@@ -282,9 +281,10 @@
     try{ await hseRender(); }catch(e){}
     if(r) setTimeout(() => { try{ const n = document.querySelector('#hseArea [data-hssel="' + CSS.escape(r.id) + '"]'); if(n) n.scrollIntoView({behavior: 'smooth', block: 'center'}); }catch(e){} }, 250);
   };
+  function hseTabs(){ const L = hseState.list, o = L.filter(hseActOpen), f = hseState.f;
+    secStrip('hseTabs', [['all', 'همه', L.length], ['open', 'اقدام باز', o.length, 'warn'], ['late', 'دیرکرد', o.filter(r => hseActLate(r)).length, 'bad'], ['high', 'شدید', L.filter(r => r.sev === 'high').length, 'bad']], 'hsf', ['open', 'late', 'high'].includes(f) ? f : 'all', ['hstab', 'گزارش تازه', hseState.tab === 'new']); }
   async function hseRender(){
     const host = document.getElementById('hseArea'), body = document.getElementById('hseBody'); if(!host || !body) return;
-    host.querySelectorAll('#hseTabs [data-hstab]').forEach(b => b.classList.toggle('on', b.dataset.hstab === hseState.tab));
     if(!hseState.t) body.innerHTML = '<div class="empty">در حال دریافت گزارش‌های ایمنی…</div>';
     await hseLoad();
     try{ if(typeof wrkLoadWorkers === 'function') wrkLoadWorkers().then(() => hseWrkList()); }catch(e){}
@@ -292,7 +292,7 @@
     const side = document.getElementById('hseSide');
     if(side){ const ym = toEn(todayShamsi()).slice(0, 7); const n = hseState.list.filter(r => r.type === 'inc' && toEn(String(r.date || '')).slice(0, 7) === ym).length;
       side.innerHTML = n ? '<b class="prc-hotlbl">' + toFa(n) + ' حادثه این ماه</b>' : 'بدون حادثه در این ماه'; }
-    uiView(body, hseState.tab === 'new' ? hseNewHtml() : hseListHtml());
+    hseTabs(); uiView(body, hseState.tab === 'new' ? hseNewHtml() : hseListHtml());
   }
 
   /* ====== گزارش ایمنی و HSE (بازه، پیمانکار، نوع) + اکسل و PDF ====== */
@@ -482,7 +482,7 @@
       hseRender(); return;
     }
     if(t.closest('[data-hsfine]')){ hseReadDraft(); const D = hseState.draft; D.fine = Object.assign({target:'پیمانکار'}, D.fine || {}, {on: !(D.fine && D.fine.on)}); hseRender(); return; }
-    const fc = t.closest('[data-hsf]'); if(fc){ hseState.f = fc.dataset.hsf; hseState.sel = ''; hseRender(); return; }
+    const fc = t.closest('[data-hsf]'); if(fc){ if(hseState.tab === 'new'){ hseReadDraft(); hseState.tab = 'list'; } hseState.f = fc.dataset.hsf; hseState.sel = ''; hseRender(); return; }
     const sl = t.closest('[data-hssel]'); if(sl){ const id = sl.dataset.hssel; hseState.sel = (hseState.sel === id && window.innerWidth < 1100) ? '' : id; hseRender();
       if(window.innerWidth < 1100 && hseState.sel) setTimeout(() => { const n = document.querySelector('#hseArea [data-hssel="' + CSS.escape(id) + '"]'); if(n) n.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 30); return; }
     const fw = t.closest('[data-hsfwrk]'); if(fw){ hseFineWrk(hseState.list.find(x => x.id === fw.dataset.hsfwrk)); return; }
@@ -552,8 +552,6 @@
   });
   async function prcRender(){
     const host = document.getElementById('prcArea'), body = document.getElementById('prcBody'); if(!host || !body) return; const at = prcRender.at = (prcRender.at || 0) + 1;
-    try{ segInit(document.getElementById('prcTabs'), '.kcap', el => el.classList.contains('on')); }catch(e){}
-    host.querySelectorAll('#prcTabs [data-prtab]').forEach(b => b.classList.toggle('on', b.dataset.prtab === prcState.tab));
     if(!prcState.t) body.innerHTML = '<div class="empty">در حال دریافت درخواست‌های خرید…</div>';
     await prcLoad(); if(at !== prcRender.at) return;   /* درخواست تازه‌تری در راه است؛ کشیدن دوباره خانهٔ در حال نوشتن را از دست می‌گرفت */
     try{ prListsEnsure(); }catch(e){}
@@ -561,7 +559,7 @@
     const hotAll = prcState.list.reduce((t, r) => t + r.items.filter(it => prHot(r, it)).length, 0);
     const side = document.getElementById('prcSide');
     if(side) side.innerHTML = toFa(openAll) + ' قلم باز' + (hotAll ? ' · <b class="prc-hotlbl">' + toFa(hotAll) + ' بحرانی</b>' : '');
-    uiView(body, prcState.tab === 'new' ? prNewHtml() : prListHtml());
+    prcTabs(); uiView(body, prcState.tab === 'new' ? prNewHtml() : prListHtml());
     try{ prHotCheck(); }catch(e){}
   }
   document.addEventListener('click', async e => {
@@ -605,7 +603,7 @@
       return;
     }
     const pf = t.closest('[data-prf]');
-    if(pf){ prcState.f = pf.dataset.prf; prcRender(); return; }
+    if(pf){ if(prcState.tab === 'new'){ prReadDraft(); prcState.tab = 'list'; } prcState.f = pf.dataset.prf; prcRender(); return; }
     const pe = t.closest('[data-pred]');
     if(pe){
       const req = prcState.list.find(r => r.id === pe.dataset.pred); if(!req) return;

@@ -68,8 +68,8 @@
     function mark(bar){
       /* نوار دسته‌های اسناد خودش سربرگ است (پدرش کل صفحه است) */
       const own = bar.id === 'admCats', blk = own ? bar : bar.parentElement; if(!blk) return;
-      bar.dataset.ft = '1'; if(!own){ blk.dataset.fth = '1'; icons(bar); } arrows(bar);
-      const gw = document.querySelector(own ? '#adminView > :is(.rvh, .hub-bar)' : '#wsBar :is(.wmh, .hub-in)'), gc = gw && (gw.style.getPropertyValue('--gc') || gw.style.getPropertyValue('--k')); if(gc && blk.style.getPropertyValue('--ftc') !== gc) blk.style.setProperty('--ftc', gc);
+      bar.dataset.ft = '1'; if(!own){ blk.dataset.fth = '1'; if(!bar.classList.contains('sec-tb')) icons(bar); } arrows(bar);
+      const gw = document.querySelector(own ? '#adminView > :is(.rvh, .hub-bar)' : '#wsBar > :is(.hub-in, .pgm)'), gc = gw && (gw.style.getPropertyValue('--gc') || gw.style.getPropertyValue('--k')); if(gc && blk.style.getPropertyValue('--ftc') !== gc) blk.style.setProperty('--ftc', gc);
       document.querySelectorAll('[data-ftb]').forEach(x => { if(x.__ftOf === blk && x !== nextBody(blk)) delete x.dataset.ftb; });
       const b = nextBody(blk); if(b){ b.dataset.ftb = '1'; b.__ftOf = blk; }
       if(!bar.__ft){ bar.__ft = 1; bar.addEventListener('scroll', () => ends(bar), {passive: true});

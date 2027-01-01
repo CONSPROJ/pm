@@ -41,18 +41,23 @@
   window.apvCount = skip => { try{ return apvItems().filter(g => g.k !== skip).reduce((n, g) => n + g.rows.length, 0); }catch(e){ return 0; } };
   /* بخش‌هایی که موردشان همین حالا در کارتابل شمرده شده؛ نشان قرمز ستون کناری و «منتظر شما» آن‌ها را دوباره نمی‌شمارد */
   window.apvCovers = () => { const S = new Set(); try{ apvItems().forEach(g => { S.add(g.k); if(g.k === 'fine') S.add('wrk'); }); }catch(e){} return S; };
-  let apvCache = [];
+  let apvCache = []; const apvSt = {f: '', k: ''};
   async function apvOpen(){
     const m = fxModal('apvM', 'کارتابل تأیید', 'هر چیزی که منتظر بررسی یا تأیید شماست، یک‌جا', '<div class="fx-wait">در حال دریافت…</div>', true);
     try{ const L = []; if(qcCanInsp()) L.push(qcLoad(true)); Object.keys(REGS).forEach(k => { try{ if(REGS[k].apv && REGS[k].apv.ok()) L.push(fxList(REGS[k].kind, true)); }catch(e){} }); await Promise.all(L); }catch(e){}
-    const G = apvItems(); apvCache = [];
-    const B = m.querySelector('.fx-bd'); const n = G.reduce((a, g) => a + g.rows.length, 0);
-    uiView(B, '<div class="apv">'
-      + '<div class="apv-sum ' + (n ? 'due' : 'ok') + '"><b>' + (n ? toFa(n) + ' مورد منتظر شما' : 'چیزی منتظر شما نیست ✓') + '</b>' + (n ? '<small>' + G.map(g => g.t + ' ' + toFa(g.rows.length)).join(' · ') + '</small>' : '') + '</div>'
+    apvSt.f = apvSt.k = ''; apvPaint(m);
+  }
+  /* همان قالب بقیهٔ بخش‌ها: زبانهٔ وضعیت، یک قاب فهرست، و ستون کناری «نوع» برای دیدن یک دسته */
+  function apvPaint(m){
+    const A = apvItems(), nA = A.reduce((a, g) => a + g.rows.length, 0), hot = A.reduce((a, g) => a + g.rows.filter(r => r.hot).length, 0), G = A.filter(g => !apvSt.k || g.k === apvSt.k).map(g => ({...g, rows: apvSt.f ? g.rows.filter(r => r.hot) : g.rows})).filter(g => g.rows.length); apvCache = [];
+    uiView(m.querySelector('.fx-bd'), '<div class="apv sec-2' + (A.length > 1 ? '' : ' one') + '">'
+      + (A.length > 1 ? '<aside><div class="sec-bx apv-ty"><b>نوع کار</b>' + [['', 'همه', nA]].concat(A.map(g => [g.k, g.t, g.rows.length, g.ic])).map(x => '<button type="button" data-apvk="' + x[0] + '" aria-pressed="' + (x[0] === apvSt.k) + '">' + (x[3] ? '<span class="ict s">' + x[3] + '</span>' : '') + '<span>' + esc(x[1]) + '</span><em>' + toFa(x[2]) + '</em></button>').join('') + '</div></aside>' : '')
+      + '<div class="sec-m">' + (nA ? secTabs([['', 'همه', nA], ['hot', 'گذشته از مهلت یا فوری', hot, 'bad']], 'apvf', apvSt.f) : '') + '<div class="sec-bx">' + (G.length ? '' : secNone('apv') + '<b>چیزی منتظر شما نیست</b><small>هر سند، درخواست یا مجوزی که تأییدش با شماست همین‌جا می‌آید.</small></div>')
       + G.map(g => '<section class="apv-g"><div class="apv-gh"><span class="ict s apv-gi">' + (g.ic || '') + '</span><b>' + esc(g.t) + '</b><em>' + toFa(g.rows.length) + '</em></div><div class="apv-l">'
         + g.rows.map(r => { const i = apvCache.push(r.go) - 1; return '<button type="button" class="apv-r' + (r.hot ? ' hot' : '') + '" data-apvgo="' + i + '"><span><b>' + esc(r.t) + '</b>' + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</span><i>بررسی ›</i></button>'; }).join('')
-        + '</div></section>').join('') + '</div>');
+        + '</div></section>').join('') + '</div></div></div>');
   }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#apvM [data-apvk], #apvM [data-apvf]'); if(!b) return; if(b.dataset.apvk != null) apvSt.k = b.dataset.apvk; else apvSt.f = b.dataset.apvf; apvPaint(document.getElementById('apvM')); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-apvgo]'); if(!b) return; e.preventDefault(); e.stopPropagation();
     const f = apvCache[+b.dataset.apvgo]; const m = document.getElementById('apvM'); if(m) m.hidden = true; try{ f && f(); }catch(err){} }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-apvopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); apvOpen(); }, true);

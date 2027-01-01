@@ -6,7 +6,7 @@
      فعالیت‌های باز با موعد تا ۲۱ روز آینده (و عقب‌افتاده‌ها) در چهار ستون. کنار هر کار آمادگی‌اش:
      نقشهٔ طبقه (اسناد طراحی همان طبقه که هنوز «تأیید شده/برای اجرا» نیستند)، مانع ثبت‌شده،
      و حضور نیروی طرف عملیات در گزارش‌های ۷ روز اخیر. قابل چاپ برای جلسهٔ هفتگی و اکسل. */
-  const LA = {side: '', fl: '', q: '', only: ''};
+  const LA = {side: '', fl: '', q: '', lv: ''};
   const dsCurSt = r => { try{ const rv = dsRevsOf(r), c = rv[rv.length - 1] || {}, L = (c.log || []).filter(x => x && x.st); return L.length ? L[L.length - 1].st : String(pick(r,AD.dStatus) || ''); }catch(e){ return String(pick(r,AD.dStatus) || ''); } };
   const DS_READY = ['تأیید شده', 'برای اجرا', 'تأیید مشروط'];
   function laDesignByFloor(){
@@ -20,7 +20,8 @@
     Object.keys(homeDays || {}).forEach(d => { const dd = daysSince(d); if(dd == null || dd > 7 || dd < 0) return; (homeDays[d].rows || []).forEach(r => { const c = String(pick(r,F.contractor) || '').trim(); if(c){ S.add(nameKey(c)); try{ S.add(nameKey(ctrCanon(c))); }catch(e){} } }); });
     return S;
   }
-  function laItems(){
+  const laItems = () => laAll().filter(x => !LA.lv || x.lvl === LA.lv);
+  function laAll(){
     const now0 = new Date(); now0.setHours(0, 0, 0, 0);
     const DM = laDesignByFloor(), crew = laCrewSeen(), haveCrew = crew.size > 0;
     return (tasksAll || []).filter(r => !r.__adm && taskStatus(r).cls !== 'done').map(r => {
@@ -39,7 +40,7 @@
       const lvl = chk.some(c => c.c === 'bad') ? 'bad' : chk.some(c => c.c === 'warn') ? 'warn' : 'ok';
       const wk = dl < 0 ? 0 : dl < 7 ? 1 : dl < 14 ? 2 : 3;
       return {r, id: String(pick(r,T.id) || ''), t: String(pick(r,T.title) || ''), who: [pick(r,T.m1), pick(r,T.m2)].filter(Boolean).join('، '), side, fl: (function(){ try{ return taskFloorText(r); }catch(e){ return ''; } })(), fks, d, dl, wk, chk, lvl, st: taskStatus(r).label || ''};
-    }).filter(Boolean).filter(x => (!LA.side || nameKey(x.side) === nameKey(LA.side)) && (!LA.fl || x.fks.indexOf(LA.fl) !== -1) && (!LA.only || x.lvl !== 'ok')
+    }).filter(Boolean).filter(x => (!LA.side || nameKey(x.side) === nameKey(LA.side)) && (!LA.fl || x.fks.indexOf(LA.fl) !== -1)
       && (!LA.q || (x.t + ' ' + x.who + ' ' + x.side + ' ' + x.fl).toLowerCase().indexOf(LA.q.toLowerCase()) !== -1))
       .sort((a, b) => a.dl - b.dl);
   }
@@ -54,27 +55,25 @@
   }
   function laPaint(){
     const m = document.getElementById('laModal'); if(!m) return;
-    const L = laItems();
+    const A = laAll(), L = A.filter(x => !LA.lv || x.lvl === LA.lv), nOf = v => A.filter(x => x.lvl === v).length;
     const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const fls = BUILDING.map(f => f.key);
     m.querySelector('.la-tools').innerHTML = '<label class="la-q">' + icon('magnifying-glass') + '<input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
       + '<select data-laside><option value="">همهٔ انواع کار</option>' + sides.map(s => '<option' + (LA.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>'
-      + '<select data-lafl><option value="">همهٔ طبقات</option>' + fls.map(k => '<option value="' + esc(k) + '"' + (LA.fl === k ? ' selected' : '') + '>' + esc(floorLabel(k)) + '</option>').join('') + '</select>'
-      + '<button type="button" class="la-only' + (LA.only ? ' on' : '') + '" data-laonly>فقط نیازمند پیگیری</button>';
+      + '<select data-lafl><option value="">همهٔ طبقات</option>' + fls.map(k => '<option value="' + esc(k) + '"' + (LA.fl === k ? ' selected' : '') + '>' + esc(floorLabel(k)) + '</option>').join('') + '</select>';
     const by = [[], [], [], []]; L.forEach(x => by[x.wk].push(x));
-    const nb = L.filter(x => x.lvl === 'bad').length, nw = L.filter(x => x.lvl === 'warn').length;
-    m.querySelector('.la-sum').innerHTML = '<span><b>' + toFa(L.length) + '</b> فعالیت</span><span class="bad"><b>' + toFa(nb) + '</b> با مانع یا نقشهٔ تأییدنشده</span><span class="warn"><b>' + toFa(nw) + '</b> نیرو نامعلوم</span><span class="ok"><b>' + toFa(L.length - nb - nw) + '</b> آماده</span>';
+    secStrip('laTabs', [['', 'همه', A.length], ['bad', 'با مانع یا نقشهٔ تأییدنشده', nOf('bad'), 'bad'], ['warn', 'نیرو نامعلوم', nOf('warn'), 'warn'], ['ok', 'آماده', nOf('ok')]], 'lalv', LA.lv || '');
     m.querySelector('.la-board').innerHTML = LA_COLS.map(([t, k], i) => '<section class="la-col c-' + k + '"><header><b>' + t + '</b><small>' + (laWeekRange(i) || 'موعد گذشته و هنوز باز') + '</small><em>' + toFa(by[i].length) + '</em></header><div class="la-list">'
       + (by[i].length ? by[i].map(laCard).join('') : '<div class="la-e">موردی نیست</div>') + '</div></section>').join('');
   }
   function laOpen(){
     let m = document.getElementById('laModal');
     if(!m){ m = document.createElement('div'); m.id = 'laModal'; m.className = 'modal-bg la-bg'; m.hidden = true;
-      m.innerHTML = '<div class="modal la-m" role="dialog" aria-modal="true" aria-label="برنامهٔ سه‌هفته‌ای"><div class="modal-head la-h"><span class="ict la-hic">' + icon('calendar-dots') + '</span><span class="la-ht"><b>برنامهٔ سه‌هفتهٔ آینده</b><small>کارهای پیش رو و آمادگی هرکدام: نقشه، مانع و نیرو</small></span><button type="button" class="xlh-b" data-lapdf>چاپ / PDF</button><button type="button" class="xlh-b" data-laxls data-rpxl="1">اکسل</button><button type="button" class="x" data-lax aria-label="بستن">×</button></div><div class="modal-body la-body"><div class="la-tools"></div><div class="la-sum"></div><div class="la-board"></div></div></div>';
+      m.innerHTML = '<div class="modal la-m" role="dialog" aria-modal="true" aria-label="برنامهٔ سه‌هفته‌ای"><div class="modal-head la-h"><span class="ict la-hic">' + icon('calendar-dots') + '</span><span class="la-ht"><b>برنامهٔ سه‌هفتهٔ آینده</b><small>کارهای پیش رو و آمادگی هرکدام: نقشه، مانع و نیرو</small></span><button type="button" class="xlh-b" data-lapdf>چاپ / PDF</button><button type="button" class="xlh-b" data-laxls data-rpxl="1">اکسل</button><button type="button" class="x" data-lax aria-label="بستن">×</button></div><div class="modal-body la-body"><nav class="sec-tb" id="laTabs" data-ft="1" aria-label="آمادگی"></nav><div class="sec-bx la-bx"><div class="la-tools"></div><div class="la-board"></div></div></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click', e => {
         if(e.target === m || e.target.closest('[data-lax]')){ m.hidden = true; return; }
-        if(e.target.closest('[data-laonly]')){ LA.only = LA.only ? '' : '1'; laPaint(); return; }
+        const lv = e.target.closest('[data-lalv]'); if(lv){ LA.lv = lv.dataset.lalv; laPaint(); return; }
         if(e.target.closest('[data-lapdf]')){ laPrint(); return; }
         if(e.target.closest('[data-laxls]')){ laXls(); return; }
         const t = e.target.closest('[data-latk]'); if(t && t.dataset.latk){ try{ m.hidden = true; if(!(window.deckOpenAt && window.deckOpenAt('task', t.dataset.latk))) gotoAdminItem('task', t.dataset.latk); }catch(er){} }

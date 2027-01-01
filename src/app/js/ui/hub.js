@@ -61,6 +61,6 @@
     if(e.key === '/' && !t.closest('input, textarea, select, [contenteditable]')){ const f = Array.from(document.querySelectorAll('[data-hubq]')).find(x => x.offsetParent); if(f && !document.querySelector('.modal-bg:not([hidden])')){ e.preventDefault(); e.stopImmediatePropagation(); f.focus(); } } }, true);
   setInterval(() => { if(document.hidden || uiReduced()) return; const N = Array.from(document.querySelectorAll('.hub-nw')).find(x => x.offsetParent); if(!N || N.matches(':hover')) return; const B = N.querySelectorAll('button'); if(B.length < 2) return; HUB.nw++; B.forEach((b, i) => b.classList.toggle('on', i === HUB.nw % B.length)); }, 4200);
   /* گوشی قالب دیگری دارد؛ با رد شدن پهنا از آن مرز همان لحظه عوض می‌شود */
-  window.matchMedia('(max-width:640px)').addEventListener('change', () => { wsPaint(); window.lndAgain(); document.querySelectorAll('.modal-bg:is(.fx-page, .pg-band)').forEach(m => hmbMob() ? pgBandOff(m) : pgBandOn(m, m.dataset.wsk)); });
+  window.matchMedia('(max-width:640px)').addEventListener('change', () => { wsPaint(); window.lndAgain(); document.querySelectorAll('.modal-bg:is(.fx-page, .pg-band)').forEach(m => { pgBandOff(m); pgBandOn(m, m.dataset.wsk); }); });
   /* عکس سربرگ رسید یا عوض شد */
   window.hubFresh = () => Object.keys(HUB.o).forEach(id => { const b = HUB.box[id]; if(b.offsetParent) hubAgain(id); });

@@ -167,6 +167,10 @@
     const hay = [req.code, req.unit, req.requester, req.by, req.note].concat(req.items.flatMap(it => [it.d, it.cc, it.n, it.st])).map(t).join(' ');
     return toEn(q).toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.indexOf(w) !== -1 || toEn(hay).indexOf(w) !== -1);
   }
+  function prcTabs(){
+    const A = prcState.list.flatMap(r => r.items.map(it => ({r, it}))), c = f => A.filter(f).length;
+    secStrip('prcTabs', [['all', 'همه', A.length], ['open', 'باز', c(x => prIsOpen(x.it))], ['hot', 'بحرانی', c(x => prHot(x.r, x.it)), 'bad'], ['bought', 'خریداری‌شده', c(x => prBought(x.it))]], 'prf', prcState.f, ['prtab', 'درخواست تازه', prcState.tab === 'new']);
+  }
   function prListHtml(){
     const q = prcState.q, f = prcState.f;
     let reqs = prcState.list.filter(r => prMatch(r, q));
@@ -175,17 +179,13 @@
     /* بازها اول، بعد قدیمی‌ترین تاریخ */
     const openN = r => r.items.filter(prIsOpen).length;
     reqs.sort((a, b) => (openN(b) > 0) - (openN(a) > 0) || String(dayKey(a.date)).localeCompare(String(dayKey(b.date))));
-    const allIt = prcState.list.flatMap(r => r.items.map(it => ({r, it})));
-    const cnt = k => allIt.filter(x => k === 'open' ? prIsOpen(x.it) : k === 'hot' ? prHot(x.r, x.it) : k === 'bought' ? prBought(x.it) : true).length;
     const canEd = can('write.prc');
     /* ۸۶۱: شاخص‌های خرید (چیزی که فیلترها نمی‌گویند: چند برگه باز است و قدیمی‌ترینش چند روز مانده) */
     const openReqs = prcState.list.filter(r => r.items.some(prIsOpen));
     const oldest = openReqs.reduce((m, r) => { let d = 0; try{ d = daysSince(r.date) || 0; }catch(e){} return Math.max(m, d); }, 0);
-    const hotN = cnt('hot');
     return '<div class="prl wh-in">'
       + sumBar([[toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل'], oldest && [toFa(oldest) + ' روز', 'از قدیمی‌ترین درخواست باز', '', oldest > 7 ? 'warn' : '']], {sw: 1})
       + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label></div>'
-      + '<div class="arc-chips">' + [['open','باز'],['hot','بحرانی'],['bought','خریداری‌شده'],['all','همه']].map(([k, l]) => '<button type="button" class="' + (f === k ? 'on' : '') + (k === 'hot' && hotN ? ' hot' : '') + (!cnt(k) && k !== 'all' ? ' is-zero' : '') + '" data-prf="' + k + '">' + l + ' <em>' + toFa(cnt(k)) + '</em></button>').join('') + '</div>'
       + (reqs.length ? reqs.map(r => {
           /* با جست‌وجو فقط اقلامی که خودشان می‌خورند، مگر کد یا سربرگ برگه خورده باشد */
           const head = prMatch({code: r.code, unit: r.unit, requester: r.requester, by: r.by, note: r.note, items: []}, q);
@@ -210,8 +210,8 @@
                   + '</div>';
               }).join('')
             + '</div>';
-        }).join('') : (prcState.list.length ? '<div class="arc-none"><b>درخواستی با این فیلتر نیست</b><small>فیلتر یا جست‌وجو را تغییر دهید.</small></div>'
-          : '<div class="arc-none"><b>هنوز درخواست خریدی ثبت نشده</b><small>از «درخواست خرید» بالای صفحه، کالا یا خدمات لازم را درخواست کنید.</small></div>'))
+        }).join('') : (prcState.list.length ? secNone('prc') + '<b>درخواستی با این فیلتر نیست</b><small>فیلتر یا جست‌وجو را تغییر دهید.</small></div>'
+          : secNone('prc') + '<b>هنوز درخواست خریدی ثبت نشده</b><small>از «درخواست خرید» بالای صفحه، کالا یا خدمات لازم را درخواست کنید.</small></div>'))
       + '</div>';
   }
 

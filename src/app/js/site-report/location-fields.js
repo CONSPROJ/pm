@@ -275,7 +275,7 @@
     const host = document.getElementById('coArea'); if(!host || !host.contains(e.target)) return;
     const t = e.target;
     const tb = t.closest('[data-cotab]'); if(tb){ coRead(); co.tab = tb.dataset.cotab; coRender(); return; }
-    const fl = t.closest('[data-cofl]'); if(fl){ co.f = fl.dataset.cofl; coRender(); return; }
+    const fl = t.closest('[data-cofl]'); if(fl){ if(co.tab === 'new'){ coRead(); co.tab = 'list'; } co.f = fl.dataset.cofl; coRender(); return; }
     const ty = t.closest('[data-coty]'); if(ty){ co.ty = ty.dataset.coty; coRender(); return; }
     const tt = t.closest('[data-cot]'); if(tt){ coRead(); co.draft.t = tt.dataset.cot; coRender(); return; }
     const sg = t.closest('[data-cosign]'); if(sg){ coRead(); co.draft.sign = +sg.dataset.cosign; coRender(); return; }

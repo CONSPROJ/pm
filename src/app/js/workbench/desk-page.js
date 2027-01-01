@@ -87,22 +87,7 @@
         if(still) wsFxAfter(list, snap);
       }
     }else{
-      const x = wsMod(ws.cur) || {};
-      const ad = wsAddOf(ws.cur);
-      /* سربرگ هر بخش: کارت رنگی هم‌خانوادهٔ میز کار با آیکن، دسته، عنوان، توضیح و وضعیت زندهٔ همان بخش */
-      const c = x.c || 'var(--sky)', g = WS_GRP.find(y => y.k === (WS_GOF[ws.cur] || 'etc')), ic = x.ic ? x.ic() : '';
-      let h = null; try{ h = wsHint(ws.cur); }catch(e){}
-      const html = !hmbMob() ? pgHeadWs(ws.cur) : '<div class="wmh" style="--gc:' + c + '">'
-        + pgBg() + '<span class="wmh-w" aria-hidden="true">' + ic + '</span>'
-        + '<button type="button" class="ws-back" data-ws-back="1" aria-label="بازگشت به میز کار" title="میز کار">' + WS_BACK + '<span>میز کار</span></button>'
-        + '<span class="ict g xl wmh-i">' + ic + '</span>'
-        + '<span class="wmh-tx">' + (g ? '<small class="wmh-g">' + esc(g.t) + '</small>' : '') + '<b class="wmh-t" title="' + esc(x.t || '') + '">' + esc(x.t || '') + '</b>'
-        + (x.s ? '<span class="wmh-s' + (h && h.t ? ' sub' : '') + '" title="' + esc(x.s) + '">' + esc(x.s) + '</span>' : '')
-        + (h && h.t ? '<em class="wmh-h' + (h.hot ? ' hot' : h.ok ? ' ok' : '') + '"><i></i><span title="' + esc(h.t) + '">' + esc(h.t) + '</span></em>' : '') + '</span>'
-        + '<span class="wmh-a">' + window.starBtn('w', ws.cur, 'wmh-st')
-        + '<button type="button" class="ws-bxl" data-xlhub="' + esc(ws.cur) + '" title="دانلود و ورود با اکسل (با راهنما)">' + icon('file-xls') + '<span>اکسل</span></button>'
-        + (ad && ws.cur !== 'tasks' ? '<button type="button" class="ws-badd" data-ws-add="' + ws.cur + '" style="--c:' + c + '">' + WS_PLUS + '<span>' + esc(ad.t) + '</span></button>' : '') + '</span>'
-        + wsFamHtml(ws.cur) + '</div>';
+      const html = hmbMob() ? pgHeadM(ws.cur) : pgHeadWs(ws.cur);
       if(bar.__h !== html){
         bar.innerHTML = html; bar.__h = html; bar.__k = ws.cur; bar.classList.add('wmh-on');
       }

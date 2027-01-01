@@ -20,3 +20,12 @@
       + I.map(x => { const t = x[4] ? 'button' : 'span', on = /(^|\s)on(\s|$)/.test(x[3] || '');
         return '<' + t + (x[4] ? ' type="button" ' + x[4] + ' aria-pressed="' + on + '"' : '') + ' class="smy-i' + (x[3] ? ' ' + x[3] : '') + (zero(x[0]) ? ' z' : '') + '"><b>' + val(x[0]) + '</b><u>' + x[1] + '</u>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + (x[5] || '') + '</' + t + '>'; }).join('') + '</div>';
   }
+  /* ====== زبانه‌های وضعیت بالای فهرست هر بخش (css/705-sections.css) ======
+     secTabs([[کلید، نام، شمار، رنگ: bad | warn]، …], نام data-، کلید روشن). شمار صفر نوشته نمی‌شود؛ یک زبانه زبانه نیست و چیزی کشیده نمی‌شود.
+     چیدمان بخش: .sec-2 (ستون کناری aside + .sec-m) و داخلش زبانه‌ها و قاب فهرست .sec-bx */
+  const secBtns = (L, at, cur, cls) => L.map(([k, t, n, c]) => '<button type="button" data-' + at + '="' + esc(k) + '" class="' + (cls || '') + (k === cur ? ' on' : '') + (c && n ? ' ' + c : '') + '" aria-pressed="' + (k === cur) + '">' + t + (n ? ' <em>' + toFa(n) + '</em>' : '') + '</button>').join('');
+  const secTabs = (L, at, cur) => L.length < 2 ? '' : '<nav class="sec-tb" data-ft="1" aria-label="وضعیت">' + secBtns(L, at, cur) + '</nav>';
+  /* همان زبانه‌ها در نوار خود بخش (#prcTabs و مانندش)، برای بخشی که فقط یک فهرست دارد. nw: [نام data-، متن، باز است؟] فرم ثبت تازه */
+  function secStrip(id, L, at, cur, nw){ const e = document.getElementById(id); if(!e) return; e.classList.add('sec-tb'); uiPaint(e, secBtns(L, at, nw && nw[2] ? null : cur, 'kcap sm') + (nw ? '<button type="button" class="kcap sm' + (nw[2] ? ' on' : '') + '" data-' + nw[0] + '="new">' + nw[1] + '</button>' : '')); }
+  /* آغاز پیام «چیزی نیست» در همهٔ بخش‌های میز کار: نشان همان بخش، بعد <b>نام</b><small>راه بعدی</small></div> */
+  const secNone = k => '<div class="rv-e"><span class="ict xl">' + secI(k) + '</span>';

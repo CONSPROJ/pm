@@ -62,19 +62,16 @@
       && (!q || arcNorm([x.no, x.ctr, x.title, x.contract, x.why, x.desc].join(' ')).indexOf(q) !== -1));
     return coKpis()
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-coq placeholder="شماره، پیمانکار، عنوان، قرارداد…" value="' + esc(co.q) + '"></label></div>'
-      + '<div class="arc-chips">' + [['open','در انتظار'],['ok','تأییدشده'],['rej','ردشده'],['all','همه']].map(([k, t]) => '<button type="button" data-cofl="' + k + '" class="' + (co.f === k ? 'on' : '') + '">' + t + '</button>').join('')
-      + '<span class="arc-sep"></span>' + [['','همهٔ انواع']].concat(Object.keys(CO_T).map(k => [k, CO_T[k].t])).map(([k, t]) => '<button type="button" data-coty="' + k + '" class="' + (co.ty === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(coRow).join('') + '</div>' : '<div class="arc-none"><b>موردی نیست</b><small>' + (coCanW() ? 'از «ثبت تازه» دستور تغییر کار یا ادعا را ثبت کنید.' : '') + '</small></div>');
+      + '<div class="arc-chips">' + [['','همهٔ انواع']].concat(Object.keys(CO_T).map(k => [k, CO_T[k].t])).map(([k, t]) => '<button type="button" data-coty="' + k + '" class="' + (co.ty === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
+      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(coRow).join('') + '</div>' : secNone('co') + '<b>موردی نیست</b><small>' + (coCanW() ? 'از «ثبت تازه» دستور تغییر کار یا ادعا را ثبت کنید.' : '') + '</small></div>');
   }
   async function coRender(){
     const body = document.getElementById('coBody'); if(!body) return;
     if(!co.t) body.innerHTML = '<div class="empty">در حال دریافت…</div>';
     await coLoad();
     const side = document.getElementById('coSide'); if(side){ const p = co.list.filter(coOpen).length; side.innerHTML = p ? '<b class="prc-hotlbl">' + toFa(p) + ' در انتظار تصمیم</b>' : toFa(co.list.length) + ' مورد'; }
-    const tabs = document.getElementById('coTabs');
     if(!coCanW()) co.tab = 'list';
-    if(tabs) uiPaint(tabs, '<button type="button" class="kcap sm' + (co.tab === 'list' ? ' on' : '') + '" data-cotab="list">فهرست تغییرات و ادعاها' + (co.list.filter(coOpen).length ? '<i class="wh-n">' + toFa(co.list.filter(coOpen).length) + '</i>' : '') + '</button>'
-      + (coCanW() ? '<button type="button" class="kcap sm' + (co.tab === 'new' ? ' on' : '') + '" data-cotab="new">ثبت تازه</button>' : ''));
+    secStrip('coTabs', [['all', 'همه', co.list.length], ['open', 'در انتظار', co.list.filter(coOpen).length, 'warn'], ['ok', 'تأییدشده', co.list.filter(coOk).length], ['rej', 'ردشده', co.list.filter(x => x.st === 'رد شد').length]], 'cofl', co.f, coCanW() && ['cotab', 'ثبت تازه', co.tab === 'new']);
     uiView(body, '<div class="wh-in">' + (co.tab === 'new' ? coFormHtml() : coListHtml()) + '</div>');
   }
   window.coRender = coRender;

@@ -134,7 +134,7 @@
                 + (mgr ? '<td class="wh-act"><button type="button" class="wh-mini" data-whcount="' + esc(i.c) + '" title="انبارگردانی: شمارش واقعی">شمارش</button><button type="button" class="wh-mini" data-whedit="' + esc(i.c) + '">ویرایش</button></td>' : '') + '</tr>'
                 + (wh.open === i.c ? '<tr class="atb-x"><td colspan="' + (mgr ? 7 : 6) + '">' + whKardexHtml(i) + '</td></tr>' : ''); }).join('')
           + '</tbody></table></div>'
-        : '<div class="arc-none"><b>' + (wh.items.length ? 'کالایی با این فیلتر نیست' : 'هنوز کالایی تعریف نشده') + '</b><small>' + (mgr ? 'با «کالای تازه» فهرست کالاهای انبار را بسازید؛ رسید از تدارکات هم کالای تازه را خودکار می‌سازد.' : '') + '</small></div>');
+        : secNone('wh') + '<b>' + (wh.items.length ? 'کالایی با این فیلتر نیست' : 'هنوز کالایی تعریف نشده') + '</b><small>' + (mgr ? 'با «کالای تازه» فهرست کالاهای انبار را بسازید؛ رسید از تدارکات هم کالای تازه را خودکار می‌سازد.' : '') + '</small></div>');
   }
   /* کاردکس: همهٔ گردش‌های یک کالا با مانده */
   function whKardexHtml(i){
@@ -272,7 +272,7 @@
     const F = [['all','همه'], ['in','رسید'], ['out','حواله'], ['loan','امانت'], ['open','امانت باز'], ['ret','برگشت'], ['adj','اصلاح']];
     return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="شماره سند، کالا، تحویل‌گیرنده…" value="' + esc(wh.q) + '"></label></div>'
       + '<div class="arc-chips">' + F.map(([k, t]) => '<button type="button" data-whf2="' + k + '" class="' + (wh.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 120).map(whMoveRow).join('') + '</div>' : '<div class="arc-none"><b>سندی نیست</b></div>');
+      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 120).map(whMoveRow).join('') + '</div>' : secNone('wh') + '<b>سندی نیست</b></div>');
   }
   /* آنچه برای یک درخواست در انبار کم است */
   const whShort = r => r.lines.map(l => { const it = whItem(l.c), n = Math.round((moneyNum(l.q) - (it ? Math.max(0, whStock(it.c)) : 0)) * 1000) / 1000; return n > 0 ? {d: it ? it.n : l.d, q: toFa(n), u: (it && it.u) || l.u || '', cc: '', n: 'درخواست ' + r.no} : null; }).filter(x => x && x.d);
@@ -291,7 +291,7 @@
   function whReqHtml(){
     const L = wh.reqs.slice().reverse();
     const open = L.filter(r => r.st === 'در انتظار تأیید' || r.st === 'تأیید شد'), done = L.filter(r => !(r.st === 'در انتظار تأیید' || r.st === 'تأیید شد'));
-    return (open.length ? '<div class="wh-sh">در انتظار <em>' + toFa(open.length) + '</em></div><div class="wh-mvs">' + open.map(whReqRow).join('') + '</div>' : '<div class="arc-none"><b>درخواست بازی نیست</b></div>')
+    return (open.length ? '<div class="wh-sh">در انتظار <em>' + toFa(open.length) + '</em></div><div class="wh-mvs">' + open.map(whReqRow).join('') + '</div>' : secNone('wh') + '<b>درخواست بازی نیست</b></div>')
       + (done.length ? '<details class="wh-old"><summary>درخواست‌های بسته <em>' + toFa(done.length) + '</em></summary><div class="wh-mvs">' + done.slice(0, 80).map(whReqRow).join('') + '</div></details>' : '');
   }
   function whMineHtml(){

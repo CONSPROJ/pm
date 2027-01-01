@@ -200,10 +200,9 @@
     const usedD = used.reduce((n, o) => n + leaveDays(o), 0), usedH = used.filter(o => o.t === 'hour').length;
     const pend = mine.filter(o => o.st === 'pending').length;
     const today = todayShamsi();
-    const seg = (k, l, n) => '<button type="button" class="' + (lvState.view === k ? 'on' : '') + '" data-lvview="' + k + '">' + l + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
     if(!apr && lvState.view !== 'mine') lvState.view = 'mine';
-    let h = sumBar([[toFa(usedD), 'روز مرخصی امسال'], [toFa(usedH), 'مرخصی ساعتی امسال'], [toFa(pend), 'درخواست من در انتظار', '', 'warn']]);
-    const form = '<div class="lv-form">'
+    const sum = sumBar([[toFa(usedD), 'روز مرخصی امسال'], [toFa(usedH), 'مرخصی ساعتی امسال'], [toFa(pend), 'درخواست من در انتظار', '', 'warn']]);
+    const form = '<aside><div class="lv-form">'
       + '<div class="lv-fh">' + LV_I.plane + '<b>درخواست مرخصی تازه</b></div>'
       + '<div class="lv-seg" role="tablist">'
       +   '<button type="button" class="' + (lvState.t === 'day' ? 'on' : '') + '" data-lvt="day">' + LV_I.sun + 'روزانه</button>'
@@ -218,16 +217,15 @@
       + '</div>'
       + '<div class="field"><label for="lvWhy">توضیح (اختیاری)</label><textarea id="lvWhy" rows="2" placeholder="مثلاً کار شخصی، بیماری، …"></textarea></div>'
       + '<button type="button" class="lv-send" id="lvSend"' + (lvState.busy ? ' disabled' : '') + '>' + LV_I.plane + (lvState.busy ? 'در حال ارسال…' : 'ارسال برای تأیید') + '</button>'
-      + '</div>';
+      + '</div></aside>';
     /* کسی که درخواستی منتظر اوست، اول همان را می‌بیند؛ فرمِ خودش پایین‌تر می‌آید (روی کامپیوتر کنار هم‌اند) */
-    const first = apr && wait.length > 0; if(!first) h += form;
-    if(apr) h += '<div class="lv-tabs">' + seg('mine', 'درخواست‌های من', 0) + seg('wait', 'در انتظار تأیید شما', wait.length) + seg('all', 'همهٔ مرخصی‌ها', 0) + '</div>';
-    else h += '<div class="mg3-h">درخواست‌های من</div>';
+    const first = apr && wait.length > 0;
     const list = lvState.view === 'wait' ? wait : lvState.view === 'all' ? leaveRows.filter(o => o.st !== 'cancel').slice(0, 60) : mine;
     const mode = lvState.view === 'wait' ? 'approve' : lvState.view === 'all' ? 'all' : 'mine';
-    h += list.length ? '<div class="lv-list">' + list.map(o => leaveCardHtml(o, mode)).join('') + '</div>'
-      : '<div class="pf2-empty">' + LV_I.sun + '<b>' + (mode === 'approve' ? 'درخواستی در انتظار تأیید نیست' : 'هنوز درخواستی ثبت نشده است') + '</b></div>';
-    return first ? h + form : h;
+    const main = '<div class="sec-m">' + (apr ? secTabs([['mine', 'درخواست‌های من', mine.length], ['wait', 'در انتظار تأیید شما', wait.length, 'bad'], ['all', 'همهٔ مرخصی‌ها', leaveRows.filter(o => o.st !== 'cancel').length]], 'lvview', lvState.view) : '')
+      + '<div class="sec-bx">' + (mode === 'mine' ? sum : '') + (list.length ? '<div class="lv-list">' + list.map(o => leaveCardHtml(o, mode)).join('') + '</div>'
+      : secNone('leave') + '<b>' + (mode === 'approve' ? 'درخواستی در انتظار تأیید نیست' : 'هنوز درخواستی ثبت نشده است') + '</b></div>') + '</div></div>';
+    return '<div class="sec-2">' + (first ? main + form : form + main) + '</div>';
   }
   function leaveRepaint(){
     try{ ckpSync(); }catch(e){}

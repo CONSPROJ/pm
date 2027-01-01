@@ -125,7 +125,7 @@
   function mcListHtml(){
     const q = arcNorm(mc.q), hit = i => !q || arcNorm([i.c, i.n, i.type, i.owner, i.plate, i.loc].join(' ')).indexOf(q) !== -1, off = mc.items.filter(i => i.off && hit(i)), L = mc.items.filter(i => !i.off && hit(i)).map(mcRow).sort((a, b) => a.w - b.w);
     return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-mcq placeholder="نام، کد، نوع، پلاک…" value="' + esc(mc.q) + '"></label>' + (mcCanM() ? '<button type="button" class="wh-pb" data-mcnew="1">' + WH_I.plus + 'دستگاه تازه</button>' : '') + '</div>'
-      + (L.length ? '<div class="ckv-ls">' + L.map(x => x.h).join('') + '</div>' : '<div class="arc-none"><b>' + (mc.items.length ? 'دستگاهی با این عبارت نیست' : 'هنوز دستگاهی تعریف نشده') + '</b><small>' + (mcCanM() && !mc.items.length ? 'با «دستگاه تازه» ماشین‌آلات کارگاه را تعریف کنید.' : '') + '</small></div>')
+      + (L.length ? '<div class="ckv-ls">' + L.map(x => x.h).join('') + '</div>' : secNone('mc') + '<b>' + (mc.items.length ? 'دستگاهی با این عبارت نیست' : 'هنوز دستگاهی تعریف نشده') + '</b><small>' + (mcCanM() && !mc.items.length ? 'با «دستگاه تازه» ماشین‌آلات کارگاه را تعریف کنید.' : '') + '</small></div>')
       + (off.length ? '<button type="button" class="ckv-of" data-mcoffs aria-expanded="' + mc.off + '">کنار گذاشته‌شده، ' + toFa(off.length) + ' دستگاه</button>' + (mc.off ? '<div class="ckv-ls">' + off.map(i => mcRow(i).h).join('') + '</div>' : '') : '');
   }
   /* همهٔ سوابق: هر روز و هر دستگاه یک سطر */

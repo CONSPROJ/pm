@@ -70,6 +70,8 @@
     const isIb = um.mode === 'ib';
     const IC_CH = icon('chats-circle');
     const IC_IB = icon('tray');
+    /* در میز کار همین پنجره بخش «نامه‌ها و مکاتبات» است: سربرگ، زبانه‌ها و «ارسال تازه» مثل بقیهٔ بخش‌ها (گفت‌وگوها از نوار بالا باز می‌شود) */
+    if(isIb && h.closest('.pg-band')){ h.innerHTML = secTabs([['in', 'دریافتی', nIn, 'bad']].concat(R ? [['q', 'صف بررسی', nQ, 'bad']] : [], [['mine', 'ارسالی']], R ? [['arc', 'بایگانی']] : []), 'umtab', cur); return; }
     h.innerHTML = '<div class="um-seg" role="tablist">'
       + '<button type="button" role="tab" class="' + (isIb ? '' : 'on') + '" data-umtab="chat">' + IC_CH + '<span>گفت‌وگوها</span>' + (nChat ? '<i>' + toFa(nChat) + '</i>' : '') + '</button>'
       + '<button type="button" role="tab" class="' + (isIb ? 'on' : '') + '" data-umtab="ib">' + IC_IB + '<span>مکاتبات</span>' + ((nIn + nQ) ? '<i>' + toFa(nIn + nQ) + '</i>' : '') + '</button></div>'

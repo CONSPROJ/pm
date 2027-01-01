@@ -55,6 +55,7 @@
     if(p === 'vhub'){ window.lndGroup(v); frMove('#panelView > .lnd'); return; }
     ws.fg = ''; window.lndGroup('');
     if(p === 'qr' || p === 'ac'){ click(FR_TAB[p]); return; }
+    const pm = document.getElementById('profileModal'); if(pm) pm.dataset.pgAt = 0;   /* رفتنِ خواستهٔ کاربر: صفحهٔ تازه‌بازشدهٔ قبلی هم بی‌درنگ بسته شود */
     try{ window.fxPageClose(); }catch(e){}
     if(p === 'w'){ window.lndOff(); if(v === 'ctr') click('tabFiles'); else { switchTab('tasks'); window.wsSet(v); } }
     else if(p === 'a' || p === 'v'){ sbUse(k); window.lndOff(); switchTab(p === 'a' ? 'admin' : 'view'); if(p === 'a') admSetCat(v); else { const b = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v) + '"]'); if(b) b.click(); } }

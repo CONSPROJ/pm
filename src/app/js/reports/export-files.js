@@ -48,7 +48,7 @@
   function rcPaint(){
     const m = document.getElementById('rcModal'); if(!m) return;
     const L = RC_LIST.filter(x => rcCan(x.k)), xo = xlOk();
-    m.querySelector('.rc-per').innerHTML = RC_PER.map(([v, t]) => '<button type="button" data-rcper="' + v + '" class="' + (RC.per === v ? 'on' : '') + '">' + t + '</button>').join('');
+    secStrip('rcPer', RC_PER, 'rcper', RC.per);
     m.querySelector('.rc-grid').innerHTML = L.length ? L.map(x => '<div class="rc-c' + (x.k === 'debt' || x.k === 'all' ? ' big' : '') + '" style="--c:' + secC(rcSec(x.k)) + '"><span class="ict rc-ic">' + secI(rcSec(x.k)) + '</span><span class="rc-tx"><b>' + x.t + '</b><small>' + x.d + '</small></span>'
       + '<span class="rc-bt"><button type="button" class="rc-b pdf" data-rcgo="' + x.k + '|pdf">' + icon('file-pdf') + 'PDF</button>'
       + '<button type="button" class="rc-b xls' + (xo ? '' : ' off') + '" data-rcgo="' + x.k + '|xls" title="' + (xo ? 'اکسل با چند برگه و راهنما' : 'اکسل فقط با اجازهٔ مدیر') + '">' + icon('file-xls') + 'اکسل</button></span></div>').join('')
@@ -59,7 +59,7 @@
     let m = document.getElementById('rcModal');
     if(!m){ m = document.createElement('div'); m.id = 'rcModal'; m.className = 'modal-bg rc-bg'; m.hidden = true;
       m.innerHTML = '<div class="modal rc-m" role="dialog" aria-modal="true" aria-label="مرکز گزارش"><div class="modal-head rc-h"><span class="ict rc-hic">' + icon('chart-bar') + '</span><span class="rc-ht"><b>مرکز گزارش و خروجی</b><small>هر گزارش را PDF یا اکسل بگیرید</small></span><button type="button" class="x" data-rcx aria-label="بستن">×</button></div>'
-        + '<div class="modal-body rc-body"><div class="rc-bar"><span class="rc-pl">بازهٔ زمانی</span><span class="rc-per" role="radiogroup"></span></div><div class="rc-grid"></div><p class="rc-note"></p></div></div>';
+        + '<div class="modal-body rc-body"><nav class="sec-tb" id="rcPer" data-ft="1" aria-label="بازهٔ زمانی"></nav><div class="sec-bx"><div class="rc-grid"></div><p class="rc-note"></p></div></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click', e => {
         if(e.target === m || e.target.closest('[data-rcx]')){ m.hidden = true; return; }
