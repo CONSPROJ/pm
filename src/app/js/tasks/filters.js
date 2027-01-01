@@ -148,7 +148,7 @@
         if(os[i]) os[i].focus();
       }
     });
-    window.addEventListener('resize', close);
+    window.addEventListener('resize', onSized(close));
     document.addEventListener('scroll', e => { if(open && !open.pop.contains(e.target)) close(); }, true);
     /* مقدارهایی که کد عوض می‌کند (حذف فیلترها، کپسول ✕) بی‌رویداد change: بعد از هر کلیک همگام می‌شوند */
     let raf = 0;

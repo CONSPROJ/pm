@@ -31,6 +31,7 @@ const read = async d => X.read(require('fs').readFileSync(await d.path()), {type
     /* از «⋯» همان صفحه، با انگشت */
     const more = p.locator('.cb-more:visible'); let hit = false; for(let k = 0; k < 20 && !hit; k++){ for(let i = 0; i < await more.count() && !hit; i++){ await more.nth(i).tap(); hit = await p.locator('.cb-pop:visible', {hasText: 'دانلود اکسل این بازه'}).count() > 0; if(!hit) await p.keyboard.press('Escape'); } if(!hit) await p.waitForTimeout(200); }
     ok('گزینهٔ اکسل در «⋯» گوشی هست', hit); if(!hit) return;
+    await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(400); ok('منوی باز با resizeِ بی‌تغییر (نوار آدرس گوشی) بسته نمی‌شود', await p.locator('.cb-pop:visible').count() === 1);
     const [wb, nm] = await take(p, () => p.locator('.cb-pop:visible').getByText('دانلود اکسل این بازه').tap());
     range(wb, 'گوشی'); ok('نام فایل فارسی است', /^کارکرد کارگران - ۱۴.* تا ۱۴.*\.xlsx$/.test(nm));
     const pay = aoa(wb, 'لیست حقوق'), days = wb.SheetNames.length - 2, last = pay.find(r => r[2] === 'کارگر 60'), first = pay.find(r => r[2] === 'کارگر 1');

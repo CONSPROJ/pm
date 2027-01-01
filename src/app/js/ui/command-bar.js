@@ -29,7 +29,7 @@
     let cur = null;
     /* fast: پنجره بی‌حرکت برداشته می‌شود و پس‌زمینهٔ گوشی برمی‌گردد تا پنجرهٔ بعدی همان گروه جای آن را بگیرد */
     function close(fast){ if(!cur) return; const c = cur; cur = null; c.btn.setAttribute('aria-expanded', 'false'); const g = c.btn.closest('.ut'); if(g) utInd(g, null); if(c.pop.__done) try{ c.pop.__done(); }catch(e){}
-      document.removeEventListener('keydown', c.key, true); window.removeEventListener('resize', close); window.removeEventListener('scroll', c.scr, true);
+      document.removeEventListener('keydown', c.key, true); window.removeEventListener('resize', c.rs); window.removeEventListener('scroll', c.scr, true);
       if(fast === true){ c.pop.remove(); return c.bd; }
       c.pop.classList.remove('in'); if(c.bd) c.bd.classList.remove('in');
       setTimeout(() => { c.pop.remove(); if(c.bd) c.bd.remove(); }, 330); }
@@ -94,10 +94,10 @@
         if(phone) pop.style.height = to.height + 'px'; else Object.assign(pop.style, {left: L, top: T, width: to.width + 'px', height: to.height + 'px'});
         setTimeout(() => { pop.classList.remove('mo', 'mo-go'); pop.style.width = ''; pop.style.height = ''; pop.style.overflow = ''; }, 300); }
       const key = e => { if(e.key === 'Escape'){ e.stopPropagation(); close(); btn.focus(); } };
-      const scr = e => { if(!phone && !pop.contains(e.target)) close(); };
-      document.addEventListener('keydown', key, true); window.addEventListener('resize', close); window.addEventListener('scroll', scr, true);
+      const scr = e => { if(!phone && !pop.contains(e.target)) close(); }, rs = onSized(close);
+      document.addEventListener('keydown', key, true); window.addEventListener('resize', rs); window.addEventListener('scroll', scr, true);
       setTimeout(() => document.addEventListener('pointerdown', function out(e){ if(!cur || cur.pop !== pop){ document.removeEventListener('pointerdown', out, true); return; } if(!pop.contains(e.target) && !btn.contains(e.target)){ document.removeEventListener('pointerdown', out, true); close(); } }, true), 0);
-      cur = {btn, pop, bd, key, scr}; btn.setAttribute('aria-expanded', 'true'); { const ug = btn.closest('.ut'); if(ug) utInd(ug, null); }
+      cur = {btn, pop, bd, key, scr, rs}; btn.setAttribute('aria-expanded', 'true'); { const ug = btn.closest('.ut'); if(ug) utInd(ug, null); }
       requestAnimationFrame(() => { pop.classList.add('in'); if(bd) bd.classList.add('in'); const f = pop.querySelector('.cb-it:not([disabled])'); if(f && !phone) f.focus({preventScroll: true}); });
     }
     function edges(el){ const br = el.getBoundingClientRect(); let lo = Infinity, hi = -Infinity;

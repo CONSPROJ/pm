@@ -71,7 +71,7 @@
   }
   document.addEventListener('click', e => { if(!e.target.closest || (!e.target.closest('#flpPop') && !e.target.closest('.flp-btn'))) flpClose(); }, true);
   window.addEventListener('scroll', e => { if(!(e.target && e.target.closest && e.target.closest('#flpPop'))) flpClose(); }, true);
-  window.addEventListener('resize', flpClose);
+  window.addEventListener('resize', onSized(flpClose));
   (function(){
     const scan = root => { if(root && root.querySelectorAll) root.querySelectorAll('select[data-flp]').forEach(flpEnhance); };
     scan(document);

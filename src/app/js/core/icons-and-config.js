@@ -26,6 +26,8 @@
      onAddedRaw(تابع): فهرست ریشه‌های اضافه‌شده (برای منطق‌هایی که به والد نگاه می‌کنند). تابع‌ها باید تکرارپذیر باشند. */
   const ADDH = []; let addQ = [], addT = 0;
   function onAdded(sel, fn, opt){ ADDH.push({sel, fn, now: !!(opt && opt.now)}); }
+  /* شنوندهٔ resize برای منوهای باز: مرورگر گوشی با نوار آدرس و صفحه‌کلید هم resize می‌فرستد؛ فقط تغییر واقعی پهنا (و بیرون از گوشی، بلندی) حساب است */
+  function onSized(fn){ let w = innerWidth, h = innerHeight; return () => { const ch = innerWidth !== w || (innerWidth >= 760 && innerHeight !== h); w = innerWidth; h = innerHeight; if(ch) fn(); }; }
   function onAddedRaw(fn){ ADDH.push({sel: null, fn, now: false}); }
   const addRun = (L, now) => { ADDH.forEach(h => { if(h.now !== now) return;
     if(!h.sel){ try{ h.fn(L.filter(n => n.isConnected)); }catch(e){} return; }
