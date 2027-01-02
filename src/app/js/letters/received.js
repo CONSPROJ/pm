@@ -1,11 +1,11 @@
-  /* ====== دریافتی‌ها ======
+  /* ====== مدارک و مکاتبات: داده ======
      پیمانکار (یا هر کس) صورت وضعیت، نامه، قرارداد یا فایل را با توضیح می‌فرستد؛ مورد
      در صف بررسی می‌نشیند. بررسی‌کننده همان‌جا اصلاح می‌کند (هر تغییر با نام و تاریخ ثبت
      می‌شود)، و با «تأیید و ثبت» مورد در بخش خودش (صورت وضعیت، نامه، قرارداد) ساخته می‌شود.
      ذخیره در lists: «شناسه¦JSON» */
   const IB_KIND = 'صندوق ورودی';
   const IB_T = {design: 'مدارک و نقشه‌ها', statement: 'صورت وضعیت', letter: 'نامه', contract: 'قرارداد', file: 'فایل و مدرک'};
-  /* هدف ارسال (Purpose of Issue) مثل ترانسمیتال‌های استاندارد */
+  /* هدف ارسال (Purpose of Issue) مثل ترنسمیتال‌های استاندارد */
   const IB_POI = ['برای بررسی و اظهارنظر', 'برای تأیید', 'برای اطلاع', 'برای اجرا (IFC)', 'چون‌ساخت (As-built)'];
   const ibDiscOpts = () => { const L = []; try{ window.discCatalog().forEach(([m, sub]) => { L.push(m); sub.forEach(x => L.push(x)); }); }catch(e){} return L; };
   const ibTypeOpts = () => { const L = []; try{ DS_TYPE_G.forEach(([g, A]) => A.forEach(x => L.push(x))); }catch(e){} return L; };
@@ -15,8 +15,7 @@
   const IB_F = [['ti', 'عنوان / موضوع', 'text'], ['disc', 'رشته', 'sel', ['design'], ibDiscOpts], ['dtype', 'نوع مدرک', 'sel', ['design'], ibTypeOpts], ['party', 'از طرف', 'text'], ['no', 'شماره / کد مدرک', 'text'], ['rev', 'ویرایش (Rev)', 'text', ['design']], ['poi', 'هدف ارسال', 'sel', ['design'], () => IB_POI], ['d', 'تاریخ', 'date'], ['due', 'مهلت پاسخ', 'date', ['design', 'letter']], ['amt', 'مبلغ (ریال)', 'money', ['statement', 'contract']], ['cn', 'نام قرارداد', 'text', ['statement']], ['to', 'گیرنده', 'text'], ['desc', 'توضیحات', 'area']];
   const ib = {list: [], tab: '', open: '', kind: 'letter', busy: false};
   function ibLoad(lists){
-    ib.list = [];
-    ((lists && lists[IB_KIND]) || []).forEach(v => { const s = String(v), i = s.indexOf('¦'); if(i < 1) return; try{ const o = JSON.parse(s.slice(i + 1)) || {}; o.id = s.slice(0, i); ib.list.push(o); }catch(e){} });
+    ib.list = ltJoin((lists && lists[IB_KIND]) || []);
     ib.list.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
     try{ ibBadge(); }catch(e){}
     try{ window.trnCount && window.trnCount(); }catch(e){}
@@ -25,7 +24,7 @@
   /* مکاتبات تازه بی‌نیاز به بارگذاری دوبارهٔ صفحه: با باز شدن مکاتبات، با رسیدن اعلان مکاتبه و هر دو دقیقه از سرور خوانده می‌شود */
   async function ibFresh(){ if(ibFresh.busy || !activeUserName()) return; ibFresh.busy = true;
     try{ const L = await supaFetchRaw('lists?select=value&kind=eq.' + encodeURIComponent(IB_KIND) + '&limit=5000&_=' + Date.now()); if(Array.isArray(L)){ const sig = () => ib.list.map(o => o.id + ':' + o.st + ':' + (o.log || []).length).join('|'), s0 = sig();
-        ibLoad({[IB_KIND]: L.map(r => r.value)}); if(sig() !== s0){ try{ if(typeof um !== 'undefined' && um.mode === 'ib') ibRender(); }catch(e){} } } }catch(e){}
+        ibLoad({[IB_KIND]: L.map(r => r.value)}); if(sig() !== s0){ try{ ibRender(); }catch(e){} } } }catch(e){}
     ibFresh.busy = false; }
   window.ibFresh = ibFresh;
   setInterval(() => { if(!document.hidden) ibFresh(); }, 120000);
@@ -38,8 +37,7 @@
   window.ibTrAll = () => { try{ const R = ibCanR(); return ib.list.filter(o => o && o.t === 'design' && Array.isArray(o.docs) && (R || ibMine(o) || ibIn(o))); }catch(e){ return []; } };
   window.ibTrSt = o => ibStOf(o);
   window.ibTrWaitMe = o => { try{ return !!o && o.st === 'q' && (ibIn(o) || (ibCanR() && !o.to)); }catch(e){ return false; } };
-  window.ibTrOpen = id => { const o = ib.list.find(x => x.id === id); if(!o) return; let R = false; try{ R = ibCanR(); }catch(e){}
-    umOpenIb(ibIn(o) ? 'in' : (R && o.st === 'q' && !o.to) ? 'q' : ibMine(o) ? 'mine' : R ? 'arc' : 'in', id); };
+  window.ibTrOpen = id => umOpenIb('', id);
   const ibMine = o => nameKey(o.by) === nameKey(activeUserName());
   /* شمار ارسالی‌های من و نتیجه‌های تازه، برای نوار «اسناد من» */
   /* صف کارهای امروز خانه: مکاتبات منتظر من و ارسالی‌های خودم که هنوز در صف بررسی‌اند (ساختاری، نه HTML) */
@@ -53,7 +51,7 @@
   window.ibMineStat = () => { try{ const M = ib.list.filter(ibMine); return {all: M.length, q: M.filter(o => o.st === 'q').length, news: ibNews().length}; }catch(e){ return {all: 0, q: 0, news: 0}; } };
   /* مورد مستقیم: فرستنده گیرنده را تعیین کرده؛ در صف عمومی بررسی نمی‌آید */
   const ibIn = o => !!o.to && nameKey(o.to) === nameKey(activeUserName());
-  /* منتظر من: ترانسمیتال‌ها و مکاتبات، برای نوار «اسناد من در پروژه» */
+  /* منتظر من: ترنسمیتال‌ها و مکاتبات، برای نوار «اسناد من در پروژه» */
   window.ibTrPending = () => { try{ return ibCanR() ? ib.list.filter(o => o.t === 'design' && o.st === 'q') : ib.list.filter(o => o.t === 'design' && o.st === 'q' && ibIn(o)); }catch(e){ return []; } };
   window.ibCorPending = () => { try{ return ib.list.filter(o => o.t !== 'design' && o.st === 'q' && ((ibCanR() && !o.to) || (ibIn(o) && !ibReadSet().has(o.id)))); }catch(e){ return []; } };
   window.ibPending = () => (ibCanR() ? ib.list.filter(o => o.st === 'q' && !o.to).length : 0) + ib.list.filter(o => ibIn(o) && o.st === 'q' && !ibReadSet().has(o.id)).length;
@@ -61,20 +59,19 @@
   const IB_SEEN = 'siteLogM.ibSeen.v1';
   const ibSeen = () => { try{ return new Set(JSON.parse(localStorage.getItem(IB_SEEN) || '[]')); }catch(e){ return new Set(); } };
   const ibNews = () => { const S = ibSeen(); return ib.list.filter(o => ibMine(o) && o.st !== 'q' && !S.has(o.id + ':' + o.st)); };
-  function ibBadge(){
+  function ibBadge(quiet){
     const b = document.getElementById('ibCount'); if(!b) return;
     const n = (window.ibPending ? window.ibPending() : 0) + ibNews().length;
     b.hidden = !n; b.textContent = toFa(n > 99 ? 99 : n);
     const bt = document.getElementById('ibBtn'); if(bt) bt.classList.toggle('has-new', !!n);
-    const md = document.getElementById('msgIbDot'); if(md) md.hidden = !n;
-    try{ umTabsPaint(); }catch(e){}
+    if(quiet) return; clearTimeout(ibBadge.t); ibBadge.t = setTimeout(() => { if(CHT.on) chtPaint(); }, 60);
   }
   function ibMarkSeen(){ try{ const S = ibSeen(); ib.list.filter(o => ibMine(o) && o.st !== 'q').forEach(o => S.add(o.id + ':' + o.st)); localStorage.setItem(IB_SEEN, JSON.stringify(Array.from(S).slice(-400))); }catch(e){} }
   document.addEventListener('click', e => {
     if(!(e.target.closest && e.target.closest('#ibBtn'))) return;
-    umOpenIb(ibNews().length && !window.ibPending() ? 'mine' : 'in', '');
+    if(mdkOn() && CHT.m === 'dock'){ chtShut(); return; } umOpenIb(ibNews().length && !window.ibPending() ? 'mine' : 'in', '', {dock: 1});
   });
-  /* حذف مکاتبه/ترانسمیتال فقط برای مدیر؛ سندی که از آن در «اسناد» ثبت شده سر جایش می‌ماند */
+  /* حذف مکاتبه/ترنسمیتال فقط برای مدیر؛ سندی که از آن در «اسناد» ثبت شده سر جایش می‌ماند */
   const ibAdm = () => { try{ return can('tab.admin') && !coScopeMe(); }catch(e){ return false; } };
   document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-ibdel]'); if(!b) return; e.preventDefault(); if(!ibAdm()) return;
     const o = ib.list.find(x => x.id === b.dataset.ibdel); if(!o) return;
@@ -87,7 +84,7 @@
     catch(err){ b.disabled = false; showDialog('err', 'حذف نشد', friendlyErr(err)); } });
   async function ibSave(o){
     const v = Object.assign({}, o); delete v.id;
-    await recSave(IB_KIND, o.id, v);
+    await listsSwap(IB_KIND, o.id + '¦', ltCut(o.id, JSON.stringify(v), Date.now().toString(36)));
     const k = ib.list.findIndex(x => x.id === o.id); if(k === -1) ib.list.unshift(o); else ib.list[k] = o;
     try{ ibBadge(); }catch(e){}
     try{ clearNetCache(); }catch(e){}
@@ -119,27 +116,14 @@
     }).join('');
   }
   function ibRead(box){
-    const o = {};
-    box.querySelectorAll('[data-ibk]').forEach(i => { let v = i.value.trim(); if(i.dataset.ibk === 'amt') v = ibMoney(v) ? String(ibMoney(v)) : ''; if(i.dataset.ibk === 'd' || i.dataset.ibk === 'due') v = v ? (normDate(v) || toEn(v)) : ''; o[i.dataset.ibk] = v; });
+    const o = {};   /* رونوشت فهرست نام‌هاست */
+    box.querySelectorAll('[data-ibk]').forEach(i => { let v = i.value.trim(); if(i.dataset.ibk === 'amt') v = ibMoney(v) ? String(ibMoney(v)) : ''; if(i.dataset.ibk === 'd' || i.dataset.ibk === 'due') v = v ? (normDate(v) || toEn(v)) : ''; o[i.dataset.ibk] = i.dataset.ibk === 'cc' ? v.split('\n').filter(Boolean) : v; });
     const fl = box.querySelector('.up-field .a-link'); if(fl && !box.querySelector('form.trd')) o.files = fl.value;
     const ub = box.querySelector('.um-box'); if(ub) o.refs = umBoxRead(ub);
     return o;
   }
-  function ibFilesHtml(v){ let L = []; try{ L = attachList(v || ''); }catch(e){} return L.length ? '<div class="ib-files">' + L.map(a => attachItemHtml(a, false)).join('') + '</div>' : ''; }
-  /* ---- نمای صندوق: پوشه‌ها، فهرست با جست‌وجو و فیلتر نوع، و پنجرهٔ خواندن ---- */
+  /* ---- دیده‌شده‌ها، روی همین دستگاه ---- */
   const IB_RD = 'siteLogM.ibRead.v1';
   const ibReadSet = () => { try{ return new Set(JSON.parse(localStorage.getItem(IB_RD) || '[]')); }catch(e){ return new Set(); } };
   const ibMarkRead = id => { try{ const S = ibReadSet(); if(S.has(id)) return; S.add(id); localStorage.setItem(IB_RD, JSON.stringify(Array.from(S).slice(-600))); }catch(e){} };
-  const IB_TI = {
-    design: icon('blueprint'),
-    statement: icon('file-text'),
-    letter: icon('envelope-simple'),
-    contract: icon('file-contract'),
-    file: icon('paperclip')};
-  const IB_FI = {
-    in: icon('tray'),
-    q: icon('tray'),
-    mine: icon('paper-plane-tilt'),
-    arc: icon('archive')};
-  const ibAt = o => toFa(String(o.at || o.d || '').replace(/:\d\d$/, m => m));
   const ibDay = o => { const a = String(o.at || '').split(' '); const d = a[0] || o.d || ''; return d === todayShamsi() ? 'امروز ' + toFa(a[1] || '') : toFa(d); };

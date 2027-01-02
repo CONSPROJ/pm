@@ -101,9 +101,9 @@
   window.glHeroLoad = async () => {
     if(glHero.busy || (glHero.L && Date.now() - glHero.t < 300000)) return glHero.L;
     glHero.busy = true; glHero.err = false; const out = [], img = a => a && ATT_KIND(a.ext) === 'img';
-    try{ const L = gl.t ? gl.list : await ndLoadKinds([GL_KIND]); (L || []).forEach(g => { let A = []; try{ A = attachList(g.files); }catch(e){} A.filter(img).forEach(a => out.push({a, d: g.date || '', fl: g.fl || '', t: [g.act, g.note].filter(Boolean).join(' — '), src: 'pg'})); }); }catch(e){ glHero.err = true; }
+    try{ const L = gl.t ? gl.list : await ndLoadKinds([GL_KIND]); (L || []).forEach(g => { let A = []; try{ A = attachList(g.files); }catch(e){} A.filter(img).forEach(a => out.push({a, d: g.date || '', fl: g.fl || '', t: [g.act, g.note].filter(Boolean).join(' — '), ac: g.act || '', who: g.ctr || '', src: 'pg'})); }); }catch(e){ glHero.err = true; }
     try{ if(await photoColOk()){ const R = gl.t && gl.rep ? gl.rep : (await supaFetch('activities?select=id,date_fa,zone,activity,contractor,photos&photos=not.is.null&order=id.desc&limit=12', {prefer:'return=representation'}) || []);
-      R.forEach(r => { let A = []; try{ A = attachList(r.photos || ''); }catch(e){} A.filter(img).forEach(a => out.push({a, d: normDate(r.date_fa) || r.date_fa || '', fl: hrZoneLbl(zmRight(r.zone)), t: [r.contractor, r.activity].filter(Boolean).join(' — '), src: 'rep'})); }); } }catch(e){ glHero.err = true; }
+      R.forEach(r => { let A = []; try{ A = attachList(r.photos || ''); }catch(e){} A.filter(img).forEach(a => out.push({a, d: normDate(r.date_fa) || r.date_fa || '', fl: hrZoneLbl(zmRight(r.zone)), t: [r.contractor, r.activity].filter(Boolean).join(' — '), ac: r.activity || '', who: r.contractor || '', src: 'rep'})); }); } }catch(e){ glHero.err = true; }
     try{ const pj = pjCur() || {}; (pj.images || []).forEach((u, i) => { let a = null; try{ a = attachList(u)[0]; }catch(e){} if(!img(a)) return; const tg = (pj.imgTags || [])[i] || {}; if(tg.ty === 'نقشه') return; out.push({a, d: '', fl: tg.fl || '', t: 'تصویر پروژه', src: 'pj'}); }); }catch(e){}
     const seen = new Set();
     glHero.L = out.filter(p => { const k = p.a.url || p.a.key || ''; if(!k || seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => String(dayKey(y.d || '0/0/0')).localeCompare(String(dayKey(x.d || '0/0/0'))));

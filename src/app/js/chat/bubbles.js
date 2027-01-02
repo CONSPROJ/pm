@@ -63,10 +63,10 @@
       + '<span class="cht-mt">' + (rm ? '<i title="یادآوری: ' + esc(cmRemWhen(rm.at)) + '">' + icon('alarm') + '</i>' : '') + (ed ? '<button type="button" data-chthist="' + esc(id) + '" title="دیدن متن‌های قبلی">ویرایش‌شده</button>' : '') + '<time title="' + esc(stampFa(pick(r,N.time)) || '') + '">' + esc(clockOf(pick(r,N.time)) || '') + '</time>'
       + (mine ? chtTick1(r, CHT.to) : '') + '</span></div>' + chtRx(id) + '</div>' + chtMore(id) + '</div>';
   }
-  /* یک نظر در گفت‌وگوی سند یا کار: نام و سمت بالای متن، بی‌حباب */
+  /* یک نظر در گفت‌وگوی سند یا کار: کارت پهن با نام و سمت بالای متن */
   function chtTh(r, o){
     const id = pick(r,N.id) || '', from = pick(r,N.from) || '', nd = pick(r,N.kind) !== COMMENT_KIND, p = nd ? {} : cmParts(r), q = p.parent && cmRowById(p.parent), m = nd ? ndParse(chtMsg(r)).text || chtMsg(r) : chtMsg(r);
-    return '<div class="cht-n' + (o.c ? ' c' : '') + (!nd && cmAtMe(r) ? ' at' : '') + (nd ? '' : chtSlc(id)) + '" data-mid="' + esc(id) + '">' + (CHT.sel && !nd ? CHT_CK : '') + (o.c ? '<span class="cht-sp"></span>' : chtAva(from, 's'))
+    return '<div class="cht-n' + (chtMine(r) ? ' me' : '') + (o.c ? ' c' : '') + (!nd && cmAtMe(r) ? ' at' : '') + (nd ? '' : chtSlc(id)) + '" data-mid="' + esc(id) + '">' + (CHT.sel && !nd ? CHT_CK : '') + (o.c ? '<span class="cht-sp"></span>' : chtAva(from, 's'))
       + '<div class="cht-w">' + (o.c ? '' : '<h5><b>' + esc(chtMine(r) ? 'شما' : cmShortName(from)) + '</b><small>' + esc(chtMine(r) ? '' : roleOf(from) || '') + '</small><time title="' + esc(stampFa(pick(r,N.time)) || '') + '">' + esc(clockOf(pick(r,N.time)) || '') + '</time>' + (chtMine(r) && !nd ? chtTick1(r, CHT.to) : '') + '</h5>')
       + (q ? '<button type="button" class="cht-re" data-chtjump="' + esc(p.parent) + '"><b>' + esc(cmShortName(pick(q,N.from))) + '</b><span>' + esc(toFa(chtText(q).slice(0, 110))) + '</span></button>' : '')
       + (nd ? '<span class="cht-fw">' + icon('bell') + 'پیگیری از ' + esc(cmShortName(pick(r,N.to))) + '</span>' : '') + cmBodyHtml(m) + (p.edited ? '<span class="cht-ed">ویرایش‌شده</span>' : '') + chtRx(id) + '</div>' + (nd ? '' : chtMore(id)) + '</div>';

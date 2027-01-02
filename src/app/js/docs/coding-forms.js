@@ -29,7 +29,7 @@
   window.dcParseCode = dcParseCode;
   /* تأیید نهایی نقشه‌ها با کارفرماست؟ (مدیریت سامانه ← کدینگ ← تأییدکنندهٔ نقشه‌ها) */
   window.dcRevLbl = (rev, suit) => { try{ return dcRev(rev, suit) || String(rev == null ? '0' : rev); }catch(e){ return String(rev || '0'); } };
-  /* یک مؤلفهٔ کدینگ برای همه‌جا: فرم اسناد طراحی (بخش‌های رشته/نوع/وضعیت از فیلدهای فرم) و ترانسمیتال (own: همهٔ بخش‌ها همین‌جا انتخاب می‌شوند) */
+  /* یک مؤلفهٔ کدینگ برای همه‌جا: فرم اسناد طراحی (بخش‌های رشته/نوع/وضعیت از فیلدهای فرم) و ترنسمیتال (own: همهٔ بخش‌ها همین‌جا انتخاب می‌شوند) */
   function dcDesignFieldHtml(r, O){
     O = O || {}; const own = !!O.own, dlId = 'dcShDL' + (++dcDlN);
     const c = dcCfg(), cur = String(pick(r, AD.dNo) || '').trim(), rec0 = cur ? dcRecOf(cur) : null, prs = !rec0 && cur ? dcParseCode(cur) : null, rec = rec0 || (prs ? {p: prs} : null), manual = (!!cur && !rec) || !c.pat.design;

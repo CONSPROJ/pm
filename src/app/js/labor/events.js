@@ -41,15 +41,14 @@
       const idle = !m;
       caps.classList.toggle('picked', !idle);
       document.body.classList.toggle('wpick-idle', idle);
-      const wrk = (m === 'wrk'), prc = (m === 'prc'), hse = (m === 'hse'), whm = (m === 'wh'), qcm = (m === 'qc'), com = (m === 'co'), mcm = (m === 'mc'), spm = (m === 'sp'), qtm = (m === 'qt'), ibm = (m === 'ib'), pgm = (m === 'pgp'), atm = (m === 'att');
-      crewEls().forEach(el => { el.style.display = (wrk || prc || hse || whm || qcm || com || mcm || spm || qtm || ibm || pgm || atm || idle) ? 'none' : ''; });
+      const wrk = (m === 'wrk'), prc = (m === 'prc'), hse = (m === 'hse'), whm = (m === 'wh'), qcm = (m === 'qc'), com = (m === 'co'), mcm = (m === 'mc'), spm = (m === 'sp'), qtm = (m === 'qt'), pgm = (m === 'pgp'), atm = (m === 'att');
+      crewEls().forEach(el => { el.style.display = (wrk || prc || hse || whm || qcm || com || mcm || spm || qtm || pgm || atm || idle) ? 'none' : ''; });
       const aA = document.getElementById('attArea'); if(aA){ aA.hidden = !atm; if(atm){ try{ window.attRender(); }catch(e){} } }
       const gA = document.getElementById('pgArea'); if(gA){ gA.hidden = !pgm; if(pgm){ try{ window.pgRender(); }catch(e){} } }
       const cA = document.getElementById('coArea'); if(cA){ cA.hidden = !com; if(com){ try{ coRender(); }catch(e){} } }
       const mA = document.getElementById('mcArea'); if(mA){ mA.hidden = !mcm; if(mcm){ try{ mcRender(); }catch(e){} } }
       const sA = document.getElementById('spArea'); if(sA){ sA.hidden = !spm; if(spm){ try{ spRender(); }catch(e){} } }
       const tA = document.getElementById('qtArea'); if(tA){ tA.hidden = !qtm; if(qtm){ try{ qtRender(); }catch(e){} } }
-      const iA = document.getElementById('ibArea'); if(iA){ iA.hidden = !ibm; if(ibm){ try{ ibRender(); }catch(e){} } }
       const qa = document.getElementById('qcArea');
       if(qa){ qa.hidden = !qcm; if(qcm){ try{ qcRender(); }catch(e){} } }
       const wa = document.getElementById('whArea');
@@ -64,10 +63,10 @@
       /* نوار چسبانِ «ثبت گزارش» مالِ فرم پیمانکاران است، نه کارگری */
       document.body.classList.toggle('wrk-mode', wrk);
       document.body.classList.toggle('prc-mode', prc);
-      document.body.classList.toggle('wh-mode', whm || qcm || com || mcm || spm || qtm || ibm);
+      document.body.classList.toggle('wh-mode', whm || qcm || com || mcm || spm || qtm);
       area.hidden = !wrk;
       if(!idle){
-        const sec = wrk ? area : prc ? document.getElementById('prcArea') : hse ? document.getElementById('hseArea') : whm ? document.getElementById('whArea') : qcm ? document.getElementById('qcArea') : com ? document.getElementById('coArea') : mcm ? document.getElementById('mcArea') : spm ? document.getElementById('spArea') : qtm ? document.getElementById('qtArea') : ibm ? document.getElementById('ibArea') : document.getElementById('reportForm');
+        const sec = wrk ? area : prc ? document.getElementById('prcArea') : hse ? document.getElementById('hseArea') : whm ? document.getElementById('whArea') : qcm ? document.getElementById('qcArea') : com ? document.getElementById('coArea') : mcm ? document.getElementById('mcArea') : spm ? document.getElementById('spArea') : qtm ? document.getElementById('qtArea') : document.getElementById('reportForm');
         if(sec) moIn(sec, 'up');
       }
       if(wrk){

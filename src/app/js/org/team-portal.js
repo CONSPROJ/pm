@@ -45,7 +45,7 @@
   /* اسناد طراحی ارسالیِ تیم‌های بیرونی در فهرست اسناد با رنگ و برچسب جدا */
   uiSync(() => { try{ document.querySelectorAll('.adm-design[data-id]:not([data-dqx]), .dql[data-afrkind="design"][data-id]:not([data-dqx])').forEach(el => { el.dataset.dqx = '1'; const r = (typeof rowMap !== 'undefined' && rowMap.get(el.dataset.id, 'design')) || null; if(!r || !dqExt(r)) return;
       el.classList.add('dq-ext'); const h = el.querySelector('.dql-t, .rv-h, .adm-h, b, .t'); const tag = document.createElement('i'); tag.className = 'dq-xtag'; tag.textContent = 'ارسالی ' + (pick(r, AD.dParty) || 'مشاور'); (h || el).appendChild(tag); }); }catch(e){} }, 2500);
-  /* نوار صف بررسی نقشه روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد). مکاتبات و ترانسمیتال‌های منتظر کارت «نوبت شما»ی تخته‌اند (tqItems) */
+  /* نوار صف بررسی نقشه روی خانهٔ تیم اصلی (فقط اگر چیزی در صف باشد). مکاتبات و ترنسمیتال‌های منتظر کارت «نوبت شما»ی تخته‌اند (tqItems) */
   window.dqStripHtml = function(){ let ok = false; try{ ok = !coScopeMe() && can('tab.admin'); }catch(e){} if(!ok) return '';
     const Q = dqDesigns().filter(x => dqExt(x.row) && DQ_OPEN.indexOf(dqSt(x.row)) !== -1); if(!Q.length) return '';
     const late = Q.filter(x => (dqAge(dqDate(x.row)) || 0) > 7).length, cos = new Set(Q.map(x => String(pick(x.row, AD.dParty) || ''))).size;
@@ -137,7 +137,7 @@
         + (C.disc ? '<div class="dsk-b"><h5>پیشرفت رشته‌ها <small>تأییدشده از کل</small></h5>' + (disc.length ? disc.map(([d, o]) => { const pc = o.t ? Math.round(o.ok / o.t * 100) : 0;
             return '<div class="dsk-d"><span><b>' + esc(d) + '</b><small>' + toFa(o.ok) + ' از ' + toFa(o.t) + '</small></span><i class="dsk-bar"><i style="width:' + pc + '%"></i></i><em>' + toFa(pc) + '٪</em></div>'; }).join('') : '<p class="dsk-e">هنوز سند طراحی ثبت نشده.</p>') + '</div>' : '')
         + '</div>' : '')
-      + (C.links ? '<div class="dsk-l"><button type="button" data-dsd="mine">' + icon('list') + 'همهٔ نقشه‌ها</button><button type="button" data-copo="latest">' + icon('blueprint') + 'آخرین منتشرشده‌ها</button><button type="button" data-dsd="tr">' + icon('paper-plane-tilt') + 'ترانسمیتال‌ها</button>'
+      + (C.links ? '<div class="dsk-l"><button type="button" data-dsd="mine">' + icon('list') + 'همهٔ نقشه‌ها</button><button type="button" data-copo="latest">' + icon('blueprint') + 'آخرین منتشرشده‌ها</button><button type="button" data-dsd="tr">' + icon('paper-plane-tilt') + 'ترنسمیتال‌ها</button>'
           + (rev ? '<button type="button" data-dqopen="1">' + icon('check-square') + 'صف بررسی</button>' : '') + '</div>' : '')
       + '</section>'; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dsdcfg]'); if(!b) return; e.preventDefault(); const C = dsdCfg();
@@ -146,7 +146,7 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dsd]'); if(!b) return; e.preventDefault();
     if(!dsIsDesigner()){ const pn = b.closest('.dsk'); if(pn) pn.remove(); showDialog('warn', 'دسترسی', 'ثبت سند طراحی برای سمت شما فعال نیست؛ از مدیر پروژه بخواهید.'); return; }
     if(b.dataset.dsd === 'send'){ try{ window.trOpen(); }catch(er){ try{ homeNewDoc('design'); }catch(e2){} } return; }
-    if(b.dataset.dsd === 'tr'){ try{ window.trOpen(); }catch(er){} return; }
+    if(b.dataset.dsd === 'tr'){ try{ window.umOpenIb('in', ''); }catch(er){} return; }
     /* نقشه‌های من: فهرست اسناد طراحی با گروه‌بندی طراح، روی خودم */
     try{ switchTab('admin'); }catch(er){} setTimeout(() => { try{ window.admSetCat('design'); }catch(er){} }, 150); });
   /* میز طراحی پیش از رسیدن اجازه‌ها کشیده می‌شود؛ اگر بعد معلوم شد اجازه ندارد برداشته می‌شود */

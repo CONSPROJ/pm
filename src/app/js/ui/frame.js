@@ -40,6 +40,7 @@
   function frAt(){
     const cur = (document.getElementById('tabBar') || {dataset: {}}).dataset.cur || 'home', on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('lnd-on'); };
     if(document.getElementById('orgM')) return {sec: 'org', it: ''};
+    const md = window.mdkAt(); if(md) return md;
     const fp = document.querySelector('.modal-bg.fx-page:not([hidden])'); let wk = cur === 'write' ? 'crew' : cur === 'tasks' ? ws.cur || '' : '';
     if(fp && fp.dataset.wsk) wk = fp.dataset.wsk;
     else if(cur === 'tasks'){ const pm = document.getElementById('profileModal'), pt = pm && !pm.hidden && pm.classList.contains('pg-mode') ? String(pm.dataset.pgt || '').trim() : '', x = pt && WS_MODS.find(y => y.t === pt || y.t.includes(pt)); if(x) wk = x.k; }
@@ -57,7 +58,7 @@
     ws.fg = ''; window.lndGroup(''); if(p === 'files') ctdState.tab = v || 'ov'; if(k === 'w:ctr' && !hmbMob()) ctdState.tab = 'ov';
     if(p === 'qr' || p === 'ac'){ click(FR_TAB[p]); return; }
     const pm = document.getElementById('profileModal'); if(pm) pm.dataset.pgAt = 0;   /* رفتنِ خواستهٔ کاربر: صفحهٔ تازه‌بازشدهٔ قبلی هم بی‌درنگ بسته شود */
-    try{ window.fxPageClose(); }catch(e){}
+    try{ if(k !== 'w:ib' && k !== 'w:trn') window.chtAway(); window.fxPageClose(); }catch(e){}
     if(p === 'w'){ window.lndOff(); if(v === 'ctr') click('tabFiles'); else { switchTab('tasks'); window.wsSet(v); } }
     else if(p === 'a' || p === 'v'){ sbUse(k); window.lndOff(); switchTab(p === 'a' ? 'admin' : 'view'); if(p === 'a') admSetCat(v); else { const b = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v) + '"]'); if(b) b.click(); } }
     else if(p === 'r'){ const x = sbJ(SB_REC, [])[+v]; if(!x) return; if(x.t === 'c') openContractorProfile(x.n); else if(!(window.deckOpenAt && window.deckOpenAt(x.k, x.id))) gotoAdminItem(x.k, x.id); return; }
@@ -85,9 +86,9 @@
   function frSideHtml(cfg, at){
     const hid = new Set(cfg.h || []), S = frSecs(cfg.o).filter(x => x.k === 'home' || !hid.has(x.k) || at.sec === x.k);
     let pj = {}; try{ pj = pjCur() || {}; }catch(e){} let ph = ''; try{ ph = window.pjPhaseLabel ? window.pjPhaseLabel() : ''; }catch(e){} let many = false; try{ many = pjMine().length > 1; }catch(e){}
-    const main = S.map(x => '<div class="fr-n" data-frn="' + x.k + '">' + frRow(x, FR_SUB.includes(x.k) ? frNum(frHot(x.k, hid), true) : '') + '</div>').join('');
+    const ibx = !hid.has('w:ib') && ckT(() => wsOk(wsMod('ib')), false) ? frItem('w:ib') : null, ibh = ibx && frHint('w:ib'), main = S.map(x => '<div class="fr-n" data-frn="' + x.k + '">' + frRow(x, FR_SUB.includes(x.k) ? frNum(frHot(x.k, hid), true) : '') + '</div>').join('') + (ibx ? '<div class="fr-n" data-frn="ib">' + frRow(ibx, ibh ? frNum(ibh.n, true) : '') + '</div>' : '');
     /* ثابت‌ها فقط با انتخاب خود شخص یا مدیر؛ پرکاربردها در نوار بالای «خانه» می‌آید */
-    const [pt, pk, auto] = hid.has('pins') ? ['', []] : frPins(cfg), P = auto ? [] : pk.map(frItem).filter(Boolean).slice(0, 8);
+    const [pt, pk, auto] = hid.has('pins') ? ['', []] : frPins(cfg), P = auto ? [] : pk.filter(k => !(ibx && k === 'w:ib')).map(frItem).filter(Boolean).slice(0, 8);
     const pins = P.map(x => { const h = frHint(x.k); return frRow(x, h ? frNum(h.n, h.hot) : ''); }).join(''), rec = hid.has('recent') || !frRecent().length ? '' : '<div class="fr-n" data-frn="rec">' + frRow({k: '', t: 'اخیر', ic: icon('clock')}) + '</div>';
     const me = activeUserName() || '', ac = frSec('ac'), w = document.getElementById('tabWrite'), at0 = many ? 'data-pjsw="1" title="تعویض پروژه"' : 'data-pjopen="1" title="معرفی پروژه"';
     return {pj: '<button type="button" class="fr-pt" ' + at0 + '><span><b>' + esc(pj.name || 'سامانه پروژه') + '</b><small>' + esc(ph ? 'مرحلهٔ ' + ph : pj.status || '') + '</small></span>' + (many ? icon('caret-up-down') : '') + '</button>',
@@ -97,7 +98,7 @@
       ft: (ac && !hid.has('ac') ? frRow(ac) : '') + '<button type="button" class="fr-ib" data-frmenu="1" title="تنظیمات و ظاهر" aria-label="تنظیمات و ظاهر" aria-haspopup="true">' + icon('gear') + '</button><button type="button" class="fr-me" data-frb="whoChip" title="' + esc(me) + '" aria-label="پروفایل من">' + avatarHtml(me, 'sm', true) + '</button>'}; }
   const frPut = (el, h) => { if(!el || el.__h === h) return false; el.innerHTML = h; el.__h = h; return true; };
   /* بخش باز فقط یک کلاس است، نه بخشی از متن: ستون از نو ساخته نمی‌شود و لغزش کپسول نصفه نمی‌ماند */
-  function frState(at){ FR.side.querySelectorAll('.fr-r').forEach(b => { const on = !!b.dataset.fr && (b.dataset.fr === at.sec || b.dataset.fr === at.it); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  function frState(at){ const own = at.it && FR.side.querySelector('.fr-ns [data-fr="' + at.it + '"]'); FR.side.querySelectorAll('.fr-r').forEach(b => { const on = !!b.dataset.fr && (!own && b.dataset.fr === at.sec || b.dataset.fr === at.it); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const mk = FR.side.querySelector('.fr-mk'), row = FR.side.querySelector('.fr-ns .fr-r.on'); mk.hidden = !row; if(!row) return;
     mk.style.transform = 'translateY(' + row.closest('.fr-n').offsetTop + 'px)'; if(!mk.__on){ mk.__on = 1; requestAnimationFrame(() => mk.classList.add('mv')); } }
 
@@ -126,10 +127,10 @@
     return out.join(''); }
   const frLate = () => { if(!frLate.at || Date.now() - frLate.at > 15000){ frLate.at = Date.now(); frLate.n = homeTaskStats().late; } return frLate.n; };
   /* دکمه‌های نوار، سایهٔ دکمه‌های اصلی‌اند: همان کلیک، همان عدد */
-  const FR_B = [['spBtn', 'magnifying-glass', 'جست‌وجو (Ctrl+K)', ''], ['deckBtn', 'cards', 'کارت‌های فعالیت', 'deckCount', 1], ['ibBtn', 'tray', 'دریافتی‌ها', 'ibCount'], ['msgBtn', 'chats-circle', 'پیام‌ها', 'msgCount'], ['bellBtn', 'bell', 'اعلان‌ها', 'bellCount']];
-  function frBtns(){ const n = id => { const e = id && document.getElementById(id); return e && !e.hidden ? e.textContent.trim() : ''; }, dot = document.getElementById('msgIbDot');
+  const FR_B = [['spBtn', 'magnifying-glass', 'جست‌وجو (Ctrl+K)', ''], ['deckBtn', 'cards', 'کارت‌های فعالیت', 'deckCount', 1], ['ibBtn', 'envelope-simple', 'مدارک و مکاتبات', 'ibCount'], ['msgBtn', 'chats-circle', 'پیام‌ها', 'msgCount'], ['bellBtn', 'bell', 'اعلان‌ها', 'bellCount']];
+  function frBtns(){ const n = id => { const e = id && document.getElementById(id); return e && !e.hidden ? e.textContent.trim() : ''; };
     return FR_B.map(([id, ic, t, c, soft]) => { const b = document.getElementById(id); if(!b || b.hidden) return ''; const v = n(c);
-      return '<button type="button" class="fr-ib" data-frb="' + id + '" title="' + t + '" aria-label="' + t + (v ? '، ' + esc(v) : '') + '">' + icon(ic) + (v ? '<em' + (soft ? ' class="q"' : '') + '>' + esc(v) + '</em>' : id === 'msgBtn' && dot && !dot.hidden ? '<em class="d"></em>' : '') + '</button>'; }).join(''); }
+      return '<button type="button" class="fr-ib" data-frb="' + id + '" title="' + t + '" aria-label="' + t + (v ? '، ' + esc(v) : '') + '">' + icon(ic) + (v ? '<em' + (soft ? ' class="q"' : '') + '>' + esc(v) + '</em>' : '') + '</button>'; }).join(''); }
   function frTopPaint(cfg, at){
     const box = FR.top.querySelector('.fr-main'), day = cfg.top === 'day'; document.documentElement.classList.toggle('fr-tabbed', !day); frPut(FR.top.querySelector('.fr-acts'), frBtns());
     if(day){ if(frPut(box, '<div class="fr-day">' + frCells(cfg) + '</div>')) FR.tab = ''; try{ wxGet().then(() => { if(!FR.wx){ FR.wx = 1; frSoon(50); } }).catch(() => {}); }catch(e){} return; }

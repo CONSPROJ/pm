@@ -125,7 +125,7 @@
     /* بخش خاموش پروژه (بخش‌های فعال) در «ثبت تازه» هم نمی‌آید */
     for(let i = L.length - 1; i >= 0; i--){ const m = HM_SEC[L[i].k]; if(m && window.wsCan && !window.wsCan(m)) L.splice(i, 1); }
     let ext = false; try{ ext = !!(window.ibIsExt && window.ibIsExt()); }catch(e){}
-    if(ext) [['letter', 'نامه', 'نامهٔ رسمی به تیم پروژه', 'doc'], ['statement', 'صورت وضعیت', 'ارسال صورت وضعیت برای بررسی', 'doc'], ['design', 'ارسال نقشه و مدرک طراحی', 'ترانسمیتال با کدینگ پروژه، برای بررسی و تأیید', 'doc']].reverse().forEach(([k, t, sd, ic]) =>
+    if(ext) [['letter', 'نامه', 'نامهٔ رسمی به تیم پروژه', 'doc'], ['statement', 'صورت وضعیت', 'ارسال صورت وضعیت برای بررسی', 'doc'], ['design', 'ارسال نقشه و مدرک طراحی', 'ترنسمیتال با کدینگ پروژه، برای بررسی و تأیید', 'doc']].reverse().forEach(([k, t, sd, ic]) =>
       L.unshift({g: 'ارسال به تیم پروژه', k: 'ib-' + k, t, s: sd, ic, run: () => window.ibNewOf(k)}));
     if(tabOk('admin') && hmCan('write.adm')) HM_KINDS.forEach(x => !ext &&
       L.push({g:'اسناد دفتر فنی', k:'doc-' + x.k, t:x.t, s:'', ic:x.ic, small:true, run: () => homeNewDoc(x.k)}));

@@ -11,7 +11,7 @@
     const FIN = [['int', 'تیم اصلی پروژه', 'تأیید در مکاتبات، تأیید نهایی است و نقشه «تأیید شده» ثبت می‌شود.'], ['emp', 'کارفرما', 'تأیید در مکاتبات «تأیید داخلی» است؛ نقشه «نزد مشاور/کارفرما» می‌ماند تا تأیید کارفرما.']];
     const html = '<div class="drv">'
       + '<section><h4>تأیید نهایی نقشه‌ها با</h4><div class="drv-fin" role="radiogroup">' + FIN.map(f => '<label class="drv-o' + (C.fin === f[0] ? ' on' : '') + '"><input type="radio" name="drvfin" value="' + f[0] + '"' + (C.fin === f[0] ? ' checked' : '') + dis + '><b>' + f[1] + '</b><small>' + f[2] + '</small></label>').join('') + '</div></section>'
-      + '<section><h4>تأییدکنندهٔ هر رشته</h4><p class="drv-tk">ترانسمیتال هر رشته مستقیم به صف کسی می‌رود که این سمت را در چارت دارد. خالی = صف بررسی دفتر فنی.</p>'
+      + '<section><h4>تأییدکنندهٔ هر رشته</h4><p class="drv-tk">ترنسمیتال هر رشته مستقیم به صف کسی می‌رود که این سمت را در چارت دارد. خالی = صف بررسی دفتر فنی.</p>'
       + (D.length ? '<div class="drv-t">' + D.map(x => '<label class="drv-r"><code dir="ltr">' + esc(x[0]) + '</code><b>' + esc(String(x[1]).split(' — ').pop()) + '</b><select data-drv="' + esc(x[0]) + '"' + dis + '>' + opt(C.rvw[x[0]] || '') + '</select></label>').join('') + '</div>' : '<p class="drv-tk">رشته‌ای در جدول کدها تعریف نشده است.</p>') + '</section>'
       + (adm ? '<div class="drv-f"><button type="button" class="mini go" data-drvsave="1">ذخیره برای این پروژه</button></div>' : '<p class="drv-tk">فقط مدیر سامانه تغییر می‌دهد.</p>') + '</div>';
     const m = fxModal('drvM', 'تأیید نقشه‌ها', 'چه کسی نقشه‌های هر رشته را بررسی می‌کند و تأیید نهایی با کیست', html, true), B = m.querySelector('.fx-bd');

@@ -76,7 +76,7 @@
      پیش‌فرض: طراح و مشاور ← سند طراحی و نامه؛ پیمانکار ← صورت وضعیت و نامه؛ کارفرما ← نامه؛ مالک ← هیچ؛ قرارداد و صورتجلسه فقط تیم اصلی */
   const DN_DEF = {cons: {design: 1, letter: 1}, ctr: {statement: 1, letter: 1}, emp: {letter: 1}, own: {}};
   function docNewRule(kind, t){ let v = ''; try{ v = window.pmRule ? String(window.pmRule('docNew.' + kind + '.' + t, '')) : ''; }catch(e){} return v === '1' ? true : v === '0' ? false : !!((DN_DEF[t] || {})[kind]); }
-  /* تیم بیرونی سند را مستقیم در دفتر فنی ثبت نمی‌کند؛ فقط از مکاتبات (نامه، صورت وضعیت) و ترانسمیتال (نقشه) می‌فرستد تا در صف بررسی تیم اصلی بنشیند.
+  /* تیم بیرونی سند را مستقیم در دفتر فنی ثبت نمی‌کند؛ فقط از مکاتبات (نامه، صورت وضعیت) و ترنسمیتال (نقشه) می‌فرستد تا در صف بررسی تیم اصلی بنشیند.
      docSendOk = چه نوع‌هایی را می‌تواند بفرستد (قانون docNew.*)؛ docNewOk = فرم مستقیم دفتر فنی (برای تیم بیرونی همیشه نه) */
   function docSendOk(kind){ let co = ''; try{ co = coScopeMe(); }catch(e){} if(!co) return true; return docNewRule(kind, coTypeOf(co)); }
   function docNewOk(kind){ let co = ''; try{ co = coScopeMe(); }catch(e){} return !co; }

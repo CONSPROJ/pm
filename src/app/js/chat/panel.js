@@ -1,21 +1,22 @@
-  /* ====== پنجرهٔ پیام‌ها ======
+  /* ====== پنجرهٔ ارتباطات ======
+     دو بخش در یک پنجره: گفت‌وگوها (همین فایل) و مدارک و مکاتبات (CHT.box = 'doc'، js/letters/panel.js)؛ هیچ‌وقت دو پنجره روی هم نیست.
      یک جا (#cht) با سه چهره، و گفت‌وگوی باز و متن نیمه‌کاره در همه‌شان یکی است:
        کنار صفحه (dock)  رایانه و تبلت؛ صفحهٔ زیرش زنده است و با رفتن به بخش‌های دیگر باز می‌ماند
        صفحهٔ کامل (page)  فهرست، گفت‌وگو و مشخصات کنار هم؛ با دکمهٔ بزرگ کردن از همان پنجره باز می‌شود
        گوشی (ph)          فهرست، بعد گفت‌وگو؛ «برگشت» گوشی یکی‌یکی برمی‌گردد
      داده: messages.js، حباب: bubbles.js، نوار نوشتن و صف ارسال: composer.js، گروه: groups.js و group-form.js، استایل: css/710-messages.css */
-  const CHT = {on: false, m: 'dock', to: '', f: '', q: '', nf: null, inf: false, tab: '', lim: 80, act: 0, fd: null, anim: null, sel: null};
+  const CHT = {on: false, m: 'dock', to: '', f: '', q: '', nf: null, inf: false, tab: '', lim: 80, act: 0, fd: null, anim: null, sel: null, box: '', dir: 0};   /* dir: صفحهٔ کامل مستقیم باز شده، نه با بزرگ کردن پنجرهٔ کناری */
   const chtEl = id => document.getElementById(id);
   const chtBox = chtEl('cht'), chtMl = chtEl('msgList'), chtSe = chtEl('msgSearch');
   const chtDesk = () => frMQ.matches;
-  const chtNow = () => CHT.on && !document.hidden;
+  const chtNow = () => CHT.on && !CHT.box && !document.hidden;
   /* کسی که همین چند دقیقه با پنجره کار کرده پیام تازه را زود می‌خواهد؛ پنجرهٔ بازِ رهاشده کمتر از سرور می‌پرسد */
   const chtWarm = () => Date.now() - CHT.act < 120000;
 
   /* ---- باز، بسته، بزرگ، کوچک ---- */
   function chtCls(){
-    const ph = hmbMob(); chtBox.className = 'cht ' + (ph ? 'c-ph' : 'c-' + (CHT.m === 'page' ? 'pg' : 'dk')) + (CHT.to ? ' in' : '') + (CHT.inf ? ' inf' : '') + (chtWide() ? ' wide' : '') + (CHT.sel ? ' sel' : '');
-    document.documentElement.classList.toggle('cht-full', CHT.on && ph && !!CHT.to); document.documentElement.classList.toggle('cht-ph', CHT.on && ph && !CHT.to);   /* گوشی: روی فهرست نوار پایین می‌ماند، داخل گفت‌وگو جایش را به نوار نوشتن می‌دهد */
+    const ph = hmbMob(), inn = CHT.box ? mdkIn() : !!CHT.to; chtBox.className = 'cht ' + (ph ? 'c-ph' : 'c-' + (CHT.m === 'page' ? 'pg' : 'dk')) + (CHT.box ? ' doc' : '') + (inn ? ' in' : '') + (CHT.inf ? ' inf' : '') + (chtWide() ? ' wide' : '') + (CHT.sel ? ' sel' : '');
+    document.documentElement.classList.toggle('cht-full', CHT.on && ph && inn); document.documentElement.classList.toggle('cht-ph', CHT.on && ph && !inn);   /* گوشی: روی فهرست نوار پایین می‌ماند، داخل گفت‌وگو جایش را به نوار نوشتن می‌دهد */
     if(!ph){ const h = CHT.on && CHT.m === 'page' && !frMQ.matches && document.querySelector('.app-head'); chtBox.style.top = h && h.offsetHeight ? Math.max(0, h.getBoundingClientRect().bottom) + 'px' : ''; }   /* تبلت: زیر نوار بالا */
     const push = CHT.on && !ph && CHT.m === 'dock' && innerWidth >= 1536 && !document.documentElement.classList.contains('ac-open');
     if(document.documentElement.classList.contains('cht-push') !== push){ document.documentElement.classList.toggle('cht-push', push); try{ window.dispatchEvent(new Event('resize')); }catch(e){} }
@@ -23,19 +24,30 @@
   /* ستون مشخصات در صفحهٔ کامل فقط وقتی جا هست همیشه باز است */
   const chtWide = () => CHT.m === 'page' && !hmbMob() && innerWidth >= 1280;
   function chtSteps(){
-    window.navStep('cht', () => CHT.on && (hmbMob() || CHT.m === 'page'), () => { if(!hmbMob() && CHT.m === 'page') chtSize('dock'); else chtShut(); });
-    if(CHT.to && hmbMob()) window.navStep('cht-in', () => CHT.on && hmbMob() && !!CHT.to, () => chtTo(''));
+    window.navStep('cht', () => CHT.on && (hmbMob() || CHT.m === 'page'), () => { if(!hmbMob() && CHT.m === 'page' && !CHT.dir) chtSize('dock'); else chtShut(); });
+    if(CHT.box){ if(mdkIn() && hmbMob()) window.navStep('mdk-in', () => mdkOn() && hmbMob() && mdkIn(), mdkBack); return; }
+    if(CHT.to && hmbMob()) window.navStep('cht-in', () => CHT.on && !CHT.box && hmbMob() && !!CHT.to, () => chtTo(''));
   }
+  window.chtDocStep = chtSteps;
   function chtRun1(el, kf, o){ if(!el || uiReduced() || document.hidden || !el.animate || !el.getClientRects().length) return null; return el.animate(kf, Object.assign({duration: 420, easing: MO.ez, fill: 'backwards'}, o || {})); }
   async function openMessages(to){
-    const was = CHT.on; CHT.on = true; CHT.act = Date.now();
-    chtBox.hidden = false; if(!was){ CHT.m = 'dock'; CHT.q = chtSe.value = ''; }
-    if(!was || (to && to !== CHT.to)) chtTo(to || '', 1); else chtPaint();
+    const was = CHT.on, sw = CHT.box; if(sw) mdkKeep(); CHT.on = true; CHT.box = ''; CHT.act = Date.now();
+    chtBox.hidden = false; if(!was){ CHT.m = 'dock'; CHT.dir = 0; CHT.q = chtSe.value = ''; }
+    if(!was || sw || (to && to !== CHT.to)) chtTo(to || '', 1); else chtPaint();
     if(!was){ const W = chtBox.offsetWidth; chtRun1(chtBox, hmbMob() ? [{transform: 'translateY(26px)', opacity: 0}, {transform: 'none', opacity: 1}] : [{transform: 'translateX(-' + W + 'px)'}, {transform: 'none'}], {duration: 320}); }
     chtSteps(); frSoon(60);
     await chtFresh(1);
   }
   window.openMessages = openMessages;
+  /* همان پنجره با بخش مدارک و مکاتبات؛ m: dock کنار صفحه، page صفحهٔ کامل */
+  window.mdkShow = m => {
+    const was = CHT.on, sw = was && !CHT.box; if(sw) chtKeep(); chtPopX(); chtPickX(); CHT.on = true; CHT.box = 'doc'; CHT.act = Date.now(); chtBox.hidden = false;
+    if(!was){ CHT.m = hmbMob() ? 'dock' : m; CHT.dir = CHT.m === 'page' ? 1 : 0; CHT.to = ''; }
+    chtPaint(); if(was && m === 'page' && CHT.m !== 'page') chtSize('page');
+    if(!was){ const W = chtBox.offsetWidth; chtRun1(chtBox, hmbMob() ? [{transform: 'translateY(26px)', opacity: 0}, {transform: 'none', opacity: 1}] : CHT.m === 'page' ? [{transform: 'translateY(12px)', opacity: 0}, {transform: 'none', opacity: 1}] : [{transform: 'translateX(-' + W + 'px)'}, {transform: 'none'}], {duration: 320}); }
+    else if(sw) chtRun1(mdkBox, [{transform: 'translateX(24px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 240});
+    chtSteps(); frSoon(60);
+  };
   /* دادهٔ تازه: پیام‌ها، نظرها، گروه‌ها؛ اگر سندها هنوز خوانده نشده‌اند همان‌جا (نام و وضعیت سندها از آن‌هاست) */
   async function chtFresh(all){
     const J = [loadMessages(true).then(() => commentsFrom(allMessages))]; if(all) J.push(loadPeople(false), chatGroupsFetch(), chtMarksPull(), chtHidPull());
@@ -44,29 +56,29 @@
     if(all && !(adminAll || []).length && !CHT.pr){ CHT.pr = 1; Promise.resolve(deckPrime()).catch(() => {}).then(() => { CHT.pr = 0; cmConvs(1); chtPaint(); }); }
   }
   function chtShut(){
-    if(!CHT.on) return; chtKeep(); chtPopX(); chtPickX(); chtRecX();
+    if(!CHT.on) return; if(CHT.box) mdkKeep(); else chtKeep(); chtPopX(); chtPickX(); chtRecX();
     const end = () => { if(!CHT.on) chtBox.hidden = true; }; CHT.on = false; CHT.fd = null; chtBox.classList.remove('kb'); chtBox.style.cssText = '';
     document.documentElement.classList.remove('cht-push', 'cht-full', 'cht-ph'); try{ window.dispatchEvent(new Event('resize')); }catch(e){}
     const a = CHT.m === 'page' || hmbMob() ? chtRun1(chtBox, [{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(14px)'}], {duration: 200, fill: 'both'}) : chtRun1(chtBox, [{transform: 'none'}, {transform: 'translateX(-102%)'}], {duration: 260, fill: 'both'});
     if(a){ a.onfinish = () => { end(); a.cancel(); }; setTimeout(end, 400); } else end();
-    CHT.to = ''; frSoon(60); try{ history.state && window.navStep('cht', () => false, () => {}); }catch(e){}
+    CHT.to = ''; CHT.box = ''; CHT.dir = 0; frSoon(60); try{ history.state && window.navStep('cht', () => false, () => {}); }catch(e){}
   }
   /* رفتن از پیام‌ها به جای دیگر سامانه: گوشی بسته می‌شود، رایانه به کنار صفحه جمع می‌شود */
-  function chtAway(){ if(!CHT.on) return; if(hmbMob()) chtShut(); else if(CHT.m === 'page') chtSize('dock'); }
+  function chtAway(){ if(!CHT.on) return; if(hmbMob() || CHT.m === 'page' && CHT.dir) chtShut(); else if(CHT.m === 'page') chtSize('dock'); }
   window.chtAway = chtAway;
   /* بزرگ و کوچک شدن: پنجره از همان‌جا که هست باز می‌شود، گفت‌وگو سر جایش می‌لغزد و ستون‌ها و سربرگ یکی‌یکی می‌رسند */
   function chtSize(m){
-    if(hmbMob() || CHT.m === m || !CHT.on) return; chtPopX(); const C = chtEl('chtC'), r0 = C.getBoundingClientRect(), w0 = chtBox.offsetWidth, top = chtMl.scrollHeight - chtMl.scrollTop - chtMl.clientHeight;
+    if(hmbMob() || CHT.m === m || !CHT.on) return; if(m === 'dock'){ CHT.dir = 0; if(CHT.box) mdkFold(); } chtPopX(); const C = chtEl('chtC'), r0 = C.getBoundingClientRect(), w0 = chtBox.offsetWidth, top = chtMl.scrollHeight - chtMl.scrollTop - chtMl.clientHeight;
     if(CHT.anim){ CHT.anim.forEach(a => a && a.cancel()); CHT.anim = null; }
     const big = m === 'page', set = () => { CHT.m = m; CHT.inf = false; chtCls(); chtPaint(); chtMl.scrollTop = chtMl.scrollHeight - chtMl.clientHeight - top; };
     if(big) set();
     const B = chtBox.getBoundingClientRect(), r1 = C.getBoundingClientRect(), dw = big ? w0 : 420, rad = '0px 22px 0px 0px', clip = ['inset(0 ' + Math.max(0, B.width - dw) + 'px 0 0 round ' + rad + ')', 'inset(0 0 0 0 round 0px)'];
     const side = x => [{transform: 'translateX(' + x + 'px)', opacity: 0}].concat(big ? [] : [{opacity: 0, offset: .55}], {transform: 'none', opacity: 1});   /* هنگام جمع شدن، ستون‌ها زودتر محو می‌شوند تا روی گفت‌وگو نیفتند */
     const o = {duration: big ? 440 : 320, direction: big ? 'normal' : 'reverse', fill: 'both'}, dx = (big ? r0.left : 0) - r1.left;
-    const A = [chtRun1(chtBox, [{clipPath: clip[0]}, {clipPath: clip[1]}], o), CHT.to ? chtRun1(C, [{transform: 'translateX(' + dx + 'px)'}, {transform: 'none'}], o) : null,
+    const A = [chtRun1(chtBox, [{clipPath: clip[0]}, {clipPath: clip[1]}], o), CHT.to && !CHT.box ? chtRun1(C, [{transform: 'translateX(' + dx + 'px)'}, {transform: 'none'}], o) : null,
       chtRun1(chtEl('chtL'), side(46), Object.assign({delay: big ? 70 : 0}, o)), chtRun1(chtEl('chtI'), side(-46), Object.assign({delay: big ? 110 : 0}, o)),
-      chtRun1(chtEl('chtBand'), [{transform: 'translateY(-16px)', opacity: 0}, {transform: 'none', opacity: 1}], Object.assign({delay: big ? 40 : 0}, o))];
-    CHT.anim = A; const done = () => { if(CHT.anim !== A) return; CHT.anim = null; if(!big) set(); A.forEach(a => a && a.cancel()); chtSteps(); };
+      CHT.box ? chtRun1(mdkBox, [{transform: 'translateX(-24px)', opacity: .2}, {transform: 'none', opacity: 1}], o) : null, chtRun1(chtEl('chtBand'), [{transform: 'translateY(-16px)', opacity: 0}, {transform: 'none', opacity: 1}], Object.assign({delay: big ? 40 : 0}, o))];
+    CHT.anim = A; const done = () => { if(CHT.anim !== A) return; CHT.anim = null; if(!big) set(); A.forEach(a => a && a.cancel()); chtSteps(); frSoon(60); };
     if(A[0]){ A[0].onfinish = done; setTimeout(done, o.duration + 260); } else done();
     if(big) chtSteps();
   }
@@ -149,13 +161,14 @@
   /* ---- سربرگ‌ها ---- */
   const chtIb = (a, t, ic, on) => '<button type="button" class="ib' + (on ? ' on' : '') + '" ' + a + ' title="' + t + '" aria-label="' + t + '">' + icon(ic) + '</button>';
   const chtUn = () => cmConvs().reduce((n, c) => n + (c.kind === 'itm' || chtHas('Mute', c.p) ? 0 : c.n), 0);
-  const chtIbN = () => hmtSf(() => ib.list.filter(o => o.st === 'q' && (ibIn(o) || ibCanR() && !o.to) && !ibReadSet().has(o.id)).length, 0);
-  const chtSeg = cls => { const n = chtIbN(); return '<div class="' + cls + '" role="tablist"><button type="button" role="tab" class="on" aria-selected="true">گفت‌وگوها</button><button type="button" role="tab" aria-selected="false" data-chtib="1">مکاتبات' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button></div>'; };
+  const chtIbN = () => hmtSf(mdkWait, 0);
+  const chtSeg = cls => '<div class="' + cls + '" role="tablist">' + [['', 'گفت‌وگوها', chtUn()], ['doc', 'مدارک', chtIbN()]].map(([k, t, n]) => '<button type="button" role="tab" class="' + (CHT.box === k ? 'on' : '') + '" aria-selected="' + (CHT.box === k) + '" data-chtbox="' + (k || 'chat') + '">' + t + (n && CHT.box !== k ? '<i>' + toFa(n) + '</i>' : '') + '</button>').join('') + '</div>';
   function chtTopHtml(){
+    if(CHT.box && (hmbMob() || CHT.m === 'page')) return mdkTopHtml();
     const n = chtUn(), ph = hmbMob(), add = phdGo('data-chtnew="1"', 'گفت‌وگوی تازه', 'plus');
     if(ph || CHT.m === 'page') return pgHead({h: 'violet', ic: icon('chats-circle'), g: 'ارتباطات', t: 'پیام‌ها', s: 'گفت‌وگوی افراد، گروه‌ها و سندهای پروژه', live: {t: n ? toFa(n) + ' پیام خوانده‌نشده' : 'همه خوانده شده', c: n ? 'h' : 'ok'},
-      back: ph ? ['data-chtx="1"', 'صفحهٔ قبل'] : ['data-chtsize="dock"', 'کنار صفحه'], mid: chtSeg('hub-sg'), acts: ph ? add : pgIb('data-chtsize="dock"', 'کوچک کردن، کنار صفحه', 'corners-in') + add});
-    return chtSeg('cht-sg') + '<span></span>' + chtIb('data-chtnew="1"', 'گفت‌وگوی تازه', 'plus') + chtIb('data-chtsize="page"', 'بزرگ کردن', 'corners-out') + chtIb('data-chtx="1"', 'بستن', 'x');
+      back: ph || CHT.dir ? ['data-chtx="1"', 'صفحهٔ قبل'] : ['data-chtsize="dock"', 'کنار صفحه'], mid: chtSeg('hub-sg'), acts: ph ? add : pgIb('data-chtsize="dock"', 'کوچک کردن، کنار صفحه', 'corners-in') + add});
+    return chtSeg('cht-sg') + '<span></span>' + (CHT.box ? chtIb('data-ibtab="new"', 'ارسال تازه', 'plus') : chtIb('data-chtnew="1"', 'گفت‌وگوی تازه', 'plus')) + chtIb('data-chtsize="page"', 'بزرگ کردن', 'corners-out') + chtIb('data-chtx="1"', 'بستن', 'x');
   }
   const chtD = p => { const x = itmOf(p); return x.k === 'task' || x.k === 'ib' ? null : ckT(() => ckdRow(x.k, x.id) && ckdData(x.k + '¦' + x.id), null); };
   function chtItSub(p){ const x = itmOf(p), D = chtD(p), r = x.k === 'task' ? taskById(x.id) : null; if(r) return [cmDocSt('task', x.id), pick(r,T.due) ? 'موعد ' + toFa(pick(r,T.due)) : ''];
@@ -210,8 +223,9 @@
   /* ---- کشیدن ---- */
   function chtPaint(){
     if(!CHT.on) return; if(isGrp(CHT.to) && !grpMine(grpOf(CHT.to)) && !CHQ.L.some(q => q.to === CHT.to)) CHT.to = '';
-    chtCls(); const ph = hmbMob(), pg = CHT.m === 'page', band = chtEl('chtBand'), th = ph && CHT.to ? '' : chtTopHtml();
+    chtCls(); const ph = hmbMob(), pg = CHT.m === 'page', band = chtEl('chtBand'), th = ph && (CHT.box ? mdkIn() : CHT.to) ? '' : chtTopHtml();
     if(band.__h !== th){ uiPaint(band, th); band.__h = th; }
+    chtBox.setAttribute('aria-label', CHT.box ? 'مدارک و مکاتبات' : 'پیام‌ها'); mdkBox.hidden = !CHT.box; chtBox.querySelector('.cht-bx').hidden = !!CHT.box; if(CHT.box){ mdkPaint(); return; }
     const put = (id, h) => { const e = chtEl(id); if(e.__h !== h){ uiPaint(e, h); e.__h = h; } e.hidden = !h; };
     const list = ph ? !CHT.to : pg || !CHT.to;
     if(list){ put('chtCh', CHT.q ? '' : CHT_F.map(([k, t, f]) => { const n = k === 'new' || k === 'at' ? cmConvs().filter(k === 'new' ? f : c => c.at > 0).length : 0; return '<button type="button" class="' + (CHT.f === k ? 'on' : '') + '" data-chtf="' + k + '" aria-pressed="' + (CHT.f === k) + '">' + t + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>'; }).join('')); const P = chtEl('msgPeople'), y = P.scrollTop; put('msgPeople', chtListHtml()); P.scrollTop = y; }
@@ -286,7 +300,7 @@
     if(q('[data-chtx]')){ chtShut(); return; }
     if((b = q('[data-chtsize]'))){ chtSize(b.dataset.chtsize); return; }
     if(q('[data-chtnew]')){ chtPick({t: 'گفت‌وگوی تازه', grp: 1}); return; }
-    if(q('[data-chtib]')){ if(hmbMob() || CHT.m === 'page') chtShut(); umOpenIb('in', ''); return; }
+    if((b = q('[data-chtbox]'))){ const d = b.dataset.chtbox === 'doc'; if(d !== !!CHT.box){ if(d) umOpenIb('in', '', {dock: CHT.m !== 'page'}); else openMessages(''); } return; }
     if((b = q('[data-chtf]'))){ CHT.f = CHT.f === b.dataset.chtf ? '' : b.dataset.chtf; chtPaint(); chtEl('msgPeople').scrollTop = 0; return; }
     if(q('[data-chtinf]')){ CHT.inf = !CHT.inf; chtPaint(); if(CHT.inf) chtRun1(chtEl('chtI'), [{transform: 'translateX(-30px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 240}); return; }
     if((b = q('[data-chttab]'))){ CHT.tab = b.dataset.chttab; chtPaint(); return; }
@@ -324,17 +338,17 @@
   /* Escape یکی‌یکی: منو، انتخاب مخاطب، جست‌وجو، صفحهٔ کامل، و آخر خود پنجره (اگر نشانگر داخلش است) */
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape' || !CHT.on || document.querySelector('body > .modal-bg:not([hidden]), .jcal:not([hidden])')) return; const stop = () => { e.preventDefault(); e.stopPropagation(); };
-    if(chtEl('chtPop')){ stop(); chtPopX(); } else if(!chtEl('chtPk').hidden){ stop(); chtPickX(); } else if(CHT.sel){ stop(); chtSelSet(null); } else if(CHT.fd){ stop(); chtFind(false); } else if(chtBarX()) stop(); else if(CHT.inf && !chtWide()){ stop(); CHT.inf = false; chtPaint(); } else if(CHT.m === 'page'){ stop(); chtSize('dock'); } else if(chtBox.contains(document.activeElement)){ stop(); chtShut(); }
+    if(chtEl('chtPop')){ stop(); chtPopX(); } else if(!chtEl('chtPk').hidden){ stop(); chtPickX(); } else if(CHT.box){ if(mdkWork() || mdkIn() && mdkOne()){ stop(); mdkBack(); } else if(CHT.m === 'page'){ stop(); chtAway(); } else if(chtBox.contains(document.activeElement)){ stop(); chtShut(); } } else if(CHT.sel){ stop(); chtSelSet(null); } else if(CHT.fd){ stop(); chtFind(false); } else if(chtBarX()) stop(); else if(CHT.inf && !chtWide()){ stop(); CHT.inf = false; chtPaint(); } else if(CHT.m === 'page'){ stop(); chtSize('dock'); } else if(chtBox.contains(document.activeElement)){ stop(); chtShut(); }
   }, true);
   /* رفتن به بخش دیگر از نوارها: صفحهٔ کامل به کنار صفحه جمع می‌شود */
-  document.addEventListener('click', e => { if(CHT.on && CHT.m === 'page' && !hmbMob() && e.target.closest && e.target.closest('#frSide button, #frSide a, #frTop [data-fr], .fr-pop [data-fr]')) chtSize('dock'); }, true);
+  document.addEventListener('click', e => { if(CHT.on && CHT.m === 'page' && !hmbMob() && e.target.closest && e.target.closest('#frSide button, #frSide a, #frTop [data-fr], .fr-pop [data-fr]') && !e.target.closest('[data-fr="w:ib"], [data-fr="w:trn"]')) chtAway(); }, true);
   /* نوار پایین گوشی و تبلت: هر زبانه‌ای، پیام‌ها کنار می‌رود */
   document.addEventListener('click', e => { if(CHT.on && e.target.closest && e.target.closest('#tabBar')) chtAway(); }, true);
-  chtEl('msgBtn').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if(CHT.on && !hmbMob()) chtShut(); else openMessages(''); });
+  chtEl('msgBtn').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if(CHT.on && !CHT.box && !hmbMob()) chtShut(); else openMessages(''); });
   window.addEventListener('resize', () => { if(CHT.on && !CHT.rz){ CHT.rz = 1; requestAnimationFrame(() => { CHT.rz = 0; chtPaint(); }); } });
   /* آیفون: با آمدن صفحه‌کلید پنجره به اندازهٔ بخش دیدنی می‌شود تا نوار نوشتن بی‌پرش بالای آن بنشیند */
-  { const vv = window.visualViewport, fit = () => { if(!CHT.on || !hmbMob()) return; const kb = innerHeight - vv.height > 120, end = chtMl.scrollHeight - chtMl.scrollTop - chtMl.clientHeight < 90; chtBox.classList.toggle('kb', kb); chtBox.style.cssText = kb ? 'top:' + vv.offsetTop + 'px;height:' + vv.height + 'px;bottom:auto' : ''; if(end) chtMl.scrollTop = chtMl.scrollHeight; };
+  { const vv = window.visualViewport, fit = () => { if(!CHT.on || !hmbMob()) return; const kb = innerHeight - vv.height > 120 && !CHT.box, end = chtMl.scrollHeight - chtMl.scrollTop - chtMl.clientHeight < 90; chtBox.classList.toggle('kb', kb); chtBox.style.cssText = kb ? 'top:' + vv.offsetTop + 'px;height:' + vv.height + 'px;bottom:auto' : ''; if(end) chtMl.scrollTop = chtMl.scrollHeight; };
     if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); } }
   /* ضربان: nudges.js هر چند ثانیه پیام‌ها را تازه می‌کند و این را صدا می‌زند */
   window.chtTick = async n => { if(n % 12 === 0) await chatGroupsFetch(); commentsFrom(allMessages); cmConvs(1); chtPaint(); chtMarksTick(); };
-  window.chtState = () => ({on: CHT.on, warm: chtWarm(), to: CHT.to});
+  window.chtState = () => ({on: CHT.on, warm: chtWarm(), to: CHT.box ? '' : CHT.to});

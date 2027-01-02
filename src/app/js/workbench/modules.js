@@ -20,8 +20,8 @@
     {k:'ptw', inside:'hse', t:'مجوز کار', s:'کار در ارتفاع، گرم، حفاری، فضای بسته و برق', ok:() => regCan('reg.ptw') || regCan('reg.ptw.ok'), go:() => regOpen('ptw')},
     {k:'mrc', inside:'wh', t:'ورود مصالح', s:'بارنامه، تطبیق با خرید، بازرسی و ورود به انبار', ok:() => regCan('reg.mrc') || regCan('reg.qc.ok'), go:() => regOpen('mrc')},
     {k:'rfi', t:'RFI', s:'سؤال فنی از مشاور یا طراح با مهلت پاسخ', ok:() => regCan('reg.rfi') || regCan('reg.rfi.ok'), go:() => regOpen('rfi')},
-    {k:'trn', t:'ارسال مدارک و نقشه‌ها', s:'ترانسمیتال با کدینگ پروژه؛ بررسی، نظر و تأیید در مکاتبات', ok:() => true, go:() => { try{ window.trOpen(); }catch(e){} }},
-    {k:'smt', t:'تأیید مصالح و تجهیزات', s:'نمونهٔ مصالح، کاتالوگ و تجهیزات برای تأیید (نقشه‌ها از «ارسال مدارک و نقشه‌ها»)', ok:() => regCan('reg.smt') || regCan('reg.qc.ok'), go:() => regOpen('smt')},
+    {k:'trn', t:'ارسال مدارک و نقشه‌ها', s:'ترنسمیتال رسمی با کدینگ پروژه؛ بررسی، نظر و نتیجه در «مدارک و مکاتبات»', own:1, ok:() => true, go:() => { try{ window.trOpen(); }catch(e){} }},
+    {k:'smt', t:'تأیید مصالح و تجهیزات', s:'نمونهٔ مصالح، کاتالوگ و تجهیزات برای تأیید (نقشه‌ها از «مدارک و مکاتبات»)', ok:() => regCan('reg.smt') || regCan('reg.qc.ok'), go:() => regOpen('smt')},
     {k:'itp', inside:'qc', t:'ITP', s:'نقطه‌های توقف و نظارت هر فعالیت', ok:() => regCan('reg.itp') || regCan('reg.qc.ok'), go:() => regOpen('itp')},
     {k:'mdr', t:'MDR مدارک طراحی', s:'فهرست اصلی مدارک: برنامه و واقعی، کد پاسخ، تأخیر، پیشرفت و منحنی S', ok:() => { try{ return docKindOk('design'); }catch(e){ return false; } }, go:() => mdrOpen()},
     {k:'rsk', t:'ریسک‌ها', s:'شناسایی، امتیاز احتمال × اثر و اقدام کاهشی', ok:() => regCan('reg.rsk'), go:() => regOpen('rsk')},
@@ -39,7 +39,7 @@
     {k:'pln', t:'نقشهٔ تعاملی', s:'ایراد، ایمنی و عکس پیشرفت روی پلان هر طبقه، با مسئول، مهلت و تأیید',
       ok:() => { try{ return !!(window.spVisible && window.spVisible()) || can('write.hse') || can('hse.notify') || can('sp.prog'); }catch(e){ return false; } }, go:() => { try{ window.fxPinsOpen(''); }catch(e){} }},
     {k:'sp', t:'فضاها و واحدها', s:'طبقات، محل‌ها، کارت واحد و فروش', area:'spArea', ok:() => !!(window.spVisible && window.spVisible()), inside:'ctr'},
-    {k:'ib', t:'نامه‌ها و مکاتبات', s:'نامه، صورت وضعیت، قرارداد و مدارک دریافتی و ارسالی', area:'ibArea', go:() => { try{ window.umOpenIb('in', ''); }catch(e){} }, ok:() => !!(window.ibVisible && window.ibVisible())},
+    {k:'ib', t:'مدارک و مکاتبات', s:'ترنسمیتال، نامه، صورت وضعیت و قرارداد؛ وارده و صادره', own:1, go:() => { try{ window.umOpenIb('in', ''); }catch(e){} }, ok:() => !!(window.ibVisible && window.ibVisible())},
     {k:'cad', t:'نقشه‌خوان', s:'باز کردن نقشه، اندازه‌گیری و مساحت محل‌ها',
       ok:() => { try{ return canAny('tab.admin', 'qt.view', 'sp.view'); }catch(e){ return true; } },
       go:() => { try{ window.open('cad.html?theme=' + (document.documentElement.dataset.theme || ''), '_blank', 'noopener'); }catch(e){} }},
@@ -440,7 +440,7 @@
       if(k === 'mc'){ if(!mc.t) return null; const mon = toEn(todayShamsi()).slice(0, 7); const S = mc.items.filter(i => !i.off).map(i => mcStat(i, mon));
         const need = S.filter(x => x.due === 'late' || x.openDown).length, soon = S.filter(x => x.due === 'soon').length;
         return need ? {t: toFa(need) + ' دستگاه سرویس یا خرابی باز', n: need, hot:true} : soon ? {t: toFa(soon) + ' سرویس نزدیک', n: soon} : {t: toFa(S.length) + ' دستگاه فعال', ok:true}; }
-      if(k === 'ib'){ const n = window.ibPending ? window.ibPending() : 0; return n ? {t: toFa(n) + ' مورد در صف بررسی', n, hot:true} : null; }
+      if(k === 'ib'){ const n = window.ibPending ? window.ibPending() : 0; return n ? {t: toFa(n) + ' مورد منتظر شما', n, hot:true} : null; }
       if(k === 'co'){ if(!co.t) return null; const p = co.list.filter(coOpen).length; return p ? {t: toFa(p) + ' مورد منتظر تصمیم', n: p, hot:true} : {t:'موردی منتظر نیست', ok:true}; }
     }catch(e){}
     return null;

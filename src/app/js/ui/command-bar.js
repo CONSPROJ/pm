@@ -3,12 +3,12 @@
     const BARS = [['.wk-top', '.wk-tools'], ['.wh-bar', '.wh-tba'], ['#tkViewBar', '.tk-tba']];
     /* ۸۶۳ — کپسول فیلتر یونیورسال: هر ردیف فیلتر فهرست در هر جای سایت برچسب data-ui="chips" می‌گیرد و فقط یک شکل دارد
        (docs/FILTERS_UNIFY.md). ردیف تازه = یک کلاس در این فهرست، یا مستقیم data-ui="chips" در HTML. */
-    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
+    const CHIP_ROWS = '.wm2-roles, .hr-qk, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw, .sp-scopes, .cr-sort';
     const CHIP_KIDS = '.dc-f, .hrd-c, .ds-st, .adm-xchip';
     const CHIPS = '[data-ui="chips"]';
     const NUM = /^[\s۰-۹0-9٬,+]+$/, ZERO = /^[\s۰0]+$/;
     /* سوییچ نما (فهرستی/کارتی، روزانه/ساعتی، شبکه/طبقه/زمان، …) — کنترل تکه‌ای یکتا: data-ui="seg" */
-    const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .ibm-seg, .cwk-sw, .hdb2-vs, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .ax-sw, .pc-seg';
+    const SEG_ROWS = '.admview-seg, .lv-seg, .gx-seg, .ogc-seg, .bld-modes, .cwk-sw, .hdb2-vs, .mr-seg, .hs-seg, .ltr-seg:not(.ltr-seg3), .um-fold, .gt-seg, .ax-sw, .pc-seg';
     function tagChips(){
       qsLive(SEG_ROWS).forEach(r => { if(r.dataset.ui !== 'seg' && r.dataset.ui !== 'chips') r.dataset.ui = 'seg'; });
       document.querySelectorAll('[data-ui="seg"] > button').forEach(b => { const ns = Array.from(b.children).filter(c => c.matches('em, i, u, b, small, .n') && NUM.test(c.textContent || '') && (c.textContent || '').trim()); const n = ns[ns.length - 1]; if(n && !n.hasAttribute('data-cn')) n.setAttribute('data-cn', ''); });
@@ -109,7 +109,7 @@
        دکمه‌های سربرگ صفحه به «⋯»ی نوار جست‌وجوی همان صفحه می‌روند؛ بقیه «⋯»ی خود همان نوار را می‌گیرند. */
     const MX_ATTR = '[data-mxsel], [data-xlhub], [data-wup], [data-wdl], [data-admxtg], [data-hslpdf], [data-hsrep], .phh-a [data-rvshow], .phh-a [data-rvprint], .ws-bxl, [data-mdrseed]';
     const MX_TX = /^(?:[+↓↑]\s*)?(?:اکسل|Excel|PDF|چاپ|دانلود|بارگذاری از|ورود از|خروجی|ارائه|پرینت)/i;
-    const MX_NO = '.pg-bh:not(.phh), #iosPr, .fv-bg, .ckc, .dql-p, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .hph, .phh-a .hub-sst, .hub-h, .hub-a, .fr';
+    const MX_NO = '.mdk, .pg-bh:not(.phh), #iosPr, .fv-bg, .ckc, .dql-p, .arc-side, .xlh, .rc-m, nav, form, .cb-pop, .nf, tr, li, [data-id], .modal-foot, .adm-xbar, .wh-tba, .tk-tba, .wk-tools, .uf-pop, [contenteditable], .sb, .app-head, #tabBar, .hph, .phh-a .hub-sst, .hub-h, .hub-a, .fr';
     const MX_HERO = '.phh-a';
     const isMx = b => { if(b.closest(MX_NO) || b.matches('[data-fv], [data-fvi], .cb-more, .uf-btn, .uv-btn, .ur-btn, .ws-badd, #admNewBtn, #vbPrint')) return false; if(b.matches(MX_ATTR)) return true;
       const t = (b.textContent || b.title || '').replace(/\s+/g, ' ').trim(); return t.length > 0 && t.length <= 28 && MX_TX.test(t); };
@@ -147,7 +147,7 @@
     /* دکمهٔ یکتای «فیلتر» (docs/FILTERS_UNIFY.md): هر ردیف کپسول، کشوی data-ui="flt" و نوار فیلتر قدیمی یک فهرست
        در یک دکمهٔ قیف کنار جست‌وجوی همان بخش جمع می‌شود و پنجره‌اش ui/filter-panel.js است. کنترل اصلی دست نمی‌خورد (فقط پنهان، data-uf)
        و هر گزینهٔ پنجره همان را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» زیر نوار. */
-    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ibx-tf, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
+    const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
     const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .cr-sort, .arc-vw, #wrkHrsCaps';
     /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
     const UF_SORT = 'select[data-ui="sort"]', UF_SEL = 'select[data-ui="flt"]';
@@ -335,7 +335,7 @@
     /* ۸۶۶ — دکمه‌های دانلود/بارگذاری/چاپ بیرون از ⋯ (فرم‌ها، ردیف‌ها، پنجره‌ها): برچسب data-io تا همه‌جا یک شکل باشند؛ متن و رویداد دست نمی‌خورد */
     const IO_RX = /^(?:[+↓↑]\s*)?(دانلود|بارگذاری|آپلود|انتخاب فایل|از فایل‌های قبلی|خروجی\s*(?:PDF|Excel|اکسل|CSV)|چاپ|ورود از)/i;
     /* دکمهٔ اصلی پنجرهٔ پرسش رنگ خودش را دارد؛ برچسب، آن را از قرمز به سفید می‌پراند (۹۳۳) */
-    const IO_NO = '#iosPr, .hub-h, .hub-a, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .phh, .up-box > .up-drop';
+    const IO_NO = '#iosPr, .mdk-ab, .hub-h, .hub-a, #askConfirmModal, .arc-side, .xlh, .rc-m, .cb-pop, [data-ui], [role="tab"], [role="tablist"], .ltr-seg, #tabBar, .sb, .bnav, [data-sb], .ut, .ur-btn, .phh, .up-box > .up-drop';
     /* پیش‌فیلتر ارزان: innerText چیدمان را اندازه می‌گیرد؛ دکمه‌ای که هیچ‌کدام از واژه‌های IO_RX را ندارد و برچسب هم ندارد، به آن نمی‌رسد */
     const IO_PRE = /دانلود|بارگذاری|آپلود|فایل|خروجی|چاپ|ورود/;
     function ioScan(){

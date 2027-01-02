@@ -20,10 +20,10 @@
       + '<div class="dc-live"><small>نمونهٔ کد نقشه</small><code dir="ltr" data-dcex="design">' + esc(dcFull('design', DC_EX.design)) + '</code></div></div>'
       + '<section class="dc-p" data-dcp="std"><h4>استاندارد پایه</h4><div class="dc-pre">' + Object.keys(DC_PRESETS).map(k => '<button type="button" class="dc-pb' + (c.preset === k ? ' on' : '') + '" data-dcpre="' + k + '"' + dis + '><b>' + esc(DC_PRESETS[k].nm) + '</b><small dir="ltr">' + esc(dcBuild('design', DC_EX.design, null, DC_PRESETS[k].pat.design).replace(/^[^-]+/, 'PRJ')) + '</small></button>').join('') + '</div>'
       + '<p class="dc-tk">' + (c.preset === 'iso' ? 'ISO 19650: شناسه = پروژه-پدیدآورنده-حجم-تراز-نوع-نقش-شماره. وضعیت (S0 کار در جریان، S1 هماهنگی، S2 اطلاع، S3 بررسی و نظر، S4 تأیید مرحله، A تأییدشده، B تأیید با نظر، CR چون‌ساخت) و ویرایش (P01 پیش از تأیید، C01 پس از تأیید) کنار شناسه می‌آیند. ZZ = چند/همه، XX = هیچ.' : 'کدینگ نمونهٔ پروژه: همهٔ بخش‌ها و ویرایش در خود کد.') + '</p></section>'
-      + (function(){ const K = [['design', 'اسناد و نقشه‌های طراحی'], ['trn', 'ترانسمیتال'], ['letter', 'نامه‌ها'], ['statement', 'صورت وضعیت'], ['contract', 'قراردادها'], ['minute', 'صورتجلسه'], ['sub', 'سابمیتال (تأیید مصالح)'], ['rfi', 'استعلام فنی (RFI)']], U = c.use || {};
+      + (function(){ const K = [['design', 'اسناد و نقشه‌های طراحی'], ['trn', 'ترنسمیتال'], ['letter', 'نامه‌ها'], ['statement', 'صورت وضعیت'], ['contract', 'قراردادها'], ['minute', 'صورتجلسه'], ['sub', 'سابمیتال (تأیید مصالح)'], ['rfi', 'استعلام فنی (RFI)']], U = c.use || {};
           const O = [['main', 'استاندارد پایهٔ پروژه']].concat(Object.keys(DC_PRESETS).map(k => [k, DC_PRESETS[k].nm])).concat([['off', 'بدون کدینگ (شمارهٔ دستی)']]);
           return '<section class="dc-p" data-dcp="use"><label class="dc-fn"><span><b>تغییر نام فایل‌های پیوست به کد سند</b><small>روشن: فایل‌هایی که در فرم هر سند بارگذاری می‌شوند نام همان کد را می‌گیرند (کد، کد-۰۲ …). خاموش: نام اصلی فایل می‌ماند.</small></span><span class="rl-sw"><input type="checkbox" data-dcc="on"' + (c.on && c.saved ? ' checked' : '') + dis + '><i></i></span></label>'
-            + '<h4>کاربرد کدینگ در بخش‌های سایت</h4><p class="dc-tk">برای هر بخش مشخص کنید از کدام کدینگ استفاده شود؛ همهٔ فرم‌ها، ترانسمیتال، فهرست‌ها و نام فایل‌ها از همین تنظیم پیروی می‌کنند.</p><div class="dc-use">'
+            + '<h4>کاربرد کدینگ در بخش‌های سایت</h4><p class="dc-tk">برای هر بخش مشخص کنید از کدام کدینگ استفاده شود؛ همهٔ فرم‌ها، ترنسمیتال، فهرست‌ها و نام فایل‌ها از همین تنظیم پیروی می‌کنند.</p><div class="dc-use">'
             + K.map(([k, t]) => { const u = U[k] || 'main', pat = u === 'off' ? '' : (u === 'main' ? String((c.pat || {})[k] || '') : String((DC_PRESETS[u].pat || {})[k] || ''));
                 return '<label class="dc-ur"><b>' + t + '</b><select data-dcuse="' + k + '"' + dis + '>' + O.map(x => '<option value="' + x[0] + '"' + (x[0] === u ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select><code dir="ltr">' + esc(pat || '—') + '</code></label>'; }).join('') + '</div></section>'; })()
       + '<section class="dc-p" data-dcp="std"><h4>پایه</h4><div class="dc-row">'
@@ -70,7 +70,7 @@
       + '</div>'; };
     let dcCxCur = (dcCfg().cx || []).slice();
     const repaint = () => { const cur = read(), keep = window.__dcCfg; window.__dcCfg = Object.assign({}, keep || {}, cur); body().innerHTML = paint(dcCfg()); window.__dcCfg = keep; pane(dcPane); };
-    const m = fxModal('dcM', 'شماره‌گذاری اسناد', 'شناسهٔ یکتای هر سند و نام فایل‌ها؛ همهٔ فرم‌ها، ترانسمیتال و نام فایل‌ها از همین‌جا پیروی می‌کنند', paint(dcCfg()), true);
+    const m = fxModal('dcM', 'شماره‌گذاری اسناد', 'شناسهٔ یکتای هر سند و نام فایل‌ها؛ همهٔ فرم‌ها، ترنسمیتال و نام فایل‌ها از همین‌جا پیروی می‌کنند', paint(dcCfg()), true);
     const pane = k => { dcPane = k; m.querySelectorAll('[data-dcnav]').forEach(b => { const on = b.dataset.dcnav === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); m.querySelector('.dc-set').dataset.pane = k; };
     pane(dcPane);
     const body = () => m.querySelector('.dc-set').parentElement;

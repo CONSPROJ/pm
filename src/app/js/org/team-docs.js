@@ -1,7 +1,7 @@
   /* ====== مدارک تیم (زبانهٔ «مدارک» در فضای تیم) ======
-     چرخه: پیش‌نویس ← بازبینی تیم ← تأیید تیم ← ارسال به پروژه (ترانسمیتال پیش‌پر) ← نتیجهٔ بررسی پروژه.
+     چرخه: پیش‌نویس ← بازبینی تیم ← تأیید تیم ← ارسال به پروژه (ترنسمیتال پیش‌پر) ← نتیجهٔ بررسی پروژه.
      project_id: پروژه‌ای که سند برای آن آماده می‌شود، یا '*' (بایگانی تیم). فرستادن سند به پروژه‌ای دیگر رونوشت می‌سازد و اصل سر جایش می‌ماند.
-     co_log: {L: [رویدادها], src: فایل منبع, from: شناسهٔ اصل}. نتیجهٔ پروژه از خود ترانسمیتال (مکاتبات) خوانده می‌شود. */
+     co_log: {L: [رویدادها], src: فایل منبع, from: شناسهٔ اصل}. نتیجهٔ پروژه از خود ترنسمیتال (مکاتبات) خوانده می‌شود. */
   const CD_S = {draft: 'پیش‌نویس', rev: 'بازبینی داخلی', back: 'برگشت داخلی', ok: 'تأیید داخلی', sent: 'ارسال‌شده به پروژه'};
   const CD = {col: null, ext: false, f: '', q: '', open: '', sel: new Set()};
   const cdCo = () => TM.o || tmMine()[0] || '', cdRows = () => { const o = cdCo(); return TM.D.filter(r => r.co_space === o); };
@@ -18,7 +18,7 @@
   const cdCanSend = r => { if(cdLead(r)) return true; try{ return String(window.pmRule('coSend.' + coTypeOf(r ? r.co_space : cdCo()), '')) === 'all'; }catch(e){ return false; } };
   /* بازبین‌ها: اول سرپرست‌ها، بعد بقیهٔ هم‌تیمی‌ها */
   const cdReviewers = o => { const L = tmLeads(o).filter(n => !orgIsMe(n)); return {lead: L, all: L.concat(tmMembers(o).map(m => m.u).filter(n => !orgIsMe(n) && !L.some(x => nameKey(x) === nameKey(n))))}; };
-  /* نتیجهٔ پروژه: آخرین ترانسمیتال و اصلاحیه‌های بعدی‌اش؛ مکاتبات فقط برای پروژهٔ باز در دسترس است */
+  /* نتیجهٔ پروژه: آخرین ترنسمیتال و اصلاحیه‌های بعدی‌اش؛ مکاتبات فقط برای پروژهٔ باز در دسترس است */
   function cdRes(r){ const L = cdMeta(r).L; let ev = null; for(let i = L.length - 1; i >= 0; i--){ if(L[i] && L[i].a === 'sent' && L[i].tr){ ev = L[i]; break; } } if(!ev) return null;
     if(TM.ok && r.project_id !== tmPj()) return {k: 'x', t: 'نتیجه در همان پروژه دیده می‌شود', no: ev.no || ''};
     let o = ib.list.find(x => x.id === ev.tr), g = 0; while(o && o.next && g++ < 20){ const nx = ib.list.find(x => x.id === o.next); if(!nx) break; o = nx; }
@@ -80,7 +80,7 @@
       + (A.length ? '<div class="cdz-acts" data-cdid="' + esc(id) + '">' + A.join('') + '</div>' : '')
       + '<div class="cdz-tl"><h5>تاریخچه</h5>' + m.L.slice().reverse().map(e => '<div class="cdz-ev"><i class="' + esc(e.a || '') + '"></i><span><b>' + esc(CD_EV[e.a] || e.a || '') + (e.to ? ' ← ' + esc(e.to) : '') + (e.no ? ' · <span dir="ltr">' + esc(e.no) + '</span>' : '') + '</b><small>' + esc(e.by || '') + ' · ' + esc(toFa(e.at || '')) + '</small>' + (e.note ? '<em>' + esc(e.note) + '</em>' : '') + '</span></div>').join('') + '</div></div>'; }
   function cdPageHtml(){ const A = cdRows(), R = A.filter(tmIn), q = CD.q.trim();
-    if(!TM.ok && CD.col === false) return '<div class="cdz-off"><b>مدارک تیم هنوز روی سرور فعال نشده</b><p>مدیر سامانه باید یک بار فایل <code dir="ltr">team_space.sql</code> را در Supabase اجرا کند. تا آن موقع می‌توانید مستقیم از «ارسال نقشه» در پروژه ترانسمیتال بفرستید.</p></div>';
+    if(!TM.ok && CD.col === false) return '<div class="cdz-off"><b>مدارک تیم هنوز روی سرور فعال نشده</b><p>مدیر سامانه باید یک بار فایل <code dir="ltr">team_space.sql</code> را در Supabase اجرا کند. تا آن موقع می‌توانید مستقیم از «ارسال نقشه» در پروژه ترنسمیتال بفرستید.</p></div>';
     const sc = tmScopeHtml(A), f = CD.f || (R.some(cdForMe) ? 'me' : 'all'), n = k => R.filter(r => cdFilt(r, k)).length;
     let L = R.filter(r => cdFilt(r, f)); if(q){ const k = toEn(q).toLowerCase(); L = L.filter(r => toEn([r.title, r.number, r.discipline, r.engineer, r.doc_type].join(' ')).toLowerCase().indexOf(k) !== -1); }
     const cur = CD.open ? A.find(r => String(r.id) === CD.open) : null, sel = R.filter(r => CD.sel.has(String(r.id)) && cdSt(r) === 'ok');
@@ -92,7 +92,7 @@
       + (cur ? cdReadHtml(cur) : '') + '</div>'
       + (sel.length ? '<div class="cdz-sendbar"><b>' + toFa(sel.length) + ' مدرک انتخاب شد</b><button type="button" data-cdclr="1">لغو انتخاب</button><button type="button" class="pri" data-cdsendsel="1">' + CD_IC.send + 'ارسال به پروژه</button></div>' : '')
       + '</div>'; }
-  /* ---- فرم مدرک: برای پروژهٔ باز همان ردیف کددار ترانسمیتال؛ برای بایگانی یا پروژهٔ دیگر فرم ساده (کد هنگام ارسال از کدینگ همان پروژه ساخته می‌شود) ---- */
+  /* ---- فرم مدرک: برای پروژهٔ باز همان ردیف کددار ترنسمیتال؛ برای بایگانی یا پروژهٔ دیگر فرم ساده (کد هنگام ارسال از کدینگ همان پروژه ساخته می‌شود) ---- */
   const cdLbs = tk => { let L = []; try{ L = window.dcApi.tab(tk).filter(x => tk !== 'dsc' || !window.dcApi.nonDesign.has(x[0])); }catch(e){} return Array.from(new Set(L.map(x => String(x[1] || '').split(' — ').pop().trim()).filter(Boolean))); };
   function cdPlainHtml(d, pj){ const sel = (k, t, L, cur, rq) => frmF(t, '<select data-dcp="' + k + '"' + (rq ? ' class="rq"' : '') + '><option value="">انتخاب کنید</option>' + (cur && L.indexOf(cur) === -1 ? [cur].concat(L) : L).map(x => '<option value="' + esc(x) + '" data-lb="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>', {rq});
     return sel('DSC', 'رشته', cdLbs('dsc'), d.disc || '', 1) + sel('TYP', 'نوع سند', cdLbs('typ'), d.dtype || '')
@@ -136,7 +136,7 @@
     catch(er){ btn.disabled = false; sp.textContent = t0; showDialog('err', 'ذخیره نشد', friendlyErr(er)); } }
   const cdPatch = (r, patch, ev) => { const m = cdMeta(r); m.L = m.L.concat([Object.assign({by: activeUserName(), at: cdNow()}, ev)]); return tmPatch('docs', r, Object.assign({}, patch, {co_log: cdMetaStr(m)})); };
   /* ---- ارسال رسمی ----
-     cdSend: مدارک همین پروژه در یک ترانسمیتال پیش‌پر. cdTo: هر مقصد؛ اگر سند مال آن پروژه نباشد رونوشتش ساخته می‌شود (یا رونوشت نفرستادهٔ قبلی)،
+     cdSend: مدارک همین پروژه در یک ترنسمیتال پیش‌پر. cdTo: هر مقصد؛ اگر سند مال آن پروژه نباشد رونوشتش ساخته می‌شود (یا رونوشت نفرستادهٔ قبلی)،
      و اگر پروژه باز نباشد به آن می‌رود و همان‌جا ادامه می‌دهد. */
   const cdNoFile = L => { const x = L.find(r => !r.link && !cdMeta(r).src); if(x) showDialog('warn', 'فایل ندارد', '«' + (x.title || '') + '» فایل پیوست ندارد؛ اول ویرایش و فایل را پیوست کنید.'); return !!x; };
   function cdSend(L){ L = L.filter(r => cdSt(r) === 'ok'); if(!L.length || cdNoFile(L)) return; const ds = Array.from(new Set(L.map(r => r.discipline).filter(Boolean)));
@@ -156,14 +156,14 @@
       sessionStorage.setItem('siteLogM.tmSend', JSON.stringify({o, pj: pid, ids: G.map(r => String(r.id)), at: Date.now()})); window.pjSwitchTo(pid); }
     catch(er){ showDialog('err', 'فرستاده نشد', friendlyErr(er)); } }
   function cdPick(L){ const own = L.every(r => r.project_id === L[0].project_id) ? L[0].project_id : '', P = tmMyPjs().filter(p => L.length > 1 || p.id !== own); if(!P.length) return showDialog('warn', 'ارسال به پروژه', 'عضو پروژهٔ دیگری نیستید.');
-    const m = fxModal('cdToM', 'ارسال به کدام پروژه؟', L.length === 1 ? esc(L[0].title || '') : toFa(L.length) + ' مدرک', '<div class="cd-to">' + P.map(p => '<button type="button" data-cdto="' + esc(p.id) + '"><b>' + esc(p.name || p.id) + '</b><small>' + (p.id === tmPj() ? 'پروژهٔ باز' : esc([p.status, p.city].filter(Boolean).join('، '))) + '</small></button>').join('') + '</div><p class="tm-nt">در پروژهٔ مقصد فرم ارسال با همین فایل‌ها باز می‌شود و تا دکمهٔ «ارسال ترانسمیتال» را نزنید چیزی فرستاده نمی‌شود. اصل مدرک در فضای تیم می‌ماند.</p>', false);
+    const m = fxModal('cdToM', 'ارسال به کدام پروژه؟', L.length === 1 ? esc(L[0].title || '') : toFa(L.length) + ' مدرک', '<div class="cd-to">' + P.map(p => '<button type="button" data-cdto="' + esc(p.id) + '"><b>' + esc(p.name || p.id) + '</b><small>' + (p.id === tmPj() ? 'پروژهٔ باز' : esc([p.status, p.city].filter(Boolean).join('، '))) + '</small></button>').join('') + '</div><p class="tm-nt">در پروژهٔ مقصد فرم ارسال با همین فایل‌ها باز می‌شود و تا دکمهٔ «ارسال ترنسمیتال» را نزنید چیزی فرستاده نمی‌شود. اصل مدرک در فضای تیم می‌ماند.</p>', false);
     m.addEventListener('click', e => { const b = e.target.closest('[data-cdto]'); if(!b) return; m.remove(); cdTo(L, b.dataset.cdto); }); }
   const cdGo = L => { const p = L.length ? L[0].project_id : ''; return p && p !== '*' && L.every(r => r.project_id === p) ? cdTo(L, p) : cdPick(L); };
   /* ادامهٔ ارسال پس از رفتن به پروژهٔ مقصد */
   setTimeout(function go(){ let v = null; try{ v = JSON.parse(sessionStorage.getItem('siteLogM.tmSend') || 'null'); }catch(e){} if(!v) return; if(Date.now() - v.at > 180000 || v.pj !== tmPj()) return sessionStorage.removeItem('siteLogM.tmSend');
     if(!window.__listsSrv || tmMine().indexOf(v.o) === -1) return setTimeout(go, 500);
     TM.o = v.o; tmLoad(true).then(() => { sessionStorage.removeItem('siteLogM.tmSend'); cdSend(TM.D.filter(r => v.ids.indexOf(String(r.id)) !== -1)); }); }, 1500);
-  /* پس از ارسال ترانسمیتال: وضعیت مدارک «ارسال‌شده» می‌شود و فضای تیم دوباره باز می‌شود تا نتیجهٔ بررسی همان‌جا دیده شود */
+  /* پس از ارسال ترنسمیتال: وضعیت مدارک «ارسال‌شده» می‌شود و فضای تیم دوباره باز می‌شود تا نتیجهٔ بررسی همان‌جا دیده شود */
   window.cdSent = async function(n){ await tmLoad(true); let o = '';
     for(const d of (n.docs || [])){ const r = d.did && TM.D.find(x => String(x.id) === String(d.did)); if(!r) continue; o = r.co_space;
       try{ await cdPatch(r, {status: CD_S.sent, number: d.code || r.number, revision: d.rev || r.revision}, {a: 'sent', tr: n.id, no: n.no || ''}); }catch(er){ console.error(er); } }

@@ -54,18 +54,18 @@ add('سازمان', O + '¦' + JSON.stringify({n: O, t: 'cons', by: LEAD, at: '1
   /* پاسخ ثبت شاید کمی پس از پاسخ کهنه برسد؛ پس از آن که دکمهٔ مرحلهٔ بعد آمد، بازکشیدن هم نباید آن را بردارد */
   const sent = async () => await p.locator('#orgM [data-cdact="send"]').count() === 1; await p.evaluate(() => window.__ld); for(let i = 0; i < 12 && !await sent(); i++) await p.waitForTimeout(100);
   await p.evaluate(() => tmPaint()); await p.waitForTimeout(200); ok('تازه شدن فهرست تأیید را برنمی‌گرداند', await sent());
-  await p.click('#orgM [data-cdact="send"]'); await p.waitForSelector('#trM .a-dTitle'); await p.waitForTimeout(500);
-  ok('فرم ارسال پیش‌پر', await p.inputValue('#trM .a-dTitle') === 'پلان طبقهٔ سوم'); ok('پیش از دکمهٔ ارسال چیزی نرفته', !L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم')) && doc('پلان طبقهٔ سوم').status === 'تأیید داخلی');
+  await p.click('#orgM [data-cdact="send"]'); await p.waitForSelector('#ibArea .a-dTitle', {state: 'attached'}); await p.waitForTimeout(500);
+  ok('فرم ارسال پیش‌پر', await p.inputValue('#ibArea .a-dTitle') === 'پلان طبقهٔ سوم'); ok('پیش از دکمهٔ ارسال چیزی نرفته', !L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم')) && doc('پلان طبقهٔ سوم').status === 'تأیید داخلی');
 
-  ok('فایل هم آمد', await p.evaluate(() => /plan\.pdf/.test(trRead(document.querySelector('#trM .trx')).docs[0].files || '')));
-  await p.click('#trM [data-trsend]'); ok('ارسال رسمی: در پروژه و با نشان «ارسال‌شده» در تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'ارسال‌شده به پروژه') && L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم'))); await p.waitForSelector('#orgM .cdz');
+  ok('فایل هم آمد', await p.evaluate(() => /plan\.pdf/.test(trRead(document.querySelector('#ibArea .trx')).docs[0].files || '')));
+  await p.click('#ibArea [data-trsend]'); ok('ارسال رسمی: در پروژه و با نشان «ارسال‌شده» در تیم', await until(() => doc('پلان طبقهٔ سوم').status === 'ارسال‌شده به پروژه') && L.some(r => r.kind === 'صندوق ورودی' && r.value.includes('پلان طبقهٔ سوم'))); await p.waitForSelector('#orgM .cdz');
 
   /* رونوشت برای پروژهٔ دیگر: اصل در تیم می‌ماند و فرم ارسال در همان پروژه باز می‌شود */
   await p.click('#orgM [data-tmpj=""]'); await p.click('#orgM [data-cdf="ok"]'); await row('دیتیل تیپ').click(); await p.click('#orgM [data-cdact="sendto"]'); await p.waitForSelector('#cdToM');
   ok('هر دو پروژه', await p.locator('#cdToM [data-cdto]').count() === 2); await Promise.all([p.waitForNavigation({timeout: 20000}).catch(() => 0), p.click('#cdToM [data-cdto="p2"]')]);
   { const c = await until(() => T.team_docs.find(r => r.title === 'دیتیل تیپ' && r.project_id === 'p2')); ok('رونوشت در پروژهٔ مقصد، اصل در بایگانی', !!c && !c.number && !!doc('دیتیل تیپ') && doc('دیتیل تیپ').project_id === '*'); }
-  await ready(); await p.waitForSelector('#trM .a-dTitle', {timeout: 12000}).catch(() => 0); if(process.env.SHOT) await p.screenshot({path: process.env.SHOT}); ok('فرم ارسال در پروژهٔ مقصد', await p.evaluate(() => localStorage.getItem('siteLogM.project.v1')) === 'p2' && await p.inputValue('#trM .a-dTitle', {timeout: 500}).catch(() => '') === 'دیتیل تیپ');
-  ok('رشته دوباره پرسیده نمی‌شود', await p.evaluate(() => !!trRead(document.querySelector('#trM .trx')).docs[0].disc));
+  await ready(); await p.waitForSelector('#ibArea .a-dTitle', {state: 'attached', timeout: 12000}).catch(() => 0); if(process.env.SHOT) await p.screenshot({path: process.env.SHOT}); ok('فرم ارسال در پروژهٔ مقصد', await p.evaluate(() => localStorage.getItem('siteLogM.project.v1')) === 'p2' && await p.inputValue('#ibArea .a-dTitle', {timeout: 500}).catch(() => '') === 'دیتیل تیپ');
+  ok('رشته دوباره پرسیده نمی‌شود', await p.evaluate(() => !!trRead(document.querySelector('#ibArea .trx')).docs[0].disc));
 
   /* کار تیم: ابلاغ به عضو، انجام توسط خودش */
   await p.evaluate(() => { localStorage.setItem('siteLogM.project.v1', 'p1'); }); await as(LEAD); await org('tasks'); await p.click('#orgM [data-orgnew]'); await p.fill('#orgM [data-orgt="title"]', 'کنترل دیتیل نما'); await sel('#orgM [data-orgt="owner1"]', MEM); await p.click('#orgM [data-orgsave]');

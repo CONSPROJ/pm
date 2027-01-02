@@ -175,7 +175,7 @@
   const regRows = k => REGS[k].rows ? REGS[k].rows() : fxC.get(REGS[k].kind) || [];
   const regLoad = (k, force) => REGS[k].load ? REGS[k].load(force) : Promise.all([fxList(REGS[k].kind, force), REGS[k].also ? REGS[k].also(force) : null]);
   const regList = k => regRows(k).slice().sort(REGS[k].sort || ((a, b) => String(b.o.at || '').localeCompare(String(a.o.at || ''))));
-  /* ترنسمیتال قدیمی کنار گذاشته شد؛ همهٔ ارسال‌ها از ترانسمیتال واحد (مکاتبات) */
+  /* ترنسمیتال قدیمی کنار گذاشته شد؛ همهٔ ارسال‌ها از ترنسمیتال واحد (مکاتبات) */
   window.trnNew = function(){ try{ window.trOpen(); }catch(e){} };
   const TRN_PUR = [['S2', 'برای اطلاع'], ['S3', 'برای بررسی و نظر'], ['S4', 'برای تأیید'], ['A1', 'برای ساخت'], ['S1', 'برای هماهنگی'], ['CR', 'چون‌ساخت (ازبیلت)']];
   function trnDocsHtml(L, ro){ if(!L.length) return '<small class="rg-h">' + (ro ? 'سندی پیوست نیست.' : 'سندی انتخاب نشده؛ از جست‌وجوی زیر اضافه کنید.') + '</small>';

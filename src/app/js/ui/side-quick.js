@@ -33,7 +33,7 @@
         h += '<button type="button" class="dw-it' + (t.getAttribute('aria-selected') === 'true' ? ' on' : '') + '" data-dwtab="' + id + '"' + st() + '><span class="ict m ic">' + ic + '</span>' + esc(lb.trim()) + '</button>';
       });
       h += '<hr' + st() + '>';
-      const ex = [['msgBtn', 'پیام‌ها', 'msgCount'], ['ibBtn', 'دریافتی‌ها', 'ibCount']];
+      const ex = [['msgBtn', 'پیام‌ها', 'msgCount'], ['ibBtn', 'مدارک و مکاتبات', 'ibCount']];
       ex.forEach(([id, t, c]) => { const b = document.getElementById(id); if(!b || b.hidden) return; const n = cnt(c);
         h += '<button type="button" class="dw-it" data-dwbtn="' + id + '"' + st() + '><span class="ict m ic">' + ((b.querySelector('svg') || {}).outerHTML || '') + '</span>' + t + (n ? '<em>' + esc(n) + '</em>' : '') + '</button>'; });
       if(window.thPickHtml) h += '<div class="dw-th"' + st() + '><div class="dw-h">تم</div>' + window.thPickHtml() + '</div>';

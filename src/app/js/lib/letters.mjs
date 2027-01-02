@@ -11,7 +11,7 @@ export const ltRv = c => LT_RV.find(x => x[0] === c) || null;
 export const LT_POI = [['IFR', 'بررسی و اظهارنظر', 'برای بررسی و اظهارنظر'], ['IFA', 'تأیید', 'برای تأیید'], ['IFC', 'اجرا', 'برای اجرا (IFC)'], ['IFI', 'اطلاع', 'برای اطلاع'], ['AB', 'چون‌ساخت', 'چون‌ساخت (As-built)']];
 export const ltPoi = v => LT_POI.find(x => x[2] === v || x[0] === v) || null;
 
-/* بزرگ‌ترین شمارهٔ ترنسمیتال میان همهٔ نوشته‌ها (کدها یا یادداشت‌های قدیمی «ترانسمیتال X») */
+/* بزرگ‌ترین شمارهٔ ترنسمیتال میان همهٔ نوشته‌ها (کدها یا یادداشت‌های قدیمی با املای «ترانسمیتال») */
 export function ltTrMax(codes, notes){
   let mx = 0; const put = c => { const m = /(\d+)\D*$/.exec(ltEn(c)); if(m){ const n = parseInt(m[1], 10); if(n < 1e6 && n > mx) mx = n; } };
   (codes || []).forEach(c => { if(c) put(c); });
@@ -89,5 +89,5 @@ export function ltJoin(rows){
   return Array.from(out, ([id, x]) => Object.assign(x.o, {id}));
 }
 /* نظرهای یک مدرک: متن‌ها خط به خط (cm) و جای هرکدام روی نقشه (pn: [صفحه، x، y] یا 0) */
-export function ltCmOf(d){ const P = (d && d.pn) || []; return String((d && d.cm) || '').split('\n').map(t => t.trim()).filter(Boolean).map((t, i) => { const p = P[i]; return Array.isArray(p) ? {t, p: p[0], x: p[1], y: p[2]} : {t}; }); }
+export function ltCmOf(d){ const P = (d && d.pn) || []; return String((d && d.cm) || '').split('\n').map(t => t.trim().replace(/^[\d۰-۹]{1,2}[.)،-]\s+/, '')).filter(Boolean).map((t, i) => { const p = P[i]; return Array.isArray(p) ? {t, p: p[0], x: p[1], y: p[2]} : {t}; }); }
 export function ltCmPut(L){ const A = (L || []).map(c => Object.assign({}, c, {t: String(c.t || '').replace(/\s*\n\s*/g, ' ').trim()})).filter(c => c.t), r = {cm: A.map(c => c.t).join('\n')}; if(A.some(c => c.p)) r.pn = A.map(c => c.p ? [c.p, Math.round(c.x * 1e4) / 1e4, Math.round(c.y * 1e4) / 1e4] : 0); return r; }

@@ -1,10 +1,9 @@
-  /* ====== پیام‌ها و مکاتبات یکپارچه ======
-     #chatModal پنجره و بخش «نامه‌ها و مکاتبات» است (دریافتی، صف بررسی، ارسالی)؛ گفت‌وگوها پنجرهٔ خودش را دارد (js/chat/panel.js).
+  /* ====== پیوند سندها در پیام و نامه ======
      هر سند دفتر فنی، فعالیت یا مورد دریافتی را می‌شود در پیام پیوست کرد؛ در متن پیام یک خط
      «⟦ref:نوع:شناسه:عنوان⟧» می‌نشیند و در حباب به شکل کارت دیده می‌شود. متن پیام هیچ‌وقت در
      اعلان گوشی نمی‌آید. */
-  const um = {t: 0, vis: null};
-  function UM_KL(k){ return k === 'task' ? 'فعالیت' : k === 'ib' ? 'دریافتی' : (KIND_LABEL[k] ? KIND_ONE(k) : 'مورد'); }
+  const um = {t: 0};
+  function UM_KL(k){ return k === 'task' ? 'فعالیت' : k === 'ib' ? 'مکاتبه' : (KIND_LABEL[k] ? KIND_ONE(k) : 'مورد'); }
   function umTok(r){ return  '⟦ref:' + r.k + ':' + String(r.id).replace(/[:⟧\n]/g, '') + ':' + String(r.t || '').replace(/[⟦⟧\n]/g, ' ').slice(0, 120) + '⟧'; }
   function umLive(k, id){
     try{
@@ -51,59 +50,10 @@
     return '<div class="um-box"><div class="um-chips">' + (refs || []).map(umChip).join('') + '</div><label class="um-ql">' + icon('magnifying-glass') + '<input type="text" class="um-q" placeholder="جست‌وجو: نامه، صورت وضعیت، قرارداد، نقشه، فعالیت…" autocomplete="off"></label><div class="um-res">' + (rc.length ? '<small class="um-rl">تازه‌ترین اسناد</small>' + rc.map(umResRow).join('') : '') + '</div></div>';
   }
   function umBoxRead(box){ return Array.from(box.querySelectorAll('.um-chip')).map(c => ({k: c.dataset.umk, id: c.dataset.umid, t: umLive(c.dataset.umk, c.dataset.umid) || c.dataset.umt})); }
-  function umTabsPaint(){
-    const h = document.getElementById('umTabs'); if(!h || !ib) return;
-    const R = ibCanR(), cur = um.mode === 'ib' ? ib.tab : 'chat';
-    const nIn = ib.list.filter(o => ibIn(o) && o.st === 'q' && !ibReadSet().has(o.id)).length, nQ = R ? ib.list.filter(o => o.st === 'q' && !o.to && !ibReadSet().has(o.id)).length : 0;
-    /* پوشه‌های مکاتبات با آیکن، شمار و نوار یکپارچه؛ «ارسال تازه» دکمهٔ اصلی جدا */
-    const tb = (k, t, n, cls) => '<button type="button" role="tab" aria-selected="' + (cur === k) + '" class="' + (cur === k ? 'on' : '') + (cls ? ' ' + cls : '') + '" data-umtab="' + k + '">' + (k === 'new' ? icon('plus') : (IB_FI[k] || '')) + '<span>' + t + '</span>' + (n ? '<i>' + toFa(n) + '</i>' : '') + '</button>';
-    /* دو بخش جدا: گفت‌وگوها (پیام شخصی) و مکاتبات (دریافتی/ارسالی مدارک)؛ زیربخش‌ها فقط داخل مکاتبات */
-    const nChat = chtUn();
-    const isIb = um.mode === 'ib';
-    const IC_CH = icon('chats-circle');
-    const IC_IB = icon('tray');
-    /* در میز کار همین پنجره بخش «نامه‌ها و مکاتبات» است: سربرگ، زبانه‌ها و «ارسال تازه» مثل بقیهٔ بخش‌ها (گفت‌وگوها از نوار بالا باز می‌شود) */
-    if(isIb && h.closest('.pg-band')){ h.innerHTML = secTabs([['in', 'دریافتی', nIn, 'bad']].concat(R ? [['q', 'صف بررسی', nQ, 'bad']] : [], [['mine', 'ارسالی']], R ? [['arc', 'بایگانی']] : []), 'umtab', cur); return; }
-    h.innerHTML = '<div class="um-seg" role="tablist">'
-      + '<button type="button" role="tab" class="' + (isIb ? '' : 'on') + '" data-umtab="chat">' + IC_CH + '<span>گفت‌وگوها</span>' + (nChat ? '<i>' + toFa(nChat) + '</i>' : '') + '</button>'
-      + '<button type="button" role="tab" class="' + (isIb ? 'on' : '') + '" data-umtab="ib">' + IC_IB + '<span>مکاتبات</span>' + ((nIn + nQ) ? '<i>' + toFa(nIn + nQ) + '</i>' : '') + '</button></div>'
-      + (isIb ? '<div class="um-sub"><div class="um-fold" role="tablist">' + tb('in', 'دریافتی', nIn) + (R ? tb('q', 'صف بررسی', nQ) : '') + tb('mine', 'ارسالی') + (R ? tb('arc', 'بایگانی') : '') + '</div>'
-      + tb('new', 'ارسال تازه', 0, 'um-new') + '</div>' : '');
-    try{ const on = h.querySelector('.um-sub button.on'); if(on) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect(); if(r.left < hr.left || r.right > hr.right) on.scrollIntoView({inline: 'center', block: 'nearest'}); }); }catch(e){}
-  }
-  window.umTabsPaint = umTabsPaint;
-  /* دریافتی و ارسالی داخل همان پنجرهٔ پیام‌ها: بخش مکاتبات به این پنجره منتقل می‌شود */
-  function umIbEnter(tab, openId){
-    const bg = document.getElementById('chatModal'), area = document.getElementById('ibArea'), pane = document.getElementById('umIbPane'); if(!bg || !area || !pane) return;
-    if(um.mode !== 'ib'){ if(!um.ph){ um.ph = document.createComment('ib-home'); area.parentNode.insertBefore(um.ph, area); } um.wasHidden = area.hidden; pane.appendChild(area); }
-    area.hidden = false; um.mode = 'ib'; bg.classList.add('ib-mode');
-    ib.tab = tab || 'in'; ib.open = openId || ''; try{ ibRender(); }catch(e){} umTabsPaint(); try{ window.ibFresh && window.ibFresh(); }catch(e){}
-    pane.scrollTop = 0;
-  }
-  function umIbExit(){
-    const bg = document.getElementById('chatModal'), area = document.getElementById('ibArea');
-    if(um.mode !== 'ib') return; um.mode = '';
-    if(bg) bg.classList.remove('ib-mode');
-    if(area && um.ph && um.ph.parentNode){ um.ph.parentNode.insertBefore(area, um.ph); area.hidden = um.wasHidden !== false; }
-    umTabsPaint();
-  }
-  function umOpenIb(tab, openId){
-    const bg = document.getElementById('chatModal'); if(!bg) return;
-    bg.hidden = false;
-    setTimeout(() => umIbEnter(tab, openId), 0);
-  }
-  window.umOpenIb = umOpenIb;
-  document.getElementById('chatModal').addEventListener('click', e => { if(e.target.id === 'chatModal' || e.target.closest('#msgX')) e.currentTarget.hidden = true; });
   /* «گفت‌وگو دربارهٔ این سند» از هر کارت: گفت‌وگوی خود همان سند باز می‌شود (همان نظرهای زیرش)؛ مورد دریافتی با پیام به کسی فرستاده می‌شود */
   window.umDiscuss = (k, id, t) => { if(k === 'ib') window.chtSendRef([{k, id: String(id), t: t || umLive(k, String(id))}], ''); else openMessages(itmKey(k, String(id))); };
   function umDiscussHtml(kind, r){ const id = pick(r,AD.id); return id ? '<button type="button" class="um-disc" data-umdisc="' + esc(kind + '|' + id) + '">' + icon('chat-circle') + 'گفت‌وگو دربارهٔ این سند</button>' : ''; }
   window.umDiscussHtml = umDiscussHtml;
-  new MutationObserver(() => {
-    const bg = document.getElementById('chatModal'); if(!bg) return;
-    /* فقط تغییر نمایش خود پنجره */
-    if(bg.hidden === um.vis) return; um.vis = bg.hidden;
-    if(bg.hidden) umIbExit();
-  }).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ['hidden']});
   document.addEventListener('input', e => {
     const q = e.target; if(!q || !q.classList || !q.classList.contains('um-q')) return;
     clearTimeout(um.t); um.t = setTimeout(() => {
@@ -118,18 +68,11 @@
     const ad = t.closest('[data-umadd]'); if(ad){ e.preventDefault(); e.stopPropagation(); let r = null; try{ r = JSON.parse(ad.dataset.umadd); }catch(err){} if(!r) return; const box = ad.closest('.um-box'); box.querySelector('.um-chips').insertAdjacentHTML('beforeend', umChip(r)); box.querySelector('.um-q').value = ''; ad.remove(); return; }
     const rm = t.closest('[data-umrm]'); if(rm){ e.preventDefault(); e.stopPropagation(); rm.closest('.um-chip').remove(); return; }
     const ds = t.closest('[data-umdisc]'); if(ds){ e.preventDefault(); e.stopPropagation(); const [k, id] = ds.dataset.umdisc.split('|'); window.umDiscuss(k, id); return; }
-    const tb = t.closest('[data-umtab]'); if(tb){
-      e.preventDefault(); const k = tb.dataset.umtab;
-      if(k === 'chat'){ document.getElementById('chatModal').hidden = true; openMessages(''); return; }
-      if(k === 'ib'){ if(um.mode !== 'ib') umIbEnter((ib && ib.tab && ib.tab !== 'new') ? ib.tab : 'in', ''); return; }
-      umIbEnter(k, '');
-      return;
-    }
     const go = t.closest('[data-umgo]'); if(go){
       e.preventDefault(); e.stopPropagation();
       const i = go.dataset.umgo.indexOf('|'), k = go.dataset.umgo.slice(0, i), id = go.dataset.umgo.slice(i + 1);
-      if(k === 'ib'){ const o = ib.list.find(x => x.id === id); umOpenIb(o && ibMine(o) ? 'mine' : o && ibIn(o) ? 'in' : (ibCanR() ? (o && o.st !== 'q' ? 'arc' : 'q') : 'in'), id); return; }
-      document.getElementById('chatModal').hidden = true; chtAway();
+      if(k === 'ib'){ window.ibOpenAny(id); return; }
+      chtAway();
       try{ gotoAdminItem(k, id); }catch(err){}
       return;
     }
