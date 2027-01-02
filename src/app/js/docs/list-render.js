@@ -133,7 +133,7 @@
       if(dsGrpMode === 'disc'){
         const by = new Map();
         rows.forEach(r => { const D = String(pick(r, AD.dDisc) || '').split(/[،,|]/).map(x => x.trim()).filter(Boolean); (D.length ? D : ['بدون رشته']).forEach(d => { if(!by.has(d)) by.set(d, []); by.get(d).push(r); }); });
-        /* ترتیب رشته‌ها: رشته‌های کدینگ اسناد همین پروژه؛ اگر تعریف نشده، فهرست پیش‌فرض سامانه */
+        /* ترتیب رشته‌ها: رشته‌های کدینگ مدارک همین پروژه؛ اگر تعریف نشده، فهرست پیش‌فرض سامانه */
         const DO = (function(){ let L = []; try{ L = dcTab('dsc').map(x => x[1]); }catch(e){} return L.length ? L : DESIGN_DISC; })();
         const dOrd = d => { const i = DO.indexOf(d); return d === 'بدون رشته' ? 999 : i === -1 ? 500 : i; };
         return tg + Array.from(by.entries()).sort((a, b) => dOrd(a[0]) - dOrd(b[0]) || a[0].localeCompare(b[0], 'fa')).map(([k, list]) => {

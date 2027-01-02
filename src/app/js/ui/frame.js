@@ -30,7 +30,7 @@
   /* دسته‌های یک بخش: [{k, t, L}]؛ دستهٔ بی‌نام یعنی فهرست ساده؛ all: آنچه در «چیدمان میز کار» پنهان است هم بیاید */
   function frTree(sec, all){
     if(sec === 'tasks'){ const L = wsAll().filter(x => x.k !== 'ctr'); return (all ? WS_GRP : wsGrpList()).map(g => ({k: 'g:' + g.k, t: g.t, ic: g.ic, L: L.filter(x => (WS_GOF[x.k] || 'etc') === g.k && (all || !wsItemOff(x.k))).sort(wsGofOrd).map(x => frItem('w:' + x.k))})).filter(g => g.L.length); }
-    if(sec === 'docs'){ const K = ADM_ORDER.filter(k => k !== 'all' && k !== 'archive').concat(['trn', 'archive']); return [{k: '', t: '', L: K.map(k => frItem('a:' + k)).filter(Boolean)}]; }
+    if(sec === 'docs'){ const K = ADM_ORDER.filter(k => k !== 'all' && k !== 'archive').concat(['trn', 'archive']); return [{k: '', t: '', L: K.map(k => frItem('a:' + k)).concat(frItem('w:cod')).filter(Boolean)}]; }
     if(sec === 'view'){ const used = new Set(), G = (window.VIEW_GROUPS || []).map(([k, t, ks]) => ({k: 'g:' + k, t, L: ks.map(x => { used.add(x); return frItem('v:' + x); }).filter(Boolean)}));
       const rest = Array.from(document.querySelectorAll('#viewKindCaps [data-kind]')).map(b => b.dataset.kind).filter(k => !used.has(k)).map(k => frItem('v:' + k)).filter(Boolean); if(rest.length) G.push({k: 'g:vetc', t: 'سایر گزارش‌ها', L: rest}); return G.filter(g => g.L.length); }
     if(sec === 'files') return [{k: '', t: '', L: flhGroups().map(g => ({k: 'files:' + g.tabs[0][0], t: g.t, ic: g.ic, g: g.k}))}];
@@ -45,6 +45,7 @@
     if(fp && fp.dataset.wsk) wk = fp.dataset.wsk;
     else if(cur === 'tasks'){ const pm = document.getElementById('profileModal'), pt = pm && !pm.hidden && pm.classList.contains('pg-mode') ? String(pm.dataset.pgt || '').trim() : '', x = pt && WS_MODS.find(y => y.t === pt || y.t.includes(pt)); if(x) wk = x.k; }
     if(wk === 'ctr' || wk === 'sp') { const g = wk === 'ctr' && !hmbMob() ? flhGroups().find(x => x.k === window.flhAt()) : null; return {sec: frSec('files') ? 'files' : 'tasks', it: g ? 'files:' + g.tabs[0][0] : ''}; }
+    if(wk === 'cod') return {sec: 'docs', it: 'w:cod', g: ''};
     if(wk){ let x = wsMod(wk); if(x && x.inside && wsOk(wsMod(x.inside) || {ok: () => false})) x = wsMod(x.inside); return {sec: 'tasks', it: 'w:' + (x ? x.k : wk), g: 'g:' + (WS_GOF[x ? x.k : wk] || 'etc')}; }
     if(cur === 'admin'){ const av = document.getElementById('adminView'), k = on('panelAdmin') || !av || av.classList.contains('adm-home') ? '' : av.dataset.cat || ''; return {sec: 'docs', it: k && k !== 'all' ? 'a:' + k : '', g: ''}; }
     if(cur === 'view'){ const b = document.querySelector('#viewKindCaps [data-kind].on'), k = on('panelView') || !b ? '' : b.dataset.kind, g = k && (window.VIEW_GROUPS || []).find(x => x[2].includes(k)); return {sec: 'view', it: k ? 'v:' + k : '', g: 'g:' + (g ? g[0] : 'vetc')}; }
@@ -59,7 +60,7 @@
     if(p === 'qr' || p === 'ac'){ click(FR_TAB[p]); return; }
     const pm = document.getElementById('profileModal'); if(pm) pm.dataset.pgAt = 0;   /* رفتنِ خواستهٔ کاربر: صفحهٔ تازه‌بازشدهٔ قبلی هم بی‌درنگ بسته شود */
     try{ if(k !== 'w:ib' && k !== 'w:trn') window.chtAway(); window.fxPageClose(); }catch(e){}
-    if(p === 'w'){ window.lndOff(); if(v === 'ctr') click('tabFiles'); else { switchTab('tasks'); window.wsSet(v); } }
+    if(p === 'w'){ window.lndOff(); if(v === 'ctr') click('tabFiles'); else { switchTab((wsMod(v) || {}).docs ? 'admin' : 'tasks'); window.wsSet(v); } }
     else if(p === 'a' || p === 'v'){ sbUse(k); window.lndOff(); switchTab(p === 'a' ? 'admin' : 'view'); if(p === 'a') admSetCat(v); else { const b = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v) + '"]'); if(b) b.click(); } }
     else if(p === 'r'){ const x = sbJ(SB_REC, [])[+v]; if(!x) return; if(x.t === 'c') openContractorProfile(x.n); else if(!(window.deckOpenAt && window.deckOpenAt(x.k, x.id))) gotoAdminItem(x.k, x.id); return; }
     else{ click(FR_TAB[p]); if(p === 'tasks') window.wsSet(''); }

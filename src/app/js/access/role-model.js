@@ -70,7 +70,7 @@
     'fine.approve': 'crew:3', 'notif.fine': 'crew:3', 'att.rec': 'crew:3', 'att.ppl': 'crew:3', 'att.edit': 'crew:3', 'leave.approve': 'crew:3',
     'tab.admin': 'docs:1', 'doc.letter': 'docs:1', 'doc.minute': 'docs:1', 'write.adm': 'docs:2', 'write.own': 'docs:2', 'doc.mk': 'docs:2',
     'doc.secret': 'docs:4',
-    'adm.editAny': 'docs:3', 'adm.upload': 'docs:3', 'adm.bulk': 'docs:3', 'adm.path': 'docs:3', 'due.set': 'docs:3', 'ltr.tpl': 'docs:3', 'inbox.review': 'docs:3', 'ib.review': 'docs:3', 'notif.ib': 'docs:3', 'notif.ibres': 'docs:3',
+    'adm.editAny': 'docs:3', 'adm.upload': 'docs:3', 'adm.bulk': 'docs:3', 'adm.path': 'docs:3', 'doc.coding': 'docs:3', 'due.set': 'docs:3', 'ltr.tpl': 'docs:3', 'inbox.review': 'docs:3', 'ib.review': 'docs:3', 'notif.ib': 'docs:3', 'notif.ibres': 'docs:3',
     'doc.design': 'design:1', 'doc.design.all': 'design:2', 'ds.desk': 'design:2', 'reg.trn': 'design:2', 'reg.smt': 'design:2', 'reg.rfi': 'design:2',
     'reg.rfi.ok': 'design:3', 'notif.ds': 'design:3', 'notif.tr': 'design:3',
     'doc.contract': 'fin:1', 'doc.statement': 'fin:1', 'rep.adm': 'pc:2', 'co.approve': 'fin:3', 'notif.pay': 'fin:3', 'co.view': 'qt:1', 'co.write': 'qt:2',

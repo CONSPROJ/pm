@@ -14,9 +14,9 @@
     /* اسناد در رایانه و تبلت (js/ui/hub.js): هر نوع سند یک ردیف که با کلیک باز می‌شود؛ پیش‌نمایش آخرین سند همان نوع، پیوندها فیلترهای آماده‌اش */
     function docsHub(AT, SA){
       const K = Array.from(new Set(SA.concat(...DS_G.map(g => g[2]), Object.keys(AT)))).filter(k => AT[k] && k !== 'all');
-      const G = K.map(k => { const x = AT[k], n = f => adminLoaded ? window.dsCount(f, k) : 0, h = SEC_H[k] || 'slate', f = (v, t, ic, s, c) => { const m = n(v); return {at: 'data-hubdsf="' + k + '|' + v + '"', ic: icon(ic, '', h), t, s: m ? toFa(m) + ' ' + s : 'موردی نیست', c: m && c ? 'h' : '', h, q: x.t}; }, real = !['trn', 'archive', 'chore'].includes(k);
+      const G = K.map(k => { const x = AT[k], n = f => adminLoaded ? window.dsCount(f, k) : 0, h = SEC_H[k] || 'slate', f = (v, t, ic, s, c) => { const m = n(v); return {at: 'data-hubdsf="' + k + '|' + v + '"', ic: icon(ic, '', h), t, s: m ? toFa(m) + ' ' + s : 'موردی نیست', c: m && c ? 'h' : '', h, q: x.t}; }, real = !['trn', 'archive', 'chore', 'cod'].includes(k);
         const add = k === 'trn' ? ['data-arctrnnew="1"', 'ترنسمیتال تازه'] : ADM_ORDER.indexOf(k) !== -1 && k !== 'archive' && (!window.docNewOk || window.docNewOk(k)) ? ['data-admquick="' + k + '"', x.t + ' تازه'] : null;
-        return {k, t: x.t, s: x.op || x.last || (x.n ? x.n + ' مورد' : ''), hot: +((toEn(String(x.hot)).match(/\d+/) || [])[0] || 0), h, ic: x.ic, at: 'data-lndadm="' + k + '"', star: k === 'trn' ? null : ['a', k], go: add ? {at: add[0], t: add[1]} : {at: 'data-lndadm="' + k + '"', t: 'باز کردن ' + x.t, ic: 'caret-left'},
+        return {k, t: x.t, s: x.op || x.last || (x.n ? x.n + ' مورد' : ''), hot: +((toEn(String(x.hot)).match(/\d+/) || [])[0] || 0), h, ic: x.ic, at: 'data-lndadm="' + k + '"', star: k === 'trn' ? null : [k === 'cod' ? 'w' : 'a', k], go: add ? {at: add[0], t: add[1]} : {at: 'data-lndadm="' + k + '"', t: 'باز کردن ' + x.t, ic: 'caret-left'},
           L: (real ? [f('mine', 'منتظر من', 'user', 'مورد', 1), f('alert', 'نیاز به توجه', 'warning-circle', 'مورد', 1), f('open', 'در گردش', 'arrows-clockwise', 'مورد'), f('done', 'تمام‌شده', 'check-circle', 'مورد')] : []).concat([{at: 'data-lndadm="' + k + '"', ic: icon('list-bullets', '', h), t: 'همهٔ ' + x.t, s: x.n ? x.n + ' مورد' : '', h}]),
           pv: () => hupAny(() => k === 'trn' ? hupTrn() : hupDoc(k), () => hupIntro(x.t, [{at: 'data-lndadm="' + k + '"', ic: x.ic, h, t: x.t, s: x.op || 'هنوز چیزی ثبت نشده'}]))}; });
       return {t: 'اسناد', ph: 'شماره، عنوان یا طرف سند', fi: 'متن اسناد', G, tips: PG_TIPS.docs, mid: '<div class="ds-hub-slot"></div>', news: hupNews(hupNewsDocs(5)), find: q => { const g = hubCur('docs'); dsOpen(document.getElementById('secAdm' + g.k) ? g.k : 'statement', null, q); }}; }
@@ -53,6 +53,7 @@
         /* ترنسمیتال کنار اسناد طراحی (و فرم‌ها) */
         try{ const TA = window.ibTrAll ? window.ibTrAll() : [], wq = TA.filter(o => o.st === 'q').length, wm = TA.filter(o => window.ibTrWaitMe(o)).length;
           if(DH.indexOf('design') === -1 && (TA.length || (window.trOpen && can('tab.admin')))) AT.trn = {ic: secI('trn'), t: 'ترنسمیتال', op: wq ? toFa(wq) + ' در صف بررسی' : 'ارسال رسمی مدارک', hot: wm ? toFa(wm) + ' منتظر شما' : '', last: '', n: TA.length ? toFa(TA.length) : ''}; }catch(e){}
+        if(wsOk(wsMod('cod'))){ const n = kodBad(); AT.cod = {ic: secI('cod'), t: 'کدینگ مدارک', op: n ? toFa(n) + ' کد برای اصلاح' : ckT(() => dcCfg().nm, ''), hot: '', last: '', n: ''}; }
         SA = window.starList('a').filter(k => AT[k]);
       }else{
         document.querySelectorAll('#viewKindCaps .kcap[data-kind]').forEach(c => { if(c.hidden || c.style.display === 'none') return;
@@ -82,7 +83,7 @@
         try{ const pn = document.getElementById(k === 'adm' ? 'panelAdmin' : 'panelView'); if(pn && pn.querySelector(':scope > .lnd')){ if(!pn.classList.contains('lnd-on')){ pn.classList.add('lnd-on'); if(!pn.hidden) moIn(pn, 'back'); } document.documentElement.classList.toggle('lnd-v', k !== 'adm'); } else build(k); }catch(er){}
         setTimeout(() => { try{ build(k); }catch(er){} }, 120); return; }
       if(e.target.closest('.lnd [data-admquick]')){ off(); return; }
-      const a = e.target.closest('[data-lndadm]'); if(a){ e.preventDefault(); try{ window.sbUse && window.sbUse('a:' + a.dataset.lndadm); }catch(er){} off(); try{ admSetCat(a.dataset.lndadm); }catch(er){} try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelAdmin'), 'to'); return; }
+      const a = e.target.closest('[data-lndadm]'); if(a && a.dataset.lndadm === 'cod'){ e.preventDefault(); window.wsSet('cod'); return; } if(a){ e.preventDefault(); try{ window.sbUse && window.sbUse('a:' + a.dataset.lndadm); }catch(er){} off(); try{ admSetCat(a.dataset.lndadm); }catch(er){} try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelAdmin'), 'to'); return; }
       const v = e.target.closest('[data-lndview]'); if(v){ e.preventDefault(); try{ window.sbUse && window.sbUse('v:' + v.dataset.lndview); }catch(er){} off(); const c = document.querySelector('#viewKindCaps [data-kind="' + CSS.escape(v.dataset.lndview) + '"]'); if(c) c.click(); try{ window.scrollTo({top: 0}); }catch(er){} moIn(document.getElementById('panelView'), 'to'); return; }
       if(e.target.closest('[data-hzgo], #tabHome, #tabTasks, #viewKindCaps .kcap, #admCats .acat')) off();
     }, true);

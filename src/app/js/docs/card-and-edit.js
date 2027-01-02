@@ -5,7 +5,7 @@
     const c = dcCfg(); return {fin: c.fin === 'emp' ? 'emp' : 'int', rvw: Object.assign({}, c.rvw || {})}; };
   window.dcFinEmp = () => { try{ return window.drvCfg().fin === 'emp'; }catch(e){ return false; } };
   window.drvOpen = function(){ let adm = false; try{ adm = isAdminUser(); }catch(e){} const dis = adm ? '' : ' disabled';
-    const C = window.drvCfg(), c = dcCfg(), D = (c.t.dsc || []).filter((x, i, A) => A.findIndex(y => y[0] === x[0]) === i && !DC_NONDESIGN.has(x[0]));
+    const C = window.drvCfg(), c = dcCfg(), D = (c.t.dsc || []).filter((x, i, A) => A.findIndex(y => y[0] === x[0]) === i && !dcNd(x[0]));
     let P = []; try{ P = window.OG_DEF_NAMES ? window.OG_DEF_NAMES() : []; }catch(e){}
     const opt = v => '<option value="">صف بررسی دفتر فنی</option>' + P.map(n => '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
     const FIN = [['int', 'تیم اصلی پروژه', 'تأیید در مکاتبات، تأیید نهایی است و نقشه «تأیید شده» ثبت می‌شود.'], ['emp', 'کارفرما', 'تأیید در مکاتبات «تأیید داخلی» است؛ نقشه «نزد مشاور/کارفرما» می‌ماند تا تأیید کارفرما.']];
@@ -21,7 +21,7 @@
       try{ await window.coRuleSet({dsReview: JSON.stringify(o)}); shrToast('تأیید نقشه‌ها ذخیره شد'); }catch(er){ showDialog('err', 'ذخیره نشد', friendlyErr(er)); } finally{ sv.disabled = false; } }); };
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-drvopen]')){ e.preventDefault(); e.stopPropagation(); dcgLoad(true).then(() => window.drvOpen()); } }, true);
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-pctopen]')){ e.preventDefault(); e.stopPropagation(); window.pctOpen(); } }, true);
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-dcopen]'); if(!t) return; e.preventDefault(); e.stopPropagation(); dcgLoad(true).then(() => window.dcgOpen()); }, true);
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-dcopen]'); if(!t) return; e.preventDefault(); e.stopPropagation(); window.dcgOpen(); }, true);
   /* «جزئیات بیشتر» کارت دفتر فنی */
   function admMoreHtml(kind, r, head, o){
     const out = [];

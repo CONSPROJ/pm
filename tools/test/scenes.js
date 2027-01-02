@@ -305,6 +305,8 @@ const SCENES = [
   /* پنجره‌های فیلتر، ترتیب و نمایش؛ یکی برای همهٔ فهرست‌ها (گوشی: ترتیب داخل برگهٔ فیلتر) */
   ...[['flt-doc', 'a:statement', 'uf'], ['flt-act', 'w:tasks', 'uf'], ['flt-hse', 'w:hse', 'uf'], ['flt-sort', 'a:contract', 'uo'], ['flt-view', 'a:statement', 'uv'], ['flt-view-qc', 'w:qc', 'uv']].map(([n, at, k]) => [n, new Function('const W = ms => new Promise(r => setTimeout(r, ms)), V = s => [...document.querySelectorAll(s)].find(x => x.getClientRects().length); cbShut(); frGo(' + JSON.stringify(at)
     + '); const go = i => W(300).then(() => i < 30 && !V(".uf-btn") ? go(i + 1) : W(600)); return go(0).then(() => { const b = V(".' + k + '-btn") || V(".uf-btn"); if(b) b.click(); return W(400); })'), '.cb-pop.in']),
+  /* کدینگ مدارک: کد سندها، جدول کدها، بررسی کدها و پنجرهٔ سیستم‌ها */
+  ...[['cod', ''], ['cod-tab', '[data-kodtab="tab"]'], ['cod-chk', '[data-kodtab="chk"]'], ['cod-sys', '.kod-top [data-kodsys]']].map(([n, q]) => [n, new Function('frGo("w:cod"); const go = i => new Promise(r => setTimeout(r, 250)).then(() => i < 40 && !(window.__dcLoaded && document.querySelector("#codM .kod-code, #codM .kod-l, #codM .kod-ck")) ? go(i + 1) : 0); return go(0).then(() => { const b = ' + JSON.stringify(q) + ' && document.querySelector("#codM " + ' + JSON.stringify(q) + '); if(b) b.click(); return new Promise(r => setTimeout(r, 400)); })'), n === 'cod-sys' ? '.cb-pop.in' : '#codM .kod']),
   ['xl', () => { switchTab('admin'); admSetCat('statement'); window.xlOpen && xlOpen('doc:statement'); }, '#xlHubM'],
 ];
 /* کنسول مدیریت تمام‌صفحه است و با عوض شدن بخش بسته نمی‌شود؛ پیش از هر صحنه بسته می‌شود تا صحنه‌های بعدی را نپوشاند */

@@ -39,11 +39,11 @@
   /* ردیف‌های هم‌پیشوند در یک ترنسمیتال شمارهٔ تکراری نگیرند: شمارهٔ خودکار پشت سر هم */
   function trSeq(box){ if(!box || !window.dcNextSh) return; const used = new Map();
     box.querySelectorAll('form.trd').forEach(f => { const b = f.querySelector('.dc-f'), Li = b && b.querySelector('[data-dcp="L"]');
-      if(b && Li && b.__parts && !b.classList.contains('man')){ const P = Object.assign({}, b.__parts, {L: ''}), pre = window.dcBuild('design', P, 'L');
+      if(b && Li && b.__parts && !b.classList.contains('man')){ const P = Object.assign({}, b.__parts, {L: ''}), pre = window.dcPre('design', P, 'L');
         if(Li.value && Li.dataset.auto !== '1'){ const n = parseInt(toEn(Li.value), 10); if(!isNaN(n)) used.set(pre, Math.max(used.get(pre) || 0, n)); return; }
         const n = Math.max(parseInt(window.dcNextL(P), 10) || 1, (used.get(pre) || 0) + 1), v = String(n).padStart(2, '0'); used.set(pre, n); if(Li.value !== v){ Li.value = v; Li.dataset.auto = '1'; Li.dispatchEvent(new Event('input', {bubbles: true})); } return; }
       const sh = b && b.querySelector('[data-dcp="SH"]'); if(!b || !sh || !b.__parts || b.classList.contains('man') || sh.tagName === 'SELECT') return;
-      const P = Object.assign({}, b.__parts, {SH: ''}), pre = window.dcBuild('design', P, 'SH');
+      const P = Object.assign({}, b.__parts, {SH: ''}), pre = window.dcPre('design', P, 'SH');
       if(sh.value && sh.dataset.auto !== '1'){ const n = parseInt(toEn(sh.value), 10); if(!isNaN(n)) used.set(pre, Math.max(used.get(pre) == null ? -1 : used.get(pre), n)); return; }
       const n0 = parseInt(sh.dataset.ser ? window.dcNextSer(P, sh.dataset.ser) : window.dcNextSh(P), 10) || 1, n = Math.max(n0, (used.get(pre) == null ? -1 : used.get(pre)) + 1), w = window.dcApi.cfg().shW || 4, v = String(n).padStart(w, '0');
       used.set(pre, n); if(sh.value !== v){ sh.value = v; sh.dataset.auto = '1'; sh.dispatchEvent(new Event('input', {bubbles: true})); } });

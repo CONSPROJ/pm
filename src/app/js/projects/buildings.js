@@ -44,7 +44,7 @@
     const B = Array.isArray(p.blocks) ? p.blocks : [];
     const inp = (i, f, v, ph, w, num) => '<input type="text" data-pjblk="' + i + '|' + f + '" value="' + esc(v == null ? '' : (num ? toFa(v) : v)) + '" placeholder="' + esc(ph) + '"' + (num ? ' inputmode="numeric"' : '') + (f === 'c' ? ' dir="ltr"' : '') + (w ? ' style="max-width:' + w + 'px"' : '') + '>';
     return '<fieldset class="pj-g pj-blks"><legend>ساختمان‌ها و بلوک‌ها<em>' + (B.length > 1 ? toFa(B.length) + ' ساختمان/بلوک' : B.length ? 'یک ساختمان' : 'تک‌ساختمان') + '</em></legend>'
-      + '<p class="pj-hint">اگر پروژه چند ساختمان، بلوک، ویلا یا هتل دارد هر کدام را جدا تعریف کنید؛ هر کدام کاربری، طبقات و اطلاعات خودش را دارد. محل‌ها و واحدهای هر بلوک در «فضاها و واحدها» کامل می‌شود و در همهٔ فرم‌ها و اسناد با نام بلوک انتخاب‌شدنی است. کد کوتاه (مثل A یا V12) در کدینگ اسناد هم به کار می‌رود.</p>'
+      + '<p class="pj-hint">اگر پروژه چند ساختمان، بلوک، ویلا یا هتل دارد هر کدام را جدا تعریف کنید؛ هر کدام کاربری، طبقات و اطلاعات خودش را دارد. محل‌ها و واحدهای هر بلوک در «فضاها و واحدها» کامل می‌شود و در همهٔ فرم‌ها و اسناد با نام بلوک انتخاب‌شدنی است. کد کوتاه (مثل A یا V12) در کدینگ مدارک هم به کار می‌رود.</p>'
       + (B.length ? '<div class="pj-blkl">' + B.map((b, i) => '<div class="pj-blk">'
           + '<div class="pj-blk1">' + inp(i, 'c', b.c, 'کد', 80) + inp(i, 'n', b.n, 'نام (مثلاً بلوک A، ویلای ۱۲، هتل)') + '<select data-pjblk="' + i + '|use"><option value="">کاربری…</option>' + PJ_USES.map(u => '<option' + (b.use === u ? ' selected' : '') + '>' + u + '</option>').join('') + '</select>'
           + '<button type="button" class="pj-blkx" data-pjblkrm="' + i + '" aria-label="حذف">' + PJ_I.x + '</button></div>'

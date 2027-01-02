@@ -105,7 +105,7 @@
     if(k === 'data' || k === 'db' || k === 'org'){ acGoHub({data: 'match', db: 'db', org: 'org'}[k], k === 'org' ? 'ppl' : 'sec'); return; }
     if(k === 'sec' && at === 'srv') setTimeout(() => acFlash('#bkStatus'), 0);
     if(k === 'hmadd'){ try{ window.homeAddCustomize(); }catch(e){} return; }
-    if(k === 'dc'){ try{ window.dcgLoad(true).then(() => window.dcgOpen()); }catch(e){} return; }
+    if(k === 'dc'){ try{ window.dcgOpen(); }catch(e){} return; }
     if(k === 'maint'){ window.maintOpen(); return; }
     if(k === 'pj'){ pjOpen('info', PJ.cur); if(at) acFlash('#pjModal [data-pjf="' + at + '"]'); return; }
     if(k === 'errs'){ window.errLogOpen(); return; }

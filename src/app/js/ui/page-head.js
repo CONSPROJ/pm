@@ -30,7 +30,7 @@
       + '<span class="hub-ic">' + o.ic + '</span>' + phdName(o)
       + '<span class="hub-sp"></span>' + (o.mid || '') + '<span class="hub-a">' + (o.star ? window.starBtn(o.star[0], o.star[1], 'hub-ib hub-sst') : '') + (o.acts || '') + '</span></header></section>'; }
   const pgFam = k => { if(k === 'tasks') return tkWinSg(); const F = wsFam(k); return F.length ? '<nav class="hub-sg" aria-label="بخش‌های همین خانواده">' + F.map(y => '<button type="button" data-wsfam="' + y.k + '" class="' + (y.k === k ? 'on' : '') + '"' + (y.k === k ? ' aria-current="page"' : '') + '>' + hubTx(y.t) + '</button>').join('') + '</nav>' : ''; };
-  const pgInfo = (k, x) => { const g = WS_GRP.find(y => y.k === (WS_GOF[k] || 'etc')), h = hmtSf(() => wsHint(k), null); return {g: g ? g.t : 'میز کار', t: x.t, s: x.s, live: h && h.t ? {t: h.t, c: h.hot ? 'h' : h.ok ? 'ok' : ''} : null}; };
+  const pgInfo = (k, x) => { const g = WS_GRP.find(y => y.k === (WS_GOF[k] || 'etc')), h = hmtSf(() => wsHint(k), null); return {g: x.docs ? 'اسناد' : g ? g.t : 'میز کار', t: x.t, s: x.s, live: h && h.t ? {t: h.t, c: h.hot ? 'h' : h.ok ? 'ok' : ''} : null}; };
   const pgIb = (at, t, ic) => '<button type="button" class="hub-ib" ' + at + ' title="' + hubTx(t) + '" aria-label="' + hubTx(t) + '">' + icon(ic) + '</button>';
   /* یک بخش میز کار با کلیدش: نام، دسته، توضیح و وضعیت از خود فهرست بخش‌ها */
   function pgHeadWs(k, back){

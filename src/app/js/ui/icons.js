@@ -5,7 +5,7 @@
   /* نشان هر بخش (کلید میز کار، نوع سند، گزارش‌ها با «v:») */
   const SEC_I = {
     tasks: 'list-checks', crew: 'hard-hat', wrk: 'users', att: 'clock', hse: 'shield-warning', ptw: 'shield-check', iss: 'warning', qc: 'clipboard-check', itp: 'clipboard-list', con: 'cube', tmp: 'thermometer-simple',
-    prc: 'package', wh: 'warehouse', mrc: 'truck', rcn: 'chart-rise', mc: 'excavator', mnt: 'wrench', rfi: 'question', trn: 'paper-plane-tilt', smt: 'file-check', mdr: 'files', cad: 'floor-plan', cut: 'cut-sheet',
+    prc: 'package', wh: 'warehouse', mrc: 'truck', rcn: 'chart-rise', mc: 'excavator', mnt: 'wrench', rfi: 'question', trn: 'paper-plane-tilt', smt: 'file-check', mdr: 'files', cod: 'hash', cad: 'floor-plan', cut: 'cut-sheet',
     sch: 'chart-gantt', la: 'list-checks', fc: 'chart-bar', rsk: 'warning', dly: 'cloud-rain', mtg: 'user-group', pgp: 'chart-bar', pln: 'map-spot', gl: 'image', sp: 'building', hov: 'house-check', myu: 'building',
     cc: 'wallet', co: 'files-plus', qt: 'ruler', rc: 'money', kpi: 'gauge', vnd: 'star', wkr: 'newspaper', pf: 'squares-plus', ib: 'envelope-simple', apv: 'check-square', org: 'tree-structure', team: 'users', leave: 'paper-plane-tilt', ctr: 'folder-user', disc: 'shapes',
     statement: 'file-text', contract: 'file-contract', letter: 'envelope-simple', minute: 'meeting', design: 'blueprint', archive: 'archive', chore: 'list-check', alert: 'megaphone', rem: 'alarm', fine: 'scales',
@@ -27,7 +27,7 @@
     etc: ['slate', 'squares-four', ''],
     dfin: ['gold', 'file-contract', 'contract statement'],
     dlet: ['violet', 'envelope-simple', 'letter minute'],
-    dtec: ['teal', 'blueprint', 'design trn'],
+    dtec: ['teal', 'blueprint', 'design trn cod'],
     darc: ['slate', 'archive', 'archive chore'],
     rtm: ['indigo', 'chart-gantt', 'v:pc v:sch v:rsk'],
     rst: ['blue', 'hard-hat', 'v:daily v:dly v:mc v:mnt'],

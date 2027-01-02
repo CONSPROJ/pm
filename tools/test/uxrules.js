@@ -29,6 +29,7 @@ const SCENES0 = [
   ['prc', () => { switchTab('tasks'); wsSet('prc'); }],
   ['mc', () => { switchTab('tasks'); wsSet('mc'); }],
   ['co', () => { switchTab('tasks'); wsSet('co'); }],
+  ['cod', () => frGo('w:cod')],
 ];
 const SCENES = process.env.UXS ? SCENES0.filter(x => process.env.UXS.split(',').includes(x[0])) : SCENES0;
 const USERS = [['admin', 'آقای کاوه رستمی', false], ['user', 'آقای بهرام نیک‌پور', true]];

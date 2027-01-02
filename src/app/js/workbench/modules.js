@@ -23,6 +23,7 @@
     {k:'trn', t:'ارسال مدارک و نقشه‌ها', s:'ترنسمیتال رسمی با کدینگ پروژه؛ بررسی، نظر و نتیجه در «مدارک و مکاتبات»', own:1, ok:() => true, go:() => { try{ window.trOpen(); }catch(e){} }},
     {k:'smt', t:'تأیید مصالح و تجهیزات', s:'نمونهٔ مصالح، کاتالوگ و تجهیزات برای تأیید (نقشه‌ها از «مدارک و مکاتبات»)', ok:() => regCan('reg.smt') || regCan('reg.qc.ok'), go:() => regOpen('smt')},
     {k:'itp', inside:'qc', t:'ITP', s:'نقطه‌های توقف و نظارت هر فعالیت', ok:() => regCan('reg.itp') || regCan('reg.qc.ok'), go:() => regOpen('itp')},
+    {k:'cod', t:'کدینگ مدارک', s:'', docs:1, ok:() => can('doc.coding') || docKindOk('design'), go:() => dcgOpen()},
     {k:'mdr', t:'MDR مدارک طراحی', s:'فهرست اصلی مدارک: برنامه و واقعی، کد پاسخ، تأخیر، پیشرفت و منحنی S', ok:() => { try{ return docKindOk('design'); }catch(e){ return false; } }, go:() => mdrOpen()},
     {k:'rsk', t:'ریسک‌ها', s:'شناسایی، امتیاز احتمال × اثر و اقدام کاهشی', ok:() => regCan('reg.rsk'), go:() => regOpen('rsk')},
     {k:'dly', t:'هوا و تأخیرات', s:'پیش‌بینی و تاریخچهٔ هوا، روزهای توقف و علت تأخیر', ok:() => regCan('reg.dly') || regCan('reg.dly.ok'), go:() => regOpen('dly')},
@@ -112,7 +113,7 @@
   window.wsGrpListG = wsGrpList; window.wsItemOffG = wsItemOff;
   window.wsLayEdit = function(){ const v0 = wslGet(), sug = (function(){ try{ return hlSuggest(); }catch(e){ return 'mgr'; } })();
     const v = v0 || {p: sug, o: WSL_P[sug].o.slice(), h: WSL_P[sug].h.slice(), ih: []}; let o = wslAll(v.o), hid = new Set(v.h || []), ih = new Set(v.ih || []), open = '';
-    const items = gk => { try{ return gk === 'fol' ? h3FolTools().filter(x => x.k !== 'ctr').map(x => ({k: 'fol.' + x.k, t: x.t})) : WS_MODS.filter(x => wsOk(x) && (WS_GOF[x.k] || 'etc') === gk); }catch(e){ return []; } };
+    const items = gk => { try{ return gk === 'fol' ? h3FolTools().filter(x => x.k !== 'ctr').map(x => ({k: 'fol.' + x.k, t: x.t})) : WS_MODS.filter(x => wsOk(x) && !x.docs && (WS_GOF[x.k] || 'etc') === gk); }catch(e){ return []; } };
     /* جابه‌جایی فقط میان دسته‌هایی که دیده می‌شوند؛ وگرنه فلش از روی دستهٔ پنهان می‌پرید و انگار کاری نمی‌کرد */
     const shown = () => o.filter(k => items(k).length);
     const PN = {mgr: 'مدیریت', des: 'طراحی', site: 'اجرا', ext: 'تیم بیرونی', min: 'مینیمال'};
@@ -145,7 +146,7 @@
      · بخش پایه (PJ_MODS، چهارده‌تا): در خود پروژه p.mods ذخیره می‌شود و خاموش بودنش اجازه‌ها، گزارش‌ها و اعلان‌هایش را هم می‌بندد.
      · بخش دیگر: lists «ماژول‌های پروژه» شناسهٔ cfg (هر پروژه جدا) و رونوشت محلی؛ فقط از میز کار، منو، «ثبت تازه» و جست‌وجو می‌رود.
      همه‌جا با modIsOff(k) پرسیده شود، نه از خود modOff. */
-  const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv', 'myu'];
+  const MOD_K = 'ماژول‌های پروژه', MOD_FIXED = ['tasks', 'apv', 'myu', 'cod'];
   /* بخش‌های تخصصی: برای همهٔ پروژه‌ها لازم نیستند. پروژه‌ای که هنوز بخش‌هایش را تنظیم نکرده، این‌ها را خاموش می‌بیند مگر داده داشته باشند؛
      در «بخش‌های روشن سایت» با یک تیک روشن می‌شوند. هدف: سایت ساده بماند و هر پروژه فقط آنچه لازم دارد را ببیند. */
   const MOD_OPT = ['ptw', 'mrc', 'rfi', 'smt', 'itp', 'rsk', 'dly', 'cc', 'vnd', 'rcn', 'hov', 'con', 'fc', 'mtg', 'cut', 'pf'];
@@ -373,7 +374,7 @@
           try{ window.wsRefresh && window.wsRefresh(); }catch(er){} shrToast('تجربهٔ «' + (RX_ROLES.find(x => x[0] === cur) || [])[1] + '» ذخیره شد'); re(); }
         catch(er){ sv.disabled = false; showDialog('err', 'ذخیره نشد', friendlyErr(er)); } } }); };
   /* بخشی که داخل بخش دیگری باز می‌شود (inside) در فهرست‌ها تکرار نمی‌شود — مثل «تعمیرات» درون «ماشین‌آلات» */
-  const wsAll = () => WS_MODS.filter(x => wsOk(x) && !(x.inside && wsOk(wsMod(x.inside) || {ok: () => false})));
+  const wsAll = () => WS_MODS.filter(x => wsOk(x) && !x.docs && !(x.inside && wsOk(wsMod(x.inside) || {ok: () => false})));
   /* خانوادهٔ بخش‌ها — زیربخش (inside) در منو و میز کار جدا نمی‌آید (اگر بخش مادر دیده می‌شود) و بالای صفحهٔ
      مادر و هر زیربخش یک نوار «بخش‌های همین خانواده» هست. دسترسی، داده و نشانی هر زیربخش همان قبلی است. */
   const WS_FAM_SKIP = ['tasks', 'ctr'];

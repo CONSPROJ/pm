@@ -34,7 +34,7 @@
     pjProbe().then(() => { if(!bg.hidden && pjSt.v === 'list') pjPaint(); });
   }
   window.pjOpen = pjOpen;
-  /* «ساختمان‌ها و بلوک‌ها» تنها (از فضاها و واحدها یا کدینگ اسناد): همان فرم اطلاعات پروژه، فقط بخش بلوک‌ها */
+  /* «ساختمان‌ها و بلوک‌ها» تنها (از فضاها و واحدها یا کدینگ مدارک): همان فرم اطلاعات پروژه، فقط بخش بلوک‌ها */
   window.pjBlkMgr = function(){ pjOpen('info', PJ.cur); const bg = document.getElementById('pjModal'); if(!bg) return; bg.classList.add('pj-fblk');
     if(!bg.__fblkObs){ bg.__fblkObs = new MutationObserver(() => { if(bg.hidden || pjSt.v !== 'info') bg.classList.remove('pj-fblk'); if(bg.hidden) setTimeout(() => { try{ window.spRender && window.spRender(); }catch(e){} }, 120); }); bg.__fblkObs.observe(bg, {attributes: true, attributeFilter: ['hidden']}); }
     setTimeout(() => { const f = bg.querySelector('.pj-blks'); if(f) try{ f.scrollIntoView({block: 'start'}); }catch(e){} }, 60); };

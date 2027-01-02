@@ -1,0 +1,5 @@
+/* مدرک‌هایی با کد واقعی برای آزمون «کدینگ مدارک»: بیشتر درست، چندتایی تکراری، بیرون از الگو، با طبقه یا رشتهٔ ناهم‌خوان و بی‌کد */
+module.exports = M => { const D = M.tables.designs; D.splice(40); const TY = ['نقشه', 'نقشه', 'محاسبات', 'مشخصات فنی'], TC = ['DR', 'DR', 'CA', 'SP'], DS = ['معماری', 'سازه', 'تأسیسات مکانیکی'], DC = ['A', 'S', 'M'];
+  D.forEach((r, i) => { const f = i % 9 + 1, k = i % 4, d = i % 3; Object.assign(r, {title: ['پلان معماری', 'پلان آرماتوربندی سقف', 'پلان کانال‌کشی'][d] + ' طبقهٔ ' + f, dtype: TY[k], discipline: DS[d], floor: String(f), number: ['PRJ-TNO-ZZ', String(f).padStart(2, '0'), TC[k], DC[d], String(i < 36 ? 101 + i : 110 + i).padStart(4, '0')].join('-'), party: 'مشاور طرح نو', revision: String(i % 3)}); });
+  const set = (i, f) => { D[i].number = f(D[i].number); };
+  set(5, () => D[2].number); D[5].title = 'پلان کانال‌کشی، نسخهٔ دوم'; set(7, () => 'A-301'); set(9, () => 'نقشهٔ ۱۲'); set(11, s => s.replace(/-0\d-/, '-08-')); set(13, s => s.replace(/-[ASM]-/, '-E-')); set(15, () => ''); return D; };
