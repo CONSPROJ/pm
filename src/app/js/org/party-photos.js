@@ -62,6 +62,9 @@
   const AVA_SAT = {};
   const AVA_SIDE = {pm: [208, 'پرسنل'], emp: [44, 'کارفرما'], own: [268, 'مالک'], cons: [152, 'مشاور و ناظر'], dsg: [332, 'طراح'], ctr: [6, 'پیمانکار'], sup: [186, 'تأمین‌کننده'], x: [215, '']};
   const AVA_SD = new Map(); let AVA_SDT = 0;
+  /* نمایندهٔ هر طرف رنگ همان طرف را دارد */
+  const avaRep = tickMemo(() => { const m = new Map(); ctrContacts.forEach(c => { if(c && c.t && Array.isArray(c.r)) c.r.forEach(x => { if(x && x.n) m.set(nameKey(x.n), c.t); }); }); return m; });
+  window.addEventListener('pm:parties', () => { AVA_SDT = 0; });
   function avaSide(n){
     n = String(n || '').trim(); if(!n) return 'x';
     if(Date.now() - AVA_SDT > 30000){ AVA_SD.clear(); AVA_SDT = Date.now(); }
@@ -73,7 +76,7 @@
       if(isP){ let sd = ''; try{ sd = typeof ogPersonInfo === 'function' ? ogPersonInfo(n).side : ''; }catch(e){}
         k = sd || 'pm'; if(/طراح/.test(rl) && k !== 'emp' && k !== 'own') k = 'dsg'; }
       else if(/(^|\s)کارفرما(\s|$)/.test(n)) k = 'emp';
-      else { let t = ''; try{ t = typeof ctrTypeOf === 'function' ? ctrTypeOf(n) : ''; }catch(e){}
+      else { let t = ''; try{ t = (!ctrContactOf(n) && avaRep('').get(nameKey(n))) || ctrTypeOf(n); }catch(e){}
         if(/امانی/.test(n)) k = 'pm';
         else if(t === 'cons' && /طرح|طراح/.test(n)) k = 'dsg';
         else if(AVA_SIDE[t]) k = t;

@@ -18,7 +18,7 @@
         return ok(sn.st === 'نزد مشاور/کارفرما' ? (String(pick(r,AD.dParty) || '').trim() || 'مشاور/کارفرما') : 'دفتر فنی', sn.days);
       }
       if(kind === 'minute' || kind === 'letter') return null;
-      if(st === 'بررسی کارفرما') return ok('کارفرما', rvEmployerDays(r));
+      if(st === 'بررسی کارفرما') return ok(aprOf(kind, r, 'c').slice(0, 2).join('، ') || 'کارفرما', rvEmployerDays(r));
       if(st === 'رد داخلی'){
         let f = '', d = null; try{ const ro = rjOpenOf(r); f = (ro && ro.fix) || pick(r, AD_OWNER[kind] || AD_OWNER.statement) || ''; d = ro && ro.days != null ? ro.days : admStageDays(r); }catch(e){}
         return ok(String(f || 'مسئول سند').replace(/^(آقای|خانم|مهندس|دکتر)\s+/, ''), d);

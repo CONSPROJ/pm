@@ -33,7 +33,7 @@
     const q = k => X && X.querySelector('[data-ctk="' + k + '"]'), L = IDN_RO[t], ri = q('ro'), di = q('d2');
     if(L && ri){ X.querySelector('.idn-rl').textContent = L[0]; ri.placeholder = L[1]; ri.closest('.fdk-f').classList.toggle('w', t !== 'cons'); }
     if(di) di.closest('.fdk-f').classList.toggle('w', t === 'ctr');
-    try{ ctrRoleListFor(t); }catch(e){}
+    ctrRoleListFor(t); ppsRoles(t);
   }
 
   /* ---- نام: شخص یا شرکت ---- */
@@ -58,7 +58,8 @@
     const canon = ctrCanon(name), P = ctrNameParts(canon, c), t = (c && c.t) || 'ctr'; c = Object.assign({}, c, {ro: ctrLinkedRole(canon, c)});
     return '<div class="cnm" data-cnm="' + esc(canon) + '">' + idnHead(canon, ctrPxJoin(c.px, canon), idnFacts(canon, c, D || ctrDocsCalc(name, ctrTagsOf(c.ct))))
       + idnTypes(t, ['ctr', 'sup', 'cons', 'emp', 'own']) + idnNameHtml(P, c)
-      + idnFields(c, t).replace('<div class="fdk-g idn-x">', '$&<input type="hidden" data-ctk="t" value="' + esc(t) + '">') + '</div>';
+      + idnFields(c, t).replace('<div class="fdk-g idn-x">', '$&<input type="hidden" data-ctk="t" value="' + esc(t) + '">')
+      + '<div class="fdk-f pps-me"' + idnOff('cons emp own', t) + '><span>تأیید می‌کند</span>' + ppsApr('data-ctk', c.ap) + '</div></div>';
   }
   function cnmPaint(box){
     const nb = box && box.querySelector('.cnm'); if(!nb) return;

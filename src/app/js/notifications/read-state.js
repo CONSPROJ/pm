@@ -164,13 +164,13 @@
     if(!r || kind === 'minute' || kind === 'letter') return null;
     const st = String(pick(r,AD.review) || '');
     /* نزد کارفرما یعنی نزد طرف کارفرما، نه شخصی که در چارت اول آمده و در مسیر سند نیست */
-    if(st === 'بررسی کارفرما') return ['کارفرما'];
+    if(st === 'بررسی کارفرما'){ const L = aprOf(kind, r, 'c'); return L.length ? L : ['کارفرما']; }
     /* ردِ داخلی دست اصلاح‌کننده است (مسئول سند)، نه بررسی‌کننده‌ها */
     if(st === 'رد داخلی'){ let f = ''; try{ const ro = rjOpenOf(r); f = (ro && ro.fix) || pick(r, AD_OWNER[kind] || AD_OWNER.statement) || ''; }catch(e){} return f ? [f] : null; }
     if(st === 'بررسی داخلی'){
       let w = []; try{ const D = reviewersDoneOf(r); w = (reviewersOf(r) || []).filter(n => !D.has(nameKey(n))); }catch(e){}
       return w.length ? w : null;
     }
-    if(/پیمانکار/.test(st) && !/تأیید پیمانکار/.test(st)){ let p = ''; try{ p = admParty(kind, r); }catch(e){} return p ? [p] : null; }
+    if(/پیمانکار/.test(st) && !/تأیید پیمانکار/.test(st)){ let p = ''; try{ p = admParty(kind, r); }catch(e){} return p ? [p].concat(aprOf(kind, r, 'p')) : null; }
     return null;
   }

@@ -323,15 +323,17 @@
     cons: ['مشاور سازه', 'مشاور معماری', 'مشاور تأسیسات مکانیکی', 'مشاور تأسیسات الکتریکال', 'مشاور نما', 'مشاور ژئوتکنیک', 'ناظر عالیه', 'ناظر مقیم', 'مشاور مدیریت طرح'],
     own: ['سرمایه‌گذار', 'سهام‌دار', 'شریک', 'مالک زمین', 'مالک واحد', 'پیش‌خریدار'],
     sup: ['مصالح ساختمانی', 'میلگرد و آهن‌آلات', 'بتن آماده', 'آسانسور', 'تجهیزات تأسیسات', 'تجهیزات برقی', 'درب و پنجره', 'سنگ و کاشی', 'اجارهٔ ماشین‌آلات'],
-    emp: ['مدیر پروژهٔ کارفرما', 'نمایندهٔ کارفرما', 'مالی', 'تدارکات', 'دفتر فنی کارفرما', 'امور قراردادها و حقوقی', 'کنترل پروژه', 'نظارت کارفرما']
+    emp: ['مدیر پروژهٔ کارفرما', 'نمایندهٔ کارفرما', 'مالی', 'تدارکات', 'دفتر فنی کارفرما', 'امور قراردادها و حقوقی', 'کنترل پروژهٔ کارفرما', 'کنترلر کارفرما', 'نظارت کارفرما']
   };
-  function ctrRoleListFor(t){
-    let dl = document.getElementById('ctrRoleList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'ctrRoleList'; document.body.appendChild(dl); }
-    const used = []; try{ ctrContacts.forEach(o => { if(o && o.t === t && o.ro) used.push(o.ro); }); }catch(e){}
-    /* سمت‌های تعریف‌شده در «دسترسی‌ها» برای همین طرف، اول فهرست؛ تا سمت پرونده و سمت دسترسی یکی باشد */
-    let pos = []; try{ pos = ogPositions().filter(x => (x.side || 'pm') === t).map(x => x.n); }catch(e){}
-    dl.innerHTML = Array.from(new Set(pos.concat(CTR_ROLE_SUG[t] || [], used))).map(v => '<option value="' + esc(v) + '"' + (pos.indexOf(v) !== -1 ? ' label="سمت در دسترسی‌ها"' : '') + '>').join('');
+  /* فهرست سمت‌ها برای یک طرف: اول سمت‌های همان طرف در «دسترسی‌ها» و کتابخانه، بعد عنوان‌های رایج. سمتِ طرف‌های دیگر پیشنهاد نمی‌شود،
+     چون سمت پرونده روی حساب کاربری همان شخص می‌نشیند (ctrSyncRoles) و دسترسی را عوض می‌کند */
+  function ctrRoleFill(id, side, more){
+    let dl = document.getElementById(id); if(!dl){ dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); }
+    const L = [], seen = new Set(), add = (n, g) => { const k = normName(n); if(k && !seen.has(k)){ seen.add(k); L.push('<option value="' + esc(n) + '" data-g="' + esc(g || 'سایر') + '">'); } }, P = ckT(() => ogPositions().filter(x => !x.off), []);
+    P.filter(x => (x.side || 'pm') === side).forEach(x => add(x.n, x.dept)); ckT(() => OG_LIB.forEach(([, A]) => A.forEach(([n, s, d]) => { if(s === side) add(n, d); })));
+    P.forEach(x => seen.add(normName(x.n))); more.forEach(n => add(n)); dl.innerHTML = L.join(''); ckT(() => popCacheClear());
   }
+  function ctrRoleListFor(t){ const used = []; ctrContacts.forEach(o => { if(o && o.t === t && o.ro) used.push(o.ro); }); ctrRoleFill('ctrRoleList', t, (CTR_ROLE_SUG[t] || []).concat(used)); }
   /* ====== نام و نام خانوادگی پیمانکار ======
      نام روی کارت = «نام نام‌خانوادگی (نام شرکت)»؛ اگر فقط شرکت باشد، همان نام شرکت.
      اجزا در پرونده ذخیره می‌شوند؛ اگر نباشند از روی نام فعلی حدس زده می‌شوند. */
@@ -584,15 +586,6 @@
     const per = pfPer({o: v('o'), k: v('k'), q: v('q')});
     const el = rw.querySelector('[data-pfper]'); if(el) el.innerHTML = per ? 'هر نفر ≈ <b>' + pfFmt(per) + '</b> ' + esc(v('u')) : '';
   });
-  function ctcRepRowHtml(x){
-    x = x || {};
-    return '<div class="ctc-rep">'
-      + '<input type="text" data-ctr="r" data-list="ctcRoleList" autocomplete="off" value="' + esc(x.r || '') + '" placeholder="سمت: امور قراردادی، اجرایی…">'
-      + '<input type="text" data-ctr="n" value="' + esc(x.n || '') + '" placeholder="نام">'
-      + '<input type="tel" dir="ltr" inputmode="tel" data-ctr="p" value="' + esc(x.p || '') + '" placeholder="09xxxxxxxxx">'
-      + '<input type="text" inputmode="decimal" data-ctr="sh" class="ctc-rsh" value="' + esc(x.sh ? toFa(x.sh) : '') + '" placeholder="سهم ٪" title="سهم این شخص در مالکیت (اختیاری)"><button type="button" class="ctc-repx" data-ctcrepx="1" aria-label="حذف نماینده">' + icon('x', 'xi') + '</button>'
-      + ctcRepAccHtml(x) + '</div>';
-  }
   /* حساب کاربری هر نماینده — وضعیت و ساخت؛ دسترسی از «نوع تیم» همین طرف */
   function ctcRepAccHtml(x){
     if(!x || !x.n) return '<div class="ctc-acc"><small>برای ساخت حساب، نام را بنویسید و پرونده را ذخیره کنید.</small></div>';
@@ -630,7 +623,7 @@
   function ctcRead(box){
     const o = {p: []};
     o.r = Array.from(box.querySelectorAll('.ctc-rep')).map(rw => { const v = k => String((rw.querySelector('[data-ctr="' + k + '"]') || {}).value || '').trim();
-      const x = {}; if(v('n')) x.n = v('n'); if(v('r')) x.r = v('r'); if(v('p')) x.p = v('p'); const sh = parseFloat(toEn(v('sh')).replace(/[٪%\s]/g, '').replace('/', '.')); if(sh > 0 && sh <= 100) x.sh = sh; return x; }).filter(x => x.n || x.p);
+      const x = {}; if(v('n')) x.n = v('n'); if(v('r')) x.r = v('r'); if(v('p')) x.p = v('p'); if(v('ap')) x.ap = v('ap'); const sh = parseFloat(toEn(v('sh')).replace(/[٪%\s]/g, '').replace('/', '.')); if(sh > 0 && sh <= 100) x.sh = sh; return x; }).filter(x => x.n || x.p);
     box.querySelectorAll('[data-ctk]').forEach(i => {
       if(i.type === 'radio' && !i.checked) return;
       const k = i.dataset.ctk, v = i.type === 'checkbox' ? (i.checked ? '1' : '') : String(i.value || '').trim();
@@ -639,7 +632,7 @@
     });
     if(o.d2){ o.d = o.d2; } delete o.d2;
     if(o.t !== 'emp') delete o.em; if(o.t !== 'cons') delete o.un; if(o.t !== 'ctr' && o.t){ delete o.svn; delete o.svp; delete o.svu; }
-    delete o.svn; delete o.svp; delete o.svu;
+    delete o.svn; delete o.svp; delete o.svu; if(!o.t || o.t === 'ctr' || o.t === 'sup' || (!o.fn && !o.ln)) delete o.ap;
     o.pf = ctPfRead(box);
     return o;
   }
@@ -651,7 +644,7 @@
     const box = t.closest('.ctc-ed');
     if(!box) return;
     if(t.closest('[data-ctcrep]')){ e.stopPropagation();
-      const L = box.querySelector('.ctc-reps'); L.insertAdjacentHTML('beforeend', ctcRepRowHtml()); const f = L.lastElementChild.querySelector('input'); if(f) f.focus(); return; }
+      const L = box.querySelector('.ctc-reps'); L.insertAdjacentHTML('beforeend', ctcRepRowHtml(null, 1)); const f = L.lastElementChild; f.querySelector('[data-ctr="n"]').focus(); moIn(f, 'down'); return; }
     if(t.closest('[data-ctcrepx]')){ e.stopPropagation(); t.closest('.ctc-rep').remove(); return; }
     if(t.closest('[data-ctcph]')){ e.stopPropagation(); t.closest('[data-ctcph]').insertAdjacentHTML('beforebegin', fdkF('p', 'تلفن دیگر', '', {ty: 'tel', ltr: 1, im: 'tel', ph: '09xxxxxxxxx'})); return; }
     const sv = t.closest('[data-ctcsave]'); if(!sv) return;
@@ -661,7 +654,7 @@
     const badTel = v => !!v && telOf(v).replace(/^\+/, '').length < 7;
     if(o.e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.e)) return fail('contact', '[data-ctk="e"]', 'ایمیل را مثل name@company.com بنویسید');
     if((o.p || []).concat([o.w]).some(badTel)) return fail('contact', {q: '[data-ctk="p"], [data-ctk="w"]', f: i => badTel(i.value.trim())}, 'شمارهٔ تلفن درست نیست');
-    if((o.r || []).some(x => badTel(x.p))) return fail('contact', {q: '[data-ctr="p"]', f: i => badTel(i.value.trim())}, 'شمارهٔ تلفن درست نیست');
+    if((o.r || []).some(x => badTel(x.p))){ const i = Array.from(box.querySelectorAll('[data-ctr="p"]')).find(i => badTel(i.value.trim())); if(i) ppsOpen(i.closest('.pps-r'), true); return fail('names', {q: '[data-ctr="p"]', f: i => badTel(i.value.trim())}, 'شمارهٔ تلفن درست نیست'); }
     if(o.iban && !/^\d{24}$/.test(toEn(String(o.iban)).toUpperCase().replace(/[^\dA-Z]/g, '').replace(/^IR/, ''))) return fail('fin', '[data-ctk="iban"]', 'شبا باید ۲۴ رقم بعد از IR باشد');
     if(o.nid && !/^\d{10,11}$/.test(toEn(String(o.nid)).replace(/[^\d]/g, ''))) return fail('fin', '[data-ctk="nid"]', 'کد ملی ۱۰ رقم و شناسهٔ ملی شرکت ۱۱ رقم است');
     const nn = ctrNameJoin({fn: o.fn, ln: o.ln, co: o.co}); if(!nn) return fail('names', '[data-ctk="ln"]', 'نام و نام خانوادگی، یا نام شرکت را بنویسید');

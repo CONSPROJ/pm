@@ -229,6 +229,8 @@
     if(rv === 'بررسی کارفرما' && prevRv !== 'بررسی کارفرما') events.push('sent');
     if(payIn) events.push('paid');
     else if((pay === RV_PAID && prevPay !== RV_PAID) || (rv === RV_PAID && prevRv !== RV_PAID && prevPay !== RV_PAID)) events.push('paid');
+    /* نزد پیمانکار: فقط اگر تأییدکننده‌اش تعیین شده و حساب دارد خبر می‌رود */
+    if(rv === 'بررسی پیمانکار' && prevRv !== rv) events.push('ctr');
     if(!events.length) return;
     const me = activeUserName();
     const lbl = KIND_LABEL[kind] || '';
@@ -240,7 +242,7 @@
     const totalPaid = moneyNum(values['مبلغ پرداختی'] || 0);
     for(const ev of events){
       const payLbl = (payIn && !payIn.fin) ? 'پرداخت جزئی' : (payIn ? 'پرداخت و تسویه' : 'پرداخت');
-      const msg = ev === 'sent'
+      const msg = ev === 'ctr' ? me + ' ' + docT + ' را برای تأیید شما فرستاد.' : ev === 'sent'
         ? me + ' ' + docT + ' را برای کارفرما ارسال کرد.'
         : (payIn && !payIn.fin
             ? docT + ': ' + arToman(amt) + ' تومان در ' + toFa(payIn.date) + ' واریز شد'
@@ -249,10 +251,11 @@
                 const tot = Math.max(totalPaid, amt || 0);
                 return docT + (payIn && tot > amt && amt ? ': آخرین قسط ' + arToman(amt) + ' تومان واریز شد و تسویهٔ کامل شد (جمع ' + arToman(tot) + ' تومان)' : ' پرداخت شد' + (amt ? ' (' + arToman(amt) + ' تومان)' : '') + ' و تسویهٔ کامل شد')
                   + (pd ? ' — تاریخ ' + toFa(pd) : '') + '؛ ثبت: ' + me + '.'; })());
-      const rcp = milestoneRecipients();
+      const rcp = ev === 'ctr' ? [] : milestoneRecipients();
       if(ev === 'sent') empHolderNames().forEach(n => { if(!rcp.some(x => nameKey(x) === nameKey(n))) rcp.unshift(n); });
-      for(const w of (ev === 'sent' ? rcp.filter(x => nameKey(x) !== nameKey(me)) : rcp)){
-        try{ await nudgeTo(w, DONE_KIND, kind + CM_SEP + (ev === 'sent' ? 'ارسال به کارفرما' : payLbl) + CM_SEP + docT, msg, id, {raw: 1, from: me}); }catch(e){}
+      if(ev !== 'paid') aprOf(kind, before, ev === 'ctr' ? 'p' : 'c').filter(ctrIsUser).forEach(n => { const i = rcp.findIndex(x => nameKey(x) === nameKey(n)); if(i !== -1) rcp.splice(i, 1); rcp.unshift(n); });
+      for(const w of (ev !== 'paid' ? rcp.filter(x => nameKey(x) !== nameKey(me)) : rcp)){
+        try{ await nudgeTo(w, DONE_KIND, kind + CM_SEP + (ev === 'ctr' ? 'برای تأیید' : ev === 'sent' ? 'ارسال به کارفرما' : payLbl) + CM_SEP + docT, msg, id, {raw: 1, from: me}); }catch(e){}
       }
     }
     try{ if(typeof invalidateNudges === 'function') invalidateNudges(); }catch(e){}

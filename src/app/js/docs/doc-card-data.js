@@ -24,6 +24,8 @@
     const R = docRoute({kind: k, okAt, okNow: !!OK[M.rv], pts: M.pts, rounds: ckT(() => reviewRoundsOf(r), []), finished: M.finished, queue: rvQueueOf(r), today: todayShamsi(), withP: ckT(() => rvCtrOn(k, r), true), due: ckdDue(k, r), rejNow: M.rv === 'رد داخلی' && !(ro && ro.d) ? {d: '', why: '', fix: ''} : null,
       lim: {i: DUE_LIM.rv, p: (A['بررسی پیمانکار'] || [])[1], c: DUE_LIM.emp, pay: (A['تایید شده'] || [])[1], td: (A['رد کارفرما'] || [])[1]},
       who: {n: own || String(pick(r, AD.eng) || ''), i: ckT(() => reviewersOf(r).join('، '), ''), p: party, c: ckdEmp(), td: own, pay: ''}});
+    /* مرحلهٔ جاری و بعدی به نام تأییدکنندهٔ همان طرف؛ دورهای گذشته دست نمی‌خورد */
+    R.forEach(x => { if((x.k === 'c' || x.k === 'p') && (x.st === 'now' || x.st === 'next')) ckdApr(x, aprOf(k, r, x.k)); });
     /* پایان پرداخت روز آخرین واریز است، نه روز عوض شدن وضعیت */
     const pd = k === 'statement' && M.finished ? normDate(payLastDate(r)) : '', y = pd && R.find(x => x.k === 'pay'); if(y && y.from && faDiff(y.from, pd) >= 0){ y.to = pd; y.days = faDiff(y.from, pd); }
     return R;
@@ -35,11 +37,12 @@
       if(P[at - 1] && P[at - 1].k === 'c' && String(effectiveReview(r)) !== 'رد داخلی') return;
       const add = [{k: 'i', rej: true, d, by: e.by || '', why: (e.rj && e.rj.why) || ''}], d2 = a ? normDate(a.date) : ''; if(d2 && (a.type === 'rv-start' || a.to === 'بررسی داخلی') && !(P[at] && P[at].k === 'i')) add.push({k: 'i', d: d2}); P.splice(at, 0, ...add); });
   }
+  const ckdApr = (x, L) => { if(x && L.length){ x.who = L.join('، '); x.names = L; } return x; };
   function ckdRtDrawing(r, revs){
     const i = revs.length - 1, cur = revs[i], segs = dsSegs(cur, true), L = (cur.log || []).filter(x => x && x.st), des = String(pick(r, AD.dParty) || pick(r, AD.eng) || ''), st = L.length ? L[L.length - 1].st : dsStOf(r), H = dsHolderNow(r);
     segs.forEach((s, j) => { const x = L[j] || {}; s.at = x.at || ''; s.side = dsSideAt(x, r); });
     const who = s => s.at || (s.side === 'emp' ? ckdEmp() : s.side === 'in' ? ckdOwn('design', r) || s.by || 'داخل پروژه' : s.side === 'cons' ? 'مشاور' : 'پیمانکار'), nx = st === 'کنسل شده' || st === 'برای اجرا' ? [] : [].concat(/^(دریافت|در حال بررسی|)$/.test(st) ? [{work: 'بررسی مشاور یا کارفرما'}] : [], [{work: 'ابلاغ برای اجرا'}]);
-    return drawingRoute({segs, gap: dsGapDays(revs, i), designer: des, today: todayShamsi(), who, final: dsIsFinal, bad: s => s === 'نیاز به اصلاح' || s === 'رد شده', closed: st === 'کنسل شده', lim: s => (DUE_LIM.d[s] || [])[1] || null, due: H ? ckdDue('design', r) : null, next: nx});
+    const R = drawingRoute({segs, gap: dsGapDays(revs, i), designer: des, today: todayShamsi(), who, final: dsIsFinal, bad: s => s === 'نیاز به اصلاح' || s === 'رد شده', closed: st === 'کنسل شده', lim: s => (DUE_LIM.d[s] || [])[1] || null, due: H ? ckdDue('design', r) : null, next: nx}); if(H && !H.at) ckdApr(R.find(x => x.st === 'now' && (x.side === 'emp' || x.side === 'cons')), aprOf('design', r, H.side)); return R;
   }
   /* نامه و بند صورتجلسه گردش مرحله‌ای ندارند: ثبت، کار، پایان */
   function ckdRtLetter(r){

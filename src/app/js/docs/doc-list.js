@@ -20,11 +20,11 @@
       I.stage = rowStage(k, I.rv, {cancelled: cx, paid: k === 'statement' && isPaid(r), ended: !!(I.E && I.E.done) || k === 'contract' && ckT(() => admFinishedCt(r), false)});
       I.amt = k === 'statement' ? moneyNum(pick(r0, AD.sAmount)) || 0 : ckT(() => ctTotalAmt(r0).total, 0) || moneyNum(pick(r0, AD.cAmount)) || 0; I.paid = k === 'statement' ? ckT(() => paidOf(r0), 0) : moneyNum(pick(r0, AD.cPaid)) || 0;
       I.done = cx || I.stage === 'done' || I.stage === 'end' || I.stage === 'run';
-      const xh = ckT(() => admExtHolder(k, r), ''); I.ext = xh; if(!I.done) I.who = xh ? [xh === 'کارفرما' ? ckdEmp() : xh] : ckT(() => dueHolders(k, r), []);
+      const xh = ckT(() => admExtHolder(k, r), ''); I.ext = xh; if(!I.done) I.who = xh ? aprAt(k, r, xh === 'کارفرما' ? 'c' : 'p', xh === 'کارفرما' ? ckdEmp() : xh) : ckT(() => dueHolders(k, r), []);
     }else if(k === 'design'){
       const st = ckT(() => dsStOf(r), ''), H = ckT(() => dsHolderNow(r), null), fin = ckT(() => dsDone(st), false); I.st = st; I.H = H;
       I.stage = drawingStage(st, {side: H && H.side, final: fin, bad: st === 'نیاز به اصلاح' || st === 'رد شده'}); I.done = cx || fin; if(H && H.side !== 'in') I.ext = H.at || (dsSideOf(H.side) || {}).t || '';
-      if(!I.done) I.who = I.stage === 'fix' && !(H && H.at) ? [String(pick(r, AD.dParty) || own || '')] : I.ext ? [H.side === 'emp' && !H.at ? ckdEmp() : I.ext] : [(H && H.at) || own];
+      if(!I.done) I.who = I.stage === 'fix' && !(H && H.at) ? [String(pick(r, AD.dParty) || own || '')] : I.ext ? H.at ? [I.ext] : aprAt(k, r, H.side, H.side === 'emp' ? ckdEmp() : I.ext) : [(H && H.at) || own];
     }else if(k === 'minute'){ I.done = ckT(() => mnDone(r), false); I.who = I.done ? [] : [String(pick(r, AD.mOwner) || own || '')]; }
     else{ I.done = cx || String(pick(r, AD.lNotify) || '') === 'برون‌سازمانی' || ckT(() => admDoneState(k, r).cls === 'ok', false); if(!I.done) I.who = [own]; }
     I.who = I.who.map(n => String(n || '').trim()).filter(Boolean);

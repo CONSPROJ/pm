@@ -5,7 +5,7 @@
   const ckdAt = (a, D) => ' data-' + a + '="' + esc(D.id) + '"', ckdBs = L => (L = L.filter(Boolean)).length ? '<span class="ckd-bs">' + L.join('') + '</span>' : '';
   const ckdRf = (D, t, main) => D.ed ? ckBtn(t, ' data-rfopen="' + esc(D.id) + '" data-rfkind="' + D.k + '"', main) : '', ckdEdB = (D, t, main) => D.ed ? ckBtn(t, ' data-ckded', main) : '';
   /* یادآوری به کسی که کار دست اوست؛ اگر دست خود کاربر است دکمه نمی‌آید */
-  function ckdNudge(D, main){ const x = D.now || {}, to = x.k === 'c' ? ckT(() => empHolderNames()[0], '') : ckT(() => dueHolders(D.k, D.r)[0], '') || D.own || D.by; if(!D.id || nameKey(to) === nameKey(D.me)) return ''; return ckBtn('یادآوری', ' data-nudge-to="' + esc(to || '') + '" data-nudge-kind="' + D.k + '" data-nudge-id="' + esc(D.id) + '" data-nudge-title="' + esc(D.name) + '"', main); }
+  function ckdNudge(D, main){ const x = D.now || {}, to = ckT(() => aprOf(D.k, D.r, x.side || x.k).find(ctrIsUser), '') || (x.k === 'c' ? ckT(() => empHolderNames()[0], '') : ckT(() => dueHolders(D.k, D.r)[0], '') || D.own || D.by); if(!D.id || nameKey(to) === nameKey(D.me)) return ''; return ckBtn('یادآوری', ' data-nudge-to="' + esc(to || '') + '" data-nudge-kind="' + D.k + '" data-nudge-id="' + esc(D.id) + '" data-nudge-title="' + esc(D.name) + '"', main); }
 
   /* ---- مسیر ---- */
   const CKD_RI = {w: 'clock', pay: 'wallet', ifc: 'hard-hat', ok: 'check', next: 'clock', c: 'user', n: 'upload-simple'};
@@ -19,10 +19,10 @@
     const pe = D.ed && ckT(() => can('adm.path'), false) && (D.k === 'statement' || D.k === 'contract'), due = D.now && ckT(() => dueCanFor(D.k, D.r), false) && D.k !== 'minute';
     return ckH(nm, t, due || pe || x ? '<span class="ckc-hb">' + (x || '') + (due ? '<button type="button" class="ckc-lk"' + ckdAt('dueset', D) + ' data-duekind="' + D.k + '">تعیین موعد</button>' : '') + (pe ? '<button type="button" class="ckc-lk"' + ckdAt('pathedit', D) + ' data-pkind="' + D.k + '">اصلاح مسیر</button>' : '') + '</span>' : ''); }
 
-  /* نتیجهٔ مرحله با یک لمس: تأیید یا برگرداندن. ویرایشگر سند، یا همان طرفی که سند الان دست اوست (شرکت پیمانکار، تیم کارفرما)؛
+  /* نتیجهٔ مرحله با یک لمس: تأیید یا برگرداندن. ویرایشگر سند، یا همان طرفی که سند الان دست اوست (شرکت پیمانکار، تیم کارفرما؛ اگر تأییدکننده‌اش تعیین شده فقط او، org/approvers.js)؛
      برگرداندن پنجرهٔ علت و مهلت را باز می‌کند (sendAction در long-lists.js) */
   const CKD_NX = {'بررسی داخلی': ['تأیید داخلی', 'رد داخلی'], 'بررسی پیمانکار': ['تأیید پیمانکار', 'رد پیمانکار'], 'بررسی کارفرما': ['تایید شده', 'رد کارفرما']};
-  const ckdHold = D => D.ed || ckT(() => can('deck.editAny'), false) || ckT(() => { const s = avaSide(D.me), p = nameKey(extPartyOf(D.me) || ''); return D.rv === 'بررسی پیمانکار' ? !!p && String(admParty(D.k, D.r) || '').split(/[،,]/).some(v => nameKey(v.trim()) === p) : D.rv === 'بررسی کارفرما' && ['emp', 'cons', 'own'].includes(s); }, false);
+  const ckdHold = D => D.ed || ckT(() => can('deck.editAny'), false) || ckT(() => { const m = aprMine(D.k, D.r, D.rv, D.me); if(m !== null) return m; const s = avaSide(D.me), p = nameKey(extPartyOf(D.me) || ''); return D.rv === 'بررسی پیمانکار' ? !!p && String(admParty(D.k, D.r) || '').split(/[،,]/).some(v => nameKey(v.trim()) === p) : D.rv === 'بررسی کارفرما' && ['emp', 'cons', 'own'].includes(s); }, false);
   const ckdRes = (to, t, main) => ckBtn(t, ' data-ckdst="' + to + '"', main);
   function ckdStep(D, to, b, quiet){ const V = {'وضعیت رسیدگی': to}; ckT(() => Object.assign(V, reviewStamp(D.k, D.r, to, ''))); ckT(() => Object.assign(V, stageSideValues(D.k, D.r, to))); return ckdPatch(D, V, b, quiet ? '' : /^رد/.test(to) ? 'برگردانده شد' : /^بررسی/.test(to) ? 'فرستاده شد' : 'تأیید شد'); }
   /* بعد از تأیید داخلی یا تأیید پیمانکار، ارسال به طرف بعدی هم یک لمس است؛ گیرنده و موعد دیگر در منوی «گردش و مسئولین بررسی» */

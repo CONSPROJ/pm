@@ -720,6 +720,7 @@
     const b = m.querySelector('[data-dsgo]'); const bt = b ? b.textContent : ''; if(b){ b.disabled = true; b.textContent = 'در حال ثبت…'; }
     const ok = await sendAction({action:'update', target:'design', id: S.id, values});
     if(!ok){ S.busy = false; if(b){ b.disabled = false; b.textContent = bt; } showDialog('err','ثبت نشد', lastServerError || 'دوباره تلاش کنید.'); lastServerError = ''; return; }
+    if(values.__dsSide && !at && !dsDone(S.st)) aprTellDesign(r, S.side).catch(() => {});
     dsClose();
     try{ window.__admMarkEdited && window.__admMarkEdited('design', S.id); }catch(e){}
     clearNetCache(); setTimeout(loadAdmin, 300);

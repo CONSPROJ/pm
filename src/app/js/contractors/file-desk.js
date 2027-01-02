@@ -5,7 +5,7 @@
      همهٔ بخش‌ها در یک فرم‌اند و با هم ذخیره می‌شوند؛ خواندن فرم: ctcRead (تماس) و tfRead (مشخصات کار). */
   const FDK = {q: '', f: 'part', t: '', L: [], win: false, back: ''};
   /* بخش‌های هر نوع پرونده، به ترتیب کار */
-  const FDK_T = {names: ['هویت و نام', 'identification-card'], contact: ['تماس و نمایندگان', 'phone'], skill: ['تخصص و مشخصات کار', 'wrench'], cr: ['صلاحیت، بیمه و ایمنی', 'shield-check'],
+  const FDK_T = {names: ['هویت و نام', 'identification-card'], contact: ['تماس', 'phone'], skill: ['تخصص و مشخصات کار', 'wrench'], cr: ['صلاحیت، بیمه و ایمنی', 'shield-check'],
     docs: ['قرارداد و صورت وضعیت', 'file-text'], pf: ['راندمان اکیپ', 'chart-bar'], fin: ['مالی و رسمی', 'wallet'], gdocs: ['اسناد عمومی', 'folder'], share: ['سهام و مالکیت', 'chart-pie-slice'],
     wid: ['مشخصات', 'identification-card'], wper: ['حضور در پروژه', 'calendar-check'], wpay: ['دستمزد', 'money'], wacc: ['پرداخت', 'wallet']};
   const FDK_ST = {sup: 'کالا و شرایط تأمین', cons: 'تخصص و خدمات', emp: 'تأیید و پرداخت'};
@@ -21,8 +21,8 @@
     const n = v => toFa(v), ty = c.t || 'ctr';
     const part = P => { let a = 0, b = 0; P.forEach(p => { a += tfCount(spec, p); b += tfPack(p).f.length; }); return !a ? ['', 'ثبت نشده'] : [a === b ? 'ok' : '', n(a) + ' از ' + n(b)]; };
     const exp = P => { const x = tfExpiries(spec, P)[0]; return x ? ['bad', x.t + ': ' + tfLeftTxt(x.n)] : null; };
-    if(k === 'names'){ if((ty === 'cons' || ty === 'emp') && !c.ro) return ['miss', 'سمت ندارد']; if((ty === 'ctr' || ty === 'sup') && !c.cn && !D.tot.nc && !D.tot.ns) return ['miss', 'نام قراردادی ندارد']; return ['ok', '']; }
-    if(k === 'contact'){ const r = (c.r || []).length; if(!(c.p || []).length && !(c.r || []).some(x => x.p)) return ['miss', 'تلفن ندارد']; return r ? ['ok', n(r) + ' نماینده'] : ['', 'نماینده ندارد']; }
+    if(k === 'names'){ if((ty === 'cons' || ty === 'emp') && !c.ro) return ['miss', 'سمت ندارد']; if((ty === 'ctr' || ty === 'sup') && !c.cn && !D.tot.nc && !D.tot.ns) return ['miss', 'نام قراردادی ندارد']; const r = (c.r || []).length; return ['ok', r ? n(r) + ' نفر' : '']; }
+    if(k === 'contact') return (c.p || []).length || (c.r || []).some(x => x.p) ? ['ok', ''] : ['miss', 'تلفن ندارد'];
     if(k === 'skill'){
       if(ty !== 'emp' && !c.d) return ['miss', 'دیسیپلین ندارد'];
       if((ty === 'ctr' || ty === 'sup') && !c.s && !ctrSkillsSeen(name).length) return ['miss', 'تخصص ندارد'];
@@ -124,21 +124,13 @@
     return '<label class="fdk-f' + (o.w ? ' w' : '') + '"><span>' + t + (o.h ? '<small>' + o.h + '</small>' : '') + '</span>' + (o.area ? '<textarea data-ctk="' + k + '" rows="3">' + esc(v || '') + '</textarea>'
       : '<input type="' + (o.ty || 'text') + '" data-ctk="' + k + '" value="' + esc(v || '') + '"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + (o.ltr ? ' dir="ltr"' : '') + (o.im ? ' inputmode="' + o.im + '"' : '') + (o.list ? ' data-list="' + o.list + '" autocomplete="off"' : '') + '>') + '</label>'; }
   function ctcEditorHtml(name, loading){
-    { let dl = document.getElementById('ctcRoleList'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'ctcRoleList'; document.body.appendChild(dl); }
-      /* سمت‌های «دسترسی‌ها» (کارفرما، مشاور، مالک) هم پیشنهاد می‌شوند تا سمت هر نیرو همان سمت دسترسی‌اش باشد */
-      let pos = []; try{ pos = ogPositions().filter(x => ['emp', 'cons', 'own'].indexOf(x.side) !== -1).map(x => x.n); }catch(e){}
-      dl.innerHTML = Array.from(new Set(pos.concat(CTC_ROLES))).map(v => '<option value="' + esc(v) + '">').join(''); }
     const c = ctrContactOf(name) || {}, spec = tfOf(name), pty = c.t || 'ctr', man = ctrTagsOf(c.ct), D = ctrDocsCalc(name, man), cur = ctrTagsOf(c.s), seen = ctrSkillsSeen(name).filter(x => cur.indexOf(x) === -1);
     const ph = (c.p || []).concat(['']).slice(0, Math.max(2, (c.p || []).length + 1)), sec = (k, h) => '<section data-ctxsec="' + k + '" hidden>' + h + '</section>', g = h => '<div class="fdk-g">' + h + '</div>', gt = (t, s) => '<h4 class="fdk-gt">' + t + (s ? '<small>' + s + '</small>' : '') + '</h4>';
-    let adm = false; try{ adm = isAdminUser(); }catch(e){}
     return '<div class="ctc-ed fdk-e" data-tab="names" data-view="secs" data-ctced="' + esc(name) + '" data-pty="' + esc(pty) + '" data-pow="' + (c.ow ? '1' : '') + '" data-pem="' + (c.em ? '1' : '') + '">'
       + '<aside class="fdk-s"><div class="fdk-t"><button type="button" class="fdk-bk" data-ctcx="1">' + icon('caret-right') + '<span>بازگشت</span></button><b>تکمیل پرونده</b></div><div class="fdk-sl"></div></aside>'
       + '<div class="fdk-fm"><div class="fdk-fh"><button type="button" class="fdk-bk" data-fdksecs="1">' + icon('caret-right') + '<span>بخش‌ها</span></button><div><b></b><small></small></div>' + (FDK.win ? '<button type="button" class="fdk-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button>' : '') + '</div><div class="fdk-sc">'
-      + sec('names', cnmHtml(name, c, D) + ctcnHtml(name, c, D) + ctmHtml(name))
-      + sec('contact', gt(pty === 'emp' ? 'نیروهای کارفرما' : pty === 'ctr' || pty === 'sup' ? 'نمایندگان و سرپرست کارگاه' : 'افراد و نمایندگان', 'سمت و شمارهٔ هر نفر')
-          + '<div class="ctc-reps">' + ctrRepsOf(c).map(ctcRepRowHtml).join('') + '</div><button type="button" class="ctc-add" data-ctcrep="1">' + icon('plus') + 'افزودن نفر</button>'
-          + (adm ? '<p class="fdk-hint">هر نماینده می‌تواند حساب کاربری بگیرد و فقط سهم همین طرف را ببیند. <button type="button" class="ctx-lk" data-axpgo="' + esc(({emp: 'emp', cons: 'cons', own: 'own'})[pty] || 'ctr') + '">دسترسی این نوع طرف</button></p>' : '')
-          + gt('مدیرعامل یا شخص اصلی', 'شماره را فقط کسانی می‌بینند که اجازهٔ «تماس با مدیریت» دارند')
+      + sec('names', cnmHtml(name, c, D) + ppsHtml(c, pty) + ctcnHtml(name, c, D) + ctmHtml(name))
+      + sec('contact', gt('مدیرعامل یا شخص اصلی', 'شماره را فقط کسانی می‌بینند که اجازهٔ «تماس با مدیریت» دارند')
           + g(fdkF('c', 'نام', c.c, {ph: 'مثلاً مهندس احمدی', w: 1}) + ph.map((v, i) => fdkF('p', i ? 'تلفن دیگر' : 'تلفن', v, {ty: 'tel', ltr: 1, im: 'tel', ph: '09xxxxxxxxx'})).join('') + '<button type="button" class="ctc-add" data-ctcph="1">' + icon('plus') + 'تلفن دیگر</button>')
           + gt('راه‌های دیگر') + g(fdkF('w', 'واتساپ', c.w, {ty: 'tel', ltr: 1, im: 'tel', ph: 'اگر با تلفن فرق دارد'}) + fdkF('e', 'ایمیل', c.e, {ty: 'email', ltr: 1, im: 'email', ph: 'name@company.com'}) + fdkF('a', 'نشانی', c.a, {w: 1}) + fdkF('n', 'یادداشت', c.n, {w: 1, area: 1})))
       + sec('skill', '<div class="fdk-g fdk-dc">' + fdkF('d', 'دیسیپلین', c.d, {w: 1, list: 'ctdDiscList', ph: 'ابنیه، مکانیکال، الکتریکال…'})

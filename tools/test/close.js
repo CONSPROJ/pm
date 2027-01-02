@@ -5,7 +5,7 @@
    UXS=a,b  فقط همین صحنه‌ها · DEV=desktop|phone فقط همین دستگاه */
 const {chromium, devices} = require('playwright'), {install} = require('./mock.js'), SCENES = require('./scenes.js');
 const URL = process.argv[2] || 'http://localhost:8825/index.html', LIST = !!process.env.LIST;
-const SC = 'ctr-card machine-card task-card doc-card doc-contract row-flow flow-big flow-edit flow-send issue-new forecast ac-ov ac-wcal ac-font ac-rules ac-ptyc ac-srv settings errs maint my-access projects pj-new2 progress-cell member-add team-people ctc-names ctc-gdocs ctc-new reg-mdr issues worker-card floor-card unit-card owner-mine reg-tmp-form meeting'.split(' ');
+const SC = 'ctr-card machine-card task-card doc-card doc-contract row-flow flow-big flow-edit flow-send issue-new forecast ac-ov ac-wcal ac-font ac-rules ac-ptyc ac-srv settings errs maint my-access projects pj-new2 progress-cell member-add team-people ctc-names ctc-people ctc-gdocs ctc-new reg-mdr issues worker-card floor-card unit-card owner-mine reg-tmp-form meeting'.split(' ');
 /* پنجره‌هایی که صحنهٔ تصویری ندارند */
 const DOC = k => '(() => { const x = adminAll.find(x => x.kind === "' + k + '"); return String(x.id || pick(x.row, AD.id)); })()';
 [['w-person', 'openProfile(listNames().find(n => n !== activeUserName()))'], ['w-me', 'openProfile(activeUserName())'], ['w-notif', "document.getElementById('bellBtn').click()"],

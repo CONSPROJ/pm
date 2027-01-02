@@ -23,20 +23,27 @@
     const noPos = P.filter(n => !ogRoleOf(n)).length;
     const hrOf = n => { try{ return ctrContactOf(n) || null; }catch(e){ return null; } };
     /* طرف‌های بیرونی (کارفرما، مشاور، مالک) که کاربر سامانه نیستند: از پرونده‌ها و اطلاعات پروژه، با افرادشان و سمت هر نفر */
-    const EXT = new Map(); { const seen = new Set(), uk = new Set(P.map(nameKey));
-      const addP = (nm, t) => { nm = String(nm || '').trim(); if(!nm || ['emp', 'cons', 'own'].indexOf(t) === -1) return; const c = hrOf(nm);
+    const uk = new Set(P.map(nameKey)), pplOf = c => (Array.isArray(c && c.r) ? c.r : []).filter(x => x && x.n && !uk.has(nameKey(x.n))).map(x => ({n: x.n, r: x.r || ''}));
+    /* کاربری که عضو یک طرف است و سرپرست دیگری ندارد، زیر کارت همان طرف می‌نشیند؛ طرفی که از چارت پنهان شده اعضایش را پنهان نمی‌کند */
+    const teamK = new Map(); P.forEach(n => { if(par.get(n) || (og.per.get(nameKey(n)) || {}).up) return; const q = ckT(() => extPartyOf(n), '') || '', c = q && hrOf(q), k = normName((c && c.name) || q); if(!k || uk.has(nameKey(q)) || (c && uk.has(nameKey(c.name))) || (og.nodes.get('o:' + k) || {}).hide) return; teamK.set(nameKey(n), k); });
+    const teamN = q => { const c = hrOf(q), k = normName((c && c.name) || q); return P.filter(n => teamK.get(nameKey(n)) === k).sort(byOrd); };
+    const EXT = new Map(); { const seen = new Set();
+      const addP = (nm, t) => { nm = String(nm || '').trim(); const c = hrOf(nm); if(!nm || (['emp', 'cons', 'own'].indexOf(t) === -1 && !(t === 'ctr' && c && (teamN(nm) || pplOf(c).length)))) return;
         const k = normName((c && c.name) || nm); if(seen.has(k) || uk.has(nameKey(nm))) return; seen.add(k);
-        const ppl = (Array.isArray(c && c.r) ? c.r : []).filter(x => x && x.n && !uk.has(nameKey(x.n))).map(x => ({n: x.n, r: x.r || ''}));
+        const ppl = pplOf(c);
         const t2 = t === 'cons' && c && (c.un === 'emp' || c.un === 'pm') ? c.un : t;
         const ro = (c && c.ro) || '';
         const d = t === 'cons' ? (ro || ('مشاور' + ((c && c.d) ? ' ' + c.d : ''))) : t === 'emp' ? (ro || (c && c.em ? 'کارفرما' : 'تیم کارفرما')) : (ro || (c && c.d) || '');
         if(!EXT.has(t2)) EXT.set(t2, []); EXT.get(t2).push({n: (c && c.name) || nm, d, ppl, em: t === 'emp' && !!(c && c.em), t}); };
       try{ (window.pjPartyPeople ? pjPartyPeople() : []).forEach(o => addP(o.n, o.t)); }catch(e){}
-      try{ ctrContacts.forEach(c => { if(c && c.name) addP(c.name, c.t); }); }catch(e){} }
+      try{ ctrContacts.forEach(c => { if(c && c.name && !ctrIsHidden(c.name)) addP(c.name, c.t || 'ctr'); }); }catch(e){} }
     /* مشاور: زیر بخشی که در سمت یا پرونده‌اش آمده (کارفرما یا مدیریت پیمان) */
     const dsd = n => { const I = ogPersonInfo(n); if(I.side !== 'cons') return I.side; const c = hrOf(n); return I.under || (c && (c.un === 'emp' || c.un === 'pm') ? c.un : '') || 'cons'; };
+    const inExt = new Set(); EXT.forEach(a => a.forEach(e => inExt.add(normName(e.n)))); const teamIn = n => inExt.has(teamK.get(nameKey(n))), members = k => P.filter(n => teamK.get(nameKey(n)) === k).sort(byOrd);
+    /* چیزی که هر نفر تأیید می‌کند، روی کارت خودش (org/approvers.js) */
+    const apB = n => { const t = aprTag(n); return t ? '<em class="ogc-ap">' + icon('check') + '<u>' + esc(t) + '</u></em>' : ''; };
     const isOwnerUser = n => { const c = hrOf(n); return dsd(n) === 'emp' && !!(c && c.em); };
-    const S = OG_SIDES.map(([k, t]) => ({k, t, all: P.filter(n => dsd(n) === k), roots: P.filter(n => dsd(n) === k && !par.get(n)).sort(byOrd), ext: EXT.get(k) || []}))
+    const S = OG_SIDES.map(([k, t]) => ({k, t, all: P.filter(n => dsd(n) === k), roots: P.filter(n => dsd(n) === k && !par.get(n) && !teamIn(n)).sort(byOrd), ext: EXT.get(k) || []}))
       .filter(x => x.all.length || x.ext.length);
     const extN = x => x.ext.reduce((t, e) => t + 1 + e.ppl.length, 0);
     const SG = k => S.find(x => x.k === k);
@@ -55,10 +62,10 @@
     const outB = k => og.edit && (og.nodes.get('gp:' + k) || {}).up && (og.nodes.get('gp:' + k) || {}).up !== 'g:emp' ? '<button type="button" class="ogc-out" data-oggout="' + esc(k) + '" title="بیرون آوردن از گروه بالادست">↥ بیرون</button>' : '';
     const kup = n => { const u = (og.per.get(nameKey(n)) || {}).up || ''; return /^[exg]:/.test(u) ? u : ''; };
     let cardFn = null;
-    const EXTALL = new Map(); EXT.forEach((arr, t) => arr.forEach(e => { EXTALL.set(normName(e.n), {n: e.n, d: e.d, sc: OG_SC[t] || OG_SC.emp}); (e.ppl || []).forEach(q => EXTALL.set(normName(q.n), {n: q.n, d: q.r || '', sc: OG_SC[t] || OG_SC.emp})); }));
+    const EXTALL = new Map(); EXT.forEach((arr, t) => arr.forEach(e => { EXTALL.set(normName(e.n), {n: e.n, d: e.d, sc: OG_SC[t] || OG_SC.emp, ppl: e.ppl}); (e.ppl || []).forEach(q => EXTALL.set(normName(q.n), {n: q.n, d: q.r || '', sc: OG_SC[t] || OG_SC.emp})); }));
     let grpMoved = () => '';
     const moved = (key, sc) => grpMoved(key) + (cardFn ? P.filter(n => kup(n) === key).map(n => cardFn(n, 1)).join('') : '')
-      + Array.from(EXTALL.entries()).filter(([k]) => OV(k).up === key).map(([k, e]) => extLi({n: e.n, d: e.d, ppl: []}, e.sc || sc, '', true)).join('');
+      + Array.from(EXTALL.entries()).filter(([k]) => OV(k).up === key).map(([k, e]) => extLi({n: e.n, d: e.d, ppl: e.ppl || []}, e.sc || sc, '', true)).join('');
     const xLis = (key, sc, d) => (d || 0) > 10 ? '' : moved(key, sc) + xKids(key).reverse().map(([id, x]) => { const c2 = x.sd ? OG_SC[x.sd] : sc;
       /* تیم/رشته: سرفصل (مثل قاب گروه) نه کارت شخص */
       if(x.team){ const inn = xLis('x:' + id, c2, (d || 0) + 1), nIn = (inn.match(/class="ogc-n/g) || []).length;
@@ -67,19 +74,20 @@
         + (function(){ const inn = xLis('x:' + id, c2, (d || 0) + 1); return inn ? '<ul>' + inn + '</ul>' : ''; })() + '</li>'; }).join('');
     const ul = (inner, key, sc) => { const xs = xLis(key, sc); return (inner || xs) ? '<ul>' + xs + (inner || '') + '</ul>' : ''; };
     const extLi = (e, sc, cls, here) => { const k = normName(e.n), ov = OV(k); if(ov.hide && !og.edit) return ''; if(ov.up && !here) return '';
-      return '<li><div class="ogc-n ext' + (ov.hide ? ' og-hid' : '') + '" data-ogk="e:' + esc(k) + '" style="--sc:' + sc + '" ' + (og.edit ? 'data-ogext="' + esc(e.n) + '"' : 'data-hrprof="' + esc(e.n) + '"') + '>' + avatarHtml(e.n, '', true) + '<b>' + esc(e.n) + '</b><small>' + esc(ov.d || e.d || '') + '</small>' + addB('e:' + k) + '</div>'
-      + ul((e.ppl || []).slice().reverse().map(q => { const k2 = normName(q.n), o2 = OV(k2); if(o2.hide && !og.edit) return ''; if(o2.up) return '';
-          return '<li><div class="ogc-n ext' + (o2.hide ? ' og-hid' : '') + '" data-ogk="e:' + esc(k2) + '" style="--sc:' + sc + '"' + (og.edit ? ' data-ogext="' + esc(q.n) + '"' : '') + '>' + avatarHtml(q.n, '', true) + '<b>' + esc(q.n) + '</b><small>' + esc(o2.d || q.r || '—') + '</small>' + addB('e:' + k2) + '</div>' + ul('', 'e:' + k2, sc) + '</li>'; }).join(''), 'e:' + k, sc) + '</li>'; };
+      return '<li><div class="ogc-n ext' + (ov.hide ? ' og-hid' : '') + '" data-ogk="e:' + esc(k) + '" style="--sc:' + sc + '" ' + (og.edit ? 'data-ogext="' + esc(e.n) + '"' : 'data-hrprof="' + esc(e.n) + '"') + '>' + avatarHtml(e.n, '', true) + '<b>' + esc(e.n) + '</b><small>' + esc(ov.d || e.d || '') + '</small>' + apB(e.n) + addB('e:' + k) + '</div>'
+      + ul((cardFn ? members(k).reverse().map(n => cardFn(n, 1)).join('') : '') + pplLi(e.ppl, sc), 'e:' + k, sc) + '</li>'; };
+    const pplLi = (L, sc) => (L || []).slice().reverse().map(q => { const k2 = normName(q.n), o2 = OV(k2); if(o2.hide && !og.edit) return ''; if(o2.up) return '';
+          return '<li><div class="ogc-n ext' + (o2.hide ? ' og-hid' : '') + '" data-ogk="e:' + esc(k2) + '" style="--sc:' + sc + '"' + (og.edit ? ' data-ogext="' + esc(q.n) + '"' : '') + '>' + avatarHtml(q.n, '', true) + '<b>' + esc(q.n) + '</b><small>' + esc(o2.d || q.r || '—') + '</small>' + apB(q.n) + addB('e:' + k2) + '</div>' + ul('', 'e:' + k2, sc) + '</li>'; }).join('');
     if(og.view === 'chart'){
       /* رنگ کارت = رنگ تیمی که کارت در آن نشسته (بالاترین بالادست)، نه طرفِ سمت خود شخص؛ زیردست آبی زیر مدیر سبز دیگر دیده نمی‌شود */
       const topSd = n => { let k = n, g = 0; while(par.get(k) && g++ < 40){ const u = P.find(x => nameKey(x) === nameKey(par.get(k))); if(!u) break; k = u; } return dsd(k); };
       const card = (n, d) => { const I = ogPersonInfo(n), K = d < 8 ? kids(n) : [], shut = og.col.has(nameKey(n)), fl = flTx(I);
         return '<li><div class="ogc-n' + ((og.per.get(nameKey(n)) || {}).hide ? ' og-hid' : '') + '" data-ogn="' + esc(n) + '" data-ogk="p:' + esc(nameKey(n)) + '" style="--sc:' + (OG_SC[topSd(n)] || OG_SC[I.side] || '#777') + '">'
-          + avatarHtml(n, '', true) + '<b>' + esc(n) + '</b><small>' + esc(I.rl || 'بدون سمت') + '</small>' + (fl ? '<em>طبقه ' + esc(fl) + '</em>' : '')
+          + avatarHtml(n, '', true) + '<b>' + esc(n) + '</b><small>' + esc(I.rl || 'بدون سمت') + '</small>' + (fl ? '<em>طبقه ' + esc(fl) + '</em>' : '') + apB(n)
           + (function(){ const lv = ogLvOf(n), O = ogOvOf(n); return ((og.edit || lv.set) && lv.t ? '<em class="ogc-lvb l' + lv.i + (lv.set ? '' : ' auto') + '" title="سطح سازمانی' + (lv.set ? '' : ' (خودکار از جایگاه)') + '">' + esc(lv.t) + '</em>' : '')
             + (O.length ? '<em class="ogc-ovb" title="ناظر (نظارت کارکردی): ' + esc(O.map(ogNameOfKey).join('، ')) + '">ناظر: ' + esc(ogNameOfKey(O[0])) + (O.length > 1 ? ' +' + toFa(O.length - 1) : '') + '</em>' : ''); })()
           + (K.length ? '<button type="button" class="ogc-tg' + (shut ? ' shut' : '') + '" data-ogtg="' + esc(n) + '" aria-label="' + (shut ? 'باز کردن' : 'جمع کردن') + ' زیرمجموعه">' + (shut ? '+' + toFa(cnt(n)) : '−') + '</button>' : '')
-          + addB('p:' + nameKey(n)) + (og.edit ? '<button type="button" class="ogc-ed" data-ogpedit="1" title="ویرایش سمت، تیم و جایگاه">' + icon('pencil-simple') + '</button>' : '') + '</div>' + ul(K.length && !shut ? K.slice().reverse().map(k => card(k, d + 1)).join('') : '', 'p:' + nameKey(n), OG_SC[dsd(n)] || '#777') + '</li>'; };
+          + addB('p:' + nameKey(n)) + (og.edit ? '<button type="button" class="ogc-ed" data-ogpedit="1" title="ویرایش سمت، تیم و جایگاه">' + icon('pencil-simple') + '</button>' : '') + '</div>' + ul((K.length && !shut ? K.slice().reverse().map(k => card(k, d + 1)).join('') : '') + pplLi(pplOf(hrOf(n)), OG_SC[dsd(n)] || '#777'), 'p:' + nameKey(n), OG_SC[dsd(n)] || '#777') + '</li>'; };
       cardFn = card;
       
       /* تیم مدیریت پیمان: قابی که مدیریت پروژه و زیرمجموعه‌اش داخل آن است (نه گرهی بالای آن) */
@@ -134,8 +142,8 @@
       let top = '';
       if(E || og.edit){
         const ownLis = owners.map(o => { const k2 = normName(o.n), sc = OG_SC.emp;
-          return '<li><div class="ogc-n own" data-ogk="e:' + esc(k2) + '"' + (o.ext ? (og.edit ? ' data-ogext="' + esc(o.n) + '"' : ' data-hrprof="' + esc(o.n) + '"') : '') + ' style="--sc:' + sc + '">' + avatarHtml(o.n, '', true) + '<b>' + esc(o.n) + '</b><small>' + esc(OV(k2).d || o.d || 'کارفرما') + '</small>' + addB('e:' + k2) + '</div>'
-            + ul(o.ext ? '' : rev(kids(o.n)).map(n => card(n, 1)).join(''), 'e:' + k2, sc) + '</li>'; }).join('');
+          return '<li><div class="ogc-n own" data-ogk="e:' + esc(k2) + '"' + (o.ext ? (og.edit ? ' data-ogext="' + esc(o.n) + '"' : ' data-hrprof="' + esc(o.n) + '"') : '') + ' style="--sc:' + sc + '">' + avatarHtml(o.n, '', true) + '<b>' + esc(o.n) + '</b><small>' + esc(OV(k2).d || o.d || 'کارفرما') + '</small>' + apB(o.n) + addB('e:' + k2) + '</div>'
+            + ul((o.ext ? rev(members(k2)) : rev(kids(o.n))).map(n => card(n, 1)).join('') + pplLi(pplOf(hrOf(o.n)), sc), 'e:' + k2, sc) + '</li>'; }).join('');
         const team = rev(empTeamExt).map(e => extLi(e, OG_SC.emp)).join('') + rev(empTeamRoots.filter(n => !isOwnerUser(n) && !kup(n))).map(n => card(n, 0)).join('');
         const inner = (owners.length ? sub('emp', 'کارفرمایان', ownLis) : '') + (team ? (owners.length ? sub('emp', 'تیم کارفرما', team) : team) : '');
         const f = frDiv('emp', 'کارفرما', inner, E ? E.all.length + extN(E) : 0, 'ogc-fr-emp');
@@ -150,17 +158,17 @@
         + '</div></div>';
     }else{
       const node = (n, d) => { const I = ogPersonInfo(n), K = d < 8 ? kids(n) : [], shut = og.col.has(nameKey(n)), fl = flTx(I);
-        return '<li><div class="ogl-n" style="--sc:' + (OG_SC[dsd(n)] || '#777') + '">' + avatarHtml(n, '', true) + '<span class="ogl-tx"><b>' + esc(n) + '</b><small>' + esc(I.rl || 'بدون سمت') + (fl ? ' · طبقه ' + esc(fl) : '') + '</small></span>'
+        return '<li><div class="ogl-n" style="--sc:' + (OG_SC[dsd(n)] || '#777') + '">' + avatarHtml(n, '', true) + '<span class="ogl-tx"><b>' + esc(n) + '</b><small>' + esc(I.rl || 'بدون سمت') + (fl ? ' · طبقه ' + esc(fl) : '') + '</small></span>' + apB(n)
           + (K.length ? '<button type="button" class="ogc-tg' + (shut ? ' shut' : '') + '" data-ogtg="' + esc(n) + '">' + (shut ? '+' + toFa(cnt(n)) : '−') + '</button>' : '') + '</div>'
-          + (K.length && !shut ? '<ul>' + K.map(k => node(k, d + 1)).join('') + '</ul>' : '') + '</li>'; };
-      const extL = (e, sc) => '<li><div class="ogl-n ext" style="--sc:' + sc + '" data-hrprof="' + esc(e.n) + '">' + avatarHtml(e.n, '', true) + '<span class="ogl-tx"><b>' + esc(e.n) + '</b><small>' + esc(e.d || '') + '</small></span></div>'
-          + (e.ppl && e.ppl.length ? '<ul>' + e.ppl.map(q => '<li><div class="ogl-n ext" style="--sc:' + sc + '">' + avatarHtml(q.n, '', true) + '<span class="ogl-tx"><b>' + esc(q.n) + '</b><small>' + esc(q.r || '—') + '</small></span></div></li>').join('') + '</ul>' : '') + '</li>';
+          + uw((K.length && !shut ? K.map(k => node(k, d + 1)).join('') : '') + pplL(pplOf(hrOf(n)), OG_SC[dsd(n)] || '#777')) + '</li>'; };
+      const extL = (e, sc) => '<li><div class="ogl-n ext" style="--sc:' + sc + '" data-hrprof="' + esc(e.n) + '">' + avatarHtml(e.n, '', true) + '<span class="ogl-tx"><b>' + esc(e.n) + '</b><small>' + esc(e.d || '') + '</small></span>' + apB(e.n) + '</div>' + uw(members(normName(e.n)).map(n => node(n, 1)).join('') + pplL(e.ppl, sc)) + '</li>';
+      const uw = h => h ? '<ul>' + h + '</ul>' : '', pplL = (L, sc) => (L || []).map(q => '<li><div class="ogl-n ext" style="--sc:' + sc + '">' + avatarHtml(q.n, '', true) + '<span class="ogl-tx"><b>' + esc(q.n) + '</b><small>' + esc(q.r || '—') + '</small></span>' + apB(q.n) + '</div></li>').join('');
       const sec = (x, title, inner, cls) => '<section class="ogl-s' + (cls ? ' ' + cls : '') + '" style="--sc:' + OG_SC[x.k] + '"><div class="ogl-h"><i></i><b>' + esc(title) + '</b><span>' + toFa(x.all.length + extN(x)) + ' نفر</span></div><ul class="ogl-t">' + inner + '</ul></section>';
       let out = '';
       if(E || PM){
-        const own = owners.length ? '<div class="ogl-own">' + owners.map(o => '<span class="ogc-o"' + (o.ext ? ' data-hrprof="' + esc(o.n) + '"' : '') + '>' + avatarHtml(o.n, '', true) + '<b>' + esc(o.n) + '</b><small>' + esc(o.d || 'کارفرما') + '</small></span>').join('') + '</div>' : '';
+        const own = owners.length ? '<div class="ogl-own">' + owners.map(o => '<span class="ogc-o"' + (o.ext ? ' data-hrprof="' + esc(o.n) + '"' : '') + '>' + avatarHtml(o.n, '', true) + '<b>' + esc(o.n) + '</b><small>' + esc(o.d || 'کارفرما') + '</small>' + apB(o.n) + '</span>').join('') + '</div>' : '';
         if(E) out += '<section class="ogl-s" style="--sc:' + OG_SC.emp + '"><div class="ogl-h"><i></i><b>کارفرما</b><span>' + toFa(E.all.length + extN(E)) + ' نفر</span></div>' + own
-          + '<ul class="ogl-t">' + empTeamRoots.map(n => node(n, 0)).join('') + ownerKids.map(n => node(n, 1)).join('') + empTeamExt.map(e => extL(e, OG_SC.emp)).join('') + '</ul></section>';
+          + '<ul class="ogl-t">' + empTeamRoots.map(n => node(n, 0)).join('') + ownerKids.map(n => node(n, 1)).join('') + empTeamExt.map(e => extL(e, OG_SC.emp)).join('') + owners.map(o => (o.ext ? members(normName(o.n)).map(n => node(n, 1)).join('') : '') + pplL(pplOf(hrOf(o.n)), OG_SC.emp)).join('') + '</ul></section>';
         if(PM) out += sec(PM, 'تیم مدیریت پیمان · از تیم کارفرما', PM.roots.map(n => node(n, 0)).join('') + PM.ext.map(e => extL(e, OG_SC.pm)).join(''), E ? 'sub' : '');
       }
       S.filter(x => x.k !== 'emp' && x.k !== 'pm').forEach(x => { out += sec(x, x.t, x.roots.map(n => node(n, 0)).join('') + x.ext.map(e => extL(e, OG_SC[x.k])).join('')); });
