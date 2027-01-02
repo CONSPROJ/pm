@@ -166,8 +166,9 @@
         if(!C.ph.some(x => !x.v)){ const Q = await ckCrewLoad(name, 'quarter').catch(() => null); if(live() && Q && Q.ph.length){ C.ph = Q.ph; ckPhoto(); if(me.tab === 'log') ckPaint(); } } });
       ckSite(name).then(X => { if(live()){ me.X = X; ckPaint(); } });
       if(!me.D.W.some(w => w.p > 0) && window.ctrPrgData) window.ctrPrgData(name).then(P => { if(live() && P && P.pct > 0){ me.D.by = 'w'; me.D.p = Math.round(P.pct); ckPaint(); } }).catch(() => {}); }};
+  const ckTrN = D => D.av ? D.name : ctrPxN(D.name);
   function ckHead(D){
-    const k = ckc.kind, img = D.av ? '' : ckT(() => avatarOf(D.name), ''), N = esc(toFa(D.name)), mn = k.menu(D);
+    const k = ckc.kind, img = D.av ? '' : ckT(() => avatarOf(D.name), ''), N = esc(toFa(ckTrN(D))), mn = k.menu(D);
     return '<div class="ckc-ph"></div><div class="ckc-t"><span class="ckc-av">' + (img ? '<img src="' + esc(img) + '" alt="">' : D.av || esc(initialsOf(D.name))) + '</span><div class="ckc-n"><h2>' + N + '</h2><small>' + esc(k.sub(D).filter(Boolean).join('، ')) + '</small></div><div class="ckc-x"><span class="ckc-act">' + k.act(D) + '</span>'
       + (mn.length ? '<button type="button" class="ckc-bt i" data-ckcmenu aria-label="کارهای دیگر" aria-expanded="false">' + icon('dots-three') + '</button><div class="ckc-mu" role="menu" hidden>' + mn.map(x => '<button type="button" role="menuitem"' + x[2] + '>' + icon(x[0]) + x[1] + '</button>').join('') + '</div>' : '')
       + '<button type="button" class="ckc-bt i cl" data-ctx aria-label="بستن کارت">' + icon('x') + '</button></div></div>'

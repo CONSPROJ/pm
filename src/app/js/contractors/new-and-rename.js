@@ -2,33 +2,30 @@
      نام با پرونده‌های موجود سنجیده می‌شود تا تکراری ساخته نشود؛ بعد از ثبت،
      در فهرست‌های انتخاب گزارش روزانه و دفتر فنی هم می‌آید و پرونده‌اش باز می‌شود. */
   function ctcNewHtml(q){
-    const P = ctrNameParts(q || '', {}), f = (c, t, o) => '<label class="fdk-f' + (o.w ? ' w' : '') + '"><span>' + t + '</span><input type="' + (o.ty || 'text') + '" class="' + c + '" value="' + esc(o.v || '') + '" placeholder="' + (o.ph || '') + '" autocomplete="off"' + (o.x || '') + '></label>';
-    return '<div class="ctc-ed cnw"><div class="fdk-fh"><div><b>پروندهٔ تازه</b><small>پس از ثبت، بقیهٔ پرونده برای تکمیل باز می‌شود</small></div><button type="button" class="fdk-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="fdk-sc">' + ctypHtml('')
-      + '<div class="fdk-g">' + f('cnw-fn cnw-k', 'نام', {v: P.fn, ph: 'مثلاً حسین'}) + f('cnw-ln cnw-k', 'نام خانوادگی', {v: P.ln, ph: 'مثلاً ناظری'}) + f('cnw-co cnw-k', 'نام شرکت', {v: P.co, w: 1, ph: 'اگر شخص ندارد فقط همین را بنویسید'}) + '</div>'
-      + '<input type="hidden" class="cnw-n" value="' + esc(q || '') + '"><div class="cnm-pv"><u>روی کارت</u><b>' + esc(q || '—') + '</b></div><div class="cnw-dup"></div>'
-      + '<h4 class="fdk-gt">اختیاری</h4><div class="fdk-g">' + f('cnw-c', 'نام نماینده', {}) + f('cnw-p', 'تلفن همراه', {ty: 'tel', ph: '09xxxxxxxxx', x: ' dir="ltr" inputmode="tel"'}) + f('cnw-cn', 'نام قراردادی', {w: 1, ph: 'اگر در قرارداد نام دیگری آمده', x: ' data-list="contractPartyList"'}) + '</div></div>'
+    const P = ctrNameParts(q || '', {}), f = (c, t, o) => '<label class="fdk-f' + (o.w ? ' w' : '') + '"><span>' + t + '</span><input type="' + (o.ty || 'text') + '" class="' + c + '" placeholder="' + (o.ph || '') + '" autocomplete="off"' + (o.x || '') + '></label>', wk = wrkCanManage();
+    return '<div class="ctc-ed cnw" data-pty="ctr"><div class="fdk-fh"><div><b>پروندهٔ تازه</b></div><button type="button" class="fdk-x" data-ctcx="1" aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="fdk-sc">' + idnTypes('ctr', ['ctr', 'sup', 'cons', 'emp', 'own'].concat(wk ? ['wrk'] : []))
+      + idnNameHtml(P, {}, 'cnw') + '<input type="hidden" class="cnw-n" value="' + esc(q || '') + '"><div class="cnw-dup"></div>' + idnFields({}, 'ctr').replace('<div class="fdk-g idn-x">', '$&<input type="hidden" data-ctk="t" value="ctr">')
+      + '<h4 class="fdk-gt">تماس</h4><div class="fdk-g">' + f('cnw-p', 'تلفن همراه', {ty: 'tel', ph: '09xxxxxxxxx', x: ' dir="ltr" inputmode="tel"'}) + f('cnw-c', 'نام نماینده', {}) + f('cnw-cn', 'نام در قرارداد', {w: 1, ph: 'اگر با نام بالا فرق دارد', x: ' data-list="contractPartyList"'}) + '</div></div>'
       + '<div class="fdk-b"><button type="button" class="mx-btn pri" data-cnwsave="1">ثبت و تکمیل پرونده</button><button type="button" class="mx-btn" data-ctcx="1">انصراف</button></div></div>';
   }
-  function ctcNewOpen(q){
+  function ctcNewOpen(q, ty){
     if(!can('ctr.contact')) return;
     const m = fdkShell('fdk-bg fdk-w fdk-new');
     m.querySelector('.modal-body').innerHTML = ctcNewHtml(q);
-    m.hidden = false; document.body.classList.add('ctc-open');
-    const i = m.querySelector('.cnw-n'); m.querySelector('.cnw-fn').focus(); if(q) ctcNewDup(i);
+    m.hidden = false; document.body.classList.add('ctc-open'); { const b = m.querySelector('.cnw'); b.dataset.pty = ty || 'ctr'; idnSync(b, ty || 'ctr'); }
+    const i = m.querySelector('.cnw-n'); { const x = m.querySelector('.cnw-fn'); (x.closest('[hidden]') ? m.querySelector('.cnw-co') : x).focus(); } if(q) ctcNewDup(i);
   }
   function ctcNewDup(i){
     const box = i.closest('.cnw'), out = box.querySelector('.cnw-dup'), v = String(i.value || '').trim();
     if(v.length < 2){ out.innerHTML = ''; return; }
     const hits = ctdEntities().map(e => { let sim = 0; ctrNamesOf(e.canon).concat([e.canon]).forEach(n => { try{ sim = Math.max(sim, nameSim(n, v)); }catch(er){} }); return {e, sim}; })
       .filter(o => o.sim >= 0.6).sort((a, b) => b.sim - a.sim).slice(0, 4);
-    out.innerHTML = hits.length ? '<div class="ctx-sh"><b>' + (hits[0].sim >= 0.999 ? 'این پیمانکار از قبل هست' : 'شاید همین‌ها باشد') + '</b><small>اگر یکی از این‌هاست، پرونده‌اش را باز کنید تا تکراری ساخته نشود</small></div>'
-      + hits.map(o => '<button type="button" class="ctm-hit" data-cnwopen="' + esc(o.e.canon) + '"><b>' + esc(o.e.canon) + '</b><small>' + toFa(Math.round(o.sim * 100)) + '٪ شبیه' + (o.e.n ? ' · ' + toFa(o.e.n) + ' ردیف گزارش' : '') + '</small><em>باز کردن پرونده</em></button>').join('') : '';
+    out.innerHTML = hits.length ? '<h4 class="fdk-gt">' + (hits[0].sim >= 0.999 ? 'از قبل هست' : 'شاید همین باشد') + '</h4>'
+      + hits.map(o => '<button type="button" class="ctm-hit" data-cnwopen="' + esc(o.e.canon) + '"><b>' + esc(o.e.canon) + '</b><small>' + esc([ctrTypeLabel(ctrTypeOf(o.e.canon) || 'ctr'), o.e.n ? toFa(o.e.n) + ' ردیف گزارش' : ''].filter(Boolean).join(' · ')) + '</small><em>باز کردن پرونده</em></button>').join('') : '';
   }
   document.addEventListener('input', e => {
     const t = e.target; if(!t || !t.classList || !t.classList.contains('cnw-k')) return;
-    const box = t.closest('.cnw'), v = c => (box.querySelector(c) || {}).value || '';
-    const nn = ctrNameJoin({fn: v('.cnw-fn'), ln: v('.cnw-ln'), co: v('.cnw-co')}), h = box.querySelector('.cnw-n');
-    h.value = nn; box.querySelector('.cnm-pv b').textContent = nn || '—'; ctcNewDup(h);
+    const box = t.closest('.cnw'), h = box.querySelector('.cnw-n'); h.value = ctrNameJoin(idnName(box.querySelector('.idn-nm'))); ctcNewDup(h);
   });
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest) return;
@@ -36,15 +33,15 @@
     const sv = t.closest('[data-cnwsave]'); if(!sv) return;
     e.stopPropagation();
     const box = sv.closest('.cnw'), val = c => String((box.querySelector(c) || {}).value || '').replace(/\s+/g, ' ').trim();
-    const fn = val('.cnw-fn'), ln = val('.cnw-ln'), co = val('.cnw-co');
-    const name = ctrNameJoin({fn, ln, co}), cn = val('.cnw-cn'), d = val('[data-ctk="d2"]') || val('.cnw-d'), c = val('.cnw-c'), p = val('.cnw-p'), ty = val('[data-ctk="t"]'), ro = val('[data-ctk="ro"]');
+    const {px, fn, ln, co} = idnName(box.querySelector('.idn-nm')), em = val('[data-ctk="em"]'), un = val('[data-ctk="un"]'), ow = (box.querySelector('[data-ctk="ow"]') || {}).checked;
+    const name = ctrNameJoin({fn, ln, co}), cn = val('.cnw-cn'), ty0 = val('[data-ctk="t"]'), d = ty0 === 'ctr' || ty0 === 'cons' ? val('[data-ctk="d2"]') : '', c = val('.cnw-c'), p = val('.cnw-p'), ty = val('[data-ctk="t"]'), ro = val('[data-ctk="ro"]');
     if(name.length < 2){ showDialog('warn','نام پیمانکار','نام و نام خانوادگی، یا نام شرکت را بنویسید.'); return; }
     if(p && telOf(p).replace(/^\+/, '').length < 7){ showDialog('warn','شماره درست نیست','«' + p + '» شمارهٔ تلفن معتبری نیست.'); return; }
     const same = ctdEntities().find(x => normName(x.canon) === normName(name) || ctrNamesOf(x.canon).some(n => normName(n) === normName(name)));
     if(same){ showDialog('warn','از قبل هست','«' + same.canon + '» در فهرست هست؛ پرونده‌اش باز شد.'); ctcOpen(same.canon); return; }
     sv.disabled = true;
     try{
-      await ctrContactSave(name, {ad: todayShamsi(), cn, d, c, p: p ? [p] : [], fn, ln, co, t: ty, ro});
+      await ctrContactSave(name, {ad: todayShamsi(), cn, d, c, p: p ? [p] : [], px, fn, ln, co, t: ty, ro, em, un, ow});
       /* در فهرست انتخاب پیمانکار و طرف قرارداد، روی همهٔ دستگاه‌ها */
       try{ await listsPut((ty === 'cons' || ty === 'emp' || ty === 'own' ? [] : [{kind:'پیمانکار', value:name}]).concat([{kind:'طرف قرارداد', value: cn || name}]), 'ignore'); }catch(err){}
       try{ if(ty !== 'cons' && ty !== 'emp') mergeIntoList('contractorList', [name]); mergeIntoList('contractPartyList', [cn || name]); }catch(err){}

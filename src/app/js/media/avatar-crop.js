@@ -81,7 +81,7 @@
       if(st) st.textContent = 'در حال ارسال...';
       if(party){
         await ptyAvaSave(name, dataUri);
-        avaPaint(name, dataUri);
+        avaPaint(name, dataUri); document.dispatchEvent(new CustomEvent('pm:ava', {detail: name}));
         showDialog('ok', 'عکس ثبت شد', 'عکس ' + name + ' به‌روزرسانی شد.');
         return;
       }
@@ -98,6 +98,7 @@
       if(st) st.textContent = 'ثبت شد ✓';
       refreshWhoChip();
       document.querySelectorAll('.ava[data-person]').forEach(a => { if(nameKey(a.dataset.person) === nameKey(name)) a.innerHTML = '<img src="' + esc(dataUri) + '" alt="">'; });
+      document.dispatchEvent(new CustomEvent('pm:ava', {detail: name}));
       showDialog('ok','عکس ثبت شد','عکس پروفایل ' + name + ' به‌روزرسانی شد.');
     }catch(err){
       if(st) st.textContent = 'ثبت نشد';

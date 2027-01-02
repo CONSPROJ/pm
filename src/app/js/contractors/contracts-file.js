@@ -249,7 +249,7 @@
     const D = ctrDocsCalc(nm, man), want = k => !only || only.indexOf(k) !== -1;
     const wasDirty = fdkDirty(box);
     if(want('names')){ const m = box.querySelector('.ctm'); if(m) m.outerHTML = ctmHtml(nm); }
-    if(want('names') || want('cn')){ const s1 = box.querySelector('.ctcn'); if(s1) s1.outerHTML = ctcnHtml(nm, c, D, cnI ? cnI.value : ''); }
+    if(want('names') || want('cn')){ const s1 = box.querySelector('.ctcn'); if(s1) s1.outerHTML = ctcnHtml(nm, Object.assign({}, c, {t: box.dataset.pty || c.t}), D, cnI ? cnI.value : ''); }
     if(want('docs')){ const s2 = box.querySelector('[data-ctdk]'); if(s2){ const op = Array.from(s2.querySelectorAll('details[open]')).map(d => d.dataset.k);
       s2.outerHTML = ctdkHtml(nm, man, D, false);
       const n2 = box.querySelector('[data-ctdk]'); if(n2) n2.querySelectorAll('details[data-k]').forEach(d => { if(op.indexOf(d.dataset.k) !== -1) d.open = true; }); n2.hidden = box.dataset.tab !== 'docs'; } }
@@ -283,7 +283,7 @@
       if(oldC && oldC.name && normName(oldC.name) !== normName(nm)){ const cp = Object.assign({}, oldC); delete cp.name; try{ await ctrContactSave(nm, cp); }catch(e){} }
       ctxRefresh(box, nm);
       /* خانه‌های نام هم با نام تازهٔ روی کارت پر می‌شوند (نوع طرف دست نمی‌خورد) */
-      if(!opt.rename){ try{ const nb = box.querySelector('.cnm'); if(nb){ const o = ctcRead(box), dz = fdkDirty(box); delete o.fn; delete o.ln; delete o.co; nb.outerHTML = cnmHtml(nm, o); if(!dz) fdkClean(box); } }catch(e){} }
+      if(!opt.rename){ try{ const nb = box.querySelector('.cnm'); if(nb){ const o = ctcRead(box), dz = fdkDirty(box); delete o.fn; delete o.ln; delete o.co; nb.outerHTML = cnmHtml(nm, o); idnSync(box, o.t || 'ctr'); if(!dz) fdkClean(box); } }catch(e){} }
       try{ cnmPaint(box); }catch(e){}
       try{ ctcRefreshDom(''); ctcRepaint(); }catch(e){}
       try{ mergeIntoList('contractorList', [nm]); }catch(e){}
@@ -332,56 +332,6 @@
     let pos = []; try{ pos = ogPositions().filter(x => (x.side || 'pm') === t).map(x => x.n); }catch(e){}
     dl.innerHTML = Array.from(new Set(pos.concat(CTR_ROLE_SUG[t] || [], used))).map(v => '<option value="' + esc(v) + '"' + (pos.indexOf(v) !== -1 ? ' label="سمت در دسترسی‌ها"' : '') + '>').join('');
   }
-  function ctypRoLabel(t, em){
-    return (t === 'emp' ? (em ? 'عنوان صاحب‌کار' : 'سمت در تیم کارفرما') : t === 'own' ? 'نسبت با پروژه' : t === 'sup' ? 'کالا یا خدمات' : 'تخصص مشاور')
-      + ' <small>مثلاً ' + (t === 'emp' ? (em ? 'مدیرعامل، سهامدار، شریک' : 'مالی، تدارکات، نمایندهٔ کارفرما') : t === 'own' ? 'مالک واحد، پیش‌خریدار' : t === 'sup' ? 'بتن آماده، میلگرد، آسانسور' : 'مشاور سازه، مشاور تأسیسات') + '</small>';
-  }
-  document.addEventListener('change', e => {
-    const i = e.target; if(!i || !i.dataset || i.dataset.ctk !== 'em') return;
-    const ed = i.closest('.ctc-ed'), sp = ed && ed.querySelector('.ctyp-ro > span'); if(sp) sp.innerHTML = ctypRoLabel('emp', i.value === '1');
-    if(ed) ed.dataset.pem = i.value === '1' ? '1' : '';
-  });
-  function ctypHtml(cur, ro, d, ow, em, un){
-    cur = cur || 'ctr';
-    try{ ctrRoleListFor(cur); }catch(e){}
-    return '<div class="ctyp"><span class="ctyp-l">نوع</span><input type="hidden" data-ctk="t" value="' + esc(cur) + '"><div class="ctyp-s" role="radiogroup">'
-      + CTR_TYPES.map(([k, lb]) => '<button type="button" role="radio" class="ctyp-b t-' + k + (k === cur ? ' on' : '') + '" aria-checked="' + (k === cur) + '" data-ctyp="' + k + '">' + lb + '</button>').join('') + '</div></div>'
-      /* کارفرما: خودِ کارفرما (صاحب‌کار) یا نیروی تیم کارفرما */
-      + '<div class="ctyp-em" role="radiogroup" aria-label="جایگاه در طرف کارفرما"' + (cur === 'emp' ? '' : ' hidden') + '><span class="ctyp-eh">جایگاه در طرف کارفرما</span>'
-      +   [['1', 'صاحب‌کار', 'شخص یا شرکت کارفرما', 'buildings'],
-           ['', 'تیم کارفرما', 'نماینده، ناظر، مالی و…', 'users-three']]
-           .map(([v, t, sub, ic]) => '<label class="ctyp-ch"><input type="radio" name="ctEm" data-ctk="em" value="' + v + '"' + ((em ? '1' : '') === v ? ' checked' : '') + '>'
-             + '<i>' + icon(ic) + '</i>'
-             + '<b>' + t + '</b><small>' + sub + '</small><span class="ctyp-ck" aria-hidden="true"></span></label>').join('') + '</div>'
-      + '<label class="ctc-f ctyp-ro"' + (cur === 'ctr' ? ' hidden' : '') + '><span>' + ctypRoLabel(cur, em) + '</span>'
-      + '<input type="text" data-ctk="ro" data-list="ctrRoleList" autocomplete="off" value="' + esc(ro || '') + '" placeholder="انتخاب یا نوشتن"></label>'
-      /* نقش دوم: پیمانکار، مشاور یا کارفرمایی که مالک واحد هم هست */
-      + '<label class="ctyp-ow"' + (cur === 'own' ? ' hidden' : '') + '><input type="checkbox" data-ctk="ow"' + (ow ? ' checked' : '') + '><span>مالک هم هست</span><small>در فهرست مالکان هم می‌آید؛ نوع اصلی همان می‌ماند</small></label>'
-      /* مشاور: زیر نظر کارفرما یا تیم مدیریت پیمان */
-      + '<label class="ctc-f ctyp-un"' + (cur === 'cons' ? '' : ' hidden') + '><span>زیر نظرِ <small>در چارت سازمانی و دسترسی‌ها زیر همین بخش می‌آید</small></span><select data-ctk="un" data-nons="1">'
-      +   [['', 'مستقل'], ['emp', 'کارفرما'], ['pm', 'تیم مدیریت پیمان']].map(([v, t]) => '<option value="' + v + '"' + ((un || '') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
-      /* دیسیپلین کنار نوع: برای پیمانکار و مشاور (مثلاً مشاور سازه ← سازه) */
-      + (d == null ? '' : '<label class="ctc-f ctyp-d"' + (cur === 'emp' || cur === 'own' ? ' hidden' : '') + '><span>دیسیپلین</span><input type="text" data-ctk="d2" data-list="ctdDiscList" autocomplete="off" value="' + esc(d || '') + '" placeholder="ابنیه، سازه، مکانیکال، الکتریکال…"></label>');
-  }
-  document.addEventListener('input', e => {
-    const i = e.target; if(!i || !i.dataset || (i.dataset.ctk !== 'd2' && i.dataset.ctk !== 'd')) return;
-    const box = i.closest('.ctc-ed'); if(!box) return;
-    const o = box.querySelector('[data-ctk="' + (i.dataset.ctk === 'd2' ? 'd' : 'd2') + '"]'); if(o) o.value = i.value;
-  });
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-ctyp]'); if(!b) return;
-    e.stopPropagation();
-    const box = b.closest('.ctyp'), t = b.dataset.ctyp; box.querySelector('[data-ctk="t"]').value = t;
-    box.querySelectorAll('[data-ctyp]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-    const ro = box.parentElement && box.parentElement.querySelector('.ctyp-ro');
-    { const em = box.parentElement && box.parentElement.querySelector('.ctyp-em'); if(em) em.hidden = t !== 'emp'; }
-    { const un = box.parentElement && box.parentElement.querySelector('.ctyp-un'); if(un) un.hidden = t !== 'cons'; }
-    { const dd = box.parentElement && box.parentElement.querySelector('.ctyp-d'); if(dd) dd.hidden = t === 'emp' || t === 'own'; }
-    { const ow = box.parentElement && box.parentElement.querySelector('.ctyp-ow'); if(ow) ow.hidden = t === 'own'; }
-    { const ed = box.closest('.ctc-ed'); if(ed) ed.dataset.pty = t; }
-    if(ro){ ro.hidden = t === 'ctr'; try{ ctrRoleListFor(t); }catch(err){}
-      { const ce = box.parentElement.querySelector('[data-ctk="em"]:checked'); ro.querySelector('span').innerHTML = ctypRoLabel(t, !!(ce && ce.value === '1')); } }
-  }, true);
   /* ====== نام و نام خانوادگی پیمانکار ======
      نام روی کارت = «نام نام‌خانوادگی (نام شرکت)»؛ اگر فقط شرکت باشد، همان نام شرکت.
      اجزا در پرونده ذخیره می‌شوند؛ اگر نباشند از روی نام فعلی حدس زده می‌شوند. */
@@ -391,9 +341,9 @@
     if((c.fn || c.ln || c.co) && ctrExK(ctrNameJoin(c)) === ctrExK(name)) return {fn: c.fn || '', ln: c.ln || '', co: c.co || ''};
     let t = String(name || '').replace(/\s+/g, ' ').trim(), co = '';
     const m = t.match(/^(.*?)\s*[(（]([^()（）]+)[)）]\s*$/); if(m && m[1].trim()){ t = m[1].trim(); co = m[2].trim(); }
-    if(/^(شرکت|گروه|موسسه|مؤسسه|کارگاه|تعاونی|صنایع|پیمانکاری)(\s|$)/.test(t)) return {fn: '', ln: '', co: co ? t + ' (' + co + ')' : t};
+    if(/^(شرکت|گروه|موسسه|مؤسسه|کارگاه|تعاونی|صنایع|پیمانکاری|مهندسین|مهندسان|مشاور|مشاورین|دفتر|بازرگانی|فروشگاه|تولیدی|نمایندگی|هلدینگ|سازمان|شهرداری|تأسیسات|تاسیسات|نمای|بتن|آسانسور)(\s|$)/.test(t)) return {fn: '', ln: '', co: co ? t + ' (' + co + ')' : t};
     const w = t.split(' ');
-    const k = (w.length > 2 && /^(سید|سیده|میر|حاج|حاجی)$/.test(w[0])) ? 2 : 1;
+    const k = (w.length > 2 && /^(سید|سیده|میر|حاج|حاجی|آقای|خانم|مهندس|دکتر)$/.test(w[0])) ? 2 : 1;
     return {fn: w.slice(0, k).join(' '), ln: w.slice(k).join(' '), co};
   }
   /* پیوند پرونده با دسترسی‌ها: اگر طرف خودش کاربر سامانه است، سمتش همان سمت کاربری اوست */
@@ -415,27 +365,6 @@
     try{ const c = ctrContactOf(nm); if(c && c.t && c.t !== 'ctr' && c.ro !== ro) await ctrContactSave(nm, Object.assign({}, c, {ro})); }catch(e){}
     try{ for(const c of Array.from(ctrContacts.values())){ if(!c || !Array.isArray(c.r)) continue; const i = c.r.findIndex(x => x && x.n && nameKey(x.n) === nameKey(nm)); if(i !== -1 && c.r[i].r !== ro){ const r2 = c.r.slice(); r2[i] = Object.assign({}, r2[i], {r: ro}); await ctrContactSave(c.name, Object.assign({}, c, {r: r2})); } } }catch(e){}
   };
-  function cnmHtml(name, c){
-    const canon = ctrCanon(name), P = ctrNameParts(canon, c), ed = can('ctr.contact');
-    const f = (k, lb, v, ph) => '<label class="ctc-f"><span>' + lb + '</span><input type="text" data-ctk="' + k + '" class="cnm-in" value="' + esc(v) + '" placeholder="' + ph + '" autocomplete="off"' + (ed ? '' : ' disabled') + '></label>';
-    return '<div class="cnm" data-cnm="' + esc(canon) + '">' + ctypHtml((c && c.t) || '', ctrLinkedRole(canon, c), null, !!(c && c.ow), !!(c && c.em), (c && c.un) || '')
-      + (ctrIsUser(canon) ? '<p class="ctyp-lk">' + CTC_I.user + 'این شخص کاربر سامانه است؛ «سمت» همین‌جا و در «دسترسی‌ها» یکی است و با ذخیره، هر دو جا عوض می‌شود.</p>' : '')
-      + '<div class="cnm-g">' + f('fn', 'نام', P.fn, 'مثلاً حسین') + f('ln', 'نام خانوادگی', P.ln, 'مثلاً ناظری') + '</div>'
-      + f('co', 'نام شرکت <small>اگر شخص ندارد فقط همین را بنویسید</small>', P.co, 'مثلاً آسمان بالابر توان')
-      + '<div class="cnm-pv"><u>روی کارت</u><b>' + esc(canon) + '</b><i hidden>تغییر می‌کند</i></div></div>';
-  }
-  function cnmPaint(box){
-    const nb = box && box.querySelector('.cnm'); if(!nb) return;
-    const v = k => (nb.querySelector('[data-ctk="' + k + '"]') || {}).value || '';
-    const nn = ctrNameJoin({fn: v('fn'), ln: v('ln'), co: v('co')}), canon = ctrCanon(box.dataset.ctced);
-    const ch = !!nn && ctrExK(nn) !== ctrExK(canon);
-    nb.dataset.cnm = canon;
-    nb.querySelector('.cnm-pv b').textContent = nn || '—';
-    nb.querySelector('.cnm-pv i').hidden = !ch;
-    nb.classList.toggle('chg', ch);
-    if(ch){ const pv = nb.querySelector('.cnm-pv i'); pv.textContent = 'قبلاً «' + canon + '» — با «ذخیره» عوض می‌شود'; }
-  }
-  document.addEventListener('input', e => { const i = e.target; if(i && i.classList && i.classList.contains('cnm-in')) cnmPaint(i.closest('.ctc-ed')); });
   /* اگر قراردادها و صورت وضعیت‌ها هنوز خوانده نشده، یک بار از سرور می‌آیند */
   let ctrDocsP = null;
   function ctrEnsureDocs(){
@@ -459,7 +388,7 @@
     const t = e.target; if(!t.closest) return;
     const nav = t.closest('[data-ctxjump]');
     if(nav){
-      fdkGo(nav.closest('.ctc-ed'), nav.dataset.ctxjump, true);
+      fdkGo(nav.closest('.fdk-e'), nav.dataset.ctxjump, true);
       return;
     }
     const go = t.closest('[data-ctdkgo]');
@@ -573,7 +502,7 @@
     }
     const pr = t.closest('[data-ctgprim]');
     if(pr){
-      if(!can('ctr.contact') || pr.closest('.ctm-r.on')) return;
+      if(!can('ctr.contact')) return;
       e.stopPropagation();
       const nm = pr.dataset.ctgprim, ed = pr.closest('.ctc-ed');
       if(ed){ await ctxMakeCardName(ed, nm); return; }
@@ -705,7 +634,7 @@
     box.querySelectorAll('[data-ctk]').forEach(i => {
       if(i.type === 'radio' && !i.checked) return;
       const k = i.dataset.ctk, v = i.type === 'checkbox' ? (i.checked ? '1' : '') : String(i.value || '').trim();
-      if(!v) return;
+      if(!v || i.closest('[data-idoff]')) return;
       if(k === 'p') o.p.push(v); else o[k] = v;
     });
     if(o.d2){ o.d = o.d2; } delete o.d2;

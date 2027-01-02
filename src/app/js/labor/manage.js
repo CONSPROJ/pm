@@ -101,19 +101,16 @@
   /* ====== پنل ویرایش کارگر (کشوی کناری روی دسکتاپ، برگهٔ تمام‌صفحه روی گوشی) ======
      بخش‌ها: مشخصات، دستمزد، پرداخت (فیلدها بنا به نحوهٔ پرداخت)، حضور در پروژه.
      کلاس‌ها و data-*ها همان قبلی‌اند تا منطق ثبت دست نخورد. */
-  function wm3BodyHtml(w, here, isNew){
-    const id = String(w.id || w.code || ''), pm = w.payMode || '';
+  function wm3SecsHtml(w, isNew){
+    const pm = w.payMode || '';
     const f = (lab, inner, cls, hint) => '<label class="wm3-f' + (cls ? ' ' + cls : '') + '"><span>' + lab + '</span>' + inner + (hint ? '<small>' + hint + '</small>' : '') + '</label>';
     const toman = v => v ? '≈ ' + esc(arToman(v)) + ' تومان' : '';
-    return '<div class="wm2-body">'
-      + '<div class="wm3-dh"><span class="wm2-ava">' + (isNew ? '+' : esc(initialsOf(w.name))) + '</span><span class="wm3-dt"><b>' + esc(isNew ? 'کارگر تازه' : w.name) + '</b><small>'
-      +   esc(isNew ? 'مشخصات را وارد کنید و ثبت بزنید' : [w.role || 'بدون سمت', w.pno ? 'کد ' + toFa(w.pno) : '', here ? '' : 'جدا شده'].filter(Boolean).join(' · ')) + '</small></span>'
-      +   '<button type="button" class="wm3-x" ' + (isNew ? 'data-wmcancel="1"' : 'data-wmedit="' + esc(id) + '"') + ' aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="wm3-sc"><section class="wm3-s"><h4>مشخصات</h4><div class="wm3-g">'
+    return ['<section class="wm3-s"><h4>مشخصات</h4><div class="wm3-g">'
       +   f('نام و نام خانوادگی', '<input type="text" class="wm-name" value="' + esc(w.name || '') + '" data-wmk="name" placeholder="نام کامل" autocomplete="off">', 'w2')
       +   f('سمت', '<input type="text" class="wm-role" value="' + esc(w.role || '') + '" data-wmk="role" placeholder="مثلاً بنا، کارگر فنی، شاگرد …" list="wmRoleList" autocomplete="off">')
       +   f('کد پرسنلی', '<input type="text" class="wm-code" value="' + esc(w.pno || '') + '" data-wmk="pno" placeholder="—" inputmode="numeric" dir="ltr">')
       + '</div></section>'
-      + '<section class="wm3-s"><h4>دستمزد</h4><div class="wm3-g">'
+      , '<section class="wm3-s"><h4>دستمزد</h4><div class="wm3-g">'
       +   f('دریافتی روزانه (ریال)', '<input type="text" class="wm-pay money-in" data-wmk="pay" inputmode="numeric" dir="ltr" value="' + esc(w.pay ? moneyFa(w.pay) : '') + '" placeholder="مثلاً ۱۲,۰۰۰,۰۰۰">', '', '<i data-wmtm="1">' + toman(+w.pay) + '</i>')
       +   f('جریمه (روز)', '<input type="text" class="wm-fine" data-wmk="fine" inputmode="decimal" dir="ltr" value="' + esc(w.fine ? toFa(w.fine) : '') + '" placeholder="۰">', '', 'برای تأیید سرپرست کارگاه فرستاده می‌شود')
       + '</div>'
@@ -121,7 +118,7 @@
       +   '<div class="wm-ph-l">' + (w.ph || []).map(x => '<span class="wm-ph-r" data-m="' + esc(x.m) + '" data-p="' + esc(x.p) + '"><i>از ' + esc(toFa(x.m)) + '</i><b>' + esc(moneyFa(x.p)) + '</b><small>ریال/روز</small><button type="button" data-wmphdel="1" aria-label="حذف">×</button></span>').join('') + '</div>'
       +   '<div class="wm-ph-add"><input type="text" class="wm-ph-m" placeholder="ماه: ۱۴۰۵/۰۸" inputmode="numeric" dir="ltr"><input type="text" class="wm-ph-p money-in" placeholder="دریافتی تازه (ریال)" inputmode="numeric" dir="ltr"><button type="button" class="mini" data-wmphadd="1">افزودن</button></div></div>')
       + '</section>'
-      + (isNew ? '' : '<section class="wm3-s wm3-pay" data-pm="' + esc(pm) + '"><h4>پرداخت</h4>'
+      , (isNew ? '' : '<section class="wm3-s wm3-pay" data-pm="' + esc(pm) + '"><h4>پرداخت</h4>'
       +   '<div class="wm3-seg" role="radiogroup">' + [['bank', 'واریز به حساب'], ['cash', 'نقدی'], ['mix', 'واریز + نقدی']].map(([k, t]) => '<button type="button" role="radio" aria-checked="' + (pm === k) + '" class="' + (pm === k ? 'on' : '') + '" data-wmpm="' + k + '">' + t + '</button>').join('') + '</div>'
       +   '<select class="wm-pm" data-nons="1" hidden><option value="">—</option>' + ['bank', 'cash', 'mix'].map(k => '<option value="' + k + '"' + (pm === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
       +   '<div class="wm3-g wm3-bank">'
@@ -131,13 +128,148 @@
       +   '<div class="wm3-g wm3-cashf">' + f('نقدی آخر ماه (ریال)', '<input type="text" class="wm-cash money-in" inputmode="numeric" dir="ltr" value="' + esc(w.cash ? moneyFa(w.cash) : '') + '" placeholder="—">', '', 'بخشی که نقدی داده می‌شود') + '</div>'
       +   '<div class="wm3-pmn">نحوهٔ پرداخت را انتخاب کنید تا فیلدهای لازمش بیاید.</div>'
       + '</section>')
-      + '<section class="wm3-s"><h4>حضور در پروژه</h4><p class="wm3-note">هر دور یک بازهٔ حضور است؛ کارگر فقط در گزارش روزهای همین بازه‌ها می‌آید. خالی یعنی از ابتدای پروژه / تا امروز.</p>' + wrkPeriodsHtml(w) + '</section>'
+      , '<section class="wm3-s"><h4>حضور در پروژه</h4><p class="wm3-note">هر دور یک بازهٔ حضور است؛ کارگر فقط در گزارش روزهای همین بازه‌ها می‌آید. خالی یعنی از ابتدای پروژه / تا امروز.</p>' + wrkPeriodsHtml(w) + '</section>'];
+  }
+  function wm3BodyHtml(w, here, isNew){
+    const id = String(w.id || w.code || '');
+    return '<div class="wm2-body">'
+      + '<div class="wm3-dh"><span class="wm2-ava">' + (isNew ? '+' : esc(initialsOf(w.name))) + '</span><span class="wm3-dt"><b>' + esc(isNew ? 'کارگر تازه' : w.name) + '</b><small>'
+      +   esc(isNew ? 'مشخصات را وارد کنید و ثبت بزنید' : [w.role || 'بدون سمت', w.pno ? 'کد ' + toFa(w.pno) : '', here ? '' : 'جدا شده'].filter(Boolean).join(' · ')) + '</small></span>'
+      +   '<button type="button" class="wm3-x" ' + (isNew ? 'data-wmcancel="1"' : 'data-wmedit="' + esc(id) + '"') + ' aria-label="بستن">' + icon('x', 'xi') + '</button></div><div class="wm3-sc">' + wm3SecsHtml(w, isNew).join('')
       + '</div>'
       + '<div class="wm2-f">'
       +   (isNew ? '' : here ? '<button type="button" class="wm-del" data-wmdel="' + esc(id) + '">جدا شد از پروژه</button>' : '<button type="button" class="mini" data-wmback="' + esc(id) + '">برگشت به کار</button>')
       +   '<span class="wm3-sp"></span><button type="button" class="mini" ' + (isNew ? 'data-wmcancel="1"' : 'data-wmedit="' + esc(id) + '"') + '>انصراف</button>'
       +   '<button type="button" class="mini go" data-wmsave="' + esc(isNew ? '' : id) + '">' + (isNew ? 'ثبت کارگر' : 'ثبت تغییرات') + '</button>'
       + '</div></div>';
+  }
+  /* دکمه‌های داخل فرم مشخصات کارگر (دور حضور، نحوهٔ پرداخت، دستمزد از یک ماه به بعد)؛ در مدیریت کارگران و میز تکمیل پرونده یکی است */
+  function wrkManEdit(e){
+      const perAdd = e.target.closest('[data-peradd]');
+      if(perAdd){
+        const wrap = perAdd.closest('.wm-pers');
+        const n = wrap.querySelectorAll('.wm-per').length;
+        perAdd.insertAdjacentHTML('beforebegin',
+          '<div class="wm-per" data-per="' + n + '">'
+          + '<span class="wp-n">دور ' + toFa(n + 1) + '</span>'
+          + '<label><span>از تاریخ</span><input type="text" class="date-in" '
+          +   'data-wmp="from" data-peri="' + n + '" value="' + esc(wrkDateVal()) + '"></label>'
+          + '<label><span>تا تاریخ</span><input type="text" class="date-in" '
+          +   'data-wmp="to" data-peri="' + n + '" placeholder="تا امروز"></label>'
+          + '<label class="wp-role"><span>سمت در این دور</span><input type="text" '
+          +   'data-wmp="role" data-peri="' + n + '" list="wmRoleList" placeholder="همان سمت اصلی"></label>'
+          + '<button type="button" class="wp-x" data-perdel="' + n + '" title="حذف این دور">' + icon('x', 'xi') + '</button></div>');
+        return true;
+      }
+      const perDel = e.target.closest('[data-perdel]');
+      if(perDel){
+        const box4 = perDel.closest('.wm-per');
+        const wrap = perDel.closest('.wm-pers');
+        if(wrap.querySelectorAll('.wm-per').length > 1) box4.remove();
+        else box4.querySelectorAll('input').forEach(i2 => { i2.value = ''; });
+        return true;
+      }
+      const pmb = e.target.closest('[data-wmpm]');
+      if(pmb){ const sec = pmb.closest('.wm3-pay'), k = sec.dataset.pm === pmb.dataset.wmpm ? '' : pmb.dataset.wmpm; sec.dataset.pm = k; const sl = sec.querySelector('.wm-pm'); if(sl) sl.value = k;
+        sec.querySelectorAll('[data-wmpm]').forEach(b => { b.classList.toggle('on', b.dataset.wmpm === k); b.setAttribute('aria-checked', b.dataset.wmpm === k); }); return true; }
+      const phA = e.target.closest('[data-wmphadd]');
+      if(phA){
+        const bx = phA.closest('.wm-ph'), m = wfMonth(bx.querySelector('.wm-ph-m').value), pv = Number(toEn(bx.querySelector('.wm-ph-p').value).replace(/[^\d]/g, '')) || 0;
+        if(!m){ showDialog('warn','ماه را بنویسید','ماه شمسی را مثل ۱۴۰۵/۰۸ بنویسید.'); return true; }
+        if(!pv){ showDialog('warn','مبلغ را بنویسید','دریافتی روزانهٔ تازه را به ریال بنویسید.'); return true; }
+        const L = bx.querySelector('.wm-ph-l'); L.querySelectorAll('.wm-ph-r').forEach(x => { if(x.dataset.m === m) x.remove(); });
+        L.insertAdjacentHTML('beforeend', '<span class="wm-ph-r new" data-m="' + esc(m) + '" data-p="' + pv + '"><i>از ' + esc(toFa(m)) + '</i><b>' + esc(moneyFa(pv)) + '</b><small>ریال/روز</small><button type="button" data-wmphdel="1" aria-label="حذف">×</button></span>');
+        bx.querySelector('.wm-ph-m').value = ''; bx.querySelector('.wm-ph-p').value = '';
+        return true;
+      }
+      const pdl = e.target.closest('[data-wmphdel]'); if(pdl){ pdl.closest('.wm-ph-r').remove(); return true; }
+      return false;
+  }
+  /* ثبت مشخصات یک کارگر از روی فرم. برمی‌گرداند: done اعمال شد، pending منتظر تأیید، خالی یعنی ثبت نشد */
+  async function wrkManSave(row, say){
+        say = say || ((t, x) => showDialog('ok', t, x));
+        const val = k => String((row.querySelector('[data-wmk="' + k + '"]') || {}).value || '').trim();
+        const nm = val('name'), role = val('role'), pno = val('pno');
+        /* دورهای حضور از همان ردیف خوانده می‌شوند */
+        const pers = [];
+        let badDate = false;
+        row.querySelectorAll('.wm-per').forEach(pr => {
+          const gv = k => String((pr.querySelector('[data-wmp="' + k + '"]') || {}).value || '').trim();
+          const f0 = gv('from'), t0 = gv('to');
+          const f = f0 ? (normDate(f0) || '') : '';
+          const t = t0 ? (normDate(t0) || '') : '';
+          if((f0 && !f) || (t0 && !t)) badDate = true;
+          const rl = gv('role');
+          if(f || t || rl){ const o = {from: f, to: t}; if(rl && rl !== role) o.role = rl; pers.push(o); }
+        });
+        if(badDate){
+          showDialog('warn','تاریخ درست نیست','تاریخ‌ها را مثل ۱۴۰۵/۰۶/۲۸ بنویسید.');
+          return '';
+        }
+        for(const p3 of pers){
+          if(p3.from && p3.to && faCmp(p3.to, p3.from) < 0){
+            showDialog('warn','تاریخ‌ها جابه‌جاست','در هر دور، تاریخ خروج نمی‌تواند قبل از ورود باشد.');
+            return '';
+          }
+        }
+        const jd = pers.length ? (pers[0].from || '') : '';
+        const ld = pers.length ? (pers[pers.length - 1].to || '') : '';
+        const payV = val('pay') ? (Number(toEn(val('pay')).replace(/[^\d]/g,'')) || 0) : '';
+        const fineV = val('fine') ? (Number(toEn(val('fine')).replace(/[^\d.]/g,'')) || 0) : '';
+        if(!nm){ showDialog('warn','نام لازم است','نام کارگر را بنویسید.'); return ''; }
+        const id = row.dataset.wm || '';
+        const w = workersAll.find(x => (x.id && String(x.id) === id) || (x.code && x.code === id));
+        /* کدِ پایدارِ همین کارگر دست نمی‌خورد. */
+        /* کد تازه هرگز تکراری نمی‌شود (قبلاً از تعداد کارگران ساخته می‌شد و بعد از حذف یکی، کد نفر دیگری تکرار می‌شد) */
+        const code = (w && w.code) ? w.code : (function(){
+          const used = new Set(workersAll.map(x => String(x.code || '')));
+          if(pno && !used.has(pno)) return pno;
+          let n = workersAll.reduce((m, x) => { const g = /^X(\d+)$/.exec(String(x.code || '')); return g ? Math.max(m, +g[1]) : m; }, workersAll.length);
+          let c; do { n++; c = 'X' + String(n).padStart(3, '0'); } while(used.has(c));
+          return c; })();
+        /* شبا و تغییرهای دریافتی: مستقیم ثبت می‌شوند */
+        const ibV = wfIban((row.querySelector('.wm-iban') || {}).value || '');
+        if(!wfIbanOk(ibV)){ showDialog('warn','شماره شبا درست نیست','شبا باید با IR شروع شود و ۲۴ رقم داشته باشد.'); return ''; }
+        const phV = Array.from(row.querySelectorAll('.wm-ph-r')).map(x => ({m: x.dataset.m, p: +x.dataset.p})).sort((a, b) => a.m.localeCompare(b.m));
+        const hoV = String((row.querySelector('.wm-holder') || {}).value || '').trim();
+        const pmV = String((row.querySelector('.wm-pm') || {}).value || '');
+        const caV = Number(toEn(String((row.querySelector('.wm-cash') || {}).value || '')).replace(/[^\d]/g, '')) || 0;
+        const wfCh = !!w && (ibV !== (w.iban || '') || hoV !== (w.holder || '') || pmV !== (w.payMode || '') || caV !== (+w.cash || 0) || JSON.stringify(phV) !== JSON.stringify((w.ph || []).map(x => ({m: x.m, p: +x.p}))));
+        if(wfCh){ try{ await wfSave(w, {iban: ibV, ph: phV, holder: hoV, pm: pmV, cash: caV}); }catch(err){ showDialog('err','اطلاعات مالی ثبت نشد', friendlyErr(err)); return ''; } }
+        try{
+          let st;
+          /* جریمه جدا می‌رود، برای تأیید سرپرست کارگاه */
+          const fineOld = w ? String(w.fine == null ? '' : w.fine) : '';
+          const fineChanged = String(fineV) !== fineOld && !(w == null && fineV === '');
+          const pl = {pno: pno, join: jd, leave: ld, pay: payV, periods: pers};
+          if(!fineChanged && w) pl.fine = fineV;
+          if(!w) st = await wrkRequest({kind:'add', worker_code:code, worker_name:nm,
+              new_role:role, payload: pl});
+          else if(String(w.role || '') !== role || nameKey(w.name) !== nameKey(nm)
+                  || String(w.pno || '') !== pno
+                  || String(w.joinDate || '') !== jd || String(w.leftDate || '') !== ld
+                  || JSON.stringify(wrkPeriodsOf(w)) !== JSON.stringify(pers)
+                  || String(w.pay == null ? '' : w.pay) !== String(payV))
+            st = await wrkRequest({kind:'role', worker_id: w.id || null, worker_code: w.code || code,
+              worker_name: nm, old_role: w.role || '', new_role: role, payload: pl});
+          else if(!fineChanged){ if(wfCh){ say('اطلاعات مالی ثبت شد', ''); return 'done'; } say('تغییری نبود', ''); return ''; }
+          let fineSt = '';
+          if(fineChanged){
+            fineSt = await wrkFineRequest(w, fineV, code, nm);
+            if(!st) st = fineSt;
+          }
+          const said = [
+            jd ? 'از ' + jd : '',
+            ld ? 'تا ' + ld : '',
+            payV !== '' ? 'دریافتی ' + moneyFa(payV) : '',
+            fineV !== '' ? 'جریمه ' + toFa(fineV) + ' روز' : ''
+          ].filter(Boolean).join(' · ');
+          say(st === 'done' ? 'اعمال شد' : 'ثبت شد', (st === 'done' ? 'تغییر ثبت شد.' : 'درخواست برای تأیید ادمین ثبت شد.')
+            + (fineSt === 'pending' ? '\nجریمه برای تأیید سرپرست کارگاه فرستاده شد.' : '')
+            + (said ? '\n' + said : ''));
+          if(st === 'done') await wrkLoadWorkers(true);
+          return st || 'done';
+        }catch(err){ showDialog('err','انجام نشد', friendlyErr(err)); return ''; }
   }
   /* نوار کار گروهی: چند کارگر با هم — تغییر سمت، دریافتی روزانه یا جدا شدن */
   function wm3BulkHtml(){

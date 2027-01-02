@@ -73,7 +73,7 @@
 
   /* منوی اکسل مدیریت کارگران: با انتخاب یا کلیک بیرون بسته می‌شود */
   document.addEventListener('click', e => { document.querySelectorAll('#wrkBody .wm3-xl[open]').forEach(d => { if(!d.contains(e.target) || e.target.closest('.wm3-xm button')) setTimeout(() => d.removeAttribute('open'), 0); }); });
-  document.addEventListener('input', e => { const t = e.target; if(!t || !t.matches || !t.matches('#wrkBody .wm-pay')) return; const f = t.closest('.wm3-f'), h = f && f.querySelector('[data-wmtm]'); if(!h) return;
+  document.addEventListener('input', e => { const t = e.target; if(!t || !t.matches || !t.matches('.wman-row .wm-pay')) return; const f = t.closest('.wm3-f'), h = f && f.querySelector('[data-wmtm]'); if(!h) return;
     const v = Number(toEn(t.value).replace(/[^\d]/g, '')) || 0; h.textContent = v ? '≈ ' + arToman(v) + ' تومان' : ''; });
   document.addEventListener('input', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('wm-iban')) return; const lb = t.closest('label'), em = lb && lb.querySelector('.wm-bank');
     if(em){ const b = wfBank(t.value); em.textContent = b ? 'بانک ' + b : ''; } });

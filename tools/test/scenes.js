@@ -233,6 +233,8 @@ const SCENES = [
   ['ctc-cr', () => { ctcOpen('تأسیسات نوین'); setTimeout(() => fdkGo(document.querySelector('#ctcModal .fdk-e'), 'cr', true), 400); }, '#ctcModal'],
   ['ctc-docs', () => { ctcOpen('تأسیسات نوین'); setTimeout(() => fdkGo(document.querySelector('#ctcModal .fdk-e'), 'docs', true), 400); }, '#ctcModal'],
   ['ctc-pack', () => { ctcOpen('ابراهیم علی یاری'); setTimeout(() => { const b = document.querySelector('#ctcModal .fdk-e'); fdkGo(b, 'skill', true); const k = b.querySelector('[data-fdkpk="lf"]'); k && k.click(); }, 400); }, '#ctcModal'],
+  ['ctc-type', () => { ctcOpen('مشاور طرح نو'); setTimeout(() => document.querySelector('#ctcModal [data-ctyp=cons]').click(), 400); }, '#ctcModal'],
+  ['ctc-worker', () => { wrkLoadWorkers().then(() => fdwOpen(ckwKey(workersAll[0]))); setTimeout(() => fdkCur() && fdkGo(fdkCur(), 'wpay', true), 900); }, '#ctcModal'],
   ['ctc-new', () => { switchTab('tasks'); wsSet('ctr'); setTimeout(() => { const b = document.querySelector('[data-cdxnew="1"]'); b && b.click(); }, 700); }, '#ctcModal'],
   /* کنسول مدیریت و قابلیت‌های هر نفر */
   ['ac-docs', () => { window.acOpen('docs'); }, '#acM'],

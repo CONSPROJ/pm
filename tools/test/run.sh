@@ -74,11 +74,12 @@ run taskcal & A=$!; run hub & B=$!; run filter & C=$!; wait $A $B $C; run close
 # acts: فعالیت‌ها؛ زبانه‌ها و شمارها، ستون کناری، دسته‌بندی، جست‌وجو، منوی وضعیت تا سرور، خرید، کار پنهان مدیر و سه نما
 # chat: پیام‌ها؛ کنار صفحه و بزرگ با همان متن، پیام نرفته، دیده شدن، حذف با برگردان، چند پیام، گفت‌وگوی سند، گروه با عکس، پس‌زمینه، گوشی
 # letters: مدارک و مکاتبات؛ کنار پیام‌ها، فیلتر، بررسی با نظر روی نقشه، تأیید و برگشت، نامه و پیش‌نویس، ترنسمیتال از نام فایل‌ها، گوشی
+# identity: هویت و نام در میز تکمیل پرونده؛ فیلدهای هر نوع، شخص و شرکت، پیشوند، نام شبیه، عکس، پروندهٔ تازه، کارگر، گوشی
 # coding: کدینگ مدارک؛ الگو و سیستم‌ها، جدول کدها، نمونه کد، ذخیره و خواندن دوباره، اصلاح کدها، کد فرم‌ها، فقط‌دیدن، گوشی
 # filter: یک پنجرهٔ فیلتر در ۱۵ بخش؛ ترتیب و نام یکسان، شمار هر گزینه برابر ردیف‌ها، نشانهٔ هر فیلتر، پاک کردن همه، رایانه و گوشی
 # notif: پنجرهٔ اعلان‌ها؛ سه زبانه، کار از همان ردیف با مهلت برگرداندن، پاسخ، پیشرفت، خطای سرور، تنظیمات، گوشی
 # weather: صفحهٔ آب‌وهوا؛ آسمان زنده، چهار بازه، انتخاب روز، هشدار، گوشی و کاهش حرکت
-run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $B $C; run head & B=$!; run acts & C=$!; wait $B $C; run weather & B=$!; run notif & C=$!; wait $B $C; run chat & B=$!; run letters & C=$!; wait $B $C; run coding & B=$!; wait $A $B
+run overlap & A=$!; run doclist & B=$!; run drop & C=$!; wait $B $C; run head & B=$!; run acts & C=$!; wait $B $C; run weather & B=$!; run notif & C=$!; wait $B $C; run chat & B=$!; run letters & C=$!; wait $B $C; run coding & B=$!; run identity & C=$!; wait $A $B $C
 FAIL=0
-for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close hub head acts weather notif chat filter letters coding; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
+for n in smoke crud access idle steady login team roles console newproject phase handover registers desk task doclist flow edge viewdef dayrep rangerep form drop machine owner review home viewer motion excel pdf palette offline overlap uxrules frame font workcal settings taskcal close hub head acts weather notif chat filter letters coding identity; do echo "── $n: $(cat "$OUT/$n.rc")"; cat "$OUT/$n"; [ "$(cat "$OUT/$n.rc")" = ok ] || FAIL=1; done
 exit $FAIL

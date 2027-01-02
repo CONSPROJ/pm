@@ -475,30 +475,6 @@
         return;
       }
 
-      const perAdd = e.target.closest('[data-peradd]');
-      if(perAdd){
-        const wrap = perAdd.closest('.wm-pers');
-        const n = wrap.querySelectorAll('.wm-per').length;
-        perAdd.insertAdjacentHTML('beforebegin',
-          '<div class="wm-per" data-per="' + n + '">'
-          + '<span class="wp-n">دور ' + toFa(n + 1) + '</span>'
-          + '<label><span>از تاریخ</span><input type="text" class="date-in" '
-          +   'data-wmp="from" data-peri="' + n + '" value="' + esc(wrkDateVal()) + '"></label>'
-          + '<label><span>تا تاریخ</span><input type="text" class="date-in" '
-          +   'data-wmp="to" data-peri="' + n + '" placeholder="تا امروز"></label>'
-          + '<label class="wp-role"><span>سمت در این دور</span><input type="text" '
-          +   'data-wmp="role" data-peri="' + n + '" list="wmRoleList" placeholder="همان سمت اصلی"></label>'
-          + '<button type="button" class="wp-x" data-perdel="' + n + '" title="حذف این دور">' + icon('x', 'xi') + '</button></div>');
-        return;
-      }
-      const perDel = e.target.closest('[data-perdel]');
-      if(perDel){
-        const box4 = perDel.closest('.wm-per');
-        const wrap = perDel.closest('.wm-pers');
-        if(wrap.querySelectorAll('.wm-per').length > 1) box4.remove();
-        else box4.querySelectorAll('input').forEach(i2 => { i2.value = ''; });
-        return;
-      }
       if(e.target.closest('#wmProbe')){
         const btn = e.target.closest('#wmProbe');
         btn.disabled = true; btn.textContent = 'در حال بررسی…';
@@ -514,6 +490,9 @@
               : ''));
         return;
       }
+      if(wrkManEdit(e)) return;
+      const ws = e.target.closest('[data-wmsave]');
+      if(ws){ const row = ws.closest('.wman-row'); if(await wrkManSave(row)){ const id = row.dataset.wm || ''; if(id) wrkManOpen.delete(id); else row.remove(); await wrkRender(); } return; }
       let wme = e.target.closest('[data-wmedit]');
       if(!wme){ const hr = e.target.closest('.wm3 > .wm2-h'); if(hr && !e.target.closest('a, input, select, textarea, label')) wme = hr.querySelector('[data-wmedit]'); }
       const sel = e.target.closest('[data-wmsel]');
@@ -524,9 +503,6 @@
       if(srt){ wrkManSort = wrkManSort === srt.dataset.wmsort ? '' : srt.dataset.wmsort; wrkManPaint(); return; }
       const bk = e.target.closest('[data-wmbulk]');
       if(bk){ if(bk.dataset.wmbulk === 'clear'){ wrkManSel.clear(); wrkManPaint(); return; } bk.disabled = true; try{ await wm3Bulk(bk.dataset.wmbulk); }finally{ bk.disabled = false; } return; }
-      const pmb = e.target.closest('[data-wmpm]');
-      if(pmb){ const sec = pmb.closest('.wm3-pay'), k = sec.dataset.pm === pmb.dataset.wmpm ? '' : pmb.dataset.wmpm; sec.dataset.pm = k; const sl = sec.querySelector('.wm-pm'); if(sl) sl.value = k;
-        sec.querySelectorAll('[data-wmpm]').forEach(b => { b.classList.toggle('on', b.dataset.wmpm === k); b.setAttribute('aria-checked', b.dataset.wmpm === k); }); return; }
       if(wme){
         const card = wme.closest('.wman-row');
         const id = wme.dataset.wmedit;
@@ -589,112 +565,12 @@
         }
         return;
       }
-      const ws = e.target.closest('[data-wmsave]');
-      if(ws){
-        const row = ws.closest('.wman-row');
-        const val = k => String((row.querySelector('[data-wmk="' + k + '"]') || {}).value || '').trim();
-        const nm = val('name'), role = val('role'), pno = val('pno');
-        /* دورهای حضور از همان ردیف خوانده می‌شوند */
-        const pers = [];
-        let badDate = false;
-        row.querySelectorAll('.wm-per').forEach(pr => {
-          const gv = k => String((pr.querySelector('[data-wmp="' + k + '"]') || {}).value || '').trim();
-          const f0 = gv('from'), t0 = gv('to');
-          const f = f0 ? (normDate(f0) || '') : '';
-          const t = t0 ? (normDate(t0) || '') : '';
-          if((f0 && !f) || (t0 && !t)) badDate = true;
-          const rl = gv('role');
-          if(f || t || rl){ const o = {from: f, to: t}; if(rl && rl !== role) o.role = rl; pers.push(o); }
-        });
-        if(badDate){
-          showDialog('warn','تاریخ درست نیست','تاریخ‌ها را مثل ۱۴۰۵/۰۶/۲۸ بنویسید.');
-          return;
-        }
-        for(const p3 of pers){
-          if(p3.from && p3.to && faCmp(p3.to, p3.from) < 0){
-            showDialog('warn','تاریخ‌ها جابه‌جاست','در هر دور، تاریخ خروج نمی‌تواند قبل از ورود باشد.');
-            return;
-          }
-        }
-        const jd = pers.length ? (pers[0].from || '') : '';
-        const ld = pers.length ? (pers[pers.length - 1].to || '') : '';
-        const payV = val('pay') ? (Number(toEn(val('pay')).replace(/[^\d]/g,'')) || 0) : '';
-        const fineV = val('fine') ? (Number(toEn(val('fine')).replace(/[^\d.]/g,'')) || 0) : '';
-        if(!nm){ showDialog('warn','نام لازم است','نام کارگر را بنویسید.'); return; }
-        const id = row.dataset.wm || '';
-        const w = workersAll.find(x => (x.id && x.id === id) || (x.code && x.code === id));
-        /* کدِ پایدارِ همین کارگر دست نمی‌خورد. */
-        /* کد تازه هرگز تکراری نمی‌شود (قبلاً از تعداد کارگران ساخته می‌شد و بعد از حذف یکی، کد نفر دیگری تکرار می‌شد) */
-        const code = (w && w.code) ? w.code : (function(){
-          const used = new Set(workersAll.map(x => String(x.code || '')));
-          if(pno && !used.has(pno)) return pno;
-          let n = workersAll.reduce((m, x) => { const g = /^X(\d+)$/.exec(String(x.code || '')); return g ? Math.max(m, +g[1]) : m; }, workersAll.length);
-          let c; do { n++; c = 'X' + String(n).padStart(3, '0'); } while(used.has(c));
-          return c; })();
-        /* شبا و تغییرهای دریافتی: مستقیم ثبت می‌شوند */
-        const ibV = wfIban((row.querySelector('.wm-iban') || {}).value || '');
-        if(!wfIbanOk(ibV)){ showDialog('warn','شماره شبا درست نیست','شبا باید با IR شروع شود و ۲۴ رقم داشته باشد.'); return; }
-        const phV = Array.from(row.querySelectorAll('.wm-ph-r')).map(x => ({m: x.dataset.m, p: +x.dataset.p})).sort((a, b) => a.m.localeCompare(b.m));
-        const hoV = String((row.querySelector('.wm-holder') || {}).value || '').trim();
-        const pmV = String((row.querySelector('.wm-pm') || {}).value || '');
-        const caV = Number(toEn(String((row.querySelector('.wm-cash') || {}).value || '')).replace(/[^\d]/g, '')) || 0;
-        const wfCh = !!w && (ibV !== (w.iban || '') || hoV !== (w.holder || '') || pmV !== (w.payMode || '') || caV !== (+w.cash || 0) || JSON.stringify(phV) !== JSON.stringify((w.ph || []).map(x => ({m: x.m, p: +x.p}))));
-        if(wfCh){ try{ await wfSave(w, {iban: ibV, ph: phV, holder: hoV, pm: pmV, cash: caV}); }catch(err){ showDialog('err','اطلاعات مالی ثبت نشد', friendlyErr(err)); return; } }
-        try{
-          let st;
-          /* جریمه جدا می‌رود، برای تأیید سرپرست کارگاه */
-          const fineOld = w ? String(w.fine == null ? '' : w.fine) : '';
-          const fineChanged = String(fineV) !== fineOld && !(w == null && fineV === '');
-          const pl = {pno: pno, join: jd, leave: ld, pay: payV, periods: pers};
-          if(!fineChanged && w) pl.fine = fineV;
-          if(!w) st = await wrkRequest({kind:'add', worker_code:code, worker_name:nm,
-              new_role:role, payload: pl});
-          else if(String(w.role || '') !== role || nameKey(w.name) !== nameKey(nm)
-                  || String(w.pno || '') !== pno
-                  || String(w.joinDate || '') !== jd || String(w.leftDate || '') !== ld
-                  || JSON.stringify(wrkPeriodsOf(w)) !== JSON.stringify(pers)
-                  || String(w.pay == null ? '' : w.pay) !== String(payV))
-            st = await wrkRequest({kind:'role', worker_id: w.id || null, worker_code: w.code || code,
-              worker_name: nm, old_role: w.role || '', new_role: role, payload: pl});
-          else if(!fineChanged){ if(wfCh){ showDialog('ok','ثبت شد','اطلاعات مالی کارگر ثبت شد.'); await wrkRender(); } else showDialog('ok','تغییری نبود','چیزی عوض نشده است.'); return; }
-          let fineSt = '';
-          if(fineChanged){
-            fineSt = await wrkFineRequest(w, fineV, code, nm);
-            if(!st) st = fineSt;
-          }
-          const said = [
-            jd ? 'از ' + jd : '',
-            ld ? 'تا ' + ld : '',
-            payV !== '' ? 'دریافتی ' + moneyFa(payV) : '',
-            fineV !== '' ? 'جریمه ' + toFa(fineV) + ' روز' : ''
-          ].filter(Boolean).join(' · ');
-          showDialog('ok', st === 'done' ? 'اعمال شد' : 'ثبت شد',
-            (st === 'done' ? 'تغییر ثبت شد.' : 'درخواست برای تأیید ادمین ثبت شد.')
-            + (fineSt === 'pending' ? '\nجریمه برای تأیید سرپرست کارگاه فرستاده شد.' : '')
-            + (said ? '\n' + said : ''));
-          if(st === 'done') await wrkLoadWorkers(true);
-          if(id) wrkManOpen.delete(id); else row.remove();
-          await wrkRender();
-        }catch(err){ showDialog('err','انجام نشد', friendlyErr(err)); }
-        return;
-      }
-      const phA = e.target.closest('[data-wmphadd]');
-      if(phA){
-        const bx = phA.closest('.wm-ph'), m = wfMonth(bx.querySelector('.wm-ph-m').value), pv = Number(toEn(bx.querySelector('.wm-ph-p').value).replace(/[^\d]/g, '')) || 0;
-        if(!m){ showDialog('warn','ماه را بنویسید','ماه شمسی را مثل ۱۴۰۵/۰۸ بنویسید.'); return; }
-        if(!pv){ showDialog('warn','مبلغ را بنویسید','دریافتی روزانهٔ تازه را به ریال بنویسید.'); return; }
-        const L = bx.querySelector('.wm-ph-l'); L.querySelectorAll('.wm-ph-r').forEach(x => { if(x.dataset.m === m) x.remove(); });
-        L.insertAdjacentHTML('beforeend', '<span class="wm-ph-r new" data-m="' + esc(m) + '" data-p="' + pv + '"><i>از ' + esc(toFa(m)) + '</i><b>' + esc(moneyFa(pv)) + '</b><small>ریال/روز</small><button type="button" data-wmphdel="1" aria-label="حذف">×</button></span>');
-        bx.querySelector('.wm-ph-m').value = ''; bx.querySelector('.wm-ph-p').value = '';
-        return;
-      }
-      const pdl = e.target.closest('[data-wmphdel]'); if(pdl){ pdl.closest('.wm-ph-r').remove(); return; }
       const wd = e.target.closest('[data-wmdel]');
       const wb = e.target.closest('[data-wmback]');
       if(wd || wb){
         const back = !!wb;
         const id = back ? wb.dataset.wmback : wd.dataset.wmdel;
-        const w = workersAll.find(x => (x.id && x.id === id) || (x.code && x.code === id));
+        const w = workersAll.find(x => (x.id && String(x.id) === id) || (x.code && x.code === id));
         if(!w) return;
         if(await wrkMove(w, back)) await wrkRender();
         return;

@@ -67,7 +67,7 @@
     const clean = {};
     if(o.p && o.p.length) clean.p = o.p; if(o.e) clean.e = o.e; if(o.c) clean.c = o.c;
     if(o.w) clean.w = o.w; if(o.a) clean.a = o.a; if(o.n) clean.n = o.n;
-    if(o.fn) clean.fn = o.fn; if(o.ln) clean.ln = o.ln; if(o.co) clean.co = o.co;
+    if(o.px && (o.fn || o.ln)) clean.px = String(o.px).trim().slice(0, 20); if(o.fn) clean.fn = o.fn; if(o.ln) clean.ln = o.ln; if(o.co) clean.co = o.co;
     if(o.r && o.r.length) clean.r = o.r;
     if(o.ro && o.t && o.t !== 'ctr') clean.ro = o.ro;
     if(o.t && o.t !== 'ctr') clean.t = o.t;
@@ -274,57 +274,6 @@
       ctrDocNames().forEach((n, k) => { const v = byK.get(k); if(v) add(v, 'doc'); }); }catch(e){}
     return m;
   }
-  const ctmSrcHtml = o => (o && o.doc ? '<i class="ctm-s d">قرارداد/صورت وضعیت</i>' : '') + (o && o.rep ? '<i class="ctm-s r">گزارش' + (o.rep > 1 ? ' ' + toFa(o.rep) : '') + '</i>' : '');
-  function ctmHtml(name){
-    const canon = ctrCanon(name), names = ctrNamesOf(name), all = ctmAllNames();
-    const ed = can('ctr.contact');
-    const memK = new Set(names.map(normName));
-    /* پیشنهاد تطبیق: نام‌های شبیه که هنوز تصمیمی برایشان گرفته نشده */
-    const sug = [];
-    const staff = new Set(); try{ listNames().forEach(n => staff.add(normName(n))); }catch(e){}
-    all.forEach(o => {
-      if(memK.has(o.k) || staff.has(o.k)) return;
-      if(o.doc && !o.rep) return;     // نام‌هایی که فقط در اسناد آمده، در بخش «قراردادها» پیشنهاد می‌شوند
-      try{ if(normName(ctrCanon(o.name)) === normName(canon)) return; }catch(e){}
-      try{ if(typeof linkState === 'function' && names.some(n => linkState(n, o.name) === false)) return; }catch(e){}
-      let sim = 0; names.forEach(n => { try{ sim = Math.max(sim, nameSim(n, o.name)); }catch(e){} });
-      if(sim >= 0.72) sug.push({o, sim});
-    });
-    sug.sort((x, y) => y.sim - x.sim);
-    /* همان الگوی «تطبیق و اصلاح داده‌ها»، فقط برای همین طرف */
-    return '<div class="ctm" data-ctm="' + esc(canon) + '">'
-      + (ed ? '<section class="gm-s ctm-s"><div class="gm-sh"><b>منتظر تصمیم</b><em class="' + (sug.length ? 'due' : 'ok') + '">' + (sug.length ? toFa(Math.min(6, sug.length)) : icon('check')) + '</em><small>' + (sug.length ? 'این نام‌ها شبیه همین طرف‌اند؛ اگر همان است یکی کنید، وگرنه «جدا هستند».' : 'نام شبیهِ تصمیم‌نگرفته‌ای نیست.') + '</small></div>'
-          + (sug.length ? '<div class="gm-ps">' + sug.slice(0, 6).map(x => '<div class="gm-p gm-q ctm-sr"><span class="gm-qn"><b>' + esc(x.o.name) + '</b><small>' + toFa(Math.round(x.sim * 100)) + '٪ شبیه' + ctmSrcHtml(x.o) + '</small></span>'
-              + '<button type="button" class="gm-k ok ctm-y" data-ctmlink="' + esc(x.o.name) + '"><b>همین است</b><small>یکی با «' + esc(canon) + '»</small><u>یکی کن</u></button>'
-              + '<span class="gm-pa"><button type="button" class="gm-no ctm-n" data-ctmno="' + esc(x.o.name) + '">جدا هستند</button></span></div>').join('') + '</div>' : '') + '</section>' : '')
-      + '<section class="gm-s ctm-s"><div class="gm-sh"><b>املاهای این پرونده</b><em>' + toFa(names.length) + '</em><small>یکی «روی کارت» است؛ بقیه به همین طرف وصل‌اند. املای اشتباه را حذف کنید (رکوردهایش به نام روی کارت می‌رود).</small></div>'
-      + '<div class="gm-list">' + names.map(n => { const on = normName(n) === normName(canon), o = all.get(normName(n));
-          return '<div class="gm-r ctm-r' + (on ? ' on' : '') + '"><div class="gm-rh"><span class="gm-rn"><b>' + esc(n) + '</b><small>' + ctmSrcHtml(o) + '</small></span>'
-            + (on ? '<i class="gm-st">روی کارت</i>' : (ed ? '<button type="button" class="gm-go" data-ctgprim="' + esc(n) + '">روی کارت</button><button type="button" class="gm-go" data-ctmunlink="' + esc(n) + '">جدا کن</button><button type="button" class="gm-go dng" data-ctmdel="' + esc(n) + '">حذف املا</button>' : ''))
-            + '</div></div>'; }).join('') + '</div>'
-      + (ed ? '<div class="ctm-add"><label class="gm-qx ctm-q">' + CTC_I.user + '<input type="search" class="ctm-in" placeholder="افزودن املای دیگر: بنویسید یا از نام‌های موجود انتخاب کنید…" autocomplete="off"></label><div class="ctm-res"></div></div>' : '')
-      + '</section></div>';
-  }
-  /* نام قراردادی: از نام‌هایی که در قرارداد و صورت وضعیت همین پیمانکار آمده؛
-     با یک دکمه همان نام روی کارت و گزارش پیمانکار هم می‌نشیند */
-  function ctcnHtml(name, c, D, cur){
-    c = c || {}; D = D || ctrDocsCalc(name, ctrTagsOf(c.ct));
-    const canon = ctrCanon(name), ed = can('ctr.contact');
-    const ps = Array.from(D.parties.values()).sort((a, b) => (b.nc * 3 + b.ns) - (a.nc * 3 + a.ns));
-    /* نام قراردادی فقط با انتخاب خود کاربر */
-    if(cur == null) cur = c.cn || '';
-    if(cur && !ps.some(o => ctrExK(o.p) === ctrExK(cur))) ps.unshift({p: cur, nc: 0, ns: 0});
-    const cnt = o => [o.nc ? toFa(o.nc) + ' قرارداد' : '', o.ns ? toFa(o.ns) + ' صورت وضعیت' : ''].filter(Boolean).join(' · ') || 'در اسناد این پیمانکار نیامده';
-    return '<div class="ctcn" data-ctcnbox="1"><h4 class="fdk-gt">نام قراردادی<small>نامی که در قرارداد و صورت وضعیت آمده</small></h4>'
-      + '<input type="hidden" data-ctk="cn" value="' + esc(cur) + '">'
-      + '<div class="ctcn-l">' + (ps.length ? ps.map(o => { const on = ctrExK(o.p) === ctrExK(cur), oc = ctrExK(o.p) === ctrExK(canon);
-          return '<div class="ctcn-r' + (on ? ' on' : '') + '"><button type="button" class="ctm-pick" data-ctcn="' + esc(o.p) + '"><i class="ctm-rd"></i><span><b>' + esc(o.p) + '</b><small>' + cnt(o) + (oc ? '<i class="ctm-s on">روی کارت</i>' : '') + '</small></span></button>'
-            + (on && !oc && ed ? '<button type="button" class="ctcn-card" data-ctcncard="' + esc(o.p) + '" title="همین نام روی کارت و گزارش پیمانکار نوشته شود">نمایش روی کارت</button>' : '') + '</div>'; }).join('')
-          : '<div class="ctm-none">هنوز قرارداد یا صورت وضعیتی به این نام پیدا نشده</div>') + '</div>'
-      + (cur && ed ? '<button type="button" class="ctcn-more" data-ctcn="">برداشتن نام قراردادی</button>' : '')
-      + '<button type="button" class="ctcn-more" data-ctcnmore="1">نام دیگری از قراردادها و صورت وضعیت‌ها…</button>'
-      + '<div class="ctcn-pick" hidden><label class="ctm-q">' + CTC_I.user + '<input type="search" class="ctcn-q" placeholder="جست‌وجو در نام‌های قرارداد و صورت وضعیت…" autocomplete="off"></label><div class="ctcn-res"></div></div></div>';
-  }
   /* همهٔ نام‌های طرف قرارداد در اسناد دفتر فنی، با شمار هر کدام */
   function ctrDocParties(){
     const m = new Map();
@@ -360,7 +309,7 @@
   document.addEventListener('click', async e => {
     const t = e.target; if(!t.closest) return;
     const cn = t.closest('[data-ctcn]');
-    if(cn){
+    if(cn){ if(!can('ctr.contact')) return;
       e.stopPropagation();
       const box = cn.closest('.ctcn'), ed = cn.closest('.ctc-ed');
       box.querySelector('[data-ctk="cn"]').value = cn.dataset.ctcn;
