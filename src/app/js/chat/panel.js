@@ -188,16 +188,23 @@
   /* ---- متن گفت‌وگو ---- */
   const chtEvDay = d => { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(toEn(String(d || ''))); if(!m) return 0; const g = j2g(+m[1], +m[2], +m[3]), h = /(\d{1,2}):(\d{2})/.exec(toEn(String(d))); return new Date(g[0], g[1] - 1, g[2], h ? +h[1] : 0, h ? +h[2] : 0).getTime(); };
   /* گردش سند میان نظرها: چه کسی، کی، به کدام مرحله برد */
-  function chtFlow(p){ const x = itmOf(p), r = x.k !== 'task' && x.k !== 'ib' && ckdRow(x.k, x.id); return r ? stageLogOf(r).filter(e => e && e.to).map(e => ({ev: 1, t: chtEvDay(e.date), k: 'f' + e.to + e.date, h: (e.by ? '<b>' + esc(cmShortName(e.by)) + '</b>، ' : '') + esc(e.to)})).filter(e => e.t) : []; }
+  function chtFlow(p){ const x = itmOf(p), r = x.k !== 'task' && x.k !== 'ib' && ckdRow(x.k, x.id); return r ? stageLogOf(r).filter(e => e && e.to && !e.type && e.t !== 'notify').map(e => ({ev: 1, t: chtEvDay(e.date), k: 'f' + e.to + e.date, e})).filter(e => e.t) : []; }
+  /* یک قدم گردش سند: چهرهٔ کسی که آن را برد با نشان کارش، جملهٔ روشن «تأیید کرد / رد کرد / فرستاد»، مرحلهٔ تازه با رنگ خودش، روزهای ماندن در مرحلهٔ قبل و علت رد */
+  const CHT_EV = [[/^رد/, 'رد کرد', 'برگشت خورد', 'x'], [/^ت[اأ]یید|نهایی/, 'تأیید کرد', 'تأیید شد', 'check'], [/پرداخت/, 'پرداخت را ثبت کرد', 'پرداخت ثبت شد', 'wallet'], [/اصلاح/, 'برای اصلاح برگرداند', 'برای اصلاح برگشت', 'arrow-u-up-right'], [/بررسی|ارسال/, 'برای بررسی فرستاد', 'به بررسی رفت', 'paper-plane-tilt'], [/./, 'به مرحلهٔ بعد برد', 'به مرحلهٔ بعد رفت', 'arrow-left']];
+  function chtEvHtml(x, pv, last, R){
+    const e = x.e, V = CHT_EV.find(v => v[0].test(e.to)), d = pv ? Math.round((x.t - pv.t) / 864e5) : 0, me = e.by && nameKey(e.by) === nameKey(activeUserName()), why = /^رد/.test(e.to) ? (R.find(r => Math.abs(chtEvDay(r.d) - x.t) < 1728e5) || {}).why : '';
+    return '<div class="cht-e cht-gd dqt-' + (V[3] === 'check' ? 'g' : dqgTone(e.to) || 'i') + (last ? ' gd-l' : '') + '" data-mid="' + esc(x.k) + '"><span class="gd-a">' + (e.by ? chtAva(e.by, 's') : '') + '<i>' + icon(V[3]) + '</i></span><span class="gd-t"><span>' + (e.by ? '<b>' + esc(me ? 'شما' : cmShortName(e.by)) + '</b> ' + (me ? V[1].replace(/د$/, 'دید') : V[1]) : V[2]) + '</span>'
+      + '<small>' + [new Date(x.t).getHours() || new Date(x.t).getMinutes() ? esc(clockOf(new Date(x.t).toISOString()) || '') : '', d > 0 ? 'پس از ' + toFa(d) + ' روز' : ''].filter(Boolean).join('، ') + '</small>' + (why ? '<em>' + esc(toFa(why)) + '</em>' : '') + '</span><span class="gd-s">' + esc(toFa(e.to)) + '</span></div>'; }
   function chtMsgsHtml(){
     const p = CHT.to, itm = isItm(p), room = isRoom(p), A = cmConvMsgs(p), cut = Math.max(0, A.length - CHT.lim), L = A.slice(cut), Q = CHQ.L.filter(q => q.to === p), t0 = L.length ? msgT(L[0]) : 0;
-    const X = L.map(r => ({r, t: msgT(r)})).concat(itm ? chtFlow(p).filter(e => !cut || e.t >= t0) : []).sort((a, b) => a.t - b.t);
+    const E = itm ? chtFlow(p).sort((a, b) => a.t - b.t) : [], RJ = itm ? ckT(() => rjListOf(ckdRow(itmOf(p).k, itmOf(p).id)), []) || [] : [];
+    const X = L.map(r => ({r, t: msgT(r)})).concat(E.filter(e => !cut || e.t >= t0)).sort((a, b) => a.t - b.t);
     if(!X.length && !Q.length) return '<div class="cht-0">' + (itm ? chtTile(...chtDk(itmOf(p).k), 'q xl') : chtFace({p, kind: chtKind(p)}, 'xl')) + '<b>' + esc(toFa(chtName(p))) + '</b><p>' + (itm ? 'هر چه این‌جا بنویسید زیر خود ' + esc(UM_KL(itmOf(p).k)) + ' هم می‌ماند و مسئولش خبردار می‌شود.' : 'هنوز پیامی نیست. اولین پیام را بنویسید.') + '</p></div>';
     let day = '', pv = null, out = cut ? '<button type="button" class="cht-old" data-chtold="1">' + toFa(Math.min(80, cut)) + ' پیام قدیمی‌تر</button>' : '';
     const seen = itm || room, last = L.slice().reverse().find(r => !/^⟦ev:/.test(chtMsg(r))), gn = x => x && x.r && !itm && chtGone(x.r);
     X.forEach((x, i) => {
       const d = chatDayOf(new Date(x.t).toISOString()); if(d !== day){ out += (day ? '</div>' : '') + '<div class="cht-dg" data-dg="' + esc(d) + '">'; day = d; pv = null; out += '<div class="cht-dy" data-dy="' + esc(d) + '"><span>' + esc(chatDayLabel(new Date(x.t).toISOString())) + '</span></div>'; }
-      if(x.ev){ out += '<div class="cht-e fl" data-mid="' + esc(x.k) + '"><span>' + x.h + '</span></div>'; pv = null; return; }
+      if(x.ev){ const j = E.indexOf(x); out += chtEvHtml(x, E[j - 1], j === E.length - 1, RJ); pv = null; return; }
       const id = String(pick(x.r,N.id)), ev = /^⟦ev:/.test(chtMsg(x.r)), same = (a, b) => a && b && !a.ev && !b.ev && !/^⟦ev:/.test(chtMsg(b.r)) && nameKey(pick(a.r,N.from)) === nameKey(pick(b.r,N.from)) && Math.abs(a.t - b.t) < 6e5 && chatDayOf(new Date(b.t).toISOString()) === day;
       if(CHT.nf && CHT.nf.id === id){ out += '<div class="cht-nw" data-nw="1x"><span>' + toFa(CHT.nf.n) + ' پیام تازه</span></div>'; pv = null; }
       if(gn(x)){ const k = same(X[i - 1], x) && gn(X[i - 1]); if(!k){ const G = [x.r]; for(let j = i + 1; gn(X[j]) && same(X[j - 1], X[j]); j++) G.push(X[j].r); out += chtGoneHtml(G); } pv = null; return; }
@@ -277,15 +284,16 @@
     if(row) row.classList.add('mu-on'); return p;
   }
 
-  /* ---- انتخاب مخاطب: گفت‌وگوی تازه و فرستادن پیام به دیگری ---- */
+  /* ---- انتخاب مخاطب: گفت‌وگوی تازه و فرستادن پیام به دیگری. sel: [نام‌ها] = انتخاب چندنفره، go با فهرست نهایی صدا زده می‌شود ---- */
   let chtPk = null;
   function chtPickX(){ chtPk = null; const b = chtEl('chtPk'); if(!b.hidden) b.hidden = true; }
-  function chtPick(o){ chtPk = Object.assign({q: ''}, o); const b = chtEl('chtPk'); b.hidden = false; uiPaint(b, '<div class="bx"><header><b>' + o.t + '</b>' + chtIb('data-chtpkx="1"', 'بستن', 'x') + '</header>' + (o.s ? '<p>' + esc(o.s) + '</p>' : '') + '<label class="cht-q">' + icon('magnifying-glass') + '<input type="search" id="chtPkQ" placeholder="نام یا سمت" autocomplete="off"></label><div class="ls" id="chtPkL"></div></div>'); chtPickPaint(); chtRun1(b.firstElementChild, [{transform: 'translateY(18px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 260}); if(matchMedia('(hover:hover)').matches) chtEl('chtPkQ').focus(); }
+  function chtPick(o){ chtPk = Object.assign({q: ''}, o); const b = chtEl('chtPk'); b.hidden = false; uiPaint(b, '<div class="bx"><header><b>' + o.t + '</b>' + chtIb('data-chtpkx="1"', 'بستن', 'x') + '</header>' + (o.s ? '<p>' + esc(o.s) + '</p>' : '') + '<label class="cht-q">' + icon('magnifying-glass') + '<input type="search" id="chtPkQ" placeholder="نام یا سمت" autocomplete="off"></label><div class="ls" id="chtPkL"></div>' + (o.sel ? '<div class="ok"><button type="button" class="bt p" data-chtpkok="1"></button></div>' : '') + '</div>'); chtPickPaint(); chtRun1(b.firstElementChild, [{transform: 'translateY(18px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 260}); if(matchMedia('(hover:hover)').matches) chtEl('chtPkQ').focus(); }
   /* برگهٔ کوچک روی پنجره: «چه کسانی دیدند» و «حذف» */
   function chtSheet(t, s, html, cls){ chtPk = null; chtPopX(); const b = chtEl('chtPk'); b.hidden = false; b.innerHTML = '<div class="bx ' + (cls || '') + '"><header><b>' + t + '</b>' + chtIb('data-chtpkx="1"', 'بستن', 'x') + '</header>' + (s ? '<p>' + esc(toFa(s)) + '</p>' : '') + '<div class="ls">' + html + '</div></div>'; chtRun1(b.firstElementChild, [{transform: 'translateY(18px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 260}); }
   function chtPickPaint(){
-    const q = normName(chtPk.q), ok = (t, s) => !q || normName(t + ' ' + (s || '')).includes(q), C = chtPk.conv ? cmConvs().filter(c => c.kind !== 'dm' && ok(chtName(c.p))).sort((a, b) => b.t - a.t) : [], P = chtPeople().filter(n => ok(n, roleOf(n))), on = P.filter(n => (presOf(n) || {}).on), off = P.filter(n => !on.includes(n)), row = n => chtOne(n, roleOf(n) || '');
+    const q = normName(chtPk.q), ok = (t, s) => !q || normName(t + ' ' + (s || '')).includes(q), C = chtPk.conv ? cmConvs().filter(c => c.kind !== 'dm' && ok(chtName(c.p))).sort((a, b) => b.t - a.t) : [], P = chtPeople().filter(n => ok(n, roleOf(n))), on = P.filter(n => (presOf(n) || {}).on), off = P.filter(n => !on.includes(n)), row = n => { const h = chtOne(n, roleOf(n) || ''), s = chtPk.sel && chtPk.sel.some(x => nameKey(x) === nameKey(n)); return chtPk.sel ? h.replace('class="cht-li"', 'class="cht-li pk' + (s ? ' sl' : '') + '" aria-pressed="' + s + '"').replace(/<\/button>$/, CHT_CK + '</button>') : h; };
     uiPaint(chtEl('chtPkL'), (chtPk.grp && !q && can('chat.group') ? '<button type="button" class="cht-li gr" data-grpnew="1">' + chtTile('users-three', 'teal') + '<span class="cht-tx"><span><b>گروه تازه</b></span><span><small>چند نفر، یک تیم یا یک شرکت</small></span></span></button>' : '') + (C.length ? '<h6>گروه‌ها و سندها</h6>' + C.slice(0, 12).map(chtLi).join('') : '') + (on.length ? '<h6>آنلاین</h6>' + on.map(row).join('') : '') + (off.length ? '<h6>' + (on.length ? 'بقیهٔ افراد' : 'افراد') + '</h6>' + off.map(row).join('') : '') || '<p class="cht-no">کسی با این نام نیست.</p>');
+    const ok1 = chtEl('chtPk').querySelector('[data-chtpkok]'); if(ok1) ok1.textContent = chtPk.sel.length ? 'تأیید، ' + toFa(chtPk.sel.length) + ' نفر' : 'بدون رونوشت';
   }
 
   /* ---- کلیک‌ها ---- */
@@ -294,8 +302,9 @@
     const q = s => e.target.closest(s), pop = q('#chtPop'); let b;
     if((b = q('[data-chtmu]'))){ const on = b.classList.contains('mu-on'); chtPopX(); if(!on) chtMenu(b, b.dataset.chtmu); return; }
     if(pop && (b = q('button')) && !q('[data-keep]')) setTimeout(chtPopX, 0); else if(!pop && !q('[data-chtpop]')) chtPopX();
+    if(q('[data-chtpkok]') && chtPk){ const {go, sel} = chtPk; chtPickX(); go(sel); return; }
     if((b = q('[data-chtpkx]')) || e.target.id === 'chtPk'){ chtPickX(); return; }
-    if((b = q('[data-chtgo]'))){ const p = b.dataset.chtgo, mid = b.dataset.chtmid; if(q('#chtPk') && chtPk && chtPk.go){ const go = chtPk.go; chtPickX(); go(p); return; } if(!p) return; chtPickX(); if(p !== CHT.to) chtTo(p); if(mid) setTimeout(() => chtFlash(mid), 60); return; }
+    if((b = q('[data-chtgo]'))){ const p = b.dataset.chtgo, mid = b.dataset.chtmid; if(q('#chtPk') && chtPk && chtPk.sel){ const k = nameKey(p), S = chtPk.sel; chtPk.sel = S.some(x => nameKey(x) === k) ? S.filter(x => nameKey(x) !== k) : S.concat(p); chtPickPaint(); return; } if(q('#chtPk') && chtPk && chtPk.go){ const go = chtPk.go; chtPickX(); go(p); return; } if(!p) return; chtPickX(); if(p !== CHT.to) chtTo(p); if(mid) setTimeout(() => chtFlash(mid), 60); return; }
     if(q('[data-chtback]')){ if(hmbMob() && window.navDepth() > 1) history.back(); else chtTo(''); return; }
     if(q('[data-chtx]')){ chtShut(); return; }
     if((b = q('[data-chtsize]'))){ chtSize(b.dataset.chtsize); return; }

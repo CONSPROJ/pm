@@ -392,9 +392,9 @@
     const out = [];
     byName.forEach((skills, n) => {
       if(skills.size < 2) return;
-      out.push({name: n, skills: Array.from(skills).sort((a,b) => a.localeCompare(b,'fa'))});
+      out.push({name: n, skills: Array.from(skills).sort(faAz)});
     });
-    return out.sort((a,b) => a.name.localeCompare(b.name,'fa'));
+    return out.sort((a,b) => faAz(a.name, b.name));
   }
 
   /* فهرست تصمیم‌های ثبت‌شده، قابل ویرایش */
@@ -710,7 +710,7 @@
     skillClashes().forEach(x => x.skills.forEach(sk => {
       if(isSplit(x.name, sk)) out.add(x.name + ' — ' + sk);
     }));
-    return Array.from(out).sort((a, b) => a.localeCompare(b, 'fa'));
+    return Array.from(out).sort(faAz);
   }
   function ensureMatchList(){
     let dl = document.getElementById('mtNameList');

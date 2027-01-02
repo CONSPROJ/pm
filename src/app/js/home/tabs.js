@@ -3,7 +3,7 @@
      قاب‌های «پروژه» و «کارگاه» را هر کس در «الگوی خانه ← نمودارها» روشن یا خاموش می‌کند (dashOffSet) و ادمین پیش‌فرض همه را می‌گذارد. */
   const HMT_T = {kart: ['کارهای من', 'kanban'], site: ['کارگاه امروز', 'hard-hat'], band: ['پروژه', 'chart-line-up'], team: ['تیم', 'users-three']};
   /* tab: زبانهٔ باز · frc: زبانه‌ای که از بیرون خانه باز شده، حتی اگر در چیدمان این فرد نیست · miss: فقط کسانی که امروز گزارش نداده‌اند · ctx: آمار همین دور ساختن خانه */
-  const hmt = {tab: '', miss: false, frc: '', ctx: {}};
+  const hmt = {tab: '', miss: false, frc: '', ctx: {}, sec: {}, part: false};
   const hmtSf = (f, z) => { try{ const v = f(); return v == null ? z : v; }catch(e){ return z; } };
   const HMT_OK = {kart: () => true, site: () => hmSite() && (hmG.site() || hmCan('write.daily')), band: () => hmG.tasks() || hmG.fin() || hmG.docs(), team: () => hmtTeam().length > 0};
   const hmtTabs = LO => { const T = LO.filter(k => HMT_T[k] && hmtSf(HMT_OK[k], false)); if(hmt.frc && hmt.frc === hmt.tab && T.indexOf(hmt.frc) === -1) T.push(hmt.frc); return T.length ? T : ['kart']; };
@@ -148,12 +148,21 @@
   /* ---- ساختن و کلیک ---- */
   const hmtGrid = (a, b, c) => a && b ? '<div class="hmt-g' + (c ? ' ' + c : '') + '"><div>' + a + '</div><div>' + b + '</div><div class="hdb-tt" hidden></div></div>' : a || b ? '<div class="hmt-g one"><div>' + a + b + '</div><div class="hdb-tt" hidden></div></div>' : '';
   const HMT_B = {kart: () => hmbHtml(), site: hmtSite, band: hmtProj, team: hmtTeamHtml};
+  /* گوشی: وقتی خانه خودکار تازه می‌شود (hmt.part) بخش اول همان لحظه ساخته می‌شود و بخش‌های پایین‌تر یکی‌یکی بعد از آن،
+     تا ساختن همهٔ خانه یک‌جا انگشت کاربر را معطل نکند. sec: آخرین شکل هر بخش، که تا رسیدن نوبتش سر جایش می‌ماند. */
+  const hmtSecH = (b, h, x) => '<section class="hmt-sc" data-hmtk="' + b + '"><h2>' + icon(HMT_T[b][1]) + HMT_T[b][0] + '<span class="hmt-tl">' + (x || '') + '</span></h2>' + h + '</section>';
+  const hmtSec = b => { const h = (b === 'band' ? hmtSf(hmtDuo, '') : '') + (hmtSf(HMT_B[b], '') || ''); return hmt.sec[b] = h ? hmtSecH(b, h, hmtSf(HMT_X[b], '')) : ''; };
+  let hmtMoT = 0;
+  function hmtMore(L){ clearTimeout(hmtMoT); if(!L.length) return; hmtMoT = setTimeout(() => { const b = L[0], l = document.querySelector('#homeView .hmt-sc[data-hmtk="' + b + '"]'), old = hmt.sec[b], h = hmtSec(b);
+    if(h !== old && !(l && h && uiSwap(l, h))) return hmtPaint(); hmtMore(L.slice(1)); }, 120); }
   /* X: بلوک‌های دیگر چیدمان (شرکت من، فضای تیم، میز طراحی…) به ترتیب انتخابی؛ همراه «کارهای من»، پیش یا پس از تخته */
   function hmtHtml(LO, X){
     const T = hmtTabs(LO); if(T.indexOf(hmt.tab) === -1) hmt.tab = T[0]; const k = hmt.tab, home = T.indexOf('kart') === -1 ? T[0] : 'kart', at = LO.indexOf(home), ex = (f) => k !== home ? '' : LO.filter((b, i) => !HMT_T[b] && f(i)).map(b => X[b] ? hmtSf(X[b], '') : '').join('');
     /* گوشی: بی‌زبانه؛ همهٔ بخش‌ها به ترتیب چیدمان زیر هم، تخته و نمودارها هر کدام یک ردیف کشیدنی */
-    if(hmbMob()) return '<div class="hmt ph1">' + hmtTop() + LO.concat(T.filter(b => LO.indexOf(b) === -1)).map(b => { if(!HMT_T[b]) return X[b] ? hmtSf(X[b], '') : ''; if(T.indexOf(b) === -1) return ''; const h = (b === 'band' ? hmtSf(hmtDuo, '') : '') + (hmtSf(HMT_B[b], '') || '');
-      return h ? '<section class="hmt-sc" data-hmtk="' + b + '"><h2>' + icon(HMT_T[b][1]) + HMT_T[b][0] + '<span class="hmt-tl">' + hmtSf(HMT_X[b], '') + '</span></h2>' + h + '</section>' : ''; }).join('') + '</div>';
+    if(hmbMob()){ const P = hmt.part, Q = []; hmt.part = false;
+      const r = '<div class="hmt ph1">' + hmtTop() + LO.concat(T.filter(b => LO.indexOf(b) === -1)).map(b => { if(!HMT_T[b]) return X[b] ? hmtSf(X[b], '') : ''; if(T.indexOf(b) === -1) return '';
+        if(P && Q.push(b) > 1) return hmt.sec[b] || hmtSecH(b, hmSkel(3)); return hmtSec(b); }).join('') + '</div>';
+      hmtMore(P ? Q.slice(1) : []); return r; }
     return '<div class="hmt">' + hmtTop() + hmtNav(k, T) + '<div class="hmt-bd" data-hmtk="' + k + '">' + ex(i => i < at) + (hmtSf(HMT_B[k], '') || '') + ex(i => i > at) + '</div></div>'; }
   const hmtTo = k => { const x = document.querySelector('#homeView .hmt-sc[data-hmtk="' + k + '"]'); if(x) scrollTo({top: Math.max(0, x.getBoundingClientRect().top + scrollY - 76), behavior: 'smooth'}); return !!x; };
   /* فقط همین صفحه با همان آمار؛ mo: حرکت ورود زبانهٔ تازه */

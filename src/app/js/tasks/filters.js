@@ -322,8 +322,9 @@
   let tasksLoaded = false;
 
   // موارد اداری به شکل فعالیت، برای مسئولان اداری
-  function adminAsTasks(A){
-    if(!A) return [];
+  const adminAsTasks1 = tickMemo(A => adminAsTasks0(A));
+  function adminAsTasks(A){ return A ? adminAsTasks1(A).slice() : []; }
+  function adminAsTasks0(A){
     const out = [];
     const mk = (title, owner, side, start, due, status, pos, kind, id, extra) => {
       if(!owner) return;

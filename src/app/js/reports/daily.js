@@ -69,7 +69,7 @@
           else if(x) flat.push(x);
         });
         const list = Array.from(new Set(flat))
-          .sort(d.sort || ((a,b) => a.localeCompare(b,'fa')));
+          .sort(d.sort || (faAz));
         selVals(sel).forEach(c => { if(!list.includes(c)) list.push(c); });
         flat.forEach(v => N.set(v, (N.get(v) || 0) + 1));
         sel.innerHTML = '<option value="">همه</option>'
@@ -233,7 +233,7 @@
       a.minutes.map(r => ({k:'minute', r})), a.letters.map(r => ({k:'letter', r})));
     const fill = (id, vals) => {
       const el = document.getElementById(id), cur = el.value;
-      const list = Array.from(new Set(vals.filter(Boolean))).sort((x,y) => x.localeCompare(y,'fa'));
+      const list = Array.from(new Set(vals.filter(Boolean))).sort((x,y) => faAz(x, y));
       if(cur && list.indexOf(cur) === -1) list.push(cur);
       el.innerHTML = '<option value="">همه</option>'
         + list.map(v => '<option value="'+esc(v)+'"'+(v === cur ? ' selected' : '')+'>'+esc(v)+'</option>').join('');

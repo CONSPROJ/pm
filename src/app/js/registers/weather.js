@@ -47,13 +47,13 @@
         return o;
       }catch(e){ return c || null; } finally { setTimeout(() => { wxBusy = null; }, 0); } })();
     return wxBusy; }
-  /* هشدار کارگاهی از روی پیش‌بینی: «پدیده؛ کار لازم» */
+  /* هشدار کوتاه از روی پیش‌بینی؛ فقط نام پدیده، بی‌متن راهنما */
   function wxWarn(d, i){ const w = [], mx = d.temperature_2m_max[i], mn = d.temperature_2m_min[i], pr = d.precipitation_sum[i] || 0, pp = (d.precipitation_probability_max || [])[i] || 0, wd = d.wind_speed_10m_max[i] || 0;
-    if(mn <= 0) w.push('یخبندان؛ بتن‌ریزی فقط با تمهیدات هوای سرد');
-    else if(mn <= 5) w.push('هوای سرد؛ بتن تازه را بپوشانید');
-    if(mx >= 38) w.push('گرمای شدید؛ بتن‌ریزی در ساعات خنک صبح');
-    if(pr >= 2 || pp >= 60) w.push('احتمال بارندگی؛ بتن‌ریزی را جابه‌جا کنید');
-    if(wd >= 40) w.push('باد شدید؛ کار با جرثقیل و در ارتفاع متوقف شود');
+    if(mn <= 0) w.push('یخبندان');
+    else if(mn <= 5) w.push('هوای سرد');
+    if(mx >= 38) w.push('گرمای شدید');
+    if(pr >= 2 || pp >= 60) w.push('احتمال بارندگی');
+    if(wd >= 40) w.push('باد شدید');
     return w; }
   const wxT = n => '<span class="wxn" dir="ltr">' + toFa(n) + '°</span>';
   window.wxGet = wxGet;

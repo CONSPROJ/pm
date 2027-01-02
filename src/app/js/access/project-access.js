@@ -1,7 +1,7 @@
   /* تیم‌های بیرونی پروژه (طراح، مشاور، پیمانکار، کارفرما، مالک) برای انتخاب در فرم‌ها */
   window.coParties = () => { const S = new Map(); try{ (window.pjPartyPeople ? pjPartyPeople() : []).forEach(o => { if(o && o.n) S.set(coNk(o.n), o.n); }); }catch(e){}
     try{ ctrContacts.forEach(c => { if(c && c.name && ['cons', 'emp', 'own', 'ctr'].indexOf(c.t) !== -1) S.set(coNk(c.name), c.name); }); }catch(e){}
-    return Array.from(S.values()).sort((a, b) => a.localeCompare(b, 'fa')); };
+    return Array.from(S.values()).sort(faAz); };
   /* بستهٔ دادهٔ سرور برای کاربر تیمی: فقط سهم خودش (اسناد، کارها)؛ گزارش‌های روزانهٔ کارگاه به او نمی‌رسد */
   window.coScopeBundle = b => {
     const co = coScopeMe(); if(!co || !b || b.__co === co) return b;

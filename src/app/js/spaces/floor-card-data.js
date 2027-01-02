@@ -27,7 +27,7 @@
     const tx = {ok: 'تأییدشده', ext: 'نزد مشاور', info: 'در بررسی', bad: 'اصلاح لازم دارد'};
     return rows.filter(r => ckT(() => dsFloorKeys(r), []).some(q => q === fk || q === 'ALL')).map(r => { const R = ckT(() => dsRevsOf(r), []), c = dsCls(r), H = dsHolderNow(r); let F = []; ckT(() => { for(let i = R.length - 1; i >= 0 && !F.length; i--) F = attachList(dsRevFiles(r, R, i)); });
       return {id: String(pick(r, AD.id) || ''), t: String(pick(r, AD.dTitle) || 'نقشه'), no: String(pick(r, AD.dNo) || ''), g: String(pick(r, AD.dDisc) || 'سایر'), rev: R.length ? R[R.length - 1].rev : pick(r, AD.dRev) || '0', c, st: H && H.days != null && c !== 'ok' ? 'نزد ' + H.txt + '، ' + toFa(H.days) + ' روز' : tx[c], all: ckT(() => dsFloorKeys(r).includes('ALL'), false), F}; })
-      .sort((a, b) => a.all - b.all || a.g.localeCompare(b.g, 'fa') || a.no.localeCompare(b.no, 'en', {numeric: true}));
+      .sort((a, b) => a.all - b.all || faAz(a.g, b.g) || a.no.localeCompare(b.no, 'en', {numeric: true}));
   }
 
   /* نیروی یک طبقه یا یک محل در روزهای خوانده‌شده؛ now آخرین روزی است که گزارش دارد */

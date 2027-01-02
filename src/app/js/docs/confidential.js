@@ -24,7 +24,7 @@
     const [kind, id] = b.dataset.scd.split(':'), r = rowMap.get(id, kind); if(!r) return;
     const key = scdKey(kind, r), s = SCD.get(key), own = new Set(scdOwn(r).map(nameKey)), pre = new Set((s ? s.see || [] : kind === 'minute' ? mnAttOf(r) : []).map(nameKey));
     /* انتخاب فقط از کسانی که خود این نوع سند را می‌بینند؛ محرمانه کردن دسترسی تازه نمی‌دهد */
-    const P = accPeople().filter(n => own.has(nameKey(n)) || canUser(n, 'doc.' + kind)).map(n => { const o = own.has(nameKey(n)), a = !o && canUser(n, 'doc.secret'); return {n, o, a, on: o || a || pre.has(nameKey(n))}; }).sort((x, y) => y.on - x.on || x.n.localeCompare(y.n, 'fa'));
+    const P = accPeople().filter(n => own.has(nameKey(n)) || canUser(n, 'doc.' + kind)).map(n => { const o = own.has(nameKey(n)), a = !o && canUser(n, 'doc.secret'); return {n, o, a, on: o || a || pre.has(nameKey(n))}; }).sort((x, y) => y.on - x.on || faAz(x.n, y.n));
     const srv = await colProbe('rpc/pm_secret_ok');
     const m = fxModal('scdM', s ? 'سند محرمانه' : 'محرمانه کردن سند', 'فقط کسانی که انتخاب می‌کنید این سند، فایل‌ها و نظرهایش را می‌بینند', '<div class="dsh-m">' + (srv ? '' : '<p class="scd-w">فعلاً سند فقط در صفحه‌های برنامه پنهان می‌شود. برای محافظت روی سرور، فایل confidential_docs.sql باید یک بار اجرا شود.</p>')
       + '<div class="scd-l">' + P.map(x => '<label class="dsh-o' + (x.o || x.a ? ' isr' : '') + '"><input type="checkbox" value="' + esc(x.n) + '"' + (x.on ? ' checked' : '') + (x.o || x.a ? ' disabled' : '') + '><span><b>' + esc(x.n) + '</b><small>' + (x.o ? 'مسئول یا بررسی‌کنندهٔ همین سند' : x.a ? 'اجازهٔ «دیدن اسناد محرمانه» دارد' : esc(roleOf(x.n) || '')) + '</small></span></label>').join('') + '</div><small>کسی که این‌جا نیست، به این نوع سند دسترسی ندارد.</small>'

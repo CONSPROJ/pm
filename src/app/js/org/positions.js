@@ -202,7 +202,7 @@
         + (x.up ? '<small>زیر نظر ' + esc(x.up) + '</small>' : '<small>رأس ' + (G.some(y => y.up === x.n) ? 'واحد' : 'تیم') + '</small>') + '</span>'
         + '<span class="tms-ph">' + (H.length ? H.slice(0, 3).map(n => '<i title="' + esc(n) + '">' + avatarHtml(n, 'xs', true) + '</i>').join('') + (H.length > 3 ? '<u>+' + toFa(H.length - 3) + '</u>' : '') : '<em>خالی</em>') + '</span></button>'; };
     const editor = x => { const H = holders(x.n), def = !!x.def, lv = tmLvOf(x);
-      const others = P.filter(n => ogRoleOf(n) !== x.n).sort((a, b) => a.localeCompare(b, 'fa'));
+      const others = P.filter(n => ogRoleOf(n) !== x.n).sort(faAz);
       const sideOf = n => { try{ const co = window.extPartyOf ? window.extPartyOf(n) : ''; return co ? window.coTypeOf(co) : 'pm'; }catch(e){ return 'pm'; } };
       const mine = others.filter(n => sideOf(n) === side), rest = others.filter(n => sideOf(n) !== side);
       return '<div class="tms-ed" data-tmform="' + esc(x.n) + '">'
@@ -238,7 +238,7 @@
           : '<p class="tms-e2">هنوز کسی در سامانه به تیمی از این نوع وصل نشده. در «پرسنل و تیم‌ها» تیم هر نفر را انتخاب کنید.</p>')
         /* سازمان هر طرف از پرونده‌اش: نماینده و مسئولان (حتی اگر کاربر سامانه نباشند) */
         + (function(){ let F = []; try{ F = Array.from(ctrContacts.values()).filter(c => c && c.name && (side === 'ctr' ? (!c.t || c.t === 'ctr' || c.t === 'sup') : c.t === side) && !ctrIsHidden(c.name)); }catch(e){}
-            const withR = F.map(c => ({c, R: (function(){ try{ return ctrRepsOf(c).filter(x => x.n); }catch(e){ return []; } })()})).sort((a, b) => b.R.length - a.R.length || a.c.name.localeCompare(b.c.name, 'fa'));
+            const withR = F.map(c => ({c, R: (function(){ try{ return ctrRepsOf(c).filter(x => x.n); }catch(e){ return []; } })()})).sort((a, b) => b.R.length - a.R.length || faAz(a.c.name, b.c.name));
             if(!withR.length) return '';
             const nNo = withR.filter(o => !o.R.length).length;
             return '<div class="tms-org"><div class="tms-orgh"><b>سازمان هر ' + (side === 'ctr' ? 'پیمانکار' : 'طرف') + ' (از پرونده)</b><small>' + toFa(withR.length) + ' پرونده' + (nNo ? ' · ' + toFa(nNo) + ' بی‌نماینده' : '') + '</small></div><div class="tms-ol">'

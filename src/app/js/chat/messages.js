@@ -126,7 +126,7 @@
   function chtPeople(){
     const mk = chatKey(activeUserName()), seen = new Set([mk]), out = [];
     listNames().slice().sort((a, b) => (nameKey(b) === chatKey(b)) - (nameKey(a) === chatKey(a)) || b.length - a.length).forEach(n => { const k = chatKey(n); if(!k || seen.has(k)) return; seen.add(k); out.push(n); });
-    return out.sort((a, b) => a.localeCompare(b, 'fa'));
+    return out.sort(faAz);
   }
   /* همهٔ گفت‌وگوهای من: آخرین پیام، شمار تازه‌ها و اشاره‌ها، و این که منتظر پاسخ من است یا نه */
   let chtCv = {t: 0, L: []};

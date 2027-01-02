@@ -254,7 +254,7 @@
     const q = arcNorm(arc.q), L0 = arc.gen || [];
     const L = L0.filter(f => (!arc.gp || (f.p || '') === arc.gp) && (!arc.gt || f.ty === arc.gt) && (!q || arcNorm([f.t, f.ty, f.p, f.nt].join(' ')).indexOf(q) !== -1))
       .sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
-    const parties = Array.from(new Set(L0.map(f => f.p || '').filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
+    const parties = Array.from(new Set(L0.map(f => f.p || '').filter(Boolean))).sort(faAz);
     const me = activeUserName();
     return '<div class="arc-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-arcq placeholder="جست‌وجوی عنوان، طرف یا شرح…" value="' + esc(arc.q) + '"></label>'
       + '<select data-ui="flt" data-t="طرف" data-arcgp="1" data-nons="1"><option value="">همهٔ طرف‌ها</option>' + parties.map(p1 => '<option value="' + esc(p1) + '"' + (arc.gp === p1 ? ' selected' : '') + '>' + esc(p1) + '</option>').join('') + '</select>'
@@ -409,7 +409,7 @@
   function arcFormsHtml(){
     /* فرم‌ها از نو — کاشی هر فرم (نشان رنگی نوع فایل، عنوان، دسته، توضیح، ثبت‌کننده و تاریخ، دانلود و پیش‌نمایش)، صافی دسته‌ها با شمار */
     const q = arcNorm(arc.q), me = activeUserName();
-    const groups = Array.from(new Set(arc.forms.map(f => f.g || 'سایر'))).sort((a, b) => a.localeCompare(b, 'fa'));
+    const groups = Array.from(new Set(arc.forms.map(f => f.g || 'سایر'))).sort(faAz);
     const L = arc.forms.filter(f => (!arc.fg || (f.g || 'سایر') === arc.fg) && (!q || arcNorm([f.t, f.g, f.nt, f.by].join(' ')).indexOf(q) !== -1));
     const ext = a => String(a && a.ext || '').toLowerCase(), kOf = a => /dwg|dxf/.test(ext(a)) ? 'cad' : ATT_KIND(ext(a));
     const EYE = icon('eye');

@@ -246,7 +246,7 @@
         const B = UF_BT.map(([ref, cls, mk1], i) => { const need = [S.fl.length, so && so.L.length > 1, !S.sec && vw && (vw.V.length || vw.G || vw.stats != null)][i]; let b = S.bar[ref] && S.bar[ref].isConnected ? S.bar[ref] : S.bar.querySelector(':scope > .' + cls);
           if(!need){ if(b){ if(b.__tk) b.__tk.remove(); b.remove(); } S.bar[ref] = null; return null; }
           if(!b) b = mk1(); b.__bar = S.bar; b.__uf = S; S.bar[ref] = b; if(!inUt(b) && (at ? at.nextElementSibling !== b : S.bar.firstElementChild !== b)){ if(at) at.after(b); else S.bar.prepend(b); } at = b; return b; }), b = B[0];
-        if(B[1]){ const t = ulSortNm(so), x = B[1].querySelector('.ut-t'), tt = 'ترتیب: ' + t + (so.d ? '، ' + so.dt[so.d === 'asc' ? 0 : 1] : ''); if(x.textContent !== t) x.textContent = t; if(B[1].title !== tt){ B[1].title = tt; B[1].setAttribute('aria-label', tt); } }
+        if(B[1]){ const t = ulSortNm(so), x = B[1].querySelector('.ut-t'), tt = 'ترتیب: ' + t + (so.d ? '، ' + so.dt[so.d === 'asc' ? 0 : 1] : ''); if(x.textContent !== t){ x.textContent = t; const g = B[1].closest('.ut'); if(g) utInd(g); } if(B[1].title !== tt){ B[1].title = tt; B[1].setAttribute('aria-label', tt); } }
         /* نشانه‌های فیلتر فعال بعد از خود گروه می‌نشینند */
         if(at && inUt(at)) at = at.parentElement;
         if(S.stats){ const s = S.stats, on = stGet(s); if(s.hidden === on) s.hidden = !on;

@@ -50,7 +50,14 @@ export function yesterdayShamsi(){
 }
 /* خواندن تاریخ واردشده در هر شکلی: ۱۴۰۵/۸/۳، 1405-08-03، ۱۴۰۵.۸.۳، 14050803، ۳/۸/۱۴۰۵ (روز اول)، ٠٣/٠٨/١٤٠٥ (عربی)،
    ۰۵/۰۸/۰۳ (سال دورقمی) و میلادی 2026-10-25 (به شمسی)؛ روز نامعتبر (مثلاً ۳۱ مهر) رد می‌شود */
+/* سرعت: هر نوشتهٔ تاریخ یک بار خوانده می‌شود؛ فهرست‌ها و نمودارها هزاران بار همان تاریخ‌ها را می‌پرسند */
+const ND_C = new Map();
 export function normDate(v){
+  if(v == null || v === '') return null;
+  const k = typeof v === 'string' ? v : String(v), c = ND_C.get(k); if(c !== undefined) return c;
+  const r = normDate0(k); if(ND_C.size > 20000) ND_C.clear(); ND_C.set(k, r); return r;
+}
+function normDate0(v){
   let t = toEn(String(v == null ? '' : v)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
   if(!t) return null;
   if(/^\d{8}$/.test(t)) t = t.slice(0, 4) + '/' + t.slice(4, 6) + '/' + t.slice(6);

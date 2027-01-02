@@ -58,7 +58,7 @@
       return el ? Array.from(el.options).map(o => o.value).filter(Boolean) : [];
     };
     const all = Array.from(new Set(pull('engineerList').concat(pull('contractorList'))))
-      .sort((a,b) => a.localeCompare(b,'fa'));
+      .sort(faAz);
     dl.innerHTML = all.map(v => '<option value="'+esc(v)+'"></option>').join('');
   }
   window.buildOwnerList = buildOwnerList;
@@ -267,7 +267,7 @@
     const sig = (function(){ try{ return (window.__pjScoped && window.__pjScoped()) ? (localStorage.getItem('siteLogM.project.v1') || '') + ':' + (window.__pjMemN ? window.__pjMemN() : 0) : ''; }catch(e){ return ''; } })();
     if(APN_C && APN_C.n === n0 && APN_C.f === f0 && APN_C.l === l0 && APN_C.s === sig) return APN_C.v.slice();
     const names = dl ? Array.from(dl.options).map(o => o.value).filter(Boolean) : [];
-    const v = Array.from(new Set(names)).filter(okF).sort((a,b) => a.localeCompare(b,'fa')); APN_C = {n: n0, f: f0, l: l0, s: sig, v}; return v.slice();
+    const v = Array.from(new Set(names)).filter(okF).sort(faAz); APN_C = {n: n0, f: f0, l: l0, s: sig, v}; return v.slice();
   }
 
   /* لیست کشویی افراد: عکس و نام کنار هم، با جست‌وجو */
@@ -593,7 +593,7 @@
     people.filter(isEmp).forEach(n => add('کارفرما', n));
     add('کارفرما', 'کارفرما');
     vals('contractorList').concat(vals('contractPartyList'))
-      .filter(n => !/امانی/.test(n) && !/مشاور|طراح/.test(n)).sort((a, b) => a.localeCompare(b, 'fa'))
+      .filter(n => !/امانی/.test(n) && !/مشاور|طراح/.test(n)).sort(faAz)
       .forEach(n => add('پیمانکاران', n));
     all.filter(x => x.kind === 'design').map(x => pick(x.row, AD.dParty)).concat(vals('contractPartyList').filter(n => /مشاور|طراح/.test(n)))
       .forEach(n => add('مشاوران و طراحان', n));

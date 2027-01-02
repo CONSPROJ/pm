@@ -365,7 +365,9 @@
     if(!txt || txt.length > 6e6) return; const k = ofcKey(dk); if(!k) return;
     const now = Date.now(), l = OFC.last.get(k); if(l && now - l < 120000) return; OFC.last.set(k, now);
     if(OFC.last.size > 600) OFC.last.delete(OFC.last.keys().next().value);
-    ofcIdle(async () => { const db = await ofcDb(); if(!db) return; try{ db.transaction('r', 'readwrite').objectStore('r').put({t: now, v: txt}, k); }catch(e){} });
+    /* نوشتن پاسخ بزرگ گوشی را لحظه‌ای نگه می‌دارد؛ بعد از آرام شدن صفحهٔ اول و یکی‌یکی نوشته می‌شود */
+    const go = () => ofcIdle(async () => { const db = await ofcDb(); if(!db) return; try{ db.transaction('r', 'readwrite').objectStore('r').put({t: now, v: txt}, k); }catch(e){} });
+    if(txt.length < 150000) return go(); OFC.big = Math.max(OFC.big || 0, now + (performance.now() < 20000 ? 9000 : 0)) + 700; setTimeout(go, OFC.big - now);
   }
   async function ofcGet(dk){
     const k = ofcKey(dk); if(!k) return null; const db = await ofcDb(); if(!db) return null;

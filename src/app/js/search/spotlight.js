@@ -612,8 +612,6 @@
       close();
       try{ await o.run(); }catch(e){}
     }
-    /* نمایه در وقت بیکاری بعد از بار شدن ساخته می‌شود تا اولین باز کردن جست‌وجو فوری باشد */
-    setTimeout(() => { (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { try{ buildIndex(false); }catch(e){} }, {timeout: 4000}); }, 4500);
     function open(q){
       mount();
       if(!ov.hidden) return;
@@ -645,8 +643,8 @@
       if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.key === 'ک')){ e.preventDefault(); if(ov && !ov.hidden) close(); else open(''); }
       else if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable){ e.preventDefault(); open(''); }
     });
-    /* نمایه در زمان بیکاری از پیش آماده می‌شود تا با زدن دکمه، جست‌وجو فوری باز شود */
-    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, {timeout: 4000}) : setTimeout(f, 300));
-    setTimeout(() => idle(() => { try{ if(typeof currentUser === 'undefined' || currentUser) buildIndex(false); }catch(e){} }), 9000);
+    /* روی رایانه نمایه در بیکاری آماده می‌شود تا جست‌وجو فوری باز شود؛ روی گوشی فقط با باز کردن جست‌وجو، چون ساختنش صفحه را چند لحظه نگه می‌داشت */
+    if(!document.documentElement.classList.contains('lowfx') && matchMedia('(hover:hover) and (min-width:1180px)').matches)
+      setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { try{ if(typeof currentUser === 'undefined' || currentUser) buildIndex(false); }catch(e){} }, {timeout: 20000}), 12000);
   })();
 

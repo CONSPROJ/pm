@@ -10,6 +10,11 @@
      دوباره می‌سنجیدند (دکمهٔ مدیریت، نشان‌ها، برچسب‌ها…). هر کار ثبت‌شده: بلافاصله بعد از کلیک، تغییر زبانه، بارگذاری
      دسترسی‌ها یا برگشت به برنامه اجرا می‌شود؛ و برای تغییرهای دیگر، با فاصلهٔ خودش. وقتی برنامه پنهان است هیچ‌کدام اجرا نمی‌شود. */
   const UIS = []; let uisQ = false, uisLast = 0;
+  /* مقایسهٔ الفبایی فارسی با یک سنجه‌گر ثابت (چند برابر سریع‌تر از ساختن هربارهٔ آن در localeCompare) */
+  const FA_COL = new Intl.Collator('fa');
+  function faAz(a, b){ return FA_COL.compare(a == null ? '' : a, b == null ? '' : b); }
+  /* نتیجهٔ یک محاسبهٔ سنگین فقط تا پایان همان کار (همان رسم) نگه داشته می‌شود؛ چند بخش یک صفحه یک بار حساب می‌کنند و هیچ عدد کهنه‌ای نمی‌ماند */
+  function tickMemo(fn){ let M = null; return function(a){ if(!M){ M = new Map(); setTimeout(() => { M = null; }, 0); } if(!M.has(a)) M.set(a, fn(a)); return M.get(a); }; }
   function uiSync(fn, ms, o){ UIS.push({fn, ms: Math.max(500, ms || 3000), at: Date.now(), lazy: !!(o && o.lazy)}); }  /* lazy: فقط با فاصلهٔ خودش، نه با هر کلیک */
   /* وسط اسکرول کارهای دوره‌ای اجرا نمی‌شوند (شمارش اسناد و نشان‌ها روی فهرست‌های بلند، فریم‌های اسکرول و نوار بالا را کند می‌کرد)؛ بعد از ایستادن اسکرول اجرا می‌شوند */
   let uisScrollAt = 0; window.addEventListener('scroll', () => { uisScrollAt = Date.now(); }, {passive: true, capture: true});

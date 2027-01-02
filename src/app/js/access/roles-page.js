@@ -99,7 +99,7 @@
     let names = []; try{ names = ogPositions().map(x => x.n).filter(Boolean); }catch(e){}
     accPeople().forEach(n => { const r = String(roleOf(n) || '').trim(); if(r && names.indexOf(r) === -1) names.push(r); });
     const cnt = {}; accPeople().forEach(n => { const r = String(roleOf(n) || '').trim(); if(r) cnt[r] = (cnt[r] || 0) + 1; });
-    names.sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, 'fa'));
+    names.sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || faAz(a, b));
     const q = accUi.q.trim(), R = accRoles(), ed = axCanEdit();
     const rows = names.filter(n => !q || pcHit(n, q)).map(n => { const x = acc.pos.get(n), def = accPosDefault(n), cur = x && x.r ? x.r : '';
       return '<div class="rla-pr"><span class="rla-rt"><b>' + esc(n) + '</b><small>' + (cnt[n] ? toFa(cnt[n]) + ' نفر' : 'بدون عضو') + '</small></span>'

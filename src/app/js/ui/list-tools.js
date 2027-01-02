@@ -66,15 +66,15 @@
   const ulSortNm = m => (m.L.find(x => x[0] === m.k) || m.L[0])[1];
   /* بار دوم روی همان معیار جهتش را برمی‌گرداند */
   const ulSortGo = (m, k) => m.set(k, m.d && k === m.k ? (m.d === 'asc' ? 'desc' : 'asc') : '');
-  const ulSortChips = m => '<section class="flt-s"><div class="flt-u"><u>ترتیب</u></div><div class="flt-c">' + m.L.map(([k, t]) => '<button type="button" role="menuitemradio" class="' + (k === m.k ? 'on' : '') + '" aria-checked="' + (k === m.k) + '" data-uos="' + esc(k) + '">' + esc(t) + (k === m.k && m.d ? icon(m.d === 'asc' ? 'arrow-up' : 'arrow-down') : '') + '</button>').join('') + '</div></section>';
+  const ulSortChips = (m, v) => '<section class="flt-s"><div class="flt-u"><u>ترتیب</u>' + (v && v.k && !v.base && ckT(isAdminUser, false) ? '<button type="button" class="flt-x" data-vdsave="' + esc(v.k) + '">ذخیره برای همه</button>' : '') + '</div><div class="flt-c">' + m.L.map(([k, t]) => '<button type="button" role="menuitemradio" class="' + (k === m.k ? 'on' : '') + '" aria-checked="' + (k === m.k) + '" data-uos="' + esc(k) + '">' + esc(t) + (k === m.k && m.d ? icon(m.d === 'asc' ? 'arrow-up' : 'arrow-down') : '') + '</button>').join('') + '</div></section>';
 
   /* ---- پنجره‌ای که با هر انتخاب درجا تازه می‌شود و باز می‌ماند ---- */
   function ulPop(btn, title, cls, html, act){ window.cbPop(btn, title, pop => { const box = document.createElement('div'); box.className = 'flt'; pop.appendChild(box); pop.__fb = btn; pop.__fc = btn.id ? '#' + btn.id : '.' + btn.classList[0]; pop.__fh = btn.closest('.modal-bg, [id$="Area"], [id^="panel"]');
       const paint = () => { const h = html(pop.__fb, pop); if(h) uiPaint(box, h); else window.cbShut(); }; pop.__fltR = () => { if(box.isConnected) paint(); };
       box.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.matches('[data-vdsave]')) return; act(b, pop.__fb); if(box.isConnected){ paint(); setTimeout(ufSoon, 40); } }); paint(); }, 'flt-pop ' + cls); }
   function ulSortOpen(btn){ ulPop(btn, 'ترتیب', 'uo-pop', b => { const m = ulSortOf(b.__uf); if(!m) return ''; return '<div class="flt-hd"><b>ترتیب</b></div><div class="flt-m" role="group">' + m.L.map(([k, t]) => '<button type="button" role="menuitemradio" class="flt-o' + (k === m.k ? ' on' : '') + '" aria-checked="' + (k === m.k) + '" data-uos="' + esc(k) + '"><span>' + esc(t) + '</span>' + icon('check') + '</button>').join('') + '</div>'
-      + (m.d ? '<div class="flt-sg">' + ['asc', 'desc'].map((d, i) => '<button type="button" class="' + (m.d === d ? 'on' : '') + '" aria-pressed="' + (m.d === d) + '" data-uod="' + d + '">' + icon(d === 'asc' ? 'arrow-up' : 'arrow-down') + m.dt[i] + '</button>').join('') + '</div>' : ''); },
-    (b, h) => { const m = ulSortOf(h.__uf); if(!m) return; if(b.dataset.uod) m.set(m.k, b.dataset.uod); else if(b.dataset.uos && b.dataset.uos !== m.k) m.set(b.dataset.uos, ''); }); }
+      + (m.d ? '<div class="flt-sg">' + ['asc', 'desc'].map((d, i) => '<button type="button" class="' + (m.d === d ? 'on' : '') + '" aria-pressed="' + (m.d === d) + '" data-uod="' + d + '">' + icon(d === 'asc' ? 'arrow-up' : 'arrow-down') + m.dt[i] + '</button>').join('') + '</div>' : '') + ulFoot(ulModelS(b.__uf)); },
+    (b, h) => { if(b.dataset.dvm === 'reset:1'){ const v = ulModelS(h.__uf); if(v) v.set('reset', '1'); return; } const m = ulSortOf(h.__uf); if(!m) return; if(b.dataset.uod) m.set(m.k, b.dataset.uod); else if(b.dataset.uos && b.dataset.uos !== m.k) m.set(b.dataset.uos, ''); }); }
 
   /* ---- «نمایش»: نوع نما، دسته‌بندی، دستهٔ دوم، اندازهٔ ردیف، ستون‌ها، خلاصهٔ آمار ----
      مدل هر بخش: {k کلید ذخیره، V نوع نماها، G و g، B و s، C ستون‌ها [[کلید، نام، روشن]]، rows اندازهٔ ردیف دارد، stats، base، saved، set(کلید، مقدار)} */
@@ -95,6 +95,9 @@
     if(H.length) h += '@media (min-width:641px){' + H.map(c => 'html body .ak-h > .h-' + c + ',html body .ak-r > .ak-' + c).join(',') + '{display:none;}' + g + q(1.75, 1.1, 116, 112, 104, 26) + '}@media (max-width:1400px) and (min-width:1180px),(max-width:900px) and (min-width:641px){' + g + q(1.6, 1.05, 84, 108, 96, 24) + '}';
     let s = document.getElementById('ulColS'); if(!s){ if(!h) return; s = document.createElement('style'); s.id = 'ulColS'; document.head.appendChild(s); } if(s.textContent !== h) s.textContent = h; }
   setTimeout(ulColCss);
+  /* پایین «نمایش» و «ترتیب»: مدیر همین حالت را برای همه پیش‌فرض می‌کند؛ اگر همین الان پیش‌فرض است همان‌جا نوشته می‌شود */
+  const ulFoot = m => { if(!m || !m.k) return ''; const adm = ckT(isAdminUser, false); if(m.base && !adm && !m.saved) return '';
+    return '<div class="flt-ft">' + (m.base ? '<span class="flt-ok">' + icon('check') + 'پیش‌فرض همه</span>' : '<button type="button" class="flt-t" data-dvm="reset:1">حالت اولیه</button>' + (adm ? '<button type="button" class="flt-t p" data-vdsave="' + esc(m.k) + '" title="برای همهٔ کاربران پیش‌فرض شود؛ هر کس می‌تواند برای خودش عوضش کند">' + VD_PIN + 'ذخیره برای همه</button>' : '')) + '</div>'; };
   const ulLast = L => L.filter(x => x[0] !== 'none').concat(L.filter(x => x[0] === 'none'));
   function ulViewHtml(m, phone){
     const sec = (t, h, c) => '<section class="flt-s' + (c ? ' ' + c : '') + '"><div class="flt-u"><u>' + t + '</u></div>' + h + '</section>', tile = (at, on, ic, t) => '<button type="button" role="menuitemradio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" ' + at + '>' + ic + '<span>' + t + '</span></button>';
@@ -104,13 +107,13 @@
       + (m.rows ? sec('اندازهٔ ردیف', '<div class="flt-vw dn">' + UL_D.map(([k, t]) => tile('data-dvm="dens:' + k + '"', ulDens() === k, '<i class="r-' + k + '" aria-hidden="true"><s></s><s></s><s></s><s></s></i>', t)).join('') + '</div>') : '')
       + (m.C && !phone ? sec('ستون‌ها', '<div class="flt-c ck">' + m.C.map(([k, t, on]) => '<button type="button" role="menuitemcheckbox" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-dvm="col:' + k + '">' + icon('check') + t + '</button>').join('') + '</div>') : '')
       + (m.stats == null ? '' : '<button type="button" role="menuitemcheckbox" aria-checked="' + m.stats + '" class="flt-sw' + (m.stats ? ' on' : '') + '" data-dvm="stats:1"><span>خلاصهٔ آمار بالای فهرست</span><i aria-hidden="true"></i></button>');
-    const adm = m.k && ckT(isAdminUser, false);
-    return body ? '<div class="flt-hd"><b>نمایش</b></div><div class="flt-m">' + body + '</div>' + (m.k && (!m.base || m.saved) ? '<div class="flt-ft">' + (m.base ? '<span class="flt-ok">' + icon('check') + 'پیش‌فرض همه</span>' : '<button type="button" class="flt-t" data-dvm="reset:1">حالت اولیه</button>' + (adm ? '<button type="button" class="flt-t p" data-vdsave="' + esc(m.k) + '" title="همین نما برای همهٔ کاربران پیش‌فرض شود؛ هر کس می‌تواند برای خودش عوضش کند">' + VD_PIN + 'ذخیره برای همه</button>' : '')) + '</div>' : '') : ''; }
+    return body ? '<div class="flt-hd"><b>نمایش</b></div><div class="flt-m">' + body + '</div>' + ulFoot(m) : ''; }
   /* نمای یک بخش میز کار: دکمه‌های نوع نمای خودش + دسته‌بندی و بقیه */
   function ulViewOf(S){ if(!S) return null; const o = S.fd && FLT_X.get(S.fd), st = o && ulSt(o), G = o ? ulGrps(o) : [], b = o && ulBase(o);
     const V = S.views.map((r, i) => ({t: {'wrk-caps': 'بازه'}[Array.from(r.classList).find(c => c === 'wrk-caps')] || 'نوع نما', L: fltGroups(r).flat().map((x, j) => { const sv = x.querySelector('svg'); return {at: 'data-dvm="v' + i + ':' + j + '"', on: fltOn(x), ic: sv ? sv.outerHTML : '', t: esc(fltTxt(x) || x.title)}; })}));
     return {k: o && (G.length || ulSorts(o).length > 1) ? 'lv-' + o.id : '', V, G: G.length ? G.concat([['none', 'بدون دسته']]) : null, g: st && st.g, rows: !!(o && !o.opt.nodens), stats: S.stats ? S.stGet(S.stats) : null, base: !o || st.g === b.g && st.s === b.s, saved: !!(o && vdAll['lv-' + o.id]),
       set(key, v){ if(key === 'grp') ulPut(o, {g: v}); else if(key === 'reset') ulPut(o, b); else if(key === 'stats') S.stSet(S.stats); else if(/^v\d/.test(key)){ const x = fltGroups(S.views[+key.slice(1)]).flat()[+v]; if(x && !fltOn(x)) x.click(); } }}; }
+  const ulModelS = S => !S ? null : S.sec === 'docs' ? dvmModel() : S.sec === 'tasks' ? akvModel() : ulViewOf(S);
   const ulModel = btn => btn.id === 'admViewBtn' ? dvmModel() : btn.id === 'akViewBtn' ? akvModel() : ulViewOf(btn.__uf);
   function ulViewOpen(btn){ ulPop(btn, 'نمایش', 'uv-pop', (b, pop) => { const m = ulModel(b); return m ? ulViewHtml(m, pop.classList.contains('sh')) : ''; }, (b, h) => { const a = b.dataset.dvm, i = a ? a.indexOf(':') : 0, m = a && ulModel(h); if(!m) return; const k = a.slice(0, i), v = a.slice(i + 1); if(k === 'dens') ulDensSet(v); else m.set(k, v); }); }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#admViewBtn, #akViewBtn'); if(b){ e.preventDefault(); ulViewOpen(b); } });

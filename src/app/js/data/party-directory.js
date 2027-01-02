@@ -177,7 +177,7 @@
         if(f === 'ct' && I.nc) return false;
         if(q){ const hay = [e.canon, I.c.fn, I.c.ln, I.c.co, I.c.c, I.c.e, I.c.cn, I.c.d, I.skills.join(' '), I.c.a, (I.c.p || []).join(' '), ctrNamesOf(e.canon).join(' '), I.c.ct].filter(Boolean).join(' '); if(hay.indexOf(q) === -1 && toEn(hay).indexOf(toEn(q)) === -1) return false; }
         return true;
-      }).sort(ctdState.sort === 'az' ? ((a, b) => a.canon.localeCompare(b.canon, 'fa')) : ctdState.sort === 'sc' ? ((a, b) => a.inf.score - b.inf.score) : ((a, b) => (b.n + b.docs + b.inf.nc * 3) - (a.n + a.docs + a.inf.nc * 3)));
+      }).sort(ctdState.sort === 'az' ? ((a, b) => faAz(a.canon, b.canon)) : ctdState.sort === 'sc' ? ((a, b) => a.inf.score - b.inf.score) : ((a, b) => (b.n + b.docs + b.inf.nc * 3) - (a.n + a.docs + a.inf.nc * 3)));
       const lim = ctdState.lim || 60;
       /* ردیفی که نام شبیهِ تصمیم‌نگرفته دارد، برچسب «نام شبیه» می‌گیرد؛ کلیک = پیشنهادهای تطبیق */
       const dupOf = new Map(); (sug.pairs || []).forEach(pp => { try{ const a1 = normName(ctrCanon(pp.a.name)), b1 = normName(ctrCanon(pp.b.name)); if(!dupOf.has(a1)) dupOf.set(a1, pp.b.name); if(!dupOf.has(b1)) dupOf.set(b1, pp.a.name); }catch(er){} });

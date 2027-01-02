@@ -52,7 +52,7 @@
     {k:'statement', t:'صورت وضعیت', ic:'st'}, {k:'contract', t:'قرارداد', ic:'ct'},
     {k:'letter', t:'نامه', ic:'lt'}, {k:'minute', t:'صورتجلسه', ic:'mn'}, {k:'design', t:'سند طراحی', ic:'dz'}
   ];
-  let homeT = 0, homeBusy = null, homeAt = 0, homeWho = '', homeLastR = 0;
+  let homeT = 0, homeBusy = null, homeAt = 0, homeWho = '', homeLastR = 0, homeCost = 0; /* homeCost: رسم قبلی چند میلی‌ثانیه طول کشید؛ روی دستگاه کند فاصلهٔ رسم‌ها خودش بیشتر می‌شود */
   const homeDays = {};          // تاریخ ← {rows, issues, machines, prev}
   const homeKeep = {adm:null, tasks:null};
   const homeVisible = () => { const p = document.getElementById('panelHome'); return !!(p && !p.hidden); };
@@ -71,9 +71,10 @@
         if(!homeFirstT0) homeFirstT0 = Date.now();
         if(Date.now() - homeFirstT0 < 2500){ homeSoon(); return; }
       }
-      homeLastR = Date.now();
+      homeLastR = Date.now(); const t0 = performance.now();
       try{ homeRender(); }catch(e){ console.error(e); }
-    }, homeAt ? Math.max(140, HOME_GAP - (Date.now() - homeLastR)) : 140);
+      homeCost = performance.now() - t0;
+    }, homeAt ? Math.max(140, HOME_GAP + Math.min(8000, homeCost * 8) - (Date.now() - homeLastR)) : 140);
   }
   /* بعد از اولین نقاشی خانه، رسیدن پشت‌سرهم داده‌ها دست‌کم ۱٫۵ ثانیه فاصله می‌گیرد (گوشی ضعیف هر بار ~۴۰۰ms قفل می‌شد) */
   window.homeSoon = homeSoon;
@@ -272,7 +273,7 @@
     const VIEWK = new Set(['hseList', 'prcList', 'qcIr']), VIEWG = 'مشاهده و پیگیری';
     const gOf = x => VIEWK.has(x.k) ? VIEWG : x.g;
     L.filter(x => !VIEWK.has(x.k)).concat(L.filter(x => VIEWK.has(x.k))).forEach(x => { const gn = gOf(x); let g = groups.find(y => y.g === gn && !y.top); if(!g){ g = {g: gn, items: []}; groups.push(g); } g.items.push(x); });
-    const roles = (function(){ try{ return Array.from(new Set((peopleRows || []).map(p => String(roleOf(p.name) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa')); }catch(e){ return []; } })();
+    const roles = (function(){ try{ return Array.from(new Set((peopleRows || []).map(p => String(roleOf(p.name) || '').trim()).filter(Boolean))).sort(faAz); }catch(e){ return []; } })();
     const pinSet = new Set(pinFor(hmAddRole));
     /* طراحی تازه — هر دسته رنگ خودش، فهرست دسته‌ها کنار، جستجو بالا */
     const icOf = x => HM_I[x.ic] || (/^</.test(x.ic || '') ? x.ic : '') || HM_I.plus;

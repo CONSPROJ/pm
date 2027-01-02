@@ -13,7 +13,7 @@
   async function wxpMonth(c){ const S0 = await wxSeason(c.lat, c.lng); if(!S0 || !S0.length) return []; const R = [], md = t => toFa(+isoFa(t).slice(8)), mn = t => WXP_M[+isoFa(t).slice(5, 7) - 1];
     for(let i = 0; i + 3 < S0.length; i += 7){ const A = S0.slice(i, i + 7), z = A[A.length - 1].t, pr = A.reduce((s, x) => s + (x.pr || 0), 0), fr = A.filter(x => x.tn <= 0).length, tx = Math.max(...A.map(x => x.tx)), tn = Math.min(...A.map(x => x.tn));
       R.push({id: A[0].t, t: md(A[0].t) + ' تا ' + md(z), s: mn(z), c: fr && pr >= 5 ? 73 : pr >= 15 ? 63 : pr >= 4 ? 2 : 0, tx, tn, pr, pp: 0, w: 0, d: md(A[0].t) + ' ' + mn(A[0].t) + ' تا ' + md(z) + ' ' + mn(z),
-        warn: [fr ? 'حدود ' + toFa(fr) + ' روز یخبندان؛ بتن‌ریزی با تمهیدات هوای سرد' : '', pr >= 15 ? 'بارش زیاد؛ احتمال توقف کار در فضای باز' : '', tx >= 38 ? 'گرمای شدید؛ بتن‌ریزی در ساعات خنک صبح' : ''].filter(Boolean)}); }
+        warn: [fr ? 'حدود ' + toFa(fr) + ' روز یخبندان' : '', pr >= 15 ? 'بارش زیاد' : '', tx >= 38 ? 'گرمای شدید' : ''].filter(Boolean)}); }
     return R; }
   const wxpPast = L => L.map(x => ({id: x.id, t: toFa(+x.id.slice(8)), s: '', c: x.o.c, tx: x.o.tx, tn: x.o.tn, pr: x.o.pr || 0, pp: 0, w: x.o.w || 0, h: x.o.h, warn: [], d: faDateLong(x.id), past: 1}));
   const wxpIc = c => WX_I[WX_CODE(c)[1]] || '';
@@ -32,7 +32,7 @@
       const P = x ? (x.pp ? f('cloud-rain', toFa(x.pp) + '٪', 'احتمال بارش') : x.pr ? f('cloud-rain', toFa(Math.round(x.pr)) + ' mm', 'بارش') : '') + (x.w ? f('wind', toFa(Math.round(x.w)) + ' km/h', 'بیشینهٔ باد') : '') + (x.h ? f('drop', toFa(x.h) + '٪', 'رطوبت') : '')
         : (rest ? f('cloud-rain', toFa(rest) + '٪', 'احتمال بارش امروز') : '') + (c.cur.wind_speed_10m ? f('wind', toFa(Math.round(c.cur.wind_speed_10m || 0)) + ' km/h', 'باد') : '') + (c.cur.relative_humidity_2m != null ? f('drop', toFa(Math.round(c.cur.relative_humidity_2m)) + '٪', 'رطوبت') : '');
       return '<div class="wxp-l"><small>' + esc(x ? x.d : (wxLoc().city || c.place || 'اکنون')) + '</small><strong>' + (x ? deg(x.tx) : deg(c.cur.temperature_2m)) + '</strong><p><b>' + k[0] + '</b><span>' + (x ? deg(x.tn) + ' تا ' + deg(x.tx) : deg(d.temperature_2m_min[0]) + ' تا ' + deg(d.temperature_2m_max[0])) + '</span></p></div><div class="wxp-f">' + P + '</div>'
-        + (W.length ? '<div class="wxp-w">' + icon('warning') + '<span>' + W.slice(0, 2).map(t => { const q = t.split('؛'); return '<b>' + esc(q[0]) + '</b>' + (q[1] ? '<small>' + esc(q[1].trim()) + '</small>' : ''); }).join('') + '</span></div>' : ''); };
+        + (W.length ? '<div class="wxp-w">' + icon('warning') + '<span>' + '<b>' + esc(W.join('، ')) + '</b>' + '</span></div>' : ''); };
     const air = () => { const x = sel >= 0 ? D[sel] : null, a = c.lat != null ? skySun(+c.lat, +c.lng) : 30; return {k: WX_CODE(x ? x.c : c.cur.weather_code)[1], alt: x && !x.now ? 40 : a, wind: x ? x.w : c.cur.wind_speed_10m || 0}; };
     const show = () => { const T = B.querySelector('.wxp-t'); T.innerHTML = top(); moIn(T, 'up'); sky.set(air()); B.querySelectorAll('.wxp-c').forEach((b, i) => { b.classList.toggle('on', i === sel); b.setAttribute('aria-pressed', i === sel); }); };
     /* بازهٔ باز؛ ماه‌های گذشته یک انتخاب ماه هم دارد */

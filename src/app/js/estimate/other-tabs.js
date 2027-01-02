@@ -107,7 +107,7 @@
     let noMt = 0;
     by.forEach(o => { const L = (o.it.mt && o.it.mt.length) ? o.it.mt : mqDefMt(o.it.n, (mq.d.get(o.d) || {}).n); if(!L){ noMt++; return; }
       L.forEach(m => { const k = m.n + '¦' + qtU(m.u); const t = T.get(k) || {n: m.n, u: qtU(m.u), q: 0, f: new Set()}; t.q += o.q * qtNum(m.r) * (1 + qtNum(m.wp) / 100); t.f.add(o.it.n); T.set(k, t); }); });
-    const TL = Array.from(T.values()).sort((a, b) => a.n.localeCompare(b.n, 'fa'));
+    const TL = Array.from(T.values()).sort((a, b) => faAz(a.n, b.n));
     /* موجودی انبار و کسری هر قلم (اگر انبار بارگذاری شده باشد) */
     let whOk = false; try{ whOk = !!(wh && wh.t); if(!whOk && window.whVisible && window.whVisible() && !wh.busy) whLoad().then(() => qtRender()).catch(() => {}); }catch(e){}
     const stk = n => { try{ const it = wh.items.find(x => normName(x.n) === normName(n)); return it ? whStock(it.c) : null; }catch(e){ return null; } };

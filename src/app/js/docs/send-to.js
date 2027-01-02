@@ -28,7 +28,7 @@
   function stoList(){
     const box = document.querySelector('#stoModal .sto-l'); if(!box) return; const q = txNorm(sto.q).toLowerCase(), me = nameKey(activeUserName()), bk = new Set(sto.boss.map(nameKey)), was = reviewersDoneOf(sto.row), hit = n => !q || (txNorm(n) + ' ' + txNorm(roleOf(n))).toLowerCase().includes(q);
     const one = n => { const at = sto.pick.findIndex(x => nameKey(x) === nameKey(n)), on = at >= 0; return '<button type="button" class="rf-pp' + (on ? ' on' : '') + '" data-stop="' + esc(n) + '" aria-pressed="' + on + '"><span class="rf-av">' + rvAva(n) + '</span><span class="rf-pt"><b>' + esc(n) + '</b><small>' + [esc(roleOf(n) || ''), was.has(nameKey(n)) ? 'قبلاً تأیید کرده' : ''].filter(Boolean).join('، ') + '</small></span><span class="rf-ck">' + (!on ? '' : sto.seq && sto.pick.length > 1 ? toFa(at + 1) : RF_I.ok) + '</span></button>'; };
-    const B = sto.boss.filter(hit), O = listNames().filter(n => nameKey(n) !== me && !bk.has(nameKey(n)) && hit(n)).sort((a, b) => a.localeCompare(b, 'fa')), t = box.scrollTop;
+    const B = sto.boss.filter(hit), O = listNames().filter(n => nameKey(n) !== me && !bk.has(nameKey(n)) && hit(n)).sort(faAz), t = box.scrollTop;
     box.innerHTML = (B.length ? '<h4>بالادستی‌ها</h4><div class="rf-list">' + B.map(one).join('') + '</div>' : '') + (O.length ? (B.length ? '<h4>افراد دیگر</h4>' : '') + '<div class="rf-list">' + O.map(one).join('') + '</div>' : '') || '<p class="rf-empty">کسی با این نام پیدا نشد.</p>'; box.scrollTop = t;
   }
   function stoPaint(){

@@ -7,9 +7,10 @@
   window.moLater = fn => { clearTimeout(fn.__mlT); fn.__mlT = setTimeout(fn, 480); };
   /* پویش‌های سراسری (نوار ⋯، برچسب‌ها، فیلترها) با هر تغییر صفحه: حداکثر هر ۲۵۰ میلی‌ثانیه یک بار و همیشه یک بار پس از آخرین تغییر.
      پیش‌تر هر فریم اجرا می‌شدند؛ فهرست بلند اسناد که هنگام اسکرول ردیف می‌افزود، هر فریم کل صفحه را دوباره می‌گشت */
-  window.moThrottle = (fn, ms) => { let last = 0, t = 0, raf = 0; ms = ms || 250;
-    const run = () => { t = 0; raf = 0; last = Date.now(); try{ fn(); }catch(e){} };
-    return () => { if(t || raf) return; const w = ms - (Date.now() - last); if(w <= 0) raf = requestAnimationFrame(run); else t = setTimeout(() => { t = 0; raf = requestAnimationFrame(run); }, w); }; };
+  /* cost: اگر پویش روی این دستگاه یا این صفحه طول کشید، نوبت بعد دورتر می‌افتد تا همیشه بیشترِ وقت برای کاربر بماند (حداکثر ۳ ثانیه) */
+  window.moThrottle = (fn, ms) => { let last = 0, t = 0, raf = 0, cost = 0; ms = ms || 250;
+    const run = () => { t = 0; raf = 0; const a = performance.now(); try{ fn(); }catch(e){} cost = performance.now() - a; last = Date.now(); };
+    return () => { if(t || raf) return; const w = Math.max(ms, Math.min(3000, cost * 8)) - (Date.now() - last); if(w <= 0) raf = requestAnimationFrame(run); else t = setTimeout(() => { t = 0; raf = requestAnimationFrame(run); }, w); }; };
   (function(){
     const SEL = '.block[id$="Head"] > .kind-caps.wrk-caps, #crewTabsBlk > .kind-caps.wrk-caps, #adminView.dvh-on > #admCats';
     const nextBody = blk => { let n = blk && blk.nextElementSibling; while(n && (n.hidden || getComputedStyle(n).display === 'none')) n = n.nextElementSibling; return n; };
@@ -94,7 +95,7 @@
     function scan(){ const ac = document.getElementById('admCats');
       if(ac && ac.dataset.ft && !ac.matches('#adminView.dvh-on > #admCats')){ delete ac.dataset.ft; delete ac.dataset.ftl; delete ac.dataset.ftr; delete ac.dataset.ftend; document.querySelectorAll('[data-ftb]').forEach(x => { if(x.__ftOf === ac) delete x.dataset.ftb; }); }
       qsLive(SEL).forEach(bar => { if(bar.offsetParent) mark(bar); }); qsLive(SEL2).forEach(bar => { if(bar.offsetParent || (bar.dataset.ft1 && bar.parentElement && bar.parentElement.offsetParent)) mark2(bar); }); }
-    let raf = 0; const kick = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; try{ scan(); }catch(e){} }); };
+    const kick = window.moThrottle(scan, 16);
     const go = () => { scan(); new MutationObserver(recs => { if(window.moSkip(recs)) return; if(window.moQuiet(recs)) window.moLater(kick); else kick(); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); window.addEventListener('resize', kick); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();

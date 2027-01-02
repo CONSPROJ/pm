@@ -22,7 +22,7 @@
     const ord = {miss: 0, rep: 1, lv: 2, na: 3};
     let h = '<section class="phs-c phs-rc"><h4>حضور و گزارش امروز<small>' + esc(toFa(today)) + (fri ? ' · ' + esc(toFa(holidayAt(today) || 'جمعه')) : '') + '</small></h4>'
       + '<div class="phs-lg">' + ['rep', 'miss', 'lv', 'na'].filter(s => cnt(s)).map(s => '<span style="--c:' + ST[s][1] + '"><i></i>' + ST[s][0] + '<b>' + toFa(cnt(s)) + '</b></span>').join('') + '</div>'
-      + (P.length ? '<div class="phs-ps">' + P.slice().sort((a, c) => ord[a.st] - ord[c.st] || a.n.localeCompare(c.n, 'fa')).map(ava).join('') + '</div>' : '<div class="phb-empty">نفری ثبت نشده است.</div>') + '</section>';
+      + (P.length ? '<div class="phs-ps">' + P.slice().sort((a, c) => ord[a.st] - ord[c.st] || faAz(a.n, c.n)).map(ava).join('') + '</div>' : '<div class="phb-empty">نفری ثبت نشده است.</div>') + '</section>';
     if(wl){ const W = P.filter(x => x.open).sort((a, c) => c.open - a.open).slice(0, 8), mx = Math.max(1, ...W.map(x => x.open));
       const avg = W.length ? P.filter(x => x.open).reduce((t, x) => t + x.open, 0) / P.filter(x => x.open).length : 0;
       h += '<section class="phs-c phs-wl"><h4>بار کاری<small>' + (avg ? 'کار باز · میانگین ' + toFa(Math.round(avg * 10) / 10) : '') + '</small></h4>'
@@ -42,7 +42,7 @@
     const qq = String(q || '').trim();
     const L = names.map(n => ({n, r: (function(){ try{ return roleOf(n) || ''; }catch(e){ return ''; } })()}))
       .filter(x => !qq || (x.n + ' ' + x.r).indexOf(qq) !== -1 || toEn(x.n + ' ' + x.r).indexOf(toEn(qq)) !== -1)
-      .sort((a, b) => a.n.localeCompare(b.n, 'fa'));
+      .sort((a, b) => faAz(a.n, b.n));
     return '<div class="cdx-tb"><label class="mx-q">' + DC_I.search + '<input type="search" id="ctdQ" placeholder="نام یا سمت…" value="' + esc(qq) + '" autocomplete="off"></label></div>'
       + '<div class="cdx-list ctd-list">' + (L.length ? L.map(x => '<div class="cdx-r cdx-st" data-cdxst="' + esc(x.n) + '">'
           + '<span class="cdx-sa">' + avatarHtml(x.n, 'sm', true) + '</span>'

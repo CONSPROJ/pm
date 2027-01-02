@@ -56,7 +56,7 @@
   function laPaint(){
     const m = document.getElementById('laModal'); if(!m) return;
     const A = laAll(), L = A.filter(x => !LA.lv || x.lvl === LA.lv), nOf = v => A.filter(x => x.lvl === v).length;
-    const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
+    const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort(faAz);
     const fls = BUILDING.map(f => f.key);
     m.querySelector('.la-tools').innerHTML = '<label class="la-q">' + icon('magnifying-glass') + '<input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
       + fltSel('data-laside', 'پیمانکار', sides.map(s => [s]), LA.side)

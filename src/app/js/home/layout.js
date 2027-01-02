@@ -85,7 +85,7 @@
   window.homeFollow = () => { if(window.__realUser || !activeUserName()) return; const v = hlGet(), sg = hlSuggest(), P = hlPs().find(x => x.k === sg), srt = L => (L || []).slice().sort().join();
     const same = !!v && v.p === sg && hlFull(v.o).join() === hlFull(P.o).join() && srt(v.h) === srt(P.h);
     if(v && v.a === undefined){ v.a = same ? 1 : 0; hlSet(v); }
-    if(v && !v.a) return; if(!same){ hlApplyPreset(sg, true); hlRerender(); } window.wsLayPreset(sg); };
+    if(v && !v.a) return; if(!same){ hlApplyPreset(sg, true); if(homeVisible()) hlRerender(); } window.wsLayPreset(sg); };
   setTimeout(function hlFirst(n){ if(document.querySelector('.modal-bg:not([hidden]), .fx-bg, #pjGate')){ if((n || 0) < 10) setTimeout(() => hlFirst((n || 0) + 1), 4000); return; } try{ window.homeFollow(); }catch(e){} }, 9000);
   /* نسخهٔ نسخهٔ کش خانه — کش ساخته‌شده با نسخهٔ قدیمی (نمودارهای قبلی، ترتیب پیش‌فرض) دیگر نشان داده نمی‌شود.
      کش حالا صفحهٔ «پس از چیدمان کاربر» را نگه می‌دارد، نه HTML خام پیش‌فرض. با هر تغییر ظاهر خانه این عدد بالا می‌رود. */
@@ -121,7 +121,7 @@
     /* تا دادهٔ تازه برسد، آخرین صفحهٔ خانهٔ همین کاربر بی‌درنگ نشان داده می‌شود */
     if(first && !hasData){ homeWho = ''; box.__skel = true; let c = null; try{ c = JSON.parse(localStorage.getItem('siteLogM.homeCache.v1') || 'null'); }catch(e){}
       if(c && c.v === HOME_CV && c.u === nameKey(me) && c.h && (c.pj || 'p1') === (localStorage.getItem('siteLogM.project.v1') || 'p1')) box.innerHTML = c.h; else hmtPaint(); return; }
-    hmtPaint();
+    hmt.part = true; hmtPaint();
     if(hasData){ clearTimeout(homeRender.__cs); homeRender.__cs = setTimeout(() => { try{ const hh = box.innerHTML; if(hh.length < 400000) localStorage.setItem('siteLogM.homeCache.v1', JSON.stringify({v: HOME_CV, u: nameKey(me), pj: localStorage.getItem('siteLogM.project.v1') || 'p1', h: hh, at: Date.now()})); }catch(e){} }, 1500); }
     /* خانهٔ نگه‌داشته از قبل دیده شده: نه محو و ظاهر شدن دوباره، نه شمارش اعداد از صفر (عددها همان‌جا عوض می‌شوند) */
     if(first && box.__skel){ box.__skel = false; return; }

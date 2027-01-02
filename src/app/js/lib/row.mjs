@@ -12,54 +12,62 @@ function normKey0(k){
     .replace(/\s+/g, ' ')
     .trim();
 }
-/* نام ستون‌ها یک بار نرمال می‌شوند (نقشهٔ «نام نرمال ← نام اصلی»)، ولی مقدار هر بار
-   از خودِ ردیف خوانده می‌شود */
+/* نام ستون‌های هر «شکل» ردیف یک بار نرمال می‌شود و بین همهٔ ردیف‌های هم‌شکل مشترک است؛ rs و rt برای هر فهرست کلید
+   ستون‌های جواب را نگه می‌دارند تا خواندن یک خانه فقط چند دسترسی ساده باشد. مقدار هر بار از خودِ ردیف خوانده می‌شود */
+const SHAPES = new Map();
 export const pickKeys = (row, force) => {
   let kk = row.__kk;
   if(!kk || force){
-    const ks = Object.keys(row);
-    kk = {map: {}, n: ks.length};
-    ks.forEach(k => { kk.map[normKey(k)] = k; });
+    const ks = Object.keys(row), sig = ks.join('\u0001');
+    kk = SHAPES.get(sig);
+    if(!kk){
+      kk = {map: {}, n: ks.length, rs: new WeakMap(), rt: new Map()};
+      for(const k of ks) kk.map[normKey(k)] = k;
+      if(SHAPES.size > 2000) SHAPES.clear();
+      SHAPES.set(sig, kk);
+    }
     try{ Object.defineProperty(row, '__kk', {value: kk, enumerable: false, configurable: true, writable: true}); }
     catch(e){ try{ row.__kk = kk; }catch(e2){} }
   }
   return kk;
 };
-const PICK_FZ = new WeakMap(), PICK_NK = new WeakMap(); /* نام‌های نرمال‌شدهٔ هر فهرست کلید، یک بار */
+/* برای یک شکل ردیف و یک فهرست کلید: ستون‌های دقیق (ex)، کلیدهایی که ستون ندارند (no) و ستون‌های نزدیک (near) */
+function pickPlan(kk, keys){
+  const ex = [], no = [];
+  for(const k of keys){ const c = kk.map[normKey(k)]; if(c !== undefined) ex.push(c); else no.push(k); }
+  let near = null;
+  if(!ex.length){
+    near = []; const names = Object.keys(kk.map);
+    for(const k of keys){ const nk = normKey(k); for(const n of names) if(n && (n.indexOf(nk) !== -1 || nk.indexOf(n) !== -1)) near.push(kk.map[n]); }
+  }
+  return {n: keys.length, ex, no, near};
+}
+function planOf(kk, keys){
+  let P = kk.rs.get(keys);
+  if(P && P.n === keys.length) return P;
+  /* فهرستِ نوشته‌شده در همان سطر (pick(r, ['…'])) هر بار آرایهٔ تازه است؛ با متنش پیدا می‌شود */
+  const one = keys.length === 1, t = one ? keys[0] : keys.join('\u0001');
+  P = kk.rt.get(t); if(!P){ P = pickPlan(kk, keys); if(kk.rt.size > 3000) kk.rt.clear(); kk.rt.set(t, P); }
+  if(!one) kk.rs.set(keys, P);
+  return P;
+}
+const has = Object.prototype.hasOwnProperty;
+const firstOf = (row, L) => { for(let i = 0; i < L.length; i++){ const v = row[L[i]]; if(v != null){ const s = String(v).trim(); if(s !== '') return s; } } return null; };
 export const pick = (row, keys) => {
   if(!row || typeof row !== 'object') return '';
   if(!keys) return '';               // کلید نامعتبر، به‌جای خطا مقدار خالی
-  let kk = pickKeys(row), NK = PICK_NK.get(keys);
-  if(!NK || NK.length !== keys.length){ NK = Array.from(keys, normKey); if(typeof keys === 'object') PICK_NK.set(keys, NK); }
-  const exactHit = () => {
-    for(let i = 0; i < NK.length; i++){
-      const ok = kk.map[NK[i]];
-      if(ok === undefined) continue;
-      const v = row[ok];
-      if(v != null && String(v).trim() !== '') return String(v).trim();
-    }
-    return null;
-  };
+  let P = planOf(row.__kk || pickKeys(row), keys);
   // ۱) تطابق دقیق نام ستون
-  let hit = exactHit();
+  let hit = firstOf(row, P.ex);
   if(hit != null) return hit;
   /* ستونی که بعداً به ردیف اضافه شده (مثلاً پیوست تازه) */
-  if(keys.some(k => Object.prototype.hasOwnProperty.call(row, k) && kk.map[normKey(k)] === undefined)){ kk = pickKeys(row, true); hit = exactHit(); if(hit != null) return hit; }
+  for(let i = 0; i < P.no.length; i++) if(has.call(row, P.no[i])){ P = planOf(pickKeys(row, true), keys); hit = firstOf(row, P.ex); if(hit != null) return hit; break; }
   /* ستون دقیقاً هست ولی خالی است → خالی برمی‌گردد.؛ «تاریخ اقدام»ِ پاک‌شده
      «تاریخ صورتجلسه» را نشان می‌داد و با ذخیرهٔ فرم دوباره نوشته می‌شد (موعدِ پاک‌نشدنی) */
-  if(NK.some(k => kk.map[k] !== undefined)) return '';
+  if(P.ex.length) return '';
   // ۲) تطابق تقریبی: اگر نام ستون در شیت کمی فرق داشته باشد
-  /* سرعت: ستون‌های نامزد تطابق تقریبی برای هر «مجموعهٔ ستون‌ها × کلیدها» یک بار حساب می‌شود */
-  if(!kk.sig) kk.sig = Object.keys(kk.map).join('\u0001');
-  let byK = PICK_FZ.get(keys); if(!byK){ byK = new Map(); try{ PICK_FZ.set(keys, byK); }catch(e){} }
-  let cand = byK.get(kk.sig);
-  if(!cand){
-    cand = []; const names = Object.keys(kk.map);
-    for(const k of keys){ const nk = normKey(k); for(const n of names) if(n && (n.indexOf(nk) !== -1 || nk.indexOf(n) !== -1)) cand.push(kk.map[n]); }
-    if(byK.size > 200) byK.clear(); byK.set(kk.sig, cand);
-  }
-  for(const c of cand){ const v = row[c]; if(v != null && String(v).trim() !== '') return String(v).trim(); }
-  return '';
+  hit = firstOf(row, P.near);
+  return hit == null ? '' : hit;
 };
 /* pick در نبودِ نام دقیق، تطابق تقریبی می‌کند. «تاریخ» زیرمجموعهٔ
    «تاریخ پرداخت» است، پس برای موردی که پرداخت نشده، تاریخ خودِ مورد

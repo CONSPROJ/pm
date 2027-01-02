@@ -12,7 +12,7 @@
     ctrContacts.forEach(c => { const o = g(c.d); if(o) o.c++; });
     try{ pdMap.forEach(d => { const o = g(d); if(o) o.p++; }); }catch(e){}
     D.designs.forEach(r => { (typeof dsDiscs === 'function' ? dsDiscs(pick(r,AD.dDisc)) : [pick(r,AD.dDisc)]).forEach(d => { const o = g(d); if(o) o.d++; }); });
-    return Array.from(m.values()).filter(o => !tkCatHidden.has(o.n) || (o.t + o.c + o.p + o.d)).sort((a, b) => (b.t + b.c + b.p + b.d) - (a.t + a.c + a.p + a.d) || a.n.localeCompare(b.n, 'fa'));
+    return Array.from(m.values()).filter(o => !tkCatHidden.has(o.n) || (o.t + o.c + o.p + o.d)).sort((a, b) => (b.t + b.c + b.p + b.d) - (a.t + a.c + a.p + a.d) || faAz(a.n, b.n));
   }
   async function discRename(oldN, newN){
     oldN = String(oldN || '').trim(); newN = String(newN || '').replace(/\s+/g, ' ').trim();
@@ -66,7 +66,7 @@
     rows.forEach(v => { const o = g(v); if(o) o.r++; });
     ctrContacts.forEach(c => ctrTagsOf(c.s).forEach(v => { const o = g(v); if(o) o.c++; }));
     try{ const sl = document.getElementById('skillList'); if(sl) Array.from(sl.options).forEach(op => { const o = g(op.value); if(o) o.l++; }); }catch(e){}
-    return Array.from(m.values()).filter(o => !skHidden.has(o.n) || o.r || o.c).sort((a, b) => (b.r + b.c) - (a.r + a.c) || a.n.localeCompare(b.n, 'fa'));
+    return Array.from(m.values()).filter(o => !skHidden.has(o.n) || o.r || o.c).sort((a, b) => (b.r + b.c) - (a.r + a.c) || faAz(a.n, b.n));
   }
   /* جفت‌های شبیه: همان کلید (فاصله، نیم‌فاصله، ی/ک) یا شباهت بالا */
   function skDupes(U){

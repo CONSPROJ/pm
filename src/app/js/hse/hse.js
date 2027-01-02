@@ -346,7 +346,7 @@
     if(!R.firstChild) R.innerHTML = '<div class="hr-w"><div class="hr-emp">در حال دریافت…</div></div>';
     await hseLoad();
     const L = hseRepRows(), S = hseRepStats(L);
-    const ctrs = Array.from(new Set(hseState.list.map(r => r.ctr).concat(hseState.list.filter(r => r.fine && r.fine.on && r.fine.target === 'پیمانکار').map(r => r.fine.name)).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
+    const ctrs = Array.from(new Set(hseState.list.map(r => r.ctr).concat(hseState.list.filter(r => r.fine && r.fine.on && r.fine.target === 'پیمانکار').map(r => r.fine.name)).filter(Boolean))).sort(faAz);
     const chip = (k, t, n) => '<button type="button" class="' + (hrp.type === k ? 'on' : '') + '" data-hrt="' + k + '">' + t + (n != null ? ' <i>' + toFa(n) + '</i>' : '') + '</button>';
     const all = hseState.list.filter(r => { const d = hseD(r.date), f = hseD(hrp.from), t = hseD(hrp.to); return (!f || d >= f) && (!t || d <= t); });
     const mx = Math.max(1, S.inc, S.near, S.act, S.cond, S.fineN);

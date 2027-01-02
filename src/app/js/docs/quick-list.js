@@ -107,7 +107,7 @@
     const amtVal = r => { const v = kind === 'statement' ? moneyNum(pick(r,AD.sAmount)) : kind === 'contract' ? moneyNum(pick(r,AD.cAmount)) : 0; return v || null; };
     const titleOf = r => String(pick(r, kind === 'statement' ? AD.sName : kind === 'contract' ? AD.cTitle : kind === 'letter' ? AD.lSubject : kind === 'minute' ? AD.mText : AD.dTitle) || '');
     const partyOf = r => String(pick(r, kind === 'statement' ? AD.sParty : kind === 'contract' ? AD.cParty : kind === 'letter' ? AD.lParty : kind === 'minute' ? AD.mFollow : AD.dParty) || '');
-    if(by === 'title' || by === 'party'){ const g = by === 'title' ? titleOf : partyOf; return rows.slice().sort((a, b) => { const x = g(a), y = g(b); if(!x && !y) return 0; if(!x) return 1; if(!y) return -1; return x.localeCompare(y, 'fa') * sg; }); }
+    if(by === 'title' || by === 'party'){ const g = by === 'title' ? titleOf : partyOf; return rows.slice().sort((a, b) => { const x = g(a), y = g(b); if(!x && !y) return 0; if(!x) return 1; if(!y) return -1; return faAz(x, y) * sg; }); }
     const f = by === 'no' ? noVal : by === 'new' ? newVal : by === 'act' ? actVal : by === 'due' ? dueVal : by === 'amt' ? amtVal : dVal;
     const M = new Map(rows.map(r => [r, f(admEff(kind, r))]));
     /* برابرها (مثلاً سندهای قدیمیِ یک‌جا وارد شده با زمان ثبت یکسان): تاریخ سند، بعد شناسه، هم‌جهت */

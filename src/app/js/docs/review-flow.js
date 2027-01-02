@@ -103,7 +103,7 @@
     let names = listNames();
     S.picked.forEach(n => { if(!names.some(x => nameKey(x) === nameKey(n))) names.push(n); });
     if(q) names = names.filter(n => (txNorm(n) + ' ' + txNorm(roleOf(n))).toLowerCase().indexOf(q) !== -1);
-    names.sort((a, b) => (on.has(nameKey(b)) - on.has(nameKey(a))) || (pv.has(nameKey(b)) - pv.has(nameKey(a))) || a.localeCompare(b, 'fa'));
+    names.sort((a, b) => (on.has(nameKey(b)) - on.has(nameKey(a))) || (pv.has(nameKey(b)) - pv.has(nameKey(a))) || faAz(a, b));
     if(!names.length) return '<p class="rf-empty">کسی با این نام پیدا نشد.</p>';
     return names.map(n => {
       const k = nameKey(n), sel = on.has(k), rl = roleOf(n);

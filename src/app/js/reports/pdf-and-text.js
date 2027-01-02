@@ -353,7 +353,7 @@
     (dayIssues || []).forEach(r => issues.push({
       eng: pick(r,F.engineer), text: pick(r,I.text), zone: pick(r,I.zone), who: pick(r,I.who)
     }));
-    const list = Array.from(groups.values()).sort((a,b) => a.engineer.localeCompare(b.engineer,'fa'));
+    const list = Array.from(groups.values()).sort((a,b) => faAz(a.engineer, b.engineer));
     list.forEach(g => g.rows.sort(byZone));
     const machines = (dayMachines || []).map(r => ({
       eng: pick(r,F.engineer), name: pick(r,M.name), zone: pick(r,M.zone), sub: pick(r,M.sub)

@@ -42,7 +42,7 @@
   function listNamesAll(){
     const L = (window.__peopleAll && window.__peopleAll.length) ? window.__peopleAll : peopleRows;
     if(!L || !L.length) return listNames();
-    return L.filter(p => p && p.name && !p.pending && p.active !== false && !(typeof staffGone === 'function' && staffGone(p.name))).map(p => p.name).sort((a, b) => a.localeCompare(b, 'fa'));
+    return L.filter(p => p && p.name && !p.pending && p.active !== false && !(typeof staffGone === 'function' && staffGone(p.name))).map(p => p.name).sort(faAz);
   }
   window.listNamesAll = listNamesAll;
   /* فهرست کشویی «پرسنل» (engineerList) از جدول افراد پر می‌شود. کسی که دوره‌اش تمام شده یا غیرفعال است نمی‌آید. */

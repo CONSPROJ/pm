@@ -448,7 +448,7 @@
     let names = listNames().filter(n => S.rej || !S.who.some(w => nameKey(w) === nameKey(n)));
     if(q) names = names.filter(n => (txNorm(n) + ' ' + txNorm(roleOf(n))).toLowerCase().indexOf(q) !== -1);
     const sug = S.sug ? S.sug.s.name : '';
-    names.sort((a, b) => (nameKey(b) === nameKey(sug)) - (nameKey(a) === nameKey(sug)) || a.localeCompare(b, 'fa'));
+    names.sort((a, b) => (nameKey(b) === nameKey(sug)) - (nameKey(a) === nameKey(sug)) || faAz(a, b));
     const fin = S.rej ? '' : '<button type="button" class="rf-pp ho-fin' + (S.pick === '__fin' ? ' on' : '') + '" data-hofin="1"><span class="rf-av ho-fic">' + icon('check') + '</span>'
       + '<span class="rf-pt"><b>پایان گردش داخلی</b><small>«تأیید داخلی» می‌شود و از دست بررسی داخلی بیرون می‌رود</small></span><span class="rf-ck">' + (S.pick === '__fin' ? RF_I.ok : '') + '</span></button>';
     return fin + names.map(n => {
@@ -565,7 +565,7 @@
     let names = listNames().slice();
     if(S.own && !names.some(n => nameKey(n) === nameKey(S.own))) names.push(S.own);
     if(q) names = names.filter(n => (txNorm(n) + ' ' + txNorm(roleOf(n))).toLowerCase().indexOf(q) !== -1);
-    names.sort((a, b) => ((nameKey(b) === nameKey(S.fix)) - (nameKey(a) === nameKey(S.fix))) || ((nameKey(b) === nameKey(S.own)) - (nameKey(a) === nameKey(S.own))) || a.localeCompare(b, 'fa'));
+    names.sort((a, b) => ((nameKey(b) === nameKey(S.fix)) - (nameKey(a) === nameKey(S.fix))) || ((nameKey(b) === nameKey(S.own)) - (nameKey(a) === nameKey(S.own))) || faAz(a, b));
     if(!names.length) return '<p class="rf-empty">کسی با این نام پیدا نشد.</p>';
     return names.slice(0, 60).map(n => {
       const on = S.fix && nameKey(S.fix) === nameKey(n), ow = S.own && nameKey(S.own) === nameKey(n);

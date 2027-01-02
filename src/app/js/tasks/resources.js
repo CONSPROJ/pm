@@ -89,25 +89,24 @@
      طبقه، رشته و پیمانکار، هیستوگرام نیرو، راندمان فعالیت‌ها، موانع و تأخیر
      اسناد دفتر فنی. همه از داده‌های موجود؛ چیز تازه‌ای سنگین بار نمی‌شود. */
   const pcS = {grp: 'floor'};
-  function pcActualAt(x, t, today){
-    if(+t >= +today) return x.p;
-    const h = tpOf(x.id).filter(y => { const d = gtParse(faDateOf(y.date) || y.date); return d && gtD0(d) <= t; });
-    if(h.length) return +h[h.length - 1].p || 0;
-    if(x.done){ const r = (tasksAll || []).find(y => y && !y.__adm && String(pick(y,T.id)) === String(x.id)); const dd = r ? gtParse(taskDoneDate(r)) : null; if(dd && gtD0(dd) <= t) return 100; }
-    return 0;
+  /* درصد واقعی یک فعالیت در هر روز گذشته: پله‌های ثبت‌شده یک بار مرتب خوانده می‌شود، نه برای هر نقطهٔ منحنی */
+  function pcActualOf(x, today){
+    const H = tpOf(x.id).map(y => { const d = gtParse(faDateOf(y.date) || y.date); return d ? [+gtD0(d), +y.p || 0] : null; }).filter(Boolean);
+    if(!H.length && x.done){ const r = taskById(x.id), dd = r && !r.__adm ? gtParse(taskDoneDate(r)) : null; if(dd) H.push([+gtD0(dd), 100]); }
+    return t => { if(+t >= +today) return x.p; let p = 0; for(const h of H) if(h[0] <= +t) p = h[1]; return p; };
   }
   function pcCurve(L, today){
     if(!L.length) return null;
     const s0 = new Date(Math.min(...L.map(x => +x.s))), e0 = new Date(Math.max(...L.map(x => +x.e), +today));
     const span = Math.round((e0 - s0) / GT_DAY);
     const step = span > 400 ? 14 : span > 120 ? 7 : span > 40 ? 3 : 1;
-    const W = L.map(x => pcMetrics(x, today)), tot = W.reduce((a, m) => a + m.w, 0) || 1;
+    const W = L.map(x => pcMetrics(x, today)), A = L.map(x => pcActualOf(x, today)), tot = W.reduce((a, m) => a + m.w, 0) || 1;
     const pts = [];
     for(let d = new Date(s0); +d <= +e0 + (step - 1) * GT_DAY; d = new Date(+d + step * GT_DAY)){
       const t = +d > +e0 ? new Date(e0) : d;
       let pl = 0, ac = null;
       L.forEach((x, i) => { const dur = W[i].dur; const el = Math.max(0, Math.min(dur, Math.round((t - x.s) / GT_DAY) + 1)); pl += W[i].w * el / dur; });
-      if(+t <= +today){ ac = 0; L.forEach((x, i) => { ac += W[i].w * pcActualAt(x, t, today) / 100; }); ac = ac / tot * 100; }
+      if(+t <= +today){ ac = 0; L.forEach((x, i) => { ac += W[i].w * A[i](t) / 100; }); ac = ac / tot * 100; }
       pts.push({t: gtD0(t), pl: pl / tot * 100, ac});
       if(+t >= +e0) break;
     }
@@ -193,7 +192,7 @@
     try{ tbCache.items.forEach(arr => arr.forEach(b => { if(!b.open) return; openBlk++; const d = gtParse(b.date) || (b.at ? new Date(b.at) : null); if(d) blkAge += Math.max(0, Math.round((today - gtD0(d)) / GT_DAY)); const k = b.kind || 'سایر'; blkKinds.set(k, (blkKinds.get(k) || 0) + 1); })); }catch(e){}
     /* تأخیر به تفکیک */
     const by = fn => { const m = new Map(); lateL.forEach(z => { const k = fn(z.x) || '—'; const o = m.get(k) || {k, v: 0, n: 0}; o.v += z.late; o.n++; m.set(k, o); }); return Array.from(m.values()).map(o => ({k: o.k, v: Math.round(o.v / o.n), n: o.n})).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, 10); };
-    const taskRow = id => (tasksAll || []).find(y => y && !y.__adm && String(pick(y,T.id)) === String(id));
+    const taskRow = id => { const r = taskById(id); return r && !r.__adm ? r : null; };
     const G = {
       floor: by(x => x.floor),
       cat: by(x => x.cat || 'بدون رشته'),

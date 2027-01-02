@@ -29,7 +29,7 @@
     /* گزینه‌ای که مالک خواسته با نامش پیدا می‌شود؛ اگر تیم آن را برداشته باشد، خواسته‌ای نمی‌ماند */
     const ask = x => { const q = Q.find(z => z.sel === x.id), y = q ? (x.op || []).findIndex(o => o.n === q.on) : -1; return y < 0 ? null : {key: q.key, y}; };
     return ckoRows(CKO_SEL, ckoAt(u)).filter(x => x.k === 'c').map(x => Object.assign(x, {op: x.op || [], n: x.due ? faDiff(todayShamsi(), x.due) : null, ask: ask(x)}))
-      .sort((a, b) => (a.y != null) - (b.y != null) || dayKey(a.due || '1499/12/01').localeCompare(dayKey(b.due || '1499/12/01')) || a.t.localeCompare(b.t, 'fa'));
+      .sort((a, b) => (a.y != null) - (b.y != null) || dayKey(a.due || '1499/12/01').localeCompare(dayKey(b.due || '1499/12/01')) || faAz(a.t, b.t));
   }
   const CKO_XS = {ask: ['منتظر برآورد', 'a'], price: ['منتظر مالک', 'a'], ok: ['پذیرفته شد', ''], done: ['انجام شد', 'g'], no: ['انجام نمی‌شود', '']};
   const ckoX = u => ckoRows(CKO_SEL, ckoAt(u)).filter(x => x.k === 'x').sort((a, b) => dayKey(b.d).localeCompare(dayKey(a.d)));

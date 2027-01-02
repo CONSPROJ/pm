@@ -525,7 +525,7 @@
     try{ (adminAll || []).filter(x => x.kind === 'design').forEach(x => dsRevsOf(x.row).forEach(rv => (rv.log || []).forEach(y => { if(y && y.side === side && y.at) put(y.at, 1); }))); }catch(e){}
     return Array.from(out.values()).filter(o => { const t = ctrTypeOf(o.n) || 'ctr'; return t === side || (o.used && !ctrTypeOf(o.n)); })
       .map(o => Object.assign(o, {d: ctrDiscOf(o.n), m: disc ? discSame(ctrDiscOf(o.n), disc) : false}))
-      .sort((x, y) => (y.m - x.m) || (y.used - x.used) || x.n.localeCompare(y.n, 'fa'));
+      .sort((x, y) => (y.m - x.m) || (y.used - x.used) || faAz(x.n, y.n));
   }
   function dsAtListFill(side, disc){
     let dl = document.getElementById('dsAtList');

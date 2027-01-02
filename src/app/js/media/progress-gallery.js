@@ -59,7 +59,7 @@
     const P = glPhotos(), q = normName(gl.q || ''), view = gl.view || 'grid';
     /* طبقه‌ها به ترتیب ساختمان (بالا به پایین)، بعد بقیه */
     const fOrd = new Map(spFloors().map((f, i) => [f.label, i]));
-    const fls = Array.from(new Set(P.map(p => p.fl).filter(Boolean))).sort((a, b) => (fOrd.has(a) ? fOrd.get(a) : 900) - (fOrd.has(b) ? fOrd.get(b) : 900) || a.localeCompare(b, 'fa'));
+    const fls = Array.from(new Set(P.map(p => p.fl).filter(Boolean))).sort((a, b) => (fOrd.has(a) ? fOrd.get(a) : 900) - (fOrd.has(b) ? fOrd.get(b) : 900) || faAz(a, b));
     const X = fltMore('gl', gl.x || (gl.x = {}), P.filter(p => !q || normName([p.fl, p.sp, p.sub, p.t, p.by, p.ctr].join(' ')).indexOf(q) !== -1), [['src', 'منبع', p => p.src, k => GL_SRC[k] || k], ['ctr', 'پیمانکار', p => p.ctr], ['by', 'ثبت‌کننده', p => p.by], ['fl', 'طبقه', p => p.fl], ['ty', 'نوع عکس', p => p.ty === 'رندر' ? 'رندر' : 'عکس واقعی'], ['d', 'تاریخ', p => p.d, null, 't']], () => { gl.n = 48; arcRender(); },
       {u: 'عکس', nodens: 1, grp: view === 'grid', nogrp: ['fl', 'mo'], sort: [['d', 'تاریخ عکس', null], ['fl', 'طبقه', p => p.fl ? ulFlr(p.fl) : '', 'desc', 'f'], ['ctr', 'پیمانکار', p => p.ctr, 'asc', 't']]});
     const L = X.rows;

@@ -119,7 +119,7 @@
     pgSkills().forEach(s => { if(loc ? (pgVal(s, fk, loc) != null || pgVal(s, fk, '') != null) : (pgVal(s, fk, '') != null || spL1(fk).some(o => pgVal(s, fk, o.v) != null))) S.add(s); });
     pg.a.forEach(x => { if(!x.f.length || x.f.indexOf(fk) !== -1) S.add(x.s); });
     spw.m.forEach((o, k) => { const p = k.split('¦'); if(p[1] === fk && (!loc || p[2] === loc)) S.add(p[0]); });
-    return Array.from(S).filter(Boolean).map(s => spwPkg(s, fk, loc)).sort((a, b) => (a.p >= 100) - (b.p >= 100) || b.p - a.p || a.s.localeCompare(b.s, 'fa'));
+    return Array.from(S).filter(Boolean).map(s => spwPkg(s, fk, loc)).sort((a, b) => (a.p >= 100) - (b.p >= 100) || b.p - a.p || faAz(a.s, b.s));
   }
   function spwPkg(s, fk, loc){
     const o = spw.m.get(pgKey(s, fk, loc || '')) || {};

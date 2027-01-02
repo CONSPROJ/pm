@@ -31,7 +31,7 @@
     const TY = k === 'names' ? Array.from(new Set(I.map(o => o.ty).filter(Boolean))) : [];
     let V = I.filter(o => f === 'new' ? isNew(o) : f === 'sim' ? S.has(o.n) : f === 'nouse' ? !o.u : true)
       .filter(o => !ty || o.ty === ty).filter(o => !qq || toEn(o.n).toLowerCase().indexOf(qq) !== -1);
-    V = V.sort(so === 'a' ? (a, b) => a.n.localeCompare(b.n, 'fa') : so === 'l' ? (a, b) => a.u - b.u || a.n.localeCompare(b.n, 'fa') : (a, b) => b.u - a.u || a.n.localeCompare(b.n, 'fa'));
+    V = V.sort(so === 'a' ? (a, b) => faAz(a.n, b.n) : so === 'l' ? (a, b) => a.u - b.u || faAz(a.n, b.n) : (a, b) => b.u - a.u || faAz(a.n, b.n));
     const selN = Array.from(gx.sel).filter(v => v.indexOf(k + ':') === 0).length;
     const row = o => {
       const key = k + ':' + o.n, ck = gx.sel.has(key), d = gx.ed.get(key), v = d != null ? d : o.n, P = gxPrev(k, o, v, I), Sm = (S.get(o.n) || []).slice(0, 4);
@@ -292,8 +292,8 @@
     const tOf = t => { try{ return window.coTypeOf(t); }catch(e){ return 'cons'; } }, tl = t => (CTD_TT.find(x => x[0] === t) || CTD_TT[0])[1];
     const o = (v, t, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>';
     return '<span class="cdx-tm"><select class="cdx-tsel" data-cdxteam="' + esc(n) + '" aria-label="تیم ' + esc(n) + '">' + o('', 'تیم مدیریت پروژه', !co)
-      + (teams.length ? '<optgroup label="تیم‌های بیرونی">' + teams.sort((a, b) => a.localeCompare(b, 'fa')).map(t => o(t, t + ' — ' + tl(tOf(t)), t === co)).join('') + '</optgroup>' : '')
-      + (files.length ? '<optgroup label="از پرونده‌ها (تیم تازه)">' + files.sort((a, b) => a.localeCompare(b, 'fa')).map(t => o(t, t, false)).join('') + '</optgroup>' : '')
+      + (teams.length ? '<optgroup label="تیم‌های بیرونی">' + teams.sort(faAz).map(t => o(t, t + ' — ' + tl(tOf(t)), t === co)).join('') + '</optgroup>' : '')
+      + (files.length ? '<optgroup label="از پرونده‌ها (تیم تازه)">' + files.sort(faAz).map(t => o(t, t, false)).join('') + '</optgroup>' : '')
       + o('__new', '+ تیم تازه…', false) + '</select>'
       + (co ? '<select class="cdx-tsel t" data-cdxteamt="' + esc(n) + '" aria-label="نوع تیم ' + esc(co) + '">' + CTD_TT.map(([k, t]) => o(k, t, tOf(co) === k)).join('') + '</select>' : '') + '</span>';
   }

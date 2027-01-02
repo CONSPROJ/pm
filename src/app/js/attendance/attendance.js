@@ -154,8 +154,8 @@
   const axShifts = () => (atn.cfg.sh && atn.cfg.sh.length ? atn.cfg.sh : [{id: 'd', n: 'روزکار', s: atn.cfg.s || '08:00', e: atn.cfg.e || '17:00', g: +atn.cfg.g || 0}]);
   const axPer = n => (atn.ppl || []).find(y => nameKey(y.n) === nameKey(n)) || {n};
   const axShiftOf = n => { const S = axShifts(), id = axPer(n).sh; return S.find(s => s.id === id) || S[0]; };
-  const axStaff = () => { const seen = new Set(); return (atn.ppl || []).filter(x => { if(!x || !x.n || x.off) return false; const k = nameKey(x.n); if(seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.n.localeCompare(b.n, 'fa')); };
-  const axUnits = () => Array.from(new Set(axStaff().map(x => String(x.u || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
+  const axStaff = () => { const seen = new Set(); return (atn.ppl || []).filter(x => { if(!x || !x.n || x.off) return false; const k = nameKey(x.n); if(seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => faAz(a.n, b.n)); };
+  const axUnits = () => Array.from(new Set(axStaff().map(x => String(x.u || '').trim()).filter(Boolean))).sort(faAz);
   /* محاسبهٔ وضعیت یک نفر در یک روز */
   function axCalc(n, d, r0){
     const r = r0 || atn.m.get(attKey(d, n)) || {};
@@ -225,7 +225,7 @@
     const cnt = {all: all.length, pr: 0, in: 0, late: 0, lv: 0, ab: 0}; let tot = 0;
     all.forEach(x => { const c = x.st.c; if(['ok', 'late', 'in', 'warn'].indexOf(c) !== -1) cnt.pr++; if(c === 'in') cnt.in++; if(x.late) cnt.late++; if(c === 'lv' || c === 'ms') cnt.lv++; if(c === 'ab' || (c === 'none' && td)) cnt.ab++; if(x.dur) tot += x.dur; });
     const rows = all.filter(x => axFltOk(atn.flt, atn.flt === 'late' ? (x.late ? 'late' : '-') : x.st.c));
-    if(mode === 'rep') rows.sort((a, b) => ((a.i == null) - (b.i == null)) || ((a.i || 0) - (b.i || 0)) || a.p.n.localeCompare(b.p.n, 'fa'));
+    if(mode === 'rep') rows.sort((a, b) => ((a.i == null) - (b.i == null)) || ((a.i || 0) - (b.i || 0)) || faAz(a.p.n, b.p.n));
     const pct = cnt.all ? Math.round(cnt.pr / cnt.all * 100) : 0;
     const kt = (f, t, v, sub, c) => [toFa(v), t, sub, (c && v ? c : '') + (atn.flt === f ? ' on' : ''), 'data-axflt="' + f + '"'];
     const kpi = sumBar([kt('', 'نفر', cnt.all, axOff(d) ? 'روز تعطیل' : ''), kt('pr', 'حاضر', cnt.pr, toFa(pct) + '٪'), kt('in', 'در محل کار', cnt.in), kt('late', 'تأخیر', cnt.late, '', 'warn'), kt('lv', 'مرخصی و مأموریت', cnt.lv), kt('ab', td ? 'نیامده یا غایب' : 'غایب', cnt.ab, '', 'bad')], {sw: 1});

@@ -29,7 +29,7 @@
   }
   function pgSkills(){
     const S = new Set(); pg.v.forEach((o, k) => S.add(k.split('¦')[0])); pg.a.forEach(x => S.add(x.s));
-    return Array.from(S).filter(Boolean).sort((a, b) => a.localeCompare(b, 'fa'));
+    return Array.from(S).filter(Boolean).sort(faAz);
   }
   const pgAvg = (s, fl) => fl.length ? fl.reduce((a, f) => a + pgFloor(s, f), 0) / fl.length : 0;
   function pgSkillPct(s){ return pgAvg(s, spFloors().map(f => f.key)); }

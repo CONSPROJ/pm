@@ -896,7 +896,7 @@
               + '<input type="text" class="ctg-in" data-ctgnew="s" data-list="engineerList" autocomplete="off" placeholder="+ نام شخص"></div></div>'
               + '<div class="ltr-cct"><span>رونوشت به</span>' + LTR_TEAMS.map(t => '<button type="button" data-ltrcct="' + esc('تیم: ' + t[1]) + '">' + esc(t[1]) + '</button>').join('')
               + '<select data-ltrccp="1"><option value="">+ شرکت…</option>' + (function(){ const S = new Set(); try{ (adminAll || []).forEach(x => { const pt = admParty(x.kind, x.row); if(pt) String(pt).split(/[،,]/).forEach(v => { v = v.trim(); if(v) S.add(v); }); }); }catch(e){}
-                  return Array.from(S).sort((a2, b2) => a2.localeCompare(b2, 'fa')).slice(0, 80).map(v => '<option>' + esc(v) + '</option>').join(''); })() + '</select></div>'
+                  return Array.from(S).sort((a2, b2) => faAz(a2, b2)).slice(0, 80).map(v => '<option>' + esc(v) + '</option>').join(''); })() + '</select></div>'
               + '<small class="ltr-cch">همهٔ اعضای تیم یا شرکت انتخاب‌شده نامه را در «رونوشت به من» می‌بینند و اعلان می‌گیرند.</small></div>'; })()
         + f('a-lSubject','موضوع نامه', pick(r,AD.lSubject), false, 'contractSubjectList')
         + (function(){

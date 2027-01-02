@@ -30,7 +30,7 @@
     const ed = (function(){ try{ return canAny('ctr.contact'); }catch(e){ return false; } })();
     let L = discList().map(x => Object.assign({}, x)), tab = focus ? 'ctr' : 'list', q = '', op = -1;
     const ctrs = () => { const M = new Map(); try{ (adminAll || []).forEach(a => { if(a.kind !== 'contract' || !a.row) return; ctrPartySplit(String(pick(a.row,AD.cParty) || '')).forEach(pp => { const c = ctrCanon(pp); if(c) M.set(nameKey(c), c); }); }); }catch(e){}
-      try{ Array.from(ctrContacts.values()).forEach(c => { if(c && c.name && (!c.t || c.t === 'ctr' || c.t === 'sup')) M.set(nameKey(c.name), c.name); }); }catch(e){} return Array.from(M.values()).sort((a, b) => a.localeCompare(b, 'fa')); };
+      try{ Array.from(ctrContacts.values()).forEach(c => { if(c && c.name && (!c.t || c.t === 'ctr' || c.t === 'sup')) M.set(nameKey(c.name), c.name); }); }catch(e){} return Array.from(M.values()).sort(faAz); };
     const bdg = (x, sz) => '<span class="dsc-b" style="--dh:' + (+x.h || 205) + (sz ? ';--sz:' + sz + 'px' : '') + '">' + discSvg(x.i) + '</span>';
     const paint = () => {
       let h = '<div class="dsc"><div class="dsc-tabs"><button type="button" data-dsct="list" class="' + (tab === 'list' ? 'on' : '') + '">رشته‌ها<i>' + toFa(L.length) + '</i></button><button type="button" data-dsct="ctr" class="' + (tab === 'ctr' ? 'on' : '') + '">پیمانکاران</button></div>';

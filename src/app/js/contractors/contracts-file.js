@@ -496,7 +496,7 @@
     try{ const sl = document.getElementById('skillList'); if(sl) Array.from(sl.options).forEach(o => add(o.value)); }catch(e){}
     try{ kxStats().forEach(x => x.skills.forEach((n, sk) => add(sk))); }catch(e){}
     try{ ctrContacts.forEach(c => ctrTagsOf(c.s).forEach(add)); }catch(e){}
-    dl.innerHTML = Array.from(m.values()).filter(v => !skHidden.has(v)).sort((a, b) => a.localeCompare(b, 'fa')).map(v => '<option value="' + esc(v) + '">').join('');
+    dl.innerHTML = Array.from(m.values()).filter(v => !skHidden.has(v)).sort(faAz).map(v => '<option value="' + esc(v) + '">').join('');
   }
   document.addEventListener('change', e => {
     const i = e.target; if(!i || !i.classList || !i.classList.contains('ctg-in') || !i.dataset.ctgnew) return;

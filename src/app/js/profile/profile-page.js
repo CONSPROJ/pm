@@ -385,7 +385,7 @@
           .concat(typeof adminAsTasks === 'function' ? (adminAsTasks(adm) || []) : []);
         profileState.genCal.names = () => Array.from(new Set(
           genList.map(r => pick(r,T.m1)).filter(Boolean)))
-          .sort((x,y) => x.localeCompare(y,'fa'));
+          .sort((x,y) => faAz(x, y));
         renderTaskCalendar(genList, gcal, profileState.genCal);
       }
     }

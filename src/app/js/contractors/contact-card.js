@@ -35,7 +35,7 @@
       let R = []; try{ R = await supaFetch('lists?select=value&kind=eq.' + encodeURIComponent(CTR_CONTACT_KIND) + '&limit=3000', {headers: {'x-pm-project': src}}) || []; }catch(e){}
       const have = new Set(Array.from(ctrContacts.keys())), seen = new Set();
       R.forEach(r => { const v = String(r.value || ''), i = v.indexOf('\u00a6'); if(i < 1) return; const n = v.slice(0, i).trim(), k = normName(n); if(!k || seen.has(k)) return; seen.add(k); let o = {}; try{ o = JSON.parse(v.slice(i + 1)) || {}; }catch(e){} rows.push({n, k, v, t: o.t || 'ctr', has: have.has(k)}); });
-      rows.sort((a, b) => a.n.localeCompare(b.n, 'fa')); paint(); };
+      rows.sort((a, b) => faAz(a.n, b.n)); paint(); };
     const TY = {}; try{ CTR_TYPES.forEach(([k, lb]) => { TY[k] = lb; }); }catch(e){}
     const paint = () => { const L = rows.filter(r => !q || r.n.indexOf(q) !== -1);
       B.innerHTML = '<div class="ctdi-top"><label>از پروژه <select data-ctdisrc="1">' + P.map(p => '<option value="' + esc(p.id) + '"' + (p.id === src ? ' selected' : '') + '>' + esc(p.name || p.id) + '</option>').join('') + '</select></label>'
@@ -413,7 +413,7 @@
     /* نام‌هایی که در «اطلاعات پروژه» مالک / سرمایه‌گذار آمده‌اند، حتی بدون پرونده */
     try{ const p = window.pjCur ? window.pjCur() : null; String((p && p.investor) || '').split(/[،,\n]+/).map(x => x.trim()).filter(Boolean).forEach(n => {
       const k = normName(n); if(!k || seen.has(k)) return; seen.add(k); out.push({n, t: 'own', ro: 'سرمایه‌گذار', sh: 0, sa: 0, sn: '', u: []}); }); }catch(e){}
-    return out.sort((a, b) => b.sh - a.sh || b.sa - a.sa || a.n.localeCompare(b.n, 'fa'));
+    return out.sort((a, b) => b.sh - a.sh || b.sa - a.sa || faAz(a.n, b.n));
   }
   window.shHolders = shHolders;
   const SH_C = 'blue amber green violet clay gold indigo teal rose'.split(' ').map(icS);

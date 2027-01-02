@@ -107,7 +107,7 @@
     const A = GM[k]; if(!A) return '';
     const I = A.items(); if(!I) return '<div class="phb-empty">در حال خواندن…</div>';
     const D = A.dupes(), Q0 = A.queue ? A.queue() : [], q = String(gm.q[k] || '').trim(), qq = toEn(q).toLowerCase();
-    const L = I.filter(o => !qq || toEn(o.n).toLowerCase().indexOf(qq) !== -1).sort((a, b) => (b.bad ? 1 : 0) - (a.bad ? 1 : 0) || b.u - a.u || a.n.localeCompare(b.n, 'fa'));
+    const L = I.filter(o => !qq || toEn(o.n).toLowerCase().indexOf(qq) !== -1).sort((a, b) => (b.bad ? 1 : 0) - (a.bad ? 1 : 0) || b.u - a.u || faAz(a.n, b.n));
     const FQ = A.floorQueue ? A.floorQueue() : [];
     const fqK = new Set(FQ.map(x => x.n)), Q = Q0.filter(x => !fqK.has(x.n));
     const fOpts = () => { let F = []; try{ F = spFloors(); }catch(e){} return '<option value="">طبقه را انتخاب کنید…</option>' + F.map(f => '<option value="' + esc(f.key) + '">' + esc(f.label) + '</option>').join('') + '<option value="*">همهٔ طبقات</option><option value="none">بیرون ساختمان / بدون طبقه</option>'; };

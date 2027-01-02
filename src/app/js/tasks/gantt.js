@@ -260,7 +260,9 @@
   const gtShamsi = d => { const j = gtFaS(d); return j[0] + '/' + String(j[1]).padStart(2, '0') + '/' + String(j[2]).padStart(2, '0'); };
   const staffDkSafe = v => { try{ return dayKey(v) || ''; }catch(e){ return String(v || ''); } };
   /* همهٔ فعالیت‌های اجرایی برای فایل برنامه */
-  function gtExecList(){
+  const gtExecList1 = tickMemo(() => gtExecList0());
+  function gtExecList(){ return gtExecList1(tasksAll).slice(); }
+  function gtExecList0(){
     const out = [], today = gtD0(new Date());
     (tasksAll || []).forEach(r => {
       if(!r || r.__adm) return;

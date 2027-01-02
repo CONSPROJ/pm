@@ -91,12 +91,13 @@
   function akGMeta(t, k){ if(t === 'due') return k === 'done' ? {t: 'تمام‌شده', c: 'g'} : {t: AK_DUE.find(x => x[0] === k)[1], c: AK_DT[k]}; if(t === 'st'){ const S = AK_STG.find(x => x[0] === k) || AK_STG[2]; return {t: S[1], c: S[2]}; }
     return {t: k, c: akNone(k) ? 'n' : 'i', av: (t === 'own' || t === 'ctr') && !akNone(k) ? k : ''}; }
   /* ردیف‌ها به ترتیب انتخابی؛ بی‌مقدارها همیشه آخر. تمام‌شده‌ها ته فهرست و تازه‌ترین اول */
+  const akOnce = f => { const M = new Map(); return x => { let v = M.get(x); if(v === undefined) M.set(x, v = f(x)); return v; }; };   /* مقدار هر ردیف یک بار در هر مرتب‌سازی، نه با هر مقایسه */
   function akSorted(L){ const [f, d] = AKV.sort.split('-'), w = d === 'desc' ? -1 : 1, V = {due: x => akT(pick(x.r, T.due)), start: x => akT(pick(x.r, T.start)), title: x => akTxt(x.r, T.title), own: x => { const k = akOwn(x.r)[0]; return k === AK_NO ? '' : dqlShort(k); }, ctr: x => { const k = akCtr(x.r)[0]; return k ? dqlShort(k) : ''; }, pct: x => x.r.__adm ? Infinity : x.done ? 100 : ckT(() => tkPctNow(x.r, String(pick(x.r, T.id) || '')), 0) || 0};
-    const by = (v, w) => (a, b) => { const x = v(a), y = v(b), ex = x === '' || x === Infinity, ey = y === '' || y === Infinity; return ex || ey ? ex - ey : w * (typeof x === 'string' ? x.localeCompare(y, 'fa') : x - y); }, c1 = by(V[f], w), c2 = by(V.due, 1), c3 = by(V.start, 1), c4 = by(V.title, 1), all = (a, b) => c1(a, b) || c2(a, b) || c3(a, b) || c4(a, b);
+    const by = (v, w) => (a, b) => { const x = v(a), y = v(b), ex = x === '' || x === Infinity, ey = y === '' || y === Infinity; return ex || ey ? ex - ey : w * (typeof x === 'string' ? faAz(x, y) : x - y); }, c1 = by(akOnce(V[f]), w), c2 = by(akOnce(V.due), 1), c3 = by(akOnce(V.start), 1), c4 = by(akOnce(V.title), 1), all = (a, b) => c1(a, b) || c2(a, b) || c3(a, b) || c4(a, b);
     const dt = by(x => akT(x.r['تاریخ تکمیل'] || x.r.__doneDate || pick(x.r, T.due)), -1); return L.filter(x => !x.done).sort(all).concat(L.filter(x => x.done).sort(f === 'due' ? dt : all)); }
   function akSplit(t, L){ const G = new Map(); L.forEach(x => { const k0 = AK_KEY[t](x)[0], n = t === 'own' || t === 'ctr' ? nameKey(k0) : k0; if(!G.has(n)) G.set(n, Object.assign({k: k0, L: []}, akGMeta(t, k0))); G.get(n).L.push(x); });
     const ord = taskFloorOrder(), fx = t === 'due' ? AK_DUE.map(x => x[0]).concat('done') : AK_STG.map(x => x[0]);
-    return [...G.values()].sort((a, b) => t === 'due' || t === 'st' ? fx.indexOf(a.k) - fx.indexOf(b.k) : t === 'flr' ? ord(a.k) - ord(b.k) : akNone(a.k) - akNone(b.k) || b.L.length - a.L.length || a.k.localeCompare(b.k, 'fa')); }
+    return [...G.values()].sort((a, b) => t === 'due' || t === 'st' ? fx.indexOf(a.k) - fx.indexOf(b.k) : t === 'flr' ? ord(a.k) - ord(b.k) : akNone(a.k) - akNone(b.k) || b.L.length - a.L.length || faAz(a.k, b.k)); }
   const akGroups = L => taskView === 'none' ? (L.length ? [{k: 'all', t: '', L: akSorted(L)}] : []) : akSplit(taskView, akSorted(L));
 
   /* ---- ستون کناری: بار کار هر مسئول، پیمانکار یا طبقه ---- */

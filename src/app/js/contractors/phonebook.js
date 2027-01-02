@@ -58,7 +58,7 @@
     return out;
   }
   function ctdExport(){
-    const ents = ctdEntities().sort((a, b) => a.canon.localeCompare(b.canon, 'fa'));
+    const ents = ctdEntities().sort((a, b) => faAz(a.canon, b.canon));
     const aoa = [CTD_COLS].concat(ents.map(e => { const c = ctrContactOf(e.canon) || {}; const p = c.p || [];
       const cs = ctrContractsOf(e.canon), T = ctrDocsCalc(e.canon, ctrTagsOf(c.ct)).tot;
       return [e.canon, ctrCanon(e.canon), ctrNamesOf(e.canon).join(' | '), c.cn || '', c.d || '', ctrTagsOf(c.s).join('، '), (e.skills && e.skills.size ? Array.from(e.skills.keys()).join('، ') : ''),

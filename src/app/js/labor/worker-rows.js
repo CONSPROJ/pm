@@ -211,7 +211,7 @@
       if(!m.has(k)) m.set(k, {nm: cur.engineer, n: 0});
       m.get(k).n++;
     });
-    return Array.from(m.values()).sort((a, b) => b.n - a.n || a.nm.localeCompare(b.nm, 'fa'));
+    return Array.from(m.values()).sort((a, b) => b.n - a.n || faAz(a.nm, b.nm));
   }
   function wrkSumHtml(kind){
     const c = wrkCounts(kind);

@@ -97,7 +97,7 @@
   /* ---- ستون صف ---- */
   const fdkCur = () => { const m = document.getElementById('ctcModal'); return m && !m.hidden ? m.querySelector('.ctc-ed.fdk-e') : null; };
   function fdkLoad(){
-    const di = ctdDocIndex(); FDK.L = ctdEntities().filter(e => !ctrIsHidden(e.canon)).map(e => ({n: e.canon, k: normName(e.canon), w: e.n + e.docs, e, inf: ctdInfoOf(e, di)})).sort((a, b) => b.w - a.w || a.n.localeCompare(b.n, 'fa'));
+    const di = ctdDocIndex(); FDK.L = ctdEntities().filter(e => !ctrIsHidden(e.canon)).map(e => ({n: e.canon, k: normName(e.canon), w: e.n + e.docs, e, inf: ctdInfoOf(e, di)})).sort((a, b) => b.w - a.w || faAz(a.n, b.n));
   }
   /* پس از ذخیره فقط همین ردیف تازه می‌شود و جایش در صف می‌ماند */
   function fdkSaved(box, k0, next){
