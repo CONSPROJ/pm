@@ -262,7 +262,7 @@
               x.addEventListener('click', () => k.click()); al.appendChild(x); }); } }
         if(!b) return;
         S.tok = S.fl.filter(f => f.cur); const n = S.tok.length;
-        const bb = b.querySelector('b'); const nt = n ? (typeof toFa === 'function' ? toFa(n) : String(n)) : ''; if(bb.textContent !== nt){ bb.textContent = nt; bb.hidden = !n; if(n){ bb.classList.remove('pop'); void bb.offsetWidth; bb.classList.add('pop'); } }
+        const bb = b.querySelector('b'); const nt = n ? (typeof toFa === 'function' ? toFa(n) : String(n)) : ''; if(bb.textContent !== nt){ bb.textContent = nt; bb.hidden = !n; if(n){ bb.classList.remove('pop'); void bb.offsetWidth; bb.classList.add('pop'); } const g = b.closest('.ut'); if(g) utInd(g); }
         b.classList.toggle('on', !!n);
         /* نشانهٔ فیلتر فعال: «باز ۱۴۸ ×» — یک لمس برای برداشتن */
         let tk = b.__tk; if(!tk || !tk.isConnected){ tk = document.createElement('div'); tk.className = 'uf-tk'; tk.__btn = b; b.__tk = tk; } if(at.nextElementSibling !== tk) at.after(tk);

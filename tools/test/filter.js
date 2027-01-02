@@ -39,7 +39,7 @@ const R = 'csfpdtkm';
     const shut = async () => { if(await p.$('.flt-pop.in')){ await p.evaluate(() => cbShut()); await until(() => !document.querySelector('.flt-pop.in')); } };
     const fields = () => ev(R => { const b = document.querySelector('.flt-pop').__fb; return fltFields(b.__uf).filter(f => f.in || f.cur || f.opts().length).map(f => ({t: f.t, k: R.indexOf(f.k), id: f.id, in: !!f.in, o: f.in ? [] : f.opts()})); }, R);
     const rows = s => s.call ? ev(s) : ev(s => [...document.querySelectorAll(s)].filter(x => x.getClientRects().length).length, s), toks = () => ev(() => [...document.querySelectorAll('.uf-chip[data-uft]')].filter(x => x.getClientRects().length).length);
-    const choose = async (f, o) => { const B = '.flt [data-fl="' + f.id + '"] [data-fv="' + o.v + '"]'; if(!(await p.$(B))) await p.click('.flt [data-flo="' + f.id + '"]'); await p.click(B); const back = await p.$('.flt [data-flb]'); if(back) await back.click(); await p.waitForTimeout(90); };
+    const choose = async (f, o) => { const B = '.flt [data-fl="' + f.id + '"] [data-fv="' + o.v + '"]'; if(!(await p.$(B))) await p.click('.flt [data-flo="' + f.id + '"]'); await p.click(B); await p.waitForTimeout(90); };
     const same = async (sel, n) => { for(let i = 0; i < 40; i++){ if(await rows(sel) === n) return true; await p.waitForTimeout(70); } return false; };
     for(let t; (t = Q[dev].shift());){ const [k, go, sel, want] = t; if(process.env.TIME) console.log(dev + ' ' + k + ' ' + Math.round(process.uptime())); if(only.length && !only.includes(k)) continue; try{
       await shut(); await ev(go);

@@ -46,9 +46,14 @@ const PDF = (() => { const O = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/
     /* ترنسمیتال از روی نام فایل‌ها */
     await p.locator('#cht [data-ibtab=new]:visible').first().click(); await p.locator(A + '[data-mdkfile]').first().setInputFiles(files(['A-301 پلان طبقه سوم.pdf', 'A-301 پلان طبقه سوم.dwg', 'A-302 پلان سقف.pdf'])); ok('دو مدرک از سه فایل', await until(async () => await p.locator(A + 'form.trd').count() === 2 && await ev(() => { const o = mdkGet(); return o.docs[0].files && o.docs[0].src && o.docs[1].files && !document.querySelector('.up-it.busy'); })));
     ok('هر مدرک شمارهٔ خودش را دارد', await ev(() => { const c = mdkGet().docs.map(d => d.code); return c[0] && c[0] !== c[1]; })); ok('چیزی بیرون نمی‌زند (ترنسمیتال)', await wide());
+    /* کد مدرک: زدن هر تکهٔ کد خانهٔ همان بخش را باز می‌کند؛ Escape فقط فهرست را می‌بندد */
+    { const T1 = A + 'form.trd >> nth=0', hd = p.locator(T1).locator('.trd-h'), pt = k => p.locator(T1).locator('[data-dcpt=' + k + ']'); if(!await p.locator(T1).evaluate(f => f.classList.contains('op'))) await hd.click(); await p.locator(T1).locator('.dc-pcs .p').first().waitFor();
+      await pt('TYP').click(); ok('تکهٔ کد فهرست همان بخش را باز می‌کند', await until(() => p.locator('.ns-pop .ns-o code').first().isVisible())); await p.keyboard.press('Escape'); ok('Escape فرم را نمی‌بندد', await until(async () => !await p.locator('.ns-pop').count()) && await p.locator(T1).isVisible());
+      await pt('TYP').click(); await p.locator('.ns-pop [data-nsv=DR]').first().click(); await pt('LVL').click(); await p.locator('.ns-pop [data-nsv="03"]').first().click(); await p.locator(T1).locator('[data-dcp=ORG]').fill('TNO');
+      ok('کد با هر انتخاب کامل می‌شود', await until(async () => /-TNO-.*03.*DR/.test(await p.locator(T1).locator('.a-dNo').inputValue()) && (await pt('ORG').innerText()).includes('TNO'))); ok('چیزی بیرون نمی‌زند (کد مدرک)', await wide()); }
     /* بخش دیگر: پنجره کنار می‌رود */
     await p.click('#frSide .fr-n[data-frn=home] > .fr-r'); ok('رفتن به صفحهٔ دیگر پنجره را از سر راه برمی‌دارد', await until(() => ev(() => { const c = document.getElementById('cht'); return c.hidden || CHT.m !== 'page'; }))); ok('ترنسمیتال نیمه‌کاره پیش‌نویس ماند و همان‌جا دیده می‌شود', await until(() => p.locator(A + '[data-mdkdr]', {hasText: /مدرک|پلان|ترنسمیتال/}).first().isVisible()));
-    await p.locator(A + '[data-mdkdr]').first().click(); ok('ادامه از پیش‌نویس با هر دو مدرک و فایل‌ها', await until(() => ev(() => { const o = CHT.m === 'page' && mdkGet(); return !!o && o.docs.length === 2 && !!o.docs[0].src; })));
+    await p.locator(A + '[data-mdkdr]').first().click(); ok('ادامه از پیش‌نویس با هر دو مدرک و فایل‌ها', await until(() => ev(() => { const o = CHT.m === 'page' && mdkGet(); return !!o && o.docs.length === 2 && !!o.docs[0].src && /-TNO-/.test(o.docs[0].code); })));
     await p.context().close(); }
 
   if(DEV !== 'desk'){

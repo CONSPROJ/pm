@@ -346,7 +346,7 @@
   { let t = 0, at = null; const off = () => { clearTimeout(t); t = 0; }; chtMl.addEventListener('touchstart', e => { at = e.target; off(); t = setTimeout(() => { if(chtHold(at)) try{ navigator.vibrate && navigator.vibrate(8); }catch(er){} }, 480); }, {passive: true}); ['touchend', 'touchmove', 'touchcancel'].forEach(x => chtMl.addEventListener(x, off, {passive: true})); }
   /* Escape یکی‌یکی: منو، انتخاب مخاطب، جست‌وجو، صفحهٔ کامل، و آخر خود پنجره (اگر نشانگر داخلش است) */
   document.addEventListener('keydown', e => {
-    if(e.key !== 'Escape' || !CHT.on || document.querySelector('body > .modal-bg:not([hidden]), .jcal:not([hidden])')) return; const stop = () => { e.preventDefault(); e.stopPropagation(); };
+    if(e.key !== 'Escape' || e.defaultPrevented || !CHT.on || document.querySelector('body > .modal-bg:not([hidden]), .jcal:not([hidden]), .ns-pop, .cb-pop.in')) return; const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if(chtEl('chtPop')){ stop(); chtPopX(); } else if(!chtEl('chtPk').hidden){ stop(); chtPickX(); } else if(CHT.box){ if(mdkWork() || mdkIn() && mdkOne()){ stop(); mdkBack(); } else if(CHT.m === 'page'){ stop(); chtAway(); } else if(chtBox.contains(document.activeElement)){ stop(); chtShut(); } } else if(CHT.sel){ stop(); chtSelSet(null); } else if(CHT.fd){ stop(); chtFind(false); } else if(chtBarX()) stop(); else if(CHT.inf && !chtWide()){ stop(); CHT.inf = false; chtPaint(); } else if(CHT.m === 'page'){ stop(); chtSize('dock'); } else if(chtBox.contains(document.activeElement)){ stop(); chtShut(); }
   }, true);
   /* رفتن به بخش دیگر از نوارها: صفحهٔ کامل به کنار صفحه جمع می‌شود */

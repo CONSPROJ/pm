@@ -13,7 +13,6 @@
     const C = {design1: ['F1', '2', 'R2', 'R1', 'P0'], design2: ['F2', '4', 'R4', 'R3'], build: ['F3', '5', 'R5'], finish: ['F3', '5', 'R5'], handover: ['AB', '6', 'R6', 'R5']}[ph] || [];
     return C.find(x => L.indexOf(x) !== -1) || ''; }
   /* نام بین‌المللی بخش‌های کد (اصطلاحات ISO 19650)؛ یک جا برای ترنسمیتال و فرم اسناد طراحی */
-  window.DC_EN = {P: 'Project', BLD: 'Building', ORG: 'Originator', STG: 'Stage', Z: 'Volume / Zone', LVL: 'Level', TYP: 'Type', DSC: 'Role / Discipline', SH: 'Sheet No.', L: 'Sheet', SUIT: 'Suitability', REV: 'Revision'};
   const DC_TOK = {STY: 'نوع صورت وضعیت', P: 'پروژه', BLD: 'ساختمان', L: 'شمارهٔ برگ', ORG: 'پدیدآورنده', Z: 'زون', LVL: 'تراز', TYP: 'نوع مدرک', DSC: 'رشته', SH: 'شماره', STG: 'مرحله', SUIT: 'وضعیت', REV: 'ویرایش', NO: 'شمارهٔ سند', CNO: 'شمارهٔ قرارداد', ADD: 'الحاقیه', DATE: 'تاریخ'};
   const DC_LX = [['FND', 'فونداسیون'], ['SIT', 'سایت و محوطه'], ['TFL', 'طبقات تیپ / چند طبقه'], ['ALL', 'کل ساختمان']];
   /* رشته‌هایی که مال اسناد طراحی نیستند و در فرم نقشه پیشنهاد نمی‌شوند (nd هر سیستم) */

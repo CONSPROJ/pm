@@ -81,12 +81,12 @@
       const n = s => faFold(toEn(String(s || '')).toLowerCase());
       const qq = n(q || '');
       const opts = Array.from(sel.options).filter(o => !o.disabled || o.value === sel.value);
-      const shown = qq ? opts.filter(o => n(o.textContent).indexOf(qq) !== -1) : opts;
+      const shown = qq ? opts.filter(o => n(o.textContent + ' ' + (o.dataset.cd || '')).indexOf(qq) !== -1) : opts;
       if(!shown.length) return '<div class="ns-none">موردی پیدا نشد</div>';
       return shown.map(o => {
         const on = o.value === sel.value;
         return '<button type="button" role="option" class="ns-o' + (on ? ' on' : '') + (o.value ? '' : ' all') + '" data-nsv="' + esc(o.value) + '" aria-selected="' + on + '">'
-          + '<span>' + esc(o.textContent.trim() || '—') + '</span><i>' + (on ? CHK : '') + '</i></button>';
+          + '<span>' + esc(o.textContent.trim() || '—') + '</span>' + (o.dataset.cd ? '<code>' + esc(o.dataset.cd) + '</code>' : '') + '<i>' + (on ? CHK : '') + '</i></button>';
       }).join('');
     }
     function show(sel){

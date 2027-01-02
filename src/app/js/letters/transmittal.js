@@ -6,14 +6,13 @@
   window.poiFull = x => { x = String(x || ''); const e = window.POI_EN[x]; return e && x.indexOf(e) === -1 ? x.replace(/\s*\(.*\)$/, '') + ' (' + e + ')' : x; };
   const TR_POI = {'برای بررسی و اظهارنظر': 'در حال بررسی', 'برای تأیید': 'نزد مشاور/کارفرما', 'برای اطلاع': 'در حال بررسی', 'برای اجرا (IFC)': 'برای اجرا', 'چون‌ساخت (As-built)': 'چون‌ساخت (ازبیلت)'};
   const trNo = () => { try{ return window.dcBuild ? window.dcBuild('trn', {NO: String(trNoN())}) : ''; }catch(e){ return ''; } };
-  const enL = (fa, en) => esc(fa) + (en ? '<em class="en" dir="ltr">' + esc(en) + '</em>' : '');
   function trCodeHtml(d){ return window.dcDesignFieldHtml ? window.dcDesignFieldHtml(d && d.code ? {'شماره مدرک': d.code} : {}, {own: 1, rev: d && d.rev, disc: d && d.disc, dtype: d && d.dtype}) : ''; }
   /* mid: جای فرم کد (فضای تیم برای بایگانی یا پروژهٔ دیگر فرم ساده می‌گذارد) */
   function trDocHtml(i, party, poi, d, mid){ d = d || {};
     return '<form class="trd" data-trd="' + i + '" onsubmit="return false"><div class="trd-h"><span class="trd-th"></span><b><span class="trd-t">مدرک</span> <span class="trd-n">' + toFa(i + 1) + '</span></b><span class="trd-code" dir="ltr"></span><span class="trd-x"></span><button type="button" class="frl-x" data-trdx title="حذف این مدرک" aria-label="حذف این مدرک">' + icon('x') + '</button></div>'
       + '<input type="hidden" class="a-dParty" value="' + esc(party || '') + '"><input type="hidden" class="a-dStatus" value="' + esc(TR_POI[poi] || '') + '"><div class="frm-g">'
-      + frmF(enL('عنوان مدرک', 'Document Title'), '<input type="text" class="a-dTitle rq" value="' + esc(d.ti || '') + '" placeholder="مثلاً پلان معماری طبقهٔ سوم" autocomplete="off">', {rq: 1, w: 1}) + (mid || trCodeHtml(d))
-      + frmF(enL('فایل اصلی', 'PDF'), attachFieldHtml(d.files || '', 'design'), {w: 1}) + frmF(enL('فایل منبع', 'DWG / RVT / IFC'), attachFieldHtml(d.src || '', 'design'), {w: 1, s: 'اختیاری'}) + '</div>'
+      + frmF('عنوان مدرک', '<input type="text" class="a-dTitle rq" value="' + esc(d.ti || '') + '" placeholder="مثلاً پلان معماری طبقهٔ سوم" autocomplete="off">', {rq: 1, w: 1}) + (mid || trCodeHtml(d))
+      + frmF('فایل اصلی (PDF)', attachFieldHtml(d.files || '', 'design'), {c: 'trd-fl'}) + frmF('فایل منبع (DWG، RVT)', attachFieldHtml(d.src || '', 'design'), {c: 'trd-fl', s: 'اختیاری'}) + '</div>'
       + (d.did ? '<input type="hidden" class="a-did" value="' + esc(d.did) + '">' : '') + '</form>';
   }
   /* سرِ هر ردیف در فرم ترنسمیتال: عکس فایل، عنوان، کد، نوع فایل‌ها و ویرایش؛ بقیهٔ خانه‌ها با زدنش باز می‌شود */
