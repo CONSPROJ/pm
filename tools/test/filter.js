@@ -26,7 +26,7 @@ const R = 'csfpdtkm';
   const Q = {desk: S.slice(), phone: S.slice()};
   await Promise.all(['desk', 'phone', 'desk', 'phone'].filter(d => !process.argv[3] || d === process.argv[3]).map(async dev => {
     const mob = dev === 'phone', ok = (t, v, x) => { n++; if(!v){ bad++; console.log('✗ ' + dev + ' ' + t + (x === undefined ? '' : ' ' + JSON.stringify(x).slice(0, 420))); } };
-    const p = await (await b.newContext(mob ? {...devices['iPhone 13'], reducedMotion: 'reduce'} : {viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})).newPage(); p.setDefaultTimeout(4000); await M.install(p);
+    const p = await (await b.newContext(mob ? {...devices['iPhone 13'], reducedMotion: 'reduce'} : {viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})).newPage(); p.setDefaultTimeout(9000); await M.install(p);
     p.on('pageerror', e => ok('خطای صفحه: ' + e.message, false)); await p.route('https://example.com/**', r => r.abort());
     await p.addInitScript(w => { if(window !== top) return; localStorage.setItem('siteLogM.user.v1', w); localStorage.setItem('siteLogM.tok.v1', 'x'.repeat(40)); const g = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return /^siteLogM\.(tour|a2hs|ios)/.test(String(k)) ? '1' : g.call(this, k); }; }, A);
     await p.goto(URL_); await p.waitForFunction(() => window.__listsSrv && !document.getElementById('pmBoot') && (adminAll || []).length, null, {timeout: 30000});

@@ -334,6 +334,7 @@
   async function fvPrint(btn){
     const S = fvS, a = S && S.L[S.i]; if(!a) return;
     const k = ATT_KIND(a.ext), m = fvModal();
+    if(cadIs(a)){ btn.disabled = true; try{ await cadPrint(a, S.title); }catch(er){ showDialog('err', 'چاپ نشد', friendlyErr(er)); }finally{ btn.disabled = false; } return; }
     if(k !== 'pdf'){ window.prLive(m.querySelector('.fv-body'), a.name, S.title || ''); return; }
     btn.disabled = true;
     try{

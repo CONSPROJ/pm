@@ -23,10 +23,10 @@
   }
   const fvKeyOf = a => a.src === 's3' ? 's3:' + (a.slot || 1) + ':' + a.key : String(a.url || '').split('#')[0];
   const fvDocs = new Map();
-  function fvPdfDoc(a, bytes){
+  function fvPdfDoc(a, bytes, stage){
     const k = fvKeyOf(a); let p = fvDocs.get(k);
     if(p){ fvDocs.delete(k); fvDocs.set(k, p); return p; }
-    p = Promise.all([pdfjsLoad(), bytes || fvBytes(a)]).then(([lib, data]) => lib.getDocument({data}).promise);
+    p = cadIs(a) ? Promise.resolve(bytes || fvBytes(a)).then(d => cadOpen(d, stage)) : Promise.all([pdfjsLoad(), bytes || fvBytes(a)]).then(([lib, data]) => lib.getDocument({data}).promise);
     p.catch(() => fvDocs.delete(k)); fvDocs.set(k, p);
     for(const [ok, q] of fvDocs){ if(fvDocs.size <= 3) break; fvDocs.delete(ok); q.then(d => setTimeout(() => d.destroy(), 4000)).catch(() => {}); }
     return p;
@@ -36,18 +36,24 @@
     const v0 = pg.getViewport({scale: 1, rotation: ((pg.rotate || 0) + (rot || 0)) % 360}), v = pg.getViewport({scale: w / v0.width, rotation: v0.rotation}), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(v.width)); c.height = Math.max(1, Math.round(v.height)); await pg.render({canvasContext: c.getContext('2d'), viewport: v}).promise; return c;
   }
+  /* تکه‌ای از صفحه که همین حالا در دید است، با کیفیت کامل (هر اندازه بزرگ‌نمایی). el: جعبهٔ صفحه، box: قاب دید، sc: پیکسل برای هر واحد صفحه */
+  async function fvHiTile(pg, el, box, sc, rot){
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3), l = Math.max(0, b.left - r.left), t = Math.max(0, b.top - r.top), w = Math.min(r.right, b.right) - Math.max(r.left, b.left), h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); if(w < 20 || h < 20) return null;
+    const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); c.className = 'hi'; c.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + h + 'px';
+    try{ await pg.render({canvasContext: c.getContext('2d'), viewport: pg.getViewport({scale: sc, rotation: ((pg.rotate || 0) + (rot || 0)) % 360, offsetX: -l * d, offsetY: -t * d})}).promise; }catch(e){ return null; }
+    return c; }
 
   async function fvPdfOpen(m, a, keep){
     const box = m.querySelector('.fv-pdf'), wrap = box.querySelector('.fv-pdfw'), touch = fvPdfTouch();
     const alive = () => fvS === keep && keep.L[keep.i] === a && box.isConnected;
     let doc;
-    try{ doc = await fvPdfDoc(a); if(!alive()) return; }
-    catch(er){ if(!alive()) return;
+    try{ doc = await fvPdfDoc(a, null, (k, p) => { const t = alive() && box.querySelector('.fv-ofl span'); if(t) t.textContent = cadStageT(k, p); }); if(!alive()) return; }
+    catch(er){ if(!alive()) return; if(cadIs(a)){ const z = m.querySelector('.fvd-z'); if(z) z.remove(); box.outerHTML = fvCadNone(a, 'تصویر این نقشه ساخته نشد'); return; }
       /* پیوندی که سرورش اجازهٔ خواندن نمی‌دهد: در رایانه نمایشگر خود مرورگر */
       box.outerHTML = !touch && a.src !== 's3' ? '<iframe class="fv-frame" src="' + esc(a.url) + '" title="' + esc(a.name) + '" referrerpolicy="no-referrer"></iframe>' : fvNoneHtml(a, 'باز نشد', friendlyErr(er)); return; }
     const N = doc.numPages, p1 = await doc.getPage(1); if(!alive()) return;
     const vp1 = p1.getViewport({scale: 1}), P = Array.from({length: N}, (_, i) => ({n: i + 1, pg: i ? null : p1, w: vp1.width, h: vp1.height, rs: 0}));
-    const big = vp1.width * vp1.height > 9e5, cad = !touch && N === 1 && (big || vp1.width > vp1.height), CAP = touch ? 9e6 : 16e6, MAX = touch ? 6 : 10, pad = touch ? 16 : 56;
+    const big = vp1.width * vp1.height > 9e5, cad = !touch && (!!doc.cad || N === 1 && (big || vp1.width > vp1.height)), CAP = touch ? 9e6 : 16e6, MAX = doc.cad ? touch ? 20 : 40 : touch ? 6 : 10, pad = touch ? 16 : 56;
     const st = {z: 1, base: 0, rot: 0, page: false};
     const dim = x => st.rot % 180 ? [x.h, x.w] : [x.w, x.h];
     const fit = () => { const [w, h] = dim(P[0]), av = Math.max(200, box.clientWidth - pad); if(st.page || cad) return Math.max(160, Math.min(av, (box.clientHeight - (touch ? 16 : 40)) * w / h)); return touch ? av : Math.min(av, w > h ? 1280 : 880); };
@@ -59,7 +65,7 @@
     const size = () => { const w = cssW(); P.forEach(x => { const [a0, b0] = dim(x); x.el.style.width = w + 'px'; x.el.style.height = (w * b0 / a0) + 'px'; x.el.style.setProperty('--scale-factor', w / a0); }); wrap.style.width = (w + pad) + 'px'; fvZoomLbl(st.z); };
     const near = (x, k) => { const r = x.el.getBoundingClientRect(), b = box.getBoundingClientRect(), g = b.height * (k == null ? 1 : k); return r.bottom > b.top - g && r.top < b.bottom + g; };
     const page = async x => { if(!x.pg){ x.pg = await doc.getPage(x.n); const v = x.pg.getViewport({scale: 1}); if(Math.abs(v.width - x.w) > 1 || Math.abs(v.height - x.h) > 1){ x.w = v.width; x.h = v.height; if(alive()) size(); } } return x.pg; };
-    const text = async x => { if(touch || big || x.tl || st.rot) return; x.tl = document.createElement('div'); x.tl.className = 'fv-tl'; x.el.appendChild(x.tl);
+    const text = async x => { if(touch || big || doc.cad || x.tl || st.rot) return; x.tl = document.createElement('div'); x.tl.className = 'fv-tl'; x.el.appendChild(x.tl);
       try{ await window.pdfjsLib.renderTextLayer({textContentSource: x.pg.streamTextContent(), container: x.tl, viewport: x.pg.getViewport({scale: +x.el.style.getPropertyValue('--scale-factor') || 1}), textDivs: []}).promise; }catch(e){} };
     const draw = async x => {
       if(x.busy) return; const sc = curSc(x), rot = st.rot; if(Math.abs(x.rs - sc) < .01 && x.rr === rot) return; x.busy = true;
@@ -67,10 +73,8 @@
       catch(e){} finally{ x.busy = false; }
       if(alive() && near(x) && (Math.abs(x.rs - curSc(x)) > .01 || x.rr !== st.rot)) draw(x); };
     /* تکهٔ پیش چشم با کیفیت کامل، وقتی خود صفحه به سقف اندازهٔ بوم رسیده */
-    const sharp = async () => { const my = st.hi = (st.hi || 0) + 1; for(const x of P){ if(x.hi && (!near(x, 0) || full(x) / curSc(x) < 1.12)){ x.hi.remove(); x.hi = null; } if(!near(x, 0) || full(x) / curSc(x) < 1.12 || !x.pg) continue;
-      const r = x.el.getBoundingClientRect(), b = box.getBoundingClientRect(), l = Math.max(0, b.left - r.left), t = Math.max(0, b.top - r.top), w = Math.min(r.right, b.right) - Math.max(r.left, b.left), h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top), d = dpr(); if(w < 20 || h < 20) continue;
-      const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); c.className = 'hi'; c.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + h + 'px';
-      try{ await x.pg.render({canvasContext: c.getContext('2d'), viewport: x.pg.getViewport({scale: full(x), rotation: ((x.pg.rotate || 0) + st.rot) % 360, offsetX: -l * d, offsetY: -t * d})}).promise; }catch(e){ continue; }
+    const sharp = async () => { const my = st.hi = (st.hi || 0) + 1; for(const x of P){ const on = near(x, 0) && full(x) / curSc(x) >= 1.12; if(x.hi && !on){ x.hi.remove(); x.hi = null; } if(!on || !x.pg) continue;
+      const c = await fvHiTile(x.pg, x.el, box, full(x), st.rot); if(!c) continue;
       if(my !== st.hi || !alive()) return; if(x.hi) x.hi.remove(); x.hi = c; x.el.appendChild(c); } };
     const sweep = () => { if(!alive()) return; let cur = 1; const b = box.getBoundingClientRect(), mid = b.top + b.height / 2;
       P.forEach((x, i) => { const r = x.el.getBoundingClientRect(); if(r.top <= mid) cur = i + 1; if(near(x)) draw(x); else if(x.rs && !near(x, 3)){ x.cv.width = 0; x.cv.height = 0; x.rs = 0; } });
@@ -113,14 +117,14 @@
   const fvThC = new Map(), fvThQ = []; let fvThN = 0;
   const fvThMax = () => (fvPdfTouch() ? 5 : 15) * 1048576, fvThOn = () => !(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
   async function fvThMake(a){
-    let p = fvDocs.get(fvKeyOf(a)), doc = null, own = false;
+    let p = fvDocs.get(fvKeyOf(a)), doc = null, own = false; const cad = cadIs(a); if(cad && !p && fvPdfTouch()) throw new Error('touch');
     if(p) doc = await p;
     else{ const r = a.src === 's3' ? await s3Fetch(a) : await fetch(attachDownloadUrl(a), {referrerPolicy: 'no-referrer'}); if(!r.ok) throw new Error('fetch'); if((+r.headers.get('content-length') || 0) > fvThMax()){ try{ r.body.cancel(); }catch(e){} throw new Error('big'); }
-      const lib = await pdfjsLoad(); doc = await lib.getDocument({data: new Uint8Array(await r.arrayBuffer())}).promise; own = true; }
-    const c = await fvPageCv(await doc.getPage(1), 440), o = {u: c.toDataURL('image/jpeg', .82), n: doc.numPages}; if(own) doc.destroy(); return o;
+      const data = new Uint8Array(await r.arrayBuffer()); doc = cad ? await cadOpen(data) : await (await pdfjsLoad()).getDocument({data}).promise; own = true; }
+    const c = await fvPageCv(await doc.getPage(1), 440), o = {u: c.toDataURL('image/jpeg', .82), n: doc.numPages, cad}; if(own) doc.destroy(); return o;
   }
   function fvThNext(){ while(fvThN < 2 && fvThQ.length){ const [k, a] = fvThQ.shift(); fvThN++; fvThMake(a).then(o => { fvThC.set(k, o); fvThPut(k); }).catch(() => fvThC.set(k, {bad: 1})).finally(() => { fvThN--; fvThNext(); }); } }
-  function fvThPut(k){ const o = fvThC.get(k); if(!o || !o.u) return; document.querySelectorAll('[data-fvth]').forEach(el => { if(el.__k !== k) return; el.innerHTML = '<img src="' + o.u + '" alt="">'; el.classList.add('on'); const s = el.closest('.fvg-c'); if(s && o.n > 1){ const m = s.querySelector('[data-fvn]'); if(m) m.textContent = toFa(o.n) + ' صفحه'; } }); }
+  function fvThPut(k){ const o = fvThC.get(k); if(!o || !o.u) return; document.querySelectorAll('[data-fvth]').forEach(el => { if(el.__k !== k) return; el.innerHTML = '<img src="' + o.u + '" alt="">'; el.classList.add('on'); el.classList.toggle('cad', !!o.cad); const s = el.closest('.fvg-c'); if(s && o.n > 1){ const m = s.querySelector('[data-fvn]'); if(m) m.textContent = toFa(o.n) + (o.cad ? ' شیت' : ' صفحه'); } }); }
   const fvThIO = new IntersectionObserver(E => E.forEach(e => { if(!e.isIntersecting) return; const el = e.target, a = attachList(el.dataset.fvth)[0]; fvThIO.unobserve(el); if(!a) return; const k = el.__k = fvKeyOf(a), o = fvThC.get(k); if(o){ if(o.u) fvThPut(k); return; }
     if(!fvThOn()) return; fvThC.set(k, {}); fvThQ.push([k, a]); fvThNext(); }), {rootMargin: '120px'});
   onAdded('[data-fvth]', el => fvThIO.observe(el), {now: true});

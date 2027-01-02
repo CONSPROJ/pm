@@ -333,11 +333,11 @@
       + '<a class="arx-b dl" href="' + esc(attachDownloadUrl(f.a)) + '" download="' + esc(f.a.name) + '" target="_blank" rel="noopener" title="دانلود">' + UP_I.dl + '</a></span>';
     const meta = f => '<small><i class="arx-kd c-' + f.kind + '">' + esc(KIND_LABEL[f.kind] + (f.no ? ' ' + toFa(f.no) : '')) + '</i>' + esc([f.ttl, f.party].filter(Boolean).join(' · ')) + (f.a.note ? ' · ' + esc(f.a.note) : '') + '</small>';
     const row = f => '<div class="up-it arx-r k-' + kOf(f.a) + '" data-url="' + esc(f.a.full) + '">'
-      + '<span class="arx-ic">' + (kOf(f.a) === 'img' && attThumb(f.a) ? attThumb(f.a) : '<b>' + esc(extLb(f.a)) + '</b>') + '</span>'
+      + '<span class="arx-ic">' + (attThumb(f.a) || '<b>' + esc(extLb(f.a)) + '</b>') + '</span>'
       + '<button type="button" class="up-nm arx-nm" data-fv="1" title="نمایش ' + esc(f.a.name) + '"><b>' + esc(clean(f.a.name)) + '</b>' + meta(f) + '</button>'
       + '<span class="arx-d">' + esc(f.date ? toFa(f.date) : '—') + '</span>' + acts(f) + '</div>';
     const card = f => '<div class="up-it arx-c k-' + kOf(f.a) + '" data-url="' + esc(f.a.full) + '">'
-      + '<button type="button" class="arx-cv" data-fv="1" title="نمایش ' + esc(f.a.name) + '">' + (kOf(f.a) === 'img' && attThumb(f.a) ? attThumb(f.a) : '<b>' + esc(extLb(f.a)) + '</b>') + '</button>'
+      + '<button type="button" class="arx-cv" data-fv="1" title="نمایش ' + esc(f.a.name) + '">' + (attThumb(f.a) || '<b>' + esc(extLb(f.a)) + '</b>') + '</button>'
       + '<button type="button" class="up-nm arx-nm" data-fv="1"><b>' + esc(clean(f.a.name)) + '</b>' + meta(f) + '</button>'
       + '<div class="arx-cf"><span class="arx-d">' + esc(f.date ? toFa(f.date) : '—') + '</span>' + acts(f) + '</div></div>';
     let body = '';

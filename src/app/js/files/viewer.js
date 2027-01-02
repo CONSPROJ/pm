@@ -4,7 +4,7 @@
        pic  عکس و ویدیو: تمام‌صفحه و تیره، با محل، تاریخ و ثبت‌کننده و نوار عکس‌ها
        file بقیهٔ فایل‌ها: زبانهٔ فایل‌ها بالا، صفحه‌های PDF در کنار
        q    نگاه سریع از روی فهرست، بی‌آنکه فهرست پوشیده شود (view-doc.js)
-     و cmp مقایسهٔ دو نسخه (view-compare.js). PDF: view-pdf.js · اکسل، ورد و نقشهٔ CAD: view-office.js · چاپ: print.js · ظاهر: css/693-file-window.css
+     و cmp مقایسهٔ دو نسخه (view-compare.js). PDF: view-pdf.js · نقشهٔ CAD: view-cad.js · اکسل، ورد و نقشه‌خوان: view-office.js · چاپ: print.js · ظاهر: css/693-file-window.css
      باز کردن: هر [data-fv="شماره"] داخل [data-fvl="نشانی‌ها"]، یا fvOpen(فایل‌ها، شماره، عنوان، شناسنامهٔ عکس‌ها). */
   let fvS = null;
   const fvMob = () => innerWidth <= 820, fvPdfTouch = isTouchMobile;
@@ -36,7 +36,7 @@
       if((b = q('[data-fvi]'))){ fvAt(+b.dataset.fvi); return; }
       if((b = q('[data-fvzm]')) && S.zm){ const k = b.dataset.fvzm; k === 'fit' ? S.zm.fit() : k === 'rot' ? S.zm.rot() : S.zm.by(+k); return; }
       if((b = q('[data-fvpg]')) && S.zm && S.zm.go){ S.zm.go(+b.dataset.fvpg); return; }
-      if(q('[data-fvcad]')){ S.cadOn = S.L[S.i]; fvPaint(); return; }
+      if(q('[data-fvcad]')){ S.cadOn = S.cadOn === S.L[S.i] ? null : S.L[S.i]; fvPaint(); return; }
       if(q('[data-fvall]')){ fvDownloadAll(S.L); return; }
       if((b = q('[data-fvprint]'))){ fvPrint(b); return; }
       if(q('[data-fvmk]')){ window.mkOpen(S.L[S.i], S.title); return; }
@@ -68,6 +68,7 @@
   /* ---- بدنه: خود فایل ---- */
   const fvDlHtml = (a, sec) => '<a class="fv-dlbig' + (sec ? ' sec' : '') + '" href="' + esc(attachDownloadUrl(a)) + '" download="' + esc(a.name) + '" target="_blank" rel="noopener">' + UP_I.dl + 'دانلود فایل</a>';
   const fvNoneHtml = (a, t, s, btn) => '<div class="fv-none"><span class="fv-big k-' + ATT_KIND(a.ext) + '">' + fvExt(a) + '</span><b>' + esc(t || a.name) + '</b><small>' + esc(s || '') + '</small><span class="fv-cadb">' + (btn || '') + fvDlHtml(a, !!btn) + '</span></div>';
+  const fvCadNone = (a, t) => fvNoneHtml(a, t, 'نقشه را همین‌جا در نقشه‌خوان سایت ببینید (اندازه‌گیری، مساحت، هاشور)، یا دانلود کنید و با اتوکد باز کنید.', '<button type="button" class="fv-dlbig" data-fvcad="1">' + UP_I.open + 'باز کردن در نقشه‌خوان</button>');
   const fvPill = pdf => '<div class="fvd-z" dir="rtl"><button type="button" data-fvzm="-1" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">' + icon('minus') + '</button><span class="fv-zp">۱۰۰٪</span><button type="button" data-fvzm="1" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">' + icon('plus') + '</button><i></i><button type="button" data-fvzm="fit" aria-label="اندازهٔ کل صفحه" title="اندازهٔ کل صفحه">' + icon('corners-out') + '</button><button type="button" class="rt" data-fvzm="rot" aria-label="چرخاندن" title="چرخاندن">' + icon('arrow-clockwise') + '</button>' + (pdf ? '<i class="pg" hidden></i><span class="fv-pgn" hidden></span>' : '') + '</div>';
   const fvZoomLbl = z => { const l = document.querySelector('#fvModal .fv-zp'); if(l) l.textContent = toFa(Math.round(z * 100)) + '٪'; };
   const fvPageLbl = (c, n) => { document.querySelectorAll('#fvModal .fvd-z .pg, #fvModal .fv-pgn').forEach(x => { x.hidden = n < 2; }); const l = document.querySelector('#fvModal .fv-pgn'); if(l) l.textContent = toFa(c) + ' از ' + toFa(n); document.querySelectorAll('#fvModal .fvd-t > button').forEach(b => { const on = +b.dataset.fvpg === c; if(on && !b.classList.contains('on')) b.scrollIntoView({block: 'nearest'}); b.classList.toggle('on', on); }); };
@@ -75,10 +76,8 @@
     const k = ATT_KIND(a.ext), x = String(a.ext || '').toLowerCase(), pv = a.src === 's3' ? (k === 'img' ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : 'about:blank') : fvPreviewUrl(a);
     if(k === 'img') return '<img class="fv-img" src="' + esc(pv) + '" alt="' + esc(a.name) + '" referrerpolicy="no-referrer">' + fvPill();
     if(k === 'vid' && a.src !== 'drive') return '<video class="fv-vid" controls playsinline preload="metadata"' + (a.src === 's3' ? (s3Local.get(a.key) ? ' src="' + esc(s3Local.get(a.key)) + '"' : '') : ' src="' + esc(a.url) + '"') + '></video>';
-    if(k === 'pdf' && a.src !== 'drive') return '<div class="fv-pdf" dir="ltr"><div class="fv-pdfw"><div class="fv-pdfl"><i></i><i></i><i></i></div></div></div>' + fvPill(1);
-    if(/^(dwg|dxf)$/.test(x)) return S.cadOn === a ? '<iframe class="fv-frame fv-cad" src="cad.html?theme=' + esc(document.documentElement.dataset.theme || '') + '" title="' + esc(a.name) + '"></iframe>'
-      /* نقشه: اول انتخاب — دیدن در نقشه‌خوانِ سایت یا دانلود برای اتوکد (نقشه‌های سنگین با اتوکد راحت‌ترند) */
-      : fvNoneHtml(a, '', 'نقشه را همین‌جا در نقشه‌خوان سایت ببینید (اندازه‌گیری، مساحت، هاشور)، یا دانلود کنید و با اتوکد باز کنید.', '<button type="button" class="fv-dlbig" data-fvcad="1">' + UP_I.open + 'باز کردن در نقشه‌خوان</button>');
+    if(k === 'pdf' && a.src !== 'drive' || cadIs(a) && S.cadOn !== a) return '<div class="fv-pdf" dir="ltr"><div class="fv-pdfw">' + (k === 'cad' ? '<div class="fv-ofl" dir="rtl"><i></i><span>در حال گرفتن نقشه…</span></div>' : '<div class="fv-pdfl"><i></i><i></i><i></i></div>') + '</div></div>' + fvPill(1);
+    if(k === 'cad') return S.cadOn === a ? '<iframe class="fv-frame fv-cad" src="cad.html?theme=' + esc(document.documentElement.dataset.theme || '') + '" title="' + esc(a.name) + '"></iframe>' : fvCadNone(a, '');
     if(k === 'pdf' || a.src === 'drive') return '<iframe class="fv-frame" src="' + esc(pv) + '" title="' + esc(a.name) + '" referrerpolicy="no-referrer"></iframe>';
     /* اکسل و ورد همین‌جا (بی‌سرویس بیرونی)؛ پاورپوینت و قالب‌های قدیمی با نمایشگر آنلاین آفیس، فقط با انتخاب کاربر */
     if(/^(xlsx|xls|csv|docx)$/.test(x)) return '<div class="fv-office ' + (x === 'docx' ? 'fv-wd' : 'fv-xl') + '"><div class="fv-ofl"><i></i><span>در حال باز کردن ' + esc(a.name) + '…</span></div></div>';
@@ -89,17 +88,20 @@
 
   /* ---- نوار بالا: بستن، نام، کارها. در گوشی فقط سه دکمه، بقیه در «⋯» ---- */
   function fvTools(a, S, md){
-    const k = ATT_KIND(a.ext), mob = fvMob(), dr = a.src === 'drive', prn = k === 'img' || k === 'pdf' || /^(xlsx|xls|csv|docx|txt)$/i.test(a.ext || ''), cp = md === 'doc' ? fvCmpOf(S) : null, n = S.L.length;
-    const mk = (k === 'img' || k === 'pdf') && !dr ? '<button type="button" class="fv-b ic fv-mk" data-fvmk="1" title="نشانه‌گذاری و یادداشت روی فایل" aria-label="نشانه‌گذاری">' + icon('pencil-simple') + '<em class="fv-mkn" hidden></em></button>' : '', dl = c => '<a class="fv-b' + (c ? ' pri' : ' ic') + '" href="' + esc(attachDownloadUrl(a)) + '" download="' + esc(a.name) + '" target="_blank" rel="noopener" title="دانلود" aria-label="دانلود">' + UP_I.dl + (c ? '<span>دانلود</span>' : '') + '</a>';
-    const M = [cp && mob && ['columns', 'مقایسه با ' + esc(cp.n), ' data-fvcmp'], prn && (mob || md === 'pic') && ['printer', 'چاپ', ' data-fvprint="1"'], n > 1 && ['download-simple', 'دانلود همه، ' + toFa(n) + ' فایل', ' data-fvall="1"'], ['share-network', 'اشتراک‌گذاری', ' class="cm-share" data-share-title="' + esc(S.title || a.name) + '" data-share-body="" data-share-files="' + esc(a.full || a.url || '') + '" data-share-link="' + esc(a.src === 's3' ? '' : a.url || '') + '"']].filter(Boolean);
+    const k = ATT_KIND(a.ext), mob = fvMob(), dr = a.src === 'drive', cad = cadIs(a), prn = k === 'img' || k === 'pdf' || cad || /^(xlsx|xls|csv|docx|txt)$/i.test(a.ext || ''), cp = md === 'doc' ? fvCmpOf(S) : null, n = S.L.length;
+    const mk = (k === 'img' || k === 'pdf' || cad) && !dr ? '<button type="button" class="fv-b ic fv-mk" data-fvmk="1" title="نشانه‌گذاری و یادداشت روی فایل" aria-label="نشانه‌گذاری">' + icon('pencil-simple') + '<em class="fv-mkn" hidden></em></button>' : '', dl = c => '<a class="fv-b' + (c ? ' pri' : ' ic') + '" href="' + esc(attachDownloadUrl(a)) + '" download="' + esc(a.name) + '" target="_blank" rel="noopener" title="دانلود" aria-label="دانلود">' + UP_I.dl + (c ? '<span>دانلود</span>' : '') + '</a>';
+    const cadT = S.cadOn === a ? ['image', 'برگشت به تصویر نقشه'] : ['ruler', 'اندازه‌گیری و مساحت'];
+    const M = [cad && mob && [cadT[0], cadT[1], ' data-fvcad="1"'], cp && mob && ['columns', 'مقایسه با ' + esc(cp.n), ' data-fvcmp'], prn && (mob || md === 'pic') && ['printer', 'چاپ', ' data-fvprint="1"'], n > 1 && ['download-simple', 'دانلود همه، ' + toFa(n) + ' فایل', ' data-fvall="1"'], ['share-network', 'اشتراک‌گذاری', ' class="cm-share" data-share-title="' + esc(S.title || a.name) + '" data-share-body="" data-share-files="' + esc(a.full || a.url || '') + '" data-share-link="' + esc(a.src === 's3' ? '' : a.url || '') + '"']].filter(Boolean);
     const op = '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + icon('arrow-square-out') + 'باز کردن در برگهٔ تازه</a>';
-    return mk + (cp && !mob ? fvIb('columns', 'مقایسه با ' + esc(cp.n), ' data-fvcmp', 'مقایسه با ' + esc(cp.n)) : '') + (prn && !mob && md !== 'pic' ? fvIb('printer', 'چاپ', ' data-fvprint="1"') : '') + dl(md === 'file' && !mob)
+    return mk + (cad && !mob ? fvIb(cadT[0], cadT[1], ' data-fvcad="1"', S.cadOn === a ? 'تصویر' : 'اندازه‌گیری') : '') + (cp && !mob ? fvIb('columns', 'مقایسه با ' + esc(cp.n), ' data-fvcmp', 'مقایسه با ' + esc(cp.n)) : '') + (prn && !mob && md !== 'pic' ? fvIb('printer', 'چاپ', ' data-fvprint="1"') : '') + dl(md === 'file' && !mob)
       + '<span class="fvd-mw">' + fvIb('dots-three', 'کارهای دیگر', ' data-fvmore') + '<span class="fvd-mu" role="menu" hidden>' + M.map(x => '<button type="button" role="menuitem"' + x[2] + '>' + icon(x[0]) + x[1] + '</button>').join('') + op + '</span></span>';
   }
   const fvX = '<button type="button" class="fv-b ic" data-fvx="1" aria-label="بستن" title="بستن">' + icon('x') + '</button>';
   const fvNav = S => S.L.length < 2 ? '' : '<button type="button" class="fv-nav fv-nx" data-fvgo="1" aria-label="بعدی">' + UP_I.next + '</button><button type="button" class="fv-nav fv-pv" data-fvgo="-1" aria-label="قبلی">' + UP_I.prev + '</button>';
   /* تصویر کوچک یک فایل: عکس، صفحهٔ اول PDF، یا نشان نوع فایل */
-  const fvThHtml = a => { const k = ATT_KIND(a.ext), im = k === 'img' ? attThumb(a) : ''; return im ? '<i class="fv-tp im">' + im + '</i>' : '<i class="fv-tp k-' + k + '"' + (k === 'pdf' && a.src !== 'drive' ? ' data-fvth="' + esc(a.full) + '"' : '') + '>' + fvTy(a) + '</i>'; };
+  /* تصویری که یک بار ساخته شده در بازکشی‌های بعدی (پیام تازه، زبانهٔ دیگر) همان اول می‌نشیند */
+  const fvThHtml = a => { const k = ATT_KIND(a.ext), cad = k === 'cad' ? ' cad' : '', im = k === 'img' || cad ? attThumb(a) : ''; if(im) return '<i class="fv-tp im' + cad + '">' + im + '</i>';
+    const lz = k === 'pdf' && a.src !== 'drive' || cadIs(a), o = lz && fvThC.get(fvKeyOf(a)); return '<i class="fv-tp k-' + k + (o && o.u ? ' on' + cad : '') + '"' + (lz ? ' data-fvth="' + esc(a.full) + '"' : '') + '>' + (o && o.u ? '<img src="' + o.u + '" alt="">' : fvTy(a)) + '</i>'; };
   const fvStrip = (S, tx) => S.L.length < 2 ? '' : '<div class="fv-strip">' + S.L.map((x, i) => '<button type="button" class="fv-th' + (i === S.i ? ' on' : '') + '" data-fvi="' + i + '" title="' + esc(fvNm(x)) + '">' + fvThHtml(x) + (tx ? '<span>' + esc(fvNm(x)) + '</span>' : '') + '</button>').join('') + '</div>';
 
   /* ---- عکس: محل و توضیح روی خود عکس ---- */

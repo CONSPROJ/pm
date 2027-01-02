@@ -102,10 +102,11 @@
     try{ S.o = await mkGet(S.fid, true); }catch(e){}
     if(MK !== S) return;
     try{
-      const isPdf = /^pdf$/i.test(a.ext || '') || ATT_KIND(a.ext) === 'pdf';
-      const bytes = await fvBytes(a);
+      const isPdf = /^pdf$/i.test(a.ext || '') || ATT_KIND(a.ext) === 'pdf', cad = cadIs(a);
+      const bytes = cad ? null : await fvBytes(a);
       if(MK !== S) return;
-      if(isPdf){ const lib = await pdfjsLoad(); S.pdf = await lib.getDocument({data: bytes}).promise; S.N = S.pdf.numPages; }
+      if(cad){ S.pdf = await fvPdfDoc(a, null, (k, p) => { const t = MK === S && m.querySelector('.mk-load span'); if(t) t.textContent = cadStageT(k, p); }); if(MK !== S) return; S.N = S.pdf.numPages; S.zm = 40; }
+      else if(isPdf){ const lib = await pdfjsLoad(); S.pdf = await lib.getDocument({data: bytes}).promise; S.N = S.pdf.numPages; }
       else{ const url = URL.createObjectURL(new Blob([bytes], {type: /png$/i.test(a.ext || '') ? 'image/png' : /webp$/i.test(a.ext || '') ? 'image/webp' : 'image/jpeg'}));
         S.img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('عکس باز نشد')); im.src = url; }); S.imgUrl = url; S.N = 1; }
     }catch(er){
@@ -121,7 +122,7 @@
     const S = MK; if(!S) return;
     if(S.dirty){ clearTimeout(S.saveT); mkSave(); }
     MK = null;
-    try{ if(S.pdf) S.pdf.destroy(); }catch(e){} try{ if(S.imgUrl) URL.revokeObjectURL(S.imgUrl); }catch(e){}
+    try{ if(S.pdf && !S.pdf.cad) S.pdf.destroy(); }catch(e){} try{ if(S.imgUrl) URL.revokeObjectURL(S.imgUrl); }catch(e){}
     try{ window.removeEventListener('resize', S.onRz); }catch(e){} try{ document.removeEventListener('keydown', S.onKey, true); }catch(e){}
     S.m.remove(); document.body.classList.remove('mk-open');
     try{ window.dispatchEvent(new CustomEvent('pm:mk', {detail: {fid: S.fid}})); }catch(e){}
@@ -155,16 +156,19 @@
     const cv = S.m.querySelector('.mk-cv'); if(!cv) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5); let sc = S.base * S.z * dpr / S.pw;
     const px = S.pw * S.ph * sc * sc, mx = 1.2e7; if(px > mx) sc *= Math.sqrt(mx / px);
-    if(Math.abs(S.rs - sc) < 0.01) return;
+    if(Math.abs(S.rs - sc) < 0.01){ mkHi(); return; }
     S.busy = true;
     try{ const vp = S.page.getViewport({scale: sc}), c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       await S.page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
       if(MK !== S) return; c.className = 'mk-cv'; const old = S.m.querySelector('.mk-cv'); if(old) old.replaceWith(c); S.rs = sc; }
     catch(e){} finally{ S.busy = false; }
-    if(MK === S && Math.abs(S.rs - S.base * S.z * Math.min(window.devicePixelRatio || 1, 2.5) / S.pw) > 0.05 && S.base * S.z * S.ph / S.pw * S.base * S.z < 1.2e7) mkDraw();
+    if(MK === S && Math.abs(S.rs - S.base * S.z * Math.min(window.devicePixelRatio || 1, 2.5) / S.pw) > 0.05 && S.base * S.z * S.ph / S.pw * S.base * S.z < 1.2e7) mkDraw(); else mkHi();
   }
+  /* بیش از سقف اندازهٔ بوم: تکهٔ پیش چشم جداگانه با کیفیت کامل */
+  function mkHi(){ const S = MK; if(!S || !S.pdf) return; clearTimeout(S.ht); const st = S.m.querySelector('.mk-stage'), cv = st.querySelector('.mk-cv'), v = S.m.querySelector('.mk-view'), sc = S.base * S.z * Math.min(window.devicePixelRatio || 1, 3) / S.pw, old = st.querySelector('.hi'); if(!cv || sc / (S.rs || sc) < 1.12){ if(old) old.remove(); return; }
+    const pg = S.page; S.ht = setTimeout(async () => { const c = await fvHiTile(pg, st, v, sc, 0); if(!c || MK !== S || S.page !== pg) return; st.querySelectorAll('.hi').forEach(x => x.remove()); st.querySelector('.mk-cv').after(c); }, 120); }
   function mkZoom(z, cx, cy){
-    const S = MK; if(!S) return; z = Math.max(.5, Math.min(6, z)); if(Math.abs(z - S.z) < .001) return;
+    const S = MK; if(!S) return; z = Math.max(.5, Math.min(S.zm || (S.pdf ? 12 : 6), z)); if(Math.abs(z - S.z) < .001) return;
     const v = S.m.querySelector('.mk-view'), st = S.m.querySelector('.mk-stage'), b = v.getBoundingClientRect(), r = st.getBoundingClientRect();
     cx = cx == null ? b.left + b.width / 2 : cx; cy = cy == null ? b.top + b.height / 2 : cy;
     const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
@@ -174,6 +178,8 @@
   }
 
   /* ---------- کشیدن شکل‌ها ---------- */
+  /* روی نقشهٔ خیلی بزرگ‌شده، ضخامت و اندازهٔ نوشته هم‌اندازهٔ همان نما می‌ماند */
+  const mkW = () => { const S = MK; return S.z > 2 ? Math.max(.12, +(S.w * 2 / S.z).toFixed(2)) : S.w; };
   const mkH = () => 1000 * (MK ? MK.ratio : 1.414);
   const mkPt = p => [(+p[0] || 0) * 1000, (+p[1] || 0) * mkH()];
   const mkF = n => (Math.round(n * 10) / 10);
@@ -201,7 +207,7 @@
       const d = 'M' + mkF(cx - rx) + ' ' + mkF(cy) + ' A' + mkF(rx) + ' ' + mkF(ry) + ' 0 1 0 ' + mkF(cx + rx) + ' ' + mkF(cy) + ' A' + mkF(rx) + ' ' + mkF(ry) + ' 0 1 0 ' + mkF(cx - rx) + ' ' + mkF(cy);
       return '<g class="mk-sh"' + id + '><path d="' + d + '"' + base + '/>' + hit(d) + '</g>'; }
     if(s.k === 'cloud'){ const d = mkCloud(a[0], a[1], b[0], b[1], w); return '<g class="mk-sh"' + id + '><path d="' + d + '"' + base + '/>' + hit(d) + '</g>'; }
-    if(s.k === 'txt'){ const fs = 12 + (+s.w || 3) * 4; const L = String(s.tx || '').split('\n').slice(0, 30);
+    if(s.k === 'txt'){ const w0 = +s.w || 3, fs = w0 < 2 ? w0 * 10 : 12 + w0 * 4; const L = String(s.tx || '').split('\n').slice(0, 30);
       const tw = Math.max(...L.map(l => l.length)) * fs * .56 + 14, th = L.length * fs * 1.35 + 10;
       return '<g class="mk-sh mk-tx"' + id + '><rect x="' + mkF(a[0] - tw) + '" y="' + mkF(a[1]) + '" width="' + mkF(tw) + '" height="' + mkF(th) + '" rx="4" fill="#fff" fill-opacity=".88" stroke="' + c + '" stroke-width="1.4"' + (live ? '' : id) + '/>'
         + '<text x="' + mkF(a[0] - 7) + '" y="' + mkF(a[1] + 5) + '" fill="' + c + '" font-size="' + fs + '" font-weight="700" direction="rtl" text-anchor="start" style="font-family:inherit">'
@@ -268,7 +274,7 @@
     const box = document.createElement('div'); box.className = 'mk-tin'; box.style.left = (p[0] * 100) + '%'; box.style.top = (p[1] * 100) + '%';
     box.innerHTML = '<textarea rows="2" placeholder="متن…" style="color:' + esc(S.col) + '"></textarea><span><button type="button" class="mk-b pri" data-mktok="1">' + MK_IC.ok + '</button><button type="button" class="mk-b" data-mktno="1">' + MK_IC.x + '</button></span>';
     st.appendChild(box); const ta = box.querySelector('textarea'); setTimeout(() => ta.focus(), 20);
-    const done = ok => { const t = ta.value.trim(); box.remove(); if(ok && t) mkDo({add: [{id: fxId(), pg: S.pg, k: 'txt', c: S.col, w: S.w, p: [p], tx: t.slice(0, 600), by: mkMe(), at: Date.now()}]}); };
+    const done = ok => { const t = ta.value.trim(); box.remove(); if(ok && t) mkDo({add: [{id: fxId(), pg: S.pg, k: 'txt', c: S.col, w: mkW(), p: [p], tx: t.slice(0, 600), by: mkMe(), at: Date.now()}]}); };
     box.addEventListener('pointerdown', e => e.stopPropagation());
     box.querySelector('[data-mktok]').onclick = () => done(true); box.querySelector('[data-mktno]').onclick = () => done(false);
     ta.addEventListener('keydown', e => { if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); done(true); } if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(false); } });
@@ -322,7 +328,8 @@
     m.addEventListener('keydown', e => { const ta = e.target.closest('[data-mkrpin]'); if(ta && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); const b = m.querySelector('[data-mkrp="' + CSS.escape(ta.dataset.mkrpin) + '"]'); if(b) b.click(); } });
     /* بوم: کشیدن، دو انگشت = بزرگ‌نمایی، چرخ + Ctrl = بزرگ‌نمایی */
     const view = m.querySelector('.mk-view'); const P = new Map(); let dr = null, pin = null, pan = null;
-    view.addEventListener('wheel', e => { if(!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); mkZoom(S.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), e.clientX, e.clientY); }, {passive: false});
+    view.addEventListener('scroll', () => mkHi(), {passive: true});
+    view.addEventListener('wheel', e => { if(!(e.ctrlKey || e.metaKey || S.pdf && S.pdf.cad)) return; e.preventDefault(); mkZoom(S.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), e.clientX, e.clientY); }, {passive: false});
     view.addEventListener('pointerdown', e => {
       if(MK !== S || e.target.closest('.mk-pin, .mk-tin, button')) return;
       const stage = view.querySelector('.mk-stage'); if(!stage || !stage.querySelector('.mk-svg')) return;
@@ -338,7 +345,7 @@
       if(S.tool === 'cm'){ e.preventDefault(); S.pendC = {pg: S.pg, x: p[0], y: p[1]}; S.sel = ''; if(!S.side){ S.side = true; m.classList.add('side-on'); setTimeout(S.onRz, 260); } mkPaintAll();
         const pins = view.querySelector('.mk-pins'); pins.insertAdjacentHTML('beforeend', '<span class="mk-pin new" style="left:' + (p[0] * 100) + '%;top:' + (p[1] * 100) + '%"><b>+</b></span>'); return; }
       e.preventDefault(); try{ view.setPointerCapture(e.pointerId); }catch(er){}
-      dr = {id: e.pointerId, s: {id: fxId(), pg: S.pg, k: S.tool, c: S.col, w: S.w, p: [p], by: mkMe()}};
+      dr = {id: e.pointerId, s: {id: fxId(), pg: S.pg, k: S.tool, c: S.col, w: mkW(), p: [p], by: mkMe()}};
     });
     view.addEventListener('pointermove', e => {
       if(!P.has(e.pointerId) || MK !== S) return; P.set(e.pointerId, {x: e.clientX, y: e.clientY});

@@ -13,11 +13,11 @@
 
   /* ---- عکس کوچک هر فایل: تصویر خودش، صفحهٔ اول PDF، و برای بقیه نشان نوع فایل ---- */
   const MDK_IM = new Map(); let mdkImQ = Promise.resolve();
-  const mdkTh = a => '<span class="mdk-th">' + (a ? icon({pdf: 'file-pdf', img: 'image', xls: 'file-xls', cad: 'blueprint', zip: 'folder', vid: 'video-camera'}[ATT_KIND(a.ext)] || 'file-text') + (/^(pdf|img)$/.test(ATT_KIND(a.ext)) ? '<i class="mdk-im" data-mdkth="' + esc(a.full) + '"></i>' : '') : icon('file-dashed')) + '</span>';
+  const mdkTh = a => '<span class="mdk-th">' + (a ? icon({pdf: 'file-pdf', img: 'image', xls: 'file-xls', cad: 'blueprint', zip: 'folder', vid: 'video-camera'}[ATT_KIND(a.ext)] || 'file-text') + (fvDocable(a) ? '<i class="mdk-im" data-mdkth="' + esc(a.full) + '"></i>' : '') : icon('file-dashed')) + '</span>';
   function mdkPic(full){
     if(MDK_IM.has(full)) return MDK_IM.get(full);
     const a = mdkFl(full)[0]; if(!a) return Promise.resolve('');
-    const p = ATT_KIND(a.ext) === 'img' ? Promise.resolve(fxImg(full)).then(u => u || a.url || '') : (mdkImQ = mdkImQ.catch(() => {}).then(async () => { const d = await fvPdfDoc(a), c = await fvPageCv(await d.getPage(1), 760); return c.toDataURL('image/jpeg', .82); }));
+    const p = ATT_KIND(a.ext) === 'img' ? Promise.resolve(fxImg(full)).then(u => u || a.url || '') : cadIs(a) && a.thumb ? s3Url(a.thumb, 'thumb.webp', false, a.slot) : cadIs(a) && fvPdfTouch() ? Promise.resolve('') : (mdkImQ = mdkImQ.catch(() => {}).then(async () => { const d = await fvPdfDoc(a), c = await fvPageCv(await d.getPage(1), 760); return c.toDataURL('image/jpeg', .82); }));
     const r = Promise.resolve(p).catch(() => ''); MDK_IM.set(full, r); if(MDK_IM.size > 80) MDK_IM.delete(MDK_IM.keys().next().value); return r; }
   function mdkThumbs(root){ root.querySelectorAll('.mdk-im').forEach(h => { const k = h.dataset.mdkth; if(h.__k === k) return; h.__k = k; h.replaceChildren();
       mdkPic(k).then(u => { if(!u || h.__k !== k || !h.isConnected) return; const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => { if(h.__k === k){ h.replaceChildren(im); chtRun1(im, [{opacity: 0}, {opacity: 1}], {duration: 260}); } }; im.src = u; }); }); }

@@ -16,7 +16,7 @@
     const p = S.doc.split('¦'), r = ckdRow(p[0], p[1]); if(!r){ S.doc = ''; return; }
     S.V = ckT(() => dhVers(p[0], r), []).map(v => (v.F = attachList(v.fx), v)); const ks = new Set(S.L.map(fvKeyOf)); S.v = S.V.findIndex(v => v.F.some(f => ks.has(fvKeyOf(f)))); if(S.v < 0 && S.V.length) S.v = Math.max(0, S.V.findIndex(v => v.id === p[1]));
     const v = S.V[S.v], own = p[0] === 'statement' && S.V.length ? S.V[0].id : p[0] === 'contract' && v ? v.id : ''; if(own) S.doc = p[0] + '¦' + own; S.D = ckdData(S.doc); }
-  const fvSee = v => v && v.F.find(a => a.src !== 'drive' && /^(pdf|img)$/.test(ATT_KIND(a.ext)));
+  const fvSee = v => v && (v.F.find(a => a.src !== 'drive' && /^(pdf|img)$/.test(ATT_KIND(a.ext))) || v.F.find(cadIs));
   /* نسخه‌ای که این فایل با آن مقایسه می‌شود: نسخهٔ قبلی؛ اگر خودش قدیمی است، نسخهٔ جاری */
   function fvCmpOf(S){ if(!S.doc || !S.V || !/^(design|statement)$/.test(S.D.k) || S.V.length < 2 || !fvSee(S.V[S.v])) return null; if(S.v > 0 && fvSee(S.V[0])) return Object.assign({}, S.V[0], {at: 0}); for(let i = S.v + 1; i < S.V.length; i++) if(fvSee(S.V[i])) return Object.assign({}, S.V[i], {at: i}); return null; }
 

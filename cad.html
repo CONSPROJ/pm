@@ -232,21 +232,14 @@ try{ const th = new URLSearchParams(location.search).get('theme'); if(th) docume
 /* ---------- خواندن فایل ----------
    DWG با LibreDWG (WebAssembly، داخل سایت: lib/libredwg) و DXF با خوانندهٔ سادهٔ همین صفحه؛
    هر دو به یک ساختار «موجودیت» می‌رسند و این صفحه خودش آن‌ها را به SVG می‌کشد (لایه‌ها، بلاک‌ها، متن، هاشور). */
-let LDWG = null;
-async function lib(){
-  if(LDWG) return LDWG;
-  const m = await import('./lib/libredwg/dist/libredwg-web.js');
-  LDWG = {m, lib: await m.LibreDwg.create('./lib/libredwg/wasm')};
-  return LDWG;
-}
 function busy(t){ $('#empty').hidden = false; $('#empty').innerHTML = '<div><div class="spin"></div>' + t + '</div>'; }
 async function openBuffer(buf, name){
   S.file = name || 'نقشه'; S.key = 'cad.mk:' + S.file; $('#fname').textContent = S.file;
   busy('در حال خواندن نقشه…');
   await new Promise(r => setTimeout(r, 30));
   try{
-    const out = await readInWorker(buf);
-    showDb(out);
+    const lib = await import('./lib/cad-open.js'), out = await lib.readCad(buf, cadStage);
+    showDb(out); if(S.base){ const b = lib.cadView(out); S.base = {x: b[0], y: -b[3], w: b[2] - b[0] || 1, h: b[3] - b[1] || 1}; }
     $('#finfo').textContent = toFa(S.nEnt) + ' موجودیت · ' + toFa(S.layers.size) + ' لایه' + (out.head.slice(0, 2) === 'AC' ? ' · ' + out.head : ' · DXF');
     $('#empty').hidden = true;
     fit(); loadMarks();
@@ -255,47 +248,9 @@ async function openBuffer(buf, name){
     $('#empty').hidden = false; $('#empty').innerHTML = '<div class="drop"><b>این فایل خوانده نشد</b>' + (/noworker/.test(String(err)) ? 'این مرورگر نمی‌تواند نقشه را در پس‌زمینه بخواند؛ مرورگر را به‌روز کنید یا فایل را دانلود کنید و با اتوکد یا برنامهٔ نقشه باز کنید.' : /memory|wasm|fetch|import|module/i.test(String(err)) ? 'خوانندهٔ نقشه روی این دستگاه بار نشد (حافظه یا اتصال)؛ دوباره امتحان کنید یا فایل را دانلود کنید.' : 'شاید نسخهٔ فایل پشتیبانی نشود؛ آن را در اتوکد با «Save As» به DWG 2018 یا DXF ذخیره کنید.') + '</div>';
   }
 }
-/* خواندن و ساختن نقشه در Worker (صفحه یخ نمی‌زند)؛ اگر Worker نشد، همین‌جا */
-let WK = null, wkId = 0;
-/* هر فایل با Worker تازه خوانده می‌شود و پس از آن بسته می‌شود: حافظهٔ WebAssembly کوچک نمی‌شود و
-   روی گوشی بار دوم جا کم می‌آورد؛ اگر خواندن شکست خورد، یک بار دیگر با Worker تازه */
-async function readInWorker(buf){
-  const copy = buf.slice(0);
-  try{ return await readOnce(buf); }
-  catch(err){ if(/noworker/.test(String(err))) throw err; return await readOnce(copy); }
-}
-/* هر فایل با Worker تازه خوانده و بعد بسته می‌شود (حافظهٔ WebAssembly کامل آزاد می‌شود)؛ خوانندهٔ کامپایل‌شده
-   (WebAssembly.Module) را صفحه نگه می‌دارد و به Worker بعدی می‌دهد، پس بار دوم دوباره کامپایل نمی‌شود */
-let WMOD = null;
-function readOnce(buf){
-  try{ if(WK) WK.terminate(); }catch(e){} WK = null;
-  return new Promise((res, rej) => {
-    try{ WK = new Worker(new URL('./lib/cad-worker.js', location.href), {type: 'module'}); if(WMOD) WK.postMessage({mod: WMOD}); }catch(e){ WK = null; }
-    /* بی Worker، DWG روی همین صفحه خوانده نمی‌شود (گوشی یخ می‌زد)؛ DXF کوچک اشکالی ندارد */
-    const isDwg = /^AC10/.test(new TextDecoder().decode(new Uint8Array(buf).slice(0, 6)));
-    const here = () => (isDwg || buf.byteLength > 4e6) ? Promise.reject(new Error('noworker')) : readHere(buf);
-    if(!WK) return here().then(res, rej);
-    const id = ++wkId;
-    const on = e => { const d = e.data || {}; if(d.wasmMod){ WMOD = d.wasmMod; return; } if(d.id !== id && !d.fatal) return;
-      if(d.fatal){ WK.removeEventListener('message', on); try{ WK.terminate(); }catch(e){} WK = null; rej(new Error('wasm ' + d.fatal)); return; }
-      if(d.stage){ busy(d.stage === 'dl' ? 'دریافت خوانندهٔ نقشه… <b>' + toFa(d.p || 0) + '٪</b><div class="pbar"><i style="width:' + (d.p || 0) + '%"></i></div><small style="display:block;opacity:.7;margin-top:4px">فقط بار اول (حدود ۱۰ مگابایت)</small>'
-        : d.stage === 'dwg' ? 'در حال خواندن DWG…' : 'در حال ساختن نقشه…'); return; }
-      WK.removeEventListener('message', on); WK.removeEventListener('error', er);
-      try{ WK.terminate(); }catch(e){} WK = null;
-      if(d.ok) res(d); else rej(new Error(d.err)); };
-    const er = ev => { WK.removeEventListener('message', on); WK.removeEventListener('error', er); try{ WK.terminate(); }catch(e){} WK = null; here().then(res, rej); ev.preventDefault && ev.preventDefault(); };
-    WK.addEventListener('message', on); WK.addEventListener('error', er);
-    WK.postMessage({buf, id}, [buf]);
-  });
-}
-async function readHere(buf){
-  const core = await import('./lib/cad-core.js');
-  const head = new TextDecoder().decode(new Uint8Array(buf).slice(0, 6));
-  let db;
-  if(/^AC10/.test(head)){ const {m, lib: L} = await lib(); const data = L.dwg_read_data(buf, m.Dwg_File_Type.DWG); if(!data) throw new Error('read'); db = L.convert(data); try{ L.dwg_free(data); }catch(e){} }
-  else db = core.parseDxf(new TextDecoder('utf-8').decode(buf));
-  const out = core.buildDb(db); return Object.assign(out, {head});
-}
+/* خواندن نقشه در Worker (صفحه یخ نمی‌زند): lib/cad-open.js، همان که پنجرهٔ فایل سایت هم به کار می‌برد */
+const cadStage = (k, p) => busy(k === 'dl' ? 'دریافت خوانندهٔ نقشه… <b>' + toFa(p) + '٪</b><div class="pbar"><i style="width:' + p + '%"></i></div><small style="display:block;opacity:.7;margin-top:4px">فقط بار اول (حدود ۱۰ مگابایت)</small>'
+  : k === 'dwg' ? 'در حال خواندن DWG…' : 'در حال ساختن نقشه…');
 /* نقشهٔ پایه روی Canvas (ده‌ها هزار خط بی کندی)؛ نشانه‌ها همچنان SVG روی آن */
 const cv = document.createElement('canvas'); cv.id = 'cv'; stage.insertBefore(cv, view);
 /* کشیدن در Worker جدا (OffscreenCanvas) تا صفحه و مرورگر درگیر نشوند؛ مرورگر بی پشتیبانی: همین‌جا */

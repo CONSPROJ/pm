@@ -357,15 +357,16 @@
   window.imgSlim = imgSlim;
   async function uploadS3Any(file, onProgress, kind){
     if(file && /^image\//.test(file.type || '')) file = await imgSlim(file);
+    const th = /\.(dwg|dxf)$/i.test(file && file.name || '') ? cadThumbFile(file).catch(() => null) : null;
     let link = await s3UpMain(file, onProgress, kind);
     const key = link.slice(link.indexOf(':') + 1, link.indexOf('#'));
-    if(/^image\//.test(file.type || '')){
-      try{ s3Local.set(key, URL.createObjectURL(file)); }catch(e){}
+    if(th || /^image\//.test(file.type || '')){
+      if(!th) try{ s3Local.set(key, URL.createObjectURL(file)); }catch(e){}
       try{
-        const t = await makeThumb(file);
+        const t = th ? await Promise.race([th, s3Wait(25000)]) : await makeThumb(file);
         if(t){
           const tl = await uploadToS3(t, null, kind, /^s3b:/.test(link) ? 2 : 1);
-          link = link.replace('#', ',' + tl.slice(tl.indexOf(':') + 1, tl.indexOf('#')) + '#');
+          const tk = tl.slice(tl.indexOf(':') + 1, tl.indexOf('#')); link = link.replace('#', ',' + tk + '#'); if(th) s3Local.set(tk, URL.createObjectURL(t));
         }
       }catch(e){}
     }
@@ -388,9 +389,10 @@
   const s3Local = new Map(), s3ThumbC = new Map();
   let s3TQ = [], s3TT = 0, s3BatchOk = true;
   function attThumb(a){
-    if(!a || ATT_KIND(a.ext) !== 'img') return '';
+    /* نقشهٔ DWG عکس کوچک خودش را دارد (view-cad.js، cadThumbFile) */
+    const cad = a && ATT_KIND(a.ext) === 'cad' && a.src === 's3' && a.thumb; if(!a || ATT_KIND(a.ext) !== 'img' && !cad) return '';
     if(a.src === 's3'){
-      const loc = s3Local.get(a.key);
+      const loc = s3Local.get(cad ? a.thumb : a.key);
       if(loc) return '<img class="att-th" src="' + esc(loc) + '" alt="">';
       return '<img class="att-th s3t" referrerpolicy="no-referrer" data-tk="' + (a.slot === 2 ? 2 : 1) + ':' + esc(a.thumb || a.key) + '" alt="">';
     }

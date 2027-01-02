@@ -10,7 +10,7 @@
       + '<div class="fvc-s ' + C.md + '" dir="ltr"><div class="fv-pdfl"><i></i><i></i><i></i></div></div>' + pk('b', C.b) + pk('a', C.a) + fvPill(1) + '<aside class="fvc-d" hidden></aside>'; }
   /* یک برگه روی بوم؛ عکس هم مثل PDF یک‌صفحه‌ای */
   async function fvCmpCv(a, pg, w){
-    if(ATT_KIND(a.ext) === 'pdf'){ const d = await fvPdfDoc(a); if(pg > d.numPages) return {n: d.numPages, cv: null}; return {n: d.numPages, cv: await fvPageCv(await d.getPage(pg), w)}; }
+    if(ATT_KIND(a.ext) !== 'img'){ const d = await fvPdfDoc(a); if(pg > d.numPages) return {n: d.numPages, cv: null}; return {n: d.numPages, cv: await fvPageCv(await d.getPage(pg), w)}; }
     const u = URL.createObjectURL(new Blob([await fvBytes(a)])), im = new Image(); try{ await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('عکس باز نشد')); im.src = u; }); const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(w * im.naturalHeight / im.naturalWidth); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return {n: 1, cv: c}; } finally{ URL.revokeObjectURL(u); } }
   const fvCmpInk = (c, w, h) => { const x = document.createElement('canvas'); x.width = w; x.height = h; const g = x.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h); for(let i = 0; i < o.length; i++) o[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11 < 170 ? 1 : 0; return o; };
   /* جاهای فرق‌کرده به درصد برگه، بزرگ‌ترین اول */

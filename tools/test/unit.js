@@ -50,6 +50,20 @@ const N = await lib('names'), DC = await lib('doc'), PY = await lib('payment'), 
 eq('nameKey عنوان و حروف عربی', ['آقای مهندس علي فلاني', 'علی\u200cفلانی', 'علی فلانی'].map(N.nameKey), Array(3).fill('علیفلانی')); eq('normName', [N.normName('شركت الف'), N.normName('الف')], ['الف', 'الف']);
 N.setAliases([{a: 'رضا قدیم', b: 'رضا نو'}]); eq('نام مستعار', [N.nameKey('آقای رضا قدیم') === N.nameKey('رضا نو'), N.normName('رضا قدیم') === N.normName('رضا نو'), N.canonicalName('رضا قدیم'), N.isAlias('رضا قدیم'), N.isAlias('رضا نو'), N.nameSim('رضا قدیم', 'رضا نو')], [true, true, 'رضا نو', true, false, 1]);
 N.setAliases([]); eq('برداشتن نام مستعار حافظه‌ها را هم پاک می‌کند', [N.normName('رضا قدیم') === N.normName('رضا نو'), N.nameSim('رضا قدیم', 'رضا نو') < 1, N.canonicalName('رضا قدیم')], [false, true, 'رضا قدیم']); eq('nameSim', [N.nameSim('احمدی', 'ساختمانی احمدی') >= 0.92, N.nameSim('', 'الف')], [true, 0]);
+/* کدینگ: شناخت نمونه کد، کد کوتاه، تراز و بررسی */
+{ const C = await lib('coding'), ks = (s, T) => C.codeGuess(s, T).L.map(x => x.k || '=' + x.v).join(' ');
+eq('نمونه کد ISO', ks('RAR-TNO-ZZ-03-DR-A-0104', {DSC: ['A', 'S'], TYP: ['DR'], Z: ['ZZ']}), 'P ORG Z LVL TYP DSC SH'); eq('نمونه کد با وضعیت و ویرایش', ks('RAR-TNO-ZZ-B1-M3-S-0104-S3-P02', {DSC: ['A', 'S']}), 'P ORG Z LVL TYP DSC SH SUIT REV');
+eq('نمونه کد ساده', ks('prj.fl03.arc.dwg.012.02.r01', {}), 'P LVL DSC TYP SH L REV'); eq('جداکننده', C.codeGuess('A_B_001', {}).sep, '_'); eq('متن ثابت', ks('PRJ-HELLOWORLD-001', {}), 'P =HELLOWORLD SH'); eq('خالی', C.codeGuess('', {}).L, []);
+eq('الگو از نمونه', C.codePattern([{k: 'P', v: 'X'}, {k: '', v: 'DOC'}, {k: 'SH', v: '1'}], '-'), '{P}-DOC-{SH}');
+eq('کد کوتاه', [C.codeOfName('شرکت مهندسین مشاور طرح نو'), C.codeOfName('آرمان سازه'), C.codeOfName('بتن آماده تهران'), C.codeOfName('')].map(x => /^[A-Z]{3}$/.test(x) ? 3 : x), [3, 3, 3, '']); { const a = C.codeOfName('طرح نو'), b = C.codeOfName('طرح نو', [a]); eq('کد کوتاه تکراری نمی‌شود', [b !== a, b.length], [true, 3]); }
+{ const f = C.levelStyle('03'), g = C.levelStyle('FL03'); eq('تراز دورقمی', [-2, 0, 7].map(n => C.levelCode(f, {n})).concat(C.levelCode(f, {roof: 1})), ['B2', '00', '07', 'RF']); eq('تراز FL', [-2, 0, 7].map(n => C.levelCode(g, {n})), ['BS02', 'GF', 'FL07']); eq('تراز بی‌شماره', C.levelStyle('ZZ'), null); }
+{ const d = (id, code, sh, x) => Object.assign({id, code, P: sh ? {SH: sh, LVL: '03'} : null}, x), R = C.codeAudit([d(1, 'P-03-0001', '0001'), d(2, 'P-03-0002', '0002', {lvl: '04'}), d(3, 'p-03-0001', '0001'), d(4, 'P-03-0005', '0005', {rev0: 'r'}), d(5, 'P-03-0005', '0005', {rev0: 'r'}), d(6, 'قدیمی'), d(7, '')], '-');
+  eq('بررسی کدها', [R.dup, R.lvl, R.out, R.none].map(L => L.map(x => x.id)).concat([R.gap, R.ok]), [[3], [2], [6], [7], [['P-03', [3, 4]]], 3]); } }
+/* نقشهٔ اتوکد: پیدا کردن شیت‌ها و تکهٔ چرخیدهٔ صفحه */
+{ const K = await import('file://' + path.join(__dirname, '../../lib/cad-open.js')), b = Buffer.from(require('./cad-seed.js')()), out = await K.readCad(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), R = K.cadSheets(out), km = L => L.map(x => Math.round(x / 1000));
+  eq('شیت‌ها، بالا به پایین و چپ به راست', R.map(km), [[-0, 34, 42, 64], [-0, -0, 42, 30], [46, -0, 88, 30]]); eq('قاب همهٔ شیت‌ها بی نقطهٔ پرت', km(K.cadView(out)), [-0, -0, 88, 64]);
+  eq('نقشهٔ بی‌کادر یک صفحه است', K.cadSheets(Object.assign({}, out, {regions: []})).length, 1); eq('نقشهٔ خالی', K.cadSheets({}), [[0, 0, 1, 1]]);
+  eq('تکهٔ چرخیده', [0, 90, 180, 270].map(r => K.cadTile(r, 10, 20, 30, 40, 1000, 700)), [[10, 20, 30, 40], [20, 660, 40, 30], [960, 640, 30, 40], [940, 10, 40, 30]]); }
 /* اسناد و پرداخت */
 eq('stageLogOf', [DC.stageLogOf({rvStageLog: '[{"to":"x"}]'}), DC.stageLogOf({stage_log: [1]}), DC.stageLogOf({rvStageLog: '{خراب'}), DC.stageLogOf(null)], [[{to: 'x'}], [1], [], []]);
 { const st = o => ({'مبلغ صورت وضعیت': '۱,۰۰۰', ...o}); eq('پرداخت', [PY.paidOf(st({'مبلغ پرداختی': '۴۰۰'})), PY.paidOf(st({'وضعیت پرداخت': 'پرداخت شده'})), PY.isPaid(st({'مبلغ پرداختی': '1000'})), PY.isPaid(st({'مبلغ پرداختی': '1000', 'تاریخ پرداخت': T0}))], [400, 1000, false, true]);
