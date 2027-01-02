@@ -60,7 +60,8 @@
     /* طبقه‌ها به ترتیب ساختمان (بالا به پایین)، بعد بقیه */
     const fOrd = new Map(spFloors().map((f, i) => [f.label, i]));
     const fls = Array.from(new Set(P.map(p => p.fl).filter(Boolean))).sort((a, b) => (fOrd.has(a) ? fOrd.get(a) : 900) - (fOrd.has(b) ? fOrd.get(b) : 900) || a.localeCompare(b, 'fa'));
-    const X = fltMore('gl', gl.x || (gl.x = {}), P.filter(p => !q || normName([p.fl, p.sp, p.sub, p.t, p.by, p.ctr].join(' ')).indexOf(q) !== -1), [['src', 'منبع عکس', p => p.src, k => GL_SRC[k] || k], ['ctr', 'پیمانکار', p => p.ctr], ['by', 'ثبت‌کننده', p => p.by], ['fl', 'طبقه', p => p.fl], ['ty', 'نوع عکس', p => p.ty === 'رندر' ? 'رندر' : 'عکس واقعی']], () => { gl.n = 48; arcRender(); });
+    const X = fltMore('gl', gl.x || (gl.x = {}), P.filter(p => !q || normName([p.fl, p.sp, p.sub, p.t, p.by, p.ctr].join(' ')).indexOf(q) !== -1), [['src', 'منبع', p => p.src, k => GL_SRC[k] || k], ['ctr', 'پیمانکار', p => p.ctr], ['by', 'ثبت‌کننده', p => p.by], ['fl', 'طبقه', p => p.fl], ['ty', 'نوع عکس', p => p.ty === 'رندر' ? 'رندر' : 'عکس واقعی'], ['d', 'تاریخ', p => p.d, null, 't']], () => { gl.n = 48; arcRender(); },
+      {u: 'عکس', nodens: 1, grp: view === 'grid', nogrp: ['fl', 'mo'], sort: [['d', 'تاریخ عکس', null], ['fl', 'طبقه', p => p.fl ? ulFlr(p.fl) : '', 'desc', 'f'], ['ctr', 'پیمانکار', p => p.ctr, 'asc', 't']]});
     const L = X.rows;
     const shown = L.slice(0, gl.n), idx = p => shown.indexOf(p);
     const ym = toEn(todayShamsi()).slice(0, 7), thisM = P.filter(p => toEn(normDate(p.d) || '').slice(0, 7) === ym).length;
@@ -79,7 +80,7 @@
     }else if(view === 'time'){
       const G = new Map(); shown.forEach(p => { const k = toEn(normDate(p.d) || '').slice(0, 7) || '—'; if(!G.has(k)) G.set(k, []); G.get(k).push(p); });
       body = '<div class="gx-tl">' + Array.from(G.entries()).map(([k, arr]) => '<section class="gx-tm"><div class="gx-tmh"><i></i><b>' + (k === '—' ? 'بدون تاریخ' : esc(faMonName(k.replace(/-/g, '/')))) + '</b><span>' + toFa(arr.length) + ' عکس</span></div><div class="gx-grid sm">' + arr.map(p => tile(p)).join('') + '</div></section>').join('') + '</div>';
-    }else body = '<div class="gx-grid">' + shown.map(p => tile(p)).join('') + '</div>';
+    }else body = X.wrap(shown, R => '<div class="gx-grid">' + R.map(p => tile(p)).join('') + '</div>');
     return '<div class="gx">'
       /* همان الگوی بقیهٔ زبانه‌های آرشیو: جست‌وجو و افزودن، یک ردیف فیلتر، یک خط خلاصه و نوع نما */
       + '<div class="arc-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-glq value="' + esc(gl.q || '') + '" placeholder="جست‌وجو: فضا، فعالیت، شرح…"></label>' + X.html

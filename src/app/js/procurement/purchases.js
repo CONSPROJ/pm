@@ -174,11 +174,10 @@
   function prListHtml(){
     const q = prcState.q, f = prcState.f;
     const fItem = (r, it) => f === 'all' ? true : f === 'open' ? prIsOpen(it) : f === 'hot' ? prHot(r, it) : f === 'bought' ? prBought(it) : true;
-    const X = fltMore('prc', prcState.x || (prcState.x = {}), prcState.list.filter(r => prMatch(r, q) && r.items.some(it => fItem(r, it))), [['st', 'مرحلهٔ خرید', r => r.items.map(it => it.st)], ['unit', 'واحد درخواست‌کننده', r => r.unit], ['req', 'مسئول درخواست', r => r.requester], ['cc', 'مرکز هزینه', r => r.items.map(it => it.cc)]], () => prcRender());
-    const reqs = X.rows;
     /* بازها اول، بعد قدیمی‌ترین تاریخ */
-    const openN = r => r.items.filter(prIsOpen).length;
-    reqs.sort((a, b) => (openN(b) > 0) - (openN(a) > 0) || String(dayKey(a.date)).localeCompare(String(dayKey(b.date))));
+    const openN = r => r.items.filter(prIsOpen).length, R0 = prcState.list.filter(r => prMatch(r, q) && r.items.some(it => fItem(r, it))).sort((a, b) => (openN(b) > 0) - (openN(a) > 0) || String(dayKey(a.date)).localeCompare(String(dayKey(b.date))));
+    const X = fltMore('prc', prcState.x || (prcState.x = {}), R0, [['st', 'مرحله', r => r.items.map(it => it.st)], ['unit', 'واحد', r => r.unit], ['req', 'درخواست‌کننده', r => r.requester], ['cc', 'مرکز هزینه', r => r.items.map(it => it.cc)], ['d', 'تاریخ', r => r.date, null, 't']], () => prcRender(),
+      {u: 'درخواست', nogrp: ['st', 'cc'], sort: [['w', 'فوریت', null, 'desc', 'w'], ['d', 'تاریخ درخواست', r => normDate(r.date)], ['no', 'شماره', r => toEn(r.code || ''), 'desc', 'n'], ['n', 'شمار اقلام', r => r.items.length, 'desc', 'n']]}), reqs = X.rows;
     const canEd = can('write.prc');
     /* ۸۶۱: شاخص‌های خرید (چیزی که فیلترها نمی‌گویند: چند برگه باز است و قدیمی‌ترینش چند روز مانده) */
     const openReqs = prcState.list.filter(r => r.items.some(prIsOpen));
@@ -186,7 +185,7 @@
     return '<div class="prl wh-in">'
       + sumBar([[toFa(openReqs.length), 'درخواست باز', toFa(prcState.list.length) + ' در کل'], oldest && [toFa(oldest) + ' روز', 'از قدیمی‌ترین درخواست باز', '', oldest > 7 ? 'warn' : '']], {sw: 1})
       + '<div class="wh-bar"><label class="arc-q">' + RF_I.search + '<input type="search" id="prQ" placeholder="جست‌وجو: کد، شرح کالا، درخواست‌کننده، مرکز هزینه…" value="' + esc(q) + '" autocomplete="off"></label>' + X.html + '</div>'
-      + (reqs.length ? reqs.map(r => {
+      + (reqs.length ? X.wrap(reqs, R => R.map(r => {
           /* با جست‌وجو فقط اقلامی که خودشان می‌خورند، مگر کد یا سربرگ برگه خورده باشد */
           const head = prMatch({code: r.code, unit: r.unit, requester: r.requester, by: r.by, note: r.note, items: []}, q);
           const its = r.items.map((it, i) => ({it, i})).filter(x => fItem(r, x.it) && (!q || head || prMatch({items: [x.it]}, q)));
@@ -210,7 +209,7 @@
                   + '</div>';
               }).join('')
             + '</div>';
-        }).join('') : (prcState.list.length ? secNone('prc') + '<b>درخواستی با این فیلتر نیست</b><small>فیلتر یا جست‌وجو را تغییر دهید.</small></div>'
+        }).join('')) : (prcState.list.length ? secNone('prc') + '<b>درخواستی با این فیلتر نیست</b><small>فیلتر یا جست‌وجو را تغییر دهید.</small></div>'
           : secNone('prc') + '<b>هنوز درخواست خریدی ثبت نشده</b><small>از «درخواست خرید» بالای صفحه، کالا یا خدمات لازم را درخواست کنید.</small></div>'))
       + '</div>';
   }

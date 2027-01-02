@@ -270,9 +270,7 @@
     if(!document.getElementById('admList-statement')) renderAdminSkeleton();
     refreshAdmPending();
     refreshGenPeople();
-    const kindFilter = document.getElementById('fAdmKind').value;
-    const otherFilter = !!(document.getElementById('fAdmParty').value
-      || document.getElementById('fAdmNotify').value);
+    const otherFilter = admFOn();
 
     /* موارد تکمیل‌شده ته فهرست می‌روند. کارِ باز باید بالا باشد؛
        چیزی که تمام شده فقط برای مرور لازم است. ترتیب داخل هر گروه
@@ -294,7 +292,7 @@
 
     let ltrSeg = '';
     let curCatL = ''; try{ curCatL = admCat; }catch(e){}
-    const lazyOff = !!(qAdmin || kindFilter || otherFilter || elVal('fAdmOwner')) || !curCatL;
+    const lazyOff = !!qAdmin || !curCatL;
     try{ window.__admLzClear(); }catch(e){}
     ADM_ORDER.forEach(k => {
       try{ window.__admLzReset(50, k); }catch(e){}
@@ -307,12 +305,7 @@
       const cnt = document.getElementById('admCount-' + k);
       const sec = document.getElementById('secAdm' + k);
       const form = document.querySelector('[data-new-kind="'+k+'"][data-persist="1"]');
-      const addBtn = document.querySelector('button[data-addkind="'+k+'"]');
-
-      // با فیلتر، فقط بخش‌های مرتبط دیده می‌شوند
-      const hide = (kindFilter && kindFilter !== k) || (otherFilter && !list.length);
-      [sec, box, form, addBtn].forEach(el => { if(el) el.style.display = hide ? 'none' : ''; });
-      if(form) form.style.display = hide || kindFilter || otherFilter ? 'none' : '';
+      if(form) form.style.display = otherFilter ? 'none' : '';
 
       if(cnt) cnt.textContent = toFa(admColl(list).length);
 
@@ -347,15 +340,14 @@
       if(k === 'design' && box){
         let sm = document.getElementById('dccSum');
         if(!sm){ sm = document.createElement('div'); sm.id = 'dccSum'; box.parentElement && box.parentElement.insertBefore(sm, box); }
-        sm.style.display = hide ? 'none' : '';
-        if(!hide) sm.innerHTML = dccSummaryHtml(raw0.map(x => x.row), dDisc);
+        sm.innerHTML = dccSummaryHtml(raw0.map(x => x.row), dDisc);
       }
-      if(!box || hide) return;
+      if(!box) return;
       /* فقط دستهٔ باز ساخته می‌شود؛
          بقیه هنگام باز شدن در admSetCat. جست‌وجو و فیلتر همه را نشان می‌دهند. */
       if(!lazyOff && k !== curCatL){ box.__lazy = 1; box.innerHTML = ''; return; }
       box.__lazy = 0;
-      if(k === 'letter' && box && !hide){
+      if(k === 'letter' && box){
         /* صندوق ورودی/خروجی، بعد دامنه (برون‌سازمانی/درون‌سازمانی) و «رونوشت به من» */
         const isCc = x => ltrCcMine(x.row);
         const scOk = x => admLtrSc === 'in' ? ltrIsIn(x.row) : admLtrSc === 'ex' ? !ltrIsIn(x.row) : true;
@@ -377,7 +369,7 @@
             .map(([v, t, n]) => '<button type="button" class="' + (admLtrSc === v ? 'on' : '') + (v === 'in' ? ' in' : '') + '" data-ltrscf="' + v + '">' + t + ' <i>' + toFa(n) + '</i></button>').join('') + '</div>') + '</div>';
       }
       if(!list.length){
-        const filt = !!(qAdmin || otherFilter || elVal('fAdmOwner') || dDisc);
+        const filt = !!(qAdmin || otherFilter || dDisc);
         box.innerHTML = '<div class="empty" style="margin:10px 0 14px;">' + (filt
           ? 'با این جست‌وجو یا فیلتر موردی نیست. جست‌وجو یا فیلتر را تغییر دهید.'
           : 'هنوز موردی ثبت نشده است. ' + (can('write.adm') ? 'اولین مورد را از «ثبت تازه» ثبت کنید.' : 'موارد تازه همین‌جا نمایش داده می‌شوند.')) + '</div>';
@@ -497,7 +489,7 @@
     markAlertCards('#adminView');
     try{
       const av = document.getElementById('adminView');
-      const srch = !!(qAdmin || kindFilter || otherFilter || elVal('fAdmOwner'));
+      const srch = !!qAdmin;   /* فیلتر فقط مال دستهٔ باز است؛ جست‌وجو در همهٔ دسته‌ها */
       admCatsPaint(adminAll, srch ? items : null);
       if(av) av.classList.toggle('searching', srch);
       /* جست‌وجو در همهٔ بخش‌ها: بخش دستهٔ فعلی (که نوار جست‌وجو در آن است) اول می‌آید تا نوار از جایش پایین نرود */
@@ -523,19 +515,17 @@
     }catch(e){}
   }
 
-  const adminFilters = filterGroup([
-    {id:'fAdmKind',   val: x => x.kind, fixed:true},
-    {id:'fAdmParty',  val: x => admParty(x.kind, x.row)},
-    {id:'fAdmNotify', val: x => admNotify(x.kind, admEff(x.kind, x.row))}
-  ], () => adminAll, () => applyAdminFilters());
-
-  // انتخاب مسئول، جدا از موتور فیلتر چون لیست کشویی عکس‌دار است
-  function admOwnerFilter(list){
-    const who = elVal('fAdmOwner');
-    if(!who) return list;
-    return list.filter(x =>
-      nameKey(pick(x.row, AD_OWNER[x.kind] || ['مسئول'])) === nameKey(who));
-  }
+  /* ====== فیلترهای اسناد ======
+     هر دسته فقط فیلترهای خودش را دارد و انتخابش جدا می‌ماند؛ موتور و پنجره: ui/list-tools.js و ui/filter-panel.js.
+     نزد: کسی که الان نوبت اوست. مبلغ قرارداد با الحاقیه‌هاست، همان که در ردیف دیده می‌شود */
+  const admRaw = (r, k) => String(pick(r, k) || '').trim();
+  const ADM_FD = {
+    party: k => ['party', DVM_P[k] || DVM_S.party, x => k === 'minute' ? admRaw(x.row, AD.mFollow) : admPartyNm(k, x.row)], st: () => ['st', 'مرحله', x => { const v = String(effectiveReview(admEff(x.kind, x.row)) || ''); return v === 'تایید شده' ? 'تأیید نهایی' : v; }],
+    dst: () => ['st', 'وضعیت مدرک', x => admRaw(x.row, AD.dStatus)], nt: () => ['nt', 'وضعیت ابلاغ', x => String(admNotify(x.kind, admEff(x.kind, x.row)) || '')], hold: () => ['hold', 'نزد', x => dqlInfo(x.kind, x.row).who], own: () => ['own', 'مسئول', x => admRaw(x.row, AD_OWNER[x.kind])],
+    fl: k => ['fl', 'طبقه', x => k === 'design' ? dsFloorKeys(x.row).filter(Boolean) : docLocOf(k, x.row).split(/[،,]/).map(v => v.split(' › ')[0].trim()).filter(Boolean), dsFloorName], disc: () => ['disc', 'رشته', x => admRaw(x.row, AD.dDisc).split(/[،,|]/).map(v => v.trim()).filter(Boolean)], ty: () => ['ty', 'نوع مدرک', x => admRaw(x.row, AD.dType)],
+    d: () => ['d', 'تاریخ', x => aqDateOf(x), null, 't'], amt: () => ['amt', 'مبلغ (تومان)', x => dqlInfo(x.kind, x.row).amt, null, 'm'], fi: () => ['fi', 'پیوست', x => attachList(ckT(() => admFilesTxt(x.kind, x.row), '')).length ? 'دارد' : 'ندارد']};
+  const ADM_FK = {statement: ['party', 'st', 'hold', 'own', 'fl', 'd', 'amt', 'fi'], contract: ['party', 'st', 'nt', 'hold', 'own', 'fl', 'd', 'amt', 'fi'], letter: ['party', 'nt', 'hold', 'own', 'd', 'fi'], minute: ['party', 'own', 'd', 'fi'], design: ['party', 'dst', 'hold', 'own', 'fl', 'disc', 'ty', 'd', 'fi']};
+  const admFX = k => AQ.x[k] || (AQ.x[k] = {}), admFOn = k => Object.keys(admFX(k || admCat || '')).length > 0;
 
   /* وضعیت باز و بستهٔ دسته‌ها و گروه‌های مسئول، بین دو بار کشیدن حفظ می‌شود */
   function snapAdminOpen(){
@@ -560,20 +550,7 @@
 
   /* فیلترهای سریع اسناد (همیشه پیدا، بالای فهرست): همه، باز، نیاز به توجه، بحرانی، منتظر من، تمام‌شده + بازهٔ تاریخ.
      معیارها همان هشدار و وضعیت کارت‌ها (admCardAlert، admCardHot، admDoneState) است، نه قاعدهٔ تازه. */
-  const AQ = {f: '', from: '', to: '', st: '', amin: 0, amax: 0, sk: '', sg: '', who: ''};   /* sk، sg، who: دسته، مرحله و نامی که در نوار بالای فهرست انتخاب شده (doc-list.js) */
-  const AQ_ST = ['در حال تنظیم', 'بررسی داخلی', 'رد داخلی', 'تأیید داخلی', 'بررسی پیمانکار', 'رد پیمانکار', 'تأیید پیمانکار', 'بررسی کارفرما', 'رد کارفرما', 'تایید شده', 'پرداخت شده'];
-  /* فیلترهای پیشرفته در پنل «فیلتر دفتر فنی»: مرحلهٔ رسیدگی و بازهٔ مبلغ (صورت وضعیت و قرارداد) */
-  function aqExtraEnsure(){ const F = document.getElementById('admTabFilters'); if(!F || F.querySelector('[data-aqst]')) return; const rs = F.querySelector('#fAdmReset');
-    const html = '<div class="field aq-dtf"><label>بازهٔ تاریخ</label><span><input type="text" class="date-in" data-aqd="from" placeholder="از تاریخ" inputmode="numeric"><input type="text" class="date-in" data-aqd="to" placeholder="تا تاریخ" inputmode="numeric"></span></div>'
-      + '<div class="field aq-f"><label>مرحلهٔ رسیدگی</label><select data-aqst="1"><option value="">همه</option>' + AQ_ST.map(x => '<option>' + x + '</option>').join('') + '</select></div>'
-      + '<div class="field aq-f aq-amt"><label>مبلغ (تومان)</label><span><input type="text" data-aqa="amin" inputmode="numeric" placeholder="از"><input type="text" data-aqa="amax" inputmode="numeric" placeholder="تا"></span></div>';
-    if(rs) rs.insertAdjacentHTML('beforebegin', html); else F.insertAdjacentHTML('beforeend', html);
-    if(rs && !rs.__aq){ rs.__aq = 1; rs.addEventListener('click', () => { AQ.st = ''; AQ.amin = 0; AQ.amax = 0; AQ.from = ''; AQ.to = ''; F.querySelectorAll('[data-aqst], [data-aqa], [data-aqd]').forEach(i => { i.value = ''; }); applyAdminFilters(); }); } }
-  document.addEventListener('change', e => { const t = e.target; if(!t.closest) return; if(t.matches('[data-aqst]')){ AQ.st = t.value; applyAdminFilters(); } else if(t.matches('[data-aqa]')){ AQ[t.dataset.aqa] = (+toEn(String(t.value).replace(/[,،\s]/g, '')) || 0) * 10; applyAdminFilters(); } });
-  const AQ_STK = new Set(['statement', 'contract']);
-  function aqAdvOk(x){ if(!AQ_STK.has(x.kind)) return true; if(AQ.st){ let v = ''; const er = admEff(x.kind, x.row); try{ v = String(effectiveReview(er) || pick(er, AD.review) || ''); }catch(e){} if(v !== AQ.st) return false; }
-    if(AQ.amin || AQ.amax){ const a = moneyNum(pick(x.row, x.kind === 'statement' ? AD.sAmount : AD.cAmount)) || 0; if(AQ.amin && a < AQ.amin) return false; if(AQ.amax && a > AQ.amax) return false; }
-    return true; }
+  const AQ = {f: '', x: {}, sk: '', sg: '', who: ''};   /* x: فیلترهای هر دسته؛ sk، sg، who: دسته، مرحله و نامی که در نوار بالای فهرست انتخاب شده (doc-list.js) */
   const AQ_F = [['', 'همه'], ['open', 'باز'], ['alert', 'نیاز به توجه'], ['hot', 'بحرانی'], ['mine', 'منتظر من'], ['done', 'تمام‌شده']];
   const aqDateOf = x => { const r = admEff(x.kind, x.row); const v = exact(r, 'تاریخ ارسال') || exact(r, 'تاریخ') || exact(r, 'تاریخ جلسه') || ''; return normDate(v) || ''; };
   /* وضعیت هر سند در یک دور فیلتر/شمارش فقط یک بار حساب می‌شود */
@@ -588,10 +565,7 @@
       return M.h != null ? M.h : (M.h = (() => { try{ return !!admCardHot(k, r); }catch(e){ return false; } })()); }
     if(f === 'mine') return !done && dqlInfo(k, x.row).mine;   /* همان قاعدهٔ گروه «نوبت شما» (doc-list.js) */
     return true; }
-  function aqDateOk(x){ if(!AQ.from && !AQ.to) return true; const d = aqDateOf(x); if(!d) return false; return (!AQ.from || d >= AQ.from) && (!AQ.to || d <= AQ.to); }
   function aqPaint(base){ try{ const X = document.querySelector('#adminView > .adm-xwrap'), F = document.querySelector('#adminView .adm-srch .ftb'); if(X && F) F.appendChild(X); }catch(e){}
-    /* فیلترهای پنل بنا به دستهٔ فعلی (هر دسته فقط فیلترهای مربوط به خودش) */
-    try{ let c0 = ''; try{ c0 = admCat || ''; }catch(e){} const TF = document.getElementById('admTabFilters'); if(TF) TF.dataset.cat = c0; }catch(e){}
     let bar = document.getElementById('admQuick'); const vb = document.getElementById('dvmBox'); if(!vb) return;
     if(!bar){ bar = document.createElement('div'); bar.id = 'admQuick'; bar.className = 'aq'; }
     /* هر دسته بدنهٔ خودش را دارد و نوار نما بین آن‌ها جابه‌جا می‌شود؛ جست‌وجو و فیلتر سریع همیشه همراه نوار نما در دستهٔ فعلی */
@@ -601,21 +575,18 @@
       const nf = C.querySelector(':scope > .nf'), F = SB && SB.querySelector('.ftb'); let nb = document.getElementById('admNewBtn');
       if(F){ if(!nb){ nb = document.createElement('button'); nb.type = 'button'; nb.id = 'admNewBtn'; nb.className = 'adm-newbtn'; F.appendChild(nb); } else if(nb.parentNode !== F) F.appendChild(nb);
         /* «نمایش»: نوع نما، گروه‌بندی و ترتیب در یک منوی شناور (به‌جای یک ردیف کامل) */
-        let vbb = document.getElementById('admViewBtn'); if(!vbb){ vbb = document.createElement('button'); vbb.type = 'button'; vbb.id = 'admViewBtn'; vbb.className = 'adm-tbtn'; vbb.setAttribute('aria-expanded', 'false'); vbb.setAttribute('aria-label', 'نما: نوع نمایش، گروه‌بندی و ترتیب'); vbb.title = 'نما';
-          vbb.innerHTML = icon('squares-four'); }
+        let vbb = document.getElementById('admViewBtn'); if(!vbb){ vbb = document.createElement('button'); vbb.type = 'button'; vbb.id = 'admViewBtn'; vbb.className = 'adm-tbtn ut-l'; vbb.setAttribute('aria-expanded', 'false'); vbb.setAttribute('aria-haspopup', 'menu'); vbb.title = 'نمایش';
+          vbb.innerHTML = icon('squares-four') + '<span class="ut-t">نمایش</span>'; }
         if(!F.contains(vbb)) F.appendChild(vbb); /* گروه ابزار (.ut) آن را کنار فیلتر می‌برد */ if(nb.parentNode === F && F.lastElementChild !== nb) F.appendChild(nb);
         let ck = ''; try{ ck = admCat || ''; }catch(e){} const lb = nf ? String((nf.querySelector('.nf-toggle b') || {}).textContent || '').replace(/\?/g, '').trim() : ''; nb.hidden = !nf || !!(ck && window.docNewOk && !window.docNewOk(ck)); const h = '<span>+</span>' + esc(lb || 'ثبت تازه'); if(nb.__h !== h){ nb.innerHTML = h; nb.__h = h; } } }catch(e){}
     if(!base) return;
     let cat = ''; try{ cat = admCat || ''; }catch(e){} const B = base.filter(x => !cat || x.kind === cat); dqlTopPaint(cat, B);
     let M = bar.querySelector(':scope > .aq-main'); if(!M){ bar.innerHTML = '<div class="aq-main"></div><div class="aq-side"></div>'; M = bar.firstChild; }
-    uiPaint(M, '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f) && aqDateOk(x)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
-      /* بازهٔ تاریخ به پنل فیلتر رفت تا بالای فهرست خلوت بماند؛ اینجا فقط یادآور بازهٔ فعال */
-      + (AQ.from || AQ.to ? '<span class="aq-dtx">' + esc((AQ.from ? 'از ' + toFa(AQ.from) : '') + (AQ.to ? ' تا ' + toFa(AQ.to) : '')) + '</span>' : '')
+    uiPaint(M, '<div class="aq-ch" role="tablist">' + AQ_F.map(([f, t]) => { const n = admColl(B).filter(x => aqOk(x, f)).length; return '<button type="button" role="tab" aria-selected="' + (AQ.f === f) + '" class="' + (AQ.f === f ? 'on ' : '') + (f || 'all') + (n ? '' : ' z') + '" data-aqf="' + f + '"><s class="aq-d" aria-hidden="true"></s>' + t + '<i>' + toFa(n) + '</i></button>'; }).join('') + '</div>'
       /* زیرگروه فعال به‌صورت چیپ با × تا با یک لمس برداشته شود */
       + (function(){ try{ if(!(cat in ADM_SUB_OPTS)) return ''; const v = admSubOf(cat); if(v === 'none') return ''; const o = ADM_SUB_OPTS[cat].find(x => x[0] === v);
           return '<button type="button" class="aq-sub" data-aqsubx="1" title="برداشتن دستهٔ دوم" aria-label="برداشتن دستهٔ دوم ' + esc(o ? o[1] : '') + '"><span>داخل هر گروه: <b>' + esc(o ? o[1] : v) + '</b></span>' + icon('x') + '</button>'; }catch(e){ return ''; } })()
-      + (AQ.f || AQ.from || AQ.to || dqlOn(cat) ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : ''));
-    try{ document.querySelectorAll('[data-aqd]').forEach(i => { const v = AQ[i.dataset.aqd] ? toFa(AQ[i.dataset.aqd]) : ''; if(document.activeElement !== i && i.value !== v) i.value = v; }); }catch(e){} }
+      + (AQ.f || dqlOn(cat) ? '<button type="button" class="aq-x" data-aqx="1">پاک کردن</button>' : '')); }
   document.addEventListener('click', e => { if(!e.target.closest || e.target.closest('.adm-srch .adm-xwrap')) return; document.querySelectorAll('#adminView .adm-srch .adm-xbar:not([hidden])').forEach(b => { b.hidden = true; const t = b.parentNode.querySelector('[data-admxtg]'); if(t) t.setAttribute('aria-expanded', 'false'); }); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#admNewBtn'); if(!b) return; e.preventDefault();
     const vb = document.getElementById('dvmBox'), nf = vb && vb.parentNode.querySelector(':scope > .nf'); if(!nf) return; const t = nf.querySelector('.nf-toggle'); if(!nf.classList.contains('open') && t) t.click();
@@ -623,24 +594,23 @@
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqsubx]'); if(!b) return; e.preventDefault();
     dvmSet('sub', 'none'); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aqf], [data-aqx]'); if(!b) return; e.preventDefault();
-    if(b.dataset.aqx){ AQ.f = ''; AQ.from = ''; AQ.to = ''; AQ.sg = ''; AQ.who = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
-  document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-aqd]'); if(!i) return; AQ[i.dataset.aqd] = normDate(i.value) || ''; applyAdminFilters(); });
+    if(b.dataset.aqx){ AQ.f = ''; AQ.sg = ''; AQ.who = ''; } else AQ.f = b.dataset.aqf; applyAdminFilters(); });
   /* شمار اسناد با همان معیار فیلترهای سریع (برای صفحهٔ آغاز اسناد و سربرگ هر بخش) */
   window.dsCount = (f, k) => { let n = 0; admColl(adminAll || []).forEach(x => { if(x && x.row && (!k || x.kind === k) && aqOk(x, f)) n++; }); return n; };
   window.dsQuick = f => { AQ.f = f || ''; applyAdminFilters(); };
   window.dsQuickOn = () => AQ.f;
-  function applyAdminFilters(){
-    ufSoon();
-    try{ aqExtraEnsure(); }catch(e){}
-    const base0 = admOwnerFilter(adminFilters.apply(adminAll)).filter(aqAdvOk);
-    try{ aqPaint(base0); }catch(e){}
-    const base = base0.filter(x => aqOk(x, AQ.f) && aqDateOk(x) && dqlOk(x));
-    renderAdminList(base.filter(x => rowMatches([
+  const admHit = x => rowMatches([
       pick(x.row,AD.sName), pick(x.row,AD.cTitle),
       pick(x.row,AD.mSubject), pick(x.row,AD.lSubject), pick(x.row,AD.dTitle), pick(x.row,AD.dDisc),
       admParty(x.kind, x.row),
       pick(x.row, AD_OWNER[x.kind] || ['مسئول']),
       pick(x.row,AD.sNo), pick(x.row,AD.cNo), pick(x.row,AD.lNo), pick(x.row,AD.dNo),
-      pick(x.row,AD.mText), pick(x.row,AD.sNote)], qAdmin)));
+      pick(x.row,AD.mText), pick(x.row,AD.sNote)], qAdmin);
+  function applyAdminFilters(){
+    ufSoon();
+    const cat = admCat || '', show = x => aqOk(x, AQ.f) && dqlOk(x) && admHit(x), pool = admColl(adminAll.filter(x => x.kind === cat)).filter(show);
+    const M = fltMore('docs', admFX(cat), pool, (ADM_FK[cat] || []).map(f => ADM_FD[f](cat)), () => applyAdminFilters(), {u: 'سند', grp: false}), base = adminAll.filter(x => x.kind !== cat || M.hit(x));
+    try{ aqPaint(base); }catch(e){}
+    renderAdminList(base.filter(show));
   }
 

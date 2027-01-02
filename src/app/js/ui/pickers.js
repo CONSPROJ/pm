@@ -432,7 +432,7 @@
   }
   /* مقدار select گاهی بی‌رویداد عوض می‌شود (پاک کردن فیلترها) */
   function pkSelectsSync(){ pkSelects.forEach((api, id) => { const el = document.getElementById(id); if(el && api.value() !== el.value) api.set(el.value); }); }
-  setTimeout(() => ['fContractor', 'fVParty', 'fTaskSide', 'fAdmParty'].forEach(pkSelectPicker), 0);
+  setTimeout(() => ['fContractor', 'fVParty', 'fTaskSide'].forEach(pkSelectPicker), 0);
 
   function mergeIntoList(listId, values){
     setTimeout(buildOwnerList, 0);

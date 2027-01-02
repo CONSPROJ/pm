@@ -36,16 +36,16 @@
   function filterGroup(defs, getRows, onApply){
     // عنصرها ممکن است موقتاً در صفحه نباشند؛ همه‌جا محافظت می‌شود
     const el = id => document.getElementById(id);
-    const vals = () => defs.map(d => { const e0 = el(d.id); return {d, v: e0 ? e0.value : ''}; });
+    const vals = () => defs.map(d => { const e0 = el(d.id); return {d, v: selVals(e0)}; });
 
     /* بعضی فیلترها مقدار چندتایی دارند (مثل نوع مانع). آرایه یعنی
-       «هر کدام از این‌ها»، نه یک مقدار واحد. */
-    const hit = (d, r, v) => {
+       «هر کدام از این‌ها»، نه یک مقدار واحد. انتخاب هم می‌تواند چندتایی باشد (data-multi، selVals). */
+    const hit = (d, r, L) => {
       const x = d.val(r);
-      return Array.isArray(x) ? x.indexOf(v) !== -1 : x === v;
+      return Array.isArray(x) ? x.some(y => L.includes(y)) : L.includes(x);
     };
     function matches(r, skipId){
-      return vals().every(({d,v}) => !v || d.id === skipId || hit(d, r, v));
+      return vals().every(({d,v}) => !v.length || d.id === skipId || hit(d, r, v));
     }
     function refresh(){
       const rows = getRows() || [], full = defs.some(d => d.all) ? getRows(true) || [] : rows;
@@ -70,7 +70,7 @@
         });
         const list = Array.from(new Set(flat))
           .sort(d.sort || ((a,b) => a.localeCompare(b,'fa')));
-        if(cur && list.indexOf(cur) === -1) list.push(cur);
+        selVals(sel).forEach(c => { if(!list.includes(c)) list.push(c); });
         flat.forEach(v => N.set(v, (N.get(v) || 0) + 1));
         sel.innerHTML = '<option value="">همه</option>'
           + list.map(v => '<option value="'+esc(v)+'" data-n="'+(N.get(v) || 0)+'"'+(v === cur ? ' selected' : '')+'>'+esc(v)+'</option>').join('');
@@ -84,7 +84,7 @@
       refresh,
       apply: rows => rows.filter(r => matches(r)),
       value: id => { const e1 = el(id); return e1 ? e1.value : ''; },
-      any: () => vals().some(x => x.v),
+      any: () => vals().some(x => x.v.length),
       reset(){
         defs.forEach(d => { const e2 = el(d.id); if(e2) e2.value = ''; });
         refresh(); onApply();

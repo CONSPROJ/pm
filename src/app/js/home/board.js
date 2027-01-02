@@ -3,7 +3,7 @@
      کشیدن فعالیت روی ستون، وضعیت واقعی‌اش را عوض می‌کند؛ سند و درخواست فقط برای خود شما «در دست انجام» علامت می‌خورد (روی همین دستگاه). */
   const HMB_C = [['my', 'نوبت شما'], ['go', 'در دست انجام'], ['ot', 'نزد دیگران'], ['ok', 'انجام‌شده']], HMB_DOC = ['statement', 'contract', 'letter', 'minute', 'design'], HMB_OK_D = 7;
   /* view: board یا week · sk: فقط یک نوع · col و day: ستون و روز بازِ گوشی · wk: چند پنج‌روز جلوتر · more: ستون و روزهای باز */
-  const hmb = {sk: '', wk: 0, day: 0, more: new Set(), menu: false, drag: null};
+  const hmb = {sk: '', wk: 0, day: 0, more: new Set(), drag: null};
   const hmbView = () => upref('homeView') === 'week' ? 'week' : 'board';
   const hmbMob = () => { try{ return matchMedia('(max-width:640px)').matches; }catch(e){ return false; } };
   const hmbLK = () => pjLs('siteLogM.homeGo.v1') + '.' + nameKey(activeUserName() || '');
@@ -90,11 +90,14 @@
   function hmbKinds(){ const C = new Map(); const O = hmbLanes(true); O.my.concat(O.go, O.ot).forEach(x => { const c = C.get(x.sk) || {k: x.sk, t: x.kl, n: 0}; c.n++; C.set(x.sk, c); }); return Array.from(C.values()).sort((a, b) => b.n - a.n); }
   function hmbTools(){
     const v = hmbView(), K = hmbKinds(), cur = K.find(c => c.k === hmb.sk); if(!cur) hmb.sk = '';
-    const it = (k, t, n) => '<button type="button" role="menuitemradio" aria-checked="' + (hmb.sk === k) + '" class="' + (hmb.sk === k ? 'on' : '') + '" data-hmbf="' + esc(k) + '">' + (k ? '<span class="hmt-kd ' + hcOf(k) + '">' + secI(k) + '</span>' : '') + '<span>' + esc(t) + '</span><em>' + toFa(n) + '</em></button>';
-    const fl = K.length > 1 ? '<span class="hmt-fw"><button type="button" class="hmt-fb' + (cur ? ' on' : '') + '" data-hmbf="*" aria-expanded="' + hmb.menu + '" aria-label="فیلتر نوع کار" title="فقط یک نوع کار">' + icon('funnel') + '<span>' + esc(cur ? cur.t : 'همهٔ نوع‌ها') + '</span></button>' + (hmb.menu ? '<div class="hmt-pm" role="menu">' + it('', 'همهٔ نوع‌ها', K.reduce((a, c) => a + c.n, 0)) + K.map(c => it(c.k, c.t, c.n)).join('') + '</div>' : '') + '</span>' : '';
+    const fl = K.length > 1 ? '<button type="button" class="hmt-fb' + (cur ? ' on' : '') + '" data-hmbf="*" aria-haspopup="menu" aria-label="فیلتر نوع کار" title="فقط یک نوع کار">' + icon('sliders-horizontal') + '<span>' + esc(cur ? cur.t : 'فیلتر') + '</span></button>' : '';
     const nav = v === 'week' && !hmbMob() ? '<span class="hmt-wn">' + hmbNv(-1) + hmbNv(1) + '</span>' : '';
     const sg = (k, t, ic) => '<button type="button" class="' + (v === k ? 'on' : '') + '" data-hmbv="' + k + '" aria-pressed="' + (v === k) + '" aria-label="' + t + '">' + icon(ic) + '<span>' + t + '</span></button>';
     return fl + nav + '<span class="hmt-sg" role="group" aria-label="نما">' + sg('board', 'تخته', 'kanban') + sg('week', 'هفته', 'calendar-blank') + '</span>'; }
+  /* همان پنجرهٔ فیلتر کل سایت، با نوع کارها */
+  function hmbFilter(btn){ ulPop(btn, 'فیلتر', 'uo-pop', () => { const K = hmbKinds(), it = (k, t, n) => '<button type="button" role="menuitemradio" aria-checked="' + (hmb.sk === k) + '" class="flt-o' + (hmb.sk === k ? ' on' : '') + '" data-hmbk1="' + esc(k) + '">' + (k ? '<i class="ict ' + hcOf(k) + '">' + secI(k) + '</i>' : '') + '<span>' + esc(t) + '</span><em>' + toFa(n) + '</em>' + icon('check') + '</button>';
+      return '<div class="flt-hd"><b>نوع کار</b></div><div class="flt-m" role="group">' + it('', 'همه', K.reduce((a, c) => a + c.n, 0)) + K.map(c => it(c.k, c.t, c.n)).join('') + '</div>'; },
+    b => { if(b.dataset.hmbk1 == null) return; hmb.sk = b.dataset.hmbk1; hmtPaint(); }); }
   function hmbHtml(){
     hmbGo = []; const O = hmbLanes(), v = hmbView(); if(!tqCtx.tk && !tqGet().length) return hmSkel(4);
     return (v === 'week' ? hmbWeek(O) : hmbBoard(O)); }
@@ -110,13 +113,12 @@
   /* true یعنی کلیک مال تخته بود */
   function hmbClick(e){
     const q = s => e.target.closest(s); let b; const X = k => hmbGo[+b.dataset[k]];
-    if(!q('.hmt-fw') && hmb.menu){ hmb.menu = false; hmtPaint(); }
     if((b = q('[data-hmbs]'))){ hmbMove(X('hmbs'), 'go'); return true; }
     if((b = q('[data-hmbp]'))){ const x = X('hmbp'); if(x) cktPct(cktData(x.id)); return true; }
     if((b = q('[data-hmbo]'))){ const x = X('hmbo'); try{ if(x && x.go) x.go(); }catch(err){ console.warn(err); } return true; }
     if((b = q('[data-hmbm]'))){ const k = b.dataset.hmbm; hmb.more.has(k) ? hmb.more.delete(k) : hmb.more.add(k); hmtPaint(); return true; }
     if((b = q('[data-hmbv]'))){ uprefSet('homeView', b.dataset.hmbv); hmb.more.clear(); hmtPaint('up'); return true; }
-    if((b = q('[data-hmbf]'))){ const k = b.dataset.hmbf; if(k === '*') hmb.menu = !hmb.menu; else{ hmb.sk = k; hmb.menu = false; } hmtPaint(); return true; }
+    if((b = q('[data-hmbf]'))){ hmbFilter(b); return true; }
     if((b = q('[data-hmbn]'))){ hmb.wk = Math.max(0, hmb.wk + +b.dataset.hmbn); hmb.day = 0; hmtPaint('up'); return true; }
     if((b = q('[data-hmbw]'))){ hmb.day = +b.dataset.hmbw; hmtPaint(); return true; }
     if((b = q('.hmt-cz')) && !q('button, a, [data-pav]')){ const m = b.parentElement.querySelector('.hmt-cm'); if(m) m.click(); return true; }

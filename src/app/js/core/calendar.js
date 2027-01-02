@@ -23,7 +23,7 @@
     const NOW = () => calDay(todayShamsi()), M1 = n => n - calParts(n)[2] + 1;
     const Y0 = (n, k) => { const p = calParts(n), m = p[1] - 1 - k, y = p[0] + Math.floor(m / 12), mm = (m % 12 + 12) % 12 + 1; return calDay(y + '/' + mm + '/' + Math.min(p[2], jMonthDays(y, mm))); };
     /* جفت‌های «از / تا»؛ سومی: بازه رو به جلو است (مرخصی) یا رو به عقب (گزارش و فهرست) */
-    const JC_PAIR = [['[data-ccf]', '[data-cct]'], ['#rngFrom', '#rngTo'], ['[data-aqd="from"]', '[data-aqd="to"]'], ['[data-fld="0"]', '[data-fld="1"]'], ['[data-hrsfrom]', '[data-hrsto]'], ['#lvFrom', '#lvTo', 1]];
+    const JC_PAIR = [['[data-ccf]', '[data-cct]'], ['#rngFrom', '#rngTo'], ['[data-fld="0"]', '[data-fld="1"]'], ['[data-hrsfrom]', '[data-hrsto]'], ['#lvFrom', '#lvTo', 1]];
     function pairOf(inp){ for(const P of JC_PAIR){ const i = inp.matches(P[0]) ? 0 : inp.matches(P[1]) ? 1 : -1; if(i < 0) continue; const o = document.querySelector(P[1 - i]); return o && o.offsetParent ? {P, end: i === 1} : null; } return null; }
     /* فیلد ممکن است وسط کار از نو کشیده شود (کارکرد کارگر با هر تغییر)؛ همیشه نسخهٔ روی صفحه */
     const live = () => { if(target && !target.isConnected && rg) target = document.querySelector(rg.P[rg.end ? 1 : 0]); return target; };

@@ -23,7 +23,6 @@
       try{ adminAll.forEach(x => { if(x.kind !== 'design') return; const v = String(pick(x.row,AD.dDisc) || ''); if(/برق/.test(v)) setCell(x.row, AD.dDisc[0], window.elecNorm(v)); }); }catch(e){}
       // حالت پنجره‌ها و محل اسکرول بعد از رندر برمی‌گردد
       adminLoaded = true;
-      adminFilters.refresh();
       applyAdminFilters();
       ckdSync();
     }catch(e){
@@ -39,7 +38,6 @@
       q => { qAdmin = q; applyAdminFilters(); });
   })();
   buildPersonCombo('comboAdmOwner', 'admOwner', () => loadAdmin());
-  buildPersonCombo('comboAdmResp', 'fAdmOwner', () => applyAdminFilters());
   const loadAdminBtn = document.getElementById('loadAdmin');
   if(loadAdminBtn) loadAdminBtn.addEventListener('click', loadAdmin);
   /* اسکلت دفتر فنی (فرم‌ها) در زمان بیکاری ساخته می‌شود تا بارگذاری خانه را نگه ندارد؛
@@ -489,5 +487,4 @@
     scrollToSection(t);
   });
 
-  document.getElementById('fAdmReset').addEventListener('click', () => adminFilters.reset());
 

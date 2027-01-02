@@ -243,12 +243,11 @@
     try{ const h1 = (adminAll || []).find(x => String(pick(x.row,AD.id)) === String(id)); if(h1 && (h1.kind === 'statement' || h1.kind === 'contract')){ const G = dhGroup(h1.kind, h1.row); id = String(pick(h1.kind === 'statement' ? G[0] : G[G.length - 1], AD.id)); } }catch(e){}
     // اگر فیلتر یا جست‌وجویی مورد را پنهان کرده، اول پاکش کن
     let el = await revealItem(id, '#adminView');
-    if(!el && (qAdmin || elVal('fAdmOwner') || elVal('fAdmParty') || elVal('fAdmNotify'))){
+    if(!el && (qAdmin || AQ.f || admFOn(kind))){
       try{
         qAdmin = '';
         const si = document.querySelector('#admSearch .sd-in'); if(si){ si.value = ''; const sx = si.closest('.sd2'); if(sx && sx.sdSync) sx.sdSync(); }
-        ['fAdmOwner','fAdmParty','fAdmNotify'].forEach(k => { const f = document.getElementById(k); if(f) f.value = ''; });
-        if(personCombos && personCombos['comboAdmResp']) personCombos['comboAdmResp'].set('');
+        AQ.f = ''; AQ.x = {};
         applyAdminFilters();
       }catch(e){}
       el = await revealItem(id, '#adminView');

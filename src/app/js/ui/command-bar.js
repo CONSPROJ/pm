@@ -75,8 +75,6 @@
       fill(pop);
       /* عنوان برگه و سرگروه اول یکی است: یک بار */
       const h1 = pop.children[1]; if(h1 && h1.matches('.uf-h, .cb-h') && h1.textContent.trim() === title) h1.textContent = '';
-      /* منوی «نمایش» (جدا از این موتور) هم‌زمان باز نمی‌ماند */
-      dvmShut();
       let bd = bd0 || null;
       if(phone && !bd){ bd = document.createElement('div'); bd.className = 'cb-bd'; bd.addEventListener('click', () => close()); document.body.appendChild(bd); }
       if(from) pop.classList.add('in', 'mo');
@@ -85,9 +83,10 @@
       let zb = 0; for(let x = btn; x && x !== document.body; x = x.parentElement){ const v = parseInt(getComputedStyle(x).zIndex, 10); if(v > zb) zb = v; }
       if(zb >= 2400){ pop.style.zIndex = zb + 2; if(bd) bd.style.zIndex = zb + 1; }
       /* راست‌چین: لبهٔ راست پنجره روی لبهٔ راست دکمه؛ اگر جا نبود، چپ‌چین */
-      if(!phone){ const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.right - w, y = r.bottom + 6; if(x < 8) x = r.left;
+      const place = () => { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = r.right - w, y = r.bottom + 6; if(x < 8) x = r.left;
         if(x + w > innerWidth - 8) x = innerWidth - 8 - w; if(x < 8) x = 8; if(y + h > innerHeight - 8) y = Math.max(8, r.top - 6 - h);
-        pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.transformOrigin = Math.round(r.left + r.width / 2 - x) + 'px ' + (y >= r.bottom ? '0' : '100%'); }
+        pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.transformOrigin = Math.round(r.left + r.width / 2 - x) + 'px ' + (y >= r.bottom ? '0' : '100%'); };
+      if(!phone){ place(); pop.__place = () => { if(pop.isConnected && !pop.classList.contains('mo')) place(); }; }
       if(from){ const to = pop.getBoundingClientRect(), L = pop.style.left, T = pop.style.top;
         if(phone){ pop.style.height = from.height + 'px'; } else Object.assign(pop.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
         pop.style.overflow = 'hidden'; void pop.offsetWidth; pop.classList.add('mo-go');
@@ -148,24 +147,20 @@
        در یک دکمهٔ قیف کنار جست‌وجوی همان بخش جمع می‌شود و پنجره‌اش ui/filter-panel.js است. کنترل اصلی دست نمی‌خورد (فقط پنهان، data-uf)
        و هر گزینهٔ پنجره همان را می‌زند، پس منطق فیلتر، شمارش و دسترسی هر بخش همان است که بود. فیلتر فعال = نشانهٔ «×» زیر نوار. */
     const UF_CHIPS = '.wm2-roles, .fxq-seg, .wk-filters, .arc-chips, .aq-ch, .hsl-f, .prl-f, .rg-chips, .ltr-scs, .hr-chips, .mr-ff, .ulx-chips, .lf-flt, .gt-vw';
-    const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .cr-sort, .arc-vw, #wrkHrsCaps';
-    /* ترتیب همیشه داخل «نما»: هر <select data-ui="sort"> کنار جست‌وجو گزینه‌هایش را در همان پنجره می‌آورد و خودش پنهان می‌شود */
-    const UF_SORT = 'select[data-ui="sort"]', UF_SEL = 'select[data-ui="flt"]';
+    const UF_VIEW = '.admview-seg, .gx-seg, .ogc-seg, .arc-vw, #wrkHrsCaps';
+    /* ترتیب هر بخش یک دکمهٔ خودش را دارد (گوشی: داخل پنجرهٔ فیلتر). <select data-ui="sort"> کنار جست‌وجو فقط منبع گزینه‌هاست و پنهان می‌شود */
+    const UF_SORT = 'select[data-ui="sort"], .cr-sort', UF_SEL = 'select[data-ui="flt"], i[data-fltd]';
     const sortEl = x => (x.parentElement && x.parentElement.tagName === 'LABEL' && !x.parentElement.querySelector(UF_Q)) ? x.parentElement : x;
     const UF_NO = 'form, .cb-pop, #dvmBox, .fd-body, .lv-grid, .nf';
     const UF_Q = 'input[type="search"], input.sd-in, #wrkSearch';
     const UF_BOX = '.fdrawer, label, .arc-q, .wk-search, .la-q, .fxq-q, .prl-q, .ax-q';
-    const UF_TT = {'cr-sort': 'ترتیب', 'arc-vw': 'نوع نما', 'wrk-caps': 'بازه'};
-    const FI = icon('funnel-simple');
-    const VI = icon('squares-four');
     /* ۸۶۵ — خلاصهٔ بالای فهرست (sumBar با sw): هر کس از «نما» روشن/خاموش می‌کند؛ پیش‌فرض با can('ui.stats') */
     const UV_K = 'siteLogM.uvStats.v1';
     const stKey = s => { const a = s.closest('[id$="Area"], [id]'); let u = ''; try{ u = activeUserName(); }catch(e){} return u + '|' + (a ? a.id : 'x'); };
     const stGet = s => { let m = {}; try{ m = JSON.parse(localStorage.getItem(UV_K) || '{}') || {}; }catch(e){} const k = stKey(s); if(k in m) return !!m[k]; try{ return typeof can !== 'function' || !!can('ui.stats'); }catch(e){ return true; } };
     const stSet = (s, v) => { let m = {}; try{ m = JSON.parse(localStorage.getItem(UV_K) || '{}') || {}; }catch(e){} m[stKey(s)] = v ? 1 : 0; try{ localStorage.setItem(UV_K, JSON.stringify(m)); }catch(e){} };
     const shown = e => !!(e && e.getClientRects().length);
-    const isOn = fltOn, groups = fltGroups;
-    const advOn = d => { if(!d.matches('.fdrawer:not(.sdrawer)') || d.style.display === 'none') return false; let a = d.parentElement; while(a && getComputedStyle(a).display === 'contents') a = a.parentElement; return shown(a); };
+        const advOn = d => { if(!d.matches('.fdrawer:not(.sdrawer)') || d.style.display === 'none') return false; let a = d.parentElement; while(a && getComputedStyle(a).display === 'contents') a = a.parentElement; return shown(a); };
     function hostOf(r){ let a = r.parentElement;
       for(let i = 0; i < 5 && a && a !== document.body; i++, a = a.parentElement){
         const q = Array.from(a.querySelectorAll(UF_Q)).find(x => shown(x) && !x.closest(UF_NO.replace(', .fd-body', '')) && !r.contains(x)); if(!q) continue;
@@ -174,27 +169,10 @@
         const adv = box.classList.contains('fdrawer') ? Array.from(box.parentElement.children).find(x => x !== box && advOn(x)) : null;
         return adv ? {bar: adv, box: null} : {bar: box.parentElement, box}; }
       return null; }
-    function uvFill(btn){ return pop => {
-      const S = btn.__uf, add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if(html) d.textContent = html; pop.appendChild(d); return d; };
-      S.views.forEach((r, i) => { add('uf-h' + (i ? ' sep' : ''), UF_TT[Array.from(r.classList).find(c => UF_TT[c])] || 'نما'); const sg = add('uf-seg');
-        groups(r).flat().forEach(b => { const o = document.createElement('button'); o.type = 'button'; o.className = isOn(b) ? 'on' : ''; o.innerHTML = b.innerHTML; o.querySelectorAll('[data-cn]').forEach(x => x.remove());
-          /* دکمهٔ فقط‌نماد (فهرست/کاشی) در پنجره نامش را هم دارد */
-          if(!o.textContent.trim() && b.title){ const t = document.createElement('span'); t.textContent = b.title; o.appendChild(t); }
-          o.addEventListener('click', () => { close(); if(!isOn(b)) b.click(); }); sg.appendChild(o); }); });
-      (S.sorts || []).forEach((sel, i) => { add('uf-h' + (i || S.views.length ? ' sep' : ''), 'ترتیب'); let k = 0;
-        Array.from(sel.options).filter(op => !op.disabled && !op.hidden).forEach(op => { const on = op.selected; const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uf-o' + (on ? ' on' : ''); o.setAttribute('role', 'menuitemradio'); o.setAttribute('aria-checked', on ? 'true' : 'false'); o.style.setProperty('--i', k++);
-          o.innerHTML = '<i></i><span><b></b></span>'; o.querySelector('b').textContent = op.textContent.trim();
-          o.addEventListener('click', () => { close(); if(sel.value === op.value) return; sel.value = op.value; sel.dispatchEvent(new Event('change', {bubbles: true})); }); pop.appendChild(o); }); });
-      if(S.stats){ const s = S.stats; add('uf-h' + (S.views.length || (S.sorts || []).length ? ' sep' : ''), 'نمایش');
-        const o = document.createElement('button'); o.type = 'button'; o.className = 'cb-it uv-sw' + (stGet(s) ? ' on' : ''); o.setAttribute('role', 'menuitemcheckbox'); o.setAttribute('aria-checked', stGet(s) ? 'true' : 'false');
-        o.innerHTML = '<span><b>خلاصهٔ آمار</b><small>شمارش‌های بالای فهرست · برای شما ذخیره می‌شود</small></span><i aria-hidden="true"></i>';
-        o.addEventListener('click', () => { const v = !stGet(s); stSet(s, v); o.classList.toggle('on', v); o.setAttribute('aria-checked', v ? 'true' : 'false'); ufScan(); if(v){ s.classList.remove('uv-in'); void s.offsetWidth; s.classList.add('uv-in'); setTimeout(() => s.classList.remove('uv-in'), 500); } });
-        pop.appendChild(o); }
-    }; }
-    function ufBtn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'uf-btn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'فیلتر'; b.setAttribute('aria-label', 'فیلتر'); b.innerHTML = FI + '<b hidden></b>';
-      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'فیلتر', fltFill(b), 'flt-pop'); }); return b; }
-    function uvBtn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'uv-btn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'نما'; b.setAttribute('aria-label', 'نما'); b.innerHTML = VI;
-      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(b, 'نما', uvFill(b), 'uf-pop uv-pop'); }); return b; }
+    /* سه دکمهٔ هر نوار، یک شکل: نماد، نام (فقط رایانه) و شمار */
+    const utBtn = (cls, t, ic, go) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls + ' ut-l'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = t; b.setAttribute('aria-label', t); b.innerHTML = icon(ic) + '<span class="ut-t">' + t + '</span><b hidden></b>';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); go(b); }); return b; };
+    const UF_BT = [['__ufb', 'uf-btn', () => utBtn('uf-btn', 'فیلتر', 'sliders-horizontal', b => openPop(b, 'فیلتر', fltFill(b), 'flt-pop ff'))], ['__uob', 'uo-btn', () => utBtn('uo-btn', 'ترتیب', 'arrows-down-up', ulSortOpen)], ['__uvb', 'uv-btn', () => utBtn('uv-btn', 'نمایش', 'squares-four', ulViewOpen)]];
     /* ۸۶۵ — بازهٔ زمانی یونیورسال (data-ui="range"): ردیف دوره‌ها و ردیف‌های زیرش (هفته‌ها، ماه‌ها) یک دکمه می‌شوند که
        دوره و جزئیاتش را می‌گوید و در همان پنجرهٔ مشترک باز می‌شود؛ هر گزینه همان دکمهٔ اصلی را می‌زند (رفتار و دسترسی دست نمی‌خورد).
        بازهٔ تازه = یک ردیف در RANGES: [ردیف دوره‌ها، ردیف‌های زیر، عنوان] */
@@ -239,7 +217,8 @@
       document.querySelectorAll('.ur-btn').forEach(b => { if(!b.__R || !b.__R.isConnected || b.nextElementSibling !== b.__R) b.remove(); });
     }
     function ufScan(){
-      const H = new Map(), mk = o => Object.assign(o, {rows: [], views: [], sorts: [], sels: [], advs: []});
+      const H = new Map(), mk = o => Object.assign(o, {rows: [], views: [], sorts: [], sels: [], advs: [], stGet, stSet: s => { const v = !stGet(s); stSet(s, v); ufScan(); if(v){ s.classList.remove('uv-in'); void s.offsetWidth; s.classList.add('uv-in'); setTimeout(() => s.classList.remove('uv-in'), 500); } },
+        unit: () => 'مورد', count: () => null});
       qsLive(UF_CHIPS + ',' + UF_VIEW + ',' + UF_SORT + ',' + UF_SEL).forEach(r => {
         const view = r.matches(UF_VIEW), sort = r.matches(UF_SORT), sel = r.matches(UF_SEL), pe = (sort ? sortEl(r) : r).parentElement;
         if(!pe || !shown(pe) || r.closest(UF_NO)) return;
@@ -255,19 +234,19 @@
       H.forEach(S => {
         /* خلاصهٔ آمار همان بخش: نزدیک‌ترین [data-ui="stats"] هم‌سطح نوار جست‌وجو */
         S.stats = null; for(let a = S.bar, i = 0; a && i < 4 && !S.stats; a = a.parentElement, i++) S.stats = a.querySelector(':scope > [data-ui="stats"], :scope > :not([data-ui]) > [data-ui="stats"]');
+        /* اسناد و فعالیت‌ها فهرست و شمار خودشان را دارند؛ باقی از fltMore */
+        S.sec = S.advs.some(d => d.id === 'admTabDrawer') ? 'docs' : S.advs.some(d => d.id === 'taskFilterDrawer') ? 'tasks' : ''; const fd = S.sels.find(x => x.dataset.fltd); S.fd = fd ? fd.dataset.fltd : '';
+        if(S.sec === 'docs'){ S.unit = () => 'سند'; S.count = () => (FLT_X.get('docs') || {}).n; } else if(S.sec === 'tasks'){ S.unit = () => 'کار'; S.count = () => lastTasks && lastTasks.shown ? lastTasks.shown.length : null; } else if(S.fd){ S.unit = () => FLT_X.get(S.fd).u; S.count = () => FLT_X.get(S.fd).n; }
         S.fl = S.rows.length || S.sels.length || S.advs.length ? fltFields(S) : [];
-        if(!S.fl.length && !S.views.length && !S.sorts.length && !S.stats) return;
+        if(!S.fl.length && !S.views.length && !S.sorts.length && !S.stats && !S.fd) return;
         S.rows.concat(S.views, S.sels, S.sorts.map(sortEl)).forEach(r => { if(r.dataset.uf !== '1') r.dataset.uf = '1'; });
-        /* ترتیب یکتا: جست‌وجو ← فیلتر ← نما ← نشانه‌های فیلتر فعال */
-        let at = S.box;
-        /* دکمه‌ها با ارجاع پیدا می‌شوند، نه با جایشان: گروه ابزار (.ut) آن‌ها را جابه‌جا می‌کند */
-        const inUt = x => !!(x.parentElement && x.parentElement.classList.contains('ut'));
-        let b = S.bar.__ufb && S.bar.__ufb.isConnected ? S.bar.__ufb : S.bar.querySelector(':scope > .uf-btn');
-        if(S.fl.length){ if(!b) b = ufBtn(); b.__bar = S.bar; S.bar.__ufb = b; if(!inUt(b) && (at ? at.nextElementSibling !== b : S.bar.firstElementChild !== b)){ if(at) at.after(b); else S.bar.prepend(b); } at = b; }
-        else if(b){ if(b.__tk) b.__tk.remove(); b.remove(); b = null; S.bar.__ufb = null; }
-        let v = S.bar.__uvb && S.bar.__uvb.isConnected ? S.bar.__uvb : S.bar.querySelector(':scope > .uv-btn');
-        if(S.views.length || S.sorts.length || S.stats){ if(!v) v = uvBtn(); v.__bar = S.bar; S.bar.__uvb = v; if(!inUt(v) && (at ? at.nextElementSibling !== v : S.bar.firstElementChild !== v)){ if(at) at.after(v); else S.bar.prepend(v); } v.__uf = S; at = v; }
-        else if(v){ v.remove(); v = null; S.bar.__uvb = null; }
+        /* ترتیب یکتا: جست‌وجو ← فیلتر ← ترتیب ← نمایش ← نشانه‌های فیلتر فعال.
+           دکمه‌ها با ارجاع پیدا می‌شوند، نه با جایشان: گروه ابزار (.ut) آن‌ها را جابه‌جا می‌کند */
+        let at = S.box; const inUt = x => !!(x.parentElement && x.parentElement.classList.contains('ut')), so = ulSortOf(S), vw = ulViewOf(S);
+        const B = UF_BT.map(([ref, cls, mk1], i) => { const need = [S.fl.length, so && so.L.length > 1, !S.sec && vw && (vw.V.length || vw.G || vw.stats != null)][i]; let b = S.bar[ref] && S.bar[ref].isConnected ? S.bar[ref] : S.bar.querySelector(':scope > .' + cls);
+          if(!need){ if(b){ if(b.__tk) b.__tk.remove(); b.remove(); } S.bar[ref] = null; return null; }
+          if(!b) b = mk1(); b.__bar = S.bar; b.__uf = S; S.bar[ref] = b; if(!inUt(b) && (at ? at.nextElementSibling !== b : S.bar.firstElementChild !== b)){ if(at) at.after(b); else S.bar.prepend(b); } at = b; return b; }), b = B[0];
+        if(B[1]){ const t = ulSortNm(so), x = B[1].querySelector('.ut-t'), tt = 'ترتیب: ' + t + (so.d ? '، ' + so.dt[so.d === 'asc' ? 0 : 1] : ''); if(x.textContent !== t) x.textContent = t; if(B[1].title !== tt){ B[1].title = tt; B[1].setAttribute('aria-label', tt); } }
         /* نشانه‌های فیلتر فعال بعد از خود گروه می‌نشینند */
         if(at && inUt(at)) at = at.parentElement;
         if(S.stats){ const s = S.stats, on = stGet(s); if(s.hidden === on) s.hidden = !on;
@@ -282,31 +261,31 @@
               x.innerHTML = '<i aria-hidden="true">!</i><span><b></b> <u></u>' + (sm && sm !== '—' ? '<small></small>' : '') + '</span>'; x.querySelector('b').textContent = n.trim(); x.querySelector('u').textContent = u.trim(); if(x.querySelector('small')) x.querySelector('small').textContent = sm.trim();
               x.addEventListener('click', () => k.click()); al.appendChild(x); }); } }
         if(!b) return;
-        b.__uf = S; S.tok = S.fl.filter(f => f.cur); const n = S.tok.length;
+        S.tok = S.fl.filter(f => f.cur); const n = S.tok.length;
         const bb = b.querySelector('b'); const nt = n ? (typeof toFa === 'function' ? toFa(n) : String(n)) : ''; if(bb.textContent !== nt){ bb.textContent = nt; bb.hidden = !n; if(n){ bb.classList.remove('pop'); void bb.offsetWidth; bb.classList.add('pop'); } }
         b.classList.toggle('on', !!n);
         /* نشانهٔ فیلتر فعال: «باز ۱۴۸ ×» — یک لمس برای برداشتن */
         let tk = b.__tk; if(!tk || !tk.isConnected){ tk = document.createElement('div'); tk.className = 'uf-tk'; tk.__btn = b; b.__tk = tk; } if(at.nextElementSibling !== tk) at.after(tk);
-        const sig = S.tok.map(f => f.id + '|' + f.txt).join('/');
+        const say = f => f.say ? f.say() : toFa(fltShow(f.k, f.txt)), sig = S.tok.map(f => f.id + '|' + say(f)).join('/');
         if(tk.__sig !== sig){ tk.__sig = sig; tk.innerHTML = ''; tk.hidden = !n;
           S.tok.forEach(f => { const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip'; x.title = 'برداشتن فیلتر ' + f.t; x.dataset.uft = f.t;
-            x.innerHTML = (f.in ? '' : fltFace(f.k, f.txt)) + '<span></span>' + icon('x'); x.querySelector(':scope > span').textContent = (/^[cpfs]$/.test(f.k) ? '' : f.t + ': ') + toFa(fltShow(f.k, f.txt));
+            x.innerHTML = (f.in ? '' : fltFace(f.k, f.txt)) + '<span></span>' + icon('x'); x.querySelector(':scope > span').textContent = (/^[cpfs]$/.test(f.k) ? '' : f.t + ': ') + say(f);
             x.addEventListener('click', e => { e.preventDefault(); const g = b.__uf && b.__uf.fl.find(y => y.id === f.id); (g || f).set(''); setTimeout(kick, 40); }); tk.appendChild(x); });
           if(n > 1){ const x = document.createElement('button'); x.type = 'button'; x.className = 'uf-chip uf-all'; x.textContent = 'پاک کردن همه'; x.addEventListener('click', e => { e.preventDefault(); fltClear(() => fltFields(b.__uf)); setTimeout(kick, 40); }); tk.appendChild(x); } } });
       /* دکمه، نشانه و نوار یتیم (بخش عوض شد یا ردیفش رفت) */
       const live = new Set(Array.from(H.keys()));
-      document.querySelectorAll('.uf-btn, .uv-btn').forEach(x => { if(!live.has(x.__bar || x.parentElement)){ if(x.__tk) x.__tk.remove(); x.remove(); } });
+      document.querySelectorAll('.uf-btn, .uo-btn, .uv-btn').forEach(x => { if(!live.has(x.__bar || x.parentElement)){ if(x.__tk) x.__tk.remove(); x.remove(); } });
       document.querySelectorAll('.uf-tk').forEach(x => { if(!x.__btn || !x.__btn.isConnected) x.remove(); });
       document.querySelectorAll('.uv-al').forEach(x => { const s = x.nextElementSibling; if(!s || s.dataset.ui !== 'stats' || !s.hidden) x.remove(); });
       document.querySelectorAll('.uf-bar').forEach(x => { if(!live.has(x)) x.remove(); });
       /* پنجرهٔ باز فیلتر: اگر نوار از نو کشیده شد دکمهٔ تازه را می‌گیرد و محتوایش تازه می‌شود */
-      if(cur && cur.pop.__fb){ if(!cur.pop.__fb.isConnected){ const nb = Array.from((cur.pop.__fh || document).querySelectorAll('.uf-btn')).find(shown); if(!nb) return close(); cur.btn = cur.pop.__fb = nb; nb.setAttribute('aria-expanded', 'true'); }
+      if(cur && cur.pop.__fb){ if(!cur.pop.__fb.isConnected){ const nb = Array.from((cur.pop.__fh || document).querySelectorAll(cur.pop.__fc)).find(shown); if(!nb) return close(); cur.btn = cur.pop.__fb = nb; nb.setAttribute('aria-expanded', 'true'); }
         if(!cur.fp){ const c = cur; c.fp = 1; setTimeout(() => { c.fp = 0; if(cur === c) c.pop.__fltR(); }, 0); } }
     }
     /* ۸۶۶ — گروه ابزار یکتا (docs/TOOLBAR_UNIFY.md): فیلتر، نما و ⋯ هر نوار یک گروه پیوسته‌اند؛ قرص پس‌زمینه زیر موس و روی بخشِ باز می‌لغزد.
        هر دکمه در گروهِ همان ردیف می‌رود (یا گروه تازه‌ای در جای خودش)؛ رفتار دکمه‌ها دست نمی‌خورد. «⋯»ی سربرگ رنگی بیرون می‌ماند. */
-    const UT_SEL = '.uf-btn, .uv-btn, #admViewBtn, #akViewBtn, .cb-more';
-    const utRank = b => b.matches('.uf-btn') ? 0 : b.matches('.uv-btn, #admViewBtn') ? 1 : 2;
+    const UT_SEL = '.uf-btn, .uo-btn, .uv-btn, #admViewBtn, #akViewBtn, .cb-more';
+    const utRank = b => b.matches('.uf-btn') ? 0 : b.matches('.uo-btn') ? 1 : b.matches('.uv-btn, #admViewBtn, #akViewBtn') ? 2 : 3;
     function utInd(g, b){ const k = g.querySelector(':scope > .ut-ind'); if(!k) return; const t = b || g.querySelector(':scope > button[aria-expanded="true"]');
       g.classList.toggle('ut-op', !!g.querySelector(':scope > button[aria-expanded="true"]'));
       if(!t || !shown(t)){ g.classList.remove('ut-hv'); return; }
@@ -327,7 +306,7 @@
           g = Array.from(a.querySelectorAll('.ut')).find(x => { const q = GR.get(x); if(!q || x.closest(MX_HERO) || Array.from(x.children).some(c => c.tagName === 'BUTTON' && utRank(c) === rk)) return false;
             if(x === b.previousElementSibling || x === b.nextElementSibling) return true;
             const dy = Math.abs(q.top - r.top), dx = Math.max(q.left - r.right, r.left - q.right, 0);
-            return (dy < 14 && dx < 200) || (rk === 2 && q.top < r.top && r.top - q.top < 72 && (dx < 260 || i === 1)); }) || null;
+            return (dy < 14 && dx < 200) || (rk === 3 && q.top < r.top && r.top - q.top < 72 && (dx < 260 || i === 1)); }) || null;
         if(!g){ g = utMk(); b.before(g); GR.set(g, r); }
         const nx = Array.from(g.children).find(c => c.tagName === 'BUTTON' && utRank(c) > rk); if(nx) nx.before(b); else g.appendChild(b); });
       document.querySelectorAll('.ut').forEach(g => { if(!g.querySelector(':scope > button')) g.remove(); });

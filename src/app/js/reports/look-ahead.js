@@ -59,7 +59,7 @@
     const sides = Array.from(new Set((tasksAll || []).filter(r => taskStatus(r).cls !== 'done').map(r => String(pick(r,T.side) || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fa'));
     const fls = BUILDING.map(f => f.key);
     m.querySelector('.la-tools').innerHTML = '<label class="la-q">' + icon('magnifying-glass') + '<input type="search" data-laq placeholder="جست‌وجو در فعالیت، مسئول، طبقه…" value="' + esc(LA.q) + '"></label>'
-      + fltSel('data-laside', 'پیمانکار یا طرف', sides.map(s => [s]), LA.side)
+      + fltSel('data-laside', 'پیمانکار', sides.map(s => [s]), LA.side)
       + fltSel('data-lafl', 'طبقه', fls.map(k => [k, floorLabel(k)]), LA.fl);
     const by = [[], [], [], []]; L.forEach(x => by[x.wk].push(x));
     secStrip('laTabs', [['', 'همه', A.length], ['bad', 'با مانع یا نقشهٔ تأییدنشده', nOf('bad'), 'bad'], ['warn', 'نیرو نامعلوم', nOf('warn'), 'warn'], ['ok', 'آماده', nOf('ok')]], 'lalv', LA.lv || '');

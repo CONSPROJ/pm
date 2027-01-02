@@ -216,7 +216,8 @@
       + (n.st === 'اقدام اصلاحی' && insp ? '<button type="button" class="dz-b dng" data-qcreopen="' + esc(n.id) + '">برگشت (ناکافی)</button>' : '')
       + '</div></div>';
   }
-  const qcX = L => fltMore('qc', qc.x || (qc.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['fl', 'طبقه', r => r.fl], ['disc', 'رشته', r => r.disc]], () => qcRender());
+  const qcX = L => fltMore('qc', qc.x || (qc.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['fl', 'طبقه', r => r.fl], ['disc', 'رشته', r => r.disc], ['d', 'تاریخ', r => r.date, null, 't']], () => qcRender(),
+    {sort: [['at', 'زمان ثبت', null], ['d', 'تاریخ', r => normDate(r.date)], ['due', 'مهلت', r => normDate(r.due), 'asc', 'u'], ['ctr', 'پیمانکار', r => r.ctr, 'asc', 't'], ['fl', 'طبقه', r => ulFlr(r.fl), 'desc', 'f']]});
   function qcFilterBar(F, X){
     return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-qcq placeholder="شماره، پیمانکار، طبقه، فعالیت…" value="' + esc(qc.q) + '"></label>' + X.html + '</div>'
       + '<div class="arc-chips">' + F.map(([k, t]) => '<button type="button" data-qcfl="' + k + '" class="' + (qc.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
@@ -228,7 +229,7 @@
     const X = qcX(A.slice().reverse().filter(r => (qc.f === 'all' || (qc.f === 'open' && r.st === QC_ST.wait) || (qc.f === 'rej' && r.st === QC_ST.rej) || (qc.f === 'done' && (r.st === QC_ST.ok || r.st === QC_ST.cond)))
       && qcHit(r, ['no','ctr','act','fl','loc','disc','by']))), L = X.rows;
     return qcKpis() + qcFilterBar([['open','در انتظار'], ['rej','رد شده'], ['done','پذیرفته'], ['all','همه']], X)
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(qcIrRow).join('') + '</div>' : secNone('qc') + '<b>' + (qc.q ? 'درخواستی با این جست‌وجو یا فیلتر نیست' : 'درخواستی نیست') + '</b><small>' + (qc.q ? 'جست‌وجو را تغییر دهید.' : qc.f !== 'all' ? 'در این دسته موردی نیست؛ «همه» را ببینید.' : 'درخواست بازرسی تازه را از دکمهٔ بالای صفحه ثبت کنید.') + '</small>'
+      + (L.length ? X.wrap(L.slice(0, 100), R => '<div class="wh-mvs">' + R.map(qcIrRow).join('') + '</div>') : secNone('qc') + '<b>' + (qc.q ? 'درخواستی با این جست‌وجو یا فیلتر نیست' : 'درخواستی نیست') + '</b><small>' + (qc.q ? 'جست‌وجو را تغییر دهید.' : qc.f !== 'all' ? 'در این دسته موردی نیست؛ «همه» را ببینید.' : 'درخواست بازرسی تازه را از دکمهٔ بالای صفحه ثبت کنید.') + '</small>'
         + (!qc.q && qc.f !== 'all' ? '<button type="button" class="mini" data-qcfl="all">نمایش همه</button>' : '') + '</div>');
   }
   function qcNcrListHtml(){
@@ -237,7 +238,7 @@
     return (qcCanInsp() ? '<div class="wh-bar qc-top"><button type="button" class="wh-pb" data-qcnewncr="1">' + WH_I.plus + 'NCR تازه</button></div>' : '')
       + (qc.draft && qc.draft.kind === 'ncr' ? qcNcrFormHtml() : '')
       + qcFilterBar([['open','باز'], ['late','دیرکرد'], ['done','بسته'], ['all','همه']], X)
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 100).map(qcNcrRow).join('') + '</div>' : secNone('qc') + '<b>عدم انطباقی نیست</b></div>');
+      + (L.length ? X.wrap(L.slice(0, 100), R => '<div class="wh-mvs">' + R.map(qcNcrRow).join('') + '</div>') : secNone('qc') + '<b>عدم انطباقی نیست</b></div>');
   }
   function qcTplHtml(){
     const D = qc.draft && qc.draft.kind === 'tpl' ? qc.draft : null;

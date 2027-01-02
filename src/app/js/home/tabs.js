@@ -30,11 +30,11 @@
     return '<div class="hmt-ps" data-fvtitle="عکس‌های کارگاه" data-fvl="' + esc(L.map(y => y.a.full || y.a.url || '').join('\n')) + '"><button type="button" data-fv="0" aria-label="عکس‌های تازهٔ کارگاه"><span class="im">' + wsImgFull(x.a) + '</span><span class="tx"><b title="' + esc(t) + '">' + esc(t) + '</b>' + (s ? '<small title="' + esc(s) + '">' + esc(s) + '</small>' : '') + '</span>' + (L.length > 1 ? '<em>' + toFa(L.length) + ' عکس</em>' : '') + '</button></div>'; }
   function hmtTop(){
     hmtAsk(); const pj = hmtSf(() => pjCur(), {}) || {}, P = hmtSf(() => h3HeroPick(pj), null), G = hmtPics(1)[0];
-    if(hmbMob()) return phHead({h: 'blue', ic: icon('house'), g: pgDay(), t: pj.name || 'پروژه', acts: pgIb('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal')}) + hmtStrip(hmtPics(10));
+    if(hmbMob()) return phHead({h: 'blue', ic: icon('house'), g: pgDay(), t: pj.name || 'پروژه', acts: pgIb('data-hlcust="1"', 'چیدمان خانه', 'layout')}) + hmtStrip(hmtPics(10));
     const pjN = hmtSf(() => pjMine().length, 0), add = hmtSf(() => homeAddList().length, 0), ib = (at, t, ic) => '<button type="button" class="hmt-gb" ' + at + ' aria-label="' + t + '" title="' + t + '">' + icon(ic) + '</button>';
     return '<header class="hmt-hr' + (P ? ' im' : '') + '">' + (P ? '<div class="bg" aria-hidden="true">' + P.h + '</div>' : '')
       + '<div class="nm"><small>' + pgDay() + '</small><h1><button type="button" data-pjopen="1" title="معرفی پروژه">' + esc(pj.name || 'پروژه') + '</button>' + (pjN > 1 ? ib('data-pjsw="1" aria-haspopup="true"', 'عوض کردن پروژه', 'arrows-left-right') : '') + '</h1></div>'
-      + '<div class="ac">' + ib('data-hmtgo="find"', 'جست‌وجو', 'magnifying-glass') + ib('data-hlcust="1"', 'چیدمان خانه', 'sliders-horizontal') + (add ? '<button type="button" class="hmt-gb t" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div>'
+      + '<div class="ac">' + ib('data-hmtgo="find"', 'جست‌وجو', 'magnifying-glass') + ib('data-hlcust="1"', 'چیدمان خانه', 'layout') + (add ? '<button type="button" class="hmt-gb t" data-hmtgo="add">' + icon('plus') + 'کار تازه</button>' : '') + '</div>'
       + hmtWx(4) + hmtPicH(hmtPics(4), ' th') + '</header>'; }
   const hmtNav = (k, T) => { const n = tqCtx.tk ? hmbLanes(true).my.length : 0; return '<nav class="hmt-tb"><div role="tablist" aria-label="بخش‌های خانه">' + T.map(x => '<button type="button" role="tab" class="' + (x === k ? 'on' : '') + '" aria-selected="' + (x === k) + '" data-hmt="' + x + '">' + icon(HMT_T[x][1]) + '<span>' + HMT_T[x][0] + '</span>' + (x === 'kart' && n ? '<em>' + toFa(n) + '</em>' : '') + '</button>').join('') + '</div><div class="hmt-tl">' + hmtSf(HMT_X[k], '') + '</div></nav>'; };
   /* دکمهٔ ته نوار زبانه‌ها */

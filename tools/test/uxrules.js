@@ -97,7 +97,7 @@ function audit(){
   /* R16 (۱۰۰۰): هیچ کشوی خامی کنار فهرست نباشد؛ همه از پنجرهٔ یکتای فیلتر می‌آیند */
   Array.from(document.querySelectorAll('select[data-ui="flt"], .fdrawer:not(.sdrawer) select')).filter(vis).forEach(s => { if(!s.closest('.cb-pop, form')) add('R16', 'کشوی فیلتر بیرون از دکمهٔ فیلتر ' + (s.dataset.t || s.id)); });
   /* R14 (۸۶۶): فیلتر، نما و ⋯ هر نوار در یک گروه ابزار (.ut)؛ کاری که به ⋯ رفته (data-mx) دیده نشود؛ دو گروه هم‌ردیف کنار هم نباشد */
-  Array.from(document.querySelectorAll('.uf-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .phh-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
+  Array.from(document.querySelectorAll('.uf-btn, .uo-btn, .uv-btn, .cb-more')).filter(vis).forEach(b => { if(!b.closest('.ut, .phh-a, .hub-a, .cb-pop')) add('R14', 'دکمهٔ ابزار بیرون از گروه ' + String(b.className).split(' ')[0]); });
   Array.from(document.querySelectorAll('[data-mx="1"]')).filter(vis).forEach(b => add('R14', 'کارِ ⋯ بیرون از ⋯ ' + norm(b.innerText || b.title).slice(0, 20)));
   /* R15 (۹۳۱): در صفحهٔ آغاز اسناد، گزارش‌ها و میز کار لوگوی هر ردیف کنار نامش است، نه بالای آن (هم‌نام شدن دو کلاس یک بار این را شکست) */
   Array.from(document.querySelectorAll('.hub-ro, .hph-b, .hub-sc .hub-l')).filter(vis).forEach(r => { const i = r.querySelector('svg, .ki'), b = r.querySelector('b'); if(!i || !b || !vis(b)) return; const x = i.getBoundingClientRect(), y = b.getBoundingClientRect();

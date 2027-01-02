@@ -321,12 +321,13 @@
       if(sp.f && st !== sp.f) return;
       if(q && arcNorm([u, toFa(u), o.own, o.ty, f.label].join(' ')).indexOf(q) === -1) return;
       all.push({u, o, st, f}); }));
-    const X = fltMore('sp', sp.x || (sp.x = {}), all, [['fl', 'طبقه', x => x.f.label], ['ty', 'نوع واحد', x => x.o.ty], ['tp', 'تیپ', x => x.o.tp]], () => spRender()), rows = X.rows;
+    const X = fltMore('sp', sp.x || (sp.x = {}), all, [['fl', 'طبقه', x => x.f.label], ['ty', 'نوع واحد', x => x.o.ty], ['tp', 'تیپ', x => x.o.tp], ['own', 'مالک', x => spSplit(x.o.own)]], () => spRender(),
+      {u: 'واحد', sort: [['fl', 'طبقه', null, 'desc', 'f'], ['no', 'شمارهٔ واحد', x => toEn(x.u), 'asc', 'n'], ['area', 'متراژ', x => +toEn(x.o.area || '') || '', 'desc', 'n'], ['own', 'مالک', x => x.o.own, 'asc', 't']]}), rows = X.rows;
     return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-spq placeholder="شمارهٔ واحد، مالک، نوع…" value="' + esc(sp.q) + '"></label>' + X.html + '</div>'
       + '<div class="arc-chips">' + [['', 'همه']].concat(SP_ST.map(x => [x[0], x[1]])).map(([k, t]) => '<button type="button" data-spfl2="' + k + '" class="' + (sp.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
-      + (rows.length ? '<div class="sp-rows">' + rows.map(({u, o, st, f}) => '<button type="button" class="sp-row" data-spgo="' + esc(u) + '"><span class="sp-ck" dir="ltr">' + esc(toFa(u)) + '</span>'
+      + (rows.length ? X.wrap(rows, R => '<div class="sp-rows">' + R.map(({u, o, st, f}) => '<button type="button" class="sp-row" data-spgo="' + esc(u) + '"><span class="sp-ck" dir="ltr">' + esc(toFa(u)) + '</span>'
           + '<span class="sp-rx"><b>' + esc(o.own ? spSplit(o.own).join('، ') : 'بدون مالک') + '</b><small>' + esc([f.label, o.ty, o.area ? toFa(o.area) + ' m²' : ''].filter(Boolean).join(' · ')) + '</small></span>'
-          + '<span class="wh-chip ' + spStOf(st)[2] + '">' + spStOf(st)[1] + '</span></button>').join('') + '</div>'
+          + '<span class="wh-chip ' + spStOf(st)[2] + '">' + spStOf(st)[1] + '</span></button>').join('') + '</div>')
         : '<div class="arc-none"><b>واحدی نیست</b><small>واحدها از «پروژه‌ها ← طبقات و واحدها» ساخته می‌شوند.</small></div>');
   }
   function spSetHtml(){

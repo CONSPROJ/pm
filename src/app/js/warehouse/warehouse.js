@@ -111,12 +111,13 @@
   function whStockHtml(){
     const q = arcNorm(wh.q), mgr = whMgr();
     const groups = Array.from(new Set(wh.items.filter(i => !i.off).map(i => i.g)));
-    const L = wh.items.filter(i => !i.off && (!wh.g || i.g === wh.g) && (!q || arcNorm(i.n + ' ' + i.c + ' ' + i.g + ' ' + i.loc).indexOf(q) !== -1))
+    const X = fltMore('whs', wh.xs || (wh.xs = {}), wh.items.filter(i => !i.off && (!wh.g || i.g === wh.g) && (!q || arcNorm(i.n + ' ' + i.c + ' ' + i.g + ' ' + i.loc).indexOf(q) !== -1))
       .map(i => ({i, s: whStock(i.c)})).filter(x => wh.f !== 'low' || (x.i.min > 0 && x.s <= x.i.min))
-      .sort((a, b) => String(a.i.g).localeCompare(String(b.i.g), 'fa') || String(a.i.n).localeCompare(String(b.i.n), 'fa'));
+      .sort((a, b) => String(a.i.g).localeCompare(String(b.i.g), 'fa') || String(a.i.n).localeCompare(String(b.i.n), 'fa')),
+      [['loc', 'محل', x => x.i.loc]], () => whRender(), {u: 'کالا', grp: false, nodens: 1, sort: [['g', 'گروه', null, 'asc', 't'], ['n', 'نام کالا', x => x.i.n, 'asc', 't'], ['s', 'موجودی', x => x.s, 'asc', 'n'], ['last', 'آخرین گردش', x => normDate((whLastMove(x.i.c) || {}).date)]]}), L = X.rows;
     const lowAll = wh.items.filter(i => !i.off && i.min > 0 && whStock(i.c) <= i.min);
     return whKpis()
-      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="جست‌وجوی کالا، کد یا محل…" value="' + esc(wh.q) + '"></label>'
+      + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="جست‌وجوی کالا، کد یا محل…" value="' + esc(wh.q) + '"></label>' + X.html
       + (mgr ? '<button type="button" class="wh-pb" data-whnewitem="1">' + WH_I.plus + 'کالای تازه</button>' : '') + '</div>'
       + '<div class="arc-chips" data-t="گروه کالا"><button type="button" data-whg="" class="' + (!wh.g && wh.f !== 'low' ? 'on' : '') + '">همه</button>'
       + '<button type="button" data-whf="low" class="' + (wh.f === 'low' ? 'on' : '') + (lowAll.length ? '' : ' is-zero') + '">زیر حد سفارش <em>' + toFa(lowAll.length) + '</em></button>'
@@ -268,11 +269,12 @@
   function whMovesHtml(){
     const q = arcNorm(wh.q), X = fltMore('wh', wh.x || (wh.x = {}), wh.moves.slice().reverse().filter(m => (wh.f === 'all' || wh.f === m.t || (wh.f === 'open' && m.t === 'loan' && whLoansOpen().some(x => x.m === m)))
       && (!q || arcNorm([m.no, m.to, m.from, m.note, (m.use || {}).fl, m.lines.map(l => (whItem(l.c) || {}).n).join(' ')].join(' ')).indexOf(q) !== -1)),
-      [['to', 'تحویل‌گیرنده یا طرف', m => m.to || m.from], ['fl', 'طبقه', m => (m.use || {}).fl], ['by', 'ثبت‌کننده', m => m.by]], () => whRender()), L = X.rows;
+      [['to', 'تحویل‌گیرنده', m => m.to || m.from], ['fl', 'طبقه', m => (m.use || {}).fl], ['by', 'ثبت‌کننده', m => m.by], ['d', 'تاریخ', m => m.date, null, 't']], () => whRender(),
+      {u: 'سند', sort: [['at', 'زمان ثبت', null], ['d', 'تاریخ سند', m => normDate(m.date)], ['no', 'شماره', m => toEn(m.no || ''), 'desc', 'n'], ['to', 'تحویل‌گیرنده', m => m.to || m.from, 'asc', 't'], ['due', 'موعد برگشت', m => normDate(m.due), 'asc', 'u']]}), L = X.rows;
     const F = [['all','همه'], ['in','رسید'], ['out','حواله'], ['loan','امانت'], ['open','امانت باز'], ['ret','برگشت'], ['adj','اصلاح']];
     return '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" data-whq placeholder="شماره سند، کالا، تحویل‌گیرنده…" value="' + esc(wh.q) + '"></label>' + X.html + '</div>'
       + '<div class="arc-chips" data-t="نوع سند">' + F.map(([k, t]) => '<button type="button" data-whf2="' + k + '" class="' + (wh.f === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
-      + (L.length ? '<div class="wh-mvs">' + L.slice(0, 120).map(whMoveRow).join('') + '</div>' : secNone('wh') + '<b>سندی نیست</b></div>');
+      + (L.length ? X.wrap(L.slice(0, 120), R => '<div class="wh-mvs">' + R.map(whMoveRow).join('') + '</div>') : secNone('wh') + '<b>سندی نیست</b></div>');
   }
   /* آنچه برای یک درخواست در انبار کم است */
   const whShort = r => r.lines.map(l => { const it = whItem(l.c), n = Math.round((moneyNum(l.q) - (it ? Math.max(0, whStock(it.c)) : 0)) * 1000) / 1000; return n > 0 ? {d: it ? it.n : l.d, q: toFa(n), u: (it && it.u) || l.u || '', cc: '', n: 'درخواست ' + r.no} : null; }).filter(x => x && x.d);

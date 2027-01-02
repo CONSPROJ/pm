@@ -412,6 +412,7 @@
   }
 
   function resetTaskFilters(){
+    AK.x = {};
     const inp = document.getElementById('taskWho');
     if(inp) inp.value = '';
     if(personCombos['comboTaskWho']) personCombos['comboTaskWho'].set('');
@@ -462,10 +463,8 @@
 
   // فعالیت‌های محدودشده به «مسئول» — مبنای گزینه‌های بقیهٔ فیلترها
   function tasksForWho(){
-    const who = elVal('taskWho');
-    return who
-      ? tasksAll.filter(r => nameKey(pick(r,T.m1)) === nameKey(who) || nameKey(pick(r,T.m2)) === nameKey(who))
-      : tasksAll;
+    const W = selVals(document.getElementById('taskWho')).map(nameKey);
+    return W.length ? tasksAll.filter(r => W.includes(nameKey(pick(r,T.m1))) || W.includes(nameKey(pick(r,T.m2)))) : tasksAll;
   }
 
   const taskFilters = filterGroup([

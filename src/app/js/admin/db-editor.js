@@ -53,7 +53,7 @@
     plus:icon('plus'),
     reload:icon('arrow-clockwise'),
     cols:icon('columns'),
-    filter:icon('funnel'),
+    filter:icon('sliders-horizontal'),
     csv:icon('download-simple'),
     hist:icon('clock-counter-clockwise'),
     trash:icon('trash'),

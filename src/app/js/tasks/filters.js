@@ -309,14 +309,14 @@
   const taskHit = r => rowMatches([pick(r,T.title), pick(r,T.m1), pick(r,T.m2), pick(r,T.side), pick(r,T.pos), pick(r,T.blockers)], qTask);
   function applyTaskFilters(){
     ufSoon();
-    const who = elVal('taskWho');
-    const list = taskFilters.apply(tasksForWho()).filter(taskHit);
-    lastTasks = {list, who, all: tasksAll};
+    const who = selVals(document.getElementById('taskWho')).join('،'), L = taskFilters.apply(tasksForWho()).filter(taskHit);
+    const inD = fltMore('tasks', AK.x, taskPool(L), [['due', 'موعد', r => pick(r, T.due), null, 't', 1], ['start', 'تاریخ ابلاغ', r => pick(r, T.start), null, 't']], () => applyTaskFilters(), {u: 'کار', grp: false}).hit;
+    lastTasks = {list: L.filter(inD), who, all: tasksAll};
     /* زبانهٔ کارها باز نیست: فهرست بعداً (با باز شدن زبانه) ساخته می‌شود — روی گوشی ساختنش در پس‌زمینه ~۶۰۰ms قفل می‌کرد */
     const pt = document.getElementById('panelTasks');
     if(pt && (pt.hidden || pt.classList.contains('ws-mod'))){ applyTaskFilters.dirty = true; return; }
     applyTaskFilters.dirty = false;
-    renderTasks(list, who);
+    renderTasks(lastTasks.list, who);
   }
 
   let tasksLoaded = false;

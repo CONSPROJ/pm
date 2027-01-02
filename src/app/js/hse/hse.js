@@ -125,7 +125,8 @@
     return hseX(L.filter(r => (f === 'all' || (f === 'open' ? hseActOpen(r) : f === 'late' ? !!hseActLate(r) : f === 'fine' ? (r.fine && r.fine.on) : f === 'high' ? r.sev === 'high' : r.type === f))
       && (!q || [r.desc, r.cause, r.zone, r.ctr, r.people, r.code, toFa(r.code), r.fine && r.fine.name].join(' ').indexOf(q) !== -1)));
   }
-  const hseX = L => fltMore('hse', hseState.x || (hseState.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['zone', 'محل', r => r.zone], ['sev', 'شدت', r => r.sev, hseSevT]], () => hseRender());
+  const hseX = L => fltMore('hse', hseState.x || (hseState.x = {}), L, [['ctr', 'پیمانکار', r => r.ctr], ['by', 'ثبت‌کننده', r => r.by], ['zone', 'محل', r => r.zone], ['sev', 'شدت', r => r.sev, hseSevT], ['d', 'تاریخ', r => r.date, null, 't']], () => hseRender(),
+    {u: 'گزارش', sort: [['at', 'زمان ثبت', null], ['d', 'تاریخ', r => normDate(r.date)], ['sev', 'شدت', r => ({high: 3, mid: 2, low: 1})[r.sev] || 0, 'desc', 'w'], ['late', 'دیرکرد اقدام', r => hseActLate(r) || 0, 'desc', 'n'], ['ctr', 'پیمانکار', r => r.ctr, 'asc', 't']]});
   function hseRowHtml(r, on){
     let nf = 0; try{ nf = attachList(r.files || '').length; }catch(e){}
     const late = hseActLate(r), op = hseActOpen(r);
@@ -157,11 +158,11 @@
       + '<div class="wh-bar"><label class="arc-q">' + CTX_I.search + '<input type="search" class="hsl-q" placeholder="جست‌وجو در شرح، عامل، محل، پیمانکار، کد…" value="' + esc(q) + '"></label>' + X.html
       +   '<div class="wh-tba">' + (nPin ? '<button type="button" class="mini" data-hspins="1" title="مشاهده‌های ایمنی باز روی نقشهٔ طبقات">روی نقشه <b>' + toFa(nPin) + '</b></button>' : '') + '<button type="button" class="mini" data-hslpdf="1" title="چاپ یا PDF همین فهرست">چاپ فهرست</button>'
       +   (typeof hseRepCan === 'function' && hseRepCan() ? '<button type="button" class="mini" data-hsrep="1" title="گزارش دوره‌ای با بازه، پیمانکار و نمودار">گزارش دوره</button>' : '') + '</div></div>'
-      + '<div class="arc-chips" data-t="نوع گزارش">' + chip('all', 'همهٔ انواع') + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k).length)).join('')
-      + chip('fine', 'جریمه‌دار', fines.length) + '</div>'
+      + '<div class="arc-chips" data-t="نوع گزارش">' + chip('all', 'همهٔ انواع') + HSE_TYPES.map(([k, t]) => chip(k, t, L.filter(r => r.type === k && X.hit(r)).length)).join('')
+      + chip('fine', 'جریمه‌دار', fines.filter(X.hit).length) + '</div>'
       + (shown.length
-        ? '<div class="hs2-main' + (sel ? ' has-sel' : '') + '"><div class="hs2-l"><div class="hs2-lh"><b>' + toFa(shown.length) + ' گزارش</b><small>جدیدترین بالا</small></div>'
-          + shown.map(r => hseRowHtml(r, sel && r.id === sel.id) + (sel && r.id === sel.id ? '<div class="hs2-in">' + hseCardHtml(r) + '</div>' : '')).join('') + '</div>'
+        ? '<div class="hs2-main' + (sel ? ' has-sel' : '') + '"><div class="hs2-l"><div class="hs2-lh"><b>' + toFa(shown.length) + ' گزارش</b><small>' + X.say + '</small></div>'
+          + X.wrap(shown, R => R.map(r => hseRowHtml(r, sel && r.id === sel.id) + (sel && r.id === sel.id ? '<div class="hs2-in">' + hseCardHtml(r) + '</div>' : '')).join('')) + '</div>'
           + '<aside class="hs2-d">' + (sel ? hseCardHtml(sel) : '<div class="empty">یک گزارش را انتخاب کنید.</div>') + '</aside></div>'
         : secNone('hse') + '<b>' + (q || f !== 'all' ? 'گزارشی با این فیلتر نیست' : 'هنوز گزارش ایمنی ثبت نشده') + '</b><small>' + (q || f !== 'all' ? 'فیلتر یا جست‌وجو را تغییر دهید.' : 'از «گزارش تازه» رخداد، رفتار یا شرایط ناایمن و جریمه را ثبت کنید.') + '</small></div>')
       + '</div>';
